@@ -1,0 +1,129 @@
+# The cases `verify/mldsa.hero`'s tests run (panel 274's R7): NIST's
+# ML-DSA-87 vectors read from their fixture, and the mutants build-mldsa ran
+# of each valid one (`docs/panel/274-reports/build-mldsa.md`), made here and
+# judged there. Nothing here verifies: the verifier's tests are the one place
+# its inner steps are called (the test there that holds their callers), so
+# this module only says what each case is.
+
+use verify/vectors
+
+# One case: NIST's `tcId`, the interface (`pure`, `internal`, `mu`,
+# `framed` or `reframed`, the fixture's header says which is which), NIST's
+# verdict, the four byte fields, and NIST's reason or the mutant's label.
+record Case
+    id: str
+    kind: str
+    passed: bool
+    key: [u8]
+    input: [u8]
+    context: [u8]
+    signature: [u8]
+    label: str
+
+# Every line of the fixture, NIST's 60 cases and the 15 reframed mutants of
+# its valid HashML-DSA cases.
+function cases() -> [Case]
+    out: [Case] @= []
+
+    for f in vectors.rows("mldsa87-sigver.txt")
+        assert f.len() == 8
+
+        out @ out.push(
+            Case(
+                id: f[0],
+                kind: f[1],
+                passed: f[2] == "true",
+                key: vectors.bytes(f[3]),
+                input: vectors.bytes(f[4]),
+                context: vectors.bytes(f[5]),
+                signature: vectors.bytes(f[6]),
+                label: f[7]
+            )
+        )
+
+    return out
+
+# build-mldsa's mutants of the valid case `c`, each one bit flipped or one
+# byte added: the signature's `c~` at its two ends, `z` at its first byte
+# and inside, the hints at their first and last position and their first and
+# last count, and its last byte; the key's seed at its two ends and `t1` at
+# bytes 32, 1000 and 2591; the input at its two ends and one byte longer;
+# the context at its first byte, and one byte longer where the pure
+# interface takes one. A framed case's input is M', so its message and
+# context mutants are the reframed lines of `every` that carry its `tcId`.
+function mutants(c: Case, every: [Case]) -> [Case]
+    out: [Case] @= []
+
+    for at in [0, 63, 64, 64 + 640 * 3 + 100, 4543, 4544, 4544 + 74, 4544 + 75, 4626]
+        m: Case @= c
+        m.signature @ vectors.flipped(c.signature, at: at)
+        m.label @ "signature-" + at.to_str()
+        out @ out.push(m)
+
+    for at in [0, 31, 32, 1000, 2591]
+        m: Case @= c
+        m.key @ vectors.flipped(c.key, at: at)
+        m.label @ "key-" + at.to_str()
+        out @ out.push(m)
+
+    if c.kind == "framed"
+        for r in every
+            if r.id == c.id && r.kind == "reframed"
+                m: Case @= c
+                m.input @ r.input
+                m.label @ r.label
+                out @ out.push(m)
+
+        return out
+
+    if c.input.len() > 0
+        for at in [0, c.input.len() - 1]
+            m: Case @= c
+            m.input @ vectors.flipped(c.input, at: at)
+            m.label @ "input-" + at.to_str()
+            out @ out.push(m)
+
+        m: Case @= c
+        m.input @ c.input.push(0)
+        m.label @ "input-longer"
+        out @ out.push(m)
+
+    if c.context.len() > 0
+        m: Case @= c
+        m.context @ vectors.flipped(c.context, at: 0)
+        m.label @ "context-0"
+        out @ out.push(m)
+
+    if c.kind == "pure"
+        m: Case @= c
+        m.context @ c.context.push(0)
+        m.label @ "context-longer"
+        out @ out.push(m)
+
+    return out
+
+test "the fixture holds NIST's 60 cases, 15 of each interface, and 15 reframed (panel 274's R7)"
+    counts: [i64] @= [0, 0, 0, 0, 0]
+    kinds = ["pure", "internal", "mu", "framed", "reframed"]
+    valid: i64 @= 0
+
+    for c in cases()
+        for k in range(from: 0, to: kinds.len())
+            if c.kind == kinds[k]
+                counts[k] @ counts[k] + 1
+
+        if c.passed
+            valid @ valid + 1
+
+    assert counts == [15, 15, 15, 15, 15]
+    assert valid == 12
+
+test "a valid case of each interface has the mutants build-mldsa ran, 216 in all (panel 274's R7)"
+    every = cases()
+    total: i64 @= 0
+
+    for c in every
+        if c.passed
+            total @ total + mutants(c, every: every).len()
+
+    assert total == 216

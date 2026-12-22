@@ -1241,12 +1241,19 @@ static void hero_handle_report_poisoned(const char *where, const HeroPlace *site
     hero_abort();
 }
 
+/* The dead set knows the address alone, never how the value came to hold it,
+ * so the report names every way rather than one (defect 3359, 2026-12-21):
+ * it said *a copy made before the ending call* of an alias C handed back and
+ * of the program's own name for a handle ended through such an alias. */
 static void hero_handle_report_remembered(const char *where, const void *h, const HeroPlace *site) {
     hero_report_begin();
     hero_report_printf("panic: a C handle reached %s at an address a call marked `consumes` or "
-                    "`transfers` ended, and nothing has handed that address out since: a "
-                    "copy made before the ending call, which C would read or free after "
-                    "the program gave it back. The handle is at %p\n",
+                    "`transfers` ended, and nothing has handed that address out since: the "
+                    "ending call empties at most the place its argument was read from, so a "
+                    "copy made before the call, an alias C handed back, the program's own "
+                    "name for a handle ended through such an alias, or a place the end could "
+                    "not empty still holds the address, which C would read or free after the "
+                    "program gave it back. The handle is at %p\n",
             where, h);
     hero_place_line(site);
     hero_abort();

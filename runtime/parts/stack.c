@@ -1122,7 +1122,28 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
  * code spent there is the sanitizer's and unrun. */
 #define HERO_STACK_RESCUE_ROOM ((SIZE_T)64 << 10)
 #define HERO_STACK_TEB_DEALLOC 0x1478
-static char *hero_stack_rescue_base = NULL;
+
+/* The rescue stack's base is the process's and crosses threads, so it is
+ * `_Atomic` (defect 3351, 2026-12-21): written once, by
+ * `hero_stack_rescue_make` as the handler is registered, and read by the
+ * handler on whichever thread ran out of stack. A release store once the
+ * upper half is committed and an acquire load before any of it is used, so
+ * a thread that reads the base reads a stack made whole, and one that reads
+ * NULL tells where it stands; the `runtime` suite's `runtime/threads` reads
+ * that decision in the spelling. The load is made inside the vectored
+ * handler, on what is left of a stack run out, so it must be lock-free: one
+ * instruction, never a call to the atomic library's `__atomic_load`, which
+ * the assertion holds every build of this member to. Measured that day with
+ * Apple clang 21.0.0 targeting `x86_64-pc-windows-msvc` and
+ * `aarch64-pc-windows-msvc`, at -O0 and -O2 alike: `ATOMIC_POINTER_LOCK_FREE`
+ * 2 on both, the load one `movq` on x86-64 and one `ldar` on arm64, where a
+ * 32-byte atomic's load was a call to `__atomic_load`. On the box, x86-64,
+ * clang 23.1.1: `atomic_is_lock_free` 1 on such a pointer at -O0 and -O2,
+ * and the runtime read as arm64 Windows, `-fsyntax-only`, holding the
+ * assertion, where a control asserting the macro 1 failed. No arm64 Windows
+ * machine ran it: no leg has one. */
+_Static_assert(ATOMIC_POINTER_LOCK_FREE == 2, "the rescue stack's base is read inside a vectored handler on a stack run out, so its atomic load must be lock-free");
+static _Atomic(char *) hero_stack_rescue_base = NULL;
 static _Atomic int hero_stack_rescue_taken = 0;
 
 /* Once, as the handler is registered: the reservation's lower half left
@@ -1135,7 +1156,7 @@ static void hero_stack_rescue_make(void) {
         VirtualFree(base, 0, MEM_RELEASE);
         return;
     }
-    hero_stack_rescue_base = base;
+    atomic_store_explicit(&hero_stack_rescue_base, base, memory_order_release);
 }
 
 /* True where the thread will go on to `tell` on the rescue stack once the
@@ -1148,7 +1169,7 @@ static void hero_stack_rescue_make(void) {
  * continued, or the machine is not x86-64. */
 __attribute__((no_sanitize("address"))) static bool hero_stack_rescue_to(EXCEPTION_POINTERS *ep, void (*tell)(void)) {
 #if defined(__x86_64__) || defined(_M_X64)
-    char *base = hero_stack_rescue_base;
+    char *base = atomic_load_explicit(&hero_stack_rescue_base, memory_order_acquire);
     if (base == NULL || (ep->ExceptionRecord->ExceptionFlags & EXCEPTION_NONCONTINUABLE) != 0) return false;
     if (atomic_exchange(&hero_stack_rescue_taken, 1) != 0) return false;
     char *lo = base + HERO_STACK_RESCUE_ROOM;

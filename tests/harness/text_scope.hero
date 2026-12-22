@@ -18,12 +18,27 @@
 #   before every suite, its own `use` of each suite apart, or every module
 #   would be one;
 # - a module of the compiler, which the compiler's own tests and every heavy
-#   suite run.
+#   suite run;
+# - a module a program reaches through `use` where a step of ci.yml runs that
+#   program by its path, `heroes run <path>.hero`, its `test` blocks read too
+#   where the step is `heroes test <path>.hero`, the compiler's programs and
+#   the dispatcher apart; the modules found as the compiler finds them, a
+#   package's through the program's catalogue (`case_modules.hero`). Since
+#   37b2e2b2d (2026-12-21) the `test` and `alpine` jobs run the index's
+#   generator, `rebel/generators/package_index/main.hero`, which reaches its
+#   own modules, tablekit's and those of Rebel's library it uses, 220 read
+#   2026-12-22; and since 2026-12-22 the harness's own programs are among
+#   them, `msan.hero` and `thesis.hero`, whatever job runs them and however
+#   rarely (the coordinator's ruling that day, on this file's note below).
 #
 # A module no heavy suite reaches is judged by the net's own tests and by its
 # own program (`issues.hero`, `thesis_prompt.hero`, whose tests read
 # `docs/metrics/first-try.md` from the tree, read 2026-12-02), and texts.yml
-# runs the net's own tests for that reason.
+# runs the net's own tests for that reason. **Since 2026-12-22 that file is no
+# text**: `thesis.hero`, which the `thesis-attest` job runs, reaches
+# `thesis_prompt.hero`, whose code names it, so it left both lists, `docs/`
+# listed entry by entry around it; the net's own tests stay in texts.yml
+# because the harness's `test` blocks are left out here on their strength.
 #
 # **And it refuses the two workflows where they disagree**: ci.yml's
 # `paths-ignore` and texts.yml's `paths:` are one list, each line an exact path
@@ -54,11 +69,29 @@
 #
 # **WHAT IT CANNOT SEE**: a path built from pieces no literal holds; a walk of
 # the whole tree from `"."`, a word too common in code to read as one; a
-# module of Rebel's library, which `rebel.yml` builds and ci.yml does not; and
-# a step of ci.yml's own jobs that reads a text, which none does (read
-# 2026-12-02). A heavy module that calls `shell.project_files`, the walk of
-# every tracked file, is refused by name.
+# module of Rebel's library no program ci.yml runs reaches, which `rebel.yml`
+# builds and ci.yml does not; the consumers the generator's `build` writes
+# into `build/` and compiles for each version, which run nothing, and a
+# compile reads no text; and a step of ci.yml's own jobs that reads a text,
+# which none does (read 2026-12-02 and again 2026-12-22). A heavy module that
+# calls `shell.project_files`, the walk of every tracked file, is refused by
+# name.
+#
+# **Until 2026-12-22 this paragraph said ci.yml builds no Rebel module**, true
+# when it was written and false since 37b2e2b2d, and the check read none of
+# the modules the generator reaches; none of them names a text in its code,
+# read that day, so the reading moved no verdict and closed the hole before a
+# module fell into it. **And the same day it said it could not see a program
+# of the harness a step of ci.yml runs by its path**, `msan.hero` and
+# `thesis.hero`, past what a heavy suite reaches, which a second reading of
+# their `use` lines had found: msan's modules no heavy suite reaches name no
+# text, and of thesis's, `thesis_prompt.hero` names
+# `docs/metrics/first-try.md` in its code, in a program only the
+# `thesis-attest` job runs, on a tag or when asked. The check reads both whole
+# since, a program ci.yml runs being read whatever job runs it and however
+# rarely, and the one refusal it then told moved that file out of the texts.
 
+use case_modules
 use floors
 use report
 use strings
@@ -122,6 +155,13 @@ constant OWN_TESTS: str
 constant HARNESS: str
     "tests/harness/"
 
+# The harness's dispatcher, which a step of ci.yml runs and tests by its path
+# and which `heavy_of` takes as the root of every heavy suite: its code is
+# read as theirs, and its `test` blocks are the net's own tests, which
+# texts.yml runs, so the harness's `test` blocks are left out.
+constant DISPATCHER: str
+    "tests/harness/main.hero"
+
 constant COMPILER: str
     "compiler/"
 
@@ -171,12 +211,29 @@ constant LEAST_HEAVY: i64
 constant LEAST_COMPILER: i64
     951
 
+# The modules the programs ci.yml runs by their paths reach past the compiler
+# and the heavy suites, 252 read 2026-12-22 by this check: the index's
+# generator's 220, the gallery's first program, which uses nothing, and 31 of
+# the harness that `msan.hero` and `thesis.hero` reach and no heavy suite
+# does, the two programs among them (221 that morning, before the harness's
+# programs were read). Fewer is a walk that stopped reaching them.
+constant LEAST_RAN: i64
+    252
+
 # What one reading of the tree found: every refusal, and how many modules of
 # each kind were read, for the floors.
 record Verdict
     refused: [str]
     heavy: i64
     compiler: i64
+    ran: i64
+
+# The programs a step of ci.yml hands the compiler by their paths, outside the
+# harness and the compiler, each once: `heroes run <path>.hero` runs one, and
+# `heroes test <path>.hero` runs its `test` blocks too.
+record Programs
+    run: [str]
+    tested: [str]
 
 # A trigger's list of paths as a workflow writes it, and every refusal of it.
 record Listed
@@ -210,12 +267,37 @@ function check(@r: report.Report, present: [str])
     if unread.len() > 0
         report.keep_failure(@r, label: "records/texts", detail: unread.join("\n"))
         return
-    v = verdict(present: present, sources: sources, texts: texts.must(), code: code.must(), not_walks: NOT_WALKS)
+
+    # The modules the programs ci.yml runs reach, each keyed by its path as the
+    # tree lists it, `true` where a step runs its program's tests.
+    ran: {str: bool} @= {}
+    programs = programs_of(code.must())
+
+    for program in programs.run
+        reach(@sources, @ran, @unread, program: program, tests: false)
+
+    for program in programs.tested
+        reach(@sources, @ran, @unread, program: program, tests: true)
+
+    if unread.len() > 0
+        report.keep_failure(@r, label: "records/texts", detail: unread.join("\n"))
+        return
+    v = verdict(
+        present: present,
+        sources: sources,
+        texts: texts.must(),
+        code: code.must(),
+        not_walks: NOT_WALKS,
+        ran: ran
+    )
 
     if !floors.sound(@r, label: "records/texts", found: v.heavy, floor: LEAST_HEAVY, what: "modules of the harness a heavy suite runs")
         return
 
     if !floors.sound(@r, label: "records/texts", found: v.compiler, floor: LEAST_COMPILER, what: "modules of the compiler")
+        return
+
+    if !floors.sound(@r, label: "records/texts", found: v.ran, floor: LEAST_RAN, what: "modules the programs ci.yml runs by their paths reach")
         return
 
     if v.refused.len() == 0
@@ -235,7 +317,9 @@ function check(@r: report.Report, present: [str])
 # - `texts`: the text of `TEXTS_WORKFLOW`
 # - `code`: the text of `CODE_WORKFLOW`
 # - `not_walks`: the literals held as no read of the tree, as `NOT_WALKS`
-function verdict(present: [str], sources: {str: str}, texts: str, code: str, not_walks: [str]) -> Verdict
+# - `ran`: the modules the programs ci.yml runs by their paths reach, `true`
+#   where a step runs their tests, as `check` reads them
+function verdict(present: [str], sources: {str: str}, texts: str, code: str, not_walks: [str], ran: {str: bool}) -> Verdict
     refused: [str] @= []
     listed = trigger_list(yaml: texts, key: "paths", file: TEXTS_WORKFLOW)
     ignored = trigger_list(yaml: code, key: "paths-ignore", file: CODE_WORKFLOW)
@@ -282,22 +366,29 @@ function verdict(present: [str], sources: {str: str}, texts: str, code: str, not
     walked: {str: bool} @= {}
     heavy_count: i64 @= 0
     compiler_count: i64 @= 0
+    ran_count: i64 @= 0
 
     for path in sort(keys(sources))
         reader: str @= ""
+        tests: bool @= false
 
         if strings.has_prefix(s: path, prefix: COMPILER)
             compiler_count @ compiler_count + 1
             reader @ "the compiler's own tests and every heavy suite run it"
+            tests @ true
         else if !heavy[path].is_err()
             heavy_count @ heavy_count + 1
             reader @ "a suite texts.yml does not run reaches it"
+        else if !ran[path].is_err()
+            ran_count @ ran_count + 1
+            reader @ "a program a step of " + CODE_WORKFLOW + " runs by its path reaches it"
+            tests @ ran[path].must()
 
         if reader == ""
             continue
         walked[path] @ true
 
-        for line in module_refusals(path: path, lines: read_of(text: sources[path].must(), compiler: strings.has_prefix(s: path, prefix: COMPILER)), reader: reader, patterns: patterns, not_walks: not_walks)
+        for line in module_refusals(path: path, lines: read_of(text: sources[path].must(), tests: tests), reader: reader, patterns: patterns, not_walks: not_walks)
             refused @ refused.push(line)
 
     for row in not_walks
@@ -310,7 +401,7 @@ function verdict(present: [str], sources: {str: str}, texts: str, code: str, not
                 "  the row `" + row + "` of `NOT_WALKS` names a module no heavy job runs, or none the tree holds: a stale row leaves"
             )
 
-    return Verdict(refused: refused, heavy: heavy_count, compiler: compiler_count)
+    return Verdict(refused: refused, heavy: heavy_count, compiler: compiler_count, ran: ran_count)
 
 # The refusals of one heavy module: each literal of the lines read of it that
 # names a path of the texts and no row of `not_walks` holds, a row whose count
@@ -625,6 +716,96 @@ function heavy_of(sources: {str: str}) -> {str: bool}
 
     return out
 
+# Every module `program` reaches through `use`, as the compiler finds them
+# (`case_modules.reached`), read into `sources` under its path as the tree
+# lists it and marked in `ran`, its `test` blocks read where `tests` asks or
+# an earlier program's step did; a program that cannot be read is told.
+#
+# - `sources`: the modules read, by path
+# - `ran`: the modules programs ci.yml runs reach, `true` where their tests run
+# - `unread`: what could not be read
+# - `program`: the program a step runs, from the root
+# - `tests`: whether the step runs its `test` blocks
+function reach(@sources: {str: str}, @ran: {str: bool}, @unread: [str], program: str, tests: bool)
+    reached = case_modules.reached(program)
+
+    if reached.is_err()
+        unread @ unread.push("  " + program + ", which a step of " + CODE_WORKFLOW + " runs, cannot be read")
+        return
+
+    for one in reached.must()
+        path = tidied(one.path)
+        sources[path] @ one.text
+        ran[path] @ tests || ran[path].default(false)
+
+# The programs a step of ci.yml hands the compiler by their paths, `run
+# <path>.hero` and `test <path>.hero`, the compiler's and the dispatcher apart,
+# whose modules this check reads by their own rules; each once, in the order
+# ci.yml first names it, its comment lines left out. A `build` compiles, and a
+# compile reads no text. **The harness's own programs are among them since
+# 2026-12-22**, `msan.hero` and `thesis.hero`, whatever job runs them and
+# however rarely: until then every program under `tests/harness/` was left
+# out with the dispatcher, and what they reach past a heavy suite was read by
+# nothing.
+#
+# - `code`: the text of `CODE_WORKFLOW`
+function programs_of(code: str) -> Programs
+    run: [str] @= []
+    tested: [str] @= []
+
+    for line in strings.lines(code)
+        if is_comment(line)
+            continue
+        words = strings.words(line)
+        at: i64 @= 0
+
+        while at + 1 < words.len()
+            verb = words[at]
+            named = unquoted_word(words[at + 1])
+            at @ at + 1
+
+            if !strings.has_suffix(s: named, suffix: ".hero") || named == DISPATCHER || strings.has_prefix(s: named, prefix: COMPILER)
+                continue
+
+            if verb == "run" && !held_in(named, among: run)
+                run @ run.push(named)
+            else if verb == "test" && !held_in(named, among: tested)
+                tested @ tested.push(named)
+
+    return Programs(run: run, tested: tested)
+
+# A word of a shell line without the quotes that open or close it, as a path
+# inside `sh -c '...'` stands.
+function unquoted_word(word: str) -> str
+    first: i64 @= 0
+    past: i64 @= word.len()
+
+    while first < past && (word[first] == 39 || word[first] == 34)
+        first @ first + 1
+
+    while past > first && (word[past - 1] == 39 || word[past - 1] == 34)
+        past @ past - 1
+
+    return word.slice(from: first, to: past)
+
+# A path with its empty and `.` parts dropped and each `..` taken out with the
+# part before it. `case_modules` spells a package's module from the program's
+# folder, through the catalogue's `path` and its `..` parts, so each module is
+# read once and named as the tree lists it.
+function tidied(path: str) -> str
+    parts: [str] @= []
+
+    for part in strings.split_on(text: path, byte: 47)
+        if part == "" || part == "."
+            continue
+
+        if part == ".." && parts.len() > 0 && parts[parts.len() - 1] != ".."
+            parts @ parts.slice(from: 0, to: parts.len() - 1)
+        else
+            parts @ parts.push(part)
+
+    return parts.join("/")
+
 # Whether a path is a module at the harness's top.
 function in_harness(path: str) -> bool
     rest = strings.without_prefix(text: path, prefix: HARNESS)
@@ -648,10 +829,12 @@ function used_by(text: str) -> [str]
 
 # The lines of a module this check reads: a module of the compiler's every
 # line but its comments, its `test` blocks being run by the compiler's own
-# tests, which texts.yml never runs (defect 3069); a module of the harness's
-# code, `code_of`, its `test` blocks being the net's own tests, which it runs.
-function read_of(text: str, compiler: bool) -> [str]
-    if !compiler
+# tests, which texts.yml never runs (defect 3069), and so is one of a program
+# a step of ci.yml hands `heroes test`; a module of the harness's code,
+# `code_of`, its `test` blocks being the net's own tests, which it runs, and
+# so is one of a program a step of ci.yml only runs.
+function read_of(text: str, tests: bool) -> [str]
+    if !tests
         return code_of(text)
     out: [str] @= []
 
@@ -742,7 +925,8 @@ function fixture_verdict(sources: {str: str}, not_walks: [str]) -> Verdict
         sources: sources,
         texts: fixture_texts(),
         code: fixture_code(),
-        not_walks: not_walks
+        not_walks: not_walks,
+        ran: {}
     )
 
 test "a heavy suite that names a text is refused, and the same name in a light suite, a test block or a comment is not"
@@ -817,8 +1001,8 @@ test "fixedbugs: a test of the compiler that reads a text is refused, and a test
     )
     held = fixture_verdict(sources: sources, not_walks: ["compiler/module/x.hero site/public/favicon.ico 1"])
     assert held.refused.len() == 0
-    assert read_of(text: "a\n# c\ntest \"t\"\n    x\n", compiler: true) == ["a", "test \"t\"", "    x"]
-    assert read_of(text: "a\n# c\ntest \"t\"\n    x\n", compiler: false) == ["a"]
+    assert read_of(text: "a\n# c\ntest \"t\"\n    x\n", tests: true) == ["a", "test \"t\"", "    x"]
+    assert read_of(text: "a\n# c\ntest \"t\"\n    x\n", tests: false) == ["a"]
 
 test "a row of NOT_WALKS holds its literal at its count, and a use added or a row gone stale is refused"
     sources: {str: str} @= {}
@@ -871,7 +1055,7 @@ test "a line of another shape, outside the texts, stood twice or matching nothin
         "      - 'docs/**'\n      - 'ROADMAP.md'\n"
     )
     code = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join("      - 'ROADMAP.md'\n")
-    v = verdict(present: fixture_present(), sources: sources, texts: twice, code: code, not_walks: [])
+    v = verdict(present: fixture_present(), sources: sources, texts: twice, code: code, not_walks: [], ran: {})
     assert v.refused.len() == 2
     assert strings.contains(s: v.refused[0], substr: "`docs/**` stands twice")
     assert strings.contains(
@@ -885,14 +1069,28 @@ test "the two lists are one, ci.yml's paths-ignore and texts.yml's paths, the si
     more = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join(
         "      - 'CLAUDE.md'\n      - 'README.md'\n"
     )
-    ignored = verdict(present: fixture_present(), sources: sources, texts: fixture_texts(), code: more, not_walks: [])
+    ignored = verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: fixture_texts(),
+        code: more,
+        not_walks: [],
+        ran: {}
+    )
     assert ignored.refused.len() == 1
     assert strings.contains(
         s: ignored.refused[0],
         substr: "ignores `README.md` and .github/workflows/texts.yml does not run on it"
     )
     fewer = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join("")
-    run = verdict(present: fixture_present(), sources: sources, texts: fixture_texts(), code: fewer, not_walks: [])
+    run = verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: fixture_texts(),
+        code: fewer,
+        not_walks: [],
+        ran: {}
+    )
     assert run.refused.len() == 1
     assert strings.contains(
         s: run.refused[0],
@@ -941,7 +1139,14 @@ test "fixedbugs: the site's lines that ci.yml ignores are run by texts.yml, and 
     before = strings.split_text(text: fixture_texts(), separator: "      - 'site/**'\n      - '.github/workflows/deploy-site.yml'\n      - '.github/workflows/release-site.yml'\n").join(
         ""
     )
-    v = verdict(present: fixture_present(), sources: sources, texts: before, code: fixture_code(), not_walks: [])
+    v = verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: before,
+        code: fixture_code(),
+        not_walks: [],
+        ran: {}
+    )
     assert v.refused.len() == 3
 
     for line in SITE_IGNORED
@@ -969,3 +1174,93 @@ test "code_of leaves out test blocks and comments, and literals_of reads what gr
     assert literals_of("x = \"docs/\" + y") == ["docs"]
     assert literals_of("\"\" \"x\"") == ["x"]
     assert literals_of("no \"end") == []
+
+# Since 37b2e2b2d (2026-12-21) ci.yml's `test` and `alpine` jobs run the index's
+# generator, a program of Rebel's, and until 2026-12-22 this check read none of
+# what it reaches: a text it read would have been left to texts.yml alone.
+test "fixedbugs: a program a step of ci.yml runs by its path is read, the harness's own among them and the dispatcher and the compiler apart, each once"
+    rows = [
+        "jobs:"
+        "  test:"
+        "    steps:"
+        "      # ./heroes run rebel/commented/main.hero"
+        "      - run: ./heroes run rebel/generators/package_index/main.hero -- build ./heroes \"$leg\""
+        "      - run: ./heroes${{ matrix.exe }} run examples/gallery/00-first.hero"
+        "      - run: ./heroes-from-seed run tests/harness/main.hero -- ./heroes"
+        "      - run: ./heroes run tests/harness/msan.hero -- ./heroes"
+        "      - run: ./heroes test tests/harness/main.hero"
+        "      - run: ./heroes build compiler/main.hero -o heroes"
+        "      - run: ./heroes build rebel/built/main.hero -o built"
+        "      - run: ./heroes test compiler/main.hero"
+        "      - run: ./heroes test rebel/tested/main.hero"
+        "      - run: docker run --rm -v \"$PWD\":/w alpine sh -euc './heroes run rebel/generators/package_index/main.hero -- build ./heroes \"$LEG\"'"
+        "      - run: docker run --rm alpine sh -euc './heroes run rebel/quoted/main.hero'"
+        "      - run: echo run"
+    ]
+    got = programs_of(rows.join("\n"))
+    assert got.run == ["rebel/generators/package_index/main.hero", "examples/gallery/00-first.hero", "tests/harness/msan.hero", "rebel/quoted/main.hero"]
+    assert got.tested == ["rebel/tested/main.hero"]
+    assert tidied("rebel/generators/package_index/../../library/0.1.0/files/fs.hero") == "rebel/library/0.1.0/files/fs.hero"
+    assert tidied("a/./b//c.hero") == "a/b/c.hero"
+    assert tidied("../a/b/../c.hero") == "../a/c.hero"
+
+test "fixedbugs: a module a program ci.yml runs reaches is read, its tests where a step tests the program, and a module of Rebel no such program reaches is not"
+    sources: {str: str} @= {}
+    sources["rebel/generators/x/main.hero"] @ "function where() -> str\n    return \"docs/notes.md\"\n"
+    sources["rebel/library/0.1.0/files/y.hero"] @ "# reads \"CLAUDE.md\"\nfunction f() -> i64\n    return 1\n\ntest \"y\"\n    assert read_file(\"CLAUDE.md\").is_err()\n"
+    sources["rebel/library/0.1.0/files/z.hero"] @ "constant Z: str\n    \"CLAUDE.md\"\n"
+    run = verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: fixture_texts(),
+        code: fixture_code(),
+        not_walks: [],
+        ran: {"rebel/generators/x/main.hero": false, "rebel/library/0.1.0/files/y.hero": false}
+    )
+    assert run.refused.len() == 1
+    assert strings.contains(
+        s: run.refused[0],
+        substr: "rebel/generators/x/main.hero names `docs/notes.md`, which the text `docs/**` matches, and a program a step of .github/workflows/ci.yml runs by its path reaches it"
+    )
+    assert run.ran == 2
+    tested = verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: fixture_texts(),
+        code: fixture_code(),
+        not_walks: [],
+        ran: {"rebel/generators/x/main.hero": false, "rebel/library/0.1.0/files/y.hero": true}
+    )
+    assert tested.refused.len() == 2
+    assert strings.contains(s: tested.refused[1], substr: "rebel/library/0.1.0/files/y.hero names `CLAUDE.md`")
+
+# Until 2026-12-22 the harness's own programs a step of ci.yml runs by their
+# paths were left out with the dispatcher, and a module only they reach was
+# read by nothing: `thesis_prompt.hero`'s `docs/metrics/first-try.md` among
+# them.
+test "fixedbugs: a module of the harness only a harness program ci.yml runs reaches is read as that program's, and one a heavy suite reaches stays the suite's"
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use suite_corpus\n"
+    sources["tests/harness/suite_corpus.hero"] @ "use shared\n"
+    sources["tests/harness/shared.hero"] @ "function f() -> i64\n    return 1\n"
+    sources["tests/harness/thesis.hero"] @ "use shared\nuse prompt\n"
+    sources["tests/harness/prompt.hero"] @ "constant TEMPLATE: str\n    \"docs/notes.md\"\n"
+    v = verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: fixture_texts(),
+        code: fixture_code(),
+        not_walks: [],
+        ran: {
+            "tests/harness/thesis.hero": false
+            "tests/harness/shared.hero": false
+            "tests/harness/prompt.hero": false
+        }
+    )
+    assert v.refused.len() == 1
+    assert strings.contains(
+        s: v.refused[0],
+        substr: "tests/harness/prompt.hero names `docs/notes.md`, which the text `docs/**` matches, and a program a step of .github/workflows/ci.yml runs by its path reaches it"
+    )
+    assert v.ran == 2
+    assert v.heavy == 3

@@ -1490,8 +1490,11 @@ function scratch_of(id: i64) -> str
 function scratch_given_back()
     _ = remove_tree(scratch_of(pid())).is_err()
 
-# This process's id — the one number no other process running now shares,
-# which is what a scratch directory's name needs (main.hero).
+# This process's id: a number no other process running now in this pid
+# namespace shares, and no more. A container numbers its processes from one, and
+# an id a run held is given again once it ends, so a name a run must hold
+# alone is taken by `own_names.hero`, never computed from this (defect 3363;
+# until then this said the id was the one number no other process shared).
 function pid() -> i64
     return hero_os_pid()
 

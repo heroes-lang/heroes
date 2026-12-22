@@ -1,0 +1,426 @@
+# The signer's three acts (panel 274's R9 and R12): keys made, a head signed,
+# a key rotated. Each holds the keys' folder's lock for as long as it runs,
+# taken without waiting, so two signers never spend one LMS leaf and never
+# write one head; R2's one write a second to one object makes the head one
+# writer's, which this is.
+#
+# **Signing** reads the log (`log.read`, every file held to its records),
+# the records the index is owed (`owed.owed`, a logged version changed or
+# gone refusing the run before anything is signed), appends them, every
+# file on the storage **before any signature**, and then signs a head of the
+# log's size by every key that signs it (`keyring.signers`): unless the head
+# in place already has that size and a verified line of each of those keys,
+# which is *nothing new*, no leaf spent. A head is signed whenever its size
+# is not the records' count, so a run stopped between its records and its
+# head is finished by the next. The head in place is held first: its origin
+# the keyring's, its root the one the log's records give at its size, and
+# every line of a key of the keyring verified; a line of a key the keyring
+# does not hold is ignored, as a client ignores it (R6). The new head is
+# written whole beside its place and renamed (`fs.write_atomic_text`), every
+# line verified by its backend before it is written.
+#
+# **Rotating** makes a new key of one family and signs the **bridge head**
+# at the log's size by every key that signs that size, the old key of the
+# family among them, and the new one (R9); only then is the old key written
+# `until` that size and the new one current, so a run stopped before it
+# leaves the old ring whole and the new key unused.
+
+use <rebel>/errors
+use <rebel>/fs
+use <rebel>/io
+use <rebel>/numbers
+use <rebel>/strings
+
+use keyring
+use lms
+use log
+use mldsa
+use note
+use owed
+use tiles
+use tree
+
+# What a word did.
+record Done
+    # The log's size after it.
+    size: i64
+    # How many records it appended.
+    added: i64
+    # How many lines the head it signed carries; 0 where it signed none.
+    lines: i64
+
+# The head in place, held: its size, -1 where there is none, and the keys
+# of the keyring whose lines on it verify.
+record Kept
+    size: i64
+    by: [keyring.Key]
+
+# The lock of the keys' folder `vault`, taken without waiting.
+#
+# - `vault`: the keys' folder, which must be there.
+#
+# Fails `busy` where another signer holds it.
+function locked(vault: str) -> io.Stream?
+    place = f"{vault}/{keyring.LOCK}"
+
+    s @= match fs.open_with(place, access: .read_write, permission: 0o600)
+        .ok there => there
+        .err _    => fs.open_with(place, access: .create_new, permission: 0o600)?
+
+    held = match fs.try_lock(s, exclusive: true)
+        .ok answer => answer
+        .err e =>
+            errors.ignore(io.close(@s))
+            return fail(code: e.code, msg: f"{place}: {e.msg}")
+
+    if !held
+        errors.ignore(io.close(@s))
+        return fail(code: "busy", msg: f"another signer holds {place}")
+    return ok(s)
+
+# Whether `origin` may name a log and its keys: printable ASCII, no space and
+# no `+`, which signed-note's key names exclude.
+#
+# - `origin`: the text asked.
+function origin_shape(origin: str) -> bool
+    if origin.len() == 0
+        return false
+
+    for i in range(from: 0, to: origin.len())
+        if origin[i] <= ' ' || origin[i] > '~' || origin[i] == '+'
+            return false
+
+    return true
+
+# The first two keys made in the keys' folder `vault`: an LMS key of
+# `height` and an ML-DSA-87 key kept by `backend`, both current.
+#
+# - `vault`: the keys' folder, made here where it is not there.
+# - `origin`: the log's origin, every key's name.
+# - `height`: the LMS key's height.
+# - `backend`: what keeps the ML-DSA-87 key, `software` or `enclave`.
+#
+# Fails `exists` where the folder holds a keyring, `invalid` for an origin,
+# a height or a backend, and as making a key fails.
+function keys_made(vault: str, origin: str, height: i64, backend: str) -> keyring.Keyring?
+    if !origin_shape(origin)
+        return fail(code: "invalid", msg: f"`{origin}` is no origin: printable ASCII, no space and no `+`")
+    _ = lms.parameters_of(height)?
+    _ = mldsa.door_of(backend)?
+    fs.make_dir_all(vault)?
+    fs.set_permission(vault, permission: 0o700)?
+    s @= locked(vault)?
+
+    if fs.exists(f"{vault}/{keyring.RING}")?
+        errors.ignore(io.close(@s))
+        return fail(code: "exists", msg: f"{vault} holds a keyring already, and the first keys are made once")
+    l = keyring.Key(family: .lms, n: 1, backend: "software", until: -1)
+    m = keyring.Key(family: .ml_dsa_87, n: 1, backend: backend, until: -1)
+    ring = keyring.Keyring(origin: origin, keys: [l, m])
+    made = made_both(vault, ring: ring, height: height)
+    errors.ignore(io.close(@s))
+    made?
+    return ok(ring)
+
+# Both first keys made and the keyring written.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring, its two keys.
+# - `height`: the LMS key's height.
+function made_both(vault: str, ring: keyring.Keyring, height: i64) -> ()?
+    _ = lms.made(keyring.folder_of(vault, k: ring.keys[0]), height: height)?
+    _ = mldsa.made(folder: keyring.folder_of(vault, k: ring.keys[1]), backend: ring.keys[1].backend)?
+    keyring.written(vault, ring: ring)?
+    return ok()
+
+# The head in `folder` held to the log whose leaves are `leaves`.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+# - `folder`: the log's folder.
+# - `leaves`: the log's leaves.
+#
+# Fails `invalid` where the head is not as the signer writes it, names
+# another origin, more records than the log holds, or carries a line of a
+# key of the keyring that does not verify, and `differs` where its root is
+# not the one the log's records give at its size.
+function kept_head(vault: str, ring: keyring.Keyring, folder: str, leaves: [[u8]]) -> Kept?
+    at = f"{folder}/{tiles.CHECKPOINT}"
+
+    if !fs.exists(at)?
+        return ok(Kept(size: -1, by: []))
+    n = note.parse(read_file(at)?)?
+    c = note.checkpoint_of(n.text)?
+
+    if c.origin != ring.origin || c.size > leaves.len()
+        return fail(
+            code: "invalid",
+            msg: f"{at} names the log `{c.origin}` at {c.size} records, and this log is `{ring.origin}` at {leaves.len()}"
+        )
+
+    if c.root != tree.range_root(leaves, from: 0, to: c.size)
+        return fail(code: "differs", msg: f"{at} signed a root the log's first {c.size} records no longer give")
+    by: [keyring.Key] @= []
+
+    for line in n.lines
+        match keyring.key_of_line(vault, ring: ring, line: line)
+            .ok k =>
+                if !keyring.verifies(vault: vault, k: k, line: line, text: n.text)?
+                    return fail(
+                        code: "invalid",
+                        msg: f"{at} carries a {keyring.family_word(k.family)} line of key {k.n} that does not verify"
+                    )
+                by @ by.push(k)
+            .err _ => _ = 0
+
+    return ok(Kept(size: c.size, by: by))
+
+# Whether every key of `wanted` is among `by`.
+#
+# - `wanted`: the keys asked.
+# - `by`: the keys found.
+function covered(wanted: [keyring.Key], by: [keyring.Key]) -> bool
+    for w in wanted
+        found @= false
+
+        for b in by
+            if b == w
+                found @ true
+
+        if !found
+            return false
+
+    return true
+
+# A head of the log's `size`, its root `root`, signed by `signers` and
+# written into `folder`.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+# - `folder`: the log's folder.
+# - `size`: the log's size.
+# - `root`: its root.
+# - `signers`: the keys that sign it.
+function head_written(vault: str, ring: keyring.Keyring, folder: str, size: i64, root: [u8], signers: [keyring.Key]) -> i64?
+    text = note.checkpoint_text(note.Checkpoint(origin: ring.origin, size: size, root: root))
+    lines: [note.Line] @= []
+
+    for k in signers
+        lines @ lines.push(keyring.line_of(vault: vault, ring: ring, k: k, text: text, size: size)?)
+
+    fs.write_atomic_text(path: f"{folder}/{tiles.CHECKPOINT}", text: note.note_text(text, lines: lines))?
+    return ok(lines.len())
+
+# The records the index at `index` is owed appended to the log in `folder`,
+# then a head of its size signed by the keys of `vault`, unless the head in
+# place is that one already.
+#
+# - `index`: the index's folder.
+# - `folder`: the log's folder.
+# - `vault`: the keys' folder.
+#
+# Fails as `log.read`, `owed.owed`, `log.appended`, `kept_head` and signing
+# fail; what was appended before a failure stays, and the next run signs it.
+function signed(index: str, folder: str, vault: str) -> Done?
+    s @= locked(vault)?
+    done = signed_locked(index: index, folder: folder, vault: vault)
+    errors.ignore(io.close(@s))
+    return done
+
+# `signed`, the lock held.
+#
+# - `index`: the index's folder.
+# - `folder`: the log's folder.
+# - `vault`: the keys' folder.
+function signed_locked(index: str, folder: str, vault: str) -> Done?
+    ring = keyring.read(vault)?
+    store = log.read(folder)?
+    added = owed.owed(index: index, entries: log.entries_read(store))?
+    grown = log.appended(store, added: added)?
+    size = grown.entries.len()
+    wanted = keyring.signers(ring, size: size)?
+    kept = kept_head(vault: vault, ring: ring, folder: folder, leaves: grown.leaves)?
+
+    if kept.size == size && covered(wanted: wanted, by: kept.by)
+        return ok(Done(size: size, added: added.len(), lines: 0))
+    count = head_written(vault: vault, ring: ring, folder: folder, size: size, root: tree.range_root(grown.leaves, from: 0, to: size), signers: wanted)?
+    return ok(Done(size: size, added: added.len(), lines: count))
+
+# A new key of `family` made in `vault`, the bridge head signed at the log's
+# size by every key that signs it and the new one, then the old key written
+# `until` that size and the new one current.
+#
+# - `vault`: the keys' folder.
+# - `folder`: the log's folder.
+# - `family`: the family whose key is replaced.
+# - `choice`: the new LMS key's height, or what keeps the new ML-DSA-87 key.
+#
+# Fails `invalid` for a choice, and as signing fails.
+function rotated(vault: str, folder: str, family: note.Family, choice: str) -> Done?
+    s @= locked(vault)?
+    done = rotated_locked(vault: vault, folder: folder, family: family, choice: choice)
+    errors.ignore(io.close(@s))
+    return done
+
+# `rotated`, the lock held.
+#
+# - `vault`: the keys' folder.
+# - `folder`: the log's folder.
+# - `family`: the family whose key is replaced.
+# - `choice`: the new LMS key's height, or what keeps the new ML-DSA-87 key.
+function rotated_locked(vault: str, folder: str, family: note.Family, choice: str) -> Done?
+    ring = keyring.read(vault)?
+    store = log.read(folder)?
+    size = store.entries.len()
+    _ = kept_head(vault: vault, ring: ring, folder: folder, leaves: store.leaves)?
+    old = keyring.current_of(ring, family: family)?
+    n @= 1
+
+    for k in ring.keys
+        if k.family == family && k.n >= n
+            n @ k.n + 1
+
+    while fs.exists(keyring.folder_of(vault, k: keyring.Key(family: family, n: n, backend: "", until: -1)))?
+        n @ n + 1
+
+    backend = if family == .lms
+        "software"
+    else
+        choice
+    new = keyring.Key(family: family, n: n, backend: backend, until: -1)
+
+    match family
+        .lms =>
+            height = numbers.parse_int(choice).default(0)
+            _ = lms.made(keyring.folder_of(vault, k: new), height: height)?
+        .ml_dsa_87 => _ = mldsa.made(folder: keyring.folder_of(vault, k: new), backend: choice)?
+
+    signers: [keyring.Key] @= keyring.signers(ring, size: size)?
+    signers @ signers.push(new)
+    count = head_written(vault: vault, ring: ring, folder: folder, size: size, root: tree.range_root(store.leaves, from: 0, to: size), signers: signers)?
+    renewed: [keyring.Key] @= []
+
+    for k in ring.keys
+        if k == old
+            renewed @ renewed.push(keyring.Key(family: k.family, n: k.n, backend: k.backend, until: size))
+        else
+            renewed @ renewed.push(k)
+
+    renewed @ renewed.push(new)
+    keyring.written(vault, ring: keyring.Keyring(origin: ring.origin, keys: renewed))?
+    return ok(Done(size: size, added: 0, lines: count))
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-signing"
+
+# A sum of R2's shape whose digits are all `digit`.
+function sum_made(digit: str) -> str
+    return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
+
+# `name`'s `versions` in the test's index, each `<version> <sum>`.
+function published_made(name: str, text: str)
+    fs.make_dir_all(f"{SCRATCH}/index/{name}").must()
+    write_file(path: f"{SCRATCH}/index/{name}/versions", text: text).must()
+
+# The head in the test's log, read.
+function head_read() -> note.Note
+    return note.parse(read_file(f"{SCRATCH}/index/_log/checkpoint").must()).must()
+
+test "signed: keys made, a head signed, nothing new spends no leaf, a version published is appended and signed, every line verifying"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    assert keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").is_err()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n")
+    first = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    assert first.size == 3 && first.added == 3 && first.lines == 2
+    lms_folder = keyring.folder_of(vault, k: ring.keys[0])
+    assert lms.spent(lms_folder).must() == 1
+    again = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    assert again.size == 3 && again.lines == 0 && lms.spent(lms_folder).must() == 1
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n2.1.0 {sum_made("c")}\n")
+    third = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    assert third.size == 4 && third.added == 1 && third.lines == 2 && lms.spent(lms_folder).must() == 2
+    head = head_read()
+    c = note.checkpoint_of(head.text).must()
+    assert c.size == 4 && c.origin == "example.org/heroes-index-test"
+
+    for line in head.lines
+        k = keyring.key_of_line(vault, ring: ring, line: line).must()
+        assert keyring.verifies(vault: vault, k: k, line: line, text: head.text).must()
+
+    fs.remove_all(SCRATCH).must()
+
+test "rotated: the bridge head is signed by the old key, the new one and the other family's, and nothing after it by the old"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    bridge = rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5").must()
+    assert bridge.size == 2 && bridge.lines == 3 && head_read().lines.len() == 3
+    after_ring = keyring.read(vault).must()
+    old = after_ring.keys[0]
+    assert old.until == 2 && keyring.current_of(after_ring, family: .lms).must().n == 2
+    assert strings.has_prefix(
+        s: read_file(f"{vault}/verifiers").must(),
+        prefix: "until 2 example.org/heroes-index-test+"
+    )
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
+    next = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    assert next.size == 3 && next.lines == 2
+    old_id = note.key_id(ring.origin, family: .lms, public: keyring.public_of(vault, k: old).must())
+
+    for line in head_read().lines
+        assert line.id != old_id
+
+    match keyring.line_of(vault: vault, ring: after_ring, k: old, text: head_read().text, size: 3)
+        .ok _  => assert false
+        .err e => assert e.code == "retired"
+
+    fs.remove_all(SCRATCH).must()
+
+test "signed: a logged version changed in the index refuses before anything is signed, and so does a head whose root the records no longer give"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    lms_folder = keyring.folder_of(vault, k: ring.keys[0])
+    published_made(name: "kit", text: f"1.0.0 {sum_made("d")}\n")
+    assert signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).is_err()
+    assert lms.spent(lms_folder).must() == 1
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    head = read_file(f"{SCRATCH}/index/_log/checkpoint").must()
+    other = note.checkpoint_text(note.Checkpoint(origin: ring.origin, size: 2, root: tree.pair([])))
+    write_file(
+        path: f"{SCRATCH}/index/_log/checkpoint",
+        text: strings.replace_all(s: head, old: note.parse(head).must().text, new: other)
+    ).must()
+    assert signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).is_err()
+    assert lms.spent(lms_folder).must() == 1
+    fs.remove_all(SCRATCH).must()
+
+test "rotated: ML-DSA-87's key rotated the same way, the bridge signed by both of its keys and the LMS key, the next head by the new one alone"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    bridge = rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .ml_dsa_87, choice: "software").must()
+    assert bridge.size == 2 && bridge.lines == 3
+    after_ring = keyring.read(vault).must()
+    assert after_ring.keys[1].until == 2 && keyring.current_of(after_ring, family: .ml_dsa_87).must().n == 2
+    assert rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .ml_dsa_87, choice: "hardware").is_err()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
+    next = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    assert next.size == 3 && next.lines == 2
+    old_id = note.key_id(ring.origin, family: .ml_dsa_87, public: keyring.public_of(vault, k: ring.keys[1]).must())
+
+    for line in head_read().lines
+        assert line.id != old_id
+
+    fs.remove_all(SCRATCH).must()

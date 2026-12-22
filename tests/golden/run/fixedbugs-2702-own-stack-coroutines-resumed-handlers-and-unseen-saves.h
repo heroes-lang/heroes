@@ -1,6 +1,6 @@
 /* Panel 255, third reading, the critic: shapes beside the two seats' round-two
  * shapes, written to decide the rows where their C4s differ. Portable: Darwin
- * (`_XOPEN_SOURCE`) and glibc (`_GNU_SOURCE`). Every function returns what the
+ * (`_XOPEN_SOURCE`), glibc and musl (`_GNU_SOURCE`). Every function returns what the
  * callback returned, or a negative number where C itself failed. Each MUST is
  * stated on its shape. */
 #ifndef CR_255_H
@@ -117,7 +117,10 @@ __attribute__((noinline)) static int64_t gr_run(int32_t variant, int32_t onstack
 
 /* CV: A-PRIME SPLIT INTO ITS TWO DIFFERENCES FROM THE ENGINEER'S apu_*. The
  * handler saves its own context (seen: getcontext; unseen: the C library's
- * getcontext reached by dlvsym on glibc, by dlsym(RTLD_NEXT) on Darwin), then
+ * getcontext reached by dlvsym where the C library is glibc, by
+ * dlsym(RTLD_NEXT) where it keeps no symbol versions and declares no dlvsym,
+ * Darwin's and musl's, chosen by `__GLIBC__`, the macro glibc's `features.h`
+ * defines: defect 3354, musl's clang refused the dlvsym), then
  * setcontext()s into a coroutine whose uc_link is that context; how 1 the
  * coroutine calls the program, how 2 it returns through uc_link and the
  * handler calls it. The coroutine's stack: 0 an array in the runner's live
@@ -144,12 +147,12 @@ static void cv_handler(int sig) {
 __attribute__((noinline)) static int64_t cv_run(int32_t how, int32_t onstack, int32_t stack, int32_t unseen, cr_cb cb) {
     _Alignas(16) char local[(size_t)1 << 16];
     if (unseen) {
-#if defined(__APPLE__)
-        cv_get = (cv_get_fn)dlsym(RTLD_NEXT, "getcontext");
-#elif defined(__aarch64__)
+#if defined(__GLIBC__) && defined(__aarch64__)
         cv_get = (cv_get_fn)dlvsym(RTLD_NEXT, "getcontext", "GLIBC_2.17");
-#else
+#elif defined(__GLIBC__)
         cv_get = (cv_get_fn)dlvsym(RTLD_NEXT, "getcontext", "GLIBC_2.2.5");
+#else
+        cv_get = (cv_get_fn)dlsym(RTLD_NEXT, "getcontext");
 #endif
     } else {
         cv_get = getcontext;
@@ -205,12 +208,12 @@ static void ax_handler(int sig) {
 __attribute__((noinline)) static int64_t ax_run(int32_t onstack, int32_t stack, int32_t unseen, cr_cb cb) {
     _Alignas(16) char local[(size_t)1 << 16];
     if (unseen) {
-#if defined(__APPLE__)
-        cv_get = (cv_get_fn)dlsym(RTLD_NEXT, "getcontext");
-#elif defined(__aarch64__)
+#if defined(__GLIBC__) && defined(__aarch64__)
         cv_get = (cv_get_fn)dlvsym(RTLD_NEXT, "getcontext", "GLIBC_2.17");
-#else
+#elif defined(__GLIBC__)
         cv_get = (cv_get_fn)dlvsym(RTLD_NEXT, "getcontext", "GLIBC_2.2.5");
+#else
+        cv_get = (cv_get_fn)dlsym(RTLD_NEXT, "getcontext");
 #endif
     } else {
         cv_get = getcontext;

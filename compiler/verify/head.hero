@@ -1,0 +1,272 @@
+# The index's signed head, verified (panel 274's R6; design.md §1.11,
+# §1.12): a checkpoint in a signed note (`verify/note.hero`) whose text both
+# of the index's keys sign, one LMS SHA-256/192 key (`verify/lms.hero`) and
+# one ML-DSA-87 key (`verify/mldsa.hero`), each over the same text and
+# independently, so either is checked without the other and the order of
+# the lines is nothing.
+#
+# The rules, signed-note's where it leaves no choice and tightened where it
+# leaves one:
+#
+# - a line whose key name and key ID match no key held is ignored
+#   (signed-note's *MUST ignore*), so a witness's cosignature may stand
+#   beside the two;
+# - a line of a key held that does not verify refuses the head
+#   (signed-note's *SHOULD*, made a refusal);
+# - a head with no verified line of either family is refused, whatever else
+#   it carries: both are required (R9's *both families required*);
+# - the origin is the index's, compared whole.
+#
+# **The type identifiers, chosen byte for byte** (R6): neither algorithm
+# has a type byte in signed-note, so each is `0xff`, the byte signed-note
+# keeps for a type it assigns none, then the ASCII of `lms-sha256-192` or
+# `ml-dsa-87`; a key's ID is `SHA-256(name || 0x0A || 0xff || identifier ||
+# public key)[:4]`, signed-note's recommendation, and the fixture pins the
+# bytes. An LMS line carries RFC 8554's LMS signature, never HSS's
+# (`verify/lms.hero`), and an ML-DSA-87 line FIPS 204's signature over the
+# text with an **empty context string**: the context is an open question of
+# the sitting (empty, or one naming the index's heads), and this is the
+# answer that needs nothing of the signer; a signature made with a context
+# is refused, and a test says so, so the choice moves only on purpose.
+#
+# What stays for the next brief: the keys compiled in and a key retired by a
+# release (R9), the head the client keeps (R8), and the size a proof is
+# checked at taken from here (R5).
+
+use verify/hashes
+use verify/lms
+use verify/mldsa
+use verify/note
+use verify/tree
+use verify/vectors
+
+# The identifier a key ID hashes after signed-note's `0xff`, for each family.
+constant LMS_TYPE: str
+    "lms-sha256-192"
+
+constant ML_DSA_TYPE: str
+    "ml-dsa-87"
+
+variant Family
+    lms
+    ml_dsa_87
+
+# A key the client holds: the name its lines carry, its family, its public
+# key's bytes.
+record Key
+    name: str
+    family: Family
+    public: [u8]
+
+# A head verified: the log's origin, its size and its root.
+record Head
+    origin: str
+    size: i64
+    root: [u8]
+
+# The head `written` is, verified, or a failure whose code says why:
+# `note` and `checkpoint` for text not read strictly, `wrong_origin`,
+# `bad_signature` for a known key's line that does not verify, and
+# `missing_signature` where a family has no verified line.
+#
+# - `written`: the head as served.
+# - `origin`: the index's origin, compared whole.
+# - `held`: the keys the client holds, at least one of each family.
+function verify(written: str, origin: str, held: [Key]) -> Head?
+    parsed = note.parse(written)?
+    body = note.body_of(parsed.text)?
+
+    if body.origin != origin
+        return fail(
+            code: "wrong_origin",
+            msg: "the head is the log `" + body.origin + "`'s, where this index's is `" + origin + "`"
+        )
+    message = bytes_of(parsed.text)
+    ids: [[u8]] @= []
+
+    for key in held
+        ids @ ids.push(key_id(key))
+
+    lms_seen: bool @= false
+    ml_dsa_seen: bool @= false
+
+    for line in parsed.lines
+        for at in range(from: 0, to: held.len())
+            key = held[at]
+
+            if key.name == line.name && ids[at] == line.id
+                good = match key.family
+                    .lms => lms.verify(key: key.public, message: message, signature: line.signature)
+                    .ml_dsa_87 => mldsa.verify(
+                        key: key.public,
+                        message: message,
+                        signature: line.signature,
+                        context: []
+                    )
+
+                if !good
+                    return fail(
+                        code: "bad_signature",
+                        msg: "the head's " + family_said(key.family) + " signature by `" + key.name + "` does not verify"
+                    )
+
+                match key.family
+                    .lms       => lms_seen @ true
+                    .ml_dsa_87 => ml_dsa_seen @ true
+
+    if !lms_seen
+        return fail(code: "missing_signature", msg: missing(.lms))
+
+    if !ml_dsa_seen
+        return fail(code: "missing_signature", msg: missing(.ml_dsa_87))
+    return ok(Head(origin: body.origin, size: body.size, root: body.root))
+
+# A key's ID, signed-note's recommendation: the first four bytes of the
+# SHA-256 of the key's name, a newline, `0xff`, its family's identifier and
+# its public key.
+function key_id(key: Key) -> [u8]
+    kind = match key.family
+        .lms       => LMS_TYPE
+        .ml_dsa_87 => ML_DSA_TYPE
+
+    input: [u8] @= bytes_of(key.name)
+    input @ input.push(10).push(255)
+
+    for b in bytes_of(kind)
+        input @ input.push(b)
+
+    for b in key.public
+        input @ input.push(b)
+
+    return hashes.sha256(input).slice(from: 0, to: 4)
+
+function missing(family: Family) -> str
+    return "the head carries no " + family_said(family) + " signature by a key this client holds, and both are required"
+
+function family_said(family: Family) -> str
+    return match family
+        .lms       => "LMS SHA-256/192"
+        .ml_dsa_87 => "ML-DSA-87"
+
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for i in range(from: 0, to: text.len())
+        out @ out.push(text[i])
+
+    return out
+
+# The fixture's rows, read by the tests: `signed-heads.txt`, its header
+# saying how each head was made.
+function rows() -> [[str]]
+    return vectors.rows("signed-heads.txt")
+
+# The keys the fixture holds, by their label.
+function key_of(label: str) -> Key
+    for row in rows()
+        if row[0] == "key" && row[1] == label
+            family: Family @= .ml_dsa_87
+
+            if row[2] == "lms"
+                family @ .lms
+            return Key(name: origin_of(), family: family, public: vectors.bytes(row[4]))
+
+    assert false
+    return Key(name: "", family: .lms, public: [])
+
+function origin_of() -> str
+    for row in rows()
+        if row[0] == "origin"
+            return row[1]
+
+    assert false
+    return ""
+
+# What a verification answered: `accepted`, or its refusal's code.
+function code_of(got: Head?) -> str
+    return match got
+        .ok _  => "accepted"
+        .err e => e.code
+
+# The fixture's heads, its verdicts and its keys are the reference's
+# (`signed-heads.txt`'s header): an LMS key of height 5 under W8 signed by
+# the build log's own signer, and an ML-DSA-87 key OpenSSL 4.1.1 made from
+# a seed, every signature of it verified by OpenSSL before it was written.
+
+test "every head of the fixture is judged as the reference judged it (panel 274's R6)"
+    ring = [key_of("lms-a"), key_of("ml-dsa")]
+    judged: i64 @= 0
+
+    for row in rows()
+        if row[0] == "head"
+            written = vectors.bytes(row[3]).validated_bytes().must()
+            got = code_of(verify(written: written, origin: origin_of(), held: ring))
+            assert got == row[2]
+            judged @ judged + 1
+
+    assert judged == 39
+
+test "a head verified states its checkpoint's size and root, and a proof against them verifies (panel 274's R5 and R6)"
+    ring = [key_of("lms-a"), key_of("ml-dsa")]
+    found: Head? @= fail(code: "unread", msg: "no head named good")
+    root: [u8] @= []
+    proven: bool @= false
+
+    for row in rows()
+        if row[0] == "head" && row[1] == "good"
+            found @ verify(written: vectors.bytes(row[3]).validated_bytes().must(), origin: origin_of(), held: ring)
+
+    got = found.must()
+
+    for row in rows()
+        if row[0] == "root"
+            root @ vectors.bytes(row[2])
+
+    for row in rows()
+        if row[0] == "inclusion"
+            path: [[u8]] @= []
+
+            for node in vectors.split(row[3], at: ',')
+                path @ path.push(vectors.bytes(node))
+
+            leaf = tree.leaf_hash(vectors.bytes(row[2]))
+            index = vectors.number(row[1])
+            proven @ tree.verify_inclusion(index: index, size: got.size, leaf: leaf, path: path, root: got.root)
+            assert !tree.verify_inclusion(index: index + 1, size: got.size, leaf: leaf, path: path, root: got.root)
+
+    assert got.size == 9 && got.root == root && got.origin == origin_of() && proven
+
+test "a key ID is SHA-256 over the name, a newline, 0xff, the identifier and the key, its first four bytes (panel 274's R6)"
+    for label in ["lms-a", "lms-b", "ml-dsa"]
+        key = key_of(label)
+
+        for row in rows()
+            if row[0] == "key" && row[1] == label
+                assert vectors.hex(key_id(key)) == row[3]
+
+        kind = match key.family
+            .lms       => "lms-sha256-192"
+            .ml_dsa_87 => "ml-dsa-87"
+
+        input: [u8] @= bytes_of(key.name)
+        input @ input.push(10).push(255)
+
+        for b in bytes_of(kind)
+            input @ input.push(b)
+
+        for b in key.public
+            input @ input.push(b)
+
+        assert key_id(key) == hashes.sha256(input).slice(from: 0, to: 4)
+
+    assert vectors.hex(bytes_of(LMS_TYPE)) == "6c6d732d7368613235362d313932"
+    assert vectors.hex(bytes_of(ML_DSA_TYPE)) == "6d6c2d6473612d3837"
+
+test "a head is refused while a family's key is missing from those held (panel 274's R6)"
+    for row in rows()
+        if row[0] == "head" && row[1] == "good"
+            written = vectors.bytes(row[3]).validated_bytes().must()
+            assert code_of(verify(written: written, origin: origin_of(), held: [key_of("ml-dsa")])) == "missing_signature"
+            assert code_of(verify(written: written, origin: origin_of(), held: [key_of("lms-a")])) == "missing_signature"
+            assert code_of(verify(written: written, origin: origin_of(), held: [])) == "missing_signature"
+            assert code_of(verify(written: written, origin: origin_of() + "/", held: [key_of("lms-a"), key_of("ml-dsa")])) == "wrong_origin"

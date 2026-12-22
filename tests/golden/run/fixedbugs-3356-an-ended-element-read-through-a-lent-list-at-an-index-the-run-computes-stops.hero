@@ -1,0 +1,47 @@
+# Fixed 2026-12-21, defect 3356, a shape beside it (panel 275's ffi-pragmatist
+# and critic, `list_inplace_stale_pool`): the element is ended where the list
+# is the program's own, with no `if` around it, and read again by a function
+# the list is lent to, at an index only the run knows, so no copy of the
+# handle is written anywhere and nothing the checker reads names the element.
+# Symptom: `check` 0, and the second line printed `served: 153` at exit 0, the
+# new counter's 100 read through the ended element.
+# Cause: the ending call wrote the dead value into a name, a field and an
+# element of a fixed array, never into an element of a `[T]`, on the reading
+# that copy-on-write put it out of reach (`compiler/emit/handle_place.hero`);
+# the dead set alone was left, and C handing the address out again clears it.
+# Fix: the element is a place, reached after one unshare per array on its way,
+# outermost first, and only once the life ended; each bound is tested first.
+# MUST RUN its first line, `served: 60`, and STOP in `served`, in the poison's
+# words, before C runs.
+
+extern "fixedbugs-3356-counter-pool.h"
+    record Counter tag counter
+    function counter_open(start: i64) -> Counter acquires counter_close
+    function counter_close(c: Counter consumes)
+    function counter_next(c: Counter) -> i64
+
+function served(counters: [Counter] lent, open: [bool]) -> i64
+    total: i64 @= 0
+
+    for i in range(from: 0, to: counters.len())
+        if open[i]
+            total @ total + counter_next(c: counters[i])
+
+    return total
+
+function main()
+    counters: [Counter] @= []
+    open: [bool] @= []
+
+    for i in range(from: 0, to: 4)
+        counters @ counters.push(counter_open(start: i * 10))
+        open @ open.push(true)
+
+    print("served: ", served(counters, open: open))
+    counter_close(c: counters[1])
+    fresh = counter_open(start: 100)
+    print("served: ", served(counters, open: open))
+    counter_close(c: counters[0])
+    counter_close(c: counters[2])
+    counter_close(c: counters[3])
+    counter_close(c: fresh)

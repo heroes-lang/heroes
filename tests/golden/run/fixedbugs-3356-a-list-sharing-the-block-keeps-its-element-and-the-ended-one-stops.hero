@@ -1,0 +1,31 @@
+# Fixed 2026-12-21, defect 3356, what the repair does to copy-on-write: `kept`
+# shares `counters`' block when `counters[0]` is ended, so the poison gives
+# `counters` a block of its own and writes the dead value there alone. `kept`
+# is a copy made before the end, the dead set's (spec § 13): its element still
+# holds the old address, which `==` compares without stopping, and the ended
+# element stops it.
+# Symptom, before the repair: `false` twice at exit 0.
+# Cause: the ending call wrote the dead value into a name, a field and an
+# element of a fixed array, never into an element of a `[T]`, on the reading
+# that copy-on-write put it out of reach (`compiler/emit/handle_place.hero`);
+# the dead set alone was left, and C handing the address out again clears it.
+# Fix: the element is a place, reached after one unshare per array on its way,
+# outermost first, and only once the life ended; each bound is tested first.
+# MUST RUN its first line, `false`, and STOP at the second `==`.
+
+extern "fixedbugs-3356-counter-pool.h"
+    record Counter tag counter
+    function counter_open(start: i64) -> Counter acquires counter_close
+    function counter_close(c: Counter consumes)
+    function counter_next(c: Counter) -> i64
+
+function main()
+    counters = [counter_open(start: 10), counter_open(start: 20)]
+    kept = counters
+
+    if args().len() == 0
+        counter_close(c: counters[0])
+
+    print(kept[0] == nullptr)
+    print(counters[0] == nullptr)
+    counter_close(c: counters[1])

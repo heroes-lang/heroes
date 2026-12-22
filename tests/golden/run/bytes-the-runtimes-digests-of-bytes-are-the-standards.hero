@@ -1,0 +1,118 @@
+# Panel 274's R7, 2026-12-22: the index's verifiers hash bytes through
+# doors of the runtime (`runtime/parts/digests.c`, declared in
+# `hero_compiler.h`), SHAKE128 and SHAKE256 (FIPS 202 § 6.2) squeezed to any
+# length, made by the runtime's one Keccak (`parts/sha3.c`), the one
+# SHA3-384 already used, and SHA-256 (FIPS 180-4), made by its one SHA-256
+# (`parts/sha256.c`). And R5's pair, 2026-12-22: SHA-384 then SHA3-384 of
+# the same bytes, 96 bytes, the hash of the index's log (`parts/sha384.c`
+# and `parts/sha3.c`). Each line names its input and its output length and
+# gives the output in lower-case hexadecimal, `-` for none.
+#
+# WHAT HOLDS THEM. Every expected line was computed apart by Python's
+# `hashlib.shake_128`, `hashlib.shake_256`, `hashlib.sha256`,
+# `hashlib.sha384` and `hashlib.sha3_384` over the same bytes (2026-12-22),
+# and the standards' own examples are among them: the
+# empty message and the 1600-bit message of 0xa3 (NIST's SHA-3 examples),
+# and `abc` and the 448-bit message of two blocks (FIPS 180-4's). The
+# lengths beside each rate are written out, SHAKE256's 136 bytes a block and
+# SHAKE128's 168, for the input absorbed and for the output squeezed, which
+# crosses a block at those lengths too, beside SHA-256's 64-byte block,
+# where its padding takes a second one from 56, and beside SHA3-384's
+# 104-byte rate and SHA-384's 128-byte block, whose padding takes a second
+# one from 112; an input is the bytes `(7 i + 3) mod 256` for `i` from 0.
+
+extern "hero_compiler.h"
+    function hero_bytes_shake128(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+    function hero_bytes_shake256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+    function hero_bytes_sha256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by 32 lent)
+    function hero_bytes_sha384_sha3_384(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by 96 lent)
+
+function count(n: i64) -> u64
+    return n.to_u64().must()
+
+function shake(width: i64, data: [u8], n: i64) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+
+    if width == 128
+        hero_bytes_shake128(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    else
+        hero_bytes_shake256(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    return out
+
+function hex(xs: [u8]) -> str
+    if xs.len() == 0
+        return "-"
+    digits = "0123456789abcdef"
+    out: str @= ""
+
+    for b in xs
+        n = b.to_i64().must()
+        out @ out + digits.slice(from: n / 16, to: n / 16 + 1) + digits.slice(from: n % 16, to: n % 16 + 1)
+
+    return out
+
+# The bytes `(7 i + 3) mod 256` for `i` from 0 to `n` - 1.
+function counted(n: i64) -> [u8]
+    out: [u8] @= []
+
+    for i in range(from: 0, to: n)
+        out @ out.push(((7 * i + 3) % 256).to_u8().must())
+
+    return out
+
+function said(name: str, data: [u8], n: i64)
+    for width in [128, 256]
+        print("shake", width, " ", name, " ", n, " ", hex(shake(width: width, data: data, n: n)))
+
+function sha256(data: [u8]) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+    hero_bytes_sha256(data: @held, size: count(held.len()), out: @out)
+    return out
+
+function said256(name: str, data: [u8])
+    print("sha256 ", name, " ", hex(sha256(data)))
+
+function pair(data: [u8]) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+    hero_bytes_sha384_sha3_384(data: @held, size: count(held.len()), out: @out)
+    return out
+
+function said_pair(name: str, data: [u8])
+    print("pair ", name, " ", hex(pair(data)))
+
+function main()
+    said(name: "empty", data: [], n: 32)
+    said(name: "empty", data: [], n: 64)
+    a3: [u8] @= []
+
+    for _ in range(from: 0, to: 200)
+        a3 @ a3.push(163)
+
+    said(name: "a3x200", data: a3, n: 32)
+
+    for n in [1, 135, 136, 137, 167, 168, 169, 272, 336, 1000]
+        said(name: "counted-" + n.to_str(), data: counted(n), n: 32)
+
+    for n in [0, 1, 135, 136, 137, 167, 168, 169, 337]
+        said(name: "abc", data: [97, 98, 99], n: n)
+
+    said256(name: "empty", data: [])
+    said256(name: "abc", data: [97, 98, 99])
+    two: [u8] @= []
+
+    for c in "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq".chars()
+        two @ two.push(c[0])
+
+    said256(name: "fips-180-4-448-bits", data: two)
+
+    for n in [1, 55, 56, 63, 64, 65, 119, 120, 128, 1000]
+        said256(name: "counted-" + n.to_str(), data: counted(n))
+
+    said_pair(name: "empty", data: [])
+    said_pair(name: "abc", data: [97, 98, 99])
+
+    for n in [1, 103, 104, 105, 111, 112, 113, 127, 128, 129, 208, 1000]
+        said_pair(name: "counted-" + n.to_str(), data: counted(n))

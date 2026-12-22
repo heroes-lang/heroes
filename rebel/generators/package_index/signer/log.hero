@@ -1,0 +1,398 @@
+# The log as it stands in its folder (feature 3223, panel 274's R5): every
+# record written, read back from its entry bundles and held to every file
+# beside them, and the records a new run appends, written before anything
+# is signed (R12: *leaves made durable before any signature*).
+#
+# **How many records the log holds is read from its entry bundles alone**:
+# the full bundles from the first with none missing, and the widest partial
+# bundle after them, a partial one being written for each size the log was
+# brought to and never removed. So a run stopped after its records were
+# written and before its head was signed leaves a log the next run reads at
+# its true size, and signs (`main.hero`). Every other file the log serves is
+# held to what those records give: each tile present, each partial bundle
+# of an older size, each `leaf/` pointer; a file that differs refuses the
+# whole log, since a file once served never changes (`tiles.hero`).
+#
+# **Writing** writes every file the records give that is not there yet, the
+# entry bundles first, then each level's tiles, then the pointers; a file
+# already there is held, never rewritten. Each is written by
+# `fs.write_atomic_bytes`, whole beside its place, put on the storage,
+# renamed, its folder put on the storage, so a crash leaves a file whole or
+# absent and a reader never meets half of one.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/numbers
+use <rebel>/strings
+
+use records
+use tiles
+use tree
+
+# The log read from its folder.
+record Store
+    # The log's folder.
+    folder: str
+    # Every record it holds, in order.
+    entries: [[u8]]
+    # The hash of each.
+    leaves: [[u8]]
+
+# The log in `folder`, every file in it held to its records: an empty log
+# where the folder holds none.
+#
+# - `folder`: the log's folder.
+#
+# Fails `differs` where a file disagrees with the records, `invalid` where
+# a bundle or a record is not as this log writes it or a full bundle is
+# missing before another, and as reading fails.
+function read(folder: str) -> Store?
+    bundles = bundles_in(folder)?
+    entries: [[u8]] @= []
+    full @= 0
+
+    while held_full(bundles, n: full)
+        data = fs.read_bytes(f"{folder}/{tiles.tile_path(level: -1, n: full, width: tiles.WIDTH)}")?
+
+        for e in tiles.entries_of(data, width: tiles.WIDTH)?
+            entries @ entries.push(e)
+
+        full @ full + 1
+
+    widest = widest_partial(bundles, n: full)
+
+    if widest > 0
+        data = fs.read_bytes(f"{folder}/{tiles.tile_path(level: -1, n: full, width: widest)}")?
+
+        for e in tiles.entries_of(data, width: widest)?
+            entries @ entries.push(e)
+
+    for b in bundles
+        if b.n > full || b.n == full && b.width == tiles.WIDTH
+            return fail(
+                code: "invalid",
+                msg: f"{folder}/{tiles.tile_path(level: -1, n: b.n, width: b.width)} stands after a full bundle that is missing"
+            )
+
+    leaves: [[u8]] @= []
+
+    for e in entries
+        _ = records.read(e)?
+        leaves @ leaves.push(tree.leaf_hash(e))
+
+    store = Store(folder: folder, entries: entries, leaves: leaves)
+    held(store, bundles: bundles)?
+    return ok(store)
+
+# One entry bundle found in the log's folder: its place and its width.
+record Bundle
+    n: i64
+    width: i64
+
+# The entry bundles under `folder`, each named as `tiles.tile_path` names one.
+#
+# - `folder`: the log's folder.
+#
+# Fails `invalid` where a file there is named otherwise.
+function bundles_in(folder: str) -> [Bundle]?
+    root = f"{folder}/{tiles.TILE}/entries"
+
+    if !fs.exists(root)?
+        return ok([])
+    out: [Bundle] @= []
+
+    for e in fs.walk(root)?
+        if e.kind == .file
+            out @ out.push(bundle_named(name: strings.replace_all(s: e.name, old: "\\", new: "/"), where: root)?)
+        else if e.kind != .directory
+            return fail(code: "invalid", msg: f"{root}/{e.name} is neither a file nor a folder")
+
+    return ok(out)
+
+# The bundle a path under `tile/entries/` names.
+#
+# - `name`: the path below `tile/entries/`.
+# - `where`: the folder, which a refusal names.
+function bundle_named(name: str, where: str) -> Bundle?
+    cut = strings.index_of(s: name, substr: ".p/").default(-1)
+
+    place = if cut < 0
+        name
+    else
+        name.slice(from: 0, to: cut)
+    n = place_read(place).default(-1)
+
+    width = if cut < 0
+        tiles.WIDTH
+    else
+        numbers.parse_int(name.slice(from: cut + 3, to: name.len())).default(-1)
+
+    if n < 0 || width < 1 || width > tiles.WIDTH || tiles.tile_path(level: -1, n: n, width: width) != f"{tiles.TILE}/entries/{name}"
+        return fail(code: "invalid", msg: f"{where}/{name} is not named as an entry bundle is")
+    return ok(Bundle(n: n, width: width))
+
+# The place a tile's path writes, or a failure where it writes none.
+#
+# - `place`: groups of three digits, all but the last after an `x`.
+function place_read(place: str) -> i64?
+    out @= 0
+    groups = strings.split(s: place, sep: "/")
+
+    for at in range(from: 0, to: groups.len())
+        g = groups[at]
+
+        digits = if at + 1 < groups.len()
+            g.slice(from: 1, to: g.len())
+        else
+            g
+
+        if at + 1 < groups.len() && (g.len() != 4 || g[0] != 'x') || digits.len() != 3
+            return fail(code: "invalid", msg: f"`{place}` is not a tile's place")
+
+        for i in range(from: 0, to: 3)
+            if digits[i] < '0' || digits[i] > '9'
+                return fail(code: "invalid", msg: f"`{place}` is not a tile's place")
+
+        out @ out * 1000 + numbers.parse_int(digits).must()
+
+    return ok(out)
+
+# Whether the bundle at `n` is there, full.
+#
+# - `bundles`: the bundles found.
+# - `n`: the place asked.
+function held_full(bundles: [Bundle], n: i64) -> bool
+    for b in bundles
+        if b.n == n && b.width == tiles.WIDTH
+            return true
+
+    return false
+
+# The width of the widest partial bundle at `n`, 0 where none is there.
+#
+# - `bundles`: the bundles found.
+# - `n`: the place asked.
+function widest_partial(bundles: [Bundle], n: i64) -> i64
+    widest @= 0
+
+    for b in bundles
+        if b.n == n && b.width < tiles.WIDTH && b.width > widest
+            widest @ b.width
+
+    return widest
+
+# Every file of the log held to its records: each partial bundle of an older
+# size its prefix, each tile present the hashes the records give, each
+# pointer the place its leaf stands at, and no file of another name.
+#
+# - `store`: the log as read from its bundles.
+# - `bundles`: the bundles found.
+function held(store: Store, bundles: [Bundle]) -> ()?
+    for b in bundles
+        if b.width < tiles.WIDTH
+            from = b.n * tiles.WIDTH
+            data = fs.read_bytes(f"{store.folder}/{tiles.tile_path(level: -1, n: b.n, width: b.width)}")?
+
+            if data != tiles.bundle_of(store.entries.slice(from: from, to: from + b.width))
+                return fail(
+                    code: "differs",
+                    msg: f"{store.folder}/{tiles.tile_path(level: -1, n: b.n, width: b.width)} is not the records the log holds there"
+                )
+
+    levels = tiles.levels_of(store.leaves)
+    tile_root = f"{store.folder}/{tiles.TILE}"
+
+    if fs.exists(tile_root)?
+        for e in fs.walk(tile_root)?
+            name = strings.replace_all(s: e.name, old: "\\", new: "/")
+
+            if e.kind == .file && !strings.has_prefix(s: name, prefix: "entries/")
+                tile_held(store, levels: levels, name: name)?
+
+    leaf_root = f"{store.folder}/{tiles.LEAF}"
+
+    if fs.exists(leaf_root)?
+        places: {str: i64} @= {}
+
+        for at in range(from: 0, to: store.leaves.len())
+            places[bytes.format_hex(store.leaves[at])] @ at
+
+        for e in fs.read_dir(leaf_root)?
+            at = places[e.name]
+
+            if at.is_err() || e.kind != .file || fs.read_bytes(f"{leaf_root}/{e.name}")? != bytes.from_text(f"{at.must()}\n")
+                return fail(
+                    code: "differs",
+                    msg: f"{leaf_root}/{e.name} points at no leaf of the log, or at another place"
+                )
+
+    return ok()
+
+# One tile file held to the hashes the records give.
+#
+# - `store`: the log.
+# - `levels`: its hashes, level by level.
+# - `name`: the tile's path below `tile/`.
+function tile_held(store: Store, levels: [[[u8]]], name: str) -> ()?
+    slash = strings.index_of(s: name, substr: "/").default(-1)
+
+    level = if slash < 1
+        -1
+    else
+        numbers.parse_int(name.slice(from: 0, to: slash)).default(-1)
+    rest = name.slice(from: slash + 1, to: name.len())
+    b = bundle_named(name: rest, where: f"{store.folder}/{tiles.TILE}/{level}").default(Bundle(n: -1, width: 0))
+    said = f"{store.folder}/{tiles.TILE}/{name}"
+
+    if slash < 1 || level < 0 || b.n < 0 || tiles.tile_path(level: level, n: b.n, width: b.width) != f"{tiles.TILE}/{name}"
+        return fail(code: "invalid", msg: f"{said} is not named as a tile is")
+    from = b.n * tiles.WIDTH
+
+    if level >= levels.len() || from + b.width > levels[level].len()
+        return fail(code: "differs", msg: f"{said} stands past what the log's {store.leaves.len()} records give")
+
+    if fs.read_bytes(said)? != bytes.concat(levels[level].slice(from: from, to: from + b.width))
+        return fail(code: "differs", msg: f"{said} is not the hashes the log's records give")
+    return ok()
+
+# The log in `store` with `added` after its records, every file the new
+# records give written and every file already there held: the entry bundles
+# first, then the tiles, then the pointers.
+#
+# - `store`: the log as read.
+# - `added`: the records to append, each `records.read`'s spelling.
+#
+# Fails `differs` where a file already there holds other bytes, and as
+# writing fails; what was written before a failure stays, whole.
+function appended(store: Store, added: [records.Entry]) -> Store?
+    entries: [[u8]] @= store.entries
+    leaves: [[u8]] @= store.leaves
+
+    for e in added
+        b = records.bytes_of(e)
+        entries @ entries.push(b)
+        leaves @ leaves.push(tree.leaf_hash(b))
+
+    files = tiles.served_files(entries, size: entries.len())
+    ordered: [tiles.Served] @= []
+
+    for f in files
+        if strings.has_prefix(s: f.path, prefix: f"{tiles.TILE}/entries/")
+            ordered @ ordered.push(f)
+
+    for f in files
+        if !strings.has_prefix(s: f.path, prefix: f"{tiles.TILE}/entries/")
+            ordered @ ordered.push(f)
+
+    for at in range(from: 0, to: entries.len())
+        ordered @ ordered.push(tiles.pointer_of(entries[at], at: at))
+
+    for f in ordered
+        written(folder: store.folder, f: f)?
+
+    return ok(Store(folder: store.folder, entries: entries, leaves: leaves))
+
+# One served file written where it is not there, held where it is.
+#
+# - `folder`: the log's folder.
+# - `f`: the file.
+function written(folder: str, f: tiles.Served) -> ()?
+    at = f"{folder}/{f.path}"
+
+    if fs.exists(at)?
+        if fs.read_bytes(at)? != f.data
+            return fail(
+                code: "differs",
+                msg: f"{at} holds other bytes than the log's records give, and a file once served never changes"
+            )
+        return ok()
+    fs.make_dir_all(at.slice(from: 0, to: strings.index_of_last(s: at, substr: "/").must()))?
+    fs.write_atomic_bytes(path: at, data: f.data)?
+    return ok()
+
+# The records of `store`, read.
+#
+# - `store`: the log.
+function entries_read(store: Store) -> [records.Entry]
+    out: [records.Entry] @= []
+
+    for e in store.entries
+        out @ out.push(records.read(e).must())
+
+    return out
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-log"
+
+# `count` records of the test's own, `version kit <i>.0.0 <the empty sum>`.
+function made(count: i64) -> [records.Entry]
+    out: [records.Entry] @= []
+    sum = "sha384-38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b sha3-384-0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
+
+    for i in range(from: 0, to: count)
+        out @ out.push(.published(name: "kit", version: f"{i}.0.0", sum: sum))
+
+    return out
+
+# The reader of the served files under `SCRATCH`.
+function scratch_file(path: str) -> [u8]?
+    return fs.read_bytes(f"{SCRATCH}/{path}")
+
+test "appended and read: a log grown in three runs reads back whole, its tiles give the root and every proof the records give"
+    _ = fs.remove_all(SCRATCH).is_err()
+    grown = made(300)
+    first = appended(read(SCRATCH).must(), added: grown.slice(from: 0, to: 5)).must()
+    assert first.entries.len() == 5
+    second = appended(read(SCRATCH).must(), added: grown.slice(from: 5, to: 257)).must()
+    assert second.entries.len() == 257
+    third = appended(read(SCRATCH).must(), added: grown.slice(from: 257, to: 300)).must()
+    back = read(SCRATCH).must()
+    assert back.entries == third.entries && back.leaves.len() == 300
+    assert fs.is_file(f"{SCRATCH}/tile/0/000").must() && fs.is_file(f"{SCRATCH}/tile/0/001.p/44").must()
+    assert fs.is_file(f"{SCRATCH}/tile/0/000.p/5").must() && fs.is_file(f"{SCRATCH}/tile/1/000.p/1").must()
+    assert fs.is_file(f"{SCRATCH}/tile/entries/001.p/1").must() && fs.is_file(f"{SCRATCH}/tile/entries/001.p/44").must()
+
+    for size in [5, 257, 300]
+        root = tree.range_root(back.leaves, from: 0, to: size)
+        assert tiles.range_from_tiles(scratch_file, from: 0, to: size, size: size).must() == root
+
+        for index in [0, 4, size - 1]
+            p = tiles.inclusion_from_tiles(scratch_file, index: index, size: size).must()
+            assert p == tree.inclusion_proof(back.leaves, index: index, size: size)
+            assert tree.verify_inclusion(index: index, size: size, leaf: back.leaves[index], path: p, root: root)
+
+    c = tiles.consistency_from_tiles(scratch_file, first: 5, second: 300).must()
+    assert c == tree.consistency_proof(back.leaves, first: 5, second: 300)
+    assert tree.verify_consistency(
+        first: 5,
+        second: 300,
+        old: tree.range_root(back.leaves, from: 0, to: 5),
+        new: tree.range_root(back.leaves, from: 0, to: 300),
+        path: c
+    )
+    at = bytes.format_hex(back.leaves[299])
+    assert fs.read_bytes(f"{SCRATCH}/leaf/{at}").must() == bytes.from_text("299\n")
+    fs.remove_all(SCRATCH).must()
+
+test "read: a tile, an old partial bundle or a pointer changed refuses the log, and a run that appended nothing writes nothing"
+    _ = fs.remove_all(SCRATCH).is_err()
+    store = appended(read(SCRATCH).must(), added: made(7)).must()
+    again = appended(read(SCRATCH).must(), added: []).must()
+    assert again.entries == store.entries
+    tile = f"{SCRATCH}/tile/0/000.p/7"
+    good = fs.read_bytes(tile).must()
+    fs.write_bytes(path: tile, data: good.slice(from: 1, to: good.len()).push(good[0])).must()
+
+    match read(SCRATCH)
+        .ok _  => assert false
+        .err e => assert e.code == "differs"
+
+    fs.write_bytes(path: tile, data: good).must()
+    _ = appended(read(SCRATCH).must(), added: made(9).slice(from: 7, to: 9)).must()
+    old = f"{SCRATCH}/tile/entries/000.p/7"
+    fs.write_bytes(path: old, data: tiles.bundle_of([bytes.from_text("name kit heroes-lang\n")])).must()
+    assert read(SCRATCH).is_err()
+    fs.remove_all(SCRATCH).must()

@@ -94,6 +94,7 @@
 # would also put a `.h` outside the three directories that own C, which
 # `suite_records.c_files` refuses by design.
 
+use own_names
 use report
 use shell
 use strings
@@ -364,15 +365,36 @@ constant TOGETHER_COUNT: i64
     6
 
 # Where the threads find their plan: the compiler, the scratch and the
-# program, one per line. Named by the process, which every thread shares.
-function together_plan() -> str
-    return "build/harness-together-" + shell.pid().to_str() + ".plan"
+# program, one per line, in a file `own_names.took` makes new under this stem
+# (defect 3363; until then named by the process id alone, which a run of the
+# same id in another container over one tree shared). A thread is handed one
+# `i64`, so each is handed the serial `took` answered for the plan, 0 for the
+# bare name, with its own index, `serial * TOGETHER_COUNT + index`, and finds
+# the plan by the serial.
+constant TOGETHER_STEM: str
+    "build/harness-together"
+
+function together_plan(serial: i64) -> str
+    return own_names.name_at(stem: TOGETHER_STEM, serial: serial, suffix: ".plan")
+
+# The one number a thread is handed, and the serial and the index read back.
+function handed_to(serial: i64, index: i64) -> i64
+    return serial * TOGETHER_COUNT + index
+
+function serial_handed(handed: i64) -> i64
+    return handed / TOGETHER_COUNT
+
+function index_handed(handed: i64) -> i64
+    return handed % TOGETHER_COUNT
 
 # One of the builds: `heroes run` on the planned program, its stderr kept
 # beside the plan for the report. 0 for a build that ran and printed the
 # answer, the build's exit code otherwise, -1 where it could not start.
-function build_together(index: i64) -> i64
-    plan = read_file(together_plan())
+#
+# - `handed`: the plan's serial and this build's index, as the spawn packs them
+function build_together(handed: i64) -> i64
+    index = index_handed(handed)
+    plan = read_file(together_plan(serial_handed(handed)))
 
     if plan.is_err()
         return -2
@@ -406,13 +428,24 @@ function builds_started_together_all_succeed(@r: report.Report, scratch: str, co
         report.keep_failure(@r, label: label, detail: "  cannot write the program")
         return
 
-    if write_file(path: together_plan(), text: compiler + "\n" + dir + "\n" + dir + "/together.hero\n").is_err()
-        report.keep_failure(@r, label: label, detail: "  cannot write the plan at " + together_plan())
+    taken = own_names.took(stem: TOGETHER_STEM, suffix: ".plan")
+
+    match taken
+        .ok _ => _ = 0
+        .err e =>
+            report.keep_failure(@r, label: label, detail: "  cannot take a name for the plan: " + e.msg)
+            return
+
+    plan = taken.must()
+
+    if write_file(path: plan.path, text: compiler + "\n" + dir + "\n" + dir + "/together.hero\n").is_err()
+        _ = shell.remove_tree(plan.path).is_err()
+        report.keep_failure(@r, label: label, detail: "  cannot write the plan at " + plan.path)
         return
     handles: [i64] @= []
 
     for i in range(from: 0, to: TOGETHER_COUNT)
-        handles @ handles.push(hero_thread_spawn(body: build_together, arg: i))
+        handles @ handles.push(hero_thread_spawn(body: build_together, arg: handed_to(serial: plan.serial, index: i)))
 
     wrong: [str] @= []
     index: i64 @= 0
@@ -427,7 +460,7 @@ function builds_started_together_all_succeed(@r: report.Report, scratch: str, co
             )
         index @ index + 1
 
-    _ = shell.remove_tree(together_plan()).is_err()
+    _ = shell.remove_tree(plan.path).is_err()
 
     if wrong.len() > 0
         report.keep_failure(
@@ -1056,3 +1089,19 @@ test "fixedbugs: a warm build that rewrites the runtime's object is told (defect
     assert kept.passed == 1
     assert kept.failed == 0
     assert !shell.remove_tree(scratch).is_err()
+
+test "each thread finds the plan taken for the builds, and its own index, from the one number it is handed (defect 3363)"
+    # Two plans at once, so one of them ends in a serial whatever stood at
+    # the bare name.
+    first = own_names.took(stem: TOGETHER_STEM, suffix: ".plan").must()
+    second = own_names.took(stem: TOGETHER_STEM, suffix: ".plan").must()
+    assert second.serial > 0
+
+    for plan in [first, second]
+        for i in range(from: 0, to: TOGETHER_COUNT)
+            handed = handed_to(serial: plan.serial, index: i)
+            assert index_handed(handed) == i
+            assert serial_handed(handed) == plan.serial
+            assert together_plan(serial_handed(handed)) == plan.path
+
+        assert !shell.remove_tree(plan.path).is_err()

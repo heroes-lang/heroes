@@ -108,6 +108,27 @@ HeroStr hero_file_sums(const char *path, int64_t *status);
  * its sum, `sha384-<hex> sha3-384-<hex>`. */
 HeroStr hero_text_sums(HeroStr text);
 
+/* SHAKE128 and SHAKE256 (FIPS 202 section 6.2) of the `n` bytes at `in`, the
+ * first `m` bytes of each written at `out` (panel 274's R7, `parts/sha3.c`'s
+ * one Keccak through `parts/digests.c`, bound by `compiler/verify/
+ * hashes.hero`): the hashes ML-DSA-87's verifier draws every value from.
+ * Either pointer may be null where its count is 0. */
+void hero_bytes_shake128(const void *in, uint64_t n, void *out, uint64_t m);
+void hero_bytes_shake256(const void *in, uint64_t n, void *out, uint64_t m);
+
+/* SHA-256 (FIPS 180-4) of the `n` bytes at `in`, its 32 bytes written at
+ * `out` (panel 274's R6 and R7, `parts/sha256.c` through `parts/
+ * digests.c`, bound by `compiler/verify/hashes.hero`): LMS's hash, cut to
+ * 24 bytes, and a signed note's key ID. `in` may be null where `n` is 0. */
+void hero_bytes_sha256(const void *in, uint64_t n, void *out);
+
+/* SHA-384 (FIPS 180-4) and then SHA3-384 (FIPS 202) of the `n` bytes at
+ * `in`, their 96 bytes written at `out`, SHA-384's first (panel 274's R5,
+ * `parts/sha384.c` and `parts/sha3.c` through `parts/digests.c`, bound by
+ * `compiler/verify/hashes.hero`): the pair every leaf and node of the
+ * index's log is hashed with. `in` may be null where `n` is 0. */
+void hero_bytes_sha384_sha3_384(const void *in, uint64_t n, void *out);
+
 /* The answer of one `git cat-file --batch` at `batch` split into its
  * objects (panel 270's R2, feature 3222, `parts/batch.c`, bound by
  * `compiler/fetch/git_batch.hero`): for each of the first `count` objects,

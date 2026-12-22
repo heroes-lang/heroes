@@ -7,18 +7,33 @@
  * `WITH` in the tag above, because that operator takes an exception from
  * SPDX's own registry and this one is not in it. */
 
-/* parts/sha3.c: the SHA3-384 of bytes in hand, the other half of a package's
- * sum (panel 274's R1 and R2; `parts/sums.c` holds the doors that call it,
- * and `parts/sha384.c` the first half).
+/* parts/sha3.c: the one Keccak of the runtime, and the three sponges made of
+ * it: SHA3-384, the other half of a package's sum (panel 274's R1 and R2;
+ * `parts/sums.c` holds the doors that call it, and `parts/sha384.c` the first
+ * half), and SHAKE128 and SHAKE256, the hashes ML-DSA-87's verifier draws on
+ * (panel 274's R7; `parts/digests.c` holds their doors, and the door of the
+ * pair the index's log is hashed with, SHA-384 then SHA3-384, R5).
  *
- * THE ALGORITHM IS FIPS 202's, written out: KECCAK[768], a sponge over
- * Keccak-f[1600] (section 3), whose state is 25 lanes of 64 bits, lane
- * (x, y) at `a[x + 5 * y]`, each lane's bytes little-endian (section 3.1.2).
- * The rate is 1600 - 2 * 384 bits, 104 bytes. The message is followed by
- * SHA-3's two domain bits `01` and then pad10*1 (section 6.1, appendix B.2),
- * which in bytes is 0x06 after the last byte of the message, zeros, and 0x80
- * or'ed into the last byte of the block, the two meeting as 0x86 where one
- * byte holds both. The digest is the first 48 bytes of the state.
+ * THE ALGORITHM IS FIPS 202's, written out: a sponge over Keccak-f[1600]
+ * (sections 3 and 4), whose state is 25 lanes of 64 bits, lane (x, y) at
+ * `a[x + 5 * y]`, each lane's bytes little-endian (section 3.1.2). SHA3-384
+ * is KECCAK[768], its rate 1600 - 2 * 384 bits, 104 bytes, the message
+ * followed by SHA-3's two domain bits `01` (section 6.1); SHAKE128 and
+ * SHAKE256 are KECCAK[256] and KECCAK[512], their rates 168 and 136 bytes,
+ * the message followed by SHAKE's four bits `1111` (section 6.2). Then
+ * pad10*1 (appendix B.2), which in bytes is the suffix, 0x06 or 0x1F, after
+ * the last byte of the message, zeros, and 0x80 or'ed into the last byte of
+ * the block, the two meeting in one byte where the message leaves one free.
+ * The output is read from the state's first `rate` bytes, and the state
+ * permuted again each time they are spent (Algorithm 8, steps 8 to 10): 48
+ * bytes for SHA3-384, as many as asked for SHAKE.
+ *
+ * ONE KECCAK, NOT TWO (panel 274's R7, lane dt-verify, 2026-12-22). ML-DSA-87
+ * draws every one of its random-looking values from SHAKE128 and SHAKE256,
+ * and the prototype carried its own Keccak in Heroes (`build-mldsa.md`); the
+ * landing measured this one against it (the commit body has the numbers) and
+ * keeps one permutation, one sponge and one set of vectors for all three
+ * hashes, the SHAKE doors being `parts/digests.c`'s.
  *
  * THE STRAIGHT ROUND. Each round is theta, rho and pi, chi, iota (sections
  * 3.2.1 to 3.2.5), with rho's offsets and pi's moves written out lane by
@@ -33,7 +48,9 @@
  * Written from the standard, never from Rebel's code
  * (`.claude/rules/rebel.md`). Held to the standard's vectors and to Python's
  * `hashlib` by `tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-
- * the-standards.hero` and by `compiler/module/fingerprint.hero`'s tests.
+ * the-standards.hero` and by `compiler/module/fingerprint.hero`'s tests for
+ * SHA3-384, and for SHAKE by `tests/golden/run/bytes-the-runtimes-digests-of-
+ * bytes-are-the-standards.hero` and `compiler/verify/hashes.hero`'s tests.
  * Every word is unsigned, and every shift is by 1 to 63, so nothing here can
  * reach C's undefined behaviour. */
 
@@ -105,41 +122,61 @@ static void hero_keccak_f1600(uint64_t a[25]) {
     }
 }
 
-/* The rate of SHA3-384, in bytes. */
-#define HERO_SHA3_384_RATE 104
+/* The largest rate of the three sponges, SHAKE128's, in bytes. */
+#define HERO_KECCAK_MOST_RATE 168
 
-/* One block of the rate at `p` absorbed into the state, lanes read
- * little-endian byte by byte, so no alignment and no byte order is
- * assumed. */
-static void hero_sha3_absorb(uint64_t a[25], const unsigned char *p) {
-    for (int i = 0; i < HERO_SHA3_384_RATE / 8; i++) {
+/* One block of `rate` bytes at `p` absorbed into the state, lanes read
+ * little-endian byte by byte, so no alignment and no byte order is assumed.
+ * `rate` is 104, 136 or 168, a whole number of lanes. */
+static void hero_keccak_absorb(uint64_t a[25], const unsigned char *p, unsigned rate) {
+    for (unsigned i = 0; i < rate / 8u; i++) {
         uint64_t v = 0;
-        for (int j = 7; j >= 0; j--) v = (v << 8) | (uint64_t)p[8 * i + j];
+        for (int j = 7; j >= 0; j--) v = (v << 8) | (uint64_t)p[8u * i + (unsigned)j];
         a[i] ^= v;
     }
     hero_keccak_f1600(a);
 }
 
-/* The SHA3-384 of `n` bytes at `p`, written as 96 lower-case hexadecimal
- * digits into `out`. */
-static void hero_sha3_384_bytes(const unsigned char *p, uint64_t n, char out[96]) {
+/* THE SPONGE (Algorithm 8): the `n` bytes at `p` absorbed `rate` bytes a
+ * block, then the last block padded with `suffix` (0x06 for SHA-3, 0x1F for
+ * SHAKE) and pad10*1's last bit, then `m` bytes squeezed into `out`. Neither
+ * pointer is offset where its count is 0, so an empty input or output may be
+ * handed as a null pointer. */
+static void hero_keccak_sponge(unsigned rate, unsigned char suffix, const unsigned char *p, uint64_t n,
+                               unsigned char *out, uint64_t m) {
     uint64_t a[25];
     memset(a, 0, sizeof a);
     uint64_t at = 0;
-    while (n - at >= HERO_SHA3_384_RATE) {
-        hero_sha3_absorb(a, p + at);
-        at += HERO_SHA3_384_RATE;
+    while (n - at >= rate) {
+        hero_keccak_absorb(a, p + at, rate);
+        at += rate;
     }
-    unsigned char block[HERO_SHA3_384_RATE];
+    unsigned char block[HERO_KECCAK_MOST_RATE];
     memset(block, 0, sizeof block);
     if (n > at) memcpy(block, p + at, (size_t)(n - at));
-    block[n - at] ^= 0x06u;
-    block[HERO_SHA3_384_RATE - 1] ^= 0x80u;
-    hero_sha3_absorb(a, block);
+    block[n - at] ^= suffix;
+    block[rate - 1u] ^= 0x80u;
+    hero_keccak_absorb(a, block, rate);
+    uint64_t done = 0;
+    while (done < m) {
+        for (unsigned i = 0; i < rate && done < m; i++, done++) out[done] = (unsigned char)(a[i / 8u] >> (8u * (i % 8u)));
+        if (done < m) hero_keccak_f1600(a);
+    }
+}
+
+/* The SHA3-384 of `n` bytes at `p`, its 48 bytes written into `digest`. */
+static void hero_sha3_384_digest(const unsigned char *p, uint64_t n, unsigned char digest[48]) {
+    hero_keccak_sponge(104u, 0x06u, p, n, digest, 48u);
+}
+
+/* The SHA3-384 of `n` bytes at `p`, written as 96 lower-case hexadecimal
+ * digits into `out`. */
+static void hero_sha3_384_bytes(const unsigned char *p, uint64_t n, char out[96]) {
+    unsigned char digest[48];
+    hero_sha3_384_digest(p, n, digest);
     static const char digits[] = "0123456789abcdef";
     for (int i = 0; i < 48; i++) {
-        unsigned char byte = (unsigned char)(a[i / 8] >> (8 * (i % 8)));
-        out[2 * i] = digits[byte >> 4];
-        out[2 * i + 1] = digits[byte & 0xFu];
+        out[2 * i] = digits[digest[i] >> 4];
+        out[2 * i + 1] = digits[digest[i] & 0xFu];
     }
 }

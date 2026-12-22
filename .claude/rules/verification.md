@@ -750,6 +750,26 @@ jobs done, unless the command names that run, `HEROES_CANCELS_RUN=<run> git
 push ...`; where GitHub cannot be asked it says so, and
 `HEROES_CANCELS_RUN=unasked` pushes without it.
 
+**Amended 2026-12-22 by the coordinator's ruling on defect 3363's lane**
+(dt-index): `records/texts` reads the harness's own programs a step of ci.yml
+runs by its path, `tests/harness/msan.hero` and `tests/harness/thesis.hero`,
+as it reads every other such program, whatever job runs it and however
+rarely, `thesis-attest` running the second on a tag or when asked; until then
+the module's note said it could not see them. Read whole that day it refused
+one text, `docs/metrics/first-try.md`, which `thesis_prompt.hero` names. So
+that file is no text: `docs/**` became thirteen lines in both lists, every
+entry of `docs/` but that one (8,982 of its 8,983 tracked paths, read that day),
+and a push changing it runs ci.yml (two commits had touched it since
+2026-10-05). A folder added under `docs/` runs ci.yml until it is listed, the
+safe direction. The net's own tests stay in texts.yml, since `records/texts`
+leaves the harness's `test` blocks out of its reading because they run there.
+The cheaper route, the file kept a text and held as read by a job ci.yml runs
+only on a tag or when asked, was not taken: it would leave a change to the
+frozen prompt judged by nothing between two tags. The paragraphs above saying
+*`docs/**`* of texts.yml's paths and *the thesis instrument's read
+`docs/metrics/first-try.md`* as the net's own tests' reason, and the map's row
+for that file, are the rule as it stood until then.
+
 ## The batch: repairs gated by their cases, one gate for sixteen to sixty-four
 
 **Amended 2026-10-03 by author instruction**, meant as: *here you have to

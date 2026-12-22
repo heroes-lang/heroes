@@ -1,9 +1,11 @@
 # The spellings the handle traffic writes into the C, cut out of
 # `emit/handle_traffic.hero` on 2026-09-25 at the `layout` suite's ceiling:
 # a releaser set as the literal the runtime compares, the cell behind an
-# `@` argument's `&cell`, and the suffix a record's handle carries. Both
-# halves of the traffic, before the call and after it, spell these the same
-# way because they are written here once.
+# `@` argument's `&cell`, and the local an end's life is kept in. Both halves
+# of the traffic, before the call and after it, spell these the same way
+# because they are written here once. The place a record's handle is poisoned
+# at, the record's with the value's suffix, is `emit/handle_place.hero`'s,
+# whose places carry the unshares an element of a `[T]` owes (defect 3356).
 
 use ast
 use handles
@@ -42,14 +44,6 @@ function ends_here_c(decls: [ast.Decl], decl: i64) -> str
         return "1"
 
     return "0"
-
-# The place of one handle a record reaches: the record's place with the same
-# suffix the value carries.
-function with_suffix(place: str?, suffix: str) -> str?
-    if place.is_err()
-        return place
-
-    return ok(place.must() + suffix)
 
 # A releaser set as the C string literal the runtime reads.
 function set_c(s: source.Source, mark: token.Span) -> str

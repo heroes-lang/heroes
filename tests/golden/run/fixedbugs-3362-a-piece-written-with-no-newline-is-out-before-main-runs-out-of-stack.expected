@@ -1,0 +1,4 @@
+a whole line
+a piece with no newline
+!sanitizer: stack-overflow
+!panic: stack exhausted

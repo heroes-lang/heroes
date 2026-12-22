@@ -47,6 +47,7 @@ use msan_build
 use msan_case
 use msan_controls
 use msan_skips
+use own_names
 use report
 use shell
 use strings
@@ -96,14 +97,24 @@ function main()
     if cases.shard_shaped(only) && cases.shard_of(only).is_err()
         print("msan: " + cases.code_of(cases.shard_of(only)))
         exit(code: 2)
-    scratch = "build/msan-" + shell.pid().to_str()
+
+    # Taken, never computed from the process id alone (defect 3363).
+    made = own_names.folder("build/msan")
+
+    match made
+        .ok _ => _ = 0
+        .err e =>
+            print("msan: cannot make a scratch folder: " + e.msg)
+            exit(code: 2)
+
+    scratch = made.must()
     s = setting(scratch: scratch, compiler: compiler)
 
     match s
         .ok _ => _ = 0
         .err e =>
             print("msan: " + e.msg)
-            _ = shell.remove_tree(scratch).is_err()
+            _ = own_names.given_back(scratch).is_err()
             exit(code: 2)
 
     r: report.Report @= report.empty()
@@ -121,14 +132,14 @@ function main()
         .ok _ => _ = 0
         .err e =>
             print("msan: " + e.msg)
-            _ = shell.remove_tree(scratch).is_err()
+            _ = own_names.given_back(scratch).is_err()
             exit(code: 2)
 
     found = cases.selected(found: whole.must(), only: only)
 
     if found.len() == 0
         print("msan: `" + only + "` selects no case of " + suite_run.RUN_DIR + "/")
-        _ = shell.remove_tree(scratch).is_err()
+        _ = own_names.given_back(scratch).is_err()
         exit(code: 2)
 
     if cases.asks_floor(only)
@@ -182,7 +193,7 @@ function main()
     for line in told
         print("TOLD " + line)
 
-    _ = shell.remove_tree(scratch).is_err()
+    _ = own_names.given_back(scratch).is_err()
     green = report.verdict(r: r, what: "msan")
     print(
         "msan: " + told.len().to_str() + " readings told apart, " + skipped.to_str() + " cases skipped, " + levels.to_str() + " levels of a case skipped"

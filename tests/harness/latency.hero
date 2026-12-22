@@ -54,6 +54,7 @@ use latency_clock
 use latency_corpus
 use latency_ledger
 use latency_runs
+use own_names
 use shell
 use strings
 
@@ -171,12 +172,17 @@ function main()
             "latency: " + latency_runs.TIMER + " is not on this machine, and the clocks are its: a reading is taken on a machine that has it, macOS or Linux with GNU time installed, never inferred"
         )
         exit(code: 2)
-    scratch = "build/harness-latency-" + shell.pid().to_str()
-    made = shell.mkdir_all(scratch)
 
-    if made.is_err()
-        print("latency: cannot make " + scratch)
-        exit(code: 2)
+    # Taken, never computed from the process id alone (defect 3363).
+    made = own_names.folder("build/harness-latency")
+
+    match made
+        .ok _ => _ = 0
+        .err e =>
+            print("latency: cannot make a scratch folder: " + e.msg)
+            exit(code: 2)
+
+    scratch = made.must()
     code: i64 @= 0
 
     if asked.word == "time"
@@ -185,7 +191,7 @@ function main()
         code @ comparing(scratch: scratch, asked: asked)
     else
         code @ recording(scratch: scratch, asked: asked)
-    _ = shell.remove_tree(scratch).is_err()
+    _ = own_names.given_back(scratch).is_err()
     exit(code: code)
 
 function rule_line(asked: Asked, scratch: str) -> str

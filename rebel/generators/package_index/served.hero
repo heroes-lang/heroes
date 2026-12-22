@@ -25,6 +25,13 @@
 # `<version> <sum>` as it was before panel 274, and the sum is now R2's, which
 # holds one space of its own between its two halves: a line is read as its
 # version, the first space, and the 209 characters of a sum after it.
+#
+# **A line of the form before R2**, `sha256-` and 64 digits, the form this
+# generator wrote before it and heroes 0.7.0 reads, is told as that form and
+# refused as `differs`, never read as a line of another shape and never
+# rewritten (panel 274's R11: the default address never serves it, and a
+# published line never changes), so no folder this program writes holds the
+# two forms side by side.
 
 use <rebel>/fs
 use <rebel>/strings
@@ -60,8 +67,7 @@ function package_folder(index: str, name: str) -> str
 # - `index`: the index's folder.
 # - `name`: the package.
 #
-# Fails `invalid` where its `versions` is not as the client reads it, and as
-# reading it fails.
+# Fails as `lines_read` fails, and as reading its `versions` fails.
 function lines_of(index: str, name: str) -> [Line]?
     at = package_folder(index: index, name: name) + "/versions"
 
@@ -76,7 +82,9 @@ function lines_of(index: str, name: str) -> [Line]?
 # - `text`: the file's text.
 # - `where`: the file, which a refusal names.
 #
-# Fails `invalid` where a line is not so, naming it by its number.
+# Fails `differs` where a line's sum is of `older_shape`'s form, told as the
+# form before panel 274's R2, and `invalid` where a line is not so, each
+# naming the line by its number.
 function lines_read(text: str, where: str) -> [Line]?
     out: [Line] @= []
 
@@ -92,6 +100,9 @@ function lines_read(text: str, where: str) -> [Line]?
             return fail(code: "invalid", msg: f"line {number} of {where} is not `<version> <sum>`: `{line}`")
         version = line.slice(from: 0, to: space)
         sum = line.slice(from: space + 1, to: line.len())
+
+        if packages.version_shape(version) && older_shape(sum)
+            return fail(code: "differs", msg: older_told(number: number, where: where, version: version))
 
         if !packages.version_shape(version) || !sum_shape(sum)
             return fail(code: "invalid", msg: f"line {number} of {where} is not `<version> <sum>`: `{line}`")
@@ -132,6 +143,27 @@ function sum_shape(sum: str) -> bool
     if sum.len() != listing.SUM_LENGTH || sum.slice(from: 0, to: 7) != "sha384-" || sum.slice(from: 103, to: 113) != " sha3-384-"
         return false
     return hex_run(sum, from: 7, to: 103) && hex_run(sum, from: 113, to: listing.SUM_LENGTH)
+
+# Whether `sum` is a listing's sum of the form before panel 274's R2:
+# `sha256-` and 64 lowercase hexadecimal digits, nothing else, the form this
+# generator wrote before R2 and heroes 0.7.0 reads.
+#
+# - `sum`: the text asked.
+function older_shape(sum: str) -> bool
+    return sum.len() == OLDER_LENGTH && sum.slice(from: 0, to: 7) == "sha256-" && hex_run(sum, from: 7, to: OLDER_LENGTH)
+
+# The length of a sum of `older_shape`'s form: `sha256-` and 64 digits.
+constant OLDER_LENGTH: i64
+    71
+
+# What a refusal of a line of `older_shape`'s form says: which form it is,
+# why this program neither reads nor rewrites it, and the way on.
+#
+# - `number`: the line's number.
+# - `where`: the file.
+# - `version`: the line's version.
+function older_told(number: i64, where: str, version: str) -> str
+    return f"line {number} of {where} publishes {version} under a `sha256-` sum, the form this generator wrote before panel 274 and heroes 0.7.0 reads; it writes SHA-384 and SHA3-384 alone now, and a published line is never rewritten, so this folder stays as it is and is never the copy the default address serves: write the index into a new folder, and read a trial of the older form from its own address through a catalogue's `index` line"
 
 # Whether every byte of `s` from `from` to `to` is a lowercase hexadecimal
 # digit.
@@ -268,9 +300,7 @@ test "lines_read: a versions file as the client reads it, and every other shape 
     assert lines_read(text: f"v0.1.0 {sum}\n", where: "v").is_err()
     assert lines_read(text: "0.1.0 sha256-ABC\n", where: "v").is_err()
 
-    # Today's form before panel 274, a `sha256-` sum, and each half of R2's
-    # alone, upper case or one digit short: none is a sum.
-    assert lines_read(text: "0.1.0 sha256-" + "a".repeat(64.to_u64().must()) + "\n", where: "v").is_err()
+    # Each half of R2's alone, upper case or one digit short: none is a sum.
     assert lines_read(text: f"0.1.0 sha384-{hex}\n", where: "v").is_err()
     assert lines_read(text: f"0.1.0 sha3-384-{hex} sha384-{hex}\n", where: "v").is_err()
     assert lines_read(text: "0.1.0 " + strings.to_upper_ascii(sum) + "\n", where: "v").is_err()
@@ -281,6 +311,38 @@ test "lines_read: a versions file as the client reads it, and every other shape 
     match lines_read(text: f"0.1.0 {sum}\nlatest\n", where: "v")
         .ok _  => assert false
         .err e => assert e.msg == "line 2 of v is not `<version> <sum>`: `latest`"
+
+test "lines_read: a line of the form before R2 told as that form, `differs`, by its line; its neighbours stay `invalid`"
+    hex = "0123456789abcdef".repeat(6.to_u64().must())
+    sum = f"sha384-{hex} sha3-384-{hex}"
+    older = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    assert older_shape(older) && !older_shape(sum)
+
+    match lines_read(text: f"0.1.0 {older}\n", where: "v")
+        .ok _  => assert false
+        .err e => assert e.code == "differs" && e.msg == older_told(number: 1, where: "v", version: "0.1.0")
+
+    # After a line of shape A, the older line is told by its own number.
+    match lines_read(text: f"0.1.0 {sum}\n0.2.0 {older}\n", where: "v")
+        .ok _  => assert false
+        .err e => assert e.code == "differs" && strings.has_prefix(s: e.msg, prefix: "line 2 of v publishes 0.2.0 under a `sha256-` sum")
+
+    # One digit short or long, upper case, another prefix, a malformed
+    # version, a space too many: not the older form, so `invalid`.
+    near: [str] @= []
+    near @ near.push("0.1.0 " + older.slice(from: 0, to: OLDER_LENGTH - 1) + "\n")
+    near @ near.push(f"0.1.0 {older}0\n")
+    near @ near.push("0.1.0 " + strings.to_upper_ascii(older) + "\n")
+    near @ near.push("0.1.0 sha512-" + older.slice(from: 7, to: OLDER_LENGTH) + "\n")
+    near @ near.push("0.1.0 sha256-ABC\n")
+    near @ near.push(f"v0.1.0 {older}\n")
+    near @ near.push(f"0.1.0  {older}\n")
+    near @ near.push(f"0.1.0 {older} extra\n")
+
+    for text in near
+        match lines_read(text: text, where: "v")
+            .ok _  => assert false
+            .err e => assert e.code == "invalid"
 
 test "lines_text: oldest first, each line ended, whatever order the lines came in"
     sum = listing.sum_of("")

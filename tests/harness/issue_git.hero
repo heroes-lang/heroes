@@ -18,6 +18,7 @@
 # `file` refuses to read a draft (the CI's checkout is one commit deep).
 
 use cards
+use own_names
 use shell
 use strings
 
@@ -132,10 +133,15 @@ function asked(scratch: str, words: [str]) -> str?
         )
     return ok(ran.out)
 
-# The same, with `lines` on its standard input, one a line.
+# The same, with `lines` on its standard input, one a line, written to a file
+# taken new in the scratch (defect 3363) and removed once git has read it.
 function fed(scratch: str, words: [str], lines: [str]) -> str?
-    shell.mkdir_all(scratch)?
-    input = scratch + "/git-input-" + shell.pid().to_str()
+    input = own_names.file(stem: scratch + "/git-input", suffix: "")?
+    got = fed_from(scratch: scratch, words: words, lines: lines, input: input)
+    _ = shell.remove_tree(input).is_err()
+    return got
+
+function fed_from(scratch: str, words: [str], lines: [str], input: str) -> str?
     write_file(path: input, text: lines.join("\n") + "\n")?
     ran = shell.run_fed(scratch: scratch, program: "git", words: words, stdin_path: input)?
 

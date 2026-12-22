@@ -1,0 +1,123 @@
+# The test vectors the index's verifiers are held to (panel 274's R5 to
+# R7), read from the fixtures under `FIXTURES`: one case a line, its fields
+# separated by one space, bytes in lower-case hexadecimal, `-` for none, and
+# a line opening with `#` a comment saying where the cases came from and how
+# they were written. Nothing here is reached by a command: only the `test`
+# blocks of `verify/` call it, so a fixture that cannot be read, or a field
+# that is not hexadecimal, aborts the test that asked for it. A fixture is
+# read through the compiler's door (`module/reading.hero`, defect 2572).
+
+use module/reading
+
+# Where the fixtures stand, from the repository's root, where the
+# compiler's tests run (the shape of `module/reading.hero`'s fixtures).
+constant FIXTURES: str
+    "tests/golden/surface-fixtures/vectors274/"
+
+# The cases of the fixture `name`, each its fields in order: every line
+# that is neither empty nor a comment.
+function rows(name: str) -> [[str]]
+    text = reading.text_of(FIXTURES + name).must()
+    out: [[str]] @= []
+
+    for line in split(text, at: '\n')
+        if line.len() > 0 && line[0] != '#'
+            out @ out.push(split(line, at: ' '))
+
+    return out
+
+# The bytes a field writes, two lower-case digits a byte, or none for `-`.
+function bytes(field: str) -> [u8]
+    out: [u8] @= []
+
+    if field == "-"
+        return out
+    assert field.len() % 2 == 0
+
+    for at in range(from: 0, to: field.len() / 2)
+        high = digit(field[2 * at])
+        low = digit(field[2 * at + 1])
+        out @ out.push((high * 16 + low).to_u8().must())
+
+    return out
+
+# The lower-case hexadecimal of `xs`, two digits a byte: what a test prints
+# when a digest is not the standard's.
+function hex(xs: [u8]) -> str
+    digits = "0123456789abcdef"
+    pieces: [str] @= []
+
+    for b in xs
+        n = b.to_i64().must()
+        pieces @ pieces.push(digits.slice(from: n / 16, to: n / 16 + 1))
+        pieces @ pieces.push(digits.slice(from: n % 16, to: n % 16 + 1))
+
+    return pieces.join("")
+
+# `xs` with bit 0 of its byte at `at` flipped: the mutant every verifier's
+# tests make of a signature, a key or a message.
+function flipped(xs: [u8], at: i64) -> [u8]
+    out: [u8] @= xs
+    out[at] @ (xs[at].to_i64().must() ^ 1).to_u8().must()
+    return out
+
+# The decimal number `text` writes, for a fixture's case number.
+function number(text: str) -> i64
+    total: i64 @= 0
+
+    for i in range(from: 0, to: text.len())
+        assert text[i] >= '0' && text[i] <= '9'
+        total @ total * 10 + text[i].to_i64().must() - 48
+
+    return total
+
+# The parts of `text` between each byte `at`, an empty part kept where two
+# stand side by side and none after a last one.
+function split(text: str, at: u8) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+
+    for i in range(from: 0, to: text.len())
+        if text[i] == at
+            out @ out.push(text.slice(from: start, to: i))
+            start @ i + 1
+
+    if start < text.len()
+        out @ out.push(text.slice(from: start, to: text.len()))
+    return out
+
+# Whether `line` is a comment: its first byte past the indentation a `#`.
+function comment(line: str) -> bool
+    at: i64 @= 0
+
+    while at < line.len() && line[at] == ' '
+        at @ at + 1
+
+    return at < line.len() && line[at] == '#'
+
+function digit(c: u8) -> i64
+    n = c.to_i64().must()
+
+    if c >= '0' && c <= '9'
+        return n - 48
+    assert c >= 'a' && c <= 'f'
+    return n - 87
+
+test "a field's bytes are its digits, and none for a dash (panel 274's R7)"
+    assert bytes("-").len() == 0
+    assert bytes("00ff7a") == [0, 255, 122]
+    assert hex(bytes("00ff7a")) == "00ff7a"
+    assert hex([]) == ""
+
+test "a flip moves bit 0 of one byte and no other (panel 274's R7)"
+    assert flipped([0, 255, 122], at: 1) == [0, 254, 122]
+    assert flipped([1], at: 0) == [0]
+
+test "a line is split at each space, an empty part kept (panel 274's R7)"
+    assert split("a b  c", at: ' ') == ["a", "b", "", "c"]
+    assert split("a\n", at: '\n') == ["a"]
+    assert number("154") == 154
+
+test "a comment is a line whose first byte past its indentation is a # (panel 274's R7)"
+    assert comment("    # a") && comment("#") && comment("    # é")
+    assert !comment("a  # b") && !comment("    ") && !comment("")

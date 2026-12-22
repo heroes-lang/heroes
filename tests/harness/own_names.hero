@@ -1,0 +1,454 @@
+# A NAME NO OTHER PROCESS HOLDS, TAKEN AS IT IS MADE (defect 3363,
+# 2026-12-22; design.md §1.12). A program of the harness works in a folder of
+# its own under `build/`, and until that day twelve lines named it, or a file
+# in it or beside it, by the process id alone, `build/harness-<pid>`, and made
+# it with `mkdir_all`, which answers success where a folder stands. An id is
+# unique only inside one pid namespace and at one moment: two containers over
+# one bind-mounted tree each ran a harness of one id and shared one folder, and
+# a run whose id an earlier run had held took the folder that run left. Either
+# way the run wrote among the other's files and removed the folder whole at its
+# end, theirs with it: measured on this Mac, a net run as pid 4250 took a folder
+# holding a planted peer's capture, passed at exit 0, and left neither.
+#
+# **So a name is taken, never computed.** `file` makes `<stem>-<pid>` with its
+# suffix by a create that fails where anything stands at the name
+# (`hero_file_stage`: `O_EXCL` on POSIX, `CREATE_NEW` on Windows), and on that
+# failure `<stem>-<pid>-<serial>`, each serial the runtime's next
+# (`hero_run_serial`, a number this process has not answered before). Never a
+# question followed by a create: two processes asking at once would both hear
+# that nothing stands. The id stays in the name so that processes of different
+# ids never contend for one; it is no longer what makes the name this
+# process's. **The bare name first, because a path's length is a premise
+# elsewhere**: the `run` form builds every case into `<scratch>/binaries/`, and
+# a case of 200 characters stood 3 under Windows' 259 at a pid of five digits
+# in the CI's checkout (its header says so); a serial always written would have
+# left 1 to 0, counted that day as the header counts, the path's characters
+# for a pid of five digits, and not run on Windows. So a name is as long as it
+# was before defect 3363 wherever nothing stands there, and longer only where
+# something does.
+#
+# A caller that can hand a name on only as a number, a thread's body handed
+# one `i64` (`suite_cache.hero`), hands on the serial `took` answers, 0 for the
+# bare name, and the thread finds the name again by `name_at`, which makes
+# nothing.
+#
+# **A folder is taken by its claim**, `<folder>.claim`, a file `file` makes
+# beside it before the folder is made, and removed after the folder by
+# `given_back`: the runtime gives no `mkdir` that fails where a folder stands
+# (`hero_fs_mkdir_all` answers success there, `runtime/hero_os.h` says why).
+# Beside and not inside, so the folder holds its caller's files and nothing
+# else. Only a holder of the claim makes the folder, so a folder standing at a
+# name whose claim was just made is one no run of this module made, by hand or
+# by a harness older than it: it is left where it is, the claim given back, and
+# the next name taken.
+#
+# **A create refused for another reason is told, never retried**: where the
+# create fails and nothing stands at the name (a folder that may not be
+# written, a name too long, a full disk), the next name would fail the same
+# way, so the system's reason is the answer at once. Past `TRIES` names that
+# all stood, the same.
+#
+# **What it does not reach** is `shell.own_scratch`, the net's own tests'
+# folder, which the process asks for again and finds again at its end, from
+# nothing it kept: a name taken here is found again only by a memory this
+# language does not have (defect 3364). And the test below holds every line of
+# the harness that names a thing by the process id to `PID_NAMERS`, so a new
+# one is read before it lands.
+
+use shell
+use strings
+
+extern "hero_os.h"
+    # `lent`: each call reads the path while it runs and keeps nothing of it.
+    function hero_file_stage(staged: cstr lent, text: str, like: cstr lent) -> i64
+    function hero_fs_why() -> i64
+    function hero_fs_kind(path: cstr lent) -> i64
+    function hero_fs_remove(path: cstr lent) -> i64
+    function hero_run_serial() -> i64
+    constant HERO_STAGE_DONE: i64
+    constant HERO_STAGE_CREATE: i64
+    constant HERO_FS_ABSENT: i64
+    constant HERO_FS_UNKNOWN: i64
+    constant HERO_OS_OK: i64
+
+# The file beside a folder that keeps the folder's name taken.
+constant CLAIM: str
+    ".claim"
+
+# How many names one taking tries. A name is passed over only where something
+# stands at it: a live run of this id in another pid namespace, or a run of it
+# that ended and left its folder (a run that could not run keeps its folder for
+# whoever reads why, `main.hero`), a handful at most; past this many the folder
+# they stand in is no place to work, and the taking is refused.
+constant TRIES: i64
+    1000
+
+# A name `took` made, and the serial it ends in, 0 for the bare name.
+record Took
+    path: str
+    serial: i64
+
+# A file made new and empty at `<stem>-<pid>` and `suffix`, or where something
+# stands there at `<stem>-<pid>-<serial>`, which no other process made: its
+# path, or why none could be made. The folder the stem names is made first
+# where it is not there, shared and never taken.
+function file(stem: str, suffix: str) -> str?
+    got = took(stem: stem, suffix: suffix)?
+    return ok(got.path)
+
+# The same, with the serial its name ends in.
+function took(stem: str, suffix: str) -> Took?
+    return taking(stem: stem, suffix: suffix, bare: true)
+
+# `took`, the bare name tried first only where `bare` says so: a caller that
+# has passed it over already says not, or it would take it again.
+function taking(stem: str, suffix: str, bare: bool) -> Took?
+    above = parent(stem)
+
+    if above != ""
+        shell.mkdir_all(above)?
+    tried: i64 @= 0
+
+    while tried < TRIES
+        serial: i64 @= 0
+
+        if tried > 0 || !bare
+            serial @ hero_run_serial()
+        tried @ tried + 1
+        name = name_at(stem: stem, serial: serial, suffix: suffix)
+        step = hero_file_stage(staged: name.cstr(), text: "", like: "".cstr())
+
+        if step == HERO_STAGE_DONE
+            return ok(Took(path: name, serial: serial))
+
+        # The reason is read at once, before the question below sets it again.
+        why = hero_fs_why()
+
+        if step != HERO_STAGE_CREATE
+            return fail(
+                code: "cannot_run",
+                msg: "`" + name + "` was made and could not be flushed, and is gone again: " + told(why)
+            )
+        kind = hero_fs_kind(path: name.cstr())
+
+        if kind == HERO_FS_ABSENT || kind == HERO_FS_UNKNOWN
+            return fail(code: "cannot_run", msg: "`" + name + "` cannot be made: " + told(why))
+
+    return fail(code: "cannot_run", msg: stood(stem))
+
+# A folder made new at `<stem>-<pid>`, or where something stands there at
+# `<stem>-<pid>-<serial>`, which no other process holds, taken by its claim
+# beside it: the folder, or why none could be made. Given back by
+# `given_back`.
+function folder(stem: str) -> str?
+    tried: i64 @= 0
+
+    while tried < TRIES
+        claimed = taking(stem: stem, suffix: CLAIM, bare: tried == 0)?
+        tried @ tried + 1
+        claim = claimed.path
+        made = strings.without_suffix(text: claim, suffix: CLAIM)
+        kind = hero_fs_kind(path: made.cstr())
+
+        if kind == HERO_FS_ABSENT
+            put = shell.mkdir_all(made)
+
+            if put.is_err()
+                _ = hero_fs_remove(path: claim.cstr())
+                return fail(code: "cannot_run", msg: "`" + made + "` cannot be made: " + reason(put))
+            return ok(made)
+
+        # Asked once its claim is made, and nobody but a holder of the claim
+        # makes the folder: what stands is no run's of this module, and stays.
+        _ = hero_fs_remove(path: claim.cstr())
+
+        if kind == HERO_FS_UNKNOWN
+            return fail(code: "cannot_run", msg: "whether anything stands at `" + made + "` cannot be asked")
+
+    return fail(code: "cannot_run", msg: stood(stem))
+
+# A folder `folder` made, removed whole, then its claim: in that order, so a
+# folder of this module's never stands without the claim that keeps its name
+# taken.
+function given_back(made: str) -> ()?
+    shell.remove_tree(made)?
+
+    if hero_fs_remove(path: (made + CLAIM).cstr()) != HERO_OS_OK
+        return fail(code: "cannot_run", msg: "cannot remove `" + made + CLAIM + "`: " + told(hero_fs_why()))
+    return ok()
+
+# The name `took` makes of `stem` with `serial` and `suffix`, the bare one at
+# 0, which no serial of the runtime is: what a holder of the serial finds the
+# name by again, never a name to make.
+function name_at(stem: str, serial: i64, suffix: str) -> str
+    if serial == 0
+        return stem + "-" + shell.pid().to_str() + suffix
+    return stem + "-" + shell.pid().to_str() + "-" + serial.to_str() + suffix
+
+# The folder a path stands in, "" for a path of one part.
+function parent(path: str) -> str
+    base = strings.base_name(path)
+
+    if base.len() == path.len()
+        return ""
+    return path.slice(from: 0, to: path.len() - base.len() - 1)
+
+function stood(stem: str) -> str
+    return TRIES.to_str() + " names `" + stem + "-" + shell.pid().to_str() + "` and `" + stem + "-" + shell.pid().to_str() + "-<serial>` stood already, each held by another run of this id or left by one: remove the ones no run holds"
+
+# A reason the system gave, as a message says it: the runtime's own below 0,
+# none at 0 (`compiler/cli/os_reason.hero` words the compiler's the same way).
+function told(why: i64) -> str
+    if why < 0
+        return "the runtime refused it before the system was asked, for the reason the system numbers " + (0 - why).to_str()
+
+    if why == 0
+        return "no reason was kept"
+    return "the operating system's own reason is " + why.to_str()
+
+function reason(got: ()?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
+# THE LINES OF THE HARNESS THAT NAME A THING BY THE PROCESS ID, each
+# `<module> <function>`, held so that a new one is read before it lands:
+#
+# - `own_names name_at`, `own_names stood`: the name taken, above, and the
+#   refusal that says which names stood;
+# - `suite_cache together_plan`: a plan's name taken by `took` and found again
+#   by each thread from the serial it was handed, through `name_at`;
+# - `shell spawned`, `shell launched`, `shell launched_raw`: a capture's name,
+#   made unique inside the folder its caller holds by the runtime's serial;
+# - `shell own_scratch`, `shell scratch_given_back`: the net's own tests'
+#   folder, one per process, which defect 3364 leaves to a door of the
+#   runtime;
+# - `shell pid`: the binding itself.
+constant PID_NAMERS: [str]
+    [
+        "own_names name_at"
+        "own_names stood"
+        "shell launched"
+        "shell launched_raw"
+        "shell own_scratch"
+        "shell pid"
+        "shell scratch_given_back"
+        "shell spawned"
+        "suite_cache together_plan"
+    ]
+
+# Every `<module> <function>` of the harness's modules whose code, outside its
+# comments and its `test` blocks, reads the process id: `shell.pid()`, or in
+# `shell.hero` itself `pid()` and `hero_os_pid`, any module's `hero_os_pid`,
+# and `own_names.name_at`, which makes a name of it, each once, in the order
+# the modules are given.
+#
+# - `sources`: each module's path and text
+function pid_namers(sources: {str: str}) -> [str]
+    out: [str] @= []
+
+    for path in sort(keys(sources))
+        module = strings.without_suffix(text: strings.base_name(path), suffix: ".hero")
+        within: str @= ""
+
+        for line in strings.lines(sources[path].must())
+            if strings.has_prefix(s: line, prefix: "function ")
+                within @ strings.split_text(text: strings.without_prefix(text: line, prefix: "function "), separator: "(")[0]
+            else if line.len() > 0 && line[0] != 32 && line[0] != 35
+                within @ ""
+
+            if within == "" || strings.has_prefix(s: strings.trimmed(line), prefix: "#")
+                continue
+            code = unquoted(line)
+            reads: bool @= strings.contains(s: code, substr: "shell.pid()") || strings.contains(s: code, substr: "hero_os_pid") || strings.contains(s: code, substr: "own_names.name_at(")
+
+            if module == "shell" && bare_pid(code)
+                reads @ true
+            named = module + " " + within
+
+            if reads && !held(named, among: out)
+                out @ out.push(named)
+
+    return out
+
+# A line with the bytes inside its string literals taken out, the quotes kept:
+# a literal that spells a call reads no process id.
+function unquoted(line: str) -> str
+    kept: [str] @= []
+    inside: bool @= false
+    from: i64 @= 0
+    at: i64 @= 0
+
+    while at < line.len()
+        if inside && line[at] == 92
+            at @ at + 2
+            continue
+
+        if line[at] == 34
+            if !inside
+                kept @ kept.push(line.slice(from: from, to: at + 1))
+            inside @ !inside
+            from @ at
+        at @ at + 1
+
+    if !inside && from < line.len()
+        kept @ kept.push(line.slice(from: from, to: line.len()))
+    return kept.join("")
+
+# Whether a line of `shell.hero` calls its own `pid()`: the word with no letter,
+# digit, `_` or `.` before it.
+function bare_pid(line: str) -> bool
+    at: i64 @= 0
+
+    while at + 5 <= line.len()
+        if strings.holds_at(s: line, part: "pid()", at: at)
+            if at == 0
+                return true
+            before = line[at - 1]
+
+            if !(before >= 97 && before <= 122 || before >= 65 && before <= 90 || before >= 48 && before <= 57 || before == 95 || before == 46)
+                return true
+        at @ at + 1
+
+    return false
+
+function held(one: str, among: [str]) -> bool
+    for each in among
+        if each == one
+            return true
+
+    return false
+
+# The harness's modules, read from the tree: each path and its text.
+function harness_sources() -> {str: str}
+    out: {str: str} @= {}
+
+    for path in shell.list_entries(scratch: shell.SELFTEST, dir: "tests/harness").must()
+        if strings.has_suffix(s: path, suffix: ".hero")
+            out[path] @ read_file(path).must()
+
+    return out
+
+test "every line of the harness that names a thing by the process id is one PID_NAMERS holds, and each it holds is one (defect 3363)"
+    found = pid_namers(harness_sources())
+
+    wrong: [str] @= []
+
+    for named in found
+        if !held(named, among: PID_NAMERS)
+            wrong @ wrong.push("not held in PID_NAMERS: " + named)
+
+    for named in PID_NAMERS
+        if !held(named, among: found)
+            wrong @ wrong.push("held in PID_NAMERS and named by no line: " + named)
+
+    for line in wrong
+        print(line)
+
+    assert wrong.len() == 0
+
+test "a reader of the process id is found in a function's code, and never in a comment, a literal, a test or another function"
+    sources: {str: str} @= {}
+    sources["tests/harness/a.hero"] @ "# shell.pid() in a comment\nfunction named() -> str\n    # shell.pid()\n    return \"x-\" + shell.pid().to_str()\n\nfunction plain() -> i64\n    return 1\n\nfunction literal() -> str\n    return \"a \\\"quoted\\\" shell.pid() and hero_os_pid()\"\n\ntest \"t\"\n    assert shell.pid() > 0\n"
+    sources["tests/harness/shell.hero"] @ "function pid() -> i64\n    return hero_os_pid()\n\nfunction serial() -> str\n    return pid().to_str()\n\nfunction other() -> str\n    return x.pid().to_str() + my_pid().to_str()\n"
+    sources["tests/harness/b.hero"] @ "extern \"hero_os.h\"\n    function hero_os_pid() -> i64\n\nfunction where() -> str\n    return \"b-\" + hero_os_pid().to_str()\n"
+    sources["tests/harness/c.hero"] @ "function again(serial: i64) -> str\n    return own_names.name_at(stem: \"s\", serial: serial, suffix: \"\")\n\nfunction near() -> str\n    return my_own_names.name_at_all()\n"
+    assert pid_namers(sources) == ["a named", "b where", "c again", "shell pid", "shell serial"]
+
+# Each test below works under a folder it took, so nothing stands at a name
+# it asks about but what it planted there.
+test "two folders taken by one process are two, the bare name first, each with its claim beside it, and each given back whole (defect 3363)"
+    home = folder("build/harness-selftest/own-names").must()
+    stem = home + "/twice"
+    first = folder(stem).must()
+    second = folder(stem).must()
+    assert first == stem + "-" + shell.pid().to_str()
+    assert strings.has_prefix(s: second, prefix: first + "-")
+    assert shell.is_directory(first) && shell.is_directory(second)
+    assert shell.exists(first + CLAIM) && shell.exists(second + CLAIM)
+    assert shell.list_entries(scratch: first, dir: first).must().len() == 0
+    assert !given_back(first).is_err()
+    assert !shell.exists(first) && !shell.exists(first + CLAIM)
+    assert shell.is_directory(second)
+    assert !given_back(second).is_err()
+    assert !shell.exists(second) && !shell.exists(second + CLAIM)
+    assert !given_back(home).is_err()
+
+test "a file taken is found again by the serial it ends in, 0 for the bare name, under the stem and the suffix it was taken with (defect 3363)"
+    home = folder("build/harness-selftest/own-names").must()
+    stem = home + "/again"
+    got = took(stem: stem, suffix: ".plan").must()
+    assert got.serial == 0
+    assert got.path == stem + "-" + shell.pid().to_str() + ".plan"
+    assert got.path == name_at(stem: stem, serial: got.serial, suffix: ".plan")
+    assert shell.exists(got.path) && !shell.is_directory(got.path)
+    assert read_file(got.path).must() == ""
+    second = took(stem: stem, suffix: ".plan").must()
+    assert second.serial > 0
+    assert second.path == name_at(stem: stem, serial: second.serial, suffix: ".plan")
+    assert strings.has_prefix(s: second.path, prefix: stem + "-" + shell.pid().to_str() + "-")
+    assert !given_back(home).is_err()
+
+test "a folder and a claim an earlier run left, at the bare name and the next ones, are passed over and left as they stand (defect 3363)"
+    home = folder("build/harness-selftest/own-names").must()
+    stem = home + "/left"
+
+    # The bare name holds a folder and its claim, which a run of this id left
+    # or a run of it in another pid namespace holds.
+    left = name_at(stem: stem, serial: 0, suffix: "")
+    assert !shell.mkdir_all(left).is_err()
+    assert !write_file(path: left + "/what-it-left", text: "kept").is_err()
+    assert !write_file(path: left + CLAIM, text: "").is_err()
+
+    # The next holds a folder with no claim beside it, which no run of this
+    # module made.
+    next = hero_run_serial() + 1
+    stray = name_at(stem: stem, serial: next, suffix: "")
+    assert !shell.mkdir_all(stray).is_err()
+    assert !write_file(path: stray + "/by-hand", text: "kept").is_err()
+
+    # And the one after holds a folder where the claim goes.
+    odd = name_at(stem: stem, serial: next + 1, suffix: "")
+    assert !shell.mkdir_all(odd + CLAIM).is_err()
+
+    got = folder(stem).must()
+    assert got == name_at(stem: stem, serial: next + 2, suffix: "")
+    assert read_file(left + "/what-it-left").must() == "kept"
+    assert shell.exists(left + CLAIM)
+    assert read_file(stray + "/by-hand").must() == "kept"
+    assert !shell.exists(stray + CLAIM)
+    assert shell.is_directory(odd + CLAIM)
+    assert !given_back(got).is_err()
+    assert !given_back(home).is_err()
+
+test "a name refused for a reason other than one standing there is told at once, never tried again (defect 3363)"
+    home = folder("build/harness-selftest/own-names").must()
+
+    # A part of a name longer than any file system keeps: the create fails,
+    # nothing stands, and the next name would fail the same way. The bare
+    # name is tried and no serial is asked for a second.
+    stem: str @= home + "/long-"
+
+    for _ in range(from: 0, to: 300)
+        stem @ stem + "x"
+
+    before = hero_run_serial()
+    refused = file(stem: stem, suffix: "")
+    after = hero_run_serial()
+    assert refused.is_err()
+    assert strings.contains(
+        s: reason_of(refused),
+        substr: "`" + name_at(stem: stem, serial: 0, suffix: "") + "` cannot be made: "
+    )
+    assert after - before == 1
+
+    # And a stem under a file, where no folder can be made.
+    plain = file(stem: home + "/plain", suffix: "").must()
+    under = folder(plain + "/inner")
+    assert under.is_err()
+    assert !given_back(home).is_err()
+
+function reason_of(got: str?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg

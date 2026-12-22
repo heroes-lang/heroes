@@ -1,0 +1,333 @@
+# The ring ML-DSA-87's verifier computes in (FIPS 204 § 7): polynomials of
+# 256 coefficients modulo Q, their number-theoretic transform and its
+# inverse, the bits a key and a signature pack them in, and the three values
+# drawn from SHAKE: SampleInBall's challenge, RejNTTPoly's entries of A, and
+# UseHint's high bits. `verify/mldsa.hero` is its one user.
+#
+# Every coefficient stays in `[0, Q)`, and Q is below 2^23, so a product of
+# two is below 2^46 and fits an `i64` with no Montgomery form: nothing here
+# can overflow (spec § 7: an overflow aborts).
+#
+# **A value drawn from SHAKE is read from a stream that grows.** SampleInBall
+# and RejNTTPoly reject what they cannot use and read on, so how many bytes
+# they need is not bounded in advance; SHAKE's output of `n` bytes is the
+# first `n` of any longer output, so the stream is squeezed again twice as
+# long where it runs out and read on where it stopped. The first length is a
+# parameter only so that a test can start it short and walk that path.
+
+use verify/hashes
+
+constant Q: i64
+    8380417
+
+# The bytes squeezed first for an entry of A, five blocks of SHAKE128 and
+# 280 candidates for 256 coefficients, and for the challenge, one block of
+# SHAKE256: past them a stream is squeezed again, which NIST's vectors never
+# needed.
+constant UNIFORM_BYTES: i64
+    840
+
+constant BALL_BYTES: i64
+    136
+
+# The byte at `at` of `bytes`, as a number.
+function byte(bytes: [u8] lent, at: i64) -> i64
+    return bytes[at].to_i64().must()
+
+# `bytes` as numbers, one each.
+function numbers(bytes: [u8] lent) -> [i64]
+    out: [i64] @= []
+
+    for b in bytes
+        out @ out.push(b.to_i64().must())
+
+    return out
+
+# 256 coefficients of `bits` bits from `bytes` at `at`, least significant
+# bit first (Algorithms 18 and 19).
+function unpacked(bytes: [u8] lent, at: i64, bits: i64) -> [i64]
+    out: [i64] @= []
+    acc: i64 @= 0
+    held: i64 @= 0
+    next: i64 @= at
+
+    while out.len() < 256
+        while held < bits
+            acc @ acc | byte(bytes, at: next) << held
+            next @ next + 1
+            held @ held + 8
+
+        out @ out.push(acc & (1 << bits) - 1)
+        acc @ acc >> bits
+        held @ held - bits
+
+    return out
+
+# The challenge polynomial of `seed`, `weight` coefficients 1 or Q - 1 and
+# the rest 0 (Algorithm 29, SampleInBall).
+function ball(seed: [u8] lent, weight: i64) -> [i64]
+    return ball_from(seed, weight: weight, first: BALL_BYTES)
+
+function ball_from(seed: [u8] lent, weight: i64, first: i64) -> [i64]
+    stream: [i64] @= numbers(hashes.shake256(seed, n: first))
+    c: [i64] @= zero()
+    at: i64 @= 8
+    i: i64 @= 256 - weight
+
+    while i < 256
+        j: i64 @= drawn(@stream, seed: seed, at: at)
+        at @ at + 1
+
+        while j > i
+            j @ drawn(@stream, seed: seed, at: at)
+            at @ at + 1
+
+        c[i] @ c[j]
+        bit = i + weight - 256
+        c[j] @ 1 + (Q - 2) * (drawn(@stream, seed: seed, at: bit / 8) >> bit % 8 & 1)
+        i @ i + 1
+
+    return c
+
+# The byte at `at` of SHAKE256 over `seed`, `stream` holding its first
+# bytes and squeezed again, twice as long, until it holds that one.
+function drawn(@stream: [i64], seed: [u8] lent, at: i64) -> i64
+    while at >= stream.len()
+        stream @ numbers(hashes.shake256(seed, n: 2 * stream.len()))
+
+    return stream[at]
+
+# The entry of A at row `r` and column `s`, already in the transform's
+# domain (Algorithm 30, RejNTTPoly, seeded as ExpandA's Algorithm 32 seeds
+# it: rho, then s, then r).
+function uniform(rho: [u8] lent, s: i64, r: i64) -> [i64]
+    return uniform_from(rho, s: s, r: r, first: UNIFORM_BYTES)
+
+function uniform_from(rho: [u8] lent, s: i64, r: i64, first: i64) -> [i64]
+    seed: [u8] @= rho
+    seed @ seed.push(s.to_u8().must()).push(r.to_u8().must())
+    stream: [i64] @= numbers(hashes.shake128(seed, n: first))
+    out: [i64] @= []
+    at: i64 @= 0
+
+    while out.len() < 256
+        if at + 3 > stream.len()
+            stream @ numbers(hashes.shake128(seed, n: 2 * stream.len()))
+        v = (stream[at + 2] & 127) << 16 | stream[at + 1] << 8 | stream[at]
+        at @ at + 3
+
+        if v < Q
+            out @ out.push(v)
+
+    return out
+
+# The high bits of `r` the hint `hint` corrects (Algorithm 40, UseHint, over
+# Algorithm 36, Decompose): with ML-DSA-87's gamma2, (Q - 1) / 32, there are
+# 16 of them.
+function use_hint(hint: i64, r: i64) -> i64
+    twice = (Q - 1) / 16
+    low: i64 @= r % twice
+
+    if low > twice / 2
+        low @ low - twice
+    high: i64 @= (r - low) / twice
+
+    if r - low == Q - 1
+        high @ 0
+        low @ low - 1
+
+    if hint == 1 && low > 0
+        return (high + 1) % 16
+
+    if hint == 1
+        return (high + 15) % 16
+    return high
+
+# The 256 powers of the root of unity 1753 in bit-reversed order, the zetas
+# of Algorithms 41 and 42 (FIPS 204 Appendix B).
+function zetas_of() -> [i64]
+    powers: [i64] @= [1]
+
+    while powers.len() < 256
+        powers @ powers.push(powers[powers.len() - 1] * 1753 % Q)
+
+    out: [i64] @= []
+
+    for m in range(from: 0, to: 256)
+        reversed: i64 @= 0
+
+        for bit in range(from: 0, to: 8)
+            reversed @ reversed | (m >> bit & 1) << 7 - bit
+
+        out @ out.push(powers[reversed])
+
+    return out
+
+# The number-theoretic transform of `w`, in place (Algorithm 41).
+function ntt(@w: [i64], zetas: [i64] lent)
+    m: i64 @= 0
+    span: i64 @= 128
+
+    while span >= 1
+        start: i64 @= 0
+
+        while start < 256
+            m @ m + 1
+            z = zetas[m]
+            j: i64 @= start
+
+            while j < start + span
+                t = z * w[j + span] % Q
+                w[j + span] @ (w[j] - t + Q) % Q
+                w[j] @ (w[j] + t) % Q
+                j @ j + 1
+
+            start @ start + 2 * span
+
+        span @ span / 2
+
+# Its inverse, in place, scaled by 256^-1 modulo Q, 8,347,681 (Algorithm
+# 42).
+function inverse(@w: [i64], zetas: [i64] lent)
+    m: i64 @= 256
+    span: i64 @= 1
+
+    while span < 256
+        start: i64 @= 0
+
+        while start < 256
+            m @ m - 1
+            z = Q - zetas[m]
+            j: i64 @= start
+
+            while j < start + span
+                t = w[j]
+                w[j] @ (t + w[j + span]) % Q
+                w[j + span] @ z * ((t - w[j + span] + Q) % Q) % Q
+                j @ j + 1
+
+            start @ start + 2 * span
+
+        span @ span * 2
+
+    for j in range(from: 0, to: 256)
+        w[j] @ w[j] * 8347681 % Q
+
+# The polynomial 0.
+function zero() -> [i64]
+    out: [i64] @= []
+
+    while out.len() < 256
+        out @ out.push(0)
+
+    return out
+
+# The tests below hold the ring to FIPS 204's definitions; the zetas were
+# computed by Python from the definition, 1753^BitRev8(k) mod Q (Appendix B),
+# on 2026-12-22.
+
+test "the zetas are the powers of 1753 in bit-reversed order (panel 274's R7)"
+    zetas = zetas_of()
+    assert zetas.len() == 256
+    assert zetas[1] == 4808194 && zetas[2] == 3765607 && zetas[3] == 3761513
+    assert zetas[4] == 5178923 && zetas[255] == 7648983
+
+test "the transform and its inverse undo each other (panel 274's R7)"
+    zetas = zetas_of()
+    p: [i64] @= zero()
+
+    for j in range(from: 0, to: 256)
+        p[j] @ (j * 7919 + 13) % Q
+
+    w: [i64] @= p
+    ntt(w: @w, zetas: zetas)
+    assert w != p
+    inverse(w: @w, zetas: zetas)
+    assert w == p
+
+test "a product through the transform is the product modulo X^256 + 1 (panel 274's R7)"
+    zetas = zetas_of()
+    a: [i64] @= zero()
+    b: [i64] @= zero()
+
+    for j in range(from: 0, to: 256)
+        a[j] @ (j * j + 5) % Q
+        b[j] @ (Q - 1 - j * 31) % Q
+
+    want: [i64] @= zero()
+
+    for i in range(from: 0, to: 256)
+        for j in range(from: 0, to: 256)
+            term = a[i] * b[j] % Q
+
+            if i + j < 256
+                want[i + j] @ (want[i + j] + term) % Q
+            else
+                want[i + j - 256] @ (want[i + j - 256] - term + Q) % Q
+
+    a_hat: [i64] @= a
+    b_hat: [i64] @= b
+    ntt(w: @a_hat, zetas: zetas)
+    ntt(w: @b_hat, zetas: zetas)
+    got: [i64] @= zero()
+
+    for j in range(from: 0, to: 256)
+        got[j] @ a_hat[j] * b_hat[j] % Q
+
+    inverse(w: @got, zetas: zetas)
+    assert got == want
+
+test "coefficients are unpacked least significant bit first (panel 274's R7)"
+    ones: [u8] @= []
+
+    for _ in range(from: 0, to: 320)
+        ones @ ones.push(255)
+
+    for c in unpacked(ones, at: 0, bits: 10)
+        assert c == 1023
+
+    one: [u8] @= [0, 1, 4]
+
+    for _ in range(from: 0, to: 640)
+        one @ one.push(0)
+
+    got = unpacked(one, at: 1, bits: 20)
+    assert got[0] == 1 + (4 << 8) && got[1] == 0 && got.len() == 256
+
+test "a hint moves the high bits one step, and the top wraps to 0 (panel 274's R7)"
+    step = (Q - 1) / 16
+    assert use_hint(hint: 0, r: Q - 1) == 0
+    assert use_hint(hint: 1, r: Q - 1) == 15
+    assert use_hint(hint: 1, r: 1) == 1
+    assert use_hint(hint: 0, r: step) == 1
+    assert use_hint(hint: 1, r: step) == 0
+    assert use_hint(hint: 1, r: 15 * step + 1) == 0
+
+test "a stream started short and grown draws what a long one draws (panel 274's R7)"
+    rho: [u8] @= []
+
+    for i in range(from: 0, to: 32)
+        rho @ rho.push((i * 37 % 256).to_u8().must())
+
+    assert uniform_from(rho, s: 2, r: 5, first: 3) == uniform(rho, s: 2, r: 5)
+    assert uniform_from(rho, s: 0, r: 0, first: 3) == uniform(rho, s: 0, r: 0)
+    assert ball_from(rho, weight: 60, first: 1) == ball(rho, weight: 60)
+
+test "an entry of A is below Q and the challenge has weight 60, each 1 or Q - 1 (panel 274's R7)"
+    rho: [u8] @= []
+
+    for i in range(from: 0, to: 64)
+        rho @ rho.push((i * 11 % 256).to_u8().must())
+
+    for v in uniform(rho.slice(from: 0, to: 32), s: 6, r: 7)
+        assert v >= 0 && v < Q
+
+    c = ball(rho, weight: 60)
+    weight: i64 @= 0
+
+    for v in c
+        if v != 0
+            assert v == 1 || v == Q - 1
+            weight @ weight + 1
+
+    assert weight == 60
