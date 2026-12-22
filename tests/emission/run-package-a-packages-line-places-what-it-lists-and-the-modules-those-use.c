@@ -120,7 +120,7 @@ void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t2, t3; HERO_EN
     return;
 }
 
-#line 5 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-a6bf7cb71e524775/csv.hero"
+#line 5 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-dde8eb71e0a48df3/csv.hero"
 HeroStr h_1kitcsv_first(HeroStr h0_line) { HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t3, t4; HERO_NODEBUG uint8_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_line; t2 = ((__UINT64_TYPE__)44); t3 = h_1kittext_before(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
 #line 127 "main.c"
@@ -129,7 +129,7 @@ HeroStr h_1kitcsv_first(HeroStr h0_line) { HERO_NODEBUG HeroStr h1_own1 = {0}, t
     return t3;
 }
 
-#line 6 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-a6bf7cb71e524775/text.hero"
+#line 6 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-dde8eb71e0a48df3/text.hero"
 HeroStr h_1kittext_before(HeroStr h0_line, uint8_t h1_mark) { HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t6, t7; HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG uint8_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_line; t2 = ((__INT64_TYPE__)0); t3 = h0_line; t4 = h1_mark; t5 = h_1kittextinternalscan_first_at(t3, t4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<kit>/text.hero", "text.before", 7, 12}; t6 = hero_str_slice_at(t1, t2, t5, &hero_here); } t7 = h2_own2; h2_own2 = t6; hero_str_decref(t7);
 #line 136 "main.c"
@@ -138,7 +138,7 @@ HeroStr h_1kittext_before(HeroStr h0_line, uint8_t h1_mark) { HERO_NODEBUG HeroS
     return t6;
 }
 
-#line 2 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-a6bf7cb71e524775/text/internal/scan.hero"
+#line 2 "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/heroes.packages/kit@1.0.0-dde8eb71e0a48df3/text/internal/scan.hero"
 int64_t h_1kittextinternalscan_first_at(HeroStr h0_line, uint8_t h1_mark) { HERO_NODEBUG int64_t h2_to0, h3_i0, h5_ret0, t1, t3, t4, t5, t7, t9, t13, t14, t15, t16, t18, t19; int64_t h4_at; HERO_NODEBUG HeroStr t2, t8, t17; HERO_NODEBUG _Bool t6, t12; HERO_NODEBUG uint8_t t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = h0_line; t3 = hero_str_len(t2); h2_to0 = t3; h3_i0 = t1; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
     t8 = h0_line; t9 = h4_at; t10 = ((void)((t8.ptr == ((void *)0) || t9 < 0 || t9 >= t8.len) ? hero_panic_byte_at(t8, t9, "<kit>/text/internal/scan.hero", "scan.first_at", 4, 12) : (void)0), (int64_t)(unsigned char)t8.ptr[t9]); t11 = h1_mark; t12 = t10 == t11; if (t12) goto hero_bb6; else goto hero_bb7; hero_bb3:

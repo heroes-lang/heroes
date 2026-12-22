@@ -25,7 +25,7 @@ use fetch/transport
 
 extern "hero_compiler.h"
     function hero_file_split_batch(batch: cstr lent, dir: cstr lent, count: i64, @status: i64) -> str
-    function hero_file_sha256(path: cstr lent, @status: i64) -> str
+    function hero_file_sums(path: cstr lent, @status: i64) -> str
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
@@ -147,10 +147,10 @@ function split_at(path: str, count: i64) -> Split
     heads = hero_file_split_batch(batch: path.cstr(), dir: (SCRATCH + "/out").cstr(), count: count, status: @status)
     return Split(status: status, why: os_reason.last(), heads: heads)
 
-# A file's SHA-256, so two files of bytes no `str` holds are compared.
+# A file's two hashes, so two files of bytes no `str` holds are compared.
 function sum_of(path: str) -> str
     status: i64 @= 0
-    sum = hero_file_sha256(path: path.cstr(), status: @status)
+    sum = hero_file_sums(path: path.cstr(), status: @status)
     assert status == HERO_OS_OK
     return sum
 

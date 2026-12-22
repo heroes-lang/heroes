@@ -434,6 +434,23 @@ with `heroes add` named as the way on, never as `sum_mismatch` (CLAUDE.md § 2: 
 program is told); its words and case are owed, unrun. No form keeps the old `sum` readable (CLAUDE.md § 2, before
 `1.0.0`).
 
+**Corrected 2026-12-22** (lane dt-fetch, panel 274's client half, after its item 4,
+86143f9a7d9f13521c024681c8dbf75028578392): the release-notes sentence above, *Install 0.8.0, then run `heroes add`
+again for each package*, is not what the tool does. A catalogue holding an entry an older `heroes` wrote is refused,
+`error[catalogue_refused]`, by `add` as by `fetch`, before any index is asked, and by a `check` whose `use` reaches it
+(`tests/golden/fetch/fixedbugs-3343-an-entry-an-older-heroes-wrote-is-told-so-before-the-index-is-asked.case`, which
+runs both verbs, and
+`tests/golden/check/fixedbugs-3343-a-use-through-entries-an-older-heroes-wrote-is-told-each-and-its-way-on.case`), so
+`add` alone writes nothing. The way on is to take the entry out of the catalogue, then `heroes add` it, which the
+refusal names entry by entry: *Take `[dependencies.json]` out of `<folder>/heroes.toml` by hand, then write it again:
+`heroes add json@1.4.2 -C <folder>`*. Its last sentence, as the release notes and the site carry it, reads so:
+*"Install 0.8.0, then, for each package 0.7.0 added, take its `[dependencies.<name>]` entry out of `heroes.toml` and
+run `heroes add` again, since 0.8.0 does not read the sums 0.7.0 wrote: it refuses a catalogue holding one and names
+each such entry with the command that writes it again."* No verb learns a new behaviour for it (the coordinator's
+answer, 2026-12-22); whether `add` should write such an entry again itself is a `feature` drafted for the coordinator
+to file. And *its words and case are owed, unrun* above is spent: they landed at
+86143f9a7d9f13521c024681c8dbf75028578392, gated by their cases.
+
 ### R12. The signer is a program of its own, on its own host, and lands only with a second-process test
 
 The step after the generator's `write` is a Heroes program with Rebel, its own word (`heroes run <signer>/main.hero --
@@ -529,6 +546,11 @@ program, 278 real tokens, a CI build per published version and, for custody, a h
 ## What is open and unrun
 
 - **The join of R6 and R7**: the real ML-DSA-87 verifier in place of build-log's stub, a field of `Schemes`, unrun.
+  **Built, 2026-12-22, not yet on `main`**: the real ML-DSA-87 verifier now verifies inside the head, both families
+  required (`compiler/verify/head.hero` over `verify/mldsa.hero`), in lane dt-verify's `4adc532ef`, merged into the
+  round branch `r-dt` at `809ed5607` (`git -C .claude/worktrees/r-dt log --oneline | grep 4adc532ef`, read at 06:12
+  that day); its commit's body reports the 39 heads of `signed-heads.txt`, their ML-DSA-87 half signed by OpenSSL,
+  every verdict the reference's (not run again for this note). The sentence above stands as the sitting wrote it.
 - **What stage 1 signs before the log is served** (*1a*'s order): each `versions` file as a signed note under the same
   keys, or the checkpoint first with proofs at stage 2? Unbuilt.
 - **How a client obtains its proofs**: C2SP tiles over 96-byte hashes (a full tile 24,576 bytes, arithmetic) at new
@@ -642,3 +664,14 @@ panel 270's R3 as decision 3218 amended it (*1a 2b 3a 4c 5a 6b 7a*), the host `h
 `https://index.heroes-lang.org` with the domain connected after the private trial (2026-12-20), the order of
 2026-11-17 (the static half first, then the service in Heroes with Rebel), and `.claude/rules/rebel.md:19`: taken
 before this sitting and recorded here, not put again; no seat's objection asks that one of them be turned.
+
+**Ratified by the author's reading, 2026-12-22 at 05:55** (the coordinator's agent's `date` read 06:12:53 as the
+answer was applied), to the coordinator's `/decide` batch of 2026-12-22 on decision 3342, in the author's words:
+*4a*. So R1 to R14 are adopted as § The resolution writes them, and the three questions take their recommendations:
+(a) single-tree LMS keys, no HSS; (b) the custody route as written, build-publish's; (c) R11's order, the release
+first and the domain connected after. Ratified with them, the three provisional choices R7's verifiers made on lane
+dt-verify, posted on decision 3342 at
+https://github.com/heroes-lang/heroes/issues/3342#issuecomment-7933797815: a head's LMS key and signature are RFC
+8554's own LMS bytes, not HSS of one level; ML-DSA-87's context string is empty; a consistency proof from a tree of
+size 0 is the empty path, over the empty tree's root. Nothing of § The alternative recorded is taken. A reading, not
+by delegation. Decision 3342 is closed on this reading.

@@ -305,7 +305,7 @@ test "a tree beside an entry's key tells which line moved, and names heroes fetc
     # The `sum` moved: the tree beside is named, and never its own sum
     # (defect 2440); `heroes fetch` is named where the catalogue writes the
     # index it reads, and not for the Heroes index it falls back to.
-    other = "sha256-" + "0".repeat(64.to_u64().must())
+    other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     summed = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: other)
     root = "p/" + PLACED + "/" + placed.key(summed, index: "file://../packages") + "/"
     told = said(

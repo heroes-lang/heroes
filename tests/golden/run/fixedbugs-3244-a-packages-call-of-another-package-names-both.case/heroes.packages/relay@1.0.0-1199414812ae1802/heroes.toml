@@ -1,0 +1,5 @@
+# The catalogue of the package `relay`: the package `inner`, as the program lists it.
+
+[dependencies.inner]
+version = "1.0.0"
+sum = "sha384-c4d53b83044d1e0991739ba70eb6fe84a0cb5a52a079cb137e1a606424a53107ab78d288812ecb2335421717ea5c269b sha3-384-2faaabaa7d81e2fc61b5b082a7fe2abcbd3e1274a75a10946617bc9c42a16b83dbdeda39519f36463b55433da58211d3"

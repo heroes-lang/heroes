@@ -1,12 +1,12 @@
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-a9b2d26e3e438a1f, 3 of 5 files: what its `packages` line names and the modules those use
+placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c5530239f80bf8ba, 3 of 5 files: what its `packages` line names and the modules those use
 stderr:
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-a9b2d26e3e438a1f, 3 of 5 files: what its `packages` line names and the modules those use
+kept kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c5530239f80bf8ba, 3 of 5 files: what its `packages` line names and the modules those use
 stderr:
 $ heroes run <work>/app/main.hero
 exit 0
@@ -18,7 +18,7 @@ index = "file://../../../../../tests/golden/fetch/fetch-a-packages-line-places-w
 
 [dependencies.kit]
 version = "1.0.0"
-sum = "sha256-51d5b73f1508cff9c6da0b1c060f911b41f6dceb50acedecd3095432f564f687"
+sum = "sha384-2211aac3ca25f8a28a4e9f27539ca2540cad973402daae394b699b758ae79ed597cf277446a5c426aa7dd51987d9d3bd sha3-384-0856a2e4b254a8db7bc4eae25806d852209fe74e27751d99af967f6dcfebbe5537b71e1527f878aa000eb09f9dd73c52"
 packages = ["csv"]
 heroes.packages:
-kit@1.0.0-a9b2d26e3e438a1f
+kit@1.0.0-c5530239f80bf8ba

@@ -2,4 +2,4 @@
 # not placed, so no tree is there to list.
 [dependencies.rebel]
 version = "0.2.0"
-sum = "sha256-8a5f9d20346cc82a313d11491b4273b3affeda4b010bc5fedda3cab5174eabf4"
+sum = "sha384-7865c6e619ad4549f349e8aa524ed46525af939b18ecf1b781d8e43cec1a5703e60cdc6c736705a1f6fc4919a9646683 sha3-384-a375dff669549dd9ae6547daffdd3a57c1962611585bf0f5f3b0ad64817d0ba58b42bae37552219b885839f57d48da0e"

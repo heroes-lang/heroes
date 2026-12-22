@@ -12,7 +12,7 @@
 # **Why these names.** `versions` is crates.io's sparse index, one file per
 # package holding a line per version with its checksum (RFC 2789), and Go's
 # proxy `@v/list`, one version a line; `list` is the very text `sum` is the
-# SHA-256 of (`module/fingerprint.hero`'s listing, Go's `h1` in hexadecimal),
+# two hashes of (`module/fingerprint.hero`'s listing, Go's `h1` with two),
 # so a listing is checked against the catalogue before any file is asked for;
 # and each file at its own address, as JSR serves them, so the first version
 # needed `curl` alone and no archive, no `tar` and no zlib (the ffi-pragmatist's
@@ -23,11 +23,15 @@
 # listing as it lands, so a file the index changed is named; and the staged
 # tree's fingerprint, read from the disk, against the entry's sum
 # (`fetch/staging.hero`), so what the disk holds is what the sum names.
+# **And logged**: the version's record, its name, version and sum, a leaf
+# of the index's signed log at the size of a head the keys held verify
+# (panel 274's R5, `fetch/index_log.hero`), or nothing is placed.
 
 use cli/process
 use cli/strings
 use fetch/address
 use fetch/index_files
+use fetch/index_log
 use fetch/listing_read
 use fetch/made_index
 use fetch/made_repo
@@ -41,9 +45,6 @@ use module/placed
 use module/program_verbs
 use module/reading
 use module/sums
-
-extern "hero_compiler.h"
-    function hero_text_sha256(text: str) -> str
 
 # The index a catalogue with no `index` line reads (R5, R9's C4): the Heroes
 # index, which row 78 serves; its address waits on that row and is held here
@@ -97,7 +98,7 @@ function versions(index: address.Address, name: str, scratch: str, route: reach.
         if space < 0 || !sums.version_shape(line.slice(from: 0, to: space)) || !sums.sum_shape(line.slice(from: space + 1, to: line.len()))
             return fail(
                 code: "index_refused",
-                msg: "line " + number.to_str() + " of the index's `" + name + "/versions` is not `<version> <sum>`: `" + line + "`"
+                msg: "line " + number.to_str() + " of the index's `" + name + "/versions` is not `<version> <sum>`: `" + line + "`" + older_line(line, space: space)
             )
 
         for one in out
@@ -188,6 +189,14 @@ function fetched(@ledger: staging.Ledger, e: catalogue.Entry, program: str, root
     if done.is_err()
         staging.dropped(@s)
         return fail(code: code_of(done), msg: why(done))
+
+    # Placed only where the index's signed log holds the version's record,
+    # at the size of a head the keys held verify (panel 274's R5).
+    logged = index_log.included(run: ledger.folder, program: program, index: at, route: how, e: e)
+
+    if logged.is_err()
+        staging.dropped(@s)
+        return fail(code: code_of(logged), msg: why(logged))
     return staging.placed(
         @ledger,
         @s,
@@ -233,7 +242,15 @@ function written(index: address.Address, name: str, version: str, sum: str, s: s
             msg: "the listing of " + name + " " + version + " is not text, so a name in it is not UTF-8, which no file of a package's may be"
         )
     listing = text.must()
-    got = "sha256-" + hero_text_sha256(text: listing)
+
+    # Its form first (defect 3343): a listing in a form this `heroes` does
+    # not read is told as that, where its sum, taken over other bytes than
+    # the ones the entry's was, would call it another package.
+    form = listing_read.form_said(listing)
+
+    if form.len() > 0
+        return fail(code: "index_refused", msg: form)
+    got = fingerprint.sum_of(listing)
 
     if got != sum
         return fail(
@@ -267,6 +284,13 @@ function lines_of(text: str) -> [str]
     if from < text.len()
         out @ out.push(text.slice(from: from, to: text.len()))
     return out
+
+# What a `versions` line whose `sum` is of the form an index wrote for an
+# older `heroes` is told after its words (panel 274's R11), "" for any other.
+function older_line(line: str, space: i64) -> str
+    if space < 0 || !sums.older_shape(line.slice(from: space + 1, to: line.len()))
+        return ""
+    return ", its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
 
 function space_in(line: str) -> i64
     for at in range(from: 0, to: line.len())
@@ -376,7 +400,7 @@ test "an index lists a package's versions with their sums, and places a version 
 test "a version the index does not serve is told what it lists and the verb, or the version its sum names, never this machine's path (defect 2525)"
     m = index_made()
     index = address.judged("file://../idx", root: m.root).must()
-    other = "sha256-" + "0".repeat(64.to_u64().must())
+    other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
     match written(index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [], program: "", route: reach.direct())
@@ -407,7 +431,7 @@ test "a version the index does not serve is told what it lists and the verb, or 
 test "a version the index does not serve names the program's folder in each verb it hands back (defect 3118)"
     m = index_made()
     index = address.judged("file://../idx", root: m.root).must()
-    other = "sha256-" + "0".repeat(64.to_u64().must())
+    other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
     match written(index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [], program: "app/", route: reach.direct())
@@ -423,7 +447,7 @@ test "a version the index does not serve names the program's folder in each verb
 
 test "a listing whose sum is not the entry's fetches no file, and a file the index changed is named and places nothing"
     m = index_made()
-    wrong = "sha256-" + "0".repeat(64.to_u64().must())
+    wrong = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
     index = address.judged("file://../idx", root: m.root).must()
 
@@ -460,12 +484,13 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
 # fetched, and nothing lands where the name points.
 test "a listing naming a place above the package, out of order or twice is refused before any file is fetched"
     m = index_made()
+    h = "1".repeat(96.to_u64().must()) + " " + "2".repeat(96.to_u64().must())
     hostile = [
-        "1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  ../../../escaped.txt\n"
-        "1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  b\n1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  a\n"
-        "1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  a\n1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  a\n"
-        "1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  A\n1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258  a\n"
-        "1060092d1ce0ae5ca5ac11bc1d078c5fa9e263f3fb6c736293a5dbb018e59258 one space\n"
+        h + "  ../../../escaped.txt\n"
+        h + "  b\n" + h + "  a\n"
+        h + "  a\n" + h + "  a\n"
+        h + "  A\n" + h + "  a\n"
+        h + " one space\n"
     ]
     index = address.judged("file://../idx", root: m.root).must()
 
@@ -474,7 +499,7 @@ test "a listing naming a place above the package, out of order or twice is refus
         assert !write_file(path: SCRATCH + "/idx/evil/1.0.0/list", text: listing).is_err()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-        match written(index: index, name: "evil", version: "1.0.0", sum: "sha256-" + hero_text_sha256(text: listing), s: s, packages: [], program: "", route: reach.direct())
+        match written(index: index, name: "evil", version: "1.0.0", sum: fingerprint.sum_of(listing), s: s, packages: [], program: "", route: reach.direct())
             .ok _  => assert false
             .err e => assert e.code == "name_refused" || e.code == "index_refused"
 
@@ -495,5 +520,21 @@ test "a versions file holding a line that is not a version and its sum is refuse
         .err e =>
             assert e.code == "index_refused"
             assert e.msg == "line 2 of the index's `json/versions` is not `<version> <sum>`: `latest`"
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# Panel 274's R11: a `versions` line whose `sum` is in the form an index
+# wrote for an older `heroes` is told that form, never read as a sum.
+test "a versions line in the form an index wrote for an older heroes is told as that"
+    m = index_made()
+    index = address.judged("file://../idx", root: m.root).must()
+    old = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    assert !write_file(path: SCRATCH + "/idx/json/versions", text: "1.4.2 " + old + "\n").is_err()
+
+    match versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct())
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "index_refused"
+            assert e.msg == "line 1 of the index's `json/versions` is not `<version> <sum>`: `1.4.2 " + old + "`, its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
 
     assert !process.remove_tree(SCRATCH).is_err()

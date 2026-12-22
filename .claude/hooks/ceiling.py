@@ -178,8 +178,12 @@ def verdict(root, rel, text=None, counted=None):
     counted where it is given, the file on disk where it is not, and
     `counted`, where given, naming what was counted (defect 493: the write
     hook counts a module's canonical form, which `heroes fmt --in-place` will
-    write, since that command runs no hook)."""
+    write, since that command runs no hook). A module of a tree a package
+    fetch placed is none of the compiler's to count, as `layout`'s
+    `modules_of` reads it (feature 2425; `trees.placed`, defect 3366)."""
     if not rel.startswith(trees.compiler_dir(root) + "/") or not rel.endswith(".hero"):
+        return None
+    if trees.placed(root, rel):
         return None
     if text is None:
         try:

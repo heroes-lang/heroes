@@ -136,7 +136,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 6 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-a3ae65015eed2dcb/pt.hero"
+#line 6 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-f7484ed3eb51e71d/pt.hero"
 _Static_assert(__builtin_classify_type(((struct pt_point *)0)->x) == 1 && sizeof(((struct pt_point *)0)->x) == sizeof(int64_t) && (_Generic(((struct pt_point *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Point x");
 _Static_assert(__builtin_classify_type(((struct pt_point *)0)->y) == 1 && sizeof(((struct pt_point *)0)->y) == sizeof(int64_t) && (_Generic(((struct pt_point *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Point y");
 #line 143 "main.c"
@@ -220,7 +220,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 8 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-a3ae65015eed2dcb/pt.hero"
+#line 8 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-f7484ed3eb51e71d/pt.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1ptpt_pt_make(int64_t hero_a0, int64_t hero_a1) { (void)(pt_make)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -269,7 +269,7 @@ void h_main_main(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, 
 #line 270 "main.c"
 }
 
-#line 10 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-a3ae65015eed2dcb/pt.hero"
+#line 10 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-f7484ed3eb51e71d/pt.hero"
 struct pt_point h_1ptpt_make(int64_t h0_x, int64_t h1_y) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t3;
 #line 276 "main.c"

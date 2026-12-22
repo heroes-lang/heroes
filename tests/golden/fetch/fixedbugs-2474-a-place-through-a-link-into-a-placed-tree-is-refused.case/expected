@@ -18,7 +18,7 @@ $ heroes build <work>/app/main.hero --emit-c -o <work>/dang
 exit 2
 stdout:
 stderr:
-error: `-o <work>/dang` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-690a75c6ede77ed7/new.c`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error: `-o <work>/dang` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-55fe8f191b7f9f32/new.c`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes build <work>/app/main.hero --emit-c -o <work>/treelnk/../out.c
 exit 2
 stdout:
@@ -28,12 +28,12 @@ $ heroes build <work>/app/main.hero -o <work>/treelnk/app
 exit 2
 stdout:
 stderr:
-error: `-o <work>/treelnk/app` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-690a75c6ede77ed7/app`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error: `-o <work>/treelnk/app` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-55fe8f191b7f9f32/app`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes new mine -C <work>/treelnk
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `-C <work>/treelnk` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-690a75c6ede77ed7/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error[bad_usage]: `-C <work>/treelnk` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-55fe8f191b7f9f32/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-2474-a-place-through-a-link-into-a-placed-tree-is-refused.case/idx -C <work>/lnk
 exit 2
 stdout:
@@ -43,7 +43,7 @@ $ heroes fetch -C <work>/treelnk
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `-C <work>/treelnk` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-690a75c6ede77ed7/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error[bad_usage]: `-C <work>/treelnk` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-55fe8f191b7f9f32/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes build <work>/app/main.hero --emit-c -o <work>/lnk/../out.c
 exit 0
 stdout:
@@ -57,6 +57,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2474-a-place-through
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha256-5e8071f88bf13e425708618c8a81e6caaf041ac1faf04e3b5bc94cdbf855f30b"
+sum = "sha384-79eadaa38d367ff1410943d30baede696dacda6ccc524a33b7f2cab466c3a860efb0a586f7482a3371fe6330e5a5fd2a sha3-384-0050db5b729a35b471f51618b70dfeb5473b3e26609c30e9816672b76d500155ee39102c15d125e2cb905c851a685c03"
 heroes.packages:
-json@1.4.2-690a75c6ede77ed7
+json@1.4.2-55fe8f191b7f9f32

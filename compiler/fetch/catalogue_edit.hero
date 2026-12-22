@@ -7,7 +7,7 @@
 #
 #     [dependencies.json]
 #     version = "1.4.2"
-#     sum = "sha256-…"
+#     sum = "sha384-… sha3-384-…"
 #
 # its fields in the order `version`, `sum` for the index, `git`, `tag`,
 # `commit`, `sum` for git, `path` alone for a folder, new tables in the order
@@ -276,31 +276,46 @@ test "a new catalogue is the specification's form, its index line first, read ba
         tag: "v0.3.1",
         commit: "9fceb02d0ae598e95dc970b74767f19372d61af8",
         path: "",
-        sum: "sha256-" + "c".repeat(64.to_u64().must())
+        sum: "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
     )
     text = edited(
         text: "",
-        entries: [git, entry(name: "json", version: "1.4.2", sum: "sha256-" + "a".repeat(64.to_u64().must()))],
+        entries: [
+            git
+            entry(
+                name: "json",
+                version: "1.4.2",
+                sum: "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
+            )
+        ],
         index: "file://./idx"
     )
-    assert text == "index = \"file://./idx\"\n\n[dependencies.json]\nversion = \"1.4.2\"\nsum = \"sha256-" + "a".repeat(64.to_u64().must()) + "\"\n\n[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"9fceb02d0ae598e95dc970b74767f19372d61af8\"\nsum = \"sha256-" + "c".repeat(64.to_u64().must()) + "\"\n"
+    assert text == "index = \"file://./idx\"\n\n[dependencies.json]\nversion = \"1.4.2\"\nsum = \"sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must()) + "\"\n\n[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"9fceb02d0ae598e95dc970b74767f19372d61af8\"\nsum = \"sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must()) + "\"\n"
     back = catalogue.parsed(file: "heroes.toml", text: text)
     assert back.problem == ""
     assert back.index == "file://./idx"
     assert back.entries.len() == 2
 
 test "an entry that moved changes in its own lines, its comment kept, and every other line the author wrote stays"
-    before = "# the program's packages\n[dependencies.json]  # the parser\nversion = \"1.4.2\"  # pinned for the release\nsum = \"sha256-" + "a".repeat(64.to_u64().must()) + "\"\n\n# the folder I am writing\n[dependencies.mine]\npath = \"../mine\"\n"
+    before = "# the program's packages\n[dependencies.json]  # the parser\nversion = \"1.4.2\"  # pinned for the release\nsum = \"sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must()) + "\"\n\n# the folder I am writing\n[dependencies.mine]\npath = \"../mine\"\n"
     after = edited(
         text: before,
         entries: [
-            entry(name: "json", version: "1.5.0", sum: "sha256-" + "b".repeat(64.to_u64().must()))
+            entry(
+                name: "json",
+                version: "1.5.0",
+                sum: "sha384-" + "b".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must())
+            )
             catalogue.Entry(name: "mine", version: "", git: "", tag: "", commit: "", path: "../mine", sum: "")
-            entry(name: "rebel", version: "0.1.0", sum: "sha256-" + "d".repeat(64.to_u64().must()))
+            entry(
+                name: "rebel",
+                version: "0.1.0",
+                sum: "sha384-" + "d".repeat(96.to_u64().must()) + " sha3-384-" + "d".repeat(96.to_u64().must())
+            )
         ],
         index: ""
     )
-    assert after == "# the program's packages\n[dependencies.json]  # the parser\nversion = \"1.5.0\"  # pinned for the release\nsum = \"sha256-" + "b".repeat(64.to_u64().must()) + "\"\n\n# the folder I am writing\n[dependencies.mine]\npath = \"../mine\"\n\n[dependencies.rebel]\nversion = \"0.1.0\"\nsum = \"sha256-" + "d".repeat(64.to_u64().must()) + "\"\n"
+    assert after == "# the program's packages\n[dependencies.json]  # the parser\nversion = \"1.5.0\"  # pinned for the release\nsum = \"sha384-" + "b".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must()) + "\"\n\n# the folder I am writing\n[dependencies.mine]\npath = \"../mine\"\n\n[dependencies.rebel]\nversion = \"0.1.0\"\nsum = \"sha384-" + "d".repeat(96.to_u64().must()) + " sha3-384-" + "d".repeat(96.to_u64().must()) + "\"\n"
     assert catalogue.parsed(file: "h", text: after).problem == ""
     assert place_of(text: after, name: "json", key: "version") == 3
     assert place_of(text: after, name: "mine", key: "") == 7
@@ -310,16 +325,24 @@ test "an entry that moved changes in its own lines, its comment kept, and every 
 # A catalogue written with `\r\n` keeps every line's end, a value changed and
 # a table added included, and reads back.
 test "a catalogue whose lines end with a return keeps them, every line it adds ending so too"
-    before = "index = \"file://../idx\"\r\n\r\n[dependencies.json]\r\nversion = \"1.4.2\"  # pinned\r\nsum = \"sha256-" + "a".repeat(64.to_u64().must()) + "\"\r\n"
+    before = "index = \"file://../idx\"\r\n\r\n[dependencies.json]\r\nversion = \"1.4.2\"  # pinned\r\nsum = \"sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must()) + "\"\r\n"
     after = edited(
         text: before,
         entries: [
-            entry(name: "json", version: "1.5.0", sum: "sha256-" + "b".repeat(64.to_u64().must()))
-            entry(name: "rebel", version: "0.1.0", sum: "sha256-" + "d".repeat(64.to_u64().must()))
+            entry(
+                name: "json",
+                version: "1.5.0",
+                sum: "sha384-" + "b".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must())
+            )
+            entry(
+                name: "rebel",
+                version: "0.1.0",
+                sum: "sha384-" + "d".repeat(96.to_u64().must()) + " sha3-384-" + "d".repeat(96.to_u64().must())
+            )
         ],
         index: ""
     )
-    assert after == "index = \"file://../idx\"\r\n\r\n[dependencies.json]\r\nversion = \"1.5.0\"  # pinned\r\nsum = \"sha256-" + "b".repeat(64.to_u64().must()) + "\"\r\n\r\n[dependencies.rebel]\r\nversion = \"0.1.0\"\r\nsum = \"sha256-" + "d".repeat(64.to_u64().must()) + "\"\r\n"
+    assert after == "index = \"file://../idx\"\r\n\r\n[dependencies.json]\r\nversion = \"1.5.0\"  # pinned\r\nsum = \"sha384-" + "b".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must()) + "\"\r\n\r\n[dependencies.rebel]\r\nversion = \"0.1.0\"\r\nsum = \"sha384-" + "d".repeat(96.to_u64().must()) + " sha3-384-" + "d".repeat(96.to_u64().must()) + "\"\r\n"
     assert catalogue.parsed(file: "h", text: after).problem == ""
     assert place_of(text: after, name: "json", key: "sum") == 5
 

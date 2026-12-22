@@ -6,12 +6,25 @@
 
 use bytes
 
-# `sha256-` then 64 lowercase hexadecimal digits: Go's `h1` shape, over a
-# listing of the package's files (R6, `module/fingerprint.hero`). The head is
-# asked of the value's bytes, never cut at seven (defect 2410's shape): the
-# value is the author's, and `sha256é` and 63 more bytes put that cut inside
-# `é`, which stopped `check` where the entry's own message was owed.
+# `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-`
+# then 96 more, 209 characters: the SHA-384 and the SHA3-384 of a listing of
+# the package's files (panel 274's R2 and R4, `module/fingerprint.hero`).
+# Each head is asked of the value's bytes before any cut, never cut at a
+# count (defect 2410's shape): the value is the author's, and a character of
+# two bytes across byte 103 put a cut there inside it, which would stop
+# `check` where the entry's own message is owed; ` sha3-384-` found at 103
+# proves that byte ASCII first.
 function sum_shape(sum: str) -> bool
+    if sum.len() != 209 || !bytes.bytes_at(text: sum, at: 0, needle: "sha384-") || !bytes.bytes_at(text: sum, at: 103, needle: " sha3-384-")
+        return false
+    return lower_hex(sum.slice(from: 7, to: 103)) && lower_hex(sum.slice(from: 113, to: 209))
+
+# Whether `sum` is in the form an older `heroes` wrote, `sha256-` then 64
+# lowercase hexadecimal digits, the SHA-256 of the listing alone (panel 235's
+# R6 until panel 274's R2): never read, and asked only so that an entry or an
+# index holding it is told so (R11; CLAUDE.md § 2), never as another package.
+# The head is asked of the bytes before the cut, as `sum_shape`'s are.
+function older_shape(sum: str) -> bool
     return sum.len() == 71 && bytes.bytes_at(text: sum, at: 0, needle: "sha256-") && lower_hex(sum.slice(from: 7, to: 71))
 
 # An exact version, three numbers with no leading zero: `1.4.2`, never a
@@ -79,11 +92,24 @@ function folded(path: str) -> str
 ## Tests
 
 test "a catalogue's values are asked their shape, and nothing else"
-    assert sum_shape("sha256-" + "0123456789abcdef".repeat(4.to_u64().must()))
-    assert !sum_shape("sha256-" + "0123456789ABCDEF".repeat(4.to_u64().must()))
-    assert !sum_shape("sha256-abc")
-    assert !sum_shape("sha256é" + "a".repeat(63.to_u64().must()))
-    assert !sum_shape("h1:" + "a".repeat(68.to_u64().must()))
+    hex = "0123456789abcdef".repeat(6.to_u64().must())
+    upper = "0123456789ABCDEF".repeat(6.to_u64().must())
+    assert sum_shape("sha384-" + hex + " sha3-384-" + hex)
+    assert !sum_shape("sha384-" + upper + " sha3-384-" + hex)
+    assert !sum_shape("sha384-" + hex + " sha3-384-" + upper)
+    assert !sum_shape("sha384-" + hex + "  sha3-384-" + hex.slice(from: 0, to: 95))
+    assert !sum_shape("sha3-384-" + hex + " sha384-" + hex)
+    assert !sum_shape("sha384-abc")
+    assert !sum_shape("sha256-" + "0123456789abcdef".repeat(4.to_u64().must()))
+    assert !sum_shape("sha384-" + "a".repeat(95.to_u64().must()) + "é" + "b".repeat(105.to_u64().must()))
+    assert !sum_shape("sha384é" + "a".repeat(201.to_u64().must()))
+    assert !sum_shape("h1:" + "a".repeat(206.to_u64().must()))
+    old = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    assert older_shape(old)
+    assert !older_shape("sha384-" + hex + " sha3-384-" + hex)
+    assert !older_shape("sha256-" + "0123456789ABCDEF".repeat(4.to_u64().must()))
+    assert !older_shape(old + "0")
+    assert !older_shape("sha256é" + "a".repeat(63.to_u64().must()))
     assert version_shape("1.4.2")
     assert version_shape("0.10.0")
     assert !version_shape("01.4.2")

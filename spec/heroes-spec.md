@@ -45,17 +45,17 @@ so a long expression, a condition included, breaks inside parentheses.
 ```
 [dependencies.json]
 version = "1.4.2"
-sum = "sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124"
+sum = "sha384-f77245e078efdaec98d850d1ec12915cc67098c34fe917a3034d313aed4d6c9d429c2dd919fb8586de92ca824047b4d7 sha3-384-c6e1d985b0a4ff1877cca318d542c3b21b56bf3fde1d815a849533a56d21c74a7535e76421c1f366ec0c9e5a62128383"
 
 [dependencies.yaml]
 git = "https://git.example.org/ana/yaml"
 tag = "v0.3.1"
 commit = "9fceb02d0ae598e95dc970b74767f19372d61af8"
-sum = "sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9"
+sum = "sha384-492d7cd219efb0fc6b5633277b8755b137b93ea4edbacf8cd3cf5d156d91562c57e76531a27b75fba620144ac726db50 sha3-384-c70cb9882d07db4317c92178ece61c39f050f969782483548056aa163773ee046ca53c58de730cf4f8c57fbda0c5f98d"
 
 [dependencies.kit]
 version = "0.1.0"
-sum = "sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb"
+sum = "sha384-1d54c1429e42ee0792de3c1918b2003ed7b0658f414fef4b4418a58c7bd23baa7b54ead95be8f1911919202bc6ce7821 sha3-384-0642f4f3c49e7b7fc6b093089af9ca096280727bc7218b8a03c26fd9f6fd6614219a0ec5f5c2942b1348fdd4e7dcd791"
 packages = ["csv", "json"]
 ```
 - `#` comments to end of line, markdown inside. A comment directly above a

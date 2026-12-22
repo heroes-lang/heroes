@@ -1,0 +1,11 @@
+# Panel 274's R11 and defect 3343, 2026-12-21: spec § 1's example catalogue
+# as it stood until panel 274, each `sum` SHA-256's alone, the form an older
+# `heroes` wrote. A `use` through it is told every such entry at once, the
+# form it is in and the `heroes add` writing each again: an index entry at its
+# version, a git entry at its tag with the commit that tag named, and the
+# packages of a `packages` line after their entry. Never `sum_mismatch`, and
+# never one entry a run.
+use <json>/parse  #~ catalogue_refused
+
+function main()
+    print(parse.value())

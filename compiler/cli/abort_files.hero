@@ -7,14 +7,14 @@
 # `<heroes library>`. A `#line` names each file as the build read it (the
 # root as handed, `mod/main.hero`, a module from the root's folder,
 # `mod/sub/helper.hero`, a package's from the folder it is placed in,
-# `heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero`), and a
+# `heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero`), and a
 # symbolizer gives that name, `llvm-symbolizer --relativenames` as written
 # and `atos -fullPath` with the compile's folder before it, which is this
 # process's own, `PWD` where the shell set it. So each file the build read is
 # named by the name its `#line` gave it, as written or after that folder
 # (`names`). **Until defect 3250** the root's folder alone was taken off, so
 # a package's frame was told by the folder it is placed in,
-# `heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21`, beneath a
+# `heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21`, beneath a
 # place naming the same file `<slots>/slot.hero`, and by a `path` entry's
 # folder, `slots/slot.hero:19`. A file no `#line` named has the root's
 # folder taken off, with that folder before it where it stands there, as
@@ -132,7 +132,7 @@ function placed_build(root: str) -> source.Source
             is_library: false
         )
         source.InputFile(
-            name: root + "heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero",
+            name: root + "heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero",
             module: "<slots>/slot",
             text: "function read_via() -> i64\n    return 2\n",
             is_library: false
@@ -154,15 +154,15 @@ function placed_build(root: str) -> source.Source
 
 test "a package's frame is named by its alias as the report's place names it, never by the folder it is placed in"
     at = naming_of(placed_build("mod/"), here: "/w")
-    assert file_named("mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: at) == "<slots>/slot.hero:21"
-    assert file_named("/w/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: at) == "<slots>/slot.hero:21"
+    assert file_named("mod/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21", at: at) == "<slots>/slot.hero:21"
+    assert file_named("/w/mod/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21", at: at) == "<slots>/slot.hero:21"
     assert file_named("mod/inner/deep.hero:6", at: at) == "<inner>/deep.hero:6"
     assert file_named("mod/main.hero:4", at: at) == "main.hero:4"
     assert file_named("/w/mod/sub/helper.hero:3", at: at) == "sub/helper.hero:3"
     assert file_named("<heroes library>:120", at: at) == "<heroes library>:120"
     assert file_named("/elsewhere/x.hero:9", at: at) == "/elsewhere/x.hero:9"
     whole = naming_of(placed_build("/abs/mod/"), here: "/w")
-    assert file_named("/abs/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: whole) == "<slots>/slot.hero:21"
+    assert file_named("/abs/mod/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21", at: whole) == "<slots>/slot.hero:21"
     assert file_named("/abs/mod/main.hero:4", at: whole) == "main.hero:4"
     assert file_named("/abs/mod/sub/helper.hero:3", at: whole) == "sub/helper.hero:3"
 
@@ -170,7 +170,7 @@ test "a place in a file the build read is the program's, one in C the compiler w
     at = naming_of(placed_build("mod/"), here: "/w")
     assert read_by_build("mod/main.hero:11", at: at)
     assert read_by_build("/w/mod/main.hero:11", at: at)
-    assert read_by_build("/w/mod/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21", at: at)
+    assert read_by_build("/w/mod/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21", at: at)
     assert read_by_build("C:\\w\\mod/sub/helper.hero:3", at: at)
     assert read_by_build("/w/<heroes library>:120", at: at)
     assert !read_by_build("/w/mod/main.c:86", at: at)

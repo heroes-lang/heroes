@@ -1,0 +1,153 @@
+# A test key's LMS SHA-256/192 signer (RFC 8554 § 5.4.1, Algorithm 5, at SP
+# 800-208's n = m = 24), for the indexes the tests of `fetch/` make on the
+# fly (`fetch/made_index.hero`): a head they serve is signed by the test keys
+# the compiler ships (`fetch/index_keys.hero`), so `heroes add` and `heroes
+# fetch` read them as they read any index (panel 274's R5, and its
+# compiler-engineer's route (1), ratified with it). Nothing here is reached
+# by a command: only the `test` blocks of `fetch/` call it.
+#
+# **A test key alone.** Its `I` and `SEED` are the SHA-256 of `I` and of
+# `SEED` before a phrase written in the tests, its one-time keys RFC 8554
+# Appendix A's from them, so anybody can sign with it, which is what a test
+# key is for, and a leaf may sign more than once, which no secret makes
+# unsafe here. The panel build log's reference signer
+# (`py/ref_head.py`, `docs/panel/274-reports/evidence.tar.xz`) derives the
+# same key from the same phrase, which is how the fixtures under
+# `tests/golden/surface-fixtures/vectors274/` were signed: a key made here is
+# held to the one they name.
+#
+# The tree `LMS_SHA256_M24_H5` under `LMOTS_SHA256_N24_W8`, the index's
+# one-time set at the least height.
+
+use verify/hashes
+use verify/lms
+
+# The type codes of the tree and of the one-time set (IANA's registry).
+constant TREE_TYPE: i64
+    0x0a
+
+constant OTS_TYPE: i64
+    0x08
+
+constant HEIGHT: i64
+    5
+
+# A key: its identifier `I`, its `SEED`, its one-time set, every node of
+# its tree (`T[r]` at `r`, from 1; 0 unused) and its public key.
+record Key
+    id: [u8]
+    seed: [u8]
+    ots: lms.Ots
+    tree: [[u8]]
+    public: [u8]
+
+# The key `phrase` names.
+function key_of(phrase: str) -> Key
+    id = hashes.sha256(text_bytes("I" + phrase)).slice(from: 0, to: lms.I_BYTES)
+    seed = lms.cut(hashes.sha256(text_bytes("SEED" + phrase)))
+    o = lms.ots_of(OTS_TYPE).must()
+    leaves = 1 << HEIGHT
+    tree: [[u8]] @= []
+
+    for _ in range(from: 0, to: 2 * leaves)
+        tree @ tree.push([])
+
+    for q in range(from: 0, to: leaves)
+        ends: [u8] @= id
+        lms.put(out: @ends, x: q, size: 4)
+        lms.put(out: @ends, x: lms.D_PBLC, size: 2)
+
+        for i in range(from: 0, to: o.p)
+            lms.add(out: @ends, part: chain(id: id, seed: seed, q: q, i: i, steps: (1 << o.w) - 1))
+
+        leaf: [u8] @= id
+        lms.put(out: @leaf, x: leaves + q, size: 4)
+        lms.put(out: @leaf, x: lms.D_LEAF, size: 2)
+        lms.add(out: @leaf, part: lms.cut(hashes.sha256(ends)))
+        tree[leaves + q] @ lms.cut(hashes.sha256(leaf))
+
+    r: i64 @= leaves - 1
+
+    while r >= 1
+        inner: [u8] @= id
+        lms.put(out: @inner, x: r, size: 4)
+        lms.put(out: @inner, x: lms.D_INTR, size: 2)
+        lms.add(out: @inner, part: tree[2 * r])
+        lms.add(out: @inner, part: tree[2 * r + 1])
+        tree[r] @ lms.cut(hashes.sha256(inner))
+        r @ r - 1
+
+    public: [u8] @= []
+    lms.put(out: @public, x: TREE_TYPE, size: 4)
+    lms.put(out: @public, x: OTS_TYPE, size: 4)
+    lms.add(out: @public, part: id)
+    lms.add(out: @public, part: tree[1])
+    return Key(id: id, seed: seed, ots: o, tree: tree, public: public)
+
+# The signature of `message` by `key` at the leaf `q` (taken modulo the
+# leaves): `q`, the one-time signature over a `C` drawn from the seed, `q`
+# and the message, and the path from the leaf up.
+function sign(key: Key lent, message: [u8] lent, q: i64) -> [u8]
+    leaf = q % (1 << HEIGHT)
+    drawn: [u8] @= text_bytes("C")
+    lms.add(out: @drawn, part: key.seed)
+    lms.put(out: @drawn, x: leaf, size: 4)
+    lms.add(out: @drawn, part: message)
+    c = lms.cut(hashes.sha256(drawn))
+    asked: [u8] @= key.id
+    lms.put(out: @asked, x: leaf, size: 4)
+    lms.put(out: @asked, x: lms.D_MESG, size: 2)
+    lms.add(out: @asked, part: c)
+    lms.add(out: @asked, part: message)
+    digest_q = lms.cut(hashes.sha256(asked))
+    steps: [u8] @= digest_q
+    lms.put(out: @steps, x: lms.checksum(key.ots, digest_q: digest_q) << key.ots.ls, size: 2)
+    out: [u8] @= []
+    lms.put(out: @out, x: leaf, size: 4)
+    lms.put(out: @out, x: OTS_TYPE, size: 4)
+    lms.add(out: @out, part: c)
+
+    for i in range(from: 0, to: key.ots.p)
+        lms.add(
+            out: @out,
+            part: chain(id: key.id, seed: key.seed, q: leaf, i: i, steps: lms.coef(steps, i: i, w: key.ots.w))
+        )
+
+    lms.put(out: @out, x: TREE_TYPE, size: 4)
+    node = (1 << HEIGHT) + leaf
+
+    for level in range(from: 0, to: HEIGHT)
+        lms.add(out: @out, part: key.tree[node >> level ^ 1])
+
+    return out
+
+# The `i`th chain of the one-time key at `q`, from its secret `x` carried
+# `steps` steps (RFC 8554 Appendix A for `x`, § 4.5 for the steps).
+function chain(id: [u8] lent, seed: [u8] lent, q: i64, i: i64, steps: i64) -> [u8]
+    secret: [u8] @= id
+    lms.put(out: @secret, x: q, size: 4)
+    lms.put(out: @secret, x: i, size: 2)
+    secret @ secret.push(255)
+    lms.add(out: @secret, part: seed)
+    input: [u8] @= id
+    lms.put(out: @input, x: q, size: 4)
+    lms.put(out: @input, x: i, size: 2)
+    input @ input.push(0)
+    lms.add(out: @input, part: lms.cut(hashes.sha256(secret)))
+
+    for j in range(from: 0, to: steps)
+        input[22] @ j.to_u8().must()
+        next = hashes.sha256(input)
+
+        for k in range(from: 0, to: lms.N)
+            input[23 + k] @ next[k]
+
+    return input.slice(from: 23, to: 23 + lms.N)
+
+function text_bytes(text: str) -> [u8]
+    out: [u8] @= []
+
+    for i in range(from: 0, to: text.len())
+        out @ out.push(text[i])
+
+    return out

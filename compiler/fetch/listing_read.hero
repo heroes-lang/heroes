@@ -1,27 +1,37 @@
 # A version's listing as an index serves it, read back into the lines its sum
-# was taken over (panel 235's R6 and R20, ratified 2026-11-07): `<64 hex>  <name>`
-# and a line end each, the names in the order of their bytes, none twice.
-# `heroes fetch` holds the listing to the catalogue's `sum` before it reads it
-# here, so what this reads is the text the fingerprint names; it is read again
-# because each name is a path the fetch then writes, so a name no package may
-# hold is refused before a byte lands (`fetch/tree_names.hero`), and a listing
-# in any other shape is refused rather than guessed at, since it is not the
-# canonical one `module/fingerprint.hero` writes.
+# was taken over (panel 235's R6 and R20, ratified 2026-11-07, and panel 274's
+# R2): `<sha384> <sha3-384>  <name>`, 96 hexadecimal digits each, and a line
+# end each, the names in the order of their bytes, none twice.
+# `heroes fetch` asks the form of its lines here first, `form_said` (defect
+# 3343), so a listing in a form this `heroes` does not read is told as that
+# and never as another package; then holds it to the catalogue's `sum`; then
+# reads it here whole, so what this reads is the text the fingerprint names.
+# It is read whole because each name is a path the fetch then writes, so a
+# name no package may hold is refused before a byte lands
+# (`fetch/tree_names.hero`), and a listing in any other shape is refused
+# rather than guessed at, since it is not the canonical one
+# `module/fingerprint.hero` writes.
 #
 # Moved whole out of `fetch/index_source.hero` with defect 2525, so that the
 # module asking an index for a version keeps room for what it says when the
 # index serves none, under the ceiling `.claude/rules/module-shape.md` sets.
 
 use fetch/tree_names
+use module/fingerprint
 use module/sums
 
-# One line of a listing: a file's SHA-256 and its name.
+# What a listing whose last line has no end is told.
+constant NO_END: str
+    "the listing does not end with a line end, which its canonical form does"
+
+# One line of a listing: a file's two hashes, as `hero_file_sums` answers
+# them, and its name.
 record Line
     sum: str
     path: str
 
-# A listing read as the lines its sum was taken over: `<64 hex>  <name>` and a
-# line end each, the names in the order of their bytes, none twice, every name
+# A listing read as the lines its sum was taken over: `<sha384> <sha3-384>
+# <name>`, two spaces before the name, and a line end each, the names in the order of their bytes, none twice, every name
 # one a package may hold, and no two one where case is ignored. A listing in
 # any other shape is refused, since it is not the canonical one a tree's sum
 # reads (`module/fingerprint.hero`).
@@ -31,21 +41,15 @@ function lines_of_listing(listing: str) -> [Line]?
     from: i64 @= 0
 
     if listing.len() > 0 && listing[listing.len() - 1] != '\n'
-        return fail(
-            code: "index_refused",
-            msg: "the listing does not end with a line end, which its canonical form does"
-        )
+        return fail(code: "index_refused", msg: NO_END)
 
     for at in range(from: 0, to: listing.len())
         if listing[at] == '\n'
             line = listing.slice(from: from, to: at)
 
-            if line.len() < 67 || !sums.sum_shape("sha256-" + line.slice(from: 0, to: 64)) || line[64] != ' ' || line[65] != ' '
-                return fail(
-                    code: "index_refused",
-                    msg: "a line of the listing is not `<sha256>  <name>`: `" + line + "`"
-                )
-            path = line.slice(from: 66, to: line.len())
+            if !line_shape(line)
+                return fail(code: "index_refused", msg: shape_said(line))
+            path = line.slice(from: fingerprint.NAME_AT, to: line.len())
             said = tree_names.name_said(path)
 
             if said.len() > 0
@@ -56,7 +60,7 @@ function lines_of_listing(listing: str) -> [Line]?
                     code: "index_refused",
                     msg: "the listing names `" + path + "` after `" + paths[paths.len() - 1] + "`, where its canonical form orders the names by their bytes, each once"
                 )
-            out @ out.push(Line(sum: line.slice(from: 0, to: 64), path: path))
+            out @ out.push(Line(sum: line.slice(from: 0, to: 193), path: path))
             paths @ paths.push(path)
             from @ at + 1
 
@@ -65,6 +69,45 @@ function lines_of_listing(listing: str) -> [Line]?
     if twice.len() > 0
         return fail(code: "name_refused", msg: twice)
     return ok(out)
+
+# What is wrong with the form of `listing`'s lines, "" where each line ended
+# is one `line_shape` reads: asked before the listing is held to its sum
+# (defect 3343), so a listing in a form this `heroes` does not read is told
+# as that, never as a tree other than the one its entry was written for.
+function form_said(listing: str) -> str
+    if listing.len() > 0 && listing[listing.len() - 1] != '\n'
+        return NO_END
+    from: i64 @= 0
+
+    for at in range(from: 0, to: listing.len())
+        if listing[at] == '\n'
+            line = listing.slice(from: from, to: at)
+
+            if !line_shape(line)
+                return shape_said(line)
+            from @ at + 1
+
+    return ""
+
+# What a line of another form is told: the line, and where it is one of the
+# form an index wrote for an older `heroes`, a SHA-256, two spaces and a
+# name, that form and what it means for the index.
+function shape_said(line: str) -> str
+    said = "a line of the listing is not `<sha384> <sha3-384>  <name>`: `" + line + "`"
+
+    if line.len() > 66 && line[64] == ' ' && line[65] == ' ' && sums.lower_hex(line.slice(from: 0, to: 64))
+        return said + ", the form an index wrote for an older `heroes`, the file's SHA-256 alone, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
+    return said
+
+# Whether `line` opens as a listing's line does: the SHA-384's 96 lowercase
+# hexadecimal digits, a space, the SHA3-384's 96, two spaces, and a name of
+# at least one byte, which opens at `fingerprint.NAME_AT`. The bytes are
+# asked before any cut, so a line holding a character of several bytes is
+# refused rather than cut inside it.
+function line_shape(line: str) -> bool
+    if line.len() <= fingerprint.NAME_AT || line[96] != ' ' || line[193] != ' ' || line[194] != ' '
+        return false
+    return sums.lower_hex(line.slice(from: 0, to: 96)) && sums.lower_hex(line.slice(from: 97, to: 193))
 
 # Whether `first` comes before `then` in the order of their bytes, a name
 # before every longer name it opens.
@@ -81,7 +124,7 @@ function before(first: str, then: str) -> bool
 ## Tests
 
 test "a listing's names are in the order of their bytes, a name before every longer name it opens, each once"
-    sum = "a".repeat(64.to_u64().must())
+    sum = "a".repeat(96.to_u64().must()) + " " + "b".repeat(96.to_u64().must())
     read = lines_of_listing(sum + "  a.hero\n" + sum + "  a/b.hero\n").must()
     assert read.len() == 2 && read[1].path == "a/b.hero" && read[1].sum == sum
     assert before(first: "a", then: "a/b")
@@ -90,3 +133,28 @@ test "a listing's names are in the order of their bytes, a name before every lon
     assert lines_of_listing(sum + "  b.hero\n" + sum + "  a.hero\n").is_err()
     assert lines_of_listing(sum + "  a.hero\n" + sum + "  a.hero\n").is_err()
     assert lines_of_listing(sum + "  a.hero").is_err()
+
+# Panel 274's R2: a line is both hashes and a name; the form before it, one
+# SHA-256, and a line cut short or holding capitals are refused, a character
+# of several bytes where a hash ends included, with no cut inside it.
+test "a listing's line is its file's SHA-384 and SHA3-384, two spaces and its name"
+    half = "0123456789abcdef".repeat(6.to_u64().must())
+    assert lines_of_listing(half + " " + half + "  a.hero\n").must()[0].sum == half + " " + half
+    assert lines_of_listing("a".repeat(64.to_u64().must()) + "  a.hero\n").is_err()
+    assert lines_of_listing(half + " " + half + "  \n").is_err()
+    assert lines_of_listing(half + " " + half + " a.hero\n").is_err()
+    assert lines_of_listing(half + "  " + half.slice(from: 0, to: 95) + "  a.hero\n").is_err()
+    assert lines_of_listing("0123456789ABCDEF".repeat(6.to_u64().must()) + " " + half + "  a.hero\n").is_err()
+    assert lines_of_listing(half.slice(from: 0, to: 95) + "é" + half + "  a.hero\n").is_err()
+
+# Defect 3343: the form is asked before the sum, and a line of the form an
+# index wrote for an older `heroes` is named as that.
+test "a listing's form is told before its sum, and an older index's line is named as one"
+    half = "0123456789abcdef".repeat(6.to_u64().must())
+    old = "0123456789abcdef".repeat(4.to_u64().must()) + "  a.hero"
+    assert form_said(half + " " + half + "  a.hero\n") == ""
+    assert form_said("") == ""
+    assert form_said(half + " " + half + "  a.hero") == NO_END
+    assert form_said(half + " " + half + "  a.hero\n" + old + "\n") == shape_said(old)
+    assert shape_said(old) == "a line of the listing is not `<sha384> <sha3-384>  <name>`: `" + old + "`, the form an index wrote for an older `heroes`, the file's SHA-256 alone, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
+    assert shape_said("abc  a.hero") == "a line of the listing is not `<sha384> <sha3-384>  <name>`: `abc  a.hero`"

@@ -2,12 +2,12 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:5: error[sum_mismatch]: `strings` 1.0.0 from the index `file://../../../../../tests/golden/fetch/fixedbugs-2493-a-fetch-over-an-edited-placed-tree-is-refused-and-keeps-it.case/idx` is placed at `<work>/app/heroes.packages/strings@1.0.0-c61d0e6235fdcbe2`, and that tree was changed since it was placed: `cut.hero` changed; the change is yours, so nothing was placed over it: move the folder out of `heroes.packages/` to keep the change, or remove it to have the tree placed again
+<work>/app/heroes.toml:5: error[sum_mismatch]: `strings` 1.0.0 from the index `file://../../../../../tests/golden/fetch/fixedbugs-2493-a-fetch-over-an-edited-placed-tree-is-refused-and-keeps-it.case/idx` is placed at `<work>/app/heroes.packages/strings@1.0.0-c59fdd5b472e887a`, and that tree was changed since it was placed: `cut.hero` changed; the change is yours, so nothing was placed over it: move the folder out of `heroes.packages/` to keep the change, or remove it to have the tree placed again
 $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<strings>` cannot be read: the tree placed at `<work>/app/heroes.packages/strings@1.0.0-c61d0e6235fdcbe2/` is `sha256-52a8cf1dcff8e833bb7bf8498bc89c3189dd140894b075bc2e1b84efe146775e`, and the catalogue's `sum` for it is `sha256-cc413f73740a34c2776d134e9373fb4690d742c224efdbef0a6f31fe261ddc06`: a file of it was changed, added or taken out since it was placed — move it out of `heroes.packages/` to keep the change, or remove it, and `heroes fetch -C <work>/app` places it again
+error[package_unread]: `<strings>` cannot be read: the tree placed at `<work>/app/heroes.packages/strings@1.0.0-c59fdd5b472e887a/` is `sha384-a172d5870bf2de23b2bc1c2ceaff921e67315e53e75d947af124b9d80f094b26ffbf4ee0da4ba675e0d00a0c2819f52c sha3-384-b170c0005eae663f1f888112f1b8141414d2947507bc92acbca4efdca098e2120ea1bc87cc296157893e0dd2c86a61fd`, and the catalogue's `sum` for it is `sha384-4c6041340a6c30f09179d9a170000307030f1cfb91782ade4dcb36d4a90c070b11e8a3377a10c0e657ab416c6c1d6ac4 sha3-384-d11696a8a8cf8834c1e41a735394621847b1f08e3b4c2e8492f1c5e4b66944c9bb889e783e983a74279bd4051544079d`: a file of it was changed, added or taken out since it was placed — move it out of `heroes.packages/` to keep the change, or remove it, and `heroes fetch -C <work>/app` places it again
   at <work>/app/main.hero:1:5
     |
   1 | use <strings>/cut
@@ -17,6 +17,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2493-a-fetch-over-an
 
 [dependencies.strings]
 version = "1.0.0"
-sum = "sha256-cc413f73740a34c2776d134e9373fb4690d742c224efdbef0a6f31fe261ddc06"
+sum = "sha384-4c6041340a6c30f09179d9a170000307030f1cfb91782ade4dcb36d4a90c070b11e8a3377a10c0e657ab416c6c1d6ac4 sha3-384-d11696a8a8cf8834c1e41a735394621847b1f08e3b4c2e8492f1c5e4b66944c9bb889e783e983a74279bd4051544079d"
 heroes.packages:
-strings@1.0.0-c61d0e6235fdcbe2
+strings@1.0.0-c59fdd5b472e887a

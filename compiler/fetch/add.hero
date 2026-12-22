@@ -43,6 +43,7 @@ use fetch/build_list
 use fetch/catalogue_edit
 use fetch/git_source
 use fetch/index_given
+use fetch/index_log
 use fetch/leftover
 use fetch/made_index
 use fetch/made_repo
@@ -149,6 +150,11 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
     wanted = add_wanted.entry_of(@ledger, inv, tools: tools, program: program, root: root, c: held, release: release)?
     built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted)?
+
+    # The head of the index's log the run trusted, kept once its trees are
+    # placed and before the catalogue names them, and taken back with them
+    # where the run is refused (panel 274's R8, `index_log.kept`).
+    index_log.kept(@ledger, program: program)?
     written: str @= ""
 
     if c.index.len() == 0
@@ -457,7 +463,7 @@ test "a refusal the machine causes is the tool's at exit 2, and the catalogue is
 test "a refused add leaves the program's folder as it found it (defect 2434)"
     m = index_made()
     app = SCRATCH + "/app/"
-    wrong = "sha256-" + "0".repeat(64.to_u64().must())
+    wrong = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     _ = made_index.published(
         idx: SCRATCH + "/idx",
         name: "json",
@@ -527,6 +533,36 @@ test "a refused add leaves the program's folder as it found it (defect 2434)"
     assert filed == "cannot_place" && told.exit_of(filed) == 2
     assert !process.path_exists(app + "heroes.packages")
     assert read_file(app + "heroes.toml").must() == "index = \"file://../idx\"\n"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# The head of the index's log is the run's as its trees are: a refused add
+# puts back the head the program kept before it, byte for byte, and an add
+# that ends keeps the head it verified (panel 274's R8).
+test "a refused add puts back the head of the index's log the program kept, and an add that ends keeps the new one (panel 274's R8)"
+    _ = index_made()
+    app = SCRATCH + "/app/"
+    served = SCRATCH + "/idx/_log/checkpoint"
+    before = reading.text_of(served).must()
+    _ = made_index.published(
+        idx: SCRATCH + "/idx",
+        name: "yaml",
+        version: "1.0.0",
+        files: ["y.hero", "function y() -> i64\n    return 1\n"],
+        raw: []
+    ).must()
+    after = reading.text_of(served).must()
+    assert after != before
+    assert !process.mkdir_all(app + "heroes.packages").is_err()
+    assert !write_file(path: app + "heroes.packages/_log-head", text: before).is_err()
+    assert !write_file(path: app + "heroes.toml", text: "index = \"file://../idx\"\n").is_err()
+    assert !files.second_name(existing: app + "heroes.toml", name: app + "also.toml").is_err()
+    filed = refused_code(["add", "yaml@1.0.0", "-C", app], tools: transport.path_tools())
+    assert filed == "cannot_place"
+    assert reading.text_of(app + "heroes.packages/_log-head").must() == before
+    assert process.walk(app + "heroes.packages").must().files == [app + "heroes.packages/_log-head"]
+    assert !process.remove_file(app + "also.toml").is_err()
+    assert said(["add", "yaml@1.0.0", "-C", app], tools: transport.path_tools()) == ["added yaml 1.0.0", "wrote " + app + "heroes.toml"]
+    assert reading.text_of(app + "heroes.packages/_log-head").must() == after
     assert !process.remove_tree(SCRATCH).is_err()
 
 # Defect 2620: a name `--as` gives a package an entry of the catalogue holds

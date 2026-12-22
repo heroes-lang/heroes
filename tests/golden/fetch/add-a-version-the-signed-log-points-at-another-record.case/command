@@ -1,0 +1,1 @@
+add json --index file://../../../../../tests/golden/fetch/add-a-version-the-signed-log-points-at-another-record.case/idx -C <work>/app

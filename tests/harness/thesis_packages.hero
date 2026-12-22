@@ -188,10 +188,13 @@ function names_a_package(program: str) -> bool
     return false
 
 # A tree written by a test: a catalogue with `index` and one pinned entry,
-# and one placed folder under `key` holding two files.
+# and one placed folder under `key` holding two files. The entry's `sum` is
+# the one the files of the test's tree `one` give under panel 274's R2,
+# computed with `hashlib` on 2026-12-21 (a SHA-256 no tree gave until then);
+# the keys are labels, no entry's.
 function written_tree(dir: str, index: str, key: str, body: str) -> ()?
     shell.mkdir_all(dir + "/" + PLACED + "/rebel@0.5.0-" + key)?
-    write_file(path: dir + "/" + CATALOGUE, text: "index = \"" + index + "\"\n\n[dependencies.rebel]\nversion = \"0.5.0\"\nsum = \"sha256-38e6194310472ac1e5779c6bf0fd30c0b725db0db8bcf149cb44f97cbde04204\"\n")?
+    write_file(path: dir + "/" + CATALOGUE, text: "index = \"" + index + "\"\n\n[dependencies.rebel]\nversion = \"0.5.0\"\nsum = \"sha384-fd2dd000ed08087c8475ee212f0d5bad029f2944b436a9f5efdc4990848e3e305b5fcb6599677aabe4ab2a5c17d8055f sha3-384-8c6bfa68e5caf7b5de02052065bc993b2b8c0e5239fce6963b1cbb826a0bbbdbd99a86a39141768e6805b4d99d3ce07e\"\n")?
     write_file(path: dir + "/" + PLACED + "/rebel@0.5.0-" + key + "/strings.hero", text: body)?
     return write_file(
         path: dir + "/" + PLACED + "/rebel@0.5.0-" + key + "/strings.md",

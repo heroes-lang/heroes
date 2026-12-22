@@ -136,7 +136,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 6 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-a9014c7616592565/pt.hero"
+#line 6 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-b5965cb11a84f1e1/pt.hero"
 _Static_assert(__builtin_classify_type(((struct pt_point *)0)->x) == 1 && sizeof(((struct pt_point *)0)->x) == sizeof(int64_t) && (_Generic(((struct pt_point *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Point x");
 _Static_assert(__builtin_classify_type(((struct pt_point *)0)->y) == 1 && sizeof(((struct pt_point *)0)->y) == sizeof(int64_t) && (_Generic(((struct pt_point *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Point y");
 #line 143 "main.c"
@@ -220,7 +220,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 8 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-a9014c7616592565/pt.hero"
+#line 8 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-b5965cb11a84f1e1/pt.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1ptpt_pt_make(int64_t hero_a0, int64_t hero_a1) { (void)(pt_make)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -269,21 +269,21 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero
 #line 270 "main.c"
 }
 
-#line 6 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/a@1.0.0-359a7719f5d2f5b2/sum.hero"
+#line 6 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/a@1.0.0-d2a441b5ae7af82e/sum.hero"
 int64_t h_1asum_sum(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, t5, t6; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = h_1ptpt_make(t1, t2); h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_3, hero_pad_n_3);
     t4 = h0_p.x; t5 = h0_p.y; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("<a>/sum.hero", "sum.sum", 8, 12); return t6;
 #line 277 "main.c"
 }
 
-#line 5 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/c@1.0.0-94ab25f482e41323/product.hero"
+#line 5 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/c@1.0.0-ff220a9c2922bc2a/product.hero"
 int64_t h_1cproduct_product(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, t5, t6; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)10); t2 = ((__INT64_TYPE__)20); t3 = h_1ptpt_make(t1, t2); h0_p = t3; hero_pad_fill(&h0_p, sizeof(struct pt_point), 1, hero_pad_g_3, hero_pad_n_3);
     t4 = h0_p.x; t5 = h0_p.y; if (__builtin_mul_overflow(t4, t5, &t6)) hero_panic_overflow_at("<c>/product.hero", "product.product", 7, 12); return t6;
 #line 284 "main.c"
 }
 
-#line 10 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-a9014c7616592565/pt.hero"
+#line 10 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-b5965cb11a84f1e1/pt.hero"
 struct pt_point h_1ptpt_make(int64_t h0_x, int64_t h1_y) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t3;
 #line 290 "main.c"

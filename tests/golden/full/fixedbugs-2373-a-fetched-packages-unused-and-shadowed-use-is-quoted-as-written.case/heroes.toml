@@ -4,4 +4,4 @@ index = "file://../idx"
 
 [dependencies.rebel]
 version = "0.1.0"
-sum = "sha256-9f900a47a7e9baaed57f01d867ff35950cc229fa64eb7db2b5de864d67718f68"
+sum = "sha384-04e3bce74ec9f0d740afc5ea8938b4f898d15c7ae7e2b3fdd4d87565e28bea6a04b92d4ca28e16905bbed336fe1998d1 sha3-384-84ef968e03dbc07cf176d3844438659b5cafdce83dfecba7327841c1dbec9d94d8e55058b3018088fbeecd9bc8a78df8"

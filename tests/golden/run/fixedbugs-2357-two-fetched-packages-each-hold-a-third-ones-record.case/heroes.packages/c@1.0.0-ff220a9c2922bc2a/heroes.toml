@@ -1,0 +1,5 @@
+# The catalogue of the package `c`: the package `pt`, as the program lists it.
+
+[dependencies.pt]
+version = "1.0.0"
+sum = "sha384-f2215aba2e9c262a01863c3784a81e2c94cf6e3cd652022ee7e7ade619022c09efabce5b521d8aedc91a84e77686923e sha3-384-513a85f21cae194dd722a2ed352e75c9db99b9e3e4777c5c36e354634fc4d92930b5bd6f3c18ec57a350ae226489943c"

@@ -315,7 +315,7 @@ test "a sum that is not the tree's places nothing, and a moved tag and a missing
     m = source_made()
     ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
 
-    match fetched(@ledger, transport.path_tools(), e: entry(tag: "v1", commit: m.commit, sum: "sha256-" + "0".repeat(64.to_u64().must())), program: SCRATCH + "/app/", root: m.root, index: "", listed: [])
+    match fetched(@ledger, transport.path_tools(), e: entry(tag: "v1", commit: m.commit, sum: "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())), program: SCRATCH + "/app/", root: m.root, index: "", listed: [])
         .ok _ => assert false
         .err e =>
             assert e.code == "sum_mismatch"
@@ -324,7 +324,7 @@ test "a sum that is not the tree's places nothing, and a moved tag and a missing
                 prefix: "the tree of `src`, `file://../src` at `v1`, sums to `" + m.sum + "`"
             )
 
-    assert !process.path_exists(SCRATCH + "/app/heroes.packages/" + placed.key(entry(tag: "v1", commit: m.commit, sum: "sha256-" + "0".repeat(64.to_u64().must())), index: ""))
+    assert !process.path_exists(SCRATCH + "/app/heroes.packages/" + placed.key(entry(tag: "v1", commit: m.commit, sum: "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())), index: ""))
 
     # The publisher moves `v1` to a new commit: refused, never followed.
     _ = made_repo.committed(

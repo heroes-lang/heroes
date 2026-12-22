@@ -1,5 +1,5 @@
-error[package_reads_outside]: a unit of the package at `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-asking-after-a-file-outside-its-root-is-refused.case/heroes.packages/pk@1.0.0-5d6391c01f2ca855` reads `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-asking-after-a-file-outside-its-root-is-refused.case/heroes.packages/pk@1.0.0-5d6391c01f2ca855/../../outside.h`, outside its root, the runtime, the toolchain's own directories and the folders its `pkgconfig` groups' answer names: a fetched package's headers read only the package's own files
-  at tests/golden/unsupported/fixedbugs-2351-a-fetched-header-asking-after-a-file-outside-its-root-is-refused.case/heroes.packages/pk@1.0.0-5d6391c01f2ca855/pk.hero:4:5
+error[package_reads_outside]: a unit of the package at `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-asking-after-a-file-outside-its-root-is-refused.case/heroes.packages/pk@1.0.0-3eaf62f2b6111500` reads `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-asking-after-a-file-outside-its-root-is-refused.case/heroes.packages/pk@1.0.0-3eaf62f2b6111500/../../outside.h`, outside its root, the runtime, the toolchain's own directories and the folders its `pkgconfig` groups' answer names: a fetched package's headers read only the package's own files
+  at tests/golden/unsupported/fixedbugs-2351-a-fetched-header-asking-after-a-file-outside-its-root-is-refused.case/heroes.packages/pk@1.0.0-3eaf62f2b6111500/pk.hero:4:5
     |
   4 |     constant PK_V: i64  #~ package_reads_outside
     |     ^^^^^^^^^^^^^^^^^^

@@ -242,7 +242,7 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero
 #line 243 "main.c"
 }
 
-#line 5 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
+#line 5 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-f1989d1186c154ab/pk.hero"
 int64_t h_1pkpk_PK_FOUND(void) {
 #line 248 "main.c"
     _Static_assert(HERO_RET_INT(PK_FOUND), "heroes-ffi-return PK_FOUND i64");
@@ -254,7 +254,7 @@ int64_t h_1pkpk_PK_FOUND(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 5 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
+#line 5 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-f1989d1186c154ab/pk.hero"
     return PK_FOUND;
 #line 260 "main.c"
 #pragma clang diagnostic pop
@@ -272,7 +272,7 @@ int64_t h_1pkpk_PK_FOUND(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 6 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
+#line 6 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-f1989d1186c154ab/pk.hero"
 int64_t h_1pkpk_PK_MISSING(void) {
 #line 278 "main.c"
     _Static_assert(HERO_RET_INT(PK_MISSING), "heroes-ffi-return PK_MISSING i64");
@@ -284,7 +284,7 @@ int64_t h_1pkpk_PK_MISSING(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 6 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
+#line 6 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-f1989d1186c154ab/pk.hero"
     return PK_MISSING;
 #line 290 "main.c"
 #pragma clang diagnostic pop
@@ -302,13 +302,13 @@ int64_t h_1pkpk_PK_MISSING(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 8 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
+#line 8 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-f1989d1186c154ab/pk.hero"
 int64_t h_1pkpk_found(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_FOUND(); return t1;
 #line 309 "main.c"
 }
 
-#line 11 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-4f65960fab6e5f3d/pk.hero"
+#line 11 "tests/golden/run/fixedbugs-2555-a-fetched-header-asking-has-embed-of-its-own-file-builds.case/heroes.packages/pk@1.0.0-f1989d1186c154ab/pk.hero"
 int64_t h_1pkpk_missing(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_MISSING(); return t1;
 #line 315 "main.c"

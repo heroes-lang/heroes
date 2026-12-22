@@ -2,4 +2,4 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2574-a-link-to-a-fol
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha256-88ed723d8c92c5d15dcbbbc763a54a2efcfcc333452c3f4e1d065235780499b8"
+sum = "sha384-0d8e1973ab602b5042adf5e46ca9f102bde69508433bc7da408cf783dbed0ac24c2c10fff24655f48df09941f853ef18 sha3-384-d81760542dd2a0c5ea2ad3093c6528a8908d89606aeb5c5a9c32fb6e2988eb4f4c8806e6b70fbd5259b32604ed1bbadb"

@@ -33,7 +33,14 @@ use module/catalogue
 # catalogue where one is fetched from, a `packages` line naming a package
 # its version holds no module of (panel 253's R6), and `heroes add
 # <entry>/<path>` naming an entry the catalogue does not hold (defect 2612)
-# or a private module (defect 2613), the build's own codes for those facts.
+# or a private module (defect 2613), the build's own codes for those facts;
+# and of the head of the index's log (panel 274's R8, `kept_head.hero`), a
+# kept head that does not verify, which the program's own folder holds, and
+# an index whose fresh head is a second view of its log or does not extend
+# the head kept, the index's file being the input as for `index_refused`;
+# and of the log itself (R5, `index_log.hero`), an index that serves no
+# head, a head the keys held do not verify, and a version whose record the
+# head's tree does not hold.
 constant INPUT_CODES: [str]
     [
         "source_refused"
@@ -52,12 +59,21 @@ constant INPUT_CODES: [str]
         "package_unknown"
         "unknown_entry"
         "private_module"
+        "kept_unverified"
+        "split_view"
+        "inconsistent_head"
+        "no_log"
+        "head_refused"
+        "unlogged"
     ]
 
 # The codes that blame the tool or the machine, exit 2: a program this command
 # runs is not here, a source on the network did not answer, git asked inside
 # another git command's environment, git failing on the staging folder's own
-# repository, a tree that could not be written or moved into place.
+# repository, a tree that could not be written or moved into place, and a
+# head of the index's log older than the one the program kept, which a cache
+# in front of the index serves for a while and a try a minute later reads
+# past (panel 274's R8), as a source that did not answer is the network's.
 constant TOOL_CODES: [str]
     [
         "no_git"
@@ -65,6 +81,7 @@ constant TOOL_CODES: [str]
         "git_environment"
         "git_failed"
         "cannot_place"
+        "older_head"
     ]
 
 # The exit `code` earns.

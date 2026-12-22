@@ -9,8 +9,8 @@
 # FIX: each is told it names the folder a fetch placed a package in, or the
 # folder every tree is placed under, and advised its entry's line, a `guess`
 # where the folder names an entry and a module.
-use "heroes.packages/json@1.4.2-fbd8abc09c185522/parse"  #~ package_unmarked
-use heroes.packages/json@1.4.2-fbd8abc09c185522/parse/deep  #~ package_unmarked
+use "heroes.packages/json@1.4.2-230995c9a436086f/parse"  #~ package_unmarked
+use heroes.packages/json@1.4.2-230995c9a436086f/parse/deep  #~ package_unmarked
 use heroes.packages/  #~ package_unmarked
 
 function main()

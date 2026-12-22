@@ -426,8 +426,9 @@ constant PROGRAMS: [str]
 function csv_text(version: str) -> str
     return "function value() -> str\n    return \"" + version + "\"\n"
 
-# The listing of a version's two files, each file's SHA-256 then its name, the
-# text whose SHA-256 the version's `sum` is (`compiler/module/fingerprint`).
+# The listing of a version's two files, each file's SHA-384 and SHA3-384 then
+# its name, the text whose two hashes the version's `sum` is
+# (`compiler/module/fingerprint`, panel 274's R2).
 function listing_of(version: str) -> str
     csv: str @= CSV_142
 
@@ -441,33 +442,34 @@ constant NESTED_TEXT: str
 constant PARSE_TEXT: str
     "function value() -> i64\n    return 2\n"
 
-# The SHA-256 of `csv_text("1.4.2")`, of `csv_text("2.0.0")` and of
-# `PARSE_TEXT`, and each version's `sum`, the SHA-256 of its listing; measured
-# with `shasum -a 256` on 2026-12-05, and held by the `held` rows, whose
+# The SHA-384 and SHA3-384 of `csv_text("1.4.2")`, of `csv_text("2.0.0")` and
+# of `PARSE_TEXT`, and each version's `sum`, the two of its listing; measured
+# with `shasum -a 384` and `openssl dgst -sha3-384` on 2026-12-21 (the SHA-256
+# ones on 2026-12-05 until panel 274), and held by the `held` rows, whose
 # catalogue names 2.0.0's `sum` and whose fetch checks it.
 constant CSV_142: str
-    "1200362004885bfcea35ff73b10040300d9d398729ab7dcd39659b3effb3b537"
+    "7a2aee46956fff54c2bf6192abd866eba2e31cb41220daa49b96cffce63b935a40ceafe74dd512758b19e04054793677 1d4f70b6493dd81ff30056acf51121781663179860b03f07e11ec39cf853f452978af7f60a073006347a5f3ccbb6ac50"
 
 constant CSV_200: str
-    "9a09744f1f2ba012be4f985cf983736a0778a56f2e6aa0834102b9bfeff9d659"
+    "efab48d9c6d20a3066cd50be7516d6fa0288c5c3e1dd1f7a16051b4f5cfbd7e58b471f46c9131343abc8ba52ac61df44 11675800020171a30e3d09f9705fa387c09439e578a2df7c991eb2d8bfba4dde0520e8f53e4cf0ff40c91e6efe64b1b7"
 
 constant PARSE_SHA: str
-    "bf7f4533d8357306b089cfed31d7b358655a2b01546d0e8371aca6ae84a2681e"
+    "5a376bf5b244a0529446ff794d7087a5e14d41826d720933207aba0c6382f3fe3ac0305fd387963a748be2ab9c97924e cd7054133680b47cfdd9ae794fb5911d2d0c1b8e52b7f64fbb56acfd636a0a1b13ea0c95c025b6a61acca92d71086954"
 
 constant SUM_142: str
-    "sha256-1dde5d6b2ce9d5dd981c064623c1ec1687aa17d70ca21b8f994cc61288a3a2db"
+    "sha384-aa9319897db199014e99dd2b5f4297e7b62711c3c4b5373de582d9d69c66444ee52e36f44eb2d07fcc4ebb2c34e852cb sha3-384-2a5554d326b4656dbc5a38ec4c5da0f9ceeaeec55e7ae30da9d2de4811a9e149d3ce045b04e0d92ab8a31ebde56e2a47"
 
 constant SUM_200: str
-    "sha256-870d8d2193589b9224e7aa52d32b909be9d6fe04c632900d7da553880efda109"
+    "sha384-15d425bbe439c99f9cab8b88837fbc6ab20434c7fe05bf63edf7a01855ade900e59b023dd90e3103e553195d3a7e31f5 sha3-384-b5aae499e1982d27a7e1d37b2e6416acdbd16e8f4b853cffbcd7a9a948f65d8cc75628b97a68ecc367d93b4714d72e08"
 
 # The entry `json` at 2.0.0, as `heroes add json` writes it.
 constant HELD: str
-    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha256-870d8d2193589b9224e7aa52d32b909be9d6fe04c632900d7da553880efda109\"\n"
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-15d425bbe439c99f9cab8b88837fbc6ab20434c7fe05bf63edf7a01855ade900e59b023dd90e3103e553195d3a7e31f5 sha3-384-b5aae499e1982d27a7e1d37b2e6416acdbd16e8f4b853cffbcd7a9a948f65d8cc75628b97a68ecc367d93b4714d72e08\"\n"
 
 # The entry `json` at 2.0.0 with 1.4.2's `sum`, a `sum` of the right shape that
 # names another tree than the one placed.
 constant MOVED: str
-    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha256-1dde5d6b2ce9d5dd981c064623c1ec1687aa17d70ca21b8f994cc61288a3a2db\"\n"
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-aa9319897db199014e99dd2b5f4297e7b62711c3c4b5373de582d9d69c66444ee52e36f44eb2d07fcc4ebb2c34e852cb sha3-384-2a5554d326b4656dbc5a38ec4c5da0f9ceeaeec55e7ae30da9d2de4811a9e149d3ce045b04e0d92ab8a31ebde56e2a47\"\n"
 
 # The entry `json` at 2.0.0 with a `sum` of no shape.
 constant SHAPELESS: str

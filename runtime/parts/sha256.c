@@ -23,8 +23,14 @@
  *
  * THE ALGORITHM IS FIPS 180-4's, written out: eight 32-bit words of state,
  * 64-byte blocks, the message padded with a 1 bit, zeros and its length in
- * bits, big-endian. A test holds it to `cli/sha256.hero` over texts and to
- * the standard's own vectors (`fingerprint.hero`). */
+ * bits, big-endian. A test held it to `cli/sha256.hero` over texts and to
+ * the standard's own vectors (`fingerprint.hero`) until panel 274's R3 took
+ * SHA-256 out of the fingerprint, the pair of `parts/sums.c` in its place.
+ *
+ * **NO SOURCE OF THIS TREE CALLS IT SINCE THEN**: it stays for the
+ * committed `seed/heroes.c`, which binds both doors, and leaves with them in
+ * the first commit after the refresh whose seed no longer names them
+ * (`hero_compiler.h`). */
 
 static const uint32_t hero_sha256_k[64] = {
     0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u, 0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,

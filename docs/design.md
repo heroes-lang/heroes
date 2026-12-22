@@ -595,8 +595,9 @@ library through a binding it carries where it cannot; it is verified by the chec
 `test` blocks and, over C, by clang against the header it names, as a program's own binding is.
 Nothing a program reaches without an entry of its own catalogue is a package's code, and no
 package's source reaches `compiler/library_source.hero` (panel 097's condition 5; panel 234's B5
-veto). The compiler checks every placed tree's fingerprint with the runtime's SHA-256 door and never
-with a package's code, so no package verifies itself. And no package ships platform C of its own (panel 234's
+veto). The compiler checks every placed tree's fingerprint with the runtime's SHA-384 and SHA3-384
+doors and never with a package's code, so no package verifies itself (panel 274's R1; until
+2026-12-22 this said *with the runtime's SHA-256 door*). And no package ships platform C of its own (panel 234's
 own words; until 2026-12-07 this said *C of its own*, which that sitting's R8 contradicts, giving a package
 a `static inline` rename in a header of its own): a door in such a header is compiled into the units that read
 it as a program's door is, the package's unit taking its own search path and the program's words (§4.19,

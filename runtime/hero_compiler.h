@@ -77,15 +77,22 @@ int64_t hero_file_clock(void);
 HeroStr hero_text_key(HeroStr text);
 
 /* The SHA-256 of the bytes of the file at `path`, whatever they are, as 64
- * lower-case hexadecimal digits (panel 235's R6, `parts/sha256.c`, bound by
- * `compiler/module/fingerprint.hero`): a package's fingerprint covers every
- * file of its tree, a header or an image as well as a module, and a file that
- * is not UTF-8 is no `str` to hash in Heroes. `*status` is HERO_OS_OK, or the
- * read's HERO_OS_NOT_FOUND or HERO_OS_FAILED with "". */
+ * lower-case hexadecimal digits (panel 235's R6, `parts/sha256.c`): a
+ * package's fingerprint covered every file of its tree, a header or an image
+ * as well as a module, and a file that is not UTF-8 is no `str` to hash in
+ * Heroes. `*status` is HERO_OS_OK, or the read's HERO_OS_NOT_FOUND or
+ * HERO_OS_FAILED with "".
+ *
+ * **NO SOURCE OF THIS TREE CALLS IT OR `hero_text_sha256` SINCE PANEL 274'S
+ * R3**, which took SHA-256 out of the fingerprint for the pair below. Both
+ * stay for one reader alone, the committed `seed/heroes.c`, emitted before
+ * the move, which binds them (25 and 29 references, `grep -c` on
+ * 2026-12-21), for the reason `hero_env_put` above stays: they leave in the
+ * first commit after the refresh whose seed no longer names them. */
 HeroStr hero_file_sha256(const char *path, int64_t *status);
 
 /* The same over a text in hand: the listing of a tree's files the
- * fingerprint is the SHA-256 of. */
+ * fingerprint was the SHA-256 of until panel 274. */
 HeroStr hero_text_sha256(HeroStr text);
 
 /* The SHA-384 (FIPS 180-4) and the SHA3-384 (FIPS 202) of the bytes of the

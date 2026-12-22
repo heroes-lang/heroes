@@ -2,11 +2,11 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:3: error[place_taken]: `strings` 1.0.0 from the index `file://../../../../../tests/golden/fetch/fixedbugs-2506-a-fetch-over-a-file-at-the-key-is-refused-and-keeps-it.case/idx` would be placed at `<work>/app/heroes.packages/strings@1.0.0-19be6871f48c3338`, where a file stands; it is yours, so nothing was placed over it: move it out of `heroes.packages/` to keep it, or remove it to have the tree placed
+<work>/app/heroes.toml:3: error[place_taken]: `strings` 1.0.0 from the index `file://../../../../../tests/golden/fetch/fixedbugs-2506-a-fetch-over-a-file-at-the-key-is-refused-and-keeps-it.case/idx` would be placed at `<work>/app/heroes.packages/strings@1.0.0-a2b22fa9d1361107`, where a file stands; it is yours, so nothing was placed over it: move it out of `heroes.packages/` to keep it, or remove it to have the tree placed
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2506-a-fetch-over-a-file-at-the-key-is-refused-and-keeps-it.case/idx"
 
 [dependencies.strings]
 version = "1.0.0"
-sum = "sha256-cc413f73740a34c2776d134e9373fb4690d742c224efdbef0a6f31fe261ddc06"
+sum = "sha384-4c6041340a6c30f09179d9a170000307030f1cfb91782ade4dcb36d4a90c070b11e8a3377a10c0e657ab416c6c1d6ac4 sha3-384-d11696a8a8cf8834c1e41a735394621847b1f08e3b4c2e8492f1c5e4b66944c9bb889e783e983a74279bd4051544079d"
 heroes.packages:

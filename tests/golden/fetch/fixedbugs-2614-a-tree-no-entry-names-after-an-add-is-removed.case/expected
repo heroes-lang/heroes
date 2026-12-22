@@ -9,20 +9,20 @@ exit 0
 stdout:
 changed kit 1.0.0 -> 1.1.0
 wrote <work>/app/heroes.toml
-removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c6bbbe0e65436834, which no entry names now
+removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-bf0198a04ba0c21a, which no entry names now
 stderr:
 $ heroes add kit@1.0.0 -C <work>/app
 exit 0
 stdout:
 changed kit 1.1.0 -> 1.0.0
 wrote <work>/app/heroes.toml
-removed kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-0585134c39a7bb9a, which no entry names now
+removed kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-40a25d5e49bb7e3d, which no entry names now
 stderr:
 $ heroes add kit/csv -C <work>/app
 exit 0
 stdout:
 added kit/csv
-placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c6bbbe0e65436834, 3 of 5 files: what its `packages` line names and the modules those use
+placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-bf0198a04ba0c21a, 3 of 5 files: what its `packages` line names and the modules those use
 wrote <work>/app/heroes.toml
 stderr:
 $ heroes add kit@1.1.0 -C <work>/app
@@ -30,7 +30,7 @@ exit 0
 stdout:
 changed kit 1.0.0 -> 1.1.0
 wrote <work>/app/heroes.toml
-removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c6bbbe0e65436834, which no entry names now
+removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-bf0198a04ba0c21a, which no entry names now
 stderr:
 $ heroes run <work>/app/main.hero
 exit 0
@@ -42,7 +42,7 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2614-a-tree-no-entry
 
 [dependencies.kit]
 version = "1.1.0"
-sum = "sha256-1590f41e82238de77c661d4cd471040aeee797d69ff9af35bd0e4023a5ea83ab"
+sum = "sha384-c9fb1dff190c3c09698e62fe41c9a48dcbc50a758b9d1466d78e65a71de333f73402a7c26be37be6ab2e444556e65d6b sha3-384-9f4e28b49f203af65c1f52eff2a4380ade97906d1cb31df84e7c054096b1dd713783b96c67b48e25f36eecfbede4121e"
 packages = ["csv"]
 heroes.packages:
-kit@1.1.0-0585134c39a7bb9a
+kit@1.1.0-40a25d5e49bb7e3d

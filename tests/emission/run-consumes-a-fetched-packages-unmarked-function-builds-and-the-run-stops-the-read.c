@@ -214,7 +214,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 6 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-4df1bcb6de9dbaf4/slot.hero"
+#line 6 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-106cebb22f5b8f29/slot.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1slotsslot_slot_open(int64_t hero_a0) { (void)(slot_open)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1slotsslot_slot_close(Slot * hero_a0) { (void)(slot_close)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1slotsslot_slot_value(Slot * hero_a0) { (void)(slot_value)(hero_a0); }
@@ -258,19 +258,19 @@ void h_main_main(void) { Slot * h0_a; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG 
 #line 259 "main.c"
 }
 
-#line 10 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-4df1bcb6de9dbaf4/slot.hero"
+#line 10 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-106cebb22f5b8f29/slot.hero"
 Slot * h_1slotsslot_open(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG Slot *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.open", 11, 12}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_acquired_at(t2, "slot_close", &hero_here); } return t2;
 #line 265 "main.c"
 }
 
-#line 13 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-4df1bcb6de9dbaf4/slot.hero"
+#line 13 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-106cebb22f5b8f29/slot.hero"
 int64_t h_1slotsslot_value(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.value", 14, 12}; hero_handle_alive_at(t1, "the argument `s` of `slot_value`", &hero_here); t2 = slot_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } return t2;
 #line 271 "main.c"
 }
 
-#line 16 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-4df1bcb6de9dbaf4/slot.hero"
+#line 16 "tests/golden/run/consumes-a-fetched-packages-unmarked-function-builds-and-the-run-stops-the-read.case/heroes.packages/slots@1.0.0-106cebb22f5b8f29/slot.hero"
 void h_1slotsslot_close(Slot * *ph0_s) { HERO_NODEBUG Slot *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_s); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.close", 17, 5}; { hero_handle_alive_at(t1, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "slot_close", ((void *)0), &hero_here); (void)slot_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_s) == t1) (*ph0_s) = hero_handle_dead(); } } return;
 #line 277 "main.c"

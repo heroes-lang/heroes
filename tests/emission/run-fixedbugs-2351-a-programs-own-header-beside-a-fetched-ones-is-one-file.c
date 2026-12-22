@@ -209,7 +209,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 5 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
+#line 5 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-357b934c1cbdad8b/pk.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pkpk_pk_twice(int64_t hero_a0) { (void)(pk_twice)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -277,7 +277,7 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto 
 #line 278 "main.c"
 }
 
-#line 4 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
+#line 4 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-357b934c1cbdad8b/pk.hero"
 int64_t h_1pkpk_PK_LIMIT(void) {
 #line 283 "main.c"
     _Static_assert(HERO_RET_INT(PK_LIMIT), "heroes-ffi-return PK_LIMIT i64");
@@ -289,7 +289,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 4 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
+#line 4 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-357b934c1cbdad8b/pk.hero"
     return PK_LIMIT;
 #line 295 "main.c"
 #pragma clang diagnostic pop
@@ -307,7 +307,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 7 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
+#line 7 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-357b934c1cbdad8b/pk.hero"
 int64_t h_1pkpk_limit(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_LIMIT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.limit", 8, 12}; t2 = pk_twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_twice"); } return t2;
 #line 314 "main.c"

@@ -236,7 +236,7 @@ void h_main_main(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0;
 #line 237 "main.c"
 }
 
-#line 8 "tests/golden/run/fixedbugs-2458-a-fetched-packages-float-bound-through-a-function-of-its-header-reads.case/heroes.packages/pk@1.0.0-964950a4e3c90ad4/pk.hero"
+#line 8 "tests/golden/run/fixedbugs-2458-a-fetched-packages-float-bound-through-a-function-of-its-header-reads.case/heroes.packages/pk@1.0.0-33ce8a39b6d6e3ac/pk.hero"
 double h_1pkpk_half(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.half", 9, 12}; t1 = pk_half(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_half"); } return t1;
 #line 243 "main.c"

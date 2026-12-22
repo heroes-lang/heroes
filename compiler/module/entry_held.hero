@@ -7,7 +7,14 @@
 # never the catalogue's reading, so it takes them one by one, and
 # `catalogue.hero` keeps the record and tells the answer at its file.
 
+use bytes
 use module/sums
+
+# What `wrong` says of an entry whose `sum` is in the form an older `heroes`
+# wrote (panel 274's R11), which `catalogue.hero` tells of every such entry
+# of a catalogue at once, in `older_said`'s words.
+constant OLDER: str
+    "holds its `sum` in the form an older `heroes` wrote"
 
 # What is wrong with an entry read whole, "" where nothing is: one source,
 # and what that source needs (R6).
@@ -39,17 +46,106 @@ function wrong(version: str, git: str, tag: str, commit: str, path: str, sum: st
         if !sums.commit_shape(commit)
             return "has the `commit` `" + commit + "`, and a commit is 40 or 64 lowercase hexadecimal digits"
 
+    if sums.older_shape(sum)
+        return OLDER
+
     if !sums.sum_shape(sum)
-        return "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
+        return "wants its `sum`, `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-` then 96 more, which `add` writes"
     return ""
+
+# The entries `names` of the catalogue `file`, each holding a `sum` in the
+# form an older `heroes` wrote, told at once (panel 274's R11; CLAUDE.md § 2:
+# a change that refuses a `0.x` program is told, never undone for it): what
+# this `heroes` reads in its place, and `again`, one an entry in its order,
+# the commands that write each entry again once its table is taken out.
+# `owned` is whether the catalogue is one its reader edits, the program's or
+# a local `path` package's, rather than a fetched package's, whose author
+# writes it again.
+function older_said(names: [str], again: [str], file: str, owned: bool) -> str
+    them: str @= "the entry `" + names[0] + "` holds its"
+    tables: [str] @= []
+
+    for name in names
+        tables @ tables.push("[dependencies." + name + "]")
+
+    if names.len() > 1
+        them @ "the entries " + listed(names) + " hold their"
+    said = them + " `sum` in the form an older `heroes` wrote, `sha256-` then 64 hexadecimal digits, the SHA-256 alone, which this one does not read: a `sum` is `sha384-` and `sha3-384-` now, the two hashes of the tree's listing"
+
+    if !owned
+        return said + "; a fetched package's catalogue is written again by its author, each entry with `heroes add`, and published as a new version"
+    out = said + ". Take " + listed(tables) + " out of `" + file + "` by hand, then write "
+
+    if names.len() == 1
+        return out + "it again: " + again[0]
+    return out + "each again: " + again.join("; ")
+
+# `names` between backticks, `a`, `b` and `c`.
+function listed(names: [str]) -> str
+    out: str @= ""
+
+    for at in range(from: 0, to: names.len())
+        if at > 0 && at == names.len() - 1
+            out @ out + " and "
+        else if at > 0
+            out @ out + ", "
+        out @ out + "`" + names[at] + "`"
+
+    return out
+
+# The folder of the catalogue `file`, whose own name is `leaf`
+# (`catalogue.FILE`), as a prefix of its path, "" where it is the current
+# one's: the folder a command handed back names with `-C`.
+function folder_of(file: str, leaf: str) -> str
+    if file.len() >= leaf.len() && bytes.bytes_at(text: file, at: file.len() - leaf.len(), needle: leaf)
+        return file.slice(from: 0, to: file.len() - leaf.len())
+    return ""
+
+# Whether the catalogue `file` is a fetched package's, which its reader does
+# not edit: named as a package names its modules, `<json>/heroes.toml`, or
+# in a placed tree, `heroes.packages/<key>/heroes.toml`.
+function fetched_at(file: str) -> bool
+    if file.len() > 0 && file[0] == '<'
+        return true
+
+    for at in range(from: 0, to: file.len())
+        if bytes.bytes_at(text: file, at: at, needle: "heroes.packages/")
+            return true
+
+    return false
 
 ## Tests
 
 test "an entry names one source and what that source needs, each value in its shape"
-    sum = "sha256-" + "d".repeat(64.to_u64().must())
+    sum = "sha384-" + "d".repeat(96.to_u64().must()) + " sha3-384-" + "d".repeat(96.to_u64().must())
     commit = "e".repeat(40.to_u64().must())
     assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum) == ""
     assert wrong(version: "", git: "https://a.example/json", tag: "v1", commit: commit, path: "", sum: sum) == ""
     assert wrong(version: "", git: "", tag: "", commit: "", path: "../json", sum: "") == ""
     assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "../json", sum: sum) == "names one source: a `version` from the index, a `git` address with its `tag` and `commit`, or a local `path`"
-    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "sha256-abc") == "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
+    old = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: old) == OLDER
+    assert wrong(version: "", git: "https://a.example/json", tag: "v1", commit: commit, path: "", sum: old) == OLDER
+    assert wrong(version: "1.4.2", git: "https://a.example/json", tag: "", commit: "", path: "", sum: old) != OLDER
+    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "sha384-abc") == "wants its `sum`, `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-` then 96 more, which `add` writes"
+
+# Panel 274's R11: every entry an older `heroes` wrote is told at once, with
+# the command that writes each again where the reader edits the catalogue,
+# and the package's author named where it is a fetched package's.
+test "the entries an older heroes wrote are told at once with the way each is written again"
+    head = "`sum` in the form an older `heroes` wrote, `sha256-` then 64 hexadecimal digits, the SHA-256 alone, which this one does not read: a `sum` is `sha384-` and `sha3-384-` now, the two hashes of the tree's listing"
+    assert older_said(names: ["json"], again: ["`heroes add json@1.4.2`"], file: "heroes.toml", owned: true) == "the entry `json` holds its " + head + ". Take `[dependencies.json]` out of `heroes.toml` by hand, then write it again: `heroes add json@1.4.2`"
+    assert older_said(names: ["json", "kit", "yaml"], again: ["a", "b", "c"], file: "app/heroes.toml", owned: true) == "the entries `json`, `kit` and `yaml` hold their " + head + ". Take `[dependencies.json]`, `[dependencies.kit]` and `[dependencies.yaml]` out of `app/heroes.toml` by hand, then write each again: a; b; c"
+    assert older_said(names: ["json"], again: ["a"], file: "<json>/heroes.toml", owned: false) == "the entry `json` holds its " + head + "; a fetched package's catalogue is written again by its author, each entry with `heroes add`, and published as a new version"
+    assert listed(["a", "b"]) == "`a` and `b`"
+
+# The folder a handed-back command names, and whether a catalogue is a
+# fetched package's, read from the catalogue's path alone.
+test "a catalogue's folder and whether it is a fetched package's are read from its path"
+    assert folder_of(file: "app/heroes.toml", leaf: "heroes.toml") == "app/"
+    assert folder_of(file: "heroes.toml", leaf: "heroes.toml") == ""
+    assert folder_of(file: "", leaf: "heroes.toml") == ""
+    assert fetched_at("<json>/heroes.toml")
+    assert fetched_at("app/heroes.packages/json@1.4.2-0123456789abcdef/heroes.toml")
+    assert !fetched_at("app/heroes.toml")
+    assert !fetched_at("app/my.heroes.packages.d/heroes.toml")

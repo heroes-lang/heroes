@@ -2,7 +2,7 @@ index = "file://../idx"
 
 [dependencies.gp]
 version = "1.0.0"
-sum = "sha256-15668383c82ada1b7617b1e5b1a84ddbb59aafbbe2e457ebe8c1e48ea7a0cdaa"
+sum = "sha384-4912a1046afac31c012dba3671d68c48a651fb3c728fe292965d17fdc9ba520fe5ebdff42d4aa1eccbaad26d48fb61d8 sha3-384-8b04a11f401febd8b585d774340d234719031b763d55880c0e6307332a9557bf8801e91569f20c14fbd5d93ed97030e0"
 
 [dependencies.mypkg]
 path = "mypkg"

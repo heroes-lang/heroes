@@ -5,6 +5,8 @@
 # `test` blocks of `fetch/` call it.
 
 use cli/process
+use fetch/index_log
+use fetch/made_log
 use fetch/made_repo
 use module/fingerprint
 use module/reading
@@ -12,8 +14,9 @@ use module/reading
 # `name` at `version` published into the index folder `idx`: `files`, a path
 # and its text in turn, and `raw`, a path and its bytes in hexadecimal in
 # turn, written under the version's `files/`; its listing beside them, read
-# by the compiler's own fingerprint; and its line added to the package's
-# `versions`. The sum an honest entry holds.
+# by the compiler's own fingerprint; its line added to the package's
+# `versions`; and its record appended to the index's signed log
+# (`fetch/made_log.hero`, panel 274's R5). The sum an honest entry holds.
 function published(idx: str, name: str, version: str, files: [str], raw: [str]) -> str?
     base = idx + "/" + name + "/" + version
     tree = base + "/files"
@@ -36,6 +39,7 @@ function published(idx: str, name: str, version: str, files: [str], raw: [str]) 
     sum = fingerprint.of(tree)?
     listed = reading.text_of(idx + "/" + name + "/versions").default("")
     write_file(path: idx + "/" + name + "/versions", text: listed + version + " " + sum + "\n")?
+    made_log.appended(idx: idx, entry: index_log.record_of(name: name, version: version, sum: sum))?
     return ok(sum)
 
 # The folder `path` stands in, Go's `path.Dir` for a path with no trailing

@@ -1,0 +1,362 @@
+# The index's public keys, compiled into `heroes` beside
+# `fetch/index_source.hero`'s `HEROES_INDEX` (panel 274's R9, ratified
+# 2026-12-22): one current key of each family, both required for every
+# fresh head, and the keys a release retired, each with `until`, the size of
+# the last head it signed, which vouch for a head a program kept no larger
+# than that and for nothing fresh (`verify/head.hero` checks a head's lines
+# against the keys it is given; this module says which keys those are).
+#
+# **Written as the signer prints them** (`rebel/generators/package_index/
+# signer/keyring.hero`, its `verifiers` file): a key a line, `current <key>`
+# or `until <size> <key>`, the key signed-note's verifier key, `<name>+<hex of
+# its ID>+<base64 of 0xff, its family's identifier and its public key>`. Read
+# strictly whenever a verb asks for it: a key whose ID is not the one its
+# bytes give, a family twice current or not at all, a name that is not the
+# ring's origin, are refused, so a key pasted wrong is told before any head
+# is judged by it.
+#
+# **The keys shipped are test keys** until the index's own are made: the
+# signer is lane dt-index's (R12), the custody decision 3342's, and no
+# production key exists. Their name, `TEST_ORIGIN`, ends in `.invalid`, a
+# name RFC 2606 keeps from every network, so no head of the index's log can
+# carry it and no release can mistake it for the index's; their heads are
+# the goldens' and the tests' (`tests/golden/surface-fixtures/vectors274/
+# kept-heads.txt` says how they were made). **A release ships the index's
+# keys, never these** (`refused_release`): the build of a commit that moves
+# `VERSION` while the test keys stand fails the compiler's own test in
+# `fetch/index_given.hero`, which reads `VERSION` and `HEROES_INDEX` both.
+
+use cli/strings
+use verify/base64
+use verify/head
+use verify/note
+use verify/vectors
+
+# The name of the test keys and the origin of the heads they sign: no
+# address, and no release's (RFC 2606's `.invalid`).
+constant TEST_ORIGIN: str
+    "heroes-index-test-keys.invalid/_log"
+
+# The release this compiler's `VERSION` named when the test keys were
+# compiled in. `VERSION` moves only in the commit that carries a release's
+# tag (`.claude/rules/records.md` § Release tags), so a `VERSION` other than
+# this beside the test keys is a release about to ship them; this never
+# moves to follow `VERSION`.
+constant TEST_KEYS_BESIDE: str
+    "0.7.0"
+
+# The keys this compiler holds, as the signer's `verifiers` file holds them.
+constant SHIPPED: str
+    "current heroes-index-test-keys.invalid/_log+048e074a+/2xtcy1zaGEyNTYtMTkyAAAACgAAAAhWNzDO0Y0dr6cYikSQJXqN6vYVW8MXXWPNF3fIaSakYfy4J3N11u5k\ncurrent heroes-index-test-keys.invalid/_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\n"
+
+# A key a release retired, and the size of the last head it signed.
+record Retired
+    key: head.Key
+    until: i64
+
+# The keys of the index: the origin its heads name, which every key's name
+# is, the current key of each family, and the keys retired.
+record Keyring
+    origin: str
+    current: [head.Key]
+    retired: [Retired]
+
+# The keys this compiler holds, read.
+function shipped() -> Keyring?
+    return ring_of(SHIPPED)
+
+# The keyring `text` writes, one key a line, read strictly.
+#
+# - `text`: `current <key>` or `until <size> <key>` a line, each line ended.
+function ring_of(text: str) -> Keyring?
+    if text.len() == 0 || text[text.len() - 1] != '\n'
+        return fail(code: "keyring_refused", msg: "the index's keys are no lines, each ended by a line end")
+    current: [head.Key] @= []
+    retired: [Retired] @= []
+    origin: str @= ""
+
+    for line in vectors.split(text.slice(from: 0, to: text.len() - 1), at: '\n')
+        words = vectors.split(line, at: ' ')
+        shaped = words.len() == 2 && words[0] == "current" || words.len() == 3 && words[0] == "until"
+
+        if !shaped || words.join(" ") != line
+            return fail(
+                code: "keyring_refused",
+                msg: "`" + line + "` is no key's line: `current <key>` or `until <size> <key>`"
+            )
+        key = key_of(words[words.len() - 1])?
+
+        if origin.len() == 0
+            origin @ key.name
+
+        if key.name != origin
+            return fail(
+                code: "keyring_refused",
+                msg: "the key `" + key.name + "` is not named `" + origin + "`, the ring's origin, as every other is"
+            )
+
+        if words[0] == "current"
+            for held in current
+                if held.family == key.family
+                    return fail(
+                        code: "keyring_refused",
+                        msg: "two " + head.family_said(key.family) + " keys are current, where one is"
+                    )
+
+            current @ current.push(key)
+        else
+            until = note.decimal(words[1])
+
+            if until.is_err() || until.must() < 1
+                return fail(
+                    code: "keyring_refused",
+                    msg: "`" + words[1] + "` is no head's size a retired key signed up to"
+                )
+            retired @ retired.push(Retired(key: key, until: until.must()))
+
+    if current.len() != 2
+        return fail(
+            code: "keyring_refused",
+            msg: "the index's keys hold " + current.len().to_str() + " current keys, where they hold one of each family"
+        )
+    return ok(Keyring(origin: origin, current: current, retired: retired))
+
+# The key a verifier key writes, its ID held to the one its bytes give.
+#
+# - `written`: `<name>+<hex of the ID>+<base64>`.
+function key_of(written: str) -> head.Key?
+    plus = place_of(written, from: 0)
+    second = place_of(written, from: plus + 1)
+
+    if plus < 1 || second < 0 || second != plus + 9
+        return fail(code: "keyring_refused", msg: "`" + cut(written) + "` is no verifier key: `<name>+<ID>+<key>`")
+    name = written.slice(from: 0, to: plus)
+    raw = base64.decode(written.slice(from: second + 1, to: written.len()))
+
+    if raw.is_err()
+        return fail(code: "keyring_refused", msg: "the key `" + name + "` is not base64 read strictly")
+    bytes = raw.must()
+    family: head.Family @= .lms
+    width: i64 @= 0
+
+    if opens(bytes, with: head.LMS_TYPE)
+        width @ 1 + head.LMS_TYPE.len()
+    else if opens(bytes, with: head.ML_DSA_TYPE)
+        family @ .ml_dsa_87
+        width @ 1 + head.ML_DSA_TYPE.len()
+    else
+        return fail(code: "keyring_refused", msg: "the key `" + name + "` is of no family this client verifies")
+    key = head.Key(name: name, family: family, public: bytes.slice(from: width, to: bytes.len()))
+
+    if vectors.hex(head.key_id(key)) != written.slice(from: plus + 1, to: second)
+        return fail(
+            code: "keyring_refused",
+            msg: "the " + head.family_said(family) + " key `" + name + "` names the ID " + written.slice(from: plus + 1, to: second) + ", where its bytes give " + vectors.hex(head.key_id(key))
+        )
+    return ok(key)
+
+# The head `written` is, verified as a FRESH head: both of the ring's
+# current keys, every other key's line ignored.
+#
+# - `written`: the head as the index served it.
+# - `ring`: the keys held.
+function fresh(written: str, ring: Keyring) -> head.Head?
+    return head.verify(written: written, origin: ring.origin, held: ring.current)
+
+# The head `written` is, verified as the head a program KEPT: each family's
+# current key, or a key of it the ring retired at a size no smaller than
+# this head's (R9's *until*).
+#
+# - `written`: the head as the program kept it.
+# - `ring`: the keys held.
+function kept(written: str, ring: Keyring) -> head.Head?
+    size = note.body_of(note.parse(written)?.text)?.size
+    held: [head.Key] @= ring.current
+
+    for one in ring.retired
+        if size <= one.until
+            held @ held.push(one.key)
+
+    return head.verify(written: written, origin: ring.origin, held: held)
+
+# Why `ring` may not ship in the release `release`, "" where it may: the
+# test keys stand beside the `VERSION` they were compiled with alone, and
+# any other keys are named by `origin`, the log of the index a catalogue
+# with no `index` line reads (`origin_of`), whose heads they verify.
+#
+# - `ring`: the keys a build holds.
+# - `release`: the `VERSION` it is built with.
+# - `origin`: the Heroes index's log, `origin_of` its address.
+function refused_release(ring: Keyring, release: str, origin: str) -> str
+    if ring.origin == TEST_ORIGIN && release != TEST_KEYS_BESIDE
+        return "heroes " + release + " would ship the test keys, `" + TEST_ORIGIN + "`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
+
+    if ring.origin != TEST_ORIGIN && ring.origin != origin
+        return "the keys compiled into `compiler/fetch/index_keys.hero` are named `" + ring.origin + "`, where the log of the index a catalogue with no `index` line reads is `" + origin + "`: no head of it would verify by them"
+    return ""
+
+# The origin of the log the index at `index` publishes, C2SP's: the address
+# of its `_log` folder with the scheme taken away, so
+# `https://index.heroes-lang.org` gives `index.heroes-lang.org/_log`, the
+# origin lane dt-index's signer writes. Provisional beside decision 3342:
+# panel 274 named no origin.
+function origin_of(index: str) -> str
+    rest: str @= index
+
+    for at in range(from: 0, to: index.len() - 2)
+        if index[at] == ':' && index[at + 1] == '/' && index[at + 2] == '/'
+            rest @ index.slice(from: at + 3, to: index.len())
+            break
+
+    while rest.len() > 0 && rest[rest.len() - 1] == '/'
+        rest @ rest.slice(from: 0, to: rest.len() - 1)
+
+    return rest + "/_log"
+
+function place_of(text: str, from: i64) -> i64
+    for at in range(from: from, to: text.len())
+        if text[at] == '+'
+            return at
+
+    return -1
+
+function opens(bytes: [u8], with: str) -> bool
+    if bytes.len() <= with.len() + 1 || bytes[0] != 255
+        return false
+
+    for at in range(from: 0, to: with.len())
+        if bytes[at + 1] != with[at]
+            return false
+
+    return true
+
+# A verifier key cut to what a refusal shows of it.
+function cut(written: str) -> str
+    if written.len() <= 48
+        return written
+    return written.slice(from: 0, to: 48) + "..."
+
+## Tests
+
+function rows() -> [[str]]
+    return vectors.rows("kept-heads.txt")
+
+function vkey(label: str) -> str
+    for row in rows()
+        if row[0] == "vkey" && row[1] == label
+            return row[2]
+
+    assert false
+    return ""
+
+function note_of(label: str) -> str
+    for row in rows()
+        if row[0] == "head" && row[1] == label
+            return vectors.bytes(row[2]).validated_bytes().must()
+
+    assert false
+    return ""
+
+# The ring before the rotation: the shipped test keys.
+function ring_old() -> Keyring
+    return ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
+
+# The ring after it: lms-b current, lms-a retired at 20, the bridge's size.
+function ring_new() -> Keyring
+    return ring_of(
+        "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
+    ).must()
+
+function code_of(got: head.Head?) -> str
+    return match got
+        .ok h  => "accepted " + h.size.to_str()
+        .err e => e.code
+
+test "the keys shipped read, two current test keys named TEST_ORIGIN, the fixture's lms-a and ml-dsa (panel 274's R9)"
+    ring = shipped().must()
+    assert ring.origin == TEST_ORIGIN && ring.current.len() == 2 && ring.retired.len() == 0
+    assert ring.current[0].family == .lms && ring.current[1].family == .ml_dsa_87
+    assert SHIPPED == "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
+    assert ring.current[0].public.len() == 48 && ring.current[1].public.len() == 2592
+    assert code_of(fresh(note_of("head-9"), ring: ring)) == "accepted 9"
+
+test "a keyring written otherwise than the signer writes it is refused (panel 274's R9)"
+    a = vkey("lms-a")
+    b = vkey("lms-b")
+    m = vkey("ml-dsa")
+    bad = [
+        ""
+        "current " + a + "\ncurrent " + m
+        "current " + a + "\n"
+        "current " + a + "\ncurrent " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nuntil 0 " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nuntil 020 " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nretired " + b + "\ncurrent " + m + "\n"
+        "current " + a + " \ncurrent " + m + "\n"
+        "current " + a + "\n\ncurrent " + m + "\n"
+        "current " + a.slice(from: 0, to: 41) + "f" + a.slice(from: 42, to: a.len()) + "\ncurrent " + m + "\n"
+        "current x" + a + "\ncurrent " + m + "\n"
+        "current " + a + "\ncurrent " + m.slice(from: 0, to: m.len() - 4) + "\n"
+    ]
+
+    for one in bad
+        match ring_of(one)
+            .ok _  => assert false
+            .err e => assert e.code == "keyring_refused"
+
+    assert ring_of("current " + a + "\nuntil 20 " + b + "\ncurrent " + m + "\n").must().retired[0].until == 20
+
+test "a key's ID is the one its bytes give, and a key of no family is refused (panel 274's R9)"
+    a = vkey("lms-a")
+    assert key_of(a).must().family == .lms
+    assert key_of(vkey("ml-dsa")).must().family == .ml_dsa_87
+    plus = place_of(a, from: 0)
+    other = a.slice(from: 0, to: plus + 1) + "00000000" + a.slice(from: plus + 9, to: a.len())
+
+    match key_of(other)
+        .ok _  => assert false
+        .err e => assert strings.starts_with(
+            text: e.msg,
+            prefix: "the LMS SHA-256/192 key `heroes-index-test-keys.invalid/_log` names the ID 00000000, where its bytes give "
+        )
+
+    assert key_of("name+0000000+AAAA").is_err() && key_of("+00000000+AAAA").is_err() && key_of("name+00000000+/w==").is_err()
+
+test "a fresh head needs both current keys, and a retired key vouches for a kept head no larger than its until (panel 274's R9)"
+    assert code_of(fresh(note_of("head-20"), ring: ring_old())) == "accepted 20"
+    assert code_of(fresh(note_of("only-lms-9"), ring: ring_old())) == "missing_signature"
+    assert code_of(fresh(note_of("only-ml-dsa-9"), ring: ring_old())) == "missing_signature"
+    assert code_of(fresh(note_of("other-origin-9"), ring: ring_old())) == "wrong_origin"
+    assert code_of(fresh(note_of("tampered-size-9"), ring: ring_old())) == "bad_signature"
+
+    # After the rotation: a fresh head by the retired key alone is refused,
+    # whatever its size, and the new key's is taken.
+    assert code_of(fresh(note_of("head-9"), ring: ring_new())) == "missing_signature"
+    assert code_of(fresh(note_of("after-40"), ring: ring_new())) == "accepted 40"
+    assert code_of(fresh(note_of("bridge-20"), ring: ring_new())) == "accepted 20"
+
+    # Kept: a head the retired key signed at or below its until survives
+    # the release that retired it, and one past its until does not.
+    assert code_of(kept(note_of("head-9"), ring: ring_new())) == "accepted 9"
+    assert code_of(kept(note_of("head-20"), ring: ring_new())) == "accepted 20"
+    assert code_of(kept(note_of("retired-only-40"), ring: ring_new())) == "missing_signature"
+    assert code_of(kept(note_of("after-40"), ring: ring_new())) == "accepted 40"
+
+    # An old release does not hold the new key: the honest head after the
+    # bridge is refused, and the user is told to update.
+    assert code_of(fresh(note_of("after-40"), ring: ring_old())) == "missing_signature"
+
+test "a release ships the index's keys, never the test keys, and its keys name the Heroes index's log (panel 274's R9)"
+    origin = "index.heroes-lang.org/_log"
+    assert refused_release(ring_old(), release: TEST_KEYS_BESIDE, origin: origin) == ""
+    assert refused_release(ring_old(), release: "0.8.0", origin: origin) == "heroes 0.8.0 would ship the test keys, `heroes-index-test-keys.invalid/_log`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
+    none: [Retired] = []
+    other = Keyring(origin: origin, current: ring_old().current, retired: none)
+    assert refused_release(other, release: "0.8.0", origin: origin) == ""
+    elsewhere = Keyring(origin: "example.org/_log", current: ring_old().current, retired: none)
+    assert refused_release(elsewhere, release: "0.8.0", origin: origin) == "the keys compiled into `compiler/fetch/index_keys.hero` are named `example.org/_log`, where the log of the index a catalogue with no `index` line reads is `index.heroes-lang.org/_log`: no head of it would verify by them"
+
+test "an index's log is named by its address with the scheme taken away (panel 274's R6, the origin a provisional choice)"
+    assert origin_of("https://index.heroes-lang.org") == "index.heroes-lang.org/_log"
+    assert origin_of("https://h.example/idx/") == "h.example/idx/_log"
+    assert origin_of("file:///r/idx") == "/r/idx/_log"
