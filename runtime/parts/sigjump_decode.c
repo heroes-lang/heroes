@@ -257,11 +257,13 @@ static uintptr_t hero_jmp_context_sp(const ucontext_t *uc) {
 }
 #endif
 
-/* Before `main`: the C library's own found, then the key verified. A save
+/* Before `main`: the C library's own found, what its contexts do with a
+ * signal mask measured (`sigjump_mask.c`), then the key verified. A save
  * point reached earlier (a shared library's constructor) finds the C
  * library's own itself and records, since no key is taken yet. */
 __attribute__((constructor)) static void hero_jmp_find_early(void) {
     hero_jmp_find();
+    hero_ctx_mask_ready();
     hero_jmp_calibrate();
 }
 
