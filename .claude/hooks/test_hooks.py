@@ -32,9 +32,11 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -3077,9 +3079,10 @@ class CancelsPush(unittest.TestCase):
         with open(os.path.join(HOOKS, "..", "..", ".github", "workflows", "ci.yml"), encoding="utf-8") as handle:
             patterns = cancels.ignored(handle.read())
         self.assertIsNotNone(patterns, "ci.yml no longer holds an `on.push.paths-ignore` this check reads")
-        for text in ("docs/x.md", "CLAUDE.md", ".claude/rules/records.md", ".claude/skills/step/SKILL.md", ".claude/agents/historian.md"):
+        for text in ("docs/design.md", "docs/panel/x.md", "CLAUDE.md", ".claude/rules/records.md", ".claude/skills/step/SKILL.md", ".claude/agents/historian.md"):
             self.assertEqual(cancels.starting([text], patterns), [], text)
-        for code in ("compiler/main.hero", ".claude/hooks/guard_bash.py", ".github/workflows/ci.yml"):
+        # `docs/` is named entry by entry since 2026-12-22, `docs/metrics/first-try.md` left out: a program a step runs reads it.
+        for code in ("compiler/main.hero", ".claude/hooks/guard_bash.py", ".github/workflows/ci.yml", "docs/metrics/first-try.md"):
             self.assertEqual(cancels.starting([code], patterns), [code], code)
 
     def test_a_push_of_texts_alone_asks_github_nothing(self):
@@ -3648,6 +3651,207 @@ class Sweep(unittest.TestCase):
         self.assertEqual(sweep.repository_root(self.root), self.root)
         said = sweep.sweep(os.path.join(lane, "compiler"), dry=True)
         self.assertTrue(said.startswith("sweep, dry run, of " + self.folder + ":"), said)
+
+
+def gone(pid):
+    """Whether the process `pid` ended, waited for or not."""
+    said = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return said == "" or said.startswith("Z")
+
+
+@unittest.skipUnless(sys.platform == "darwin", "what a git fsmonitor daemon holds open was measured on macOS alone")
+class SweepDaemons(unittest.TestCase):
+    """Task 3375: on 2026-12-22 a removal crashed the `git fsmonitor--daemon`
+    Claude Code had left on the folder. The daemons here are git's own, on the
+    test's own folders, with no variable of the session in their environment.
+    No test removes a folder under a live daemon, the sweep without the repair
+    included: `run_sweep` looks at each removal's own moment and ends what is
+    still there, so a red run writes no crash report."""
+
+    def setUp(self):
+        self.root, self.folder = sweep_repository("hooks-sweep-")
+        self.started = []
+        self.where = {}
+        self.at_removal = {}
+
+    def tearDown(self):
+        for one in self.started:
+            if one.poll() is None:
+                one.kill()
+            one.wait()
+
+    def watch(self, folder, directory=None):
+        """A daemon on `folder` as Claude Code starts one: a private git
+        directory (`directory` where given), the folder as its work tree."""
+        if directory is None:
+            directory = os.path.join(fresh("hooks-sweep-private-"), "id")
+            git(self.root, "init", "-q", "--bare", directory)
+        env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "GIT_CONFIG_GLOBAL": os.devnull,
+               "GIT_DIR": directory, "GIT_WORK_TREE": folder}
+        one = subprocess.Popen(["git", "-c", "core.fsmonitor=", "fsmonitor--daemon", "run"], cwd=self.root, env=env,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.started.append(one)
+        self.where[one.pid] = folder
+        for _ in range(100):
+            opened = subprocess.run(["lsof", "-a", "-p", str(one.pid), "-F", "n"], capture_output=True, text=True)
+            if "n" + folder in opened.stdout.split("\n") and "fsmonitor--daemon.ipc" in opened.stdout:
+                return one
+            time.sleep(0.05)
+        self.fail("the daemon on " + folder + " never opened it: " + opened.stdout)
+
+    def run_sweep(self, dry=False):
+        """The sweep, each removal's daemons read at its own moment into
+        `at_removal`: the process ids started here still running then, which
+        are ended before the removal where they watch what it takes."""
+        real_git, real_ask = sweep.git, sweep.ask
+
+        def look(path):
+            self.at_removal[os.path.basename(path)] = [one.pid for one in self.started if not gone(one.pid)]
+            for one in self.started:
+                if one.poll() is None and sweep.under(self.where[one.pid], path):
+                    one.kill()
+                    one.wait()
+
+        def seen_git(*args):
+            if list(args[1:3]) == ["worktree", "remove"]:
+                look(args[3])
+            return real_git(*args)
+
+        def seen_ask(words, *rest):
+            if list(words[:2]) == ["rm", "-rf"] and not os.path.basename(words[2]).startswith("."):
+                look(words[2])
+            return real_ask(words, *rest)
+
+        with mock.patch.object(sweep, "git", seen_git), mock.patch.object(sweep, "ask", seen_ask):
+            return sweep.sweep(self.root, dry=dry)
+
+    def quiet_lane(self, name):
+        lane = aged(sweep_lane(self.root, name))
+        quiet_branch(self.root, name)
+        return lane
+
+    def quiet_folder(self, name):
+        folder = os.path.join(self.folder, name)
+        write(os.path.join(folder, "logs", "run.log"), "x\n")
+        return aged(folder)
+
+    def test_the_daemon_on_a_worktree_ends_by_its_own_stop_before_the_removal(self):
+        lane = self.quiet_lane("lane-watched")
+        one = self.watch(lane)
+        dry = self.run_sweep(dry=True)
+        self.assertIsNone(one.poll(), "a dry run stops nothing")
+        self.assertIn("would remove worktree lane-watched", dry)
+        self.assertIn("the git fsmonitor daemon " + str(one.pid) + " watching it stopped first", dry)
+        said = self.run_sweep()
+        self.assertFalse(os.path.lexists(lane), said)
+        self.assertEqual(self.at_removal, {"lane-watched": []}, said)
+        self.assertEqual(one.wait(), 0, "ended by its own `stop`, by no signal")
+        self.assertIn("removed worktree lane-watched", said)
+        self.assertIn("the git fsmonitor daemon " + str(one.pid) + " watching it stopped first", said)
+
+    def test_a_worktrees_own_daemon_and_two_on_one_folder_all_end_first(self):
+        """The daemon of `core.fsmonitor`, whose git directory is the
+        worktree's own, and two daemons with a directory each on one folder."""
+        lane = self.quiet_lane("lane-own")
+        own = self.watch(lane, os.path.join(self.root, ".git", "worktrees", "lane-own"))
+        scratch = self.quiet_folder("two-old-scratch")
+        pair = [self.watch(scratch), self.watch(scratch)]
+        said = self.run_sweep()
+        self.assertFalse(os.path.lexists(lane), said)
+        self.assertFalse(os.path.lexists(scratch), said)
+        self.assertNotIn(own.pid, self.at_removal["lane-own"], said)
+        self.assertEqual(self.at_removal["two-old-scratch"], [], said)
+        self.assertEqual([one.wait() for one in [own] + pair], [0, 0, 0])
+
+    def test_a_daemon_on_anything_else_is_never_touched(self):
+        """The main checkout's, a kept worktree's, another project's, and one
+        on a folder whose name the removed one's opens: every one of the first
+        three holds open a folder above the removed one or beside it."""
+        lane = self.quiet_lane("lane-a")
+        beside = sweep_lane(self.root, "lane-ab")
+        project = fresh("hooks-sweep-project-")
+        kept = [self.watch(one) for one in (self.root, beside, project)]
+        said = self.run_sweep()
+        self.assertFalse(os.path.lexists(lane), said)
+        self.assertTrue(os.path.isdir(beside), said)
+        self.assertEqual([one.poll() for one in kept], [None, None, None], said)
+        self.assertNotIn("fsmonitor", said)
+
+    def test_a_daemon_that_does_not_end_keeps_the_folder(self):
+        lane = self.quiet_lane("lane-hung")
+        one = self.watch(lane)
+        os.kill(one.pid, signal.SIGSTOP)
+        with mock.patch.object(sweep, "STOPPING", 1, create=True):
+            said = self.run_sweep()
+        self.assertTrue(os.path.isdir(lane), said)
+        self.assertEqual(self.at_removal, {}, said)
+        self.assertIn("worktree lane-hung: the git fsmonitor daemon " + str(one.pid)
+                      + " watching it did not end within 1 seconds of its `stop`", said)
+        self.assertIn("lane-hung", branch_names(self.root))
+
+    def test_a_daemon_on_a_folder_inside_keeps_it_and_goes_on(self):
+        lane = self.quiet_lane("lane-inner")
+        one = self.watch(os.path.join(lane, "compiler"))
+        said = self.run_sweep()
+        self.assertTrue(os.path.isdir(lane), said)
+        self.assertIsNone(one.poll(), said)
+        self.assertIn("worktree lane-inner: the git fsmonitor daemon " + str(one.pid)
+                      + " watches a folder inside it (compiler)", said)
+
+    def test_a_process_entering_while_the_daemon_ends_keeps_the_folder(self):
+        lane = self.quiet_lane("lane-entered")
+        one = self.watch(lane)
+        real = sweep.let_go
+        entered = []
+
+        def ended_then_enter(*args):
+            answer = real(*args)
+            entered.append(subprocess.Popen(["sleep", "60"], cwd=lane))
+            return answer
+
+        with mock.patch.object(sweep, "let_go", ended_then_enter):
+            said = self.run_sweep()
+        for inside in entered:
+            inside.kill()
+            inside.wait()
+        self.assertTrue(os.path.isdir(lane), said)
+        self.assertIn("worktree lane-entered: it came into use, the git fsmonitor daemon " + str(one.pid)
+                      + " watching it stopped first", said)
+
+    def test_no_answer_keeps_the_folder_and_says_why(self):
+        """`lsof` unasked; a daemon whose open files say nothing, as another
+        user's do; and one whose git directory nothing names."""
+        lane = self.quiet_lane("lane-asked")
+        with mock.patch.object(sweep, "daemons", lambda: None):
+            said = self.run_sweep()
+        self.assertIn("everything not yet removed: `ps` or `lsof` could not be asked for git's fsmonitor daemons "
+                      "before removing lane-asked", said)
+        with mock.patch.object(sweep, "daemons", lambda: [sweep.Daemon(77)]):
+            said = self.run_sweep()
+        self.assertIn("worktree lane-asked: what the git fsmonitor daemon 77 watches could not be told", said)
+        seen = os.stat(lane)
+        bare = sweep.Daemon(78)
+        bare.folders = [(hex(seen.st_dev), str(seen.st_ino), lane), ("0x1", "2", "/System/Volumes/Data")]
+        with mock.patch.object(sweep, "daemons", lambda: [bare]):
+            said = self.run_sweep()
+        self.assertIn("the git fsmonitor daemon 78 watches it, and the git directory it was started with could not "
+                      "be told", said)
+        self.assertTrue(os.path.isdir(lane))
+        self.assertEqual(self.at_removal, {})
+
+    def test_the_sweep_starts_no_daemon_where_the_repository_asks_for_one(self):
+        """`core.fsmonitor` on: `git status` starts a daemon on the worktree
+        it reads, and `git worktree remove` on the one it removes."""
+        lane = self.quiet_lane("lane-set")
+        git(self.root, "config", "core.fsmonitor", "true")
+        trace = os.path.join(fresh("hooks-sweep-trace-"), "trace")
+        with mock.patch.dict(os.environ, {"GIT_TRACE": trace}):
+            self.run_sweep(dry=True)
+        git(lane, "-c", "core.fsmonitor=false", "fsmonitor--daemon", "stop", check=False)
+        with open(trace, encoding="utf-8") as handle:
+            heard = handle.read()
+        self.assertIn("status --porcelain", heard)
+        self.assertNotIn("fsmonitor--daemon", heard)
 
 
 class SweepHook(unittest.TestCase):
