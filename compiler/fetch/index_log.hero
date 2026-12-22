@@ -210,19 +210,26 @@ function headed(run: str, program: str, index: address.Address, route: reach.Rea
     write_file(path: folder + "/root", text: hex(fresh.must().root))?
 
     match kept_head.read(program)?
-        .none => write_file(path: folder + "/keep", text: written.must())?
+        .none => to_be_kept(folder: folder, written: written.must(), ring: ring)?
         .note n =>
             floor = kept_head.floor_of(program: program, text: n.text, ring: ring)?
             proof = log_tiles.consistency(log, older: floor.size)?
 
             match kept_head.judged(program: program, floor: floor, fresh: fresh.must(), proof: proof)?
-                .advanced => write_file(path: folder + "/keep", text: written.must())?
-                .first    => write_file(path: folder + "/keep", text: written.must())?
+                .advanced => to_be_kept(folder: folder, written: written.must(), ring: ring)?
+                .first    => to_be_kept(folder: folder, written: written.must(), ring: ring)?
                 .same     => _ = process.remove_file(folder + "/keep").is_err()
 
     write_file(path: folder + "/size", text: log.size.to_str())?
     write_file(path: folder + "/judged", text: written.must())?
     return ok(log)
+
+# The head `written`, judged, put aside in the run's `folder` as the program
+# keeps it: its text and the lines `ring` verified, none of the host's own
+# (`index_keys.to_keep`, defect 3382). Asked only where a head is kept, since
+# it checks the signatures a second time.
+function to_be_kept(folder: str, written: str, ring: index_keys.Keyring) -> ()?
+    return write_file(path: folder + "/keep", text: index_keys.to_keep(written, ring: ring)?)
 
 # The head the run `ledger` judged, kept for the program at `program` where
 # it is the program's first or a newer one and a record was proved a leaf of

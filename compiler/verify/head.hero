@@ -95,16 +95,7 @@ function verify(written: str, origin: str, held: [Key]) -> Head?
             key = held[at]
 
             if key.name == line.name && ids[at] == line.id
-                good = match key.family
-                    .lms => lms.verify(key: key.public, message: message, signature: line.signature)
-                    .ml_dsa_87 => mldsa.verify(
-                        key: key.public,
-                        message: message,
-                        signature: line.signature,
-                        context: []
-                    )
-
-                if !good
+                if !signs(key, message: message, signature: line.signature)
                     return fail(
                         code: "bad_signature",
                         msg: "the head's " + family_said(key.family) + " signature by `" + key.name + "` does not verify"
@@ -120,6 +111,37 @@ function verify(written: str, origin: str, held: [Key]) -> Head?
     if !ml_dsa_seen
         return fail(code: "missing_signature", msg: missing(.ml_dsa_87))
     return ok(Head(origin: body.origin, size: body.size, root: body.root))
+
+# The note `written` with the signature lines a key of `held` verifies and no
+# other, its text and each line left byte for byte as served: what of a head
+# this client can vouch for. A line of a key it does not hold is ignored by
+# `verify`, so nobody checked it, and whoever serves the head can write one:
+# this leaves it out (defect 3382). A note with no such line gives a note
+# with no line, which `verify` refuses.
+#
+# - `written`: the head as served or kept.
+# - `held`: the keys whose lines stay.
+function vouched(written: str, held: [Key]) -> str?
+    parsed = note.parse(written)?
+    message = bytes_of(parsed.text)
+    out: str @= parsed.text + "\n"
+    served = note.split(written.slice(from: out.len(), to: written.len() - 1), at: '\n')
+
+    for at in range(from: 0, to: served.len())
+        line = parsed.lines[at]
+
+        for key in held
+            if key.name == line.name && key_id(key) == line.id && signs(key, message: message, signature: line.signature)
+                out @ out + served[at] + "\n"
+                break
+
+    return ok(out)
+
+# Whether `signature` is `key`'s over `message`, by its family's verifier.
+function signs(key: Key, message: [u8], signature: [u8]) -> bool
+    return match key.family
+        .lms       => lms.verify(key: key.public, message: message, signature: signature)
+        .ml_dsa_87 => mldsa.verify(key: key.public, message: message, signature: signature, context: [])
 
 # A key's ID, signed-note's recommendation: the first four bytes of the
 # SHA-256 of the key's name, a newline, `0xff`, its family's identifier and
