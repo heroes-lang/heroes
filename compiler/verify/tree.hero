@@ -1,0 +1,238 @@
+# The index's log, as a client checks it (panel 274's R5; design.md §1.12):
+# RFC 9162's Merkle tree (§ 2.1) with its hash the pair, `HASH(x) =
+# SHA-384(x) || SHA3-384(x)`, 96 bytes, SHA-384's half first
+# (`verify/hashes.hero`). A leaf is `HASH(0x00 || record)`, a node
+# `HASH(0x01 || left || right)`, the empty tree `HASH()`; the two proofs are
+# verified by the RFC's own algorithms, § 2.1.3.2 for an inclusion and
+# § 2.1.4.2 for a consistency, unchanged but for the node's 96 bytes.
+#
+# **A root does not commit to its tree's size.** Of the reference's wrong
+# proofs that `verify/tree_cases.hero` holds this module to, 95 inclusion
+# proofs and 54 consistency proofs verify at a size one off their own
+# (`tests/golden/surface-fixtures/vectors274/tree-pair-rfc9162.txt`), as
+# the panel's build log found over its larger set (R5's 751). So the size a
+# proof is checked at is the one a verified head states (`verify/head.hero`),
+# never a server's word beside it; these functions take it as an argument,
+# and the caller that fetches is what owes that (R5, the next brief's).
+#
+# Every input is checked before it is hashed: a node is 96 bytes, a proof
+# holds at most `MOST_NODES`, an index or a size outside the tree is
+# refused, and each refusal is `false`, never an abort.
+
+use verify/hashes
+use verify/tree_cases
+use verify/vectors
+
+# A node's size: SHA-384's 48 bytes, then SHA3-384's.
+constant NODE_BYTES: i64
+    96
+
+# The most nodes a proof may hold, the build log's bound: a proof is walked
+# one level a node, a tree whose size an `i64` counts has fewer than 64
+# levels, and a longer proof is refused before a node of it is hashed.
+constant MOST_NODES: i64
+    128
+
+# The hash of the leaf that holds `data`, `HASH(0x00 || data)`.
+function leaf_hash(data: [u8] lent) -> [u8]
+    input: [u8] @= [0]
+
+    for b in data
+        input @ input.push(b)
+
+    return hashes.pair(input)
+
+# The hash of the node over `left` and `right`, `HASH(0x01 || left ||
+# right)`.
+function node_hash(left: [u8] lent, right: [u8] lent) -> [u8]
+    input: [u8] @= [1]
+
+    for b in left
+        input @ input.push(b)
+
+    for b in right
+        input @ input.push(b)
+
+    return hashes.pair(input)
+
+# The root of the tree of no leaves, `HASH()`.
+function empty_root() -> [u8]
+    none: [u8] = []
+    return hashes.pair(none)
+
+# Whether `path` proves that the leaf whose hash is `leaf` stands at
+# `index` in the tree of `size` leaves whose root is `root` (RFC 9162
+# § 2.1.3.2).
+#
+# - `index`: the leaf's place, from 0.
+# - `size`: the tree's size, as the verified head states it.
+# - `leaf`: the leaf's hash, `leaf_hash` of the entry fetched.
+# - `path`: the proof, the sibling of each level from the leaf up.
+# - `root`: the root the verified head states.
+function verify_inclusion(index: i64, size: i64, leaf: [u8] lent, path: [[u8]] lent, root: [u8] lent) -> bool
+    if index < 0 || index >= size || !well_formed(path) || leaf.len() != NODE_BYTES || root.len() != NODE_BYTES
+        return false
+    at: i64 @= index
+    last: i64 @= size - 1
+    r: [u8] @= leaf
+
+    for p in path
+        if last == 0
+            return false
+
+        if at % 2 == 1 || at == last
+            r @ node_hash(left: p, right: r)
+
+            while at % 2 == 0 && at != 0
+                at @ at / 2
+                last @ last / 2
+        else
+            r @ node_hash(left: r, right: p)
+        at @ at / 2
+        last @ last / 2
+
+    return last == 0 && r == root
+
+# Whether `path` proves that the tree of `second` leaves whose root is
+# `new` extends the tree of `first` leaves whose root is `old` (RFC 9162
+# § 2.1.4.2). Two sizes the RFC's algorithm leaves to its definitions
+# (§ 2.1.4.1) take the empty proof: equal sizes, whose roots must be equal,
+# and a first tree of no leaves, whose root must be `HASH()`.
+function verify_consistency(first: i64, second: i64, old: [u8] lent, new: [u8] lent, path: [[u8]] lent) -> bool
+    if first < 0 || first > second || !well_formed(path) || old.len() != NODE_BYTES || new.len() != NODE_BYTES
+        return false
+
+    if first == second
+        return path.len() == 0 && old == new
+
+    if first == 0
+        return path.len() == 0 && old == empty_root()
+
+    if path.len() == 0
+        return false
+    nodes: [[u8]] @= []
+
+    if power_of_two(first)
+        nodes @ nodes.push(old)
+
+    for p in path
+        nodes @ nodes.push(p)
+
+    at: i64 @= first - 1
+    last: i64 @= second - 1
+
+    while at % 2 == 1
+        at @ at / 2
+        last @ last / 2
+
+    fr: [u8] @= nodes[0]
+    sr: [u8] @= nodes[0]
+
+    for i in range(from: 1, to: nodes.len())
+        c = nodes[i]
+
+        if last == 0
+            return false
+
+        if at % 2 == 1 || at == last
+            fr @ node_hash(left: c, right: fr)
+            sr @ node_hash(left: c, right: sr)
+
+            while at % 2 == 0 && at != 0
+                at @ at / 2
+                last @ last / 2
+        else
+            sr @ node_hash(left: sr, right: c)
+        at @ at / 2
+        last @ last / 2
+
+    return fr == old && sr == new && last == 0
+
+# Whether a proof is one a walk may start on: no more than `MOST_NODES`
+# nodes, each of `NODE_BYTES`.
+function well_formed(path: [[u8]] lent) -> bool
+    if path.len() > MOST_NODES
+        return false
+
+    for p in path
+        if p.len() != NODE_BYTES
+            return false
+
+    return true
+
+function power_of_two(n: i64) -> bool
+    return n > 0 && n & n - 1 == 0
+
+# The pair's own vectors are `verify/hashes.hero`'s; here the leaf and the
+# node are held to the cases' own spelling of them, written apart from this
+# module, and the proofs to the reference's verdicts, every one.
+
+test "a leaf and a node are the pair over their prefixed bytes (panel 274's R5)"
+    leaves = tree_cases.leaves_of(9)
+
+    for i in range(from: 0, to: 9)
+        assert leaf_hash(tree_cases.entry(i)) == leaves[i]
+
+    assert node_hash(left: leaves[0], right: leaves[1]) == tree_cases.mth(leaves, from: 0, to: 2)
+    assert empty_root() == tree_cases.mth(leaves, from: 0, to: 0)
+
+test "every root of the cases is the reference's, from no leaf to 129 (panel 274's R5)"
+    seen: i64 @= 0
+    leaves = tree_cases.leaves_of(tree_cases.MOST_RECORDS)
+
+    for row in tree_cases.rows()
+        if row[0] == "root"
+            assert vectors.hex(tree_cases.mth(leaves, from: 0, to: vectors.number(row[1]))) == row[2]
+            seen @ seen + 1
+
+    assert seen == 27
+
+test "every proof of the cases is judged as the reference judged it (panel 274's R5)"
+    leaves = tree_cases.leaves_of(tree_cases.MOST_RECORDS)
+    inclusion = [0, 0, 0, 0]
+    consistency = [0, 0, 0, 0]
+    counts: [[i64]] @= [inclusion, consistency]
+
+    for c in tree_cases.cases(leaves)
+        form: i64 @= 1
+        got: bool @= false
+
+        if c.form == "inclusion"
+            form @ 0
+            got @ verify_inclusion(index: c.first, size: c.second, leaf: c.one, path: c.path, root: c.two)
+        else
+            got @ verify_consistency(first: c.first, second: c.second, old: c.one, new: c.two, path: c.path)
+        column: i64 @= 3
+
+        if got == c.accepted && c.kind == "good"
+            column @ 0
+        else if got == c.accepted && !got
+            column @ 1
+        else if got == c.accepted
+            column @ 2
+        counts[form][column] @ counts[form][column] + 1
+
+    assert counts[0] == [198, 1009, 97, 0]
+    assert counts[1] == [215, 867, 62, 0]
+
+test "a proof of the wrong shape is refused, never an abort (panel 274's R5)"
+    leaves = tree_cases.leaves_of(5)
+    root = tree_cases.mth(leaves, from: 0, to: 5)
+    path = [leaves[1], tree_cases.mth(leaves, from: 2, to: 4), leaves[4]]
+    assert verify_inclusion(index: 0, size: 5, leaf: leaves[0], path: path, root: root)
+    long: [[u8]] @= []
+
+    for _ in range(from: 0, to: MOST_NODES + 1)
+        long @ long.push(leaves[1])
+
+    assert !verify_inclusion(index: 0, size: 5, leaf: leaves[0], path: long, root: root)
+    assert !verify_inclusion(index: 0, size: 5, leaf: leaves[0].slice(from: 0, to: 95), path: path, root: root)
+    assert !verify_inclusion(index: 0, size: 5, leaf: leaves[0], path: path, root: root.slice(from: 0, to: 48))
+    assert !verify_inclusion(index: 0, size: 0, leaf: leaves[0], path: path, root: root)
+    none: [[u8]] = []
+    assert !verify_consistency(first: 0, second: 5, old: root, new: root, path: none)
+    assert verify_consistency(first: 0, second: 5, old: empty_root(), new: root, path: none)
+    assert verify_consistency(first: 5, second: 5, old: root, new: root, path: none)
+    assert !verify_consistency(first: 5, second: 5, old: root, new: root, path: [leaves[0]])
+    assert !verify_consistency(first: 6, second: 5, old: root, new: root, path: none)
+    assert !verify_consistency(first: -1, second: 5, old: root, new: root, path: none)

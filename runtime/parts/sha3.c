@@ -11,7 +11,8 @@
  * it: SHA3-384, the other half of a package's sum (panel 274's R1 and R2;
  * `parts/sums.c` holds the doors that call it, and `parts/sha384.c` the first
  * half), and SHAKE128 and SHAKE256, the hashes ML-DSA-87's verifier draws on
- * (panel 274's R7; `parts/digests.c` holds their doors).
+ * (panel 274's R7; `parts/digests.c` holds their doors, and the door of the
+ * pair the index's log is hashed with, SHA-384 then SHA3-384, R5).
  *
  * THE ALGORITHM IS FIPS 202's, written out: a sponge over Keccak-f[1600]
  * (sections 3 and 4), whose state is 25 lanes of 64 bits, lane (x, y) at
@@ -163,11 +164,16 @@ static void hero_keccak_sponge(unsigned rate, unsigned char suffix, const unsign
     }
 }
 
+/* The SHA3-384 of `n` bytes at `p`, its 48 bytes written into `digest`. */
+static void hero_sha3_384_digest(const unsigned char *p, uint64_t n, unsigned char digest[48]) {
+    hero_keccak_sponge(104u, 0x06u, p, n, digest, 48u);
+}
+
 /* The SHA3-384 of `n` bytes at `p`, written as 96 lower-case hexadecimal
  * digits into `out`. */
 static void hero_sha3_384_bytes(const unsigned char *p, uint64_t n, char out[96]) {
     unsigned char digest[48];
-    hero_keccak_sponge(104u, 0x06u, p, n, digest, 48u);
+    hero_sha3_384_digest(p, n, digest);
     static const char digits[] = "0123456789abcdef";
     for (int i = 0; i < 48; i++) {
         out[2 * i] = digits[digest[i] >> 4];

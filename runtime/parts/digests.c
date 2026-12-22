@@ -9,8 +9,8 @@
 
 /* parts/digests.c: the doors the compiler's verifiers hash bytes through
  * (panel 274's R7; `hero_compiler.h` declares them, `compiler/verify/
- * hashes.hero` binds them). After `sha256.c` and `sha3.c`, whose digest and
- * sponge they hand out.
+ * hashes.hero` binds them). After `sha256.c`, `sha384.c` and `sha3.c`, whose
+ * digests and sponge they hand out.
  *
  * BYTES IN, BYTES OUT. The verifiers hash keys, signatures and the values
  * they compute, none of them text, so a door takes the bytes it hashes and
@@ -42,4 +42,13 @@ void hero_bytes_shake256(const void *in, uint64_t n, void *out, uint64_t m) {
  * one a signed note's key ID is made of (panel 274's R6 and R7). */
 void hero_bytes_sha256(const void *in, uint64_t n, void *out) {
     hero_sha256_digest((const unsigned char *)in, n, (unsigned char *)out);
+}
+
+/* The pair the index's log is hashed with (panel 274's R5), SHA-384 (FIPS
+ * 180-4) and then SHA3-384 (FIPS 202) of the `n` bytes at `in`, their 96
+ * bytes written at `out`, SHA-384's 48 first: every leaf and node of the
+ * log's tree, so the two halves are taken over the one buffer in hand. */
+void hero_bytes_sha384_sha3_384(const void *in, uint64_t n, void *out) {
+    hero_sha384_digest((const unsigned char *)in, n, (unsigned char *)out);
+    hero_sha3_384_digest((const unsigned char *)in, n, (unsigned char *)out + 48);
 }

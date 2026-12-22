@@ -1,0 +1,233 @@
+# The index's head as text (panel 274's R6; design.md §1.12): a C2SP
+# `signed-note` whose text is a C2SP `tlog-checkpoint`, both read from the
+# C2SP editor's copies by the sitting. A note is UTF-8 text ending in a
+# newline, a blank line, then one or more lines `<U+2014> <key name>
+# <base64(key ID || signature)>`; its text is everything before the LAST
+# blank line, its final newline included, and that text is what each
+# signature signs. A checkpoint is exactly three lines: the log's origin,
+# its size in decimal, the base64 of its root.
+#
+# Read strictly, each refusal naming what it met, none an abort:
+#
+# - a note past `MOST_BYTES`, or with more than `MOST_LINES` signature lines;
+# - a control byte but the newline, a note not ending in one, no blank line,
+#   no signature;
+# - a line not opening with U+2014 and a space, written here as its three
+#   bytes so that this file holds none, a key name holding a byte outside
+#   printable ASCII, a space or a `+`, base64 not canonical
+#   (`verify/base64.hero`), fewer than a key ID's four bytes and one;
+# - two lines with one key name and one key ID (tlog-checkpoint's *MUST
+#   NOT*);
+# - a checkpoint of other than three lines, an empty one, a size with a
+#   leading zero, a sign or more than 18 digits, a root that is not 96
+#   bytes. An extension line is refused, since this client knows none, and a
+#   line it ignored would be a signed line whose meaning it never checked.
+
+use verify/base64
+
+# The most bytes a head may hold: 16 signatures of ML-DSA-87's size, which
+# signed-note asks a verifier to accept, take about 99 KiB in base64.
+constant MOST_BYTES: i64
+    262144
+
+# The most signature lines a head may carry.
+constant MOST_LINES: i64
+    32
+
+# The root's size: the log's pair, `verify/tree.hero`.
+constant ROOT_BYTES: i64
+    96
+
+# One signature line.
+#
+# - `name`: the key's name.
+# - `id`: the key's four-byte ID.
+# - `signature`: what follows the ID.
+record Line
+    name: str
+    id: [u8]
+    signature: [u8]
+
+# A note: the text its signatures sign, its final newline included, and its
+# signature lines in order.
+record Note
+    text: str
+    lines: [Line]
+
+# A checkpoint's three lines.
+record Body
+    origin: str
+    size: i64
+    root: [u8]
+
+# The note `written` is, or a failure naming what is wrong with it.
+function parse(written: str) -> Note?
+    if written.len() > MOST_BYTES
+        return fail(
+            code: "note",
+            msg: "the head is " + written.len().to_str() + " bytes, past the " + MOST_BYTES.to_str() + " a head may hold"
+        )
+
+    for i in range(from: 0, to: written.len())
+        if written[i] < 32 && written[i] != '\n' || written[i] == 127
+            return fail(
+                code: "note",
+                msg: "the head holds the control byte " + written[i].to_str() + " at byte " + i.to_str()
+            )
+
+    if written.len() < 2 || written[written.len() - 1] != '\n'
+        return fail(code: "note", msg: "the head does not end with a newline")
+    blank: i64 @= -1
+    at: i64 @= written.len() - 2
+
+    while at >= 0 && blank < 0
+        if written[at] == '\n' && written[at + 1] == '\n'
+            blank @ at
+        at @ at - 1
+
+    if blank < 0
+        return fail(code: "note", msg: "the head has no blank line before its signatures")
+    block = written.slice(from: blank + 2, to: written.len())
+
+    if block.len() == 0
+        return fail(code: "note", msg: "the head carries no signature")
+    rows = split(block.slice(from: 0, to: block.len() - 1), at: '\n')
+
+    if rows.len() > MOST_LINES
+        return fail(
+            code: "note",
+            msg: "the head carries " + rows.len().to_str() + " signature lines, past the " + MOST_LINES.to_str() + " a head may hold"
+        )
+    lines: [Line] @= []
+
+    for row in rows
+        one = line_of(row)?
+
+        for other in lines
+            if other.name == one.name && other.id == one.id
+                return fail(
+                    code: "note",
+                    msg: "the head carries two signature lines of the key `" + one.name + "` with one key ID"
+                )
+
+        lines @ lines.push(one)
+
+    return ok(Note(text: written.slice(from: 0, to: blank + 1), lines: lines))
+
+# One signature line read.
+function line_of(row: str) -> Line?
+    if row.len() < 6 || row[0] != 226 || row[1] != 128 || row[2] != 148 || row[3] != ' '
+        return fail(code: "note", msg: "a signature line does not open with U+2014 and a space")
+    space: i64 @= -1
+
+    for i in range(from: 4, to: row.len())
+        if row[i] == ' ' && space < 0
+            space @ i
+
+    if space <= 4
+        return fail(code: "note", msg: "a signature line names no key")
+
+    for i in range(from: 4, to: space)
+        if row[i] <= ' ' || row[i] > '~' || row[i] == '+'
+            return fail(code: "note", msg: "a signature line's key name holds a byte a key name may not")
+
+    name = row.slice(from: 4, to: space)
+
+    raw = match base64.decode(row.slice(from: space + 1, to: row.len()))
+        .ok bytes => bytes
+        .err e => return fail(
+            code: "note",
+            msg: "the signature of `" + name + "` is not base64 read strictly: " + e.msg
+        )
+
+    if raw.len() < 5
+        return fail(code: "note", msg: "the signature of `" + name + "` is shorter than a key ID and one byte")
+    return ok(Line(name: name, id: raw.slice(from: 0, to: 4), signature: raw.slice(from: 4, to: raw.len())))
+
+# The checkpoint `signed` is: three non-empty lines, the origin, the size,
+# the root; nothing after them.
+function body_of(signed: str) -> Body?
+    parts = split(signed.slice(from: 0, to: signed.len() - 1), at: '\n')
+
+    if parts.len() != 3
+        return fail(
+            code: "checkpoint",
+            msg: "the head's text has " + parts.len().to_str() + " lines, where a checkpoint has three and this client reads no extension line"
+        )
+
+    for part in parts
+        if part.len() == 0
+            return fail(code: "checkpoint", msg: "the head's text has an empty line")
+
+    size = decimal(parts[1])?
+    root = base64.decode(parts[2])
+
+    if root.is_err() || root.must().len() != ROOT_BYTES
+        return fail(
+            code: "checkpoint",
+            msg: "the head's root is not " + ROOT_BYTES.to_str() + " bytes in base64, SHA-384 and SHA3-384 of the log's tree"
+        )
+    return ok(Body(origin: parts[0], size: size, root: root.must()))
+
+# A tree's size as a checkpoint writes one: decimal digits, `0` alone or no
+# leading zero, at most 18 of them so that it fits an `i64`.
+function decimal(s: str) -> i64?
+    if s.len() == 0 || s.len() > 18 || s.len() > 1 && s[0] == '0'
+        return fail(
+            code: "checkpoint",
+            msg: "the head's size `" + s + "` is not a decimal number as a checkpoint writes one"
+        )
+    out: i64 @= 0
+
+    for i in range(from: 0, to: s.len())
+        if s[i] < '0' || s[i] > '9'
+            return fail(
+                code: "checkpoint",
+                msg: "the head's size `" + s + "` is not a decimal number as a checkpoint writes one"
+            )
+        out @ out * 10 + s[i].to_i64().must() - 48
+
+    return ok(out)
+
+# The parts of `text` between each byte `at`, an empty part kept wherever
+# two stand side by side, so that an empty line is seen.
+function split(text: str, at: u8) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+
+    for i in range(from: 0, to: text.len())
+        if text[i] == at
+            out @ out.push(text.slice(from: start, to: i))
+            start @ i + 1
+
+    out @ out.push(text.slice(from: start, to: text.len()))
+    return out
+
+# The heads of `verify/head.hero`'s fixture judge the note as a whole; these
+# hold the readings no signed head reaches.
+
+test "a size is decimal as a checkpoint writes it, 18 digits at most (panel 274's R6)"
+    assert decimal("0").must() == 0
+    assert decimal("9").must() == 9
+    assert decimal("999999999999999999").must() == 999999999999999999
+    assert decimal("1000000000000000000").is_err()
+    assert decimal("09").is_err()
+    assert decimal("00").is_err()
+    assert decimal("").is_err()
+    assert decimal("-1").is_err()
+    assert decimal("1e3").is_err()
+
+test "a line is split at each newline, every empty part kept (panel 274's R6)"
+    assert split("a\nb", at: '\n') == ["a", "b"]
+    assert split("a\n\nb\n", at: '\n') == ["a", "", "b", ""]
+    assert split("", at: '\n') == [""]
+
+test "a head past MOST_BYTES, or empty, is refused before it is read (panel 274's R6)"
+    assert parse("").is_err()
+    assert parse("\n").is_err()
+    assert parse(repeat("a", (MOST_BYTES + 1).to_u64().must())).is_err()
+    dash: [u8] = [226, 128, 148]
+    line = dash.validated_bytes().must() + " k AAAAAAA=\n"
+    assert parse("o\n9\nr\n\n" + line).must().lines.len() == 1
+    assert parse("o\n9\nr\n\n" + line + line).is_err()
+    assert parse("o\n9\nr\n\n" + line.slice(from: 3, to: line.len())).is_err()

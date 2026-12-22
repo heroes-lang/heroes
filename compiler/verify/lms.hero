@@ -20,9 +20,11 @@
 # 8554's LMS forms (§ 5.3, § 5.4), as R6 names the type `lms-sha256-192`:
 # an HSS signer of one level writes the same bytes behind a four-byte
 # prefix each, L = 1 on the key and Nspk = 0 on the signature (§ 6), which
-# the head takes off before it asks this module, and a prefixed pair is
-# refused here (lane dt-verify's coordinator, 2026-12-22, provisional beside
-# panel 274's ratification; a test below holds both halves).
+# the signer takes off before it writes a head; a head carries the LMS bytes
+# as they are, and a prefixed pair is refused here (lane dt-verify's
+# coordinator, 2026-12-22, provisional beside panel 274's ratification; a
+# test below holds both halves, and `verify/head.hero`'s fixture a head
+# whose LMS line carries the prefix).
 #
 # Every length is asked before a byte is read, and the leaf index `q` is
 # asked below 2^h, so a key or a signature of any shape is `false`, never an
