@@ -434,6 +434,23 @@ with `heroes add` named as the way on, never as `sum_mismatch` (CLAUDE.md § 2: 
 program is told); its words and case are owed, unrun. No form keeps the old `sum` readable (CLAUDE.md § 2, before
 `1.0.0`).
 
+**Corrected 2026-12-22** (lane dt-fetch, panel 274's client half, after its item 4,
+86143f9a7d9f13521c024681c8dbf75028578392): the release-notes sentence above, *Install 0.8.0, then run `heroes add`
+again for each package*, is not what the tool does. A catalogue holding an entry an older `heroes` wrote is refused,
+`error[catalogue_refused]`, by `add` as by `fetch`, before any index is asked, and by a `check` whose `use` reaches it
+(`tests/golden/fetch/fixedbugs-3343-an-entry-an-older-heroes-wrote-is-told-so-before-the-index-is-asked.case`, which
+runs both verbs, and
+`tests/golden/check/fixedbugs-3343-a-use-through-entries-an-older-heroes-wrote-is-told-each-and-its-way-on.case`), so
+`add` alone writes nothing. The way on is to take the entry out of the catalogue, then `heroes add` it, which the
+refusal names entry by entry: *Take `[dependencies.json]` out of `<folder>/heroes.toml` by hand, then write it again:
+`heroes add json@1.4.2 -C <folder>`*. Its last sentence, as the release notes and the site carry it, reads so:
+*"Install 0.8.0, then, for each package 0.7.0 added, take its `[dependencies.<name>]` entry out of `heroes.toml` and
+run `heroes add` again, since 0.8.0 does not read the sums 0.7.0 wrote: it refuses a catalogue holding one and names
+each such entry with the command that writes it again."* No verb learns a new behaviour for it (the coordinator's
+answer, 2026-12-22); whether `add` should write such an entry again itself is a `feature` drafted for the coordinator
+to file. And *its words and case are owed, unrun* above is spent: they landed at
+86143f9a7d9f13521c024681c8dbf75028578392, gated by their cases.
+
 ### R12. The signer is a program of its own, on its own host, and lands only with a second-process test
 
 The step after the generator's `write` is a Heroes program with Rebel, its own word (`heroes run <signer>/main.hero --
