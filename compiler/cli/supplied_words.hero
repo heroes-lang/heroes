@@ -23,6 +23,7 @@
 
 use ast
 use cli/library_groups
+use cli/object_sources
 use cli/strings
 use cli/supplied_declared
 use cli/supplied_judged
@@ -162,7 +163,7 @@ function duplicates_told(message: str, s: source.Source, decls: [ast.Decl], dirs
     out: [diag.Diagnostic] @= []
     named = library_groups.linked_names(s, decls)
 
-    for d in supplied_read.duplicates(message)
+    for d in supplied_read.one_way(supplied_read.duplicates(message, known: object_sources.known_in(dirs: dirs, named: named)))
         theirs: [str] @= []
         runtime: i64 @= 0
         unplaced: i64 @= 0
@@ -294,7 +295,9 @@ function bound_told(s: source.Source, decls: [ast.Decl], at: i64, files: [str], 
     turned = supplied_names.named_in(orders, name: "reversed")
     said: str @= "is defined twice among the libraries this program links, and the program cannot be built with both"
 
-    if whole
+    if supplied_names.named_in(orders, name: "unread")
+        said @ "is also defined by " + whose + ", and a program holds one `" + name + "`: the linker's words naming the two could not be read whole, so which of them its calls would reach is not said"
+    else if whole
         said @ "is also defined by " + whose + ", and a program holds one `" + name + "`: this call, or that library's own calls to it, would reach the other library's"
     else if files.len() >= 2
         said @ "is also defined by " + whose + ", and a program holds one `" + name + "`: which of the two its calls reach would rest on the order of the libraries, which no line of the program writes"
@@ -427,6 +430,6 @@ test "a library defining a name the platform layer declares is told once, the la
     assert got[0].message == "library `swap`, which module `m` links, defines `hero_printing_last_error`, which the platform layer declares in `hero_printing.h`, and a name the layer declares is the layer's alone: its calls would reach library `swap`'s"
     assert got[0].notes.len() == 3
     assert layer_file(layer) && layer_file("x/layer-1-2.lib(hero_net.obj)") && !layer_file(swap)
-    d = supplied_read.Duplicate(name: "hero_printing_last_error", files: [swap, layer])
+    d = supplied_read.Duplicate(name: "hero_printing_last_error", files: [swap, layer], one_way: true)
     one = unnamed_told(s, decls, d: d, library: "swap", dirs: [], layered: true)
     assert one.message == "library `swap`, which module `m` links, defines `hero_printing_last_error`, which the platform layer defines too, and the program cannot be built with both"

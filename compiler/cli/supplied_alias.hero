@@ -270,7 +270,7 @@ function real_dups(dups: [supplied_read.Duplicate], a: Aliases) -> [supplied_rea
     out: [supplied_read.Duplicate] @= []
 
     for d in dups
-        out @ out.push(supplied_read.Duplicate(name: d.name, files: real_files(d.files, a: a)))
+        out @ out.push(supplied_read.Duplicate(name: d.name, files: real_files(d.files, a: a), one_way: d.one_way))
 
     return out
 

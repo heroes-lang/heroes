@@ -17,6 +17,7 @@
 # each get a file of their own, and no file is ever copied.
 
 use cli/os_reason
+use cli/path_room
 use cli/process
 use cli/read_back
 use cli/strings
@@ -71,7 +72,16 @@ function written(tools: transport.Tools, bare: str, oids: [str], paths: [str], s
     at @ 0
 
     for path in paths
-        placing(process.rename_over(from: split + "/" + at.to_str(), to: path))?
+        moved = process.rename_over(from: split + "/" + at.to_str(), to: path)
+
+        # The length first, as every staged write asks it: Windows answers a
+        # path past its limit as one whose folder is not there.
+        if moved.is_err()
+            long = path_room.beyond(path)
+
+            if long.len() > 0
+                return fail(code: "cannot_place", msg: "`" + path + "` could not be written: " + long)
+        placing(moved)?
         at @ at + 1
 
     placing(process.remove_file(asked))?

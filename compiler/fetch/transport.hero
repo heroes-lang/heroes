@@ -30,16 +30,16 @@
 use cli/environment
 use cli/files
 use cli/io
-use cli/os_reason
+use cli/path_room
 use cli/process
 use cli/read_back
-use cli/stands
 use cli/strings
 use fetch/address
 use fetch/byte_stream
 use fetch/git_given
 use fetch/git_words
 use fetch/https_get
+use fetch/local_file
 use fetch/made_repo
 use fetch/reach
 use fetch/repo_root
@@ -79,12 +79,33 @@ function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()
 # - `cap`: the most bytes it may hold.
 function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64) -> ()?
     if at.local.len() > 0
-        here = local_said(path: at.local, shown: at.shown)
+        here = local_file.asked(path: at.local, shown: at.shown)
 
-        if here.len() > 0
-            return fail(code: "absent", msg: here)
+        if here.is_err()
+            too_long(at)?
+            return here
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
     return https_get.got(@s, url: at.url, into: into, cap: cap)
+
+# A `file://` address this system will not open for its path's length,
+# refused `source_refused` with the whole path, its length and the limit
+# (`cli/path_room.beyond`); nothing where the path fits. Asked before a
+# failure to find the file is read: Windows answers a path past its limit as
+# one not found, and `absent` is a judgement of the index, so an index whose
+# folder stood deep enough was told *serves a version it never published*
+# with the file there (measured on the box, 2026-12-22, feature 3223). The
+# path is this machine's, which other refusals never show (defect 2525),
+# since its length is what is wrong.
+#
+# - `at`: the address, asked where it is a `file://` one.
+function too_long(at: address.Address) -> ()?
+    if at.local.len() == 0
+        return ok()
+    long = path_room.beyond(at.local)
+
+    if long.len() == 0
+        return ok()
+    return fail(code: "source_refused", msg: "`" + at.shown + "` cannot be opened on this machine: " + long)
 
 # How the run `ledger` reaches the index at `index`: `reach.direct()` for a
 # `file://` one, which no host serves and no variable changes; else read from
@@ -106,20 +127,6 @@ function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reac
             io.eprint(text: "note: " + note)
 
     return ok(ledger.reach)
-
-# What stops a local index's file from being read, or "" where nothing does:
-# a folder is no file (curl answered one at exit 0 with nothing read,
-# measured 2026-11-08 with curl 8.7.1, and so the question was asked before
-# it), and a link inside an index could name a file outside it. Asked
-# at `path`, told as `shown`, never this machine's path (defect 2525).
-function local_said(path: str, shown: str) -> str
-    match files.entry(path)
-        .file      => return ""
-        .absent    => return "there is no file `" + shown + "`"
-        .directory => return "`" + shown + "` is a folder, where a file was asked for"
-        .link      => return "`" + shown + "` is a link, and an index's file is read through no link"
-        .other     => return "`" + shown + "` is " + stands.said(path) + ", where a file was asked for"
-        .unknown   => return "`" + shown + "` could not be asked what it is" + os_reason.because()
 
 # git run with `words` after its settings, what it prints written into `out`;
 # a run that fails is told with git's own words under the code `failed_as`:
@@ -393,12 +400,22 @@ test "a local file is read byte for byte, and a missing file, a folder and a fil
     got(at: file, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct()).must()
     assert read_file(SCRATCH + "/got.txt").must() == "function main()\n"
 
-    for shape in ["file://../src/none.txt", "file://../src/d"]
-        match got(at: address.judged(shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
+    # A folder is there and is no file, so it is no absence (`local_file`).
+    for shape in [["none.txt", "absent"], ["d", "source_refused"]]
+        match got(at: address.judged("file://../src/" + shape[0], root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
             .ok _ => assert false
             .err e =>
-                assert e.code == "absent"
+                assert e.code == shape[1]
                 assert told.exit_of(e.code) == 1
+
+    # A path past what this system opens, by one name or whole, is never an
+    # absence, which every reader takes as what the index serves (3223).
+    for shape in ["n".repeat(256), "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x"]
+        match got(at: address.judged("file://../src/" + shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
+            .ok _ => assert false
+            .err e =>
+                assert e.code == "source_refused" && told.exit_of(e.code) == 1
+                assert strings.starts_with(text: e.msg, prefix: "`file://../src/n") && strings.holds(text: e.msg, needle: "` cannot be opened on this machine: " + root.top) && strings.holds(text: e.msg, needle: ", past the ")
 
     match got(at: file, into: SCRATCH + "/got.txt", cap: 4, route: reach.direct())
         .ok _ => assert false

@@ -95,6 +95,31 @@ function beyond(path: str) -> str
         return part + ": a shorter name would fit"
     return ""
 
+# The folder `path` made with every folder on the way (`process.mkdir_all`),
+# the refusal told by the length where that is what the system refused: the
+# folder past what a folder's path may take, or a name in it past one name's
+# (feature 3223, 2026-12-22). For a caller that makes a folder for a file
+# whose name it was given, an index's or a package's.
+function made_folder(path: str) -> ()?
+    match process.mkdir_all(path)
+        .ok _ => return ok()
+        .err e =>
+            whole = past(path: path, folder: true)
+
+            if whole.len() > 0
+                return fail(
+                    code: e.code,
+                    msg: "could not create the directory " + path + ": " + whole + ": a shorter folder would fit"
+                )
+            part = part_past(path)
+
+            if part.len() > 0
+                return fail(
+                    code: e.code,
+                    msg: "could not create the directory " + path + ": " + part + ": a shorter name would fit"
+                )
+            return fail(code: e.code, msg: e.msg)
+
 # Where one part of `path`, a name between two separators, takes more than
 # the system takes in one, the clause naming the path, the part's length and
 # the limit; "" where every part fits. The separators are `/`, and `\` on
@@ -201,3 +226,19 @@ test "a name past what one part of a path takes is told in the system's measure,
     assert beyond("build/a-file") == ""
     assert units_of(text: "aé", windows: true) == 2 && units_of(text: "aé", windows: false) == 3
     assert units_of(text: "a😀", windows: true) == 3 && units_of(text: "a😀", windows: false) == 5
+
+test "a folder the system refuses for its length is told by its length, and another refusal by the system's own reason (feature 3223)"
+    over = "build/selftest-path-room/" + "n".repeat(256)
+
+    match made_folder(over)
+        .ok _  => assert false
+        .err e => assert e.code == "mkdir_failed" && strings.holds(text: e.msg, needle: ", past the ") && !strings.holds(text: e.msg, needle: "reason is")
+
+    assert !write_file(path: "build/selftest-path-room-file", text: "").is_err()
+
+    match made_folder("build/selftest-path-room-file/x")
+        .ok _  => assert false
+        .err e => assert strings.holds(text: e.msg, needle: "build/selftest-path-room-file")
+
+    assert !process.remove_file("build/selftest-path-room-file").is_err()
+    assert !process.remove_tree("build/selftest-path-room").is_err()

@@ -687,9 +687,23 @@ answer keeping the thing:
   that would hold it, changed nothing within the hour; then `SIGTERM`, to it
   and its `sleep`.
 
+**What it stops first, since 2026-12-22** (task 3375): the `git
+fsmonitor--daemon` that watches the very worktree or folder about to go. Claude
+Code starts them, and the removal of a folder crashed one. Its working folder is the
+user's home and its command line names no folder, so it never kept a folder *in
+use*; its open files name what it watches (`lsof`). It is asked to end by git's
+own `stop`, given the git directory it was started with, once every condition
+above holds, and the processes and the files are then asked once more. A daemon that does not
+end within 10 seconds, that watches a folder inside the one about to go, or that
+cannot be told what it watches keeps the folder, the reason said. Measured on
+macOS alone; on Linux, unrun, a daemon's open files are not known to name what
+it watches, and where they do not every worktree and folder is kept while one
+runs.
+
 **What it never touches**: the main checkout, a worktree with uncommitted work or
-commits of its own, anything outside `.claude/worktrees/` but local branches and
-those loops, a remote, a compiler, a test, a harness run, an agent. Before acting
+commits of its own, anything outside `.claude/worktrees/` but local branches,
+those loops and those daemons, a remote, a compiler, a test, a harness run, an
+agent, a daemon that watches anything else. Before acting
 it asks the processes again, and what came into use since it was judged is kept.
 **What it says**, one short report the session reads as its context: what it
 removed, what it kept and why (a worktree's uncommitted paths or the commits only

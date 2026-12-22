@@ -11,6 +11,25 @@
 # name it reserves, in any case and with any extension; a part ending in a
 # space or a dot; and the characters `<`, `>`, `:`, `"`, `|`, `?`, `*`, the
 # backslash and every control character.
+#
+# **And the path's length** (feature 3223, 2026-12-22): 136 fixtures of a
+# signed log, each named by a hash's 192 digits, stood at up to 337 bytes, and
+# `git clone` of that branch on the Windows box, git's settings its own, exited
+# 128 with `Filename too long` on 135 of them. Windows, its long paths off,
+# opens a file's path of at most 259 UTF-16 units and makes a folder's of at
+# most 247 (`runtime/parts/fs.c`, `hero_path_limit`), the folder the clone
+# stands in counted. So a tracked path's ceiling is what is left once a clone's
+# folder has its part:
+#
+# - `LONGEST` is 226, the longest path the tree held that day, which leaves
+#   the clone's folder 33 with its last separator: the CI's runner takes 19 of
+#   them (`D:\a\heroes\heroes\`), and `C:\Users\<name>\heroes\` fits for a name
+#   of up to 16 letters. It is not raised to 240, which the runner alone would
+#   allow, since a person's clone stands deeper than a runner's.
+# - `LONGEST_FOLDER` is 214, the 247 less the same 33: a file's path may fit
+#   where the folder holding it cannot be made.
+#
+# A path is counted in bytes, never fewer than its UTF-16 units.
 
 use report
 use strings
@@ -43,6 +62,13 @@ constant RESERVED: [str]
         "lpt9"
     ]
 
+# The most bytes a tracked path may take, and the most its folder may.
+constant LONGEST: i64
+    226
+
+constant LONGEST_FOLDER: i64
+    214
+
 # One pass over the project's paths, one failure naming every path refused.
 function check(@r: report.Report, present: [str])
     refused: [str] @= []
@@ -59,7 +85,7 @@ function check(@r: report.Report, present: [str])
     report.keep_failure(
         @r,
         label: "records/portable",
-        detail: refused.join("\n") + "\n  a path every platform checks out names no device Windows reserves, ends in no space or dot, and holds none of < > : \" | ? * \\ or a control character; rename it, and every line that cites it"
+        detail: refused.join("\n") + "\n  a path every platform checks out names no device Windows reserves, ends in no space or dot, and holds none of < > : \" | ? * \\ or a control character; and it takes at most " + LONGEST.to_str() + " bytes, its folder at most " + LONGEST_FOLDER.to_str() + ", since Windows opens no path past 259 characters and makes no folder past 247, the 33 left being the clone's own folder's; rename it, and every line that cites it"
     )
 
 # Why one path cannot be checked out on Windows, or the empty text when it can.
@@ -83,6 +109,20 @@ function refusal(path: str) -> str
         if reserved(part)
             return "`" + part + "` is a device name Windows reserves"
 
+    return too_long(path)
+
+# Why one path is too long to be checked out on Windows, its length and the
+# ceiling it passes, or the empty text when it is not.
+function too_long(path: str) -> str
+    if path.len() > LONGEST
+        return "it takes " + path.len().to_str() + " bytes, where a tracked path takes at most " + LONGEST.to_str() + ", so a clone on Windows stops at it, `Filename too long`"
+    folder: i64 @= path.len()
+
+    while folder > 0 && path[folder - 1] != '/'
+        folder @ folder - 1
+
+    if folder - 1 > LONGEST_FOLDER
+        return "its folder takes " + (folder - 1).to_str() + " bytes, where a tracked path's folder takes at most " + LONGEST_FOLDER.to_str() + ", so a clone on Windows cannot make it"
     return ""
 
 # Whether the part of a name before its first dot is a reserved device name,
@@ -131,3 +171,14 @@ test "a part ending in a space or a dot, or holding a refused character, is refu
     assert refusal("a/b:c").len() > 0
     assert refusal("a/b|c").len() > 0
     assert refusal("a/b.hero").len() == 0
+
+test "a path past the ceiling is refused with its length, and so is one whose folder is past its own (feature 3223)"
+    long = "a/".repeat(to_u64(LONGEST / 2 - 10).must())
+    most = long + "b".repeat(to_u64(LONGEST - long.len()).must())
+    assert most.len() == LONGEST && refusal(most) == ""
+    assert refusal(most + "b") == "it takes 227 bytes, where a tracked path takes at most 226, so a clone on Windows stops at it, `Filename too long`"
+    folder = "f".repeat(to_u64(LONGEST_FOLDER).must())
+    assert refusal(folder + "/a.c") == ""
+    assert refusal(folder + "f/a.c") == "its folder takes 215 bytes, where a tracked path's folder takes at most 214, so a clone on Windows cannot make it"
+    assert refusal("tests/golden/fetch/a.case/idx/_log/leaf/" + "0".repeat(to_u64(192).must())) != ""
+    assert refusal("b".repeat(to_u64(LONGEST).must())) == ""

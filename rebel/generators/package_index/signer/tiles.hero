@@ -9,7 +9,7 @@
 #     <log>/checkpoint                       the signed head, a C2SP checkpoint
 #     <log>/tile/<L>/<N>[.p/<W>]             the hashes of level L, tile N
 #     <log>/tile/entries/<N>[.p/<W>]         the records of tile N
-#     <log>/leaf/<hex of a leaf's hash>      where that leaf stands, in decimal
+#     <log>/leaf/<64 hex digits>             where that leaf stands, in decimal
 #
 # The tile at level `L` and place `N` holds, for `i` from 0 to 255, the root
 # of the leaves from `(N * 256 + i) * 256^L` to the next, so level 0 holds the
@@ -23,10 +23,15 @@
 #
 # **The `leaf/` files are this log's own**, beside C2SP's: a client about to
 # trust a version writes the record it expects (`records.hero`), hashes it,
-# and reads `leaf/<that hash>` for the leaf's place, which it needs to ask
-# the tiles for an inclusion proof. The file is a pointer and no more: a
-# wrong place gives a proof that fails, so a client trusts nothing it says.
-# Every file but the checkpoint is written once and never changes.
+# and reads `leaf/<the first 64 hex digits of that hash>` (`pointer_path`) for
+# the leaf's place, which it needs to ask the tiles for an inclusion proof.
+# The file is a pointer and no more: a wrong place gives a proof that fails,
+# so a client trusts nothing it says, its name included, which is a key to
+# look up by. All 192 digits would name it too long for Windows: `git clone`
+# of this repository refused 135 such files there on 2026-12-22. Two records
+# whose hashes opened alike would have one name, and a log takes no such pair
+# (`log.places_of`). Every file but the checkpoint is written once and never
+# changes.
 #
 # Published beside the index's files as `<index>/_log`, a name no package
 # can take (an entry's name opens with a letter), so the default address's
@@ -48,6 +53,11 @@ constant TILE: str
 # The folder of the pointers from a leaf's hash to its place.
 constant LEAF: str
     "leaf"
+
+# How many bytes of a leaf's hash name its pointer: 256 of its 768 bits,
+# which 64 hex digits write.
+constant POINTER_BYTES: i64
+    32
 
 # The signed head's file.
 constant CHECKPOINT: str
@@ -173,12 +183,19 @@ function served_files(entries: [[u8]], size: i64) -> [Served]
 
     return out
 
+# The path, under the log's folder, of the pointer to the leaf whose hash is
+# `leaf`: the client's `pointer_path` (`compiler/fetch/index_log.hero`).
+#
+# - `leaf`: the leaf's hash, `tree.HASH_BYTES` long.
+function pointer_path(leaf: [u8]) -> str
+    return f"{LEAF}/{bytes.format_hex(leaf.slice(from: 0, to: POINTER_BYTES))}"
+
 # The `leaf/` pointer of the record at `at`.
 #
 # - `entry`: the record.
 # - `at`: its place in the log.
 function pointer_of(entry: [u8], at: i64) -> Served
-    return Served(path: f"{LEAF}/{bytes.format_hex(tree.leaf_hash(entry))}", data: bytes.from_text(f"{at}\n"))
+    return Served(path: pointer_path(tree.leaf_hash(entry)), data: bytes.from_text(f"{at}\n"))
 
 # An entry bundle of `entries`: each after its length, the higher byte first.
 #
@@ -375,6 +392,13 @@ test "tile_path: a full tile, a partial one and an entry bundle"
     assert tile_path(level: 0, n: 0, width: WIDTH) == "tile/0/000"
     assert tile_path(level: 1, n: 1234067, width: 17) == "tile/1/x001/x234/067.p/17"
     assert tile_path(level: -1, n: 2, width: 3) == "tile/entries/002.p/3"
+
+test "pointer_path: the first 64 hex digits of a leaf's hash, whatever the rest is"
+    leaf = tree.leaf_hash(bytes.from_text("version kit 1.0.0 x\n"))
+    path = pointer_path(leaf)
+    assert leaf.len() == tree.HASH_BYTES && path == "leaf/" + bytes.format_hex(leaf).slice(from: 0, to: 64)
+    assert pointer_path(leaf.slice(from: 0, to: POINTER_BYTES).push(0)) == path
+    assert pointer_of(bytes.from_text("version kit 1.0.0 x\n"), at: 7) == Served(path: path, data: bytes.from_text("7\n"))
 
 test "bundle_of and entries_of: records read back, and a bundle of another count, a cut length or a trailing byte refused"
     entries: [[u8]] = [[], [7], bytes.from_text("version x\n")]
