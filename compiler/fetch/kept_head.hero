@@ -195,6 +195,18 @@ function ring_new() -> index_keys.Keyring
         "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
     ).must()
 
+# The ring after ML-DSA-87's rotation at 20, and after both families' at
+# once.
+function ring_ml() -> index_keys.Keyring
+    return index_keys.ring_of(
+        "current " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
+    ).must()
+
+function ring_both() -> index_keys.Keyring
+    return index_keys.ring_of(
+        "until 20 " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("lms-b") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
+    ).must()
+
 # One step as `add` and `fetch` take it: the fresh head verified, then held
 # to the kept one over `proof`; what it answered, its outcome and the size
 # it keeps, or the refusal's code.
@@ -283,6 +295,33 @@ test "a rotation: the head kept under the old key survives the new release, and 
     assert step(held("bridge-20"), fresh: note_of("after-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_new()) == "advanced 40"
     assert step(held("head-20"), fresh: note_of("after-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_old()) == "missing_signature"
     assert step(held("retired-only-40"), fresh: note_of("after-40"), proof: [], ring: ring_new()) == "kept_unverified"
+
+test "ML-DSA-87's rotation: the head kept under the old key survives the new release, and an old release is cut off after the bridge (panel 274's R8, R9 and R13)"
+    after = proof_of("log", first: 20, second: 40)
+    assert step(held("head-9"), fresh: note_of("ml-after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_ml()) == "advanced 40"
+    assert step(held("head-9"), fresh: note_of("ml-bridge-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "advanced 20"
+    assert step(held("ml-bridge-20"), fresh: note_of("ml-after-40"), proof: after, ring: ring_ml()) == "advanced 40"
+    assert step(held("head-20"), fresh: note_of("ml-after-40"), proof: after, ring: ring_old()) == "missing_signature"
+    assert step(held("head-40"), fresh: note_of("ml-after-40"), proof: [], ring: ring_ml()) == "kept_unverified"
+
+test "both families rotated at once, with a bridge and without one: a kept head survives the new release, one past an until or a fresh one by an old key does not (panel 274's R8, R9 and R13)"
+    after = proof_of("log", first: 20, second: 40)
+    assert step(held("head-9"), fresh: note_of("both-bridge-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "advanced 20"
+    assert step(held("both-bridge-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_both()) == "advanced 40"
+    assert step(held("head-9"), fresh: note_of("both-after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_both()) == "advanced 40"
+    assert step(held("head-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_old()) == "missing_signature"
+
+    # Both old keys lost, no bridge signed: the new release reads the same
+    # size signed again by the new two, and an old release reads none of it.
+    assert step(held("head-20"), fresh: note_of("both-new-20"), proof: [], ring: ring_both()) == "same 20"
+    assert step(held("head-20"), fresh: note_of("both-new-20"), proof: [], ring: ring_old()) == "missing_signature"
+
+    # One family's new key beside the other's old one.
+    assert step(held("new-lms-old-ml-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_both()) == "advanced 40"
+    assert step(held("old-lms-new-ml-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_both()) == "advanced 40"
+    assert step(held("after-40"), fresh: note_of("both-after-40"), proof: [], ring: ring_both()) == "kept_unverified"
+    assert step(held("ml-after-40"), fresh: note_of("both-after-40"), proof: [], ring: ring_both()) == "kept_unverified"
+    assert step(held("head-9"), fresh: note_of("after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_both()) == "missing_signature"
 
 test "a head is kept by a rename, read back whole, and an absent file is no head (panel 274's R8)"
     program = SCRATCH + "/app/"

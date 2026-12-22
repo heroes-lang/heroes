@@ -267,10 +267,35 @@ function ring_new() -> Keyring
         "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
     ).must()
 
+# A ring of the fixture's keys, each written `current <label>` or
+# `until <size> <label>`.
+function ring_named(written: [str]) -> Keyring
+    text: str @= ""
+
+    for one in written
+        words = vectors.split(one, at: ' ')
+        label = words[words.len() - 1]
+        text @ text + one.slice(from: 0, to: one.len() - label.len()) + vkey(label) + "\n"
+
+    return ring_of(text).must()
+
 function code_of(got: head.Head?) -> str
     return match got
         .ok h  => "accepted " + h.size.to_str()
         .err e => e.code
+
+# What a verification answered, a missing signature naming its family, since
+# both families' refusals have one code.
+function told_of(got: head.Head?) -> str
+    return match got
+        .ok h => "accepted " + h.size.to_str()
+        .err e =>
+            if e.msg == head.missing(.lms)
+                "no LMS"
+            else if e.msg == head.missing(.ml_dsa_87)
+                "no ML-DSA"
+            else
+                e.code
 
 test "the keys shipped read, two current test keys named TEST_ORIGIN, the fixture's lms-a and ml-dsa (panel 274's R9)"
     ring = shipped().must()
@@ -345,6 +370,63 @@ test "a fresh head needs both current keys, and a retired key vouches for a kept
     # An old release does not hold the new key: the honest head after the
     # bridge is refused, and the user is told to update.
     assert code_of(fresh(note_of("after-40"), ring: ring_old())) == "missing_signature"
+
+test "ML-DSA-87's key rotates as LMS's does: the bridge for both releases, then the new key alone, the retired one for a kept head no larger than its until (panel 274's R9 and R13)"
+    ring = ring_named(["current lms-a", "until 20 ml-dsa", "current ml-dsa-b"])
+    assert told_of(fresh(note_of("ml-bridge-20"), ring: ring)) == "accepted 20"
+    assert told_of(fresh(note_of("ml-after-40"), ring: ring)) == "accepted 40"
+
+    # Fresh, the retired key vouches for nothing, whatever the size.
+    assert told_of(fresh(note_of("head-9"), ring: ring)) == "no ML-DSA"
+    assert told_of(fresh(note_of("head-40"), ring: ring)) == "no ML-DSA"
+
+    # Kept, it vouches up to its until, and past it for nothing.
+    assert told_of(kept(note_of("head-9"), ring: ring)) == "accepted 9"
+    assert told_of(kept(note_of("head-20"), ring: ring)) == "accepted 20"
+    assert told_of(kept(note_of("head-40"), ring: ring)) == "no ML-DSA"
+    assert told_of(kept(note_of("ml-after-40"), ring: ring)) == "accepted 40"
+
+    # The release before the rotation reads the bridge and nothing after it.
+    assert told_of(fresh(note_of("ml-bridge-20"), ring: ring_old())) == "accepted 20"
+    assert told_of(fresh(note_of("ml-after-40"), ring: ring_old())) == "no ML-DSA"
+
+test "both keys rotated at once: the bridge carries the four signatures, and with no bridge, both old keys lost, the new two alone sign its size again (panel 274's R9 and R13)"
+    ring = ring_named(["until 20 lms-a", "until 20 ml-dsa", "current lms-b", "current ml-dsa-b"])
+
+    for label in ["both-bridge-20", "both-new-20"]
+        assert told_of(fresh(note_of(label), ring: ring)) == "accepted 20"
+        assert told_of(kept(note_of(label), ring: ring)) == "accepted 20"
+
+    assert told_of(fresh(note_of("both-after-40"), ring: ring)) == "accepted 40"
+    assert told_of(fresh(note_of("head-20"), ring: ring)) == "no LMS"
+    assert told_of(kept(note_of("head-9"), ring: ring)) == "accepted 9"
+    assert told_of(kept(note_of("head-20"), ring: ring)) == "accepted 20"
+    assert told_of(kept(note_of("head-40"), ring: ring)) == "no LMS"
+    assert told_of(fresh(note_of("both-bridge-20"), ring: ring_old())) == "accepted 20"
+    assert told_of(fresh(note_of("both-new-20"), ring: ring_old())) == "no LMS"
+    assert told_of(fresh(note_of("both-after-40"), ring: ring_old())) == "no LMS"
+
+test "one family's new key beside the other's retired one is no fresh head, and a kept one up to that key's own until (panel 274's R9 and R13)"
+    both = ring_named(["until 20 lms-a", "until 20 ml-dsa", "current lms-b", "current ml-dsa-b"])
+    assert told_of(fresh(note_of("new-lms-old-ml-20"), ring: both)) == "no ML-DSA"
+    assert told_of(fresh(note_of("old-lms-new-ml-20"), ring: both)) == "no LMS"
+    assert told_of(kept(note_of("new-lms-old-ml-20"), ring: both)) == "accepted 20"
+    assert told_of(kept(note_of("old-lms-new-ml-20"), ring: both)) == "accepted 20"
+    assert told_of(fresh(note_of("after-40"), ring: both)) == "no ML-DSA"
+    assert told_of(kept(note_of("after-40"), ring: both)) == "no ML-DSA"
+    assert told_of(fresh(note_of("ml-after-40"), ring: both)) == "no LMS"
+    assert told_of(kept(note_of("ml-after-40"), ring: both)) == "no LMS"
+
+    # Two rotations at two sizes: each retired key is held to its own until,
+    # never to the other family's.
+    lms_first = ring_named(["until 20 lms-a", "until 40 ml-dsa", "current lms-b", "current ml-dsa-b"])
+    ml_first = ring_named(["until 40 lms-a", "until 20 ml-dsa", "current lms-b", "current ml-dsa-b"])
+    assert told_of(kept(note_of("after-40"), ring: lms_first)) == "accepted 40"
+    assert told_of(kept(note_of("ml-after-40"), ring: ml_first)) == "accepted 40"
+    assert told_of(kept(note_of("after-40"), ring: ml_first)) == "no ML-DSA"
+    assert told_of(kept(note_of("ml-after-40"), ring: lms_first)) == "no LMS"
+    assert told_of(fresh(note_of("after-40"), ring: lms_first)) == "no ML-DSA"
+    assert told_of(fresh(note_of("ml-after-40"), ring: ml_first)) == "no LMS"
 
 test "a release ships the index's keys, never the test keys, and its keys name the Heroes index's log (panel 274's R9)"
     origin = "index.heroes-lang.org/_log"
