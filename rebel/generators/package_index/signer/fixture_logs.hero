@@ -20,7 +20,8 @@
 # pointer past the head or at another record, a head kept in the program's
 # folder beside the log the index serves (each of R8's verdicts), and the
 # withdrawal marks of R3, one beside its head (R12's order: the signer
-# writes a record and its pointer before it signs the head that holds them).
+# writes a record and its pointer before it signs the head that holds them)
+# and one whose pointer is a folder.
 # Each is made from the records of its own index or of a case it names, so
 # none is written by hand.
 
@@ -220,7 +221,28 @@ function crafted(fetch: str, signers: test_keys.Keys) -> [Crafted]?
             kept: []
         )
     )
+    hidden = "add-refuses-a-withdrawal-mark-whose-pointer-is-a-folder"
+    held = withdrawn(fetch: fetch, name: hidden, version: "2.0.0", signers: signers)?
+    out @ out.push(
+        Crafted(name: hidden, log: foldered(held, at: tiles.pointer_of(mark, at: 0).path), kept: [])
+    )
     return ok(out)
+
+# `files` with the one at `at` moved into a folder of its own name, as
+# `place` in it, so a folder stands where a client asks for the file.
+#
+# - `files`: a log's files.
+# - `at`: the path of the one moved.
+function foldered(files: [tiles.Served], at: str) -> [tiles.Served]
+    out: [tiles.Served] @= []
+
+    for f in files
+        if f.path == at
+            out @ out.push(tiles.Served(path: f"{at}/place", data: f.data))
+        else
+            out @ out.push(f)
+
+    return out
 
 # The log of the case `name`'s index, its records and then the mark of
 # `json`'s `version` withdrawn.

@@ -30,17 +30,16 @@
 use cli/environment
 use cli/files
 use cli/io
-use cli/os_reason
 use cli/path_room
 use cli/process
 use cli/read_back
-use cli/stands
 use cli/strings
 use fetch/address
 use fetch/byte_stream
 use fetch/git_given
 use fetch/git_words
 use fetch/https_get
+use fetch/local_file
 use fetch/made_repo
 use fetch/reach
 use fetch/repo_root
@@ -80,11 +79,11 @@ function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()
 # - `cap`: the most bytes it may hold.
 function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64) -> ()?
     if at.local.len() > 0
-        here = local_said(path: at.local, shown: at.shown)
+        here = local_file.asked(path: at.local, shown: at.shown)
 
-        if here.len() > 0
+        if here.is_err()
             too_long(at)?
-            return fail(code: "absent", msg: here)
+            return here
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
     return https_get.got(@s, url: at.url, into: into, cap: cap)
 
@@ -128,20 +127,6 @@ function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reac
             io.eprint(text: "note: " + note)
 
     return ok(ledger.reach)
-
-# What stops a local index's file from being read, or "" where nothing does:
-# a folder is no file (curl answered one at exit 0 with nothing read,
-# measured 2026-11-08 with curl 8.7.1, and so the question was asked before
-# it), and a link inside an index could name a file outside it. Asked
-# at `path`, told as `shown`, never this machine's path (defect 2525).
-function local_said(path: str, shown: str) -> str
-    match files.entry(path)
-        .file      => return ""
-        .absent    => return "there is no file `" + shown + "`"
-        .directory => return "`" + shown + "` is a folder, where a file was asked for"
-        .link      => return "`" + shown + "` is a link, and an index's file is read through no link"
-        .other     => return "`" + shown + "` is " + stands.said(path) + ", where a file was asked for"
-        .unknown   => return "`" + shown + "` could not be asked what it is" + os_reason.because()
 
 # git run with `words` after its settings, what it prints written into `out`;
 # a run that fails is told with git's own words under the code `failed_as`:
@@ -415,11 +400,12 @@ test "a local file is read byte for byte, and a missing file, a folder and a fil
     got(at: file, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct()).must()
     assert read_file(SCRATCH + "/got.txt").must() == "function main()\n"
 
-    for shape in ["file://../src/none.txt", "file://../src/d"]
-        match got(at: address.judged(shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
+    # A folder is there and is no file, so it is no absence (`local_file`).
+    for shape in [["none.txt", "absent"], ["d", "source_refused"]]
+        match got(at: address.judged("file://../src/" + shape[0], root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
             .ok _ => assert false
             .err e =>
-                assert e.code == "absent"
+                assert e.code == shape[1]
                 assert told.exit_of(e.code) == 1
 
     # A path past what this system opens, by one name or whole, is never an
