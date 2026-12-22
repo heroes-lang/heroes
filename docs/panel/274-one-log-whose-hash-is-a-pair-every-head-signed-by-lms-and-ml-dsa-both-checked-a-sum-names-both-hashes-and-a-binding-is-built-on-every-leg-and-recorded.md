@@ -529,6 +529,11 @@ program, 278 real tokens, a CI build per published version and, for custody, a h
 ## What is open and unrun
 
 - **The join of R6 and R7**: the real ML-DSA-87 verifier in place of build-log's stub, a field of `Schemes`, unrun.
+  **Built, 2026-12-22, not yet on `main`**: the real ML-DSA-87 verifier now verifies inside the head, both families
+  required (`compiler/verify/head.hero` over `verify/mldsa.hero`), in lane dt-verify's `4adc532ef`, merged into the
+  round branch `r-dt` at `809ed5607` (`git -C .claude/worktrees/r-dt log --oneline | grep 4adc532ef`, read at 06:12
+  that day); its commit's body reports the 39 heads of `signed-heads.txt`, their ML-DSA-87 half signed by OpenSSL,
+  every verdict the reference's (not run again for this note). The sentence above stands as the sitting wrote it.
 - **What stage 1 signs before the log is served** (*1a*'s order): each `versions` file as a signed note under the same
   keys, or the checkpoint first with proofs at stage 2? Unbuilt.
 - **How a client obtains its proofs**: C2SP tiles over 96-byte hashes (a full tile 24,576 bytes, arithmetic) at new
@@ -642,3 +647,14 @@ panel 270's R3 as decision 3218 amended it (*1a 2b 3a 4c 5a 6b 7a*), the host `h
 `https://index.heroes-lang.org` with the domain connected after the private trial (2026-12-20), the order of
 2026-11-17 (the static half first, then the service in Heroes with Rebel), and `.claude/rules/rebel.md:19`: taken
 before this sitting and recorded here, not put again; no seat's objection asks that one of them be turned.
+
+**Ratified by the author's reading, 2026-12-22 at 05:55** (the coordinator's agent's `date` read 06:12:53 as the
+answer was applied), to the coordinator's `/decide` batch of 2026-12-22 on decision 3342, in the author's words:
+*4a*. So R1 to R14 are adopted as § The resolution writes them, and the three questions take their recommendations:
+(a) single-tree LMS keys, no HSS; (b) the custody route as written, build-publish's; (c) R11's order, the release
+first and the domain connected after. Ratified with them, the three provisional choices R7's verifiers made on lane
+dt-verify, posted on decision 3342 at
+https://github.com/heroes-lang/heroes/issues/3342#issuecomment-7933797815: a head's LMS key and signature are RFC
+8554's own LMS bytes, not HSS of one level; ML-DSA-87's context string is empty; a consistency proof from a tree of
+size 0 is the empty path, over the empty tree's root. Nothing of § The alternative recorded is taken. A reading, not
+by delegation. Decision 3342 is closed on this reading.
