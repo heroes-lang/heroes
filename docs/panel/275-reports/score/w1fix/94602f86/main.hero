@@ -1,0 +1,26 @@
+extern "counter.h"
+    record Counter tag counter
+    function counter_open(start: i64) -> Counter acquires counter_close
+    function counter_next(c: Counter) -> i64
+    function counter_close(c: Counter consumes)
+
+function total(cs: [Counter] lent) -> i64
+    running @= 0
+    for c in cs
+        running @ running + counter_next(c)
+    return running
+
+function main()
+    counters = [counter_open(10), counter_open(20), counter_open(30)]
+    print(total(counters))
+    rest: [Counter] @= []
+    first @= true
+    for c in counters
+        if first
+            counter_close(c)
+            first @ false
+        else
+            rest @ rest.push(c)
+    print(total(rest))
+    for c in rest
+        counter_close(c)

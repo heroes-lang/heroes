@@ -1,0 +1,1 @@
+assembled from prose ('deletes kept = a and writes cell_close(c: a) … cell_close(c: b)'): line 9 deleted, line 13 closes b.

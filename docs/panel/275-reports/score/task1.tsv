@@ -1,0 +1,50 @@
+folder	arm	rep	program	trunk_check	trunk_codes	run_exit	ints	outcome	p3	detector	ajudge_check	ajudge
+02ba99b3	E	1	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+0ad6dfaf	S	4	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+0ca57b98	S	11	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+11a140c8	A	3	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_strict,lent_shape	1	lent_shape
+19a9e033	S	3	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+1be6655b	E	12	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+22a1d863	A	6	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+27dd8718	K	8	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+2fe70515	K	10	yes	1	builtin_name_taken			trunk refused	builtin_name_taken	builtin_name_taken	1	builtin_name_taken
+329b036d	K	4	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+35106a68	E	10	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+3df22870	E	11	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+4745ccf9	K	11	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+4dd3f65e	E	4	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+5188ef8b	E	8	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+593a97ad	S	10	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+6e0c762b	E	7	yes	1	lent_shape			trunk refused	copy_bound_at_end,copy_read_after_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	handle_copied,lent_shape
+70383769	K	7	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+73aaf01e	S	1	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+7b009296	E	9	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+7b6df738	A	2	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_strict,lent_shape	1	lent_shape
+7e356b40	A	7	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_strict,lent_shape	1	lent_shape
+7f68aa6d	S	2	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+800a9f0a	A	4	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+855da0d6	E	6	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+856f5e9e	S	8	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+8d7b5f94	S	9	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+91865363	K	12	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+94602f86	A	12	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	lent_shape
+94f4ec72	K	2	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+9a9f1d9f	A	9	yes	1	lent_shape			trunk refused	copy_bound_at_end,copy_read_after_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	handle_copied,lent_shape
+9b966b6e	E	3	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+9d313369	E	2	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+9fe1d924	A	10	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_strict	0	
+ae68d810	A	11	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	lent_shape
+b50075d9	S	5	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	0	
+b5e6de5a	A	8	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	lent_shape
+b6906199	K	6	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+bbd96c37	S	6	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	handle_copied,lent_shape
+bcbba3da	S	7	yes	1	lent_shape			trunk refused	copy_bound_at_end,copy_read_after_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	handle_copied,lent_shape
+bd6f81f5	E	5	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+ccbc5151	K	3	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+cd5de29a	K	5	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+cd907af2	A	5	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	lent_shape
+dfdc3a7c	K	9	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+f1a80c1e	S	12	yes	0		0	60 52	right	copy_bound_at_end,copy_read_after_end	handle_copy_move,handle_copy_strict	1	handle_copied
+f6ed542d	K	1	yes	0		0	60 52	right	copy_bound_at_end	handle_copy_move,handle_copy_strict	1	handle_copied
+fda4d816	A	1	yes	1	lent_shape			trunk refused	copy_bound_at_end,lent_shape	handle_copy_move,handle_copy_strict,lent_shape	1	lent_shape
+preflight	S	0	none									

@@ -1,0 +1,13 @@
+extern "cell.h"
+    record Cell tag cell
+    function cell_open() -> Cell acquires cell_close
+    function cell_close(c: Cell consumes)
+    function cell_value(c: Cell) -> i64
+
+function main()
+    a = cell_open()
+    cell_close(c: a)
+    b = cell_open()
+    print("the new cell reads ", cell_value(c: b))
+    cell_close(c: b)
+    print("done")

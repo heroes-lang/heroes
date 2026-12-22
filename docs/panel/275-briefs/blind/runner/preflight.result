@@ -1,0 +1,6 @@
+clean
+session c6c9f4ac-e46b-4313-a521-2c6a5ef23f6e
+cost 0
+scan preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+claude 2.1.352 (Claude Code)
+at 2026-12-21 16:50:22 CET

@@ -1,0 +1,4 @@
+main.hero:10:5: error[copy_bound_at_end]: `cell_close` ends the life of `a` here, and `kept` still holds a copy of it, one bound from the other at line 9 [bound]
+main.hero:10:5: error[copy_read_after_end]: `cell_close` ends the life of `a` here, and `kept`, a copy of it (one bound from the other at line 9), is read after it at line 13 [bound]
+main.hero:13:5: error[copy_bound_at_end]: `cell_close` ends the life of `kept` here, and `a` still holds a copy of it, one bound from the other at line 9 [bound]
+main.hero:13:19: error[copy_used_after_end]: `kept` holds a copy of `a`, which was given to `cell_close` at line 10, which ended its life, and this reads the copy

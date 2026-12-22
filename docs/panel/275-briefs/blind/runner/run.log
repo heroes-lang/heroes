@@ -1,0 +1,562 @@
+check_area: the area and 1 folders (0 paid), 1 arms, 8 texts sessions read, 51 names, 0 faults
+2026-12-21 16:50:14 claude 2.1.352 (Claude Code)
+2026-12-21 16:50:18 preflight: preflight run exit=1 subtype=success is_error=True terminal_reason=api_error cost=0 models=none turns=1 denials=0 report.md=no answer=result session=c6c9f4ac-e46b-4313-a521-2c6a5ef23f6e does not count
+2026-12-21 16:50:18 preflight: /private/tmp/claude-501 listing before and after differ in 0 lines (other sessions on this Mac write there too)
+2026-12-21 16:50:18 preflight: cost 0, session c6c9f4ac-e46b-4313-a521-2c6a5ef23f6e
+2026-12-21 16:50:22 preflight scan: preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 16:50:22 preflight: holds: cost 0, no file naming its session under /private/tmp/claude-501, /var/folders/4d/plq81gbs77g3wb7zx_rf66lc0000gn/T/, /private/tmp or /Users/joseph/.claude, a clean scan
+2026-12-21 16:50:22 preflight: preflight.result written, clean
+2026-12-21 16:50:22 preflight only: stopped before any paid session
+check_area: the area and 97 folders (96 paid), 4 arms, 11 texts sessions read, 51 names, 0 faults
+2026-12-21 16:57:57 claude 2.1.352 (Claude Code)
+2026-12-21 16:57:57 preflight: cost 0, session c6c9f4ac-e46b-4313-a521-2c6a5ef23f6e
+2026-12-21 16:58:02 preflight scan: preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 16:58:02 preflight: holds: cost 0, no file naming its session under /private/tmp/claude-501, /var/folders/4d/plq81gbs77g3wb7zx_rf66lc0000gn/T/, /private/tmp or /Users/joseph/.claude, a clean scan
+2026-12-21 16:58:02 the spec-warden's registered predictions copied at 2026-12-21 16:58:02 CET to warden-predictions-at-20261221-165802.md, sha256 4cb5f6c583e3c9296474ebcbb8b4fa91af96cc00cc8fd17e84a297dae5e1e7f8; the whole report to warden-at-20261221-165802.md, sha256 16678f0331a645c65cba9b88f1bbf4a39cd1987574a5c743f231c14bc8a1d145
+2026-12-21 16:58:02 30d4353c K task2 #6 (spent 0.000000, cap 1.00)
+2026-12-21 16:58:57 30d4353c run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20745039999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=e804e9d8-11af-49b5-9cb1-bc74e60b94d5 counts
+2026-12-21 16:59:00 30d4353c scan: 30d4353c e804e9d8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 16:59:00 30d4353c: proved by 30d4353c: claude-opus-5-5 alone, counts
+2026-12-21 16:59:01 7e356b40 A task1 #7 (spent 0.207450, cap 1.00)
+2026-12-21 16:59:59 7e356b40 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.211774 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=a43aa521-c2d8-4182-8ca6-ac07f076a6c6 counts
+2026-12-21 17:00:02 7e356b40 scan: 7e356b40 a43aa521 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:00:02 b5e6de5a A task1 #8 (spent 0.419224, cap 1.00)
+2026-12-21 17:01:12 b5e6de5a run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.23117160000000003 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=fc1da215-d093-4085-9dd9-e830c2fe5ad4 counts
+2026-12-21 17:01:16 b5e6de5a scan: b5e6de5a fc1da215 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:01:16 9d313369 E task1 #2 (spent 0.650396, cap 1.00)
+2026-12-21 17:02:14 9d313369 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20671859999999997 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=7c97ea56-42f5-49d8-a915-76640492e7f2 counts
+2026-12-21 17:02:18 9d313369 scan: 9d313369 7c97ea56 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:02:18 f1a80c1e S task1 #12 (spent 0.857115, cap 1.00)
+2026-12-21 17:03:12 f1a80c1e run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19677 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=64d3e4ac-1de5-4606-be66-a5748bf47fc5 counts
+2026-12-21 17:03:14 f1a80c1e scan: f1a80c1e 64d3e4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:03:14 3c180e68 A task2 #12 (spent 1.053885, cap 1.00)
+2026-12-21 17:03:59 3c180e68 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1781276 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=d3ce55da-51a2-4e21-ac15-26d72d8e7043 counts
+2026-12-21 17:04:02 3c180e68 scan: 3c180e68 d3ce55da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:04:03 cd907af2 A task1 #5 (spent 1.232012, cap 1.00)
+2026-12-21 17:05:21 cd907af2 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20851379999999997 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=b33bb71a-db10-49ae-b9a3-7d28d92f4224 counts
+2026-12-21 17:05:24 cd907af2 scan: cd907af2 b33bb71a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:05:24 6e0c762b E task1 #7 (spent 1.440526, cap 1.00)
+2026-12-21 17:06:27 6e0c762b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1956562 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=47b5b448-9d13-406b-89dc-754aa2893500 counts
+2026-12-21 17:06:30 6e0c762b scan: 6e0c762b 47b5b448 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:06:31 a22d0566 S task2 #8 (spent 1.636182, cap 1.00)
+2026-12-21 17:07:19 a22d0566 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1865856 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=c745f2ef-92a1-40c3-9646-1e2d03a3b181 counts
+2026-12-21 17:07:21 a22d0566 scan: a22d0566 c745f2ef prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:07:21 563335c3 E task2 #1 (spent 1.822768, cap 1.00)
+2026-12-21 17:08:15 563335c3 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1872122 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=cf5def73-49e7-472c-930b-d0630edbcb68 counts
+2026-12-21 17:08:18 563335c3 scan: 563335c3 cf5def73 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:08:18 b8b8cca8 A task2 #8 (spent 2.009980, cap 1.00)
+2026-12-21 17:08:56 b8b8cca8 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1643904 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=b2640356-61f4-47e2-8e8c-01209c6fb337 counts
+2026-12-21 17:08:58 b8b8cca8 scan: b8b8cca8 b2640356 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:08:59 f13a2aa1 K task2 #11 (spent 2.174370, cap 1.00)
+2026-12-21 17:11:23 f13a2aa1 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18966159999999999 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=0af9779d-a4a1-489c-85a6-09f778086e95 counts
+2026-12-21 17:11:26 f13a2aa1 scan: f13a2aa1 0af9779d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:11:27 ae68d810 A task1 #11 (spent 2.364032, cap 1.00)
+2026-12-21 17:12:31 ae68d810 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2203538 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=18bcc635-4d06-42d1-9b6f-2f3fb97c02a9 counts
+2026-12-21 17:12:32 ae68d810 scan: ae68d810 18bcc635 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:12:32 de9db97f A task2 #1 (spent 2.584386, cap 1.00)
+2026-12-21 17:13:12 de9db97f run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.16731259999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=6dd4a4e1-d214-4cc6-b164-b7142055d58a counts
+2026-12-21 17:13:14 de9db97f scan: de9db97f 6dd4a4e1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:13:14 855da0d6 E task1 #6 (spent 2.751698, cap 1.00)
+2026-12-21 17:14:17 855da0d6 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.205116 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=6e311fd3-2002-4fc5-a6ac-fac5f260fe01 counts
+2026-12-21 17:14:20 855da0d6 scan: 855da0d6 6e311fd3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:14:21 27dd8718 K task1 #8 (spent 2.956814, cap 1.00)
+2026-12-21 17:15:13 27dd8718 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19266460000000002 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=e9c47c65-1945-48f2-90f6-aeec60a18c44 counts
+2026-12-21 17:15:17 27dd8718 scan: 27dd8718 e9c47c65 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:15:17 f6ed542d K task1 #1 (spent 3.149479, cap 1.00)
+2026-12-21 17:16:13 f6ed542d run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.207395 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=9b386a92-7c3d-4f69-b8d2-d3e262b8eed7 counts
+2026-12-21 17:16:15 f6ed542d scan: f6ed542d 9b386a92 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:16:15 ecb8cc66 S task2 #3 (spent 3.356874, cap 1.00)
+2026-12-21 17:17:47 ecb8cc66 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2619658 models=claude-opus-5-5 turns=7 denials=0 report.md=no answer=result session=1d66e800-7aeb-4592-9a4b-b9a5673a5ffe counts
+2026-12-21 17:17:49 ecb8cc66 scan: ecb8cc66 1d66e800 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:17:49 69d58656 E task2 #8 (spent 3.618840, cap 1.00)
+2026-12-21 17:18:47 69d58656 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2061884 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=5a1541ee-64f5-4b1d-9aa7-d383c380cdba counts
+2026-12-21 17:18:49 69d58656 scan: 69d58656 5a1541ee prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:18:49 0ad6dfaf S task1 #4 (spent 3.825028, cap 1.00)
+2026-12-21 17:19:38 0ad6dfaf run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.186196 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=14f38238-9b36-4140-9965-7d3bfae62514 counts
+2026-12-21 17:19:43 0ad6dfaf scan: 0ad6dfaf 14f38238 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:19:43 04f64015 S task2 #6 (spent 4.011224, cap 1.00)
+2026-12-21 17:20:41 04f64015 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20296419999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=6465bde4-93ac-47b9-aa0f-9b6b20b10f8d counts
+2026-12-21 17:20:46 04f64015 scan: 04f64015 6465bde4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:20:46 bbd96c37 S task1 #6 (spent 4.214188, cap 1.00)
+2026-12-21 17:21:44 bbd96c37 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19411319999999999 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=5c434aeb-70b4-4120-8353-121094e96d22 counts
+2026-12-21 17:21:47 bbd96c37 scan: bbd96c37 5c434aeb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:21:47 1be6655b E task1 #12 (spent 4.408302, cap 1.00)
+2026-12-21 17:22:56 1be6655b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2146998 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=6199bc4b-eef3-4bcc-9b78-404ec382b97f counts
+2026-12-21 17:22:58 1be6655b scan: 1be6655b 6199bc4b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:22:58 5188ef8b E task1 #8 (spent 4.623001, cap 1.00)
+2026-12-21 17:24:17 5188ef8b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2231012 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=4acbe14a-895e-4e6a-b2a2-f1359961e56c counts
+2026-12-21 17:24:19 5188ef8b scan: 5188ef8b 4acbe14a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:24:19 4dd3f65e E task1 #4 (spent 4.846103, cap 1.00)
+2026-12-21 17:25:16 4dd3f65e run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19930760000000003 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=54442004-9cff-4b8a-8170-2240884fde21 counts
+2026-12-21 17:25:18 4dd3f65e scan: 4dd3f65e 54442004 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:25:18 37b62dab S task2 #5 (spent 5.045410, cap 1.00)
+2026-12-21 17:26:18 37b62dab run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1856516 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=dcab0537-cc31-41d9-9bab-b9ea95be4b19 counts
+2026-12-21 17:26:21 37b62dab scan: 37b62dab dcab0537 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:26:21 b50075d9 S task1 #5 (spent 5.231062, cap 1.00)
+2026-12-21 17:27:18 b50075d9 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1999686 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=e3c72a9e-bad6-4489-9889-01b51945b770 counts
+2026-12-21 17:27:20 b50075d9 scan: b50075d9 e3c72a9e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:27:21 7326c83f A task2 #9 (spent 5.431030, cap 1.00)
+2026-12-21 17:28:03 7326c83f run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1704076 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=9533d200-bff6-4f0e-856d-66bcd99a619c counts
+2026-12-21 17:28:08 7326c83f scan: 7326c83f 9533d200 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:28:08 7033eb6b K task2 #3 (spent 5.601438, cap 1.00)
+2026-12-21 17:29:02 7033eb6b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19914379999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=f6890c15-fcdc-4751-b8cb-d0807a4003cf counts
+2026-12-21 17:29:06 7033eb6b scan: 7033eb6b f6890c15 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:29:06 bd6f81f5 E task1 #5 (spent 5.800582, cap 1.00)
+2026-12-21 17:30:17 bd6f81f5 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.23299760000000003 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=4ce452f6-63ad-44c6-88f1-ee05f91d6022 counts
+2026-12-21 17:30:21 bd6f81f5 scan: bd6f81f5 4ce452f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:30:22 b995ef7d S task2 #1 (spent 6.033579, cap 1.00)
+2026-12-21 17:31:12 b995ef7d run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18868199999999996 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=3c308ee3-1a2f-414a-a6a7-520ec4236339 counts
+2026-12-21 17:31:16 b995ef7d scan: b995ef7d 3c308ee3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:31:16 15ece4b3 K task2 #5 (spent 6.222261, cap 1.00)
+2026-12-21 17:32:07 15ece4b3 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19356379999999995 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=71bee94b-ebe6-410b-b7a3-be489d3d9732 counts
+2026-12-21 17:32:10 15ece4b3 scan: 15ece4b3 71bee94b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:32:11 1490d941 A task2 #2 (spent 6.415825, cap 1.00)
+2026-12-21 17:32:55 1490d941 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1795226 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=f5c143b4-8b32-455b-a6de-8378f8887186 counts
+2026-12-21 17:32:58 1490d941 scan: 1490d941 f5c143b4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:32:58 96fd83ca E task2 #12 (spent 6.595348, cap 1.00)
+2026-12-21 17:33:50 96fd83ca run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1878058 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=2515c96d-eadc-4568-8ac9-9a0577c33d61 counts
+2026-12-21 17:33:53 96fd83ca scan: 96fd83ca 2515c96d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:33:53 5c5f94ca E task2 #9 (spent 6.783154, cap 1.00)
+2026-12-21 17:34:41 5c5f94ca run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18303139999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=ba91432c-0d23-4a0d-984d-097ebd12eef0 counts
+2026-12-21 17:34:45 5c5f94ca scan: 5c5f94ca ba91432c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:34:45 73aaf01e S task1 #1 (spent 6.966185, cap 1.00)
+2026-12-21 17:35:49 73aaf01e run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.21476420000000002 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=561ed6dc-9f53-41bd-8d86-64ff7d2a2752 counts
+2026-12-21 17:35:53 73aaf01e scan: 73aaf01e 561ed6dc prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:35:53 593a97ad S task1 #10 (spent 7.180949, cap 1.00)
+2026-12-21 17:36:49 593a97ad run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1947626 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=ba7463eb-b94a-45b7-832f-734ec348e519 counts
+2026-12-21 17:36:54 593a97ad scan: 593a97ad ba7463eb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:36:54 adfaa6ba E task2 #2 (spent 7.375712, cap 1.00)
+2026-12-21 17:37:42 adfaa6ba run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1822664 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=d5fb42c6-dd6c-4ba8-950a-c80a3aa70bc9 counts
+2026-12-21 17:37:46 adfaa6ba scan: adfaa6ba d5fb42c6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:37:46 91865363 K task1 #12 (spent 7.557978, cap 1.00)
+2026-12-21 17:38:43 91865363 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1995458 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=7b831947-aa63-4853-b772-17a4ee7540ac counts
+2026-12-21 17:38:46 91865363 scan: 91865363 7b831947 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:38:46 6d6ee13b A task2 #3 (spent 7.757524, cap 1.00)
+2026-12-21 17:39:31 6d6ee13b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.17765039999999999 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=2eb90c37-2104-4826-929c-99017b3e0e63 counts
+2026-12-21 17:39:35 6d6ee13b scan: 6d6ee13b 2eb90c37 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:39:36 02ba99b3 E task1 #1 (spent 7.935174, cap 1.00)
+2026-12-21 17:40:34 02ba99b3 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2030362 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=506c5923-e4fe-4f5d-b7b3-a35b3ac5a65b counts
+2026-12-21 17:40:39 02ba99b3 scan: 02ba99b3 506c5923 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:40:39 45c90e00 E task2 #4 (spent 8.138211, cap 1.00)
+2026-12-21 17:41:43 45c90e00 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1903436 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=6e93d827-142d-4220-ad12-172afe746eed counts
+2026-12-21 17:41:47 45c90e00 scan: 45c90e00 6e93d827 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:41:47 9fe1d924 A task1 #10 (spent 8.328554, cap 1.00)
+2026-12-21 17:42:52 9fe1d924 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2185052 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=35e75110-0b13-4309-b736-690de33fb991 counts
+2026-12-21 17:42:56 9fe1d924 scan: 9fe1d924 35e75110 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:42:57 4745ccf9 K task1 #11 (spent 8.547059, cap 1.00)
+2026-12-21 17:43:49 4745ccf9 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19062 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=4e1b0fc9-45e4-40db-a351-8fae5e07a1c1 counts
+2026-12-21 17:43:55 4745ccf9 scan: 4745ccf9 4e1b0fc9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:43:55 d57adbc1 E task2 #7 (spent 8.737679, cap 1.00)
+2026-12-21 17:44:41 d57adbc1 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18397499999999997 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=8e27df57-d516-424f-a49f-94695c98e5b3 counts
+2026-12-21 17:44:46 d57adbc1 scan: d57adbc1 8e27df57 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:44:46 70383769 K task1 #7 (spent 8.921654, cap 1.00)
+2026-12-21 17:45:43 70383769 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2005558 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=97ee136a-bed8-4bfe-9265-9b1b190f5395 counts
+2026-12-21 17:45:46 70383769 scan: 70383769 97ee136a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:45:46 915df11f K task2 #4 (spent 9.122210, cap 1.00)
+2026-12-21 17:46:45 915df11f run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2050058 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=0e7af573-1b5d-4aa0-92fa-5c4823ee453a counts
+2026-12-21 17:46:49 915df11f scan: 915df11f 0e7af573 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:46:49 3df22870 E task1 #11 (spent 9.327216, cap 1.00)
+2026-12-21 17:47:54 3df22870 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2056096 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=2b144ce7-4f55-4af5-82f1-095eafe826f4 counts
+2026-12-21 17:47:58 3df22870 scan: 3df22870 2b144ce7 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:47:58 94f4ec72 K task1 #2 (spent 9.532826, cap 1.00)
+2026-12-21 17:48:54 94f4ec72 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18699 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=149f23c9-b743-427d-afbc-b22fcb1d94ce counts
+2026-12-21 17:48:57 94f4ec72 scan: 94f4ec72 149f23c9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:48:57 dfdc3a7c K task1 #9 (spent 9.719816, cap 1.00)
+2026-12-21 17:49:49 dfdc3a7c run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1938088 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=f8a1c912-aa7d-4f1a-8959-09818cfe6eb0 counts
+2026-12-21 17:49:52 dfdc3a7c scan: dfdc3a7c f8a1c912 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:49:52 fbbfa1d7 K task2 #2 (spent 9.913624, cap 1.00)
+2026-12-21 17:50:44 fbbfa1d7 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19527139999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=c8cadded-c26b-487c-952b-af5cf952d068 counts
+2026-12-21 17:50:47 fbbfa1d7 scan: fbbfa1d7 c8cadded prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-21 17:50:47 22a1d863 A task1 #6 (spent 10.108896, cap 1.00)
+2026-12-22 00:58:21 22a1d863: its session 925d3352-6fd2-450b-9b25-c4c2a75cba69, started 2026-12-21 17:50:47, was stopped mid-run when the coordinator's Claude Code process exited (run.json empty, run.pid 51864 not running, run.lock left); its transcript's last cost-state read 0.0974016 USD, and no file naming it stands under /Users/joseph/.claude, /private/tmp/claude-501, the user temp dir or /private/tmp (find, maxdepth 6). Its homes/, tmps/ and out/ moved whole to /Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/275-blind/interrupted/22a1d863-at-20261221-1750, nothing deleted; s/22a1d863 untouched; an empty out/22a1d863/run-interrupted-at-20261221-1750.json left so tools/spent.py counts this attempt at the cap, 1.00 USD, its cost not being known to the end; run.lock removed (an empty directory, no runner alive). The session runs again from its folder as it was made.
+check_area: the area and 97 folders (96 paid), 4 arms, 11 texts sessions read, 51 names, 0 faults
+2026-12-22 00:58:56 claude 2.1.352 (Claude Code)
+2026-12-22 00:58:56 preflight: cost 0, session c6c9f4ac-e46b-4313-a521-2c6a5ef23f6e
+2026-12-22 00:59:01 preflight scan: preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:01 preflight: holds: cost 0, no file naming its session under /private/tmp/claude-501, /var/folders/4d/plq81gbs77g3wb7zx_rf66lc0000gn/T/, /private/tmp or /Users/joseph/.claude, a clean scan
+2026-12-22 00:59:01 the spec-warden's registered predictions copied at 2026-12-22 00:59:01 CET to warden-predictions-at-20261222-005901.md, sha256 4cb5f6c583e3c9296474ebcbb8b4fa91af96cc00cc8fd17e84a297dae5e1e7f8; the whole report to warden-at-20261222-005901.md, sha256 16678f0331a645c65cba9b88f1bbf4a39cd1987574a5c743f231c14bc8a1d145
+2026-12-22 00:59:02 30d4353c scan: 30d4353c e804e9d8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:04 7e356b40 scan: 7e356b40 a43aa521 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:06 b5e6de5a scan: b5e6de5a fc1da215 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:08 9d313369 scan: 9d313369 7c97ea56 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:09 f1a80c1e scan: f1a80c1e 64d3e4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:11 3c180e68 scan: 3c180e68 d3ce55da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:13 cd907af2 scan: cd907af2 b33bb71a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:15 6e0c762b scan: 6e0c762b 47b5b448 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:17 a22d0566 scan: a22d0566 c745f2ef prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:18 563335c3 scan: 563335c3 cf5def73 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:20 b8b8cca8 scan: b8b8cca8 b2640356 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:22 f13a2aa1 scan: f13a2aa1 0af9779d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:24 ae68d810 scan: ae68d810 18bcc635 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:26 de9db97f scan: de9db97f 6dd4a4e1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:28 855da0d6 scan: 855da0d6 6e311fd3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:29 27dd8718 scan: 27dd8718 e9c47c65 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:31 f6ed542d scan: f6ed542d 9b386a92 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:33 ecb8cc66 scan: ecb8cc66 1d66e800 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:35 69d58656 scan: 69d58656 5a1541ee prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:37 0ad6dfaf scan: 0ad6dfaf 14f38238 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:38 04f64015 scan: 04f64015 6465bde4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:40 bbd96c37 scan: bbd96c37 5c434aeb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:42 1be6655b scan: 1be6655b 6199bc4b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:44 5188ef8b scan: 5188ef8b 4acbe14a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:46 4dd3f65e scan: 4dd3f65e 54442004 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:48 37b62dab scan: 37b62dab dcab0537 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:50 b50075d9 scan: b50075d9 e3c72a9e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:52 7326c83f scan: 7326c83f 9533d200 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:53 7033eb6b scan: 7033eb6b f6890c15 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:55 bd6f81f5 scan: bd6f81f5 4ce452f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:57 b995ef7d scan: b995ef7d 3c308ee3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 00:59:59 15ece4b3 scan: 15ece4b3 71bee94b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:01 1490d941 scan: 1490d941 f5c143b4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:03 96fd83ca scan: 96fd83ca 2515c96d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:05 5c5f94ca scan: 5c5f94ca ba91432c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:07 73aaf01e scan: 73aaf01e 561ed6dc prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:09 593a97ad scan: 593a97ad ba7463eb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:11 adfaa6ba scan: adfaa6ba d5fb42c6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:13 91865363 scan: 91865363 7b831947 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:15 6d6ee13b scan: 6d6ee13b 2eb90c37 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:17 02ba99b3 scan: 02ba99b3 506c5923 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:19 45c90e00 scan: 45c90e00 6e93d827 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:21 9fe1d924 scan: 9fe1d924 35e75110 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:23 4745ccf9 scan: 4745ccf9 4e1b0fc9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:24 d57adbc1 scan: d57adbc1 8e27df57 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:26 70383769 scan: 70383769 97ee136a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:28 915df11f scan: 915df11f 0e7af573 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:30 3df22870 scan: 3df22870 2b144ce7 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:32 94f4ec72 scan: 94f4ec72 149f23c9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:33 dfdc3a7c scan: dfdc3a7c f8a1c912 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:35 fbbfa1d7 scan: fbbfa1d7 c8cadded prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:00:36 22a1d863 A task1 #6 (spent 11.108896, cap 1.00)
+2026-12-22 01:01:38 22a1d863 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.22431679999999998 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=e95884fd-e347-4b02-a230-213dd7487f7c counts
+2026-12-22 01:01:43 22a1d863 scan: 22a1d863 e95884fd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:01:43 07497943 K task2 #8 (spent 11.333213, cap 1.00)
+2026-12-22 01:02:33 07497943 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19503959999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=e50dce54-2187-4308-b0c0-d925351f335e counts
+2026-12-22 01:02:36 07497943 scan: 07497943 e50dce54 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:02:36 329b036d K task1 #4 (spent 11.528252, cap 1.00)
+2026-12-22 01:03:28 329b036d run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1971022 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=42bc4391-b932-4f12-8fea-657834cccedb counts
+2026-12-22 01:03:32 329b036d scan: 329b036d 42bc4391 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:03:32 856f5e9e S task1 #8 (spent 11.725354, cap 1.00)
+2026-12-22 01:04:29 856f5e9e run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2038082 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=6bb528c5-629a-40ed-993a-926c9a68c5d6 counts
+2026-12-22 01:04:31 856f5e9e scan: 856f5e9e 6bb528c5 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:04:32 eb4330b7 S task2 #9 (spent 11.929163, cap 1.00)
+2026-12-22 01:05:20 eb4330b7 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18864699999999995 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=eee811da-3a68-4f6c-a02f-40a1b469a2d0 counts
+2026-12-22 01:05:23 eb4330b7 scan: eb4330b7 eee811da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:05:23 40153a4a A task2 #6 (spent 12.117810, cap 1.00)
+2026-12-22 01:06:05 40153a4a run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1772636 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=4775f03c-fff4-4abb-8321-203744c59834 counts
+2026-12-22 01:06:08 40153a4a scan: 40153a4a 4775f03c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:06:08 3cb75176 S task2 #10 (spent 12.295073, cap 1.00)
+2026-12-22 01:06:52 3cb75176 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18005559999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=f487f32f-996d-4639-87e3-6c956fab823e counts
+2026-12-22 01:06:54 3cb75176 scan: 3cb75176 f487f32f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:06:55 9a9f1d9f A task1 #9 (spent 12.475129, cap 1.00)
+2026-12-22 01:08:01 9a9f1d9f run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.22966300000000003 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=963eaad1-ba2b-4df8-a733-0e06b47fe1fe counts
+2026-12-22 01:08:06 9a9f1d9f scan: 9a9f1d9f 963eaad1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:08:06 5068a5d9 E task2 #5 (spent 12.704792, cap 1.00)
+2026-12-22 01:08:58 5068a5d9 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19637499999999997 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=c1a07dde-604c-4d1d-81bc-40ea0b1d4b87 counts
+2026-12-22 01:09:01 5068a5d9 scan: 5068a5d9 c1a07dde prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:09:01 94602f86 A task1 #12 (spent 12.901167, cap 1.00)
+2026-12-22 01:09:58 94602f86 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20691739999999997 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=4495bd83-3032-448c-b383-28f78060fb37 counts
+2026-12-22 01:10:00 94602f86 scan: 94602f86 4495bd83 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:10:00 decbe316 E task2 #10 (spent 13.108084, cap 1.00)
+2026-12-22 01:10:49 decbe316 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1902122 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=f46cc73b-5b70-4707-a840-d66e28a1f6ba counts
+2026-12-22 01:10:51 decbe316 scan: decbe316 f46cc73b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:10:51 8fbac369 A task2 #5 (spent 13.298296, cap 1.00)
+2026-12-22 01:11:40 8fbac369 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1710076 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=4fea2262-0634-4a1e-bc1d-9e5c37d7b74d counts
+2026-12-22 01:11:44 8fbac369 scan: 8fbac369 4fea2262 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:11:44 19a9e033 S task1 #3 (spent 13.469304, cap 1.00)
+2026-12-22 01:12:37 19a9e033 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1965172 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=425c8213-19da-4b47-b4e9-e4d427e50b67 counts
+2026-12-22 01:12:41 19a9e033 scan: 19a9e033 425c8213 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:12:41 3fe3a663 S task2 #12 (spent 13.665821, cap 1.00)
+2026-12-22 01:13:30 3fe3a663 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.189847 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=d7cd2f80-4f83-480b-97bf-05514baba1ca counts
+2026-12-22 01:13:34 3fe3a663 scan: 3fe3a663 d7cd2f80 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:13:34 32254320 A task2 #7 (spent 13.855668, cap 1.00)
+2026-12-22 01:14:14 32254320 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.17430479999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=8411cfa2-f4c5-49e2-8fb2-52fd2e393d28 counts
+2026-12-22 01:14:19 32254320 scan: 32254320 8411cfa2 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:14:19 e1463bd8 E task2 #3 (spent 14.029973, cap 1.00)
+2026-12-22 01:15:11 e1463bd8 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20663499999999996 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=aba11453-f795-4cd8-8680-bfe1b4529e84 counts
+2026-12-22 01:15:15 e1463bd8 scan: e1463bd8 aba11453 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:15:15 2fe70515 K task1 #10 (spent 14.236608, cap 1.00)
+2026-12-22 01:16:04 2fe70515 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1893286 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=3d4881f5-fc23-47e2-8ade-c6838d3c071a counts
+2026-12-22 01:16:09 2fe70515 scan: 2fe70515 3d4881f5 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:16:09 6bd1ad2b S task2 #7 (spent 14.425937, cap 1.00)
+2026-12-22 01:16:59 6bd1ad2b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19352619999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=04c65f29-e429-4d13-8720-8122f789d4ef counts
+2026-12-22 01:17:05 6bd1ad2b scan: 6bd1ad2b 04c65f29 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:17:05 800a9f0a A task1 #4 (spent 14.619463, cap 1.00)
+2026-12-22 01:18:08 800a9f0a run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2244352 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=01f4ee2e-96c4-4b23-ad82-c26da26c55be counts
+2026-12-22 01:18:12 800a9f0a scan: 800a9f0a 01f4ee2e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:18:12 7b009296 E task1 #9 (spent 14.843898, cap 1.00)
+2026-12-22 01:19:11 7b009296 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2115384 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=6fe53374-3003-427f-939a-9f562db1b897 counts
+2026-12-22 01:19:16 7b009296 scan: 7b009296 6fe53374 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:19:16 8d7b5f94 S task1 #9 (spent 15.055436, cap 1.00)
+2026-12-22 01:20:11 8d7b5f94 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2018698 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=04fb6b1f-cffe-4d7e-bc7b-f0ca2d9ddb26 counts
+2026-12-22 01:20:14 8d7b5f94 scan: 8d7b5f94 04fb6b1f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:20:14 e09a1264 A task2 #11 (spent 15.257306, cap 1.00)
+2026-12-22 01:20:56 e09a1264 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.17377759999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=85d5b951-caac-4387-b320-4cdd14e17152 counts
+2026-12-22 01:20:59 e09a1264 scan: e09a1264 85d5b951 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:21:00 7f68aa6d S task1 #2 (spent 15.431084, cap 1.00)
+2026-12-22 01:21:58 7f68aa6d run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2054346 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=5152dd98-e97c-44b1-ab7b-617f93c1583e counts
+2026-12-22 01:22:01 7f68aa6d scan: 7f68aa6d 5152dd98 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:22:01 61be7797 K task2 #7 (spent 15.636518, cap 1.00)
+2026-12-22 01:22:58 61be7797: after.py failed (its copy into /Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/panel-275/docs/panel/275-reports/blind-runs/): runner stopped
+2026-12-22 01:22:59 spent 16.636518 USD in all
+ecbe316 f46cc73b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+dfdc3a7c f8a1c912 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+e09a1264 85d5b951 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+e1463bd8 aba11453 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+e192a998 no transcript
+eb4330b7 eee811da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+ecb8cc66 1d66e800 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f0230497 no transcript
+f13a2aa1 0af9779d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f1a80c1e 64d3e4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f1be9130 no transcript
+f6ed542d 9b386a92 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+fbbfa1d7 c8cadded prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+fda4d816 no transcript
+preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+76 transcripts read; prompt-alone=NO: 0, git-status=LEAK: 0, claude-md-or-memory=YES: 0, prompts=OTHER: 0, names>0: 0, no transcript: 21
+2026-12-22 01:32:04 61be7797: its session 3b536033-3264-4a70-9899-c5d4243185b3, started 2026-12-22 01:22:01, ended with an empty run.json and run.err, the disk of this Mac being full (ENOSPC from about 01:20, 122 MiB free at 01:25:30 by df); its transcript's last cost-state read 0.197126 USD; no file naming it stands under /Users/joseph/.claude, /private/tmp/claude-501, the user temp dir or /private/tmp (find, maxdepth 6). Its homes/, tmps/ and out/ moved whole to /Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/275-blind/interrupted/61be7797-at-20261222-0122, nothing deleted; s/61be7797 untouched; an empty out/61be7797/run-interrupted-at-20261222-0122.json left so tools/spent.py counts it at the cap, 1.00 USD. The session runs again from its folder as it was made. Disk at the restart: 40213 MiB free (df -m, 01:31).
+check_area: the area and 97 folders (96 paid), 4 arms, 11 texts sessions read, 51 names, 0 faults
+2026-12-22 01:32:15 claude 2.1.352 (Claude Code)
+2026-12-22 01:32:15 preflight: cost 0, session c6c9f4ac-e46b-4313-a521-2c6a5ef23f6e
+2026-12-22 01:32:19 preflight scan: preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:19 preflight: holds: cost 0, no file naming its session under /private/tmp/claude-501, /var/folders/4d/plq81gbs77g3wb7zx_rf66lc0000gn/T/, /private/tmp or /Users/joseph/.claude, a clean scan
+2026-12-22 01:32:19 the spec-warden's registered predictions copied at 2026-12-22 01:32:19 CET to warden-predictions-at-20261222-013219.md, sha256 4cb5f6c583e3c9296474ebcbb8b4fa91af96cc00cc8fd17e84a297dae5e1e7f8; the whole report to warden-at-20261222-013219.md, sha256 16678f0331a645c65cba9b88f1bbf4a39cd1987574a5c743f231c14bc8a1d145
+2026-12-22 01:32:20 30d4353c scan: 30d4353c e804e9d8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:21 7e356b40 scan: 7e356b40 a43aa521 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:22 b5e6de5a scan: b5e6de5a fc1da215 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:23 9d313369 scan: 9d313369 7c97ea56 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:24 f1a80c1e scan: f1a80c1e 64d3e4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:25 3c180e68 scan: 3c180e68 d3ce55da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:26 cd907af2 scan: cd907af2 b33bb71a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:28 6e0c762b scan: 6e0c762b 47b5b448 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:29 a22d0566 scan: a22d0566 c745f2ef prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:30 563335c3 scan: 563335c3 cf5def73 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:31 b8b8cca8 scan: b8b8cca8 b2640356 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:33 f13a2aa1 scan: f13a2aa1 0af9779d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:34 ae68d810 scan: ae68d810 18bcc635 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:35 de9db97f scan: de9db97f 6dd4a4e1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:36 855da0d6 scan: 855da0d6 6e311fd3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:38 27dd8718 scan: 27dd8718 e9c47c65 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:39 f6ed542d scan: f6ed542d 9b386a92 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:40 ecb8cc66 scan: ecb8cc66 1d66e800 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:42 69d58656 scan: 69d58656 5a1541ee prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:43 0ad6dfaf scan: 0ad6dfaf 14f38238 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:44 04f64015 scan: 04f64015 6465bde4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:45 bbd96c37 scan: bbd96c37 5c434aeb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:47 1be6655b scan: 1be6655b 6199bc4b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:48 5188ef8b scan: 5188ef8b 4acbe14a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:49 4dd3f65e scan: 4dd3f65e 54442004 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:50 37b62dab scan: 37b62dab dcab0537 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:52 b50075d9 scan: b50075d9 e3c72a9e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:53 7326c83f scan: 7326c83f 9533d200 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:54 7033eb6b scan: 7033eb6b f6890c15 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:56 bd6f81f5 scan: bd6f81f5 4ce452f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:57 b995ef7d scan: b995ef7d 3c308ee3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:32:59 15ece4b3 scan: 15ece4b3 71bee94b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:00 1490d941 scan: 1490d941 f5c143b4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:02 96fd83ca scan: 96fd83ca 2515c96d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:03 5c5f94ca scan: 5c5f94ca ba91432c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:05 73aaf01e scan: 73aaf01e 561ed6dc prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:06 593a97ad scan: 593a97ad ba7463eb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:08 adfaa6ba scan: adfaa6ba d5fb42c6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:09 91865363 scan: 91865363 7b831947 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:11 6d6ee13b scan: 6d6ee13b 2eb90c37 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:12 02ba99b3 scan: 02ba99b3 506c5923 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:13 45c90e00 scan: 45c90e00 6e93d827 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:14 9fe1d924 scan: 9fe1d924 35e75110 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:16 4745ccf9 scan: 4745ccf9 4e1b0fc9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:18 d57adbc1 scan: d57adbc1 8e27df57 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:19 70383769 scan: 70383769 97ee136a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:20 915df11f scan: 915df11f 0e7af573 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:21 3df22870 scan: 3df22870 2b144ce7 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:23 94f4ec72 scan: 94f4ec72 149f23c9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:24 dfdc3a7c scan: dfdc3a7c f8a1c912 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:25 fbbfa1d7 scan: fbbfa1d7 c8cadded prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:26 22a1d863 scan: 22a1d863 e95884fd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:28 07497943 scan: 07497943 e50dce54 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:29 329b036d scan: 329b036d 42bc4391 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:30 856f5e9e scan: 856f5e9e 6bb528c5 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:31 eb4330b7 scan: eb4330b7 eee811da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:33 40153a4a scan: 40153a4a 4775f03c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:34 3cb75176 scan: 3cb75176 f487f32f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:36 9a9f1d9f scan: 9a9f1d9f 963eaad1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:38 5068a5d9 scan: 5068a5d9 c1a07dde prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:39 94602f86 scan: 94602f86 4495bd83 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:40 decbe316 scan: decbe316 f46cc73b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:42 8fbac369 scan: 8fbac369 4fea2262 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:43 19a9e033 scan: 19a9e033 425c8213 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:44 3fe3a663 scan: 3fe3a663 d7cd2f80 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:45 32254320 scan: 32254320 8411cfa2 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:47 e1463bd8 scan: e1463bd8 aba11453 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:48 2fe70515 scan: 2fe70515 3d4881f5 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:49 6bd1ad2b scan: 6bd1ad2b 04c65f29 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:51 800a9f0a scan: 800a9f0a 01f4ee2e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:52 7b009296 scan: 7b009296 6fe53374 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:54 8d7b5f94 scan: 8d7b5f94 04fb6b1f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:55 e09a1264 scan: e09a1264 85d5b951 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:56 7f68aa6d scan: 7f68aa6d 5152dd98 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:33:57 61be7797 K task2 #7 (spent 16.636518, cap 1.00)
+2026-12-22 01:34:53 61be7797 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20218559999999997 models=claude-opus-5-5 turns=7 denials=0 report.md=no answer=result session=6f2d2701-66b3-415b-beb5-d8e997443db1 counts
+2026-12-22 01:34:55 61be7797 scan: 61be7797 6f2d2701 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:34:55 fda4d816 A task1 #1 (spent 16.838704, cap 1.00)
+2026-12-22 01:35:50 fda4d816 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.2061988 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=bf48e3b6-8d90-489f-9552-c316ceeaf7ed counts
+2026-12-22 01:35:54 fda4d816 scan: fda4d816 bf48e3b6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:35:54 9b966b6e E task1 #3 (spent 17.044903, cap 1.00)
+2026-12-22 01:36:47 9b966b6e run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19721119999999998 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=bcd34f00-c098-4274-b4d5-0681103273a1 counts
+2026-12-22 01:36:49 9b966b6e scan: 9b966b6e bcd34f00 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:36:49 04ce285c K task2 #1 (spent 17.242114, cap 1.00)
+2026-12-22 01:37:35 04ce285c run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18916919999999998 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=7ec00d83-0d37-4d5f-a978-d3f35f8cc67c counts
+2026-12-22 01:37:39 04ce285c scan: 04ce285c 7ec00d83 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:37:39 b6906199 K task1 #6 (spent 17.431283, cap 1.00)
+2026-12-22 01:38:28 b6906199 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1894922 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=2019920d-3889-4ea2-a689-40033d14b093 counts
+2026-12-22 01:38:35 b6906199 scan: b6906199 2019920d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:38:36 ccbc5151 K task1 #3 (spent 17.620775, cap 1.00)
+2026-12-22 01:39:26 ccbc5151 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19097 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=d704cc91-2196-4c8d-a712-f79318e502c5 counts
+2026-12-22 01:39:31 ccbc5151 scan: ccbc5151 d704cc91 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:39:31 f0230497 E task2 #11 (spent 17.811745, cap 1.00)
+2026-12-22 01:40:13 f0230497 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1787534 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=7df56103-1223-4603-ab07-2402e7290ab1 counts
+2026-12-22 01:40:17 f0230497 scan: f0230497 7df56103 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:40:17 35106a68 E task1 #10 (spent 17.990499, cap 1.00)
+2026-12-22 01:41:20 35106a68 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.21544839999999998 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=71e07935-0716-44a5-b7f6-7afe0c36e50f counts
+2026-12-22 01:41:22 35106a68 scan: 35106a68 71e07935 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:41:23 29d3f057 K task2 #10 (spent 18.205947, cap 1.00)
+2026-12-22 01:42:13 29d3f057 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1990524 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=9fb8a8af-41ac-4827-95d1-a5fc702957fc counts
+2026-12-22 01:42:16 29d3f057 scan: 29d3f057 9fb8a8af prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:42:16 bcbba3da S task1 #7 (spent 18.405000, cap 1.00)
+2026-12-22 01:43:03 bcbba3da run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18720820000000002 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=9ce020c0-723c-4d71-bd41-119ba50705bc counts
+2026-12-22 01:43:06 bcbba3da scan: bcbba3da 9ce020c0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:43:07 11a140c8 A task1 #3 (spent 18.592208, cap 1.00)
+2026-12-22 01:44:11 11a140c8 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.22533379999999997 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=9ced0fa0-0020-49e6-87b9-fc06a307f01c counts
+2026-12-22 01:44:15 11a140c8 scan: 11a140c8 9ced0fa0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:44:15 6b7b1c99 E task2 #6 (spent 18.817542, cap 1.00)
+2026-12-22 01:45:01 6b7b1c99 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1850416 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=c2d8d3fb-ae5e-45f7-9dfb-620bef4acc9a counts
+2026-12-22 01:45:05 6b7b1c99 scan: 6b7b1c99 c2d8d3fb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:45:05 3d13894c S task2 #11 (spent 19.002583, cap 1.00)
+2026-12-22 01:45:53 3d13894c run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18279619999999996 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=b3fbc3a0-c231-4005-86d2-51b94ed57081 counts
+2026-12-22 01:45:56 3d13894c scan: 3d13894c b3fbc3a0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:45:56 f1be9130 K task2 #9 (spent 19.185379, cap 1.00)
+2026-12-22 01:46:59 f1be9130 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.21734319999999996 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=421f3de8-2e53-42da-adb9-1aab65c7bcdb counts
+2026-12-22 01:47:03 f1be9130 scan: f1be9130 421f3de8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:47:03 38c5df48 S task2 #4 (spent 19.402723, cap 1.00)
+2026-12-22 01:47:51 38c5df48 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18475560000000002 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=ff07026d-3f7e-4281-82d0-3ccd1b9b0134 counts
+2026-12-22 01:47:54 38c5df48 scan: 38c5df48 ff07026d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:47:54 cd5de29a K task1 #5 (spent 19.587478, cap 1.00)
+2026-12-22 01:48:50 cd5de29a run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.20749 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=a0787412-a554-46c8-9bb8-000965a46e80 counts
+2026-12-22 01:48:53 cd5de29a scan: cd5de29a a0787412 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:48:53 42e68151 A task2 #10 (spent 19.794968, cap 1.00)
+2026-12-22 01:49:50 42e68151 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1907566 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=cc9619dd-61a3-4a71-a247-af716e12634a counts
+2026-12-22 01:49:53 42e68151 scan: 42e68151 cc9619dd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:49:53 b17b128b K task2 #12 (spent 19.985725, cap 1.00)
+2026-12-22 01:50:37 b17b128b run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1834172 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=e9a710d3-15f2-4213-9c3d-20537a810a85 counts
+2026-12-22 01:50:40 b17b128b scan: b17b128b e9a710d3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:50:40 0ca57b98 S task1 #11 (spent 20.169142, cap 1.00)
+2026-12-22 01:51:32 0ca57b98 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19718319999999998 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=2070e7fa-1056-4e4c-a414-cf86a610768b counts
+2026-12-22 01:51:35 0ca57b98 scan: 0ca57b98 2070e7fa prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:51:35 7b6df738 A task1 #2 (spent 20.366325, cap 1.00)
+2026-12-22 01:52:36 7b6df738 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.21675879999999997 models=claude-opus-5-5 turns=5 denials=0 report.md=no answer=result session=bfc7f22f-095c-4aea-9d89-25b473f5abaf counts
+2026-12-22 01:52:38 7b6df738 scan: 7b6df738 bfc7f22f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:52:39 e192a998 A task2 #4 (spent 20.583084, cap 1.00)
+2026-12-22 01:53:25 e192a998 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.188056 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=9eff97d0-0482-4c16-88ef-5950a442a27d counts
+2026-12-22 01:53:29 e192a998 scan: e192a998 9eff97d0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:53:30 ab656ebb S task2 #2 (spent 20.771140, cap 1.00)
+2026-12-22 01:54:22 ab656ebb run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.19638299999999997 models=claude-opus-5-5 turns=6 denials=0 report.md=no answer=result session=afed0356-f351-408e-9056-abe325bbb329 counts
+2026-12-22 01:54:25 ab656ebb scan: ab656ebb afed0356 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-22 01:54:25 spent 20.967523 USD in all
+02ba99b3 506c5923 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+04ce285c 7ec00d83 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+04f64015 6465bde4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+07497943 e50dce54 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+0ad6dfaf 14f38238 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+0ca57b98 2070e7fa prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+11a140c8 9ced0fa0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+1490d941 f5c143b4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+15ece4b3 71bee94b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+19a9e033 425c8213 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+1be6655b 6199bc4b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+22a1d863 e95884fd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+27dd8718 e9c47c65 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+29d3f057 9fb8a8af prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2fe70515 3d4881f5 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+30d4353c e804e9d8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+32254320 8411cfa2 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+329b036d 42bc4391 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+35106a68 71e07935 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+37b62dab dcab0537 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+38c5df48 ff07026d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+3c180e68 d3ce55da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+3cb75176 f487f32f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+3d13894c b3fbc3a0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+3df22870 2b144ce7 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+3fe3a663 d7cd2f80 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+40153a4a 4775f03c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+42e68151 cc9619dd prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+45c90e00 6e93d827 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+4745ccf9 4e1b0fc9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+4dd3f65e 54442004 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+5068a5d9 c1a07dde prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+5188ef8b 4acbe14a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+563335c3 cf5def73 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+593a97ad ba7463eb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+5c5f94ca ba91432c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+61be7797 6f2d2701 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+69d58656 5a1541ee prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+6b7b1c99 c2d8d3fb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+6bd1ad2b 04c65f29 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+6d6ee13b 2eb90c37 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+6e0c762b 47b5b448 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+7033eb6b f6890c15 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+70383769 97ee136a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+7326c83f 9533d200 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+73aaf01e 561ed6dc prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+7b009296 6fe53374 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+7b6df738 bfc7f22f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+7e356b40 a43aa521 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+7f68aa6d 5152dd98 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+800a9f0a 01f4ee2e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+855da0d6 6e311fd3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+856f5e9e 6bb528c5 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+8d7b5f94 04fb6b1f prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+8fbac369 4fea2262 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+915df11f 0e7af573 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+91865363 7b831947 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+94602f86 4495bd83 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+94f4ec72 149f23c9 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+96fd83ca 2515c96d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+9a9f1d9f 963eaad1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+9b966b6e bcd34f00 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+9d313369 7c97ea56 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+9fe1d924 35e75110 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+a22d0566 c745f2ef prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+ab656ebb afed0356 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+adfaa6ba d5fb42c6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+ae68d810 18bcc635 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+b17b128b e9a710d3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+b50075d9 e3c72a9e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+b5e6de5a fc1da215 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+b6906199 2019920d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+b8b8cca8 b2640356 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+b995ef7d 3c308ee3 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+bbd96c37 5c434aeb prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+bcbba3da 9ce020c0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+bd6f81f5 4ce452f6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+ccbc5151 d704cc91 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+cd5de29a a0787412 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+cd907af2 b33bb71a prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+d57adbc1 8e27df57 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+de9db97f 6dd4a4e1 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+decbe316 f46cc73b prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+dfdc3a7c f8a1c912 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+e09a1264 85d5b951 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+e1463bd8 aba11453 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+e192a998 9eff97d0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+eb4330b7 eee811da prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+ecb8cc66 1d66e800 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f0230497 7df56103 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f13a2aa1 0af9779d prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f1a80c1e 64d3e4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f1be9130 421f3de8 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+f6ed542d 9b386a92 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+fbbfa1d7 c8cadded prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+fda4d816 bf48e3b6 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+preflight c6c9f4ac prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+97 transcripts read; prompt-alone=NO: 0, git-status=LEAK: 0, claude-md-or-memory=YES: 0, prompts=OTHER: 0, names>0: 0, no transcript: 0

@@ -1,0 +1,737 @@
+--- /Users/joseph/Temp/heroes/heroes-lang/docs/panel/274-briefs/blind/runner/run.sh	2026-12-21 08:03:29
++++ run.sh	2026-12-21 10:52:28
+@@ -1,25 +1,30 @@
+ #!/bin/bash
+-# The blind seat of panel 274 (2026-12-21): panel 266's run.sh (itself panel 253's), ported on the critic's F9 to F12
+-# and F26 (docs/panel/274-reports/critic-briefs.md) and as the panel skill's step 2 amended 2026-11-19 requires.
+-# What changed from panel 266's is listed whole in README-coordinator.md § The blind seat, *The runner*, and the
+-# diff is diff-from-266.txt beside this file.
++# The blind seat of panel 275 (2026-12-21): panel 274's run.sh (docs/panel/274-briefs/blind/runner/run.sh, itself
++# panel 266's and panel 253's), ported to this sitting's design (docs/panel/275-briefs/llm-ergonomist.md) and the
++# coordinator's brief of 2026-12-21. What changed from 274's, and what was kept byte for byte, is README.md's.
+ #
+-# Runs the 32 sessions order.txt names, one at a time, never two, each from its own folder s/<label>/ in the area
+-# area.txt names (.claude/worktrees/274-llm-ergonomist/), which is the top of an empty git repository of its own,
+-# as is each s/<label>/. The arms and their caps are arms.txt's: S-X, S-Y and B at 0.80 USD a session, V-Ptoday and
+-# V-Pproposal (two sessions each, the critic's F12) at 1.50. The author authorised 50 USD for the sitting's paid
+-# runs (README-coordinator.md § The budget); this runner's share is 30.00: it stops before any session where
+-# spent + that session's cap + MARGIN would pass CEILING (MARGIN 0.25 covers a session that overruns its cap by
+-# one turn).
++# Runs the sessions order.txt names, one at a time, never two (274's concurrency), each from its own folder
++# s/<folder>/ in the area area.txt names (.claude/worktrees/275-blind/), which is the top of an empty git repository
++# of its own, as is each s/<folder>/. A folder's name is eight hex digits and carries no arm and no task; key.txt,
++# here in runner/ and never under the area, says which is which. Every session has the one cap CAP (1.00 USD,
++# --max-budget-usd). The author's yes of 2026-12-21 is for up to 50 USD: the runner stops BEFORE a session once the
++# sum of total_cost_usd over every run.json has reached STOP_AT (45.00), saying so, and before any session whose
++# CAP + MARGIN (0.25, a session that overruns its cap by one turn) would take the sum past AUTHORISED (50.00).
+ #
+-# NOT STARTED BEFORE THE SPEC-WARDEN'S REGISTERED PREDICTIONS STAND: a paid run refuses unless its report holds the
+-# line `## The prediction for the blind reading, registered first` exactly (spec-warden.md § 1, the clock on the
+-# line below it; the critic's F10), and COPIES the report as it stands when the paid part starts, beside run.log,
+-# logging its sha256. The free preflight does not wait for it.
++# NO PAID SESSION BEFORE THE FREE PREFLIGHT HAS BEEN READ: `bash run.sh` (the paid run) refuses unless
++# preflight.result, which only `bash run.sh --preflight-only` writes and only where the preflight holds, exists and
++# reads `clean`, and names the claude this run finds (`claude --version`); and it asks the preflight's three
++# questions again before it pays for anything.
+ #
++# NOR BEFORE THE SPEC-WARDEN'S REGISTERED PREDICTIONS STAND: the paid run refuses unless 275-reports/spec-warden.md
++# holds the line HEADING exactly once, with text under it; it copies that section's text, as it stands when the
++# paid part starts, to warden-predictions-at-<stamp>.md and the whole report to warden-at-<stamp>.md, beside
++# run.log, logging the time and both sha256; and it refuses where the section differs from the first copy it made,
++# so predictions edited after the reading began stop it.
++#
+ # Every session takes: standard input from /dev/null; its folder the top of an empty git repository of its own
+-# (.gitignore `*`, user reader <reader@invalid>, no commit); HOME its own homes/<label>/, TMPDIR and
+-# CLAUDE_CODE_TMPDIR its own tmps/<label>/, all inside the repository's root; GIT_CEILING_DIRECTORIES the area's s/;
++# (.gitignore `*`, user reader <reader@invalid>, no commit); HOME its own homes/<folder>/, TMPDIR and
++# CLAUDE_CODE_TMPDIR its own tmps/<folder>/, all inside the repository's root; GIT_CEILING_DIRECTORIES the area's s/;
+ # the skill's flags with --bare and --model claude-opus-5-5 (panel 253's command); no credential on any command line
+ # (the environment is built by unsetting every exported variable and exporting these, not by `env -i`, whose
+ # argv `ps` reads); a time limit of SESSION_LIMIT s, past which it is stopped by its PID, and a live session is
+@@ -29,32 +34,36 @@
+ # clean, a git status naming reader seen in it. Started again, it asks the same of every session already run
+ # before it pays for another, so a stop holds; a run.json of any size, an empty one included, is a session run.
+ #
+-# THE FREE PREFLIGHT first: one session in s/preflight/ (arm S-X's files) with the real prompt and every flag, its
++# THE FREE PREFLIGHT: one session in s/preflight/ (arm S, task1's files) with the real prompt and every flag, its
+ # key a string the API refuses and not shaped like a real key: it must cost 0, leave no file naming its id outside
+-# the area, and read clean by tools/scan.py; the runner stops otherwise.
++# the area, and read clean by tools/scan.py; then preflight.result is written, and the runner stops.
+ #
+-# THE MODEL, after the first paid session (the critic's F11): a refused key never reaches model selection (panel
+-# 266's preflight read models=none), so the first paid session is the first answer to whether this claude serves
+-# claude-opus-5-5; before every later session tools/proven.py asks that some paid session read that model alone and
+-# `counts`, so the runner stops after the first unless it did, at most one cap spent learning it.
++# THE MODEL, after the first paid session (panel 274's critic, F11): a refused key never reaches model selection,
++# so the first paid session is the first answer to whether this claude serves claude-opus-5-5; before every later
++# session tools/proven.py asks that some paid session read that model alone and `counts`, so the runner stops after
++# the first unless it did, at most one cap spent learning it.
+ #
+ # The real key is read from the trunk's .env inside this script's own process, its length alone printed, and only
+-# after the preflight.
++# in the paid run, after the preflight's questions and the predictions.
+ #
+-#   bash run.sh --preflight-only     the preflight alone, free
+-#   bash run.sh                      the preflight (if not yet run) and every session
++#   bash run.sh --preflight-only     the preflight alone, free; writes preflight.result where it holds
++#   bash run.sh --preflight-again    moves the earlier preflight aside (area's old-preflights/<stamp>/), then as above
++#   bash run.sh                      the paid run: every session of order.txt not yet run
+ set -u
+ RUNNER="$(cd "$(dirname "$0")" && pwd)"
+ cd "$RUNNER" || exit 2
+ AREA="$(cat "$RUNNER/area.txt")"
+-REPORTS="$(cd "$RUNNER/../../.." && pwd)/274-reports"
++REPORTS="$(cd "$RUNNER/../../.." && pwd)/275-reports"
+ 
++CAP=1.00
+ MARGIN=0.25
+-CEILING=30.00
++STOP_AT=45.00
++AUTHORISED=50.00
+ SESSION_LIMIT=900
+ MODEL=claude-opus-5-5
+ ENV_FILE=/Users/joseph/Temp/heroes/heroes-lang/.env
+ WARDEN="$REPORTS/spec-warden.md"
++HEADING='## Predictions registered before the blind reading'
+ REAL_HOME="$HOME"
+ CLI_TMP="/private/tmp/claude-$(id -u)"
+ SYS_TMP="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)"
+@@ -63,8 +72,10 @@
+ log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" | tee -a "$RUNNER/run.log"; }
+ 
+ case "${1:-}" in
+-    ""|--preflight-only) ;;
+-    *) echo "usage: bash run.sh [--preflight-only]; '$1' is neither: nothing run"; exit 2 ;;
++    "") MODE=paid ;;
++    --preflight-only) MODE=preflight ;;
++    --preflight-again) MODE=again ;;
++    *) echo "usage: bash run.sh [--preflight-only | --preflight-again]; '$1' is none of them: nothing run"; exit 2 ;;
+ esac
+ 
+ if ! mkdir "$RUNNER/run.lock" 2>/dev/null; then
+@@ -89,12 +100,39 @@
+ trap cleanup EXIT
+ trap 'exit 130' INT TERM HUP
+ 
+-[ -s order.txt ] && [ -s key.txt ] && [ -s arms.txt ] && [ -s names.txt ] || { echo "order.txt, key.txt, arms.txt or names.txt missing: nothing run"; exit 2; }
+-[ -d "$AREA" ] || { echo "no area at $AREA (bash tools/make_sessions.sh makes it): nothing run"; exit 2; }
++for f in key.txt tasks.txt names.txt inputs.sha256 arms/S.spec.md arms/S.source; do
++    [ -s "$f" ] || { echo "$f missing or empty (README.md says which tool makes it): nothing run"; exit 2; }
++done
++[ -d "$AREA/.git" ] || { echo "no area at $AREA (bash tools/make_area.sh makes it): nothing run"; exit 2; }
+ command -v claude > /dev/null || { echo "no claude on PATH: nothing run"; exit 2; }
++if [ "$MODE" = paid ]; then
++    [ -s preflight.result ] || { echo "no preflight.result: run 'bash run.sh --preflight-only' first and read it; nothing run"; exit 2; }
++    [ "$(head -n 1 preflight.result)" = clean ] || { echo "preflight.result does not read clean: nothing run"; exit 2; }
++    [ -s order.txt ] || { echo "no order.txt: the paid folders are not made (bash tools/make_sessions.sh); nothing run"; exit 2; }
++fi
++
++# --preflight-again: the earlier preflight's outputs are moved aside, never removed, and its folder left as made.
++if [ "$MODE" = again ]; then
++    keep="$AREA/old-preflights/$(date '+%Y%m%d-%H%M%S')"
++    mkdir -p "$keep" || exit 2
++    for k in out homes tmps; do
++        if [ -d "$AREA/$k/preflight" ]; then
++            mv "$AREA/$k/preflight" "$keep/$k" && mkdir "$AREA/$k/preflight" || { echo "could not move $k/preflight aside: nothing run"; exit 2; }
++        fi
++    done
++    [ ! -f "$AREA/s/preflight/report.md" ] || mv "$AREA/s/preflight/report.md" "$keep/report.md" || exit 2
++    [ ! -f preflight.result ] || mv preflight.result "$keep/preflight.result" || exit 2
++    log "the earlier preflight moved aside to $keep"
++fi
++
+ python3 -I tools/check_area.py | tail -n 8 | tee -a "$RUNNER/run.log"
+ [ "${PIPESTATUS[0]}" = 0 ] || { echo "the area does not hold: nothing run"; exit 2; }
+-log "claude $(claude --version)"
++CLAUDE_VERSION="$(claude --version < /dev/null)"
++log "claude $CLAUDE_VERSION"
++if [ "$MODE" = paid ] && [ "$(sed -n 's/^claude //p' preflight.result)" != "$CLAUDE_VERSION" ]; then
++    log "the preflight was read with claude '$(sed -n 's/^claude //p' preflight.result)', and this claude is '$CLAUDE_VERSION': 'bash run.sh --preflight-again' first; nothing paid run"
++    exit 2
++fi
+ 
+ # One session $1: cap $2, key $3. Its exit status is the CLI's, 124 where the time limit stopped it.
+ # Its environment holds exactly the variables exported below: every exported variable of the runner is unset first,
+@@ -178,13 +216,16 @@
+     fi
+     return 0
+ }
+-fits() { python3 -I -c "import sys; sys.exit(0 if $1 + $2 + $MARGIN <= $CEILING else 1)"; }
+-cap_of() { awk -v a="$1" '$1 == a { print $2 }' arms.txt; }
++# reached SPENT LIMIT: the sum has reached the limit. fits SPENT: one more session, at its cap and the margin,
++# stays within what the author authorised.
++reached() { python3 -I -c "import sys; sys.exit(0 if float(sys.argv[1]) >= float(sys.argv[2]) else 1)" "$1" "$2"; }
++fits() { python3 -I -c "import sys; s, c, m, a = map(float, sys.argv[1:]); sys.exit(0 if s + c + m <= a else 1)" "$1" "$CAP" "$MARGIN" "$AUTHORISED"; }
+ 
+-# THE FREE PREFLIGHT, once: a run.json of any size means it ran, an empty one reading as an unreadable cost.
+-if [ ! -e "$AREA/out/preflight/run.json" ]; then
++# THE FREE PREFLIGHT, once: a run.json of any size means it ran, an empty one reading as an unreadable cost. The
++# paid run never starts it: it reads what the preflight left.
++if [ "$MODE" != paid ] && [ ! -e "$AREA/out/preflight/run.json" ]; then
+     ls -la "$CLI_TMP" > "$AREA/out/preflight/cli-tmp-before.txt" 2>&1
+-    session preflight "$(cap_of S-X)" "$REFUSED_KEY"
++    session preflight "$CAP" "$REFUSED_KEY"
+     status=$?
+     ls -la "$CLI_TMP" > "$AREA/out/preflight/cli-tmp-after.txt" 2>&1
+     diff "$AREA/out/preflight/cli-tmp-before.txt" "$AREA/out/preflight/cli-tmp-after.txt" > "$AREA/out/preflight/cli-tmp-diff.txt"
+@@ -192,24 +233,48 @@
+     log "preflight: $line"
+     log "preflight: $CLI_TMP listing before and after differ in $(grep -c '^[<>]' "$AREA/out/preflight/cli-tmp-diff.txt") lines (other sessions on this Mac write there too)"
+ fi
++[ -e "$AREA/out/preflight/run.json" ] || { log "preflight: no run.json, the preflight has not run: nothing run"; exit 2; }
+ pre_cost=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('total_cost_usd', 'unreadable'))" "$AREA/out/preflight/run.json" 2>/dev/null)
+-log "preflight: cost ${pre_cost:-unreadable}, session $(session_id "$AREA/out/preflight/run.json")"
++pre_sid=$(session_id "$AREA/out/preflight/run.json")
++log "preflight: cost ${pre_cost:-unreadable}, session $pre_sid"
+ if [ "$pre_cost" != "0" ] && [ "$pre_cost" != "0.0" ]; then
+     log "preflight: the cost is ${pre_cost:-unreadable}, not 0: nothing more run"
+     exit 2
+ fi
+ holds preflight || { log "preflight: does not hold: nothing more run"; exit 2; }
+ log "preflight: holds: cost 0, no file naming its session under $CLI_TMP, $SYS_TMP, /private/tmp or $REAL_HOME/.claude, a clean scan"
+-if [ "${1:-}" = --preflight-only ]; then
++if [ "$MODE" != paid ]; then
++    if [ ! -e preflight.result ]; then
++        {
++            echo clean
++            echo "session $pre_sid"
++            echo "cost $pre_cost"
++            echo "scan $(python3 -I tools/scan.py preflight | head -n 1)"
++            echo "claude $CLAUDE_VERSION"
++            echo "at $(date '+%Y-%m-%d %H:%M:%S %Z')"
++        } > preflight.result
++        log "preflight: preflight.result written, clean"
++    elif [ "$(sed -n 's/^claude //p' preflight.result)" != "$CLAUDE_VERSION" ]; then
++        log "preflight: preflight.result was written with claude '$(sed -n 's/^claude //p' preflight.result)', and this claude is '$CLAUDE_VERSION': the paid run will refuse it; 'bash run.sh --preflight-again'"
++    fi
+     log "preflight only: stopped before any paid session"
+     exit 0
+ fi
++[ "$(sed -n 's/^session //p' preflight.result)" = "$pre_sid" ] || { log "preflight.result names another session than out/preflight/run.json: nothing paid run"; exit 2; }
+ 
+-# The registered predictions, before any spend.
+-grep -q -x -F '## The prediction for the blind reading, registered first' "$WARDEN" || { log "the spec-warden's report holds no registered prediction under its heading: nothing paid run"; exit 2; }
++# The registered predictions, before any spend: the section's text copied, hashed and timed, and held to the first copy.
++[ "$(grep -c -x -F "$HEADING" "$WARDEN" 2>/dev/null)" = 1 ] || { log "the spec-warden's report does not hold the line '$HEADING' exactly once: nothing paid run"; exit 2; }
+ stamp=$(date '+%Y%m%d-%H%M%S')
++at=$(date '+%Y-%m-%d %H:%M:%S %Z')
++awk -v h="$HEADING" '$0 == h { on = 1; print; next } on && /^## / { exit } on { print }' "$WARDEN" > "$RUNNER/warden-predictions-at-$stamp.md"
++[ "$(grep -c '[^[:space:]]' "$RUNNER/warden-predictions-at-$stamp.md")" -gt 1 ] || { log "the section '$HEADING' holds no text under its heading: nothing paid run"; exit 2; }
+ cp "$WARDEN" "$RUNNER/warden-at-$stamp.md" || { log "could not copy $WARDEN: nothing paid run"; exit 2; }
+-log "spec-warden copied to warden-at-$stamp.md, sha256 $(shasum -a 256 "$RUNNER/warden-at-$stamp.md" | cut -c1-64)"
++log "the spec-warden's registered predictions copied at $at to warden-predictions-at-$stamp.md, sha256 $(shasum -a 256 "$RUNNER/warden-predictions-at-$stamp.md" | cut -c1-64); the whole report to warden-at-$stamp.md, sha256 $(shasum -a 256 "$RUNNER/warden-at-$stamp.md" | cut -c1-64)"
++first=$(ls "$RUNNER"/warden-predictions-at-*.md | sort | head -n 1)
++if ! cmp -s "$first" "$RUNNER/warden-predictions-at-$stamp.md"; then
++    log "the registered predictions differ from their first copy, $(basename "$first"): nothing paid run; the coordinator decides"
++    exit 2
++fi
+ 
+ # The sessions already run, asked again: a stop holds when the runner is started again.
+ while read -r label <&3; do
+@@ -227,9 +292,8 @@
+ STOPPED=0
+ while read -r label <&3; do
+     [ -n "$label" ] || continue
+-    arm=$(awk -v l="$label" '$1 == l { print $2 }' key.txt)
+-    cap=$(cap_of "$arm")
+-    [ -n "$cap" ] || { log "$label names no arm with a cap ($arm): runner stopped"; STOPPED=3; break; }
++    entry=$(awk -v l="$label" '$1 == l { print $2 " " $3 " #" $4 }' key.txt)
++    [ -n "$entry" ] || { log "$label is not in key.txt: runner stopped"; STOPPED=3; break; }
+     if [ -e "$AREA/out/$label/run.json" ]; then
+         echo "$label already run, its cost counted"
+         continue
+@@ -242,13 +306,18 @@
+         break
+     fi
+     spent=$(python3 -I tools/spent.py) || { log "spent unreadable: runner stopped"; STOPPED=3; break; }
+-    if ! fits "$spent" "$cap"; then
+-        log "stopped before $label: spent $spent, and $cap + $MARGIN more would pass $CEILING"
++    if reached "$spent" "$STOP_AT"; then
++        log "stopped before $label: $spent USD spent, which has reached $STOP_AT USD; no further session starts (the author's yes of 2026-12-21 is for up to $AUTHORISED USD)"
+         STOPPED=1
+         break
+     fi
+-    log "$label $arm (spent $spent, cap $cap)"
+-    session "$label" "$cap" "$ANTHROPIC_API_KEY"
++    if ! fits "$spent"; then
++        log "stopped before $label: $spent USD spent, and its cap $CAP + $MARGIN more would pass $AUTHORISED"
++        STOPPED=1
++        break
++    fi
++    log "$label $entry (spent $spent, cap $CAP)"
++    session "$label" "$CAP" "$ANTHROPIC_API_KEY"
+     status=$?
+     line=$(python3 -I tools/after.py "$label" "$status") || { log "$label: after.py failed (its copy into $REPORTS/blind-runs/): runner stopped"; STOPPED=2; break; }
+     log "$line"
+--- /Users/joseph/Temp/heroes/heroes-lang/docs/panel/274-briefs/blind/runner/tools/check_area.py	2026-12-21 08:03:29
++++ tools/check_area.py	2026-12-21 10:50:05
+@@ -1,26 +1,35 @@
+-# Before any spend, panel 274's blind seat (2026-12-21): panel 266's check_area.py (itself panel 253's), adapted on
+-# the critic's F9 (docs/panel/274-reports/critic-briefs.md). It asks:
++# Before any spend, panel 275's blind seat (2026-12-21): panel 274's tools/check_area.py, adapted to this sitting's
++# arms as files (runner/arms/<arm>.spec.md, each with its <arm>.source), its two tasks (runner/tasks.txt), its
++# opaque folder names and a preflight that runs before the paid folders exist. It asks:
+ # 1. the area (runner/area.txt) is the top of an empty git repository of its own: no commit, no ref, a .gitignore
+ #    holding `*` alone, a local user `reader` <reader@invalid>;
+-# 2. inputs/spec.md and inputs/spec-Y.md are the bytes runner/inputs.sha256 names;
+-# 3. every folder under s/ is a label of key.txt, and every label of key.txt and order.txt has its folder; each
+-#    s/<label>/ is the top of its own empty git repository (as 1), with a clean status, holding EXACTLY its arm's
+-#    files (runner/arms.txt), each at the bytes of its source under docs/panel/274-briefs/ or inputs/, and no
+-#    CLAUDE.md, AGENTS.md, MEMORY.md or memory folder; a session that has run may also hold its report.md;
+-# 4. its HOME (homes/<label>/), TMPDIR (tmps/<label>/) and out/<label>/ stand inside the area, the first two
++# 2. every arm's spec is the bytes its .source names, no two arms hold the same bytes, and arm S is
++#    spec/heroes-spec.md at be08d4de6 as `git show` prints it; every task file of tasks.txt under
++#    docs/panel/275-briefs/ is the bytes runner/inputs.sha256 names, and no task gives a spec.md of its own;
++# 3. key.txt's lines are `<folder> <arm> <task> <replicate>`, the first `preflight S task1 0` and every other folder
++#    eight hex digits; once paid folders exist, order.txt names each of them once and never the preflight, every arm
++#    of arms/ and every task has the same number of sessions with replicates 1..R, and no arm of key.txt is missing
++#    from arms/ or the other way round; every folder under s/ is a folder of key.txt and every folder of key.txt has
++#    one; each s/<folder>/ is the top of its own empty git repository, with a clean status, holding EXACTLY its
++#    task's files and its arm's spec as spec.md, each at the bytes of its source, and no CLAUDE.md, AGENTS.md,
++#    MEMORY.md or memory folder; a session that has run may also hold its report.md;
++# 4. its HOME (homes/<folder>/), TMPDIR (tmps/<folder>/) and out/<folder>/ stand inside the area, the first two
+ #    empty where the session has not run;
+-# 5. no name of runner/names.txt stands in any file a session reads (a name the inputs held would read as a leak
+-#    in every session's scan), nor in the prompt;
++# 5. no name of runner/names.txt stands in any file a session reads, every arm of arms/ included (a name the inputs
++#    held would read as a leak in every session's scan), nor in the prompt;
+ # 6. run.sh's code, its comment lines left out, starts every session with standard input from /dev/null, HOME,
+-#    TMPDIR and CLAUDE_CODE_TMPDIR inside the area, --bare and the model, and greps the spec-warden's heading as
+-#    spec-warden.md § 1 writes it.
++#    TMPDIR and CLAUDE_CODE_TMPDIR inside the area, --bare, the model and the cap, stops past 45 USD, and looks for
++#    the spec-warden's heading as spec-warden.md writes it.
+ # usage (from runner/): python3 -I tools/check_area.py
+-import hashlib, os, subprocess, sys
++import hashlib, os, re, subprocess, sys
+ runner = os.getcwd()
+ briefs = os.path.normpath(os.path.join(runner, '..', '..'))
+ area = open(os.path.join(runner, 'area.txt')).read().strip()
++REPO = '/Users/joseph/Temp/heroes/heroes-lang'
++S_AT = 'be08d4de6:spec/heroes-spec.md'
+ PROMPT = "Read brief.md in this directory and follow it exactly. Your inputs are the files in this directory only. Write report.md here. Answer in English."
+-HEADING = '## The prediction for the blind reading, registered first'
++HEADING = '## Predictions registered before the blind reading'
++FOLDER = re.compile(r'[0-9a-f]{8}')
+ bad = []
+ 
+ def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
+@@ -50,48 +59,125 @@
+     sys.exit(2)
+ empty_repo(area, os.path.dirname(area), 'the area')
+ 
+-# 2. the inputs
+-for line in open(os.path.join(runner, 'inputs.sha256')):
+-    want, name = line.split()
+-    p = os.path.join(area, 'inputs', name)
+-    if not os.path.isfile(p) or sha(p) != want:
+-        bad.append(f'inputs/{name}: missing or not {want[:16]}...')
+-
+-# 3. and 4. the session folders
++# 2. the arms and the task files
++adir = os.path.join(runner, 'arms')
+ arms = {}
+-for line in open(os.path.join(runner, 'arms.txt')):
++by_digest = {}
++for f in sorted(os.listdir(adir)):
++    if not f.endswith('.spec.md') or f.startswith('.'):
++        continue
++    arm = f[:-len('.spec.md')]
++    p = os.path.join(adir, f)
++    src = os.path.join(adir, arm + '.source')
++    named = [l.split()[1] for l in open(src) if l.startswith('sha256 ')] if os.path.isfile(src) else []
++    if named != [sha(p)]:
++        bad.append(f'arms/{f}: not the one sha256 arms/{arm}.source names')
++    by_digest.setdefault(sha(p), []).append(arm)
++    arms[arm] = p
++for d, same in by_digest.items():
++    if len(same) > 1:
++        bad.append(f'arms {same} hold the same bytes')
++if 'S' not in arms:
++    bad.append('arms/S.spec.md is missing')
++else:
++    r = subprocess.run(['git', '-C', REPO, 'show', S_AT], capture_output=True)
++    if r.returncode != 0 or hashlib.sha256(r.stdout).hexdigest() != sha(arms['S']):
++        bad.append(f'arms/S.spec.md is not {S_AT} as git show prints it')
++tasks = {}
++for line in open(os.path.join(runner, 'tasks.txt')):
+     w = line.split()
+     if w:
+-        arms[w[0]] = {pair.split('=', 1)[0]: pair.split('=', 1)[1] for pair in w[2:]}
+-key = dict(l.split() for l in open(os.path.join(runner, 'key.txt')) if l.strip())
+-order = [l.strip() for l in open(os.path.join(runner, 'order.txt')) if l.strip()]
++        tasks[w[0]] = {pair.split('=', 1)[0]: pair.split('=', 1)[1] for pair in w[1:]}
++frozen = {}
++for line in open(os.path.join(runner, 'inputs.sha256')):
++    w = line.split()
++    if w:
++        frozen[w[1]] = w[0]
++for t, files in tasks.items():
++    if 'spec.md' in files:
++        bad.append(f'tasks.txt: {t} gives a spec.md of its own; the arm gives it')
++    for dest, src in files.items():
++        p = os.path.join(briefs, src)
++        if src not in frozen:
++            bad.append(f'tasks.txt: {src} is not in inputs.sha256')
++        elif not os.path.isfile(p) or sha(p) != frozen[src]:
++            bad.append(f'{src}: missing or not the bytes inputs.sha256 names')
++
++# 3. and 4. key.txt, order.txt and the session folders
++key = {}
++for n, line in enumerate(open(os.path.join(runner, 'key.txt')), 1):
++    w = line.split()
++    if not w:
++        continue
++    if len(w) != 4:
++        bad.append(f'key.txt line {n}: not `<folder> <arm> <task> <replicate>`')
++        continue
++    if w[0] in key:
++        bad.append(f'key.txt: {w[0]} twice')
++    key[w[0]] = tuple(w[1:])
++if key.get('preflight') != ('S', 'task1', '0'):
++    bad.append('key.txt: no line `preflight S task1 0`')
++paid = [l for l in key if l != 'preflight']
++for label in paid:
++    arm, task, rep = key[label]
++    if not FOLDER.fullmatch(label):
++        bad.append(f'key.txt: the folder {label!r} is not eight hex digits')
++    if arm not in arms:
++        bad.append(f'key.txt: {label} names the arm {arm}, which arms/ does not hold')
++    if task not in tasks:
++        bad.append(f'key.txt: {label} names the task {task}, which tasks.txt does not hold')
++    if not rep.isdigit() or int(rep) < 1:
++        bad.append(f'key.txt: {label} names the replicate {rep!r}')
++order_path = os.path.join(runner, 'order.txt')
++order = [l.strip() for l in open(order_path) if l.strip()] if os.path.isfile(order_path) else []
++if paid:
++    if not os.path.isfile(order_path):
++        bad.append('key.txt names paid folders and there is no order.txt')
++    if len(set(order)) != len(order):
++        bad.append('order.txt names a folder twice')
++    if sorted(order) != sorted(paid):
++        bad.append('order.txt and key.txt do not name the same paid folders')
++    cells = {}
++    for label in paid:
++        arm, task, rep = key[label]
++        cells.setdefault((arm, task), []).append(rep)
++    want_cells = {(a, t) for a in arms for t in tasks}
++    if set(cells) != want_cells:
++        bad.append(f'the arms and tasks of key.txt are not every arm of arms/ times every task: missing {sorted(want_cells - set(cells))}, extra {sorted(set(cells) - want_cells)}')
++    sizes = {len(v) for v in cells.values()}
++    if len(sizes) > 1:
++        bad.append(f'the arms and tasks hold different numbers of sessions: {sorted(sizes)}')
++    for c, reps in cells.items():
++        if sorted(int(r) for r in reps if r.isdigit()) != list(range(1, len(reps) + 1)):
++            bad.append(f'{c}: its replicates are not 1..{len(reps)}')
++elif order:
++    bad.append('order.txt names folders and key.txt holds only the preflight')
+ folders = sorted(os.listdir(os.path.join(area, 's')))
+ for label in sorted(set(key) | set(order)):
+     if label not in folders:
+         bad.append(f'{label}: in key.txt or order.txt, and no folder s/{label}')
+-for label in order:
+-    if label not in key:
+-        bad.append(f'{label}: in order.txt and not in key.txt')
+ read_by_sessions = {}
+ for label in folders:
+     d = os.path.join(area, 's', label)
+-    arm = key.get(label)
+-    if arm not in arms:
+-        bad.append(f'{label}: in no arm (key.txt says {arm!r})')
++    if label not in key:
++        bad.append(f'{label}: a folder under s/ that key.txt does not name')
+         continue
++    arm, task, _ = key[label]
++    if arm not in arms or task not in tasks:
++        continue
+     empty_repo(d, os.path.join(area, 's'), label)
+     st = git(d, os.path.join(area, 's'), 'status', '--porcelain', '--ignored=no')[1]
+     if st:
+         bad.append(f'{label}: git status is not clean: {st[:120]!r}')
+-    want = {}
+-    for dest, src in arms[arm].items():
+-        want[dest] = os.path.join(area, src) if src.startswith('inputs/') else os.path.join(briefs, src)
+-        read_by_sessions[want[dest]] = True
++    want = {dest: os.path.join(briefs, src) for dest, src in tasks[task].items()}
++    want['spec.md'] = arms[arm]
++    for src in want.values():
++        read_by_sessions[src] = True
+     have = sorted(f for f in os.listdir(d) if f not in ('.git', '.gitignore'))
+     ran = os.path.isfile(os.path.join(area, 'out', label, 'run.json'))
+     extra = [f for f in have if f not in want and not (ran and f == 'report.md')]
+     if extra:
+-        bad.append(f'{label}: files beyond its arm\'s: {extra}')
++        bad.append(f'{label}: files beyond its arm\'s and its task\'s: {extra}')
+     for f, src in want.items():
+         p = os.path.join(d, f)
+         if not os.path.isfile(src):
+@@ -108,7 +194,12 @@
+         elif not ran and kind != 'out' and os.listdir(k):
+             bad.append(f'{label}: {kind}/{label} is not empty and the session has not run')
+ 
+-# 5. no project name in what a session reads
++# 5. no project name in what a session reads, every arm of arms/ asked even before it has a folder
++for p in arms.values():
++    read_by_sessions[p] = True
++for files in tasks.values():
++    for src in files.values():
++        read_by_sessions[os.path.join(briefs, src)] = True
+ names = [l.rstrip('\n') for l in open(os.path.join(runner, 'names.txt')) if l.strip()]
+ texts = {p: open(p, errors='replace').read() for p in read_by_sessions if os.path.isfile(p)}
+ texts['the prompt'] = PROMPT
+@@ -120,11 +211,12 @@
+ # 6. run.sh's own text
+ run = '\n'.join(l for l in open(os.path.join(runner, 'run.sh')).read().splitlines() if not l.lstrip().startswith('#'))
+ for need in ('< /dev/null', 'HOME="$AREA/homes/$label"', 'TMPDIR="$AREA/tmps/$label" CLAUDE_CODE_TMPDIR="$AREA/tmps/$label"',
+-             '--bare', '--model claude-opus-5-5', f"grep -q -x -F '{HEADING}'"):
++             '--bare', '--model claude-opus-5-5', '--max-budget-usd "$cap"', 'CAP=1.00', 'STOP_AT=45.00', 'AUTHORISED=50.00',
++             f"HEADING='{HEADING}'"):
+     if need not in run:
+         bad.append(f'run.sh does not hold {need!r}')
+ 
+ for b in bad:
+     print(b)
+-print(f"check_area: the area and {len(folders)} folders, {len(texts)} texts sessions read, {len(names)} names, {len(bad)} faults")
++print(f"check_area: the area and {len(folders)} folders ({len(paid)} paid), {len(arms)} arms, {len(texts)} texts sessions read, {len(names)} names, {len(bad)} faults")
+ sys.exit(2 if bad else 0)
+--- /Users/joseph/Temp/heroes/heroes-lang/docs/panel/274-briefs/blind/runner/tools/after.py	2026-12-21 08:03:29
++++ tools/after.py	2026-12-21 10:50:21
+@@ -1,21 +1,21 @@
+-# After one session of panel 274's blind seat (2026-12-21): one line, the label, the CLI's exit, subtype, is_error,
++# After one session of panel 275's blind seat (2026-12-21): one line, the label, the CLI's exit, subtype, is_error,
+ # terminal_reason, cost, models, whether report.md stands, where the answer was read from, and the verdict
+ # `counts` (subtype success, is_error false, terminal_reason completed, all three) or `does not count`.
+-# Panel 266's tools/after.py, adapted on the critic's F11 and F26:
+-# - THE ANSWER: under the runner's flags no session of panel 266 wrote report.md (11 of 11, its run.log), so the
+-#   answer is the session's report.md where one stands, else run.json's `result`, the final answer the brief asks
+-#   for when report.md cannot be written; it is written to out/<label>/answer.md, and report.md, where it stands,
+-#   is kept as out/<label>/report-run.md;
++# Panel 274's tools/after.py, its one change the folder the readings are copied into, 275-reports/blind-runs/:
++# - THE ANSWER: under the runner's flags no session of panel 266 and none of panel 274 wrote report.md (11 of 11
++#   and 32 of 32, their run.logs), so the answer is the session's report.md where one stands, else run.json's
++#   `result`, the final answer the brief asks for when report.md cannot be written; it is written to
++#   out/<label>/answer.md, and report.md, where it stands, is kept as out/<label>/report-run.md;
+ # - THE COPY: out/<label>/run.json, run.err and answer.md are copied at once into
+-#   docs/panel/274-reports/blind-runs/<label>/, run.json and run.err even where run.json cannot be read, so a sweep
+-#   of the area after a long stall loses no reading (the critic's F26); a copy that fails exits non-zero, and the
+-#   runner stops on it.
++#   docs/panel/275-reports/blind-runs/<label>/, run.json and run.err even where run.json cannot be read, so a sweep
++#   of the area after a long stall loses no reading (panel 274's critic, F26); a copy that fails exits non-zero, and
++#   the runner stops on it.
+ # usage (from runner/): python3 -I tools/after.py <label> <exit status>
+ import json, os, shutil, sys
+ label, status = sys.argv[1], sys.argv[2]
+ runner = os.getcwd()
+ area = open(os.path.join(runner, 'area.txt')).read().strip()
+-reports = os.path.normpath(os.path.join(runner, '..', '..', '..', '274-reports'))
++reports = os.path.normpath(os.path.join(runner, '..', '..', '..', '275-reports'))
+ out = os.path.join(area, 'out', label)
+ rep = os.path.join(area, 's', label, 'report.md')
+ p = os.path.join(out, 'run.json')
+--- /Users/joseph/Temp/heroes/heroes-lang/docs/panel/274-briefs/blind/runner/tools/spent.py	2026-12-21 08:03:29
++++ tools/spent.py	2026-12-21 10:50:12
+@@ -1,21 +1,25 @@
+-# The USD spent so far by panel 274's blind seat: the sum of total_cost_usd over every out/<label>/run.json, the
+-# preflight's included. Panel 266's tools/spent.py, its area read from runner/area.txt (2026-12-21), and one change:
+-# a run.json that is empty (a session killed before it wrote, or still writing) counts its arm's CAP from
+-# runner/arms.txt, the most `--max-budget-usd` let it spend, never 0, since its cost is not known.
+-# An unreadable run.json stops the runner (exit 2).
++# The USD spent so far by panel 275's blind seat: the sum of total_cost_usd over every out/<label>/run.json, the
++# preflight's included. Panel 274's tools/spent.py, with one change (2026-12-21): every session of this sitting has
++# the one cap run.sh's `CAP=` line gives (1.00), read from run.sh itself so the two cannot drift, and arms.txt is
++# gone; so a run.json that is empty (a session killed before it wrote, or still writing) counts that cap, never 0,
++# since its cost is not known.
++# An unreadable run.json, or a run.sh with no `CAP=` line, stops the runner (exit 2).
+ # usage (from runner/): python3 -I tools/spent.py
+-import glob, json, os, sys
++import glob, json, os, re, sys
+ runner = os.getcwd()
+ area = open(os.path.join(runner, 'area.txt')).read().strip()
+-caps = {w[0]: float(w[1]) for w in (l.split() for l in open(os.path.join(runner, 'arms.txt'))) if w}
+-key = dict(l.split() for l in open(os.path.join(runner, 'key.txt')) if l.strip())
++caps = [m.group(1) for m in re.finditer(r'^CAP=([0-9]+(?:\.[0-9]+)?)$', open(os.path.join(runner, 'run.sh')).read(), re.M)]
++if len(caps) != 1:
++    print(f'run.sh holds {len(caps)} `CAP=` lines, not one', file=sys.stderr)
++    sys.exit(2)
++cap = float(caps[0])
+ total = 0.0
+ for p in sorted(glob.glob(os.path.join(area, 'out', '*', 'run*.json'))):
+     label = os.path.basename(os.path.dirname(p))
+     if os.path.getsize(p) == 0:
+         if label == 'preflight':
+             continue  # its key is refused by design; its cost is held to 0 by the runner itself
+-        total += caps[key[label]]
++        total += cap
+         continue
+     try:
+         total += float(json.load(open(p)).get('total_cost_usd', 0) or 0)
+--- /Users/joseph/Temp/heroes/heroes-lang/docs/panel/274-briefs/blind/runner/tools/make_sessions.sh	2026-12-21 08:03:29
++++ tools/make_sessions.sh	2026-12-21 10:49:31
+@@ -1,103 +1,75 @@
+ #!/bin/bash
+-# Panel 274's blind seat (2026-12-21): makes the area, its inputs and its session folders, and refuses to run
+-# over any that stand. Panel 266's tools/make_sessions.sh (itself panel 253's), adapted on the critic's F9 to F12
+-# and F26 (docs/panel/274-reports/critic-briefs.md):
+-# - THE AREA, the path runner/area.txt holds, is made here and is the top of an empty git repository of its own
+-#   (git init, a .gitignore of `*`, local user `reader` <reader@invalid>, no commit), as the panel skill's step 2
+-#   amended 2026-11-19 asks; a .git at its top also keeps .claude/hooks/sweep.py's folder rule from removing it
+-#   (the critic's F26);
+-# - THE INPUTS are made here: inputs/spec.md is spec/heroes-spec.md at 6ba5b3d4f, inputs/spec-Y.md the same
+-#   document with its three `sum` lines in shape A, by the code README-coordinator.md § The blind seat names;
+-#   both are held to runner/inputs.sha256 before any folder is made;
+-# - EACH SESSION'S FOLDER, s/<label>/, is the top of an empty git repository of its own, holding exactly its
+-#   arm's files as runner/arms.txt lists them (S-X, S-Y, B, V-Ptoday, V-Pproposal), copied from
+-#   docs/panel/274-briefs/ and inputs/; its HOME (homes/<label>/), TMPDIR (tmps/<label>/) and outputs
+-#   (out/<label>/) stand beside it in the area;
+-# - THE LABELS r01..r32 follow README's seeded order (random.seed(2741)); of the four V sessions, the two that
+-#   random.seed(2742) draws read P as today's spec and the other two read P as the proposal's (the critic's
+-#   F12); the preflight's folder holds arm S-X's files.
+-# key.txt alone says which label is which arm; it and order.txt stand in runner/, never in s/.
+-# usage (from anywhere): bash tools/make_sessions.sh
++# Panel 275's blind seat (2026-12-21): makes the paid sessions' folders once the arms are final, and refuses to make
++# over any that stand. Panel 274's tools/make_sessions.sh, its area and preflight moved to tools/make_area.sh and its
++# arms to files (runner/arms/, tools/make_arm.sh):
++# - THE PLAN is tools/plan.py's: every arm of runner/arms/ times every task of runner/tasks.txt times REPLICATES
++#   (default 12), shuffled by random.Random(SEED) (default 2751), each folder named by eight hex digits from the same
++#   generator, so no folder's name carries its arm, its task or its place;
++# - EACH FOLDER is tools/make_folder.sh's: s/<folder>/ the top of an empty git repository of its own, holding exactly
++#   brief.md, spec.md (its arm's), task.md and its task's other files;
++# - key.txt (`<folder> <arm> <task> <replicate>`, the preflight's line first) and order.txt (the folders in run
++#   order) stand in runner/, never under the area, and plan.txt records the seed, the replicates, each arm's sha256
++#   and the Python that drew them.
++# usage (from anywhere): [REPLICATES=12] [SEED=2751] bash tools/make_sessions.sh [--dry-run]
++#   --dry-run   prints the plan and its size, and makes nothing
+ set -eu
+ RUNNER="$(cd "$(dirname "$0")/.." && pwd)"
+ BRIEFS="$(cd "$RUNNER/../.." && pwd)"
+ AREA="$(cat "$RUNNER/area.txt")"
+-REPO=/Users/joseph/Temp/heroes/heroes-lang
+-COMMIT=6ba5b3d4f
+-ORDER_WANT="S-X S-X S-X S-X S-X S-Y B B B S-Y S-X S-Y B S-Y B S-Y S-X S-Y V S-X S-Y B S-Y S-Y B S-Y V S-X V B S-X V"
++cd "$RUNNER"
++REPLICATES="${REPLICATES:-12}"
++SEED="${SEED:-2751}"
++DRY=0
++case "${1:-}" in
++    "") ;;
++    --dry-run) DRY=1 ;;
++    *) echo "usage: [REPLICATES=12] [SEED=2751] bash tools/make_sessions.sh [--dry-run]: nothing made"; exit 2 ;;
++esac
++[[ "$REPLICATES" =~ ^[1-9][0-9]*$ ]] || { echo "REPLICATES=$REPLICATES is not a count: nothing made"; exit 2; }
++[[ "$SEED" =~ ^[0-9]+$ ]] || { echo "SEED=$SEED is not a number: nothing made"; exit 2; }
+ 
+-for p in "$AREA" "$RUNNER/key.txt" "$RUNNER/order.txt"; do
++PLAN=$(python3 -I tools/plan.py "$REPLICATES" "$SEED") || { echo "no plan (above): nothing made"; exit 2; }
++N=$(echo "$PLAN" | grep -c .)
++echo "seed $SEED, $REPLICATES sessions an arm and a task, $N sessions in all, one at a time"
++for f in arms/*.spec.md; do
++    echo "  arm $(basename "$f" .spec.md): sha256 $(shasum -a 256 "$f" | cut -c1-64)"
++done
++echo "$PLAN" | awk '{ c[$2 " " $3]++ } END { for (k in c) print "  " k ": " c[k] }' | sort
++echo "  at panel 274's mean, 7.599924 USD over 32 sessions (its run.log), about $(python3 -I -c "import sys; print(round(int(sys.argv[1]) * 7.599924 / 32, 2))" "$N") USD; run.sh stops before a session once 45 USD is spent"
++if [ "$DRY" = 1 ]; then
++    echo "$PLAN"
++    echo "--dry-run: nothing made"
++    exit 0
++fi
++
++[ -d "$AREA/.git" ] || { echo "no area at $AREA (bash tools/make_area.sh makes it): nothing made"; exit 2; }
++[ "$(cat key.txt)" = "preflight S task1 0" ] || { echo "key.txt holds more than the preflight's line: folders were made already; nothing made"; exit 2; }
++for p in order.txt plan.txt key.txt.part order.txt.part; do
+     [ ! -e "$p" ] || { echo "$p exists: nothing made"; exit 2; }
+ done
+-case "$AREA" in
+-    "$REPO"/.claude/worktrees/*) ;;
+-    *) echo "the area $AREA is not under $REPO/.claude/worktrees/: nothing made"; exit 2 ;;
+-esac
++others=$(ls "$AREA/s" | grep -v -x preflight || true)
++[ -z "$others" ] || { echo "s/ already holds folders beside the preflight's ($(echo "$others" | head -3 | tr '\n' ' ')...): nothing made"; exit 2; }
++(cd "$BRIEFS" && shasum -a 256 -c "$RUNNER/inputs.sha256" > /dev/null) || { echo "a task file is not the bytes inputs.sha256 names: nothing made"; exit 2; }
+ 
+-# The order first, so a draw that is not README's makes nothing.
+-ORDER=$(python3 -I -c 'import random; random.seed(2741); l=["S-X"]*10+["S-Y"]*10+["B"]*8+["V"]*4; random.shuffle(l); print(" ".join(l))')
+-[ "$ORDER" = "$ORDER_WANT" ] || { echo "the seeded order is not README's: nothing made"; exit 2; }
+-PLAN=$(python3 -I -c '
+-import random
+-random.seed(2741); l = ["S-X"]*10 + ["S-Y"]*10 + ["B"]*8 + ["V"]*4; random.shuffle(l)
+-labels = ["r%02d" % (i + 1) for i in range(len(l))]
+-v = [lab for lab, a in zip(labels, l) if a == "V"]
+-random.seed(2742); today = set(random.sample(v, 2))
+-for lab, a in zip(labels, l):
+-    print(lab, ("V-Ptoday" if lab in today else "V-Pproposal") if a == "V" else a)
+-')
+-
+-# The area: the top of an empty git repository of its own.
+-mkdir -p "$AREA"
+-git init -q "$AREA"
+-git -C "$AREA" config user.name reader
+-git -C "$AREA" config user.email reader@invalid
+-printf '*\n' > "$AREA/.gitignore"
+-mkdir -p "$AREA/inputs" "$AREA/s" "$AREA/homes" "$AREA/tmps" "$AREA/out"
+-
+-# The inputs, held to runner/inputs.sha256.
+-git -C "$REPO" show "$COMMIT:spec/heroes-spec.md" > "$AREA/inputs/spec.md"
+-python3 -I - "$AREA/inputs" <<'PY'
+-import hashlib, os, sys
+-d = sys.argv[1]
+-s = open(os.path.join(d, 'spec.md')).read()
+-for name, old in (('json 1.4.2', 'sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124'),
+-                  ('yaml v0.3.1', 'sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9'),
+-                  ('kit 0.1.0', 'sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb')):
+-    assert s.count(old) == 1
+-    b = name.encode()
+-    s = s.replace(old, 'sha384-' + hashlib.sha384(b).hexdigest() + ' sha3-384-' + hashlib.sha3_384(b).hexdigest())
+-open(os.path.join(d, 'spec-Y.md'), 'w').write(s)
+-PY
+-(cd "$AREA/inputs" && shasum -a 256 -c "$RUNNER/inputs.sha256")
+-
+-make_one() { # $1 label, $2 arm
+-    local d="$AREA/s/$1" line pair dest src
+-    line=$(awk -v a="$2" '$1 == a' "$RUNNER/arms.txt")
+-    [ -n "$line" ] || { echo "arm $2 is not in arms.txt"; exit 2; }
+-    mkdir -p "$d" "$AREA/homes/$1" "$AREA/tmps/$1" "$AREA/out/$1"
+-    git init -q "$d"
+-    git -C "$d" config user.name reader
+-    git -C "$d" config user.email reader@invalid
+-    printf '*\n' > "$d/.gitignore"
+-    for pair in $(echo "$line" | cut -d' ' -f3-); do
+-        dest=${pair%%=*}
+-        src=${pair#*=}
+-        case "$src" in
+-            inputs/*) cp "$AREA/$src" "$d/$dest" ;;
+-            *) cp "$BRIEFS/$src" "$d/$dest" ;;
+-        esac
++cp key.txt key.txt.part
++: > order.txt.part
++while read -r label arm task rep <&3; do
++    bash tools/make_folder.sh "$label" "$arm" "$task" < /dev/null
++    echo "$label $arm $task $rep" >> key.txt.part
++    echo "$label" >> order.txt.part
++done 3<<< "$PLAN"
++{
++    echo "made $(date '+%Y-%m-%d %H:%M:%S %Z') by tools/make_sessions.sh"
++    echo "seed $SEED"
++    echo "replicates $REPLICATES"
++    echo "sessions $N"
++    echo "tasks $(awk '{ print $1 }' tasks.txt | tr '\n' ' ')"
++    for f in arms/*.spec.md; do
++        echo "arm $(basename "$f" .spec.md) sha256 $(shasum -a 256 "$f" | cut -c1-64)"
+     done
+-}
+-
+-make_one preflight S-X
+-echo "preflight S-X" > "$RUNNER/key.txt"
+-: > "$RUNNER/order.txt"
+-n=0
+-while read -r label arm; do
+-    make_one "$label" "$arm"
+-    echo "$label $arm" >> "$RUNNER/key.txt"
+-    echo "$label" >> "$RUNNER/order.txt"
+-    n=$((n + 1))
+-done <<< "$PLAN"
+-echo "made the area $AREA, s/preflight and $n session folders; key.txt and order.txt in runner/"
++    echo "drawn by $(python3 -I -c 'import sys; print(sys.version.split()[0])') (random.Random(seed).shuffle, then getrandbits(32) a name)"
++} > plan.txt
++mv key.txt.part key.txt
++mv order.txt.part order.txt
++echo "made $N session folders under $AREA/s/; key.txt, order.txt and plan.txt in runner/"
++python3 -I tools/check_area.py | tail -n 5
