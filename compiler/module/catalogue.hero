@@ -179,18 +179,22 @@ function older(c: Catalogue, file: str) -> str
 
     for e in c.entries
         if entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum) == entry_held.OLDER
-            said: str @= program_verbs.add([e.name + "@" + e.version], folder: folder)
+            steps: [str] @= []
 
             if e.version.len() == 0
-                said @ program_verbs.add_git(git: e.git, tag: e.tag, name: e.name, folder: folder) + ", its tag having named `" + e.commit + "` when the entry was written"
+                steps @ steps.push(
+                    program_verbs.add_git(git: e.git, tag: e.tag, name: e.name, folder: folder) + ", its tag having named `" + e.commit + "` when the entry was written"
+                )
+            else
+                steps @ steps.push(program_verbs.add([e.name + "@" + e.version], folder: folder))
 
             for one in c.listings
                 if one.entry == e.name
                     for p in one.packages
-                        said @ said + ", then " + program_verbs.add([e.name + "/" + p], folder: folder)
+                        steps @ steps.push(program_verbs.add([e.name + "/" + p], folder: folder))
 
             names @ names.push(e.name)
-            again @ again.push(said)
+            again @ again.push(steps.join(", then "))
 
     return entry_held.older_said(names: names, again: again, file: file, owned: !entry_held.fetched_at(file))
 
