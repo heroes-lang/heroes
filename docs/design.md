@@ -604,7 +604,9 @@ it as a program's door is, the package's unit taking its own search path and the
 panel 268), and what a package needs of the platform is the runtime's `hero_os.h`, the platform layer archived beside the
 runtime (panel 234's R6, feature 2295), or a C library it binds by an `extern` group, as Rebel's
 `sql/sqlite` binds SQLite's. Where a member of the layer opens a library at run time, OpenSSL's on
-Linux among them, it types that library's functions by hand, and no header checks them (task 2593).
+Linux among them, it types that library's functions by hand, one list per member, and the net's `runtime`
+suite holds each list to the library's own header on every Linux leg (panel 266's R1, task 2593; until
+2026-12-22 this said *and no header checks them*).
 So the language still ships its runtime and nothing a program could carry instead.
 
 **The compiler is written with no library.** It takes nothing of Rebel (M-rebel-library's decision 6)
