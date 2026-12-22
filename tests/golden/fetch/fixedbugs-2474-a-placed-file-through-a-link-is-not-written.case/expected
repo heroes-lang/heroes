@@ -8,18 +8,18 @@ $ heroes check <work>/file.hero --apply --in-place
 exit 2
 stdout:
 stderr:
-error: cannot write <work>/file.hero: it stands in a placed package's tree as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-3ea4fcc67776e9cb/parse.hero`, under `heroes.packages/`, which the build holds to the catalogue's `sum`, so a byte written there refuses the program; a package's fix is written where its source is; nothing was written
+error: cannot write <work>/file.hero: it stands in a placed package's tree as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-3708824e7673c7a6/parse.hero`, under `heroes.packages/`, which the build holds to the catalogue's `sum`, so a byte written there refuses the program; a package's fix is written where its source is; nothing was written
 $ heroes build <work>/app/main.hero --emit-c -o <work>/file.hero
 exit 2
 stdout:
 stderr:
-error: `-o <work>/file.hero` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-3ea4fcc67776e9cb/parse.hero`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error: `-o <work>/file.hero` names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-3708824e7673c7a6/parse.hero`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
 error[wrong_label]: `twice` has nothing called `n` at this position — it is `x`
-  at <work>/app/heroes.packages/json@1.4.2-3ea4fcc67776e9cb/parse.hero:5:18
+  at <work>/app/heroes.packages/json@1.4.2-3708824e7673c7a6/parse.hero:5:18
     |
   5 |     return twice(n: 7)
     |                  ^
@@ -29,6 +29,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2474-a-placed-file-t
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha256-1e4da514433b9889350085b7464cfffe42852abfab467240386387cb0ae393ff"
+sum = "sha384-6327e7c37802c0efd176e80ccda5f99bc855a2135b2149337c4f8b6f8cee6f133b4336c7b688b1cd45aa2d6bd005d592 sha3-384-1583a32e26f02d0163decae51aca38a17c75410462fab7dc2140a4713a1f9ae10f259e993669e08bb2ff758b0acc276b"
 heroes.packages:
-json@1.4.2-3ea4fcc67776e9cb
+json@1.4.2-3708824e7673c7a6

@@ -2,4 +2,4 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2539-a-placed-packag
 
 [dependencies.json]
 version = "1.0.0"
-sum = "sha256-110ad1801f391bf5bb7cba980f7f2f36a67a8a0ead5b8bcd586d5d2ad9cfd414"
+sum = "sha384-57620bac6628f011fb0332b7c1393af1075ed9b2dda669f179a00d433c78e48d90bfe53c028287285d0254f868baaad1 sha3-384-a58c1a15da8fc3ef522cfb7f076a22427e624a8d39ff2b5afea84874da9ed35784f24ead8a5061af039ee39893a5aaad"

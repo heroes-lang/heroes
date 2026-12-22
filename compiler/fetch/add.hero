@@ -457,7 +457,7 @@ test "a refusal the machine causes is the tool's at exit 2, and the catalogue is
 test "a refused add leaves the program's folder as it found it (defect 2434)"
     m = index_made()
     app = SCRATCH + "/app/"
-    wrong = "sha256-" + "0".repeat(64.to_u64().must())
+    wrong = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     _ = made_index.published(
         idx: SCRATCH + "/idx",
         name: "json",

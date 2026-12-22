@@ -4,21 +4,21 @@ stdout:
 added json 1.4.2
 wrote <work>/app/heroes.toml
 stderr:
-$ heroes new mine -C <work>/app/heroes.packages/json@1.4.2-51c1e23450bd2c1f
+$ heroes new mine -C <work>/app/heroes.packages/json@1.4.2-d4ef7da16fc19171
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `-C <work>/app/heroes.packages/json@1.4.2-51c1e23450bd2c1f` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
-$ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-2462-a-folder-in-a-placed-tree-is-refused-by-the-three-verbs.case/idx -C <work>/app/heroes.packages/json@1.4.2-51c1e23450bd2c1f
+error[bad_usage]: `-C <work>/app/heroes.packages/json@1.4.2-d4ef7da16fc19171` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+$ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-2462-a-folder-in-a-placed-tree-is-refused-by-the-three-verbs.case/idx -C <work>/app/heroes.packages/json@1.4.2-d4ef7da16fc19171
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `-C <work>/app/heroes.packages/json@1.4.2-51c1e23450bd2c1f` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
-$ heroes fetch -C <work>/app/heroes.packages/json@1.4.2-51c1e23450bd2c1f
+error[bad_usage]: `-C <work>/app/heroes.packages/json@1.4.2-d4ef7da16fc19171` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+$ heroes fetch -C <work>/app/heroes.packages/json@1.4.2-d4ef7da16fc19171
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `-C <work>/app/heroes.packages/json@1.4.2-51c1e23450bd2c1f` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error[bad_usage]: `-C <work>/app/heroes.packages/json@1.4.2-d4ef7da16fc19171` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes new mine -C <work>/app/heroes.packages
 exit 2
 stdout:
@@ -33,6 +33,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2462-a-folder-in-a-p
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha256-5e8071f88bf13e425708618c8a81e6caaf041ac1faf04e3b5bc94cdbf855f30b"
+sum = "sha384-79eadaa38d367ff1410943d30baede696dacda6ccc524a33b7f2cab466c3a860efb0a586f7482a3371fe6330e5a5fd2a sha3-384-0050db5b729a35b471f51618b70dfeb5473b3e26609c30e9816672b76d500155ee39102c15d125e2cb905c851a685c03"
 heroes.packages:
-json@1.4.2-51c1e23450bd2c1f
+json@1.4.2-d4ef7da16fc19171

@@ -19,11 +19,11 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2455-one-index-writt
 
 [dependencies.json]
 version = "1.0.0"
-sum = "sha256-8f0de25389cf095160e640da51373b45130af5e63bee0490da6418aab8be3114"
+sum = "sha384-27f69386042656c90a9ea90142fa67dc8b1eaa2d769a86af9a50c5832c0b73a225f9623a6f2882833ef94af7755138be sha3-384-7e9729c36ba3ba28b55c60d1bd4769ce2971b29a7b2e8b0a41da51b5c3761f0371a60b96459d12fead945f8827d62efe"
 
 [dependencies.text]
 version = "1.0.0"
-sum = "sha256-d828cabbbfd60db058550edc4f58b696b3663f0217c836cf026da4dad2be7405"
+sum = "sha384-53a5da579586b836065e726f3dc724da4b5f0c9f0daddd611a06cf9a3c3f5d53ea3336aa497139acf5da61fc72343797 sha3-384-2abe4996489b31ed5aa767b1db0f89ee19974c22355bbf7fc4f75ea1056feeb15d46ccb66d5f2e2d7aed90eeba4b29e7"
 heroes.packages:
-json@1.0.0-4fb18f6ec3c2a463
-text@1.0.0-24a2db06a6a88499
+json@1.0.0-5ce3e2fae5cdc369
+text@1.0.0-1cabb4e0df32c73f

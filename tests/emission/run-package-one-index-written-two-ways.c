@@ -117,13 +117,13 @@ void h_main_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_
 #line 118 "main.c"
 }
 
-#line 6 "tests/golden/run/package-one-index-written-two-ways.case/heroes.packages/json@1.0.0-504c8a7afd955b82/parse.hero"
+#line 6 "tests/golden/run/package-one-index-written-two-ways.case/heroes.packages/json@1.0.0-a0c5b458b2ce5000/parse.hero"
 int64_t h_1jsonparse_count(HeroStr h0_s) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h_1textwords_count(t1); return t2;
 #line 124 "main.c"
 }
 
-#line 4 "tests/golden/run/package-one-index-written-two-ways.case/heroes.packages/text@2.0.0-272d9556f3386f0e/words.hero"
+#line 4 "tests/golden/run/package-one-index-written-two-ways.case/heroes.packages/text@2.0.0-f0d907df169a83ab/words.hero"
 int64_t h_1textwords_count(HeroStr h0_s) { int64_t h1_n; HERO_NODEBUG int64_t h2_to0, h3_i0, t1, t2, t4, t5, t6, t8, t10, t14, t15, t16, t17, t18, t19, t20; int64_t h4_at; HERO_NODEBUG HeroStr t3, t9; HERO_NODEBUG _Bool t7, t13; HERO_NODEBUG uint8_t t11, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); h1_n = t1;
 #line 7

@@ -365,11 +365,11 @@ test "a staged tree moves into place only at its sum, and leaves no staging fold
     assert !write_file(path: s.tree + "/parse.hero", text: "function x() -> i64\n    return 1\n").is_err()
     folder = s.folder
 
-    match placed(@ledger, @s, key: "json@1.0.0-k", sum: "sha256-" + "0".repeat(64.to_u64().must()), what: "`json` 1.0.0")
+    match placed(@ledger, @s, key: "json@1.0.0-k", sum: "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must()), what: "`json` 1.0.0")
         .ok _ => assert false
         .err e =>
             assert e.code == "sum_mismatch"
-            assert e.msg == "`json` 1.0.0 sums to `" + sum + "`, and the catalogue's `sum` for it is `sha256-" + "0".repeat(64.to_u64().must()) + "`: the package is not the one its entry was written for, and nothing was placed"
+            assert e.msg == "`json` 1.0.0 sums to `" + sum + "`, and the catalogue's `sum` for it is `sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must()) + "`: the package is not the one its entry was written for, and nothing was placed"
 
     assert !process.path_exists(program + "heroes.packages/json@1.0.0-k")
     assert !process.path_exists(folder)

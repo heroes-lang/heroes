@@ -3,7 +3,7 @@ exit 0
 stdout:
 added strings 1.0.0
 wrote <work>/app/heroes.toml
-removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c1b4efe9dbbb3262, which no entry names now
+removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c7d4742aa2f1b44a, which no entry names now
 stderr:
 $ heroes run <work>/app/main.hero
 exit 0
@@ -16,11 +16,11 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2621-an-add-after-a-
 
 [dependencies.kit]
 version = "1.1.0"
-sum = "sha256-1590f41e82238de77c661d4cd471040aeee797d69ff9af35bd0e4023a5ea83ab"
+sum = "sha384-c9fb1dff190c3c09698e62fe41c9a48dcbc50a758b9d1466d78e65a71de333f73402a7c26be37be6ab2e444556e65d6b sha3-384-9f4e28b49f203af65c1f52eff2a4380ade97906d1cb31df84e7c054096b1dd713783b96c67b48e25f36eecfbede4121e"
 
 [dependencies.strings]
 version = "1.0.0"
-sum = "sha256-e11755ee0ff693c446590f08839ede884f20fa7ce594122df4ffd7d584d4bf7c"
+sum = "sha384-b62229a8ac57e7b0eb49aa3cb5d8be954f844404f5920b62dd2c9b5589df4874b0950aee5358dddf5497ec48556061c5 sha3-384-e7ba83b0ce15f11d8956a07605ecb50e6e58d6db57de99949f58c72374121b1a5b61ee609337e1bff19ae58dfd5e5558"
 heroes.packages:
-kit@1.1.0-ee3c6b3205771e0a
-strings@1.0.0-b2db31dcac5a26bc
+kit@1.1.0-4b15be581564ddb7
+strings@1.0.0-7d1daa1ce6669c0b

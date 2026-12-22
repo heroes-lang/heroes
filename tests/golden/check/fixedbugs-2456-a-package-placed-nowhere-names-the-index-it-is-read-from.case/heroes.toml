@@ -2,4 +2,4 @@
 # `index` line, and nothing placed under `heroes.packages/`.
 [dependencies.rebel]
 version = "0.2.1"
-sum = "sha256-6cf4554fb84b9ecfb0e22a2d8e715e7e1dc20221936aade3dee19d2991b7022c"
+sum = "sha384-cc1201d44663ccceb594e3b24d22f646b5d3706508ff8d48d9fdb56ef552ca62abc8a740c6af496101a525ae1984fea3 sha3-384-11e7672b755281264cec932aed50ed31ea80af8b12e3369df0045c43127d2b2c4f7a9cae5f3a8f5f83898b4c771a41e2"

@@ -106,7 +106,7 @@
 # reads the build's own line tables (`cli/abort_symbolized`), and one that
 # could not is a regression to see. Without it no case held the file a
 # frame names: a package's frame was told by the folder the package is
-# placed in, `heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21`,
+# placed in, `heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21`,
 # beneath a place naming the same file `<slots>/slot.hero`, and every case
 # passed. A form asks `for_run` whether its run tells lines before `unmet`,
 # and `unmet` refuses a case whose wheres no form resolved, as it refuses an
@@ -795,7 +795,7 @@ test "a call's where is held where the run tells lines, its function alone where
     assert e.calls == ["slot.read_via", "main.main"]
     assert e.wheres == ["<slots>/slot.hero:21", ""]
     named = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from <slots>/slot.hero:21, in slot.read_via\n  called from main.hero:9, in main.main\n"
-    placed = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero:21, in slot.read_via\n  called from main.hero:9, in main.main\n"
+    placed = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:21, in slot.read_via\n  called from main.hero:9, in main.main\n"
     alone = "panic: x\n  at <slots>/slot.hero:15:12, in slot.value\n  called from 0x100000e48, in slot.read_via\n  called from 0x100000eb4, in main.main\n"
     lines = for_run(e, lines: true)
     address = for_run(e, lines: false)

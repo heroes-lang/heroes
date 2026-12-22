@@ -1,14 +1,14 @@
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-placed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-e35a1301648cd60e
+placed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-33120d84c222c063
 stderr:
 $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
-error[unknown_entry]: `<strings>` is no entry of the catalogue of the package `json`, `<work>/app/heroes.packages/json@1.0.0-e35a1301648cd60e/heroes.toml`: the package names a package its catalogue does not hold, and its tree is the one its `sum` names, as it was published, so `heroes fetch -C <work>/app` would place it as it is — the package's catalogue is its author's to repair, and `heroes add <package> -C <work>/app`, the package `json` at another version or tag, one whose catalogue holds the entry, is the program's way round
-  at <work>/app/heroes.packages/json@1.0.0-e35a1301648cd60e/parse.hero:1:5
+error[unknown_entry]: `<strings>` is no entry of the catalogue of the package `json`, `<work>/app/heroes.packages/json@1.0.0-33120d84c222c063/heroes.toml`: the package names a package its catalogue does not hold, and its tree is the one its `sum` names, as it was published, so `heroes fetch -C <work>/app` would place it as it is — the package's catalogue is its author's to repair, and `heroes add <package> -C <work>/app`, the package `json` at another version or tag, one whose catalogue holds the entry, is the program's way round
+  at <work>/app/heroes.packages/json@1.0.0-33120d84c222c063/parse.hero:1:5
     |
   1 | use <strings>/cut
     |     ^^^^^^^^^^^^^
@@ -17,6 +17,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2539-a-placed-packag
 
 [dependencies.json]
 version = "1.0.0"
-sum = "sha256-110ad1801f391bf5bb7cba980f7f2f36a67a8a0ead5b8bcd586d5d2ad9cfd414"
+sum = "sha384-57620bac6628f011fb0332b7c1393af1075ed9b2dda669f179a00d433c78e48d90bfe53c028287285d0254f868baaad1 sha3-384-a58c1a15da8fc3ef522cfb7f076a22427e624a8d39ff2b5afea84874da9ed35784f24ead8a5061af039ee39893a5aaad"
 heroes.packages:
-json@1.0.0-e35a1301648cd60e
+json@1.0.0-33120d84c222c063

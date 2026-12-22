@@ -2,7 +2,7 @@ $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<json>` cannot be read: the package `json` is in the catalogue and not placed: `heroes fetch -C <work>/app` places it at `<work>/app/heroes.packages/json@1.0.0-10e7dfa86928c76f/`, while the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-what-fetch-does-for-a-version-no-longer-served.case/idx` serves json 1.0.0 at the catalogue's `sum`; where it does not, `heroes fetch -C <work>/app` says so, and `heroes add json -C <work>/app` writes the entry at a version it serves
+error[package_unread]: `<json>` cannot be read: the package `json` is in the catalogue and not placed: `heroes fetch -C <work>/app` places it at `<work>/app/heroes.packages/json@1.0.0-e9af64d6031ee982/`, while the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-what-fetch-does-for-a-version-no-longer-served.case/idx` serves json 1.0.0 at the catalogue's `sum`; where it does not, `heroes fetch -C <work>/app` says so, and `heroes add json -C <work>/app` writes the entry at a version it serves
   at <work>/app/main.hero:3:5
     |
   3 | use <json>/parse  #~ package_unread
@@ -27,6 +27,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-
 
 [dependencies.json]  #~ absent
 version = "2.0.0"
-sum = "sha256-645a128b7a4cd6fcb2720ab487ed4fa86c8d090067a9f57fab890fab5dbd3e5b"
+sum = "sha384-2a6b00ca1ed86291e8d069e5047fe6923041e77bd52b1f2a1ee21e412da67724473b085f1d22d05a76068c0bb7f895a9 sha3-384-0b6fdd8ad254815cb251e9891180a644236d1a7a920eeda200de96fbee7cb1b9ff3bc5af24a4fb7d6b6f025dc477cb41"
 heroes.packages:
-json@2.0.0-221c6fc19c57a68c
+json@2.0.0-6ecb2181d47759ca

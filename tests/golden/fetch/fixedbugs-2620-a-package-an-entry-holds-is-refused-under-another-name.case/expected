@@ -51,7 +51,7 @@ exit 0
 stdout:
 changed yml v0.3.1 -> v0.3.2
 wrote <work>/app/heroes.toml
-removed yml v0.3.1 <work>/app/heroes.packages/yaml@v0.3.1-0ee71d7abaa6570f, which no entry names now
+removed yml v0.3.1 <work>/app/heroes.packages/yaml@v0.3.1-cf181c3422f1a9a6, which no entry names now
 stderr:
 $ heroes run <work>/app/main.hero
 exit 0
@@ -69,6 +69,6 @@ packages = ["strings"]
 git = "file://../git/yaml"
 tag = "v0.3.2"
 commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
-sum = "sha256-bfddac11fb7fb73050fbf32002d8bd27031fb4441d191e019eeef29e34957207"
+sum = "sha384-99fe6c46d2f59fb878992361e1e22b0e2b5fd1b0c54f193b6546e69d2e610859d7bba61f59179ab3cee2b64470f03c6f sha3-384-403ac939bc1d29cebf757d25573e03c41b5859d565bdf301a2a889e6845ddfb2c157a9ad28b7147786f3c87dd2473a62"
 heroes.packages:
-yaml@v0.3.2-882578d6ece11218
+yaml@v0.3.2-18c804579b3bac0e

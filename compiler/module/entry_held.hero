@@ -40,16 +40,16 @@ function wrong(version: str, git: str, tag: str, commit: str, path: str, sum: st
             return "has the `commit` `" + commit + "`, and a commit is 40 or 64 lowercase hexadecimal digits"
 
     if !sums.sum_shape(sum)
-        return "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
+        return "wants its `sum`, `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-` then 96 more, which `add` writes"
     return ""
 
 ## Tests
 
 test "an entry names one source and what that source needs, each value in its shape"
-    sum = "sha256-" + "d".repeat(64.to_u64().must())
+    sum = "sha384-" + "d".repeat(96.to_u64().must()) + " sha3-384-" + "d".repeat(96.to_u64().must())
     commit = "e".repeat(40.to_u64().must())
     assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum) == ""
     assert wrong(version: "", git: "https://a.example/json", tag: "v1", commit: commit, path: "", sum: sum) == ""
     assert wrong(version: "", git: "", tag: "", commit: "", path: "../json", sum: "") == ""
     assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "../json", sum: sum) == "names one source: a `version` from the index, a `git` address with its `tag` and `commit`, or a local `path`"
-    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "sha256-abc") == "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
+    assert wrong(version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "sha384-abc") == "wants its `sum`, `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-` then 96 more, which `add` writes"

@@ -4,6 +4,8 @@
 # `module/sums.hero`'s `sum_shape`, which cut the value at `sha256-`'s seven
 # bytes, inside `é`. The head is asked of the value's bytes now, and the `use`
 # is told the entry's own message, the shape a `sum` takes, at exit 1.
+# Since panel 274's R2, 2026-12-21, a fingerprint is 209 bytes, so the entry
+# holds `sha384é` and 201 more: the same length, the same cut inside `é`.
 use <json>/parse  #~ catalogue_refused
 
 function main()

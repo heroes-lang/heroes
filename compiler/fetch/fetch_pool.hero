@@ -32,7 +32,7 @@ use fetch/tls_conn
 use fetch/transport
 
 extern "hero_compiler.h"
-    function hero_file_sha256(path: cstr lent, @status: i64) -> str
+    function hero_file_sums(path: cstr lent, @status: i64) -> str
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
@@ -209,7 +209,7 @@ function one(@s: https_get.Session, job: Job) -> ()?
     if job.sum.len() == 0
         return ok()
     status: i64 @= 0
-    sum = hero_file_sha256(path: job.into.cstr(), status: @status)
+    sum = hero_file_sums(path: job.into.cstr(), status: @status)
 
     if status != HERO_OS_OK || sum != job.sum
         return fail(code: "sum_mismatch", msg: job.mismatch)
@@ -252,7 +252,7 @@ function copy_job(index: i64, name: str, sum: str, told: str) -> Job
 # The sum of the file at `path`, as a job is held to it.
 function sum_of(path: str) -> str
     status: i64 @= 0
-    sum = hero_file_sha256(path: path.cstr(), status: @status)
+    sum = hero_file_sums(path: path.cstr(), status: @status)
     assert status == HERO_OS_OK
     return sum
 
@@ -286,7 +286,7 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
         job: Job @= whole[n]
 
         if n == 7 || n == 23
-            job.sum @ "sha256-" + "0".repeat(64.to_u64().must())
+            job.sum @ "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
             job.mismatch @ "the file of index " + n.to_str() + " does not match"
 
         if n == 30

@@ -5,20 +5,20 @@ added json 1.0.0
 added strings 1.0.0 for json
 wrote <work>/app/heroes.toml
 stderr:
-$ heroes check <work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/parse.hero
+$ heroes check <work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65/parse.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/heroes.packages/strings@1.0.0-14b3e38486cae6b3/`, and `fetch` places nothing there: the folder of the file you compile, `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/`, names a place under `heroes.packages/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
-  at <work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/parse.hero:3:5
+error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `<work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65/heroes.packages/strings@1.0.0-c8db0af0f182df97/`, and `fetch` places nothing there: the folder of the file you compile, `<work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65/`, names a place under `heroes.packages/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
+  at <work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65/parse.hero:3:5
     |
   3 | use <strings>/cut
     |     ^^^^^^^^^^^^^
-$ cd <work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e && heroes check parse.hero
+$ cd <work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65 && heroes check parse.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `heroes.packages/strings@1.0.0-14b3e38486cae6b3/`, and `fetch` places nothing there: the folder of the file you compile, `./`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
+error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `heroes.packages/strings@1.0.0-c8db0af0f182df97/`, and `fetch` places nothing there: the folder of the file you compile, `./`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
   at parse.hero:3:5
     |
   3 | use <strings>/cut
@@ -32,11 +32,11 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2576-a-check-in-a-pl
 
 [dependencies.json]
 version = "1.0.0"
-sum = "sha256-1f2a7b602fa3cd87f4a17786125f02f313251adc15c1c8bf233f802cf3fd2bfc"
+sum = "sha384-b88ba38641106770171ecd95d22f6afd40f6af3b1715641fa85f273498b173df09034349a6b0ec4b0a55f150dda31881 sha3-384-e492631378b4bd52675d582b342af5b174315d77a787f2f831d436135f2a0d905616dd8bb88a236ba69dcf95691a3a19"
 
 [dependencies.strings]
 version = "1.0.0"
-sum = "sha256-cc413f73740a34c2776d134e9373fb4690d742c224efdbef0a6f31fe261ddc06"
+sum = "sha384-4c6041340a6c30f09179d9a170000307030f1cfb91782ade4dcb36d4a90c070b11e8a3377a10c0e657ab416c6c1d6ac4 sha3-384-d11696a8a8cf8834c1e41a735394621847b1f08e3b4c2e8492f1c5e4b66944c9bb889e783e983a74279bd4051544079d"
 heroes.packages:
-json@1.0.0-3d4a445349d2866e
-strings@1.0.0-14b3e38486cae6b3
+json@1.0.0-3e26b263d58cce65
+strings@1.0.0-c8db0af0f182df97

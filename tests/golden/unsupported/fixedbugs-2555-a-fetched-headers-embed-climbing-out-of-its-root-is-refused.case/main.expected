@@ -1,5 +1,5 @@
-error[package_reads_outside]: a unit of the package at `tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-ff0cc2a1f424e97e` reads `<root>/tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-ff0cc2a1f424e97e/../../outside.bin`, outside its root, the runtime, the toolchain's own directories and the folders its `pkgconfig` groups' answer names: a fetched package's headers read only the package's own files
-  at tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-ff0cc2a1f424e97e/pk.hero:5:5
+error[package_reads_outside]: a unit of the package at `tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-68178b0f8267d48d` reads `<root>/tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-68178b0f8267d48d/../../outside.bin`, outside its root, the runtime, the toolchain's own directories and the folders its `pkgconfig` groups' answer names: a fetched package's headers read only the package's own files
+  at tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-68178b0f8267d48d/pk.hero:5:5
     |
   5 |     function pk_first() -> i64  #~ package_reads_outside
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^

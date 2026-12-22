@@ -12,13 +12,13 @@ stderr:
 $ cd <work> && heroes fetch -C app
 exit 0
 stdout:
-kept json 2.0.0 app/heroes.packages/json@2.0.0-8bdfea5b664625c1
+kept json 2.0.0 app/heroes.packages/json@2.0.0-b0dbdf6930ce2b65
 stderr:
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-3118-a-fetch-from-another-folder-names-it-in-the-command-it-hands-back.case/idx"
 
 [dependencies.json]  #~ absent
 version = "2.0.0"
-sum = "sha256-645a128b7a4cd6fcb2720ab487ed4fa86c8d090067a9f57fab890fab5dbd3e5b"
+sum = "sha384-2a6b00ca1ed86291e8d069e5047fe6923041e77bd52b1f2a1ee21e412da67724473b085f1d22d05a76068c0bb7f895a9 sha3-384-0b6fdd8ad254815cb251e9891180a644236d1a7a920eeda200de96fbee7cb1b9ff3bc5af24a4fb7d6b6f025dc477cb41"
 heroes.packages:
-json@2.0.0-8bdfea5b664625c1
+json@2.0.0-b0dbdf6930ce2b65

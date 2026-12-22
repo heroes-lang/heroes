@@ -1,5 +1,5 @@
-error[package_reads_outside]: a unit of the package at `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-8a0dd881598fb889` reads `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-8a0dd881598fb889/../../outside.h`, outside its root, the runtime, the toolchain's own directories and the folders its `pkgconfig` groups' answer names: a fetched package's headers read only the package's own files
-  at tests/golden/unsupported/fixedbugs-2351-a-fetched-header-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-8a0dd881598fb889/pk.hero:4:5
+error[package_reads_outside]: a unit of the package at `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-2625f25631bd6031` reads `tests/golden/unsupported/fixedbugs-2351-a-fetched-header-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-2625f25631bd6031/../../outside.h`, outside its root, the runtime, the toolchain's own directories and the folders its `pkgconfig` groups' answer names: a fetched package's headers read only the package's own files
+  at tests/golden/unsupported/fixedbugs-2351-a-fetched-header-climbing-out-of-its-root-is-refused.case/heroes.packages/pk@1.0.0-2625f25631bd6031/pk.hero:4:5
     |
   4 |     constant PK_V: i64  #~ package_reads_outside
     |     ^^^^^^^^^^^^^^^^^^

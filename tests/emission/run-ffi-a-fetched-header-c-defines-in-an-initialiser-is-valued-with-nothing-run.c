@@ -172,7 +172,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 6 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 6 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 _Static_assert(__builtin_classify_type(((struct pt *)0)->x) == 1 && sizeof(((struct pt *)0)->x) == sizeof(int32_t) && (_Generic(((struct pt *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pt x");
 _Static_assert(__builtin_classify_type(((struct pt *)0)->y) == 1 && sizeof(((struct pt *)0)->y) == sizeof(int32_t) && (_Generic(((struct pt *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pt y");
 #line 179 "main.c"
@@ -311,7 +311,7 @@ void h_main_main(void) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 312 "main.c"
 }
 
-#line 8 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 8 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_E_B(void) {
 #line 317 "main.c"
     _Static_assert(HERO_RET_I32(E_B), "heroes-ffi-return E_B i32");
@@ -323,7 +323,7 @@ int32_t h_1pkpk_E_B(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 8 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 8 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return E_B;
 #line 329 "main.c"
 #pragma clang diagnostic pop
@@ -341,7 +341,7 @@ int32_t h_1pkpk_E_B(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 9 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 9 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_E_NEXT(void) {
 #line 347 "main.c"
     _Static_assert(HERO_RET_I32(E_NEXT), "heroes-ffi-return E_NEXT i32");
@@ -353,7 +353,7 @@ int32_t h_1pkpk_E_NEXT(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 9 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 9 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return E_NEXT;
 #line 359 "main.c"
 #pragma clang diagnostic pop
@@ -371,7 +371,7 @@ int32_t h_1pkpk_E_NEXT(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 10 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 10 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_E_SIZE(void) {
 #line 377 "main.c"
     _Static_assert(HERO_RET_I32(E_SIZE), "heroes-ffi-return E_SIZE i32");
@@ -383,7 +383,7 @@ int32_t h_1pkpk_E_SIZE(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 10 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 10 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return E_SIZE;
 #line 389 "main.c"
 #pragma clang diagnostic pop
@@ -401,7 +401,7 @@ int32_t h_1pkpk_E_SIZE(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 11 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 11 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_E_OFF(void) {
 #line 407 "main.c"
     _Static_assert(HERO_RET_I32(E_OFF), "heroes-ffi-return E_OFF i32");
@@ -413,7 +413,7 @@ int32_t h_1pkpk_E_OFF(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 11 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 11 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return E_OFF;
 #line 419 "main.c"
 #pragma clang diagnostic pop
@@ -431,7 +431,7 @@ int32_t h_1pkpk_E_OFF(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 12 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 12 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_E_30(void) {
 #line 437 "main.c"
     _Static_assert(HERO_RET_I32(E_30), "heroes-ffi-return E_30 i32");
@@ -443,7 +443,7 @@ int32_t h_1pkpk_E_30(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 12 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 12 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return E_30;
 #line 449 "main.c"
 #pragma clang diagnostic pop
@@ -461,7 +461,7 @@ int32_t h_1pkpk_E_30(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 13 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 13 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_E_FDIV(void) {
 #line 467 "main.c"
     _Static_assert(HERO_RET_I32(E_FDIV), "heroes-ffi-return E_FDIV i32");
@@ -473,7 +473,7 @@ int32_t h_1pkpk_E_FDIV(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 13 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 13 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return E_FDIV;
 #line 479 "main.c"
 #pragma clang diagnostic pop
@@ -491,7 +491,7 @@ int32_t h_1pkpk_E_FDIV(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 14 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 14 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_S_FROME(void) {
 #line 497 "main.c"
     _Static_assert(HERO_RET_I32(S_FROME), "heroes-ffi-return S_FROME i32");
@@ -503,7 +503,7 @@ int32_t h_1pkpk_S_FROME(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 14 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 14 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return S_FROME;
 #line 509 "main.c"
 #pragma clang diagnostic pop
@@ -521,7 +521,7 @@ int32_t h_1pkpk_S_FROME(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 15 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 15 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 uint32_t h_1pkpk_S_WRAP(void) {
 #line 527 "main.c"
     _Static_assert(HERO_RET_U32(S_WRAP), "heroes-ffi-return S_WRAP u32");
@@ -533,7 +533,7 @@ uint32_t h_1pkpk_S_WRAP(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 15 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 15 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return S_WRAP;
 #line 539 "main.c"
 #pragma clang diagnostic pop
@@ -551,7 +551,7 @@ uint32_t h_1pkpk_S_WRAP(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 16 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 16 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_S_NEGOK(void) {
 #line 557 "main.c"
     _Static_assert(HERO_RET_I32(S_NEGOK), "heroes-ffi-return S_NEGOK i32");
@@ -563,7 +563,7 @@ int32_t h_1pkpk_S_NEGOK(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 16 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 16 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return S_NEGOK;
 #line 569 "main.c"
 #pragma clang diagnostic pop
@@ -581,12 +581,12 @@ int32_t h_1pkpk_S_NEGOK(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 17 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 17 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 double h_1pkpk_S_FOK(void) {
 #line 587 "main.c"
     _Static_assert(HERO_RET_F64(S_FOK), "heroes-ffi-return S_FOK f64");
     _Static_assert(__builtin_constant_p(S_FOK), "heroes-ffi-const S_FOK");
-#line 17 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 17 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return S_FOK;
 #line 592 "main.c"
 }
@@ -603,7 +603,7 @@ double h_1pkpk_S_FOK(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 18 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 18 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 int32_t h_1pkpk_S_BCPV(void) {
 #line 609 "main.c"
     _Static_assert(HERO_RET_I32(S_BCPV), "heroes-ffi-return S_BCPV i32");
@@ -615,7 +615,7 @@ int32_t h_1pkpk_S_BCPV(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 18 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 18 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     return S_BCPV;
 #line 621 "main.c"
 #pragma clang diagnostic pop
@@ -633,7 +633,7 @@ int32_t h_1pkpk_S_BCPV(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 19 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 19 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 struct pt h_1pkpk_R_OK(void) {
 #line 639 "main.c"
 #pragma clang diagnostic push
@@ -645,7 +645,7 @@ struct pt h_1pkpk_R_OK(void) {
 #pragma clang diagnostic error "-Wpointer-sign"
 #pragma clang diagnostic ignored "-Wmissing-braces"
 #pragma clang diagnostic ignored "-Winitializer-overrides"
-#line 19 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 19 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     static struct pt hero_constant_value = R_OK;
 #line 651 "main.c"
 #pragma clang diagnostic pop
@@ -664,7 +664,7 @@ struct pt h_1pkpk_R_OK(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 20 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 20 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 struct pt h_1pkpk_M_ROBJ_OK(void) {
 #line 670 "main.c"
 #pragma clang diagnostic push
@@ -676,7 +676,7 @@ struct pt h_1pkpk_M_ROBJ_OK(void) {
 #pragma clang diagnostic error "-Wpointer-sign"
 #pragma clang diagnostic ignored "-Wmissing-braces"
 #pragma clang diagnostic ignored "-Winitializer-overrides"
-#line 20 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 20 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
     static struct pt hero_constant_value = M_ROBJ_OK;
 #line 682 "main.c"
 #pragma clang diagnostic pop
@@ -695,7 +695,7 @@ struct pt h_1pkpk_M_ROBJ_OK(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 23 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-b51ea8db358027b0/pk.hero"
+#line 23 "tests/golden/run/ffi-a-fetched-header-c-defines-in-an-initialiser-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-a6544b5782c726b3/pk.hero"
 void h_1pkpk_report(void) { struct pt h0_r; struct pt h1_o; HERO_NODEBUG int32_t t1, t2, t3, t4, t5, t6, t7, t9, t11, t13, t15, t16; HERO_NODEBUG uint32_t t8; HERO_NODEBUG double t10; HERO_NODEBUG struct pt t12, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_E_B(); hero_print_int(t1); hero_print_end();
     t2 = h_1pkpk_E_NEXT(); hero_print_int(t2); hero_print_end();

@@ -7,7 +7,7 @@ $ heroes add shape --index file://../../../../../tests/golden/fetch/add-a-listin
 exit 1
 stdout:
 stderr:
-error[index_refused]: a line of the listing is not `<sha256>  <name>`: `abc  a.hero`
+error[index_refused]: a line of the listing is not `<sha384> <sha3-384>  <name>`: `abc  a.hero`
 $ heroes add order --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 exit 1
 stdout:
@@ -67,7 +67,7 @@ $ heroes add mismatch --index file://../../../../../tests/golden/fetch/add-a-lis
 exit 1
 stdout:
 stderr:
-error[sum_mismatch]: `parse.hero` of mismatch 1.0.0 does not match its line of the listing, 9adaec0145d1bd2f6d78116a4199a93545840cdfeafba792d2f0e68406d22521, and nothing was placed
+error[sum_mismatch]: `parse.hero` of mismatch 1.0.0 does not match its line of the listing, 2fe4295c79c6de04b50d6e9f08669f01ad94171b12533ea4d0f96d6dc5b98c2ca3a4cf876dc8a2eef9be59d0d6a28a5c 583c0f29b027b5bce69787126fdca4d3491b104e14cc89506d457d4fc94d93391662464101bbede597f10f3295ba08b6, and nothing was placed
 $ heroes add folder --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 exit 1
 stdout:

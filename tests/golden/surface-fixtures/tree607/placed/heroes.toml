@@ -1,6 +1,6 @@
 [dependencies.json]
 version = "1.0.0"
-sum = "sha256-cbc0687f1eac43b0027b03bfeb93aff23121b895ec8d9373e391a289d9c2383c"
+sum = "sha384-c532edc2054dea69e82d9ec4ecac4418f1315405261495cd30c63a3e665b3430f1ddb237ec1e6ed11a19e6b92980f569 sha3-384-4abd0f778e20806a5dcddb398ed32c4e09c420591164d1cdf274d6ebb26660f6af22e3a900f10c6a298c8664ddb0c6ce"
 
 [dependencies.mine]
 path = "mine"

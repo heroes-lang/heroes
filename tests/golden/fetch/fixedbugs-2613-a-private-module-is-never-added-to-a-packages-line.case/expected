@@ -1,7 +1,7 @@
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-2877cf92d0cfa8b6, 3 of 5 files: what its `packages` line names and the modules those use
+placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-151a871e6ac62928, 3 of 5 files: what its `packages` line names and the modules those use
 stderr:
 $ heroes add kit/text/internal/scan -C <work>/app
 exit 1
@@ -28,7 +28,7 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2613-a-private-modul
 
 [dependencies.kit]
 version = "1.0.0"
-sum = "sha256-3fa9dbe4deeef7644ae780fc50a19184ea1a0c5e56315a2b092fa3164aad96b9"
+sum = "sha384-c8ca283bd2f9d99417307e20c669c8cc87075d61754bbc56c27a16e55c7df83e1acb9ae768ff86fe78fdce94217289ce sha3-384-96e7bee45f2fde86af4a5b0bbd396d7c87f69f2c27a40623405ba7b8aa9e71f73c6e2917990b5e2e2eb5de2ea356ecfa"
 packages = ["csv"]
 heroes.packages:
-kit@1.0.0-2877cf92d0cfa8b6
+kit@1.0.0-151a871e6ac62928

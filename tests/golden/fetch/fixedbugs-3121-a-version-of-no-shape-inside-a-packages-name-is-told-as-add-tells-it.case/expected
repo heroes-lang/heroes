@@ -43,7 +43,7 @@ $ cd <work> && heroes add json/csv -C app
 exit 0
 stdout:
 added json/csv
-placed json 1.4.2 app/heroes.packages/json@1.4.2-8cc29c5581a00148, 1 of 2 files: what its `packages` line names and the modules those use
+placed json 1.4.2 app/heroes.packages/json@1.4.2-1ba5a7a7e6f29c9f, 1 of 2 files: what its `packages` line names and the modules those use
 wrote app/heroes.toml
 stderr:
 heroes.toml:
@@ -51,7 +51,7 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-3121-a-version-of-no
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha256-1dde5d6b2ce9d5dd981c064623c1ec1687aa17d70ca21b8f994cc61288a3a2db"
+sum = "sha384-aa9319897db199014e99dd2b5f4297e7b62711c3c4b5373de582d9d69c66444ee52e36f44eb2d07fcc4ebb2c34e852cb sha3-384-2a5554d326b4656dbc5a38ec4c5da0f9ceeaeec55e7ae30da9d2de4811a9e149d3ce045b04e0d92ab8a31ebde56e2a47"
 packages = ["csv"]
 heroes.packages:
-json@1.4.2-8cc29c5581a00148
+json@1.4.2-1ba5a7a7e6f29c9f

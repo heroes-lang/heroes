@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:7: error[sum_mismatch]: the tree of `yaml`, `file://../git/yaml` at `v0.3.1`, sums to `sha256-bfddac11fb7fb73050fbf32002d8bd27031fb4441d191e019eeef29e34957207`, and the catalogue's `sum` for it is `sha256-0000000000000000000000000000000000000000000000000000000000000000`: the package is not the one its entry was written for, and nothing was placed
+<work>/app/heroes.toml:7: error[sum_mismatch]: the tree of `yaml`, `file://../git/yaml` at `v0.3.1`, sums to `sha384-99fe6c46d2f59fb878992361e1e22b0e2b5fd1b0c54f193b6546e69d2e610859d7bba61f59179ab3cee2b64470f03c6f sha3-384-403ac939bc1d29cebf757d25573e03c41b5859d565bdf301a2a889e6845ddfb2c157a9ad28b7147786f3c87dd2473a62`, and the catalogue's `sum` for it is `sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`: the package is not the one its entry was written for, and nothing was placed
 heroes.toml:
 # Task 2312: the entry's commit is the one its tag names, and its `sum` is not
 # the tree's, so the tree is fetched, refused, and nothing is placed.
@@ -10,6 +10,6 @@ heroes.toml:
 git = "file://../git/yaml"
 tag = "v0.3.1"
 commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
-sum = "sha256-0000000000000000000000000000000000000000000000000000000000000000"  #~ sum_mismatch
+sum = "sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"  #~ sum_mismatch
 heroes.packages:
 (none)

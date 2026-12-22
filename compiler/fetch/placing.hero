@@ -126,7 +126,7 @@ test "a tree the run placed at its entry's sum is not summed again, and one it d
     assert !process.mkdir_all(at).is_err()
     write_file(path: at + "/json.hero", text: "function x() -> i64\n    return 1\n").must()
     sum = fingerprint.of(at).must()
-    other = "sha256-" + "0".repeat(64.to_u64().must())
+    other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     assert summed(ledger, at: at, sum: sum) && !summed(ledger, at: at, sum: other)
 
     # The ledger's word is taken for the run's own tree: the disk would say

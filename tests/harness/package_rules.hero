@@ -131,16 +131,17 @@ function newest(versions: [str]) -> str
 
     return best
 
-# `sha256-` then 64 lowercase hexadecimal digits, the compiler's
-# `sums.sum_shape`.
+# `sha384-` then 96 lowercase hexadecimal digits, a space, `sha3-384-` then
+# 96 more, the compiler's `sums.sum_shape` (panel 274's R2). Every byte is
+# asked by its index, so a character of two bytes cannot be cut.
 function sum_shape(sum: str) -> bool
-    if sum.len() != 71 || !strings.has_prefix(s: sum, prefix: "sha256-")
+    if sum.len() != 209 || !strings.has_prefix(s: sum, prefix: "sha384-") || !strings.holds_at(s: sum, part: " sha3-384-", at: 103)
         return false
 
-    for at in range(from: 7, to: 71)
+    for at in range(from: 7, to: 209)
         b = sum[at]
 
-        if !(b >= '0' && b <= '9' || b >= 'a' && b <= 'f')
+        if (at < 103 || at >= 113) && !(b >= '0' && b <= '9' || b >= 'a' && b <= 'f')
             return false
 
     return true
@@ -155,26 +156,35 @@ function versions_read(text: str) -> [Listed]?
 
     for line in strings.lines(text)
         number @ number + 1
-        halves = strings.split_on(text: line, byte: ' ')
 
-        if halves.len() != 2 || !version_shape(halves[0]) || !sum_shape(halves[1])
+        # The version ends at the line's first space; the sum holds one of
+        # its own, between its two hashes.
+        space = strings.index_of(text: line, needle: " ").default(line.len())
+        version = line.slice(from: 0, to: space)
+        sum: str @= ""
+
+        if space < line.len()
+            sum @ line.slice(from: space + 1, to: line.len())
+
+        if !version_shape(version) || !sum_shape(sum)
             return fail(
                 code: "malformed",
-                msg: "line " + number.to_str() + " is not `<version> sha256-<64 hex>`: `" + line + "`"
+                msg: "line " + number.to_str() + " is not `<version> sha384-<96 hex> sha3-384-<96 hex>`: `" + line + "`"
             )
 
         for one in out
-            if one.version == halves[0]
-                return fail(code: "malformed", msg: "lists " + halves[0] + " twice")
+            if one.version == version
+                return fail(code: "malformed", msg: "lists " + version + " twice")
 
-        out @ out.push(Listed(version: halves[0], sum: halves[1]))
+        out @ out.push(Listed(version: version, sum: sum))
 
     return ok(out)
 
 # The canonical listing a package's sum is taken over (the compiler's
-# `fingerprint.listing`, Go's `h1` in hexadecimal): one line per file, its
-# SHA-256, two spaces, its path under the package's root, the lines sorted by
-# the paths' bytes. `files` holds each path and its digest, in any order.
+# `fingerprint.listing`, Go's `h1` with two hashes): one line per file, its
+# SHA-384, a space, its SHA3-384, two spaces, its path under the package's
+# root, the lines sorted by the paths' bytes (panel 274's R2). `files` holds
+# each path and its two digests, in any order.
 function listing_of(files: [[str]]) -> str
     sums: {str: str} @= {}
     names: [str] @= []
@@ -212,7 +222,7 @@ function moved(listed: str, files: str) -> [str]
 
     if out.len() == 0 && listed != files
         out @ out.push(
-            "the listing names its files, and is not written as `shasum -a 256` writes them, sorted by their names' bytes"
+            "the listing names its files, and is not written as `heroes add` writes them, sorted by their names' bytes"
         )
     return out
 
@@ -222,8 +232,8 @@ function listing_map(text: str) -> {str: str}
     out: {str: str} @= {}
 
     for line in strings.lines(text)
-        if line.len() > 66 && line[64] == ' ' && line[65] == ' '
-            out[line.slice(from: 66, to: line.len())] @ line.slice(from: 0, to: 64)
+        if line.len() > 195 && line[96] == ' ' && line[193] == ' ' && line[194] == ' '
+            out[line.slice(from: 195, to: line.len())] @ line.slice(from: 0, to: 193)
         else
             out[line] @ ""
 
@@ -573,20 +583,25 @@ test "a version is three numbers with no leading zero, and the newest is read nu
     assert newest(nothing) == ""
 
 test "a versions file is one `<version> <sum>` a line, each ended, no version twice"
-    sum = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    hex = "0123456789abcdef".repeat(6.to_u64().must())
+    sum = "sha384-" + hex + " sha3-384-" + hex
     got = versions_read("0.1.0 " + sum + "\n0.2.0 " + sum + "\n").must()
     assert got.len() == 2 && got[1].version == "0.2.0" && got[1].sum == sum
     assert versions_read("").is_err()
     assert versions_read("0.1.0 " + sum).is_err()
     assert versions_read("0.1.0 " + sum + "\n0.1.0 " + sum + "\n").is_err()
     assert versions_read("v0.1.0 " + sum + "\n").is_err()
-    assert versions_read("0.1.0 sha256-ABC\n").is_err()
+    assert versions_read("0.1.0 sha384-ABC\n").is_err()
     assert versions_read("0.1.0  " + sum + "\n").is_err()
-    assert !sum_shape("sha256-" + "0123456789ABCDEF".repeat(4.to_u64().must()))
+    assert versions_read("0.1.0\n").is_err()
+    assert !sum_shape("sha384-" + "0123456789ABCDEF".repeat(6.to_u64().must()) + " sha3-384-" + hex)
+    assert !sum_shape("sha256-" + "0123456789abcdef".repeat(4.to_u64().must()))
+    assert !sum_shape("sha384-" + "a".repeat(95.to_u64().must()) + "é" + "b".repeat(105.to_u64().must()))
+    assert !sum_shape("sha384é" + "a".repeat(201.to_u64().must()))
 
 test "a listing is sorted by the paths' bytes, and what moved is named once each"
-    a = "a".repeat(64.to_u64().must())
-    b = "b".repeat(64.to_u64().must())
+    a = "a".repeat(96.to_u64().must()) + " " + "c".repeat(96.to_u64().must())
+    b = "b".repeat(96.to_u64().must()) + " " + "d".repeat(96.to_u64().must())
     listed = listing_of([["strings.hero", a], ["strconv.hero", b], ["strings/internal/scan.hero", a]])
     assert listed == b + "  strconv.hero\n" + a + "  strings.hero\n" + a + "  strings/internal/scan.hero\n"
     assert moved(listed: listed, files: listed).len() == 0
@@ -600,7 +615,8 @@ test "a listing is sorted by the paths' bytes, and what moved is named once each
     assert moved(listed: unsorted, files: listed).len() == 1
 
 test "a catalogue of the examples is the verb's: an index line, then each entry's version and sum"
-    sum = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
+    hex = "0123456789abcdef".repeat(6.to_u64().must())
+    sum = "sha384-" + hex + " sha3-384-" + hex
     c = catalogue_read(
         "index = \"file://../../packages\"\n\n[dependencies.rebel]\nversion = \"0.1.0\"\nsum = \"" + sum + "\"\n"
     ).must()

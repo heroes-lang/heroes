@@ -1,13 +1,13 @@
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-69721a0dbea8780f
+placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-9fa3c2fe4dec8340
 stderr:
 $ heroes add kit/flags -C <work>/app
 exit 0
 stdout:
 added kit/flags
-placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-69721a0dbea8780f, 4 of 5 files: what its `packages` line names and the modules those use
+placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-9fa3c2fe4dec8340, 4 of 5 files: what its `packages` line names and the modules those use
 wrote <work>/app/heroes.toml
 stderr:
 $ heroes add kit/flags -C <work>/app
@@ -30,7 +30,7 @@ index = "file://../../../../../tests/golden/fetch/add-a-package-of-an-entry-writ
 
 [dependencies.kit]
 version = "1.0.0"
-sum = "sha256-51d5b73f1508cff9c6da0b1c060f911b41f6dceb50acedecd3095432f564f687"
+sum = "sha384-2211aac3ca25f8a28a4e9f27539ca2540cad973402daae394b699b758ae79ed597cf277446a5c426aa7dd51987d9d3bd sha3-384-0856a2e4b254a8db7bc4eae25806d852209fe74e27751d99af967f6dcfebbe5537b71e1527f878aa000eb09f9dd73c52"
 packages = ["csv", "flags"]
 heroes.packages:
-kit@1.0.0-69721a0dbea8780f
+kit@1.0.0-9fa3c2fe4dec8340

@@ -268,7 +268,7 @@ function with_slash(folder: str) -> str
 
 test "a package's module is read through its entry, from its placed tree or its folder, and nowhere else"
     dir = "build/selftest-packages/"
-    sum = "sha256-" + "a".repeat(64.to_u64().must())
+    sum = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
 
     # A clean start: a tree an earlier run placed would read as placed here.
     assert !process.remove_tree(dir).is_err() || !process.is_directory(path: dir)

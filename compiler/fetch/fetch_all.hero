@@ -277,7 +277,7 @@ test "every entry is placed at its sum, kept the second time, and an edited one 
 # its catalogue line; the other entries are still placed.
 test "a sum that does not match is told at its line with exit 1, and the entries beside it are placed"
     m = program_made()
-    wrong = "sha256-" + "0".repeat(64.to_u64().must())
+    wrong = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     assert !write_file(path: SCRATCH + "/app/heroes.toml", text: catalogue_of(json: wrong, lib: m.lib, commit: m.commit)).is_err()
     got = outcome(asked(["fetch", "-C", SCRATCH + "/app"]), tools: transport.path_tools())
     assert got[0].code == "sum_mismatch"

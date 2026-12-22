@@ -220,7 +220,7 @@ function index_of(picks: [Pick], identity: str) -> i64
 # dependency's catalogue writing the program's index another way reads the
 # program's index, and one naming another index is refused.
 test "a requirement read from the program's index written another way is the program's"
-    sum = "sha256-" + "a".repeat(64.to_u64().must())
+    sum = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
     text = catalogue.Entry(name: "text", version: "2.0.0", git: "", tag: "", commit: "", path: "", sum: sum)
     json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: sum)
     program = catalogue.parsed(file: "p", text: "index = \"file://../idx\"\n")
@@ -246,7 +246,7 @@ test "a requirement read from the program's index written another way is the pro
 # `heroes add -C app`, which the message named, typed as printed was refused
 # for the package it lacks.
 test "two tags no order reads hand back the add that writes the one meant"
-    sum = "sha256-" + "a".repeat(64.to_u64().must())
+    sum = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
     of = catalogue.Entry(name: "lib", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: sum)
     held = catalogue.Entry(
         name: "yaml",

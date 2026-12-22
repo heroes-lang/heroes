@@ -112,7 +112,7 @@ test "an entry not placed is told what `heroes fetch` does while its source serv
         tag: "",
         commit: "",
         path: "",
-        sum: "sha256-" + "1".repeat(64.to_u64().must())
+        sum: "sha384-" + "1".repeat(96.to_u64().must()) + " sha3-384-" + "1".repeat(96.to_u64().must())
     )
     assert while_served(indexed, index: "file://../../packages", folder: "") == ", while the index `file://../../packages` serves rebel 0.2.1 at the catalogue's `sum`; where it does not, `heroes fetch` says so, and `heroes add rebel` writes the entry at a version it serves"
     assert strings.starts_with(
@@ -126,7 +126,7 @@ test "an entry not placed is told what `heroes fetch` does while its source serv
         tag: "v1",
         commit: "0".repeat(40.to_u64().must()),
         path: "",
-        sum: "sha256-" + "1".repeat(64.to_u64().must())
+        sum: "sha384-" + "1".repeat(96.to_u64().must()) + " sha3-384-" + "1".repeat(96.to_u64().must())
     )
     assert while_served(tagged, index: "", folder: "") == ", while `file://../greet` has the tag `v1` at the commit the entry holds; where it has not, `heroes fetch` says so, and `heroes add file://../greet --tag <a tag it has>` writes the entry anew"
 
@@ -144,7 +144,7 @@ test "a file or a link at a placed tree's key is told as what it is, in fetch's 
         tag: "",
         commit: "",
         path: "",
-        sum: "sha256-" + "0".repeat(64.to_u64().must())
+        sum: "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
     )
     package = reached.Package(
         alias: "json",

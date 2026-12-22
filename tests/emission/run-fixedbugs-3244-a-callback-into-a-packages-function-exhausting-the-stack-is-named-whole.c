@@ -220,7 +220,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 6 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 6 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1slotsslot_slot_open(int64_t hero_a0) { (void)(slot_open)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1slotsslot_slot_close(Slot * hero_a0) { (void)(slot_close)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1slotsslot_slot_value(Slot * hero_a0) { (void)(slot_value)(hero_a0); }
@@ -355,37 +355,37 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero
 #line 356 "main.c"
 }
 
-#line 11 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 11 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 Slot * h_1slotsslot_open(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG Slot *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.open", 12, 12}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t2 = hero_ccd_h_1slotsslot_slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t2, "slot_close", &hero_here); } return t2;
 #line 362 "main.c"
 }
 
-#line 14 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 14 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_value(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.value", 15, 12}; hero_handle_alive_at(t1, "the argument `s` of `slot_value`", &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t2 = hero_ccd_h_1slotsslot_slot_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t2;
 #line 368 "main.c"
 }
 
-#line 17 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 17 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 void h_1slotsslot_close(Slot * *ph0_s) { HERO_NODEBUG Slot *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_s); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.close", 18, 5}; { hero_handle_alive_at(t1, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "slot_close", ((void *)0), &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; (void)hero_ccd_h_1slotsslot_slot_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_s) == t1) (*ph0_s) = hero_handle_dead(); } } return;
 #line 374 "main.c"
 }
 
-#line 20 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 20 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_read_via(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h_1slotsslot_value(t1); return t2;
 #line 380 "main.c"
 }
 
-#line 23 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 23 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_twice(Slot * h0_s) { HERO_NODEBUG Slot *t1, *t3; HERO_NODEBUG int64_t t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h_1slotsslot_value(t1); t3 = h0_s; t4 = h_1slotsslot_value(t3); if (__builtin_add_overflow(t2, t4, &t5)) hero_panic_overflow_at("<slots>/slot.hero", "slot.twice", 24, 12); return t5;
 #line 386 "main.c"
 }
 
-#line 26 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 26 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_go_down(int64_t h0_n) { HERO_NODEBUG int64_t h1_ret0, t1, t2, t4, t5, t6, t7, t8, t9, t10, t11; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 29
@@ -397,7 +397,7 @@ int64_t h_1slotsslot_go_down(int64_t h0_n) { HERO_NODEBUG int64_t h1_ret0, t1, t
     return t11;
 }
 
-#line 31 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 31 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_1slotsslot_pick_at(int64_t h0_at) { hero_thread_guard("1slotsslot.pick_at"); HeroArrayHeader * h1_xs __attribute__((__cleanup__(hero_unwind_array))) = {0}; HERO_NODEBUG HeroArrayHeader *h2_own2 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *t4, *t5, *t8, *t9; HERO_NODEBUG int64_t t1, t2, t3, t6, t7; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)7); t3 = ((__INT64_TYPE__)1); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t8 = h2_own2; h2_own2 = t4; hero_array_decref(t8); t9 = h1_xs; hero_array_incref(t4); h1_xs = t4; hero_array_decref(t9);
     t5 = h1_xs; t6 = h0_at; t7 = ((void)((t5 == ((void *)0) || t6 < 0 || t6 >= t5->len) ? hero_panic_index_at(t5, t6, "<slots>/slot.hero", "slot.pick_at", 33, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t5) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t5 + 1))[t6]);
@@ -423,13 +423,13 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_at))HERO_CB_IN(hero_cbt_h_0cb_1slotsslot_pick_at, h_0rcb_1slotsslot_pick_at))(h0_at);
 }
 
-#line 35 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 35 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_through(int64_t h0_x) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1slotsslot_pick_at; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.through", 36, 12}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t3 = hero_ccd_h_1slotsslot_slot_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_through"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 430 "main.c"
 }
 
-#line 38 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 38 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_go_deep(int64_t h0_n) { hero_thread_guard("1slotsslot.go_deep"); HERO_NODEBUG int64_t h1_ret0, t1, t2, t4, t5, t6, t7, t8, t9, t10, t11; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 41
@@ -457,7 +457,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_1slotsslot_go_deep, h_0rcb_1slotsslot_go_deep))(h0_n);
 }
 
-#line 43 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-31f7f83633f5ce6b/slot.hero"
+#line 43 "tests/golden/run/fixedbugs-3244-a-callback-into-a-packages-function-exhausting-the-stack-is-named-whole.case/heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero"
 int64_t h_1slotsslot_through_down(int64_t h0_x) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1slotsslot_go_deep; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.through_down", 44, 12}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t3 = hero_ccd_h_1slotsslot_slot_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_through"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 464 "main.c"
