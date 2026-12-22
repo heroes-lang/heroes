@@ -36,6 +36,7 @@ use ir/own
 use ir/place_store
 use ir/print as ir_print
 use ir/verify
+use module/release_told
 use modules
 use parse
 use rename_fit
@@ -89,11 +90,10 @@ function search_key(headers_from: [str], library: [str]) -> str
         return ""
     return "\u{1}I" + headers_from.join(":") + "\u{1}L" + library.join(":")
 
-# §4.17's rich form on stderr, and the diagnostics exit — build and
-# run take no diagnostic-shaping flags: check already answers every
-# question about how a diagnostic prints. Absent means silence, carry
-# on. A diagnostic pointing into the library is the COMPILER wrong at
-# exit 2 (panel 028 R5).
+# §4.17's rich form on stderr, and the diagnostics exit; build and run take
+# no diagnostic-shaping flag, check answering how one prints. Absent means
+# silence, carry on. A diagnostic pointing into the library is the COMPILER
+# wrong at exit 2 (panel 028 R5).
 function stage(diagnostics: [diag.Diagnostic], s: source.Source, permissive: bool) -> cli_table.Exit?
     kept = diag.kept(diagnostics, permissive: permissive)
 
@@ -109,7 +109,7 @@ function stage(diagnostics: [diag.Diagnostic], s: source.Source, permissive: boo
 
     rendered: [str] @= []
 
-    for d in kept
+    for d in release_told.noted(kept, s)
         rendered @ rendered.push(diag_render.render(d, s))
 
     io.eprint_raw(text: rendered.join("\n"))

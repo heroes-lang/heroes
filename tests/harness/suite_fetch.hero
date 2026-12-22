@@ -104,6 +104,7 @@
 # that name.
 
 use case_setting
+use emission_template
 use fetch_served
 use floors
 use kept_opens
@@ -371,7 +372,17 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             origin: origin
         )
         _ = fetch_served.stopped(listening.must())
-        judged(@r, label: label, dir: dir, work: work, root: root, got: got, origin: origin)
+        judged(
+            @r,
+            scratch: scratch,
+            compiler: compiler,
+            label: label,
+            dir: dir,
+            work: work,
+            root: root,
+            got: got,
+            origin: origin
+        )
         return
     got = transcript(
         scratch: scratch,
@@ -382,13 +393,24 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
         given: given.must(),
         origin: origin
     )
-    judged(@r, label: label, dir: dir, work: work, root: root, got: got, origin: origin)
+    judged(
+        @r,
+        scratch: scratch,
+        compiler: compiler,
+        label: label,
+        dir: dir,
+        work: work,
+        root: root,
+        got: got,
+        origin: origin
+    )
 
 # The transcript `got` held to the case's `expected`: the server's
 # `origin`, where the case was served, written `<https>` and each key's
 # digits `<key>`, then the case's scratch folder and the root written as
-# `replaced` writes them.
-function judged(@r: report.Report, label: str, dir: str, work: str, root: str, got: str?, origin: str)
+# `replaced` writes them; `expected` with the release of `compiler` written
+# where it holds the slot for one (`emission_template.released`).
+function judged(@r: report.Report, scratch: str, compiler: str, label: str, dir: str, work: str, root: str, got: str?, origin: str)
     if got.is_err()
         report.keep_failure(@r, label: label, detail: "  " + why_text(got))
         return
@@ -397,7 +419,15 @@ function judged(@r: report.Report, label: str, dir: str, work: str, root: str, g
     if origin.len() > 0
         text @ keys_hidden(swapped(text: text, old: origin, new: "<https>"))
     actual = replaced(text: text, work: work, root: root, windows: shell.exe_suffix() == ".exe")
-    expected = read_file(dir + "/expected")
+    expected: str? @= read_file(dir + "/expected")
+
+    if strings.contains(s: expected.default(""), substr: emission_template.VERSION_SLOT)
+        version = emission_template.version_of(scratch: scratch, compiler: compiler)
+
+        if version.is_err()
+            report.keep_failure(@r, label: label, detail: "  " + why_text(version))
+            return
+        expected @ ok(emission_template.released(expected: expected.must(), version: version.must()))
 
     if expected.is_err()
         report.keep_failure(
@@ -658,6 +688,12 @@ function transcript(scratch: str, compiler: str, dir: str, work: str, root: str,
     if shell.is_directory(work + "/app/heroes.packages")
         for placed in shell.list_directories(scratch: scratch, dir: work + "/app/heroes.packages")?
             out @ out.push(last_part(placed) + "\n")
+
+        # The records of the compilers that check a package, beside its tree
+        # (feature 3225, `compiler/module/compilers_beside.hero`).
+        for beside in shell.list_entries(scratch: scratch, dir: work + "/app/heroes.packages")?
+            if strings.has_suffix(s: beside, suffix: ".compilers")
+                out @ out.push(last_part(beside) + "\n")
     else
         out @ out.push("(none)\n")
     return ok(out.join(""))

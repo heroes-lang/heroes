@@ -94,6 +94,13 @@ constant SOURCES_TAIL: str
 constant SOURCES_OPENING: str
     "HeroStr hero_program_sources("
 
+# An expectation of a form that is no emission with the release `version`
+# written where it holds `VERSION_SLOT`: a message that names the release
+# that is running (`compiler/module/release_told.hero`, feature 3225), whose
+# number moves at each release while the message does not.
+function released(expected: str, version: str) -> str
+    return strings.split_text(text: expected, separator: VERSION_SLOT).join(version)
+
 # Where a blessed file holds its sources line, `-1` where it holds none.
 record Form
     sources_at: i64

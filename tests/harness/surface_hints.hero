@@ -303,6 +303,15 @@ function fixture(scratch: str, compiler: str, dir: str) -> Place?
         write_file(path: at + "/list", text: listing_of(version))?
 
     write_file(path: dir + "/idx/json/versions", text: "1.4.2 " + SUM_142 + "\n2.0.0 " + SUM_200 + "\n")?
+
+    # A package this compiler refuses, and the record that a later release
+    # checks it (feature 3225, `compiler/module/release_told.hero`).
+    later = dir + "/idx/later/1.0.0"
+    shell.mkdir_all(later + "/files")?
+    write_file(path: later + "/files/word.hero", text: LATER_TEXT)?
+    write_file(path: later + "/list", text: LATER_SHA + "  word.hero\n")?
+    write_file(path: later + "/compilers", text: "999.0.0 checks\n")?
+    write_file(path: dir + "/idx/later/versions", text: "1.0.0 " + LATER_SUM + "\n")?
     git = dir + "/git/yaml"
     shell.mkdir_all(git)?
     write_file(path: git + "/yaml.hero", text: PARSE_TEXT)?
@@ -359,7 +368,8 @@ function reset(p: Place, one: Row) -> ()?
     at = p.user + "/" + one.folder
     using = one.state == "needs" || one.state == "uses" || one.state == "nocat-uses" || one.state == "edited" || one.state == "placed" || one.state == "beside" || one.state == "badsum" || one.state == "pathown"
     held = one.state == "held" || one.state == "uses" || one.state == "edited" || one.state == "placed" || one.state == "beside"
-    placing = one.state == "edited" || one.state == "placed" || one.state == "beside"
+    later = strings.has_prefix(s: one.state, prefix: "later")
+    placing = one.state == "edited" || one.state == "placed" || one.state == "beside" || later
 
     if using
         write_file(path: at + "/main.hero", text: USING_MAIN)?
@@ -382,6 +392,10 @@ function reset(p: Place, one: Row) -> ()?
     if one.state == "badsum"
         write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + SHAPELESS)?
 
+    if later
+        write_file(path: at + "/main.hero", text: "use <later>/word\n\nfunction main()\n    print(word.word())\n")?
+        write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n\n[dependencies.later]\nversion = \"1.0.0\"\nsum = \"" + LATER_SUM + "\"\n")?
+
     if placing
         placed = typed_in(p, text: "heroes fetch -C " + surface_values.sh_word(one.folder))?
 
@@ -394,6 +408,15 @@ function reset(p: Place, one: Row) -> ()?
     if one.state == "edited"
         for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
             write_file(path: tree + "/csv.hero", text: csv_text("2.0.0") + "\n")?
+
+    # The record beside the tree of a package this compiler refuses taken
+    # away, as an older `heroes` left the tree, or changed.
+    if one.state == "later-bare" || one.state == "later-changed"
+        for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
+            if one.state == "later-bare"
+                shell.remove_tree(tree + ".compilers")?
+            else
+                write_file(path: tree + ".compilers", text: "0.1.0 checks\n")?
 
     # A file inside the placed tree that names a package through the tree's
     # own catalogue, compiled where it stands (defect 3125's row of
@@ -461,6 +484,19 @@ constant SUM_142: str
 
 constant SUM_200: str
     "sha384-15d425bbe439c99f9cab8b88837fbc6ab20434c7fe05bf63edf7a01855ade900e59b023dd90e3103e553195d3a7e31f5 sha3-384-b5aae499e1982d27a7e1d37b2e6416acdbd16e8f4b853cffbcd7a9a948f65d8cc75628b97a68ecc367d93b4714d72e08"
+
+# The one module of the package `later`, which no release checks; the SHA-384
+# and SHA3-384 of it, and the version's `sum`, the two of its listing, computed
+# with Python's `hashlib` on 2026-12-22 and held by the `later` rows, whose
+# fetch checks them.
+constant LATER_TEXT: str
+    "function word() -> str\n    return 1\n"
+
+constant LATER_SHA: str
+    "055251fd74206b1ae4f5268524f4c9eac5df80c200047f66288784c43b424715611edd513594ce4531fdcb067f49887c fb837554c50c893c960ed20edaa9ef469af76fde5de5a8849b9a7df7c8b7108f2962d62b2f097175b1476c05adb782d0"
+
+constant LATER_SUM: str
+    "sha384-e8ce275c94d07d890206649a2f6ba3a13cdf6f176fdd9996ca633ba9c643c8fb1a0bee155924b0473bf0cd3d10143135 sha3-384-6f15d5d1b80085ab029fa262385bc283393d8f2694cd4458e6c363edce9aef4ff52d5c668a3898ec588ae7be6e44c276"
 
 # The entry `json` at 2.0.0, as `heroes add json` writes it.
 constant HELD: str
@@ -704,6 +740,17 @@ function corpus() -> [Row]
         corpus_row(state: "index", folder: "app", line: "heroes build app", ends: 2).fill(
             hole: "<file.hero>",
             value: "app/main.hero"
+        )
+
+        # Feature 3225: a refusal inside a placed package, whose note names the
+        # release the package needs and the commands that ask for the record or for
+        # another version: the record as placed, missing, and changed.
+        corpus_row(state: "later", folder: "app", line: "heroes check app/main.hero", ends: 1)
+        corpus_row(state: "later", folder: "my app", line: "heroes build 'my app/main.hero'", ends: 1)
+        corpus_row(state: "later-bare", folder: "app", line: "heroes check app/main.hero", ends: 1)
+        corpus_row(state: "later-bare", folder: "it's", line: "heroes run \"it's/main.hero\"", ends: 1)
+        corpus_row(state: "later-changed", folder: "app", line: "heroes check app/main.hero", ends: 1).by_hand(
+            "rm app/heroes.packages/*.compilers"
         )
 
         # Defects 3096 and 3100: `new`, its next lines and its refusals.

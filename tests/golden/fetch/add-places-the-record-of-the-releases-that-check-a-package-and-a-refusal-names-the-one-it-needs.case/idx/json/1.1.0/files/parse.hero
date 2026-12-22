@@ -1,0 +1,4 @@
+# A word of the package's, its answer of a type this release refuses, standing
+# for a form a later release reads.
+function word() -> str
+    return 1

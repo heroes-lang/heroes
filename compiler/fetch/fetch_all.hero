@@ -164,7 +164,7 @@ function refused_any(out: [told.Said]) -> bool
 # (`module/path_entries.hero`, defect 2446), "" where nothing; a catalogue
 # that does not read is the build's to tell.
 function refused_of(e: catalogue.Entry, folder: str) -> str
-    own = placing.own_catalogue(e, folder: folder)
+    own = placing.own_catalogue(e, folder: folder, release: "", program: "")
 
     if own.is_err()
         return ""

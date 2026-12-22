@@ -252,8 +252,8 @@ record Ledger
     reach: reach.Reach
     reach_read: bool
 
-# A tree a run moved into place, or the log's head it kept (`index_log`):
-# its sum ("" for a head), and where what it replaced was set aside, or "".
+# A tree a run moved into place, or a file it wrote beside the trees, its sum
+# "" (`index_log`, `compilers_placed`); and where what it replaced went, or "".
 record Landed
     at: str
     sum: str

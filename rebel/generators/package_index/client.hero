@@ -271,7 +271,9 @@ function placed(app: str, name: str, version: str) -> str?
     found: [str] @= []
 
     for e in fs.read_dir(app + "/" + PLACED)?
-        if strings.has_prefix(s: e.name, prefix: name + "@" + version + "-")
+        # A folder's name alone: the record of the compilers that check the
+        # version stands beside it, `<folder>.compilers` (feature 3225).
+        if e.kind == .directory && strings.has_prefix(s: e.name, prefix: name + "@" + version + "-")
             found @ found.push(e.name)
 
     if found.len() != 1

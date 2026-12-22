@@ -54,8 +54,9 @@ record Pick
 
 # The build list for the program whose folder is `program`, its catalogue
 # `c`, once `wanted` is added to it; each tree fetched is written into the
-# run's `ledger`, so a refusal can take it back.
-function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, root: address.Root, c: catalogue.Catalogue, wanted: catalogue.Entry) -> [Pick]?
+# run's `ledger`, so a refusal can take it back, and names the release a
+# package needs beside `release`, this compiler's.
+function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, root: address.Root, c: catalogue.Catalogue, wanted: catalogue.Entry, release: str) -> [Pick]?
     picks: [Pick] @= []
     wanted_id = catalogue.source_of(wanted, index: c.index, folder: program)
     placed_wanted: bool @= false
@@ -88,7 +89,7 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
         pending @ pending.slice(from: 0, to: pending.len() - 1)
         e = picks[at].entry
         tree = placing.placed_tree(@ledger, tools, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: e.name))?
-        own = placing.own_catalogue(e, folder: tree.folder)?
+        own = placing.own_catalogue(e, folder: tree.folder, release: release, program: program)?
 
         for r in own.entries
             id = required_id(r: r, own: own, of: e, program: program, c: c)?

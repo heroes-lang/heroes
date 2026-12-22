@@ -1,0 +1,293 @@
+# The record of the compilers that check a version, placed beside its tree
+# (feature 3225; panel 270's R5): the lines an index keeps for the version
+# (`fetch/checked_by.hero`), written by `heroes add` and `heroes fetch` as
+# `heroes.packages/<key>.compilers` (`module/compilers_beside.hero`, its shape
+# and what holds it together), so that a build, which opens no network, can
+# name the release a package needs where it refuses a file of it
+# (`module/release_told.hero`).
+#
+# **Asked for a tree placed and for a tree kept**, so a tree an older
+# `heroes` placed with no record beside it is given one by the next `heroes
+# fetch`. The index is asked where no record stands, and where the one that
+# stands names no release that checks the version, since a record grows; one
+# that names such a release is kept, and nothing is asked, so a program whose
+# every tree and record stands is fetched with no network, as before.
+#
+# **Never a refusal.** A record decides no byte of a package and no
+# program's verdict, so nothing about it stops a verb: an index that keeps
+# none is nothing to say; one that does not answer, or whose record is in
+# another shape, is a note on stderr and the verb goes on, its exit
+# unchanged. After an index that did not answer, no other record is asked in
+# that run, so a machine with no network waits once and not once a package.
+#
+# **A record changed since it was placed is never written over**, as a tree is
+# not (panel 246's R2), and is said with its way on; no build reads it.
+#
+# **It goes with its tree** (`gone_with`): a tree taken away by the sweeps
+# (`fetch/leftover.hero`, `fetch/unnamed.hero`) takes its record with it into
+# the run's folder, and one left with no tree is swept by itself (`dead`). A
+# refused run takes back what it wrote through its ledger, as it does a tree
+# (`staging.undone`).
+
+use cli/files
+use cli/given_path
+use cli/io
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/checked_by
+use fetch/index_source
+use fetch/made_repo
+use fetch/staging
+use fetch/transport
+use fetch/verdicts
+use module/catalogue
+use module/compilers_beside
+use module/program_verbs
+use module/reading
+
+# The record of the index entry `e`, whose tree stands at `at`, placed or
+# kept as above, what it could not do said on stderr.
+#
+# - `ledger`: the run, which takes back what this writes where it is refused.
+# - `e`: an entry of the program's catalogue, with a `version`.
+# - `at`: its tree, `heroes.packages/<key>`.
+# - `root`: where the program stands.
+# - `index`: the catalogue's `index` line.
+function settled(@ledger: staging.Ledger, e: catalogue.Entry, at: str, root: address.Root, index: str)
+    said = settling(@ledger, e: e, at: at, root: root, index: index)
+
+    if said.len() > 0
+        io.eprint(text: "note: " + said)
+
+# `settled`, its words returned: "" where there is nothing to say.
+function settling(@ledger: staging.Ledger, e: catalogue.Entry, at: str, root: address.Root, index: str) -> str
+    before: str @= ""
+
+    match compilers_beside.read(at)
+        .none => _ = 0
+        .changed =>
+            if already(folder: ledger.folder, what: given_path.last_part(at))
+                return ""
+            return "`" + compilers_beside.path_of(at) + "`, the record of the releases that check `" + e.name + "` " + e.version + ", is not as it was placed, so no build reads it and nothing here writes over it: remove it, and " + program_verbs.fetch(folder: ledger.program) + " places it again"
+        .held h =>
+            if any_checks(h.lines)
+                return ""
+            before @ compilers_beside.path_of(at)
+
+    if files.entry(ledger.folder + "/" + UNANSWERED) != .absent || already(folder: ledger.folder, what: given_path.last_part(at))
+        return ""
+    served = asked(@ledger, e: e, root: root, index: index)
+
+    match served
+        .err failed =>
+            # An index whose record is in another shape answered: the next
+            # package's record may read. Any other failure is the index not
+            # being reached, which the next would meet too.
+            if failed.code != "index_refused"
+                marked(folder: ledger.folder, name: UNANSWERED)
+            return "the record of the releases that check `" + e.name + "` " + e.version + " is not placed beside its tree: " + failed.msg + "; the package itself is as its `sum` names it, and " + program_verbs.fetch(folder: ledger.program) + " asks for the record again"
+        .ok r =>
+            if !r.served
+                return ""
+            return written(@ledger, at: at, before: before, served: r.text)
+
+# The name in a run's folder that says an index did not answer it.
+constant UNANSWERED: str
+    "records-unanswered"
+
+# Whether the run whose folder is `folder` has already asked for the record of
+# the tree `what`, a key, which it then has: `heroes add` asks for each tree
+# once as it places the package and again as it walks the build list. It is
+# kept in the run's folder, which goes with the run, as what a run staged is.
+function already(folder: str, what: str) -> bool
+    if files.entry(folder + "/record-asked-" + what) != .absent
+        return true
+    marked(folder: folder, name: "record-asked-" + what)
+    return false
+
+# The empty file `name` made in the run's folder. One that cannot be made
+# costs a question asked twice and nothing else.
+function marked(folder: str, name: str)
+    _ = write_file(path: folder + "/" + name, text: "").is_err()
+
+function any_checks(lines: [verdicts.Verdict]) -> bool
+    for v in lines
+        if v.checks
+            return true
+
+    return false
+
+function asked(@ledger: staging.Ledger, e: catalogue.Entry, root: address.Root, index: str) -> checked_by.Record?
+    where = address.judged(index_source.written_index(index), root: root)?
+    route = transport.reach_of(@ledger, index: where)?
+    return checked_by.record_of(index: where, name: e.name, version: e.version, scratch: ledger.folder, route: route)
+
+# The lines `served` written beside the tree at `at` and into the ledger:
+# into the run's folder first and then renamed, so no reader meets half a
+# record. `before` is the record that stands there, set aside for a refused
+# run to put back, or "". What stopped it, "" where nothing did.
+function written(@ledger: staging.Ledger, at: str, before: str, served: str) -> str
+    to = compilers_beside.path_of(at)
+    serial = ledger.landed.len().to_str()
+    staged = ledger.folder + "/record-" + serial
+    wrote: ()? @= write_file(
+        path: staged,
+        text: compilers_beside.text_of(served: served, key: given_path.last_part(at))
+    )
+    aside: str @= ""
+
+    if !wrote.is_err() && before.len() > 0
+        aside @ ledger.folder + "/record-before-" + serial
+        wrote @ process.rename_over(from: before, to: aside)
+
+    if !wrote.is_err()
+        wrote @ process.rename_over(from: staged, to: to)
+
+        if wrote.is_err() && aside.len() > 0
+            _ = process.rename_over(from: aside, to: before).is_err()
+
+    match wrote
+        .err e => return "`" + to + "`, the record of the releases that check the package placed beside it, could not be written: " + e.msg
+        .ok _ =>
+            ledger.landed @ ledger.landed.push(staging.Landed(at: to, sum: "", aside: aside))
+            return ""
+
+## A record whose tree goes
+
+# The record of the tree that stood at `at`, moved to `into` where a verb
+# wrote it and it has not changed since, so that it goes with the run's
+# folder as the tree does; any other name stays.
+function gone_with(at: str, into: str)
+    match compilers_beside.read(at)
+        .held _          => _ = process.rename_over(from: compilers_beside.path_of(at), to: into).is_err()
+        .none | .changed => _ = 0
+
+# What a run says of `name`, a name directly in the placement folder `home`
+# that ends as a record's does and has a key before it, where no tree stands
+# at that key: moved to `into` where a verb wrote it, and kept, with why,
+# where it is not as a verb wrote it. "" where a tree stands there, whose
+# record it is.
+function dead(home: str, name: str, into: str) -> str
+    tree = home + "/" + name.slice(from: 0, to: name.len() - compilers_beside.SUFFIX.len())
+    path = home + "/" + name
+
+    if files.entry(tree) != .absent
+        return ""
+    kept = "kept " + path + ", the record of a package whose tree is not there: "
+
+    match compilers_beside.read(tree)
+        .none => return ""
+        .changed => return kept + "it is not as a verb wrote it, so it may be yours; move it out of `" + staging.PLACED + "/` to keep it, or remove it"
+        .held _ =>
+            moved = process.rename_over(from: path, to: into)
+
+            if moved.is_err()
+                return kept + "it cannot be moved away: " + staging.why(moved)
+            return "removed " + path + ", the record of a package whose tree is not there"
+
+## Tests
+
+# The scratch these cases share: a repository standing for the program's
+# own, `app/` its folder, and `idx/` a static index beside it.
+constant SCRATCH: str
+    "build/selftest-fetch-compilers-placed"
+
+# The entry of `name` at 1.0.0; its sum is none a record is held to.
+function entry(name: str) -> catalogue.Entry
+    return catalogue.Entry(name: name, version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: "")
+
+# The program's folder made with a tree standing for each of `names`, and
+# where the program stands.
+function program_made(names: [str]) -> address.Root
+    _ = process.remove_tree(SCRATCH).is_err()
+    made_repo.made(SCRATCH).must()
+
+    for name in names
+        process.mkdir_all(tree_of(name)).must()
+        process.mkdir_all(SCRATCH + "/idx/" + name + "/1.0.0").must()
+
+    return transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
+
+function tree_of(name: str) -> str
+    return SCRATCH + "/app/heroes.packages/" + name + "@1.0.0-0123456789abcdef"
+
+# The record the index keeps of `name`, written as `text`.
+function index_keeps(name: str, text: str)
+    write_file(path: SCRATCH + "/idx/" + name + "/1.0.0/compilers", text: text).must()
+
+# The bytes that stand beside the tree of `name`, "" for none.
+function beside(name: str) -> str
+    return reading.text_of(compilers_beside.path_of(tree_of(name))).default("")
+
+# The record of `name` as a verb places the lines `served`.
+function placed_as(name: str, served: str) -> str
+    return compilers_beside.text_of(served: served, key: name + "@1.0.0-0123456789abcdef")
+
+# What one run says as it settles the record of each of `names`, read from
+# `index`; the run ended, or taken back where `refused`.
+function run_over(names: [str], root: address.Root, index: str, refused: bool) -> [str]
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+    out: [str] @= []
+
+    for name in names
+        out @ out.push(settling(@ledger, e: entry(name), at: tree_of(name), root: root, index: index))
+
+    if refused
+        assert staging.undone(@ledger) == ""
+    else
+        staging.ended(@ledger)
+    return out
+
+test "an index's record is placed beside its tree, kept while it names a release that checks the version, asked again while it names none, and taken back by a refused run"
+    root = program_made(["json"])
+    idx = "file://../idx"
+
+    # The index keeps none: nothing is placed, and nothing is said.
+    assert run_over(["json"], root: root, index: idx, refused: false) == [""]
+    assert beside("json") == ""
+    index_keeps(name: "json", text: "0.7.0 refuses\n")
+    assert run_over(["json"], root: root, index: idx, refused: false) == [""]
+    assert beside("json") == placed_as(name: "json", served: "0.7.0 refuses\n")
+
+    # The record grew: a refused run puts the one before back, and a run that
+    # ends keeps the one it read.
+    index_keeps(name: "json", text: "0.7.0 refuses\n0.8.0 checks\n")
+    assert run_over(["json"], root: root, index: idx, refused: true) == [""]
+    assert beside("json") == placed_as(name: "json", served: "0.7.0 refuses\n")
+    assert run_over(["json"], root: root, index: idx, refused: false) == [""]
+    assert beside("json") == placed_as(name: "json", served: "0.7.0 refuses\n0.8.0 checks\n")
+
+    # It names a release that checks the version, so nothing more is asked: a
+    # record the index would now be told for is not read.
+    index_keeps(name: "json", text: "no record")
+    assert run_over(["json"], root: root, index: idx, refused: false) == [""]
+    assert beside("json") == placed_as(name: "json", served: "0.7.0 refuses\n0.8.0 checks\n")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a record that cannot be placed is said and refuses nothing: one in another shape and the next one read, an index that does not answer asked once, and one changed on disk never written over"
+    root = program_made(["json", "yaml"])
+    idx = "file://../idx"
+    index_keeps(name: "json", text: "0.8.0 maybe\n")
+    index_keeps(name: "yaml", text: "0.8.0 checks\n")
+    said = run_over(["json", "yaml", "json"], root: root, index: idx, refused: false)
+    assert said == ["the record of the releases that check `json` 1.0.0 is not placed beside its tree: line 1 of the index's `json/1.0.0/compilers` is not `<release> checks` or `<release> refuses`: `0.8.0 maybe`; the package itself is as its `sum` names it, and `heroes fetch -C " + SCRATCH + "/app` asks for the record again", "", ""]
+    assert beside("json") == "" && beside("yaml") == placed_as(name: "yaml", served: "0.8.0 checks\n")
+
+    # An index outside the program's repository is none this run can ask, for
+    # the first package or the next.
+    _ = process.remove_file(compilers_beside.path_of(tree_of("yaml"))).is_err()
+    away = run_over(["json", "yaml"], root: root, index: "file://../../../../idx", refused: false)
+    assert strings.starts_with(
+        text: away[0],
+        prefix: "the record of the releases that check `json` 1.0.0 is not placed beside its tree: "
+    )
+    assert away[1] == ""
+
+    # Changed since it was placed: said once a run, and left as it is.
+    edited = placed_as(name: "json", served: "0.8.0 checks\n") + "0.9.0 checks\n"
+    write_file(path: compilers_beside.path_of(tree_of("json")), text: edited).must()
+    index_keeps(name: "json", text: "0.8.0 checks\n")
+    assert run_over(["json", "json"], root: root, index: idx, refused: false) == ["`" + compilers_beside.path_of(tree_of("json")) + "`, the record of the releases that check `json` 1.0.0, is not as it was placed, so no build reads it and nothing here writes over it: remove it, and `heroes fetch -C " + SCRATCH + "/app` places it again", ""]
+    assert beside("json") == edited
+    assert !process.remove_tree(SCRATCH).is_err()

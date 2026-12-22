@@ -1,0 +1,138 @@
+# The record of the compilers that check a placed package, kept beside its
+# tree (feature 3225; panel 270's R5): `heroes.packages/<key>.compilers`, the
+# lines the index served for that version when its tree was placed
+# (`fetch/verdicts.hero`'s shape), then one line, `sha256-` and 64
+# hexadecimal digits. `heroes add` and `heroes fetch` write it
+# (`fetch/compilers_placed.hero`); a build that refuses a file of the package
+# reads it, to name the release the package needs beside the one that is
+# running (`module/release_told.hero`), and a build that refuses nothing
+# opens no record at all.
+#
+# **Beside the tree and never in it**: a tree is held to its entry's `sum`
+# file by file (`module/fingerprint.hero`), which the publisher took before
+# any release was asked, and the record grows as releases are asked.
+#
+# **What the last line is for.** At the index nothing but TLS vouches for a
+# record, which stands outside the version's `sum` and outside the signed
+# log, and on disk nothing would tell the lines a verb wrote from lines
+# edited, cut short or copied from beside another version since. The digest is
+# the SHA-256 of `compilers`, the key and the lines, each ended, so it is
+# this record's and this key's alone, the key naming the package, its
+# version, its index and its sum (`module/placed.key`). It is no signature:
+# whoever can write the file can write the line, and whoever can write there
+# can write the program too. A record that does not hold together is `.changed`:
+# it is never read for a release and never refuses a program, since a record
+# decides nothing but the words of a refusal already made.
+
+use cli/files
+use cli/given_path
+use cli/process
+use cli/sha256
+use fetch/verdicts
+use module/reading
+
+# How a record's name ends, after the key of the tree it stands beside.
+constant SUFFIX: str
+    ".compilers"
+
+# What stands beside a tree: no record; one that is not as a verb wrote it,
+# or that cannot be read; or its lines.
+variant Beside
+    none
+    changed
+    held
+        lines: [verdicts.Verdict]
+
+# Where the record of the tree at `tree` stands, `heroes.packages/<key>` with
+# no `/` after it.
+function path_of(tree: str) -> str
+    return tree + SUFFIX
+
+# The record as a verb writes it beside the tree of key `key`: `served`, the
+# index's own lines, and the line that holds them to the key.
+function text_of(served: str, key: str) -> str
+    return served + digest_line(served: served, key: key)
+
+function digest_line(served: str, key: str) -> str
+    return "sha256-" + sha256.of("compilers\n" + key + "\n" + served) + "\n"
+
+# What stands beside the tree at `tree`, asked of the disk. A name that
+# stands and does not read, a folder, a link to nothing, a file of mode 000,
+# bytes that are not text, is `.changed`, as no verb left it so.
+function read(tree: str) -> Beside
+    path = path_of(tree)
+
+    if files.entry(path) == .absent
+        return .none
+    text = reading.text_of(path)
+
+    if text.is_err()
+        return .changed
+    return parsed(text: text.must(), key: given_path.last_part(tree))
+
+# `text` read as the record beside the tree of key `key`.
+function parsed(text: str, key: str) -> Beside
+    # The digest line's length: `sha256-`, 64 digits and the line's end.
+    cut = text.len() - 72
+
+    if cut < 0 || cut > 0 && text[cut - 1] != '\n'
+        return .changed
+    served = text.slice(from: 0, to: cut)
+
+    if text.slice(from: cut, to: text.len()) != digest_line(served: served, key: key)
+        return .changed
+
+    match verdicts.read(text: served, what: "the record")
+        .ok lines => return .held(lines: lines)
+        .err _    => return .changed
+
+## Tests
+
+# What `parsed` makes of `text` beside the tree of key `key`: each line's
+# release and verdict, or the case's name.
+function told(text: str, key: str) -> str
+    match parsed(text: text, key: key)
+        .none    => return "none"
+        .changed => return "changed"
+        .held h =>
+            out: [str] @= []
+
+            for v in h.lines
+                out @ out.push(v.release + " " + v.checks.to_str())
+
+            return "held " + out.join(", ")
+
+test "a placed record reads as it was written, and one edited, cut, or copied from beside another version does not"
+    key = "json@1.4.2-0123456789abcdef"
+    served = "0.6.0 refuses\n0.7.0 checks\n"
+    whole = text_of(served: served, key: key)
+    assert told(text: whole, key: key) == "held 0.6.0 false, 0.7.0 true"
+    assert told(text: text_of(served: "", key: key), key: key) == "held "
+    assert told(text: whole, key: "json@1.4.3-0123456789abcdef") == "changed"
+
+    for bad in ["", "\n", served, whole.slice(from: 0, to: whole.len() - 1), whole + "\n", "0.5.0 checks\n" + whole, whole.slice(from: 14, to: whole.len()), "x" + whole, "0.6.0 checks\n" + whole.slice(from: 14, to: whole.len())]
+        assert told(text: bad, key: key) == "changed"
+
+    # Held together by its digest and no record: no verb writes one.
+    assert told(text: text_of(served: "0.7.0 maybe\n", key: key), key: key) == "changed"
+
+    # A character the digest line's length would cut in two is no record.
+    assert told(text: "é".repeat(40.to_u64().must()), key: key) == "changed"
+
+test "what stands beside a tree: nothing, a record, and a name that is no record a verb left, each read as what it is"
+    home = "build/selftest-module-compilers-beside/"
+    _ = process.remove_tree(home).is_err()
+    process.mkdir_all(home + "heroes.packages").must()
+    key = "json@1.4.2-0123456789abcdef"
+    tree = home + "heroes.packages/" + key
+    assert read(tree) == .none
+    write_file(path: path_of(tree), text: text_of(served: "0.7.0 checks\n", key: key)).must()
+
+    match read(tree)
+        .held h          => assert h.lines.len() == 1 && h.lines[0].release == "0.7.0" && h.lines[0].checks
+        .none | .changed => assert false
+
+    _ = process.remove_file(path_of(tree)).is_err()
+    process.mkdir_all(path_of(tree)).must()
+    assert read(tree) == .changed
+    assert !process.remove_tree(home).is_err()

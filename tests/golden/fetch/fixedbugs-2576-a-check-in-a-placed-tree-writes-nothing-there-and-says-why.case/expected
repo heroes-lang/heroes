@@ -14,6 +14,7 @@ error[package_unread]: `<strings>` cannot be read: the package `strings` is not 
     |
   3 | use <strings>/cut
     |     ^^^^^^^^^^^^^
+  note: this is heroes {\version}, and no record of the releases that check `json` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C <work>/app` places that record where the index keeps one, and `heroes add json -C <work>/app` asks for the newest version the index says heroes {\version} checks
 $ cd <work>/app/heroes.packages/json@1.0.0-3e26b263d58cce65 && heroes check parse.hero
 exit 1
 stdout:
