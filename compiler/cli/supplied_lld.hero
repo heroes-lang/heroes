@@ -27,7 +27,10 @@
 #
 # **Two definitions, each with its file, are the one reading**: a definition
 # whose file is not read, three of them, or more files than definitions leave
-# the duplicate not one way, and its judge claims no shape of it.
+# the duplicate not one way, and its judge claims no shape of it. lld-link's
+# words keep the older rule, no more than two of either: it names a DLL's
+# definition by the DLL, no file this reader takes, and no Windows machine
+# was asked what the program is then told (2026-12-22).
 
 use bytes
 use cli/macho_minos
@@ -85,7 +88,7 @@ function after(lines: [str], at: i64, name: str, known: [object_sources.Known]) 
         name: name,
         files: files,
         next: k,
-        one_way: defined == 2 && files.len() == 2
+        one_way: files.len() == 2 && defined == 2 || defined <= 2 && files.len() <= 2 && strings.holds(text: lines[at], needle: "lld-link: ")
     )
 
 # Whether the first `>>>` line from `lines[from]` on is an object's place,
@@ -239,6 +242,7 @@ test "each definition lld names is its library file and object, as its trace nam
 # An object's name holding a line end, captured the same day: read raw, one
 # definition has no file and no shape is claimed of the two; held, it is
 # read whole. The other names hold what lld writes after an object's.
+# lld-link's words of a DLL are made from its form above, not captured.
 test "an object's name lld writes raw before its library file is read whole, and one not read claims no shape (defect 3380)"
     none: [object_sources.Known] = []
     dir = "build/selftest-lld-3380"
@@ -256,6 +260,9 @@ test "an object's name lld writes raw before its library file is read whole, and
         assert supplied_members.restored_files(read.files, h: h) == [archive + "(" + name + ")", "S/libc.a(c.o)"]
         assert told == said == (name == "x.o")
 
+    dll = "lld-link: error: duplicate symbol: pick\n>>> defined at a.lib(pick_a.obj)\n>>> defined at b.dll\n"
+    windows = after(lines: ffi_lookup.lines(text: dll), at: 0, name: "pick", known: none)
+    assert windows.one_way && windows.files == ["a.lib(pick_a.obj)"]
     raw = "ld.lld: error: duplicate symbol: pick\n>>> defined at c.c\n>>>            p\na.o:(pick) in archive S/libn.a\n>>> defined at c.c\n>>>            c.o:(.text+0x0) in archive S/libc.a\n"
     assert !after(lines: ffi_lookup.lines(text: raw), at: 0, name: "pick", known: none).one_way
     assert !process.remove_tree(dir).is_err()
