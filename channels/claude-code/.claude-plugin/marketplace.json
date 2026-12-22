@@ -1,0 +1,21 @@
+{
+  "name": "heroes-lang",
+  "description": "Heroes, the language, for Claude Code",
+  "owner": {
+    "name": "Heroes",
+    "url": "https://heroes-lang.org/"
+  },
+  "plugins": [
+    {
+      "name": "heroes",
+      "displayName": "Heroes",
+      "description": "Write Heroes: the language's rules and its whole specification as a skill, and the compiler's answer after every file written",
+      "version": "@HEROES_VERSION@",
+      "source": {
+        "source": "archive",
+        "url": "https://github.com/heroes-lang/heroes/releases/download/v@HEROES_VERSION@/heroes-@HEROES_VERSION@-claude-code.zip",
+        "sha256": "@HEROES_PLUGIN_SHA256@"
+      }
+    }
+  ]
+}
