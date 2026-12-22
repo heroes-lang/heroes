@@ -59,7 +59,10 @@ author's to take:
    path, and the address answers 404, since a list written sooner would name an
    archive nobody can download. A release's own address will not do: Claude Code
    reads an address on `github.com` as a repository to clone (tried 2026-12-22,
-   a 403 from git).
+   a 403 from git). Once the site serves it, `claude plugin marketplace add`
+   with that address and `claude plugin install heroes@heroes-lang` are the
+   check, since the plugin's download over `https://` is what no trial before a
+   release can reach.
 4. Nix needs nothing, and Docker nothing for who builds the image: the tag is
    enough. Whether an image is published is decided at a release.
 
@@ -79,5 +82,7 @@ nix run path:. -- run hello.hero
 claude --plugin-dir channels/claude-code/heroes
 ```
 
-A formula is tried from a tap with no remote, `brew tap-new`, its `url` a
-`file://` archive: Homebrew installs a formula from a tap alone.
+A formula is tried from a tap with no remote, `brew tap-new --no-git`, its
+`url` a `file://` archive: Homebrew installs a formula from a tap alone, and
+`brew install` by the full name, `<user>/<tap>/heroes`, trusts that formula by
+itself, where Homebrew 7 loads nothing else from a tap nobody has trusted.
