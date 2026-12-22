@@ -17,6 +17,7 @@
 # such byte pays nothing.
 
 use cli/link_flags
+use cli/object_sources
 use cli/supplied_alias
 use cli/supplied_members
 use cli/supplied_probe
@@ -94,6 +95,12 @@ function aliased(t: toolchain.Toolchain, line: [str], named: [str]) -> supplied_
         return supplied_alias.none()
     return supplied_alias.made(build: t.build, line: line, named: named).default(supplied_alias.none())
 
+# The duplicates a probe's words `said` name, read with the members of
+# `archives` and the sources each was compiled from known (defect 3377,
+# `cli/object_sources.hero`), each member as `h` writes it in those words.
+function dups_of(said: str, archives: [str], arch: str, h: supplied_members.Held) -> [supplied_read.Duplicate]
+    return supplied_read.duplicates(said, known: object_sources.known(archives, arch: arch, h: h))
+
 # What a probe said, each member name the readers would cut written as a
 # token (`supplied_members.held`).
 function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: bool, @h: supplied_members.Held) -> supplied_probe.Probe
@@ -127,6 +134,12 @@ function restored_dups(dups: [supplied_read.Duplicate], h: supplied_members.Held
     out: [supplied_read.Duplicate] @= []
 
     for d in dups
-        out @ out.push(supplied_read.Duplicate(name: d.name, files: supplied_members.restored_files(d.files, h: h)))
+        out @ out.push(
+            supplied_read.Duplicate(
+                name: d.name,
+                files: supplied_members.restored_files(d.files, h: h),
+                one_way: d.one_way
+            )
+        )
 
     return out

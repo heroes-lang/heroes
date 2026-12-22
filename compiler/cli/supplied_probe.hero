@@ -138,7 +138,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
             named: named
         )
     else
-        out.refused @ supplied_read.duplicates(second.said)
+        out.refused @ supplied_answer.dups_of(said: second.said, archives: archives, arch: arch, h: h)
 
     if !seen
         supplied_alias.done(a)
@@ -162,7 +162,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     out.files @ with_new(list: out.files, more: files_of(heard: whole, line: line, named: named, msvc: msvc))
 
     if !whole.linked
-        out.dups @ supplied_read.duplicates(whole.said)
+        out.dups @ supplied_answer.dups_of(said: whole.said, archives: archives, arch: arch, h: h)
     supplied_alias.done(a)
     return supplied_answer.named_back(out, h: h, a: a)
 
