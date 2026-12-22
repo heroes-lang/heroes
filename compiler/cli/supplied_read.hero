@@ -365,7 +365,7 @@ test "each linker's duplicate names both files (panel 239)"
         "ld.lld: error: duplicate symbol: pick\n>>> defined at pick_a.c\n>>>            pick_a.o:(pick) in archive /w/lib/liba.a\n>>> defined at b2.c\n>>>            b2.o:(.text+0x0) in archive /w/lib/libb2.a\n",
         known: none
     )
-    assert lld[0].files == ["/w/lib/liba.a", "/w/lib/libb2.a"]
+    assert lld[0].files == ["/w/lib/liba.a(pick_a.o)", "/w/lib/libb2.a(b2.o)"]
     apple = duplicates(
         "duplicate symbol '_pick' in:\n    /w/libab.a[2](ab.o)\n    /w/libbs.a[2](pick_b.o)\nld: 1 duplicate symbols\n",
         known: none
@@ -441,9 +441,9 @@ test "a source's name the linker writes raw leaves its duplicate both files (def
                 assert lld.len() == 1 && lld[0].name == "pick" && lld[0].one_way
 
                 if a_first
-                    assert gnu[0].files == [a, w] && lld[0].files == [dir + "/liba.a", dir + "/libw.a"]
+                    assert gnu[0].files == [a, w] && lld[0].files == [a, w]
                 else
-                    assert gnu[0].files == [w, a] && lld[0].files == [dir + "/libw.a", dir + "/liba.a"]
+                    assert gnu[0].files == [w, a] && lld[0].files == [w, a]
 
 # The defect's own text, the brief's S8, as GNU ld 2.44 wrote it (`raw.py`'s
 # R12, `-lw -la`): `p: q` on a line of its own was read as a message of the
@@ -472,7 +472,7 @@ test "a duplicate whose words read two ways is kept not one way, unless its name
         object_sources.Known(file: "T1/libw.a(pick_w.o)", sources: ["pick_w.c"])
     ]
     read = duplicates(lld, known: t1)
-    assert read.len() == 1 && read[0].one_way && read[0].files == ["T1/liba.a", "T1/libw.a"]
+    assert read.len() == 1 && read[0].one_way && read[0].files == ["T1/liba.a(x.o)", "T1/libw.a(pick_w.o)"]
     gnu = "/usr/bin/ld.bfd: m.o: reference to pick\n/usr/bin/ld.bfd: T3/libw.a(pick_w.o): definition of pick\n/usr/bin/ld.bfd: T3/liba.a(x.o): in function `pick':\nq.c:1: multiple definition of `zz'; r.c:(.text+0x0): multiple definition of `pick'; T3/libw.a(pick_w.o):pick_w.c:(.text+0x0): first defined here\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
     w = object_sources.Known(file: "T3/libw.a(pick_w.o)", sources: ["pick_w.c"])
     unread = duplicates(gnu, known: [w, object_sources.Known(file: "T3/liba.a(x.o)", sources: [])])

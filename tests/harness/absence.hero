@@ -2360,6 +2360,70 @@ test "a library of objects built with debugging information is refused in the pl
 
     assert !shell.remove_tree(scratch).is_err()
 
+# DEFECT 3380: lld writes a duplicate's definition as `x.o:(pick) in archive
+# S/liba.a` and its own trace writes `S/liba.a(x.o)`. The library file alone
+# was read from the first, so one definition had two names and two were told
+# in three notes or four, where GNU ld's words give two; an object named with
+# ` in archive ` gave the note `f.o:(pick) in archive S/liba.a`, and one named
+# with a line end lost its file and turned the headline (LLD 22.1.8 in the
+# Linux arm64 image, 2026-12-22). Each build is refused as the plain one is
+# and as the machine's own linker's words have it, one note a definition, its
+# object's own name in it. lld is asked for by a `clang` first on the PATH,
+# which adds `-fuse-ld=lld` to every link; a machine without `ld.lld` has
+# nothing to ask, and Apple's and Windows' lld write other words.
+test "two libraries' one C name is told in one note a definition where lld links, whatever the object is named (defect 3380)"
+    if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
+        return
+    scratch = shell.own_scratch()
+    apple = darwin(scratch)
+    real = shell.on_path("clang")
+
+    if apple || shell.on_path("ld.lld") == ""
+        assert !shell.remove_tree(scratch).is_err()
+
+        if apple
+            return
+        skip_test(reason: "no `ld.lld` on the PATH, so no link here is lld's")
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/lld3380")
+    objects = ["x.o", "e in archive f.o", "c:(d.o", "s:(pick) in archive S.o", "p\na.o", "a\tb.o"]
+    assert !shell.mkdir_all(dir + "/bin").is_err()
+    assert !wrote(dir: dir, files: [Written(name: "bin/clang", text: "#!/bin/sh\nfor word; do\n    if [ \"$word\" = -c ]; then exec \"" + real + "\" \"$@\"; fi\ndone\nexec \"" + real + "\" -fuse-ld=lld \"$@\"\n"), Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "aux.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "aux", group: "picker", other: "aux")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "aux", group: "apick", other: "aux"))]).is_err()
+    assert shell.run(scratch: scratch, program: "chmod", words: ["chmod", "+x", dir + "/bin/clang"]).must().code == 0
+
+    for k in range(from: 0, to: objects.len())
+        at = dir + "/named" + k.to_str()
+        assert !shell.mkdir_all(at).is_err()
+        assert !wrote(dir: at, files: [Written(name: "x.c", text: "int pick(void) { return 1; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "w.c", text: "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n")]).is_err()
+        made = [
+            [real, "-c", "-fPIC", at + "/x.c", "-o", at + "/" + objects[k]]
+            [real, "-c", "-fPIC", at + "/a_only.c", "-o", at + "/a_only.o"]
+            [real, "-c", "-fPIC", at + "/w.c", "-o", at + "/w.o"]
+            ["ar", "rcs", at + "/liba.a", at + "/" + objects[k], at + "/a_only.o"]
+            ["ar", "rcs", at + "/libw.a", at + "/w.o"]
+        ]
+
+        for words in made
+            assert shell.run(scratch: scratch, program: words[0], words: words).must().code == 0
+
+    for program in ["sig_written", "sig_flip"]
+        own = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: "named0")
+        assert own.code == 1 && definitions_named(own.err) == 2
+
+        for k in range(from: 0, to: objects.len())
+            folder = "named" + k.to_str()
+            got = shell.run_in(
+                scratch: scratch,
+                program: compiler,
+                words: [compiler, "build", program + ".hero", "--library=" + folder, "-o", program + ".out"],
+                given: [shell.Variable(name: "PATH", value: dir + "/bin:" + shell.env("PATH").must())],
+                folder: dir
+            ).must()
+            assert got.code == 1 && got.err == renamed(said: renamed(said: own.err, from: "named0/", to: folder + "/"), from: "liba.a(x.o)", to: "liba.a(" + objects[k] + ")")
+            assert !shell.exists(dir + "/" + program + ".out")
+
+    assert !shell.remove_tree(scratch).is_err()
+
 test "a C name two libraries of objects define is refused in every order, a definition no order loads among them, each named once (defects 2363 and 2384)"
     if !shell.can_run_scripts()
         return

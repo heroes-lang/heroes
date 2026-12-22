@@ -339,8 +339,7 @@ function opening(text: str, known: [object_sources.Known]) -> i64
 
     return found
 
-# Those of `files` a library file of the program's holds: a known file, or
-# the library file a known one is a member of, as lld names it.
+# Those of `files` a library file of the program's holds, each a known file.
 function known_files(files: [str], known: [object_sources.Known]) -> [str]
     out: [str] @= []
 
@@ -348,7 +347,7 @@ function known_files(files: [str], known: [object_sources.Known]) -> [str]
         held: bool @= false
 
         for one in known
-            held @ held || one.file == file || strings.starts_with(text: one.file, prefix: file + "(")
+            held @ held || one.file == file
 
         if held
             out @ out.push(file)

@@ -5,27 +5,53 @@
 # grammar each.
 #
 # lld writes a duplicate as `duplicate symbol: pick`, then for each
-# definition `>>> defined at <source>` and, where it read a source's name,
-# `>>>            <object>:(pick) in archive <file>` on the next line. A
-# line end in `<source>` ended the `>>>` lines, and both files were lost
-# under every name that holds one (LLD 22.1.8 in the Linux arm64 image,
-# 2026-12-22). So a known source's name is stepped over whole, and where
-# none stands, every line before the next `>>>` is one of its pieces, lld
-# writing nothing else there. Three definitions, or more than two files,
-# read under one duplicate's words are two readings of them: not whole.
+# definition one of three (`lld/ELF/Relocations.cpp`'s `reportDuplicate`,
+# each captured from LLD 22.1.8 in the Linux arm64 image, 2026-12-22):
+#
+#     >>> defined at <source>                  the object's place on a line
+#     >>>            x.o:(pick) in archive S/liba.a       of its own
+#     >>> defined at x.o:(.text+0x0) in archive S/liba.a  no source's name
+#     >>> defined in S/liba.a(x.o)             an absolute symbol
+#
+# A line end in `<source>` ended the `>>>` lines, and both files were lost
+# under every name that holds one (defect 3377). So a known source's name is
+# stepped over whole, and where none stands, every line before the next `>>>`
+# is one of its pieces, lld writing nothing else there.
+#
+# **A definition is named one way, `S/liba.a(x.o)`, as lld's own trace names
+# it** and as every other linker's words are read: the library file alone was
+# a second name for it, and two definitions were told in four notes (defect
+# 3380). An object's name holding a byte the readers cut at is written as a
+# token first (`held`), as `cli/supplied_members.hero` does where the library
+# file stands before it.
+#
+# **Two definitions, each with its file, are the one reading**: a definition
+# whose file is not read, three of them, or more files than definitions leave
+# the duplicate not one way, and its judge claims no shape of it.
 
+use bytes
+use cli/macho_minos
 use cli/object_sources
+use cli/process
 use cli/strings
+use cli/supplied_members
 use cli/supplied_names
 use cli/supplied_sources
 use cli/supplied_windows
 use emit/ffi_lookup
 
+# What opens an object's place on a line of its own, and on the line of a
+# definition with no source's name.
+constant PLACE: str
+    ">>>            "
+
+constant AT: str
+    ">>> defined at "
+
 # lld's duplicate of `name` whose `duplicate symbol: ` line is `lines[at]`:
-# the file of each definition, read from its `>>>` lines as
-# `cli/supplied_read.hero` reads them, a source's name after `>>> defined
-# at` stepped over whole where a known one stands there, and every line
-# before the next `>>>` one of its pieces where none does.
+# the file of each definition, a source's name after `>>> defined at` stepped
+# over whole where a known one stands there, and every line before the next
+# `>>>` one of its pieces where none does.
 function after(lines: [str], at: i64, name: str, known: [object_sources.Known]) -> supplied_sources.Read
     files: [str] @= []
     k: i64 @= at + 1
@@ -34,26 +60,24 @@ function after(lines: [str], at: i64, name: str, known: [object_sources.Known]) 
 
     while k < lines.len()
         line = lines[k]
-        whole_name = stepped(lines: lines, at: k, known: known)
 
-        # A name read by the grammar alone runs to the next `>>>` line only
-        # where that line is its object's: lld writes no name before an
-        # object's own `defined at`.
-        if strings.starts_with(text: line, prefix: ">>> defined at ")
+        if strings.starts_with(text: line, prefix: ">>> defined ")
+            whole_name = stepped(lines: lines, at: k, known: known)
             defined @ defined + 1
-            open @ whole_name < 0 && object_follows(lines: lines, from: k + 1)
+
+            # A name read by the grammar alone runs to the next `>>>` line
+            # only where that line is its object's.
+            open @ whole_name < 0 && strings.starts_with(text: line, prefix: AT) && object_follows(lines: lines, from: k + 1)
 
             if whole_name >= 0
-                k @ whole_name + 1
-                continue
-        else if strings.starts_with(text: line, prefix: ">>>")
+                k @ whole_name
+            else if !open
+                files @ file_of(line: line, files: files)
+        else if strings.starts_with(text: line, prefix: PLACE)
             open @ false
-        else if open
-            k @ k + 1
-            continue
-        else
+            files @ file_of(line: line, files: files)
+        else if !open || strings.starts_with(text: line, prefix: ">>>")
             break
-        files @ file_of(line: line, files: files)
         k @ k + 1
 
     return supplied_sources.Read(
@@ -61,15 +85,16 @@ function after(lines: [str], at: i64, name: str, known: [object_sources.Known]) 
         name: name,
         files: files,
         next: k,
-        one_way: defined <= 2 && files.len() <= 2
+        one_way: defined == 2 && files.len() == 2
     )
 
-# Whether the first `>>>` line from `lines[from]` on is an object's, lld's
-# second line of one definition, and not the next `defined at`.
+# Whether the first `>>>` line from `lines[from]` on is an object's place,
+# lld's second line of one definition, and not the next definition's or
+# another message's.
 function object_follows(lines: [str], from: i64) -> bool
     for i in range(from: from, to: lines.len())
         if strings.starts_with(text: lines[i], prefix: ">>>")
-            return !strings.starts_with(text: lines[i], prefix: ">>> defined at ")
+            return strings.starts_with(text: lines[i], prefix: PLACE)
 
     return false
 
@@ -78,16 +103,15 @@ function object_follows(lines: [str], from: i64) -> bool
 # that end at different lines.
 function stepped(lines: [str], at: i64, known: [object_sources.Known]) -> i64
     found: i64 @= -1
-    opening = ">>> defined at "
 
-    if !strings.starts_with(text: lines[at], prefix: opening)
+    if !strings.starts_with(text: lines[at], prefix: AT)
         return -1
 
     for one in known
         for source in one.sources
             pieces = supplied_sources.pieces_of(source)
             end = at + pieces.len() - 1
-            same: bool @= end < lines.len() && lines[at] == opening + pieces[0]
+            same: bool @= end < lines.len() && lines[at] == AT + pieces[0]
 
             for i in range(from: 1, to: pieces.len())
                 same @ same && lines[at + i] == pieces[i]
@@ -99,22 +123,139 @@ function stepped(lines: [str], at: i64, known: [object_sources.Known]) -> i64
 
     return found
 
-# The file one `>>>` line of lld's names, pushed on `files`: the library
-# file of objects after ` in archive `, or a Windows object or library's
-# object (lld-link's `defined at a.lib(x.obj)`, and under a source's line the
-# object itself, as lld-link names the runtime's: `>>>            build/runtime-1-2.o`,
-# the Windows box, 2026-11-09).
+# The file one `>>>` line of lld's names, pushed on `files`: an object's
+# place, `<object>:(<symbol or section>)`, with its library file after ` in
+# archive ` where it came from one; the file of an absolute symbol, whole; or
+# a Windows library's object, `a.lib(x.obj)`, with no place after it, as
+# lld-link names the runtime's object under its source's line
+# (`>>>            build/runtime-1-2.o`, the Windows box, 2026-11-09).
 function file_of(line: str, files: [str]) -> [str]
-    archive = ffi_lookup.after(text: line, marker: " in archive ")
-    coff = ffi_lookup.after(text: line, marker: ">>> defined at ")
-    object = supplied_names.until_text(text: ffi_lookup.trimmed(line.slice(from: 3, to: line.len())), stop: ":(")
+    said = ffi_lookup.trimmed(line.slice(from: opening_of(line), to: line.len()))
+    place = bytes.locate(text: said, needle: ":(", from: 0)
+
+    if strings.starts_with(text: line, prefix: ">>> defined in ")
+        return files.push(said)
+
+    if place.is_err()
+        if supplied_windows.windows_object(said)
+            return files.push(said)
+        return files
+    object = said.slice(from: 0, to: place.must())
+    archive = bytes.locate(text: said, needle: ") in archive ", from: place.must())
 
     if !archive.is_err()
-        return files.push(ffi_lookup.trimmed(archive.must()))
+        return files.push(said.slice(from: archive.must() + 13, to: said.len()) + "(" + object + ")")
 
-    if !coff.is_err() && supplied_windows.windows_object(ffi_lookup.trimmed(coff.must()))
-        return files.push(ffi_lookup.trimmed(coff.must()))
-
-    if coff.is_err() && supplied_windows.windows_object(object)
+    if supplied_windows.windows_object(object)
         return files.push(object)
     return files
+
+# How many bytes of a `>>>` line stand before what it names: both openings
+# of a definition are as long as an object's place's.
+function opening_of(line: str) -> i64
+    if line.len() < AT.len()
+        return line.len()
+    return AT.len()
+
+# `text` with each object's name the readers would cut written as a token
+# where lld writes it before its library file, the names of `archives`'
+# members in the slice of `arch` (`supplied_members.held` writes those that
+# stand after it). The name is read whole, from the place's opening to a
+# `:(`, on a line that ends with its own library file; where two names stand
+# there the text is left as lld wrote it, and the place counted.
+function held(text: str, archives: [str], arch: str, @h: supplied_members.Held) -> str
+    if bytes.locate(text: text, needle: ") in archive ", from: 0).is_err()
+        return text
+    tables: {str: [str]} @= {}
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at < text.len()
+        opens = (at == 0 || text[at - 1] == 10) && (bytes.bytes_at(text: text, at: at, needle: PLACE) || bytes.bytes_at(text: text, at: at, needle: AT))
+
+        if !opens
+            at @ at + 1
+            continue
+        at @ at + PLACE.len()
+        found: [str] @= []
+
+        for archive in archives
+            if tables[archive].is_err()
+                tables[archive] @ supplied_members.members_of(path: archive, arch: arch)
+
+            for name in tables[archive].must()
+                if supplied_members.cut(name) && placed(text: text, at: at, name: name, archive: archive) && !supplied_names.named_in(found, name: name)
+                    found @ found.push(name)
+
+        if found.len() > 1
+            h.ambiguous @ h.ambiguous + 1
+        else if found.len() == 1
+            out @ out.push(text.slice(from: start, to: at)).push(supplied_members.token(found[0], h: @h))
+            at @ at + found[0].len()
+            start @ at
+
+    return out.push(text.slice(from: start, to: text.len())).join("")
+
+# Whether `name` stands at byte `at` of `text` as an object of `archive`,
+# `<name>:(<place>) in archive <archive>` to its line's end.
+function placed(text: str, at: i64, name: str, archive: str) -> bool
+    if !bytes.bytes_at(text: text, at: at, needle: name + ":(")
+        return false
+    end = bytes.locate(text: text, needle: "\n", from: at + name.len()).default(text.len())
+    return strings.ends_with(text: text.slice(from: at + name.len(), to: end), suffix: ") in archive " + archive)
+
+## Tests
+
+# LLD 22.1.8's words, captured in the Linux arm64 image on 2026-12-22, one
+# text a form: the definition of a C object, of an assembled object with no
+# source's name, of an absolute symbol, of a thin library file's object, of
+# the program's own object, and of an object built with `-g`.
+test "each definition lld names is its library file and object, as its trace names it (defect 3380)"
+    none: [object_sources.Known] = []
+    texts = [
+        "ld.lld: error: duplicate symbol: pick\n>>> defined at x.c\n>>>            x.o:(pick) in archive S/liba.a\n>>> defined at w.c\n>>>            w.o:(.text+0x0) in archive S/libw.a\n"
+        "ld.lld: error: duplicate symbol: pick\n>>> defined at a1.o:(.text+0x0) in archive S/liba1.a\n>>> defined at a2.o:(.text+0x0) in archive S/liba2.a\n"
+        "ld.lld: error: duplicate symbol: pick\n>>> defined in S/libc.a(c.o)\n>>> defined in S/libb1.a(b1.o)\n"
+        "ld.lld: error: duplicate symbol: pick\n>>> defined at x.c\n>>>            ../sub/deep/x.o:(pick) in archive S1/libthin.a\n>>> defined at y.c\n>>>            y.o:(.text+0x0) in archive S1/libw.a\n"
+        "ld.lld: error: duplicate symbol: pick\n>>> defined at own.c\n>>>            own.o:(pick)\n>>> defined at a1.o:(.text+0x0) in archive S/liba1.a\n"
+        "ld.lld: error: duplicate symbol: pick\n>>> defined at c.c:1 (/w/forms/c.c:1)\n>>>            cg.o:(pick) in archive S/libcg.a\n>>> defined at c.c\n>>>            c.o:(.text+0x0) in archive S/libc.a\n"
+    ]
+    files = [
+        ["S/liba.a(x.o)", "S/libw.a(w.o)"]
+        ["S/liba1.a(a1.o)", "S/liba2.a(a2.o)"]
+        ["S/libc.a(c.o)", "S/libb1.a(b1.o)"]
+        ["S1/libthin.a(../sub/deep/x.o)", "S1/libw.a(y.o)"]
+        ["own.o", "S/liba1.a(a1.o)"]
+        ["S/libcg.a(cg.o)", "S/libc.a(c.o)"]
+    ]
+
+    for k in range(from: 0, to: texts.len())
+        # Another message after it, an undefined name's, is no part of it.
+        for end in ["", "ld.lld: error: undefined symbol: q\n>>> referenced by m.c\n>>>               m.o:(main)\n"]
+            read = after(lines: ffi_lookup.lines(text: texts[k] + end), at: 0, name: "pick", known: none)
+            assert read.one_way && read.files == files[k]
+
+# An object's name holding a line end, captured the same day: read raw, one
+# definition has no file and no shape is claimed of the two; held, it is
+# read whole. The other names hold what lld writes after an object's.
+test "an object's name lld writes raw before its library file is read whole, and one not read claims no shape (defect 3380)"
+    none: [object_sources.Known] = []
+    dir = "build/selftest-lld-3380"
+    assert !process.mkdir_all(dir).is_err()
+    archive = dir + "/liba.a"
+    names = ["p\na.o", "c:(d.o", "s:(pick) in archive S.o", "x.o"]
+    _ = macho_minos.placed(path: archive, data: supplied_members.archive_bytes(names))
+
+    for name in names
+        said = "ld.lld: error: duplicate symbol: pick\n>>> defined at c.c\n>>>            " + name + ":(pick) in archive " + archive + "\n>>> defined at c.c\n>>>            c.o:(.text+0x0) in archive S/libc.a\n"
+        h: supplied_members.Held @= supplied_members.empty()
+        told = held(text: said, archives: [archive], arch: "arm64", h: @h)
+        read = after(lines: ffi_lookup.lines(text: told), at: 0, name: "pick", known: none)
+        assert read.one_way && h.ambiguous == 0
+        assert supplied_members.restored_files(read.files, h: h) == [archive + "(" + name + ")", "S/libc.a(c.o)"]
+        assert told == said == (name == "x.o")
+
+    raw = "ld.lld: error: duplicate symbol: pick\n>>> defined at c.c\n>>>            p\na.o:(pick) in archive S/libn.a\n>>> defined at c.c\n>>>            c.o:(.text+0x0) in archive S/libc.a\n"
+    assert !after(lines: ffi_lookup.lines(text: raw), at: 0, name: "pick", known: none).one_way
+    assert !process.remove_tree(dir).is_err()

@@ -19,6 +19,7 @@
 use cli/link_flags
 use cli/object_sources
 use cli/supplied_alias
+use cli/supplied_lld
 use cli/supplied_members
 use cli/supplied_probe
 use cli/supplied_read
@@ -102,13 +103,19 @@ function dups_of(said: str, archives: [str], arch: str, h: supplied_members.Held
     return supplied_read.duplicates(said, known: object_sources.known(archives, arch: arch, h: h))
 
 # What a probe said, each member name the readers would cut written as a
-# token (`supplied_members.held`).
+# token (`supplied_members.held`, and `supplied_lld.held` where lld writes it
+# before its library file).
 function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: bool, @h: supplied_members.Held) -> supplied_probe.Probe
     if archives.len() == 0
         return p
     return supplied_probe.Probe(
         linked: p.linked,
-        said: supplied_members.held(text: p.said, archives: archives, arch: arch, mapped: false, h: @h),
+        said: supplied_lld.held(
+            text: supplied_members.held(text: p.said, archives: archives, arch: arch, mapped: false, h: @h),
+            archives: archives,
+            arch: arch,
+            h: @h
+        ),
         printed: supplied_members.held(text: p.printed, archives: archives, arch: arch, mapped: false, h: @h),
         listing: supplied_members.held(text: p.listing, archives: archives, arch: arch, mapped: apple, h: @h)
     )
