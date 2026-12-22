@@ -45,7 +45,11 @@ use emit/value_probe
 # Every word a clang job of the compiler carries but its level's words
 # (`flags.level_words`), its search (`compiling.search_words`) and its files'
 # names; a word built of a flag and a value, `-ast-dump-filter=` and its
-# prefix, as one job writes it.
+# prefix, as one job writes it. An Apple link's own (`cli/link_floor.hero`,
+# decision 3337): the map its first run writes, `-Xlinker -map -Xlinker` and
+# a name, and the floor its second is raised to, at `macos_floor.FIRST`, a
+# version every macOS clang reads and clang for another target passes over
+# as unused (measured 2026-12-22 for linux-gnu, linux-musl and windows-msvc).
 constant WORDS: [str]
     [
         "-c"
@@ -103,6 +107,11 @@ constant WORDS: [str]
         "-Wl,--end-group"
         "-Wl,--trace-symbol=main"
         "-Wl,-map,"
+        "-Xlinker"
+        "-map"
+        "-Xlinker"
+        "build/link-floor.map"
+        "-mmacosx-version-min=11.0"
         "-Wl,/MAP:"
         "-Wl,/WHOLEARCHIVE:"
         "-Wl,/SUBSYSTEM:CONSOLE"
