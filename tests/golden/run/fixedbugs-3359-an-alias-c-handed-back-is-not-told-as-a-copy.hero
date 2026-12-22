@@ -1,0 +1,26 @@
+# Fixed 2026-12-21, defect 3359 (panel 275's ffi-pragmatist, `alias_borrows`):
+# a getter marked `borrows` hands back the cell it is given, the program ends
+# the cell through its own name and reads it through the alias C made.
+# Symptom: the program stopped rightly, at exit 134, and its words said the
+# value was *a copy made before the ending call*, where the program made no
+# copy: `kept` is what C handed back.
+# Cause: the dead set's report named one cause for every address it remembers
+# (`runtime/parts/alloc.c`, `hero_handle_report_remembered`).
+# Fix: it says what holds of every one, that the ending call empties at most
+# the place its argument was read from, and names a copy, an alias C handed
+# back, the program's own name for a handle ended through an alias and a place
+# the end could not empty as the ways a value keeps the address.
+# MUST STOP at the read through the alias, in those words.
+
+extern "fixedbugs-3359-cells.h"
+    record Cell tag cell
+    function cell_open(v: i64) -> Cell acquires cell_close
+    function cell_close(c: Cell consumes)
+    function cell_same(c: Cell) -> Cell borrows
+    function cell_value(c: Cell) -> i64
+
+function main()
+    a = cell_open(v: 1)
+    kept = cell_same(c: a)
+    cell_close(c: a)
+    print("read through the alias C made: ", cell_value(c: kept))

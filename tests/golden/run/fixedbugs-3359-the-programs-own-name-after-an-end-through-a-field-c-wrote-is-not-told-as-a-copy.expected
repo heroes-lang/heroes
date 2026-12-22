@@ -1,0 +1,3 @@
+the struct's field is the program's own handle: true
+ended through the field C wrote
+!panic: a C handle reached the argument `c` of `cell_value` at an address a call marked `consumes` or `transfers` ended, and nothing has handed that address out since: the ending call empties at most the place its argument was read from, so a copy made before the call, an alias C handed back, the program's own name for a handle ended through such an alias, or a place the end could not empty still holds the address, which C would read or free after the program gave it back

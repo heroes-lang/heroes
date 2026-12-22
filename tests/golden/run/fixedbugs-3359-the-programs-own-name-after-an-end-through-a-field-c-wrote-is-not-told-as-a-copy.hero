@@ -1,0 +1,35 @@
+# Fixed 2026-12-21, defect 3359 (panel 275's ffi-pragmatist and spec-warden,
+# `struct_from_c`): C hands back a struct whose field holds the handle the
+# program opened, the program ends the life through that field, as curl's
+# documentation writes the loop over `curl_multi_info_read`, and then reads the
+# name `cell_open` bound.
+# Symptom: the program stopped rightly, at exit 134, after its first two
+# lines, and its words said the value was *a copy made before the ending
+# call*: `easy` is the program's own first name, and no copy was written.
+# Cause: the dead set's report named one cause for every address it remembers
+# (`runtime/parts/alloc.c`, `hero_handle_report_remembered`).
+# Fix: it says what holds of every one, that the ending call empties at most
+# the place its argument was read from, and names a copy, an alias C handed
+# back, the program's own name for a handle ended through an alias and a place
+# the end could not empty as the ways a value keeps the address.
+# MUST RUN its two lines and STOP at the read through `easy`, in those words.
+
+extern "fixedbugs-3359-cells.h"
+    record Cell tag cell
+    function cell_open(v: i64) -> Cell acquires cell_close
+    function cell_close(c: Cell consumes)
+    function cell_value(c: Cell) -> i64
+    record Msg tag msg
+        easy: Cell
+        code: i64
+    function multi_add(c: Cell)
+    function multi_info_read() -> Msg borrows
+
+function main()
+    easy = cell_open(v: 1)
+    multi_add(c: easy)
+    done = multi_info_read()
+    print("the struct's field is the program's own handle: ", done.easy == easy)
+    cell_close(c: done.easy)
+    print("ended through the field C wrote")
+    print("read through the program's own name: ", cell_value(c: easy))
