@@ -410,6 +410,9 @@
 #include "parts/sha384.c"
 #include "parts/sha3.c"
 #include "parts/sums.c"
+/* SHAKE128 and SHAKE256 of bytes in hand, for ML-DSA-87's verifier (panel
+ * 274's R7): after `sha3.c`, whose one Keccak and sponge they hand out. */
+#include "parts/digests.c"
 /* One answer of `git cat-file --batch` split into its objects' files, and
  * whether a path is the user's this process runs as, for a git source
  * fetched with one `git` and a repository found without one (panel 270's

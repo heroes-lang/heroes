@@ -1,0 +1,73 @@
+# Panel 274's R7, 2026-12-22: the index's verifiers hash bytes through
+# doors of the runtime (`runtime/parts/digests.c`, declared in
+# `hero_compiler.h`), SHAKE128 and SHAKE256 (FIPS 202 § 6.2) squeezed to any
+# length, made by the runtime's one Keccak (`parts/sha3.c`), the one
+# SHA3-384 already used. Each line names its input and its output length
+# and gives the output in lower-case hexadecimal, `-` for none.
+#
+# WHAT HOLDS THEM. Every expected line was computed apart by Python's
+# `hashlib.shake_128` and `hashlib.shake_256` over the same bytes
+# (2026-12-22), and the standard's own examples are among them: the empty
+# message and the 1600-bit message of 0xa3 (NIST's SHA-3 examples). The
+# lengths beside each rate are written out, SHAKE256's 136 bytes a block and
+# SHAKE128's 168, for the input absorbed and for the output squeezed, which
+# crosses a block at those lengths too; an input is the bytes `(7 i + 3) mod
+# 256` for `i` from 0.
+
+extern "hero_compiler.h"
+    function hero_bytes_shake128(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+    function hero_bytes_shake256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+
+function count(n: i64) -> u64
+    return n.to_u64().must()
+
+function shake(width: i64, data: [u8], n: i64) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+
+    if width == 128
+        hero_bytes_shake128(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    else
+        hero_bytes_shake256(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    return out
+
+function hex(xs: [u8]) -> str
+    if xs.len() == 0
+        return "-"
+    digits = "0123456789abcdef"
+    out: str @= ""
+
+    for b in xs
+        n = b.to_i64().must()
+        out @ out + digits.slice(from: n / 16, to: n / 16 + 1) + digits.slice(from: n % 16, to: n % 16 + 1)
+
+    return out
+
+# The bytes `(7 i + 3) mod 256` for `i` from 0 to `n` - 1.
+function counted(n: i64) -> [u8]
+    out: [u8] @= []
+
+    for i in range(from: 0, to: n)
+        out @ out.push(((7 * i + 3) % 256).to_u8().must())
+
+    return out
+
+function said(name: str, data: [u8], n: i64)
+    for width in [128, 256]
+        print("shake", width, " ", name, " ", n, " ", hex(shake(width: width, data: data, n: n)))
+
+function main()
+    said(name: "empty", data: [], n: 32)
+    said(name: "empty", data: [], n: 64)
+    a3: [u8] @= []
+
+    for _ in range(from: 0, to: 200)
+        a3 @ a3.push(163)
+
+    said(name: "a3x200", data: a3, n: 32)
+
+    for n in [1, 135, 136, 137, 167, 168, 169, 272, 336, 1000]
+        said(name: "counted-" + n.to_str(), data: counted(n), n: 32)
+
+    for n in [0, 1, 135, 136, 137, 167, 168, 169, 337]
+        said(name: "abc", data: [97, 98, 99], n: n)

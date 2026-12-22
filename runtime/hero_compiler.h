@@ -101,6 +101,14 @@ HeroStr hero_file_sums(const char *path, int64_t *status);
  * its sum, `sha384-<hex> sha3-384-<hex>`. */
 HeroStr hero_text_sums(HeroStr text);
 
+/* SHAKE128 and SHAKE256 (FIPS 202 section 6.2) of the `n` bytes at `in`, the
+ * first `m` bytes of each written at `out` (panel 274's R7, `parts/sha3.c`'s
+ * one Keccak through `parts/digests.c`, bound by `compiler/verify/
+ * hashes.hero`): the hashes ML-DSA-87's verifier draws every value from.
+ * Either pointer may be null where its count is 0. */
+void hero_bytes_shake128(const void *in, uint64_t n, void *out, uint64_t m);
+void hero_bytes_shake256(const void *in, uint64_t n, void *out, uint64_t m);
+
 /* The answer of one `git cat-file --batch` at `batch` split into its
  * objects (panel 270's R2, feature 3222, `parts/batch.c`, bound by
  * `compiler/fetch/git_batch.hero`): for each of the first `count` objects,
