@@ -1,0 +1,327 @@
+# The folders a link the judge reads is given in place of the program's,
+# where a folder's own name holds a byte the linker's words cannot carry
+# (design.md §4.19, §1.12; defect 3372, the route the coordinator of
+# M-delivered-toolchain named (d), 2026-12-22).
+#
+# **Why**: the judge reads what a link writes line by line
+# (`cli/supplied_read.hero`), and ld64, GNU ld and lld write a library
+# file's path as the line gave it, its bytes raw: a folder holding a line end
+# split one path over two lines, the library the program named was never
+# matched, and a program the judge exists to refuse built at exit 0 and died
+# by a memory fault. So where a folder of the line holds such a byte
+# (`exposed`), every link the judge reads is given, for each folder of its
+# line, one the compiler named, `<build>/supplied-alias.<pid>-<n>.tmp/<k>`,
+# `k` the folder's place among the line's folders, holding the files the
+# line's `-l` and `-framework` words can take there; and each path a reading
+# names is mapped back to the folder the program named (`real`) before it
+# leaves the probe. The program's own link keeps its folders: its debug map
+# names an archive's object by the path the line gave (`nm -pa`'s `OSO`,
+# measured on this Mac), so a binary linked through a name removed after the
+# build would send its debugger to nothing.
+#
+# **A library file of objects is a second name of the file, never a link**:
+# Apple's linker writes a duplicate's file by its real path, every link
+# followed (measured, ld64 of Apple clang 21.0.0: through a folder link, the
+# real folder with its line end raw), so an archive is given a second name in
+# the alias's folder, or a copy where its volume refuses one, and the
+# duplicate then names it under the alias's own real path (`resolved`). A
+# shared library, a stub (`.tbd`) and a framework stand in no duplicate and
+# are reached by a symbolic link to their real path.
+
+use cli/files as places
+use cli/link_flags
+use cli/process
+use cli/publish
+use cli/strings
+use cli/supplied_names
+use cli/supplied_read
+use fetch/byte_stream
+
+# The aliases of one link's folders: the folder holding them, "" where the
+# line has none; that folder's real path, as Apple's duplicate names a file
+# under it; and the folder of the program's each alias `k` stands for.
+record Aliases
+    root: str
+    resolved: str
+    folders: [str]
+
+# The most bytes an archive copied into an alias may hold: the volume's own
+# limit stands below it.
+constant ROOM: i64
+    0x7fffffffffff
+
+function none() -> Aliases
+    no: [str] = []
+    return Aliases(root: "", resolved: "", folders: no)
+
+# Whether the judge's links of `line` read through aliases: a target whose
+# linker writes a path back (every one but Windows', whose map names a
+# library by its name alone, defect 2376), and a folder of the line whose
+# name holds a byte `exposed` names.
+function needed(line: [str], target: str) -> bool
+    if link_flags.msvc(target)
+        return false
+
+    for at in folder_places(line)
+        if exposed(folder_at(line, at: at))
+            return true
+
+    return false
+
+# Whether a folder's name holds a byte a linker's words cannot carry: a
+# control byte (a line end, a tab, a carriage return), DEL, or `: `, which
+# GNU ld writes between its own path and the file it names.
+function exposed(folder: str) -> bool
+    for at in range(from: 0, to: folder.len())
+        if folder[at] < 32 || folder[at] == 127
+            return true
+
+        if folder[at] == ':' && at + 1 < folder.len() && folder[at + 1] == ' '
+            return true
+
+    return false
+
+# The places of a line's folder words: a `-L` or `-F` folder standing after
+# its flag (the folder itself), or joined to it.
+function folder_places(line: [str]) -> [i64]
+    values = supplied_names.valued(line)
+    out: [i64] @= []
+
+    for at in range(from: 0, to: line.len())
+        if values[at]
+            if line[at - 1] == "-L" || line[at - 1] == "-F"
+                out @ out.push(at)
+        else if line[at].len() > 2 && (strings.starts_with(text: line[at], prefix: "-L") || strings.starts_with(text: line[at], prefix: "-F"))
+            out @ out.push(at)
+
+    return out
+
+# The folder a folder word at `at` names.
+function folder_at(line: [str], at: i64) -> str
+    if supplied_names.valued(line)[at]
+        return line[at]
+    return line[at].slice(from: 2, to: line[at].len())
+
+# Whether the folder word at `at` is a framework folder's, `-F`.
+function framework_folder(line: [str], at: i64) -> bool
+    if supplied_names.valued(line)[at]
+        return line[at - 1] == "-F"
+    return strings.starts_with(text: line[at], prefix: "-F")
+
+# The aliases of `line`'s folders, made under `build`, for the library names
+# `named` and the frameworks its `-framework` words name; an error where one
+# cannot be made, every alias made removed.
+function made(build: str, line: [str], named: [str]) -> Aliases?
+    root = publish.private_name(build + "/supplied-alias")
+    process.mkdir_all(root)?
+    frameworks = framework_names(line)
+    folders: [str] @= []
+
+    for at in folder_places(line)
+        dir = root + "/" + folders.len().to_str()
+        folder = folder_at(line, at: at)
+        made_dir = filled(
+            dir: dir,
+            folder: folder,
+            names: named,
+            frameworks: frameworks,
+            framework: framework_folder(line, at: at)
+        )
+
+        match made_dir
+            .err e =>
+                _ = process.remove_tree(root).is_err()
+                return fail(code: "alias", msg: e.msg)
+            .ok => _ = 0
+
+        folders @ folders.push(folder)
+
+    resolved = places.resolved(root)
+
+    if resolved.is_err()
+        _ = process.remove_tree(root).is_err()
+        return fail(code: "alias", msg: "the alias folder " + root + " has no real path")
+    return ok(Aliases(root: root, resolved: resolved.must(), folders: folders))
+
+# The alias `dir` of `folder`: each file of a name in `names` the folder
+# holds, or each framework of `frameworks` where it is a framework folder.
+function filled(dir: str, folder: str, names: [str], frameworks: [str], framework: bool) -> ()?
+    process.mkdir_all(dir)?
+
+    if framework
+        for name in frameworks
+            given(place: folder + "/" + name + ".framework", alias: dir + "/" + name + ".framework", archive: false)?
+
+        return ok()
+
+    for name in names
+        for base in bases(name)
+            given(place: folder + "/" + base, alias: dir + "/" + base, archive: strings.ends_with(text: base, suffix: ".a"))?
+
+    return ok()
+
+# The files a `-l<name>` word can take in a folder: `lib<name>` as a stub,
+# a shared library on Apple's linker and on the others, and a library file
+# of objects; GNU ld's `-l:<file>`, that file.
+function bases(name: str) -> [str]
+    if strings.starts_with(text: name, prefix: ":")
+        return [name.slice(from: 1, to: name.len())]
+    stem = "lib" + name
+    return [stem + ".tbd", stem + ".dylib", stem + ".so", stem + ".a"]
+
+# `place`'s alias at `alias`, where `place` is there: a second name of an
+# archive, or a copy of it where its volume gives none; a link to anything
+# else. Each to the real path, every link on the way followed, so an alias
+# never names a path relative to the folder it stands in.
+function given(place: str, alias: str, archive: bool) -> ()?
+    if !process.path_exists(place)
+        return ok()
+    target = places.resolved(place)
+
+    if target.is_err()
+        return fail(code: "alias", msg: place + " has no real path")
+
+    if !archive
+        return places.symbolic_link(target: target.must(), name: alias)
+
+    if !places.second_name(existing: target.must(), name: alias).is_err()
+        return ok()
+    return byte_stream.copied(from: target.must(), into: alias, cap: ROOM, shown: place)
+
+# The names a line's `-framework` words take.
+function framework_names(line: [str]) -> [str]
+    values = supplied_names.valued(line)
+    out: [str] @= []
+
+    for at in range(from: 0, to: line.len())
+        if values[at] && line[at - 1] == "-framework"
+            out @ out.push(line[at])
+
+    return out
+
+# `line` with each folder word naming its alias.
+function line_of(line: [str], a: Aliases) -> [str]
+    if a.root == ""
+        return line
+    out: [str] @= line
+    k: i64 @= 0
+
+    for at in folder_places(line)
+        alias = a.root + "/" + k.to_str()
+
+        if supplied_names.valued(line)[at]
+            out[at] @ alias
+        else
+            out[at] @ line[at].slice(from: 0, to: 2) + alias
+        k @ k + 1
+
+    return out
+
+# A path a reading names, an alias's mapped back to the folder of the
+# program's it stands for, as the line or Apple's duplicate wrote it.
+function real(file: str, a: Aliases) -> str
+    if a.root == ""
+        return file
+    rest: str @= ""
+
+    if strings.starts_with(text: file, prefix: a.root + "/")
+        rest @ file.slice(from: a.root.len() + 1, to: file.len())
+    else if a.resolved != "" && strings.starts_with(text: file, prefix: a.resolved + "/")
+        rest @ file.slice(from: a.resolved.len() + 1, to: file.len())
+    else
+        return file
+    slash = supplied_names.byte_at(text: rest, byte: '/')
+
+    if slash <= 0
+        return file
+    k: i64 @= 0
+
+    for at in range(from: 0, to: slash)
+        if rest[at] < '0' || rest[at] > '9'
+            return file
+        k @ k * 10 + to_i64(rest[at] - '0').must()
+
+    if k >= a.folders.len()
+        return file
+    return a.folders[k] + rest.slice(from: slash, to: rest.len())
+
+# Each of `files` mapped back (`real`).
+function real_files(list: [str], a: Aliases) -> [str]
+    out: [str] @= []
+
+    for file in list
+        out @ out.push(real(file, a: a))
+
+    return out
+
+# Each supplier of `taken` mapped back (`real`).
+function real_taken(taken: {str: str}, a: Aliases) -> {str: str}
+    out: {str: str} @= {}
+
+    # ORDER: none, each answer is written into a map, whose order nothing
+    # reads.
+    for name in keys(taken)
+        out[name] @ real(taken[name].must(), a: a)
+
+    return out
+
+# Each duplicate's files mapped back (`real`).
+function real_dups(dups: [supplied_read.Duplicate], a: Aliases) -> [supplied_read.Duplicate]
+    out: [supplied_read.Duplicate] @= []
+
+    for d in dups
+        out @ out.push(supplied_read.Duplicate(name: d.name, files: real_files(d.files, a: a)))
+
+    return out
+
+# The aliases removed, the files they name left where they are: a link is
+# removed as the link and a second name as the name (`process.remove_tree`,
+# defect 345).
+function done(a: Aliases)
+    if a.root != ""
+        _ = process.remove_tree(a.root).is_err()
+
+## Tests
+
+# The shapes: a folder holding a line end or a tab, and the joined and
+# standing forms of `-L` and `-F`; a folder `exposed` names none of.
+test "a folder holding a byte a link cannot write back is given an alias, and its paths map back (defect 3372)"
+    line = ["clang", "x.o", "-L", "lib\nx", "-Lplain", "-F", "fw", "-framework", "Q", "-la", "-lw"]
+    assert needed(line, target: "arm64-apple-macosx14.0.0")
+    assert !needed(["clang", "-L", "p(q", "-L", "a b,c=d", "-la"], target: "arm64-apple-macosx14.0.0")
+    assert needed(["clang", "-Lta\tb", "-la"], target: "x86_64-unknown-linux-gnu")
+    assert needed(["clang", "-L", "p: q", "-la"], target: "x86_64-unknown-linux-gnu")
+    assert !needed(["clang", "-L", "lib\nx", "-la"], target: "x86_64-pc-windows-msvc")
+    assert folder_places(line) == [3, 4, 6]
+    assert framework_names(line) == ["Q"]
+    a = Aliases(root: "build/sa", resolved: "/w/build/sa", folders: ["lib\nx", "plain", "fw"])
+    assert line_of(line, a: a) == ["clang", "x.o", "-L", "build/sa/0", "-Lbuild/sa/1", "-F", "build/sa/2", "-framework", "Q", "-la", "-lw"]
+    assert real("build/sa/0/liba.a(pick_a.o)", a: a) == "lib\nx/liba.a(pick_a.o)"
+    assert real("/w/build/sa/1/libw.a[2](pick_w.o)", a: a) == "plain/libw.a[2](pick_w.o)"
+    assert real("build/sa/9/liba.a", a: a) == "build/sa/9/liba.a"
+    assert real("build/sax/0/liba.a", a: a) == "build/sax/0/liba.a"
+    assert real("/usr/lib/libSystem.tbd", a: a) == "/usr/lib/libSystem.tbd"
+    assert bases(":libq.a") == ["libq.a"]
+
+# The aliases made on disk: an archive a second name of the file (its bytes,
+# its key), a shared library a link to its real path, a file the folder does
+# not hold no alias, and all of it removed with the files it names kept.
+test "an alias folder holds the files the line's words can take there, and goes leaving them (defect 3372)"
+    dir = "build/selftest-alias-3372"
+    folder = dir + "/n\nl"
+    assert !process.mkdir_all(folder).is_err()
+    assert !write_file(path: folder + "/liba.a", text: "!<arch>\n3372\n").is_err()
+    assert !write_file(path: folder + "/libw.dylib", text: "3372 dylib\n").is_err()
+    made_ = made(build: dir, line: ["clang", "-L", folder, "-la", "-lw", "-lq"], named: ["a", "w", "q"])
+    assert !made_.is_err()
+    a = made_.must()
+    assert a.folders == [folder]
+    assert read_file(a.root + "/0/liba.a").must() == "!<arch>\n3372\n"
+    assert read_file(a.root + "/0/libw.dylib").must() == "3372 dylib\n"
+    assert !process.path_exists(a.root + "/0/libq.a")
+    assert real(a.root + "/0/liba.a(pick_a.o)", a: a) == folder + "/liba.a(pick_a.o)"
+    done(a)
+    assert !process.path_exists(a.root)
+    assert read_file(folder + "/liba.a").must() == "!<arch>\n3372\n"
+    assert read_file(folder + "/libw.dylib").must() == "3372 dylib\n"
+    assert !process.remove_tree(dir).is_err()

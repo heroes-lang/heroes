@@ -56,6 +56,7 @@ use cli/supplied_expanded
 use cli/supplied_halves
 use cli/supplied_judged
 use cli/supplied_names
+use cli/supplied_shown
 use cli/toolchain
 use source
 
@@ -320,7 +321,7 @@ function judged(t: toolchain.Toolchain, declared: [Declared], supplied: {str: st
                 name: d.name,
                 file: from.must(),
                 library: theirs[0],
-                order: d.folder + "|" + d.file + "|" + library + "|" + variable + "|" + d.package
+                order: supplied_shown.joined([d.folder, d.file, library, variable, d.package])
             )
         )
 

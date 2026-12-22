@@ -1,0 +1,132 @@
+# What the program's own link answers the judge: each traced name's supplier
+# and the library files of the program's it opened (design.md §4.19, §1.12;
+# defect 3372), read as the probes' answers are read
+# (`supplied_probe.probed`): each member name the readers would cut read
+# against its file's members (`cli/supplied_members.hero`), and, where a
+# folder of the line holds a byte the linker's words cannot carry, asked of a
+# link of the same line through the folders' aliases
+# (`cli/supplied_alias.hero`), its every file the program's own path again.
+#
+# **Why another link, the program's own having linked**: the program's own
+# link keeps the program's folders, since its debug map names an archive's
+# object by the path the line gave (measured, `nm -pa`'s `OSO`), so what it
+# writes holds the folder's bytes raw. A link of the same line, the same
+# words in the same order, each folder an alias of it holding the same
+# files, takes the same files, and writes only names the compiler chose. It
+# is run only where a folder needs it, so a program whose folders hold no
+# such byte pays nothing.
+
+use cli/link_flags
+use cli/supplied_alias
+use cli/supplied_members
+use cli/supplied_probe
+use cli/supplied_read
+use cli/toolchain
+
+# Each traced name's supplier and the library files of `named` a link opened.
+record Answer
+    taken: {str: str}
+    opened: [str]
+
+# The answer of the program's own link, which said `said` and wrote the map
+# `listing`, of `line`, tracing `names`, for the library names `named`.
+function of_link(t: toolchain.Toolchain, said: str, listing: str, line: [str], names: [str], named: [str]) -> Answer
+    if supplied_alias.needed(line, target: t.target)
+        again = written(t, line: line, names: names, named: named)
+
+        if !again.is_err()
+            return again.must()
+    return read(t, said: said, listing: listing, line: line, names: names, named: named, a: supplied_alias.none())
+
+# The same answer asked of a link of `line` through its folders' aliases; an
+# error where they cannot be made or that link does not link, the program's
+# own then read as it is.
+function written(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Answer?
+    a = supplied_alias.made(build: t.build, line: line, named: named)?
+    heard = supplied_probe.probe(t, line: supplied_alias.line_of(line, a: a), names: names, tag: "written", trace: true)
+
+    if !heard.linked
+        supplied_alias.done(a)
+        return fail(code: "refused", msg: heard.said)
+    out = read(t, said: heard.said, listing: heard.listing, line: line, names: names, named: named, a: a)
+    supplied_alias.done(a)
+    return ok(out)
+
+# What a link of `line` (through `a` where it holds aliases) said and wrote,
+# read: its member names held, each file named back.
+function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], names: [str], named: [str], a: supplied_alias.Aliases) -> Answer
+    apple = link_flags.apple(t.target)
+    msvc = link_flags.msvc(t.target)
+    archives = supplied_members.archives_of(line: supplied_alias.line_of(line, a: a), named: named)
+    arch = supplied_members.arch_of(t.target)
+    h: supplied_members.Held @= supplied_members.empty()
+    held_said: str @= said
+    held_listing: str @= listing
+
+    if archives.len() > 0
+        held_said @ supplied_members.held(text: said, archives: archives, arch: arch, mapped: false, h: @h)
+        held_listing @ supplied_members.held(text: listing, archives: archives, arch: arch, mapped: apple, h: @h)
+    first = supplied_read.taken(said: held_said, listing: held_listing, apple: apple, msvc: msvc, names: names)
+    taken: {str: str} @= {}
+
+    # ORDER: none, each answer is written into a map, whose order nothing
+    # reads.
+    for name in keys(first)
+        taken[name] @ supplied_alias.real(supplied_members.restored(first[name].must(), h: h), a: a)
+
+    opened: [str] @= []
+
+    if named.len() > 1 && !msvc
+        opened @ supplied_alias.real_files(
+            supplied_members.restored_files(
+                supplied_read.opened(said: held_said, listing: held_listing, named: named),
+                h: h
+            ),
+            a: a
+        )
+    return Answer(taken: taken, opened: opened)
+
+# The aliases the judge's links of `line` read through: none where no folder
+# of it needs one (`supplied_alias.needed`), or where one cannot be made,
+# the line then read as it is.
+function aliased(t: toolchain.Toolchain, line: [str], named: [str]) -> supplied_alias.Aliases
+    if !supplied_alias.needed(line, target: t.target)
+        return supplied_alias.none()
+    return supplied_alias.made(build: t.build, line: line, named: named).default(supplied_alias.none())
+
+# What a probe said, each member name the readers would cut written as a
+# token (`supplied_members.held`).
+function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: bool, @h: supplied_members.Held) -> supplied_probe.Probe
+    if archives.len() == 0
+        return p
+    return supplied_probe.Probe(
+        linked: p.linked,
+        said: supplied_members.held(text: p.said, archives: archives, arch: arch, mapped: false, h: @h),
+        printed: supplied_members.held(text: p.printed, archives: archives, arch: arch, mapped: false, h: @h),
+        listing: supplied_members.held(text: p.listing, archives: archives, arch: arch, mapped: apple, h: @h)
+    )
+
+# The probes' every file with its tokens written back and its alias's
+# folder the program's own.
+function named_back(p: supplied_probe.Probes, h: supplied_members.Held, a: supplied_alias.Aliases) -> supplied_probe.Probes
+    out: supplied_probe.Probes @= p
+    taken: {str: str} @= {}
+
+    # ORDER: none, each answer is written into a map, whose order nothing
+    # reads.
+    for name in keys(p.taken)
+        taken[name] @ supplied_alias.real(supplied_members.restored(p.taken[name].must(), h: h), a: a)
+
+    out.taken @ taken
+    out.files @ supplied_alias.real_files(supplied_members.restored_files(p.files, h: h), a: a)
+    out.refused @ supplied_alias.real_dups(restored_dups(p.refused, h: h), a: a)
+    out.dups @ supplied_alias.real_dups(restored_dups(p.dups, h: h), a: a)
+    return out
+
+function restored_dups(dups: [supplied_read.Duplicate], h: supplied_members.Held) -> [supplied_read.Duplicate]
+    out: [supplied_read.Duplicate] @= []
+
+    for d in dups
+        out @ out.push(supplied_read.Duplicate(name: d.name, files: supplied_members.restored_files(d.files, h: h)))
+
+    return out

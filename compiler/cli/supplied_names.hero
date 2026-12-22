@@ -50,46 +50,76 @@ function base_of(file: str) -> str
 
 # A file as the link names it with its object `(x.o)` and Apple's index
 # `[2]` taken off: the archive an object was loaded from, or the file itself.
+# The object opens at the first `(` past the path's last separator
+# (`member_open`), so a folder holding a `(` stays the folder's: cut at the
+# first `(` of the whole path, `/w/p(q/liba.a(pick_a.o)` was the file `/w/p`,
+# no library of the program's, and a program the judge exists to refuse built
+# at exit 0 (defect 3372, at depth one).
 function archive_of(file: str) -> str
-    cs = file.chars()
-    end: i64 @= cs.len()
+    end: i64 @= file.len()
 
-    if end > 0 && cs[end - 1] == ")"
-        open = ffi_lookup.char_index_of(text: file, needle: "(")
+    if end > 0 && file[end - 1] == ')'
+        open = member_open(file)
 
-        if !open.is_err()
-            end @ open.must()
+        if open >= 0
+            end @ open
 
-    if end > 0 && cs[end - 1] == "]"
+    if end > 0 && file[end - 1] == ']'
         k: i64 @= end - 1
 
-        while k > 0 && cs[k] != "["
+        while k > 0 && file[k] != '['
             k @ k - 1
 
-        if cs[k] == "["
+        if file[k] == '['
             end @ k
-    return cs.slice(from: 0, to: end).join("")
+    return file.slice(from: 0, to: end)
+
+# Where a file's object opens: the first `(` past its last `/` or `\`, else
+# its first `(`, -1 where it holds none. A `/` of an object's own name, which
+# `ar` never writes, stands past the cut (a known cost, defect 3372).
+function member_open(file: str) -> i64
+    start: i64 @= 0
+
+    for at in range(from: 0, to: file.len())
+        if file[at] == '/' || file[at] == '\\'
+            start @ at + 1
+
+    for at in range(from: start, to: file.len())
+        if file[at] == '('
+            return at
+
+    return byte_at(text: file, byte: '(')
 
 # An object of a library file, or an object, as against a shared library.
 function is_regular(file: str) -> bool
     return strings.ends_with(text: file, suffix: ")") || strings.ends_with(text: file, suffix: ".o") || strings.ends_with(text: file, suffix: ".obj")
 
 # A file as Apple's linker names a duplicate's, `libab.a[2](ab.o)`, as its map
-# names it, `libab.a(ab.o)`: the index taken off.
+# names it, `libab.a(ab.o)`: the index taken off, the first `.a[` past the
+# path's last separator, so a folder holding one is the folder's (defect 3372).
 function without_index(file: str) -> str
-    open = ffi_lookup.char_index_of(text: file, needle: ".a[")
+    start: i64 @= 0
 
-    if open.is_err()
+    for at in range(from: 0, to: file.len())
+        if file[at] == '/' || file[at] == '\\'
+            start @ at + 1
+
+    open: i64 @= -1
+
+    for at in range(from: start, to: file.len() - 2)
+        if open < 0 && file[at] == '.' && file[at + 1] == 'a' && file[at + 2] == '['
+            open @ at
+
+    if open < 0
         return file
-    cs = file.chars()
-    k: i64 @= open.must() + 2
+    k: i64 @= open + 2
 
-    while k < cs.len() && cs[k] != "]"
+    while k < file.len() && file[k] != ']'
         k @ k + 1
 
-    if k >= cs.len()
+    if k >= file.len()
         return file
-    return cs.slice(from: 0, to: open.must() + 2).join("") + cs.slice(from: k + 1, to: cs.len()).join("")
+    return file.slice(from: 0, to: open + 2) + file.slice(from: k + 1, to: file.len())
 
 # The text after the last `: `, the whole where there is none: GNU ld puts its
 # own path before the file it names, lld does not.
@@ -288,97 +318,7 @@ function tied(own: [str], dir: str, file: str) -> bool
 
     return true
 
-# The one name a note gives the definition in `file`, whichever answer named
-# it (defect 2384: Apple's linker writes a duplicate's file by its absolute
-# path and its map by the path the line gave, and a definition was told
-# twice): the library file as the program's own words reach it, a `-L`
-# folder of its line as written and the file's name, where that folder holds
-# this very file, the same bytes, or, the link naming a file by its name
-# alone as Windows' maps do, a file of that name; else the path as the link
-# gave it; the object after it, Apple's `[n]` taken off.
-function shown(file: str, dirs: [str]) -> str
-    plain = without_index(file)
-    archive = archive_of(plain)
-    member = plain.slice(from: archive.len(), to: plain.len())
-    base = base_of(archive)
-    key = file_reading.key_of(archive).default("")
-
-    for dir in dirs
-        candidate = dir + "/" + base
-
-        if candidate == archive
-            return plain
-
-        if archive == base && process.path_exists(candidate)
-            return candidate + member
-
-        if key != "" && file_reading.key_of(candidate).default("") == key
-            return candidate + member
-
-    return plain
-
-# What tells two names of one definition apart from two definitions: the
-# library file's bytes (its key) and the object in it, or the name where the
-# file cannot be read.
-function identity(name: str) -> str
-    archive = archive_of(name)
-    key = file_reading.key_of(archive)
-
-    if key.is_err()
-        return name
-    return key.must() + name.slice(from: archive.len(), to: name.len())
-
-# A note for each definition among `files`, one whichever answers named it
-# and however they spelled it, each by the one name `shown`
-# gives, in the order of those names (defect 2384).
-function with_files(notes: [str], files: [str], dirs: [str]) -> [str]
-    seen: [str] @= []
-    names: [str] @= []
-
-    for file in files
-        for one in each_file(file)
-            named = shown(file: one, dirs: dirs)
-            same = identity(named)
-
-            if !named_in(seen, name: same)
-                seen @ seen.push(same)
-                names @ names.push(named)
-
-    out: [str] @= notes
-
-    for named in sort(names)
-        out @ out.push("a definition is in `" + named + "`")
-
-    return out
-
-function each_file(field: str) -> [str]
-    out: [str] @= []
-
-    for one in split_on(field: field, separator: "|")
-        if one.len() > 0
-            out @ out.push(one)
-
-    return out
-
 ## Tests
-
-# Defect 2384's shapes, the files made under `build/`: a relative folder
-# holding the file, the absolute path Apple's duplicate writes for it, and a
-# Windows map's bare name; a file no folder of the line holds keeps its path.
-test "a definition's file is named by the folder the line gave, whichever answer named it (defect 2384)"
-    dir = "build/selftest-shown-2384"
-    assert !process.mkdir_all(dir + "/lib").is_err()
-    assert !write_file(path: dir + "/lib/liba.a", text: "!<arch>\n2384\n").is_err()
-    assert !write_file(path: dir + "/lib/a.lib", text: "2384 lib\n").is_err()
-    dirs = [dir + "/other", dir + "/lib"]
-    assert shown(file: dir + "/lib/liba.a(pick_a.o)", dirs: dirs) == dir + "/lib/liba.a(pick_a.o)"
-    assert shown(file: dir + "/./lib/liba.a[2](pick_a.o)", dirs: dirs) == dir + "/lib/liba.a(pick_a.o)"
-    assert shown(file: "a.lib(pick_a.obj)", dirs: dirs) == dir + "/lib/a.lib(pick_a.obj)"
-    assert shown(file: "/usr/lib/libz.a(deflate.o)", dirs: dirs) == "/usr/lib/libz.a(deflate.o)"
-    assert identity(dir + "/lib/liba.a(pick_a.o)") == identity(dir + "/./lib/liba.a(pick_a.o)")
-    assert identity(dir + "/lib/liba.a(pick_a.o)") != identity(dir + "/lib/liba.a(a_only.o)")
-    assert dirs_of(["clang", "-L", "lib", "-L/opt/lib", "x.o", "-la"]) == ["lib", "/opt/lib"]
-    assert !process.remove_tree(dir).is_err()
 
 # DEFECT 3373's reading: a word and its value are one thing. `-L -Lx` names
 # one folder, `-L -L` the folder `-L`, a `-F`'s or a `-framework`'s value is

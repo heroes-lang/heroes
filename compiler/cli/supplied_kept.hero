@@ -37,15 +37,17 @@ use cli/supplied_judged
 use cli/supplied_names
 use cli/supplied_probe
 use cli/supplied_read
+use cli/supplied_shown
 use cli/toolchain
 use emit/ffi_build
 use module/reading as file_reading
 
 # The first line of a kept answer, its number moved whenever what a probe
 # asks moves (its line's words, what it traces), so an answer to another
-# question is never read as this one's.
+# question is never read as this one's: 2 since its fields are escaped and a
+# folder a link cannot write back is asked through an alias (defect 3372).
 constant HEAD: str
-    "heroes-supplied-kept 1"
+    "heroes-supplied-kept 2"
 
 # Where the answer of the probes of `line` tracing `names` is kept.
 function path_of(t: toolchain.Toolchain, line: [str], names: [str]) -> str
@@ -70,9 +72,11 @@ function kept(path: str, opened: [str]) -> supplied_probe.Probes?
             return fail(code: "stale", msg: "a line that is not an answer's")
 
         if f[0] == "file"
-            if file_reading.key_of(f[1]).default("") != f[2]
-                return fail(code: "stale", msg: f[1] + " changed")
-            out.files @ out.files.push(f[1])
+            file = supplied_shown.unescaped(f[1])
+
+            if file_reading.key_of(file).default("") != f[2]
+                return fail(code: "stale", msg: file + " changed")
+            out.files @ out.files.push(file)
         else if f[0] == "reversed"
             out.reversed @ f[1] == "1"
             out.reversed_linked @ f[2] == "1"
@@ -80,9 +84,9 @@ function kept(path: str, opened: [str]) -> supplied_probe.Probes?
             out.whole @ f[1] == "1"
             out.whole_linked @ f[2] == "1"
         else if f[0] == "taken"
-            out.taken[f[1]] @ f[2]
+            out.taken[f[1]] @ supplied_shown.unescaped(f[2])
         else if f[0] == "platform"
-            out.platform[f[1]] @ f[2]
+            out.platform[f[1]] @ supplied_shown.unescaped(f[2])
         else if f[0] == "refused"
             out.refused @ out.refused.push(supplied_read.Duplicate(name: f[1], files: files_of(f[2])))
         else if f[0] == "dup"
@@ -97,17 +101,13 @@ function kept(path: str, opened: [str]) -> supplied_probe.Probes?
     return ok(out)
 
 function files_of(field: str) -> [str]
-    out: [str] @= []
-
-    for one in supplied_names.split_on(field: field, separator: "|")
-        if one.len() > 0
-            out @ out.push(one)
-
-    return out
+    return supplied_shown.each_file(field)
 
 # `p` kept at `path`, with `opened`'s files beside its own, each with its key;
-# nothing kept where a file cannot be keyed or a path holds a tab, a line end
-# or a `|`, which would split its field, so the next build asks again. **Each
+# nothing kept where a file cannot be keyed, so the next build asks again;
+# each path written escaped (`supplied_shown.joined`), so a tab, a line end
+# or a `|` in it splits no field (defect 3372; until then such an answer was
+# never kept, and every build asked the probes again). **Each
 # key is taken where the file has not changed since `since`, read before the
 # probes ran** (`stood.key_since`, defect 3129): a key taken after them said
 # the bytes it read then, and a library rebuilt while they ran and put back
@@ -123,9 +123,9 @@ function keep(path: str, p: supplied_probe.Probes, opened: [str], since: i64)
     for file in files
         key = stood.key_since(file, since: since)
 
-        if key.is_err() || key.must() == stood.ABSENT || !plain(file)
+        if key.is_err() || key.must() == stood.ABSENT
             return
-        lines @ lines.push("file\t" + file + "\t" + key.must())
+        lines @ lines.push("file\t" + supplied_shown.escaped(file) + "\t" + key.must())
 
     lines @ lines.push("reversed\t" + flag(p.reversed) + "\t" + flag(p.reversed_linked))
     lines @ lines.push("whole\t" + flag(p.whole) + "\t" + flag(p.whole_linked))
@@ -133,17 +133,17 @@ function keep(path: str, p: supplied_probe.Probes, opened: [str], since: i64)
     # ORDER: by name, as `sort` orders a `str`, so one verdict is kept as one
     # file, byte for byte; the reader takes the lines into maps.
     for name in sort(keys(p.taken))
-        lines @ lines.push("taken\t" + name + "\t" + p.taken[name].must())
+        lines @ lines.push("taken\t" + name + "\t" + supplied_shown.escaped(p.taken[name].must()))
 
     # ORDER: by name, as above.
     for name in sort(keys(p.platform))
-        lines @ lines.push("platform\t" + name + "\t" + p.platform[name].must())
+        lines @ lines.push("platform\t" + name + "\t" + supplied_shown.escaped(p.platform[name].must()))
 
     for d in p.refused
-        lines @ lines.push("refused\t" + d.name + "\t" + d.files.join("|"))
+        lines @ lines.push("refused\t" + d.name + "\t" + supplied_shown.joined(d.files))
 
     for d in p.dups
-        lines @ lines.push("dup\t" + d.name + "\t" + d.files.join("|"))
+        lines @ lines.push("dup\t" + d.name + "\t" + supplied_shown.joined(d.files))
 
     for line in lines.slice(from: 1, to: lines.len())
         if !plain_line(line)

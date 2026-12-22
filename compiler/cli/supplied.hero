@@ -34,7 +34,6 @@ use ast
 use cli/layer_bound
 use cli/link_warning
 use cli/publish
-use cli/strings
 use cli/supplied_judged
 use cli/supplied_kept
 use cli/supplied_names
@@ -201,7 +200,13 @@ function real_words(t: toolchain.Toolchain, j: Judging) -> [str]
 # verdict on who supplied each name, a refusal of the link's (`clang_link`).
 function linked(t: toolchain.Toolchain, j: Judging, line: [str], err_path: str) -> ()?
     heard: str @= ""
-    ran = link_warning.run_link_heard(line: line, what: "linking", err_path: err_path, traced: traced(j), heard: @heard)
+    ran = link_warning.run_link_heard(
+        line: line,
+        what: "linking",
+        err_path: err_path,
+        traced: link_warning.Trace(names: traced(j), words: j.line),
+        heard: @heard
+    )
 
     match ran
         .ok    => return supplied_verdict.after_link(t, j: j, said: heard)
@@ -223,15 +228,16 @@ function carried(t: toolchain.Toolchain, j: Judging, message: str) -> str
     return found.push(folders(j)).join("\n") + "\n" + message
 
 # The marker that hands the words the link line's `-L` folders, so a file is
-# named by the folder the program's words gave (`supplied_names.shown`).
+# named by the folder the program's words gave (`supplied_shown.shown`).
 function folders(j: Judging) -> str
-    dirs: [str] @= []
-
-    for dir in supplied_names.dirs_of(j.line)
-        if !strings.holds(text: dir, needle: "|") && !strings.holds(text: dir, needle: "\t")
-            dirs @ dirs.push(dir)
-
-    return supplied_judged.marker(kind: "dirs", decl: -1, name: "", file: dirs.join("|"), library: "", order: "")
+    return supplied_judged.listed(
+        kind: "dirs",
+        decl: -1,
+        name: "",
+        files: supplied_names.dirs_of(j.line),
+        library: "",
+        order: ""
+    )
 
 ## Tests
 
