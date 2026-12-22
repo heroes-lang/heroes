@@ -36,6 +36,7 @@
 # of `heroes`, for the reason `main.hero` is one: CLAUDE.md § 10's stopping
 # rule.
 
+use own_names
 use rebel_apps_coverage
 use rebel_apps_declared
 use rebel_apps_run
@@ -101,16 +102,26 @@ function main()
             "rebel_apps: no " + rebel_apps_run.REBEL + "/ and " + rebel_apps_run.ORIGINALS + "/ here; run it from the repository's root"
         )
         exit(code: 2)
-    scratch = "build/rebel-apps-" + shell.pid().to_str()
+
+    # Taken, never computed from the process id alone (defect 3363).
+    made = own_names.folder("build/rebel-apps")
+
+    if made.is_err()
+        print("rebel_apps: cannot make a scratch folder: " + rebel_apps_run.refusal_of(made))
+        exit(code: 2)
+    scratch = made.must()
     found = folders(scratch)
 
+    # A refusal here wrote nothing for anyone to read, so the folder goes.
     if found.is_err()
         print("rebel_apps: " + rebel_apps_run.refusal_of(found))
+        _ = own_names.given_back(scratch).is_err()
         exit(code: 2)
     chosen = chosen_of(found: found.must(), names: asked.must().names)
 
     if chosen.is_err()
         print("rebel_apps: " + rebel_apps_run.refusal_of(chosen))
+        _ = own_names.given_back(scratch).is_err()
         exit(code: 2)
     s = rebel_apps_run.Setting(
         compiler: asked.must().compiler,
@@ -123,7 +134,7 @@ function main()
     )
     verdicts = all_judged(names: chosen.must(), s: s)
     covered = coverage(scratch: scratch, names: found.must(), partial: asked.must().partial)
-    _ = shell.remove_tree(scratch).is_err()
+    _ = own_names.given_back(scratch).is_err()
 
     for line in told(verdicts: verdicts, covered: covered)
         print(line)

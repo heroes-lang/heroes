@@ -26,6 +26,7 @@
 # retry that may be paid twice and counts.
 
 use issue_wire
+use own_names
 use shell
 use strings
 
@@ -106,20 +107,26 @@ function curl_words(auth: [str], body_path: str, url: str) -> [str]
         url
     )
 
+# A request's body goes to `curl` from a file taken new in the scratch (defect
+# 3363), removed once `curl` has answered.
 function curl_sent(world: issue_wire.World, request: issue_wire.Request, auth: [str]) -> issue_wire.Answered
     w: issue_wire.World @= world
     w.requests @ w.requests.push(request)
-    body_path = w.scratch + "/request-" + shell.pid().to_str() + "-" + w.requests.len().to_str() + ".json"
-    made = shell.mkdir_all(w.scratch)
+    taken = own_names.file(stem: w.scratch + "/request", suffix: ".json")
 
-    if made.is_err()
-        return issue_wire.Answered(
-            world: w,
-            reply: issue_wire.failed(why: "the scratch " + w.scratch + " cannot be made", sent: false)
-        )
+    match taken
+        .ok _ => _ = 0
+        .err e =>
+            return issue_wire.Answered(
+                world: w,
+                reply: issue_wire.failed(why: "the request's body has no file: " + e.msg, sent: false)
+            )
+
+    body_path = taken.must()
     put = write_file(path: body_path, text: request.body)
 
     if put.is_err()
+        _ = shell.remove_tree(body_path).is_err()
         return issue_wire.Answered(
             world: w,
             reply: issue_wire.failed(why: "the request's body could not be written to " + body_path, sent: false)

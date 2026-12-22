@@ -14,17 +14,20 @@
 # A program and not a verb of `heroes`, for the reason `main.hero` is one:
 # § 10's stopping rule.
 
+use own_names
 use rebel_kept
 use rebel_tree
 use shell
 use suite_rebel
 
 function main()
-    scratch = "build/harness-rebel-" + shell.pid().to_str()
+    # Taken, never computed from the process id alone (defect 3363).
+    made = own_names.folder("build/harness-rebel")
 
-    if shell.mkdir_all(scratch).is_err()
-        print("rebel_review: cannot make " + scratch)
+    if made.is_err()
+        print("rebel_review: cannot make a scratch folder: " + said(made))
         exit(code: 2)
+    scratch = made.must()
     compiler = shell.some_compiler()
 
     if compiler.is_err()
@@ -45,7 +48,7 @@ function main()
     for line in readout(found: found, keeping: keeping)
         print(line)
 
-    _ = shell.remove_tree(scratch).is_err()
+    _ = own_names.given_back(scratch).is_err()
 
 # The readout's lines: each check's name and count, then each finding, its
 # reason beneath where the review keeps it, `OPEN` where it does not, with the

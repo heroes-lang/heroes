@@ -114,6 +114,7 @@
 # the bootstrap, and what survives is the bytes it blessed.
 
 use cases
+use own_names
 use placed_trees
 use report
 use shell
@@ -151,8 +152,9 @@ use suite_unseen
 use suite_warnings
 use suite_wholes
 
-# The prefix of this run's scratch directory; the process id follows it
-# (main, below), so that no two runs alive at once share a directory.
+# The stem of this run's scratch directory, which `own_names.folder` takes as
+# `<stem>-<pid>`, or `<stem>-<pid>-<serial>` where something stands there
+# (main, below), so that no two runs share one.
 constant SCRATCH: str
     "build/harness"
 
@@ -234,17 +236,20 @@ function main()
 
     # The scratch directory holds the captured streams and the directory
     # listings. It is under build/ because that is the one directory this
-    # project already treats as disposable, and it carries this process's
-    # id because two harnesses started together used to share one — and a
+    # project already treats as disposable, and it is this run's alone
+    # because two harnesses started together used to share one — and a
     # blessing (`UPDATE_EMISSION=1`) wrote the other run's capture to disk
     # while both reported success (M-robustness-guards step 5, found by
-    # doing it on 2026-08-28).
-    scratch = SCRATCH + "-" + shell.pid().to_str()
-    made = shell.mkdir_all(scratch)
+    # doing it on 2026-08-28). The process id alone did not make it so: two
+    # runs of one id in two containers over one tree shared it, and a run
+    # whose id an earlier run had held took the folder that run left, so it
+    # is taken, never computed (defect 3363, `own_names.hero`).
+    made = own_names.folder(SCRATCH)
 
     if made.is_err()
-        print("harness: cannot create " + scratch)
+        print("harness: cannot create a scratch directory: " + reason(made))
         exit(2)
+    scratch = made.must()
 
     # A compiler named that no case could start is refused here, saying what
     # the path is (defect 332): a directory or a file that will not start was
@@ -259,7 +264,7 @@ function main()
                 "harness: the compiler named, `" + compiler + "`, cannot be started: " + refused + ", so every case would fail as a program that could not be started"
             )
             print("  build one first, or name its file: heroes run tests/harness/main.hero -- <compiler>")
-            _ = shell.remove_tree(scratch).is_err()
+            _ = own_names.given_back(scratch).is_err()
             exit(2)
 
     forms: [suite_golden.Shape] = [
@@ -694,15 +699,16 @@ function main()
 
     clean = report.verdict(total, "harness")
 
-    # This run's directory is its own (the pid is in the name), so removing
-    # it cannot take another run's captures with it. It goes only on a run
-    # that reached its verdict: a suite that could not run exits 2 above and
-    # leaves the directory for whoever is diagnosing it. It was never removed
-    # before this step, measured — `build/harness` outlived every run.
-    swept = shell.remove_tree(scratch)
+    # This run's directory is its own (taken, above), so removing it cannot
+    # take another run's captures with it. It goes only on a run that reached
+    # its verdict: a suite that could not run exits 2 above and leaves the
+    # directory, its claim beside it, for whoever is diagnosing it. It was
+    # never removed before this step, measured — `build/harness` outlived
+    # every run.
+    swept = own_names.given_back(scratch)
 
     if swept.is_err()
-        print("harness: could not remove " + scratch)
+        print("harness: could not give back " + scratch + ": " + own_names.reason(swept))
         exit(2)
 
     if !clean
@@ -762,7 +768,8 @@ function why(got: report.Report?) -> str
         .ok _  => ""
         .err e => ": " + e.msg
 
-# Why no compiler could be chosen, as `shell.some_compiler` says it.
+# Why a text could not be had: no compiler chosen, as `shell.some_compiler`
+# says it, or no scratch directory taken, as `own_names.folder` says it.
 function reason(got: str?) -> str
     return match got
         .ok _  => ""

@@ -31,6 +31,7 @@
 # report); any other ending of a write is a request that may have been taken,
 # which `push` never sends a second time without asking GitHub first.
 
+use own_names
 use shell
 use strings
 
@@ -116,21 +117,28 @@ function words_for(request: Request) -> [str]
         out @ out.push("--input").push("-")
     return out
 
+# A request's body goes to `gh` from a file taken new in the scratch (defect
+# 3363), removed once `gh` has answered.
 function gh_sent(world: World, request: Request) -> Answered
     w: World @= world
     w.requests @ w.requests.push(request)
-    input = w.scratch + "/request-" + shell.pid().to_str()
-    written: ()? @= shell.mkdir_all(w.scratch)
+    taken = own_names.file(stem: w.scratch + "/request", suffix: "")
 
-    if !written.is_err()
-        written @ write_file(path: input, text: request.body)
+    match taken
+        .ok _ => _ = 0
+        .err e =>
+            return Answered(world: w, reply: failed(why: "the request's body has no file: " + e.msg, sent: false))
 
-    if written.is_err()
+    input = taken.must()
+
+    if write_file(path: input, text: request.body).is_err()
+        _ = shell.remove_tree(input).is_err()
         return Answered(
             world: w,
             reply: failed(why: "the request's body could not be written to " + input, sent: false)
         )
     ran = shell.run_fed(scratch: w.scratch, program: "gh", words: words_for(request), stdin_path: input)
+    _ = shell.remove_tree(input).is_err()
 
     match ran
         .ok r =>

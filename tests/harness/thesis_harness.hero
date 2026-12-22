@@ -68,6 +68,7 @@
 use issue_wire
 use json_fields
 use json_read
+use own_names
 use shell
 use strings
 use thesis_answer
@@ -358,7 +359,7 @@ function harness_sent(world: issue_wire.World, request: issue_wire.Request, harn
                 )
             )
         resume @ strings.trimmed(found.must())
-    ran = spawned(scratch: w.scratch, harness: harness, asked: asked, resume: resume, n: w.requests.len())
+    ran = spawned(scratch: w.scratch, harness: harness, asked: asked, resume: resume)
 
     match ran
         .ok r => return issue_wire.Answered(
@@ -373,36 +374,46 @@ function refusal_of(read: Asked?) -> str
         .err e => e.msg
 
 # The child run: its folder and its home made under the scratch, absolute,
-# `codex`'s own home beside them, the prompt written to a file it reads on
-# stdin and removed after.
-function spawned(scratch: str, harness: Harness, asked: Asked, resume: str, n: i64) -> shell.Run?
+# `codex`'s own home beside them, the prompt written to a file taken new in the
+# scratch (defect 3363), which it reads on stdin, and removed after.
+function spawned(scratch: str, harness: Harness, asked: Asked, resume: str) -> shell.Run?
     cwd = thesis_grade.absolute(scratch: scratch, path: scratch + "/harness-cwd")?
     home = thesis_grade.absolute(scratch: scratch, path: scratch + "/harness-home")?
     shell.mkdir_all(cwd)?
     shell.mkdir_all(home)?
-    prompt_path = scratch + "/harness-prompt-" + shell.pid().to_str() + "-" + n.to_str() + ".txt"
-    write_file(path: prompt_path, text: prompt_of(asked))?
-    words: [str] @= ["sh", "-c", SPAWN, "sh", cwd, home]
+    prompt_path = own_names.file(stem: scratch + "/harness-prompt", suffix: ".txt")?
+    at = Spawn(cwd: cwd, home: home, prompt_path: prompt_path)
+    ran = spawned_on(scratch: scratch, harness: harness, asked: asked, resume: resume, at: at)
+    _ = shell.remove_tree(prompt_path).is_err()
+    return ran
+
+# Where a child runs: its folder, its home and the file its prompt is in.
+record Spawn
+    cwd: str
+    home: str
+    prompt_path: str
+
+function spawned_on(scratch: str, harness: Harness, asked: Asked, resume: str, at: Spawn) -> shell.Run?
+    write_file(path: at.prompt_path, text: prompt_of(asked))?
+    words: [str] @= ["sh", "-c", SPAWN, "sh", at.cwd, at.home]
     wanted: [str] @= claude_words(program: harness.program, model: asked.model, effort: asked.effort, resume: resume)
 
     if harness.kind == "codex"
         codex_home = thesis_grade.absolute(scratch: scratch, path: harness.codex_home)?
-        words @ ["sh", "-c", CODEX_SPAWN, "sh", cwd, home, codex_home]
+        words @ ["sh", "-c", CODEX_SPAWN, "sh", at.cwd, at.home, codex_home]
         wanted @ codex_words(program: harness.program, model: asked.model, effort: asked.effort, resume: resume)
 
     for word in wanted
         words @ words.push(word)
 
-    ran = shell.run_self_bounded(
+    return shell.run_self_bounded(
         scratch: scratch,
         program: "sh",
         words: words,
         seconds: HARNESS_SECONDS,
         bytes: HARNESS_BYTES,
-        stdin_path: prompt_path
+        stdin_path: at.prompt_path
     )
-    _ = shell.remove_tree(prompt_path).is_err()
-    return ran
 
 # The child's output read: an answer in the API's shape, its session filed
 # under the history it closes, or a failure that may have been sent and paid.
