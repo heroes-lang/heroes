@@ -65,6 +65,7 @@
 # the program could not run (no word, a wrong flag).
 
 use issue_wire
+use own_names
 use shell
 use strings
 use thesis_args
@@ -116,7 +117,16 @@ function main()
         hero_write_err(text: "thesis: " + asked.wrong + "\n")
         exit(code: 2)
 
-    scratch = "build/thesis-" + shell.pid().to_str()
+    # Taken, never computed from the process id alone (defect 3363).
+    made = own_names.folder("build/thesis")
+
+    match made
+        .ok _ => _ = 0
+        .err e =>
+            hero_write_err(text: "thesis: cannot make a scratch folder: " + e.msg + "\n")
+            exit(code: 2)
+
+    scratch = made.must()
 
     code = match asked.word
         "tasks"        => tasks_word(scratch: scratch, asked: asked)
@@ -135,7 +145,7 @@ function main()
         "cards"        => cards_word(scratch: scratch, asked: asked)
         _              => 2
 
-    _ = shell.remove_tree(scratch).is_err()
+    _ = own_names.given_back(scratch).is_err()
     exit(code: code)
 
 # The folder a grading word reads: the one named, or the sealed archive

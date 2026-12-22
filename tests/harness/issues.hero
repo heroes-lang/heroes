@@ -82,6 +82,7 @@ use issue_pace
 use issue_safe
 use issue_wire
 use issue_write
+use own_names
 use records_github
 use shell
 use strings
@@ -89,6 +90,10 @@ use strings
 extern "hero_os.h"
     function hero_write_err(text: str)
 
+# The stem of this run's scratch folder, taken as `<stem>-<pid>`, or
+# `<stem>-<pid>-<serial>` where something stands there, by `own_names.folder`
+# (defect 3363): an id names one process only inside one pid namespace and at
+# one moment.
 constant SCRATCH: str
     "build/issues"
 
@@ -118,7 +123,12 @@ function main()
     if asked.wrong != ""
         told(asked.wrong)
         exit(code: 2)
-    scratch = SCRATCH + "-" + shell.pid().to_str()
+    taken = own_names.folder(SCRATCH)
+
+    if taken.is_err()
+        told("cannot make a scratch folder: " + issue_github_failure(taken))
+        exit(code: 2)
+    scratch = taken.must()
     code: i64 @= 0
 
     if asked.word == "draft"
@@ -131,7 +141,7 @@ function main()
         code @ linked_all(scratch: scratch, asked: asked)
     else
         code @ listing(scratch: scratch, asked: asked)
-    _ = shell.remove_tree(scratch).is_err()
+    _ = own_names.given_back(scratch).is_err()
     exit(code: code)
 
 # A session on the real transport, its lines printed as they are said.
