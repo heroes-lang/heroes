@@ -142,25 +142,19 @@ _Static_assert(HERO_CALLBACK_THREADS == 1 + HERO_SPAWN_SLOTS,
 static size_t hero_spawn_floor = 0;
 
 #if !defined(_WIN32)
-/* The calling thread's stack size, asked of the OS. Deliberately NOT
+/* The calling thread's stack size, asked of the OS through
+ * `parts/stack_measure.c`'s `hero_stack_measure`, the answer stack.c's guard
+ * and sigguard.c's record take too (defect 3357: where the C library is musl,
+ * its own answer for the thread that runs `main` was the 132 KiB mapped so
+ * far, and every spawned thread got that as its floor). Deliberately NOT
  * `stack.c`'s `hero_stack_bounds()`: that arm is compiled out under the
  * sanitiser, where the guard yields to ASan, and a floor that disappeared under
  * `--sanitize` would be missing on exactly the leg CLAUDE.md § Commands sends
- * every `extern` program to. */
+ * every `extern` program to; `hero_stack_measure` is compiled there too. */
 static size_t hero_spawn_stack_of_self(void) {
-#if defined(__APPLE__)
-    return pthread_get_stacksize_np(pthread_self());
-#else
-    pthread_attr_t attr;
-    void *addr = NULL;
-    size_t size = 0;
-
-    if (pthread_getattr_np(pthread_self(), &attr) == 0) {
-        pthread_attr_getstack(&attr, &addr, &size);
-        pthread_attr_destroy(&attr);
-    }
-    return size;
-#endif
+    uintptr_t lo = 0, hi = 0;
+    hero_stack_measure(&lo, &hi);
+    return (size_t)(hi - lo);
 }
 #endif
 

@@ -642,29 +642,9 @@ static _Thread_local uintptr_t hero_stack_walk_lo = 0;
 static _Thread_local uintptr_t hero_stack_walk_hi = 0;
 #endif
 
-/* The calling thread's stack, its lowest address and the one past its
- * highest, asked of the system once as the thread is claimed: glibc's
- * `pthread_getattr_np` allocates for the main thread, so never inside a
- * signal or an abort. */
-static void hero_stack_measure(uintptr_t *lo, uintptr_t *hi) {
-#if defined(__APPLE__)
-    pthread_t self = pthread_self();
-    uintptr_t top = (uintptr_t)pthread_get_stackaddr_np(self);
-    size_t size = pthread_get_stacksize_np(self);
-    *hi = top;
-    *lo = top - size;
-#else
-    pthread_attr_t attr;
-    void *addr = NULL;
-    size_t size = 0;
-    if (pthread_getattr_np(pthread_self(), &attr) == 0) {
-        pthread_attr_getstack(&attr, &addr, &size);
-        pthread_attr_destroy(&attr);
-    }
-    *lo = (uintptr_t)addr;
-    *hi = (uintptr_t)addr + size;
-#endif
-}
+/* The calling thread's stack is `hero_stack_measure`'s, in
+ * `parts/stack_measure.c` above, the one answer this guard, sigguard.c's
+ * record of the thread and spawn.c's floor share (defect 3357). */
 
 /* How far below `lo` a fault still counts as exhaustion, beside a second
  * witness. Until defect 2253 this said *clang emits no stack probes on Darwin,

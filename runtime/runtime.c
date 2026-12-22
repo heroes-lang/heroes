@@ -184,6 +184,10 @@
  * an abort's names on Windows, and by pdb_door.c for the compiler. */
 #include "parts/pdb.c"
 
+/* The calling thread's stack, asked of the system in one place (defect 3357):
+ * needs page.c above it; asked by stack.c, sigguard.c and spawn.c below. */
+#include "parts/stack_measure.c"
+
 /* The guard-page handler that turns a stack overflow into a panic with the
  * function's name (panel 104). Needs only panic.c above it; installed once
  * from hero_args_set, in os.c below. */
