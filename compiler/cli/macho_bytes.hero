@@ -1,0 +1,187 @@
+# The bytes of a file a link loaded, read where the file says they stand,
+# and the numbers they hold (decision 3337, the author's (a) of 2026-12-22;
+# design.md §1.12, §4.19): what `cli/macho_minos.hero` reads a Mach-O
+# header, a fat file's table and an archive's member headers with.
+#
+# **Through the platform layer's streams**, as `fetch/byte_stream.hero`
+# copies a file, since a library's file is any bytes and a `str` is UTF-8:
+# `count` bytes at an offset, never the whole file (Homebrew's
+# `libnode.147.dylib` is 61 MB on this Mac, 2026-12-22). **A number read
+# past the bytes is -1**, never an index out of range, so a file that says
+# an offset or a size it does not hold ends its reading with no answer.
+
+use cli/stands
+use fetch/byte_stream
+
+# The streams `fetch/byte_stream.hero` binds, its `Stream` the handle: two
+# records may not name one tag (spec § 13).
+extern "hero_stream.h" layer
+    constant HERO_STREAM_ACCESS_READ: i64
+    constant HERO_STREAM_FROM_START: i64
+    function hero_stream_open(path: cstr lent, access: i64, perm: i64) -> byte_stream.Stream acquires hero_stream_close
+    function hero_stream_read(s: byte_stream.Stream, @buffer: [u8] counted_by count lent, count: u64) -> i64
+    function hero_stream_seek(s: byte_stream.Stream, offset: i64, from: i64) -> i64
+    function hero_stream_close(s: byte_stream.Stream consumes) -> i64
+
+# A file open to be read, closed once by `done`.
+record Reader
+    handle: byte_stream.Stream
+
+# The file at `path` open to be read; none where it is no file to read
+# (`stands.is_file`: a FIFO would wait for a writer) or does not open.
+function reader(path: str) -> Reader?
+    if !stands.is_file(path)
+        return fail(code: "absent", msg: path + " is no file to read")
+    handle = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if handle == nullptr
+        return fail(code: "absent", msg: path + " could not be opened: " + byte_stream.said())
+    return ok(Reader(handle: handle))
+
+# The reader closed, its handle given back.
+function done(@r: Reader)
+    if r.handle == nullptr
+        return
+    _ = hero_stream_close(r.handle)
+    r.handle @ nullptr
+
+# `count` bytes of `r` from `at`, fewer where the file ends first, none
+# where it cannot be read there.
+function bytes_at(r: Reader, at: i64, count: i64) -> [u8]
+    out: [u8] @= []
+
+    if r.handle == nullptr || at < 0 || count <= 0
+        return out
+
+    if hero_stream_seek(r.handle, offset: at, from: HERO_STREAM_FROM_START) != at
+        return out
+
+    while out.len() < count
+        buffer: [u8] @= []
+        want: i64 @= count - out.len()
+
+        if want > byte_stream.CHUNK
+            want @ byte_stream.CHUNK
+        n = hero_stream_read(r.handle, buffer: @buffer, count: want.to_u64().must())
+
+        if n <= 0
+            return out
+
+        if out.len() == 0
+            out @ buffer.slice(from: 0, to: n)
+        else
+            for b in buffer.slice(from: 0, to: n)
+                out @ out.push(b)
+
+    return out
+
+# The four bytes at `at`, least significant first; -1 past the end.
+function le32(data: [u8], at: i64) -> i64
+    if at < 0 || at + 4 > data.len()
+        return -1
+    return byte(data, at: at) | byte(data, at: at + 1) << 8 | byte(data, at: at + 2) << 16 | byte(data, at: at + 3) << 24
+
+# The four bytes at `at`, most significant first; -1 past the end.
+function be32(data: [u8], at: i64) -> i64
+    if at < 0 || at + 4 > data.len()
+        return -1
+    return byte(data, at: at) << 24 | byte(data, at: at + 1) << 16 | byte(data, at: at + 2) << 8 | byte(data, at: at + 3)
+
+# The eight bytes at `at`, most significant first; -1 past the end or past
+# what an `i64` holds.
+function be64(data: [u8], at: i64) -> i64
+    high = be32(data, at: at)
+    low = be32(data, at: at + 4)
+
+    if high < 0 || low < 0 || high > 0x7fffffff
+        return -1
+    return high << 32 | low
+
+function byte(data: [u8], at: i64) -> i64
+    return to_i64(data[at]).must()
+
+# The number an archive's header writes in ASCII digits padded with spaces;
+# -1 where it writes none, or one of more than nine digits.
+function decimal(field: [u8]) -> i64
+    value: i64 @= 0
+    digits: i64 @= 0
+
+    for b in field
+        if b == ' '
+            if digits > 0
+                break
+            continue
+
+        if b < '0' || b > '9' || digits == 9
+            return -1
+        value @ value * 10 + to_i64(b - '0').must()
+        digits @ digits + 1
+
+    if digits == 0
+        return -1
+    return value
+
+# A name an archive's header or long name holds: its bytes up to the first
+# NUL, the spaces after it left out; "" where they are no text.
+function text_of(field: [u8]) -> str
+    end: i64 @= 0
+
+    while end < field.len() && field[end] != 0
+        end @ end + 1
+
+    while end > 0 && field[end - 1] == ' '
+        end @ end - 1
+
+    return field.slice(from: 0, to: end).validated_bytes().default("")
+
+# The bytes of `text`.
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+## Tests
+
+test "numbers past the bytes read are -1, never an index out of range (decision 3337)"
+    data: [u8] = [1, 2, 3]
+    assert le32(data, at: 0) == -1
+    assert be32(data, at: -1) == -1
+    assert le32([0x24, 0, 0, 0], at: 0) == 0x24
+    assert le32([0xcf, 0xfa, 0xed, 0xfe], at: 0) == 0xfeedfacf
+    assert be32([0xca, 0xfe, 0xba, 0xbe], at: 0) == 0xcafebabe
+    assert be64([0xff, 0, 0, 0, 0, 0, 0, 1], at: 0) == -1
+    assert be64([0, 0, 0, 1, 0, 0, 0, 2], at: 0) == 0x100000002
+    assert be64([0, 0, 0, 1], at: 0) == -1
+
+test "an archive header's number and name are read as ar writes them (decision 3337)"
+    assert decimal(bytes_of("1234      ")) == 1234
+    assert decimal(bytes_of("   7      ")) == 7
+    assert decimal(bytes_of("          ")) == -1
+    assert decimal(bytes_of("12a")) == -1
+    assert decimal(bytes_of("1234567890")) == -1
+    assert text_of([0x6e, 0x2e, 0x6f, 0, 0x20]) == "n.o"
+    assert text_of(bytes_of("n.o/            ")) == "n.o/"
+    assert text_of([0xff, 0x41]) == ""
+
+test "a file is read where it is asked, short at its end, and nothing is read of what is no file (decision 3337)"
+    path = "build/selftest-macho-bytes.bin"
+    made = byte_stream.opened(path)
+    assert !made.is_err()
+    k @= made.must()
+    data: [u8] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    assert !byte_stream.wrote(@k, data: data, from: 0, to: data.len()).is_err()
+    assert !byte_stream.shut(@k).is_err()
+    opened = reader(path)
+    assert !opened.is_err()
+    r @= opened.must()
+    assert bytes_at(r, at: 3, count: 4) == [3, 4, 5, 6]
+    assert bytes_at(r, at: 8, count: 4) == [8, 9]
+    assert bytes_at(r, at: 12, count: 4).len() == 0
+    assert bytes_at(r, at: -1, count: 4).len() == 0
+    done(@r)
+    assert bytes_at(r, at: 0, count: 2).len() == 0
+    assert reader("build").is_err()
+    assert reader("build/selftest-macho-bytes-none.bin").is_err()

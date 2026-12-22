@@ -43,6 +43,22 @@ built for that machine warn, and the binary's `minos` then claims a macOS its li
 on. Which floor a build states where it links such a library is a question put to the coordinator on
 2026-12-21, unrun as a resolution.
 
+**Answered 2026-12-22 by the author's (a) on decision 3337**: the stated floor binds what Heroes
+compiles, and a link raises its floor to the newest macOS a file it links says
+(`compiler/cli/link_floor.hero`). The link runs at the stated floor with Apple's map. Each file the map
+names is read for its macOS from its own bytes (`compiler/cli/macho_minos.hero`, a version 5 text stub
+by `compiler/cli/tbd_minos.hero`). Where one is newer, the link runs again at the newest, and one line
+on stderr names each such file and its macOS. Measured on this Mac that morning, with the variable at
+`14.0` and `-O2`, `examples/raylib` builds at exit 0 and prints this one line:
+
+```
+note: the program is linked for macOS 27.0, not 14.0, the macOS this build compiles for: `/opt/homebrew/Cellar/raylib/6.2/lib/libraylib.dylib` is built for macOS 27.0, so no older macOS loads it; a build of it for macOS 14.0 or older keeps 14.0
+```
+
+ld warns nothing, the binary says `minos 27.0`, and it prints its expectation at exit 0. The same
+build by the compiler before the change says `minos 14.0` under ld's warning. A program whose
+libraries are all older than the stated floor keeps that floor and is told nothing.
+
 ## Linux arm64, measured 2026-12-21
 
 In the `heroes-linux-arm64` image (Debian 13, glibc 2.41, Debian clang 22.1.8), the compiler built

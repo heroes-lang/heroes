@@ -11,6 +11,7 @@ use cli/flags
 use cli/libraries
 use cli/link_again
 use cli/link_flags
+use cli/link_floor
 use cli/link_output
 use cli/link_room
 use cli/os_reason
@@ -118,7 +119,8 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
         more: link_output.pdb_words(suffix: process.exe_suffix(), at: at, inner: inner, module: room.stem)
     )
     line @ strings.with_all(list: line, more: ["-o", stage + "/" + inner])
-    linked = supplied.linked(t, j: judging, line: line, err_path: err_path)
+
+    linked = link_floor.linked(t, j: judging, line: line, err_path: err_path)
     publish.discard(err_path)
 
     if linked.is_err()

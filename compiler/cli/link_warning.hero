@@ -44,6 +44,15 @@ function run_link(line: [str], what: str, err_path: str) -> ()?
 # stdout, and every linker its `-t` on stdout, which is never printed. A
 # refusal says what the link said on stderr, as it did before.
 function run_link_heard(line: [str], what: str, err_path: str, traced: [str], @heard: str) -> ()?
+    kept: str @= ""
+    run_link_held(line: line, what: what, err_path: err_path, traced: traced, heard: @heard, kept: @kept)?
+    told(kept)
+    return ok()
+
+# `run_link_heard`, what it would print handed back in `kept` and printed
+# by nobody, so a link run again at a newer floor says its own words alone
+# (`cli/link_floor.hero`, decision 3337).
+function run_link_held(line: [str], what: str, err_path: str, traced: [str], @heard: str, @kept: str) -> ()?
     said: str @= ""
 
     if process.exe_suffix() == ".exe"
@@ -81,11 +90,13 @@ function run_link_heard(line: [str], what: str, err_path: str, traced: [str], @h
                 said @ words
                 heard @ printed + words
             .err e => return fail(code: e.code, msg: without_traces(e.msg, traced: traced))
-    kept = without_section_warnings(without_traces(said, traced: traced))
+    kept @ without_section_warnings(without_traces(said, traced: traced))
+    return ok()
 
+# What a link said that the build keeps, printed where it holds a word.
+function told(kept: str)
     if strings.trimmed(kept).len() > 0
         io.eprint_raw(text: kept)
-    return ok()
 
 # `said` without the lines a trace of `traced` wrote: `<file>: definition of
 # <name>`, `shared definition of`, `reference to`.

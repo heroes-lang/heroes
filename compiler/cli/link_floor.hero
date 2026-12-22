@@ -1,0 +1,175 @@
+# The oldest macOS a linked binary says it runs on: the build's stated floor,
+# raised to the newest a file it links needs (decision 3337, the author's (a)
+# of 2026-12-22, beneath panel 270's R6; design.md §1.12, §4.17, §4.19).
+#
+# **The stated floor binds what Heroes itself compiles**, the program's C,
+# the runtime, the platform layer's members and its Swift members, each
+# compiled for `cli/macos_floor.hero`'s floor. **A file the link loads that
+# Heroes did not compile says its own**, in its `LC_BUILD_VERSION`, and no
+# macOS older than it loads the binary: Homebrew's raylib says 27.0 on this
+# Mac, and a link at 14.0 wrote a binary saying `minos 14.0` while
+# `ld: warning: ... which was built for newer version 27.0` (measured
+# 2026-12-22, ld-27200). So the binary would state a macOS its libraries
+# cannot load on, and a warning nobody acts on was the only word of it.
+#
+# **So an Apple link is run at the stated floor with a map**, Apple's
+# linker's list of every file it loaded (`cli/supplied_read.hero`), its
+# words held; each file's macOS is read from its own bytes
+# (`cli/macho_minos.hero`); where one is newer than the floor, the link is
+# run again with `-mmacosx-version-min=` at the newest, the first link's
+# words dropped, and one line on stderr names each such file and its macOS.
+# Where none is, the first link's words are printed and it stands. The
+# binary never states a macOS its libraries cannot load on, and the linker
+# never warns of one.
+#
+# What it costs is the map on every Apple link and a read of each file's
+# headers, measured in the lane's report (`build/floor/report.md`, decision
+# 3337's closing). A link that fails at the stated floor is told as it was,
+# its words those of that link.
+
+use cli/io
+use cli/link_flags
+use cli/link_warning
+use cli/macho_minos
+use cli/macos_floor
+use cli/publish
+use cli/strings
+use cli/supplied
+use cli/supplied_read
+use cli/supplied_verdict
+use cli/toolchain
+
+# A file the link loaded that says a newer macOS than the build's floor.
+record Newer
+    file: str
+    version: str
+
+# The real link of `line`, run at the floor its files need: as
+# `supplied.linked` runs it, its words judged and printed, where the target
+# is no Apple one or its floor cannot be read.
+function linked(t: toolchain.Toolchain, j: supplied.Judging, line: [str], err_path: str) -> ()?
+    floor = stated(t)
+
+    if floor == ""
+        return supplied.linked(t, j: j, line: line, err_path: err_path)
+    map_path: str @= j.map_path
+    first: [str] @= line
+
+    if !j.asked
+        map_path @ publish.private_name(t.build + "/link-floor") + ".map"
+        first @ strings.with_all(list: first, more: ["-Xlinker", "-map", "-Xlinker", map_path])
+    heard: str @= ""
+    kept: str @= ""
+    ran = link_warning.run_link_held(
+        line: first,
+        what: "linking",
+        err_path: err_path,
+        traced: supplied.traced(j),
+        heard: @heard,
+        kept: @kept
+    )
+
+    match ran
+        .err e =>
+            if !j.asked
+                publish.discard(map_path)
+            return fail(code: e.code, msg: supplied.carried(t, j: j, message: e.msg))
+        .ok _ => _ = 0
+
+    found = newer(listing: supplied_read.map_at(map_path), floor: floor, arch: arch_of(t.target))
+
+    if !j.asked
+        publish.discard(map_path)
+
+    if found.len() == 0
+        link_warning.told(kept)
+        return supplied_verdict.after_link(t, j: j, said: heard)
+    io.eprint(text: said(found, floor: floor))
+    return supplied.linked(t, j: j, line: line.push("-mmacosx-version-min=" + newest(found)), err_path: err_path)
+
+# The floor the build compiles for, where the target is Apple's and clang's
+# answer names one; "" else.
+function stated(t: toolchain.Toolchain) -> str
+    if !link_flags.apple(t.target)
+        return ""
+    return macos_floor.floor(t.asked_answer)
+
+# A target's architecture, the triple's first word.
+function arch_of(target: str) -> str
+    for at in range(from: 0, to: target.len())
+        if target[at] == '-'
+            return target.slice(from: 0, to: at)
+
+    return target
+
+# The files of the map `listing` that say a newer macOS than `floor`, in the
+# map's order.
+function newer(listing: str, floor: str, arch: str) -> [Newer]
+    files = supplied_read.map_files(listing, needles: [])
+    entries: [str] @= []
+
+    # ORDER: the map's own, by index, as `sort` orders an `i64`.
+    for index in sort(keys(files))
+        entries @ entries.push(files[index].default(""))
+
+    read = macho_minos.versions(entries: entries, arch: arch)
+    out: [Newer] @= []
+
+    for entry in entries
+        version = read[entry].default("")
+
+        if macos_floor.older(version: floor, than: version)
+            out @ out.push(Newer(file: entry, version: version))
+
+    return out
+
+# The newest macOS `found` says.
+function newest(found: [Newer]) -> str
+    out: str @= ""
+
+    for one in found
+        out @ macho_minos.newer_of(kept: out, read: one.version)
+
+    return out
+
+# The one line that says the floor rose, every file that raised it named
+# with its macOS.
+function said(found: [Newer], floor: str) -> str
+    raised = macos_floor.shown(newest(found))
+    head = "note: the program is linked for macOS " + raised + ", not " + macos_floor.shown(floor) + ", the macOS this build compiles for: "
+
+    if found.len() == 1
+        one = found[0]
+        return head + "`" + one.file + "` is built for macOS " + macos_floor.shown(one.version) + ", so no older macOS loads it; a build of it for macOS " + macos_floor.shown(floor) + " or older keeps " + macos_floor.shown(floor)
+    named: [str] @= []
+
+    for one in found
+        named @ named.push("`" + one.file + "` for " + macos_floor.shown(one.version))
+
+    return head + found.len().to_str() + " files it links are built for newer macOS, " + spoken(named) + ", so no older macOS loads them; builds of them for macOS " + macos_floor.shown(floor) + " or older keep " + macos_floor.shown(floor)
+
+# Several names as a sentence says them, the last after `and`.
+function spoken(names: [str]) -> str
+    if names.len() < 2
+        return names.join("")
+    return names.slice(from: 0, to: names.len() - 1).join(", ") + " and " + names[names.len() - 1]
+
+## Tests
+
+test "an Apple target's architecture is its triple's first word, and another target has no floor (decision 3337)"
+    assert arch_of("arm64-apple-darwin27.2.0") == "arm64"
+    assert arch_of("x86_64-apple-darwin25.6.0") == "x86_64"
+    assert arch_of("plain") == "plain"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+
+    if !link_flags.apple(t.target)
+        assert stated(t) == ""
+
+# The line names every file that raised the floor and its macOS, the newest
+# first in what it says, and says what keeps the stated floor.
+test "the line that says the floor rose names each newer file and its macOS (decision 3337)"
+    one = said([Newer(file: "/opt/l/libr.dylib", version: "27.0")], floor: "14.0")
+    assert one == "note: the program is linked for macOS 27.0, not 14.0, the macOS this build compiles for: `/opt/l/libr.dylib` is built for macOS 27.0, so no older macOS loads it; a build of it for macOS 14.0 or older keeps 14.0"
+    two = said([Newer(file: "a.dylib", version: "26.0"), Newer(file: "b.a(n.o)", version: "27.0.0")], floor: "14.0.0")
+    assert two == "note: the program is linked for macOS 27.0, not 14.0, the macOS this build compiles for: 2 files it links are built for newer macOS, `a.dylib` for 26.0 and `b.a(n.o)` for 27.0, so no older macOS loads them; builds of them for macOS 14.0 or older keep 14.0"
+    assert newest([Newer(file: "a", version: "26.1"), Newer(file: "b", version: "26.0.5")]) == "26.1"
