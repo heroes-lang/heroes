@@ -78,9 +78,10 @@ static void hero_sha256_block(uint32_t h[8], const unsigned char *p) {
     h[7] += k;
 }
 
-/* The digest of `n` bytes at `p`, written as 64 lower-case hexadecimal
- * digits into `out`. */
-static void hero_sha256_bytes(const unsigned char *p, uint64_t n, char out[64]) {
+/* The digest of `n` bytes at `p`, its 32 bytes written into `digest`: what
+ * the compiler's verifiers take through `hero_bytes_sha256` (`parts/
+ * digests.c`, panel 274's R7), and what the hexadecimal below is made of. */
+static void hero_sha256_digest(const unsigned char *p, uint64_t n, unsigned char digest[32]) {
     uint32_t h[8] = {0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au, 0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u};
     uint64_t whole = n - n % 64u;
     for (uint64_t at = 0; at < whole; at += 64u) hero_sha256_block(h, p + at);
@@ -94,9 +95,20 @@ static void hero_sha256_bytes(const unsigned char *p, uint64_t n, char out[64]) 
     for (int i = 0; i < 8; i++) tail[room - 1u - (uint64_t)i] = (unsigned char)(bits >> (8 * i));
     hero_sha256_block(h, tail);
     if (room == 128u) hero_sha256_block(h, tail + 64);
-    static const char digits[] = "0123456789abcdef";
     for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 8; j++) out[8 * i + j] = digits[(h[i] >> (28 - 4 * j)) & 0xFu];
+        for (int j = 0; j < 4; j++) digest[4 * i + j] = (unsigned char)(h[i] >> (24 - 8 * j));
+    }
+}
+
+/* The digest of `n` bytes at `p`, written as 64 lower-case hexadecimal
+ * digits into `out`. */
+static void hero_sha256_bytes(const unsigned char *p, uint64_t n, char out[64]) {
+    unsigned char digest[32];
+    hero_sha256_digest(p, n, digest);
+    static const char digits[] = "0123456789abcdef";
+    for (int i = 0; i < 32; i++) {
+        out[2 * i] = digits[digest[i] >> 4];
+        out[2 * i + 1] = digits[digest[i] & 0xFu];
     }
 }
 

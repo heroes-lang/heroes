@@ -1,6 +1,7 @@
-# The hashes the index's verifiers draw on (panel 274's R7; design.md
+# The hashes the index's verifiers draw on (panel 274's R6 and R7; design.md
 # §1.11, §4.20): SHAKE128 and SHAKE256 (FIPS 202 § 6.2), from the runtime's
-# one Keccak behind two doors (`runtime/parts/sha3.c` and `parts/digests.c`,
+# one Keccak, and SHA-256 (FIPS 180-4), from its one SHA-256, behind three
+# doors (`runtime/parts/sha3.c`, `parts/sha256.c` and `parts/digests.c`,
 # declared in `hero_compiler.h`). Bytes are `[u8]` here, as a buffer C
 # fills is, and the verifiers read them as numbers where they compute.
 #
@@ -11,13 +12,18 @@
 # at `-O2`, the results the same on every case; so the runtime's was taken
 # and the copy left out, and one permutation, the one SHA3-384 already used,
 # is held to the standard's vectors for every hash the compiler takes. The
-# commit that landed this module says how it was measured.
+# commit that landed this module says how it was measured. **And one
+# SHA-256**, for the same reason: LMS's prototype carried its own over
+# `[i64]` (`docs/panel/274-reports/compiler-engineer.md` § 4), and
+# `cli/sha256.hero` hashes a text, where a key and a signature are bytes;
+# the commit that landed LMS says what the runtime's was measured against.
 
 use verify/vectors
 
 extern "hero_compiler.h"
     function hero_bytes_shake128(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
     function hero_bytes_shake256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by wanted lent, wanted: u64)
+    function hero_bytes_sha256(@data: [u8] counted_by size lent, size: u64, @out: [u8] counted_by 32 lent)
 
 # The first `n` bytes of SHAKE128 over `data`.
 #
@@ -37,6 +43,13 @@ function shake256(data: [u8] lent, n: i64) -> [u8]
     held: [u8] @= data
     out: [u8] @= []
     hero_bytes_shake256(data: @held, size: count(held.len()), out: @out, wanted: count(n))
+    return out
+
+# The SHA-256 of `data`, its 32 bytes.
+function sha256(data: [u8] lent) -> [u8]
+    held: [u8] @= data
+    out: [u8] @= []
+    hero_bytes_sha256(data: @held, size: count(held.len()), out: @out)
     return out
 
 # A count C reads. A negative one is a caller's mistake and aborts here,
@@ -90,3 +103,36 @@ test "a shorter squeeze is the longer one's start, and none is none (panel 274's
     assert shake256(data, n: 10) == shake256(data, n: 400).slice(from: 0, to: 10)
     assert shake128(data, n: 0).len() == 0
     assert shake256(data, n: 0).len() == 0
+
+# FIPS 180-4's own examples for SHA-256 (the empty message, `abc` and the
+# 448-bit message of two blocks, NIST's examples page), and the lengths
+# about the 64-byte block where the padding takes a second one, computed by
+# Python's `hashlib` on 2026-12-22.
+
+test "SHA-256 of FIPS 180-4's examples is the standard's (panel 274's R7)"
+    assert vectors.hex(sha256([])) == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    assert vectors.hex(sha256([97, 98, 99])) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    two: [u8] @= []
+
+    for c in "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq".chars()
+        two @ two.push(c[0])
+
+    assert vectors.hex(sha256(two)) == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+
+test "SHA-256 about the block's edge takes its second block as the standard does (panel 274's R7)"
+    wants = [
+        ["55", "e7313d333c272e639f790978283f9eb392e843d0f29b7016828bb1daa4aac70b"]
+        ["56", "4324d65f3c103567f5589c710bc08f8523f929a9272e3af36fc968e52abc6c27"]
+        ["63", "81c80242132f230c3bd41b3e63bbcff16107339549214a99614ff26664625055"]
+        ["64", "39e3d7b6b5d075d37d053ad89b24b41bef4f3c29760c84447cab3f3be1882241"]
+        ["119", "9ce7368e4daf32341631b492e80359dc9f594b48453cd0dd5bf0b19279cc177e"]
+        ["120", "7836b787757e95e58b3ca5aec90b1b004e8deba1e50e9675af9cabf1a13a04b5"]
+    ]
+
+    for want in wants
+        data: [u8] @= []
+
+        for i in range(from: 0, to: vectors.number(want[0]))
+            data @ data.push(((i * 7 + 3) % 256).to_u8().must())
+
+        assert vectors.hex(sha256(data)) == want[1]

@@ -1,0 +1,369 @@
+# LMS verification (RFC 8554 § 5.4.2, Algorithm 6 with its Algorithm 4b) at
+# SP 800-208's SHA-256/192, the first of the two signatures every head of
+# the package index carries (panel 274's R6 and R7; design.md §1.11, §1.12):
+# whether a signature is a key's over a message. The hash is SHA-256 cut to
+# its first 24 bytes, n = m = 24, from the runtime's one SHA-256
+# (`verify/hashes.hero`). Written from the RFC and SP 800-208, nothing taken
+# from Rebel (`.claude/rules/rebel.md`); the prototype is the
+# compiler-engineer's (`docs/panel/274-reports/compiler-engineer.md` § 4).
+#
+# **The family alone.** A key names its two types in its first eight bytes,
+# and only SP 800-208's SHA-256/192 sets are taken: the trees `LMS_SHA256_
+# M24_H5` to `_H25`, codes 0x0a to 0x0e, under the one-time sets
+# `LMOTS_SHA256_N24_W1` to `_W8`, codes 0x05 to 0x08 (IANA's registry, RFC
+# 9858). The index signs under `_H20` and `_W8`, and the key it holds says
+# so; NIST's vectors are `_H5` under `_W1` and `_H10` under `_W2`, so the
+# family is what the standard's vectors can hold. RFC 8554's own 32-byte
+# sets, and every other code, are `false`.
+#
+# **LMS's own bytes, never HSS's.** The key and the signature are RFC
+# 8554's LMS forms (§ 5.3, § 5.4), as R6 names the type `lms-sha256-192`:
+# an HSS signer of one level writes the same bytes behind a four-byte
+# prefix each, L = 1 on the key and Nspk = 0 on the signature (§ 6), which
+# the head takes off before it asks this module, and a prefixed pair is
+# refused here (lane dt-verify's coordinator, 2026-12-22, provisional beside
+# panel 274's ratification; a test below holds both halves).
+#
+# Every length is asked before a byte is read, and the leaf index `q` is
+# asked below 2^h, so a key or a signature of any shape is `false`, never an
+# abort.
+
+use verify/hashes
+use verify/vectors
+
+# The bytes of a hash, of a node and of the key's identifier `I`.
+constant N: i64
+    24
+
+constant I_BYTES: i64
+    16
+
+# The domain separators of RFC 8554 § 7.1 and § 5.3, two bytes each.
+constant D_PBLC: i64
+    0x8080
+
+constant D_MESG: i64
+    0x8181
+
+constant D_LEAF: i64
+    0x8282
+
+constant D_INTR: i64
+    0x8383
+
+# A one-time set (RFC 8554 Appendix B, at n = 24): `w` bits a chain step,
+# `p` chains, `ls` the checksum's left shift.
+record Ots
+    w: i64
+    p: i64
+    ls: i64
+
+# The one-time set a type code names, 0x05 to 0x08 for `w` 1, 2, 4 and 8.
+function ots_of(code: i64) -> Ots?
+    if code < 5 || code > 8
+        return fail(code: "unknown", msg: "no LM-OTS SHA-256/192 type " + code.to_str())
+    w = 1 << code - 5
+    u = (8 * N + w - 1) / w
+    most = ((1 << w) - 1) * u
+    bits: i64 @= 0
+
+    while 1 << bits + 1 <= most
+        bits @ bits + 1
+
+    v = (bits + 1 + w - 1) / w
+    return ok(Ots(w: w, p: u + v, ls: 16 - v * w))
+
+# The height a tree's type code names, 0x0a to 0x0e for 5 to 25.
+function height_of(code: i64) -> i64?
+    if code < 10 || code > 14
+        return fail(code: "unknown", msg: "no LMS SHA-256/192 type " + code.to_str())
+    return ok(5 * (code - 9))
+
+# Whether `signature` is `key`'s over `message` (Algorithm 6).
+#
+# - `key`: the LMS public key, its types, `I` and the root `T[1]`, 48 bytes.
+# - `message`: the bytes signed.
+# - `signature`: `q`, the one-time signature and the path, as Algorithm 6a
+#   reads it.
+function verify(key: [u8] lent, message: [u8] lent, signature: [u8] lent) -> bool
+    if key.len() != 8 + I_BYTES + N || signature.len() < 8
+        return false
+
+    h = match height_of(word(key, at: 0))
+        .ok got => got
+        .err _  => return false
+
+    o = match ots_of(word(key, at: 4))
+        .ok got => got
+        .err _  => return false
+
+    ots_bytes = 4 + N * (o.p + 1)
+    path_at = 4 + ots_bytes + 4
+
+    if signature.len() != path_at + h * N || word(signature, at: 4) != word(key, at: 4)
+        return false
+
+    if word(signature, at: 4 + ots_bytes) != word(key, at: 0)
+        return false
+    q = word(signature, at: 0)
+
+    if q >= 1 << h
+        return false
+    id = key.slice(from: 8, to: 8 + I_BYTES)
+    node: i64 @= (1 << h) + q
+    leaf: [u8] @= id
+    put(out: @leaf, x: node, size: 4)
+    put(out: @leaf, x: D_LEAF, size: 2)
+    add(out: @leaf, part: candidate(o, id: id, q: q, message: message, signature: signature))
+    tmp: [u8] @= cut(hashes.sha256(leaf))
+    level: i64 @= 0
+
+    while node > 1
+        sibling = signature.slice(from: path_at + level * N, to: path_at + (level + 1) * N)
+        inner: [u8] @= id
+        put(out: @inner, x: node / 2, size: 4)
+        put(out: @inner, x: D_INTR, size: 2)
+
+        if node % 2 == 1
+            add(out: @inner, part: sibling)
+            add(out: @inner, part: tmp)
+        else
+            add(out: @inner, part: tmp)
+            add(out: @inner, part: sibling)
+        tmp @ cut(hashes.sha256(inner))
+        node @ node / 2
+        level @ level + 1
+
+    return tmp == key.slice(from: 8 + I_BYTES, to: 8 + I_BYTES + N)
+
+# The one-time public key the signature's chains lead to (Algorithm 4b):
+# each chain carried from its signed step to its end, `w` bits a step.
+function candidate(o: Ots, id: [u8] lent, q: i64, message: [u8] lent, signature: [u8] lent) -> [u8]
+    c = signature.slice(from: 8, to: 8 + N)
+    head: [u8] @= id
+    put(out: @head, x: q, size: 4)
+    asked: [u8] @= head
+    put(out: @asked, x: D_MESG, size: 2)
+    add(out: @asked, part: c)
+    add(out: @asked, part: message)
+    digest_q = cut(hashes.sha256(asked))
+    steps: [u8] @= digest_q
+    put(out: @steps, x: checksum(o, digest_q: digest_q) << o.ls, size: 2)
+    top = (1 << o.w) - 1
+    ends: [u8] @= head
+    put(out: @ends, x: D_PBLC, size: 2)
+
+    for chain in range(from: 0, to: o.p)
+        at = 8 + N + chain * N
+
+        # `I || q || i || j || tmp`, `j` at 22 and `tmp` from 23, rewritten
+        # in place for each step of the chain.
+        input: [u8] @= head
+        put(out: @input, x: chain, size: 2)
+        input @ input.push(0)
+        add(out: @input, part: signature.slice(from: at, to: at + N))
+        step: i64 @= coef(steps, i: chain, w: o.w)
+
+        while step < top
+            input[22] @ step.to_u8().must()
+            next = hashes.sha256(input)
+
+            for k in range(from: 0, to: N)
+                input[23 + k] @ next[k]
+
+            step @ step + 1
+
+        add(out: @ends, part: input.slice(from: 23, to: 23 + N))
+
+    return cut(hashes.sha256(ends))
+
+# The checksum of a digest (RFC 8554 § 4.4): the steps left on every chain.
+function checksum(o: Ots, digest_q: [u8] lent) -> i64
+    total: i64 @= 0
+    top = (1 << o.w) - 1
+
+    for i in range(from: 0, to: N * 8 / o.w)
+        total @ total + top - coef(digest_q, i: i, w: o.w)
+
+    return total
+
+# The `i`th `w`-bit digit of `s`, from the most significant (RFC 8554
+# § 3.1.3).
+function coef(s: [u8] lent, i: i64, w: i64) -> i64
+    shift = 8 - (w * (i % (8 / w)) + w)
+    return s[i * w / 8].to_i64().must() >> shift & (1 << w) - 1
+
+# A SHA-256 digest cut to its first `N` bytes.
+function cut(digest: [u8]) -> [u8]
+    return digest.slice(from: 0, to: N)
+
+# `x` as `size` bytes, big-endian, put at the end of `out`.
+function put(@out: [u8], x: i64, size: i64)
+    shift: i64 @= 8 * (size - 1)
+
+    while shift >= 0
+        out @ out.push((x >> shift & 255).to_u8().must())
+        shift @ shift - 8
+
+# `part` put at the end of `out`.
+function add(@out: [u8], part: [u8] lent)
+    for b in part
+        out @ out.push(b)
+
+# The four bytes at `at`, big-endian, as a number.
+function word(s: [u8] lent, at: i64) -> i64
+    return s[at].to_i64().must() << 24 | s[at + 1].to_i64().must() << 16 | s[at + 2].to_i64().must() << 8 | s[at + 3].to_i64().must()
+
+# The tests below run NIST's 8 cases of SP 800-208's SHA-256/192 sets and
+# the lane's 6 under `w = 8`, each fixture's header saying where its lines
+# came from, then mutants of every field of each valid one.
+
+test "the one-time sets and the heights are SP 800-208's, and no other code is taken (panel 274's R7)"
+    assert ots_of(5).must().p == 200 && ots_of(5).must().ls == 8
+    assert ots_of(6).must().p == 101 && ots_of(6).must().ls == 6
+    assert ots_of(7).must().p == 51 && ots_of(7).must().ls == 4
+    assert ots_of(8).must().p == 26 && ots_of(8).must().ls == 0
+
+    for code in [10, 11, 12, 13, 14]
+        assert height_of(code).must() == 5 * (code - 9)
+
+    for code in [0, 1, 4, 9, 255]
+        assert ots_of(code).is_err()
+
+    for code in [0, 5, 9, 15, 255]
+        assert height_of(code).is_err()
+
+test "NIST's 8 LMS SHA-256/192 cases are judged as NIST judges them (panel 274's R7)"
+    wrong: [str] @= []
+    judged: [i64] @= [0, 0]
+
+    for f in vectors.rows("lms-sha256-192-sigver.txt")
+        got = verify(key: vectors.bytes(f[2]), message: vectors.bytes(f[3]), signature: vectors.bytes(f[4]))
+
+        if got != (f[1] == "true")
+            wrong @ wrong.push(f[0])
+
+        if got
+            judged[0] @ judged[0] + 1
+        else
+            judged[1] @ judged[1] + 1
+
+    assert wrong.join(", ") == ""
+    assert judged == [2, 6]
+
+test "keys and signatures under w = 8, at the index's height and at 5, verify (panel 274's R7)"
+    taken: [str] @= []
+
+    for f in vectors.rows("lms-sha256-192-w8.txt")
+        if f[0] != "hss-1" && verify(key: vectors.bytes(f[2]), message: vectors.bytes(f[3]), signature: vectors.bytes(f[4]))
+            taken @ taken.push(f[0])
+
+    assert taken.join(" ") == "w8-1 w8-2 w8-3 w8-4 w8-5 w8-6"
+
+test "an HSS signature of one level verifies once each prefix is taken off, and not before (panel 274's R7)"
+    found: i64 @= 0
+
+    for f in vectors.rows("lms-sha256-192-w8.txt")
+        if f[0] == "hss-1"
+            found @ found + 1
+            key = vectors.bytes(f[2])
+            message = vectors.bytes(f[3])
+            sig = vectors.bytes(f[4])
+            assert key.slice(from: 0, to: 4) == [0, 0, 0, 1] && sig.slice(from: 0, to: 4) == [0, 0, 0, 0]
+            bare_key = key.slice(from: 4, to: key.len())
+            bare_sig = sig.slice(from: 4, to: sig.len())
+            assert verify(key: bare_key, message: message, signature: bare_sig)
+            assert !verify(key: key, message: message, signature: sig)
+            assert !verify(key: bare_key, message: message, signature: sig)
+            assert !verify(key: key, message: message, signature: bare_sig)
+
+    assert found == 1
+
+test "a bit flipped in any field of a valid signature, its key or its message is refused (panel 274's R7)"
+    tried: i64 @= 0
+    taken: [str] @= []
+
+    for name in ["lms-sha256-192-sigver.txt", "lms-sha256-192-w8.txt"]
+        for f in vectors.rows(name)
+            if f[1] == "true" && f[0] != "hss-1"
+                key = vectors.bytes(f[2])
+                message = vectors.bytes(f[3])
+                sig = vectors.bytes(f[4])
+                assert verify(key: key, message: message, signature: sig)
+                o = ots_of(word(key, at: 4)).must()
+                h = height_of(word(key, at: 0)).must()
+                ots_bytes = 4 + N * (o.p + 1)
+
+                # Each field of the signature at its first byte, `q` and the
+                # two types at their last: `q`, the one-time type, `C`, each
+                # chain, the tree's type, each node of the path.
+                ats: [i64] @= [3, 7, 8]
+
+                for chain in range(from: 0, to: o.p)
+                    ats @ ats.push(8 + N + chain * N)
+
+                ats @ ats.push(4 + ots_bytes + 3)
+
+                for level in range(from: 0, to: h)
+                    ats @ ats.push(8 + ots_bytes + level * N)
+
+                sigs: [[u8]] @= []
+
+                for at in ats
+                    sigs @ sigs.push(vectors.flipped(sig, at: at))
+
+                # `q` past the tree's last leaf, 2^h.
+                beyond: [u8] @= sig
+                beyond[0] @ (1 << h >> 24 & 255).to_u8().must()
+                beyond[1] @ (1 << h >> 16 & 255).to_u8().must()
+                beyond[2] @ (1 << h >> 8 & 255).to_u8().must()
+                beyond[3] @ (1 << h & 255).to_u8().must()
+                sigs @ sigs.push(beyond)
+
+                for one in sigs
+                    tried @ tried + 1
+
+                    if verify(key: key, message: message, signature: one)
+                        taken @ taken.push(f[0] + " signature")
+
+                for at in [3, 7, 8, 24]
+                    tried @ tried + 1
+
+                    if verify(key: vectors.flipped(key, at: at), message: message, signature: sig)
+                        taken @ taken.push(f[0] + " key " + at.to_str())
+
+                messages: [[u8]] @= [message.push(0)]
+
+                if message.len() > 0
+                    messages @ messages.push(vectors.flipped(message, at: 0))
+                    messages @ messages.push(vectors.flipped(message, at: message.len() - 1))
+
+                for m in messages
+                    tried @ tried + 1
+
+                    if verify(key: key, message: m, signature: sig)
+                        taken @ taken.push(f[0] + " message")
+
+    assert taken.join(", ") == ""
+    assert tried == 639
+
+test "a key or a signature of any length is refused, never an abort (panel 274's R7)"
+    rows = vectors.rows("lms-sha256-192-w8.txt")
+    key = vectors.bytes(rows[3][2])
+    message = vectors.bytes(rows[3][3])
+    sig = vectors.bytes(rows[3][4])
+    assert rows[3][0] == "w8-4" && verify(key: key, message: message, signature: sig)
+    assert !verify(key: key, message: message, signature: sig.slice(from: 0, to: sig.len() - 1))
+    assert !verify(key: key, message: message, signature: sig.push(0))
+    assert !verify(key: key, message: message, signature: [])
+    assert !verify(key: key, message: message, signature: sig.slice(from: 0, to: 8))
+    assert !verify(key: key, message: message, signature: [0, 0, 0, 0, 0, 0, 0, 8])
+    assert !verify(key: [], message: message, signature: sig)
+    assert !verify(key: key.slice(from: 0, to: 47), message: message, signature: sig)
+    assert !verify(key: key.push(0), message: message, signature: sig)
+
+    # The same bytes under RFC 8554's 32-byte codes, H20 and W8 there.
+    other: [u8] @= key
+    other[3] @ 8
+    other[7] @ 4
+    assert !verify(key: other, message: message, signature: sig)
