@@ -12,7 +12,9 @@
 # `Stream` the handle `fetch/tls_conn.hero`'s connections are too: two
 # records may not name one tag (spec § 13).
 
+use cli/path_room
 use cli/process
+use cli/strings
 
 extern "hero_stream.h" layer
     record Stream tag hero_stream
@@ -52,8 +54,23 @@ function opened(path: str) -> Sink?
     handle = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_WRITE, perm: PERM)
 
     if handle == nullptr
-        return fail(code: "cannot_place", msg: "`" + path + "` could not be written: " + said())
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be written: " + unopened(path))
     return ok(Sink(handle: handle, path: path, written: 0))
+
+# Why the last stream call opened nothing at `path`: its length, where the
+# system takes no path so long, else the layer's own words. Windows answers
+# such a path as one whose folder is not there, and a run staging a file
+# under a folder of 25 characters was told *the path names nothing* there
+# (measured on the box, 2026-12-22, feature 3223).
+#
+# - `path`: the path the call was handed.
+function unopened(path: str) -> str
+    words = said()
+    long = path_room.beyond(path)
+
+    if long.len() > 0
+        return long
+    return words
 
 # The bytes of `data` from `from` to `to` written at the end of the sink.
 #
@@ -142,14 +159,15 @@ function poured(source: Stream, @k: Sink, cap: i64, shown: str) -> ()?
 
 # Every byte of the file at `path`, which a fetch wrote under its cap (the
 # files of an index's log, `fetch/log_tiles.hero`); a file that cannot be
-# opened or read fails `absent`.
+# opened or read fails `cannot_place`, the machine's: it is this run's own,
+# so it is never `absent`, which says what the index serves.
 #
 # - `path`: the file read.
 function bytes_of(path: str) -> [u8]?
     source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
 
     if source == nullptr
-        return fail(code: "absent", msg: "`" + path + "` could not be read: " + said())
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be read: " + unopened(path))
     out: [u8] @= []
 
     while true
@@ -160,7 +178,7 @@ function bytes_of(path: str) -> [u8]?
             _ = hero_stream_close(source)
 
             if n < 0
-                return fail(code: "absent", msg: "`" + path + "` could not be read: " + said())
+                return fail(code: "cannot_place", msg: "`" + path + "` could not be read: " + said())
             return ok(out)
 
         for b in buffer.slice(from: 0, to: n)
@@ -246,3 +264,17 @@ test "copied: a file of any bytes is copied byte for byte, refused past its cap,
 # Every byte of the file at `path`, for the tests.
 function opened_for_reading(path: str) -> [u8]
     return bytes_of(path).default([])
+
+test "a file staged past the length the system takes is told by its length, and the run's own file not read back is never an absence (feature 3223)"
+    for path in [SCRATCH + "-" + "n".repeat(256), "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x"]
+        match opened(path)
+            .ok _  => assert false
+            .err e => assert e.code == "cannot_place" && strings.holds(text: e.msg, needle: "` could not be written: ") && strings.holds(text: e.msg, needle: ", past the ") && !strings.holds(text: e.msg, needle: "names nothing")
+
+        match bytes_of(path)
+            .ok _  => assert false
+            .err e => assert e.code == "cannot_place" && strings.holds(text: e.msg, needle: ", past the ")
+
+    match bytes_of(SCRATCH + "-none.bin")
+        .ok _  => assert false
+        .err e => assert e.code == "cannot_place" && !strings.holds(text: e.msg, needle: ", past the ")
