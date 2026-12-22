@@ -675,3 +675,24 @@ https://github.com/heroes-lang/heroes/issues/3342#issuecomment-7933797815: a hea
 8554's own LMS bytes, not HSS of one level; ML-DSA-87's context string is empty; a consistency proof from a tree of
 size 0 is the empty path, over the empty tree's root. Nothing of § The alternative recorded is taken. A reading, not
 by delegation. Decision 3342 is closed on this reading.
+
+**The author's second word, 2026-12-22** (`date` read 15:58:15 as it was written down), to the coordinator's five
+questions of that afternoon, each put with its recommendation, meant as *yes to your recommendations*. Three are this
+sitting's:
+
+- **The custody, question (b), turns to the conservative route** § What a veto would compel records: no hardware module
+  is bought. The index's first LMS key is a software key, its state in a file on the author's Mac, and its ML-DSA-87 key
+  is made in that Mac's Secure Enclave. What the coordinator put to the author: one maker's modules were found whose
+  FIPS 140-3 certificate names the parameter set for signing (Crypto4A's, certificate 5497, no price published), and two
+  Thales Luna PCIe modules cost 18,220 to 19,166 euros before tax, their certificate covering no firmware that signs LMS
+  (makers' and NIST's pages, read that day). SP 800-208 § 9.1 still calls a file *"not sufficient"*, and this route does
+  not claim it. Three things hold in its place: the signer puts the spent count on the storage before a signature leaves
+  (`signer/lms.hero`, `F_FULLFSYNC` on macOS); a head needs both signatures, and the second key does not leave the
+  Enclave; and a module's key can follow by R9's rotation. What stays: a state file restored from an older copy signs
+  twice with one leaf, so the file stays out of every backup, which the written procedure says.
+- **The log's leaf record**, one line `version <name> <version> <sum>`, and **the log's origin**,
+  `index.heroes-lang.org/_log`, both chosen as provisional by 36fc94f49 after decision 3342 had closed: ratified.
+- **Whose packages**: this milestone's index publishes the project's own alone; another publisher's are feature 3349's.
+
+So the sentence above that nothing of § The alternative recorded is taken holds for the reading of 05:55 and not for the
+custody since. A reading, not by delegation.
