@@ -4,8 +4,9 @@
 # selection reaches, each placed and with its sum (`fetch/build_list.hero`):
 #
 #     heroes add json                     the newest version the index lists
-#                                         that this compiler checks
-#     heroes add json@1.4.2               that version
+#                                         that this compiler checks, never one
+#                                         its log marks withdrawn
+#     heroes add json@1.4.2               that version, refused if withdrawn
 #     heroes add <git address> --tag v1   a git source at a tag, its commit read
 #     heroes add --path ../json           a folder of the author's own
 #     heroes add rebel/csv                a package of the entry `rebel`,

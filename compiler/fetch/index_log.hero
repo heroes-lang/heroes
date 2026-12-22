@@ -60,33 +60,90 @@ function record_of(name: str, version: str, sum: str) -> str
 function included(run: str, program: str, index: address.Address, route: reach.Reach, e: catalogue.Entry) -> ()?
     log = headed(run: run, program: program, index: index, route: route)?
     entry = record_of(name: e.name, version: e.version, sum: e.sum)
-    leaf = tree.leaf_hash(bytes_of(entry))
     said = "the record `" + entry.slice(from: 0, to: entry.len() - 1) + "`"
+    at = pointed(log, entry: entry, said: said)?
+
+    if at < 0
+        return fail(
+            code: "unlogged",
+            msg: "the index `" + index.written + "`'s log, at its head of " + records(log.size) + ", does not hold " + said + ": the index serves a version it never published in its log, so nothing was placed"
+        )
+
+    if at >= log.size
+        return fail(
+            code: "unlogged",
+            msg: "the index `" + index.written + "` says " + said + " stands at place " + at.to_str() + " of its log, which its head of " + records(log.size) + " does not reach: nothing was placed"
+        )
+    proved(log, run: run, at: at, entry: entry, said: said)?
+    return staging.written(write_file(path: run + "/" + KEPT + "/proved", text: ""))
+
+# The record that marks `name` at `version` withdrawn (panel 270's R3,
+# feature 3223): `withdrawn <name> <version>`, its line end included, as
+# the signer writes it (`signer/records.hero`).
+function withdrawal_of(name: str, version: str) -> str
+    return "withdrawn " + name + " " + version + "\n"
+
+# Whether the index's log marks `name` at `version` withdrawn, a mark
+# `heroes add` skips and `heroes fetch` never asks (panel 270's R3, feature
+# 3223). **A mark is read from the run's verified head alone**, as every
+# other field is (panel 274's R5): it is a withdrawal where its record is
+# proved a leaf of the tree that head names, at its size. A pointer to a
+# place the head does not reach is no mark: the signer writes a record and
+# its pointer before it signs the head that holds them (R12), so an index
+# between the two serves one, and the head is what says the version is
+# withdrawn. A pointer inside the head that its tiles do not prove, or that
+# is no place, is the index contradicting its own head, refused `unlogged`
+# as a version's record is. The head is judged first, once a run, as
+# `included` judges it, so a mark is never read from an index whose head
+# was refused.
+#
+# - `run`: the run's own folder; `program` the program's, whose kept head
+#   the index's is held to.
+# - `index`: the index, `route` how its host is reached.
+function withdrawn(run: str, program: str, index: address.Address, route: reach.Reach, name: str, version: str) -> bool?
+    log = headed(run: run, program: program, index: index, route: route)?
+    entry = withdrawal_of(name: name, version: version)
+    said = "the record `" + entry.slice(from: 0, to: entry.len() - 1) + "`"
+    at = pointed(log, entry: entry, said: said)?
+
+    if at < 0 || at >= log.size
+        return ok(false)
+    proved(log, run: run, at: at, entry: entry, said: said)?
+    return ok(true)
+
+# Where the index's log says the record `entry` stands, -1 where it serves
+# no pointer to it, as `_log/leaf/<hex of the leaf's hash>` holds it.
+#
+# Fails `unlogged` where the pointer is no place, decimal digits and a line
+# end, and as reading the log fails.
+function pointed(log: log_tiles.Log, entry: str, said: str) -> i64?
+    leaf = tree.leaf_hash(bytes_of(entry))
     pointer = log_tiles.file_of(log, path: "leaf/" + hex(leaf), cap: POINTER_CAP)
 
     if pointer.is_err()
-        return unlogged(pointer, log: log, said: said)
+        if code_of(pointer) == "absent"
+            return ok(-1)
+        return fail(code: code_of(pointer), msg: why(pointer))
     at = place_of(pointer.must())
 
     if at.is_err()
         return fail(
             code: "unlogged",
-            msg: "the index `" + index.written + "`'s pointer to " + said + ", `" + log_tiles.LOG + "/leaf/" + hex(leaf) + "`, is not a place in its log, decimal digits and a line end: nothing was placed"
+            msg: "the index `" + log.index.written + "`'s pointer to " + said + ", `" + log_tiles.LOG + "/leaf/" + hex(leaf) + "`, is not a place in its log, decimal digits and a line end: nothing was placed"
         )
+    return ok(at.must())
 
-    if at.must() >= log.size
+# The record `entry`, at the place `at` its head reaches, proved a leaf of
+# the tree the run's head names.
+function proved(log: log_tiles.Log, run: str, at: i64, entry: str, said: str) -> ()?
+    path = log_tiles.inclusion(log, index: at)?
+
+    if !tree.verify_inclusion(index: at, size: log.size, leaf: tree.leaf_hash(bytes_of(entry)), path: path, root: root_of(run))
         return fail(
             code: "unlogged",
-            msg: "the index `" + index.written + "` says " + said + " stands at place " + at.must().to_str() + " of its log, which its head of " + records(log.size) + " does not reach: nothing was placed"
+            msg: "the index `" + log.index.written + "`'s log does not prove " + said + " a leaf of its head of " + records(log.size) + ": nothing was placed"
         )
-    path = log_tiles.inclusion(log, index: at.must())?
-
-    if !tree.verify_inclusion(index: at.must(), size: log.size, leaf: leaf, path: path, root: root_of(run))
-        return fail(
-            code: "unlogged",
-            msg: "the index `" + index.written + "`'s log does not prove " + said + " a leaf of its head of " + records(log.size) + ": nothing was placed"
-        )
-    return staging.written(write_file(path: run + "/" + KEPT + "/proved", text: ""))
+    return ok()
 
 # The index's head verified and held to the program's kept one, the log as
 # the run reads it at that head's size. The head is fetched once a run and
@@ -196,17 +253,6 @@ function place_of(pointer: [u8]) -> i64?
     if text.len() < 2 || text[text.len() - 1] != '\n'
         return fail(code: "unlogged", msg: "a leaf's pointer ends with a line end")
     return note.decimal(text.slice(from: 0, to: text.len() - 1))
-
-function unlogged(pointer: [u8]?, log: log_tiles.Log, said: str) -> ()?
-    match pointer
-        .ok _ => return ok()
-        .err e =>
-            if e.code == "absent"
-                return fail(
-                    code: "unlogged",
-                    msg: "the index `" + log.index.written + "`'s log, at its head of " + records(log.size) + ", does not hold " + said + ": the index serves a version it never published in its log, so nothing was placed"
-                )
-            return fail(code: e.code, msg: e.msg)
 
 function records(size: i64) -> str
     if size == 1

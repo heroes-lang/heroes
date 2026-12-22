@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-refuses-a-withdrawal-mark-the-signed-log-head-does-not-prove.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[unlogged]: the index `file://../../../../../tests/golden/fetch/add-refuses-a-withdrawal-mark-the-signed-log-head-does-not-prove.case/idx`'s log does not prove the record `withdrawn json 2.0.0` a leaf of its head of 2 records: nothing was placed
+heroes.toml:
+(none)
+heroes.packages:
+(none)

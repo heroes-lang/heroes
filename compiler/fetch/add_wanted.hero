@@ -249,7 +249,9 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
 
 # A name from the index, at the version written or, with none written, the
 # newest whose record says the compiler of `release` checks it
-# (`fetch/checked_by.hero`, feature 3225), its sum the index's.
+# (`fetch/checked_by.hero`, feature 3225), its sum the index's. A version the
+# index's log marks withdrawn is never taken: skipped where none is written,
+# refused where it is the one written (panel 270's R3, feature 3223).
 function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, program: str, root: address.Root, c: catalogue.Catalogue, release: str) -> catalogue.Entry?
     if argv.has(inv, spelling: "--tag") || argv.has(inv, spelling: "--as")
         return fail(
@@ -293,6 +295,8 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
 
     if at_sign == asked.len()
         pick @ checked_by.taken(index: index, name: name, listed: listed, release: release, scratch: ledger.folder, route: how, program: program)?
+    else
+        checked_by.offered(index: index, name: name, version: pick.version, listed: listed, scratch: ledger.folder, route: how, program: program)?
     e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)
     _ = index_source.fetched(@ledger, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?
     return ok(e)

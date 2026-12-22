@@ -1,0 +1,14 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-reads-no-withdrawal-mark-past-the-signed-log-head.case/idx -C <work>/app
+exit 0
+stdout:
+added json 2.0.0
+wrote <work>/app/heroes.toml
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-reads-no-withdrawal-mark-past-the-signed-log-head.case/idx"
+
+[dependencies.json]
+version = "2.0.0"
+sum = "sha384-d14a6f0ff2caaa4be655698641a7f8ba5d4f9cc145d4125401f2cc2094cf359345639ebf3eb22ed9a0061bcbc996453c sha3-384-0a1c331d61fb31b213b061cd1e2d81bfa9674e56afac9a1de0ee5b79545dd69478e37fb18ef823ad84b3a5722a999060"
+heroes.packages:
+json@2.0.0-6f15511ec5bbb29f

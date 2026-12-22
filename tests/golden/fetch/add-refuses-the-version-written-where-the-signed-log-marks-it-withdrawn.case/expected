@@ -1,0 +1,9 @@
+$ heroes add json@2.0.0 --index file://../../../../../tests/golden/fetch/add-refuses-the-version-written-where-the-signed-log-marks-it-withdrawn.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[absent]: the index `file://../../../../../tests/golden/fetch/add-refuses-the-version-written-where-the-signed-log-marks-it-withdrawn.case/idx`'s log marks `json` 2.0.0 withdrawn, and `heroes add` takes no withdrawn version: `heroes add json -C <work>/app` writes the entry at the newest version it lists not withdrawn, 1.4.2, and places it
+heroes.toml:
+(none)
+heroes.packages:
+(none)
