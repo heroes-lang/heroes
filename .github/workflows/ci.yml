@@ -2685,6 +2685,7 @@ jobs:
         run: |
           mkdir filled
           cp -R channels/homebrew filled/homebrew-tap
+          cp LICENSE filled/homebrew-tap/
           cp -R channels/winget filled/winget
           cp channels/claude-code/.claude-plugin/marketplace.json filled/marketplace.json
           if grep -rnE 'v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-fA-F]{64}' filled; then
@@ -2734,13 +2735,14 @@ jobs:
   # previous release and this one (the chain), and the diff of
   # `spec/heroes-spec.md` between the two (the language's changelog, because
   # the spec is the whole language). **One binary is uploaded, Windows'**, for
-  # winget (panel 270's R4 and the author's answer on decision 3218, landed
-  # 2026-12-22 with feature 810): until then this comment said NO BINARY IS
-  # UPLOADED, since https://github.com/heroes-lang/heroes/issues/820 had
-  # refused prebuilt binaries as a decoy without clang, and winget's manifest
-  # names clang as a package it needs. Beside it go the source archive every
-  # other channel builds and the agent's plugin, all three from the `channels`
-  # job, which has tried each.
+  # winget (panel 270's R4 and the author's answer on decision 3218; written
+  # 2026-12-22 with feature 810, so `v0.7.0` and the releases before it carry
+  # none): until then this comment said NO BINARY IS UPLOADED, since
+  # https://github.com/heroes-lang/heroes/issues/820 had refused prebuilt
+  # binaries as a decoy without clang, and winget's manifest names clang as a
+  # package it needs. Beside it go the source archive Homebrew builds and the
+  # agent's plugin (the author's yes that day), all three from the `channels`
+  # job, which tries each.
   #
   # The spec assert lives here rather than in the matrix because it needs the
   # previous release tag, which the matrix's `fetch-depth: 1` checkout does not

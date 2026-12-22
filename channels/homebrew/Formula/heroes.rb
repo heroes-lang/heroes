@@ -1,15 +1,10 @@
-# The Homebrew formula, as the tap `heroes-lang/homebrew-tap` holds it: its
-# folder here is that repository's, so what is published is a copy of
-# `channels/homebrew/` with the marks below filled.
+# Written in the Heroes repository, https://github.com/heroes-lang/heroes, as
+# `channels/homebrew/Formula/heroes.rb`, and copied into the tap at a release
+# with that release's version and sum: change it there, never in the tap.
 #
-# **The `@HEROES_...@` marks are the release's own facts**, its version and the
-# sum of its source archive, which exist only once the release is made: the job
-# `channels` of `.github/workflows/ci.yml` writes them from the files it has
-# just packed, and is red while one still stands. Never typed by hand.
-#
-# It builds from the archive's seed with the one clang line of `seed/README.md`
-# (panel 270's R4), and lays the runtime in `share/heroes/runtime`, where an
-# installed compiler looks beside its prefix.
+# It builds the archive's seed, the compiler as one C file, and lays the
+# runtime in `share/heroes/runtime`, where an installed compiler looks beside
+# its prefix.
 class Heroes < Formula
   desc "Compiled language where every plausible LLM mistake is a compile error"
   homepage "https://heroes-lang.org/"

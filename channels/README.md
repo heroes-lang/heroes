@@ -13,7 +13,7 @@ finds its runtime in `share/heroes/runtime` beside its prefix.
 | Nix | `flake.nix` and `flake.lock`, at the root: `nix` looks there in the repository an address names | this repository, at a release's tag |
 | Docker | `docker/Dockerfile`, with the list of what it is sent beside it, `Dockerfile.dockerignore` | this repository, at a release's tag |
 | winget | `winget/`, the three files a manifest is made of | `microsoft/winget-pkgs`, `manifests/h/HeroesLang/Heroes/<version>/` |
-| Claude Code | `claude-code/heroes/`, the plugin, and `claude-code/.claude-plugin/marketplace.json`, the list Claude Code installs it from | the list from an address of its own, the plugin from the release |
+| Claude Code | `claude-code/heroes/`, the plugin, and `claude-code/.claude-plugin/marketplace.json`, the list Claude Code installs it from | the list from heroes-lang.org, the plugin from the release |
 
 ## What a release fills in
 
@@ -48,15 +48,20 @@ The run of the tag leaves an artifact, `channel-files`, with the files filled
 in. Each step below writes to a place outside this repository, so each is the
 author's to take:
 
-1. **Homebrew**: `homebrew-tap/` is the tap's content, committed and pushed
-   there. Then `brew install heroes-lang/tap/heroes`.
+1. **Homebrew**: `homebrew-tap/` is the tap's whole content, this folder with
+   the repository's licence, committed and pushed there. Then `brew install heroes-lang/tap/heroes`.
 2. **winget**: on Windows, `winget validate --manifest winget`, then a pull
    request to `microsoft/winget-pkgs` with the three files.
-3. **Claude Code**: `marketplace.json`, put at the address the install line
-   names. **A release's own address will not do**: Claude Code reads an address
-   on `github.com` as a repository to clone (tried 2026-12-22, a 403 from git),
-   so it is served from another host or from a repository of its own.
-4. Nix and Docker need nothing: the tag is enough.
+3. **Claude Code**: `marketplace.json`, committed as
+   `site/public/claude-code/marketplace.json`, which the site serves at
+   `https://heroes-lang.org/claude-code/marketplace.json` (the author's answer
+   of 2026-12-22). **Only after the release**: until then nothing stands at that
+   path, and the address answers 404, since a list written sooner would name an
+   archive nobody can download. A release's own address will not do: Claude Code
+   reads an address on `github.com` as a repository to clone (tried 2026-12-22,
+   a 403 from git).
+4. Nix needs nothing, and Docker nothing for who builds the image: the tag is
+   enough. Whether an image is published is decided at a release.
 
 ## Trying one before a release
 

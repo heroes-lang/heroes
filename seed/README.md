@@ -319,12 +319,13 @@ artifact, which CLAUDE.md §14 puts a hard stop in front of.
 The one thing a binary would buy is the 12-minute rung, and the chain above buys
 it for the price of a checkout.
 
-**Since 2026-12-22 a release carries one, Windows'** (decision 3218, feature
-810), because winget ships a built artefact only; every other channel builds
-this file, and the paragraphs above stand for them. A release also carries this
-file with `runtime/`, in an archive of 10 MB where the tag's own is 182, for
-Homebrew: it is a copy and never the home, and `channels/README.md` § What a
-release fills in gives the two commands that hold it to the tag.
+**Amended 2026-12-22** (decision 3218, feature 810): a release is to carry one,
+Windows', because winget ships a built artefact only; every other channel is to
+build this file, and the paragraphs above stand for them. None had been
+uploaded when this was written, `v0.7.0` being the newest release. Beside it
+goes an archive of this file and `runtime/`, for Homebrew, 10 MB that day where
+the whole tag's was 182: a copy and never the home, and `channels/README.md`
+§ What a release fills in gives the two commands that hold it to the tag.
 
 ## Why raw C, and why in git
 
