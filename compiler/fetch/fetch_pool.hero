@@ -28,6 +28,7 @@ use cli/process
 use fetch/address
 use fetch/https_get
 use fetch/reach
+use fetch/staged_room
 use fetch/tls_conn
 use fetch/transport
 
@@ -200,10 +201,7 @@ function worker(crew: Crew) -> i64
 # - `s`: the worker's session.
 # - `job`: the job.
 function one(@s: https_get.Session, job: Job) -> ()?
-    match process.mkdir_all(folder_of(job.into))
-        .ok _  => _ = 0
-        .err e => return fail(code: "cannot_place", msg: e.msg)
-
+    staged_room.made(folder_of(job.into))?
     transport.got_in(@s, at: job.at, into: job.into, cap: job.cap)?
 
     if job.sum.len() == 0

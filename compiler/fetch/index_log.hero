@@ -12,9 +12,10 @@
 # signer writes (`rebel/generators/package_index/signer/records.hero`), byte
 # for byte, chosen here as R5 left it open: a client writes the record it
 # expects and hashes it, so nothing the index says about a version is read
-# but the pointer to its leaf, `_log/leaf/<hex of the leaf's hash>`, and a
-# wrong pointer gives a proof that fails. Provisional beside decision 3342,
-# as the choice of a shape the panel did not rule.
+# but the pointer to its leaf, `_log/leaf/<the first 64 hex digits of the
+# leaf's hash>` (`pointer_path`), and a wrong pointer gives a proof that
+# fails. Provisional beside decision 3342, as the choice of a shape the panel
+# did not rule.
 #
 # **One head a run.** The first version a run checks fetches the head and
 # judges it; the others read it back from the run's folder
@@ -31,6 +32,7 @@ use fetch/index_keys
 use fetch/kept_head
 use fetch/log_tiles
 use fetch/reach
+use fetch/staged_room
 use fetch/staging
 use module/catalogue
 use module/reading
@@ -42,6 +44,11 @@ use verify/tree
 # line end.
 constant POINTER_CAP: i64
     20
+
+# How many bytes of a leaf's hash name its pointer's file: 256 of its 768
+# bits, which 64 hex digits write.
+constant POINTER_BYTES: i64
+    32
 
 # Where a run keeps the log it read, under its own folder.
 constant KEPT: str
@@ -75,7 +82,7 @@ function included(run: str, program: str, index: address.Address, route: reach.R
             msg: "the index `" + index.written + "` says " + said + " stands at place " + at.to_str() + " of its log, which its head of " + records(log.size) + " does not reach: nothing was placed"
         )
     proved(log, run: run, at: at, entry: entry, said: said)?
-    return staging.written(write_file(path: run + "/" + KEPT + "/proved", text: ""))
+    return staged_room.written(write_file(path: run + "/" + KEPT + "/proved", text: ""))
 
 # The record that marks `name` at `version` withdrawn (panel 270's R3,
 # feature 3223): `withdrawn <name> <version>`, its line end included, as
@@ -111,14 +118,27 @@ function withdrawn(run: str, program: str, index: address.Address, route: reach.
     proved(log, run: run, at: at, entry: entry, said: said)?
     return ok(true)
 
+# The file that says where the leaf whose hash is `leaf` stands, its path
+# under the log's folder, as the signer names it (`signer/tiles.hero`).
+#
+# **The name is a key to look up by and proves nothing**: `proved` holds the
+# place the file gives to the whole hash, so a name two records shared would
+# give one of them the other's place, a proof that fails and a refusal, never
+# a record accepted. It is cut to 64 of the hash's 192 digits because Windows,
+# its long paths off, opens no path past 259 characters: on 2026-12-22 `git
+# clone` of this repository refused there 135 files named by all 192, and an
+# index in a folder past 56 could not have been read there.
+function pointer_path(leaf: [u8]) -> str
+    return "leaf/" + hex(leaf.slice(from: 0, to: POINTER_BYTES))
+
 # Where the index's log says the record `entry` stands, -1 where it serves
-# no pointer to it, as `_log/leaf/<hex of the leaf's hash>` holds it.
+# no pointer to it, as the leaf's own file holds it (`pointer_path`).
 #
 # Fails `unlogged` where the pointer is no place, decimal digits and a line
 # end, and as reading the log fails.
 function pointed(log: log_tiles.Log, entry: str, said: str) -> i64?
-    leaf = tree.leaf_hash(bytes_of(entry))
-    pointer = log_tiles.file_of(log, path: "leaf/" + hex(leaf), cap: POINTER_CAP)
+    path = pointer_path(tree.leaf_hash(bytes_of(entry)))
+    pointer = log_tiles.file_of(log, path: path, cap: POINTER_CAP)
 
     if pointer.is_err()
         if code_of(pointer) == "absent"
@@ -129,7 +149,7 @@ function pointed(log: log_tiles.Log, entry: str, said: str) -> i64?
     if at.is_err()
         return fail(
             code: "unlogged",
-            msg: "the index `" + log.index.written + "`'s pointer to " + said + ", `" + log_tiles.LOG + "/leaf/" + hex(leaf) + "`, is not a place in its log, decimal digits and a line end: nothing was placed"
+            msg: "the index `" + log.index.written + "`'s pointer to " + said + ", `" + log_tiles.LOG + "/" + path + "`, is not a place in its log, decimal digits and a line end: nothing was placed"
         )
     return ok(at.must())
 
@@ -230,7 +250,7 @@ function set_aside(program: str, at: str) -> str?
     match kept_head.read(program)?
         .none => return ok("")
         .note n =>
-            staging.written(write_file(path: at, text: n.text))?
+            staged_room.written(write_file(path: at, text: n.text))?
             return ok(at)
 
 # The root the run's head names, as `headed` wrote it.
@@ -306,3 +326,9 @@ test "a version's record is one line: its name, its version and its sum (panel 2
     assert place_of(bytes_of("12")).is_err()
     assert place_of(bytes_of("012\n")).is_err()
     assert place_of(bytes_of("-1\n")).is_err()
+
+test "a leaf's pointer is named by the first 64 hex digits of its hash, whatever the rest is (feature 3223)"
+    leaf = tree.leaf_hash(bytes_of("version json 1.4.2 sha384-a sha3-384-b\n"))
+    path = pointer_path(leaf)
+    assert hex(leaf).len() == 192 && path == "leaf/" + hex(leaf).slice(from: 0, to: 64)
+    assert pointer_path(leaf.slice(from: 0, to: POINTER_BYTES).push(0)) == path
