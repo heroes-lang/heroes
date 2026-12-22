@@ -1411,3 +1411,12 @@ sentence on a handle lent to an `extern`'s unmarked parameter, (iv) conditions (
 W refused as built (R4); the landing resting on the repairs of defects 3356 and 3359, with 3360, 3361 and 3362
 beside them (R5); the specification measured at the landing (R6). What the author may turn: `heroes-a6` in
 place of a5, question (a); K in place of A, question (b), with the historian's D recorded beside it.
+
+**Ratified by the author's reading, 2026-12-22** (the coordinator's `date` read 09:45:33 as the answer was applied),
+on decision 3374, in the author's words, meant as: *a5 and A, I ratify panel 275*. So R1 to R6 are adopted as
+§ The resolution writes them, and the two questions take their recommendations: (a) `heroes-a5`, not `heroes-a6`;
+(b) route A, not K. Nothing of § The alternative recorded is taken, and `heroes-a6` stays recorded beside the
+resolution, not adopted. The landing is feature 3332's: R2's owed items (the two modules over the 300 ceiling
+split, unit tests, a stale comment, one inexact message), R6's amended text written and measured, conditions (3)
+and (4), and the repairs R5 names on `main` first. A reading, not by delegation. Decision 3374 is closed on this
+reading.
