@@ -1,0 +1,39 @@
+# Defect 3360, 2026-12-21 (panel 275's ffi-pragmatist, its report's item 5).
+# Symptom: a function handed to C as a callback, `ended`, gives back the cell
+# C hands it, the destroy-notify idiom, and is refused
+# `consumed_borrowed_handle`, rightly; its first note said *Write the parameter
+# `@c` in the signature of `ended`, with `consumes` after its type*, and the
+# function so written no longer fits the callback's type, `type_mismatch`,
+# while the mark written in the extern's callback type is `ffi_type`: a
+# callback C calls takes each value with neither mark (spec § 13).
+# Cause: the note wrote the same signature for every function, called by the
+# program or handed to C.
+# Fix: where the function is handed to C as a callback, the note says no
+# signature of it may take what C hands it for good, and that the program
+# gives the handle back where it holds it, once the call that handed the
+# callback to C has returned. `visited`, the callback written so, and `main`
+# giving `b` back after its `cell_visit`, are left alone; this program without
+# `ended`, its `a` handed to `visited` and given back as `b` is, checks clean
+# and prints both lines (this Mac, 2026-12-21).
+extern "fixedbugs-3360-a-callback-c-calls-is-told-where-the-handle-is-given-back.h"
+    record Cell tag cell
+    function cell_open(v: i64) -> Cell acquires cell_close
+    function cell_close(c: Cell consumes)
+    function cell_value(c: Cell) -> i64
+    function cell_visit(c: Cell, f: (function(Cell) -> i64)) -> i64
+
+# The issue's own callback.
+function ended(c: Cell) -> i64
+    cell_close(c: c)  #~ consumed_borrowed_handle
+    return 0
+
+# Left alone: the callback the note writes, which reads and gives nothing back.
+function visited(c: Cell) -> i64
+    return cell_value(c: c)
+
+function main()
+    a = cell_open(v: 1)
+    print("the callback answered ", cell_visit(c: a, f: ended))
+    b = cell_open(v: 2)
+    print("the callback answered ", cell_visit(c: b, f: visited))
+    cell_close(c: b)
