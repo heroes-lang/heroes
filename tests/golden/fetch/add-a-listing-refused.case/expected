@@ -72,7 +72,7 @@ $ heroes add folder --index file://../../../../../tests/golden/fetch/add-a-listi
 exit 1
 stdout:
 stderr:
-error[absent]: the index `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx` lists no package `folder`: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/folder/versions` is a folder, where a file was asked for
+error[source_refused]: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/folder/versions` is a folder, where a file was asked for
 heroes.toml:
 (none)
 heroes.packages:

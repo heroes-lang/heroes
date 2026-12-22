@@ -2208,6 +2208,91 @@ test "a --library folder or an object named with a line end, a tab, a bar, a par
 
     assert !shell.remove_tree(scratch).is_err()
 
+# DEFECT 3377: an object of a library file of objects compiled from a source
+# whose name holds `: `, `in function`, `multiple definition of`,
+# `(.text+0x0)` or `undefined reference to`, alone and after a line end, or
+# is `p: q<LF>r`, the defect's own. GNU ld writes that name raw between a
+# duplicate's `in function` line and its section, and lld after `>>> defined
+# at`, so a piece of it was read as a message of the linker's and a file was
+# lost: `p: q<LF>r` was told *would rest on the order of the libraries* under
+# GNU ld where the plain name is told *would reach the other library's*, and
+# under lld every name holding a line end lost both files (GNU ld 2.44 and
+# LLD 22.1.8 in the Linux arm64 image, 2026-12-22). Each is refused in the
+# plain name's words, its folder's name for the plain one's, the object
+# itself named `x.o` or `y.o` so only the source's name differs. Apple's
+# linker writes no source's name, so on this Mac the case holds what held
+# before the repair; Windows is left out, its file names holding no line end
+# and no `:`.
+test "an object compiled from a source named with a line end, a colon or a linker's words is refused in the plain words in every order (defect 3377)"
+    if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/sources3377")
+    names = [
+        "pick_a"
+        "p: q"
+        "p: in function `pick':"
+        "multiple definition of `pick'"
+        "p(.text+0x0)"
+        "undefined reference to `pick'"
+        "p\n: q"
+        "p\nin function `pick':"
+        "p\nmultiple definition of `pick'"
+        "p\n(.text+0x0)"
+        "p\nundefined reference to `pick'"
+        "p: q\nr"
+    ]
+    w_lib = [
+        Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n")
+        Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n")
+    ]
+
+    for k in range(from: 0, to: names.len())
+        at = dir + "/source" + k.to_str()
+        assert !shell.mkdir_all(at + "/a").is_err() && !shell.mkdir_all(at + "/b").is_err()
+        assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "a/" + names[k] + ".c", text: "int pick(void) { return 1; }\n"), Written(name: "b/" + names[k] + ".c", text: "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n")]).is_err()
+        made = [
+            ["clang", "-c", "-fPIC", "-O0", at + "/a/" + names[k] + ".c", "-o", at + "/x.o"]
+            ["clang", "-c", "-fPIC", "-O0", at + "/b/" + names[k] + ".c", "-o", at + "/y.o"]
+            ["clang", "-c", "-fPIC", "-O0", at + "/a_only.c", "-o", at + "/a_only.o"]
+            ["ar", "rcs", at + "/liba.a", at + "/x.o", at + "/a_only.o"]
+            ["ar", "rcs", at + "/libb2.a", at + "/y.o"]
+        ]
+
+        for words in made
+            assert shell.run(scratch: scratch, program: words[0], words: words).must().code == 0
+
+        assert !c_library(scratch: scratch, dir: at, library: "w", sources: w_lib, shared: false).is_err()
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "aux.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extra2.hero", text: other_module(header: "b.h", library: "b2", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "aux", group: "picker", other: "aux")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "aux", group: "apick", other: "aux")), Written(name: "one_written.hero", text: both_used(first: "picker", second: "extra2", group: "picker", other: "extra2")), Written(name: "one_flip.hero", text: both_used(first: "apick", second: "extra2", group: "apick", other: "extra2"))]).is_err()
+    headline = "error[ffi_defined_elsewhere]: `pick`, bound here from library `a`, is also defined by library `w`, which module `aux` links, and a program holds one `pick`: this call, or that library's own calls to it, would reach the other library's"
+
+    for program in ["sig_written", "sig_flip", "one_written", "one_flip"]
+        module: str @= "picker"
+
+        if strings.has_suffix(s: program, suffix: "_flip")
+            module @ "apick"
+        plain = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: "source0")
+        assert plain.code == 1 && strings.contains(s: plain.err, substr: "\n  at " + module + ".hero:2:5\n")
+        assert definitions_named(plain.err) >= 1 && !strings.contains(s: plain.err, substr: "internal error")
+
+        if strings.has_prefix(s: program, prefix: "sig_")
+            assert strings.contains(s: plain.err, substr: headline + "\n  at " + module + ".hero:2:5\n")
+
+        for k in range(from: 1, to: names.len())
+            odd = built_in(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                program: program,
+                folder: "source" + k.to_str()
+            )
+            assert odd.code == 1 && odd.err == renamed(said: plain.err, from: "source0/", to: "source" + k.to_str() + "/")
+            assert !shell.exists(dir + "/" + program + ".out")
+
+    assert !shell.remove_tree(scratch).is_err()
+
 test "a C name two libraries of objects define is refused in every order, a definition no order loads among them, each named once (defects 2363 and 2384)"
     if !shell.can_run_scripts()
         return

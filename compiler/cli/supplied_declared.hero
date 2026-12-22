@@ -278,13 +278,20 @@ test "a name the platform layer declares is refused from any file but the layer'
     assert supplied_judged.fields(declared_found(declared: declared, supplied: supplied, archive: archive, named: ["foo"], found: none, order: "written")[0])[5] == ""
 
     # Loaded whole, the layer's member and the program's library.
-    dups = [supplied_read.Duplicate(name: "hero_printing_last_error", files: [swap, archive + "[15](hero_printing.o)"])]
+    dups = [
+        supplied_read.Duplicate(
+            name: "hero_printing_last_error",
+            files: [swap, archive + "[15](hero_printing.o)"],
+            one_way: true
+        )
+    ]
     whole = declared_whole(declared, dups: dups, archive: archive, named: ["swap"], found: none)
     assert whole.len() == 1 && supplied_judged.fields(whole[0])[5] == "swap" && supplied_judged.fields(whole[0])[6] == "whole"
     layered = [
         supplied_read.Duplicate(
             name: "hero_time_monotonic_ns",
-            files: [archive + "(hero_time.o)", "/w/build/runtime-1-2.o"]
+            files: [archive + "(hero_time.o)", "/w/build/runtime-1-2.o"],
+            one_way: true
         )
     ]
     assert declared_whole(declared, dups: layered, archive: archive, named: ["swap"], found: none).len() == 0

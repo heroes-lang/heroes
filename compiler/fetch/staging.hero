@@ -52,6 +52,7 @@ use fetch/edited
 use fetch/reach
 use fetch/run_lock
 use fetch/stage_home
+use fetch/staged_room
 use module/fingerprint
 use module/standing
 
@@ -88,9 +89,10 @@ record Staging
 # with none, and no later run undoes it.
 function opened(program: str) -> Staging?
     home = program + PLACED
+    staged_room.no_room(home)?
     stage_home.out_of_trees(program: program, home: home)?
     stage_home.placeable(home)?
-    written(process.mkdir_all(home))?
+    staged_room.written(process.mkdir_all(home))?
     tried: i64 @= 0
 
     while tried < TRIES
@@ -105,7 +107,7 @@ function opened(program: str) -> Staging?
 
             match taken.answer
                 .held | .lockless =>
-                    made = process.mkdir_all(folder + "/tree")
+                    made = staged_room.made(folder + "/tree")
 
                     if !made.is_err()
                         return ok(Staging(folder: folder, tree: folder + "/tree", lock: taken))
@@ -117,7 +119,7 @@ function opened(program: str) -> Staging?
                     # The placement folder went between its making and the
                     # lock, a run that made it removing it empty: made again.
                     run_lock.let_go(@taken, keep: false)
-                    written(process.mkdir_all(home))?
+                    staged_room.written(process.mkdir_all(home))?
                 .failed =>
                     said = taken.said
                     run_lock.let_go(@taken, keep: false)
@@ -150,6 +152,11 @@ function placed(@ledger: Ledger, @s: Staging, key: str, sum: str, what: str) -> 
             msg: what + " sums to `" + got.must() + "`, and the catalogue's `sum` for it is `" + sum + "`: the package is not the one its entry was written for, and nothing was placed"
         )
     at = ledger.program + PLACED + "/" + key
+    fits = staged_room.openable(tree: s.tree, at: at, what: what)
+
+    if fits.is_err()
+        dropped(@s)
+        return fail(code: "cannot_place", msg: why(fits))
 
     # What stands at the key is asked of its own name (defect 2506,
     # `module/standing.hero`), as a build asks it, so the two say one thing.
@@ -325,13 +332,6 @@ function ended(@ledger: Ledger)
 
     if !ledger.found
         _ = process.remove_file(ledger.program + PLACED).is_err()
-
-# A failure of the machine's, a folder that cannot be made or removed, told as
-# what could not be placed.
-function written(done: ()?) -> ()?
-    match done
-        .ok _  => return ok()
-        .err e => return fail(code: "cannot_place", msg: e.msg)
 
 function reason(failed: str?) -> str
     match failed
