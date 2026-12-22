@@ -1,0 +1,31 @@
+# DEFECT 3362 (2026-12-22, lane dt-guard), its repair's neighbour on a
+# thread the runtime spawned: a piece the thread wrote with no newline, then
+# the thread runs out of its stack. The stop is reported inside the guard's
+# signal handler, which flushes nothing, and since a stop ends by `raise`
+# rather than Darwin's `abort` the piece was lost, 3 runs of 3, until
+# `hero_write_out` flushed its own bytes before it returned
+# (`runtime/parts/os.c`). The header's line feed goes straight to
+# descriptor 1, so the piece reads before it only if it left stdio at its
+# own call.
+extern "fixedbugs-3362-a-line-feed-past-stdio.h"
+    function lf_past_stdio() -> i64
+
+extern "hero_os.h"
+    function hero_write_out(text: str)
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function down(n: i64) -> i64
+    if n < 0
+        return 0
+    return down(n + 1) + 1
+
+function worker(n: i64) -> i64
+    hero_write_out(text: "a piece the thread wrote with no newline")
+    wrote = lf_past_stdio()
+    return down(wrote + n)
+
+function main()
+    print("a whole line")
+    t = hero_thread_spawn(body: worker, arg: 1)
+    print(hero_thread_join(handle: t))

@@ -1,0 +1,27 @@
+# DEFECT 3362 (2026-12-22, lane dt-guard), its repair's neighbour: a stop
+# reported from inside a signal handler flushes nothing, since `fflush` is
+# not async-signal-safe, and until the repair this Mac kept stdout's
+# buffered bytes only because every stop ended in Darwin's `abort`, which
+# flushed every stream. A stop now ends by `raise`, as on glibc and musl, so
+# a piece the program wrote with no newline was lost when `main` then ran
+# out of its stack, 3 runs of 3. `hero_write_out` now flushes its own bytes
+# before it returns (`runtime/parts/os.c`). The header writes one line feed
+# straight to descriptor 1, so the piece reads before it only if it left
+# stdio at its own call; a piece still in the buffer comes out after it, or
+# never.
+extern "fixedbugs-3362-a-line-feed-past-stdio.h"
+    function lf_past_stdio() -> i64
+
+extern "hero_os.h"
+    function hero_write_out(text: str)
+
+function down(n: i64) -> i64
+    if n < 0
+        return 0
+    return down(n + 1) + 1
+
+function main()
+    print("a whole line")
+    hero_write_out(text: "a piece with no newline")
+    wrote = lf_past_stdio()
+    print(down(wrote))
