@@ -529,6 +529,88 @@ test "a line GNU ld writes of itself in the middle of a duplicate is no file of 
             assert first == [Duplicate(name: "pick", files: [a, w], one_way: true)]
             assert turned == [Duplicate(name: "pick", files: [w, a], one_way: true)]
 
+# The other lines measured in that place (the Linux arm64 image, the lane's
+# `raw.py` and `raw2.py`, 2026-12-22): GNU ld 2.35.2 says another thing of
+# the same objects, 2.44 another of a unit it does not read, an object of two
+# units has two lines together, a datum has no `in function` line, and a
+# source may be named as the line is, alone or after a line end. Each is known
+# by the linker's own name, so every one reads as it would without them.
+# 2.35.2's own path, long, is written `/usr/bin/ld` here.
+test "each line GNU ld writes of itself is stepped over by its own name, whatever it says (defect 3379)"
+    none: [object_sources.Known] = []
+    texts = [
+        "/usr/bin/ld: /usr/bin/ld: DWARF error: invalid or unhandled FORM value: 0x25\ng/libw.a(y.o): in function `pick':\ny.c:(.text+0x0): multiple definition of `pick'; /usr/bin/ld: DWARF error: invalid or unhandled FORM value: 0x25\ng/liba.a(x.o):x.c:(.text+0x0): first defined here\n"
+        "/usr/bin/ld: /usr/bin/ld: DWARF error: invalid or unhandled FORM value: 0x25\ng/libnw.a(ny.o):(.data+0x0): multiple definition of `shared_n'; /usr/bin/ld: DWARF error: invalid or unhandled FORM value: 0x25\ng/libna.a(nx.o):(.data+0x0): first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: found dwarf version '9', this reader only handles version 2, 3, 4 and 5 information\nbadinfo/libw.a(y.o): in function `pick':\ny.c:(.text+0x0): multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: found dwarf version '9', this reader only handles version 2, 3, 4 and 5 information\nbadinfo/liba.a(x.o):x.c:(.text+0x0): first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\n/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/liba.a(x.o):/w/raw2/x.c:1: first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\n/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/liba.a(x.o): in function `pick':\n/w/raw2/x.c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/libw.a(y.o):/w/raw2/y.c:1: first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nabsolute-g/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nabsolute-g/liba.a(x.o):/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number).c:1: first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nabsolute-g/liba.a(x.o): in function `pick':\n/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number).c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nabsolute-g/libw.a(y.o):/w/raw2/y.c:1: first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nafter-a-line-end-g/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nafter-a-line-end-g/liba.a(x.o):/w/raw2/N3/p\n/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number).c:1: first defined here\n"
+        "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nafter-a-line-end-g/liba.a(x.o): in function `pick':\n/w/raw2/N3/p\n/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number).c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nafter-a-line-end-g/libw.a(y.o):/w/raw2/y.c:1: first defined here\n"
+    ]
+    names = [
+        "pick"
+        "shared_n"
+        "pick"
+        "pick"
+        "pick"
+        "pick"
+        "pick"
+        "pick"
+        "pick"
+    ]
+    first = [
+        "g/liba.a(x.o)"
+        "g/libna.a(nx.o)"
+        "badinfo/liba.a(x.o)"
+        "two/liba.a(x.o)"
+        "two/libw.a(y.o)"
+        "absolute-g/liba.a(x.o)"
+        "absolute-g/libw.a(y.o)"
+        "after-a-line-end-g/liba.a(x.o)"
+        "after-a-line-end-g/libw.a(y.o)"
+    ]
+    second = [
+        "g/libw.a(y.o)"
+        "g/libnw.a(ny.o)"
+        "badinfo/libw.a(y.o)"
+        "two/libw.a(y.o)"
+        "two/liba.a(x.o)"
+        "absolute-g/libw.a(y.o)"
+        "absolute-g/liba.a(x.o)"
+        "after-a-line-end-g/libw.a(y.o)"
+        "after-a-line-end-g/liba.a(x.o)"
+    ]
+
+    for k in range(from: 0, to: texts.len())
+        known = [object_sources.Known(file: first[k], sources: []), object_sources.Known(file: second[k], sources: [])]
+
+        for files in [known, none]
+            assert duplicates(texts[k], known: files) == [Duplicate(name: names[k], files: [first[k], second[k]], one_way: true)]
+
+# What no run wrote, made from the measured text of two units: a line there
+# without the linker's name, words that end after `; ` or after the linker's
+# own line, and a first file no library holds, the program's own object. The
+# first three claim no shape and keep only the files known, both where the
+# words name both; the last reads.
+test "a line in the middle of a duplicate that is not the linker's leaves its shape unclaimed (defect 3379)"
+    none: [object_sources.Known] = []
+    a = "two/liba.a(x.o)"
+    w = "two/libw.a(y.o)"
+    known = [object_sources.Known(file: a, sources: ["x.c"]), object_sources.Known(file: w, sources: ["y.c"])]
+    stray = "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; a word of nobody's: here\ntwo/liba.a(x.o):/w/raw2/x.c:1: first defined here\n"
+    assert duplicates(stray, known: known) == [Duplicate(name: "pick", files: [a, w], one_way: false)]
+    assert !duplicates(stray, known: none)[0].one_way && duplicates(stray, known: none)[0].files.len() == 0
+
+    for cut in ["/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; \n", "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\n"]
+        assert duplicates(cut, known: known) == [Duplicate(name: "pick", files: [w], one_way: false)]
+
+    program = "/usr/bin/ld.bfd: /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\ntwo/libw.a(y.o): in function `pick':\n/w/raw2/y.c:1: multiple definition of `pick'; /usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\n/usr/bin/ld.bfd: DWARF error: mangled line number section (bad file number)\nbuild/unit.o:/w/x.c:1: first defined here\n"
+    assert duplicates(program, known: known) == [Duplicate(name: "pick", files: ["build/unit.o", w], one_way: true)]
+    datum = "/usr/bin/ld: g/libnw.a(ny.o):(.data+0x0): multiple definition of `shared_n'; /usr/bin/ld: DWARF error: invalid or unhandled FORM value: 0x25\ng/libna.a(nx.o):(.data+0x0): first defined here\n"
+    assert duplicates(datum, known: none)[0].one_way && duplicates(datum, known: none)[0].files[0] == "g/libna.a(nx.o)"
+
 # The landing's: what the probes' verdict is kept by. GNU ld's `-t` names an
 # archive it opened and took nothing from (`libb.a`, measured in the
 # container), ld64's lists every object of an archive it parsed, and its map

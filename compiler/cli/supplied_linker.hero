@@ -22,8 +22,13 @@
 # which is what GNU ld 2.44 writes of two objects clang 22 built with `-g`
 # (its DWARF 5 line table names one file, and BFD reads a second), and the
 # `<ld>` after `; ` was read as the first file, so the program was told
-# another shape's headline and lost a note (defect 3379). Read in the sources
-# of binutils 2.35.2, 2.38, 2.44 and 2.45, 2026-12-22.
+# another shape's headline and lost a note (defect 3379: that line alone taken
+# out of ld's words gave back the plain headline in four programs of four, and
+# put into the words of objects without `-g` it turned theirs the same way).
+# Read in the sources of binutils 2.35.2, 2.38, 2.44 and 2.45, and held to
+# 132 duplicates GNU ld 2.35.2, 2.40, 2.44 and a 2.47.50 snapshot wrote in the
+# Linux arm64 image, 2026-12-22. 2.30 and older word a duplicate another way, with no `; ` and
+# no name of the linker's before the file, and are not read here.
 #
 # **What such a line is known by is the linker's name, never its message**:
 # BFD holds hundreds of messages, some thirty in `bfd/dwarf2.c` alone, and

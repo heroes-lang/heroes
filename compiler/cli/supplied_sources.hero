@@ -112,6 +112,8 @@ function gnu_alone(lines: [str], at: i64, known: [object_sources.Known]) -> Read
         second @ known[k].file
         open @ bytes.locate(text: line, needle: second + ":", from: 0).default(0)
         from @ open + second.len()
+    else
+        open @ second.len() - supplied_names.last_field(second).len()
     opened = section_in(text: line, from: from)
 
     if opened < 0
