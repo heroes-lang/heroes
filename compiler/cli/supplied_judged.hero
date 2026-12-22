@@ -517,7 +517,7 @@ test "the needs of a platform layer member the link took are judged as the runti
     assert layer_judged([], needs: both, runtime: ["fflush"], named: ["fake"], supplied: supplied, order: "written") == [socket, clock]
 
     # Loaded whole, two of the program's libraries defining a taken need.
-    dups = [supplied_read.Duplicate(name: "socket", files: [fake, "/w/lib/libother.a(o.o)"])]
+    dups = [supplied_read.Duplicate(name: "socket", files: [fake, "/w/lib/libother.a(o.o)"], one_way: true)]
     assert layer_whole([], needs: taken, runtime: [], named: ["fake", "other"], dups: dups) == [listed(kind: LAYER + "hero_net", decl: -1, name: "socket", files: [fake, "/w/lib/libother.a(o.o)"], library: "fake", order: "whole")]
     assert layer_whole([], needs: taken, runtime: ["socket"], named: ["fake", "other"], dups: dups).len() == 0
     assert layer_whole([], needs: taken, runtime: [], named: ["fake"], dups: dups).len() == 0

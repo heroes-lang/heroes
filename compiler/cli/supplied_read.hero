@@ -35,16 +35,21 @@
 # load in its trace or its map: what reads such a definition is another link
 # that loads it (`cli/supplied_probe.hero`).
 
+use cli/object_sources
 use cli/strings
+use cli/supplied_lld
 use cli/supplied_names
+use cli/supplied_sources
 use cli/supplied_windows
 use emit/ffi_lookup
 use module/reading
 
-# Two or more files the link found defining one name.
+# Two or more files the link found defining one name, and whether the
+# link's words naming them read one way only (defect 3377).
 record Duplicate
     name: str
     files: [str]
+    one_way: bool
 
 # The link's map at `path`, which the link wrote under `build/`, "" where it
 # would not read: read through the compiler's door (defect 2572), so a FIFO or
@@ -235,25 +240,27 @@ function without_suffix(symbol: str) -> str
         return symbol.slice(from: 0, to: symbol.len() - 4)
     return symbol
 
-# Every duplicate a refused link names, with the files it names. **GNU ld's
-# second file is the one its last `in function` line names, while every line
-# since is a piece of a source's name** (defect 3372): it writes the name of
-# the object's source raw between that line and the duplicate's, so a source
-# named `pick<line end>a.c` was two lines, and the file was read as `a.c` and
-# the duplicate judged by no library (measured with GNU ld 2.44 in the Linux
-# arm64 image).
-function duplicates(said: str) -> [Duplicate]
+# Every duplicate a refused link names, with the files it names, `known` the
+# files its words may name and each one's sources (`cli/object_sources.hero`).
+# **GNU ld and lld write a source's name raw inside a duplicate** (defects
+# 3372 and 3377): GNU ld between its `in function` line and the section after
+# it, lld after `>>> defined at`, so a name holding a line end and `: ` was
+# read as a message of the linker's and the file lost (measured with GNU ld
+# 2.44 and LLD 22.1.8 in the Linux arm64 image). Both are read by
+# `cli/supplied_sources.hero` and `cli/supplied_lld.hero`, a known name
+# stepped over whole; a duplicate whose words still read two ways is kept
+# not one way (`Duplicate.one_way`), with only the files a known one names.
+function duplicates(said: str, known: [object_sources.Known]) -> [Duplicate]
     lines = ffi_lookup.lines(text: said)
     out: [Duplicate] @= []
-    context: str @= ""
     at: i64 @= 0
 
     while at < lines.len()
         line = lines[at]
-        gnu = ffi_lookup.after(text: line, marker: "multiple definition of `")
         lld = ffi_lookup.after(text: line, marker: "duplicate symbol: ")
         apple = ffi_lookup.after(text: line, marker: "duplicate symbol '")
         msvc = ffi_lookup.after(text: line, marker: "error LNK2005: ")
+        read: supplied_sources.Read @= supplied_sources.nothing(at + 1)
         files: [str] @= []
 
         if !msvc.is_err()
@@ -263,44 +270,13 @@ function duplicates(said: str) -> [Duplicate]
             if !first.is_err()
                 files @ files.push(ffi_lookup.trimmed(first.must()))
             files @ files.push(supplied_names.until_text(text: line, stop: " : error LNK2005"))
-            out @ out.push(Duplicate(name: name, files: files))
-        else if !gnu.is_err()
-            name = supplied_names.until(text: gnu.must(), stop: "'")
-            first = ffi_lookup.after(text: gnu.must(), marker: "; ")
-
-            if !first.is_err()
-                files @ files.push(supplied_names.until(text: first.must(), stop: ":"))
-
-            if context != ""
-                files @ files.push(context)
-            else if ffi_lookup.has(text: line, needle: ":(")
-                files @ files.push(supplied_names.until_text(text: line, stop: ":("))
-            out @ out.push(Duplicate(name: name, files: files))
+            out @ out.push(Duplicate(name: name, files: files, one_way: true))
+        else if supplied_sources.opens_function(line)
+            read @ supplied_sources.gnu_after(lines: lines, at: at, known: known)
+        else if strings.holds(text: line, needle: supplied_sources.MARKER)
+            read @ supplied_sources.gnu_alone(lines: lines, at: at, known: known)
         else if !lld.is_err()
-            k: i64 @= at + 1
-
-            # A `>>>` line names the file in an archive, or a library's
-            # object or an object (lld-link's `defined at a.lib(x.obj)`), or
-            # under a source's line the object itself, as lld-link names the
-            # runtime's (`>>>            build/runtime-1-2.o`, the Windows
-            # box, 2026-11-09).
-            while k < lines.len() && strings.starts_with(text: lines[k], prefix: ">>>")
-                archive = ffi_lookup.after(text: lines[k], marker: " in archive ")
-                coff = ffi_lookup.after(text: lines[k], marker: ">>> defined at ")
-                object = supplied_names.until_text(
-                    text: ffi_lookup.trimmed(lines[k].slice(from: 3, to: lines[k].len())),
-                    stop: ":("
-                )
-
-                if !archive.is_err()
-                    files @ files.push(ffi_lookup.trimmed(archive.must()))
-                else if !coff.is_err() && supplied_windows.windows_object(ffi_lookup.trimmed(coff.must()))
-                    files @ files.push(ffi_lookup.trimmed(coff.must()))
-                else if coff.is_err() && supplied_windows.windows_object(object)
-                    files @ files.push(object)
-                k @ k + 1
-
-            out @ out.push(Duplicate(name: ffi_lookup.trimmed(lld.must()), files: files))
+            read @ supplied_lld.after(lines: lines, at: at, name: ffi_lookup.trimmed(lld.must()), known: known)
         else if !apple.is_err()
             name = supplied_names.until(text: apple.must(), stop: "'")
             k: i64 @= at + 1
@@ -310,22 +286,31 @@ function duplicates(said: str) -> [Duplicate]
                 k @ k + 1
 
             if strings.starts_with(text: name, prefix: "_")
-                out @ out.push(Duplicate(name: name.slice(from: 1, to: name.len()), files: files))
-        context @ function_file(line: line, context: context)
-        at @ at + 1
+                out @ out.push(Duplicate(name: name.slice(from: 1, to: name.len()), files: files, one_way: true))
+
+        if read.found && read.one_way
+            out @ out.push(Duplicate(name: read.name, files: read.files, one_way: true))
+        else if read.found
+            out @ out.push(
+                Duplicate(
+                    name: read.name,
+                    files: supplied_sources.known_files(read.files, known: known),
+                    one_way: false
+                )
+            )
+        at @ read.next
 
     return out
 
-# The file of GNU ld's `in function` line `line`; `context` where `line` is a
-# piece of a source's name, which holds no `: `, as every message of a
-# linker's does; "" after a message.
-function function_file(line: str, context: str) -> str
-    if strings.holds(text: line, needle: ": in function `")
-        return supplied_names.last_field(supplied_names.until_text(text: line, stop: ": in function `"))
+# Those of `dups` whose words read one way, the only ones a shape is told of.
+function one_way(dups: [Duplicate]) -> [Duplicate]
+    out: [Duplicate] @= []
 
-    if strings.holds(text: line, needle: ": ")
-        return ""
-    return context
+    for d in dups
+        if d.one_way
+            out @ out.push(d)
+
+    return out
 
 ## Tests
 
@@ -341,6 +326,7 @@ test "each linker's words name the supplier it took (panel 239)"
 # lld-link and MSVC's link.exe (2026-11-09): a map's lines, link.exe's ended
 # `\r\n`, and each linker's duplicate.
 test "a Windows linker's map names the library and its object or DLL, and its duplicate both files (defect 2376)"
+    none: [object_sources.Known] = []
     listing = " o\r\n  Address         Publics by Value              Rva+Base               Lib:Object\r\n\r\n 0001:00000000       main                       0000000140001000 f   m.obj\r\n 0001:00000150       pick                       0000000140001150 f   b:pick_b.obj\r\n 0001:00015dc0       b_only                     0000000140016dc0     b:b.dll\r\n 0002:00008a40       __imp_b_only               000000014001fa40     b:b.dll\r\n 0002:00008a48       __imp_q_only               000000014001fa48     q:q.dll\r\n entry point at        0001:000003d0\r\n\r\n Static symbols\r\n\r\n 0001:00000010       pick                       0000000140001010 f   a:pick_a.obj\r\n"
     got = taken(said: "", listing: listing, apple: false, msvc: true, names: ["pick", "b_only", "q_only", "main"])
     assert got["pick"].must() == "b.lib(pick_b.obj)"
@@ -350,32 +336,39 @@ test "a Windows linker's map names the library and its object or DLL, and its du
     assert supplied_windows.objects_loaded(listing, named: ["b"])
     assert !supplied_windows.objects_loaded(listing, named: ["q"])
     lld = duplicates(
-        "lld-link: error: duplicate symbol: pick\n>>> defined at a.lib(pick_a.obj)\n>>> defined at b.lib(pick_b.obj)\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+        "lld-link: error: duplicate symbol: pick\n>>> defined at a.lib(pick_a.obj)\n>>> defined at b.lib(pick_b.obj)\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n",
+        known: none
     )
     assert lld.len() == 1 && lld[0].name == "pick"
     assert lld[0].files == ["a.lib(pick_a.obj)", "b.lib(pick_b.obj)"]
     runtime = duplicates(
-        "lld-link: error: duplicate symbol: hero_print_end\n>>> defined at C:\\w\\runtime\\parts\\panic.c:124\n>>>            build/runtime-3bc71c9f7bddecfa-381487232b3200a3.o\n>>> defined at hh.lib(hh.obj)\n"
+        "lld-link: error: duplicate symbol: hero_print_end\n>>> defined at C:\\w\\runtime\\parts\\panic.c:124\n>>>            build/runtime-3bc71c9f7bddecfa-381487232b3200a3.o\n>>> defined at hh.lib(hh.obj)\n",
+        known: none
     )
     assert runtime[0].files == ["build/runtime-3bc71c9f7bddecfa-381487232b3200a3.o", "hh.lib(hh.obj)"]
     link = duplicates(
-        "b.lib(pick_b.obj) : error LNK2005: pick already defined in a.lib(pick_a.obj)\nwh.exe : fatal error LNK1169: one or more multiply defined symbols found\n"
+        "b.lib(pick_b.obj) : error LNK2005: pick already defined in a.lib(pick_a.obj)\nwh.exe : fatal error LNK1169: one or more multiply defined symbols found\n",
+        known: none
     )
     assert link.len() == 1 && link[0].name == "pick"
     assert link[0].files == ["a.lib(pick_a.obj)", "b.lib(pick_b.obj)"]
 
 test "each linker's duplicate names both files (panel 239)"
+    none: [object_sources.Known] = []
     gnu = duplicates(
-        "/usr/bin/ld: /w/lib/libb2.a(b2.o): in function `pick':\nb2.c:(.text+0x0): multiple definition of `pick'; /w/lib/liba.a(pick_a.o):pick_a.c:(.text+0x0): first defined here\n"
+        "/usr/bin/ld: /w/lib/libb2.a(b2.o): in function `pick':\nb2.c:(.text+0x0): multiple definition of `pick'; /w/lib/liba.a(pick_a.o):pick_a.c:(.text+0x0): first defined here\n",
+        known: none
     )
     assert gnu.len() == 1 && gnu[0].name == "pick"
     assert gnu[0].files == ["/w/lib/liba.a(pick_a.o)", "/w/lib/libb2.a(b2.o)"]
     lld = duplicates(
-        "ld.lld: error: duplicate symbol: pick\n>>> defined at pick_a.c\n>>>            pick_a.o:(pick) in archive /w/lib/liba.a\n>>> defined at b2.c\n>>>            b2.o:(.text+0x0) in archive /w/lib/libb2.a\n"
+        "ld.lld: error: duplicate symbol: pick\n>>> defined at pick_a.c\n>>>            pick_a.o:(pick) in archive /w/lib/liba.a\n>>> defined at b2.c\n>>>            b2.o:(.text+0x0) in archive /w/lib/libb2.a\n",
+        known: none
     )
     assert lld[0].files == ["/w/lib/liba.a", "/w/lib/libb2.a"]
     apple = duplicates(
-        "duplicate symbol '_pick' in:\n    /w/libab.a[2](ab.o)\n    /w/libbs.a[2](pick_b.o)\nld: 1 duplicate symbols\n"
+        "duplicate symbol '_pick' in:\n    /w/libab.a[2](ab.o)\n    /w/libbs.a[2](pick_b.o)\nld: 1 duplicate symbols\n",
+        known: none
     )
     assert apple[0].name == "pick" && apple[0].files.len() == 2
 
@@ -384,11 +377,111 @@ test "each linker's duplicate names both files (panel 239)"
 # object then named alike), and a later duplicate under no function line
 # takes no file from that line.
 test "a source named with a line end leaves GNU ld's duplicate its file (defect 3372)"
+    none: [object_sources.Known] = []
     split = duplicates(
-        "/usr/bin/ld: object0/liba.a(x.o): in function `pick':\npick\na.c:(.text+0x0): multiple definition of `pick'; object0/libw.a(pick_w.c.o):pick_w.c:(.text+0x0): first defined here\n/usr/bin/ld: b.o:(.data+0x0): multiple definition of `n'; a.o:(.data+0x0): first defined here\n"
+        "/usr/bin/ld: object0/liba.a(x.o): in function `pick':\npick\na.c:(.text+0x0): multiple definition of `pick'; object0/libw.a(pick_w.c.o):pick_w.c:(.text+0x0): first defined here\n/usr/bin/ld: b.o:(.data+0x0): multiple definition of `n'; a.o:(.data+0x0): first defined here\n",
+        known: none
     )
     assert split.len() == 2 && split[0].files == ["object0/libw.a(pick_w.c.o)", "object0/liba.a(x.o)"]
     assert split[1].name == "n" && !supplied_names.named_in(split[1].files, name: "object0/liba.a(x.o)")
+
+# DEFECT 3377: what GNU ld 2.44 and LLD 22.1.8 wrote of a duplicate whose
+# object was compiled from `source` in the folder `dir`, the archive `liba`
+# first or `libw` first (the Linux arm64 image, the lane's `raw.py`,
+# 2026-12-22). The folder and the name are put back; each of the 48 texts of
+# the twelve names below was held equal to the measured one byte for byte
+# that day.
+function measured(gnu: bool, dir: str, source: str, a_first: bool) -> str
+    end = "clang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+
+    if gnu && a_first
+        return "/usr/bin/ld.bfd: m.o: reference to pick\n/usr/bin/ld.bfd: " + dir + "/liba.a(x.o): definition of pick\n/usr/bin/ld.bfd: " + dir + "/libw.a(pick_w.o): in function `pick':\npick_w.c:(.text+0x0): multiple definition of `pick'; " + dir + "/liba.a(x.o):" + source + ":(.text+0x0): first defined here\n" + end
+
+    if gnu
+        return "/usr/bin/ld.bfd: m.o: reference to pick\n/usr/bin/ld.bfd: " + dir + "/libw.a(pick_w.o): definition of pick\n/usr/bin/ld.bfd: " + dir + "/liba.a(x.o): in function `pick':\n" + source + ":(.text+0x0): multiple definition of `pick'; " + dir + "/libw.a(pick_w.o):pick_w.c:(.text+0x0): first defined here\n" + end
+
+    if a_first
+        return "ld.lld: error: duplicate symbol: pick\n>>> defined at " + source + "\n>>>            x.o:(pick) in archive " + dir + "/liba.a\n>>> defined at pick_w.c\n>>>            pick_w.o:(.text+0x0) in archive " + dir + "/libw.a\n" + end
+    return "ld.lld: error: duplicate symbol: pick\n>>> defined at pick_w.c\n>>>            pick_w.o:(pick) in archive " + dir + "/libw.a\n>>> defined at " + source + "\n>>>            x.o:(.text+0x0) in archive " + dir + "/liba.a\n" + end
+
+# The brief's shapes, a source's name holding `: `, `in function`,
+# `multiple definition of`, `(.text+0x0)` and `undefined reference to`, each
+# alone and after a line end, and the defect's own `p: q<LF>r`: under both
+# linkers, both orders, the names known and not, each duplicate reads both
+# files one way.
+test "a source's name the linker writes raw leaves its duplicate both files (defect 3377)"
+    none: [object_sources.Known] = []
+    shapes = [
+        "pick_a"
+        "p: q"
+        "p: in function `pick':"
+        "multiple definition of `pick'"
+        "p(.text+0x0)"
+        "undefined reference to `pick'"
+        "p\n: q"
+        "p\nin function `pick':"
+        "p\nmultiple definition of `pick'"
+        "p\n(.text+0x0)"
+        "p\nundefined reference to `pick'"
+        "p: q\nr"
+    ]
+
+    for n in range(from: 0, to: shapes.len())
+        dir = "R" + (n + 1).to_str()
+        a = dir + "/liba.a(x.o)"
+        w = dir + "/libw.a(pick_w.o)"
+        source = shapes[n] + ".c"
+        known = [object_sources.Known(file: a, sources: [source]), object_sources.Known(file: w, sources: ["pick_w.c"])]
+
+        for names in [known, none]
+            for a_first in [true, false]
+                gnu = duplicates(measured(gnu: true, dir: dir, source: source, a_first: a_first), known: names)
+                lld = duplicates(measured(gnu: false, dir: dir, source: source, a_first: a_first), known: names)
+                assert gnu.len() == 1 && gnu[0].name == "pick" && gnu[0].one_way
+                assert lld.len() == 1 && lld[0].name == "pick" && lld[0].one_way
+
+                if a_first
+                    assert gnu[0].files == [a, w] && lld[0].files == [dir + "/liba.a", dir + "/libw.a"]
+                else
+                    assert gnu[0].files == [w, a] && lld[0].files == [dir + "/libw.a", dir + "/liba.a"]
+
+# The defect's own text, the brief's S8, as GNU ld 2.44 wrote it (`raw.py`'s
+# R12, `-lw -la`): `p: q` on a line of its own was read as a message of the
+# linker's, which ended the `in function` line's file.
+test "GNU ld's duplicate of a source named p: q and r on two lines names both files (defect 3377)"
+    none: [object_sources.Known] = []
+    said = "/usr/bin/ld.bfd: m.o: reference to pick\n/usr/bin/ld.bfd: R12/libw.a(pick_w.o): definition of pick\n/usr/bin/ld.bfd: R12/liba.a(x.o): in function `pick':\np: q\nr.c:(.text+0x0): multiple definition of `pick'; R12/libw.a(pick_w.o):pick_w.c:(.text+0x0): first defined here\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    alone = duplicates(said, known: none)
+    assert alone.len() == 1 && alone[0].one_way
+    assert alone[0].files == ["R12/libw.a(pick_w.o)", "R12/liba.a(x.o)"]
+    known = [object_sources.Known(file: "R12/liba.a(x.o)", sources: ["p: q\nr.c"])]
+    assert duplicates(said, known: known) == alone
+
+# Two readings, measured (the lane's `raw2.py`, 2026-12-22): lld's own
+# `>>> defined at` after a line end in a name (T1), and a GNU ld section
+# opening a duplicate inside one (T3). Read by the grammar alone each reads
+# two ways and is kept not one way, with only the files a known one names;
+# with the sources known, one way.
+test "a duplicate whose words read two ways is kept not one way, unless its names are known (defect 3377)"
+    none: [object_sources.Known] = []
+    lld = "ld.lld: error: duplicate symbol: pick\n>>> defined at p\n>>> defined at q.c\n>>>            x.o:(pick) in archive T1/liba.a\n>>> defined at pick_w.c\n>>>            pick_w.o:(.text+0x0) in archive T1/libw.a\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    alone = duplicates(lld, known: none)
+    assert alone.len() == 1 && !alone[0].one_way && alone[0].files.len() == 0
+    t1 = [
+        object_sources.Known(file: "T1/liba.a(x.o)", sources: ["p\n>>> defined at q.c"])
+        object_sources.Known(file: "T1/libw.a(pick_w.o)", sources: ["pick_w.c"])
+    ]
+    read = duplicates(lld, known: t1)
+    assert read.len() == 1 && read[0].one_way && read[0].files == ["T1/liba.a", "T1/libw.a"]
+    gnu = "/usr/bin/ld.bfd: m.o: reference to pick\n/usr/bin/ld.bfd: T3/libw.a(pick_w.o): definition of pick\n/usr/bin/ld.bfd: T3/liba.a(x.o): in function `pick':\nq.c:1: multiple definition of `zz'; r.c:(.text+0x0): multiple definition of `pick'; T3/libw.a(pick_w.o):pick_w.c:(.text+0x0): first defined here\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    w = object_sources.Known(file: "T3/libw.a(pick_w.o)", sources: ["pick_w.c"])
+    unread = duplicates(gnu, known: [w, object_sources.Known(file: "T3/liba.a(x.o)", sources: [])])
+    assert unread.len() == 1 && !unread[0].one_way && unread[0].name == "zz"
+    assert unread[0].files == ["T3/liba.a(x.o)"]
+    t3 = [w, object_sources.Known(file: "T3/liba.a(x.o)", sources: ["q.c:1: multiple definition of `zz'; r.c"])]
+    known = duplicates(gnu, known: t3)
+    assert known.len() == 1 && known[0].one_way && known[0].name == "pick"
+    assert known[0].files == ["T3/libw.a(pick_w.o)", "T3/liba.a(x.o)"]
 
 # The landing's: what the probes' verdict is kept by. GNU ld's `-t` names an
 # archive it opened and took nothing from (`libb.a`, measured in the

@@ -74,6 +74,7 @@ function versions(index: address.Address, name: str, scratch: str, route: reach.
     nowhere = folder_said(index)
 
     if nowhere.len() > 0
+        transport.too_long(index)?
         return fail(code: "absent", msg: nowhere)
     into = scratch + "/versions.txt"
     asked = transport.got(at: address.under(index, inside: name + "/versions"), into: into, cap: TEXT_CAP, route: route)

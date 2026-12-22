@@ -1,0 +1,98 @@
+# One file of a `file://` index asked what it is before it is read
+# (`fetch/transport.hero`'s `got_in`): read where it is a file, `absent` where
+# nothing was put there, and refused where something stands that is not read.
+#
+# **`absent` says the file is not there, and nothing else says it.** Every
+# reader takes it as what the index serves, and two of them go on from it: no
+# mark that a version is withdrawn (`index_log.withdrawn`) and no record of
+# the releases that check one (`checked_by.record_of`). Until 2026-12-22 a
+# withdrawal mark's pointer that was a link, a folder or a file this user may
+# not read was *no mark*, and `heroes add` added the withdrawn version. The
+# file that is there and does not open is `byte_stream.copied`'s to refuse,
+# with the same code, and over `https://` a `404` alone is `absent`
+# (`fetch/https_get.hero`).
+
+use cli/files
+use cli/os_reason
+use cli/process
+use cli/stands
+use cli/strings
+
+# What stops a local index's file from being read, nothing where it is a
+# file: a folder is no file (curl answered one at exit 0 with nothing read,
+# measured 2026-11-08 with curl 8.7.1, and so the question was asked before
+# it), and a link inside an index could name a file outside it. Asked
+# at `path`, told as `shown`, never this machine's path (defect 2525).
+function asked(path: str, shown: str) -> ()?
+    match files.entry(path)
+        .file      => return ok()
+        .absent    => return not_there(path: path, shown: shown)
+        .directory => return unread("`" + shown + "` is a folder, where a file was asked for")
+        .link      => return unread("`" + shown + "` is a link, and an index's file is read through no link")
+        .other     => return unread("`" + shown + "` is " + stands.said(path) + ", where a file was asked for")
+        .unknown   => return unread("`" + shown + "` could not be asked what it is" + os_reason.because())
+
+# A local index's file that is there and is not read, or cannot be asked.
+function unread(said: str) -> ()?
+    return fail(code: "source_refused", msg: said)
+
+# Why nothing is found at `path`, a whole path: `absent` where the nearest
+# name above it that stands is a folder, so the file is one nobody put
+# there. A link to nothing on the way, or a file where a folder was asked for
+# (which Windows answers as a path not found), hides what stands under it and
+# says nothing of the index, so it is named and refused.
+function not_there(path: str, shown: str) -> ()?
+    at: i64 @= path.len() - 1
+
+    while at > 0
+        if path[at] == '/'
+            above = path.slice(from: 0, to: at)
+
+            if process.is_directory(above)
+                break
+            tail = path.slice(from: at, to: path.len())
+
+            if files.entry(above) != .absent && strings.ends_with(text: shown, suffix: tail)
+                return unread(
+                    "`" + shown + "` cannot be reached: `" + shown.slice(from: 0, to: shown.len() - tail.len()) + "` is no folder, and no link to one"
+                )
+        at @ at - 1
+
+    return fail(code: "absent", msg: "there is no file `" + shown + "`")
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-local-file"
+
+# What `asked` answers of `inside` under the scratch's `idx/`: "" where it is
+# a file, else its code and its words.
+function answered(inside: str) -> str
+    match asked(path: SCRATCH + "/idx/" + inside, shown: "idx/" + inside)
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+test "a local index's name that stands and is no file to read is refused, never an absence: a folder, a link, and a file or a link to nothing on the way (feature 3223)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/idx/d").must()
+    write_file(path: SCRATCH + "/idx/a.txt", text: "one\n").must()
+    assert answered("a.txt") == ""
+
+    for none in ["none.txt", "none/deeper/none.txt", "d/none.txt"]
+        assert answered(none) == "absent: there is no file `idx/" + none + "`"
+
+    assert answered("d") == "source_refused: `idx/d` is a folder, where a file was asked for"
+
+    # POSIX says the file on the way is no folder, Windows that nothing is
+    # there.
+    assert strings.starts_with(text: answered("a.txt/x"), prefix: "source_refused: `idx/a.txt/x` c")
+
+    for link in [["linked", "a.txt"], ["lost", "nowhere"]]
+        if files.symbolic_link(target: link[1], name: SCRATCH + "/idx/" + link[0]).is_err()
+            continue
+        assert answered(link[0]) == "source_refused: `idx/" + link[0] + "` is a link, and an index's file is read through no link"
+
+        if link[0] == "lost"
+            assert answered("lost/deeper/x") == "source_refused: `idx/lost/deeper/x` cannot be reached: `idx/lost` is no folder, and no link to one"
+
+    assert !process.remove_tree(SCRATCH).is_err()

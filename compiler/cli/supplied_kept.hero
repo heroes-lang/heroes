@@ -88,9 +88,9 @@ function kept(path: str, opened: [str]) -> supplied_probe.Probes?
         else if f[0] == "platform"
             out.platform[f[1]] @ supplied_shown.unescaped(f[2])
         else if f[0] == "refused"
-            out.refused @ out.refused.push(supplied_read.Duplicate(name: f[1], files: files_of(f[2])))
+            out.refused @ out.refused.push(supplied_read.Duplicate(name: f[1], files: files_of(f[2]), one_way: true))
         else if f[0] == "dup"
-            out.dups @ out.dups.push(supplied_read.Duplicate(name: f[1], files: files_of(f[2])))
+            out.dups @ out.dups.push(supplied_read.Duplicate(name: f[1], files: files_of(f[2]), one_way: true))
         else
             return fail(code: "stale", msg: "a line that is not an answer's")
 
@@ -139,10 +139,16 @@ function keep(path: str, p: supplied_probe.Probes, opened: [str], since: i64)
     for name in sort(keys(p.platform))
         lines @ lines.push("platform\t" + name + "\t" + supplied_shown.escaped(p.platform[name].must()))
 
+    # A duplicate whose words read two ways is never kept (defect 3377): the
+    # next build asks its link again, and no kept answer says more than it.
     for d in p.refused
+        if !d.one_way
+            return
         lines @ lines.push("refused\t" + d.name + "\t" + supplied_shown.joined(d.files))
 
     for d in p.dups
+        if !d.one_way
+            return
         lines @ lines.push("dup\t" + d.name + "\t" + supplied_shown.joined(d.files))
 
     for line in lines.slice(from: 1, to: lines.len())
@@ -362,7 +368,13 @@ test "a kept answer is taken while its files keep their keys, and asked again on
     p.reversed_linked @ true
     p.taken["pick"] @ dir + "/libb.a(pick_b.o)"
     p.files @ [dir + "/libb.a"]
-    p.dups @ [supplied_read.Duplicate(name: "pick", files: [dir + "/liba.a(pick_a.o)", dir + "/libb.a(pick_b.o)"])]
+    p.dups @ [
+        supplied_read.Duplicate(
+            name: "pick",
+            files: [dir + "/liba.a(pick_a.o)", dir + "/libb.a(pick_b.o)"],
+            one_way: true
+        )
+    ]
     at = dir + "/kept.txt"
 
     # Each file's facts asked first, which returns once the clock has left
@@ -375,6 +387,12 @@ test "a kept answer is taken while its files keep their keys, and asked again on
     assert again.taken["pick"].must() == dir + "/libb.a(pick_b.o)"
     assert again.dups == p.dups
     assert again.files == [dir + "/libb.a", dir + "/liba.a"]
+
+    # A duplicate whose words read two ways is never kept (defect 3377).
+    two: supplied_probe.Probes @= p
+    two.dups @ [supplied_read.Duplicate(name: "pick", files: [dir + "/liba.a(pick_a.o)"], one_way: false)]
+    keep(path: dir + "/two.txt", p: two, opened: [dir + "/liba.a"], since: since)
+    assert kept(path: dir + "/two.txt", opened: [dir + "/liba.a"]).is_err()
 
     # A library file the link reads that the answer never saw, and one
     # rebuilt, are each asked again.

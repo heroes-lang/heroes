@@ -36,7 +36,7 @@ function appended(idx: str, entry: str) -> ()?
     for one in lines_of(text)
         leaf = tree.leaf_hash(index_log.bytes_of(one))
         leaves @ leaves.push(leaf)
-        write_file(path: idx + "/_log/leaf/" + index_log.hex(leaf), text: at.to_str() + "\n")?
+        write_file(path: idx + "/_log/" + index_log.pointer_path(leaf), text: at.to_str() + "\n")?
         at @ at + 1
 
     level: [[u8]] @= leaves

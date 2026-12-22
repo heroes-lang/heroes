@@ -6,30 +6,33 @@
 #
 #     _log/checkpoint                       the signed head
 #     _log/tile/<L>/<N>[.p/<W>]             the hashes of level L, tile N
-#     _log/leaf/<hex of a leaf's hash>      where that leaf stands, in decimal
+#     _log/leaf/<64 hex digits>             where that leaf stands, in decimal
 #
 # The tile at level `L` and place `N` holds, for `i` from 0 to 255, the root
 # of the leaves from `(N * 256 + i) * 256^L` to the next; one of fewer than
 # 256 is partial, named `.p/<W>` by its width, and written for each size the
 # log was brought to. `N` is written in groups of three digits, every group
-# but the last after an `x`.
+# but the last after an `x`. A leaf's file is named by the first 64 hex digits
+# of its hash (`index_log.pointer_path`, which says why not all 192).
 #
 # **Every proof is made here from the tiles of the tree a verified head
 # names, at that head's size** (`Log.size`), never a size a server says
 # beside it (`verify/tree.hero`'s module doc says why): an inclusion proof
 # (RFC 9162 § 2.1.3.1) for a version's record, a consistency proof
 # (§ 2.1.4.1) from the head a program kept. A tile is read once a run: each
-# file of the log is written under the run's own folder as it lands, and
-# read from there after (`file_of`). A file the index does not serve, or
-# one of another width, is the index's to answer for (`index_refused`); and
-# a node read wrong gives a proof that fails, so nothing here is trusted
-# before `verify/tree.hero` has checked it.
+# file of the log is written under the run's own folder as it lands, under a
+# short name of the run's own, and read from there after (`file_of`). A file
+# the index does not serve, or one of another width, is the index's to answer
+# for (`index_refused`); and a node read wrong gives a proof that fails, so
+# nothing here is trusted before `verify/tree.hero` has checked it.
 
 use cli/process
 use fetch/address
 use fetch/byte_stream
 use fetch/reach
+use fetch/staged_room
 use fetch/transport
+use module/reading
 use verify/tree
 
 # How many hashes a full tile holds.
@@ -39,6 +42,11 @@ constant WIDTH: i64
 # The log's folder under an index.
 constant LOG: str
     "_log"
+
+# The file a run lists what it read of the log in, under `Log.kept`: a path a
+# line, in the order the files landed.
+constant READ: str
+    "read"
 
 # The log of one index as one run reads it: where the index is, how its
 # host is reached, the run's folder its files are kept in, and the size of
@@ -53,15 +61,36 @@ record Log
 # `log.kept` as they land, and read from there after. A file the index does
 # not serve fails `absent`; one past `cap` bytes `too_large`.
 #
+# **A file is kept under its number and never under its path**: the path on
+# line `n` of `READ`, from 0, is the file `<n>` beside it, so two paths of a
+# run never share a file, and how deep a program's folder may stand does not
+# turn on how long the log's names are. Kept under its path until 2026-12-22,
+# a leaf named by 192 digits left the program's folder 24 characters on
+# Windows (measured on the box), and by 64 it would leave 152. The line is
+# written once the file has landed whole, so a fetch cut short leaves a file
+# no line names, and the next one writes over it.
+#
 # - `path`: the file's path under the log, `/` between its parts.
 # - `cap`: the most bytes it may hold.
 function file_of(log: Log, path: str, cap: i64) -> [u8]?
-    into = log.kept + "/" + path
+    list = log.kept + "/" + READ
+    listed: str @= ""
 
-    if process.path_exists(into)
-        return byte_stream.bytes_of(into)
-    process.mkdir_all(folder_of(into))?
+    if process.path_exists(list)
+        listed @ reading.text_of(list)?
+    n: i64 @= 0
+    from: i64 @= 0
+
+    for at in range(from: 0, to: listed.len())
+        if listed[at] == '\n'
+            if listed.slice(from: from, to: at) == path
+                return byte_stream.bytes_of(log.kept + "/" + n.to_str())
+            n @ n + 1
+            from @ at + 1
+
+    into = log.kept + "/" + n.to_str()
     transport.got(at: address.under(log.index, inside: LOG + "/" + path), into: into, cap: cap, route: log.route)?
+    staged_room.written(write_file(path: list, text: listed + path + "\n"))?
     return byte_stream.bytes_of(into)
 
 # The hash the tile file of level `level` holds at `index`: the full tile

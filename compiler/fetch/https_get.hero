@@ -6,8 +6,8 @@
 # curl's two per file).
 #
 # **What curl was told is what this file does** (`fetch/transport.hero`
-# said it, R1's first condition): a refused answer is a failure, `404` and
-# `410` told apart as a file the index does not serve; a redirect followed to
+# said it, R1's first condition): a refused answer is a failure, `404` alone
+# told apart as a file the index does not serve; a redirect followed to
 # `https://` alone, five at the most, to the same host or another; the bytes
 # bounded by the caller's cap (`fetch/http_body.hero`); and the connection's
 # own bounds. The host is asked for `gzip` (R3 as the author's 4c amended
@@ -100,7 +100,11 @@ function got(@s: Session, url: str, into: str, cap: i64) -> ()?
         if answer.status == 200
             return ok()
 
-        if answer.status == 404 || answer.status == 410
+        # `404` alone says the file is not there. A `410` says it was and was
+        # taken away, which an index never does (panel 270's R3), and a `403`
+        # is also what a store answers for a file its reader may not list, so
+        # either could hide a withdrawal's mark, and both are refused.
+        if answer.status == 404
             return fail(
                 code: "absent",
                 msg: "`" + at + "` answered " + answer.status.to_str() + ": the index serves no such file"
@@ -217,7 +221,7 @@ function held_to(@s: Session, p: https_place.Place) -> i64?
 
     if s.conns.len() >= HOSTS_MOST
         dropped(@s, at: 0)
-    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, via: reach.via(s.reach, host: p.host), bounds: s.bounds)?
+    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, roots_named: s.reach.roots_named, via: reach.via(s.reach, host: p.host), bounds: s.bounds)?
     s.dialled @ s.dialled + 1
     grown: [tls_conn.Conn] @= s.conns
     grown @ grown.push(c)
@@ -349,6 +353,45 @@ test "got: a body cut short, a body past its cap either way it is framed, and a 
     assert chunked == ["too_large", "`" + at + "/chunked` is past the 5 bytes a file read here may be"]
     assert gone == ["absent", "`" + at + "/gone` answered 404: the index serves no such file"]
     assert served.accepted == 4
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# `absent` is the reader's *the index serves no such file*, from which a
+# version not marked withdrawn is added, so no other answer is one.
+test "got: a 404 alone is an absence: a 403, a 410, a 500, a redirect to no place and a body cut short are refused, and an empty body is an empty file (feature 3223)"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    lines = ["403 Forbidden", "410 Gone", "500 Internal Server Error", "404 Not Found"]
+    acts: [loopback.Act] @= []
+
+    for line in lines
+        acts @ acts.push(loopback.answer(status: line, head: "", body: loopback.bytes_of("no"), then: loopback.KEEP))
+
+    acts @ acts.push(loopback.answer(status: "200 OK", head: "", body: [], then: loopback.KEEP))
+    acts @ acts.push(loopback.answer(status: "302 Found", head: "", body: [], then: loopback.KEEP))
+    acts @ acts.push(loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n3", then: loopback.CLOSE))
+    r = loopback.started(loopback.Script(conns: [acts])).must()
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
+    at = on(r, host: "127.0.0.1", path: "/mark")
+    said: [[str]] @= []
+
+    for _ in range(from: 0, to: acts.len())
+        said @ said.push(failed(got(@s, url: at, into: SCRATCH + "/mark", cap: 20)))
+
+        if said.len() == 5
+            assert read_file(SCRATCH + "/mark").must() == ""
+
+    ended(@s)
+    served = loopback.ended(r)
+
+    for n in range(from: 0, to: 3)
+        assert said[n] == ["unreachable", "`" + at + "` answered `HTTP/1.1 " + lines[n] + "`"]
+
+    assert said[3] == ["absent", "`" + at + "` answered 404: the index serves no such file"]
+    assert said[4] == ["ok", ""]
+    assert said[5] == ["unreachable", "`" + at + "` answered a redirect that names no place"]
+    assert said[6] == ["unreachable", "`127.0.0.1` closed the connection 1 bytes before the end of the body of `" + at + "`"]
+    assert served.accepted == 1
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "got: redirects are followed to another host by name, five at the most, and never to http"
@@ -501,6 +544,21 @@ test "got: a certificate no root given signs is refused, and so is a port nothin
     assert closed == ["unreachable", "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: nothing listens there"]
     assert served.accepted == 0
 
+# `fetch/reach.hero` hands the layer every file that holds a certificate and
+# leaves it to judge each, which rests on this: the layer refuses a list whole
+# where one is broken, or where it finds none, and asks no store in its place.
+test "got: roots with a broken certificate after a good one, or with none, are refused before any connection, never passed over for the system's store"
+    if !loopback.available()
+        return
+    broken = loopback.ROOT + "-----BEGIN CERTIFICATE-----\nMII*\n-----END CERTIFICATE-----\n"
+    head = "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: "
+
+    for pair in [[broken, "a PEM block's body is not base 64"], ["\n", "the roots: the PEM holds no CERTIFICATE block"]]
+        s: Session @= begun(reach.trusting(loopback.bytes_of(pair[0])), bounds: loopback.quick())
+        refused = failed(got(@s, url: "https://127.0.0.1:1/x", into: SCRATCH + "/x", cap: 100))
+        ended(@s)
+        assert refused[0] == "unreachable" && strings.starts_with(text: refused[1], prefix: head + pair[1])
+
 # What a proxy's side of a tunnel reads and answers before TLS: a `CONNECT`
 # to `host`, its `Host` and `User-Agent`, the credentials `auth` where it is
 # not "", the blank line, then `answer`.
@@ -533,7 +591,7 @@ function proxied(value: str, around: str) -> reach.Reach
     p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: value).must()
     p.around @ around
     p.around_named @ "NO_PROXY"
-    return reach.Reach(roots: loopback.roots(), roots_file: "", proxy: p)
+    return reach.Reach(roots: loopback.roots(), roots_file: "", roots_named: reach.ROOTS, proxy: p)
 
 test "got: a file read through a proxy's tunnel, its credentials sent and its certificate checked against the host, and a host the proxy's list names reached around it"
     if !loopback.available()

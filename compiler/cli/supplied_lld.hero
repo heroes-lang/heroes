@@ -1,0 +1,120 @@
+# lld's words of a duplicate, read past the name of each source it writes
+# raw after `>>> defined at` (design.md §4.19, §1.12; defect 3377), as
+# `cli/supplied_sources.hero` reads GNU ld's, for `cli/supplied_read.hero`'s
+# `duplicates`. Split out of that module along its seam, one linker's
+# grammar each.
+#
+# lld writes a duplicate as `duplicate symbol: pick`, then for each
+# definition `>>> defined at <source>` and, where it read a source's name,
+# `>>>            <object>:(pick) in archive <file>` on the next line. A
+# line end in `<source>` ended the `>>>` lines, and both files were lost
+# under every name that holds one (LLD 22.1.8 in the Linux arm64 image,
+# 2026-12-22). So a known source's name is stepped over whole, and where
+# none stands, every line before the next `>>>` is one of its pieces, lld
+# writing nothing else there. Three definitions, or more than two files,
+# read under one duplicate's words are two readings of them: not whole.
+
+use cli/object_sources
+use cli/strings
+use cli/supplied_names
+use cli/supplied_sources
+use cli/supplied_windows
+use emit/ffi_lookup
+
+# lld's duplicate of `name` whose `duplicate symbol: ` line is `lines[at]`:
+# the file of each definition, read from its `>>>` lines as
+# `cli/supplied_read.hero` reads them, a source's name after `>>> defined
+# at` stepped over whole where a known one stands there, and every line
+# before the next `>>>` one of its pieces where none does.
+function after(lines: [str], at: i64, name: str, known: [object_sources.Known]) -> supplied_sources.Read
+    files: [str] @= []
+    k: i64 @= at + 1
+    open: bool @= false
+    defined: i64 @= 0
+
+    while k < lines.len()
+        line = lines[k]
+        whole_name = stepped(lines: lines, at: k, known: known)
+
+        # A name read by the grammar alone runs to the next `>>>` line only
+        # where that line is its object's: lld writes no name before an
+        # object's own `defined at`.
+        if strings.starts_with(text: line, prefix: ">>> defined at ")
+            defined @ defined + 1
+            open @ whole_name < 0 && object_follows(lines: lines, from: k + 1)
+
+            if whole_name >= 0
+                k @ whole_name + 1
+                continue
+        else if strings.starts_with(text: line, prefix: ">>>")
+            open @ false
+        else if open
+            k @ k + 1
+            continue
+        else
+            break
+        files @ file_of(line: line, files: files)
+        k @ k + 1
+
+    return supplied_sources.Read(
+        found: true,
+        name: name,
+        files: files,
+        next: k,
+        one_way: defined <= 2 && files.len() <= 2
+    )
+
+# Whether the first `>>>` line from `lines[from]` on is an object's, lld's
+# second line of one definition, and not the next `defined at`.
+function object_follows(lines: [str], from: i64) -> bool
+    for i in range(from: from, to: lines.len())
+        if strings.starts_with(text: lines[i], prefix: ">>>")
+            return !strings.starts_with(text: lines[i], prefix: ">>> defined at ")
+
+    return false
+
+# The last line of a known source's name standing whole after `>>> defined
+# at ` on `lines[at]`, the next line opening `>>>`; -1 for none, or for two
+# that end at different lines.
+function stepped(lines: [str], at: i64, known: [object_sources.Known]) -> i64
+    found: i64 @= -1
+    opening = ">>> defined at "
+
+    if !strings.starts_with(text: lines[at], prefix: opening)
+        return -1
+
+    for one in known
+        for source in one.sources
+            pieces = supplied_sources.pieces_of(source)
+            end = at + pieces.len() - 1
+            same: bool @= end < lines.len() && lines[at] == opening + pieces[0]
+
+            for i in range(from: 1, to: pieces.len())
+                same @ same && lines[at + i] == pieces[i]
+
+            if same && (end + 1 == lines.len() || strings.starts_with(text: lines[end + 1], prefix: ">>>"))
+                if found >= 0 && found != end
+                    return -1
+                found @ end
+
+    return found
+
+# The file one `>>>` line of lld's names, pushed on `files`: the library
+# file of objects after ` in archive `, or a Windows object or library's
+# object (lld-link's `defined at a.lib(x.obj)`, and under a source's line the
+# object itself, as lld-link names the runtime's: `>>>            build/runtime-1-2.o`,
+# the Windows box, 2026-11-09).
+function file_of(line: str, files: [str]) -> [str]
+    archive = ffi_lookup.after(text: line, marker: " in archive ")
+    coff = ffi_lookup.after(text: line, marker: ">>> defined at ")
+    object = supplied_names.until_text(text: ffi_lookup.trimmed(line.slice(from: 3, to: line.len())), stop: ":(")
+
+    if !archive.is_err()
+        return files.push(ffi_lookup.trimmed(archive.must()))
+
+    if !coff.is_err() && supplied_windows.windows_object(ffi_lookup.trimmed(coff.must()))
+        return files.push(ffi_lookup.trimmed(coff.must()))
+
+    if coff.is_err() && supplied_windows.windows_object(object)
+        return files.push(object)
+    return files

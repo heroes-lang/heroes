@@ -60,10 +60,30 @@ does not answer keeps the thing it was asked about:
   or where a path is not there yet the folder that would hold it, changed
   nothing within the hour. It gets `SIGTERM`, and so do its `sleep` children.
 
+WHAT IT STOPS FIRST (task 3375): a `git fsmonitor--daemon` that watches the very
+worktree or folder about to go, which the folder's removal crashed on
+2026-12-22. Claude Code starts one for a folder a session's shell enters, with
+a private git directory and the user's home as its working folder, so neither
+its working folder nor its command line names what it watches; its open files
+do (`lsof`), the watched folder and every folder above it. The folder is
+matched by device and inode and read as the watched one only where no other
+open folder stands beneath it, so a daemon on a folder further in is told from
+one on the folder itself. The daemon's environment names it too and is never
+read: it holds whatever secrets the session held. It is stopped by git's own
+`fsmonitor--daemon stop`, given the git directory it was started with, since
+`git -C <folder> fsmonitor--daemon stop` asks the folder's own and answers
+*not running*; then the processes and the files are asked once more. The folder
+is kept, and the reason said, where a daemon does not end within `STOPPING`
+seconds, watches a folder further in, or cannot be told what it watches or
+which git directory it has. No question the sweep asks of git starts one
+(`core.fsmonitor` is off in each), which a repository that sets it would
+otherwise have `git status` and `git worktree remove` do.
+
 WHAT IT NEVER TOUCHES: the main checkout, a worktree with uncommitted work or
 commits of its own (reported, with what it holds), anything outside
-`.claude/worktrees/` but local branches and those loops, a remote, a compiler,
-a test, a harness run, an agent. Before acting it asks the processes again,
+`.claude/worktrees/` but local branches, those loops and those daemons, a
+remote, a compiler, a test, a harness run, an agent, a daemon that watches
+anything else. Before acting it asks the processes again,
 and a thing that came into use since it was judged is kept; and since defect
 3288 it asks the processes and the files once more immediately before each
 removal, since one removal takes a large tree's time: a worktree or a folder
@@ -89,6 +109,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 HOOKS = os.path.dirname(os.path.abspath(__file__))
 if HOOKS not in sys.path:
@@ -121,6 +142,11 @@ STALE_LOCK = 30
 LOOP_AGE = 3 * 3600
 # Seconds any one question may take before it counts as unanswered.
 LIMIT = 120
+# Seconds a git fsmonitor daemon has to end once asked: one that answers ended
+# within 0.1 s on 2026-12-22, and `stop` waits for ever on one that does not.
+STOPPING = 10
+# git's fsmonitor daemon, by the subcommand whose `run` is the daemon itself.
+DAEMON = "fsmonitor--daemon"
 # What a wait loop's body may run; one of them must be `sleep`.
 WAITERS = frozenset({"sleep", "true", ":", "echo", "printf", "date"})
 # What a wait loop's condition may run, each a reader of files.
@@ -152,19 +178,23 @@ class Asked:
         return self.started and self.code == 0
 
 
-def ask(words):
-    """`words` run, the first the program found on the PATH. A stream that is
-    not UTF-8 is an answer not given, so a `git status` naming a path that
-    is not UTF-8 keeps its worktree rather than reading as clean."""
+def ask(words, limit=LIMIT):
+    """`words` run, the first the program found on the PATH, for `limit`
+    seconds at most. A stream that is not UTF-8 is an answer not given, so a
+    `git status` naming a path that is not UTF-8 keeps its worktree rather
+    than reading as clean."""
     try:
-        done = subprocess.run(words, capture_output=True, timeout=LIMIT)
+        done = subprocess.run(words, capture_output=True, timeout=limit)
         return Asked(True, done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8"))
     except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as why:
         return Asked(False, -1, "", str(why))
 
 
 def git(where, *args):
-    return ask(["git", "--no-optional-locks", "-C", where] + list(args))
+    """git asked in `where`, starting no fsmonitor daemon: where the
+    repository or the user sets `core.fsmonitor`, `git status` starts one on
+    the folder it reads, and `git worktree remove` on the one it removes."""
+    return ask(["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", where] + list(args))
 
 
 def lines(text):
@@ -452,6 +482,154 @@ def in_use(shot, path, name):
         if names(one.command, name):
             return True
     return False
+
+
+# ---------------------------------------------------------------- git's fsmonitor daemons
+
+
+class Daemon:
+    """A running `git fsmonitor--daemon`: its process id, the folders it holds
+    open but its working folder, each `(device, inode, name)`, and the folder
+    its socket stands in, "" where `lsof` names the socket by no whole path,
+    as it does for one git reached by a relative name."""
+
+    def __init__(self, pid):
+        self.pid = pid
+        self.folders = []
+        self.socket = ""
+
+    def ends(self):
+        """The names of its open folders that have no other beneath them: the
+        folder it watches, its git directory where that is watched too, and
+        the volume's own root macOS adds."""
+        every = {name for _device, _inode, name in self.folders}
+        return {name for name in every if not any(other != name and under(other, name) for other in every)}
+
+
+def open_files(text):
+    """The daemons of `lsof -F pcftDin`'s answer, by process id, None for a
+    process that is no git: a shell whose script names the daemon."""
+    out = {}
+    pid = -1
+    fields = {}
+    for line in lines(text):
+        kind, value = line[:1], line[1:]
+        if kind == "p":
+            pid = number(value)
+        elif kind == "c":
+            out[pid] = Daemon(pid) if value.startswith("git") else None
+        elif kind == "f":
+            fields = {"f": value}
+        elif kind in ("t", "D", "i"):
+            fields[kind] = value
+        elif kind == "n" and out.get(pid) is not None and number(fields.get("f", "")) >= 0:
+            if fields.get("t") == "DIR":
+                out[pid].folders.append((fields.get("D", ""), fields.get("i", ""), value))
+            elif fields.get("t") == "unix" and value.startswith("/"):
+                out[pid].socket = os.path.dirname(value)
+    return out
+
+
+def daemons_now():
+    """Every git fsmonitor daemon running, one whose open files nobody could
+    read holding no folder; None where `ps` or `lsof` could not be asked."""
+    table = processes()
+    if table is None:
+        return None
+    named = [one for one in table if "run" in one.command.partition(DAEMON)[2].split(" ")]
+    if not named:
+        return []
+    asked = ask(["lsof", "-nP", "-a", "-p", ",".join(str(one.pid) for one in named), "-F", "pcftDin"])
+    if not asked.started or asked.code not in (0, 1):
+        return None
+    read_of = open_files(asked.out)
+    out = []
+    for one in named:
+        if one.pid in read_of:
+            found = read_of[one.pid]
+        elif os.path.basename(one.command.split(" ")[0]).startswith("git"):
+            found = Daemon(one.pid)
+        else:
+            found = None
+        if found is not None and (found.folders or not exited(one.pid)):
+            out.append(found)
+    return out
+
+
+def daemons():
+    """`daemons_now`, asked again for up to two seconds while one of them holds
+    no folder, as one that is just starting does."""
+    for pause in (0, 0.5, 1.5):
+        time.sleep(pause)
+        running = daemons_now()
+        if running is None or all(one.folders for one in running):
+            break
+    return running
+
+
+def git_directory(path):
+    return os.path.isfile(os.path.join(path, "HEAD")) and (
+        os.path.isdir(os.path.join(path, "objects")) or os.path.isfile(os.path.join(path, "commondir")))
+
+
+def watchers(path, name):
+    """The git fsmonitor daemons that watch `path` itself, each with the git
+    directory its `stop` is asked through, as `(now, why, those)`: `now` is ""
+    where each can be stopped and `at_the_act`'s word for keeping `path` where
+    one cannot, or where one watches a folder inside it."""
+    running = daemons()
+    if running is None:
+        return "halt", "`ps` or `lsof` could not be asked for git's fsmonitor daemons before removing " + name, []
+    try:
+        seen = os.stat(path)
+    except OSError as why:
+        return "kept", "it could not be read before its removal: " + str(why), []
+    out = []
+    for one in running:
+        said = "the git fsmonitor daemon " + str(one.pid)
+        if not one.folders:
+            return "kept", "what " + said + " watches could not be told, so it may be this", []
+        here = [folder for device, inode, folder in one.folders
+                if inode == str(seen.st_ino) and device == hex(seen.st_dev)]
+        if not here:
+            continue
+        ends = one.ends()
+        inside = sorted(end for end in ends if end != here[0] and under(end, here[0]))
+        if inside:
+            return "kept", said + " watches a folder inside it (" + inside[0][len(here[0]) + 1:] + ")", []
+        found = [end for end in sorted(ends) if end != here[0] and git_directory(end)]
+        if not found and one.socket and git_directory(one.socket):
+            found = [one.socket]
+        shared = [other for other in running if other is not one and found and found[0] in other.ends()]
+        if len(found) != 1 or shared:
+            return "kept", said + " watches it, and the git directory it was started with could not be told", []
+        out.append((one, found[0]))
+    return "", "", out
+
+
+def let_go(path, watching):
+    """Each daemon of `watching` asked to end by git's own `stop`: those that
+    did, by process id, and why `path` stays, "" where every one ended."""
+    stopped = []
+    for one, directory in watching:
+        until = time.monotonic() + STOPPING
+        asked = ask(["git", "--git-dir=" + directory, "--work-tree=" + path, "fsmonitor--daemon", "stop"], STOPPING)
+        while not exited(one.pid):
+            if time.monotonic() > until:
+                said = ", which said: " + first_line(asked.err) if asked.started and asked.code != 0 else ""
+                return stopped, ("the git fsmonitor daemon " + str(one.pid) + " watching it did not end within "
+                                 + str(STOPPING) + " seconds of its `stop`" + said)
+            time.sleep(0.1)
+        stopped.append(one.pid)
+    return stopped, ""
+
+
+def stopped_first(pids):
+    """What a report adds of the daemons stopped before a removal."""
+    if not pids:
+        return ""
+    return (", the git fsmonitor " + ("daemon " if len(pids) == 1 else "daemons ")
+            + ", ".join(str(pid) for pid in pids) + " watching it stopped first")
 
 
 # ---------------------------------------------------------------- wait loops
@@ -874,7 +1052,7 @@ def judge_folder(shot, folder, name, standing):
     return False, ""
 
 
-def at_the_act(path, name, skip_build):
+def still_idle(path, name, skip_build):
     """Asked immediately before one removal, of the processes and the files as
     they stand then (defect 3288): until that repair the sweep asked them once,
     before a loop that removes worktree after worktree for minutes, so a
@@ -895,6 +1073,51 @@ def at_the_act(path, name, skip_build):
     if fresh:
         return "busy", ""
     return "", ""
+
+
+def at_the_act(path, name, skip_build):
+    """`still_idle`'s answer, and where the thing may go, the git fsmonitor
+    daemons watching it stopped (task 3375) and the question asked again,
+    since a process may enter it while they end: `(now, why, the daemons
+    stopped)`. No daemon is stopped for a thing something else keeps."""
+    now, why = still_idle(path, name, skip_build)
+    if now:
+        return now, why, []
+    now, why, watching = watchers(path, name)
+    if now or not watching:
+        return now, why, []
+    stopped, why = let_go(path, watching)
+    if why:
+        return "kept", why, stopped
+    now, why = still_idle(path, name, skip_build)
+    if now:
+        return now, why, stopped
+    now, why, watching = watchers(path, name)
+    if watching:
+        return "kept", "the git fsmonitor daemon " + str(watching[0][0].pid) + " began to watch it", stopped
+    return now, why, stopped
+
+
+def would_act(path, name):
+    """What `at_the_act` would answer of the daemons alone, stopping none."""
+    now, why, watching = watchers(path, name)
+    return now, why, [one.pid for one, _directory in watching]
+
+
+def stays(report, halted, thing, name, act):
+    """Whether `act`, `at_the_act`'s answer, keeps `thing`, and the report
+    told: a daemon stopped for a thing that then stayed is named there."""
+    now, why, stopped = act
+    if now == "":
+        return False
+    if now == "halt":
+        report.kept.append("everything not yet removed: " + why + stopped_first(stopped))
+        halted.append(thing)
+    elif now == "busy" and not stopped:
+        report.busy.append(name)
+    else:
+        report.kept.append(thing + ": " + (why or "it came into use") + stopped_first(stopped))
+    return True
 
 
 def citations(root, candidates, origin):
@@ -1131,55 +1354,43 @@ def swept(root, folder, dry):
     halted = []
     for wt, name in going:
         line = "worktree " + name + ", " + str(sizes[name] // 1024) + " MB"
-        if dry:
-            report.did("worktree", "would remove " + line, sizes[name])
-            removed.add(wt.path)
-            continue
         if halted:
             halted.append("worktree " + name)
             continue
-        now, why = at_the_act(wt.path, name, skip_build=True)
-        if now == "halt":
-            report.kept.append("everything not yet removed: " + why)
-            halted.append("worktree " + name)
+        act = would_act(wt.path, name) if dry else at_the_act(wt.path, name, skip_build=True)
+        if stays(report, halted, "worktree " + name, name, act):
             continue
-        if now == "busy":
-            report.busy.append(name)
-            continue
-        if now == "kept":
-            report.kept.append("worktree " + name + ": " + why)
+        line += stopped_first(act[2])
+        if dry:
+            report.did("worktree", "would remove " + line, sizes[name])
+            removed.add(wt.path)
             continue
         asked = git(root, "worktree", "remove", wt.path)
         if asked.ok():
             report.did("worktree", "removed " + line, sizes[name])
             removed.add(wt.path)
         else:
-            report.kept.append("worktree " + name + ": `git worktree remove` refused: " + first_line(asked.err))
+            report.kept.append("worktree " + name + ": `git worktree remove` refused: " + first_line(asked.err)
+                               + stopped_first(act[2]))
     for name in clearing:
         path = os.path.join(folder, name)
         line = "folder " + name + ", " + str(sizes[name] // 1024) + " MB"
-        if dry:
-            report.did("folder", "would remove " + line, sizes[name])
-            continue
         if halted:
             halted.append("folder " + name)
             continue
-        now, why = at_the_act(path, name, skip_build=False)
-        if now == "halt":
-            report.kept.append("everything not yet removed: " + why)
-            halted.append("folder " + name)
+        act = would_act(path, name) if dry else at_the_act(path, name, skip_build=False)
+        if stays(report, halted, "folder " + name, name, act):
             continue
-        if now == "busy":
-            report.busy.append(name)
-            continue
-        if now == "kept":
-            report.kept.append("folder " + name + ": " + why)
+        line += stopped_first(act[2])
+        if dry:
+            report.did("folder", "would remove " + line, sizes[name])
             continue
         asked = ask(["rm", "-rf", path])
         if asked.ok() and not os.path.lexists(path):
             report.did("folder", "removed " + line, sizes[name])
         else:
-            report.kept.append("folder " + name + ": `rm -rf` failed: " + first_line(asked.err))
+            report.kept.append("folder " + name + ": `rm -rf` failed: " + first_line(asked.err)
+                               + stopped_first(act[2]))
     if halted:
         halted += ["wait loop " + str(one.process.pid) for one in stopping]
         stopping = []
