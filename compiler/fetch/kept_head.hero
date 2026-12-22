@@ -419,6 +419,47 @@ test "a retired key's line is kept where it verifies, up to its until, and never
         assert floor_of(program: "app/", text: by_new, ring: ring_old()).must().size == 20
         assert floor_of(program: "app/", text: by_old, ring: new).must().size == 20
 
+# A head kept by a build before the repair, the host's line in it.
+test "a head already kept with a line its host wrote is read by the release that holds that line's key, and one changed on disk is refused still (defect 3382, panel 274's R8)"
+    on_40 = proof_of("log", first: 9, second: 40)
+    lms = line_by(key: "lms-b", label: "both-after-40")
+    ml = line_by(key: "ml-dsa-b", label: "both-after-40")
+
+    for line in [lms, ml, lms + ml]
+        for after in range(from: 0, to: 3)
+            already = with_line(label: "head-9", line: line, after: after)
+            assert step(.note(text: already), fresh: note_of("both-after-40"), proof: on_40, ring: ring_both()) == "advanced 40"
+            assert step(.note(text: already), fresh: note_of("head-9"), proof: [], ring: ring_old()) == "same 9"
+
+            # The size changed on disk, the host's line beside it or not.
+            changed = with_line(label: "tampered-size-9", line: line, after: after)
+            assert step(.note(text: changed), fresh: note_of("both-after-40"), proof: on_40, ring: ring_both()) == "kept_unverified"
+
+    # The same release's: a dead line under the name of a key it retired.
+    retired = with_line(
+        label: "both-new-20",
+        line: line_by(key: "lms-a", label: "head-9") + line_by(key: "ml-dsa", label: "head-9"),
+        after: 0
+    )
+    assert step(.note(text: retired), fresh: note_of("both-after-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_both()) == "advanced 40"
+
+    # A signature changed, or taken out, is a family with no line that
+    # verifies, whatever the host's line beside it.
+    text = note.parse(note_of("head-9")).must().text + "\n"
+    of_lms = line_by(key: "lms-a", label: "head-9")
+    of_ml = line_by(key: "ml-dsa", label: "head-9")
+    other_lms = line_by(key: "lms-a", label: "head-20")
+    other_ml = line_by(key: "ml-dsa", label: "head-20")
+
+    for lines in [other_lms + of_ml, of_lms + other_ml, of_ml, of_lms, of_lms + of_ml + of_lms]
+        for beside in ["", lms, ml, lms + ml]
+            assert step(.note(text: text + lines + beside), fresh: note_of("both-after-40"), proof: on_40, ring: ring_both()) == "kept_unverified"
+
+    # The words are the failing line's, as they were.
+    match floor_of(program: "app/", text: with_line(label: "tampered-size-9", line: lms, after: 2), ring: ring_old())
+        .ok _  => assert false
+        .err e => assert e.msg == unverified(path: "app/heroes.packages/_log-head", said: "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify")
+
 test "a head is kept by a rename, read back whole, and an absent file is no head (panel 274's R8)"
     program = SCRATCH + "/app/"
     _ = process.remove_tree(SCRATCH).is_err()

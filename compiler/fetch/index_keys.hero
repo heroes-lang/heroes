@@ -167,10 +167,25 @@ function fresh(written: str, ring: Keyring) -> head.Head?
 # current key, or a key of it the ring retired at a size no smaller than
 # this head's (R9's *until*).
 #
+# **A line that does not verify is stepped over here** where the lines that do
+# are one of each family, which no head served is given (`fresh`): a head kept
+# before defect 3382's repair may hold a line the host wrote under a key this
+# release holds and the one that kept it did not. Its text, the size and the
+# root, still needs both signatures, so a head changed on disk is refused, in
+# the words of the line that fails.
+#
 # - `written`: the head as the program kept it.
 # - `ring`: the keys held.
 function kept(written: str, ring: Keyring) -> head.Head?
-    return head.verify(written: written, origin: ring.origin, held: vouching(written, ring: ring)?)
+    held = vouching(written, ring: ring)?
+    got = head.verify(written: written, origin: ring.origin, held: held)
+
+    if got.is_err()
+        signed = head.verify(written: head.vouched(written, held: held)?, origin: ring.origin, held: held)
+
+        if !signed.is_err()
+            return signed
+    return got
 
 # The head `written`, read fresh, as a program keeps it: the text and the
 # lines `ring` verifies, and no other. `fresh` steps over a line of a key
