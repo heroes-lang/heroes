@@ -4,9 +4,9 @@
 // header swiftc writes. Two backends, the signer's `keys` parameter: the
 // Secure Enclave's (a blob only this Mac's enclave can use, never the private
 // key) and a software key (its 32-byte seed in a file of the keys' folder,
-// in the clear: for tests and for a host whose custody the author has not
-// chosen, decision 3342's questions). Every signature is FIPS 204's pure
-// ML-DSA with an empty context, which is CryptoKit's `signature(for:)`.
+// in the clear: for tests, the index's own key being the enclave's, decision
+// 3342). Every signature is FIPS 204's pure ML-DSA with an empty context,
+// which is CryptoKit's `signature(for:)`.
 //
 // Taken from panel 274's build-publish prototype (`p274-ref/signer/enclave.swift`),
 // the names prefixed with the signer's.

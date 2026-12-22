@@ -1,8 +1,9 @@
 # The ML-DSA-87 half of every head (panel 274's R6 and R12), through
 # CryptoKit's door, `door.swift`, built by `native.hero`. Two backends, the
 # signer's `keys` parameter: `software`, the key's 32-byte seed in a file of
-# its folder, made 0o700 before the seed is written, which the tests use and which is never a production key's
-# custody; and `enclave`, the Secure Enclave's wrapped handle in that file,
+# its folder, the folder 0o700 before the seed is written and the file 0o600,
+# which the tests use and which is never a production key's custody; and
+# `enclave`, the Secure Enclave's wrapped handle in that file,
 # a key only this Mac's enclave can use (build-publish measured it end to
 # end). Every signature is FIPS 204's pure ML-DSA with an empty context;
 # panel 274 leaves the context open (§ What is open and unrun), and an empty
@@ -81,6 +82,7 @@ function made(folder: str, backend: str) -> [u8]?
     fs.make_dir_all(folder)?
     fs.set_permission(folder, permission: 0o700)?
     fs.write_atomic_bytes(path: f"{folder}/private", data: blob.slice(from: 0, to: length))?
+    fs.set_permission(f"{folder}/private", permission: 0o600)?
     fs.write_atomic_bytes(path: f"{folder}/public", data: public)?
     return ok(public)
 
@@ -159,7 +161,7 @@ test "made and signed: a software key signs, its signature verifies against its 
     _ = fs.remove_all(SCRATCH).is_err()
     public = made(folder: f"{SCRATCH}/k", backend: "software").must()
     assert public.len() == PUBLIC_BYTES && fs.read_bytes(f"{SCRATCH}/k/private").must().len() == 32
-    assert fs.info(f"{SCRATCH}/k").must().permission == 0o700
+    assert fs.info(f"{SCRATCH}/k").must().permission == 0o700 && fs.info(f"{SCRATCH}/k/private").must().permission == 0o600
     signature = signed(folder: f"{SCRATCH}/k", backend: "software", message: [1, 2, 3]).must()
     assert signature.len() == SIGNATURE_BYTES
     assert verifies(public: public, message: [1, 2, 3], signature: signature)

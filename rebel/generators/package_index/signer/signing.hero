@@ -24,6 +24,11 @@
 # family among them, and the new one (R9); only then is the old key written
 # `until` that size and the new one current, so a run stopped before it
 # leaves the old ring whole and the new key unused.
+#
+# **Each act refuses a keys' folder inside a git work tree** (`key_place.hero`),
+# and signing and rotating refuse an LMS state older than the head in place:
+# a state counting no more leaves than the one that head spent was put back
+# from a copy, and signing with it would spend a leaf twice (`not_older`).
 
 use <rebel>/errors
 use <rebel>/fs
@@ -31,6 +36,7 @@ use <rebel>/io
 use <rebel>/numbers
 use <rebel>/strings
 
+use key_place
 use keyring
 use lms
 use log
@@ -101,12 +107,13 @@ function origin_shape(origin: str) -> bool
 # - `backend`: what keeps the ML-DSA-87 key, `software` or `enclave`.
 #
 # Fails `exists` where the folder holds a keyring, `invalid` for an origin,
-# a height or a backend, and as making a key fails.
+# a height or a backend, as `key_place.allowed` fails, and as making a key fails.
 function keys_made(vault: str, origin: str, height: i64, backend: str) -> keyring.Keyring?
     if !origin_shape(origin)
         return fail(code: "invalid", msg: f"`{origin}` is no origin: printable ASCII, no space and no `+`")
     _ = lms.parameters_of(height)?
     _ = mldsa.door_of(backend)?
+    key_place.allowed(vault: vault, origin: origin)?
     fs.make_dir_all(vault)?
     fs.set_permission(vault, permission: 0o700)?
     s @= locked(vault)?
@@ -122,15 +129,43 @@ function keys_made(vault: str, origin: str, height: i64, backend: str) -> keyrin
     made?
     return ok(ring)
 
-# Both first keys made and the keyring written.
+# Both first keys made and the keyring written: the ML-DSA-87 key first, made
+# or refused at once, where an LMS key of height 20 takes about an hour of the
+# processor's time, which a refused enclave would throw away.
 #
 # - `vault`: the keys' folder.
 # - `ring`: the keyring, its two keys.
 # - `height`: the LMS key's height.
 function made_both(vault: str, ring: keyring.Keyring, height: i64) -> ()?
-    _ = lms.made(keyring.folder_of(vault, k: ring.keys[0]), height: height)?
     _ = mldsa.made(folder: keyring.folder_of(vault, k: ring.keys[1]), backend: ring.keys[1].backend)?
+    _ = lms.made(keyring.folder_of(vault, k: ring.keys[0]), height: height)?
     keyring.written(vault, ring: ring)?
+    return ok()
+
+# Refuses the LMS key `k` where its state is older than `line`, a line of its
+# own on the head in place: the count of leaves spent is on the storage before
+# a signature leaves, so a state that has not counted the leaf `line` spent is
+# a copy put back, and its next signature would spend a leaf twice.
+#
+# - `vault`: the keys' folder.
+# - `k`: the key; an ML-DSA-87 key keeps no count, and a retired key whose
+#   state was deleted signs nothing, so neither is refused.
+# - `line`: its line on the head in place, which verifies.
+#
+# Fails `differs` where the state is older.
+function not_older(vault: str, k: keyring.Key, line: note.Line) -> ()?
+    home = keyring.folder_of(vault, k: k)
+
+    if k.family != .lms || !fs.exists(f"{home}/private")?
+        return ok()
+    leaf = lms.leaf_of(line.signature)?
+    spent = lms.spent(home)?
+
+    if spent <= leaf
+        return fail(
+            code: "differs",
+            msg: f"{home}/private counts {spent} leaves spent, and the head in place was signed with leaf {leaf}, counted from 0: the state is an older copy put back, and signing with it would spend a leaf twice; sign nothing more with this key, which is lost (docs/platforms/macos/INDEX-KEYS.md § 7)"
+        )
     return ok()
 
 # The head in `folder` held to the log whose leaves are `leaves`.
@@ -143,7 +178,10 @@ function made_both(vault: str, ring: keyring.Keyring, height: i64) -> ()?
 # Fails `invalid` where the head is not as the signer writes it, names
 # another origin, more records than the log holds, or carries a line of a
 # key of the keyring that does not verify, and `differs` where its root is
-# not the one the log's records give at its size.
+# not the one the log's records give at its size, or an LMS key's state is
+# older than its line (`not_older`); and as reading a key of the keyring
+# fails, which is never read as a line of a key nobody here holds: until
+# 2026-12-22 it was, and one retired key's file gone left every line unheld.
 function kept_head(vault: str, ring: keyring.Keyring, folder: str, leaves: [[u8]]) -> Kept?
     at = f"{folder}/{tiles.CHECKPOINT}"
 
@@ -170,8 +208,14 @@ function kept_head(vault: str, ring: keyring.Keyring, folder: str, leaves: [[u8]
                         code: "invalid",
                         msg: f"{at} carries a {keyring.family_word(k.family)} line of key {k.n} that does not verify"
                     )
+                not_older(vault, k: k, line: line)?
                 by @ by.push(k)
-            .err _ => _ = 0
+            .err e =>
+                if e.code != "unknown"
+                    return fail(
+                        code: e.code,
+                        msg: f"{at}: the keyring's keys do not read, so its lines are not held: {e.msg}"
+                    )
 
     return ok(Kept(size: c.size, by: by))
 
@@ -234,6 +278,7 @@ function signed(index: str, folder: str, vault: str) -> Done?
 # - `vault`: the keys' folder.
 function signed_locked(index: str, folder: str, vault: str) -> Done?
     ring = keyring.read(vault)?
+    key_place.allowed(vault: vault, origin: ring.origin)?
     store = log.read(folder)?
     added = owed.owed(index: index, entries: log.entries_read(store))?
     grown = log.appended(store, added: added)?
@@ -255,7 +300,9 @@ function signed_locked(index: str, folder: str, vault: str) -> Done?
 # - `family`: the family whose key is replaced.
 # - `choice`: the new LMS key's height, or what keeps the new ML-DSA-87 key.
 #
-# Fails `invalid` for a choice, and as signing fails.
+# Fails `invalid` for a choice and for a log of no record, whose bridge would
+# retire a key at 0 records, a size no client's keyring reads, and as signing
+# fails.
 function rotated(vault: str, folder: str, family: note.Family, choice: str) -> Done?
     s @= locked(vault)?
     done = rotated_locked(vault: vault, folder: folder, family: family, choice: choice)
@@ -270,8 +317,15 @@ function rotated(vault: str, folder: str, family: note.Family, choice: str) -> D
 # - `choice`: the new LMS key's height, or what keeps the new ML-DSA-87 key.
 function rotated_locked(vault: str, folder: str, family: note.Family, choice: str) -> Done?
     ring = keyring.read(vault)?
+    key_place.allowed(vault: vault, origin: ring.origin)?
     store = log.read(folder)?
     size = store.entries.len()
+
+    if size < 1
+        return fail(
+            code: "invalid",
+            msg: f"the log in {folder} holds no record, so the old key signed no head and nothing retires it: sign the log first, or make the first keys again"
+        )
     _ = kept_head(vault: vault, ring: ring, folder: folder, leaves: store.leaves)?
     old = keyring.current_of(ring, family: family)?
     n @= 1
@@ -358,6 +412,8 @@ test "rotated: the bridge head is signed by the old key, the new one and the oth
     _ = fs.remove_all(SCRATCH).is_err()
     vault = f"{SCRATCH}/keys"
     ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    assert rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5").is_err()
+    assert keyring.read(vault).must() == ring && !fs.exists(f"{vault}/lms-2").must()
     published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
     _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
     bridge = rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5").must()
@@ -423,4 +479,67 @@ test "rotated: ML-DSA-87's key rotated the same way, the bridge signed by both o
     for line in head_read().lines
         assert line.id != old_id
 
+    fs.remove_all(SCRATCH).must()
+
+test "keys_made, signed and rotated: the real log's keys inside a git work tree are refused, and nothing is made or signed"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    log_folder = f"{SCRATCH}/index/_log"
+
+    match keys_made(vault: vault, origin: "index.heroes-lang.org/_log", height: 5, backend: "software")
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "is inside the git work tree")
+
+    assert !fs.exists(vault).must()
+    _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    ring = strings.replace_all(
+        s: read_file(f"{vault}/keyring").must(),
+        old: "example.org/heroes-index-test",
+        new: "index.heroes-lang.org/_log"
+    )
+    write_file(path: f"{vault}/keyring", text: ring).must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).is_err()
+    assert rotated(vault: vault, folder: log_folder, family: .lms, choice: "5").is_err()
+    assert !fs.exists(log_folder).must() && lms.spent(f"{vault}/lms-1").must() == 0
+    fs.remove_all(SCRATCH).must()
+
+test "signed and rotated: an LMS state put back from a copy older than the head in place is refused, and no leaf is spent twice"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    log_folder = f"{SCRATCH}/index/_log"
+    _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    state = f"{vault}/lms-1/private"
+    unspent = fs.read_bytes(state).must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    current = fs.read_bytes(state).must()
+    head = read_file(f"{log_folder}/checkpoint").must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
+    fs.write_bytes(path: state, data: unspent).must()
+
+    match signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault)
+        .ok _  => assert false
+        .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "counts 0 leaves spent")
+
+    assert rotated(vault: vault, folder: log_folder, family: .lms, choice: "5").is_err()
+    assert read_file(f"{log_folder}/checkpoint").must() == head && fs.read_bytes(state).must() == unspent
+    fs.write_bytes(path: state, data: current).must()
+    next = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    assert next.size == 3 && next.lines == 2 && lms.spent(f"{vault}/lms-1").must() == 2
+    fs.remove_all(SCRATCH).must()
+
+test "signed: a retired key whose file is gone refuses the run, and is never read as a line of a key nobody holds"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    log_folder = f"{SCRATCH}/index/_log"
+    _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    _ = rotated(vault: vault, folder: log_folder, family: .ml_dsa_87, choice: "software").must()
+    fs.remove_all(f"{vault}/ml-dsa-87-1/private").must()
+    spent = lms.spent(f"{vault}/lms-1").must()
+    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
+    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).is_err()
+    assert lms.spent(f"{vault}/lms-1").must() == spent && head_read().lines.len() == 3
     fs.remove_all(SCRATCH).must()
