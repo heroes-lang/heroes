@@ -44,6 +44,14 @@ compiler/main.hero` and `heroes build compiler/main.hero`, as
 `tests/harness/latency_runs.hero` spells them; every row before that day
 timed the same compiler under its old name, `selfhost/main.hero`.
 
+**Since 2026-12-21 `build` compiles at `-O2` where no level is asked**
+(feature 1080, panel 270's R6), so the build clock spells the level every
+row below timed, `heroes build compiler/main.hero -O0`, as
+`tests/harness/latency_runs.hero` spells it: a clock following the default
+would read the level's move as a slower compiler. Added 2026-12-22, the
+round gate of M-delivered-toolchain having found the instrument's own test
+and this prose behind the clock.
+
 | taken | tree | sources | check | check spread | check kept | seed | seed spread | seed kept | build | build spread | build kept | load | toolchain | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-30 | ccdf13f53 | 23825438285ee301 | 6.81 | 0.14 | 4/5 | 8.18 | 0.05 | 4/5 | 37.25 | 0.22 | 4/5 | 3.13 then 3.55 | Apple clang version 21.0.0 (clang-2100.3.34.2), macOS 27.0.1, Mac15,13 | the opening, by the instrument |
