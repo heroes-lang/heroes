@@ -377,6 +377,9 @@ int(getcontext)(ucontext_t *ucp) {
     hero_ctx_get_fn real = atomic_load_explicit(&hero_ctx_real_get, memory_order_relaxed);
     hero_jmp_lacks((const void *)real, "getcontext");
     if (hero_ctx_recording()) hero_jmp_note(ucp, HERO_JMP_CONTEXT_BYTES, hero_jmp_below());
+    /* The thread's mask into the context first, where the C library's own
+     * saves none (defect 3368, `sigjump_mask.c`). */
+    if (hero_ctx_mask_save(ucp) != 0) return -1;
     __attribute__((musttail)) return real(ucp);
 }
 
@@ -522,6 +525,7 @@ hero_ctx_set_entered(const ucontext_t *ucp, volatile uintptr_t *slots) {
     }
     hero_jmp_find();
     hero_jmp_lacks((const void *)atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed), "setcontext");
+    hero_ctx_mask_ready();
     if (own != NULL) {
         hero_jmp_switch_begins(own, "setcontext", (uintptr_t)__builtin_frame_address(0), NULL, ucp);
     }
@@ -529,7 +533,10 @@ hero_ctx_set_entered(const ucontext_t *ucp, volatile uintptr_t *slots) {
     if (!hero_ctx_recording()) hero_ctx_watch_end(ucp);
     hero_jmp_leaving();
     hero_fiber_jump(t);
-    int r = atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed)(ucp);
+    /* The context's mask loaded right before the C library's own load, where
+     * that one loads none (defect 3368, `sigjump_mask.c`): a signal it opens
+     * runs inside the switch noted above. Refused, no switch is made. */
+    int r = hero_ctx_mask_load(ucp) != 0 ? -1 : atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed)(ucp);
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     return r;
@@ -566,6 +573,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     hero_jmp_find();
     hero_jmp_lacks((const void *)atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), "swapcontext");
+    hero_ctx_mask_ready();
     if (own != NULL) {
         hero_jmp_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), oucp, ucp);
     }
@@ -614,8 +622,13 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     if (!hero_ctx_recording()) hero_ctx_watch_end(ucp);
     hero_fiber_jump(toward);
     hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), toward);
-    int r = hero_ctx_swap_kept(atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), oucp, ucp,
-                               hero_ctx_keep_top(own, slots));
+    /* The thread's mask saved into `oucp` and `ucp`'s loaded right before the
+     * C library's own call, where that one does neither (defect 3368,
+     * `sigjump_mask.c`). Refused, no switch is made. */
+    int r = hero_ctx_mask_trade(oucp, ucp) != 0
+                ? -1
+                : hero_ctx_swap_kept(atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), oucp, ucp,
+                                     hero_ctx_keep_top(own, slots));
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     if (n > 0) {
