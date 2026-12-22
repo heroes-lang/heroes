@@ -96,10 +96,17 @@
 # and one date, given to every program this suite starts, git and the
 # compiler alike (`identity`, panel 242's R6), never written into the
 # harness's own environment, and with `core.autocrlf=false`.
+#
+# **One check is no case folder**: `fetch/kept-opens` counts the files
+# `heroes check` and `heroes build` open of a program holding the head of
+# the index's log it kept, and asks that none is the head (panel 274's R8;
+# `kept_opens.hero`), run where the suite is whole or its third word is in
+# that name.
 
 use case_setting
 use fetch_served
 use floors
+use kept_opens
 use report
 use shell
 use strings
@@ -268,6 +275,9 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
 
     if only == ""
         floors.check(@r, label: "fetch", found: found.len(), floor: LEAST, what: "cases in " + ROOT)
+
+    if only == "" || strings.contains(s: "kept-opens", substr: only)
+        kept_opens.counted(@r, scratch: scratch, compiler: compiler, work: scratch + "/fetch/kept-opens")
 
     if found.len() == 0
         return ok(r)

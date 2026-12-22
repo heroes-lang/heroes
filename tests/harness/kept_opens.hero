@@ -1,0 +1,201 @@
+# What `heroes check` and `heroes build` open of a program's
+# `heroes.packages/`: never the head of the index's log the program kept
+# (panel 274's R8, ratified 2026-12-22; `compiler/fetch/kept_head.hero`),
+# which `heroes add` and `heroes fetch` alone write and read, so the build
+# path gains no input (`.claude/rules/cli-surface.md`, its four input
+# classes). The `fetch` suite asks it of the compiler it judges, as
+# `fetch/kept-opens`.
+#
+# **Counted, never read from the code**: a library started inside the
+# compiler logs every path the compiler opens, through `open`, `openat` and
+# `fopen`, whatever it opens them for, to the file `OPENS_LOG` names. A
+# program with a placed tree is copied from `tests/golden/run/`, a head is
+# written where the program keeps one, and the compiler checks and builds it
+# with the library loaded: no open may name the head, and the head's file
+# beside the tree must leave both verbs' answers as they were.
+#
+# **The control**: the same log must name a module of the placed tree, which
+# both verbs read. A library that did not load would log nothing and read as
+# a pass, so a log naming no module of the tree is a failure, told with the
+# likely reason.
+#
+# **Where it counts** is a premise about the world, written so it is told:
+# dyld's interposition (`DYLD_INSERT_LIBRARIES` and a `__interpose`
+# section) is Darwin's, asked of the file every Darwin has. Elsewhere the
+# check is skipped by name: the same count through `LD_PRELOAD` on Linux is
+# unwritten, and Windows has no loader variable to give. A compiler named by
+# a script is skipped by name too, since Darwin starts `/bin/sh`, which
+# System Integrity Protection guards, with every `DYLD_` variable taken out
+# of its environment and its children's, so no library reaches the compiler
+# it starts; name the compiler's binary and it is counted.
+
+use report
+use shell
+use strings
+
+constant DARWIN: str
+    "/System/Library/CoreServices/SystemVersion.plist"
+
+# The program checked and built: one package placed by its `packages` line,
+# three modules of it in its tree, exit 0 printing `one`.
+constant PROGRAM: str
+    "tests/golden/run/package-a-packages-line-places-what-it-lists-and-the-modules-those-use.case"
+
+# A path of the placed tree's, which both verbs open.
+constant TREE: str
+    "heroes.packages/kit@1.0.0-"
+
+# The kept head's name (`kept_head.FILE`), and its file's text: what it
+# holds is never read, so any text stands for a head.
+constant HEAD: str
+    "_log-head"
+
+constant HEAD_TEXT: str
+    "a head of the index's log, kept by `heroes add` or `heroes fetch` alone\n"
+
+# The library: each path an open names, a line, appended to `$OPENS_LOG`.
+# Its own opens of the log are not interposed, since dyld does not
+# interpose the image that interposes.
+constant LIBRARY_C: str
+    "#include <fcntl.h>\n#include <stdarg.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\n\nstatic void note(const char *path) {\n    const char *log = getenv(\"OPENS_LOG\");\n    if (log == NULL || path == NULL) return;\n    int fd = open(log, O_WRONLY | O_APPEND | O_CREAT, 0644);\n    if (fd < 0) return;\n    char line[4096];\n    int n = snprintf(line, sizeof line, \"%s\\n\", path);\n    if (n > 0) (void)write(fd, line, (size_t)n < sizeof line ? (size_t)n : sizeof line - 1);\n    close(fd);\n}\n\nstatic int counted_open(const char *path, int flags, ...) {\n    mode_t mode = 0;\n    if (flags & O_CREAT) { va_list ap; va_start(ap, flags); mode = (mode_t)va_arg(ap, int); va_end(ap); }\n    note(path);\n    return open(path, flags, mode);\n}\n\nstatic int counted_openat(int dir, const char *path, int flags, ...) {\n    mode_t mode = 0;\n    if (flags & O_CREAT) { va_list ap; va_start(ap, flags); mode = (mode_t)va_arg(ap, int); va_end(ap); }\n    note(path);\n    return openat(dir, path, flags, mode);\n}\n\nstatic FILE *counted_fopen(const char *path, const char *how) {\n    note(path);\n    return fopen(path, how);\n}\n\n__attribute__((used)) static struct { const void *with; const void *of; } interposed[] __attribute__((section(\"__DATA,__interpose\"))) = {\n    { (const void *)counted_open, (const void *)open },\n    { (const void *)counted_openat, (const void *)openat },\n    { (const void *)counted_fopen, (const void *)fopen },\n};\n"
+
+# The check, one case of `r`'s: `work` the folder it lays out in.
+function counted(@r: report.Report, scratch: str, compiler: str, work: str)
+    label = "fetch/kept-opens"
+
+    if !shell.exists(DARWIN)
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  the opens are counted by dyld's interposition, which is Darwin's; through `LD_PRELOAD` the count is unwritten, and Windows has no loader variable"
+        )
+        return
+
+    if strings.has_prefix(s: read_file(compiler).default(""), prefix: "#!")
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  `" + compiler + "` is a script, and Darwin starts its `/bin/sh` with every `DYLD_` variable taken out, so no library reaches the compiler: name the compiler's binary to count its opens"
+        )
+        return
+    got = asked(scratch: scratch, compiler: compiler, work: work)
+
+    if got.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + why(got))
+        return
+    report.keep_pass(@r)
+
+# The program laid out with a kept head, checked and built under the
+# library; what failed, where anything did.
+function asked(scratch: str, compiler: str, work: str) -> ()?
+    _ = shell.remove_tree(work).is_err()
+    app = work + "/app"
+    copied(from: PROGRAM, to: app)?
+    write_file(path: app + "/heroes.packages/" + HEAD, text: HEAD_TEXT)?
+    write_file(path: work + "/opens.c", text: LIBRARY_C)?
+    library = work + "/opens.dylib"
+    made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-dynamiclib", "-o", library, work + "/opens.c"])?
+
+    if made.code != 0
+        return fail(
+            code: "library",
+            msg: "the counting library did not build, clang exited " + made.code.to_str() + ": " + made.err
+        )
+    log = shell.whole_path(work) + "/opens.log"
+    given = [
+        shell.Variable(name: "DYLD_INSERT_LIBRARIES", value: shell.whole_path(library))
+        shell.Variable(name: "OPENS_LOG", value: log)
+    ]
+    checked = shell.run_given(scratch: scratch, program: compiler, words: [compiler, "check", app + "/main.hero"], given: given)?
+
+    if checked.code != 0
+        return fail(
+            code: "check",
+            msg: "`heroes check` of the program with a kept head exited " + checked.code.to_str() + ", where it exits 0 without one: " + checked.err
+        )
+    built = shell.run_given(scratch: scratch, program: compiler, words: [compiler, "build", app + "/main.hero", "-o", work + "/main"], given: given)?
+
+    if built.code != 0
+        return fail(
+            code: "build",
+            msg: "`heroes build` of the program with a kept head exited " + built.code.to_str() + ", where it exits 0 without one: " + built.err
+        )
+    return judged(read_file(log).default(""))
+
+# What the log `text` says: no open names the kept head, and one names the
+# placed tree.
+function judged(text: str) -> ()?
+    head: [str] @= []
+    tree: i64 @= 0
+
+    for line in strings.split_on(text: text, byte: '\n')
+        if strings.contains(s: line, substr: HEAD)
+            head @ head.push(line)
+
+        if strings.contains(s: line, substr: TREE)
+            tree @ tree + 1
+
+    if head.len() > 0
+        return fail(
+            code: "opened",
+            msg: "`heroes check` or `heroes build` opened the head of the index's log a program kept, which `heroes add` and `heroes fetch` alone read (panel 274's R8): " + head.join(", ")
+        )
+
+    if tree == 0
+        return fail(
+            code: "no_count",
+            msg: "the log names no module of the placed tree, which both verbs read, so the counting library counted nothing: it was not loaded, or the compiler opens its files by a call it does not interpose"
+        )
+    return ok()
+
+# Every file under `from` written under `to`, each a text.
+function copied(from: str, to: str) -> ()?
+    nothing: [str] = []
+
+    for path in shell.walk_into(from, skip: nothing)?
+        target = to + path.slice(from: from.len(), to: path.len())
+        shell.mkdir_all(folder_of(target))?
+        write_file(path: target, text: read_file(path)?)?
+
+    return ok()
+
+function folder_of(path: str) -> str
+    at: i64 @= path.len() - 1
+
+    while at > 0 && path[at] != '/'
+        at @ at - 1
+
+    return path.slice(from: 0, to: at)
+
+function why(failed: ()?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
+
+## Tests
+
+test "a log naming the kept head is refused, naming each open, and one naming no module of the tree is no count (panel 274's R8)"
+    tree = "/w/app/" + TREE + "0123456789abcdef/csv.hero"
+    assert !judged(tree + "\n/w/app/main.hero\n").is_err()
+
+    match judged(tree + "\n/w/app/heroes.packages/" + HEAD + "\n")
+        .ok _  => assert false
+        .err e => assert e.code == "opened" && strings.contains(s: e.msg, substr: "/w/app/heroes.packages/_log-head")
+
+    # A head written beside its place is the head's too.
+    match judged(tree + "\n/w/app/heroes.packages/" + HEAD + ".new\n")
+        .ok _  => assert false
+        .err e => assert e.code == "opened"
+
+    match judged("/w/app/main.hero\n")
+        .ok _  => assert false
+        .err e => assert e.code == "no_count"
+
+    match judged("")
+        .ok _  => assert false
+        .err e => assert e.code == "no_count"
+
+test "the program the count checks and builds is the run case it names, its tree placed (panel 274's R8)"
+    assert shell.exists(PROGRAM + "/main.hero")
+    assert shell.exists(PROGRAM + "/heroes.toml")
+    assert folder_of("a/b/c.hero") == "a/b"
