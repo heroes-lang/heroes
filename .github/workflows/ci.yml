@@ -137,11 +137,33 @@ on:
     # from 2026-12-02 to that day, 2 were cancelled by a push that changed
     # only `.claude/rules/`: 360 minutes into its run on 2026-12-06
     # (33dfa41da), 42 on 2026-12-10 (8c7e3efd3).
+    # **`docs/` but `docs/metrics/first-try.md` since 2026-12-22**: the lines
+    # name every entry of `docs/` and leave that one file out, which was
+    # `docs/**` until then. It is the frozen prompt `tests/harness/thesis.hero`
+    # reads (`thesis_prompt.hero`), and `records/texts` reads that program
+    # whole since that day, as every program a step here runs by its path,
+    # whatever job runs it and however rarely, the `thesis-attest` job below
+    # running it on a tag or when asked. So a push changing it runs this
+    # workflow; two commits had touched it, read that day. A folder
+    # added under `docs/` runs this workflow too until it is listed, the safe
+    # direction.
     paths-ignore:
       - 'site/**'
       - '.github/workflows/deploy-site.yml'
       - '.github/workflows/release-site.yml'
-      - 'docs/**'
+      - 'docs/assets/**'
+      - 'docs/design.md'
+      - 'docs/learn/**'
+      - 'docs/measurements/**'
+      - 'docs/metrics/README.md'
+      - 'docs/metrics/operators.md'
+      - 'docs/metrics/tasks.md'
+      - 'docs/metrics/trap-families.md'
+      - 'docs/metrics/writing-a-held-out-task.md'
+      - 'docs/panel/**'
+      - 'docs/platforms/**'
+      - 'docs/records/**'
+      - 'docs/roadmap/**'
       - 'CLAUDE.md'
       - 'README.md'
       - 'ROADMAP.md'
