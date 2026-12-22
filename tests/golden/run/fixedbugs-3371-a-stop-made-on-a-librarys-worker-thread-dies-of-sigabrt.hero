@@ -1,0 +1,30 @@
+# DEFECT 3371 (2026-12-22, lane dt-musl, from lane dt-guard's probe for defect
+# 3362): on a worker thread of libdispatch Darwin's `raise` sends no signal and
+# returns 0, so the runtime's stop made there, `parts/sigguard.c`'s, ended by
+# `_exit(134)` where the same stop on every other thread dies of SIGABRT. The
+# harness reads the two as one status, so this program runs itself again as a
+# child, which hands `answer` to the platform's own worker (the header) and is
+# refused, and says how the child ended. The stop now sends SIGABRT to the
+# process where `raise` returns, as `parts/panic.c`'s stop does.
+# MUST DIE OF SIGABRT: the child says the stop's line and is killed by it.
+extern "fixedbugs-3371-a-child-stopped-on-a-librarys-worker.h"
+    function sw_is_child() -> i64
+    function sw_hand(body: (function(i64) -> i64)) -> i64
+    function sw_run_child() -> i64
+    function sw_child_said() -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    if sw_is_child() == 1
+        print("the child's answer ", sw_hand(body: answer))
+    else
+        ended = sw_run_child()
+        print("the child said the stop's line: ", sw_child_said())
+
+        if ended == 6
+            print("the child died of SIGABRT")
+        else
+            print("the child ended otherwise: ", ended)

@@ -642,29 +642,9 @@ static _Thread_local uintptr_t hero_stack_walk_lo = 0;
 static _Thread_local uintptr_t hero_stack_walk_hi = 0;
 #endif
 
-/* The calling thread's stack, its lowest address and the one past its
- * highest, asked of the system once as the thread is claimed: glibc's
- * `pthread_getattr_np` allocates for the main thread, so never inside a
- * signal or an abort. */
-static void hero_stack_measure(uintptr_t *lo, uintptr_t *hi) {
-#if defined(__APPLE__)
-    pthread_t self = pthread_self();
-    uintptr_t top = (uintptr_t)pthread_get_stackaddr_np(self);
-    size_t size = pthread_get_stacksize_np(self);
-    *hi = top;
-    *lo = top - size;
-#else
-    pthread_attr_t attr;
-    void *addr = NULL;
-    size_t size = 0;
-    if (pthread_getattr_np(pthread_self(), &attr) == 0) {
-        pthread_attr_getstack(&attr, &addr, &size);
-        pthread_attr_destroy(&attr);
-    }
-    *lo = (uintptr_t)addr;
-    *hi = (uintptr_t)addr + size;
-#endif
-}
+/* The calling thread's stack is `hero_stack_measure`'s, in
+ * `parts/stack_measure.c` above, the one answer this guard, sigguard.c's
+ * record of the thread and spawn.c's floor share (defect 3357). */
 
 /* How far below `lo` a fault still counts as exhaustion, beside a second
  * witness. Until defect 2253 this said *clang emits no stack probes on Darwin,
@@ -1129,8 +1109,9 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
  * handler on whichever thread ran out of stack. A release store once the
  * upper half is committed and an acquire load before any of it is used, so
  * a thread that reads the base reads a stack made whole, and one that reads
- * NULL tells where it stands; the `runtime` suite's `runtime/threads` reads
- * that decision in the spelling. The load is made inside the vectored
+ * NULL tells where it stands; the `runtime` suite's check of what threads
+ * share (`tests/harness/suite_runtime.hero`) reads that decision in the
+ * spelling. The load is made inside the vectored
  * handler, on what is left of a stack run out, so it must be lock-free: one
  * instruction, never a call to the atomic library's `__atomic_load`, which
  * the assertion holds every build of this member to. Measured that day with

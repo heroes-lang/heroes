@@ -672,7 +672,7 @@ test "every probe that writes a reserved name after its headers reads them betwe
         ["compiler/emit/lock_screen.hero", "1"]
         ["compiler/emit/layout_text.hero", "1"]
         ["compiler/cli/header_types.hero", "2"]
-        ["compiler/cli/two_ways_ask.hero", "1"]
+        ["compiler/cli/two_ways_ask.hero", "2"]
         ["compiler/cli/switch_ask.hero", "1"]
         ["compiler/cli/unswitch_ask.hero", "1"]
     ]

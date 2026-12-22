@@ -14,8 +14,9 @@
  *
  * THE CALIBRATION is a verification and never a search. A probe fills every
  * callee-saved register with a pattern and saves through the C library's own
- * `setjmp`, `_setjmp` and `__sigsetjmp`; `getcontext` and `swapcontext`'s save
- * half are saved the same way. Each save is made at a frame and again 0x9230
+ * `setjmp`, `_setjmp`, `__sigsetjmp` and, where it is a function of its own,
+ * `sigsetjmp` (defect 3358); `getcontext` and `swapcontext`'s save half are
+ * saved the same way. Each save is made at a frame and again 0x9230
  * bytes below it, on the thread's own stack AND on a second stack `mmap`ed for
  * it, and the key is taken only where every word it knows reads as known:
  * the stack pointer's word, a second mangled word under the same key, the
@@ -112,11 +113,11 @@ __attribute__((noinline, no_sanitize("address"))) static bool hero_jmp_try(void 
     }
     if (w[10] != p.fp || (w[11] ^ k) != p.ret) return false;
 #else
-    if (w[0] != pat[0] || (hero_jmp_ror(w[1], 17) ^ k) != pat[1]) return false;
+    if (w[0] != pat[0] || (hero_jmp_ror(w[1], HERO_JMP_ROT) ^ k) != pat[1]) return false;
     for (int i = 2; i < 6; i += 1) {
         if (w[i] != pat[i]) return false;
     }
-    if ((hero_jmp_ror(w[7], 17) ^ k) != p.ret) return false;
+    if ((hero_jmp_ror(w[7], HERO_JMP_ROT) ^ k) != p.ret) return false;
 #endif
     cal->key = k;
     cal->have = true;
@@ -148,10 +149,14 @@ static bool hero_jmp_contexts_found(void) {
  * key, then `getcontext` and `swapcontext`'s save half by their field. */
 __attribute__((no_sanitize("address"))) static void hero_jmp_calibrate_here(void *data) {
     HeroJmpCal *cal = (HeroJmpCal *)data;
-    void *saves[3] = {(void *)atomic_load_explicit(&hero_jmp_real_setjmp, memory_order_relaxed),
+    void *saves[4] = {(void *)atomic_load_explicit(&hero_jmp_real_setjmp, memory_order_relaxed),
                       (void *)atomic_load_explicit(&hero_jmp_real__setjmp, memory_order_relaxed),
-                      (void *)atomic_load_explicit(&hero_jmp_real_sigsetjmp, memory_order_relaxed)};
-    for (int i = 0; i < 3 && cal->key_ok; i += 1) {
+                      (void *)atomic_load_explicit(&hero_jmp_real_sigsetjmp, memory_order_relaxed), NULL};
+#if !defined(__GLIBC__)
+    saves[3] = (void *)atomic_load_explicit(&hero_jmp_real_sigsetjmp_named, memory_order_relaxed);
+#endif
+    for (int i = 0; i < 4 && cal->key_ok; i += 1) {
+        if (saves[i] == NULL) continue;
         cal->key_ok = hero_jmp_try(saves[i], HERO_JMP_SAVE, cal) && hero_jmp_try_far(saves[i], HERO_JMP_SAVE, cal);
     }
     void *get = (void *)atomic_load_explicit(&hero_ctx_real_get, memory_order_relaxed);
