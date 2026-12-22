@@ -46,7 +46,8 @@
 # write into `build/`, is signed by another program of this folder,
 # `trial.hero`, with the test keys the compiler ships and no native half,
 # so it runs on every leg; never by this one, and never the copy a host is
-# given.
+# given. The signed logs of the fetch suite's cases are written and checked
+# by a third, `fixtures.hero`, with the same keys (`test_keys.hero`).
 #
 # Exits 0 where it did what it was asked, 1 where it refused, saying why,
 # and 2 where its words are not these.

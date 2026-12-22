@@ -14,46 +14,23 @@
 # index exists to make), appended by `log.appended`, every file on the
 # storage before the head; then a head of the log's size in a signed note
 # (`note.hero`), one line by each test key, written whole beside its place
-# and renamed. The keys are the two phrases' (`test_lms.hero`,
-# `test_mldsa.hero`), each held to the verifier key the compiler compiles in
-# before it signs, so a key that drifted from the compiler's is told, never
-# signed with. Pure Heroes, no native half: it runs on every leg. A head
-# this writes names `TEST_ORIGIN`, a name no release's log can carry.
+# and renamed. The keys and the head are `test_keys.hero`'s, each key held
+# to the verifier key the compiler compiles in before it signs, so a key
+# that drifted from the compiler's is told, never signed with; the fetch
+# suite's fixtures are signed by the same (`fixtures.hero`). Pure Heroes, no
+# native half: it runs on every leg. A head this writes names
+# `test_keys.TEST_ORIGIN`, a name no release's log can carry.
 #
 # Exits 0 where it signed, 1 where it refused, saying why, and 2 where its
 # words are not these.
 
-use <rebel>/bytes
 use <rebel>/fs
 
 use log
 use note
 use owed
-use test_lms
-use test_mldsa
+use test_keys
 use tiles
-use tree
-
-# The name of the test keys and the origin of the heads they sign
-# (`compiler/fetch/index_keys.hero`'s `TEST_ORIGIN`).
-constant TEST_ORIGIN: str
-    "heroes-index-test-keys.invalid/_log"
-
-# The phrases the test keys are drawn from.
-constant LMS_PHRASE: str
-    "heroes-index-test-keys lms"
-
-constant ML_DSA_PHRASE: str
-    "heroes-index-test-keys ml-dsa-87"
-
-# The verifier key the compiler compiles in for the LMS test key.
-constant LMS_VERIFIER: str
-    "heroes-index-test-keys.invalid/_log+048e074a+/2xtcy1zaGEyNTYtMTkyAAAACgAAAAhWNzDO0Y0dr6cYikSQJXqN6vYVW8MXXWPNF3fIaSakYfy4J3N11u5k"
-
-# The ID the compiler's verifier key gives the ML-DSA-87 test key, its first
-# part after the name; the key itself is 3,476 characters of base64.
-constant ML_DSA_ID: str
-    "6c1a4db7"
 
 # What a run did: the log's size, and the records it appended.
 record Signed
@@ -66,49 +43,17 @@ record Signed
 #
 # - `index`: the trial index's folder.
 #
-# Fails `drifted` where a key made here is not the compiler's, and as
-# `log.read`, `owed.owed_by` and `log.appended` fail.
+# Fails `drifted` where a test key is not the compiler's (`test_keys.held`),
+# and as `log.read`, `owed.owed_by` and `log.appended` fail.
 function signed(index: str) -> Signed?
-    lms_key = test_lms.key_of(LMS_PHRASE)
-    ml_key = test_mldsa.key_of(ML_DSA_PHRASE)
-    held_to(made: note.verifier_key(TEST_ORIGIN, family: .lms, public: lms_key.public), wanted: LMS_VERIFIER)?
-    ml_id = bytes.format_hex(note.key_id(TEST_ORIGIN, family: .ml_dsa_87, public: ml_key.public))
-    held_to(made: ml_id, wanted: ML_DSA_ID)?
+    signers = test_keys.held()?
     folder = f"{index}/{owed.LOG}"
     store = log.read(folder)?
     added = owed.owed_by(index: index, entries: log.entries_read(store), gated: false)?
     grown = log.appended(store, added: added)?
     size = grown.entries.len()
-    text = note.checkpoint_text(
-        note.Checkpoint(origin: TEST_ORIGIN, size: size, root: tree.range_root(grown.leaves, from: 0, to: size))
-    )
-    message = bytes.from_text(text)
-    lines = [
-        note.Line(
-            name: TEST_ORIGIN,
-            id: note.key_id(TEST_ORIGIN, family: .lms, public: lms_key.public),
-            signature: test_lms.sign(lms_key, message: message, q: size)
-        )
-        note.Line(
-            name: TEST_ORIGIN,
-            id: note.key_id(TEST_ORIGIN, family: .ml_dsa_87, public: ml_key.public),
-            signature: test_mldsa.sign(ml_key, message: message)
-        )
-    ]
-    fs.write_atomic_text(path: f"{folder}/{tiles.CHECKPOINT}", text: note.note_text(text, lines: lines))?
+    fs.write_atomic_text(path: f"{folder}/{tiles.CHECKPOINT}", text: test_keys.head(signers, leaves: grown.leaves, size: size))?
     return ok(Signed(size: size, added: added.len()))
-
-# Refuses `made` where it is not `wanted`, the compiler's.
-#
-# - `made`: what a key made here gives.
-# - `wanted`: what the compiler compiles in.
-function held_to(made: str, wanted: str) -> ()?
-    if made != wanted
-        return fail(
-            code: "drifted",
-            msg: f"a test key made here gives `{made}`, and the compiler compiles in `{wanted}`: nothing is signed with a key the compiler would refuse"
-        )
-    return ok()
 
 function main()
     words = args()
@@ -141,9 +86,8 @@ test "a trial index's log holds its versions, and its head is signed by the comp
     first = signed(SCRATCH).must()
     assert first.size == 2 && first.added == 2
     head = note.parse(read_file(f"{SCRATCH}/{owed.LOG}/{tiles.CHECKPOINT}").must()).must()
-    assert head.lines.len() == 2 && head.lines[0].name == TEST_ORIGIN
+    assert head.lines.len() == 2 && head.lines[0].name == test_keys.TEST_ORIGIN
     assert note.checkpoint_of(head.text).must().size == 2
     again = signed(SCRATCH).must()
     assert again.size == 2 && again.added == 0
-    assert held_to(made: "a", wanted: "b").is_err()
     fs.remove_all(SCRATCH).must()

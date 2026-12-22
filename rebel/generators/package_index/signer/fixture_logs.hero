@@ -1,0 +1,264 @@
+# The signed log of each index of the fetch suite's cases (panel 274's R5
+# and R8, panel 270's R3; features 3223 and 3237), what `fixtures.hero`
+# writes and checks.
+#
+# **An index's log** holds one record `version <name> <version> <sum>\n`
+# (`records.hero`) for each line of each of its `<name>/versions` files
+# that is a version and a sum as the signer publishes them
+# (`packages.version_shape`, `served.sum_shape`), the names in their order
+# and each file's lines in theirs. A line that is not is left out, as the
+# signer would never log it, so a case that asks the compiler to refuse such
+# a line is refused for the line and not for the log. Its files are the
+# signer's (`tiles.served_files`, `tiles.pointer_of`), and its head, of
+# every record, is signed by the compiler's test keys (`test_keys.hero`).
+# The records are the published versions alone, as the cases were written:
+# the compiler asks a log of the record it is about to trust, never of who
+# published a name.
+#
+# **The crafted cases** (`crafted`) are those whose log is the case itself:
+# no log, a head changed after it was signed, a log without the record, a
+# pointer past the head or at another record, a head kept in the program's
+# folder beside the log the index serves (each of R8's verdicts), and the
+# withdrawal marks of R3, one beside its head (R12's order: the signer
+# writes a record and its pointer before it signs the head that holds them).
+# Each is made from the records of its own index or of a case it names, so
+# none is written by hand.
+
+use <package_index>/packages
+use <package_index>/served
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+
+use records
+use test_keys
+use tiles
+use tree
+
+# The case whose index's `json` the cases of the log itself carry, and the
+# case whose `kit` is the record of another tree.
+constant SOURCE: str
+    "add-from-the-index"
+
+constant KIT: str
+    "fixedbugs-2621-a-fetch-that-refuses-an-entry-removes-nothing"
+
+# A case whose log is the case itself.
+record Crafted
+    # The case's folder under the suite's, without `.case`.
+    name: str
+    # Its log's files, none where the case serves no log.
+    log: [tiles.Served]
+    # The head kept in its program's folder, empty where none is.
+    kept: [u8]
+
+# The records of the index at `index`, in the log's order.
+#
+# - `index`: the index's folder.
+#
+# Fails as reading the folder or a `versions` file fails.
+function records_of(index: str) -> [[u8]]?
+    names: [str] @= []
+
+    for e in fs.read_dir(index)?
+        if !strings.has_prefix(s: e.name, prefix: "_") && fs.is_file(f"{index}/{e.name}/versions")?
+            names @ names.push(e.name)
+
+    out: [[u8]] @= []
+
+    for name in sort(names)
+        text = bytes.to_text_lossy(fs.read_bytes(f"{index}/{name}/versions")?)
+
+        for line in strings.split(s: text, sep: "\n")
+            match strings.split_once(s: line, sep: " ")
+                .ok h =>
+                    if packages.version_shape(h.before) && served.sum_shape(h.after)
+                        out @ out.push(records.bytes_of(.published(name: name, version: h.before, sum: h.after)))
+                .err _ =>
+                    continue
+
+    return ok(out)
+
+# Every file of the log of `entries`, its head of all of them signed by
+# `signers`: each level's tiles, the entry bundles, a pointer a record, and the
+# checkpoint.
+#
+# - `entries`: the records, in order.
+# - `signers`: the test keys.
+function files_of(entries: [[u8]], signers: test_keys.Keys) -> [tiles.Served]
+    size = entries.len()
+    out: [tiles.Served] @= tiles.served_files(entries, size: size)
+    leaves: [[u8]] @= []
+
+    for at in range(from: 0, to: size)
+        out @ out.push(tiles.pointer_of(entries[at], at: at))
+        leaves @ leaves.push(tree.leaf_hash(entries[at]))
+
+    out @ out.push(
+        tiles.Served(path: tiles.CHECKPOINT, data: bytes.from_text(test_keys.head(signers, leaves: leaves, size: size)))
+    )
+    return out
+
+# `base` with each file of `top` in place of the one at its path.
+#
+# - `base`: the files.
+# - `top`: the files that win.
+function over(base: [tiles.Served], top: [tiles.Served]) -> [tiles.Served]
+    taken: {str: bool} @= {}
+
+    for f in top
+        taken[f.path] @ true
+
+    out: [tiles.Served] @= []
+
+    for f in base
+        if taken[f.path].is_err()
+            out @ out.push(f)
+
+    for f in top
+        out @ out.push(f)
+
+    return out
+
+# The checkpoint of `files`.
+#
+# - `files`: a log's files, its checkpoint among them.
+function head_of(files: [tiles.Served]) -> [u8]
+    for f in files
+        if f.path == tiles.CHECKPOINT
+            return f.data
+
+    return []
+
+# `files` with its head's size line turned from 1 to 2 after it was signed,
+# so no key verifies it.
+#
+# - `files`: a log of one record's files.
+function changed(files: [tiles.Served]) -> [u8]
+    return bytes.from_text(strings.replace_n(s: bytes.to_text_lossy(head_of(files)), old: "\n1\n", new: "\n2\n", n: 1))
+
+# A pointer at `path` to the place `at`.
+#
+# - `path`: the pointer's path under the log's folder.
+# - `at`: the place it names.
+function pointing(path: str, at: i64) -> tiles.Served
+    return tiles.Served(path: path, data: bytes.from_text(f"{at}\n"))
+
+# The first record of the index at `index`, refused where it holds none.
+#
+# - `index`: the index's folder.
+function first_record(index: str) -> [u8]?
+    found = records_of(index)?
+
+    if found.len() == 0
+        return fail(code: "invalid", msg: f"{index} holds no record, and the cases of the log take its first")
+    return ok(found[0])
+
+# The crafted cases of the suite's folder `fetch`, each its log and its kept
+# head.
+#
+# - `fetch`: the suite's folder.
+# - `signers`: the test keys.
+#
+# Fails `invalid` where a case named holds no record, and as reading
+# fails.
+function crafted(fetch: str, signers: test_keys.Keys) -> [Crafted]?
+    json = first_record(f"{fetch}/{SOURCE}.case/idx")?
+    kit = first_record(f"{fetch}/{KIT}.case/idx")?
+    alone = files_of([json], signers: signers)
+    grown = files_of([json, kit], signers: signers)
+    other = files_of([kit], signers: signers)
+    json_leaf = tiles.pointer_of(json, at: 0).path
+    out: [Crafted] @= [
+        Crafted(name: "add-from-an-index-with-no-signed-log", log: [], kept: [])
+        Crafted(
+            name: "add-from-an-index-whose-signed-log-head-no-key-verifies",
+            log: over(base: alone, top: [tiles.Served(path: tiles.CHECKPOINT, data: changed(alone))]),
+            kept: []
+        )
+        Crafted(name: "add-a-version-the-signed-log-does-not-hold", log: other, kept: [])
+        Crafted(
+            name: "add-a-version-the-signed-log-points-past-its-head",
+            log: over(base: other, top: [pointing(json_leaf, at: 1)]),
+            kept: []
+        )
+        Crafted(
+            name: "add-a-version-the-signed-log-points-at-another-record",
+            log: over(base: other, top: [pointing(json_leaf, at: 0)]),
+            kept: []
+        )
+        Crafted(name: "fetch-with-a-kept-signed-log-head-no-key-verifies", log: grown, kept: changed(alone))
+        Crafted(name: "fetch-with-a-kept-signed-log-head-newer-than-the-index-serves", log: alone, kept: head_of(grown))
+        Crafted(name: "fetch-with-a-kept-signed-log-head-of-another-tree-at-its-size", log: alone, kept: head_of(other))
+        Crafted(name: "fetch-with-a-kept-signed-log-head-the-log-does-not-extend", log: grown, kept: head_of(other))
+        Crafted(name: "fetch-with-a-kept-signed-log-head-the-log-extends", log: grown, kept: head_of(alone))
+    ]
+
+    for name in ["add-skips-the-newest-version-the-signed-log-marks-withdrawn", "add-refuses-the-version-written-where-the-signed-log-marks-it-withdrawn"]
+        out @ out.push(
+            Crafted(name: name, log: withdrawn(fetch: fetch, name: name, version: "2.0.0", signers: signers)?, kept: [])
+        )
+
+    for name in ["add-refuses-a-package-whose-every-version-the-signed-log-marks-withdrawn", "fetch-places-a-pinned-version-the-signed-log-marks-withdrawn"]
+        out @ out.push(
+            Crafted(name: name, log: withdrawn(fetch: fetch, name: name, version: "1.4.2", signers: signers)?, kept: [])
+        )
+
+    past = "add-reads-no-withdrawal-mark-past-the-signed-log-head"
+    own = records_of(f"{fetch}/{past}.case/idx")?
+    mark = records.bytes_of(.withdrawn(name: "json", version: "2.0.0"))
+    signed = files_of(own, signers: signers)
+    out @ out.push(
+        Crafted(name: past, log: over(base: files_of(own.push(mark), signers: signers), top: signed), kept: [])
+    )
+    beside = "add-refuses-a-withdrawal-mark-the-signed-log-head-does-not-prove"
+    near = files_of(records_of(f"{fetch}/{beside}.case/idx")?, signers: signers)
+    out @ out.push(
+        Crafted(
+            name: beside,
+            log: over(base: near, top: [pointing(tiles.pointer_of(mark, at: 0).path, at: 1)]),
+            kept: []
+        )
+    )
+    return ok(out)
+
+# The log of the case `name`'s index, its records and then the mark of
+# `json`'s `version` withdrawn.
+#
+# - `fetch`: the suite's folder.
+# - `name`: the case.
+# - `version`: the version withdrawn.
+# - `signers`: the test keys.
+function withdrawn(fetch: str, name: str, version: str, signers: test_keys.Keys) -> [tiles.Served]?
+    own = records_of(f"{fetch}/{name}.case/idx")?
+    return ok(files_of(own.push(records.bytes_of(.withdrawn(name: "json", version: version))), signers: signers))
+
+## Tests
+
+# The scratch of the tests below.
+constant SCRATCH: str
+    "build/package_index/selftest-fixture-logs"
+
+test "an index's log holds its well-formed versions lines alone, in the names' order and each file's"
+    _ = fs.remove_all(SCRATCH).is_err()
+    sum = "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+    fs.make_dir_all(f"{SCRATCH}/kit").must()
+    fs.make_dir_all(f"{SCRATCH}/abc").must()
+    fs.make_dir_all(f"{SCRATCH}/_log").must()
+    write_file(path: f"{SCRATCH}/kit/versions", text: f"1.1.0 {sum}\n1.0.0\n1.0.0 sha256-ab\n1.0.0 {sum}\n").must()
+    write_file(path: f"{SCRATCH}/abc/versions", text: f"2.0.0 {sum}").must()
+    found = records_of(SCRATCH).must()
+    assert found.len() == 3
+    assert bytes.to_text_lossy(found[0]) == f"version abc 2.0.0 {sum}\n"
+    assert bytes.to_text_lossy(found[1]) == f"version kit 1.1.0 {sum}\n"
+    assert bytes.to_text_lossy(found[2]) == f"version kit 1.0.0 {sum}\n"
+    fs.remove_all(SCRATCH).must()
+
+test "a file of the top replaces the base's at its path, and the head of one record changed reads two"
+    a = tiles.Served(path: "x", data: [1])
+    b = tiles.Served(path: "y", data: [2])
+    c = tiles.Served(path: "x", data: [3])
+    merged = over(base: [a, b], top: [c])
+    assert merged.len() == 2 && merged[0].path == "y" && merged[1].data == [3]
+    head = tiles.Served(path: tiles.CHECKPOINT, data: bytes.from_text("o\n1\nr\n\nsig\n"))
+    assert bytes.to_text_lossy(changed([head])) == "o\n2\nr\n\nsig\n"

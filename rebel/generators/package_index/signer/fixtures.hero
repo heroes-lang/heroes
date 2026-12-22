@@ -1,0 +1,232 @@
+# The signed logs beside the indexes of the fetch suite's cases (panel 274's
+# R5 and R8, panel 270's R3; features 3223 and 3237), written byte for byte
+# or checked against the tree, so they are never made again by hand or by a
+# script (CLAUDE.md § 10). From the repository's root:
+#
+#     heroes run rebel/generators/package_index/signer/fixtures.hero -- write
+#     heroes run rebel/generators/package_index/signer/fixtures.hero -- check
+#
+# **An index** is a folder of `tests/golden/fetch/` holding a package's
+# folder with a `versions` file, `<index>/<name>/versions`, a log's own
+# folder never walked; its log is `<index>/_log/`. Each crafted case's index
+# is its `idx/`, and its log and kept head are `fixture_logs.crafted`'s;
+# every other index's log is `fixture_logs.records_of`'s records, signed by
+# the compiler's test keys (`test_keys.hero`), none where it has no record.
+#
+# `write` replaces each index's log, and each crafted case's kept head, by
+# what it makes. `check` exits 0 where every file is what `write` would write
+# and no file stands in a log that `write` would not write, and 1 naming each
+# that differs. Either exits 2 where its words are not these, and 1 where it
+# refused, saying why.
+
+use <rebel>/fs
+use <rebel>/strings
+
+use fixture_logs
+use owed
+use test_keys
+use tiles
+
+# The fetch suite's folder, from the repository's root.
+constant FETCH: str
+    "tests/golden/fetch"
+
+# Where a crafted case keeps its head, under its folder.
+constant KEPT: str
+    "app/heroes.packages/_log-head"
+
+# One index's log as `write` leaves it.
+record Log
+    # The index's folder.
+    index: str
+    # Every file of its log, none where it serves no log.
+    files: [tiles.Served]
+    # The kept head's path and bytes, empty where the case keeps none.
+    kept_at: str
+    kept: [u8]
+
+# The indexes under `fetch`, in order: each folder that holds a package's
+# folder with a `versions` file.
+#
+# - `fetch`: the suite's folder.
+#
+# Fails as walking fails.
+function indexes_of(fetch: str) -> [str]?
+    seen: {str: bool} @= {}
+    out: [str] @= []
+
+    for e in fs.walk(fetch)?
+        name = strings.replace_all(s: e.name, old: "\\", new: "/")
+        parts = strings.split(s: name, sep: "/")
+
+        if e.kind != .file || parts.len() < 3 || parts[parts.len() - 1] != "versions" || strings.contains(s: f"/{name}/", substr: f"/{owed.LOG}/")
+            continue
+        index = f"{fetch}/" + parts.slice(from: 0, to: parts.len() - 2).join("/")
+
+        if seen[index].is_err()
+            seen[index] @ true
+            out @ out.push(index)
+
+    return ok(sort(out))
+
+# Every index's log under `fetch`, the crafted cases' as `crafted` makes
+# them.
+#
+# - `fetch`: the suite's folder.
+#
+# Fails `drifted` where a test key is not the compiler's, and as reading
+# fails.
+function logs_of(fetch: str) -> [Log]?
+    signers = test_keys.held()?
+    crafted: {str: fixture_logs.Crafted} @= {}
+
+    for c in fixture_logs.crafted(fetch, signers: signers)?
+        crafted[f"{fetch}/{c.name}.case/idx"] @ c
+
+    out: [Log] @= []
+
+    for index in indexes_of(fetch)?
+        match crafted[index]
+            .ok c =>
+                kept_at = if c.kept.len() == 0
+                    ""
+                else
+                    f"{fetch}/{c.name}.case/{KEPT}"
+                out @ out.push(Log(index: index, files: c.log, kept_at: kept_at, kept: c.kept))
+            .err _ =>
+                found = fixture_logs.records_of(index)?
+
+                files: [tiles.Served] @= []
+
+                if found.len() > 0
+                    files @ fixture_logs.files_of(found, signers: signers)
+                out @ out.push(Log(index: index, files: files, kept_at: "", kept: []))
+
+    return ok(out)
+
+# Each index's log replaced by its files, and each kept head written.
+#
+# - `logs`: the logs.
+#
+# Fails as writing fails.
+function write(logs: [Log]) -> ()?
+    for l in logs
+        folder = f"{l.index}/{owed.LOG}"
+        _ = fs.remove_all(folder).is_err()
+
+        for f in l.files
+            at = f"{folder}/{f.path}"
+            fs.make_dir_all(parent_of(at))?
+            fs.write_bytes(path: at, data: f.data)?
+
+        if l.kept_at != ""
+            fs.make_dir_all(parent_of(l.kept_at))?
+            fs.write_bytes(path: l.kept_at, data: l.kept)?
+
+    return ok()
+
+# What differs between `logs` and the tree, one line a file.
+#
+# - `logs`: the logs.
+#
+# Fails as reading fails.
+function differing(logs: [Log]) -> [str]?
+    out: [str] @= []
+
+    for l in logs
+        folder = f"{l.index}/{owed.LOG}"
+        wanted: {str: bool} @= {}
+
+        for f in l.files
+            wanted[f.path] @ true
+
+            if !same(f"{folder}/{f.path}", data: f.data)?
+                out @ out.push(f"differs: {folder}/{f.path}")
+
+        if fs.exists(folder)?
+            for e in fs.walk(folder)?
+                name = strings.replace_all(s: e.name, old: "\\", new: "/")
+
+                if e.kind != .directory && wanted[name].is_err()
+                    out @ out.push(f"not written: {folder}/{name}")
+
+        if l.kept_at != "" && !same(l.kept_at, data: l.kept)?
+            out @ out.push(f"differs: {l.kept_at}")
+
+    return ok(out)
+
+# Whether the file at `path` holds `data` exactly; false where none is
+# there.
+#
+# - `path`: the file.
+# - `data`: the bytes wanted.
+function same(path: str, data: [u8]) -> bool?
+    if !fs.is_file(path)?
+        return ok(false)
+    return ok(fs.read_bytes(path)? == data)
+
+# The folder holding `at`.
+#
+# - `at`: a path with a `/`.
+function parent_of(at: str) -> str
+    return at.slice(from: 0, to: strings.index_of_last(s: at, substr: "/").must())
+
+function main()
+    words = args()
+
+    if words.len() != 1 || words[0] != "write" && words[0] != "check"
+        print(
+            "usage, from the repository's root: heroes run rebel/generators/package_index/signer/fixtures.hero -- write|check"
+        )
+        exit(code: 2)
+
+    match logs_of(FETCH)
+        .ok logs =>
+            if words[0] == "write"
+                match write(logs)
+                    .ok _ =>
+                        print(f"wrote the logs of {logs.len()} indexes")
+                        exit(code: 0)
+                    .err e =>
+                        print(f"refused: {e.code}: {e.msg}")
+                        exit(code: 1)
+
+            match differing(logs)
+                .ok found =>
+                    for line in found
+                        print(line)
+
+                    print(f"indexes: {logs.len()}, files differing or not written: {found.len()}")
+
+                    if found.len() == 0
+                        exit(code: 0)
+                    exit(code: 1)
+                .err e =>
+                    print(f"refused: {e.code}: {e.msg}")
+                    exit(code: 1)
+        .err e =>
+            print(f"refused: {e.code}: {e.msg}")
+            exit(code: 1)
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-fixtures"
+
+test "an index is the folder above a package's versions file, never inside a log, and a check reads back what a write wrote"
+    _ = fs.remove_all(SCRATCH).is_err()
+    sum = "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+    fs.make_dir_all(f"{SCRATCH}/one.case/idx/kit").must()
+    fs.make_dir_all(f"{SCRATCH}/one.case/idx/_log/kit").must()
+    write_file(path: f"{SCRATCH}/one.case/idx/kit/versions", text: f"1.0.0 {sum}\n").must()
+    write_file(path: f"{SCRATCH}/one.case/idx/_log/kit/versions", text: "").must()
+    assert indexes_of(SCRATCH).must() == [f"{SCRATCH}/one.case/idx"]
+    signers = test_keys.held().must()
+    files = fixture_logs.files_of(fixture_logs.records_of(f"{SCRATCH}/one.case/idx").must(), signers: signers)
+    logs = [Log(index: f"{SCRATCH}/one.case/idx", files: files, kept_at: f"{SCRATCH}/one.case/{KEPT}", kept: [7])]
+    write(logs).must()
+    assert differing(logs).must().len() == 0
+    write_file(path: f"{SCRATCH}/one.case/idx/_log/stray", text: "x").must()
+    assert differing(logs).must() == [f"not written: {SCRATCH}/one.case/idx/_log/stray"]
+    fs.remove_all(SCRATCH).must()
