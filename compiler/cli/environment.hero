@@ -12,7 +12,13 @@
 # compiler wrote its own (`hero_env_put`), and every program it started after
 # inherited the write. **And read as the shown read reads a file** (defect
 # 243): a value that is not UTF-8 is held and named, never read as unset.
+#
+# **A message names a variable as the environment writes it** (`names`,
+# `spelled`). Windows finds a variable whatever the case it is asked in, so
+# one asked as `https_proxy` may be the user's `HTTPS_PROXY`, and a message
+# naming the spelling asked names one the user never wrote.
 
+use bytes
 use cli/process
 use cli/shown_answer
 use cli/strings
@@ -22,6 +28,9 @@ extern "hero_os.h"
     function hero_env_shown(name: cstr lent, @status: i64, @marks: i64) -> str
     constant HERO_OS_OK: i64
     constant HERO_OS_NOT_FOUND: i64
+
+extern "hero_sys.h" layer
+    function hero_sys_environment(@buffer: [u8] counted_by count lent, count: u64) -> i64
 
 # One environment variable: "" where it is unset, its value where that is
 # UTF-8, and a failure naming the variable where it is set and not UTF-8,
@@ -85,7 +94,101 @@ function env_written(name: str) -> str
     got = hero_env_shown(name: name.cstr(), status: @status, marks: @marks)
     return shown_answer.written_value(answer: got, marks: marks)
 
+# The name of every variable this process's environment holds, each as the
+# environment writes it and in its order, for `spelled`; none where the system
+# gives no listing. The system lists each name with its value, and no value
+# leaves this function: a variable may hold a secret.
+function names() -> [str]
+    block: [u8] @= []
+    size: i64 @= hero_sys_environment(buffer: @block, count: 0)
+
+    while size > block.len()
+        room = size.to_u64().must()
+        size @ hero_sys_environment(buffer: @block, count: room)
+
+    return names_in(block, size: size)
+
+# The names in the first `size` bytes of `block`, a listing in
+# `runtime/hero_sys.h`'s form: each variable its name, `=` and its value, then
+# one zero byte. A name runs to the first `=` after its first byte, as that
+# layer reads one; an entry with no `=`, and a name that is not UTF-8, which
+# no variable this compiler asks for has, are left out.
+function names_in(block: [u8] lent, size: i64) -> [str]
+    out: [str] @= []
+    name: [u8] @= []
+    naming: bool @= true
+
+    for at in range(from: 0, to: size)
+        if block[at] == 0
+            name @ []
+            naming @ true
+        else if naming && block[at] == '=' && name.len() > 0
+            naming @ false
+
+            match name.validated_bytes()
+                .ok text => out @ out.push(text)
+                .err _   => _ = 0
+        else if naming
+            name @ name.push(block[at])
+
+    return out
+
+# The variable `name`, read by that spelling, as the environment whose names
+# are `held` writes it: `name` itself where it stands there, as every variable
+# found on POSIX does, whose names are their bytes; else the first that is
+# `name` in another case, as Windows finds one; else `name`.
+function spelled(name: str, held: [str]) -> str
+    for one in held
+        if one == name
+            return name
+
+    for one in held
+        if same_but_case(one: one, other: name)
+            return one
+
+    return name
+
+# Whether two names are one with their ASCII letters read without case.
+function same_but_case(one: str, other: str) -> bool
+    if one.len() != other.len()
+        return false
+
+    for at in range(from: 0, to: one.len())
+        if bytes.lower(one[at]) != bytes.lower(other[at])
+            return false
+
+    return true
+
 ## Tests
+
+test "spelled: a variable as the environment writes it, the spelling asked before another case of it, and the spelling asked where it holds neither"
+    assert spelled(name: "https_proxy", held: ["Path", "HTTPS_PROXY"]) == "HTTPS_PROXY"
+    assert spelled(name: "https_proxy", held: ["Https_Proxy"]) == "Https_Proxy"
+    assert spelled(name: "https_proxy", held: ["HTTPS_PROXY", "https_proxy"]) == "https_proxy"
+    assert spelled(name: "https_proxy", held: ["HTTPS_PROXY_2", "HTTPS-PROXY"]) == "https_proxy"
+    assert spelled(name: "https_proxy", held: []) == "https_proxy"
+
+test "names_in: each name to its first `=`, an entry with no `=` and a name that is not UTF-8 left out, and nothing read past the size"
+    block: [u8] @= []
+
+    for b in ["Path=C:\\a=b", "EMPTY=", "alone", "HTTPS_PROXY=http://a:1"]
+        for at in range(from: 0, to: b.len())
+            block @ block.push(b[at])
+
+        block @ block.push(0)
+
+    whole = block.len()
+    assert names_in(block, size: whole) == ["Path", "EMPTY", "HTTPS_PROXY"]
+    assert names_in(block, size: 11) == ["Path"]
+    assert names_in(block, size: 0) == [] && names_in(block, size: -1) == []
+    odd: [u8] = [255, '=', 'x', 0, 'A', '=', 0]
+    assert names_in(odd, size: odd.len()) == ["A"]
+
+# `PATH` is set on every platform, written `Path` on Windows.
+test "names: this process's environment lists the variable `env` reads, in the case it is written in"
+    asked = spelled(name: "path", held: names())
+    assert asked != "path" && is_set(asked)
+    assert env(asked).must() == env("PATH").must()
 
 # Feature 2424: a program given variables holds every variable this process
 # holds, in its order, each given one taking its namesake's place and a name

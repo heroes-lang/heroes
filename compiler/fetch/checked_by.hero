@@ -426,6 +426,52 @@ test "a withdrawal is read from the run's verified head alone: a pointer past th
     assert mark_of(index) == "true"
     assert !process.remove_tree(SCRATCH).is_err()
 
+# An absence is what lets `chosen` go on, no mark and no record, so what is
+# there and is not read refuses the add. Until 2026-12-22 a pointer that was a
+# folder or a link added the withdrawn 2.0.0, and nothing was said.
+test "a withdrawal's pointer that is a folder, a link or empty refuses the add, and so does a record that is a folder (feature 3223)"
+    index = index_made()
+    process.mkdir_all(SCRATCH + "/idx/json/2.0.0/compilers").must()
+    assert choice(index, release: "9.9.9") == ["source_refused", "`file://../idx/json/2.0.0/compilers` is a folder, where a file was asked for"]
+    assert !process.remove_tree(SCRATCH + "/idx/json/2.0.0/compilers").is_err()
+    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
+    withdrawing(entry)
+    assert choice(index, release: "9.9.9")[0] == "1.1.0"
+    place = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
+    pointer = SCRATCH + "/idx/" + place
+    shown = "`file://../idx/" + place + "`"
+    write_file(path: SCRATCH + "/elsewhere", text: "3\n").must()
+    process.remove_file(pointer).must()
+
+    if !files.symbolic_link(target: "../../../elsewhere", name: pointer).is_err()
+        _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+        assert choice(index, release: "9.9.9") == ["source_refused", shown + " is a link, and an index's file is read through no link"]
+        assert strings.starts_with(text: offer(index, version: "2.0.0"), prefix: "source_refused: " + shown)
+        process.remove_file(pointer).must()
+    process.mkdir_all(pointer).must()
+    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+    assert choice(index, release: "9.9.9") == ["source_refused", shown + " is a folder, where a file was asked for"]
+    process.remove_tree(pointer).must()
+    write_file(path: pointer, text: "").must()
+    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
+    assert choice(index, release: "9.9.9")[0] == "unlogged"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a withdrawal's pointer this user may not read refuses the add (feature 3223)"
+    index = index_made()
+    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
+    withdrawing(entry)
+    place = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
+    pointer = SCRATCH + "/idx/" + place
+    files.set_mode(path: pointer, mode: 0).must()
+
+    if !read_file(pointer).is_err()
+        assert !process.remove_tree(SCRATCH).is_err()
+        skip_test(reason: "this user reads a file of mode 000: root does, and Windows keeps no such mode")
+    refused = choice(index, release: "9.9.9")
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert refused[0] == "source_refused" && strings.starts_with(text: refused[1], prefix: "`file://../idx/" + place + "` could not be read: ")
+
 # What `index_log.withdrawn` answers of `json` 2.0.0 at `index`.
 function mark_of(index: address.Address) -> str
     match index_log.withdrawn(run: SCRATCH, program: "", index: index, route: reach.direct(), name: "json", version: "2.0.0")
