@@ -72,9 +72,11 @@ record Conn
 #   against its certificate.
 # - `port`: the port.
 # - `roots`: the only authorities trusted, or none for the system's store.
+# - `roots_named`: the variable naming the file `roots` were read from, for a
+#   message.
 # - `via`: the proxy, `proxy_value.none()` for none.
 # - `bounds`: the connection's bounds.
-function dialled(host: str, port: i64, roots: [u8], via: proxy_value.Proxy, bounds: Bounds) -> Conn?
+function dialled(host: str, port: i64, roots: [u8], roots_named: str, via: proxy_value.Proxy, bounds: Bounds) -> Conn?
     given: [u8] @= roots
     steps: [u8] @= proxy_value.steps(via, host: host, port: port)
     handle: byte_stream.Stream @= nullptr
@@ -104,6 +106,10 @@ function dialled(host: str, port: i64, roots: [u8], via: proxy_value.Proxy, boun
         )
 
     if handle == nullptr
+        rooted: str @= ""
+
+        if roots.len() > 0
+            rooted @ roots_named
         return fail(
             code: "unreachable",
             msg: tls_said.said(
@@ -111,7 +117,7 @@ function dialled(host: str, port: i64, roots: [u8], via: proxy_value.Proxy, boun
                 port: port,
                 kind: hero_tls_last_error(),
                 words: tls_words(),
-                rooted: roots.len() > 0,
+                rooted: rooted,
                 connect_ms: bounds.connect_ms,
                 via: via
             )

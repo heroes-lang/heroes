@@ -46,11 +46,11 @@ extern "hero_tls.h" layer
 # - `port`: its port.
 # - `kind`: the layer's kind of failure.
 # - `words`: the layer's words for it.
-# - `rooted`: whether the peer was checked against roots given, rather than
-#   the system's own store.
+# - `rooted`: the variable naming the file of the roots the peer was checked
+#   against, as the environment writes it, "" for the system's own store.
 # - `connect_ms`: how long the connection had to be made.
 # - `via`: the proxy it was dialled through, `proxy_value.none()` for none.
-function said(host: str, port: i64, kind: i64, words: str, rooted: bool, connect_ms: i64, via: proxy_value.Proxy) -> str
+function said(host: str, port: i64, kind: i64, words: str, rooted: str, connect_ms: i64, via: proxy_value.Proxy) -> str
     head = headed(host: host, port: port, via: via)
     system = "; the system says: " + words
 
@@ -84,8 +84,8 @@ function said(host: str, port: i64, kind: i64, words: str, rooted: bool, connect
     if kind == HERO_TLS_CERT_HOST
         return head + "its certificate names other hosts than `" + host + "`" + system
 
-    if kind == HERO_TLS_CERT_UNTRUSTED && rooted
-        return head + "its certificate is signed by no authority of the file `SSL_CERT_FILE` names, the only ones trusted while it names one" + system
+    if kind == HERO_TLS_CERT_UNTRUSTED && rooted.len() > 0
+        return head + "its certificate is signed by no authority of the file `" + rooted + "` names, the only ones trusted while it names one" + system
 
     if kind == HERO_TLS_CERT_UNTRUSTED && via.named.len() > 0
         return head + "its certificate is signed by no authority this machine trusts; a proxy that reads TLS signs for the host with an authority of its own, and `SSL_CERT_FILE` names a file holding that one where it is to be trusted" + system
@@ -147,28 +147,28 @@ function proxied(kind: i64, words: str, via: proxy_value.Proxy) -> str
 
 test "said: each kind of failure in this file's words, the layer's words after them where they say more"
     none = proxy_value.none()
-    assert said(host: "127.0.0.1", port: 1, kind: HERO_TLS_REFUSED, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `127.0.0.1:1`: nothing listens there"
-    assert said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: it was not made within 30 seconds"
-    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_EXPIRED, words: "past its last day", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate, or one of its chain, is past its last day or before its first; the system says: past its last day"
-    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate names other hosts than `h`; the system says: w"
-    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate is signed by no authority this machine trusts; the system says: w"
-    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: true, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate is signed by no authority of the file `SSL_CERT_FILE` names, the only ones trusted while it names one; the system says: w"
-    store = said(host: "h", port: 443, kind: HERO_TLS_NO_STORE, words: "w", rooted: false, connect_ms: 30000, via: none)
+    assert said(host: "127.0.0.1", port: 1, kind: HERO_TLS_REFUSED, words: "w", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `127.0.0.1:1`: nothing listens there"
+    assert said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `h:443`: it was not made within 30 seconds"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_EXPIRED, words: "past its last day", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate, or one of its chain, is past its last day or before its first; the system says: past its last day"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate names other hosts than `h`; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate is signed by no authority this machine trusts; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_UNTRUSTED, words: "w", rooted: "Ssl_Cert_File", connect_ms: 30000, via: none) == "no TLS connection to `h:443`: its certificate is signed by no authority of the file `Ssl_Cert_File` names, the only ones trusted while it names one; the system says: w"
+    store = said(host: "h", port: 443, kind: HERO_TLS_NO_STORE, words: "w", rooted: "", connect_ms: 30000, via: none)
     assert store == "no TLS connection to `h:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: w"
-    assert said(host: "h", port: 443, kind: 99, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `h:443`: w (kind 99)"
-    assert said(host: "::1", port: 443, kind: HERO_TLS_REFUSED, words: "w", rooted: false, connect_ms: 30000, via: none) == "no TLS connection to `[::1]:443`: nothing listens there"
+    assert said(host: "h", port: 443, kind: 99, words: "w", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `h:443`: w (kind 99)"
+    assert said(host: "::1", port: 443, kind: HERO_TLS_REFUSED, words: "w", rooted: "", connect_ms: 30000, via: none) == "no TLS connection to `[::1]:443`: nothing listens there"
 
 test "said: through a proxy, a connection's kind is the proxy's, a refused tunnel says its status, and a 407 how to give credentials, never what they are"
     p = proxy_value.parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
     head = "no TLS connection to `h:443` through the proxy `proxy.example:3128`, which `HTTPS_PROXY` names: "
-    assert said(host: "h", port: 443, kind: HERO_TLS_REFUSED, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "nothing listens at the proxy"
-    assert said(host: "h", port: 443, kind: HERO_TLS_UNREACHABLE, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "no route reaches the proxy"
-    assert said(host: "h", port: 443, kind: HERO_TLS_NOT_FOUND, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "the proxy's name `proxy.example` has no address; the system says: w"
-    assert said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "it was not made within 30 seconds"
+    assert said(host: "h", port: 443, kind: HERO_TLS_REFUSED, words: "w", rooted: "", connect_ms: 30000, via: p) == head + "nothing listens at the proxy"
+    assert said(host: "h", port: 443, kind: HERO_TLS_UNREACHABLE, words: "w", rooted: "", connect_ms: 30000, via: p) == head + "no route reaches the proxy"
+    assert said(host: "h", port: 443, kind: HERO_TLS_NOT_FOUND, words: "w", rooted: "", connect_ms: 30000, via: p) == head + "the proxy's name `proxy.example` has no address; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_TIMED_OUT, words: "w", rooted: "", connect_ms: 30000, via: p) == head + "it was not made within 30 seconds"
     bad = "step 2: expected an HTTP/1 answer whose status begins with \"2\", heard \"HTTP/1.1 502 Bad Gateway\\r\\n\""
-    assert said(host: "h", port: 443, kind: HERO_TLS_PREAMBLE, words: bad, rooted: false, connect_ms: 30000, via: p) == head + "the proxy opened no tunnel to it; the system says: " + bad
+    assert said(host: "h", port: 443, kind: HERO_TLS_PREAMBLE, words: bad, rooted: "", connect_ms: 30000, via: p) == head + "the proxy opened no tunnel to it; the system says: " + bad
     who = "step 2: expected an HTTP/1 answer whose status begins with \"2\", heard \"HTTP/1.1 407 Proxy Authentication Required\\r\\n\""
-    asked = said(host: "h", port: 443, kind: HERO_TLS_PREAMBLE, words: who, rooted: false, connect_ms: 30000, via: p)
+    asked = said(host: "h", port: 443, kind: HERO_TLS_PREAMBLE, words: who, rooted: "", connect_ms: 30000, via: p)
     assert asked == head + "the proxy opened no tunnel to it; the system says: " + who + "; it asks who you are: name the proxy with them, `http://<user>:<password>@proxy.example:3128`, in `HTTPS_PROXY`"
     named = proxy_value.parsed(
         named: "https_proxy",
@@ -179,7 +179,7 @@ test "said: through a proxy, a connection's kind is the proxy's, a refused tunne
         port: 443,
         kind: HERO_TLS_PREAMBLE,
         words: who,
-        rooted: false,
+        rooted: "",
         connect_ms: 30000,
         via: named
     )
@@ -193,9 +193,9 @@ test "said: through a proxy, a connection's kind is the proxy's, a refused tunne
         port: 443,
         kind: HERO_TLS_CERT_UNTRUSTED,
         words: "w",
-        rooted: false,
+        rooted: "",
         connect_ms: 30000,
         via: p
     )
     assert inspected == head + "its certificate is signed by no authority this machine trusts; a proxy that reads TLS signs for the host with an authority of its own, and `SSL_CERT_FILE` names a file holding that one where it is to be trusted; the system says: w"
-    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: false, connect_ms: 30000, via: p) == head + "its certificate names other hosts than `h`; the system says: w"
+    assert said(host: "h", port: 443, kind: HERO_TLS_CERT_HOST, words: "w", rooted: "", connect_ms: 30000, via: p) == head + "its certificate names other hosts than `h`; the system says: w"

@@ -17,7 +17,11 @@
 # and `lib/getenv.c`, read for this file on 2026-12-21): `https_proxy`, else
 # `HTTPS_PROXY`, else `all_proxy`, else `ALL_PROXY`, a variable set empty read
 # as unset; and `no_proxy`, else `NO_PROXY`, the hosts reached around it
-# (`fetch/no_proxy.hero`). What a value may name, and the tunnel's request, are
+# (`fetch/no_proxy.hero`). **On Windows the two spellings are one variable**,
+# found whatever its case, so the first asked finds what the user wrote as
+# the second or as `Https_Proxy`: the order stands, both spellings holding one
+# value, and a message names the variable as the environment writes it
+# (`environment.spelled`). What a value may name, and the tunnel's request, are
 # `fetch/proxy_value.hero`'s; the tunnel is made by the runtime on every
 # platform (`hero_tls_connect_via`, `runtime/hero_tls.h`), the certificate
 # checked against the host and never the proxy, so nothing goes around it.
@@ -25,20 +29,27 @@
 # whether they should be is panel 270's queued question.
 
 use cli/environment
+use cli/strings
 use fetch/no_proxy
 use fetch/proxy_value
 use module/reading
 
 # How a run reaches an `https://` index's host: the only authorities
 # trusted (PEM), none for the system's store, the file they were read from,
-# "" for none, and the proxy.
+# "" for none, the variable that names it, and the proxy.
 record Reach
     roots: [u8]
     roots_file: str
+    roots_named: str
     proxy: proxy_value.Proxy
 
+# The variable that names the file of the only authorities trusted.
+constant ROOTS: str
+    "SSL_CERT_FILE"
+
 # The variables a reach is read from, as this process's environment holds
-# them, "" for unset.
+# them, "" for unset, and the name of every variable it holds, as it writes
+# them (`environment.names`).
 record Given
     https_lower: str
     https_upper: str
@@ -47,17 +58,18 @@ record Given
     no_lower: str
     no_upper: str
     cert_file: str
+    names: [str]
 
 # The system's store and no proxy: how a `file://` index, which no host
 # serves, is read, and what a test asks of a host it serves itself.
 function direct() -> Reach
-    return Reach(roots: [], roots_file: "", proxy: proxy_value.none())
+    return Reach(roots: [], roots_file: "", roots_named: ROOTS, proxy: proxy_value.none())
 
 # `roots` alone trusted, and no proxy.
 #
 # - `roots`: the authorities (PEM).
 function trusting(roots: [u8]) -> Reach
-    return Reach(roots: roots, roots_file: "", proxy: proxy_value.none())
+    return Reach(roots: roots, roots_file: "", roots_named: ROOTS, proxy: proxy_value.none())
 
 # The variables as this process's environment holds them; one set and not
 # UTF-8 is refused naming it.
@@ -70,7 +82,8 @@ function given_now() -> Given?
             all_upper: variable("ALL_PROXY")?,
             no_lower: variable("no_proxy")?,
             no_upper: variable("NO_PROXY")?,
-            cert_file: variable("SSL_CERT_FILE")?
+            cert_file: variable(ROOTS)?,
+            names: environment.names()
         )
     )
 
@@ -87,17 +100,18 @@ function variable(name: str) -> str?
 # - `g`: the variables.
 function read(g: Given) -> Reach?
     p = proxy_of(g)?
+    named = environment.spelled(name: ROOTS, held: g.names)
 
     if g.cert_file.len() == 0
-        return ok(Reach(roots: [], roots_file: "", proxy: p))
+        return ok(Reach(roots: [], roots_file: "", roots_named: named, proxy: p))
 
     match reading.text_of(g.cert_file)
         .err e =>
             return fail(
                 code: "unreachable",
-                msg: "`SSL_CERT_FILE` names `" + g.cert_file + "`, the file of the only authorities an `https://` host is checked against, and it could not be read: " + e.msg
+                msg: "`" + named + "` names `" + g.cert_file + "`, the file of the only authorities an `https://` host is checked against, and it could not be read: " + e.msg
             )
-        .ok text => return ok(Reach(roots: bytes_of(text), roots_file: g.cert_file, proxy: p))
+        .ok text => return ok(Reach(roots: bytes_of(text), roots_file: g.cert_file, roots_named: named, proxy: p))
 
 # What the run says on stderr of how it reaches a host, once: the file of
 # authorities it trusts alone, where it trusts one.
@@ -107,10 +121,11 @@ function said(r: Reach) -> [str]
     if r.roots_file.len() == 0
         return []
     return [
-        "an `https://` index's host is checked against the authorities of the file `" + r.roots_file + "` alone, which `SSL_CERT_FILE` names, and not against this machine's store"
+        "an `https://` index's host is checked against the authorities of the file `" + r.roots_file + "` alone, which `" + r.roots_named + "` names, and not against this machine's store"
     ]
 
-# The proxy the variables name, curl's order; none where none is set.
+# The proxy the variables name, curl's order, each named as the environment
+# writes it; none where none is set.
 #
 # - `g`: the variables.
 function proxy_of(g: Given) -> proxy_value.Proxy?
@@ -119,7 +134,7 @@ function proxy_of(g: Given) -> proxy_value.Proxy?
 
     for pair in [["https_proxy", g.https_lower], ["HTTPS_PROXY", g.https_upper], ["all_proxy", g.all_lower], ["ALL_PROXY", g.all_upper]]
         if named.len() == 0 && pair[1].len() > 0
-            named @ pair[0]
+            named @ environment.spelled(name: pair[0], held: g.names)
             value @ pair[1]
 
     if named.len() == 0
@@ -128,10 +143,10 @@ function proxy_of(g: Given) -> proxy_value.Proxy?
 
     if g.no_lower.len() > 0
         p.around @ g.no_lower
-        p.around_named @ "no_proxy"
+        p.around_named @ environment.spelled(name: "no_proxy", held: g.names)
     else if g.no_upper.len() > 0
         p.around @ g.no_upper
-        p.around_named @ "NO_PROXY"
+        p.around_named @ environment.spelled(name: "NO_PROXY", held: g.names)
     return ok(p)
 
 # The proxy a request to `host` goes through, `none()` where the run has none
@@ -164,7 +179,8 @@ function given(https_lower: str, https_upper: str, all_lower: str, all_upper: st
         all_upper: all_upper,
         no_lower: "",
         no_upper: "",
-        cert_file: ""
+        cert_file: "",
+        names: []
     )
 
 test "proxy_of: curl's order, the lower case before the upper and the scheme's before all_proxy, a variable set empty read as unset"
@@ -185,7 +201,7 @@ test "proxy_of: curl's order, the lower case before the upper and the scheme's b
 test "via: a host its list names goes around the proxy, every other through it, and a reach with no proxy never through one"
     p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
     p.around @ "localhost, .internal.example"
-    r = Reach(roots: [], roots_file: "", proxy: p)
+    r = Reach(roots: [], roots_file: "", roots_named: ROOTS, proxy: p)
     assert via(r, host: "index.heroes-lang.org").named == "HTTPS_PROXY"
     assert via(r, host: "localhost").named == ""
     assert via(r, host: "a.internal.example").named == ""
@@ -207,3 +223,38 @@ test "read and said: a file `SSL_CERT_FILE` names is read whole and said once, a
         .err e =>
             head = "`SSL_CERT_FILE` names `" + folder + "-absent.pem`, the file of the only authorities"
             assert e.code == "unreachable" && e.msg.slice(from: 0, to: head.len()) == head
+
+# Windows' environment, where each spelling asked finds the one variable set:
+# both spellings hold its value, and `held` writes it once.
+function on_windows(https: str, every: str, held: [str]) -> Given
+    g: Given @= given(https_lower: https, https_upper: https, all_lower: every, all_upper: every)
+    g.names @ held
+    return g
+
+test "a variable is named as the environment writes it, whatever the case it was asked in, and the one read is the same"
+    https = proxy_of(on_windows(https: "127.0.0.1:1", every: "", held: ["Path", "HTTPS_PROXY"])).must()
+    assert https.named == "HTTPS_PROXY" && https.host == "127.0.0.1" && https.port == 1
+    assert proxy_of(on_windows(https: "a:1", every: "b:2", held: ["All_Proxy", "Https_Proxy"])).must().named == "Https_Proxy"
+    assert proxy_of(on_windows(https: "a:1", every: "", held: ["https_proxy"])).must().named == "https_proxy"
+
+    match proxy_of(on_windows(https: "", every: "socks5://127.0.0.1:1080", held: ["ALL_PROXY", "Path"]))
+        .ok _  => assert false
+        .err e => assert strings.starts_with(text: e.msg, prefix: "`ALL_PROXY` names a proxy") && strings.ends_with(text: e.msg, suffix: "or unset `ALL_PROXY`")
+
+    g: Given @= on_windows(https: "a:1", every: "", held: ["HTTPS_PROXY", "NO_PROXY", "Ssl_Cert_File"])
+    g.no_lower @ "x.example"
+    g.no_upper @ "x.example"
+    assert proxy_of(g).must().around_named == "NO_PROXY"
+    g.cert_file @ "build/selftest-fetch-reach-nowhere.pem"
+
+    match read(g)
+        .ok _  => assert false
+        .err e => assert strings.starts_with(text: e.msg, prefix: "`Ssl_Cert_File` names `" + g.cert_file + "`, ")
+
+    # Elsewhere the two spellings are two variables, and the one read is named.
+    g @ given(https_lower: "a:1", https_upper: "b:2", all_lower: "", all_upper: "")
+    g.names @ ["HTTPS_PROXY", "https_proxy"]
+    p = proxy_of(g).must()
+    assert p.named == "https_proxy" && p.host == "a"
+    g.https_lower @ ""
+    assert proxy_of(g).must().named == "HTTPS_PROXY"
