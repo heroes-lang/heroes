@@ -9,6 +9,7 @@
 use cli/strings
 use fetch/address
 use fetch/index_keys
+use fetch/keyring
 use fetch/proxy_value
 use fetch/reach
 use verify/vectors
@@ -32,12 +33,12 @@ use verify/vectors
 # - `route`: how its host is reached.
 # - `written`: the head as served.
 # - `own`: the index's keys, `shipped`'s.
-function judging(index: address.Address, route: reach.Reach, written: str, own: index_keys.Keyring) -> index_keys.Keyring?
+function judging(index: address.Address, route: reach.Reach, written: str, own: keyring.Keyring) -> keyring.Keyring?
     server = strings.starts_with(text: index.url, prefix: "https://127.0.0.1:") && reach.via(route, host: "127.0.0.1").named.len() == 0
     here = index.local.len() > 0 || server
 
     if here && strings.starts_with(text: written, prefix: index_keys.TEST_ORIGIN + "\n")
-        return index_keys.ring_of(index_keys.TEST_KEYS)
+        return keyring.ring_of(index_keys.TEST_KEYS)
     return ok(own)
 
 ## Tests
@@ -52,11 +53,12 @@ function note_of(label: str) -> str
 
 # The index's keys, as a release will hold them: the fixture's keys under the
 # index's name.
-function ring_released() -> index_keys.Keyring
-    none: [index_keys.Retired] = []
-    return index_keys.Keyring(
+function ring_released() -> keyring.Keyring
+    none: [keyring.Retired] = []
+    return keyring.Keyring(
         origin: "index.heroes-lang.org/_log",
-        current: index_keys.ring_of(index_keys.TEST_KEYS).must().current,
+        current: keyring.ring_of(index_keys.TEST_KEYS).must().current,
+        spare: [],
         retired: none
     )
 

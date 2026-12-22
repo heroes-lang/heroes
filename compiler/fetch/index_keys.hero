@@ -1,19 +1,22 @@
 # The index's public keys, compiled into `heroes` beside
 # `fetch/index_source.hero`'s `HEROES_INDEX` (panel 274's R9, ratified
-# 2026-12-22): one current key of each family, both required for every
-# fresh head, and the keys a release retired, each with `until`, the size of
-# the last head it signed, which vouch for a head a program kept no larger
-# than that and for nothing fresh (`verify/head.hero` checks a head's lines
-# against the keys it is given; this module says which keys those are).
+# 2026-12-22, amended by the author's answer of that evening): one current
+# key of each family and one spare, a key made with it, kept away from the
+# signer and used the day the current one is lost; and the keys a release
+# retired, each with `until`, the size of the last head it signed, which vouch
+# for a head a program kept no larger than that and for nothing fresh
+# (`verify/head.hero` checks a head's lines against the keys it is given; this
+# module says which keys those are).
 #
-# **Written as the signer prints them** (`rebel/generators/package_index/
-# signer/keyring.hero`, its `verifiers` file): a key a line, `current <key>`
-# or `until <size> <key>`, the key signed-note's verifier key, `<name>+<hex of
-# its ID>+<base64 of 0xff, its family's identifier and its public key>`. Read
-# strictly whenever a verb asks for it: a key whose ID is not the one its
-# bytes give, a family twice current or not at all, a name that is not the
-# ring's origin, are refused, so a key pasted wrong is told before any head
-# is judged by it.
+# **Every fresh head needs a line of each family, by its current key or its
+# spare**: a release cannot learn a key it was not built with, so the spare it
+# carries is what lets it read the index after a loss with no update. The two
+# weigh the same, so whoever takes a spare holds that family's half of a head
+# until a release takes the spare out: it is guarded as its key is
+# (`docs/platforms/macos/INDEX-KEYS.md`).
+#
+# **Read strictly whenever a verb asks for them** (`fetch/keyring.hero`), so a
+# key pasted wrong is told before any head is judged by it.
 #
 # **The keys shipped are test keys** until the index's own are made: the
 # signer is lane dt-index's (R12), the custody decision 3342's, and no
@@ -27,7 +30,7 @@
 # `fetch/index_given.hero`, which reads `VERSION` and `HEROES_INDEX` both.
 
 use cli/strings
-use verify/base64
+use fetch/keyring
 use verify/head
 use verify/note
 use verify/vectors
@@ -58,123 +61,32 @@ constant TEST_KEYS: str
 constant SHIPPED: str
     TEST_KEYS
 
-# A key a release retired, and the size of the last head it signed.
-record Retired
-    key: head.Key
-    until: i64
-
-# The keys of the index: the origin its heads name, which every key's name
-# is, the current key of each family, and the keys retired.
-record Keyring
-    origin: str
-    current: [head.Key]
-    retired: [Retired]
-
 # The keys this compiler holds, read.
-function shipped() -> Keyring?
-    return ring_of(SHIPPED)
+function shipped() -> keyring.Keyring?
+    return keyring.ring_of(SHIPPED)
 
-# The keyring `text` writes, one key a line, read strictly.
-#
-# - `text`: `current <key>` or `until <size> <key>` a line, each line ended.
-function ring_of(text: str) -> Keyring?
-    if text.len() == 0 || text[text.len() - 1] != '\n'
-        return fail(code: "keyring_refused", msg: "the index's keys are no lines, each ended by a line end")
-    current: [head.Key] @= []
-    retired: [Retired] @= []
-    origin: str @= ""
-
-    for line in vectors.split(text.slice(from: 0, to: text.len() - 1), at: '\n')
-        words = vectors.split(line, at: ' ')
-        shaped = words.len() == 2 && words[0] == "current" || words.len() == 3 && words[0] == "until"
-
-        if !shaped || words.join(" ") != line
-            return fail(
-                code: "keyring_refused",
-                msg: "`" + line + "` is no key's line: `current <key>` or `until <size> <key>`"
-            )
-        key = key_of(words[words.len() - 1])?
-
-        if origin.len() == 0
-            origin @ key.name
-
-        if key.name != origin
-            return fail(
-                code: "keyring_refused",
-                msg: "the key `" + key.name + "` is not named `" + origin + "`, the ring's origin, as every other is"
-            )
-
-        if words[0] == "current"
-            for held in current
-                if held.family == key.family
-                    return fail(
-                        code: "keyring_refused",
-                        msg: "two " + head.family_said(key.family) + " keys are current, where one is"
-                    )
-
-            current @ current.push(key)
-        else
-            until = note.decimal(words[1])
-
-            if until.is_err() || until.must() < 1
-                return fail(
-                    code: "keyring_refused",
-                    msg: "`" + words[1] + "` is no head's size a retired key signed up to"
-                )
-            retired @ retired.push(Retired(key: key, until: until.must()))
-
-    if current.len() != 2
-        return fail(
-            code: "keyring_refused",
-            msg: "the index's keys hold " + current.len().to_str() + " current keys, where they hold one of each family"
-        )
-    return ok(Keyring(origin: origin, current: current, retired: retired))
-
-# The key a verifier key writes, its ID held to the one its bytes give.
-#
-# - `written`: `<name>+<hex of the ID>+<base64>`.
-function key_of(written: str) -> head.Key?
-    plus = place_of(written, from: 0)
-    second = place_of(written, from: plus + 1)
-
-    if plus < 1 || second < 0 || second != plus + 9
-        return fail(code: "keyring_refused", msg: "`" + cut(written) + "` is no verifier key: `<name>+<ID>+<key>`")
-    name = written.slice(from: 0, to: plus)
-    raw = base64.decode(written.slice(from: second + 1, to: written.len()))
-
-    if raw.is_err()
-        return fail(code: "keyring_refused", msg: "the key `" + name + "` is not base64 read strictly")
-    bytes = raw.must()
-    family: head.Family @= .lms
-    width: i64 @= 0
-
-    if opens(bytes, with: head.LMS_TYPE)
-        width @ 1 + head.LMS_TYPE.len()
-    else if opens(bytes, with: head.ML_DSA_TYPE)
-        family @ .ml_dsa_87
-        width @ 1 + head.ML_DSA_TYPE.len()
-    else
-        return fail(code: "keyring_refused", msg: "the key `" + name + "` is of no family this client verifies")
-    key = head.Key(name: name, family: family, public: bytes.slice(from: width, to: bytes.len()))
-
-    if vectors.hex(head.key_id(key)) != written.slice(from: plus + 1, to: second)
-        return fail(
-            code: "keyring_refused",
-            msg: "the " + head.family_said(family) + " key `" + name + "` names the ID " + written.slice(from: plus + 1, to: second) + ", where its bytes give " + vectors.hex(head.key_id(key))
-        )
-    return ok(key)
-
-# The head `written` is, verified as a FRESH head: both of the ring's
-# current keys, every other key's line ignored.
+# The head `written` is, verified as a FRESH head: a line of each family by
+# its current key or its spare, a line of either that fails refusing the head,
+# every other key's line ignored.
 #
 # - `written`: the head as the index served it.
 # - `ring`: the keys held.
-function fresh(written: str, ring: Keyring) -> head.Head?
-    return head.verify(written: written, origin: ring.origin, held: ring.current)
+function fresh(written: str, ring: keyring.Keyring) -> head.Head?
+    return head.verify(written: written, origin: ring.origin, held: signing(ring))
+
+# The keys of `ring` a head served may be signed by: each family's current
+# key and its spare.
+function signing(ring: keyring.Keyring) -> [head.Key]
+    held: [head.Key] @= ring.current
+
+    for one in ring.spare
+        held @ held.push(one)
+
+    return held
 
 # The head `written` is, verified as the head a program KEPT: each family's
-# current key, or a key of it the ring retired at a size no smaller than
-# this head's (R9's *until*).
+# current key or its spare, or a key of it the ring retired at a size no
+# smaller than this head's (R9's *until*).
 #
 # **A line that does not verify is stepped over here** where the lines that do
 # are one of each family, which no head served is given (`fresh`): a head kept
@@ -185,7 +97,7 @@ function fresh(written: str, ring: Keyring) -> head.Head?
 #
 # - `written`: the head as the program kept it.
 # - `ring`: the keys held.
-function kept(written: str, ring: Keyring) -> head.Head?
+function kept(written: str, ring: keyring.Keyring) -> head.Head?
     held = vouching(written, ring: ring)?
     got = head.verify(written: written, origin: ring.origin, held: held)
 
@@ -206,14 +118,15 @@ function kept(written: str, ring: Keyring) -> head.Head?
 #
 # - `written`: the head as the index served it, which `fresh` took.
 # - `ring`: the keys held.
-function to_keep(written: str, ring: Keyring) -> str?
+function to_keep(written: str, ring: keyring.Keyring) -> str?
     return head.vouched(written, held: vouching(written, ring: ring)?)
 
-# The keys of `ring` that vouch for the head `written` once kept: each
-# family's current one, and those retired at a size no smaller than its own.
-function vouching(written: str, ring: Keyring) -> [head.Key]?
+# The keys of `ring` that vouch for the head `written` once kept: those a
+# head served may be signed by, and those retired at a size no smaller than
+# its own.
+function vouching(written: str, ring: keyring.Keyring) -> [head.Key]?
     size = note.body_of(note.parse(written)?.text)?.size
-    held: [head.Key] @= ring.current
+    held: [head.Key] @= signing(ring)
 
     for one in ring.retired
         if size <= one.until
@@ -224,17 +137,24 @@ function vouching(written: str, ring: Keyring) -> [head.Key]?
 # Why `ring` may not ship in the release `release`, "" where it may: the
 # test keys stand beside the `VERSION` they were compiled with alone, and
 # any other keys are named by `origin`, the log of the index a catalogue
-# with no `index` line reads (`origin_of`), whose heads they verify.
+# with no `index` line reads (`origin_of`), whose heads they verify, and hold
+# a spare of each family, since a release that ships without one is cut off
+# by the first key lost, and no later release can give it one.
 #
 # - `ring`: the keys a build holds.
 # - `release`: the `VERSION` it is built with.
 # - `origin`: the Heroes index's log, `origin_of` its address.
-function refused_release(ring: Keyring, release: str, origin: str) -> str
+function refused_release(ring: keyring.Keyring, release: str, origin: str) -> str
     if ring.origin == TEST_ORIGIN && release != TEST_KEYS_BESIDE
         return "heroes " + release + " would ship the test keys, `" + TEST_ORIGIN + "`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
 
     if ring.origin != TEST_ORIGIN && ring.origin != origin
         return "the keys compiled into `compiler/fetch/index_keys.hero` are named `" + ring.origin + "`, where the log of the index a catalogue with no `index` line reads is `" + origin + "`: no head of it would verify by them"
+
+    if ring.origin == origin
+        for one in ring.current
+            if !keyring.has_family(ring.spare, family: one.family)
+                return "the keys compiled into `compiler/fetch/index_keys.hero` hold no spare " + head.family_said(one.family) + " key: a release holds a spare of each family, made and kept as `docs/platforms/macos/INDEX-KEYS.md` says, since heroes " + release + " could read no head signed after that key is lost"
     return ""
 
 # The origin of the log the index at `index` publishes, C2SP's: the address
@@ -254,29 +174,6 @@ function origin_of(index: str) -> str
         rest @ rest.slice(from: 0, to: rest.len() - 1)
 
     return rest + "/_log"
-
-function place_of(text: str, from: i64) -> i64
-    for at in range(from: from, to: text.len())
-        if text[at] == '+'
-            return at
-
-    return -1
-
-function opens(bytes: [u8], with: str) -> bool
-    if bytes.len() <= with.len() + 1 || bytes[0] != 255
-        return false
-
-    for at in range(from: 0, to: with.len())
-        if bytes[at + 1] != with[at]
-            return false
-
-    return true
-
-# A verifier key cut to what a refusal shows of it.
-function cut(written: str) -> str
-    if written.len() <= 48
-        return written
-    return written.slice(from: 0, to: 48) + "..."
 
 ## Tests
 
@@ -300,18 +197,23 @@ function note_of(label: str) -> str
     return ""
 
 # The ring before the rotation: the shipped test keys.
-function ring_old() -> Keyring
-    return ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
+function ring_old() -> keyring.Keyring
+    return keyring.ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
 
 # The ring after it: lms-b current, lms-a retired at 20, the bridge's size.
-function ring_new() -> Keyring
-    return ring_of(
+function ring_new() -> keyring.Keyring
+    return keyring.ring_of(
         "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
     ).must()
 
+# The ring every release out will have held since the first: a key and a spare
+# of each family, `lms-b` and `ml-dsa-b` the spares.
+function ring_spares() -> keyring.Keyring
+    return ring_named(["current lms-a", "current ml-dsa", "spare lms-b", "spare ml-dsa-b"])
+
 # A ring of the fixture's keys, each written `current <label>` or
 # `until <size> <label>`.
-function ring_named(written: [str]) -> Keyring
+function ring_named(written: [str]) -> keyring.Keyring
     text: str @= ""
 
     for one in written
@@ -319,7 +221,7 @@ function ring_named(written: [str]) -> Keyring
         label = words[words.len() - 1]
         text @ text + one.slice(from: 0, to: one.len() - label.len()) + vkey(label) + "\n"
 
-    return ring_of(text).must()
+    return keyring.ring_of(text).must()
 
 function code_of(got: head.Head?) -> str
     return match got
@@ -346,7 +248,7 @@ function told_of(got: head.Head?) -> str
 # of its own.
 test "the keys shipped read, one current key of each family at its standard's length, and test keys are the fixture's (panel 274's R9)"
     ring = shipped().must()
-    held: [head.Key] @= ring.current
+    held: [head.Key] @= signing(ring)
 
     for one in ring.retired
         held @ held.push(one.key)
@@ -361,48 +263,6 @@ test "the keys shipped read, one current key of each family at its standard's le
     assert ring.current.len() == 2 && ring.current[0].family != ring.current[1].family
 
     assert TEST_KEYS == "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
-
-test "a keyring written otherwise than the signer writes it is refused (panel 274's R9)"
-    a = vkey("lms-a")
-    b = vkey("lms-b")
-    m = vkey("ml-dsa")
-    bad = [
-        ""
-        "current " + a + "\ncurrent " + m
-        "current " + a + "\n"
-        "current " + a + "\ncurrent " + b + "\ncurrent " + m + "\n"
-        "current " + a + "\nuntil 0 " + b + "\ncurrent " + m + "\n"
-        "current " + a + "\nuntil 020 " + b + "\ncurrent " + m + "\n"
-        "current " + a + "\nretired " + b + "\ncurrent " + m + "\n"
-        "current " + a + " \ncurrent " + m + "\n"
-        "current " + a + "\n\ncurrent " + m + "\n"
-        "current " + a.slice(from: 0, to: 41) + "f" + a.slice(from: 42, to: a.len()) + "\ncurrent " + m + "\n"
-        "current x" + a + "\ncurrent " + m + "\n"
-        "current " + a + "\ncurrent " + m.slice(from: 0, to: m.len() - 4) + "\n"
-    ]
-
-    for one in bad
-        match ring_of(one)
-            .ok _  => assert false
-            .err e => assert e.code == "keyring_refused"
-
-    assert ring_of("current " + a + "\nuntil 20 " + b + "\ncurrent " + m + "\n").must().retired[0].until == 20
-
-test "a key's ID is the one its bytes give, and a key of no family is refused (panel 274's R9)"
-    a = vkey("lms-a")
-    assert key_of(a).must().family == .lms
-    assert key_of(vkey("ml-dsa")).must().family == .ml_dsa_87
-    plus = place_of(a, from: 0)
-    other = a.slice(from: 0, to: plus + 1) + "00000000" + a.slice(from: plus + 9, to: a.len())
-
-    match key_of(other)
-        .ok _  => assert false
-        .err e => assert strings.starts_with(
-            text: e.msg,
-            prefix: "the LMS SHA-256/192 key `heroes-index-test-keys.invalid/_log` names the ID 00000000, where its bytes give "
-        )
-
-    assert key_of("name+0000000+AAAA").is_err() && key_of("+00000000+AAAA").is_err() && key_of("name+00000000+/w==").is_err()
 
 test "a fresh head needs both current keys, and a retired key vouches for a kept head no larger than its until (panel 274's R9)"
     assert code_of(fresh(note_of("head-20"), ring: ring_old())) == "accepted 20"
@@ -485,14 +345,64 @@ test "one family's new key beside the other's retired one is no fresh head, and 
     assert told_of(fresh(note_of("after-40"), ring: lms_first)) == "no ML-DSA"
     assert told_of(fresh(note_of("ml-after-40"), ring: ml_first)) == "no LMS"
 
+# A release's own spares, so the head that signs after a loss is read by the
+# `heroes` already out, with no update.
+test "the spare of a family signs the day its key is lost, and a release already out reads the head; both lost at once, both spares do (panel 274's R9 as amended 2026-12-22)"
+    ring = ring_spares()
+
+    # The spares never used: a head by both current keys, as before.
+    assert told_of(fresh(note_of("head-20"), ring: ring)) == "accepted 20"
+
+    # LMS's lost, ML-DSA-87's lost, both.
+    assert told_of(fresh(note_of("after-40"), ring: ring)) == "accepted 40"
+    assert told_of(fresh(note_of("ml-after-40"), ring: ring)) == "accepted 40"
+    assert told_of(fresh(note_of("both-after-40"), ring: ring)) == "accepted 40"
+
+    # A spare signing beside the key it stands for, before that one retires,
+    # in one family and in both.
+    for label in ["bridge-20", "ml-bridge-20", "both-bridge-20"]
+        assert told_of(fresh(note_of(label), ring: ring)) == "accepted 20"
+
+    # Two keys of one family are no head, a spare one of them or not.
+    assert told_of(fresh(note_of("only-lms-9"), ring: ring)) == "no ML-DSA"
+    assert told_of(fresh(note_of("only-ml-dsa-9"), ring: ring)) == "no LMS"
+
+    # With one family's spare alone, the other's loss cuts the release off.
+    lms_only = ring_named(["current lms-a", "current ml-dsa", "spare lms-b"])
+    assert told_of(fresh(note_of("after-40"), ring: lms_only)) == "accepted 40"
+    assert told_of(fresh(note_of("ml-after-40"), ring: lms_only)) == "no ML-DSA"
+    assert told_of(fresh(note_of("both-after-40"), ring: lms_only)) == "no ML-DSA"
+
+    # The release after: the spare current, the lost key retired, a new one.
+    after = ring_named(["until 20 lms-a", "current lms-b", "current ml-dsa", "spare ml-dsa-b"])
+    assert told_of(fresh(note_of("after-40"), ring: after)) == "accepted 40"
+    assert told_of(fresh(note_of("head-40"), ring: after)) == "no LMS"
+    assert told_of(kept(note_of("head-20"), ring: after)) == "accepted 20"
+
 test "a release ships the index's keys, never the test keys, and its keys name the Heroes index's log (panel 274's R9)"
     origin = "index.heroes-lang.org/_log"
     assert refused_release(ring_old(), release: TEST_KEYS_BESIDE, origin: origin) == ""
     assert refused_release(ring_old(), release: "0.8.0", origin: origin) == "heroes 0.8.0 would ship the test keys, `heroes-index-test-keys.invalid/_log`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
-    none: [Retired] = []
-    other = Keyring(origin: origin, current: ring_old().current, retired: none)
+    none: [keyring.Retired] = []
+    spare = ring_spares().spare
+    other: keyring.Keyring @= keyring.Keyring(origin: origin, current: ring_old().current, spare: spare, retired: none)
     assert refused_release(other, release: "0.8.0", origin: origin) == ""
-    elsewhere = Keyring(origin: "example.org/_log", current: ring_old().current, retired: none)
+
+    # With one family's spare, or neither, it does not ship.
+    said = "the keys compiled into `compiler/fetch/index_keys.hero` hold no spare "
+    other.spare @ [spare[1]]
+    assert refused_release(other, release: "0.8.0", origin: origin) == said + "LMS SHA-256/192 key: a release holds a spare of each family, made and kept as `docs/platforms/macos/INDEX-KEYS.md` says, since heroes 0.8.0 could read no head signed after that key is lost"
+    other.spare @ [spare[0]]
+    assert strings.starts_with(
+        text: refused_release(other, release: "0.8.0", origin: origin),
+        prefix: said + "ML-DSA-87 key: "
+    )
+    other.spare @ []
+    assert strings.starts_with(
+        text: refused_release(other, release: "0.8.0", origin: origin),
+        prefix: said + "LMS SHA-256/192 key: "
+    )
+    elsewhere = keyring.Keyring(origin: "example.org/_log", current: ring_old().current, spare: spare, retired: none)
     assert refused_release(elsewhere, release: "0.8.0", origin: origin) == "the keys compiled into `compiler/fetch/index_keys.hero` are named `example.org/_log`, where the log of the index a catalogue with no `index` line reads is `index.heroes-lang.org/_log`: no head of it would verify by them"
 
 test "an index's log is named by its address with the scheme taken away (panel 274's R6, the origin a provisional choice)"

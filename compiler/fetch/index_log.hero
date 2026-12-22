@@ -32,6 +32,7 @@ use fetch/address
 use fetch/head_judges
 use fetch/index_keys
 use fetch/kept_head
+use fetch/keyring
 use fetch/log_tiles
 use fetch/reach
 use fetch/staged_room
@@ -230,7 +231,7 @@ function headed(run: str, program: str, index: address.Address, route: reach.Rea
 # keeps it: its text and the lines `ring` verified, none of the host's own
 # (`index_keys.to_keep`, defect 3382). Asked only where a head is kept, since
 # it checks the signatures a second time.
-function to_be_kept(folder: str, written: str, ring: index_keys.Keyring) -> ()?
+function to_be_kept(folder: str, written: str, ring: keyring.Keyring) -> ()?
     return write_file(path: folder + "/keep", text: index_keys.to_keep(written, ring: ring)?)
 
 # The head the run `ledger` judged, kept for the program at `program` where

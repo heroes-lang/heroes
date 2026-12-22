@@ -34,6 +34,7 @@
 use cli/files
 use cli/process
 use fetch/index_keys
+use fetch/keyring
 use module/reading
 use verify/head
 use verify/note
@@ -79,7 +80,7 @@ function read(program: str) -> Kept?
 
 # The kept head `text` verified again by `ring`, the floor a fresh head is
 # held to; one that does not verify is `kept_unverified`, naming the file.
-function floor_of(program: str, text: str, ring: index_keys.Keyring) -> head.Head?
+function floor_of(program: str, text: str, ring: keyring.Keyring) -> head.Head?
     match index_keys.kept(text, ring: ring)
         .ok h  => return ok(h)
         .err e => return fail(code: "kept_unverified", msg: unverified(path: path_of(program), said: e.msg))
@@ -192,30 +193,30 @@ function proof_of(tree_label: str, first: i64, second: i64) -> [[u8]]
 
     return out
 
-function ring_old() -> index_keys.Keyring
-    return index_keys.ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
+function ring_old() -> keyring.Keyring
+    return keyring.ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
 
-function ring_new() -> index_keys.Keyring
-    return index_keys.ring_of(
+function ring_new() -> keyring.Keyring
+    return keyring.ring_of(
         "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
     ).must()
 
 # The ring after ML-DSA-87's rotation at 20, and after both families' at
 # once.
-function ring_ml() -> index_keys.Keyring
-    return index_keys.ring_of(
+function ring_ml() -> keyring.Keyring
+    return keyring.ring_of(
         "current " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
     ).must()
 
-function ring_both() -> index_keys.Keyring
-    return index_keys.ring_of(
+function ring_both() -> keyring.Keyring
+    return keyring.ring_of(
         "until 20 " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("lms-b") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
     ).must()
 
 # One step as `add` and `fetch` take it: the fresh head verified, then held
 # to the kept one over `proof`; what it answered, its outcome and the size
 # it keeps, or the refusal's code.
-function step(kept: Kept, fresh: str, proof: [[u8]], ring: index_keys.Keyring) -> str
+function step(kept: Kept, fresh: str, proof: [[u8]], ring: keyring.Keyring) -> str
     got = index_keys.fresh(fresh, ring: ring)
 
     if got.is_err()
@@ -360,7 +361,7 @@ function with_line(label: str, line: str, after: i64) -> str
     return out
 
 # What `ring` keeps of a head it read fresh, or the refusal's code.
-function kept_of(written: str, ring: index_keys.Keyring) -> str
+function kept_of(written: str, ring: keyring.Keyring) -> str
     got = index_keys.fresh(written, ring: ring)
 
     if got.is_err()
@@ -409,7 +410,7 @@ test "a retired key's line is kept where it verifies, up to its until, and never
     # The bridge: the release after it keeps the old key's line beside the
     # new one's, so the release before it reads the same file, and back.
     for label in ["bridge-20", "both-bridge-20"]
-        new: index_keys.Keyring @= ring_new()
+        new: keyring.Keyring @= ring_new()
 
         if label == "both-bridge-20"
             new @ ring_both()
@@ -459,6 +460,29 @@ test "a head already kept with a line its host wrote is read by the release that
     match floor_of(program: "app/", text: with_line(label: "tampered-size-9", line: lms, after: 2), ring: ring_old())
         .ok _  => assert false
         .err e => assert e.msg == unverified(path: "app/heroes.packages/_log-head", said: "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify")
+
+# A release that carries a spare of each family, beside the keys that sign.
+test "a program of a release that holds the spares keeps its head across a loss, and a spare's line that fails refuses a head as its key's does (panel 274's R8 and R9 as amended 2026-12-22)"
+    ring = keyring.ring_of(
+        "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\nspare " + vkey("lms-b") + "\nspare " + vkey("ml-dsa-b") + "\n"
+    ).must()
+    on_40 = proof_of("log", first: 9, second: 40)
+
+    # One key lost, the other, both: the head kept before the loss stands, the
+    # one a spare signed is kept after it, and the memory never drops.
+    for label in ["after-40", "ml-after-40", "both-after-40"]
+        assert step(held("head-9"), fresh: note_of(label), proof: on_40, ring: ring) == "advanced 40"
+        assert kept_of(note_of(label), ring: ring) == note_of(label)
+        assert step(.note(text: kept_of(note_of(label), ring: ring)), fresh: note_of("head-40"), proof: [], ring: ring) == "same 40"
+        assert step(.note(text: kept_of(note_of(label), ring: ring)), fresh: note_of("head-9"), proof: [], ring: ring) == "older_head"
+
+    # A spare's line beside its key's: kept where it verifies, and refusing
+    # the head served where it does not, first or last, in either family.
+    assert kept_of(note_of("both-bridge-20"), ring: ring) == note_of("both-bridge-20")
+
+    for after in [0, 2]
+        assert kept_of(with_line(label: "head-9", line: line_by(key: "lms-b", label: "after-40"), after: after), ring: ring) == "bad_signature"
+        assert kept_of(with_line(label: "head-9", line: line_by(key: "ml-dsa-b", label: "ml-after-40"), after: after), ring: ring) == "bad_signature"
 
 test "a head is kept by a rename, read back whole, and an absent file is no head (panel 274's R8)"
     program = SCRATCH + "/app/"
