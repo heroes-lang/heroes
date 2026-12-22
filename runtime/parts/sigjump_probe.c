@@ -19,10 +19,10 @@
  *   `hero_jmp_on_stack`  calls a function on a second stack and returns, so
  *                        the same saves are verified far from the thread's.
  *
- * Only glibc's two architectures have them (`HERO_JMP_DECODES`); anywhere
- * else route A stands. Also here, for the decode to read: where the stack
- * pointer lies in a `jmp_buf` and how it is rotated, each measured on glibc
- * 2.41 and 2.43 (panel 255's Q2). Needs `sigjump.c`. */
+ * Only aarch64 and x86-64 have them (`HERO_JMP_DECODES`); anywhere else
+ * route A stands. Also here, for the decode to read: where the stack pointer
+ * lies in a `jmp_buf` and how it is rotated, each measured on glibc 2.41 and
+ * 2.43 (panel 255's Q2) and on musl 1.2.6 (defect 3358). Needs `sigjump.c`. */
 
 #if !defined(_WIN32) && !defined(__APPLE__) && defined(HERO_JMP_DECODES)
 
@@ -88,9 +88,26 @@ __asm__(".section .rodata\n.p2align 3\n.globl hero_jmp_patterns\n.hidden hero_jm
 /* glibc's x86-64 `jmpbuf-offsets.h`: rbx, r12 to r15 in words 0, 2 to 5 as
  * they are; rbp in 1, the stack pointer in 6 and the return address in 7
  * each `^` the pointer guard and then rotated left by 17. Measured, not
- * assumed (panel 255's Q2). */
+ * assumed (panel 255's Q2).
+ *
+ * WHERE THE C LIBRARY IS NOT glibc NOTHING IS ROTATED (defect 3358). musl
+ * 1.2.6's x86-64 `setjmp` writes the same eight words in the same order,
+ * none of them mangled (objdump of Alpine 3.25's `ld-musl-x86_64.so.1`,
+ * 2026-12-21: rbx, rbp and r12 to r15 at 0x0 to 0x28, the caller's stack
+ * pointer at 0x30, its return address at 0x38), so under glibc's rotation the
+ * calibration read no key there, and every jump of the family took route A,
+ * which musl's own `sigsetjmp` reaches no save point of (`sigjump_save.c`).
+ * The rotation is the C library's, chosen by its own macro, and still
+ * verified word by word before a key is taken (`sigjump_decode.c`): a C
+ * library writing another layout verifies nothing, and route A stands. musl's
+ * aarch64 layout is glibc's with a key of 0, which the calibration verifies
+ * there (Alpine 3.25 arm64, the same day). */
 #define HERO_JMP_SP_WORD 6
+#if defined(__GLIBC__)
 #define HERO_JMP_ROT 17
+#else
+#define HERO_JMP_ROT 0
+#endif
 __asm__(".section .rodata\n.p2align 3\n.globl hero_jmp_patterns\n.hidden hero_jmp_patterns\n"
         "hero_jmp_patterns:\n"
         "  .quad 0x4845524f45530003, 0x4845524f45530005, 0x4845524f4553000c, 0x4845524f4553000d\n"

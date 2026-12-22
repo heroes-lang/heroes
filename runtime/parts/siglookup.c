@@ -345,6 +345,9 @@ HERO_DL_EARLY static void *hero_dl_ours(const char *name) {
         {"setjmp", (void *)(setjmp)},
         {"_setjmp", (void *)(_setjmp)},
         {"__sigsetjmp", (void *)(__sigsetjmp)},
+#if !defined(__GLIBC__)
+        {"sigsetjmp", (void *)(sigsetjmp)},
+#endif
         {"getcontext", (void *)(getcontext)},
         {"longjmp", (void *)(longjmp)},
         {"_longjmp", (void *)(_longjmp)},

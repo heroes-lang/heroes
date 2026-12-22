@@ -12,8 +12,8 @@
  * 255's R1 and R3, defects 2679, 2702 and 2745; design.md §1.12). Needs
  * `sigjump_record.c`.
  *
- * The save points are `setjmp`, `_setjmp`, `__sigsetjmp` and `getcontext`; the
- * jumps `longjmp`, `_longjmp`, `siglongjmp`, `__longjmp_chk` (the fortified
+ * The save points are `setjmp`, `_setjmp`, `__sigsetjmp`, `getcontext` and,
+ * where the C library is not glibc, `sigsetjmp` (defect 3358); the jumps `longjmp`, `_longjmp`, `siglongjmp`, `__longjmp_chk` (the fortified
  * one) and `setcontext`; and `swapcontext`, which saves and jumps. A save
  * point records only where route A stands, then reaches the C library's own
  * by a branch. A jump of the setjmp family and a `setcontext` judge their
@@ -344,6 +344,32 @@ int(__sigsetjmp)(struct __jmp_buf_tag env[1], int savemask) {
     hero_jmp_sigsave_fn real = atomic_load_explicit(&hero_jmp_real_sigsetjmp, memory_order_relaxed);
     __attribute__((musttail)) return real(env, savemask);
 }
+
+/* `sigsetjmp` WHERE IT IS A FUNCTION OF ITS OWN (defect 3358). glibc's
+ * `<setjmp.h>` makes it a macro naming `__sigsetjmp` (glibc 2.41, line 74),
+ * so a program's call reaches the save point above; musl's declares it a
+ * function (musl 1.2.6, line 28), whose code calls its own `__setjmp`
+ * directly, `bl` on aarch64 and `jmp` on x86-64 with no PLT between
+ * (objdump of Alpine 3.25's C library, 2026-12-21), so it reached no save
+ * point of this runtime's. Where the key was not verified a jump to such a
+ * buffer found no record of it: seven correct programs leaving a handler by
+ * `siglongjmp` were stopped on Alpine x86-64, and the same seven on Alpine
+ * arm64 with `HERO_JMP_FORCE_UNCALIBRATED` 1. Defined only where the C
+ * library is not glibc, where a program's `sigsetjmp` names this symbol; the
+ * C library's own is the one `dlsym` finds after this runtime's, and a call of
+ * this one where none is found stops, saying so. */
+#if !defined(__GLIBC__)
+int(sigsetjmp)(struct __jmp_buf_tag env[1], int savemask) {
+    hero_jmp_find();
+    hero_jmp_sigsave_fn real = atomic_load_explicit(&hero_jmp_real_sigsetjmp_named, memory_order_relaxed);
+    hero_jmp_lacks((const void *)real, "sigsetjmp");
+    hero_jmp_saving();
+    if (hero_jmp_recording()) {
+        hero_jmp_note(env, (uint32_t)sizeof(struct __jmp_buf_tag), hero_jmp_below());
+    }
+    __attribute__((musttail)) return real(env, savemask);
+}
+#endif
 
 int(getcontext)(ucontext_t *ucp) {
     hero_jmp_find();

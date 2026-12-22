@@ -87,8 +87,8 @@
  * them is that handler re-entered (`sigentries.c`, the frames of a handler
  * left by a jump), so this list named it as a residue after its rule had
  * ended it until panel 262's landing (lane land262). A program library
- * defining one of these ten names is told `ffi_defined_elsewhere` (panel
- * 239's member). */
+ * defining one of these ten names, or `sigsetjmp` where the C library is not
+ * glibc (defect 3358), is told `ffi_defined_elsewhere` (panel 239's member). */
 
 #if !defined(_WIN32) && !defined(__APPLE__)
 
@@ -162,6 +162,12 @@ void __asan_init(void);
 static _Atomic(hero_jmp_save_fn) hero_jmp_real_setjmp = NULL;
 static _Atomic(hero_jmp_save_fn) hero_jmp_real__setjmp = NULL;
 static _Atomic(hero_jmp_sigsave_fn) hero_jmp_real_sigsetjmp = NULL;
+#if !defined(__GLIBC__)
+/* `sigsetjmp` where the C library makes it a function of its own and no macro
+ * naming `__sigsetjmp` (defect 3358, `sigjump_save.c`): NULL where none is
+ * found. */
+static _Atomic(hero_jmp_sigsave_fn) hero_jmp_real_sigsetjmp_named = NULL;
+#endif
 static _Atomic(hero_jmp_jump_fn) hero_jmp_real_longjmp = NULL;
 static _Atomic(hero_jmp_jump_fn) hero_jmp_real__longjmp = NULL;
 static _Atomic(hero_jmp_jump_fn) hero_jmp_real_siglongjmp = NULL;
@@ -217,6 +223,10 @@ static void hero_jmp_find(void) {
     atomic_store_explicit(&hero_jmp_real__setjmp, (hero_jmp_save_fn)hero_jmp_next("_setjmp"), memory_order_relaxed);
     atomic_store_explicit(&hero_jmp_real_sigsetjmp, (hero_jmp_sigsave_fn)hero_jmp_next("__sigsetjmp"),
                           memory_order_relaxed);
+#if !defined(__GLIBC__)
+    atomic_store_explicit(&hero_jmp_real_sigsetjmp_named, (hero_jmp_sigsave_fn)hero_jmp_maybe("sigsetjmp"),
+                          memory_order_relaxed);
+#endif
     atomic_store_explicit(&hero_jmp_real_longjmp, (hero_jmp_jump_fn)hero_jmp_next("longjmp"), memory_order_relaxed);
     atomic_store_explicit(&hero_jmp_real__longjmp, (hero_jmp_jump_fn)hero_jmp_next("_longjmp"), memory_order_relaxed);
     atomic_store_explicit(&hero_jmp_real_siglongjmp, (hero_jmp_jump_fn)hero_jmp_next("siglongjmp"),
