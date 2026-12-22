@@ -70,6 +70,7 @@ extern "hero_os.h"
     # (defect 332, `unstartable`).
     function hero_fs_kind(path: cstr lent) -> i64
     function hero_fs_landing(path: cstr lent) -> str
+    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
     constant HERO_FS_ABSENT: i64
     constant HERO_FS_LINK: i64
     function hero_dir_scan(root: cstr lent, want: i64, recursive: i64) -> i64
@@ -2705,7 +2706,9 @@ test "an installed compiler finds its runtime in share/heroes/runtime under its 
     assert run(scratch: scratch, program: "cp", words: ["cp", "-R", runtime_folder().must(), cellar + "/share/heroes/runtime"]).must().code == 0
     assert run(scratch: scratch, program: "ln", words: ["ln", "-s", "../Cellar/heroes/0.7.0/bin/heroes", scratch + "/prefix/bin/heroes"]).must().code == 0
     assert !write_file(path: elsewhere + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
-    linked = whole_path(scratch + "/prefix/bin/heroes")
+
+    # The link's own path: `whole_path` of the link would be its target's.
+    linked = whole_path(scratch + "/prefix/bin") + "/heroes"
     unset = [Variable(name: "HEROES_RUNTIME", value: "")]
     doctor = run_in(
         scratch: scratch,
@@ -2728,6 +2731,115 @@ test "an installed compiler finds its runtime in share/heroes/runtime under its 
         program: whole_path(elsewhere + "/hello"),
         words: [whole_path(elsewhere + "/hello")]
     ).must()
+    assert hello.out == "hello\n"
+    assert !remove_tree(scratch).is_err()
+
+# Whether a symbolic link at `name` reading `target` was made: on Windows an
+# administrator's to make, or anybody's in developer mode.
+function link_made(target: str, name: str) -> bool
+    return hero_fs_symlink(target: target.cstr(), name: name.cstr()) == HERO_OS_OK
+
+# Defect 3389: on Windows the walk above the compiler began at the link that
+# started it, so a compiler a package manager keeps behind a folder of links
+# found no runtime, or, from this scratch folder, the checkout's; the test
+# tells the two apart. Asked of a link, a link to that link by a relative
+# name, and a link to the folder, on every platform, and on Windows of a
+# junction, which any user may make. Each is started by the link's own path,
+# which `whole_path` would follow.
+test "a compiler started through a link, a link to a link or a link to its folder finds the runtime it was installed with (defect 3389)"
+    scratch = own_scratch()
+    compiler = some_compiler().must()
+    prefix = scratch + "/prefix"
+    elsewhere = scratch + "/elsewhere"
+    exe = "heroes" + exe_suffix()
+    windows = exe_suffix() == ".exe"
+
+    for dir in [prefix + "/bin", prefix + "/share/heroes", scratch + "/links", elsewhere]
+        assert !mkdir_all(dir).is_err()
+
+    bin = whole_path(prefix + "/bin")
+    links = whole_path(scratch + "/links")
+    through: [str] @= []
+
+    if windows
+        w = wide_world(scratch).must()
+        assert !wide(w, words: ["cp", compiler, prefix + "/bin/" + exe]).is_err()
+        copied_runtime(w, to: prefix + "/share/heroes/runtime").must()
+        junction = run(
+            scratch: scratch,
+            program: "cmd",
+            words: ["cmd", "/c", "mklink", "/J", links + "\\junction", bin]
+        ).must()
+        assert junction.code == 0
+        through @ through.push(links + "\\junction\\" + exe)
+    else
+        assert run(scratch: scratch, program: "cp", words: ["cp", compiler, bin + "/" + exe]).must().code == 0
+        assert run(scratch: scratch, program: "cp", words: ["cp", "-R", runtime_folder().must(), prefix + "/share/heroes/runtime"]).must().code == 0
+
+    allowed = link_made(target: bin + "/" + exe, name: links + "/" + exe)
+    assert allowed || windows
+
+    if allowed
+        assert link_made(target: exe, name: links + "/again" + exe_suffix())
+        assert link_made(target: bin, name: links + "/folder")
+        through @ through.push(links + "/" + exe).push(links + "/again" + exe_suffix()).push(links + "/folder/" + exe)
+
+    unset = [Variable(name: "HEROES_RUNTIME", value: "")]
+    assert !write_file(path: elsewhere + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
+
+    for started in through
+        doctor = run_in(
+            scratch: scratch,
+            program: started,
+            words: [started, "doctor"],
+            given: unset,
+            folder: elsewhere
+        ).must()
+        assert strings.contains(
+            s: doctor.out,
+            substr: "\nok   runtime      " + whole_path(prefix) + "/share/heroes/runtime\n"
+        )
+
+    ran = run_in(
+        scratch: scratch,
+        program: through[0],
+        words: [through[0], "run", "hello.hero"],
+        given: unset,
+        folder: elsewhere
+    ).must()
+    assert ran.code == 0 && ran.out == "hello\n"
+    assert !remove_tree(scratch).is_err()
+
+    if !allowed
+        skip_test(
+            reason: "a junction alone was asked: Windows lets this user make no symbolic link, which takes an administrator or developer mode"
+        )
+
+# Defect 3389's neighbour: where a link's file stands on a share, the runtime
+# answered the system's own `\\?\UNC\` name, which lld refuses, so the build
+# ended in *internal error: linking failed*.
+test "fixedbugs: on Windows a build writes through a link to a file on a share (defect 3389)"
+    if exe_suffix() != ".exe"
+        return
+    scratch = own_scratch()
+    compiler = some_compiler().must()
+    here = whole_path(scratch)
+    share = "\\\\localhost\\" + here.slice(from: 0, to: 1) + "$" + here.slice(from: 2, to: here.len())
+
+    if !exists(share) || !link_made(target: share + "\\out.exe", name: here + "\\through.exe")
+        assert !remove_tree(scratch).is_err()
+        skip_test(
+            reason: "this user reaches no share of this machine's own drive at `" + share + "`, or may make no symbolic link"
+        )
+    assert !write_file(path: scratch + "/out.exe", text: "to be replaced\n").is_err()
+    assert !write_file(path: scratch + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
+    built = run(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", scratch + "/hello.hero", "-o", scratch + "/through.exe"]
+    ).must()
+    assert built.code == 0
+    hello = run(scratch: scratch, program: scratch + "/out.exe", words: [scratch + "/out.exe"]).must()
     assert hello.out == "hello\n"
     assert !remove_tree(scratch).is_err()
 
