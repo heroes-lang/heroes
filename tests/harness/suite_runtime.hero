@@ -83,6 +83,10 @@
 #    driver manager for `hero_odbc.c`, and libsecret and GIO for
 #    `hero_keyring.c`, its two records laid out by hand among them.
 #    `tests/harness/layer_slots.hero` carries it.
+# 11. A program whose groups reach a name newer than the macOS it is built
+#    for is refused in words that name both, or built for the newer one and
+#    told so, by whose that macOS is (defect 3383).
+#    `tests/harness/program_floor.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -96,6 +100,7 @@ use darwin_alone
 use floors
 use layer_compiles
 use layer_slots
+use program_floor
 use report
 use shell
 use strings
@@ -637,6 +642,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
         floor: LEAST_DARWIN_LINES
     )
     layer_slots.keep_slots(@r, scratch: scratch, runtime: RUNTIME)
+    program_floor.keep_names(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

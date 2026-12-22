@@ -50,7 +50,7 @@ use token
 
 # The platform layer's archive for a build of the program whose declarations
 # are `decls`, holding the Swift members its groups reach; its failure told as
-# the runtime object's is (`cli/produce.hero`, defect 134). A member whose
+# the runtime object's is (`cli/for_floor.hero`, defect 134). A member whose
 # compile failed here is left out of this build's archive and told at the
 # link that needs it (`cli/layer_left.hero`, panel 272's R1 and R3; from
 # panel 266's R2 to then it stopped the build here, told as the machine's);

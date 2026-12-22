@@ -154,7 +154,7 @@ function link(t: toolchain.Toolchain, s: source.Source, values: {str: str}, unde
 # The words a build links with, but its objects and the platform layer's
 # archive: its level, sanitizers and link flags, the folders `--library`
 # names, a package's link words and the `link` names of its groups, but the
-# C runtime's, as `cli/produce.hero` settles them; and `-g0`, so no debug
+# C runtime's, as `cli/for_floor.hero` settles them; and `-g0`, so no debug
 # map is made of a program of nothing.
 function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, library: [str], names: [str]) -> [str]
     kept: [str] @= []
@@ -169,6 +169,7 @@ function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, librar
         level: under.level,
         sanitize: under.sanitize,
         target: t.target,
+        floor: t.floor_words,
         search_library: library,
         pkgconfig_flags: under.pkgconfig_flags,
         link_names: kept,

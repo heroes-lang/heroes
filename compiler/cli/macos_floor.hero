@@ -23,11 +23,19 @@
 # 3235). Now clang is handed the raised floor where its triple names an older
 # one (`clang_words`), every compile of the build's C taking it
 # (`toolchain.compile_words`), so it checks what the objects keep. The link
-# is handed nothing: clang raises it itself, and a link given the word wrote
-# the same bytes, measured the same day; the last test below fires where
-# clang stops raising it.
+# is handed it too since defect 3383 (`toolchain.Toolchain`'s `floor_words`):
+# clang raises a link's to 11.0 itself, and one given the word wrote the same
+# bytes, measured the same day; the last test below fires where clang stops
+# raising it.
+#
+# **Raised to what the program's names need** (defect 3383, the author's
+# answer of 2026-12-22): where the variable names no floor and a group of the
+# program reaches a name of a newer macOS, the build is made again for that
+# one (`cli/newer_names.hero`), clang asked anew with the word
+# (`toolchain.at_floor`), so the reading stays one.
 
 use bytes
+use cli/environment
 use cli/process
 use cli/read_back
 use cli/strings
@@ -36,6 +44,23 @@ use cli/strings
 # whatever older floor its triple names.
 constant FIRST: str
     "11.0"
+
+# The variable that names a build's floor, clang's own.
+constant VARIABLE: str
+    "MACOSX_DEPLOYMENT_TARGET"
+
+# Whether the author's environment names the floor: the variable set to
+# anything but nothing, which clang reads as unset (measured 2026-12-22,
+# Apple clang 21.0.0); a value that is no text is still the author's.
+function author_named() -> bool
+    match environment.env(name: VARIABLE)
+        .ok value => return value != ""
+        .err _    => return true
+
+# The word that hands clang the floor `version`, for a compile and a link
+# alike: over the variable where both are there, and the last of several.
+function word(version: str) -> str
+    return "-mmacosx-version-min=" + version
 
 # What a macOS triple holds between its architecture and its version.
 constant MACOS: str
@@ -89,7 +114,7 @@ function clang_words(answer: str) -> [str]
 
     if built == "" || built == named_version(triple(answer))
         return none
-    return ["-mmacosx-version-min=" + built]
+    return [word(built)]
 
 # Whether the triple `named` names an arm64 machine, as clang and `swiftc` spell one.
 function arm64(named: str) -> bool

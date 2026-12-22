@@ -236,9 +236,9 @@ function kept_name(object: str) -> str
 # of the platform layer are asked so (`cli/layer.hero`).
 function alone_needs(t: toolchain.Toolchain, object: str, what: str) -> [str]
     base = publish.private_name(t.build + "/supplied-needs")
-    run = supplied_probe.run_words(
-        strings.with_all(list: ["clang", "-nostdlib", object, "-o", base + process.exe_suffix()], more: alone_words(t))
-    )
+    words = strings.with_all(list: alone_words(t), more: t.floor_words)
+    line = ["clang", "-nostdlib", object, "-o", base + process.exe_suffix()]
+    run = supplied_probe.run_words(strings.with_all(list: line, more: words))
     said = lone_said(run: run, what: what, base: base)
     publish.discard(base + process.exe_suffix())
     return needs_in(said)
