@@ -501,6 +501,21 @@ test "got: a certificate no root given signs is refused, and so is a port nothin
     assert closed == ["unreachable", "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: nothing listens there"]
     assert served.accepted == 0
 
+# `fetch/reach.hero` hands the layer every file that holds a certificate and
+# leaves it to judge each, which rests on this: the layer refuses a list whole
+# where one is broken, or where it finds none, and asks no store in its place.
+test "got: roots with a broken certificate after a good one, or with none, are refused before any connection, never passed over for the system's store"
+    if !loopback.available()
+        return
+    broken = loopback.ROOT + "-----BEGIN CERTIFICATE-----\nMII*\n-----END CERTIFICATE-----\n"
+    head = "`https://127.0.0.1:1/x` could not be asked: no TLS connection to `127.0.0.1:1`: "
+
+    for pair in [[broken, "a PEM block's body is not base 64"], ["\n", "the roots: the PEM holds no CERTIFICATE block"]]
+        s: Session @= begun(reach.trusting(loopback.bytes_of(pair[0])), bounds: loopback.quick())
+        refused = failed(got(@s, url: "https://127.0.0.1:1/x", into: SCRATCH + "/x", cap: 100))
+        ended(@s)
+        assert refused[0] == "unreachable" && strings.starts_with(text: refused[1], prefix: head + pair[1])
+
 # What a proxy's side of a tunnel reads and answers before TLS: a `CONNECT`
 # to `host`, its `Host` and `User-Agent`, the credentials `auth` where it is
 # not "", the blank line, then `answer`.
