@@ -132,9 +132,11 @@ constant ROOT: str
 # the verbs' observables no case held. **108 on 2026-12-02**, raised in
 # M-rebel-library's closing commit as push 6's gates told it, `FLOOR fetch`
 # with 108 on this Mac at `eb2fcd4cc` and in Linux arm64 at `eb2fcd4cc` and
-# `624d49c24`.
+# `624d49c24`. **145 on 2026-12-22**, M-delivered-toolchain's cases of the
+# signed log, of `<https>` and its proxies, and of the withdrawal mark, as
+# `FLOOR fetch` told it on this Mac over `fa993e627`'s cases.
 constant LEAST: i64
-    108
+    145
 
 # The variables a case's `environment` may give its commands, a fact about
 # each: `PATH`, through which the verbs find `git` (panel 235's R10; and

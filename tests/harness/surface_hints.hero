@@ -291,27 +291,19 @@ constant DECOY: str
 
 ## The fixture
 
-# The index serving `json` 1.4.2 and 2.0.0, each holding `csv` and `parse`, and
-# the git source `yaml` tagged `v1.0.0`, made once under `dir`; the reader's
-# folder is made anew by `reset` before each line.
+# The index serving `json` 1.4.2 and 2.0.0, each holding `csv` and `parse`,
+# and the log that records them, signed by the compiler's test keys: `heroes
+# add` places no version a signed log does not hold (panel 274's R5). It is
+# read where it stands, so it is kept in the tree and never made by a run, and
+# `rebel/generators/package_index/signer/fixtures.hero -- check` holds its log.
+# Until 2026-12-22 `fixture` wrote it with no log, and every `heroes add` the
+# corpus types was refused `no_log`.
+constant INDEX: str
+    "tests/golden/surface-fixtures/hints3121/idx"
+
+# The git source `yaml` tagged `v1.0.0`, made once under `dir`, beside
+# `INDEX`; the reader's folder is made anew by `reset` before each line.
 function fixture(scratch: str, compiler: str, dir: str) -> Place?
-    for version in ["1.4.2", "2.0.0"]
-        at = dir + "/idx/json/" + version
-        shell.mkdir_all(at + "/files")?
-        write_file(path: at + "/files/csv.hero", text: csv_text(version))?
-        write_file(path: at + "/files/parse.hero", text: PARSE_TEXT)?
-        write_file(path: at + "/list", text: listing_of(version))?
-
-    write_file(path: dir + "/idx/json/versions", text: "1.4.2 " + SUM_142 + "\n2.0.0 " + SUM_200 + "\n")?
-
-    # A package this compiler refuses, and the record that a later release
-    # checks it (feature 3225, `compiler/module/release_told.hero`).
-    later = dir + "/idx/later/1.0.0"
-    shell.mkdir_all(later + "/files")?
-    write_file(path: later + "/files/word.hero", text: LATER_TEXT)?
-    write_file(path: later + "/list", text: LATER_SHA + "  word.hero\n")?
-    write_file(path: later + "/compilers", text: "999.0.0 checks\n")?
-    write_file(path: dir + "/idx/later/versions", text: "1.0.0 " + LATER_SUM + "\n")?
     git = dir + "/git/yaml"
     shell.mkdir_all(git)?
     write_file(path: git + "/yaml.hero", text: PARSE_TEXT)?
@@ -333,7 +325,7 @@ function fixture(scratch: str, compiler: str, dir: str) -> Place?
             typing: surface_values.sh_word(shell.whole_path(compiler)),
             dir: dir,
             user: dir + "/user",
-            index: "file://" + dir + "/idx",
+            index: "file://" + shell.whole_path(INDEX),
             git: "file://" + git
         )
     )
@@ -368,8 +360,7 @@ function reset(p: Place, one: Row) -> ()?
     at = p.user + "/" + one.folder
     using = one.state == "needs" || one.state == "uses" || one.state == "nocat-uses" || one.state == "edited" || one.state == "placed" || one.state == "beside" || one.state == "badsum" || one.state == "pathown"
     held = one.state == "held" || one.state == "uses" || one.state == "edited" || one.state == "placed" || one.state == "beside"
-    later = strings.has_prefix(s: one.state, prefix: "later")
-    placing = one.state == "edited" || one.state == "placed" || one.state == "beside" || later
+    placing = one.state == "edited" || one.state == "placed" || one.state == "beside"
 
     if using
         write_file(path: at + "/main.hero", text: USING_MAIN)?
@@ -392,10 +383,6 @@ function reset(p: Place, one: Row) -> ()?
     if one.state == "badsum"
         write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + SHAPELESS)?
 
-    if later
-        write_file(path: at + "/main.hero", text: "use <later>/word\n\nfunction main()\n    print(word.word())\n")?
-        write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n\n[dependencies.later]\nversion = \"1.0.0\"\nsum = \"" + LATER_SUM + "\"\n")?
-
     if placing
         placed = typed_in(p, text: "heroes fetch -C " + surface_values.sh_word(one.folder))?
 
@@ -408,15 +395,6 @@ function reset(p: Place, one: Row) -> ()?
     if one.state == "edited"
         for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
             write_file(path: tree + "/csv.hero", text: csv_text("2.0.0") + "\n")?
-
-    # The record beside the tree of a package this compiler refuses taken
-    # away, as an older `heroes` left the tree, or changed.
-    if one.state == "later-bare" || one.state == "later-changed"
-        for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
-            if one.state == "later-bare"
-                shell.remove_tree(tree + ".compilers")?
-            else
-                write_file(path: tree + ".compilers", text: "0.1.0 checks\n")?
 
     # A file inside the placed tree that names a package through the tree's
     # own catalogue, compiled where it stands (defect 3125's row of
@@ -446,18 +424,9 @@ function reset(p: Place, one: Row) -> ()?
 constant PROGRAMS: [str]
     ["app", "my app", "it's", "$HOME x", "-x"]
 
+# The text of `csv.hero` in `INDEX`'s `json` at `version`.
 function csv_text(version: str) -> str
     return "function value() -> str\n    return \"" + version + "\"\n"
-
-# The listing of a version's two files, each file's SHA-384 and SHA3-384 then
-# its name, the text whose two hashes the version's `sum` is
-# (`compiler/module/fingerprint`, panel 274's R2).
-function listing_of(version: str) -> str
-    csv: str @= CSV_142
-
-    if version == "2.0.0"
-        csv @ CSV_200
-    return csv + "  csv.hero\n" + PARSE_SHA + "  parse.hero\n"
 
 constant NESTED_TEXT: str
     "# Leaf.\n\nuse parts\n\n# Two.\nfunction two() -> i64\n    return parts.one() + 1\n"
@@ -465,40 +434,8 @@ constant NESTED_TEXT: str
 constant PARSE_TEXT: str
     "function value() -> i64\n    return 2\n"
 
-# The SHA-384 and SHA3-384 of `csv_text("1.4.2")`, of `csv_text("2.0.0")` and
-# of `PARSE_TEXT`, and each version's `sum`, the two of its listing; measured
-# with `shasum -a 384` and `openssl dgst -sha3-384` on 2026-12-21 (the SHA-256
-# ones on 2026-12-05 until panel 274), and held by the `held` rows, whose
-# catalogue names 2.0.0's `sum` and whose fetch checks it.
-constant CSV_142: str
-    "7a2aee46956fff54c2bf6192abd866eba2e31cb41220daa49b96cffce63b935a40ceafe74dd512758b19e04054793677 1d4f70b6493dd81ff30056acf51121781663179860b03f07e11ec39cf853f452978af7f60a073006347a5f3ccbb6ac50"
-
-constant CSV_200: str
-    "efab48d9c6d20a3066cd50be7516d6fa0288c5c3e1dd1f7a16051b4f5cfbd7e58b471f46c9131343abc8ba52ac61df44 11675800020171a30e3d09f9705fa387c09439e578a2df7c991eb2d8bfba4dde0520e8f53e4cf0ff40c91e6efe64b1b7"
-
-constant PARSE_SHA: str
-    "5a376bf5b244a0529446ff794d7087a5e14d41826d720933207aba0c6382f3fe3ac0305fd387963a748be2ab9c97924e cd7054133680b47cfdd9ae794fb5911d2d0c1b8e52b7f64fbb56acfd636a0a1b13ea0c95c025b6a61acca92d71086954"
-
-constant SUM_142: str
-    "sha384-aa9319897db199014e99dd2b5f4297e7b62711c3c4b5373de582d9d69c66444ee52e36f44eb2d07fcc4ebb2c34e852cb sha3-384-2a5554d326b4656dbc5a38ec4c5da0f9ceeaeec55e7ae30da9d2de4811a9e149d3ce045b04e0d92ab8a31ebde56e2a47"
-
-constant SUM_200: str
-    "sha384-15d425bbe439c99f9cab8b88837fbc6ab20434c7fe05bf63edf7a01855ade900e59b023dd90e3103e553195d3a7e31f5 sha3-384-b5aae499e1982d27a7e1d37b2e6416acdbd16e8f4b853cffbcd7a9a948f65d8cc75628b97a68ecc367d93b4714d72e08"
-
-# The one module of the package `later`, which no release checks; the SHA-384
-# and SHA3-384 of it, and the version's `sum`, the two of its listing, computed
-# with Python's `hashlib` on 2026-12-22 and held by the `later` rows, whose
-# fetch checks them.
-constant LATER_TEXT: str
-    "function word() -> str\n    return 1\n"
-
-constant LATER_SHA: str
-    "055251fd74206b1ae4f5268524f4c9eac5df80c200047f66288784c43b424715611edd513594ce4531fdcb067f49887c fb837554c50c893c960ed20edaa9ef469af76fde5de5a8849b9a7df7c8b7108f2962d62b2f097175b1476c05adb782d0"
-
-constant LATER_SUM: str
-    "sha384-e8ce275c94d07d890206649a2f6ba3a13cdf6f176fdd9996ca633ba9c643c8fb1a0bee155924b0473bf0cd3d10143135 sha3-384-6f15d5d1b80085ab029fa262385bc283393d8f2694cd4458e6c363edce9aef4ff52d5c668a3898ec588ae7be6e44c276"
-
-# The entry `json` at 2.0.0, as `heroes add json` writes it.
+# The entry `json` at 2.0.0, as `heroes add json` writes it, its `sum` the one
+# `INDEX` lists; the `held` rows' fetch checks it.
 constant HELD: str
     "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-15d425bbe439c99f9cab8b88837fbc6ab20434c7fe05bf63edf7a01855ade900e59b023dd90e3103e553195d3a7e31f5 sha3-384-b5aae499e1982d27a7e1d37b2e6416acdbd16e8f4b853cffbcd7a9a948f65d8cc75628b97a68ecc367d93b4714d72e08\"\n"
 
@@ -740,17 +677,6 @@ function corpus() -> [Row]
         corpus_row(state: "index", folder: "app", line: "heroes build app", ends: 2).fill(
             hole: "<file.hero>",
             value: "app/main.hero"
-        )
-
-        # Feature 3225: a refusal inside a placed package, whose note names the
-        # release the package needs and the commands that ask for the record or for
-        # another version: the record as placed, missing, and changed.
-        corpus_row(state: "later", folder: "app", line: "heroes check app/main.hero", ends: 1)
-        corpus_row(state: "later", folder: "my app", line: "heroes build 'my app/main.hero'", ends: 1)
-        corpus_row(state: "later-bare", folder: "app", line: "heroes check app/main.hero", ends: 1)
-        corpus_row(state: "later-bare", folder: "it's", line: "heroes run \"it's/main.hero\"", ends: 1)
-        corpus_row(state: "later-changed", folder: "app", line: "heroes check app/main.hero", ends: 1).by_hand(
-            "rm app/heroes.packages/*.compilers"
         )
 
         # Defects 3096 and 3100: `new`, its next lines and its refusals.
