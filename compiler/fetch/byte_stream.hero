@@ -140,6 +140,34 @@ function poured(source: Stream, @k: Sink, cap: i64, shown: str) -> ()?
             )
         wrote(@k, data: buffer, from: 0, to: n)?
 
+# Every byte of the file at `path`, which a fetch wrote under its cap (the
+# files of an index's log, `fetch/log_tiles.hero`); a file that cannot be
+# opened or read fails `absent`.
+#
+# - `path`: the file read.
+function bytes_of(path: str) -> [u8]?
+    source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if source == nullptr
+        return fail(code: "absent", msg: "`" + path + "` could not be read: " + said())
+    out: [u8] @= []
+
+    while true
+        buffer: [u8] @= []
+        n = hero_stream_read(source, buffer: @buffer, count: CHUNK.to_u64().must())
+
+        if n <= 0
+            _ = hero_stream_close(source)
+
+            if n < 0
+                return fail(code: "absent", msg: "`" + path + "` could not be read: " + said())
+            return ok(out)
+
+        for b in buffer.slice(from: 0, to: n)
+            out @ out.push(b)
+
+    return ok(out)
+
 # Up to `CHUNK` bytes read off `s` into `into`, which then holds exactly
 # them: how many, 0 at its end, -1 where the read failed, `timed_out` then
 # saying whether a deadline ended it.
@@ -217,19 +245,4 @@ test "copied: a file of any bytes is copied byte for byte, refused past its cap,
 
 # Every byte of the file at `path`, for the tests.
 function opened_for_reading(path: str) -> [u8]
-    source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
-
-    if source == nullptr
-        return []
-    out: [u8] @= []
-
-    while true
-        buffer: [u8] @= []
-        n = hero_stream_read(source, buffer: @buffer, count: CHUNK.to_u64().must())
-
-        if n <= 0
-            _ = hero_stream_close(source)
-            return out
-
-        for b in buffer.slice(from: 0, to: n)
-            out @ out.push(b)
+    return bytes_of(path).default([])

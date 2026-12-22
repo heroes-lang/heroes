@@ -1,0 +1,1 @@
+add json --index file://../../../../../tests/golden/fetch/add-from-an-index-with-no-signed-log.case/idx -C <work>/app

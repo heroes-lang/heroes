@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-a-version-the-signed-log-does-not-hold.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[unlogged]: the index `file://../../../../../tests/golden/fetch/add-a-version-the-signed-log-does-not-hold.case/idx`'s log, at its head of 1 record, does not hold the record `version json 1.4.2 sha384-8bfe61f846c1907b5a855289ce0b0369bcfda0cbcdfe4ec0b2ff09cc205a769ba8b8788a5dd856452da6e512dfb5960c sha3-384-b73e13220c1d8fee65288fdbaf8a6581dd8c39e7fe154dc17f5af3aedd92c908b35a6eeb223681440e41ea343979aec6`: the index serves a version it never published in its log, so nothing was placed
+heroes.toml:
+(none)
+heroes.packages:
+(none)

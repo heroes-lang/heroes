@@ -15,15 +15,10 @@
 
 use cli/argv
 use cli/io
-use fetch/index_keys
-use fetch/kept_head
 use module/catalogue
 use module/path_entries
 use module/reached
 use source
-use verify/head
-use verify/lms
-use verify/mldsa
 
 # What each package read from a `path` entry is told, once a package, in the
 # order discovery reached them.
@@ -92,18 +87,3 @@ test "a package read from a `path` entry is told, once, and one read from its pl
     aliases: [reached.Alias] = []
     s.reached @ reached.Reached(packages: [folder, tree, missing], aliases: aliases, listings: [])
     assert notes(s) == ["the package `json` is read from the folder `vendor/json/`, a `path` entry of the catalogue: unverified, no fingerprint holds it"]
-
-# The verifiers of the package index (panel 274's R5 to R7, `verify/`) make
-# a fetched package's code verified where this module tells a folder's is
-# not. Until `heroes add` and `heroes fetch` call them they are reached from
-# here, by this test alone, so that `heroes test compiler/main.hero` runs
-# their own tests; `main.hero` stands at §11's 300 lines. The `use` and this
-# test leave once a verb reaches `verify/`; so do the keyring's (R9,
-# `fetch/index_keys.hero`) and the kept head's (R8, `fetch/kept_head.hero`),
-# which nothing but their tests reads until then.
-test "the index's verifiers are part of the compiler, and refuse what is no signature (panel 274's R7)"
-    assert head.verify(written: "", origin: "", held: []).is_err()
-    assert index_keys.shipped().must().origin == index_keys.TEST_ORIGIN
-    assert kept_head.path_of("app/") == "app/heroes.packages/_log-head"
-    assert !lms.verify(key: [], message: [], signature: [])
-    assert !mldsa.verify(key: [], message: [], signature: [], context: [])

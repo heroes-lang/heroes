@@ -29,6 +29,7 @@ use cli/process
 use cli/strings
 use fetch/catalogue_edit
 use fetch/closure
+use fetch/index_log
 use fetch/leftover
 use fetch/package_operand
 use fetch/placing
@@ -143,6 +144,12 @@ function placed_and_listed(tools: transport.Tools, program: str, c: catalogue.Ca
             listed: wanted
         )
     written: ()? @= verb_place.unit_of(tree)
+
+    # The head of the index's log the run trusted, kept once the part is
+    # placed and before its line is written, and taken back with the part
+    # where the run is refused (panel 274's R8, `index_log.kept`).
+    if !written.is_err()
+        written @ index_log.kept(@ledger, program: program)
 
     if !written.is_err()
         written @ with_line(program: program, name: e.name, packages: wanted)

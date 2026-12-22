@@ -12,12 +12,14 @@ use cli/process
 use cli/strings
 use fetch/address
 use fetch/address_form
+use fetch/index_keys
 use fetch/index_source
 use fetch/made_repo
 use fetch/staging
 use fetch/transport
 use fetch/verb_place
 use module/catalogue
+use module/reading
 
 # The index line the catalogue will hold: its own, or the one `--index`
 # gives where it has none; refused where the two name two indexes, each read
@@ -108,3 +110,26 @@ test "a file index outside the program's repository is refused as add refuses it
     )
     assert !process.path_exists(SCRATCH + "/app/heroes.packages")
     assert !process.remove_tree(SCRATCH).is_err()
+
+# The keys this compiler holds against the release it is built as: the
+# build of a commit that moves `VERSION` while the test keys stand fails
+# here, and the release's own CI runs this on every leg (panel 274's R9).
+test "a release ships the index's keys, and they name the log of the Heroes index (panel 274's R9)"
+    assert index_keys.origin_of(index_source.HEROES_INDEX) == "index.heroes-lang.org/_log"
+    version: str @= ""
+    lines = index_source.lines_of(reading.text_of("compiler/main.hero").must())
+
+    for at in range(from: 0, to: lines.len() - 1)
+        if lines[at] == "constant VERSION: str"
+            version @ lines[at + 1].slice(from: 5, to: lines[at + 1].len() - 1)
+
+    assert version.len() > 0
+    refused = index_keys.refused_release(
+        index_keys.shipped().must(),
+        release: version,
+        origin: index_keys.origin_of(index_source.HEROES_INDEX)
+    )
+
+    if refused.len() > 0
+        print(refused)
+    assert refused == ""

@@ -23,11 +23,15 @@
 # listing as it lands, so a file the index changed is named; and the staged
 # tree's fingerprint, read from the disk, against the entry's sum
 # (`fetch/staging.hero`), so what the disk holds is what the sum names.
+# **And logged**: the version's record, its name, version and sum, a leaf
+# of the index's signed log at the size of a head the keys held verify
+# (panel 274's R5, `fetch/index_log.hero`), or nothing is placed.
 
 use cli/process
 use cli/strings
 use fetch/address
 use fetch/index_files
+use fetch/index_log
 use fetch/listing_read
 use fetch/made_index
 use fetch/made_repo
@@ -185,6 +189,14 @@ function fetched(@ledger: staging.Ledger, e: catalogue.Entry, program: str, root
     if done.is_err()
         staging.dropped(@s)
         return fail(code: code_of(done), msg: why(done))
+
+    # Placed only where the index's signed log holds the version's record,
+    # at the size of a head the keys held verify (panel 274's R5).
+    logged = index_log.included(run: ledger.folder, program: program, index: at, route: how, e: e)
+
+    if logged.is_err()
+        staging.dropped(@s)
+        return fail(code: code_of(logged), msg: why(logged))
     return staging.placed(
         @ledger,
         @s,

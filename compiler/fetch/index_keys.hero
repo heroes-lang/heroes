@@ -23,10 +23,10 @@
 # the goldens' and the tests' (`tests/golden/surface-fixtures/vectors274/
 # kept-heads.txt` says how they were made). **A release ships the index's
 # keys, never these** (`refused_release`): the build of a commit that moves
-# `VERSION` while the test keys stand fails the compiler's own test below.
+# `VERSION` while the test keys stand fails the compiler's own test in
+# `fetch/index_given.hero`, which reads `VERSION` and `HEROES_INDEX` both.
 
 use cli/strings
-use module/reading
 use verify/base64
 use verify/head
 use verify/note
@@ -180,14 +180,38 @@ function kept(written: str, ring: Keyring) -> head.Head?
     return head.verify(written: written, origin: ring.origin, held: held)
 
 # Why `ring` may not ship in the release `release`, "" where it may: the
-# test keys stand beside the `VERSION` they were compiled with alone.
+# test keys stand beside the `VERSION` they were compiled with alone, and
+# any other keys are named by `origin`, the log of the index a catalogue
+# with no `index` line reads (`origin_of`), whose heads they verify.
 #
 # - `ring`: the keys a build holds.
 # - `release`: the `VERSION` it is built with.
-function refused_release(ring: Keyring, release: str) -> str
-    if ring.origin != TEST_ORIGIN || release == TEST_KEYS_BESIDE
-        return ""
-    return "heroes " + release + " would ship the test keys, `" + TEST_ORIGIN + "`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
+# - `origin`: the Heroes index's log, `origin_of` its address.
+function refused_release(ring: Keyring, release: str, origin: str) -> str
+    if ring.origin == TEST_ORIGIN && release != TEST_KEYS_BESIDE
+        return "heroes " + release + " would ship the test keys, `" + TEST_ORIGIN + "`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
+
+    if ring.origin != TEST_ORIGIN && ring.origin != origin
+        return "the keys compiled into `compiler/fetch/index_keys.hero` are named `" + ring.origin + "`, where the log of the index a catalogue with no `index` line reads is `" + origin + "`: no head of it would verify by them"
+    return ""
+
+# The origin of the log the index at `index` publishes, C2SP's: the address
+# of its `_log` folder with the scheme taken away, so
+# `https://index.heroes-lang.org` gives `index.heroes-lang.org/_log`, the
+# origin lane dt-index's signer writes. Provisional beside decision 3342:
+# panel 274 named no origin.
+function origin_of(index: str) -> str
+    rest: str @= index
+
+    for at in range(from: 0, to: index.len() - 2)
+        if index[at] == ':' && index[at + 1] == '/' && index[at + 2] == '/'
+            rest @ index.slice(from: at + 3, to: index.len())
+            break
+
+    while rest.len() > 0 && rest[rest.len() - 1] == '/'
+        rest @ rest.slice(from: 0, to: rest.len() - 1)
+
+    return rest + "/_log"
 
 function place_of(text: str, from: i64) -> i64
     for at in range(from: from, to: text.len())
@@ -322,25 +346,17 @@ test "a fresh head needs both current keys, and a retired key vouches for a kept
     # bridge is refused, and the user is told to update.
     assert code_of(fresh(note_of("after-40"), ring: ring_old())) == "missing_signature"
 
-test "a release ships the index's keys, never the test keys (panel 274's R9)"
-    assert refused_release(ring_old(), release: TEST_KEYS_BESIDE) == ""
-    assert refused_release(ring_old(), release: "0.8.0") == "heroes 0.8.0 would ship the test keys, `heroes-index-test-keys.invalid/_log`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
+test "a release ships the index's keys, never the test keys, and its keys name the Heroes index's log (panel 274's R9)"
+    origin = "index.heroes-lang.org/_log"
+    assert refused_release(ring_old(), release: TEST_KEYS_BESIDE, origin: origin) == ""
+    assert refused_release(ring_old(), release: "0.8.0", origin: origin) == "heroes 0.8.0 would ship the test keys, `heroes-index-test-keys.invalid/_log`, which sign no head of the index's log: a release holds the index's own keys (panel 274's R9), compiled into `compiler/fetch/index_keys.hero` as the index's signer prints them, before `VERSION` moves"
     none: [Retired] = []
-    other = Keyring(origin: "index.heroes-lang.org/_log", current: ring_old().current, retired: none)
-    assert refused_release(other, release: "0.8.0") == ""
+    other = Keyring(origin: origin, current: ring_old().current, retired: none)
+    assert refused_release(other, release: "0.8.0", origin: origin) == ""
+    elsewhere = Keyring(origin: "example.org/_log", current: ring_old().current, retired: none)
+    assert refused_release(elsewhere, release: "0.8.0", origin: origin) == "the keys compiled into `compiler/fetch/index_keys.hero` are named `example.org/_log`, where the log of the index a catalogue with no `index` line reads is `index.heroes-lang.org/_log`: no head of it would verify by them"
 
-    # The build of a commit that moves `VERSION` while the test keys stand
-    # fails here: the release's own CI runs this on every leg.
-    version: str @= ""
-    lines = vectors.split(reading.text_of("compiler/main.hero").must(), at: '\n')
-
-    for at in range(from: 0, to: lines.len() - 1)
-        if lines[at] == "constant VERSION: str"
-            version @ lines[at + 1].slice(from: 5, to: lines[at + 1].len() - 1)
-
-    assert version.len() > 0
-    said = refused_release(shipped().must(), release: version)
-
-    if said.len() > 0
-        print(said)
-    assert said == ""
+test "an index's log is named by its address with the scheme taken away (panel 274's R6, the origin a provisional choice)"
+    assert origin_of("https://index.heroes-lang.org") == "index.heroes-lang.org/_log"
+    assert origin_of("https://h.example/idx/") == "h.example/idx/_log"
+    assert origin_of("file:///r/idx") == "/r/idx/_log"

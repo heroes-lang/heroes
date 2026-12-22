@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-from-an-index-with-no-signed-log.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[no_log]: the index `file://../../../../../tests/golden/fetch/add-from-an-index-with-no-signed-log.case/idx` serves no head of its log, `_log/checkpoint`: a version is placed only where the index's log, signed by the keys this `heroes` holds, records it, so nothing was placed
+heroes.toml:
+(none)
+heroes.packages:
+(none)

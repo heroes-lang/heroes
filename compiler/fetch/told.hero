@@ -37,7 +37,10 @@ use module/catalogue
 # and of the head of the index's log (panel 274's R8, `kept_head.hero`), a
 # kept head that does not verify, which the program's own folder holds, and
 # an index whose fresh head is a second view of its log or does not extend
-# the head kept, the index's file being the input as for `index_refused`.
+# the head kept, the index's file being the input as for `index_refused`;
+# and of the log itself (R5, `index_log.hero`), an index that serves no
+# head, a head the keys held do not verify, and a version whose record the
+# head's tree does not hold.
 constant INPUT_CODES: [str]
     [
         "source_refused"
@@ -59,6 +62,9 @@ constant INPUT_CODES: [str]
         "kept_unverified"
         "split_view"
         "inconsistent_head"
+        "no_log"
+        "head_refused"
+        "unlogged"
     ]
 
 # The codes that blame the tool or the machine, exit 2: a program this command
