@@ -214,12 +214,11 @@ the next head. **From that head on, no `heroes` released before that one can add
 release carried this key as a spare. It exits 1, and says:
 
 ```
-error[head_refused]: the index `https://index.heroes-lang.org`'s head of its log does not verify by the keys this `heroes` holds (the head carries no ML-DSA-87 signature by a key this client holds, and both are required): nothing was placed
+error[head_refused]: the index `https://index.heroes-lang.org`'s head of its log does not verify by the keys this `heroes` holds (the head carries no ML-DSA-87 signature by a key this client holds, and both are required): nothing was placed; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network
 ```
 
-What it placed before still builds, with no network. The way on is to update `heroes`, which that message
-does not say: say it in the release's notes. So do this at a release where you are ready to leave the
-older ones behind, and not the day after a loss.
+That message says the way on. So do this at a release where you are ready to leave the older ones behind,
+and not the day after a loss.
 
 ## 7. A key is lost: its spare signs
 

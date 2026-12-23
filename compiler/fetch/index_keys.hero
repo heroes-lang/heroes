@@ -74,6 +74,26 @@ function shipped() -> keyring.Keyring?
 function fresh(written: str, ring: keyring.Keyring) -> head.Head?
     return head.verify(written: written, origin: ring.origin, held: signing(ring))
 
+# Whether a newer release may read the head `written`, which `fresh` refused:
+# no key `ring` holds signs it in one family or in both, a retired one
+# counted, so the keys that do may be made after this release, and updating
+# `heroes` is the way on (R9). No other refusal has it: a head a retired key
+# completes is older than this release's keys, one whose line by a key held
+# fails was changed, and one that does not read, or names another log, no
+# release reads.
+#
+# - `written`: the head as the index served it.
+# - `ring`: the keys held.
+function newer_may_hold(written: str, ring: keyring.Keyring) -> bool
+    held: [head.Key] @= signing(ring)
+
+    for one in ring.retired
+        held @ held.push(one.key)
+
+    return match head.verify(written: written, origin: ring.origin, held: held)
+        .ok _  => false
+        .err e => e.code == "missing_signature"
+
 # The keys of `ring` a head served may be signed by: each family's current
 # key and its spare.
 function signing(ring: keyring.Keyring) -> [head.Key]
@@ -287,6 +307,30 @@ test "a fresh head needs both current keys, and a retired key vouches for a kept
     # An old release does not hold the new key: the honest head after the
     # bridge is refused, and the user is told to update.
     assert code_of(fresh(note_of("after-40"), ring: ring_old())) == "missing_signature"
+
+test "a newer release may hold the keys of a head no key held signs in a family, and never of one a retired key completes, one changed, unread or another log's (feature 3237, panel 274's R9)"
+    both = ring_named(["until 20 lms-a", "until 20 ml-dsa", "current lms-b", "current ml-dsa-b"])
+
+    for label in ["both-after-40", "after-40", "ml-after-40", "only-lms-9", "only-ml-dsa-9"]
+        assert newer_may_hold(note_of(label), ring: ring_old())
+
+    # A retired key completes no family but its own: ML-DSA-87's is unknown
+    # here, LMS's retired in the one head and current in the other.
+    assert newer_may_hold(note_of("ml-after-40"), ring: ring_new())
+    assert newer_may_hold(note_of("both-after-40"), ring: ring_new())
+
+    # A head from before the rotation, which a cache in front of the index
+    # may serve: the retired key signs it, below its until and past it.
+    for label in ["head-9", "head-20", "head-40"]
+        assert code_of(fresh(note_of(label), ring: ring_new())) == "missing_signature"
+        assert !newer_may_hold(note_of(label), ring: ring_new())
+        assert !newer_may_hold(note_of(label), ring: both)
+
+    for label in ["head-20", "tampered-size-9", "other-origin-9"]
+        assert !newer_may_hold(note_of(label), ring: ring_old())
+
+    assert !newer_may_hold("", ring: ring_old())
+    assert !newer_may_hold(TEST_ORIGIN + "\n9\n", ring: ring_old())
 
 test "ML-DSA-87's key rotates as LMS's does: the bridge for both releases, then the new key alone, the retired one for a kept head no larger than its until (panel 274's R9 and R13)"
     ring = ring_named(["current lms-a", "until 20 ml-dsa", "current ml-dsa-b"])
