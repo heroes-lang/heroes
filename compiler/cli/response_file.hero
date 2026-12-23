@@ -233,7 +233,7 @@ test "the line names the file and the one rule it is read by (defect 583)"
 test "no path is written opening with `@`, which clang reads as a file of words, but the runtime's own file of them (defect 3399)"
     own = "@build/runtime-frozen-0123/clang-4567.rsp"
     line = ["clang", "-I", "rt", own, "-I", "@x", "-L", "@x", "@c.o"]
-    assert text_of(line) == "\"-I\"\n\"rt\"\n\"" + own + "\"\n\"-I\"\n\"././@x\"\n\"-L@x\"\n\"././@c.o\"\n\"-ffile-prefix-map=././@=@\"\n"
+    assert text_of(line) == "\"-I\"\n\"rt\"\n\"" + own + "\"\n\"-I\"\n\"././@x\"\n\"-L@x\"\n\"././@c.o\"\n\"-ffile-prefix-map=././@=@\"\n\"-fno-file-reproducible\"\n"
     dir = "build/selftest-response-at"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()

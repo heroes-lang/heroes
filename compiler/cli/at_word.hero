@@ -48,6 +48,17 @@ constant BEFORE: str
 constant MAPPED: str
     "-ffile-prefix-map=././@=@"
 
+# The word beside it that leaves each `/` of `__FILE__` as the line wrote it:
+# clang takes a mapping for a build that is to come out alike on any machine,
+# `-ffile-reproducible`, and for a Windows target writes every `/` as `\`
+# then, in each file of that compile and not in the mapped ones alone, so
+# `s/y/where.h` read `s\y\where.h` (the Windows box, clang 20.1.8 and 23.1.1,
+# 2026-12-23). For macOS and Linux `__FILE__` is the same with it and without
+# (Apple clang 21, clang 19.1.7 and 22.1.8), so every target is given it; the
+# oldest clang a build takes, 18, holds it in its table of words.
+constant AS_WRITTEN: str
+    "-fno-file-reproducible"
+
 # `word`, a path, as a program that reads `@<file>` as words takes it for a
 # path.
 function path(word: str) -> str
@@ -81,7 +92,7 @@ function line(words: [str], own: str) -> [str]
         searched @ word == "-I" && !searched
 
     if mapped
-        out @ out.push(MAPPED)
+        out @ out.push(MAPPED).push(AS_WRITTEN)
     return out
 
 # `text`, what such a program wrote, each path it was given by `path` written
@@ -120,7 +131,7 @@ function named(b: u8) -> bool
 
 test "no path of a line is handed over opening with `@`, and every other word is itself (defect 3399)"
     assert line(["clang", "-L", "@x", "-L", "lib", "-L", "@", "a.o", "-la"], own: "") == ["clang", "-L@x", "-L", "lib", "-L@", "a.o", "-la"]
-    assert line(["clang", "-I", "rt", "-I", "@x", "-I", "@a b/y", "-I", "s/@y"], own: "") == ["clang", "-I", "rt", "-I", "././@x", "-I", "././@a b/y", "-I", "s/@y", MAPPED]
+    assert line(["clang", "-I", "rt", "-I", "@x", "-I", "@a b/y", "-I", "s/@y"], own: "") == ["clang", "-I", "rt", "-I", "././@x", "-I", "././@a b/y", "-I", "s/@y", MAPPED, AS_WRITTEN]
     assert line(["clang", "@odd.o", "-o", "@o/t"], own: "") == ["clang", "././@odd.o", "-o", "././@o/t"]
     plain = ["clang", "-I", "./@x", "-L", "/w/@x", "-L./@x", "-Wl,-rpath,x@y", ""]
     assert line(plain, own: "") == plain
