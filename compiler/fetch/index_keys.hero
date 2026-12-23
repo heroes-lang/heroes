@@ -85,14 +85,32 @@ function fresh(written: str, ring: keyring.Keyring) -> head.Head?
 # - `written`: the head as the index served it.
 # - `ring`: the keys held.
 function newer_may_hold(written: str, ring: keyring.Keyring) -> bool
+    return match head.verify(written: written, origin: ring.origin, held: every(ring))
+        .ok _  => false
+        .err e => e.code == "missing_signature"
+
+# Why `fresh` refused the head `written`, as a program is told: `said`, the
+# verification's own words, but where a key `ring` retired completes the head,
+# since *no key this client holds* is false of it. A copy from before a
+# rotation is signed so, and a cache in front of the index may serve one.
+#
+# - `said`: what `fresh` refused it for.
+# - `written`: the head as the index served it.
+# - `ring`: the keys held.
+function why_refused(said: str, written: str, ring: keyring.Keyring) -> str
+    return match head.verify(written: written, origin: ring.origin, held: every(ring))
+        .ok _ => "the head is signed by a key this `heroes` holds as retired, as a copy from before the index changed its keys is, and a head served now is signed by its current ones; a cache in front of the index may serve such a copy, so ask again later"
+        .err _ => said
+
+# Every key of `ring`, those it retired after those a head served may be
+# signed by.
+function every(ring: keyring.Keyring) -> [head.Key]
     held: [head.Key] @= signing(ring)
 
     for one in ring.retired
         held @ held.push(one.key)
 
-    return match head.verify(written: written, origin: ring.origin, held: held)
-        .ok _  => false
-        .err e => e.code == "missing_signature"
+    return held
 
 # The keys of `ring` a head served may be signed by: each family's current
 # key and its spare.
@@ -325,6 +343,12 @@ test "a newer release may hold the keys of a head no key held signs in a family,
         assert code_of(fresh(note_of(label), ring: ring_new())) == "missing_signature"
         assert !newer_may_hold(note_of(label), ring: ring_new())
         assert !newer_may_hold(note_of(label), ring: both)
+        assert why_refused(said: "said", written: note_of(label), ring: ring_new()) != "said"
+        assert why_refused(said: "said", written: note_of(label), ring: both) != "said"
+
+    # Every other refusal keeps the verification's own words.
+    for label in ["ml-after-40", "both-after-40", "tampered-size-9", "other-origin-9"]
+        assert why_refused(said: "said", written: note_of(label), ring: ring_new()) == "said"
 
     for label in ["head-20", "tampered-size-9", "other-origin-9"]
         assert !newer_may_hold(note_of(label), ring: ring_old())

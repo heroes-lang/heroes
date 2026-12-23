@@ -208,7 +208,7 @@ function headed(run: str, program: str, index: address.Address, route: reach.Rea
     if fresh.is_err()
         return fail(
             code: "head_refused",
-            msg: "the index `" + index.written + "`'s head of its log does not verify by the keys this `heroes` holds (" + why_head(fresh) + "): nothing was placed" + way_on(written.must(), ring: ring)
+            msg: "the index `" + index.written + "`'s head of its log does not verify by the keys this `heroes` holds (" + index_keys.why_refused(said: why_head(fresh), written: written.must(), ring: ring) + "): nothing was placed" + way_on(written.must(), ring: ring)
         )
     log.size @ fresh.must().size
     write_file(path: folder + "/root", text: hex(fresh.must().root))?
