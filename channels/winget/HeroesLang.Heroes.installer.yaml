@@ -7,8 +7,8 @@
 # between the command and its runtime. Without it winget runs a portable program
 # through a symbolic link in a folder of its own (read in winget's
 # `PortableInstaller.cpp`), and a `heroes.exe` started through one looked for its
-# runtime beside the link and found none (measured on Windows, 2026-12-22),
-# until defect 3389's repair.
+# runtime beside the link and found none (measured on Windows, 2026-12-22,
+# defect 3389).
 PackageIdentifier: HeroesLang.Heroes
 PackageVersion: "@HEROES_VERSION@"
 InstallerType: zip

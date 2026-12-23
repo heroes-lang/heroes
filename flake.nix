@@ -43,9 +43,11 @@
 
         nativeBuildInputs = [ pkgs.makeWrapper ];
 
+        # `-Os`, the image's level and for its reason: what clang holds in memory
+        # over the seed (`channels/docker/Dockerfile`).
         buildPhase = ''
           runHook preBuild
-          clang -O2 -I runtime seed/heroes.c runtime/runtime.c -o heroes
+          clang -Os -I runtime seed/heroes.c runtime/runtime.c -o heroes
           runHook postBuild
         '';
 

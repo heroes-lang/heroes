@@ -82,6 +82,16 @@ nix run path:. -- run hello.hero
 claude --plugin-dir channels/claude-code/heroes
 ```
 
+**What a build needs is memory**, for the one clang line over the seed, and one
+given less ends in `Killed`, after minutes or after hours (measured on Linux
+arm64, 2026-12-23, each held to a limit and no swap):
+
+| Channel | What built | What did not |
+|---|---|---|
+| Homebrew, its clang 23 at `-Os` | 2 GB | |
+| Docker, Debian's clang 19 at `-Os` | 3 GB | 2 GB; at `-O2`, 3 GB |
+| Nix, its clang 21 at `-Os` | 3 GB, the derivation evaluated first and then built alone, `nix-store --realise` | `nix run` in one go stood at 3 GB and was stopped: Nix's evaluator keeps its memory beside clang's. 4 GB is unrun |
+
 A formula is tried from a tap with no remote, `brew tap-new --no-git`, its
 `url` a `file://` archive: Homebrew installs a formula from a tap alone, and
 `brew install` by the full name, `<user>/<tap>/heroes`, trusts that formula by

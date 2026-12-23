@@ -32,13 +32,17 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates clang git libc6-dev libssl3t64 \
  && rm -rf /var/lib/apt/lists/*
 
-# `-O2`, the level `heroes build` compiles at. clang held 3.2 GB for it over
-# the seed of 2026-12-22, on macOS, so a Docker given less memory may stop here.
+# `-Os`, the level Homebrew gives its own builds, since memory is what a
+# Docker may be short of: over the seed of 2026-12-23, this image's clang 19
+# built at `-Os` in 3 GB, where `-O2` was killed, and at 2 GB both were. The
+# compiler it makes ran 2 instructions in 100 more than `-O2`'s (measured on
+# macOS, over `heroes check`). So **give Docker 3 GB or more**: with less, this
+# line ends in `Killed`, after minutes or after hours.
 FROM toolchain AS build
 WORKDIR /src
 COPY seed/heroes.c seed/
 COPY runtime runtime
-RUN clang -O2 -I runtime seed/heroes.c runtime/runtime.c -o heroes
+RUN clang -Os -I runtime seed/heroes.c runtime/runtime.c -o heroes
 
 FROM toolchain
 COPY --from=build /src/heroes /usr/local/bin/heroes
