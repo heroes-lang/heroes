@@ -3,11 +3,12 @@
 # job `windows-binary` of `.github/workflows/ci.yml`: `bin\heroes.exe` and
 # `share\heroes\runtime`, where the compiler looks beside its prefix.
 #
-# `ArchiveBinariesDependOnPath` puts `bin` itself on the PATH. Without it
-# winget runs a portable program through a link in a folder of its own, and
-# Windows tells a program started through a link the link's path, so the
-# compiler would look for its runtime beside the link (unrun: read in winget's
-# `PortableInstaller.cpp` and in `runtime/parts/fs.c`).
+# `ArchiveBinariesDependOnPath` puts `bin` itself on the PATH, so nothing stands
+# between the command and its runtime. Without it winget runs a portable program
+# through a symbolic link in a folder of its own (read in winget's
+# `PortableInstaller.cpp`), and a `heroes.exe` started through one looked for its
+# runtime beside the link and found none (measured on Windows, 2026-12-22),
+# until defect 3389's repair.
 PackageIdentifier: HeroesLang.Heroes
 PackageVersion: "@HEROES_VERSION@"
 InstallerType: zip

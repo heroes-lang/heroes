@@ -86,3 +86,8 @@ A formula is tried from a tap with no remote, `brew tap-new --no-git`, its
 `url` a `file://` archive: Homebrew installs a formula from a tap alone, and
 `brew install` by the full name, `<user>/<tap>/heroes`, trusts that formula by
 itself, where Homebrew 7 loads nothing else from a tap nobody has trusted.
+**`brew test` writes into the Homebrew it runs in**: eleven gems of its own
+under `Library/Homebrew/vendor/bundle`, and entries in `~/.bundle/cache` (seen
+2026-12-23), and uninstalling the formula takes none of them back. So a formula
+is tested in Homebrew's own image, `ghcr.io/homebrew/brew`, never in a Homebrew
+somebody works with. No step of the job `channels` runs it.
