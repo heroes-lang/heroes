@@ -1,0 +1,96 @@
+# fixedbugs, defect 3405, 2026-12-23: a script's start hands the system one
+# line more than its caller did, the interpreter its `#!` line names and its
+# own path, which every POSIX kernel counts too, so a line within the limit
+# by the measure its caller can take is refused, E2BIG. The refusal says so:
+# the measure within the limit, and what took it past. The program writes a
+# script that ends at once, reads the measure a line past the limit is told,
+# and starts the script with a line that comes to the limit to the byte,
+# through the runtime's launch: refused, the measure told the limit itself;
+# and with a line a page shorter, which starts. POSIX's alone: Windows starts
+# no script by its first line.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_run_why() -> i64
+    function hero_run_line_limit() -> i64
+    function hero_run_line_refused(why: i64) -> str
+    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
+    function hero_fs_remove(path: cstr lent) -> i64
+    function hero_os_pid() -> i64
+    constant HERO_OS_OK: i64
+
+function holds(text: str, part: str) -> bool
+    for at in range(from: 0, to: text.len() - part.len() + 1)
+        if text.slice(from: at, to: at + part.len()) == part
+            return true
+
+    return false
+
+# The number that follows `mark` in `text`, -1 where none does.
+function after(text: str, mark: str) -> i64
+    for at in range(from: 0, to: text.len() - mark.len())
+        if text.slice(from: at, to: at + mark.len()) == mark
+            n: i64 @= 0
+            i: i64 @= at + mark.len()
+
+            while i < text.len() && text[i] >= '0' && text[i] <= '9'
+                n @ n * 10 + (text[i] - '0').to_i64().must()
+                i @ i + 1
+
+            return n
+
+    return -1
+
+# The program at `program` started with `words` words of a thousand letters
+# and one of `letters`: "" where it started and ended well, else what the
+# refusal says.
+function refused(program: str, words: i64, letters: i64) -> str
+    hero_run_arg(word: program)
+    thousand = repeat("x", 1000)
+
+    for _ in range(from: 0, to: words)
+        hero_run_arg(word: thousand)
+
+    hero_run_arg(word: repeat("b", letters.to_u64().must()))
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    said = hero_run_line_refused(why: hero_run_why())
+    hero_run_reset()
+
+    if status == HERO_OS_OK && code == 0
+        return ""
+
+    if said == ""
+        return f"status {status}, code {code}, no word on the line"
+    return said
+
+function main()
+    # A word of a thousand letters comes to 1,009 bytes, so one more than the
+    # limit holds is past it whatever the environment.
+    script = f"build/fixedbugs-3405-script-{hero_os_pid()}"
+    write_file(path: script, text: "#!/bin/sh\nexit 0\n").must()
+    _ = hero_fs_set_mode(path: script.cstr(), mode: 493)
+    limit = hero_run_line_limit()
+    words = limit / 1009 + 1
+    first = refused(program: script, words: words, letters: 1)
+    told = after(text: first, mark: " come to ")
+    print("a line past the limit is told so: ", told > limit && !holds(text: first, part: "interpreter"))
+
+    fewer = (told - limit + 1008) / 1009
+    left = limit - (told - fewer * 1009)
+    at_limit = refused(program: script, words: words - fewer, letters: 1 + left)
+    print(
+        "a line that comes to the limit is refused, told as within it: ",
+        after(text: at_limit, mark: " come to ") == limit && holds(text: at_limit, part: ", within it until the system adds words of its own, a script's interpreter among them (system error 7)")
+    )
+    under = refused(program: script, words: words - fewer - 5, letters: 1 + left)
+    print("a line with room for them starts: ", under == "")
+    _ = hero_fs_remove(path: script.cstr())
+
+    if !(told > limit) || after(text: at_limit, mark: " come to ") != limit || under != ""
+        print(first)
+        print(at_limit)
+        print(under)

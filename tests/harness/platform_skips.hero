@@ -71,6 +71,9 @@ constant NO_STACK_CHK_ON_WINDOWS: str
 constant SENT_IS_POSIXS: str
     "a SIGSEGV or SIGBUS a process sends is POSIX's: the MSVC target has no `kill` and no SIGBUS, and the runtime's Windows guard is a vectored handler for the system's exceptions, which a `raise` of the C library's does not reach (Microsoft's documentation of `raise`; unrun on the box), so the case is judged on the POSIX platforms (defect 3187)"
 
+constant POINTERS_ARE_POSIXS: str
+    "a start refused for its length is E2BIG, `execve`'s, whose kernel counts a pointer with each word, holds one word to a limit of its own on Linux and adds a script's interpreter: Windows starts a program with one line of characters (`CreateProcessW`), counts no pointer in it, has no `#!` line, and is told by a sentence of its own, which `fixedbugs-3267-a-line-longer-than-the-system-takes-is-told` reads there, so the case is judged on the POSIX platforms (defect 3405)"
+
 constant SIGBUS_ON_WINDOWS: str
     "SIGBUS is POSIX's and not C11's, whose `signal.h` names SIGABRT, SIGFPE, SIGILL, SIGINT, SIGSEGV and SIGTERM alone (C11 7.14, read), and the Windows target's `signal.h` declares no SIGBUS, so the case's header is refused there at `raise(SIGBUS)`, *use of undeclared identifier 'SIGBUS'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, 2026-12-09), and built nowhere there; a SIGBUS a process sends is judged on the POSIX platforms (defect 3187; defect 3213)"
 
@@ -383,6 +386,16 @@ function windows() -> [Skip]
         Skip(
             name: "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller",
             why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(name: "fixedbugs-3405-many-short-words-are-told-a-measure-past-the-limit", why: POINTERS_ARE_POSIXS)
+        Skip(name: "fixedbugs-3405-one-word-past-32-pages-is-told-as-one-word", why: POINTERS_ARE_POSIXS)
+        Skip(
+            name: "fixedbugs-3405-a-script-refused-within-the-limit-is-told-of-its-interpreter",
+            why: POINTERS_ARE_POSIXS
+        )
+        Skip(
+            name: "fixedbugs-3405-a-start-through-the-process-layer-is-told-the-same-measure",
+            why: POINTERS_ARE_POSIXS
         )
     ]
 
@@ -2113,7 +2126,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 49
+    assert windows().len() == 53
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2215,6 +2228,11 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # library, whose caller is pinned by the name Windows' guard does
     # not say.
     assert shell.exists("tests/golden/run/" + windows()[48].name + ".hero")
+
+    # Defect 3405's four refusals of a line's length, whose measure and whose
+    # one-word limit are POSIX's.
+    for one in windows().slice(from: 49, to: 53)
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.

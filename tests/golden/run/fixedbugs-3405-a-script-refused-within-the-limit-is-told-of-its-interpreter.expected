@@ -1,0 +1,3 @@
+a line past the limit is told so: true
+a line that comes to the limit is refused, told as within it: true
+a line with room for them starts: true

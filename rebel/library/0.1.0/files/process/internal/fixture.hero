@@ -357,20 +357,49 @@ function grouped(n: i64) -> str
 
     return out
 
-# What the floor says of E2BIG after *more than this system takes for a
-# start* (defect 3271): the system's limit in all, `sysconf(_SC_ARG_MAX)`,
-# which the runtime's `hero_run_line_limit` reads too, and on Linux one
-# word's, 32 pages; nothing where the system names no limit.
-function start_most() -> str
+# What the floor says of E2BIG after the arguments and the variables it was
+# given, `words` and `variables` of a start of the program at the path
+# `program` (defects 3271 and 3405): their bytes as the system counts them,
+# each with its zero and a pointer, and on Linux the path once more, on Darwin
+# a pointer that ends each list, past the limit `hero_run_line_limit` answers;
+# or on Linux the one of them past 32 pages; or both. Darwin sets no limit on
+# one word. Each start the tests refuse is past one of the two.
+function start_past(program: str, words: [str], variables: [str]) -> str
+    bytes: i64 @= program.len() + 1
+    longest: i64 @= bytes
+
+    for list in [words, variables]
+        for word in list
+            bytes @ bytes + word.len() + 1
+
+            if word.len() + 1 > longest
+                longest @ word.len() + 1
+
     limit = hero_run_line_limit()
+    pointers = 8 * (1 + words.len() + variables.len())
+    zeros = "counting each with the zero that ends it and a pointer of 8 bytes"
 
-    if limit <= 0
-        return ""
-    said = f", at most {grouped(limit)} bytes in all by `sysconf(_SC_ARG_MAX)`"
+    if !on_linux()
+        return f"come to {grouped(bytes + pointers + 16)} bytes, {zeros}, and a pointer that ends each list: more than the {grouped(limit)} this system takes for a start, `sysconf(_SC_ARG_MAX)`"
+    counted = bytes + pointers + program.len() + 1
+    alone = 32 * os.page_size().must()
 
-    if on_linux()
-        return said + f" and at most {grouped(32 * os.page_size().must())}, 32 pages, in any one of them"
+    if longest > alone && counted <= limit
+        return f"hold one of {grouped(longest)} bytes, the zero that ends it among them: more than the {grouped(alone)}, 32 pages, this system takes in any one of them"
+    said = f"come to {grouped(counted)} bytes, {zeros}, and the program's path: more than the {grouped(limit)} this system takes for a start, {linux_limit_from(limit)}"
+
+    if longest > alone
+        return said + f", and the longest holds {grouped(longest)}, more than the {grouped(alone)}, 32 pages, it takes in any one of them"
     return said
+
+# Where Linux's `limit` on a start comes from, as the floor says it.
+function linux_limit_from(limit: i64) -> str
+    if limit == 6_291_456
+        return "the most Linux takes, whatever the stack's limit"
+
+    if limit == 131_072
+        return "the least Linux takes, whatever the stack's limit"
+    return "a quarter of the stack's limit"
 
 # The system's room for a path, in bytes with its zero, PATH_MAX: 1,024 on
 # Darwin and 4,096 on Linux, the two POSIX systems these tests run on. A

@@ -318,21 +318,6 @@ function unmade(place: str)
         _ = hero_fs_remove(shm("noexec").cstr())
         _ = hero_fs_remove(shm("inner").cstr())
 
-# The program's name, the arguments and the variables of a start, as E2BIG's
-# words count them: bytes each with its zero, and the longest.
-function counted(program: str, arguments: [str], variables: [str]) -> [i64]
-    bytes: i64 @= program.len() + 1
-    longest: i64 @= program.len()
-
-    for list in [arguments, variables]
-        for word in list
-            bytes @ bytes + word.len() + 1
-
-            if word.len() > longest
-                longest @ word.len()
-
-    return [bytes, longest]
-
 # E2BIG made (defect 3091): this Mac refuses 4,000 arguments of 300 bytes,
 # more than its 1,048,576 in all, and the Linux image one of 200,000 bytes,
 # past its room for one; each starts the other's shape.
@@ -349,12 +334,11 @@ function too_long(why: i64) -> bool
     if seen.code == "started"
         words @ [repeat("a", 200000)]
         seen @ attempt(program: "/bin/echo", arguments: words, given: true, variables: variables, dir: "")
-    sizes = counted(program: "/bin/echo", arguments: words, variables: variables)
     return made(
         seen,
         why: why,
         code: codes.LIMIT,
-        words: f"the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (2) are {fixture.grouped(sizes[0])} bytes in all, the longest of them {fixture.grouped(sizes[1])}: more than this system takes for a start{fixture.start_most()} (system error {number_of(why)})"
+        words: f"the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (2) {fixture.start_past(program: "/bin/echo", words: words, variables: variables)} (system error {number_of(why)})"
     )
 
 # The row of `why` walked on POSIX: made where this machine makes it, fed
