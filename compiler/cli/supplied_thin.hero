@@ -31,6 +31,7 @@
 # these, so what names a file back is one.
 
 use cli/archive_members
+use cli/link_flags
 use cli/process
 use cli/strings
 use cli/supplied_members
@@ -95,6 +96,15 @@ function read(archives: [str], names: [str], arch: str, windows: supplied_thin_t
 
     return Thin(objects: objects, archives: taken, windows: windows)
 
+# Those the link of `line` reads for the library names `names`.
+function of_link(line: [str], names: [str], target: str) -> Thin
+    return read(
+        archives: supplied_members.archives_of(line: line, named: names),
+        names: names,
+        arch: supplied_members.arch_of(target),
+        windows: supplied_thin_table.read(line: line, named: names, msvc: link_flags.msvc(target))
+    )
+
 # A member's own name, its folders and an ordinary library file around it
 # left out: `x.o` of `../up/x.o` and of `sub/libin.a(x.o)`.
 function last_name(m: archive_members.Member) -> str
@@ -117,6 +127,23 @@ function last_name(m: archive_members.Member) -> str
 function written(text: str, t: Thin) -> str
     if t.windows.asked
         return supplied_thin_windows.written(text, t: t.windows)
+    named_by: {str: str} @= {}
+
+    for one in t.objects
+        if named_by[one.path].is_err()
+            named_by[one.path] @ one.held
+
+    return rewritten(text, named_by: named_by)
+
+# A refused link's words with each such object that calls a name nothing
+# defines named as an ordinary library file's, `S/liba.a(x.o)`, so the
+# readers of what a library needs (`cli/link_report.hero`) find the library.
+# **Its duplicates are left as they stand**, each object of theirs one that
+# several library files may hold (`holders`): only a line that says an
+# undefined name, and the one that opened its function, are written.
+function calling(text: str, t: Thin) -> str
+    if t.windows.asked
+        return supplied_thin_windows.calling(text, t: t.windows)
 
     if t.objects.len() == 0
         return text
@@ -124,8 +151,31 @@ function written(text: str, t: Thin) -> str
 
     for one in t.objects
         if named_by[one.path].is_err()
-            named_by[one.path] @ one.held
+            named_by[one.path] @ one.file
 
+    lines: [str] @= supplied_names.byte_lines(text: text, needles: [], stops: [])
+    within: i64 @= 0
+
+    for at in range(from: 0, to: lines.len())
+        if strings.holds(text: lines[at], needle: "n function `")
+            within @ at
+        else if strings.holds(text: lines[at], needle: "undefined reference")
+            lines[within] @ rewritten(lines[within], named_by: named_by)
+            lines[at] @ rewritten(lines[at], named_by: named_by)
+
+    return ended(lines, like: text)
+
+# `lines` as one text, with the line end `like` closes with, if it does.
+function ended(lines: [str], like: str) -> str
+    if strings.ends_with(text: like, suffix: "\n")
+        return lines.join("\n") + "\n"
+    return lines.join("\n")
+
+# `text` with each path `named_by` holds, where a linker names a file, written
+# as the name it gives.
+function rewritten(text: str, named_by: {str: str}) -> str
+    if named_by.len() == 0
+        return text
     out: [str] @= []
     start: i64 @= 0
     at: i64 @= 0
@@ -284,6 +334,11 @@ test "an object of a thin library file is read under the library file's name, in
     assert supplier("S/libsame.a(common.o)", t: t, turned: true) == "S/libsame2.a(common.o)"
     assert supplier("/lib/libc.so.6", t: t, turned: true) == "/lib/libc.so.6"
     assert kept_by(["S/liba.a", "S/libw.a"], t: t) == ["S/liba.a", "S/libw.a", "S/sub/x.o"]
+
+    # A name nothing defines, GNU ld 2.44's words and 2.30's capital: its
+    # object is its library's, and a duplicate beside it stands as it was.
+    called = "/usr/bin/ld: S/sub/x.o: in function `f':\nx.c:(.text+0x0): warning: old\nx.c:(.text+0x8): undefined reference to `g'\nS/../up/x.o: In function `h':\nx.c:(.text+0x8): undefined reference to `g'\n/usr/bin/ld: /w/up/x.o:(.data+0x0): undefined reference to `g'\n/usr/bin/ld: S/common.o: in function `pick':\n(.text+0x0): multiple definition of `pick'; S/sub/x.o:(.text+0x0): first defined here\n"
+    assert calling(called, t: t) == "/usr/bin/ld: S/liba.a(x.o): in function `f':\nx.c:(.text+0x0): warning: old\nx.c:(.text+0x8): undefined reference to `g'\nS/libup.a(x.o): In function `h':\nx.c:(.text+0x8): undefined reference to `g'\n/usr/bin/ld: S/libabs.a(x.o):(.data+0x0): undefined reference to `g'\n/usr/bin/ld: S/common.o: in function `pick':\n(.text+0x0): multiple definition of `pick'; S/sub/x.o:(.text+0x0): first defined here\n"
     inner = Thin(objects: t.objects, archives: ["S/sub/libin.a", "S/libn1.a"], windows: supplied_thin_table.none())
     assert supplier("S/libn1.a(sub/libin.a(x.o))", t: inner, turned: false) == "S/sub/libin.a(x.o)"
     assert supplier("S/libn1.a(sub/libin.a(x.o))", t: inner, turned: true) == "S/libn1.a(x.o)"

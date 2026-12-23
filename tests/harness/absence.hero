@@ -2526,9 +2526,10 @@ test "two libraries' one C name is told in one note a definition where lld links
 # through `..`, by an absolute path, inside an ordinary library file a thin
 # one takes in (which lld refuses, so it is left out where it links), one
 # object in both libraries, in folders an object's name is cut from or a
-# linker's line is, and each object named `x.o` in a folder of its own. The
-# last build asks again after an object no link loads is another, the
-# library file's own bytes the same.
+# linker's line is, and each object named `x.o` in a folder of its own; and
+# `libun`, whose object calls a name nothing defines, is told as a library's
+# need either way. The last build asks again after an object no link loads is
+# another, the library file's own bytes the same.
 #
 # On Windows lld-link names such an object by its last name in its map and by
 # its path in a duplicate, with no library file, so each of these programs
@@ -2574,6 +2575,7 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
         ]
         ["ok", "b_only", "int b_only(void) { return 40; }\n"]
         ["bw", "b_only", "__attribute__((weak)) int pick(void) { return 3; }\nint b_only(void) { return 20; }\n"]
+        ["un", "b_only", "int gone3387(void);\nint b_only(void) { return gone3387(); }\n"]
     ]
 
     for kind in ["ord", "thin"]
@@ -2594,7 +2596,7 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
             else
                 assert !shell.mkdir_all(at + "/" + stand).is_err()
 
-            for library in ["a", "w", "b2", "bs", "ok", "bw"]
+            for library in ["a", "w", "b2", "bs", "ok", "bw", "un"]
                 source: str @= library
 
                 # One object in both libraries, as two copies of it are.
@@ -2642,6 +2644,11 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
             if folder == "lib5" && (one[0] == "w" || one[0] == "bw")
                 continue
 
+            # A name nothing defines, called in the library's object: asked in
+            # one folder, the reading of the path being the same in each.
+            if one[0] == "un" && folder != "lib"
+                continue
+
             for order in ["_written", "_flip"]
                 ordinary = built_in(
                     scratch: scratch,
@@ -2668,6 +2675,8 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
 
                 if one[0] == "ok" && folder != "lib5"
                     assert got.code == 0
+                else if one[0] == "un"
+                    assert got.code == 1 && strings.contains(s: got.err, substr: "gone3387") && !strings.contains(s: got.err, substr: "internal error")
                 else
                     assert got.code == 1 && definitions_named(got.err) >= 2
 
