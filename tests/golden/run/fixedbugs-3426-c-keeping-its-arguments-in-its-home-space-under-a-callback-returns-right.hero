@@ -1,0 +1,22 @@
+# DEFECT 3426 (lane dt-win-room, 2026-12-24): on Windows a callback calling a C
+# function that keeps its arguments in its home space, the 32 bytes above its
+# return address the convention gives it, came back to an address that function
+# had written over. A correct program stopped at `-O2`, *a null pointer was
+# read through*, and died with nothing said at `--sanitize -O2`.
+#
+# The runtime kept there the frame it unwinds a door's C call by, on the word
+# that the door's C side never writes it; at `-O2` clang makes that function a
+# jump to the C it calls, and the space is that C's.
+extern "fixedbugs-3426-home.h"
+    function f3426_calls(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3426_sum(a: i64, b: i64, c: i64, d: i64) -> i64
+
+function sums(n: i64) -> i64
+    return f3426_sum(a: n, b: 20, c: 300, d: 4000)
+
+function nested(n: i64) -> i64
+    return f3426_calls(cb: sums, n: n) + f3426_sum(a: n, b: n, c: n, d: n)
+
+function main()
+    print("one ", f3426_calls(cb: sums, n: 1))
+    print("nested ", f3426_calls(cb: nested, n: 2))
