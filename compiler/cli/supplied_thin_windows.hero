@@ -171,7 +171,8 @@ function written(text: str, t: supplied_thin_table.Table) -> str
 # Such a link's words with each thin library file's object that calls a name
 # nothing defines, `>>> referenced by F\sub/x.obj:(f)`, named as an ordinary
 # one's, `a.lib(x.obj)`, held to those that define `f`; as lld-link wrote it
-# where two may be the one.
+# where two may be the one. Of an object built with debugging information
+# the word stands on the next line, under its source's.
 function calling(text: str, t: supplied_thin_table.Table) -> str
     if t.objects.len() == 0 || bytes.locate(text: text, needle: REFERRED, from: 0).is_err()
         return text
@@ -180,7 +181,7 @@ function calling(text: str, t: supplied_thin_table.Table) -> str
     for at in range(from: 0, to: lines.len())
         place = bytes.locate(text: lines[at], needle: ":(", from: 0)
 
-        if !strings.starts_with(text: lines[at], prefix: REFERRED) || place.is_err()
+        if !strings.starts_with(text: lines[at], prefix: REFERRED) && !strings.starts_with(text: lines[at], prefix: REFERRED_UNDER) || place.is_err()
             continue
         said = supplied_thin_table.plain(lines[at].slice(from: REFERRED.len(), to: place.must()))
         rest = lines[at].slice(from: place.must(), to: lines[at].len())
@@ -194,12 +195,15 @@ function calling(text: str, t: supplied_thin_table.Table) -> str
         calls = supplied_thin_table.narrowed(bearing, name: rest.slice(from: 2, to: close))
 
         if supplied_thin_table.settled(calls) != ""
-            lines[at] @ REFERRED + calls[0].proxy.file + rest
+            lines[at] @ lines[at].slice(from: 0, to: REFERRED.len()) + calls[0].proxy.file + rest
 
     return supplied_thin.ended(lines, like: text)
 
 constant REFERRED: str
     ">>> referenced by "
+
+constant REFERRED_UNDER: str
+    ">>>               "
 
 function words_of(lines: [str], t: supplied_thin_table.Table) -> [Word]
     out: [Word] @= []
@@ -397,6 +401,8 @@ test "a thin library file's object that calls a name nothing defines is read und
     wants = "lld-link: error: undefined symbol: q\r\n>>> referenced by u.lib(u.obj):(u_only)\r\n>>> referenced by unit-1.o:(main)\r\n"
     one = ["u|sub/u.obj|u_only,u_two", "v|v.obj|v"]
     assert calling(said, t: table_of(rows: one, own: none)) == wants
+    debugged = "lld-link: error: undefined symbol: q\n>>> referenced by C:\\w\\u.c:2\n>>>               F/sub/u.obj:(u_only)\n"
+    assert calling(debugged, t: table_of(rows: one, own: none)) == "lld-link: error: undefined symbol: q\n>>> referenced by C:\\w\\u.c:2\n>>>               u.lib(u.obj):(u_only)\n"
     whole = "lld-link: error: undefined symbol: q\n>>> referenced by sub/u.obj:(u_only)"
 
     for rows in [["u|sub/u.obj|u_only", "v|sub/u.obj|v"], ["v|sub/u.obj|v", "u|sub/u.obj|u_only"]]
