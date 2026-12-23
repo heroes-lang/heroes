@@ -39,6 +39,7 @@ use case_setting
 use cases
 use emission_template
 use floors
+use musl_skips
 use named_lines
 use platform_skips
 use report
@@ -408,10 +409,14 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
 
     for item in found
         expectation = named_lines.expectation(path: item.expected, runtime: runtime)
-        elsewhere = platform_skips.reason(item.name)
+        elsewhere: str? @= platform_skips.reason(item.name)
+
+        if elsewhere.is_err()
+            elsewhere @ musl_skips.reason(scratch: scratch, form: shape.name, name: item.name, leg: "")
 
         # A case whose shape this platform's C cannot hold is skipped by name
-        # (`platform_skips.hero`), apart from the missing libraries' ratio.
+        # (`platform_skips.hero`; `musl_skips.hero`, what this machine's C
+        # library cannot pose), apart from the missing libraries' ratio.
         if !elsewhere.is_err()
             report.keep_skip(@r, label: shape.name + "/" + item.name, detail: "  " + elsewhere.must())
         else if expectation.is_err()

@@ -50,9 +50,11 @@
 use absence
 use case_setting
 use cases
+use context_functions
 use expectation
 use floors
 use freed_bytes
+use musl_skips
 use platform_skips
 use report
 use shell
@@ -113,6 +115,15 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
 
     skipped: i64 @= 0
 
+    # The context functions a case's own C calls, asked of this machine once
+    # (`context_functions.hero`), and the cases run with a library preloaded for
+    # them, which the report names.
+    functions: context_functions.Functions @= context_functions.own()
+    lent: [str] @= []
+
+    if dir == RUN_DIR
+        functions @ context_functions.here(scratch)?
+
     # Which cases passed, and which a missing library skipped with the twin
     # each names (`cases.twin_of`), so a skip whose twin passed in this same
     # selection is counted judged (lane r264).
@@ -143,8 +154,22 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
                     binaries: binaries,
                     item: item,
                     want: want.must(),
+                    functions: functions,
                     r: @r
                 )
+
+                if r.skips.len() == skips_before && lent_to(item: item, functions: functions).len() > 0
+                    lent @ lent.push(item.name)
+
+                # A case that calls one of the four and is not named is red at
+                # its first run, and told where its name goes.
+                if r.failed > failed_before && !functions.own && context_functions.unnamed(name: item.name, said: r.failures[r.failures.len() - 1])
+                    report.keep_note(@r, label: "run/" + item.name, detail: context_functions.TO_NAME)
+
+                again = musl_skips.fallen(scratch: scratch, name: item.name)
+
+                if again != ""
+                    report.keep_note(@r, label: "run/" + item.name, detail: again)
 
                 if took
                     lacked @ lacked.push("run/" + item.name)
@@ -171,6 +196,23 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
             skipped @ skipped + 1
         at @ at + 1
 
+    if lent.len() > 0
+        report.keep_note(@r, label: "run", detail: context_functions.told(functions, names: lent))
+
+    # The named cases that stand in the directory, floored from both sides as
+    # the walk is, and the skips of `musl_skips.hero` counted by their cause.
+    if !functions.own && dir == RUN_DIR && cases.asks_floor(only)
+        floors.check(
+            @r,
+            label: "run/context functions",
+            found: named_in(whole),
+            floor: context_functions.LEAST,
+            what: "cases in " + dir + " named as calling a context function"
+        )
+
+    if musl_skips.told(r.skips) != ""
+        report.keep_note(@r, label: "run, what this machine left out", detail: musl_skips.told(r.skips))
+
     # A skip is not a pass — the same floor the unsupported leg carries. It is
     # asked of the cases walked: the whole suite's, a filter's as it always
     # was, and a shard's own since task 2505. Where a third of the suite's
@@ -196,6 +238,16 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
         )
     return ok(r)
 
+# How many of the cases `found` are named as calling a context function.
+function named_in(found: [cases.Case]) -> i64
+    count: i64 @= 0
+
+    for item in found
+        if context_functions.called_by(item.name)
+            count @ count + 1
+
+    return count
+
 # Whether `name` is one of `names`.
 function listed(names: [str], name: str) -> bool
     for one in names
@@ -208,7 +260,7 @@ function listed(names: [str], name: str) -> bool
 # SKIPPED, so the caller can floor the skips; a failure is recorded on
 # the spot and stops this case, because the second configuration's
 # verdict on a program that did not build says nothing.
-function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, want: expectation.Expectation, @r: report.Report) -> bool
+function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, want: expectation.Expectation, functions: context_functions.Functions, @r: report.Report) -> bool
     unbuilt = platform_skips.build_reason(item.source)
 
     # A program this platform cannot build is run nowhere here: skipped by
@@ -227,6 +279,14 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
         report.keep_skip(@r, label: "run/" + item.name, detail: "  " + elsewhere.must())
         return false
 
+    on_musl = musl_skips.reason(scratch: scratch, form: "run", name: item.name, leg: "")
+
+    # A case an open defect leaves unposable on musl, named with the defect
+    # (`musl_skips.hero`, task 3158).
+    if !on_musl.is_err()
+        report.keep_skip(@r, label: "run/" + item.name, detail: "  " + on_musl.must())
+        return false
+
     started = starter_of(scratch: scratch, item: item)
 
     match started
@@ -236,6 +296,14 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
             return false
 
     by = started.must()
+    lent = lent_to(item: item, functions: functions)
+
+    # A case whose own C calls a context function no library here defines is
+    # judged nowhere on this machine, and counts as a missing library does
+    # (`context_functions.hero`, task 3158).
+    if context_functions.called_by(item.name) && context_functions.unjudged(functions) != ""
+        report.keep_skip(@r, label: "run/" + item.name, detail: "  " + context_functions.unjudged(functions))
+        return true
 
     # A case making a link with `ln`, which Windows has not, is skipped by
     # name, apart from the missing libraries' ratio (`case_setting.hero`).
@@ -286,21 +354,24 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
         report.keep_failure(@r, label: "run/" + item.name, detail: detail)
         return false
 
-    at_o0 = shell.run(scratch: scratch, program: binary, words: [binary])
+    # A case given a library that no longer needs it is named by mistake, and
+    # the count of what a plain machine stops would say more than it stops.
+    if lent.len() > 0
+        bare: report.Report @= report.empty()
+        alone = shell.run(scratch: scratch, program: binary, words: [binary])
 
-    # Each run is held to its level's words: a case may say other words at
-    # `-O2`, where clang folds a function the `-O0` build keeps apart
-    # (`expectation.for_level`, defect d-lane-pin2870-1). And to the wheres
-    # its calls are told from only where `heroes run` resolved them, the
-    # binary run alone telling addresses (`expectation.for_run`, defect 3250).
-    if judged(@r, item: item, level: "-O0", want: expectation.for_run(expectation.for_level(want, optimised: false), lines: false), said: at_o0)
-        return false
+        if !judged(@bare, item: item, level: "-O0", want: expectation.for_run(expectation.for_level(want, optimised: false), lines: false), said: alone)
+            report.keep_failure(@r, label: "run/" + item.name, detail: context_functions.NEEDLESS)
+            return false
 
-    if guard_malloc_failed(@r, scratch: scratch, item: item, want: want, binary: binary)
-        return false
-    at_o2 = compiled(scratch: scratch, by: by, words: [compiler, "run", item.source])
+    # The two runs without the sanitizer, left out on a machine whose allocator
+    # leaves the case nothing to ask about there (`musl_skips.hero`).
+    unplain = musl_skips.reason(scratch: scratch, form: "run", name: item.name, leg: musl_skips.PLAIN)
 
-    if judged(@r, item: item, level: "-O2", want: expectation.for_run(expectation.for_level(want, optimised: true), lines: true), said: at_o2)
+    if !unplain.is_err()
+        report.keep_skip(@r, label: "run/" + item.name + " at " + musl_skips.PLAIN, detail: "  " + unplain.must())
+
+    if unplain.is_err() && plain_failed(@r, scratch: scratch, compiler: compiler, item: item, want: want, binary: binary, by: by, lent: lent)
         return false
 
     # **The sanitiser at both levels** (defect 390): `run --sanitize` builds at
@@ -310,11 +381,23 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
     # `--sanitize -O0` *stack-buffer-overflow*. The `-O0` build is not a
     # flag of its own: `-O0` and `--sanitize` compose (cli-surface.md, the
     # stopping rule).
+    unsanitised = musl_skips.reason(scratch: scratch, form: "run", name: item.name, leg: musl_skips.SANITISED)
+
+    if !unsanitised.is_err()
+        report.keep_skip(
+            @r,
+            label: "run/" + item.name + " at " + musl_skips.SANITISED,
+            detail: "  " + unsanitised.must()
+        )
+
     for flags in [["--sanitize"], ["--sanitize", "-O0"]]
-        if sanitised_failed(@r, scratch: scratch, compiler: compiler, item: item, want: want, flags: flags, by: by)
+        if !unsanitised.is_err()
+            break
+
+        if sanitised_failed(@r, scratch: scratch, compiler: compiler, item: item, want: want, flags: flags, by: by, lent: lent)
             return false
 
-    if tested_failed(@r, scratch: scratch, compiler: compiler, item: item, by: by)
+    if tested_failed(@r, scratch: scratch, compiler: compiler, item: item, by: by, lent: lent)
         return false
 
     report.keep_pass(@r)
@@ -368,6 +451,36 @@ function binary_of(binaries: str, item: cases.Case, by: Starter) -> str
 function build_words(compiler: str, item: cases.Case, binary: str) -> [str]
     return [compiler, "build", item.source, "-O0", "-o", binary]
 
+# The two runs without the sanitizer: the `-O0` binary's, already built, and
+# `heroes run`'s at `-O2`. Answers whether one FAILED, the failure recorded.
+function plain_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, want: expectation.Expectation, binary: str, by: Starter, lent: [shell.Variable]) -> bool
+    at_o0 = shell.run_given(scratch: scratch, program: binary, words: [binary], given: lent)
+
+    # Each run is held to its level's words: a case may say other words at
+    # `-O2`, where clang folds a function the `-O0` build keeps apart
+    # (`expectation.for_level`, defect d-lane-pin2870-1). And to the wheres
+    # its calls are told from only where `heroes run` resolved them, the
+    # binary run alone telling addresses (`expectation.for_run`, defect 3250).
+    if judged(@r, item: item, level: "-O0", want: expectation.for_run(expectation.for_level(want, optimised: false), lines: false), said: at_o0)
+        return true
+
+    if guard_malloc_failed(@r, scratch: scratch, item: item, want: want, binary: binary)
+        return true
+    at_o2 = compiled_given(scratch: scratch, by: by, words: [compiler, "run", item.source], given: lent)
+
+    if judged(@r, item: item, level: "-O2", want: expectation.for_run(expectation.for_level(want, optimised: true), lines: true), said: at_o2)
+        return true
+
+    return false
+
+# What each run of the case is given for the context functions its own C calls:
+# nothing, but where this machine's C library defines none and a library here
+# does (`context_functions.hero`, task 3158).
+function lent_to(item: cases.Case, functions: context_functions.Functions) -> [shell.Variable]
+    if context_functions.called_by(item.name)
+        return context_functions.given(functions)
+    return []
+
 # How a case that asks nothing is started: plainly.
 function plain() -> Starter
     return Starter(setting: case_setting.Setting(environment: [], links: [], directory: ""), dir: "", root: "")
@@ -409,12 +522,12 @@ function compiled_given(scratch: str, by: Starter, words: [str], given: [shell.V
 # `heroes test`'s stdout and ending held to it, in `expectation.hero`'s
 # convention, `!exit: 1` for a red run; a case without one must pass, as
 # before.
-function tested_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, by: Starter) -> bool
+function tested_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, by: Starter, lent: [shell.Variable]) -> bool
     text = read_file(item.source)
 
     if text.is_err() || !strings.has_prefix(s: text.must(), prefix: "test \"") && !strings.contains(s: text.must(), substr: "\ntest \"")
         return false
-    said = compiled(scratch: scratch, by: by, words: [compiler, "test", item.source])
+    said = compiled_given(scratch: scratch, by: by, words: [compiler, "test", item.source], given: lent)
 
     if said.is_err()
         report.keep_failure(
@@ -479,23 +592,23 @@ function tested_of(item: cases.Case) -> expectation.Expectation?
 # an `env` word before the compiler, and on the Windows box that `env` is
 # Git's, which exits with its own translation of the program's status: the
 # runtime's stop, 0xC0000409, read 127 there (`freed_bytes.hero`).
-function sanitised_run(scratch: str, compiler: str, item: cases.Case, flags: [str], by: Starter) -> shell.Run?
+function sanitised_run(scratch: str, compiler: str, item: cases.Case, flags: [str], by: Starter, lent: [shell.Variable]) -> shell.Run?
     words: [str] @= [compiler, "run", item.source]
 
     for flag in flags
         words @ words.push(flag)
 
-    return compiled_given(scratch: scratch, by: by, words: words, given: [freed_bytes.fill()])
+    return compiled_given(scratch: scratch, by: by, words: words, given: lent.push(freed_bytes.fill()))
 
 # One sanitised configuration, `run <case> <flags>` with the fill handed to
 # the program (`freed_bytes.fill`, defect 321): what ASan frees is
 # overwritten, so a C library reading freed bytes reads the fill and the
 # program's answer moves, where ASan alone keeps them and says nothing.
 # Answers whether it FAILED, the failure recorded.
-function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, want: expectation.Expectation, flags: [str], by: Starter) -> bool
+function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, want: expectation.Expectation, flags: [str], by: Starter, lent: [shell.Variable]) -> bool
     level = flags.join(" ")
     held = expectation.for_run(expectation.for_level(want, optimised: !listed(names: flags, name: "-O0")), lines: true)
-    sanitised = sanitised_run(scratch: scratch, compiler: compiler, item: item, flags: flags, by: by)
+    sanitised = sanitised_run(scratch: scratch, compiler: compiler, item: item, flags: flags, by: by, lent: lent)
 
     if sanitised.is_err()
         report.keep_failure(
@@ -619,6 +732,7 @@ test "fixedbugs: a program that writes bytes that are not UTF-8 is told as one t
         binaries: binaries,
         item: item,
         want: want,
+        functions: context_functions.own(),
         r: @got
     )
     assert got.failed == 1
@@ -657,7 +771,8 @@ test "fixedbugs: a sanitised leg's run is given the fill and ends at the program
         compiler: compiler,
         item: item,
         flags: ["--sanitize", "-O0"],
-        by: plain()
+        by: plain(),
+        lent: []
     ).must()
     assert strings.contains(s: ran.out, substr: freed_bytes.FILL)
     assert ran.code == own.code
@@ -692,7 +807,15 @@ test "fixedbugs: a program that says a stop's words and then faults is refused, 
         assert !write_file(path: tree + "/" + name + ".expected", text: "!panic: integer overflow\n").is_err()
         item = cases.Case(source: tree + "/" + name + ".hero", expected: tree + "/" + name + ".expected", name: name)
         got: report.Report @= report.empty()
-        _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: item, want: want, r: @got)
+        _ = one_case(
+            scratch: scratch,
+            compiler: compiler,
+            binaries: binaries,
+            item: item,
+            want: want,
+            functions: context_functions.own(),
+            r: @got
+        )
         verdicts @ verdicts.push(got)
 
     faulted = verdicts[0]
@@ -783,23 +906,40 @@ test "fixedbugs: a C write past a field is seen by the sanitiser at -O0, asked o
         item: over_case,
         want: want,
         flags: leg,
-        by: plain()
+        by: plain(),
+        lent: []
     )
     assert seen.failed == 1
     assert strings.has_prefix(s: seen.failures[0], prefix: "FAIL run/over at --sanitize -O0\n")
     assert strings.contains(s: seen.failures[0], substr: "stack-buffer-overflow")
     unseen: report.Report @= report.empty()
-    assert !sanitised_failed(@unseen, scratch: scratch, compiler: compiler, item: exact_case, want: want, flags: leg, by: plain())
+    assert !sanitised_failed(@unseen, scratch: scratch, compiler: compiler, item: exact_case, want: want, flags: leg, by: plain(), lent: [])
     assert unseen.failed == 0
 
     # The whole case fails at some leg on every platform, whichever falls
     # first, and its control passes them all.
     over: report.Report @= report.empty()
-    _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: over_case, want: want, r: @over)
+    _ = one_case(
+        scratch: scratch,
+        compiler: compiler,
+        binaries: binaries,
+        item: over_case,
+        want: want,
+        functions: context_functions.own(),
+        r: @over
+    )
     assert over.failed == 1
     assert over.passed == 0
     exact: report.Report @= report.empty()
-    _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: exact_case, want: want, r: @exact)
+    _ = one_case(
+        scratch: scratch,
+        compiler: compiler,
+        binaries: binaries,
+        item: exact_case,
+        want: want,
+        functions: context_functions.own(),
+        r: @exact
+    )
     assert exact.failed == 0
     assert exact.passed == 1
     assert !shell.remove_tree(scratch).is_err()
@@ -823,14 +963,30 @@ test "the run suite passes a matching program and catches each way one can fail"
 
     green: report.Report @= report.empty()
     match_want = expectation.split("7\n").must()
-    _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: item, want: match_want, r: @green)
+    _ = one_case(
+        scratch: scratch,
+        compiler: compiler,
+        binaries: binaries,
+        item: item,
+        want: match_want,
+        functions: context_functions.own(),
+        r: @green
+    )
     assert green.passed == 1
     assert green.failed == 0
 
     # The wrong output.
     red: report.Report @= report.empty()
     other = expectation.split("8\n").must()
-    _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: item, want: other, r: @red)
+    _ = one_case(
+        scratch: scratch,
+        compiler: compiler,
+        binaries: binaries,
+        item: item,
+        want: other,
+        functions: context_functions.own(),
+        r: @red
+    )
     assert red.passed == 0
     assert red.failed == 1
 
@@ -838,7 +994,15 @@ test "the run suite passes a matching program and catches each way one can fail"
     # cleanly: the shape §4.14 cares about, in reverse.
     quiet: report.Report @= report.empty()
     aborting = expectation.split("7\n!panic: overflow\n").must()
-    _ = one_case(scratch: scratch, compiler: compiler, binaries: binaries, item: item, want: aborting, r: @quiet)
+    _ = one_case(
+        scratch: scratch,
+        compiler: compiler,
+        binaries: binaries,
+        item: item,
+        want: aborting,
+        functions: context_functions.own(),
+        r: @quiet
+    )
     assert quiet.passed == 0
     assert quiet.failed == 1
     assert !shell.remove_tree(scratch).is_err()
@@ -858,6 +1022,7 @@ test "a program that does not build is a failure naming clang's words"
         binaries: scratch + "/binaries",
         item: item,
         want: expectation.split("").must(),
+        functions: context_functions.own(),
         r: @r
     )
     assert r.failed == 1
@@ -877,6 +1042,7 @@ test "fixedbugs: a program Windows cannot build is skipped there before its buil
         binaries: scratch + "/binaries",
         item: cases.Case(source: platform_skips.unbuildable_on_windows()[0].name, expected: "", name: "unbuilt"),
         want: expectation.split("").must(),
+        functions: context_functions.own(),
         r: @r
     )
     assert !took
@@ -918,6 +1084,7 @@ test "fixedbugs: a program that does not build is skipped only where the machine
         binaries: scratch + "/binaries",
         item: cases.Case(source: has.must(), expected: "", name: "has"),
         want: want,
+        functions: context_functions.own(),
         r: @refuted
     )
     assert !took
@@ -933,6 +1100,7 @@ test "fixedbugs: a program that does not build is skipped only where the machine
         binaries: scratch + "/binaries",
         item: cases.Case(source: lacks.must(), expected: "", name: "lacks"),
         want: want,
+        functions: context_functions.own(),
         r: @excused
     )
     assert skipped

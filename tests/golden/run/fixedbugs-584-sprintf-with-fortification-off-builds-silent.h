@@ -9,6 +9,10 @@
    own code, where clang says a deprecation: panel 208's R1 quiets it over
    the unit after the groups' close and widened nothing into their region.
    So the door quiets its own call, a header's choice about its own C. */
+/* Alpine's clang defines `_FORTIFY_SOURCE` as 2 itself at `-O2`, and a macro
+   defined again another way is refused (defect 3401), so it is undefined first
+   (2026-12-23). */
+#undef _FORTIFY_SOURCE
 #define _FORTIFY_SOURCE 0
 #include <stdio.h>
 #include <stdlib.h>

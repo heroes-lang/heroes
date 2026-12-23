@@ -115,6 +115,7 @@
 # ported: `differential.rs` compares TWO compilers, so its oracle dies with
 # the bootstrap, and what survives is the bytes it blessed.
 
+use alpine_groups
 use cases
 use own_names
 use placed_trees
@@ -1438,6 +1439,35 @@ test "every suite whose code walks a golden directory's cases takes the third wo
     # A comment and a test's literal are no walk; a call in the code is one.
     assert code_lines("# cases.collect(x)\nfunction f()\n    g()\n\ntest \"t\"\n    cases.collect(y)\n\nfunction h()\n    cases.programs(z)\n") == ["function f()", "    g()", "", "function h()", "    cases.programs(z)"]
     assert !shell.remove_tree(scratch).is_err()
+
+# The suites a push runs in Alpine and those it leaves to a tag are two lists
+# of ci.yml's, and every suite this dispatcher selects is in exactly one
+# (`alpine_groups.hero`, task 3158).
+test "every suite of the net is placed in one of the two groups the CI runs in Alpine"
+    workflow = read_file(alpine_groups.WORKFLOW).must()
+    suites: [str] @= [
+        suite_golden.shape_check().name
+        suite_golden.shape_ir().name
+        suite_golden.shape_emit().name
+        suite_golden.shape_unsupported().name
+        suite_golden.shape_permissive().name
+        suite_golden.shape_full().name
+        suite_golden.shape_doc().name
+        suite_golden.shape_doc_refused().name
+    ]
+    dispatcher = read_file(alpine_groups.DISPATCHER).must()
+    assert alpine_groups.forms(dispatcher) == suites.len()
+    selected = alpine_groups.blocks(dispatcher)
+
+    for name in selected
+        suites @ suites.push(name)
+
+    # The blocks the dispatcher held on the day this was written, so a reading
+    # that finds none is a red and not a vacuous green.
+    assert selected.len() >= 31
+    on = alpine_groups.listed(workflow: workflow, name: alpine_groups.GROUPS[0]).must()
+    off = alpine_groups.listed(workflow: workflow, name: alpine_groups.GROUPS[1]).must()
+    assert alpine_groups.misplaced(suites: suites, on: on, off: off).join("\n") == ""
 
 test "a narrowed suite says so on its line"
     assert shown(name: "check", pick: "") == "check"

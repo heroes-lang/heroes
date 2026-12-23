@@ -25,8 +25,15 @@
 # jumps a hook sees: POSIX on AArch64 and x86-64. Windows steps aside, where a
 # C jump over callbacks is seen by the doors' unwind handler and no hook walks
 # these lists, and the tests' hook is not built.
+#
+# **`spares` runs a callback on a coroutine its own C makes** (`walks.h`,
+# `walks_on_coroutine`, by `getcontext`, `makecontext` and `swapcontext`), so
+# where the C library defines none of them, musl's, that walk alone is run with
+# a library that does, named in the report, or skipped by name where none is
+# here (`context_functions.hero`, task 3158).
 
 use apply_tree
+use context_functions
 use report
 use shell
 use strings
@@ -39,19 +46,23 @@ constant FIXTURE: str
 constant BOUND_SECONDS: i64
     60
 
+# `contexts` is whether the program's own C calls the context functions.
 record Walk
     program: str
     says: str
+    contexts: bool
 
 function walks() -> [Walk]
     return [
         Walk(
             program: "doors",
-            says: "panic: internal error: this runtime's walk of this thread's open doors went past the "
+            says: "panic: internal error: this runtime's walk of this thread's open doors went past the ",
+            contexts: false
         )
         Walk(
             program: "spares",
-            says: "panic: internal error: this runtime's walk of this thread's spare stacks went past the "
+            says: "panic: internal error: this runtime's walk of this thread's spare stacks went past the ",
+            contexts: true
         )
     ]
 
@@ -72,7 +83,37 @@ function the_walks_of_the_callbacks_lists_end(@r: report.Report, scratch: str, c
     wrong: [str] @= []
 
     for one in walks()
-        said = walk_said(scratch: scratch, compiler: compiler, copy: copy, one: one)
+        functions: context_functions.Functions @= context_functions.own()
+
+        if one.contexts
+            asked = context_functions.here(scratch)
+
+            if asked.is_err()
+                wrong @ wrong.push(one.program + ": this machine could not be asked for the context functions")
+                continue
+            functions @ asked.must()
+
+            if context_functions.unjudged(functions) != ""
+                report.keep_skip(
+                    @r,
+                    label: "special/walks end, " + one.program,
+                    detail: "  " + context_functions.unjudged(functions)
+                )
+                continue
+
+            if context_functions.given(functions).len() > 0
+                report.keep_note(
+                    @r,
+                    label: "special/walks end",
+                    detail: context_functions.told(functions, names: [one.program])
+                )
+        said = walk_said(
+            scratch: scratch,
+            compiler: compiler,
+            copy: copy,
+            one: one,
+            given: context_functions.given(functions)
+        )
 
         if said != ""
             wrong @ wrong.push(one.program + ": " + said)
@@ -97,8 +138,8 @@ function refused_copy(scratch: str, copy: str) -> str
         .err e => return e.msg
 
 # "" where `one` builds against the copy and its run ends at exit 134 in its
-# walk's words; else how the build or the run went.
-function walk_said(scratch: str, compiler: str, copy: str, one: Walk) -> str
+# walk's words, `given` its variables; else how the build or the run went.
+function walk_said(scratch: str, compiler: str, copy: str, one: Walk, given: [shell.Variable]) -> str
     binary = scratch + "/walks-" + one.program + shell.exe_suffix()
     words = [compiler, "build", FIXTURE + "/" + one.program + ".hero", "-o", binary]
     built = shell.run_given(
@@ -110,13 +151,14 @@ function walk_said(scratch: str, compiler: str, copy: str, one: Walk) -> str
 
     if built.is_err() || built.must().code != 0
         return "the build against the hooked runtime ended " + shell.ending(built) + said_of(built)
-    ran = shell.run_bounded(
+    ran = shell.run_bounded_given(
         scratch: scratch,
         program: binary,
         words: [binary],
         seconds: BOUND_SECONDS,
         bytes: 0,
-        stdin_path: ""
+        stdin_path: "",
+        given: given
     )
 
     if ran.is_err()

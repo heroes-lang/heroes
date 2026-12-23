@@ -1963,6 +1963,13 @@ function darwin(scratch: str) -> bool
     said = shell.run(scratch: scratch, program: "uname", words: ["uname", "-s"])
     return !said.is_err() && said.must().out == "Darwin\n"
 
+# Whether clang compiles for musl here. Asked here and not of `musl_skips`,
+# since the probe of `shell.hero`'s tests is built from a copy of this module
+# and the few it uses.
+function musl(scratch: str) -> bool
+    said = shell.run(scratch: scratch, program: "clang", words: ["clang", "-dumpmachine"])
+    return !said.is_err() && strings.contains(s: said.must().out, substr: "-linux-musl")
+
 # `lib<library>` in `dir` of `sources`, each a `.c` compiled: a file of
 # objects by `ar`, or shared by clang alone where `shared`; on Windows
 # `<library>.dll` and the import library `<library>.lib` beside it. On Darwin
@@ -3338,9 +3345,12 @@ function ran_out(scratch: str, binary: str) -> str
     return shell.run(scratch: scratch, program: binary, words: [binary]).must().out
 
 # A counting allocator replacing the C library's four on purpose, each block
-# served by the system's own (the sitting's `myalloc.c`).
+# served by the system's own (the sitting's `myalloc.c`). glibc exports its own
+# four as `__libc_malloc` and its neighbours; musl exports none of those names,
+# so there `dlsym` finds the C library's `malloc` past the program's (task 3158,
+# Alpine 3.25, 2026-12-23).
 constant ALLOCATOR: str
-    "#include <stddef.h>\n#ifdef __APPLE__\n#include <malloc/malloc.h>\nstatic void *sys_malloc(size_t n) { return malloc_zone_malloc(malloc_default_zone(), n); }\nstatic void *sys_calloc(size_t c, size_t n) { return malloc_zone_calloc(malloc_default_zone(), c, n); }\nstatic void *sys_realloc(void *p, size_t n) {\n  if (!p) return sys_malloc(n);\n  malloc_zone_t *z = malloc_zone_from_ptr(p);\n  return malloc_zone_realloc(z ? z : malloc_default_zone(), p, n);\n}\nstatic void sys_free(void *p) { if (p) { malloc_zone_t *z = malloc_zone_from_ptr(p); if (z) malloc_zone_free(z, p); } }\n#else\nextern void *__libc_malloc(size_t); extern void *__libc_calloc(size_t, size_t);\nextern void *__libc_realloc(void *, size_t); extern void __libc_free(void *);\nstatic void *sys_malloc(size_t n) { return __libc_malloc(n); }\nstatic void *sys_calloc(size_t c, size_t n) { return __libc_calloc(c, n); }\nstatic void *sys_realloc(void *p, size_t n) { return __libc_realloc(p, n); }\nstatic void sys_free(void *p) { __libc_free(p); }\n#endif\nstatic long served;\nvoid *malloc(size_t n) { served++; return sys_malloc(n); }\nvoid *calloc(size_t c, size_t n) { served++; return sys_calloc(c, n); }\nvoid *realloc(void *p, size_t n) { served++; return sys_realloc(p, n); }\nvoid free(void *p) { sys_free(p); }\nlong myalloc_served(void) { return served; }\n"
+    "#ifdef __linux__\n#define _GNU_SOURCE 1\n#include <features.h>\n#endif\n#include <stddef.h>\n#ifdef __APPLE__\n#include <malloc/malloc.h>\nstatic void *sys_malloc(size_t n) { return malloc_zone_malloc(malloc_default_zone(), n); }\nstatic void *sys_calloc(size_t c, size_t n) { return malloc_zone_calloc(malloc_default_zone(), c, n); }\nstatic void *sys_realloc(void *p, size_t n) {\n  if (!p) return sys_malloc(n);\n  malloc_zone_t *z = malloc_zone_from_ptr(p);\n  return malloc_zone_realloc(z ? z : malloc_default_zone(), p, n);\n}\nstatic void sys_free(void *p) { if (p) { malloc_zone_t *z = malloc_zone_from_ptr(p); if (z) malloc_zone_free(z, p); } }\n#elif defined(__linux__) && !defined(__GLIBC__)\n#include <dlfcn.h>\nstatic void *sys_malloc(size_t n) { static void *(*f)(size_t); if (!f) f = (void *(*)(size_t))dlsym(RTLD_NEXT, \"malloc\"); return f(n); }\nstatic void *sys_calloc(size_t c, size_t n) { static void *(*f)(size_t, size_t); if (!f) f = (void *(*)(size_t, size_t))dlsym(RTLD_NEXT, \"calloc\"); return f(c, n); }\nstatic void *sys_realloc(void *p, size_t n) { static void *(*f)(void *, size_t); if (!f) f = (void *(*)(void *, size_t))dlsym(RTLD_NEXT, \"realloc\"); return f(p, n); }\nstatic void sys_free(void *p) { static void (*f)(void *); if (!f) f = (void (*)(void *))dlsym(RTLD_NEXT, \"free\"); f(p); }\n#else\nextern void *__libc_malloc(size_t); extern void *__libc_calloc(size_t, size_t);\nextern void *__libc_realloc(void *, size_t); extern void __libc_free(void *);\nstatic void *sys_malloc(size_t n) { return __libc_malloc(n); }\nstatic void *sys_calloc(size_t c, size_t n) { return __libc_calloc(c, n); }\nstatic void *sys_realloc(void *p, size_t n) { return __libc_realloc(p, n); }\nstatic void sys_free(void *p) { __libc_free(p); }\n#endif\nstatic long served;\nvoid *malloc(size_t n) { served++; return sys_malloc(n); }\nvoid *calloc(size_t c, size_t n) { served++; return sys_calloc(c, n); }\nvoid *realloc(void *p, size_t n) { served++; return sys_realloc(p, n); }\nvoid free(void *p) { sys_free(p); }\nlong myalloc_served(void) { return served; }\n"
 
 test "the probes' answer kept for a warm build is asked again once a library the link read is rebuilt (defect 2363)"
     if !shell.can_run_scripts()
@@ -3424,11 +3434,11 @@ test "two libraries of the platform a program names, each its group's, build as 
     # `pthread_self` in `libc.so.6` behind `libpthread.a`; Apple's in
     # `libsystem_m` and `libsystem_pthread`: libraries the program does not
     # name, never judged. `pthread_t` is a number on glibc and a pointer on
-    # Darwin, so each asks its own pair.
+    # Darwin and on musl, so each asks its own pair.
     threads: str @= "extern \"pthread.h\" link \"pthread\"\n    function pthread_self() -> u64\n    function pthread_equal(a: u64, b: u64) -> i32\n\nfunction level() -> i32\n    me = pthread_self()\n    return pthread_equal(a: me, b: me)\n"
     wanted: str @= "1\n16.0\n"
 
-    if darwin(scratch)
+    if darwin(scratch) || musl(scratch)
         threads @ "extern \"pthread.h\" link \"pthread\"\n    function pthread_getconcurrency() -> i32\n    function pthread_setconcurrency(level: i32) -> i32\n\nfunction level() -> i32\n    _ = pthread_setconcurrency(level: 0)\n    return pthread_getconcurrency()\n"
         wanted @ "0\n16.0\n"
     assert !wrote(dir: dir, files: [Written(name: "threads.hero", text: threads), Written(name: "mathy.hero", text: "extern \"math.h\" link \"m\"\n    function sqrt(x: f64) -> f64\n    function ldexp(x: f64, e: i32) -> f64\n\nfunction scaled() -> f64\n    return ldexp(x: sqrt(x: 4.0), e: 3)\n"), Written(name: "pair.hero", text: "use mathy\nuse threads\n\nfunction main()\n    print(threads.level())\n    print(mathy.scaled())\n")]).is_err()

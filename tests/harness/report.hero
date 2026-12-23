@@ -33,11 +33,12 @@ record Report
     failed: i64
     failures: [str]
     skips: [str]
+    notes: [str]
     outgrown: [str]
 
 function empty() -> Report
     none: [str] = []
-    return Report(passed: 0, failed: 0, failures: none, skips: none, outgrown: none)
+    return Report(passed: 0, failed: 0, failures: none, skips: none, notes: none, outgrown: none)
 
 function keep_pass(@r: Report)
     r.passed @ r.passed + 1
@@ -51,6 +52,11 @@ function keep_failure(@r: Report, label: str, detail: str)
 # that can judge nothing is a failure rather than a list of names.
 function keep_skip(@r: Report, label: str, detail: str)
     r.skips @ r.skips.push("SKIP " + label + "\n" + detail)
+
+# How this machine judged the cases `label` names, where it is not how every
+# other does: printed, and counted nowhere.
+function keep_note(@r: Report, label: str, detail: str)
+    r.notes @ r.notes.push("NOTE " + label + "\n" + detail)
 
 # A floor the tree has outgrown, and the number to write: printed and counted,
 # never a failure. The count it judged is sound, so its caller keeps a pass
@@ -92,6 +98,11 @@ function tally(one: Report, two: Report) -> Report
     for skip in two.skips
         skipped @ skipped.push(skip)
 
+    noted: [str] @= one.notes
+
+    for note in two.notes
+        noted @ noted.push(note)
+
     told: [str] @= one.outgrown
 
     for floor in two.outgrown
@@ -102,21 +113,22 @@ function tally(one: Report, two: Report) -> Report
         failed: one.failed + two.failed,
         failures: merged,
         skips: skipped,
+        notes: noted,
         outgrown: told
     )
 
-# Prints every skip, every floor outgrown and every failure, then the count
-# (`verdict_lines`). The bool is the exit verdict (`green`), and neither a skip
-# nor a floor outgrown moves it.
+# Prints every skip, every note, every floor outgrown and every failure, then
+# the count (`verdict_lines`). The bool is the exit verdict (`green`), and
+# neither a skip, nor a note, nor a floor outgrown moves it.
 function verdict(r: Report, what: str) -> bool
     for line in verdict_lines(r: r, what: what)
         print(line)
 
     return green(r)
 
-# What `verdict` prints, in its order: every skip, every floor outgrown, every
-# failure, then `<what>: <count>`. **Its own tests ask this and print nothing**
-# (defect 2069): they called `verdict` on fixture reports until 2026-10-14, so
+# What `verdict` prints, in its order: every skip, every note, every floor
+# outgrown, every failure, then `<what>: <count>`. **Its own tests ask this
+# and print nothing** (defect 2069): they called `verdict` on fixture reports until 2026-10-14, so
 # every run of the net's own tests printed `SKIP unsupported/x`, `FAIL check/x`,
 # `FLOOR canonical`, `FAIL layout` and four `self-test:` counts between its
 # own lines, where a fixture's skip and failures read as the run's.
@@ -125,6 +137,9 @@ function verdict_lines(r: Report, what: str) -> [str]
 
     for skip in r.skips
         out @ out.push(skip)
+
+    for note in r.notes
+        out @ out.push(note)
 
     for floor in r.outgrown
         out @ out.push(floor)
@@ -183,6 +198,23 @@ test "a skip is named and kept, and it is neither a pass nor a failure"
     both = tally(one: r, two: other)
     assert both.skips.len() == 2
     assert both.skips[1] == "SKIP unsupported/y\n  no `pkg-config` here"
+
+# Task 3158 (2026-12-23): a note says how cases that ran were judged, so it is
+# printed after the skips and moves neither the count nor the verdict.
+test "a note is printed after the skips and counted nowhere"
+    r: Report @= empty()
+    keep_pass(@r)
+    keep_note(@r, label: "run", detail: "  one case ran another way")
+    keep_skip(@r, label: "run/x", detail: "  no `pkg-config` here")
+    assert r.passed == 1 && r.failed == 0
+    assert green(r)
+    lines = [
+        "SKIP run/x\n  no `pkg-config` here"
+        "NOTE run\n  one case ran another way"
+        "self-test: 1 passed, 0 failed"
+    ]
+    assert verdict_lines(r: r, what: "self-test") == lines
+    assert tally(one: empty(), two: r).notes == r.notes
 
 test "a floor outgrown is told and counted, and it moves no verdict"
     r: Report @= empty()
