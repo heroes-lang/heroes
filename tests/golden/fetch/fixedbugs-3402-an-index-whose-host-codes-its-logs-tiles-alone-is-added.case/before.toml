@@ -1,0 +1,4 @@
+# Defect 3402's second file (2026-12-23): a tile of the log's hashes is read
+# under a cap of its own length, 192 bytes for the two records here, and
+# hashes do not compress, so a host that codes the tiles alone was refused
+# `too_large` at 215 bytes, with every other file of the index read.

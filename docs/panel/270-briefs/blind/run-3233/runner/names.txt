@@ -1,0 +1,29 @@
+BIG BANG
+heroes-lang
+index.heroes-lang.org
+heroes-index
+Cloudflare
+Rebel
+rebel
+design.md
+ROADMAP
+.claude/rules
+.claude/worktrees
+case-law
+spec-warden
+llm-ergonomist
+compiler-engineer
+ffi-pragmatist
+completeness critic
+panel 270
+panel 274
+panel 266
+panel 253
+feature 3233
+feature 3225
+feature 3227
+feature 3228
+decision 3218
+M-delivered-toolchain
+M-package-index
+blind

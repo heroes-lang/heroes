@@ -44,10 +44,10 @@ use module/reading as file_reading
 
 # The first line of a kept answer, its number moved whenever what a probe
 # asks moves (its line's words, what it traces), so an answer to another
-# question is never read as this one's: 2 since its fields are escaped and a
-# folder a link cannot write back is asked through an alias (defect 3372).
+# question is never read as this one's: 3 since a thin library file's object
+# and a Windows one not named `.obj` are read (defects 3387 and 3396).
 constant HEAD: str
-    "heroes-supplied-kept 2"
+    "heroes-supplied-kept 3"
 
 # Where the answer of the probes of `line` tracing `names` is kept.
 function path_of(t: toolchain.Toolchain, line: [str], names: [str]) -> str
@@ -236,9 +236,9 @@ function kept_name(object: str) -> str
 # of the platform layer are asked so (`cli/layer.hero`).
 function alone_needs(t: toolchain.Toolchain, object: str, what: str) -> [str]
     base = publish.private_name(t.build + "/supplied-needs")
-    run = supplied_probe.run_words(
-        strings.with_all(list: ["clang", "-nostdlib", object, "-o", base + process.exe_suffix()], more: alone_words(t))
-    )
+    words = strings.with_all(list: alone_words(t), more: t.floor_words)
+    line = ["clang", "-nostdlib", object, "-o", base + process.exe_suffix()]
+    run = supplied_probe.run_words(strings.with_all(list: line, more: words))
     said = lone_said(run: run, what: what, base: base)
     publish.discard(base + process.exe_suffix())
     return needs_in(said)

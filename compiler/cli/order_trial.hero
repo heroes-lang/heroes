@@ -51,17 +51,19 @@ record Ran
 # answering, and the author was told `stdio.h` declares it.
 function opening(headers: [str], question: str) -> str
     no_names: {str: bool} = {}
+    return opening_saving(headers, question: question, saves: macro_guard.Saves(bound: no_names, where: no_names))
+
+# The same as a file writes it that keeps the names `saves` holds: a macro of
+# a group's header the program binds means after it what that header made it,
+# where `opening`, which binds none, gives the name back.
+function opening_saving(headers: [str], question: str, saves: macro_guard.Saves) -> str
     lines: [str] @= [macro_guard.FIRST_LINE]
-
-    for line in c_text.includes(emit_externs.SEEDS)
-        lines @ lines.push(line)
-
-    for line in macro_guard.around(c_text.includes(headers), bound: no_names)
-        lines @ lines.push(line)
+    lines @ strings.with_all(list: lines, more: c_text.includes(emit_externs.SEEDS))
+    lines @ strings.with_all(list: lines, more: macro_guard.around(c_text.includes(headers), bound: saves.bound))
 
     if question != ""
         lines @ lines.push(question)
-    lines @ lines.push(macro_guard.STANDARD_LINE)
+    lines @ strings.with_all(list: lines, more: macro_guard.read_after(bound: saves.bound, where: saves.where))
     return lines.join("\n") + "\n"
 
 # A unit's headers but the compiler's own, which its opening writes first.

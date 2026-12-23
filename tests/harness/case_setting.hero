@@ -469,9 +469,7 @@ test "a variable clang reads is given to the case's run alone, and a directory i
 test "a case's own pkg-config folder is given to its run alone, and another pkg-config variable is refused (defect 2428)"
     assert reads("PKG_CONFIG_PATH") && reads("PKG_CONFIG_LIBDIR")
     assert !settable("PKG_CONFIG_PATH") && !settable("PKG_CONFIG_LIBDIR") && !reads("PKG_CONFIG_SYSROOT_DIR")
-    dir = "build/selftest-case-setting-pc"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert !write_file(path: dir + "/environment", text: "# the case's own library\nPKG_CONFIG_PATH=" + dir + "/pc\nPKG_CONFIG_LIBDIR=" + dir + "/pc\n").is_err()
     got = read_setting(dir).must()
     assert !started_in_folder(got) && skip_here(got) == ""
@@ -521,8 +519,7 @@ test "a list of folders a case writes with `:` is given with `;` on Windows, its
 # it runs in is spelled so. A `directory` the copy does not hold is told as
 # the folder's refusal, never as the compiler's.
 test "a case's variables reach its run at the spawn on every platform, and a directory is where it starts (defect 2477)"
-    scratch = "build/selftest-case-setting-run"
-    assert !shell.remove_tree(scratch).is_err()
+    scratch = shell.own_scratch()
     assert !shell.mkdir_all(scratch + "/x.case/here").is_err()
     assert !write_file(path: scratch + "/x.case/here/kept", text: "").is_err()
     probe = variables_probe.built(scratch).must()

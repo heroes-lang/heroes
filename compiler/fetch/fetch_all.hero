@@ -322,6 +322,24 @@ test "a fetch keeps the head of the index's log it verified, moves it as the log
     assert reading.text_of(kept).must() == two
     assert !process.remove_tree(SCRATCH).is_err()
 
+# A line under a key this release does not hold is stepped over and is not
+# kept: whoever serves the head can write one, and the release that holds the
+# key would read it as a head changed on disk (defect 3382).
+test "a fetch keeps of the index's head the lines it verified and no other (defect 3382, panel 274's R6 and R8)"
+    m = program_made()
+    app = SCRATCH + "/app/"
+    served = SCRATCH + "/idx/_log/checkpoint"
+    json = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: m.json)
+    json_at = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
+    honest = reading.text_of(served).must()
+    dash: [u8] = [226, 128, 148]
+    host = dash.validated_bytes().must() + " heroes-index-test-keys.invalid/_log AAAAAAA=\n"
+    assert !write_file(path: served, text: honest + host).is_err()
+    got = outcome(asked(["fetch", "-C", SCRATCH + "/app"]), tools: transport.path_tools())
+    assert said(got)[0] == "||placed json 1.4.2 " + json_at
+    assert reading.text_of(app + "heroes.packages/_log-head").must() == honest
+    assert !process.remove_tree(SCRATCH).is_err()
+
 # The compiler-engineer's § 12: a sum that does not match is exit 1, told at
 # its catalogue line; the other entries are still placed.
 test "a sum that does not match is told at its line with exit 1, and the entries beside it are placed"

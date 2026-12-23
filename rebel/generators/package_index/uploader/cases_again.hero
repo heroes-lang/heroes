@@ -1,0 +1,184 @@
+# The index taken back from its host once the machine that uploads it is
+# lost (feature 3223), against a server of the cases' own on this machine
+# (`s3_double.hero`):
+#
+#     heroes test rebel/generators/package_index/uploader/cases_again.hero --only "the uploader, "
+#
+# The hard hour is the one an upload was under way in: the folder it was sent
+# from is gone, the host holds half of it, and what is taken back must be an
+# index to go on from, wherever the upload stopped.
+
+use <rebel>/fs
+use <rebel>/strings
+use <signer>/trial
+
+use download
+use fixture_index
+use fixture_runs
+use s3_double
+
+## Tests
+
+# The files of the index at `index` but the tiles and bundles of the log's
+# older sizes, which a download leaves on the host.
+#
+# - `index`: the index's folder.
+# - `size`: the log's size.
+function newest_of(index: str, size: i64) -> {str: [u8]}
+    out: {str: [u8]} @= {}
+    every = fixture_index.files_of(index)
+
+    for key in keys(every)
+        if !strings.contains(s: key, substr: ".p/") || strings.has_suffix(s: key, suffix: f".p/{size}")
+            out[key] @ every[key].must()
+
+    return out
+
+test "the uploader, downloaded: the index a host serves is taken whole, held whole, and sent back with nothing to put; a folder already there is left alone"
+    index = fixture_runs.fresh("back/index")
+    held = fixture_runs.fresh("back/host")
+    again = fixture_index.HOME + "/back/again"
+    fixture_index.first(index)
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    fixture_index.second(index)
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    got = fixture_runs.taken(served: held, index: again)
+    assert got.msg == "" && got.tally.held == 7 && fixture_runs.keys_of(got.log, method: "PUT").len() == 0
+    assert fixture_index.files_of(again) == newest_of(index, size: 7)
+    assert trial.signed(again).must().added == 0
+    sent = fixture_runs.uploaded(index: again, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert sent.msg == "" && sent.tally.put == 0
+
+    # A folder there, whole or half, is somebody's: nothing is asked.
+    r @= s3_double.started(folder: held, credentials: fixture_index.credentials(), faults: []).must()
+    h = fixture_runs.host_of(r, lanes: 8, attempts: 1, addressed: false)
+
+    for there in [again, again + "2.part"]
+        fs.make_dir_all(there).must()
+
+    for asked in [again, again + "2"]
+        match download.downloaded(h, index: asked)
+            .ok _  => assert false
+            .err e => assert e.code == "usage"
+
+    assert s3_double.stopped(@r).must().len() == 0
+
+test "the uploader, downloaded: an update cut off after any put, its machine lost, is ended from the index taken back, nothing put twice, and one that kept the old head adds from it"
+    if !fs.is_file(fixture_index.COMPILER).default(false)
+        skip_test(
+            reason: f"no compiler at {fixture_index.COMPILER}, which the repository's root holds once it is built"
+        )
+    index = fixture_runs.fresh("lost/index")
+    before = fixture_runs.fresh("lost/before")
+    held = fixture_index.HOME + "/lost/host"
+    again = fixture_index.HOME + "/lost/again"
+    kept = fixture_index.HOME + "/lost/kept/heroes.packages/_log-head"
+    fixture_index.first(index)
+    assert fixture_runs.uploaded(index: index, served: before, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    assert fixture_index.given(index: before, app: fixture_runs.fresh("lost/kept"), head: "") == "1.1.0"
+    fixture_index.second(index)
+    whole = fixture_index.files_of(index)
+    total @= 1
+    n @= 1
+
+    while n <= total
+        fixture_runs.copied(from: before, to: held)
+        cut = s3_double.Fault(method: "PUT", at: n, key: "", how: .last)
+        ran = fixture_runs.uploaded(index: index, served: held, faults: [cut], lanes: 1, attempts: 1, addressed: false)
+        puts = fixture_runs.keys_of(ran.log, method: "PUT")
+        assert ran.code != "" && puts.len() == n
+        headed @= false
+
+        for key in puts
+            if key == "_log/checkpoint"
+                headed @ true
+
+        got = fixture_runs.taken(served: held, index: again)
+        assert got.msg == ""
+
+        # Before the head, the index before, and what that run was publishing
+        # is published again; from the head on, the index after, whole.
+        if headed
+            assert got.tally.held == 7 && fixture_index.files_of(again) == newest_of(index, size: 7)
+        else
+            assert got.tally.held == 3
+            fixture_index.second(again)
+
+        after = fixture_runs.uploaded(index: again, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+        assert after.msg == "" && fixture_runs.in_order(after.log, back: "GET")
+
+        for key in fixture_runs.keys_of(after.log, method: "PUT")
+            for had in puts
+                assert key != had
+
+        assert fixture_index.files_of(held) == whole
+        assert fixture_index.given(index: held, app: fixture_index.HOME + "/lost/app", head: kept) == "1.2.0"
+        total @ n + after.tally.put
+        n @ n + 1
+
+    print(f"an update cut off after each of its {total} puts, its machine lost, and ended from another")
+
+test "the uploader, downloaded: other versions published over an upload that never ended are refused with nothing sent, and what it was publishing goes on"
+    index = fixture_runs.fresh("other/index")
+    held = fixture_runs.fresh("other/host")
+    again = fixture_index.HOME + "/other/again"
+    fixture_index.first(index)
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    fixture_index.second(index)
+    cut = s3_double.Fault(method: "PUT", at: 1, key: "_log/tile/entries/000.p/7", how: .last)
+    assert fixture_runs.uploaded(index: index, served: held, faults: [cut], lanes: 1, attempts: 1, addressed: false).code != ""
+
+    # As many records, of other versions.
+    assert fixture_runs.taken(served: held, index: again).tally.held == 3
+    fixture_index.published(index: again, name: "kit", version: "1.3.0")
+    fixture_index.published(index: again, name: "kit", version: "1.4.0")
+    fixture_index.published(index: again, name: "tool", version: "2.0.0")
+    assert trial.signed(again).must().size == 7
+    ran = fixture_runs.uploaded(index: again, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert ran.code == "differs" && strings.contains(s: ran.msg, substr: "an upload that never ended put it")
+    assert fixture_runs.keys_of(ran.log, method: "PUT").len() == 0
+    assert fixture_runs.taken(served: held, index: again).tally.held == 3
+    fixture_index.second(again)
+    assert fixture_runs.uploaded(index: again, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    assert fixture_index.files_of(held) == fixture_index.files_of(index)
+
+test "the uploader, downloaded: a host whose listing, file, records or versions are not what its head says gives no folder, and one with no head none either"
+    index = fixture_runs.fresh("lies/index")
+    held = fixture_runs.fresh("lies/host")
+    again = fixture_index.HOME + "/lies/again"
+    fixture_index.first(index)
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    sum = strings.split(s: read_file(held + "/kit/versions").must(), sep: "\n")[0].slice(from: 5, to: 215)
+
+    # Each file changed, and the code it is refused with.
+    lies = [
+        ["kit/1.0.0/list", "x\n", "differs"]
+        ["kit/1.0.0/files/page.html", "<p>another\n", "differs"]
+        ["_log/tile/entries/000.p/3", "x", "invalid"]
+        ["_log/checkpoint", "x\n", "invalid"]
+        ["kit/versions", "3.0.0" + sum + "\n", "differs"]
+        ["kit/versions", "1.1.0" + sum + "\n", "differs"]
+    ]
+
+    for one in lies
+        at = held + "/" + one[0]
+        was = fs.read_bytes(at).must()
+        write_file(path: at, text: one[1]).must()
+        got = fixture_runs.taken(served: held, index: again)
+        assert got.code == one[2] && !fs.exists(again).must()
+        fs.write_bytes(at, data: was).must()
+
+    # Each file gone.
+    for key in ["kit/1.0.0/list", "kit/1.1.0/files/kit.hero", "_log/tile/entries/000.p/3", "_log/checkpoint"]
+        at = held + "/" + key
+        was = fs.read_bytes(at).must()
+        fs.remove(at).must()
+        got = fixture_runs.taken(served: held, index: again)
+        assert got.code == "invalid" && strings.contains(s: got.msg, substr: key) && !fs.exists(again).must()
+        fs.write_bytes(at, data: was).must()
+
+    # Not told of a version its log holds, as an upload stopped before its
+    # last stage leaves it: the log's word is written.
+    fs.remove(held + "/kit/versions").must()
+    assert fixture_runs.taken(served: held, index: again).msg == ""
+    assert fixture_index.files_of(again) == newest_of(index, size: 3)

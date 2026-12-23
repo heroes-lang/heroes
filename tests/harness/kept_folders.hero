@@ -1,0 +1,133 @@
+# A FOLDER ITS PROCESS FINDS AGAIN (defect 3364, 2026-12-23; design.md §1.12):
+# the net's own tests' folder, `shell.own_scratch`, is asked for again by the
+# same process and removed by it at its end, and this language keeps nothing
+# between the two. Until that day it was `build/harness-selftest/<pid>`,
+# computed at each ask, and a test of that id in another pid namespace over the
+# tree emptied it.
+#
+# So the name is taken as every other is (`own_names.folder`, defect 3363), by
+# a claim made beside it with a create that fails where one stands, and the
+# claim says whose it is (`own_names.holder`): a process that asks finds the
+# claim that says its own, in whichever name it took. What the words say decides
+# only which of the taken names is this process's, never whether one is free.
+
+use own_names
+use shell
+use strings
+
+# The folder this process keeps under `stem`, empty: taken by
+# `own_names.folder` at its first ask and the same one at each later one, found
+# by its claim; or why none could be made. Given back by `give_back`.
+#
+# One it cannot empty, a file of it held open by a program that still runs, is
+# left where it is and its claim removed, so the name is nobody's to take, and
+# the next name is taken: no folder is answered with files in it. One that a
+# process now ended left with this one's words, its id having come round again
+# on this machine, is found as this process's own, and emptied so.
+function kept(stem: str) -> str?
+    for made in holding(stem)?
+        if !shell.remove_tree(made).is_err() && !shell.mkdir_all(made).is_err()
+            return ok(made)
+        _ = shell.remove_tree(made + own_names.CLAIM).is_err()
+
+    return own_names.folder(stem)
+
+# Every folder under `stem` this process holds, given back as
+# `own_names.given_back` gives one: what a process asks for at its end, where
+# nothing it could say is read, so what cannot be removed is left.
+function give_back(stem: str)
+    for made in holding(stem).default([])
+        _ = own_names.given_back(made).is_err()
+
+# The folders `own_names.folder` made of `stem` whose claims say they are this
+# process's, in the order of their names. Read from the claims standing beside
+# them; one that goes while it is read, or that its maker has not finished
+# writing, is another process's, since this one is here.
+function holding(stem: str) -> [str]?
+    out: [str] @= []
+    above = own_names.parent(stem)
+
+    if above != "" && !shell.is_directory(above)
+        return ok(out)
+    mine = own_names.holder()
+
+    dir = if above == ""
+        "."
+    else
+        above
+    start = strings.base_name(own_names.name_at(stem: stem, serial: 0, suffix: ""))
+
+    for path in shell.list_entries(scratch: dir, dir: dir)?
+        name = strings.base_name(path)
+
+        if !strings.has_prefix(s: name, prefix: start) || !strings.has_suffix(s: name, suffix: own_names.CLAIM)
+            continue
+
+        if read_file(path).default("") == mine
+            out @ out.push(strings.without_suffix(text: path, suffix: own_names.CLAIM))
+
+    return ok(out)
+
+## Tests
+
+# Defect 3364: the folder a process asks for again. The other processes of this
+# id stand here as what they leave on the disk, a claim that says another
+# holder and a folder with a file of theirs in it.
+test "a folder kept is empty and the same at every ask, by its claim, and another process's of this id is passed over and left (defect 3364)"
+    home = own_names.folder("build/harness-selftest/kept-folders").must()
+    stem = home + "/"
+    bare = own_names.name_at(stem: stem, serial: 0, suffix: "")
+    assert bare == home + "/" + shell.pid().to_str()
+
+    # Nothing stands: the bare name, and the same one emptied.
+    first = kept(stem).must()
+    assert first == bare
+    assert read_file(bare + own_names.CLAIM).must() == own_names.holder()
+    assert !write_file(path: first + "/left-over", text: "").is_err()
+    assert kept(stem).must() == first
+    assert shell.list_entries(scratch: first, dir: first).must().len() == 0
+    give_back(stem)
+    assert !shell.exists(bare) && !shell.exists(bare + own_names.CLAIM)
+
+    # A live peer holds the bare name: the next is taken, found again at the
+    # next ask, and still found once the peer has ended and given its own back.
+    assert !shell.mkdir_all(bare).is_err()
+    assert !write_file(path: bare + "/peer-file", text: "theirs").is_err()
+    assert !write_file(path: bare + own_names.CLAIM, text: "process 1.2.3 of another\n").is_err()
+    mine = kept(stem).must()
+    assert strings.has_prefix(s: mine, prefix: bare + "-")
+    assert kept(stem).must() == mine
+    assert read_file(bare + "/peer-file").must() == "theirs"
+    give_back(stem)
+    assert !shell.exists(mine) && !shell.exists(mine + own_names.CLAIM)
+    assert read_file(bare + "/peer-file").must() == "theirs"
+    again = kept(stem).must()
+    assert !own_names.given_back(bare).is_err()
+    assert kept(stem).must() == again
+    give_back(stem)
+
+    # A folder with no claim, as every test made its own until defect 3364, and
+    # a claim its maker has not finished writing, are another's too.
+    assert !shell.mkdir_all(bare).is_err()
+    assert !write_file(path: bare + "/peer-file", text: "theirs").is_err()
+    beside = kept(stem).must()
+    assert beside != bare && read_file(bare + "/peer-file").must() == "theirs"
+    give_back(stem)
+    assert !write_file(path: bare + own_names.CLAIM, text: "").is_err()
+    assert kept(stem).must() != bare
+    assert read_file(bare + "/peer-file").must() == "theirs"
+    give_back(stem)
+    assert shell.list_entries(scratch: home, dir: home).must() == [bare + own_names.CLAIM]
+    assert !own_names.given_back(home).is_err()
+
+test "a folder left with this process's own words, its id come round again, is taken empty (defect 3364)"
+    home = own_names.folder("build/harness-selftest/kept-folders").must()
+    stem = home + "/"
+    left = own_names.name_at(stem: stem, serial: 7, suffix: "")
+    assert !shell.mkdir_all(left + "/deep").is_err()
+    assert !write_file(path: left + "/deep/what-it-left", text: "").is_err()
+    assert !write_file(path: left + own_names.CLAIM, text: own_names.holder()).is_err()
+    assert kept(stem).must() == left
+    assert shell.list_directories(scratch: left, dir: left).must().len() == 0
+    assert holding(home + "/none/").must().len() == 0
+    assert !own_names.given_back(home).is_err()

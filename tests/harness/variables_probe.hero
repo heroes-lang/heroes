@@ -31,8 +31,7 @@ constant SOURCE: str
 # The probe tells a variable set empty from one unset, and a value holding a
 # space comes whole: the run given nothing else, on every platform.
 test "the probe prints its folder and each variable it is asked, set, empty or unset"
-    scratch = "build/selftest-variables-probe"
-    assert !shell.remove_tree(scratch).is_err()
+    scratch = shell.own_scratch()
     probe = built(scratch).must()
     given = [
         shell.Variable(name: "HEROES_PROBE_EMPTY", value: "")

@@ -307,9 +307,9 @@ function files_under(dir: str) -> [str]?
 function unnamed_said(written: str) -> str
     return "the name of `" + written + "` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
 
-# This process's own id, as the operating system numbers it: what makes a
-# file under `build/` one that no other `heroes` process in the same tree
-# writes (defect 057's rule; `cli/publish.hero` names every private file by it).
+# This process's own id, as the operating system numbers it: one process's only
+# inside one pid namespace, so a name under `build/` that no other `heroes`
+# writes (defect 057's rule) is `cli/process_names.hero`'s to make (defect 3365).
 function pid() -> i64
     return hero_os_pid()
 
@@ -382,29 +382,17 @@ test "the filesystem answers the shell utility's question, not C's"
     assert !landed.is_err()
     assert landed.must() == "NEW"
 
-# **A folder named with its separator at the end is listed and removed as the
-# folder it names** (d-windows-ci-6-2, 2026-11-26): the Windows scan asked for
-# `<root>\*` and joined a child as `<root>/<name>`, so the drive's root, `/`
-# or `\`, became `/\*`, which Windows reads as the UNC path `\\*` (161,
-# measured on the box), and `hero_dir_scan` of `/` answered -1 there.
-test "a folder named with its separator at the end, the root among them, is listed and removed (d-windows-ci-6-2)"
-    dir = "build/selftest-open-ended-" + pid().to_str()
-    assert !remove_tree(dir).is_err()
-    assert !mkdir_all(dir + "/inner").is_err()
-    assert !write_file(path: dir + "/inner/one.txt", text: "one\n").is_err()
-    assert walk(dir + "/").must().files.len() == 1
-    roots: [str] @= ["/"]
+# **The drive's root is listed by its separator alone** (d-windows-ci-6-2,
+# 2026-11-26): `/` or `\` became `/\*`, which Windows reads as the UNC path
+# `\\*` (161, measured on the box), and `hero_dir_scan` of `/` answered -1
+# there. A folder so named is `cli/process_names.hero`'s test.
+test "the root is listed by its separator alone (d-windows-ci-6-2)"
+    assert hero_dir_scan(root: "/".cstr(), want: 0, recursive: 0) >= 0
+    hero_dir_release()
 
     if exe_suffix() == ".exe"
-        assert walk(dir + "\\").must().files.len() == 1
-        roots @ roots.push("\\")
-
-    for root in roots
-        assert hero_dir_scan(root: root.cstr(), want: 0, recursive: 0) >= 0
+        assert hero_dir_scan(root: "\\".cstr(), want: 0, recursive: 0) >= 0
         hero_dir_release()
-
-    assert !remove_tree(dir + "/").is_err()
-    assert !path_exists(dir)
 
 # Defect 345: a tree is removed by its own names, a link among them removed as
 # the link and never followed, as `rm -rf` removes one: until 2026-10-05 the

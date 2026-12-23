@@ -265,6 +265,17 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   the dump's type is not read for `const`; and a pair no unit's code
   reaches, which no dump tells. Defect 3175's case of two headers, whose
   file this refuses, has its blessed emission retired.
+  **Widened 2026-12-23 by feature 3227** (panel 270's condition 9, with no new
+  code): the file carries the platform layer's members its program reaches, and
+  a header of the program's own stands before them in it, as it does in no
+  build. Told on the group whose header alone does it, the member's file and
+  both readings named, where clang refuses a member after the headers or reads
+  a line of one otherwise: a macro or a `static` of a name the member gives its
+  own (`cli/layer_beside.hero`). Never told for the order the C library's
+  headers are read in, nor for a name the unit saves around its groups, which
+  it takes back before the members (`emit/macro_guard.taken_back`). Until
+  2026-12-22 the file named no member, and no program of the layer's linked by
+  the line that builds the seed.
 - **a name its header marks `unavailable`**, a function, a constant or a
   record, called or only bound: added 2026-10-10 (panel 208's R2, defect
   588). Clang refuses every use of it, the compiler's own probe of the binding

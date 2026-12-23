@@ -112,6 +112,45 @@ function verifier_key(name: str, family: Family, public: [u8]) -> str
     id = bytes.format_hex(key_id(name, family: family, public: public))
     return f"{name}+{id}+{bytes.format_base64(bytes.concat([type_of(family), public]))}"
 
+# A verifier key read back.
+record Verifier
+    # The key's name, the log's origin.
+    name: str
+    # Its family.
+    family: Family
+    # Its public key.
+    public: [u8]
+
+# The key `written` holds, as `verifier_key` writes it.
+#
+# - `written`: `<name>+<hex of the ID>+<base64>`.
+#
+# Fails `invalid` where `verifier_key` would not write it so.
+function verifier_of(written: str) -> Verifier?
+    parts = strings.split(s: written, sep: "+")
+    name = parts[0]
+
+    if parts.len() >= 3
+        raw = bytes.parse_base64(written.slice(from: name.len() + parts[1].len() + 2, to: written.len())).default([])
+
+        for family in families()
+            opens = type_of(family)
+
+            if raw.len() > opens.len() && raw.slice(from: 0, to: opens.len()) == opens
+                v = Verifier(name: name, family: family, public: raw.slice(from: opens.len(), to: raw.len()))
+
+                if verifier_key(name, family: family, public: v.public) == written
+                    return ok(v)
+
+    return fail(
+        code: "invalid",
+        msg: f"a text of {written.len()} bytes is no verifier key, `<name>+<ID>+<key>` as the signer writes one"
+    )
+
+# The two families, in the order a head's lines take.
+function families() -> [Family]
+    return [.lms, .ml_dsa_87]
+
 # The text of `c`, its last line end included.
 #
 # - `c`: the checkpoint.

@@ -31,9 +31,9 @@
 # `build`, `run` and `test` at the first write their toolchain makes there
 # (`frozen.copied`, which `toolchain.toolchain_at` reaches before any other
 # writer), `heroes doctor` before its probes write their answers,
-# `heroes mutate --recovery` and `--cut` before their output folder and job
-# file, and `heroes measure --refresh` before its answers. A writer that
-# makes a folder under the cache after one of them finds the cache made.
+# `heroes mutate --recovery` and `--cut` before their output folder, and
+# `heroes measure --refresh` before its answers. A writer that makes a folder
+# under the cache after one of them finds the cache made.
 
 use cli/files
 use cli/process

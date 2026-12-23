@@ -1,0 +1,206 @@
+# The file an answer's body lands in, and the two bounds it lands under
+# (feature 3227; cut from `fetch/http_body.hero`, which reads the body off its
+# connection, with defect 3402): the bytes read off the wire are counted,
+# inflated where the answer's head says `gzip` (`fetch/inflate.hero`; panel
+# 270's R3 as the author's 4c amended it, decision 3218), and written.
+#
+# **The cap bounds the file, coded or plain, to the byte.** A plain body is
+# the file, so its bytes on the wire are held to the cap; a coded one is held
+# to it as it inflates. **The bytes a coded body takes on the wire have a
+# bound of their own**, `inflate.coded_most(cap)`, since a small file takes
+# more of them than it holds: `gzip` makes 22 of a file of 2. Held to the cap,
+# that file was refused as too large (defect 3402); held to nothing, a host
+# could send for ever what inflates to no byte. A length the head gives past
+# its bound is refused before a byte of the body is read (curl's
+# `--max-filesize`, its exit 63).
+#
+# **The two are told apart**, `too_large` both: a file past its cap, and a
+# `gzip` body longer than any this reads for a file under it. A coded body
+# that does not inflate whole is refused as the host's.
+
+use cli/process
+use fetch/byte_stream
+use fetch/inflate
+
+# How many coded bytes are waited for before they are inflated. A member's
+# header is read again from its first byte each time more of it comes, so one
+# of 196,621 bytes that a host sent a byte a chunk was read that many times:
+# 1.2 MB on the wire, and not done after 50 seconds (measured 2026-12-23).
+constant PIECE: i64
+    4096
+
+# Where a body goes: the file written, the inflate a coded body passes
+# through and the bytes it was fed and not yet asked for, the bytes read off
+# the wire and the most of them, and the most bytes the file may hold.
+record Out
+    k: byte_stream.Sink
+    g: inflate.Gunzip
+    gzip: bool
+    waiting: i64
+    wire: i64
+    wire_most: i64
+    cap: i64
+    who: str
+
+# The file at `into` opened for a body, refused first where the length the
+# head gives is past what is read of one.
+#
+# - `into`: the file written.
+# - `gzip`: whether the body is coded.
+# - `length`: the body's length on the wire, -1 where the head gives none.
+# - `cap`: the most bytes the file may hold.
+# - `who`: what a message names, the address asked.
+function begun(into: str, gzip: bool, length: i64, cap: i64, who: str) -> Out?
+    wire_most: i64 @= cap
+
+    if gzip
+        wire_most @ inflate.coded_most(cap)
+
+    if length > wire_most
+        return fail(
+            code: "too_large",
+            msg: past(who: who, gzip: gzip, cap: cap, wire_most: wire_most) + ": it says " + length.to_str()
+        )
+    k = byte_stream.opened(into)?
+    return ok(
+        Out(k: k, g: inflate.gunzip(cap), gzip: gzip, waiting: 0, wire: 0, wire_most: wire_most, cap: cap, who: who)
+    )
+
+# The bytes of `data` from `from` to `to`, read off the wire, written into
+# `o`'s file, inflated first, `PIECE` bytes or more at a time, where the body
+# is coded.
+#
+# - `o`: where they go.
+# - `data`: the bytes.
+# - `from`: the first.
+# - `to`: where they end, excluded.
+function put(@o: Out, data: [u8] lent, from: i64, to: i64) -> ()?
+    o.wire @ o.wire + to - from
+
+    if o.wire > o.wire_most
+        return fail(code: "too_large", msg: past(who: o.who, gzip: o.gzip, cap: o.cap, wire_most: o.wire_most))
+
+    if !o.gzip
+        return byte_stream.wrote(@o.k, data: data, from: from, to: to)
+    inflate.fed(@o.g, data: data.slice(from: from, to: to))
+    o.waiting @ o.waiting + to - from
+
+    if o.waiting < PIECE
+        return ok()
+    return drained(@o)
+
+# The body's end: a coded one ended whole, every byte it inflates to written.
+# The file is left open, `byte_stream.shut` closing it whether or not the
+# body came whole.
+#
+# - `o`: where the body went.
+function ended(@o: Out) -> ()?
+    if !o.gzip
+        return ok()
+    drained(@o)?
+
+    match inflate.ended(@o.g)
+        .ok _  => return ok()
+        .err e => return inflated_said(o, code: e.code, msg: e.msg)
+
+# Every byte the inflate of `o` can give from what it was fed, written.
+#
+# - `o`: where they go.
+function drained(@o: Out) -> ()?
+    o.waiting @ 0
+
+    while true
+        match inflate.out(@o.g, most: byte_stream.CHUNK)
+            .err e => return inflated_said(o, code: e.code, msg: e.msg)
+            .ok piece =>
+                if piece.len() == 0
+                    return ok()
+                byte_stream.wrote(@o.k, data: piece, from: 0, to: piece.len())?
+
+# A coded body that did not inflate, told as the host's: past the cap where
+# the inflate's limit was met, else bytes that are no `gzip`.
+#
+# - `o`: where the body went.
+# - `code`: the inflate's code.
+# - `msg`: its words.
+function inflated_said(o: Out lent, code: str, msg: str) -> ()?
+    if code == inflate.LIMIT
+        return fail(
+            code: "too_large",
+            msg: "`" + o.who + "` inflates past the " + o.cap.to_str() + " bytes a file read here may be"
+        )
+    return fail(code: "unreachable", msg: "`" + o.who + "` answered a `gzip` body that does not inflate: " + msg)
+
+# The words of a body past its bytes on the wire: a plain one is the file,
+# past its cap, and a coded one says nothing of the file's length, which
+# `inflated_said` tells where the inflate meets the cap.
+#
+# - `who`: the address asked.
+# - `gzip`: whether the body is coded.
+# - `cap`: the most bytes the file may hold.
+# - `wire_most`: the most bytes read of the body.
+function past(who: str, gzip: bool, cap: i64, wire_most: i64) -> str
+    if gzip
+        return "`" + who + "` answered a `gzip` body longer than the " + wire_most.to_str() + " bytes read here for a file of at most " + cap.to_str()
+    return "`" + who + "` is past the " + cap.to_str() + " bytes a file read here may be"
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-body-file"
+
+test "put: a coded body that comes a byte at a time is inflated a piece at a time, and `ended` inflates the rest (defect 3402)"
+    body: [u8] @= [
+        0x1f
+        0x8b
+        8
+        0
+        0
+        0
+        0
+        0
+        0
+        0xff
+        1
+        2
+        0
+        0xfd
+        0xff
+        0x30
+        0x0a
+        0x12
+        0xcd
+        0x4a
+        0x7e
+        2
+        0
+        0
+        0
+    ]
+
+    for _ in range(from: body.len(), to: 2 * PIECE + 100)
+        body @ body.push(0)
+
+    o @= begun(into: SCRATCH, gzip: true, length: -1, cap: 20, who: "u").must()
+    pieces: i64 @= 0
+
+    for at in range(from: 0, to: body.len())
+        put(@o, data: body, from: at, to: at + 1).must()
+
+        if o.waiting == 0
+            pieces @ pieces + 1
+
+            if pieces == 1
+                assert at == PIECE - 1 && o.k.written == 2
+
+    assert pieces == 2 && o.waiting == 100
+    ended(@o).must()
+    assert o.waiting == 0 && o.k.written == 2
+    byte_stream.shut(@o.k).must()
+    small @= begun(into: SCRATCH, gzip: true, length: 25, cap: 20, who: "u").must()
+    put(@small, data: body, from: 0, to: 25).must()
+    assert small.k.written == 0
+    ended(@small).must()
+    byte_stream.shut(@small.k).must()
+    assert byte_stream.bytes_of(SCRATCH).must() == [0x30, 0x0a]
+    assert !process.remove_file(SCRATCH).is_err()

@@ -1,0 +1,372 @@
+# What goes wrong on the way of an upload, and what refuses one (feature
+# 3223), against a server of the cases' own on this machine
+# (`s3_double.hero`):
+#
+#     heroes test rebel/generators/package_index/uploader/cases_faults.hero --only "the uploader, "
+#
+# Each fault is one the wire or the host can do: a 403, a 412, a 409, a 500
+# before the object is stored or after it, a connection cut before or after,
+# another writer, a cache in front of the address. After each the host must
+# hold no object an order forbids, and the next run must end the index
+# whole. What is refused before anything is sent is refused with no `PUT` in
+# the server's log.
+
+use <package_index>/withdrawals
+use <rebel>/fs
+use <rebel>/strings
+use <signer>/trial
+
+use fixture_index
+use fixture_runs
+use host
+use objects
+use plan
+use s3_double
+use survey
+use trial_read
+use upload
+
+# Whether `msg` holds anything that signs a request.
+#
+# - `msg`: what was said.
+function tells(msg: str) -> bool
+    key = fixture_index.credentials()
+    low = strings.to_lower_ascii(msg)
+
+    for mark in [key.secret_access_key, key.access_key_id, "aws4-hmac", "signature=", "credential="]
+        if strings.contains(s: low, substr: strings.to_lower_ascii(mark))
+            return true
+
+    return false
+
+test "the uploader, faults: a host that refuses the key is asked once, and what it echoes of the request is never said"
+    index = fixture_runs.fresh("refused/index")
+    fixture_index.first(index)
+    fault = s3_double.Fault(method: "GET", at: 0, key: "", how: .refused(status: 403, code: "AccessDenied"))
+    ran = fixture_runs.uploaded(
+        index: index,
+        served: fixture_runs.fresh("refused/host"),
+        faults: [fault],
+        lanes: 8,
+        attempts: 3,
+        addressed: false
+    )
+    assert ran.code == "permission" && ran.log == ["GET _log/checkpoint 403"]
+    assert strings.has_prefix(s: ran.msg, prefix: "AccessDenied: refused: you sent [cut here") && !tells(ran.msg)
+
+    # A put refused, the reads allowed: a key that may only read.
+    puts = s3_double.Fault(method: "PUT", at: 0, key: "", how: .refused(status: 403, code: "AccessDenied"))
+    held = fixture_runs.fresh("refused/host")
+    read_only = fixture_runs.uploaded(
+        index: index,
+        served: held,
+        faults: [puts],
+        lanes: 8,
+        attempts: 3,
+        addressed: false
+    )
+    assert read_only.code == "permission" && !tells(read_only.msg) && fixture_index.files_of(held).len() == 0
+
+    # Another key than the server's: the signature itself refused.
+    r @= s3_double.started(folder: held, credentials: fixture_index.credentials(), faults: []).must()
+    h @= fixture_runs.host_of(r, lanes: 1, attempts: 1, addressed: false)
+    h.client.credentials.secret_access_key @ "another"
+    wrong = host.asked(h, key: "_log/checkpoint")
+    _ = s3_double.stopped(@r).must()
+
+    match wrong
+        .ok _  => assert false
+        .err e => assert e.code == "permission" && strings.has_prefix(s: e.msg, prefix: "SignatureDoesNotMatch")
+
+test "the uploader, faults: a 500 and a connection cut, before the object is stored or after, are asked again and leave the index whole, nothing put over"
+    index = fixture_runs.fresh("passing/index")
+    fixture_index.first(index)
+    count = fixture_index.files_of(index).len()
+    faults: [s3_double.Fault] @= []
+    n @= 2
+
+    ways: [s3_double.How] = [.refused(status: 500, code: "InternalError"), .late, .cut, .cut_after]
+
+    for how in ways
+        faults @ faults.push(s3_double.Fault(method: "PUT", at: n, key: "", how: how))
+        faults @ faults.push(s3_double.Fault(method: "PUT", at: 1, key: "_log/checkpoint", how: how))
+        faults @ faults.push(s3_double.Fault(method: "GET", at: n, key: "", how: how))
+        n @ n + 5
+
+        for lanes in [1, 8]
+            held = fixture_runs.fresh("passing/host")
+            ran = fixture_runs.uploaded(
+                index: index,
+                served: held,
+                faults: faults,
+                lanes: lanes,
+                attempts: 3,
+                addressed: false
+            )
+            assert ran.msg == ""
+            assert fixture_runs.in_order(ran.log, back: "GET")
+            assert fixture_index.files_of(held) == fixture_index.files_of(index)
+            assert ran.tally.put == count
+
+        faults @ []
+
+    # A host that answers 500 to the end: the run fails, the head not put,
+    # and the next one ends it.
+    held = fixture_runs.fresh("passing/host")
+    dead = s3_double.Fault(
+        method: "PUT",
+        at: 0,
+        key: "_log/checkpoint",
+        how: .refused(status: 500, code: "InternalError")
+    )
+    ran = fixture_runs.uploaded(index: index, served: held, faults: [dead], lanes: 8, attempts: 2, addressed: false)
+    assert ran.code == "failed" && !tells(ran.msg)
+    assert !fs.exists(held + "/_log/checkpoint").must() && !fs.exists(held + "/kit/versions").must()
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).tally == upload.Tally(put: 2, held: count - 2)
+
+test "the uploader, faults: another writer's object is kept, the same bytes taken as put and other bytes refused, by the 412 a condition gives and by a 409"
+    index = fixture_runs.fresh("beaten/index")
+    fixture_index.first(index)
+    key = "kit/1.1.0/list"
+    ours = fs.read_bytes(index + "/" + key).must()
+
+    # The same bytes landed first: the put is done.
+    held = fixture_runs.fresh("beaten/host")
+    same = s3_double.Fault(method: "PUT", at: 1, key: key, how: .beaten(data: ours))
+    ran = fixture_runs.uploaded(index: index, served: held, faults: [same], lanes: 1, attempts: 1, addressed: false)
+
+    # Its type and rule are the other writer's, so the reading back says so,
+    # and the next run puts the same bytes with ours.
+    assert ran.code == "unserved" && !fs.exists(held + "/_log/checkpoint").must()
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 1, attempts: 1, addressed: false).msg == ""
+    assert strings.has_suffix(s: read_file(held + ".rules/" + key).must(), suffix: objects.KEPT)
+
+    # Other bytes landed first: refused, and theirs left as they stand.
+    held_2 = fixture_runs.fresh("beaten/host")
+    other = s3_double.Fault(method: "PUT", at: 1, key: key, how: .beaten(data: [1]))
+    ran_2 = fixture_runs.uploaded(
+        index: index,
+        served: held_2,
+        faults: [other],
+        lanes: 1,
+        attempts: 1,
+        addressed: false
+    )
+    assert ran_2.code == "taken" && strings.has_prefix(s: ran_2.msg, prefix: key + " was put by another")
+    assert fs.read_bytes(held_2 + "/" + key).must() == [1] && !fs.exists(held_2 + "/kit/versions").must()
+
+    # The head changed between the survey and its put: refused, `versions`
+    # never put.
+    held_3 = fixture_runs.fresh("beaten/host")
+    assert fixture_runs.uploaded(index: index, served: held_3, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    fixture_index.second(index)
+    raced = s3_double.Fault(method: "PUT", at: 1, key: "_log/checkpoint", how: .beaten(data: [2]))
+    ran_3 = fixture_runs.uploaded(
+        index: index,
+        served: held_3,
+        faults: [raced],
+        lanes: 8,
+        attempts: 1,
+        addressed: false
+    )
+    assert ran_3.code == "taken" && strings.contains(s: ran_3.msg, substr: "was changed by another")
+    assert !strings.contains(s: read_file(held_3 + "/kit/versions").must(), substr: "1.2.0")
+
+    # A 409, a write R2 refuses beside another of the same key: nothing was
+    # stored, so the run fails and the next one ends it.
+    held_4 = fixture_runs.fresh("beaten/host")
+    conflict = s3_double.Fault(
+        method: "PUT",
+        at: 3,
+        key: "",
+        how: .refused(status: 409, code: "ConditionalRequestConflict")
+    )
+    assert fixture_runs.uploaded(index: index, served: held_4, faults: [conflict], lanes: 1, attempts: 3, addressed: false).code == "failed"
+    assert fixture_runs.keys_of(fixture_runs.uploaded(index: index, served: held_4, faults: [], lanes: 8, attempts: 1, addressed: false).log, method: "PUT").len() > 0
+
+test "the uploader, survey: an old copy, a forked log, a published file with other bytes, a line this index lacks and a list with no head are refused with nothing sent"
+    older = fixture_runs.fresh("ahead/older")
+    index = fixture_runs.fresh("ahead/index")
+    held = fixture_runs.fresh("ahead/host")
+    fixture_index.first(older)
+    fixture_index.first(index)
+    fixture_index.second(index)
+    assert fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+
+    # The old copy is told by the first request.
+    ran = fixture_runs.uploaded(index: older, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert ran.code == "behind" && ran.log == ["GET _log/checkpoint 200"]
+
+    # A second machine that published another version from the same start.
+    fork = fixture_runs.fresh("ahead/fork")
+    fixture_index.first(fork)
+    fixture_index.published(index: fork, name: "kit", version: "1.3.0")
+    fixture_index.published(index: fork, name: "tool", version: "2.0.0")
+    fixture_index.published(index: fork, name: "tool", version: "2.1.0")
+    _ = trial.signed(fork).must()
+    forked = fixture_runs.uploaded(index: fork, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert forked.code == "differs" && forked.log == ["GET _log/checkpoint 200"] && strings.contains(s: forked.msg, substr: "forked")
+
+    # One byte of a published file changed on the host, then a verdict and a
+    # version this index does not hold, then the head gone.
+    fixture_runs.copied(from: held, to: fixture_index.HOME + "/ahead/copy")
+    changed = fixture_index.HOME + "/ahead/copy"
+
+    for one in [["kit/1.0.0/files/page.html", "<p>a pagE\n", "differs"], ["kit/1.0.0/compilers", "0.7.0 refuses\n", "behind"], ["kit/_withdrawn", "1.0.0\n", "behind"]]
+        write_file(path: changed + "/" + one[0], text: one[1]).must()
+        was = fixture_runs.uploaded(index: index, served: changed, faults: [], lanes: 8, attempts: 1, addressed: false)
+        assert was.code == one[2] && strings.contains(s: was.msg, substr: one[0]) && fixture_runs.keys_of(was.log, method: "PUT").len() == 0
+        write_file(path: changed + "/" + one[0], text: read_file(held + "/" + one[0]).must()).must()
+
+    fs.remove(changed + "/_log/checkpoint").must()
+    headless = fixture_runs.uploaded(index: index, served: changed, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert headless.code == "differs" && strings.contains(s: headless.msg, substr: "serves no _log/checkpoint") && fixture_runs.keys_of(headless.log, method: "PUT").len() == 0
+
+test "the uploader, address: each object is read back where a client reads it, a late cache waited for, and one that keeps the head stops the run before any `versions`"
+    index = fixture_runs.fresh("address/index")
+    fixture_index.first(index)
+    held = fixture_runs.fresh("address/host")
+
+    # What was never published must be a 404, the one answer a client goes on
+    # from: a 403, a 410, a 500 to the end and a page answered 200 are each
+    # said, and nothing is sent.
+    never = survey.never_published()
+
+    for status in [403, 410, 500, 200]
+        odd = s3_double.Fault(method: "READ", at: 0, key: never, how: .refused(status: status, code: "AccessDenied"))
+        was = fixture_runs.uploaded(index: index, served: held, faults: [odd], lanes: 8, attempts: 1, addressed: true)
+        assert was.code == "unserved" && strings.contains(s: was.msg, substr: never)
+        assert strings.contains(s: was.msg, substr: f"answers {status}") && fixture_runs.keys_of(was.log, method: "PUT").len() == 0
+
+    # A 404 kept from before the put, twice: waited for.
+    late = s3_double.Fault(method: "READ", at: 1, key: "kit/1.0.0/list", how: .unseen)
+    later = s3_double.Fault(method: "READ", at: 2, key: "kit/1.0.0/list", how: .unseen)
+    ran = fixture_runs.uploaded(
+        index: index,
+        served: held,
+        faults: [late, later],
+        lanes: 8,
+        attempts: 1,
+        addressed: true
+    )
+    assert ran.msg == ""
+    assert fixture_runs.in_order(ran.log, back: "READ")
+
+    # A run cut between the head's put and its reading back is not taken as
+    # read: the next one reads it at the address before `versions`.
+    held_2 = fixture_runs.fresh("address/host")
+    cut = s3_double.Fault(method: "PUT", at: 1, key: "_log/checkpoint", how: .last)
+    assert fixture_runs.uploaded(index: index, served: held_2, faults: [cut], lanes: 1, attempts: 1, addressed: true).code == "unserved"
+    after = fixture_runs.uploaded(index: index, served: held_2, faults: [], lanes: 8, attempts: 1, addressed: true)
+    assert fixture_runs.keys_of(after.log, method: "PUT") == ["kit/versions"]
+    reads = fixture_runs.keys_of(after.log, method: "READ")
+    assert reads[reads.len() - 1] == "kit/versions" && reads[reads.len() - 2] == "_log/checkpoint"
+
+    # A rule of the zone that lets a cache keep the head for hours, and a
+    # cache that never serves it: refused, no `versions` put.
+    rules: [s3_double.How] = [.ruled(cache: "public, max-age=14400"), .unseen]
+
+    for how in rules
+        held_3 = fixture_runs.fresh("address/host")
+        stale = s3_double.Fault(method: "READ", at: 0, key: "_log/checkpoint", how: how)
+        was = fixture_runs.uploaded(
+            index: index,
+            served: held_3,
+            faults: [stale],
+            lanes: 8,
+            attempts: 1,
+            addressed: true
+        )
+        assert was.code == "unserved" && !fs.exists(held_3 + "/kit/versions").must()
+
+    # The same rule over what never changes harms nobody.
+    kept = s3_double.Fault(method: "READ", at: 0, key: "kit/1.0.0/list", how: .ruled(cache: "public, max-age=14400"))
+    assert fixture_runs.uploaded(index: index, served: fixture_runs.fresh("address/host"), faults: [kept], lanes: 8, attempts: 1, addressed: true).msg == ""
+
+# The code `plan.planned` refuses the index at `index` with, "" where it
+# does not.
+#
+# - `index`: the index's folder.
+function planned(index: str) -> str
+    match plan.planned(index)
+        .ok _  => return ""
+        .err e => return e.code
+
+test "the uploader, planned: a version not signed yet, a file that is none of the index's, one missing and one edited are refused before a request, and a version not listed is told"
+    index = fixture_runs.fresh("plan/index")
+    fixture_index.first(index)
+    assert planned(index) == ""
+    fixture_index.published(index: index, name: "kit", version: "1.2.0")
+    assert planned(index) == "unsigned"
+    _ = trial.signed(index).must()
+    assert planned(index) == ""
+
+    for stray in ["/robots.txt", "/kit/notes.md", "/kit/1.0.0/notes.md", "/_log/notes"]
+        write_file(path: index + stray, text: "x\n").must()
+        assert planned(index) == "invalid"
+        fs.remove(index + stray).must()
+
+    # A pointer a client asks for, gone; a file's byte changed; a head signed
+    # before the log grew.
+    pointer = index + "/_log/leaf/" + fs.read_dir(index + "/_log/leaf").must()[0].name
+
+    for one in [pointer, index + "/_log/checkpoint", index + "/kit/1.0.0/files/page.html", index + "/kit/1.0.0/list"]
+        was = fs.read_bytes(one).must()
+        fs.remove(one).must()
+        assert planned(index) != ""
+        fs.write_bytes(one, data: was.push(10)).must()
+        assert planned(index) != ""
+        fs.write_bytes(one, data: was).must()
+
+    assert planned(index) == ""
+
+    # A version a stopped `write` left: told, not sent.
+    fs.make_dir_all(index + "/kit/2.0.0/files").must()
+    write_file(path: index + "/kit/2.0.0/files/kit.hero", text: "# Half.\n").must()
+    p = plan.planned(index).must()
+    assert p.left.len() == 1 && strings.contains(s: p.left[0], substr: "kit/2.0.0 is not in")
+
+    for o in p.objects
+        assert !strings.contains(s: o.key, substr: "2.0.0")
+
+    # A file edited between the plan and its put is never sent.
+    page = index + "/kit/1.0.0/files/page.html"
+    write_file(path: page, text: "<p>another\n").must()
+
+    for o in p.objects
+        if o.key == "kit/1.0.0/files/page.html"
+            match objects.bytes_of(o)
+                .ok _  => assert false
+                .err e => assert e.code == "differs"
+
+test "the uploader, trial_read: the compiler places every package from the folder, a withdrawn one by its pin, and a head whose signature does not hold is told before anything is sent"
+    if !fs.is_file(fixture_index.COMPILER).default(false)
+        skip_test(
+            reason: f"no compiler at {fixture_index.COMPILER}, which the repository's root holds once it is built"
+        )
+    index = fixture_runs.fresh("read/index")
+    fixture_index.first(index)
+    fixture_index.second(index)
+    assert trial_read.read(compiler: fixture_index.COMPILER, p: plan.planned(index).must()).must()
+
+    # Every version of `tool` withdrawn: read by its pin.
+    assert withdrawals.marked(index: index, name: "tool", version: "1.0.0").must()
+    _ = trial.signed(index).must()
+    assert trial_read.read(compiler: fixture_index.COMPILER, p: plan.planned(index).must()).must()
+    assert fs.is_file("build/package_index/upload-read/tool/heroes.packages/_log-head").must()
+
+    # One character of a signature changed: the plan reads the head, and the
+    # client refuses it.
+    at = index + "/_log/checkpoint"
+    text = read_file(at).must()
+    middle = text.len() / 2
+
+    other = if text[middle] == 'A'
+        "B"
+    else
+        "A"
+    write_file(
+        path: at,
+        text: text.slice(from: 0, to: middle) + other + text.slice(from: middle + 1, to: text.len())
+    ).must()
+    assert !trial_read.read(compiler: fixture_index.COMPILER, p: plan.planned(index).must()).must()

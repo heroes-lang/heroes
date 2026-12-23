@@ -23,6 +23,7 @@ use cli/supplied_names
 use cli/supplied_paired
 use cli/supplied_probe
 use cli/supplied_read
+use cli/supplied_unsettled
 use cli/supplied_versions
 use cli/supplied_windows
 use cli/toolchain
@@ -106,7 +107,11 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
             order: "written"
         )
     )
-    lone = supplied_judged.lone(j.bound, found: found)
+
+    # A name no map settles was taken from no file, one either way least of
+    # all, so the platform's answer keeps none of them (defect 3387).
+    unsettled = supplied_unsettled.all_of(answer.unsettled, p: probes)
+    lone = supplied_unsettled.without(supplied_judged.lone(j.bound, found: found), unsettled: unsettled)
 
     # A name the layer declares stays refused whatever the platform answers
     # (defect 3241), so it is never asked.
@@ -149,6 +154,11 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
         first: first,
         turned: probes.taken,
         platform: probes.platform
+    )
+
+    found @ strings.with_all(
+        list: found,
+        more: supplied_unsettled.lines(j, unsettled: unsettled, taken: first, found: found)
     )
 
     if fresh

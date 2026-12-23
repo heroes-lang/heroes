@@ -10,7 +10,7 @@ use ir/containers
 use source
 
 # Each header a group names, with the `pkgconfig` libraries its groups name, in their
-# written order: asked once per build (`cli/produce.hero`), so a unit's words
+# written order: asked once per build (`cli/for_floor.hero`), so a unit's words
 # are looked up and never walked again (panel 205's R3, defect 572). A unit
 # reads its own module's groups' headers and the header of another module's
 # record it spells (`emit/unit_plan.hero`), so the words follow the header: a

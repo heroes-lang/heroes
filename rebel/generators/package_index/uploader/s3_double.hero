@@ -1,0 +1,427 @@
+# A server of the tests' own on 127.0.0.1 that answers as an S3 host does
+# for the calls the uploader makes (feature 3223), so its cases need no
+# network and no bucket: `GetObject` and `PutObject` with `If-None-Match: *`
+# and `If-Match`, by path, and the plain `GET` of a client at the bucket's
+# public address, which carries no authorization.
+#
+# **It holds a request to its signature** as AWS documents the check: the
+# fields `SignedHeaders` names are signed again with the secret it was given,
+# the body's SHA-256 among them, and any other `Authorization` is answered
+# 403. That signs with the same Rebel functions the uploader signs with, so a
+# rule both got wrong would pass here; Amazon's published examples are what
+# hold those (`host.hero`'s test).
+#
+# **Its objects are files** in a folder, so the folder is at every instant
+# the index the host serves, and a client reads it as one, through a `file://`
+# address. Its log is every request in the order it was answered, `<method>
+# <key> <status>`, a client's `GET` written `READ`.
+#
+# **What can go wrong on the way** is a `Fault`: which request, counted for
+# its method from 1, and how it goes wrong.
+
+use <rebel>/bytes
+use <rebel>/crypto
+use <rebel>/fs
+use <rebel>/http
+use <rebel>/io
+use <rebel>/net
+use <rebel>/s3
+use <rebel>/strings
+use <rebel>/time
+use <rebel>/url
+
+# The bucket it holds.
+constant BUCKET: str
+    "heroes-index"
+
+# How a request goes wrong.
+variant How
+    # Answered with this status and S3's code for it, nothing done.
+    refused
+        status: i64
+        code: str
+    # Done, and answered 500.
+    late
+    # The connection closed with no answer, nothing done.
+    cut
+    # Done, and the connection closed with no answer.
+    cut_after
+    # Done, and from the next request on nothing is answered: the uploader
+    # is cut off here.
+    last
+    # Another writer's bytes stored under the key first.
+    beaten
+        data: [u8]
+    # Answered as if the object were not there.
+    unseen
+    # Answered with this `Cache-Control` in place of the object's own.
+    ruled
+        cache: str
+
+# A request that goes wrong.
+record Fault
+    # `GET`, `PUT` or `READ`.
+    method: str
+    # Which one, from 1; 0 for every one.
+    at: i64
+    # The key it must be for, "" for any; `at` then counts that key's alone.
+    key: str
+    # How.
+    how: How
+
+# What the server is started with.
+record Setup
+    # The folder its objects are kept in; their types and cache rules are
+    # kept beside it, in the folder of its name and `.rules`.
+    folder: str
+    # The key it holds a signature to.
+    credentials: s3.Credentials
+    # What goes wrong.
+    faults: [Fault]
+    # Where it says its port, once.
+    port: (mailbox i64)
+    # Where it writes its log.
+    log: (mailbox str)
+
+# A server running.
+record Running
+    # Its endpoint, `http://127.0.0.1:<port>`.
+    endpoint: str
+    # Its log.
+    log: (mailbox str)
+    # Its thread, which `stopped` ends.
+    thread: (thread str)
+
+# A server of `folder` started, answering as `faults` say.
+#
+# - `folder`: the folder of its objects, made where it is not there.
+# - `credentials`: the key it holds a signature to.
+# - `faults`: what goes wrong.
+#
+# Fails as the thread or the listener fails.
+function started(folder: str, credentials: s3.Credentials, faults: [Fault]) -> Running?
+    fs.make_dir_all(folder)?
+    port: (mailbox i64) = mailbox()
+    log: (mailbox str) = mailbox()
+    t = spawn(serve, Setup(folder: folder, credentials: credentials, faults: faults, port: port, log: log))?
+    at = port.receive(within_ms: 10_000)?
+    return ok(Running(endpoint: f"http://127.0.0.1:{at}", log: log, thread: t))
+
+# Ends the server `r` and gives its log.
+#
+# - `r`: the server.
+#
+# Fails where the server ended with a failure of its own, which a test must
+# never take for the uploader's.
+function stopped(@r: Running) -> [str]?
+    _ = http.get(http.default_client(), target: r.endpoint + "/stop").is_err()
+    said = r.thread.wait()
+
+    if said != ""
+        return fail(code: "failed", msg: said)
+    out: [str] @= []
+
+    while true
+        match r.log.receive(within_ms: 0)
+            .ok line => out @ out.push(line)
+            .err _   => return ok(out)
+
+# What the server remembers between requests.
+record State
+    # How many requests of each method it was asked, and of each method and
+    # key.
+    counts: {str: i64}
+    # Whether it answers nothing any more.
+    dead: bool
+
+# Serves until it is asked for `/stop`; "" or what failed.
+#
+# - `setup`: what it was started with.
+function serve(setup: Setup) -> str
+    match served(setup)
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+# `serve`, its failures handed on.
+#
+# - `setup`: what it was started with.
+function served(setup: Setup) -> ()?
+    l @= net.listen("127.0.0.1", port: 0)?
+    setup.port.send(l.address.port)?
+    state @= State(counts: {}, dead: false)
+
+    while true
+        c = net.accept(l, deadline_ms: 60_000)?
+        reader @= io.reader(c.stream)
+        limits @= http.default_limits()
+        limits.body_bytes @ 1_073_741_824
+        asked = http.read_request(@reader, limits: limits)
+
+        if asked.is_err()
+            io.close(@reader.stream)?
+            continue
+        r = asked.must()
+
+        if r.url.path == "/stop"
+            http.write_response(reader.stream, response: http.respond_text(200, text: "stopped"), method: "GET")?
+            io.close(@reader.stream)?
+            net.close_listener(@l)?
+            return ok()
+
+        if state.dead
+            io.close(@reader.stream)?
+            continue
+
+        match answered(setup, state: @state, r: r)?
+            .answer a =>
+                # The uploader may be gone before its answer: no news here.
+                _ = http.write_response(reader.stream, response: a.response, method: r.method).is_err()
+            .silence => _ = 0
+
+        io.close(@reader.stream)?
+
+# What is sent for a request.
+variant Sent
+    # An answer.
+    answer
+        response: http.Response
+    # Nothing: the connection is closed.
+    silence
+
+# What `r` is answered, its object stored where it is a put that holds, and
+# its line of the log written.
+#
+# - `setup`: what the server was started with.
+# - `state`: what it remembers.
+# - `r`: the request.
+#
+# Fails as reading or writing the folder fails.
+function answered(setup: Setup, @state: State, r: http.Request) -> Sent?
+    signed = http.has_header(r.headers, name: "Authorization")
+
+    method = if r.method == "GET" && !signed
+        "READ"
+    else
+        r.method
+    path = url.unescape(r.url.path)?
+    key = strings.trim_prefix(s: path, prefix: f"/{BUCKET}/")
+
+    if key == path
+        return ok(
+            told(setup, method: method, key: path, sent: refusal(404, code: "NoSuchBucket", said: "no such bucket"))
+        )
+
+    if method != "READ" && !signature_holds(setup, r: r)
+        return ok(
+            told(
+                setup,
+                method: method,
+                key: key,
+                sent: refusal(403, code: "SignatureDoesNotMatch", said: "the signature is not yours")
+            )
+        )
+
+    match fault_of(setup, state: @state, method: method, key: key)
+        .err _ => return ok(told(setup, method: method, key: key, sent: done(setup, r: r, method: method, key: key)?))
+        .ok how =>
+            match how
+                .refused f =>
+                    # As an S3 host may, it writes the request's own
+                    # authorization into its message.
+                    sent = http.value_of(r.headers, name: "Authorization").default("")
+                    return ok(
+                        told(
+                            setup,
+                            method: method,
+                            key: key,
+                            sent: refusal(f.status, code: f.code, said: "refused: you sent " + sent)
+                        )
+                    )
+                .late =>
+                    _ = done(setup, r: r, method: method, key: key)?
+                    return ok(
+                        told(
+                            setup,
+                            method: method,
+                            key: key,
+                            sent: refusal(500, code: "InternalError", said: "try again")
+                        )
+                    )
+                .cut => return ok(silent(setup, method: method, key: key))
+                .cut_after =>
+                    _ = done(setup, r: r, method: method, key: key)?
+                    return ok(silent(setup, method: method, key: key))
+                .last =>
+                    sent = done(setup, r: r, method: method, key: key)?
+                    state.dead @ true
+                    return ok(told(setup, method: method, key: key, sent: sent))
+                .beaten b =>
+                    kept(setup, key: key, data: b.data, content_type: "text/plain", cache: "")?
+                    return ok(told(setup, method: method, key: key, sent: done(setup, r: r, method: method, key: key)?))
+                .unseen => return ok(
+                    told(setup, method: method, key: key, sent: refusal(404, code: "NoSuchKey", said: "no such key"))
+                )
+                .ruled u =>
+                    out @= done(setup, r: r, method: method, key: key)?
+                    out.headers @ http.with_header(out.headers, name: "Cache-Control", value: u.cache)
+                    return ok(told(setup, method: method, key: key, sent: out))
+
+# How the request being answered goes wrong; fails where it does not.
+#
+# - `setup`: what the server was started with.
+# - `state`: what it remembers, this request counted in it.
+# - `method`: the request's method, a client's `GET` being `READ`.
+# - `key`: its key.
+function fault_of(setup: Setup, @state: State, method: str, key: str) -> How?
+    of_method = state.counts[method].default(0) + 1
+    of_key = state.counts[method + " " + key].default(0) + 1
+    state.counts[method] @ of_method
+    state.counts[method + " " + key] @ of_key
+
+    for f in setup.faults
+        n = if f.key == ""
+            of_method
+        else
+            of_key
+
+        if f.method == method && (f.key == "" || f.key == key) && (f.at == 0 || f.at == n)
+            return ok(f.how)
+
+    return fail(code: "none", msg: "nothing goes wrong")
+
+# The answer `sent`, its line of the log written.
+#
+# - `setup`: what the server was started with.
+# - `method`: the request's method.
+# - `key`: its key.
+# - `sent`: the answer.
+function told(setup: Setup, method: str, key: str, sent: http.Response) -> Sent
+    _ = setup.log.send(f"{method} {key} {sent.status}").is_err()
+    return .answer(response: sent)
+
+# No answer, its line of the log written with the status 0.
+#
+# - `setup`: what the server was started with.
+# - `method`: the request's method.
+# - `key`: its key.
+function silent(setup: Setup, method: str, key: str) -> Sent
+    _ = setup.log.send(f"{method} {key} 0").is_err()
+    return .silence
+
+# A refusal as S3 writes one.
+#
+# - `status`: its status.
+# - `code`: S3's code.
+# - `said`: its message.
+function refusal(status: i64, code: str, said: str) -> http.Response
+    return http.respond(
+        status,
+        content_type: "application/xml",
+        body: bytes.from_text(
+            f"<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>{code}</Code><Message>{said}</Message></Error>"
+        )
+    )
+
+# Whether `r` carries the authorization the server's key gives it.
+#
+# - `setup`: what the server was started with.
+# - `r`: the request.
+function signature_holds(setup: Setup, r: http.Request) -> bool
+    sent = http.value_of(r.headers, name: "Authorization").default("")
+    parts = strings.split(s: sent, sep: "SignedHeaders=")
+
+    if parts.len() != 2
+        return false
+    names = strings.split(s: parts[1], sep: ",")[0]
+    fields: [http.Header] @= []
+
+    for name in strings.split(s: names, sep: ";")
+        fields @ fields.push(http.Header(name: name, value: http.value_of(r.headers, name: name).default("")))
+
+    bare @= r
+    bare.headers @ fields
+    at = s3.parse_amz_date(http.value_of(r.headers, name: "X-Amz-Date").default(""))
+
+    if at.is_err()
+        return false
+
+    match s3.sign_request(bare, credentials: setup.credentials, region: "auto", service: "s3", at: at.must())
+        .ok made => return http.value_of(made.request.headers, name: "Authorization").default("") == sent
+        .err _   => return false
+
+# The ETag of `data`, its quotes kept: the MD5 of an object put whole, as S3
+# gives.
+#
+# - `data`: the bytes.
+function etag_of(data: [u8]) -> str
+    return "\"" + bytes.format_hex(crypto.md5(data)) + "\""
+
+# What the request does and is answered where nothing goes wrong.
+#
+# - `setup`: what the server was started with.
+# - `r`: the request.
+# - `method`: its method.
+# - `key`: its key.
+function done(setup: Setup, r: http.Request, method: str, key: str) -> http.Response?
+    path = setup.folder + "/" + key
+    there = fs.is_file(path)?
+
+    if method == "GET" || method == "READ"
+        if !there
+            return ok(refusal(404, code: "NoSuchKey", said: "no such key"))
+        data = fs.read_bytes(path)?
+        rules = strings.split(s: read_file(setup.folder + ".rules/" + key)?, sep: "\n")
+        out @= http.respond(200, content_type: rules[0], body: data)
+
+        if rules[1] != ""
+            out.headers @ http.with_header(out.headers, name: "Cache-Control", value: rules[1])
+        out.headers @ http.with_header(out.headers, name: "ETag", value: etag_of(data))
+        out.headers @ http.with_header(out.headers, name: "Last-Modified", value: http.format_date(time.now()?))
+        return ok(out)
+
+    if method != "PUT"
+        return ok(refusal(501, code: "NotImplemented", said: "not here"))
+
+    if http.value_of(r.headers, name: "If-None-Match").default("") == "*" && there
+        return ok(
+            refusal(
+                412,
+                code: "PreconditionFailed",
+                said: "At least one of the pre-conditions you specified did not hold"
+            )
+        )
+    wanted = http.value_of(r.headers, name: "If-Match").default("")
+
+    if wanted != "" && (!there || etag_of(fs.read_bytes(path)?) != wanted)
+        return ok(
+            refusal(
+                412,
+                code: "PreconditionFailed",
+                said: "At least one of the pre-conditions you specified did not hold"
+            )
+        )
+    kept(setup, key: key, data: r.body, content_type: http.value_of(r.headers, name: "Content-Type").default(""), cache: http.value_of(r.headers, name: "Cache-Control").default(""))?
+    answer = http.respond_status(200)
+    return ok(
+        http.Response(
+            status: 200,
+            reason: "",
+            headers: http.with_header(answer.headers, name: "ETag", value: etag_of(r.body)),
+            body: [],
+            closing: true
+        )
+    )
+
+# Stores an object and its two rules.
+#
+# - `setup`: what the server was started with.
+# - `key`: its key.
+# - `data`: its bytes.
+# - `content_type`: its type.
+# - `cache`: its cache rule, "" for none.
+function kept(setup: Setup, key: str, data: [u8], content_type: str, cache: str) -> ()?
+    for one in [setup.folder + "/" + key, setup.folder + ".rules/" + key]
+        fs.make_dir_all(one.slice(from: 0, to: strings.index_of_last(s: one, substr: "/").default(0)))?
+
+    fs.write_bytes(setup.folder + "/" + key, data: data)?
+    return write_file(path: setup.folder + ".rules/" + key, text: content_type + "\n" + cache)

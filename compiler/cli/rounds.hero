@@ -21,6 +21,8 @@ use cli/before_units
 use cli/bound_macro
 use cli/compile
 use cli/compiling
+use cli/macos_floor
+use cli/newer_names
 use cli/pointee_ask
 use cli/pragma_ask
 use cli/probe_checks
@@ -41,21 +43,23 @@ use source
 
 # What the rounds came back with: the verdict, the failure already told where
 # it is the author's (`cli/refused_units.hero`); where the binary landed; the
-# tags they learned; the header's answer where the last one asked it; and the
-# names a bound macro reaches the guard keeps (defect 2059).
+# tags they learned; the header's answer where the last one asked it; the
+# names a bound macro reaches the guard keeps (defect 2059); and, where the
+# verdict is `newer_names.RAISE`, the names newer than the build's macOS.
 record Rounds
     verdict: ()?
     binary: str
     struct_tags: {str: bool}
     asked: ffi_asked.Asked?
     kept: {str: bool}
+    newer: [newer_names.Named]
 
-function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, under: compiling.Compiling, planned: probing.Planned, @answered: [pointee_ask.Answered]) -> Rounds
+function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, under: compiling.Compiling, planned: probing.Planned, @answered: [pointee_ask.Answered], @told: {str: bool}) -> Rounds
     struct_tags: {str: bool} @= {}
-    told: {str: bool} @= {}
     linked: ()? @= ok()
     binary: str @= ""
     asked: ffi_asked.Asked? @= fail(code: "none", msg: "the header was not asked")
+    none: [newer_names.Named] = []
     refused_in: [str] @= []
     units_refused: [assemble.Refused] @= []
 
@@ -85,7 +89,7 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
             code: "diagnostics",
             msg: "a name this program binds would mean what its header does not make it"
         )
-        return Rounds(verdict: over, binary: "", struct_tags: struct_tags, asked: asked, kept: kept)
+        return Rounds(verdict: over, binary: "", struct_tags: struct_tags, asked: asked, kept: kept, newer: none)
 
     while true
         went = round(
@@ -109,11 +113,41 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
         if !linked.is_err()
             break
 
+        # A name newer than the macOS the build is for ends the rounds, the
+        # build made again for that one or refused (`cli/newer_names.hero`,
+        # defect 3383); beside another mistake the readers are handed the
+        # refusal without it.
+        newer = newer_names.verdict(
+            went.refusals,
+            floor: macos_floor.floor(t.asked_answer),
+            author_named: macos_floor.author_named(),
+            path: s.name
+        )
+
+        if newer.is_err()
+            return Rounds(
+                verdict: newer,
+                binary: "",
+                struct_tags: struct_tags,
+                asked: asked,
+                kept: kept,
+                newer: newer_names.of(went.refusals)
+            )
+
+        if newer_names.of(went.refusals).len() > 0
+            units_refused @ left_of(units_refused)
+
+            if units_refused.len() > 0
+                linked @ units_refused[0].failed
+                refused_in @ [units_refused[0].module]
+            else
+                linked @ newer_names.left(linked)
+
         # A refusal already told is the author's and ends the rounds, and so
         # does a failure told where it was found, the compiler's or the
         # machine's, which no round after it can change (defect 3236).
         if whose.failure_code(linked) == "diagnostics" || whose.failure_code(linked) == told_failure.CODE
-            return Rounds(verdict: linked, binary: "", struct_tags: struct_tags, asked: asked, kept: kept)
+            return Rounds(verdict: linked, binary: "", struct_tags: struct_tags, asked: asked, kept: kept, newer: none)
 
         # What a refused round's own words teach the next before a tag is asked
         # (`cli/round_lessons.hero`): a function called past a header's macro,
@@ -165,8 +199,21 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
             library: options.library,
             beside: found
         )
-        return Rounds(verdict: refused, binary: "", struct_tags: struct_tags, asked: asked, kept: kept)
-    return Rounds(verdict: ok(), binary: binary, struct_tags: struct_tags, asked: asked, kept: kept)
+        return Rounds(verdict: refused, binary: "", struct_tags: struct_tags, asked: asked, kept: kept, newer: none)
+    return Rounds(verdict: ok(), binary: binary, struct_tags: struct_tags, asked: asked, kept: kept, newer: none)
+
+# The refused units with no name newer than the build's macOS in them
+# (`newer_names.left`), a unit refused for nothing else left out.
+function left_of(units: [assemble.Refused]) -> [assemble.Refused]
+    out: [assemble.Refused] @= []
+
+    for one in units
+        failed = newer_names.left(one.failed)
+
+        if failed.is_err()
+            out @ out.push(assemble.Refused(module: one.module, failed: failed))
+
+    return out
 
 # `told` is what clang said that this build has printed, across its rounds
 # (defect 327, `cli/clang_told.hero`): the second round compiles again what

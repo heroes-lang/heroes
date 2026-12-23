@@ -1,0 +1,21 @@
+$ heroes add strings --index <https>/idx -C <work>/app
+exit 0
+stdout:
+added strings 1.0.0
+wrote <work>/app/heroes.toml
+stderr:
+note: an `https://` index's host is checked against the authorities of the file `<work>/authority.pem` alone, which `SSL_CERT_FILE` names, and not against this machine's store
+heroes.toml:
+# Defect 3402 (2026-12-23): `heroes add` asks an index's host for `gzip`, and
+# this one codes every file it serves, each 23 bytes longer than the file.
+# The coded bytes were held to the file's own cap, so the log's leaf, 2 bytes
+# under a cap of 20, was refused `too_large` and no package could be added.
+# The cap is the file's alone now, and the coded bytes have their own.
+
+index = "<https>/idx"
+
+[dependencies.strings]
+version = "1.0.0"
+sum = "sha384-4c6041340a6c30f09179d9a170000307030f1cfb91782ade4dcb36d4a90c070b11e8a3377a10c0e657ab416c6c1d6ac4 sha3-384-d11696a8a8cf8834c1e41a735394621847b1f08e3b4c2e8492f1c5e4b66944c9bb889e783e983a74279bd4051544079d"
+heroes.packages:
+strings@1.0.0-<key>

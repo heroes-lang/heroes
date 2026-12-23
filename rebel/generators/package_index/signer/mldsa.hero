@@ -1,13 +1,19 @@
 # The ML-DSA-87 half of every head (panel 274's R6 and R12), through
 # CryptoKit's door, `door.swift`, built by `native.hero`. Two backends, the
 # signer's `keys` parameter: `software`, the key's 32-byte seed in a file of
-# its folder, made 0o700 before the seed is written, which the tests use and which is never a production key's
-# custody; and `enclave`, the Secure Enclave's wrapped handle in that file,
-# a key only this Mac's enclave can use (build-publish measured it end to
-# end). Every signature is FIPS 204's pure ML-DSA with an empty context;
-# panel 274 leaves the context open (§ What is open and unrun), and an empty
-# one is what `heroes`' verifier and any standard verifier read with no
-# argument, while the note's own text names the log it signs for.
+# its folder, the folder 0o700 before the seed is written and the file 0o600,
+# which the tests use, and the spare, which has to outlive the Mac
+# (`spares.hero`); and `enclave`, the first key's, the Secure Enclave's
+# wrapped handle in that file, a key only this Mac's enclave can use
+# (build-publish measured it end to end), and only after Touch ID or the
+# Mac's password at each signature (the author's answer, 2026-12-22): asked
+# by the system's sheet, so a run with no screen signs nothing and says so,
+# `unattended`.
+#
+# Every signature is FIPS 204's pure ML-DSA with an empty context; panel 274
+# leaves the context open (§ What is open and unrun), and an empty one is
+# what `heroes`' verifier and any standard verifier read with no argument,
+# while the note's own text names the log it signs for.
 #
 # A key ML-DSA signs with holds no state: a signature spends nothing, so a
 # crash costs nothing here. Every signature is verified against the public
@@ -19,7 +25,7 @@ use <rebel>/fs
 extern "door.h" link "heroes_signer_door"
     function hero_signer_mldsa87_make(enclave: i64, @blob: [u8] counted_by blob_cap lent, blob_cap: i64, @pk: [u8] counted_by pk_cap lent, pk_cap: i64) -> i64
     function hero_signer_mldsa87_public(enclave: i64, @blob: [u8] counted_by blob_count lent, blob_count: i64, @pk: [u8] counted_by pk_cap lent, pk_cap: i64) -> i64
-    function hero_signer_mldsa87_sign(enclave: i64, @blob: [u8] counted_by blob_count lent, blob_count: i64, @msg: [u8] counted_by msg_count lent, msg_count: i64, @sig: [u8] counted_by sig_cap lent, sig_cap: i64) -> i64
+    function hero_signer_mldsa87_sign(enclave: i64, asking: i64, @blob: [u8] counted_by blob_count lent, blob_count: i64, @msg: [u8] counted_by msg_count lent, msg_count: i64, @sig: [u8] counted_by sig_cap lent, sig_cap: i64) -> i64
     function hero_signer_mldsa87_verify(@pk: [u8] counted_by pk_count lent, pk_count: i64, @msg: [u8] counted_by msg_count lent, msg_count: i64, @sig: [u8] counted_by sig_count lent, sig_count: i64) -> i64
 
 # FIPS 204's ML-DSA-87 public key, in bytes.
@@ -81,6 +87,7 @@ function made(folder: str, backend: str) -> [u8]?
     fs.make_dir_all(folder)?
     fs.set_permission(folder, permission: 0o700)?
     fs.write_atomic_bytes(path: f"{folder}/private", data: blob.slice(from: 0, to: length))?
+    fs.set_permission(f"{folder}/private", permission: 0o600)?
     fs.write_atomic_bytes(path: f"{folder}/public", data: public)?
     return ok(public)
 
@@ -105,16 +112,44 @@ function public_of(folder: str, backend: str) -> [u8]?
         return fail(code: "invalid", msg: f"{folder}/public is not the public half of the key kept beside it")
     return ok(kept)
 
+# The public key kept in `folder`, held to nothing: a key's whose private
+# half is not there, a spare's or a lost one's.
+#
+# - `folder`: the key's folder.
+#
+# Fails `invalid` where the file is not an ML-DSA-87 public key's length.
+function public_kept(folder: str) -> [u8]?
+    kept = fs.read_bytes(f"{folder}/public")?
+
+    if kept.len() != PUBLIC_BYTES
+        return fail(
+            code: "invalid",
+            msg: f"{folder}/public is {kept.len()} bytes, where an ML-DSA-87 public key is {PUBLIC_BYTES}"
+        )
+    return ok(kept)
+
 # FIPS 204's signature of `message` by the key in `folder`, verified against
-# its public key before it is handed on.
+# its public key before it is handed on; an enclave's key asks for a person
+# first.
 #
 # - `folder`: the key's folder.
 # - `backend`: what keeps it.
 # - `message`: the bytes signed.
 #
-# Fails `failed` where CryptoKit makes no signature, and `invalid` where it
-# does not verify.
+# Fails `unattended` where the enclave's key can ask nobody, `declined` where
+# it was told no, `failed` where CryptoKit makes no signature, and `invalid`
+# where it does not verify.
 function signed(folder: str, backend: str, message: [u8]) -> [u8]?
+    return signed_asking(folder: folder, backend: backend, message: message, asking: 1)
+
+# `signed`, its sheet shown where `asking` is 1 and never where it is 0, which
+# answers as a run with no screen does.
+#
+# - `folder`: the key's folder.
+# - `backend`: what keeps it.
+# - `message`: the bytes signed.
+# - `asking`: 1, or 0 in a test, which asks nobody.
+function signed_asking(folder: str, backend: str, message: [u8], asking: i64) -> [u8]?
     door = door_of(backend)?
     public = public_of(folder: folder, backend: backend)?
     blob @= fs.read_bytes(f"{folder}/private")?
@@ -122,6 +157,7 @@ function signed(folder: str, backend: str, message: [u8]) -> [u8]?
     signature: [u8] @= []
     length = hero_signer_mldsa87_sign(
         enclave: door,
+        asking: asking,
         blob: @blob,
         blob_count: blob.len(),
         msg: @text,
@@ -129,6 +165,18 @@ function signed(folder: str, backend: str, message: [u8]) -> [u8]?
         sig: @signature,
         sig_cap: SIGNATURE_BYTES
     )
+
+    if length == -2
+        return fail(
+            code: "unattended",
+            msg: f"nobody can answer for the key in {folder}: it signs only after Touch ID or this Mac's password, asked on the Mac's own screen, which this run has not; nothing was signed, and it is run again from a terminal at the Mac"
+        )
+
+    if length == -3
+        return fail(
+            code: "declined",
+            msg: f"the Mac asked for Touch ID or its password for the key in {folder}, and was told no, or nothing; nothing was signed"
+        )
 
     if length != SIGNATURE_BYTES
         return fail(code: "failed", msg: f"CryptoKit made no ML-DSA-87 signature with the key in {folder}")
@@ -159,13 +207,28 @@ test "made and signed: a software key signs, its signature verifies against its 
     _ = fs.remove_all(SCRATCH).is_err()
     public = made(folder: f"{SCRATCH}/k", backend: "software").must()
     assert public.len() == PUBLIC_BYTES && fs.read_bytes(f"{SCRATCH}/k/private").must().len() == 32
-    assert fs.info(f"{SCRATCH}/k").must().permission == 0o700
+    assert fs.info(f"{SCRATCH}/k").must().permission == 0o700 && fs.info(f"{SCRATCH}/k/private").must().permission == 0o600
     signature = signed(folder: f"{SCRATCH}/k", backend: "software", message: [1, 2, 3]).must()
     assert signature.len() == SIGNATURE_BYTES
     assert verifies(public: public, message: [1, 2, 3], signature: signature)
     assert !verifies(public: public, message: [1, 2, 4], signature: signature)
     assert made(folder: f"{SCRATCH}/k", backend: "software").is_err() && made(folder: f"{SCRATCH}/x", backend: "hardware").is_err()
     fs.remove_all(SCRATCH).must()
+
+# On a Mac with a Secure Enclave alone, and with no sheet shown.
+test "signed: an enclave's key is made and read with nobody asked, and signs nothing where nobody can be"
+    _ = fs.remove_all(SCRATCH).is_err()
+
+    match made(folder: f"{SCRATCH}/k", backend: "enclave")
+        .err e => assert e.code == "unavailable"
+        .ok public =>
+            assert public_of(folder: f"{SCRATCH}/k", backend: "enclave").must() == public
+
+            match signed_asking(folder: f"{SCRATCH}/k", backend: "enclave", message: [1, 2, 3], asking: 0)
+                .ok _  => assert false
+                .err e => assert e.code == "unattended"
+
+            fs.remove_all(SCRATCH).must()
 
 test "public_of: a public key swapped beside a blob is refused, and the key signs nothing"
     _ = fs.remove_all(SCRATCH).is_err()

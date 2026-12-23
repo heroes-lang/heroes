@@ -15,6 +15,7 @@ exit 0
 stdout:
 kept json 1.4.2 <work>/app/heroes.packages/json@1.4.2-<key>
 stderr:
+note: an `https://` index's host is checked against the authorities of the file `<work>/authority.pem` alone, which `SSL_CERT_FILE` names, and not against this machine's store
 heroes.toml:
 # Task 2312: a machine whose `PATH` holds neither `git` nor `curl` (the
 # case's `environment`). Since feature 3227 `heroes` reads an index itself,

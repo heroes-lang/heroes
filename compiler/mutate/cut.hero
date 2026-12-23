@@ -77,8 +77,8 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         return fail(code: "no_tree", msg: "no `.hero` file is under " + tree)
     mirror = out + "/work/mirror"
 
-    # The cache the job is written in, made first, so an `-o` under it finds
-    # it made with its `.gitignore` (`cli/cache_folder.hero`, defect 3274).
+    # The build's cache, made first, so an `-o` under it finds it made with its
+    # `.gitignore` (`cli/cache_folder.hero`, defect 3274).
     cache_folder.made("build")?
     process.mkdir_all(out + "/work/lex")?
     version = child.bounded(program: compiler, words: [compiler, "--version"], capture: out + "/work/version")
@@ -87,15 +87,15 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         return fail(code: "no_compiler", msg: "cannot start the compiler " + compiler)
     unread = cut_corpus.mirrored(tree: tree, files: files, mirror: mirror)?
     mirrored = without(files: files, gone: unread)
-    cut_workers.write_job(cut_workers.Job(compiler: compiler, out: out))?
-    census = cut_phase.run(out, which: cut_workers.CENSUS, tasks: mirrored)?
+    job = cut_workers.Job(compiler: compiler, out: out)
+    census = cut_phase.run(job, which: cut_workers.CENSUS, tasks: mirrored)?
     cut_workers.written(out + "/work/census.jsonl", lines: census)?
     accepted = where(records: census, files: mirrored, name: "kind", value: "accepted")?
-    base = cut_phase.run(out, which: cut_workers.BASELINE, tasks: accepted)?
+    base = cut_phase.run(job, which: cut_workers.BASELINE, tasks: accepted)?
     cut_workers.written(out + "/work/baseline.jsonl", lines: base)?
     clean = where(records: base, files: accepted, name: "clean", value: "true")?
     kept = within_cap(mirror: mirror, out: out, clean: clean)?
-    _ = cut_phase.run(out, which: cut_workers.LEX, tasks: kept)?
+    _ = cut_phase.run(job, which: cut_workers.LEX, tasks: kept)?
     programs = modelled(out: out, mirror: mirror, kept: kept)?
     sites = strata.candidates(programs)?
     chosen: [mutant.Mutant] @= []
@@ -114,7 +114,7 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         by_file[programs[index].path] @ index
 
     rows = strata.plan_rows(chosen, programs: programs, by_file: by_file, for_pairs: false)
-    judged_singles = verdicts(cut_phase.run(out, which: cut_workers.SINGLES, tasks: rows)?)?
+    judged_singles = verdicts(cut_phase.run(job, which: cut_workers.SINGLES, tasks: rows)?)?
     named: [str] @= []
 
     for m in chosen
@@ -128,7 +128,7 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         sites: sites
     )
     halves = strata.plan_rows(paired.extra, programs: programs, by_file: by_file, for_pairs: true)
-    judged_halves = verdicts(cut_phase.run(out, which: cut_workers.HALVES, tasks: halves)?)?
+    judged_halves = verdicts(cut_phase.run(job, which: cut_workers.HALVES, tasks: halves)?)?
     all_rows: [str] @= rows
 
     for row in halves
@@ -199,7 +199,6 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         ]
     )
     cut_workers.written(out + "/work/cut.json", lines: [ascii_json.written(run)])?
-    process.remove_file(cut_workers.job_path())?
     return ok(
         Made(
             files: files.len(),
