@@ -1,0 +1,270 @@
+# What a file's lines read as in the one file `--emit-c` writes, held to what
+# they read as elsewhere (design.md §4.19; feature 3227; defect 3418): the
+# lines clang's preprocessor leaves of each file, by the row they stand on,
+# and the first that says another thing in one text than in the other.
+#
+# Two askers: `cli/layer_beside.hero` of the platform layer's members, after
+# the program's headers and with none before them, and `cli/layer_first.hero`
+# of the program's own files, with what the file opens with for those members
+# and without it.
+#
+# **A ROW IS HELD TO THE ROW OF ITS NUMBER**, since a conditional that goes
+# the other way takes lines out of a file, and lines compared by their place
+# in the list would then blame each one after it.
+#
+# **TWO SPELLINGS OF ONE VALUE ARE ONE LINE** (`cli/c_alike.hero`), and clang
+# says which are: every pair two lines leave in question is asserted equal at
+# the end of the text that holds the second (`answered`), as that text stands
+# preprocessed. **No macro is alive there**, so a program's `#define
+# IPPROTO_TCP 7` cannot rewrite both halves of the question into one.
+#
+# **What no line shows it cannot see**: a type the C library declares by a
+# word of the program's, `FD_SETSIZE`'s set or `_FILE_OFFSET_BITS`' offset,
+# which a member reads by the same lines.
+
+use cli/bound_said
+use cli/c_alike
+use cli/layer_bound
+use cli/order_trial
+use cli/process
+use cli/runtime_key
+use cli/strings
+use cli/toolchain
+use emit/clang_place
+use emit/ffi_lookup
+
+# A line of a file as the preprocessor leaves it, and the row it stands on.
+record Row
+    at: i64
+    text: str
+
+# The first line of a file that says another thing in the second text than in
+# the first: "" for the text that has no such row.
+record Moved
+    file: str
+    alone: str
+    beside: str
+
+# Which files' lines are read: the platform layer's members, each under its
+# path in the runtime's folder, or the program's own, each as clang names it,
+# the text itself first among them.
+variant Whose
+    members
+    programs
+
+# The lines of `text`, clang's `-E`, of each file asked for, but its blanks.
+function rows_of(text: str, runtime: str, whose: Whose) -> {str: [Row]}
+    out: {str: [Row]} @= {}
+    names: {str: str} @= {}
+    own: str @= ""
+    file: str @= ""
+    rows: [Row] @= []
+    at: i64 @= 0
+
+    for line in ffi_lookup.lines(text: text)
+        if !bound_said.marker(line)
+            said = ffi_lookup.trimmed(clang_place.without_return(line))
+
+            if file != "" && said != ""
+                rows @ rows.push(Row(at: at, text: said))
+            at @ at + 1
+            continue
+        path = bound_said.marker_file(line)
+
+        # The text asked is named by its bytes, so two of them by two names.
+        if own == ""
+            own @ path
+            names[path] @ read_as(path: OWN, runtime: runtime, whose: whose, system: false)
+
+        if names[path].is_err()
+            names[path] @ read_as(path: path, runtime: runtime, whose: whose, system: of_system(line))
+        next = names[path].must()
+
+        if next != file
+            if file != ""
+                out[file] @ rows
+            file @ next
+            rows @ out[file].default([])
+        at @ bound_said.marker_row(line)
+
+    if file != ""
+        out[file] @ rows
+    return out
+
+# The text clang was handed, whatever its file was named.
+constant OWN: str
+    "the program's C"
+
+function read_as(path: str, runtime: str, whose: Whose, system: bool) -> str
+    match whose
+        .members => return members_file(runtime: runtime, path: path)
+        .programs =>
+            if system || layer_bound.runtime_inside(runtime: runtime, path: path) != ""
+                return ""
+            return path
+
+# `path` in the runtime's folder where it is a member's text: a file under
+# `platform/`, or the C a member compiles inside itself, under `vendor/`; ""
+# for any other, the layer's own headers among them, which a build's unit
+# reads after the program's too.
+function members_file(runtime: str, path: str) -> str
+    inside = layer_bound.runtime_inside(runtime: runtime, path: path)
+
+    for folder in [runtime_key.LAYER, runtime_key.VENDOR]
+        if inside.len() > folder.len() && inside.slice(from: 0, to: folder.len()) == folder
+            return inside
+
+    return ""
+
+# Whether a line marker calls its file a system header, by its flag 3.
+function of_system(line: str) -> bool
+    text = clang_place.without_return(line)
+    at: i64 @= text.len()
+
+    while at > 0 && text[at - 1] != '"'
+        at @ at - 1
+
+    return strings.holds(text: text.slice(from: at, to: text.len()), needle: " 3")
+
+# The first line that says another thing in `beside`, clang's `-E` under
+# `words`, than the lines of `alone` do; an error where every one says the
+# same.
+function moved(t: toolchain.Toolchain, words: [str], alone: {str: [Row]}, beside: str, whose: Whose) -> Moved?
+    there = rows_of(text: beside, runtime: t.runtime, whose: whose)
+    k: c_alike.Known @= c_alike.nothing_known()
+    first = differing(@k, alone: alone, beside: there)?
+
+    if k.asked.len() == 0
+        return ok(first)
+    k.answers @ answered(t, words: words, text: beside, questions: k.asked)
+    return differing(@k, alone: alone, beside: there)
+
+# The same by what is known. Every line is read whatever an earlier one says,
+# so the first reading meets every question and one asking of clang serves all.
+function differing(@k: c_alike.Known, alone: {str: [Row]}, beside: {str: [Row]}) -> Moved?
+    first: Moved? @= fail(code: "none", msg: "every line says what it does alone")
+
+    # A file one text reads and the other does not is a file of lines more.
+    files: [str] @= keys(alone)
+
+    for file in keys(beside)
+        if alone[file].is_err()
+            files @ files.push(file)
+
+    # ORDER: by the file's path, so two machines name one file.
+    for file in sort(files)
+        one = alone[file].default([])
+        two = beside[file].default([])
+        at: i64 @= 0
+
+        while at < one.len() || at < two.len()
+            if at >= two.len() || at < one.len() && one[at].at < two[at].at
+                return ok(first.default(Moved(file: file, alone: one[at].text, beside: "")))
+
+            if at >= one.len() || two[at].at < one[at].at
+                return ok(first.default(Moved(file: file, alone: "", beside: two[at].text)))
+
+            same = c_alike.alike(@k, one: one[at].text, two: two[at].text)
+
+            if !same && first.is_err()
+                first @ ok(Moved(file: file, alone: one[at].text, beside: two[at].text))
+            at @ at + 1
+
+    return first
+
+# Clang's answer to each question, asserted at the end of `text`, a
+# preprocessed one: yes where it says nothing of it. The last asserts what is
+# false, so a run that stopped before the end answers no to every one.
+function answered(t: toolchain.Toolchain, words: [str], text: str, questions: [str]) -> {str: bool}
+    lines: [str] @= ["# 1 \"" + ASKED + "\""]
+
+    for question in questions
+        lines @ lines.push("_Static_assert(" + question + ", \"\");")
+
+    lines @ lines.push("_Static_assert(0 == 1, \"\");")
+    ran = order_trial.compiled_once(
+        t,
+        words: words.push("-ferror-limit=0"),
+        text: text + "\n" + lines.join("\n") + "\n"
+    )
+    refused: {i64: bool} @= {}
+
+    for row in ffi_lookup.lines(text: ran.said)
+        place = clang_place.place(row)
+
+        if !place.is_err() && place.must().path == ASKED && strings.holds(text: row, needle: "error: ")
+            refused[place.must().row] @ true
+
+    whole = ran.asked && !refused[questions.len() + 1].is_err()
+    out: {str: bool} @= {}
+
+    for at in range(from: 0, to: questions.len())
+        out[questions[at]] @ whole && refused[at + 1].is_err()
+
+    return out
+
+# The file the questions stand in, as clang names it.
+constant ASKED: str
+    "hero-alike"
+
+function rewritten(m: Moved) -> str
+    if m.beside == ""
+        return "`" + m.file + "` reads without its line `" + m.alone + "` after it"
+
+    if m.alone == ""
+        return "`" + m.file + "` reads with a line more after it, `" + m.beside + "`"
+    return "`" + m.file + "` reads `" + m.beside + "` after it, where alone it reads `" + m.alone + "`"
+
+## Tests
+
+# Where the lines of a text stand, by the file and the row a marker gives.
+test "a file's lines are read by their rows, a member's under its path in the runtime and the program's own by clang's name (defect 3418)"
+    text = "# 1 \"build/u-1.c\"\n# 1 \"<built-in>\" 1\n# 1 \"build/u-1.c\" 2\nint u;\n# 1 \"/usr/include/x.h\" 1 3\nint x;\n# 1 \"own.h\" 1\nint one;\n\n  int three;\n# 9 \"own.h\"\nint nine;\n# 3 \"build/u-1.c\" 2\n# 1 \"rt/platform/hero_x.c\" 1\nint m;\n# 1 \"rt/hero_x.h\" 1\nint h;\n# 7 \"rt/platform/hero_x.c\" 2\nint n;\n"
+    held = rows_of(text: text, runtime: "rt", whose: .members)
+    assert sort(keys(held)) == ["platform/hero_x.c"]
+    assert held["platform/hero_x.c"].must() == [Row(at: 1, text: "int m;"), Row(at: 7, text: "int n;")]
+    own = rows_of(text: text, runtime: "rt", whose: .programs)
+    assert sort(keys(own)) == ["<built-in>", "own.h", OWN]
+    assert own["own.h"].must() == [Row(at: 1, text: "int one;"), Row(at: 3, text: "int three;"), Row(at: 9, text: "int nine;")]
+    assert own[OWN].must() == [Row(at: 1, text: "int u;")]
+
+# What `moved` says of a member that reads `alone` by itself and `beside` after
+# `before`, the C of a program's header.
+function held_to(t: toolchain.Toolchain, alone: str, before: str, beside: str) -> str
+    words: [str] = []
+    opens = "# 1 \"" + t.runtime + "/platform/hero_x.c\" 1\n"
+    said = moved(
+        t,
+        words: words,
+        alone: rows_of(text: "# 1 \"u.c\"\n" + opens + alone, runtime: t.runtime, whose: .members),
+        beside: "# 1 \"u.c\"\n" + before + opens + beside,
+        whose: .members
+    )
+
+    if said.is_err()
+        return ""
+    return rewritten(said.must())
+
+test "a line is held to what it reads alone, two spellings of one value clang's to call one (defect 3418)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layer-reads"
+    assert !process.remove_tree(t.build).is_err()
+    names = "enum { SIX = 6, SEVEN = 7 };\n"
+    alone = "int a = 6;\nlong long b = (1LL) + 04;\nint c = 1;\n"
+    assert held_to(t, alone: alone, before: names, beside: alone) == ""
+    assert held_to(t, alone: alone, before: names, beside: "int a = SIX;\nlong long b = 1LL + 0004;\nint c = 1;\n") == ""
+
+    # Another value, a value of another type, and a name no text declares.
+    assert held_to(t, alone: alone, before: names, beside: "int a = SEVEN;\nlong long b = (1LL) + 04;\nint c = 1;\n") == "`platform/hero_x.c` reads `int a = SEVEN;` after it, where alone it reads `int a = 6;`"
+    assert held_to(t, alone: alone, before: names, beside: "int a = 6;\nlong long b = 1 + 04;\nint c = 1;\n") == "`platform/hero_x.c` reads `long long b = 1 + 04;` after it, where alone it reads `long long b = (1LL) + 04;`"
+    assert held_to(t, alone: alone, before: names, beside: "int a = EIGHT;\nlong long b = (1LL) + 04;\nint c = 1;\n") != ""
+
+    # A file one text alone reads.
+    more = alone + "# 1 \"" + t.runtime + "/vendor/x/y.h\" 1\nint y;\n"
+    assert held_to(t, alone: alone, before: names, beside: more) == "`vendor/x/y.h` reads with a line more after it, `int y;`"
+    assert held_to(t, alone: more, before: names, beside: alone) == "`vendor/x/y.h` reads without its line `int y;` after it"
+
+    # A row one text lacks is named, and not the ones after it.
+    assert held_to(t, alone: alone, before: names, beside: "int a = SIX;\n\nint c = 1;\n") == "`platform/hero_x.c` reads without its line `long long b = (1LL) + 04;` after it"
+    assert held_to(t, alone: "int a = 6;\n\nint c = 1;\n", before: names, beside: alone) == "`platform/hero_x.c` reads with a line more after it, `long long b = (1LL) + 04;`"
+    assert !process.remove_tree(t.build).is_err()

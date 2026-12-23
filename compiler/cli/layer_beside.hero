@@ -50,11 +50,12 @@
 
 use ast
 use check/layer_header
-use cli/clang_first
 use cli/compiling
 use cli/layer_bound
 use cli/layer_carried
+use cli/layer_first
 use cli/layer_macros
+use cli/layer_told
 use cli/order_trial
 use cli/package_units
 use cli/process
@@ -62,16 +63,15 @@ use cli/runtime_key
 use cli/strings
 use cli/toolchain
 use diag
-use emit/ffi_lookup
 use emit/macro_guard
 use parse
 use source
-use token
 
 # The refusal of the one file that reads `headers`, keeps the names `saves`
-# holds and then reads `carried`, the members' lines, or none where each member
-# is what a build compiles.
-function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], saves: macro_guard.Saves, carried: str) -> [diag.Diagnostic]
+# holds and then reads `carried`, the members' lines, after `first`, what it
+# opens with for them (`cli/layer_first.hero`); or none where each member is
+# what a build compiles.
+function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], saves: macro_guard.Saves, first: [str], carried: str) -> [diag.Diagnostic]
     none: [diag.Diagnostic] = []
     files = runtime_key.layer_files(t.runtime).default([])
     asked = order_trial.theirs(headers)
@@ -88,7 +88,13 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
     # Under the words the one file is asked under (`cli/one_file.hero`),
     # without the ones that make a warning an error: the line a reader
     # compiles the file by has none of those.
-    a = Asking(t: t, words: compiling.probe_words(package_units.with_roots(under, s)), saves: saves, carried: carried)
+    a = Asking(
+        t: t,
+        words: compiling.probe_words(package_units.with_roots(under, s)),
+        saves: saves,
+        first: first,
+        carried: carried
+    )
     whole = compiled(a, headers: asked)
 
     if !whole.asked
@@ -97,7 +103,16 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
     if !whole.compiles
         if !compiled(a, headers: layers).compiles
             return none
-        return [told(s, decls, header: refusing(a, headers: asked, layers: layers), said: uncompiled(whole))]
+        d: diag.Diagnostic @= before(
+            s,
+            decls,
+            header: refusing(a, headers: asked, layers: layers),
+            said: layer_told.uncompiled(whole, member: true)
+        )
+
+        if layer_first.sockets_first(t, first: first) && compiled(a, headers: strings.with_all(list: [layer_first.NEWER], more: asked)).compiles
+            d.notes @ d.notes.push(layer_first.MENDED)
+        return [d]
     alone = read(a, headers: layers, put_back: none_put)
 
     if alone.is_err()
@@ -108,7 +123,7 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
     if changed.is_err()
         return none
     return [
-        told(
+        before(
             s,
             decls,
             header: rewriting(a, headers: asked, layers: layers, known: known),
@@ -121,12 +136,13 @@ record Asking
     t: toolchain.Toolchain
     words: [str]
     saves: macro_guard.Saves
+    first: [str]
     carried: str
 
 # What the file writes of `headers`, up to the first member: the program's text
 # left out, which stands before the lines that take its names back.
 function opening(a: Asking, headers: [str]) -> str
-    said = order_trial.opening_saving(headers, question: "", saves: a.saves)
+    said = layer_first.placed(order_trial.opening_saving(headers, question: "", saves: a.saves), first: a.first)
     back = macro_guard.taken_back(a.saves.bound)
 
     if headers.len() == 0 || back.len() == 0
@@ -194,65 +210,18 @@ function with_one(headers: [str], layers: [str], one: str) -> [str]
 
     return out
 
-# What clang said, as the message ends.
-function uncompiled(ran: order_trial.Ran) -> str
-    first = clang_first.first_error(ffi_lookup.lines(text: ran.said))
-
-    if first.is_err()
-        return "clang refuses the member after it: " + ran.refusal
-    return "clang refuses `" + last_part(first.must().place.path) + "` line " + first.must().place.row.to_str() + " after it: " + first.must().message
-
-function last_part(path: str) -> str
-    cut: i64 @= path.len()
-
-    while cut > 0 && path[cut - 1] != '/' && path[cut - 1] != '\\'
-        cut @ cut - 1
-
-    return path.slice(from: cut, to: path.len())
-
-# The refusal, on the group naming `header`, or on the program's first group
-# where no one header does it alone.
-function told(s: source.Source, decls: [ast.Decl], header: str, said: str) -> diag.Diagnostic
-    who: str @= "`" + header + "`, the header this group names,"
-    at: token.Span @= token.Span(start: 0, end: 0)
-    first: token.Span? @= fail(code: "none", msg: "no group")
-
-    for decl in decls
-        named = layer_header.head_of(decl).header
-
-        if !named.is_err() && first.is_err()
-            first @ named
-
-    if !first.is_err()
-        at @ first.must()
-
-    if header == ""
-        who @ "the program's own headers together,"
-    else
-        for decl in decls
-            named = layer_header.head_of(decl).header
-
-            if !named.is_err() && layer_header.bare(source.span_text(s, named.must())) == header
-                at @ named.must()
-                break
-
-    d: diag.Diagnostic @= diag.new_diagnostic(
-        code: "ffi_one_file",
-        message: "`--emit-c` writes this program as one file, and in it " + who + " stand" + verb(header) + " before the platform layer's C this program reaches: " + said,
-        span: at
-    )
-    d.notes @ d.notes.push(
-        "a build compiles each member of the platform layer alone, no header of the program's before it, so `build`, `run` and `test` build this program as it is written; the one file has one text for both, and is not written where it cannot mean that program"
+# The refusal: which header stands before the members, and what it does.
+function before(s: source.Source, decls: [ast.Decl], header: str, said: str) -> diag.Diagnostic
+    d: diag.Diagnostic @= layer_told.told(
+        s,
+        decls,
+        header: header,
+        said: "and in it " + layer_told.subject(header) + " stand" + layer_told.verb(header) + " before the platform layer's C this program reaches: " + said
     )
     d.notes @ d.notes.push(
         "a name in the header that is no member's, or an `#undef` of the macro at the header's end, gives the one file what a build compiles"
     )
     return d
-
-function verb(header: str) -> str
-    if header == ""
-        return ""
-    return "s"
 
 ## Tests
 
@@ -289,6 +258,7 @@ function asked_binding(t: toolchain.Toolchain, text: str, named: bool, binds: st
         decls: decls,
         headers: headers,
         saves: macro_guard.saves(s, decls, kept: no_names),
+        first: none,
         carried: layer_carried.text(layer_carried.of_named(t, named: ["hero_time.h"]).must(), back: [])
     )
 
