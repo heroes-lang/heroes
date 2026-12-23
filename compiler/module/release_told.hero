@@ -6,6 +6,13 @@
 # a placed tree carries one note more: the release that is running, the one
 # the package needs, and the way on.
 #
+# **`check --brief` tells it too**, the one note that form carries (the
+# author's decision of 2026-12-23): the note says so of itself, by the list it
+# is put in, `diag.Diagnostic.brief_notes`. Of the blind readers of a refusal
+# like these, 6 of 6 acted rightly with the note and 0 of 6 without it
+# (`docs/panel/270-reports/blind.md`), and the brief form showed what those
+# without it saw, the refusal alone.
+#
 # **What it says is what the index's record says**, placed beside the tree by
 # `heroes add` and `heroes fetch` (`module/compilers_beside.hero`): releases
 # asked, each with its verdict. Nothing is inferred from it: a release after
@@ -61,7 +68,7 @@ function noted(said: [diag.Diagnostic], s: source.Source) -> [diag.Diagnostic]
         note = notes[place].default("")
 
         if note.len() > 0
-            one.notes @ one.notes.push(note)
+            one.brief_notes @ one.brief_notes.push(note)
         out @ out.push(one)
 
     return out

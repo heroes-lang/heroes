@@ -1,0 +1,11 @@
+# The author's decision of 2026-12-23: `check --brief` carries one note, the
+# releases a placed package needs (feature 3225), under the refusal's own line
+# and in the full form's words. Without it the line names a mistake in a file
+# nobody can edit: of the blind readers of such a refusal 6 of 6 acted rightly
+# with the note and 0 of 6 without (`docs/panel/270-reports/blind.md`).
+# `{\version}` in the expectation is the running release's place, and 999.0.0 a
+# release no compiler that reads this case is.
+use <json>/parse
+
+function main()
+    print(parse.word())

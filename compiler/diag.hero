@@ -59,6 +59,15 @@ record Diagnostic
     span: token.Span
     fixes: [Fix]
     notes: [str]
+    # The notes that say of themselves that the brief form carries them too,
+    # `check --brief`, which leaves every one of `notes` out (the author's
+    # decision of 2026-12-23): where a note is made is where it is put here,
+    # and no form asks its words. Every other form tells them after `notes`
+    # (`all_notes`). One maker today, the releases a placed package needs
+    # (feature 3225, `module/release_told.hero`), measured: 6 of 6 blind
+    # readers acted rightly with it and 0 of 6 without
+    # (`docs/panel/270-reports/blind.md`). Empty for every other report.
+    brief_notes: [str]
     # The openers the lexer named never closed whose closer this report names
     # with its own edit, one `]]` for two, so the lexer's report of each is
     # withdrawn where this one is said and stands where it is not (defect
@@ -87,6 +96,7 @@ record Held
 function new_diagnostic(code: str, message: str, span: token.Span) -> Diagnostic
     fixes: [Fix] = []
     notes: [str] = []
+    brief_notes: [str] = []
     carries: [token.Span] = []
     stands_for: [Diagnostic] = []
     return Diagnostic(
@@ -96,6 +106,7 @@ function new_diagnostic(code: str, message: str, span: token.Span) -> Diagnostic
         span: span,
         fixes: fixes,
         notes: notes,
+        brief_notes: brief_notes,
         carries: carries,
         stands_for: stands_for
     )
@@ -123,6 +134,7 @@ function carried(said: [Diagnostic]) -> {i64: bool}
 function new_unsupported(code: str, message: str, span: token.Span) -> Diagnostic
     fixes: [Fix] = []
     notes: [str] = []
+    brief_notes: [str] = []
     carries: [token.Span] = []
     stands_for: [Diagnostic] = []
     return Diagnostic(
@@ -132,6 +144,7 @@ function new_unsupported(code: str, message: str, span: token.Span) -> Diagnosti
         span: span,
         fixes: fixes,
         notes: notes,
+        brief_notes: brief_notes,
         carries: carries,
         stands_for: stands_for
     )
@@ -297,6 +310,31 @@ function render_line(d: Diagnostic, s: source.Source) -> str
         found.file + ":" + found.line.to_str() + ":" + found.col.to_str() + ": " + word(d.kind) + "[" + d.code + "]: " + d.message
     )
 
+# What `check --brief` prints for `d`: its one line, and under it each note
+# that says of itself that this form carries it, in the row the full form
+# writes it in. No other note, no excerpt and no fix.
+function render_brief(d: Diagnostic, s: source.Source) -> str
+    rows: [str] @= [render_line(d, s)]
+
+    for note in d.brief_notes
+        rows @ rows.push(shown_char.visible(note_row(note)))
+
+    return rows.join("\n")
+
+# Every note of `d`, as the full form and the JSON one tell them: those the
+# brief form leaves out, then those it carries.
+function all_notes(d: Diagnostic) -> [str]
+    out: [str] @= d.notes
+
+    for note in d.brief_notes
+        out @ out.push(note)
+
+    return out
+
+# The row a note is written in, in the full form and the brief one alike.
+function note_row(note: str) -> str
+    return "  note: " + note
+
 test "a diagnostic starts empty and grows by mutation"
     d: Diagnostic @= new_diagnostic(
         code: "tab_in_line",
@@ -305,6 +343,7 @@ test "a diagnostic starts empty and grows by mutation"
     )
     assert d.code == "tab_in_line"
     assert d.fixes.len() == 0
+    assert d.brief_notes.len() == 0
     d.fixes @ d.fixes.push(Fix(title: "t", replacement: "r", span: d.span, certainty: .certain))
     assert d.fixes.len() == 1
     assert d.fixes[0].certainty == .certain
@@ -321,3 +360,21 @@ test "a diagnostic starts empty and grows by mutation"
     assert is_thesis_rule(new_diagnostic(code: "unreachable_statement", message: "m", span: u.span))
     assert is_thesis_rule(new_diagnostic(code: "non_exhaustive", message: "m", span: u.span))
     assert !is_thesis_rule(u)
+
+# The author's decision of 2026-12-23: the brief form carries a note by the
+# list its maker put it in and never by its words, so one sentence is left out
+# of `notes` and told of `brief_notes`; every other form tells both.
+test "the brief form carries the notes that say so of themselves, and no other"
+    s = source.new_source(name: "t.hero", text: "abc\n")
+    at = token.Span(start: 1, end: 2)
+    d: Diagnostic @= new_diagnostic(code: "c", message: "m", span: at)
+    assert render_brief(d, s) == render_line(d, s)
+    said = "this is heroes 0.7.0"
+    d.notes @ d.notes.push(said)
+    assert render_brief(d, s) == "t.hero:1:2: error[c]: m"
+    assert all_notes(d) == [said]
+    d.brief_notes @ d.brief_notes.push(said)
+    d.brief_notes @ d.brief_notes.push("an \u{1b}[2J in it")
+    assert render_brief(d, s) == "t.hero:1:2: error[c]: m\n  note: this is heroes 0.7.0\n  note: an <U+001B>[2J in it"
+    assert all_notes(d) == [said, said, "an \u{1b}[2J in it"]
+    assert render_line(d, s) == "t.hero:1:2: error[c]: m"

@@ -72,7 +72,7 @@ function json(diagnostics: [diag.Diagnostic], s: source.Source, holes: holes_jso
         rows @ rows.push("      \"line\": " + found.line.to_str() + ",\n      \"col\": " + found.col.to_str() + ",\n")
         notes: [str] @= []
 
-        for note in d.notes
+        for note in diag.all_notes(d)
             notes @ notes.push(quote(note))
 
         rows @ rows.push("      \"notes\": [" + notes.join(", ") + "],\n")

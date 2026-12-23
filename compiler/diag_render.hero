@@ -46,8 +46,8 @@ function render(d: diag.Diagnostic, s: source.Source) -> str
     rows @ rows.push("  " + number + " | " + shown.line + "\n")
     rows @ rows.push("  " + gutter + " | " + shown.caret + "\n")
 
-    for note in d.notes
-        rows @ rows.push("  note: " + note + "\n")
+    for note in diag.all_notes(d)
+        rows @ rows.push(diag.note_row(note) + "\n")
 
     for fix in d.fixes
         tag: str @= "guess"
