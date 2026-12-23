@@ -1,0 +1,15 @@
+# fixedbugs, defect 3401, lane dt-fortify, 2026-12-23: the header the defect
+# was met in, `#define _FORTIFY_SOURCE 0` above `stdio.h`.
+#
+# SYMPTOM: refused on Alpine at `-O2`, the default, and at no other level,
+# *'_FORTIFY_SOURCE' macro redefined*, since clang there defines it as 2
+# where it optimises. On a platform whose clang does not define it the case
+# always built. CAUSE and FIX:
+# `fixedbugs-3401-a-header-defines-again-what-clang-defines.hero`.
+extern "fixedbugs-3401-a-header-turns-fortification-off.h"
+    function fixedbugs_3401_level() -> i32
+    function fixedbugs_3401_written(n: i64) -> i32
+
+function main()
+    print(fixedbugs_3401_level())
+    print(fixedbugs_3401_written(3401))

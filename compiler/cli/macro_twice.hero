@@ -171,7 +171,7 @@ function trial(t: toolchain.Toolchain, under: compiling.Compiling, headers: [str
 
     if !ran.compiles
         return Trial(compiles: false, refusal: ran.refusal, defined: "")
-    macros = order_trial.output(t, words: words, text: text, mode: ["-E", "-dM"])
+    macros = order_trial.output(t, words: words, text: ran.text, mode: ["-E", "-dM"])
 
     if macros.is_err()
         return Trial(compiles: true, refusal: "", defined: "")
