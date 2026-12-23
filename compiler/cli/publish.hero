@@ -17,10 +17,15 @@
 # on a cold `build/`: five of six failed, in each of five rounds, the first
 # publish taking the one staged file the other five were about to publish.
 #
-# THE NAME is this process's id and a number no earlier call in this
-# process has had (`process.serial`), so two processes never share one and
-# neither does one process asking twice. It sits beside its destination,
-# in the same directory, because a rename across two volumes is a copy.
+# THE NAME is this process's, as no other running now is called
+# (`process_names.own_id`), and a number no earlier call in this process has had
+# (`process.serial`), so two processes never share one and neither does one
+# process asking twice. **The process id alone was not enough** (defect 3365,
+# 2026-12-23): two containers over one tree each run a `heroes` of one id,
+# whose serials count alike, and most of these names are clang's or a
+# child's to create, which write over what stands there. It sits beside its
+# destination, in the same directory, because a rename across two volumes is
+# a copy.
 # **And it keeps to the system's limit on a path** (step 218e,
 # `name_room`): a destination the system takes was refused at its private
 # name, the suffix taking that past the limit.
@@ -46,6 +51,7 @@ use cli/files
 use cli/os_reason
 use cli/path_room
 use cli/process
+use cli/process_names
 use cli/strings
 use module/reading as file_reading
 
@@ -63,7 +69,7 @@ use module/reading as file_reading
 # reason is 63* (measured), and on the CI's Windows leg, by 212a's measured
 # limit, the determinism suite's `-o` of a case named in 200 characters.
 function private_name(path: str) -> str
-    suffix = "." + process.pid().to_str() + "-" + process.serial().to_str() + ".tmp"
+    suffix = "." + process_names.own_id() + "-" + process.serial().to_str() + ".tmp"
     cut: i64 @= path.len()
 
     while cut > 0 && path[cut - 1] != 47 && path[cut - 1] != 92
@@ -83,8 +89,11 @@ function private_name(path: str) -> str
     return path.slice(from: 0, to: end) + suffix
 
 # How much of a name a private name keeps: 200 bytes, and the suffix is at
-# most 44 (two numbers of at most 19 digits, `.`, `-`, `.tmp`), so a part is
-# never over 244.
+# most 52, so a part is never over 252. That is Linux's: `.`, an id of at most
+# 7 digits (4,194,304, its highest), `.`, a namespace's number of at most 10
+# (the kernel's unsigned int), `.`, the 8 characters of the boot, `-`, a
+# serial of at most 19 digits and `.tmp`; elsewhere `.`, an id of at most 10,
+# `-`, the serial and `.tmp`, 35.
 constant NAME_KEPT: i64
     200
 
@@ -246,7 +255,7 @@ test "a private name is this process's own, and a second ask is another name"
     one = private_name("build/x.o")
     two = private_name("build/x.o")
     assert one != two
-    assert strings.holds(text: one, needle: "build/x.o." + process.pid().to_str() + "-")
+    assert strings.holds(text: one, needle: "build/x.o." + process_names.own_id() + "-")
     assert strings.holds(text: one, needle: ".tmp")
 
 test "a publish replaces what was there with the whole of what was written, and leaves no private name"
@@ -268,13 +277,13 @@ test "a private name a killed build left behind is passed over and never written
     target = dir + "/kept.txt"
     asked = private_name(target)
     serial: i64 @= 0
-    at: i64 @= (target + "." + process.pid().to_str() + "-").len()
+    at: i64 @= (target + "." + process_names.own_id() + "-").len()
 
     while at < asked.len() - 4
         serial @ serial * 10 + (asked[at] - '0').to_i64().must()
         at @ at + 1
 
-    left = target + "." + process.pid().to_str() + "-" + (serial + 1).to_str() + ".tmp"
+    left = target + "." + process_names.own_id() + "-" + (serial + 1).to_str() + ".tmp"
     assert !write_file(path: left, text: "LEFT BY A KILLED BUILD").is_err()
     assert !write_whole(path: target, text: "NEW", keyed: true).is_err()
     assert read_file(target).must() == "NEW"
@@ -401,10 +410,10 @@ test "a write that cannot happen names the path and the operating system's reaso
 # Where this process's folder is deep enough that a name of 200 bytes under
 # `build/` would pass the limit on a whole path, Windows' measure, the name
 # keeps less (the next case), and this one holds the part's bound alone.
-test "a private name keeps one part of a path within 244 bytes, cut at a character, and a short name whole"
+test "a private name keeps one part of a path within 255 bytes, cut at a character, and a short name whole"
     named = private_name("build/" + "n".repeat(250) + ".hero")
     last = named.slice(from: 6, to: named.len())
-    assert last.len() <= 244
+    assert last.len() <= 255
     roomy = path_room.judged(named).units < path_room.limit(folder: false)
 
     if roomy
@@ -413,7 +422,7 @@ test "a private name keeps one part of a path within 244 bytes, cut at a charact
 
     if path_room.judged(wide).units < path_room.limit(folder: false)
         assert wide.slice(from: 6, to: 206) == "é".repeat(100)
-    assert strings.holds(text: private_name("build/x.o"), needle: "build/x.o." + process.pid().to_str() + "-")
+    assert strings.holds(text: private_name("build/x.o"), needle: "build/x.o." + process_names.own_id() + "-")
 
 # Step 218e (d-lane-ci-compiler-3): where a path and a private name's suffix
 # pass the system's limit, the name keeps the beginning of its own that
@@ -436,7 +445,7 @@ test "a private name keeps to the system's limit on a path, cutting the name's e
     assert strings.starts_with(text: cut, prefix: dir + "/n")
     assert strings.ends_with(text: cut, suffix: ".tmp")
     assert private_name(dir + "/x.c").len() < cut.len()
-    assert strings.starts_with(text: private_name(dir + "/x.c"), prefix: dir + "/x.c." + process.pid().to_str() + "-")
+    assert strings.starts_with(text: private_name(dir + "/x.c"), prefix: dir + "/x.c." + process_names.own_id() + "-")
 
     # A name of two-byte characters is cut between two of them, which the
     # slice that makes it asks (a slice splitting one aborts), its units

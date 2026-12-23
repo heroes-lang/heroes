@@ -31,6 +31,7 @@ use cli/kept as kept_answers
 use cli/libraries
 use cli/package_units
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/stood
 use cli/strings
@@ -212,16 +213,14 @@ test "the dump route a fetched header is to take refuses the probe's undefined c
 # once by the test below: one build's two probes of a unit holding header
 # constants, asked as `told` asks them, over the one `build/` every thread
 # shares, so all six publish into one `value-<key>` and one `init-<key>`
-# folder. One `i64` crosses a thread: 0 for a failure, with a note of where
-# and why (`probe_failed`); else 1, plus 2 where panel 216's probe ran here
-# rather than read a kept verdict, and 4 where C2's did, which `plain`, read
-# only by a probe that runs, tells.
-extern "hero_os.h"
-    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
-    function hero_thread_join(handle: i64) -> i64
-
-constant TOGETHER: str
-    "build/selftest-probes-together"
+# folder. Each thread is handed the folder the test took, that `build/`, and
+# its number, and answers 0 for a failure, with a note of where and why
+# (`probe_failed`); else 1, plus 2 where panel 216's probe ran here rather than
+# read a kept verdict, and 4 where C2's did, which `plain`, read only by a
+# probe that runs, tells.
+record Beside
+    dir: str
+    index: i64
 
 # Two enumerators each read through a second, one C leaves undefined: panel
 # 216's probe calls both accessors, which clang folded, and C2 asks both
@@ -232,13 +231,13 @@ constant TOGETHER: str
 constant TOGETHER_UNIT: str
     "#include <stdio.h>\nenum { HERO_TOGETHER_DA = 1 << 3, HERO_TOGETHER_DB = HERO_TOGETHER_DA + 1 };\nenum { HERO_TOGETHER_UA = 1 << 31, HERO_TOGETHER_UB = HERO_TOGETHER_UA + 1 };\nint h_together_defined(void) { return HERO_TOGETHER_DB; }\nint h_together_undefined(void) { return HERO_TOGETHER_UB; }\n"
 
-function probes_beside(index: i64) -> i64
+function probes_beside(b: Beside) -> i64
     found = toolchain.locate_toolchain(hint: "", fingerprint: "port-test")
 
     if found.is_err()
-        return probe_failed(index: index, step: "the toolchain", words: "not found")
+        return probe_failed(b, step: "the toolchain", words: "not found")
     t: toolchain.Toolchain @= found.must()
-    t.build @ TOGETHER + "-" + process.pid().to_str()
+    t.build @ b.dir
     one = value_run.Unit(
         module: "together",
         text: TOGETHER_UNIT,
@@ -257,17 +256,17 @@ function probes_beside(index: i64) -> i64
     verdict = asked(t, one: one, accessors: accessors, level: "-O0", by: by, @plain)
 
     if verdict.is_err()
-        return probe_failed(index: index, step: "panel 216's probe", words: failure_of(verdict))
+        return probe_failed(b, step: "panel 216's probe", words: failure_of(verdict))
     again: str? @= fail(code: "unread", msg: "not preprocessed")
     initialisers = value_c2.asked(t, one: one, accessors: accessors, level: "-O0", by: by, @again)
 
     if initialisers.is_err()
-        return probe_failed(index: index, step: "C2's probe", words: value_told.message_of(initialisers))
+        return probe_failed(b, step: "C2's probe", words: value_told.message_of(initialisers))
 
     # Both folded, so panel 216's probe traps on its canary alone; C2 refuses
     # the undefined accessor, index 1, once.
     if verdict.must().said != "trap 0\n" || !strings.starts_with(text: initialisers.must(), prefix: "init trap 1\t") || ffi_lookup.lines(text: initialisers.must()).len() != 1
-        return probe_failed(index: index, step: "the verdicts", words: verdict.must().said + "|" + initialisers.must())
+        return probe_failed(b, step: "the verdicts", words: verdict.must().said + "|" + initialisers.must())
     answer: i64 @= 1
 
     if !plain.is_err()
@@ -277,14 +276,14 @@ function probes_beside(index: i64) -> i64
         answer @ answer + 4
     return answer
 
-# A failed thread's place and words, left as a note beside the build for the
-# test to read, and 0.
-function probe_failed(index: i64, step: str, words: str) -> i64
-    dir = TOGETHER + "-" + process.pid().to_str() + "-notes"
+# A failed thread's place and words, left as a note in the build's folder for
+# the test to read, and 0.
+function probe_failed(b: Beside, step: str, words: str) -> i64
+    dir = b.dir + "/notes"
     _ = process.mkdir_all(dir).is_err()
     _ = write_file(
-        path: dir + "/failed-" + index.to_str() + ".txt",
-        text: "build " + index.to_str() + ", " + step + ": " + words
+        path: dir + "/failed-" + b.index.to_str() + ".txt",
+        text: "build " + b.index.to_str() + ", " + step + ": " + words
     ).is_err()
     return 0
 
@@ -306,22 +305,20 @@ function probe_failed(index: i64, step: str, words: str) -> i64
 # own three streams alone (`runtime/parts/run.c`), and every private name of
 # the folder is judged.
 test "six builds probing one cold unit's header constants at once over one build/ all succeed, and leave no private name behind (defect 3154)"
-    dir = TOGETHER + "-" + process.pid().to_str()
-    assert !process.remove_tree(dir).is_err()
-    assert !process.remove_tree(dir + "-notes").is_err()
-    handles: [i64] @= []
+    dir = process_names.folder("build/selftest-probes-together").must()
+    threads: [(thread i64)] @= []
 
     for i in range(from: 0, to: 6)
-        handles @ handles.push(hero_thread_spawn(body: probes_beside, arg: i))
+        threads @ threads.push(spawn(probes_beside, Beside(dir: dir, index: i)).must())
 
     answers: [i64] @= []
 
-    for h in handles
-        answers @ answers.push(hero_thread_join(handle: h))
+    for t in threads
+        answers @ answers.push(t.wait())
 
     # Every failed build's note, printed first, so a red names its place and
     # its words.
-    notes = process.files_under(dir + "-notes").default([])
+    notes = process.files_under(dir + "/notes").default([])
 
     for path in notes
         print("defect 3154: " + read_file(path).default(path))
@@ -352,4 +349,4 @@ test "six builds probing one cold unit's header constants at once over one build
             print("defects 3155 and 3157: a private name left: " + path)
             assert false
 
-    assert !process.remove_tree(dir).is_err()
+    assert !process_names.given_back(dir).is_err()
