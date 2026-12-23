@@ -17,11 +17,13 @@
 # read stops the leg, named, rather than building with fewer.
 #
 # **A PROGRAM THAT LINKS A LIBRARY IS NOT BUILT HERE.** `--emit-c` links
-# nothing and asks the platform layer nothing (`compiler/cli/layer_reach.hero`),
-# so its C and the runtime alone leave a library's names undefined, and the
-# sanitizer would not see what a library compiled without it writes. Such a
-# link is told by the linker's own `undefined reference`, the leg's skip
-# (`tests/harness/msan_case.hero`).
+# nothing, so its C and the runtime alone leave a library's names undefined,
+# and the sanitizer would not see what a library compiled without it writes.
+# Such a link is told by the linker's own `undefined reference`, the leg's
+# skip (`tests/harness/msan_case.hero`). **A program of the platform layer is
+# built here since 2026-12-22**: `--emit-c` carries the members it reaches
+# (`compiler/cli/layer_carried.hero`), so they are compiled under the
+# sanitizer with it; until then each such case was a skip of the same words.
 
 use case_modules
 use gen_cjudge

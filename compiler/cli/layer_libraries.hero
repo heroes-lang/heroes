@@ -36,6 +36,7 @@ use cli/link_report
 use cli/pkgconfig_missing
 use cli/strings
 use cli/supplied_probe
+use cli/supplied_thin
 use cli/toolchain
 use diag
 use emit/externs as emit_externs
@@ -113,7 +114,11 @@ function asked(t: toolchain.Toolchain, s: source.Source, decls: [ast.Decl], link
     if heard.linked
         return out
 
-    for one in link_report.references(heard.said)
+    # An object of a thin library file is named by its path there, and is the
+    # library's (`cli/supplied_thin.hero`, defect 3387).
+    thin = supplied_thin.of_link(line: line, names: libs, target: t.target)
+
+    for one in link_report.references(supplied_thin.calling(heard.said, t: thin))
         lib = library_needs.library_named(file: one.file, names: libs)
 
         if lib == "" || names[one.symbol].is_err()

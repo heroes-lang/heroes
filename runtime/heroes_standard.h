@@ -34,6 +34,18 @@
  * the headers made it, a group's macro that expands to one among them. The
  * compiler's test holds its emitter to these ten (`emit/macro_guard.hero`).
  *
+ * AND WHERE THE COMPILER IS GCC, which predefines no suffix. The runtime's
+ * compiler is clang (CLAUDE.md § 7), and gcc 15 builds the seed as the CI's
+ * second witness of what it means; a seed that names the platform layer's
+ * members (`compiler/cli/layer_carried.hero`) has them read these names after
+ * the guard, where until 2026-12-23 gcc met `__UINT64_C_SUFFIX__` as an
+ * unknown suffix, 78 errors over the compiler's own C. There a constant of 64
+ * bits is given its type by a cast, and one of 8, 16 or 32 is C's `int` as the
+ * library's is: right everywhere but in an `#if`, where gcc refuses it aloud
+ * and no file of the runtime writes one. gcc's own `__INT64_C(c)` would serve
+ * there too, and would add five names to those every program's unit saves
+ * (`heroes_reserved_open.h`) for a compiler no program is built with.
+ *
  * A HEADER'S EVALUATION METHOD DOES NOT REACH `<math.h>` (defect 590). A
  * group's header writing `#pragma clang fp eval_method(...)` at file scope
  * makes clang refuse every later expansion of the builtin
@@ -77,22 +89,42 @@
 #define HERO_STANDARD_PASTE(c, suffix) HERO_STANDARD_PASTED(c, suffix)
 
 #ifndef INT64_C
-#  define INT64_C(c) HERO_STANDARD_PASTE(c, __INT64_C_SUFFIX__)
+#  if defined(__INT64_C_SUFFIX__)
+#    define INT64_C(c) HERO_STANDARD_PASTE(c, __INT64_C_SUFFIX__)
+#  else
+#    define INT64_C(c) ((__INT64_TYPE__)c)
+#  endif
 #endif
 #ifndef UINT64_C
-#  define UINT64_C(c) HERO_STANDARD_PASTE(c, __UINT64_C_SUFFIX__)
+#  if defined(__UINT64_C_SUFFIX__)
+#    define UINT64_C(c) HERO_STANDARD_PASTE(c, __UINT64_C_SUFFIX__)
+#  else
+#    define UINT64_C(c) ((__UINT64_TYPE__)c)
+#  endif
 #endif
 #ifndef INT64_MIN
 #  define INT64_MIN (-__INT64_MAX__ - 1)
 #endif
 #ifndef INT8_C
-#  define INT8_C(c) HERO_STANDARD_PASTE(c, __INT8_C_SUFFIX__)
+#  if defined(__INT8_C_SUFFIX__)
+#    define INT8_C(c) HERO_STANDARD_PASTE(c, __INT8_C_SUFFIX__)
+#  else
+#    define INT8_C(c) c
+#  endif
 #endif
 #ifndef INT16_C
-#  define INT16_C(c) HERO_STANDARD_PASTE(c, __INT16_C_SUFFIX__)
+#  if defined(__INT16_C_SUFFIX__)
+#    define INT16_C(c) HERO_STANDARD_PASTE(c, __INT16_C_SUFFIX__)
+#  else
+#    define INT16_C(c) c
+#  endif
 #endif
 #ifndef INT32_C
-#  define INT32_C(c) HERO_STANDARD_PASTE(c, __INT32_C_SUFFIX__)
+#  if defined(__INT32_C_SUFFIX__)
+#    define INT32_C(c) HERO_STANDARD_PASTE(c, __INT32_C_SUFFIX__)
+#  else
+#    define INT32_C(c) c
+#  endif
 #endif
 #ifndef INT8_MIN
 #  define INT8_MIN (-__INT8_MAX__ - 1)

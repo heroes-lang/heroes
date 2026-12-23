@@ -1,0 +1,164 @@
+# The names a Windows map does not settle, refused (design.md §4.19, §1.12;
+# defect 3387): lld-link writes an object of a thin library file by its last
+# name alone, `x.obj`, and where two library files of the program's hold an
+# object of that name and each may define the C name asked, or an object of
+# the program's own bears it too, the map says of neither that it is the one
+# (`cli/supplied_thin_windows.hero`).
+#
+# **None is picked**: the link that loads every library file whole names each
+# by its path, and where it was refused on the name, its words are told and
+# nothing here. Where it was not, one of the two weak, both may define the
+# name and no link says which a call reaches, so the program is refused with
+# every file named and no shape of the two claimed, as a duplicate whose words
+# read two ways is (defect 3377).
+
+use cli/strings
+use cli/supplied
+use cli/supplied_declared
+use cli/supplied_judged
+use cli/supplied_names
+use cli/supplied_probe
+use cli/supplied_read
+use cli/supplied_verdict
+
+# The names no map settles, each once: those of the program's own link,
+# `first`, and those of the probe in the other order where it linked.
+function all_of(first: [supplied_read.Duplicate], p: supplied_probe.Probes) -> [supplied_read.Duplicate]
+    out: [supplied_read.Duplicate] @= []
+    seen: {str: bool} @= {}
+    both: [supplied_read.Duplicate] @= first
+
+    if p.reversed_linked
+        for d in p.refused
+            both @ both.push(d)
+
+    for d in both
+        if seen[d.name].is_err()
+            seen[d.name] @ true
+            out @ out.push(d)
+
+    return out
+
+# The bindings of `alone` no name of `unsettled` is: the platform's answer
+# keeps a binding both orders took from one file, which no map said of these.
+function without(alone: [supplied_judged.Bound], unsettled: [supplied_read.Duplicate]) -> [supplied_judged.Bound]
+    out: [supplied_judged.Bound] @= []
+
+    for b in alone
+        settled: bool @= true
+
+        for d in unsettled
+            settled @ settled && d.name != b.name
+
+        if settled
+            out @ out.push(b)
+
+    return out
+
+# A marker for each of `unsettled` the judge asks of, none for a name `found`
+# refuses already: a bound name, one the runtime or a member of the layer
+# among `taken`'s calls, one the layer declares.
+function lines(j: supplied.Judging, unsettled: [supplied_read.Duplicate], taken: {str: str}, found: [str]) -> [str]
+    told: {str: bool} @= {}
+
+    for line in found
+        f = supplied_judged.fields(line)
+
+        if f.len() == 7
+            told[f[3]] @ true
+
+    open: [supplied_read.Duplicate] @= []
+
+    for d in unsettled
+        if told[d.name].is_err()
+            open @ open.push(d)
+
+    out: [str] @= supplied_verdict.unread_lines(j.bound, dups: open, named: j.named)
+    needs = supplied_judged.layer_taken(j.layer, archive: j.archive, supplied: taken)
+
+    for d in open
+        libraries = supplied_judged.libraries_of(d, named: j.named)
+
+        if libraries.len() == 0 || supplied_judged.bound_there(j.bound, name: d.name, libraries: libraries)
+            continue
+        kinds: [str] @= []
+
+        for need in needs
+            if need.name == d.name
+                kinds @ kinds.push(supplied_judged.LAYER + need.member)
+
+        if supplied_names.named_in(j.needs, name: d.name)
+            kinds @ ["runtime"]
+
+        for kind in kinds
+            out @ out.push(
+                supplied_judged.listed(
+                    kind: kind,
+                    decl: -1,
+                    name: d.name,
+                    files: d.files,
+                    library: libraries[0],
+                    order: "unread"
+                )
+            )
+
+    return strings.with_all(
+        list: out,
+        more: supplied_declared.declared_whole(
+            j.layer_names,
+            dups: open,
+            archive: j.archive,
+            named: j.named,
+            found: strings.with_all(list: found, more: out)
+        )
+    )
+
+## Tests
+
+# `pick` is bound from `a`, `malloc` is the runtime's, `door` the layer's own
+# and `socket` a member's need: each said of an object `a` and `b` both hold.
+test "a name no map settles is refused with both files and no shape of the two (defect 3387)"
+    none: [str] = []
+    j: supplied.Judging @= supplied.nothing()
+    j.bound @ [
+        supplied_judged.Bound(name: "pick", decl: 3, own: ["a"])
+        supplied_judged.Bound(name: "lone", decl: 4, own: none)
+    ]
+    j.named @ ["a", "b"]
+    j.needs @ ["malloc"]
+    j.layer @ [supplied_judged.LayerNeed(member: "hero_net", name: "socket")]
+    j.archive @ "build/layer-1.lib"
+    j.layer_names["door"] @ "hero_printing.h"
+    both = ["a.lib(x.obj)", "b.lib(x.obj)"]
+    open: [supplied_read.Duplicate] @= []
+
+    for name in ["pick", "lone", "malloc", "socket", "door", "other"]
+        open @ open.push(supplied_read.Duplicate(name: name, files: both, one_way: false))
+
+    taken: {str: str} @= {}
+    taken["hero_net_open"] @ "layer-1.lib(hero_net.o)"
+    said = lines(j, unsettled: open, taken: taken, found: none)
+    kinds: [str] @= []
+
+    for line in said
+        f = supplied_judged.fields(line)
+        kinds @ kinds.push(f[1] + " " + f[3] + " " + f[5])
+        assert f[4] == "a.lib(x.obj)|b.lib(x.obj)"
+
+    assert kinds == ["unread pick b", "unread lone a", "runtime malloc a", "layer hero_net socket a", "declared hero_printing.h door a"]
+
+    # A name a marker tells already, a member the link did not take, and the
+    # platform's answer, which keeps no binding of such a name.
+    whole = supplied_judged.listed(kind: "whole", decl: 3, name: "pick", files: both, library: "b", order: "whole")
+    no_member: {str: str} = {}
+    assert lines(j, unsettled: open.slice(from: 0, to: 1), taken: no_member, found: [whole]) == none
+    assert lines(j, unsettled: open.slice(from: 3, to: 4), taken: no_member, found: none) == none
+    kept = without(j.bound, unsettled: open.slice(from: 1, to: 2))
+    assert kept.len() == 1 && kept[0].name == "pick"
+
+    # The probe's own, where it linked; its duplicates are told elsewhere.
+    p: supplied_probe.Probes @= supplied_probe.none()
+    p.refused @ open.slice(from: 1, to: 3)
+    assert all_of(open.slice(from: 0, to: 2), p: p).len() == 2
+    p.reversed_linked @ true
+    assert all_of(open.slice(from: 0, to: 2), p: p).len() == 3

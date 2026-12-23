@@ -1983,7 +1983,8 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
         if made.code != 0
             return fail(code: "not_built", msg: library + ".dll: " + made.out + made.err)
         return ok()
-    words: [str] @= ["ar", "rcs", dir + "/lib" + library + ".a"]
+    objects: [str] @= []
+    words: [str] @= []
 
     if shared && darwin(scratch)
         words @ [
@@ -1998,25 +1999,82 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
     else if shared
         words @ ["clang", "-shared", "-o", dir + "/lib" + library + ".so"]
 
-    mac = darwin(scratch)
-
     for one in sources
         object = dir + "/" + one.name + ".o"
-        line: [str] @= ["clang", "-c", "-fPIC", "-O0", dir + "/" + one.name, "-o", object]
-
-        if mac
-            line @ line.push(ANY_MACOS)
-        made = shell.run(scratch: scratch, program: "clang", words: line)?
+        made = shell.run(scratch: scratch, program: "clang", words: compile_words(scratch: scratch, flag: "-O0", source: dir + "/" + one.name, object: object))?
 
         if made.code != 0
             return fail(code: "not_built", msg: one.name + ": " + made.err)
         words @ words.push(object)
+        objects @ objects.push(object)
 
+    if !shared
+        words @ library_words(at: dir + "/", library: library, objects: objects, thin: false)
     made = shell.run(scratch: scratch, program: words[0], words: words)?
 
     if made.code != 0
         return fail(code: "not_built", msg: "lib" + library + ": " + made.err)
     return ok()
+
+# The words that compile `source` as `object`: position independent but on
+# Windows, whose clang refuses `-fPIC`, and on Darwin for its first macOS
+# (`c_library`).
+function compile_words(scratch: str, flag: str, source: str, object: str) -> [str]
+    if shell.exe_suffix() == ".exe"
+        return ["clang", "-c", flag, source, "-o", object]
+
+    if darwin(scratch)
+        return ["clang", "-c", "-fPIC", ANY_MACOS, flag, source, "-o", object]
+    return ["clang", "-c", "-fPIC", flag, source, "-o", object]
+
+# The library file of objects a link's `-l<library>` finds here.
+function library_file(library: str) -> str
+    if shell.exe_suffix() == ".exe"
+        return library + ".lib"
+    return "lib" + library + ".a"
+
+# What makes one: `ar`, and on Windows LLVM's own, "" where none is here.
+function library_tool() -> str
+    if shell.exe_suffix() != ".exe"
+        return "ar"
+
+    if shell.on_path("llvm-ar") == ""
+        return ""
+    return "llvm-ar"
+
+# The words that make it in `at`, a folder and its `/` or nothing, of
+# `objects`, a thin one's the paths it names them by.
+function library_words(at: str, library: str, objects: [str], thin: bool) -> [str]
+    letters: str @= "rcs"
+
+    if thin
+        letters @ "rcsT"
+    words: [str] @= [library_tool(), letters, at + library_file(library)]
+
+    for object in objects
+        words @ words.push(object)
+
+    return words
+
+# Whether a file may hold the name `name` on this machine: Windows' names
+# hold none of `:`, `*`, `?`, `"`, `<`, `>`, `|` and no line end or tab.
+function a_name_here(name: str) -> bool
+    if shell.exe_suffix() == ".exe"
+        for held in [":", "*", "?", "\"", "<", ">", "|", "\n", "\t"]
+            if strings.contains(s: name, substr: held)
+                return false
+
+    return true
+
+# Those of `names` that may.
+function names_here(names: [str]) -> [str]
+    out: [str] @= []
+
+    for name in names
+        if a_name_here(name)
+            out @ out.push(name)
+
+    return out
 
 # What the compiler says building `<dir>/<program>.hero` against the
 # libraries in `dir`.
@@ -2235,28 +2293,33 @@ test "a --library folder or an object named with a line end, a tab, a bar, a par
 # plain name's words, its folder's name for the plain one's, the object
 # itself named `x.o` or `y.o` so only the source's name differs. Apple's
 # linker writes no source's name, so on this Mac the case holds what held
-# before the repair; Windows is left out, its file names holding no line end
-# and no `:`.
+# before the repair, and so it does on Windows, asked of the names a file may
+# have there, none holding a line end or a `:` (`a_name_here`).
 test "an object compiled from a source named with a line end, a colon or a linker's words is refused in the plain words in every order (defect 3377)"
-    if !shell.can_run_scripts() || shell.exe_suffix() == ".exe"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
         return
+
+    if library_tool() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
     scratch = shell.own_scratch()
     compiler = shell.whole_path(shell.some_compiler().must())
     dir = shell.whole_path(scratch + "/sources3377")
-    names = [
-        "pick_a"
-        "p: q"
-        "p: in function `pick':"
-        "multiple definition of `pick'"
-        "p(.text+0x0)"
-        "undefined reference to `pick'"
-        "p\n: q"
-        "p\nin function `pick':"
-        "p\nmultiple definition of `pick'"
-        "p\n(.text+0x0)"
-        "p\nundefined reference to `pick'"
-        "p: q\nr"
-    ]
+    names = names_here(
+        [
+            "pick_a"
+            "p: q"
+            "p: in function `pick':"
+            "multiple definition of `pick'"
+            "p(.text+0x0)"
+            "undefined reference to `pick'"
+            "p\n: q"
+            "p\nin function `pick':"
+            "p\nmultiple definition of `pick'"
+            "p\n(.text+0x0)"
+            "p\nundefined reference to `pick'"
+            "p: q\nr"
+        ]
+    )
     w_lib = [
         Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n")
         Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n")
@@ -2267,11 +2330,11 @@ test "an object compiled from a source named with a line end, a colon or a linke
         assert !shell.mkdir_all(at + "/a").is_err() && !shell.mkdir_all(at + "/b").is_err()
         assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "a/" + names[k] + ".c", text: "int pick(void) { return 1; }\n"), Written(name: "b/" + names[k] + ".c", text: "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n")]).is_err()
         made = [
-            ["clang", "-c", "-fPIC", "-O0", at + "/a/" + names[k] + ".c", "-o", at + "/x.o"]
-            ["clang", "-c", "-fPIC", "-O0", at + "/b/" + names[k] + ".c", "-o", at + "/y.o"]
-            ["clang", "-c", "-fPIC", "-O0", at + "/a_only.c", "-o", at + "/a_only.o"]
-            ["ar", "rcs", at + "/liba.a", at + "/x.o", at + "/a_only.o"]
-            ["ar", "rcs", at + "/libb2.a", at + "/y.o"]
+            compile_words(scratch: scratch, flag: "-O0", source: at + "/a/" + names[k] + ".c", object: at + "/x.o")
+            compile_words(scratch: scratch, flag: "-O0", source: at + "/b/" + names[k] + ".c", object: at + "/y.o")
+            compile_words(scratch: scratch, flag: "-O0", source: at + "/a_only.c", object: at + "/a_only.o")
+            library_words(at: at + "/", library: "a", objects: [at + "/x.o", at + "/a_only.o"], thin: false)
+            library_words(at: at + "/", library: "b2", objects: [at + "/y.o"], thin: false)
         ]
 
         for words in made
@@ -2279,8 +2342,8 @@ test "an object compiled from a source named with a line end, a colon or a linke
 
         assert !c_library(scratch: scratch, dir: at, library: "w", sources: w_lib, shared: false).is_err()
 
-    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "aux.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extra2.hero", text: other_module(header: "b.h", library: "b2", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "aux", group: "picker", other: "aux")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "aux", group: "apick", other: "aux")), Written(name: "one_written.hero", text: both_used(first: "picker", second: "extra2", group: "picker", other: "extra2")), Written(name: "one_flip.hero", text: both_used(first: "apick", second: "extra2", group: "apick", other: "extra2"))]).is_err()
-    headline = "error[ffi_defined_elsewhere]: `pick`, bound here from library `a`, is also defined by library `w`, which module `aux` links, and a program holds one `pick`: this call, or that library's own calls to it, would reach the other library's"
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "beside.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extra2.hero", text: other_module(header: "b.h", library: "b2", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "beside", group: "picker", other: "beside")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "beside", group: "apick", other: "beside")), Written(name: "one_written.hero", text: both_used(first: "picker", second: "extra2", group: "picker", other: "extra2")), Written(name: "one_flip.hero", text: both_used(first: "apick", second: "extra2", group: "apick", other: "extra2"))]).is_err()
+    headline = "error[ffi_defined_elsewhere]: `pick`, bound here from library `a`, is also defined by library `w`, which module `beside` links, and a program holds one `pick`: this call, or that library's own calls to it, would reach the other library's"
 
     for program in ["sig_written", "sig_flip", "one_written", "one_flip"]
         module: str @= "picker"
@@ -2306,6 +2369,473 @@ test "an object compiled from a source named with a line end, a colon or a linke
             assert !shell.exists(dir + "/" + program + ".out")
 
     assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT 3379: an object of a library file of objects built with `-g`. GNU ld
+# asks BFD for the line of each definition before it writes its file, and
+# what BFD cannot read there it says at once, on a line of its own in the
+# middle of the duplicate: `<ld>: DWARF error: mangled line number section
+# (bad file number)` for clang 22's DWARF 5 (GNU ld 2.44 in the Linux arm64
+# image, 2026-12-22). Standing after `; `, where the first definition's file
+# is named, it was read as that file, so the program was told *would rest on
+# the order of the libraries* where the same library without `-g` is told
+# *would reach the other library's*, and one definition's note was lost. Each
+# build of the library is refused in the plain one's words, a source whose
+# own name opens like that line among them. Whether the line stands there is
+# the machine's own compiler's and linker's; Apple's linker writes none, so on
+# this Mac the case holds what held before the repair. The last build is of
+# assembled objects, which name no source, so GNU ld's message opens with the
+# section alone; it was read as no duplicate, with the same headlines wrong.
+# Windows is asked of the sources a file may be named there (`a_name_here`).
+test "a library of objects built with debugging information is refused in the plain words in every order (defect 3379)"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        return
+
+    if library_tool() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/debug3379")
+    own = "ld: DWARF error: mangled line number section (bad file number)"
+    flags = ["-O0", "-g", "-gdwarf-4", "-gline-tables-only", "-g", "-O0", "-g", "-O0"]
+    names = ["pick_a.c", "pick_a.c", "pick_a.c", "pick_a.c", own + ".c", own + ".c", "p\n" + own + ".c", "pick_a.s"]
+    label: str @= ""
+
+    if darwin(scratch)
+        label @ "_"
+
+    for k in range(from: 0, to: names.len())
+        if !a_name_here(names[k])
+            continue
+        at = dir + "/built" + k.to_str()
+        first: str @= "int pick(void) { return 1; }\n"
+        second: str @= "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n"
+
+        # Every program over them is refused, so these bytes are never run.
+        if strings.has_suffix(s: names[k], suffix: ".s")
+            first @ ".globl " + label + "pick\n" + label + "pick:\n    .byte 0\n"
+            second @ first + ".globl " + label + "b_only\n" + label + "b_only:\n    .byte 0\n"
+        assert !shell.mkdir_all(at + "/a").is_err() && !shell.mkdir_all(at + "/b").is_err()
+        assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n"), Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n"), Written(name: "a/" + names[k], text: first), Written(name: "b/" + names[k], text: second)]).is_err()
+        made = [
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/a/" + names[k], object: at + "/x.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/b/" + names[k], object: at + "/y.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/a_only.c", object: at + "/a_only.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/pick_w.c", object: at + "/pick_w.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/w_only.c", object: at + "/w_only.o")
+            library_words(at: at + "/", library: "a", objects: [at + "/x.o", at + "/a_only.o"], thin: false)
+            library_words(at: at + "/", library: "w", objects: [at + "/pick_w.o", at + "/w_only.o"], thin: false)
+            library_words(at: at + "/", library: "b2", objects: [at + "/y.o"], thin: false)
+        ]
+
+        for words in made
+            assert shell.run(scratch: scratch, program: words[0], words: words).must().code == 0
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "beside.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extra2.hero", text: other_module(header: "b.h", library: "b2", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "beside", group: "picker", other: "beside")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "beside", group: "apick", other: "beside")), Written(name: "one_written.hero", text: both_used(first: "picker", second: "extra2", group: "picker", other: "extra2")), Written(name: "one_flip.hero", text: both_used(first: "apick", second: "extra2", group: "apick", other: "extra2"))]).is_err()
+
+    for program in ["sig_written", "sig_flip", "one_written", "one_flip"]
+        plain = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: "built0")
+        assert plain.code == 1 && definitions_named(plain.err) >= 1 && !strings.contains(s: plain.err, substr: "internal error")
+
+        if strings.has_prefix(s: program, prefix: "sig_")
+            assert strings.contains(
+                s: plain.err,
+                substr: ", and a program holds one `pick`: this call, or that library's own calls to it, would reach the other library's\n"
+            )
+
+        for k in range(from: 1, to: names.len())
+            if !a_name_here(names[k])
+                continue
+            debugged = built_in(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                program: program,
+                folder: "built" + k.to_str()
+            )
+            assert debugged.code == 1 && debugged.err == renamed(said: plain.err, from: "built0/", to: "built" + k.to_str() + "/")
+            assert !shell.exists(dir + "/" + program + ".out")
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT 3380: lld writes a duplicate's definition as `x.o:(pick) in archive
+# S/liba.a` and its own trace writes `S/liba.a(x.o)`. The library file alone
+# was read from the first, so one definition had two names and two were told
+# in three notes or four, where GNU ld's words give two; an object named with
+# ` in archive ` gave the note `f.o:(pick) in archive S/liba.a`, and one named
+# with a line end lost its file and turned the headline (LLD 22.1.8 in the
+# Linux arm64 image, 2026-12-22). Each build is refused as the plain one is
+# and as the machine's own linker's words have it, one note a definition, its
+# object's own name in it. lld is asked for by a `clang` first on the PATH,
+# which adds `-fuse-ld=lld` to every link; a machine without `ld.lld` has
+# nothing to ask, and Apple's and Windows' lld write other words.
+test "two libraries' one C name is told in one note a definition where lld links, whatever the object is named (defect 3380)"
+    if shell.exe_suffix() == ".exe"
+        skip_test(
+            reason: "Windows' lld names a definition one way, `a.lib(x.obj)`, and never in the words of lld's this case holds"
+        )
+
+    if !shell.can_run_scripts()
+        return
+    scratch = shell.own_scratch()
+    apple = darwin(scratch)
+    real = shell.on_path("clang")
+
+    if apple || shell.on_path("ld.lld") == ""
+        assert !shell.remove_tree(scratch).is_err()
+
+        if apple
+            skip_test(reason: "Apple's `ld` is no lld")
+        skip_test(reason: "no `ld.lld` on the PATH, so no link here is lld's")
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/lld3380")
+    objects = ["x.o", "e in archive f.o", "c:(d.o", "s:(pick) in archive S.o", "p\na.o", "a\tb.o"]
+    assert !shell.mkdir_all(dir + "/bin").is_err()
+    assert !wrote(dir: dir, files: [Written(name: "bin/clang", text: "#!/bin/sh\nfor word; do\n    if [ \"$word\" = -c ]; then exec \"" + real + "\" \"$@\"; fi\ndone\nexec \"" + real + "\" -fuse-ld=lld \"$@\"\n"), Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "aux.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "aux", group: "picker", other: "aux")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "aux", group: "apick", other: "aux"))]).is_err()
+    assert shell.run(scratch: scratch, program: "chmod", words: ["chmod", "+x", dir + "/bin/clang"]).must().code == 0
+
+    for k in range(from: 0, to: objects.len())
+        at = dir + "/named" + k.to_str()
+        assert !shell.mkdir_all(at).is_err()
+        assert !wrote(dir: at, files: [Written(name: "x.c", text: "int pick(void) { return 1; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "w.c", text: "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n")]).is_err()
+        made = [
+            [real, "-c", "-fPIC", at + "/x.c", "-o", at + "/" + objects[k]]
+            [real, "-c", "-fPIC", at + "/a_only.c", "-o", at + "/a_only.o"]
+            [real, "-c", "-fPIC", at + "/w.c", "-o", at + "/w.o"]
+            ["ar", "rcs", at + "/liba.a", at + "/" + objects[k], at + "/a_only.o"]
+            ["ar", "rcs", at + "/libw.a", at + "/w.o"]
+        ]
+
+        for words in made
+            assert shell.run(scratch: scratch, program: words[0], words: words).must().code == 0
+
+    for program in ["sig_written", "sig_flip"]
+        own = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: "named0")
+        assert own.code == 1 && definitions_named(own.err) == 2
+
+        for k in range(from: 0, to: objects.len())
+            folder = "named" + k.to_str()
+            got = shell.run_in(
+                scratch: scratch,
+                program: compiler,
+                words: [compiler, "build", program + ".hero", "--library=" + folder, "-o", program + ".out"],
+                given: [shell.Variable(name: "PATH", value: dir + "/bin:" + shell.env("PATH").must())],
+                folder: dir
+            ).must()
+            assert got.code == 1 && got.err == renamed(said: renamed(said: own.err, from: "named0/", to: folder + "/"), from: "liba.a(x.o)", to: "liba.a(" + objects[k] + ")")
+            assert !shell.exists(dir + "/" + program + ".out")
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT 3387: a thin library file, `ar rcsT`, holds paths and no objects, and
+# GNU ld names such an object by its own path, `lib/o/w.o`, where it names an
+# ordinary one's `lib/libw.a(w.o)`. No library of the program's was read in
+# that path, so two libraries that define one C name built at exit 0 where
+# the other was thin, and `libbs`, whose `b_only` calls its own `pick`,
+# answered with library `a`'s: 10 for 20 (GNU ld 2.44 in the Linux arm64
+# image, 2026-12-22). Each program is built twice, in `ord` with ordinary
+# library files and in `thin` with thin ones, every name the same, and both
+# say the same bytes: the objects under the library file's folder, beside it
+# through `..`, by an absolute path, inside an ordinary library file a thin
+# one takes in (which lld refuses, so it is left out where it links), one
+# object in both libraries, in folders an object's name is cut from or a
+# linker's line is, and each object named `x.o` in a folder of its own; and
+# `libun`, whose object calls a name nothing defines, is told as a library's
+# need either way. The last build asks again after an object no link loads is
+# another, the library file's own bytes the same.
+#
+# On Windows lld-link names such an object by its last name in its map and by
+# its path in a duplicate, with no library file, so each of these programs
+# built there and answered with the other library's `pick` (23.1.1 on the
+# Windows box, 2026-12-23). A map's `x.o` is then every library's, and where
+# one `pick` is weak no duplicate tells them apart: that program is refused
+# with both files and no shape of the two claimed. Apple's `ar` writes no
+# thin library file, and MSVC's link.exe reads none, `LNK1107`.
+test "two thin libraries' one C name is refused in the words of two ordinary ones, wherever their objects stand (defect 3387)"
+    windows = shell.exe_suffix() == ".exe"
+
+    if !shell.can_run_scripts() && !windows
+        return
+
+    if library_tool() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a thin library file here")
+    scratch = shell.own_scratch()
+
+    if darwin(scratch)
+        assert !shell.remove_tree(scratch).is_err()
+        skip_test(reason: "Apple's `ar` makes no thin library file")
+
+    if windows && !reads_thin(scratch, nested: false)
+        assert !shell.remove_tree(scratch).is_err()
+        skip_test(reason: "the linker clang runs here reads no thin library file, as MSVC's link.exe reads none")
+    compiler = shell.whole_path(shell.some_compiler().must())
+    top = shell.whole_path(scratch + "/thin3387")
+    folders: [str] @= ["lib", "lib2", "lib3", "lib5", "p(q", "each"]
+    objects = ["o", "../up", "/abs", "both", "o", "x", "../up", "in"]
+
+    if !windows
+        folders @ folders.push("n\nl")
+
+        if reads_thin(scratch, nested: true)
+            folders @ folders.push("lib4")
+    linked = [
+        ["w", "w_only", "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n"]
+        ["b2", "b_only", "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n"]
+        [
+            "bs"
+            "b_only"
+            "int pick(void) { return 2; }\n__attribute__((noinline)) int b_only(void) { return 10 * pick(); }\n"
+        ]
+        ["ok", "b_only", "int b_only(void) { return 40; }\n"]
+        ["bw", "b_only", "__attribute__((weak)) int pick(void) { return 3; }\nint b_only(void) { return 20; }\n"]
+        ["un", "b_only", "int gone3387(void);\nint b_only(void) { return gone3387(); }\n"]
+    ]
+
+    for kind in ["ord", "thin"]
+        dir = top + "/" + kind
+        assert !shell.mkdir_all(dir).is_err()
+        assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "a.c", text: "int pick(void) { return 1; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n")]).is_err()
+
+        for one in linked
+            assert !wrote(dir: dir, files: [Written(name: one[0] + ".c", text: one[2]), Written(name: "x" + one[0] + ".hero", text: other_module(header: one[1].slice(from: 0, to: 1) + ".h", library: one[0], bound: one[1])), Written(name: one[0] + "_written.hero", text: both_used(first: "picker", second: "x" + one[0], group: "picker", other: "x" + one[0])), Written(name: one[0] + "_flip.hero", text: both_used(first: "apick", second: "x" + one[0], group: "apick", other: "x" + one[0]))]).is_err()
+
+        for k in range(from: 0, to: folders.len())
+            at = dir + "/" + folders[k]
+            stand: str @= objects[k]
+
+            if stand == "/abs"
+                stand @ dir + "/abs"
+                assert !shell.mkdir_all(stand).is_err()
+            else
+                assert !shell.mkdir_all(at + "/" + stand).is_err()
+
+            for library in ["a", "w", "b2", "bs", "ok", "bw", "un"]
+                source: str @= library
+
+                # One object in both libraries, as two copies of it are.
+                if stand == "both" && library != "ok"
+                    source @ "bs"
+                object: str @= stand + "/" + source + ".o"
+                alone: str @= stand + "/a_only.o"
+
+                if stand == "x"
+                    object @ library + "/x.o"
+                    alone @ library + "/a_only.o"
+                    assert !shell.mkdir_all(at + "/" + library).is_err()
+                assert ran_in(
+                    scratch: scratch,
+                    folder: at,
+                    words: compile_words(
+                        scratch: scratch,
+                        flag: "-O0",
+                        source: dir + "/" + source + ".c",
+                        object: object
+                    )
+                )
+                members: [str] @= [object]
+
+                # `a_only` in an object of its own, so library `a`'s other one
+                # is loaded for `pick` alone, and a weak `pick` met first keeps
+                # it out.
+                if library == "a"
+                    assert ran_in(
+                        scratch: scratch,
+                        folder: at,
+                        words: compile_words(scratch: scratch, flag: "-O0", source: dir + "/a_only.c", object: alone)
+                    )
+                    members @ members.push(alone)
+
+                if kind == "thin" && stand == "in"
+                    inner: [str] @= ["ar", "rcs", "in/libin" + library + ".a"]
+
+                    for one in members
+                        inner @ inner.push(one)
+
+                    assert ran_in(scratch: scratch, folder: at, words: inner)
+                    members @ ["in/libin" + library + ".a"]
+                assert ran_in(
+                    scratch: scratch,
+                    folder: at,
+                    words: library_words(at: "", library: library, objects: members, thin: kind == "thin")
+                )
+
+    for folder in folders
+        for one in linked
+            # `both` holds `libbs`'s object under every other name, `w`'s own
+            # function not among them.
+            if folder == "lib5" && (one[0] == "w" || one[0] == "bw")
+                continue
+
+            # A name nothing defines, called in the library's object: asked in
+            # one folder, the reading of the path being the same in each.
+            if one[0] == "un" && folder != "lib"
+                continue
+
+            for order in ["_written", "_flip"]
+                ordinary = built_in(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: top + "/ord",
+                    program: one[0] + order,
+                    folder: folder
+                )
+                got = built_in(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: top + "/thin",
+                    program: one[0] + order,
+                    folder: folder
+                )
+                assert got.code == ordinary.code
+
+                # The one shape no word of lld-link's settles.
+                if windows && folder == "each" && one[0] == "bw"
+                    assert strings.contains(s: got.err, substr: "a definition is in `each/a.lib(x.o)`") && strings.contains(s: got.err, substr: "a definition is in `each/bw.lib(x.o)`")
+                    assert !strings.contains(s: got.err, substr: "internal error")
+                    continue
+                assert got.err == ordinary.err
+
+                if one[0] == "ok" && folder != "lib5"
+                    assert got.code == 0
+                else if one[0] == "un"
+                    assert got.code == 1 && strings.contains(s: got.err, substr: "gone3387") && !strings.contains(s: got.err, substr: "internal error")
+                else
+                    assert got.code == 1 && definitions_named(got.err) >= 2
+
+    # The answer kept, then an object no link loads defining `pick` too: the
+    # library file's bytes are the same, and only the probe that loads it
+    # whole can say so.
+    lib = top + "/thin/lib"
+    assert !wrote(dir: top + "/thin", files: [Written(name: "spare.c", text: "int spare(void) { return 7; }\n")]).is_err()
+    assert ran_in(
+        scratch: scratch,
+        folder: lib,
+        words: compile_words(scratch: scratch, flag: "-O0", source: "../spare.c", object: "o/spare.o")
+    )
+    assert ran_in(
+        scratch: scratch,
+        folder: lib,
+        words: library_words(at: "", library: "ok", objects: ["o/ok.o", "o/spare.o"], thin: true)
+    )
+
+    for _ in range(from: 0, to: 2)
+        assert built_in(scratch: scratch, compiler: compiler, dir: top + "/thin", program: "ok_written", folder: "lib").code == 0
+
+    assert !wrote(dir: top + "/thin", files: [Written(name: "spare.c", text: "int pick(void) { return 2; }\nint spare(void) { return 7; }\n")]).is_err()
+    assert ran_in(
+        scratch: scratch,
+        folder: lib,
+        words: compile_words(scratch: scratch, flag: "-O0", source: "../spare.c", object: "o/spare.o")
+    )
+    again = built_in(scratch: scratch, compiler: compiler, dir: top + "/thin", program: "ok_written", folder: "lib")
+    assert again.code == 1 && strings.contains(s: again.err, substr: "a definition is in `lib/" + library_file("ok") + "(spare.o)`")
+    assert !shell.remove_tree(scratch).is_err()
+
+# Whether the linker clang runs here takes an object from a thin library
+# file, `nested` from an ordinary one inside it, asked by linking a program of
+# one.
+function reads_thin(scratch: str, nested: bool) -> bool
+    dir = scratch + "/reads-thin"
+    held: str @= "one.o"
+    assert !shell.mkdir_all(dir).is_err()
+    assert !wrote(dir: dir, files: [Written(name: "m.c", text: "int one(void);\nint main(void) { return one(); }\n"), Written(name: "one.c", text: "int one(void) { return 0; }\n")]).is_err()
+    assert ran_in(
+        scratch: scratch,
+        folder: dir,
+        words: compile_words(scratch: scratch, flag: "-O0", source: "one.c", object: "one.o")
+    )
+
+    if nested
+        held @ library_file("inner")
+        assert ran_in(
+            scratch: scratch,
+            folder: dir,
+            words: library_words(at: "", library: "inner", objects: ["one.o"], thin: false)
+        )
+    assert ran_in(
+        scratch: scratch,
+        folder: dir,
+        words: library_words(at: "", library: "one", objects: [held], thin: true)
+    )
+    return ran_in(
+        scratch: scratch,
+        folder: dir,
+        words: ["clang", "m.c", "-L.", "-lone", "-o", "m" + shell.exe_suffix()]
+    )
+
+# DEFECT 3396: an object keeps in a library file the name its maker gave it,
+# `x.o` where a build says `-o x.o`. A Windows map's file was read as its line's last
+# word, and as a library's object only where it ended `.obj`, so of a library
+# of `.o` files the link that loads every library file whole was never run
+# and the program was told another shape, one note for two (the Windows box,
+# 23.1.1, 2026-12-23). Each name, another ending, none, a space, a `(` and
+# the letters a map's own columns hold among them, is refused in the words
+# of `x.obj`, on every platform.
+test "two libraries' one C name is refused in the plain words whatever their objects are named (defect 3396)"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        return
+
+    if library_tool() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/named3396")
+    objects = ["x.obj", "x.o", "x.txt", "x", "x y.o", "x(y.obj", "f z.obj", "i z (1).o"]
+    assert !shell.mkdir_all(dir).is_err()
+    assert !wrote(dir: dir, files: [Written(name: "a.c", text: "int pick(void) { return 1; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "w.c", text: "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n"), Written(name: "bw.c", text: "__attribute__((weak)) int pick(void) { return 3; }\nint b_only(void) { return 20; }\n"), Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "beside.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extraw.hero", text: other_module(header: "b.h", library: "bw", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "beside", group: "picker", other: "beside")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "beside", group: "apick", other: "beside")), Written(name: "weak_written.hero", text: both_used(first: "picker", second: "extraw", group: "picker", other: "extraw")), Written(name: "weak_flip.hero", text: both_used(first: "apick", second: "extraw", group: "apick", other: "extraw"))]).is_err()
+
+    for k in range(from: 0, to: objects.len())
+        for library in ["a", "w", "bw"]
+            at = dir + "/named" + k.to_str() + "/" + library
+            assert !shell.mkdir_all(at).is_err()
+            assert ran_in(
+                scratch: scratch,
+                folder: at,
+                words: compile_words(
+                    scratch: scratch,
+                    flag: "-O0",
+                    source: "../../" + library + ".c",
+                    object: objects[k]
+                )
+            )
+            members: [str] @= [objects[k]]
+
+            # `a_only` in an object of its own, so the one named is loaded for
+            # `pick` alone, and a weak `pick` met first keeps it out.
+            if library == "a"
+                assert ran_in(
+                    scratch: scratch,
+                    folder: at,
+                    words: compile_words(scratch: scratch, flag: "-O0", source: "../../a_only.c", object: "only.o")
+                )
+                members @ members.push("only.o")
+            assert ran_in(
+                scratch: scratch,
+                folder: at,
+                words: library_words(at: "../", library: library, objects: members, thin: false)
+            )
+
+    for program in ["sig_written", "sig_flip", "weak_written", "weak_flip"]
+        plain = built_in(scratch: scratch, compiler: compiler, dir: dir, program: program, folder: "named0")
+        assert plain.code == 1 && !strings.contains(s: plain.err, substr: "internal error")
+
+        if strings.has_prefix(s: program, prefix: "sig_")
+            assert definitions_named(plain.err) == 2 && strings.contains(s: plain.err, substr: "would reach the other library's\n")
+
+        for k in range(from: 1, to: objects.len())
+            odd = built_in(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                program: program,
+                folder: "named" + k.to_str()
+            )
+            assert odd.code == 1 && odd.err == renamed(said: renamed(said: plain.err, from: "named0/", to: "named" + k.to_str() + "/"), from: "(x.obj)", to: "(" + objects[k] + ")")
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# Whether `words` ran in `folder` and ended at exit 0.
+function ran_in(scratch: str, folder: str, words: [str]) -> bool
+    return shell.run_in(scratch: scratch, program: words[0], words: words, given: [], folder: folder).must().code == 0
 
 test "a C name two libraries of objects define is refused in every order, a definition no order loads among them, each named once (defects 2363 and 2384)"
     if !shell.can_run_scripts()

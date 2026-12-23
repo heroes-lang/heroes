@@ -28,7 +28,10 @@
 #     `main.expected`, every twin held to its original's, and the
 #     applications' catalogues asked for every face of Rebel, by the check of
 #     Rebel's programs (`tests/harness/rebel_apps.hero`, README § A10), a
-#     small jq among them (`rebel/examples/jq/`).
+#     small jq among them (`rebel/examples/jq/`);
+#   - **the package index's uploader** against a server of its cases' own, on
+#     every leg but Windows (`rebel/generators/package_index/uploader/`,
+#     feature 3223).
 #
 # Every system library a Rebel package links or loads is installed below, on
 # the platform that lacks it (the author's decision 6 of 2026-11-19: nothing is
@@ -187,6 +190,29 @@ jobs:
       - name: The rebel suite
         shell: bash
         run: ./heroes-from-seed${{ matrix.leg.exe }} run tests/harness/main.hero -- ./heroes${{ matrix.leg.exe }} rebel
+
+      # The uploader of the Heroes package index (feature 3223), which puts a
+      # signed index on the bucket clients read it from. It writes no table, so
+      # no `check` of the `generators` job judges it, and what it owes is what a
+      # client is given at every point an upload may stop. Its cases put an
+      # index of the test keys on an S3 server of their own, a thread of the
+      # test's own program on 127.0.0.1, and ask the compiler built above for
+      # `heroes add` at each: no bucket, no network, no secret and no paid
+      # request, and the one access key they sign with is the one Amazon
+      # prints in its documentation. The first line also compiles the program
+      # as it is run, its key's reader with it.
+      #
+      # On every leg but Windows: it runs on the machine the index is signed
+      # on, a Mac, whose keychain holds its key, so no Windows machine ever
+      # runs it. It is not run in `generators`, one Linux leg, since the
+      # platform it is for is Darwin.
+      - name: rebel/generators/package_index/uploader, an index uploaded to a server of the test's own, cut off after its every put, a client adding from each, and taken back whole
+        if: runner.os != 'Windows'
+        run: |
+          ./heroes test rebel/generators/package_index/uploader/main.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_faults.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_again.hero --only 'the uploader, '
 
   # ─────────────── Every generated table still its generator's ───────────────
   #
@@ -695,7 +721,8 @@ jobs:
       # skips by its words); and openbox, the window manager the drivers'
       # step starts on that X server, since X11 leaves a window's state, its
       # stacking and the task bar to one, and with none the window-state
-      # calls answer `unsupported` (xprop, of x11-utils, asks that it runs).
+      # calls answer `unsupported` (xprop, of x11-utils, asks that it runs, and
+      # its xdpyinfo that the server answers).
       # Each asked for by the name the code asks, after the install.
       - name: Install what Rebel binds and opens, Linux
         if: runner.os == 'Linux'
@@ -718,10 +745,15 @@ jobs:
           done
           odbcinst -q -d | grep -qx '\[SQLite3\]' \
             || { echo '::error::unixODBC knows no driver named SQLite3 after the install, so sql/odbc would skip its SQLite tests'; exit 1; }
-          command -v dbus-run-session gnome-keyring-daemon secret-tool > /dev/null \
-            || { echo '::error::dbus-run-session, gnome-keyring-daemon or secret-tool is missing, so keyring would answer `unsupported`'; exit 1; }
-          command -v openbox xprop > /dev/null \
-            || { echo "::error::openbox or xprop is missing after the install, so ui's window-state calls would answer \`unsupported\`"; exit 1; }
+          # One name a call: `command -v` of several is true where any is there.
+          for wanted in dbus-run-session gnome-keyring-daemon secret-tool; do
+            command -v "$wanted" > /dev/null \
+              || { echo "::error::$wanted is missing after the install, so keyring would answer \`unsupported\`"; exit 1; }
+          done
+          for wanted in openbox xprop xdpyinfo; do
+            command -v "$wanted" > /dev/null \
+              || { echo "::error::$wanted is missing after the install, and the drivers' step starts ui's window manager with it"; exit 1; }
+          done
 
       # DARWIN: the SDK carries SQLite (`examples/sqlite` binds it on this leg
       # of `ci.yml`), and the frameworks the floors name (Network, Security,
@@ -872,8 +904,20 @@ jobs:
       # calls run as on a desktop (measured in Debian 13's arm64 container
       # with GTK 4.18.6 and libxtst6, 2026-11-23: the key press ran, and the
       # desk case skipped by the translucent backdrop's words alone, no state
-      # call refused). The `sanitize` run keeps that display, GTK told to
-      # leave GL there (`GDK_DISABLE=gl`, so Mesa is never loaded), and
+      # call refused). The server is started with `-noreset`, because by
+      # default an X server resets when its last client leaves, and a reset
+      # drops every client whose greeting it has not answered yet: the `xprop`
+      # asking for openbox was that last client, and openbox, connecting
+      # beside it, was dropped (defect 3409, two jobs red with every driver
+      # unread, 2026-12-08 and 2026-12-23). Measured on 2026-12-23 in an arm64
+      # container of `ubuntu-26.04` with the runner's Xvfb (21.1.22) and
+      # openbox (3.6.1): a client held at its greeting while one `xprop` came
+      # and went was dropped 100 times of 100, and none of 100 under
+      # `-noreset`; the step as it stood lost openbox 12 times in 400 runs,
+      # and with `-noreset` its one change none in 400. An openbox that ends
+      # is told at once, with its exit and what it printed. The `sanitize`
+      # run keeps that display, GTK told to leave GL there (`GDK_DISABLE=gl`,
+      # so Mesa is never loaded), and
       # fontconfig's leaks its one suppression, `leak:libfontconfig.so`,
       # whose font cache pango keeps for the process's life (decision 3254,
       # the author's *1c* of 2026-12-11, landing decision 3167's *3a*). GTK
@@ -912,7 +956,7 @@ jobs:
           if [ "$RUNNER_OS" = "Linux" ] && [ -z "${REBEL_SESSION:-}" ]; then
             export REBEL_SESSION=1
             export GDK_BACKEND=x11
-            exec dbus-run-session -- xvfb-run -a --server-args='-screen 0 1280x1024x24' bash --noprofile --norc "$0"
+            exec dbus-run-session -- xvfb-run -a --server-args='-screen 0 1280x1024x24 -noreset' bash --noprofile --norc "$0"
           fi
           set +e
           if [ "$RUNNER_OS" = "Linux" ]; then
@@ -923,16 +967,27 @@ jobs:
               && secret-tool clear service rebel-ci account probe \
               || { echo "::error::the Secret Service keeps no secret in this session, so keyring's tests would answer \`unsupported\` on a leg meant to run them"; exit 1; }
             echo "the Secret Service keeps a secret in this session"
-            [ -n "${DISPLAY:-}" ] && [ -S "/tmp/.X11-unix/X${DISPLAY#:}" ] \
-              || { echo "::error::no X server answers at DISPLAY='${DISPLAY:-}', so ui's native tests would skip on a leg meant to run them"; exit 1; }
+            # A question the server answers, not its socket's file: a client
+            # tries the abstract socket first, and the file says nothing of it.
+            timeout 10 xdpyinfo > /dev/null 2> "$RUNNER_TEMP/xdpyinfo.log" \
+              || { code=$?; echo "::error::no X server answers at DISPLAY='${DISPLAY:-}' (xdpyinfo's exit $code), so ui's native tests would skip on a leg meant to run them"; cat "$RUNNER_TEMP/xdpyinfo.log"; exit 1; }
             echo "an X server with no screen answers at $DISPLAY"
             openbox > "$RUNNER_TEMP/openbox.log" 2>&1 &
-            for _ in $(seq 1 100); do
-              xprop -root _NET_SUPPORTING_WM_CHECK 2> /dev/null | grep -q 'window id' && break
+            openbox=$!
+            openbox_ended() {
+              wait "$openbox"; code=$?
+              echo "::error::openbox ended on $DISPLAY with exit $code, so ui's window-state calls would answer \`unsupported\` on a leg meant to run them; what it printed:"
+              cat "$RUNNER_TEMP/openbox.log"
+              exit 1
+            }
+            deadline=$((SECONDS + 10))
+            until timeout 5 xprop -root _NET_SUPPORTING_WM_CHECK 2> /dev/null | grep -q 'window id'; do
+              kill -0 "$openbox" 2> /dev/null || openbox_ended
+              [ "$SECONDS" -lt "$deadline" ] \
+                || { echo "::error::openbox runs and names no window manager on $DISPLAY (_NET_SUPPORTING_WM_CHECK) after ten seconds, so ui's window-state calls would answer \`unsupported\` on a leg meant to run them"; cat "$RUNNER_TEMP/openbox.log"; exit 1; }
               sleep 0.1
             done
-            xprop -root _NET_SUPPORTING_WM_CHECK 2> /dev/null | grep -q 'window id' \
-              || { echo "::error::openbox names no window manager on $DISPLAY (_NET_SUPPORTING_WM_CHECK), so ui's window-state calls would answer \`unsupported\` on a leg meant to run them"; cat "$RUNNER_TEMP/openbox.log"; exit 1; }
+            kill -0 "$openbox" 2> /dev/null || openbox_ended
             echo "openbox manages the windows on $DISPLAY"
             case " $RUNS " in
               *" sanitize "*)

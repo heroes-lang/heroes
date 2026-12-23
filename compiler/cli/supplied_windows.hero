@@ -34,15 +34,23 @@
 # for no file, as `linker synthesized` is Apple's (`replaced_asked`), so such
 # a line supplies nothing; the linker's own absolute symbols, `__AbsoluteZero`
 # and the `__guard_` tables, are names no program asks.
+#
+# **The file stands at one column and runs to the line's end** (defect 3396,
+# 2026-12-23): an object's name is written raw, spaces included, `a:x y.obj`,
+# and whatever ends it, `a:x.o`, `a:x.txt`, `a:x`. Its last word was read, and
+# only one ending `.obj` taken for a library's object, so a library of `.o`
+# files had its whole probe never run and its program told another shape than
+# the same objects named `.obj` (the Windows box, 23.1.1). The columns after the
+# address are five, a function's `f` and an import's `i` among them.
 
+use bytes
 use cli/process
 use cli/strings
 use cli/supplied_names
 
 # A Windows linker's map (`/MAP`): the file of each of `names` among its
 # `Publics by Value`, a library's object or DLL written `<library>.lib(<it>)`
-# as a duplicate names it, a name's own entry before its `__imp_` one. Each
-# line's second and last words are read a byte at a time.
+# as a duplicate names it, a name's own entry before its `__imp_` one.
 function publics(map_text: str, names: [str]) -> {str: str}
     wanted: {str: bool} @= {}
 
@@ -64,19 +72,20 @@ function publics(map_text: str, names: [str]) -> {str: str}
 
         if strings.holds(text: line, needle: "entry point at") || strings.holds(text: line, needle: "Static symbols")
             break
-        words = words_of(line)
+        read = entry(line)
 
-        if words.len() < 4 || wanted[words[1]].is_err() || words[words.len() - 1] == ABSOLUTE
+        if read.is_err() || wanted[read.must().name].is_err() || read.must().file == ABSOLUTE
             continue
-        file = windows_file(words[words.len() - 1])
+        name = read.must().name
+        file = windows_file(read.must().file)
 
-        if strings.starts_with(text: words[1], prefix: "__imp_")
-            plain = words[1].slice(from: 6, to: words[1].len())
+        if strings.starts_with(text: name, prefix: "__imp_")
+            plain = name.slice(from: 6, to: name.len())
 
             if imported[plain].is_err()
                 imported[plain] @ file
-        else if out[words[1]].is_err()
-            out[words[1]] @ file
+        else if out[name].is_err()
+            out[name] @ file
 
     for name in names
         if out[name].is_err() && !imported[name].is_err()
@@ -88,6 +97,58 @@ function publics(map_text: str, names: [str]) -> {str: str}
 constant ABSOLUTE: str
     "<absolute>"
 
+# One name's line of a Windows map: the name, its file raw, and the byte of
+# the line where that file opens.
+record Entry
+    name: str
+    file: str
+    at: i64
+
+# The line read: a section and place, a name and an address, then the file
+# at its column, or the last word where the five bytes before it are not the
+# columns'; an error for a line of another shape.
+function entry(line: str) -> Entry?
+    ends: [i64] @= []
+    words: [str] @= []
+    last: i64 @= -1
+    start: i64 @= -1
+    end: i64 @= line.len()
+
+    while end > 0 && line[end - 1] == 13
+        end @ end - 1
+
+    for at in range(from: 0, to: end + 1)
+        blank = at == end || line[at] == ' ' || line[at] == 9
+
+        if blank && start >= 0
+            if words.len() < 3
+                words @ words.push(line.slice(from: start, to: at))
+                ends @ ends.push(at)
+            last @ start
+            start @ -1
+        else if !blank && start < 0
+            start @ at
+
+    if words.len() < 3 || last <= ends[2] || !strings.holds(text: words[0], needle: ":") || !address(words[2])
+        return fail(code: "none", msg: "no name's line")
+    at = ends[2] + 5
+
+    if at < end && line[at - 5] == ' ' && one_of(byte: line[at - 4], letter: 'f') && line[at - 3] == ' ' && one_of(byte: line[at - 2], letter: 'i') && line[at - 1] == ' '
+        return ok(Entry(name: words[1], file: line.slice(from: at, to: end), at: at))
+    return ok(Entry(name: words[1], file: line.slice(from: last, to: end), at: last))
+
+function one_of(byte: u8, letter: u8) -> bool
+    return byte == ' ' || byte == letter
+
+function address(word: str) -> bool
+    for at in range(from: 0, to: word.len())
+        b = bytes.lower(word[at])
+
+        if !bytes.is_digit(b) && (b < 'a' || b > 'f')
+            return false
+
+    return word.len() >= 8
+
 # A Windows map's file, `a:pick_a.obj` written `a.lib(pick_a.obj)`, an
 # object of the program's own as it stands.
 function windows_file(word: str) -> str
@@ -97,58 +158,67 @@ function windows_file(word: str) -> str
         return word
     return word.slice(from: 0, to: at) + ".lib(" + word.slice(from: at + 1, to: word.len()) + ")"
 
-# The words of `line` between its spaces, tabs and returns, cut a byte at a
-# time: link.exe ends its map's lines `\r\n`.
-function words_of(line: str) -> [str]
-    out: [str] @= []
-    start: i64 @= -1
-    at: i64 @= 0
-
-    while at <= line.len()
-        blank = at == line.len() || line[at] == ' ' || line[at] == 9 || line[at] == 13
-
-        if blank && start >= 0
-            out @ out.push(line.slice(from: start, to: at))
-            start @ -1
-        else if !blank && start < 0
-            start @ at
-        at @ at + 1
-
-    return out
-
-# The library file each of `named` is on Windows, where a folder the link
-# line names with `-L` holds `<name>.lib`, the first that does, as the link
-# searches them: what a Windows link's answers are kept by, its map naming a
+# The library file each of `named` is on Windows, where the folder the link
+# runs in or one its line names with `-L` holds `<name>.lib`, the first that
+# does, as the link searches them (the current folder before every other,
+# lld-link 22.1.8 asked with one file in each, 2026-12-23): what a Windows link's answers are kept by, its map naming a
 # library by its name alone (defect 2376). A library the program's folders do
 # not hold is the platform's, and is not keyed.
 function resolved(line: [str], named: [str]) -> [str]
-    dirs = supplied_names.dirs_of(line)
+    return resolved_in(dirs: supplied_names.dirs_of(line), named: named)
+
+# The same of the folders `dirs` themselves.
+function resolved_in(dirs: [str], named: [str]) -> [str]
     out: [str] @= []
 
     for name in named
-        for dir in dirs
-            path = dir + "/" + name + ".lib"
+        path: str @= name + ".lib"
 
-            if process.path_exists(path)
-                out @ out.push(path)
-                break
+        for dir in dirs
+            if !process.path_exists(path)
+                path @ dir + "/" + name + ".lib"
+
+        if process.path_exists(path)
+            out @ out.push(path)
 
     return out
 
 # Whether a Windows map names an object a library of `named` gave the link,
-# as against a DLL its import library stands for.
+# as against a DLL its import library stands for. **No ending tells the two
+# apart** (defect 3396): an object keeps the name its maker gave it and a DLL
+# may be named `w.pyd`, so an import is known by its `__imp_` line, which each
+# of a DLL's names has under the same file and an object's have not.
 function objects_loaded(map_text: str, named: [str]) -> bool
+    imported: {str: bool} @= {}
+    held: [str] @= []
+
     for line in supplied_names.byte_lines(text: map_text, needles: [], stops: [])
-        words = words_of(line)
+        read = entry(line)
 
-        if words.len() < 4 || !strings.ends_with(text: words[words.len() - 1], suffix: ".obj")
+        if read.is_err()
             continue
-        file = windows_file(words[words.len() - 1])
+        file = read.must().file
+        colon = supplied_names.byte_at(text: file, byte: ':')
 
-        if strings.ends_with(text: file, suffix: ".obj)") && supplied_names.naming(file: file, named: named).len() > 0
+        if colon < 1 || supplied_names.naming(file: file.slice(from: 0, to: colon) + ".lib", named: named).len() == 0
+            continue
+        name = read.must().name
+
+        if strings.starts_with(text: name, prefix: "__imp_")
+            imported[file + "\t" + name.slice(from: 6, to: name.len())] @ true
+        else if !descriptor(name)
+            held @ held.push(file + "\t" + name)
+
+    for one in held
+        if imported[one].is_err()
             return true
 
     return false
+
+# A name an import library defines beside a DLL's own, the DLL's descriptor
+# and the ends of its tables, as link.exe takes them from it.
+function descriptor(name: str) -> bool
+    return strings.starts_with(text: name, prefix: "__IMPORT_DESCRIPTOR_") || strings.starts_with(text: name, prefix: "__NULL_IMPORT_DESCRIPTOR") || strings.ends_with(text: name, suffix: "_NULL_THUNK_DATA")
 
 # Whether lld's `>>>` names a file of a library or an object,
 # `a.lib(pick_a.obj)`, `runtime-1-2.obj`, `build/runtime-1-2.o`, where it
@@ -158,11 +228,11 @@ function windows_object(file: str) -> bool
 
 ## Tests
 
-test "a Windows map's word is read as a library's file, and its line by its words (defect 2376)"
+test "a Windows map's word is read as a library's file, and its line by its columns (defect 2376)"
     assert windows_file("a:pick_a.obj") == "a.lib(pick_a.obj)"
     assert windows_file("b:b.dll") == "b.lib(b.dll)"
     assert windows_file("m.obj") == "m.obj"
-    assert words_of(" 0001:00000150       pick                       0000000140001150 f   a:pick_a.obj\r") == ["0001:00000150", "pick", "0000000140001150", "f", "a:pick_a.obj"]
+    assert entry(" 0001:00000150       pick                       0000000140001150 f   a:pick_a.obj\r").must() == Entry(name: "pick", file: "a:pick_a.obj", at: 69)
     assert windows_object("a.lib(pick_a.obj)") && windows_object("build/runtime-1-2.obj") && windows_object("build/runtime-1-2.o")
     assert !windows_object("pick_a.c") && !windows_object("C:\\w\\runtime\\parts\\panic.c:124")
     none: [str] = []
@@ -176,3 +246,53 @@ test "a name a Windows map writes absolute has no supplier (defect 3215)"
     got = publics(map_text, names: ["door_twice", "pick"])
     assert got["door_twice"].is_err()
     assert got["pick"].must() == "a.lib(pick_a.obj)"
+
+# Defect 3396: an object's name is its maker's and a DLL's its author's. The
+# lines as LLD 22.1.8 writes them (this Mac, 2026-12-23), at each of the
+# three flags its columns hold, and a DLL's under its import library's name.
+test "a Windows map's file is read whole, and a library's object known by no ending (defect 3396)"
+    names = [
+        "x.o"
+        "x.obj"
+        "x"
+        "x.txt"
+        "x.dll"
+        "x y.obj"
+        "x(y.obj"
+        "f z.obj"
+        "f i z.obj"
+        "z (1).o"
+    ]
+    top = "  Address         Publics by Value              Rva+Base               Lib:Object\r\n\r\n"
+
+    for name in names
+        for flags in ["     ", " f   ", " f i "]
+            for library in ["a", "my lib"]
+                listing = top + " 0001:00000030       pick                       0000000140001030" + flags + library + ":" + name + "\r\n"
+                assert publics(listing, names: ["pick"])["pick"].must() == library + ".lib(" + name + ")"
+                assert objects_loaded(listing, named: [library]) && !objects_loaded(listing, named: ["b"])
+
+        alone = top + " 0001:00000030       pick                       0000000140001030     " + name + "\r\n"
+        assert publics(alone, names: ["pick"])["pick"].must() == name && !objects_loaded(alone, named: ["a"])
+
+    for dll in ["w.dll", "w.pyd", "w x.obj", "w"]
+        listing = top + " 0001:00000020       pick                       0000000140001020     w:" + dll + "\r\n 0002:00000040       __imp_data                 0000000140002040     w:" + dll + "\r\n 0002:00000048       __imp_pick                 0000000140002048     w:" + dll + "\r\n 0002:00000050       __IMPORT_DESCRIPTOR_w      0000000140002050     w:" + dll + "\r\n"
+        assert !objects_loaded(listing, named: ["w"])
+        assert publics(listing, names: ["pick", "data"])["data"].must() == "w.lib(" + dll + ")"
+
+    # Of another shape than the columns', the last word, as before.
+    assert entry(" 0001:00000030       pick                       0000000140001030 f a:x.o").must().file == "a:x.o"
+    assert entry(" 0001:00000000 00000e7cH .text                   CODE").is_err() && entry("").is_err()
+
+# lld-link 22.1.8 (this Mac, 2026-12-23), asked with one file of each name,
+# takes the current folder's before the line's.
+test "a Windows link's library file is the current folder's before the line's (defect 3387)"
+    dir = "build/selftest-resolved-3387"
+    name = "hero_selftest_resolved"
+    here = name + ".lib"
+    assert !process.mkdir_all(dir).is_err() && !write_file(path: dir + "/" + here, text: "").is_err()
+    line = ["clang", "-L", dir, "-l" + name]
+    assert resolved(line: line, named: [name]) == [dir + "/" + here]
+    assert !write_file(path: here, text: "").is_err()
+    assert resolved(line: line, named: [name]) == [here]
+    assert !process.remove_file(here).is_err() && !process.remove_tree(dir).is_err()

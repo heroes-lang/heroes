@@ -1,0 +1,5 @@
+# Defect 3402 (2026-12-23): `heroes add` asks an index's host for `gzip`, and
+# this one codes every file it serves, each 23 bytes longer than the file.
+# The coded bytes were held to the file's own cap, so the log's leaf, 2 bytes
+# under a cap of 20, was refused `too_large` and no package could be added.
+# The cap is the file's alone now, and the coded bytes have their own.

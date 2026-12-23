@@ -344,3 +344,26 @@ int main(int hero_argc, char **hero_argv) {
     hero_runtime_check_leaks();
     return 0;
 }
+
+/* The members of the platform layer this program reaches, in the order runtime.c names them. `heroes build` compiles each alone and links it; here they are part of this file, so `clang -I runtime <this file> runtime/runtime.c` links the program with no other file named. */
+/* On macOS alone the program also calls what is written in Swift, which a C file cannot include. There, first `swiftc -parse-as-library -c runtime/platform/hero_ui_appkit_print.swift runtime/platform/hero_ui_appkit.swift runtime/platform/hero_ui_appkit_windows.swift runtime/platform/hero_ui_appkit_dialogs.swift runtime/platform/hero_ui_appkit_system.swift`, then `clang -I runtime <this file> runtime/runtime.c hero_ui_appkit_print.o hero_ui_appkit.o hero_ui_appkit_windows.o hero_ui_appkit_dialogs.o hero_ui_appkit_system.o`; `heroes build` does both. On every other system the line above is all there is. */
+#if defined(__APPLE__)
+#pragma message("on macOS this file links only with hero_ui_appkit_print.o hero_ui_appkit.o hero_ui_appkit_windows.o hero_ui_appkit_dialogs.o hero_ui_appkit_system.o named after runtime/runtime.c: make it first with `swiftc -parse-as-library -c runtime/platform/hero_ui_appkit_print.swift runtime/platform/hero_ui_appkit.swift runtime/platform/hero_ui_appkit_windows.swift runtime/platform/hero_ui_appkit_dialogs.swift runtime/platform/hero_ui_appkit_system.swift`, or let `heroes build` do both")
+#endif
+#include "platform/hero_layer_one_file.h"
+#include "platform/hero_net.c"
+#include "platform/hero_poll.c"
+#include "platform/hero_printing.c"
+#include "platform/hero_ui_print_gtk.c"
+#include "platform/hero_ui_print_win32.c"
+#include "platform/hero_stream.c"
+#include "platform/hero_stream_net.c"
+#include "platform/hero_ui.c"
+#include "platform/hero_ui_gtk.c"
+#include "platform/hero_ui_canvas_gtk.c"
+#include "platform/hero_ui_parts_gtk.c"
+#include "platform/hero_ui_web_gtk.c"
+#include "platform/hero_ui_web_win32.c"
+#include "platform/hero_ui_win32.c"
+#include "platform/hero_ui_canvas_win32.c"
+#include "platform/hero_ui_parts_win32.c"

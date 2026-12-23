@@ -11,6 +11,7 @@ stdout:
 kept json 1.4.2 <work>/app/heroes.packages/json@1.4.2-<key>
 kept kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-<key>, 3 of 5 files: what its `packages` line names and the modules those use
 stderr:
+note: an `https://` index's host is checked against the authorities of the file `<work>/authority.pem` alone, which `SSL_CERT_FILE` names, and not against this machine's store
 $ heroes run <work>/app/main.hero
 exit 0
 stdout:

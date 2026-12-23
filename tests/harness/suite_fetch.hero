@@ -33,6 +33,9 @@
 #                    `git` nor `curl`, which reads a `file://` or an
 #                    `https://` index all the same, or a git told of
 #                    another repository, each the verbs' answer
+#     gzip           for a case served over `<https>`, what the path of a
+#                    file its host codes `gzip` holds: `/` for every file
+#                    (defect 3402)
 #     expected       the transcript, byte for byte
 #
 # **No link is ever made in the tree**: a case's links are made in its
@@ -330,6 +333,15 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             detail: "  the case is served over `<https>`, and this machine has no TLS library for the loopback server"
         )
         return
+    gzip = strings.trimmed(read_file(dir + "/gzip").default(""))
+
+    if gzip != "" && !served
+        report.keep_failure(
+            @r,
+            label: label,
+            detail: "  " + dir + "/gzip says which files are served coded, and no line of the case names `<https>`"
+        )
+        return
     given = given_of(dir: dir, work: work, root: root)
 
     if given.is_err()
@@ -348,7 +360,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     origin: str @= ""
 
     if served
-        listening = fetch_served.started(dir, tunnel: tunnel)
+        listening = fetch_served.started(folder: dir, tunnel: tunnel, gzip: gzip)
 
         if listening.is_err()
             report.keep_failure(@r, label: label, detail: "  " + listening_said(listening))
@@ -861,9 +873,7 @@ test "a path's last part and folder are asked of every byte, the first included 
     assert folder_of("tests/golden/fetch/file.tar.gz") == "tests/golden/fetch"
 
 test "a case's link is two words, and a line of another shape is refused before any link is made (defect 2474)"
-    dir = "build/selftest-fetch-links"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert links_of(dir).len() == 0
     assert !write_file(path: dir + "/links", text: "alone\n\nlnk app/heroes.packages\n").is_err()
     assert links_of(dir) == ["alone", "lnk app/heroes.packages"]
@@ -881,9 +891,7 @@ test "a case's link is two words, and a line of another shape is refused before 
 # does not admit, or a line that names no variable, is refused before any
 # command runs, every name it admits named.
 test "a case gives its commands the variables it admits, and refuses any other (task 2312)"
-    dir = "build/selftest-fetch-environment"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert !sets_path(dir)
     own = IDENTITY.len() + PROXIES.len()
     assert given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must().len() == own

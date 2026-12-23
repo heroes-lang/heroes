@@ -28,6 +28,7 @@
 # shared library, a stub (`.tbd`) and a framework stand in no duplicate and
 # are reached by a symbolic link to their real path.
 
+use cli/archive_members
 use cli/files as places
 use cli/link_flags
 use cli/process
@@ -111,7 +112,7 @@ function framework_folder(line: [str], at: i64) -> bool
 # The aliases of `line`'s folders, made under `build`, for the library names
 # `named` and the frameworks its `-framework` words name; an error where one
 # cannot be made, every alias made removed.
-function made(build: str, line: [str], named: [str]) -> Aliases?
+function made(build: str, line: [str], named: [str], apple: bool) -> Aliases?
     root = publish.private_name(build + "/supplied-alias")
     process.mkdir_all(root)?
     frameworks = framework_names(line)
@@ -125,7 +126,8 @@ function made(build: str, line: [str], named: [str]) -> Aliases?
             folder: folder,
             names: named,
             frameworks: frameworks,
-            framework: framework_folder(line, at: at)
+            framework: framework_folder(line, at: at),
+            apple: apple
         )
 
         match made_dir
@@ -145,7 +147,18 @@ function made(build: str, line: [str], named: [str]) -> Aliases?
 
 # The alias `dir` of `folder`: each file of a name in `names` the folder
 # holds, or each framework of `frameworks` where it is a framework folder.
-function filled(dir: str, folder: str, names: [str], frameworks: [str], framework: bool) -> ()?
+function filled(dir: str, folder: str, names: [str], frameworks: [str], framework: bool, apple: bool) -> ()?
+    # A thin library file names its objects by their paths from its folder
+    # (defect 3387), so its alias is a link to the folder itself, from which
+    # each path, its `..` too, reaches the same file. GNU ld and lld write a
+    # path as the line gave it; Apple's linker writes the real one, and is
+    # given the files alone, as before.
+    if !framework && !apple && holds_thin(folder: folder, names: names)
+        there = places.resolved(folder)
+
+        if there.is_err()
+            return fail(code: "alias", msg: folder + " has no real path")
+        return places.symbolic_link(target: there.must(), name: dir)
     process.mkdir_all(dir)?
 
     if framework
@@ -187,6 +200,15 @@ function given(place: str, alias: str, archive: bool) -> ()?
     if !places.second_name(existing: target.must(), name: alias).is_err()
         return ok()
     return byte_stream.copied(from: target.must(), into: alias, cap: ROOM, shown: place)
+
+# Whether `folder` holds a thin library file for one of `names`.
+function holds_thin(folder: str, names: [str]) -> bool
+    for name in names
+        for base in bases(name)
+            if strings.ends_with(text: base, suffix: ".a") && archive_members.thin(folder + "/" + base)
+                return true
+
+    return false
 
 # The names a line's `-framework` words take.
 function framework_names(line: [str]) -> [str]
@@ -328,7 +350,7 @@ test "an alias folder holds the files the line's words can take there, and goes 
         )
     assert !write_file(path: folder + "/liba.a", text: "!<arch>\n3372\n").is_err()
     assert !write_file(path: folder + "/libw.dylib", text: "3372 dylib\n").is_err()
-    made_ = made(build: dir, line: ["clang", "-L", folder, "-la", "-lw", "-lq"], named: ["a", "w", "q"])
+    made_ = made(build: dir, line: ["clang", "-L", folder, "-la", "-lw", "-lq"], named: ["a", "w", "q"], apple: true)
     assert !made_.is_err()
     a = made_.must()
     assert a.folders == [folder]
