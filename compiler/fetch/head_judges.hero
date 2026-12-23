@@ -25,17 +25,20 @@ use verify/vectors
 #
 # **On this machine is what the address says, not what a name answers**: a
 # folder of the program's own repository, which `file://` alone names, or the
-# host `127.0.0.1` and its port, reached with no proxy, since a proxy opens
-# that address on its own machine. `localhost` is a name a resolver answers,
-# and `[::1]` is asked by no test here, so neither is.
+# host `127.0.0.1` and its port, reached with no proxy or through one whose
+# own host is `127.0.0.1`: a proxy opens that address on its own machine, so
+# one elsewhere names another's. `localhost` is a name a resolver answers, and
+# `[::1]` is asked by no test here, so neither is.
 #
 # - `index`: the index the head was read from.
 # - `route`: how its host is reached.
 # - `written`: the head as served.
 # - `own`: the index's keys, `shipped`'s.
 function judging(index: address.Address, route: reach.Reach, written: str, own: keyring.Keyring) -> keyring.Keyring?
-    server = strings.starts_with(text: index.url, prefix: "https://127.0.0.1:") && reach.via(route, host: "127.0.0.1").named.len() == 0
-    here = index.local.len() > 0 || server
+    proxy = reach.via(route, host: "127.0.0.1")
+    carried = proxy.named.len() > 0 && proxy.host != "127.0.0.1"
+    server = strings.starts_with(text: index.url, prefix: "https://127.0.0.1:")
+    here = index.local.len() > 0 || server && !carried
 
     if here && strings.starts_with(text: written, prefix: index_keys.TEST_ORIGIN + "\n")
         return keyring.ring_of(index_keys.TEST_KEYS)
@@ -91,11 +94,23 @@ test "a release holding the index's keys judges by the test keys an index on thi
     for one in ["file://127.0.0.1/r/idx", "file://localhost/r/idx", "file://h.example/r/idx", "https://127.0.0.1:8443@h.example/idx"]
         assert address.judged(one, root: root).is_err()
 
-test "an index at 127.0.0.1 a proxy carries is not on this machine, and one the proxy's list names is (panel 274's R9, feature 3228)"
+test "an index at 127.0.0.1 is on this machine through a proxy that is too, or that its list goes around, and through no other (panel 274's R9, feature 3228)"
     own = ring_released()
-    at = address.judged("https://127.0.0.1:8443/idx", root: address.Root(top: "/r", here: "/r/app", why: "")).must()
+    root = address.Root(top: "/r", here: "/r/app", why: "")
+    at = address.judged("https://127.0.0.1:8443/idx", root: root).must()
     route: reach.Reach @= reach.direct()
-    route.proxy @ proxy_value.parsed(named: "HTTPS_PROXY", value: "http://proxy.example:3128").must()
-    assert judging(index: at, route: route, written: note_of("head-9"), own: own).must() == own
+
+    for one in ["http://proxy.example:3128", "http://127.0.0.1.example.com:3128", "http://127.0.0.10:3128", "http://localhost:3128", "http://[::1]:3128"]
+        route.proxy @ proxy_value.parsed(named: "HTTPS_PROXY", value: one).must()
+        assert judging(index: at, route: route, written: note_of("head-9"), own: own).must() == own
+
     route.proxy.around @ "h.example,127.0.0.1"
     assert judging(index: at, route: route, written: note_of("head-9"), own: own).must().origin == index_keys.TEST_ORIGIN
+
+    # The proxy of this machine opens this machine's 127.0.0.1, and it makes no
+    # other index one of this machine's.
+    for one in ["http://127.0.0.1:3128", "127.0.0.1:3128", "http://user:secret@127.0.0.1:3128"]
+        route.proxy @ proxy_value.parsed(named: "HTTPS_PROXY", value: one).must()
+        assert judging(index: at, route: route, written: note_of("head-9"), own: own).must().origin == index_keys.TEST_ORIGIN
+        remote = address.judged("https://h.example:8443/idx", root: root).must()
+        assert judging(index: remote, route: route, written: note_of("head-9"), own: own).must() == own
