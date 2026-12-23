@@ -59,6 +59,41 @@ ld warns nothing, the binary says `minos 27.0`, and it prints its expectation at
 build by the compiler before the change says `minos 14.0` under ld's warning. A program whose
 libraries are all older than the stated floor keeps that floor and is told nothing.
 
+**The number is 14.0 since 2026-12-22** (feature 1080, panel 270's R6; `STATED` in
+`compiler/cli/macos_floor.hero`), where `MACOSX_DEPLOYMENT_TARGET` is unset or empty. It is the newest
+macOS a member of the platform layer needs, read that day by compiling each member at fourteen floors
+from 11.0 to 27.3 (macOS 27.2.1, SDK 27.3, Apple clang 21.0.0, Swift 6.4.4):
+
+| member | oldest macOS it compiles for, arm64 | what stops it below |
+|---|---|---|
+| the 44 members in C, and `runtime.c` | 11.0 | nothing; what is newer is guarded in `hero_proc.c` and `hero_tls.c` |
+| `hero_crypto_cryptokit`, `hero_ui_appkit_dialogs`, `hero_ui_appkit_print`, `hero_ui_appkit_system` | 11.0 | nothing |
+| `hero_ui_appkit` | 14.0 | `NSApp.activate()`, `inactiveSchedulingPolicy` |
+| `hero_ui_appkit_windows` | 14.0 | `NSApp.activate()` |
+
+The Swift members read the same on x86-64. The C ones compile there at no floor, the runtime refusing
+Darwin x86-64 (feature 3172), and no error of theirs is of a macOS.
+
+Read by `otool -l` on this Mac the same evening, with a compiler that states the number:
+
+- a program that binds nothing says `minos 14.0` at `-O0` and `-O2`, with the variable unset and
+  empty, under the 27.3 SDK and the 26.5 one, and with clang 22.1.8; so does one that reaches the
+  AppKit members, and so does `examples/sqlite`;
+- the author's variable still decides: `13.0` gives 13.0, `28.0`, newer than the SDK, gives 28.0, and
+  `10.9` gives 11.0, the first macOS of an arm64 Mac;
+- `examples/raylib` and `examples/sdl` are raised to 27.0 by Homebrew's libraries, each in its one
+  line, with no variable to set;
+- a program whose groups reach a name newer than the floor is built for that name's macOS and told so
+  in one line, or refused where the variable names an older one (defect 3383): `strchrnul` gives
+  15.4.
+
+**The compiler built from the seed is not held to it.** The one clang line reads no Heroes constant, so
+its `minos` is clang's own choice: 27.2 on this Mac.
+
+**Correction, 2026-12-22, to the reading of 2026-12-21**: with the variable unset clang's own floor is
+the older of the SDK's version and the macOS of the machine, not the SDK's version. Under SDK 27.3 on
+macOS 27.2.1 its triple says 27.2, and under SDK 26.5 it says 26.5.
+
 ## Linux arm64, measured 2026-12-21
 
 In the `heroes-linux-arm64` image (Debian 13, glibc 2.41, Debian clang 22.1.8), the compiler built

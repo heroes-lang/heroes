@@ -1,13 +1,14 @@
 # The one answer a build asks clang for before it compiles anything, and what
 # is read from it: the compiler's part of every key, and the word that hands
-# every compile and link the build's macOS floor (panel 103; defects 122,
-# 2344, 3235 and 3383). Out of `cli/toolchain.hero` on 2026-12-22, when a
+# every compile and link the build's macOS floor (panel 103; feature 1080;
+# defects 122, 2344, 3235 and 3383). Out of `cli/toolchain.hero` on 2026-12-22, when a
 # build learned to ask it again for a newer macOS (defect 3383): how clang is
 # asked, once, or once more for each macOS it is raised to, stands here, and
 # what a build is made of stands there.
 
 use cli/clang_floor
 use cli/digest
+use cli/doctor_asks
 use cli/environment
 use cli/flags
 use cli/macos_floor
@@ -31,7 +32,21 @@ record Answer
 # Linux, `constructor` in CodeView on Windows, panel 197's critic) is in
 # the key as it was while the word was the list's; `toolchain.build_words`
 # names each level's word.
+#
+# **And on an Apple system under the stated macOS floor's word** where the
+# author names none (`macos_floor.STATED`, feature 1080), so the answer, the
+# key, the Swift members' target and the link are that macOS's; asked again
+# without it where clang then names no macOS, a clang told to compile for
+# another system, which that word says nothing of.
 function of_build(build: str, runtime: str) -> Answer
+    stated = macos_floor.stated_words(apple: doctor_asks.apple_system())
+
+    if stated.len() > 0
+        asked = strings.with_all(list: asked_words(), more: stated)
+        answered = clang_floor.identity(build_dir: build, runtime: runtime, words: asked)
+
+        if macos_floor.floor(answered.default("")) != ""
+            return Answer(said: answered, key: key_of(words: asked, said: answered), floor_words: stated)
     words = asked_words()
     said = clang_floor.identity(build_dir: build, runtime: runtime, words: words)
     return Answer(

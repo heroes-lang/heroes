@@ -2,6 +2,20 @@
 # built for, asked of the compiler under judgement on a Mac, and skipped by
 # name where clang compiles for no macOS.
 #
+# **The number a build states where the author names none** (feature 1080,
+# panel 270's R6; `macos_floor.STATED` in `compiler/cli/macos_floor.hero`).
+# It is one number, the newest macOS a member of the platform layer needs, and
+# it does not move with the machine: until 2026-12-22 the binary said the
+# older of this Mac's macOS and its SDK's, 27.2 here and another number on the
+# CI's. So a program built with the variable empty says that number, read from
+# the members' own lines (`swift_floor.hero`'s `declared`, held to `swiftc` by
+# rule 8, the members in C to 11.0 by rule 7), and nothing else: a member that
+# comes to need a newer macOS turns this red until the number moves with it,
+# and so does an object of the build compiled for another macOS, since the
+# link would be raised to it and say so (decision 3337). The author's
+# variable, older or newer, still decides, and a program reaching the members
+# in Swift builds at the number.
+#
 # **A program whose groups reach a name newer than that macOS** (defect
 # 3383, the author's answer of 2026-12-22;
 # `compiler/cli/newer_names.hero`). Until that defect clang's refusal of such
@@ -21,11 +35,14 @@
 # called, and one beside another mistake, which is told first. The versions
 # are 15.0 and 15.4 against a floor of 14.0, and 40.0 and 40.1, newer than any
 # macOS there is, where the floor is the compiler's own. No program is run: a
-# binary for macOS 40 is judged by what the link wrote, read by `otool`.
+# binary for macOS 40 is judged by what the link wrote, read by `otool`; the
+# one program that is run is built for 15.0, older than any Mac's this check
+# meets.
 
 use report
 use shell
 use strings
+use swift_floor
 
 constant LABEL: str
     "runtime/program-floor"
@@ -145,6 +162,73 @@ function keep_names(@r: report.Report, scratch: str, compiler: str)
     judge(@r, label: label + "/beside-another-mistake", said: beside(scratch: scratch, compiler: compiler, dir: dir))
     judge(@r, label: label + "/raised", said: raised(scratch: scratch, compiler: compiler, dir: dir))
 
+# The check of the number, `files` the runtime's and `layer` the folder of the
+# platform layer's members: one case of `r`'s.
+function keep_stated(@r: report.Report, scratch: str, compiler: str, files: [str], layer: str)
+    label = LABEL + "/stated"
+
+    if !apple(scratch)
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  this machine's clang compiles for no macOS, so no program built here says one: the number is the Darwin leg's to judge"
+        )
+        return
+    needs = newest_needed(files: files, layer: layer)
+
+    if needs.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + unread(needs))
+        return
+    dir = scratch + "/stated-floor"
+    laid = laid_out(dir)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + why(laid))
+        return
+    judge(@r, label: label, said: stated(scratch: scratch, compiler: compiler, dir: dir, needs: needs.must()))
+
+# The newest macOS a member of `files` written in Swift says it compiles for,
+# arm64's first where none says one.
+function newest_needed(files: [str], layer: str) -> str?
+    out: str @= swift_floor.FIRST
+
+    for path in files
+        if !swift_floor.is_member(path: path, layer: layer)
+            continue
+        said = swift_floor.declared(read_file(path)?)?
+
+        if said != "" && swift_floor.older(version: out, than: said)
+            out @ said
+
+    return ok(out)
+
+# What is wrong with the macOS a build states, "" where nothing is: `needs`
+# where the variable is empty, the variable's value where it is not, for a
+# program that reaches no member and for one that reaches the members in Swift;
+# and a program reaching a name of macOS 15.0 raised from `needs` and run.
+function stated(scratch: str, compiler: str, dir: str, needs: str) -> str
+    for asked in [["plain", "", needs], ["swift", "", needs], ["plain", "13.0", "13.0"], ["plain", "15.4", "15.4"]]
+        got = built(scratch: scratch, compiler: compiler, dir: dir, name: asked[0], floor: asked[1])
+        minos = minos_of(scratch: scratch, binary: dir + "/" + asked[0] + ".out")
+
+        if got.code != 0 || minos != asked[2] || got.err != "wrote " + dir + "/" + asked[0] + ".out\n"
+            return "  the program `" + asked[0] + "` built with `" + VARIABLE + "=" + asked[1] + "` is not for macOS " + asked[2] + ", said by nothing but the binary: the newest macOS a member of the platform layer needs is " + needs + ", which `STATED` of compiler/cli/macos_floor.hero states where the variable names none (feature 1080). Exit " + got.code.to_str() + ", `minos` `" + minos + "`:\n" + got.err
+
+    risen = built(scratch: scratch, compiler: compiler, dir: dir, name: "function", floor: "")
+    ran = shell.run(scratch: scratch, program: dir + "/function.out", words: [dir + "/function.out"])
+
+    if risen.code != 0 || !strings.has_prefix(s: risen.err, prefix: "note: this program needs macOS 15.0 or newer, where " + needs + " is usual: ") || ran.is_err()
+        return "  a program whose groups reach a name of macOS 15.0 is not raised to it from " + needs + " and run (defect 3383, feature 1080). Exit " + risen.code.to_str() + ":\n" + risen.err
+
+    if ran.must().out != "150\n"
+        return "  a program raised to macOS 15.0 did not print its name's answer: " + ran.must().out + ran.must().err
+    return ""
+
+function unread(failed: str?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
+
 # A case kept, passed where `said` is empty.
 function judge(@r: report.Report, label: str, said: str)
     if said == ""
@@ -169,6 +253,7 @@ function laid_out(dir: str) -> ()?
 
     write_file(path: dir + "/beside.hero", text: program(header: "names.h", group: "    function wide(n: i64) -> i64\n    function since150() -> i64\n", body: "    print(wide(3) + since150())\n"))?
     write_file(path: dir + "/far.hero", text: program(header: "names.h", group: "    function far400() -> i64\n    function far401() -> i64\n", body: "    print(far400() + far401())\n"))?
+    write_file(path: dir + "/swift.hero", text: "extern \"hero_ui.h\" layer\n    function hero_ui_on_ui_thread() -> i64\n\nfunction main()\n    print(hero_ui_on_ui_thread())\n")?
     return write_file(
         path: dir + "/plain.hero",
         text: program(header: "names.h", group: "    function old() -> i64\n", body: "    print(old())\n")

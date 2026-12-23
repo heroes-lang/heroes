@@ -1,14 +1,38 @@
-# The oldest macOS a Darwin build is for, read once from clang's own answer,
-# and the word that hands it to clang where clang would compile for an older
-# one than its objects keep (design.md §4.19, §1.12; defects 3220 and 3235,
-# beside panel 270's R6).
+# The oldest macOS a Darwin build is for: the number this compiler states
+# where the author names none, read back from clang's own answer, and the word
+# that hands it to clang (design.md §4.19, §1.12; feature 1080, panel 270's
+# R6; defects 3220, 3235 and 3383).
+#
+# **THE NUMBER IS `STATED`, AND IT DOES NOT MOVE WITH THE BUILD MACHINE.**
+# Until 2026-12-22 a build whose environment names no floor took clang's, the
+# older of the SDK's version and the host's macOS (measured that day: a triple
+# of 27.2 under the 27.3 SDK on macOS 27.2.1, of 26.5 under the 26.5 one), so
+# one program built on two Macs ran on two different sets of Macs. Now clang
+# is asked and handed `STATED` there.
+#
+# **WHY 14.0: every member of the platform layer was compiled at it, and at
+# the floors below it** (panel 270's R6: *its value read by compiling each
+# member, never guessed*). Measured 2026-12-22 on this Mac, SDK 27.3, Apple
+# clang 21.0.0, Swift 6.4.4, at fourteen floors from 11.0 to 27.3, arm64 and
+# x86-64: the 44 members written in C and `runtime.c` have no unguarded call
+# newer than 11.0 (`-Werror=unguarded-availability`; on x86-64 the runtime
+# refuses the machine, feature 3172, and no line of that refusal is of a
+# macOS); of the six written in Swift four compile at 11.0, and
+# `hero_ui_appkit.swift` and `hero_ui_appkit_windows.swift` from 14.0, their
+# `NSApplication.activate()` and `WKPreferences.inactiveSchedulingPolicy`
+# being macOS 14.0's. The number is the newest a member needs, so every
+# program reaching any member builds. `tests/harness/program_floor.hero`
+# holds the number a build writes to the members' own lines, and
+# `tests/harness/swift_floor.hero` and `layer_compiles.hero` hold the lines
+# to `swiftc` and clang.
 #
 # **ONE READING.** The floor is the version of the triple clang's answer gives
 # its compile job, `"-triple" "arm64-apple-macosx13.0.0"`, the answer every
 # build already asks once and keys every object by (`clang_floor.identity`,
 # kept whole as `toolchain.Toolchain`'s `asked_answer`). clang reads it from
-# `MACOSX_DEPLOYMENT_TARGET` where it is set and from the SDK's own version
-# where it is not; `swiftc` reads neither and is handed it as `-target`
+# `MACOSX_DEPLOYMENT_TARGET` where it is set and not empty, the author's word,
+# and from the word it is asked under where it is not (`toolchain_at`);
+# `swiftc` reads neither and is handed it as `-target`
 # (`cli/swift_floor.hero`, defect 3220). So the C objects, the link and the
 # Swift members follow one number, and the key already holds it.
 #
@@ -45,6 +69,11 @@ use cli/strings
 constant FIRST: str
     "11.0"
 
+# The oldest macOS a build is for where the author names none: the newest a
+# member of the platform layer needs (the module doc's measurement).
+constant STATED: str
+    "14.0"
+
 # The variable that names a build's floor, clang's own.
 constant VARIABLE: str
     "MACOSX_DEPLOYMENT_TARGET"
@@ -61,6 +90,16 @@ function author_named() -> bool
 # alike: over the variable where both are there, and the last of several.
 function word(version: str) -> str
     return "-mmacosx-version-min=" + version
+
+# The word clang is asked under where the build is on an Apple system
+# (`apple`) and the author names no floor, none elsewhere: a clang there that
+# compiles for no macOS is asked again without it (`toolchain.toolchain_at`).
+function stated_words(apple: bool) -> [str]
+    none: [str] = []
+
+    if !apple || author_named()
+        return none
+    return [word(STATED)]
 
 # What a macOS triple holds between its architecture and its version.
 constant MACOS: str
@@ -229,6 +268,19 @@ test "versions compare number by number and are shown as a person writes them (d
 # Defect 3235: clang is handed the floor only where its own triple names an
 # older one, an arm64 Mac below 11.0; a floor it reads itself, an Intel Mac's
 # older one, another system and an answer with no triple take nothing.
+# Feature 1080: the number is written once, and whose the floor is decides
+# whether a build is handed it.
+test "a build is handed the stated floor on an Apple system where the author names none, and nothing elsewhere (feature 1080)"
+    none: [str] = []
+    assert is_version(STATED) && !older(version: STATED, than: FIRST)
+    assert stated_words(apple: false) == none
+
+    asked = if author_named()
+        none
+    else
+        ["-mmacosx-version-min=" + STATED]
+    assert stated_words(apple: true) == asked
+
 test "clang is handed the raised floor where its triple names an older macOS, and nothing where it names the floor (defect 3235)"
     none: [str] = []
     assert clang_words("\"-triple\" \"arm64-apple-macosx10.9.0\"") == ["-mmacosx-version-min=11.0"]
