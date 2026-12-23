@@ -233,7 +233,7 @@ function raised(scratch: str, compiler: str, dir: str) -> str
     if first.code != 0 || minos != "40.1"
         return "  a program whose groups reach names of macOS 40.0 and 40.1, `" + VARIABLE + "` empty, is not built for macOS 40.1 (defect 3383). Exit " + first.code.to_str() + ", `minos` `" + minos + "`:\n" + first.err
 
-    if rows.len() != 2 || !strings.has_prefix(s: rows[0], prefix: "note: the program is built for macOS 40.1, not ") || !strings.contains(s: rows[0], substr: "its groups reach `far400` from 40.0 and `far401` from 40.1, ") || rows[1] != "wrote " + dir + "/far.out"
+    if rows.len() != 2 || !strings.has_prefix(s: rows[0], prefix: "note: this program needs macOS 40.1 or newer, where ") || !strings.contains(s: rows[0], substr: "its groups reach `far400` from 40.0 and `far401` from 40.1, the macOS each is from. Set `" + VARIABLE + "=") || rows[1] != "wrote " + dir + "/far.out"
         return "  a floor raised for a program's names is not said in one line naming both, before the binary written (defect 3383):\n" + first.err
 
     if again.code != 0 || again.err != first.err

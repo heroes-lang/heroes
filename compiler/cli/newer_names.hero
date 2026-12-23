@@ -211,11 +211,11 @@ function newest(names: [Named]) -> str
 
     return out
 
-# The line the link says where the floor rose from `floor` for `names`
-# (`cli/link_floor.hero`).
+# The line the link says where the floor rose from `floor` for `names`: what
+# the program needs, then why, then what to do (`cli/link_floor.hero`).
 function raised(names: [Named], floor: str) -> str
     stood = macos_floor.shown(floor)
-    return "note: the program is built for macOS " + macos_floor.shown(newest(names)) + ", not " + stood + ", the macOS this build is for where `" + macos_floor.VARIABLE + "` names none: " + reached(names) + ", so no older macOS runs it; a program whose groups reach nothing newer than macOS " + stood + " keeps " + stood
+    return "note: this program needs macOS " + macos_floor.shown(newest(names)) + " or newer, where " + stood + " is usual: " + reached(names) + ". Set `" + macos_floor.VARIABLE + "=" + stood + "` to be refused instead."
 
 # The message of the build's one error where the author's floor, `floor`, is
 # older than what the groups of the program at `path` reach, or where clang
@@ -285,13 +285,16 @@ test "an error of another class is not one, stands beside one, and words with no
 
 test "the line and the refusal name the macOS, the names and the variable (defect 3383)"
     one = of([ONLY])
-    assert raised(one, floor: "14.0.0") == "note: the program is built for macOS 15.4, not 14.0, the macOS this build is for where `MACOSX_DEPLOYMENT_TARGET` names none: its groups reach `strchrnul`, which macOS has from 15.4, so no older macOS runs it; a program whose groups reach nothing newer than macOS 14.0 keeps 14.0"
+    assert raised(one, floor: "14.0.0") == "note: this program needs macOS 15.4 or newer, where 14.0 is usual: its groups reach `strchrnul`, which macOS has from 15.4. Set `MACOSX_DEPLOYMENT_TARGET=14.0` to be refused instead."
     assert told(one, path: "newer.hero", floor: "14.0.0") == "cannot build `newer.hero` for macOS 14.0: its groups reach `strchrnul`, which macOS has from 15.4, and a binary that says it runs on macOS 14.0 would call what that macOS does not have. macOS 14.0 is the floor `MACOSX_DEPLOYMENT_TARGET` gives this build. `MACOSX_DEPLOYMENT_TARGET=15.4` builds the program for macOS 15.4 and newer, and so does a build with the variable unset; or bind what macOS 14.0 has."
     two = of([ONLY, "error: 'K' is only available on macOS 15.0 or newer\n"])
-    assert strings.holds(text: raised(two, floor: "14.0"), needle: "built for macOS 15.4, not 14.0")
     assert strings.holds(
         text: raised(two, floor: "14.0"),
-        needle: "its groups reach `strchrnul` from 15.4 and `K` from 15.0, the macOS each is from, so no older"
+        needle: "note: this program needs macOS 15.4 or newer, where 14.0 is usual: "
+    )
+    assert strings.holds(
+        text: raised(two, floor: "14.0"),
+        needle: "its groups reach `strchrnul` from 15.4 and `K` from 15.0, the macOS each is from. Set `MACOSX_DEPLOYMENT_TARGET=14.0`"
     )
 
 # Whose the floor is decides, and another mistake beside is told first where
