@@ -33,6 +33,9 @@
 #                    `git` nor `curl`, which reads a `file://` or an
 #                    `https://` index all the same, or a git told of
 #                    another repository, each the verbs' answer
+#     gzip           for a case served over `<https>`, what the path of a
+#                    file its host codes `gzip` holds: `/` for every file
+#                    (defect 3402)
 #     expected       the transcript, byte for byte
 #
 # **No link is ever made in the tree**: a case's links are made in its
@@ -330,6 +333,15 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             detail: "  the case is served over `<https>`, and this machine has no TLS library for the loopback server"
         )
         return
+    gzip = strings.trimmed(read_file(dir + "/gzip").default(""))
+
+    if gzip != "" && !served
+        report.keep_failure(
+            @r,
+            label: label,
+            detail: "  " + dir + "/gzip says which files are served coded, and no line of the case names `<https>`"
+        )
+        return
     given = given_of(dir: dir, work: work, root: root)
 
     if given.is_err()
@@ -348,7 +360,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     origin: str @= ""
 
     if served
-        listening = fetch_served.started(dir, tunnel: tunnel)
+        listening = fetch_served.started(folder: dir, tunnel: tunnel, gzip: gzip)
 
         if listening.is_err()
             report.keep_failure(@r, label: label, detail: "  " + listening_said(listening))
