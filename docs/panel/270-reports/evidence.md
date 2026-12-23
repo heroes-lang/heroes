@@ -41,3 +41,30 @@ swift's module cache), and the blind runner's unused homes. The seats' detached
 worktrees, `.claude/worktrees/p270-{compiler-engineer,ffi-pragmatist,spec-warden,blind}`,
 and `toolchain-open-scratch` are the author's to remove once this sitting is committed;
 the lane keeps the scratch until its defects are filed.
+
+## Added 2026-12-23, at 23:22: the transcripts of the blind reading
+
+On the author's word of that day: `270-blind/transcripts/`, the 25 session transcripts of
+the blind reading of feature 3233 (`preflight` and `r01` to `r24`, 4,529,631 bytes), which
+stood in the blind area's `homes/` and nowhere else. `blind.md` beside this file scores
+those sessions, and each one's `run.json` and `answer.md` stand in `blind-runs/<label>/`.
+`evidence.tar.xz` is now 1,180,996 bytes and 3,000 files, sha256 `83ec7ffe1e09f003...`; the
+2,975 it held are in it unchanged, appended to and not packed again.
+
+- **What was replaced**: the blind area's path on the machine that ran the sessions, 809
+  times, by `<area>`, the placeholder `runner/tools/plain.py` gives it. That path was the only
+  place where a home folder or a login name stood. Nothing else differs: with the path put back
+  each file equals its original byte for byte.
+- **What was renamed**: `homes/<label>/.claude/projects/<folder>/<session>.jsonl` is
+  `transcripts/<label>.jsonl`, because the CLI names that folder by the same path. The session's
+  id stands inside each file and in its `run.json`.
+- **The scan, before packing**, over the 25: no API key, token, private key, signed token or
+  authorization header, no value of the project's own key file, no email address, no name of the
+  author's, and none of the identifiers the account files beside them hold, the 48 `signature`
+  blocks of the API decoded too. `session-owner`'s `accountUuid` holds the name of the variable
+  the key came in and no account.
+- **Left out**: all else under `homes/` and `tmps/`, the account files the panel skill keeps
+  out of every sitting's evidence (its 3c, 2026-12-22). That rule leaves the transcripts out
+  too; the author's word here is for these 25 alone.
+- **Read back** by extracting the archive: 3,000 files; the 2,975 against the archive as it stood
+  (`diff -rq`), none differing; the 25 against what went in, none differing.
