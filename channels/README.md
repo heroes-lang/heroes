@@ -101,3 +101,19 @@ under `Library/Homebrew/vendor/bundle`, and entries in `~/.bundle/cache` (seen
 2026-12-23), and uninstalling the formula takes none of them back. So a formula
 is tested in Homebrew's own image, `ghcr.io/homebrew/brew`, never in a Homebrew
 somebody works with. No step of the job `channels` runs it.
+
+winget installs from the three files on one's own disk, `winget install
+--manifest <folder>`, once an administrator has run `winget settings --enable
+LocalManifestFiles`, with the marks filled in and `InstallerUrl` an address the
+machine reaches, its own `http://127.0.0.1` included (tried on Windows,
+2026-12-23: install, upgrade, uninstall, with `--skip-dependencies`, so what
+winget does about LLVM is unrun). Two things to know first:
+
+- **`Archive scan detected malware` can mean a zip with `\` in its names**,
+  which PowerShell 5.1's `Compress-Archive` writes. Windows' own `tar.exe -a -c
+  -f` writes `/`, and winget installed that zip. The job packs with `7z`, which
+  writes `/` too: winget's zip checker, built alone from its source, accepts
+  one made so on Linux, and an install of the job's own zip is unrun.
+- **An uninstall leaves the package's entry on the user's PATH**, naming a
+  folder that is gone. Whoever tried it takes the entry off by hand, and turns
+  the setting off with `winget settings --disable LocalManifestFiles`.
