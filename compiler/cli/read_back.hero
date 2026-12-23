@@ -15,9 +15,13 @@
 # pkg-config's complaint, `cli/pkgconfig_answer.hero`), so every marker and
 # every other word survives it.
 #
+# **And a path clang was handed as `././@x` is the program's `@x`** in every
+# word read here (`cli/at_word.hero`, defect 3399).
+#
 # Its own module because `cli/clang_floor.hero` reads clang's answer too, and
 # `cli/toolchain.hero` imports that module: a reader there would be a cycle.
 
+use cli/at_word
 use cli/strings
 use module/reading
 use not_text
@@ -31,7 +35,7 @@ use not_text
 # nothing could be read back: no file there, or one that would not read.
 function words(path: str) -> str?
     read = reading.source_text(path)?
-    return ok(strings.without_returns(not_text.bytes_written(read.text, faults: read.faults)))
+    return ok(at_word.said(strings.without_returns(not_text.bytes_written(read.text, faults: read.faults))))
 
 ## Tests
 
@@ -48,3 +52,7 @@ test "words a child wrote with a byte that is not UTF-8 are read back whole, the
     assert !write_file(path: "build/selftest-read-back.txt", text: "one\r\ntwo\n").is_err()
     assert words("build/selftest-read-back.txt").must() == "one\ntwo\n"
     assert words("build/selftest-read-back-none.txt").is_err()
+
+    # A folder that opens with `@` is told as the program wrote it.
+    assert !write_file(path: "build/selftest-read-back.txt", text: "././@x/a.h:1:7: error: no\n").is_err()
+    assert words("build/selftest-read-back.txt").must() == "@x/a.h:1:7: error: no\n"

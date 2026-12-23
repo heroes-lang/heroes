@@ -828,6 +828,187 @@ function bitcode_told(ran: shell.Run, folder: str, file: str) -> str
 constant TORN: str
     "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(int argc, char **argv) {\n    FILE *from = fopen(argv[1], \"rb\"), *to = fopen(argv[2], \"wb\");\n    unsigned char *held = malloc(1 << 20);\n    size_t n = fread(held, 1, 1 << 20, from), at = 0;\n    while (at + 264 < n && memcmp(held + at, \"BC\\xc0\\xde\", 4) != 0) at++;\n    if (argc != 3 || at + 264 >= n) return 1;\n    memset(held + at + 200, 0xff, 64);\n    return fwrite(held, 1, n, to) != n || fclose(to) != 0;\n}\n"
 
+# DEFECT 3399: a path the program names that opens with `@`, which clang, its
+# linker and `nm` each read as the name of a file of words. A `--library` or
+# an `--include` folder `@x`, or a program standing in it, ended in *internal
+# error* where a folder `x` stood beside it, and where a file `x` did the
+# library or the header in `@x` was told missing; `-o @x/t` ended the same
+# way beside a file `x`, in Apple's linker, which warned beside a folder or
+# nothing (measured on this Mac, 2026-12-23). Each is asked beside nothing, a
+# folder and a file of that name, and each answer, a program's and a
+# refusal's, is the plain folder's with the folder's name in its place as it
+# was written, `./@x` among them; `where` prints the `__FILE__` of a header in
+# it. And `HEROES_RUNTIME`, whose folder is a link here.
+test "a --library or --include folder, a program's folder, an output or a runtime whose path opens with `@` is the one named, whatever stands beside it (defect 3399)"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        return
+
+    if library_tool() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    root = shell.whole_path(scratch + "/at3399")
+    windows = shell.exe_suffix() == ".exe"
+
+    for beside in ["nothing", "a folder", "a file"]
+        dir = root + "/" + beside
+        folders: [str] @= ["plain3399", "@x", "./@x", "@s/y", "s/@y", "@a b"]
+
+        # A folder is itself what stands beside one named `@`, so nothing and
+        # a file never do.
+        if beside == "a folder"
+            folders @ folders.push("@")
+
+        for folder in folders
+            if folder != "./@x"
+                assert !at_folder(scratch: scratch, dir: dir + "/" + folder).is_err()
+
+        for name in ["x", "s", "a b", "rt"]
+            if beside == "a folder"
+                assert !shell.mkdir_all(dir + "/" + name + "/y").is_err()
+            else if beside == "a file" && name != "s"
+                assert !write_file(path: dir + "/" + name, text: "no-such-word\n").is_err()
+
+        assert !at_programs(dir).is_err()
+
+        for one in at_rows()
+            plain = asked_by(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                words: at_words(one, folder: "plain3399"),
+                linker: ""
+            )
+            over = beside + " beside plain3399, " + one.words.join(" ") + ": "
+            assert over + plain.code.to_str() + plain.err == over + one.code.to_str() + plain.err
+            assert !strings.contains(s: plain.err, substr: "internal error")
+            assert strings.contains(s: renamed(said: plain.out + plain.err, from: "\\", to: "/"), substr: one.says)
+
+            for folder in folders.slice(from: 1, to: folders.len())
+                named = beside + " beside " + folder + ", " + one.words.join(" ") + ": "
+                told = asked_by(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: dir,
+                    words: at_words(one, folder: folder),
+                    linker: ""
+                )
+                assert named + told.out == named + renamed(said: plain.out, from: "plain3399", to: folder)
+                assert named + without_units(told.err) == named + renamed(said: without_units(plain.err), from: "plain3399", to: folder)
+                assert named + told.code.to_str() == named + plain.code.to_str()
+
+                if one.words[0] == "build" && one.code == 0
+                    made = dir + "/" + folder + "/t.out"
+                    ran = shell.run(scratch: scratch, program: made, words: [made]).must()
+                    assert named + ran.out == named + "1\n"
+
+        if !windows
+            linked = shell.run(
+                scratch: scratch,
+                program: "ln",
+                words: ["ln", "-s", shell.whole_path(shell.runtime_folder().must()), dir + "/@rt"]
+            ).must()
+            assert linked.code == 0
+            ran = shell.run_in(
+                scratch: scratch,
+                program: compiler,
+                words: [compiler, "run", "nothing.hero"],
+                given: [shell.Variable(name: "HEROES_RUNTIME", value: "@rt")],
+                folder: dir
+            ).must()
+            assert beside + ran.out + ran.err == beside + "nothing\n"
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# One question of defect 3399: the words asked, each `@` of them the folder's
+# name, what they exit with and what they say over a plain folder.
+record AtRow
+    words: [str]
+    code: i64
+    says: str
+
+function at_rows() -> [AtRow]
+    return [
+        AtRow(words: ["run", "alone.hero", "--include=@", "--library=@"], code: 0, says: "1\n")
+        AtRow(words: ["run", "alone.hero", "--include", "@", "--library", "@"], code: 0, says: "1\n")
+        AtRow(words: ["test", "alone.hero", "--include=@", "--library=@"], code: 0, says: "")
+        AtRow(words: ["run", "@/alone.hero", "--library=@"], code: 0, says: "1\n")
+        AtRow(
+            words: ["build", "alone.hero", "--include=@", "--library=@", "-o", "@/t.out"],
+            code: 0,
+            says: "wrote plain3399/t.out\n"
+        )
+        AtRow(words: ["run", "where.hero", "--include=@"], code: 0, says: "plain3399")
+        AtRow(words: ["build", "warned.hero", "--include=@"], code: 0, says: "plain3399/warned.h:1:2: warning: ")
+        AtRow(
+            words: ["build", "both.hero", "--include=@", "--library=@"],
+            code: 1,
+            says: "error[ffi_defined_elsewhere]: `pick`"
+        )
+        AtRow(
+            words: ["build", "nolib.hero", "--include=@", "--library=@"],
+            code: 1,
+            says: "error[ffi_missing_library]: this machine has no library called `nolib`"
+        )
+    ]
+
+# `said` without the lines that name a unit of the build's own, or the binary
+# it wrote there, whose folder is a digest of the words the build was given.
+function without_units(said: str) -> str
+    out: [str] @= []
+
+    for row in strings.split_text(text: said, separator: "\n")
+        if !strings.contains(s: row, substr: " build/")
+            out @ out.push(row)
+
+    return out.join("\n")
+
+function at_words(one: AtRow, folder: str) -> [str]
+    out: [str] @= []
+
+    for word in one.words
+        out @ out.push(renamed(said: word, from: "@", to: folder))
+
+    return out
+
+# The folder a row names: `a`, a library of one answer, and `b`, which defines
+# `pick` again; their headers, one that says where it stands and one clang
+# warns of; and the programs beside them.
+function at_folder(scratch: str, dir: str) -> ()?
+    shell.mkdir_all(dir)?
+    c_library(scratch: scratch, dir: dir, library: "a", sources: [Written(name: "pick_a.c", text: "int pick(void) { return 1; }\n")], shared: false)?
+    c_library(scratch: scratch, dir: dir, library: "b", sources: [Written(name: "pick_b.c", text: "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n")], shared: false)?
+    wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "where.h", text: "static inline const char *stands(void) { return __FILE__; }\n"), Written(name: "warned.h", text: "#warning \"said\"\nstatic inline int warned(void) { return 1; }\n")])?
+    return at_programs(dir)
+
+function at_programs(dir: str) -> ()?
+    return wrote(
+        dir: dir,
+        files: [
+            Written(
+                name: "alone.hero",
+                text: "extern \"a.h\" link \"a\"\n    function pick() -> i32\n\nfunction main()\n    print(pick())\n\n## Tests\n\ntest \"the folder's\"\n    assert pick() == 1\n"
+            )
+            Written(
+                name: "both.hero",
+                text: "extern \"a.h\" link \"a\"\n    function pick() -> i32\n\nextern \"b.h\" link \"b\"\n    function b_only() -> i32\n\nfunction main()\n    print(pick(), b_only())\n"
+            )
+            Written(
+                name: "where.hero",
+                text: "extern \"where.h\"\n    function stands() -> cstr\n\nfunction main()\n    print(stands().validated().must())\n"
+            )
+            Written(
+                name: "warned.hero",
+                text: "extern \"warned.h\"\n    function warned() -> i32\n\nfunction main()\n    print(warned())\n"
+            )
+            Written(
+                name: "nolib.hero",
+                text: "extern \"a.h\" link \"nolib\"\n    function pick() -> i32\n\nfunction main()\n    print(pick())\n"
+            )
+            Written(name: "nothing.hero", text: "function main()\n    print(\"nothing\")\n")
+        ]
+    )
+
 # What the compiler answers `words` in `dir`, run there, each link it makes by
 # the linker `linker` names, clang's own where "": the word added by the
 # variable clang edits its line with, its `#` keeping the edit unsaid. And

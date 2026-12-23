@@ -27,6 +27,7 @@
 # where it is: a word of clang's, `-working-directory`, moved both linkers
 # too, but by a promise clang does not make.
 
+use cli/at_word
 use cli/environment
 use cli/files as places
 use cli/process
@@ -225,12 +226,13 @@ function variables(p: Place, held: str) -> [process.Variable]
 
 # What a program started in `p` wrote, `text`, each path it was given from
 # there written as this process's: lld-link writes a path as its line gave it
-# and link.exe with `\` for each `/`.
+# and link.exe with `\` for each `/`. One the line gave as `././@x`
+# (`cli/at_word.hero`) is `@x` once what stood before it is gone.
 function said(p: Place, text: str) -> str
     if p.start == ""
         return text
     turned = supplied_shown.swapped(text: p.up, from: ["/"], to: ["\\"])
-    return supplied_shown.swapped(text: text, from: [p.up, turned], to: ["", ""])
+    return at_word.said(supplied_shown.swapped(text: text, from: [p.up, turned], to: ["", ""]))
 
 # The folder `p` made, removed.
 function done(p: Place)
@@ -322,6 +324,8 @@ test "a folder a link starts in is as deep as its path says, and what a linker s
     assert said(p, text: "..\\..\\.\\bad\\a.lib : fatal error LNK1107") == "bad\\a.lib : fatal error LNK1107"
     assert said(p, text: "lld-link: error: ../.././bad\\a.lib: unknown file type") == "lld-link: error: bad\\a.lib: unknown file type"
     assert said(p, text: "../.././../../lib\\a.lib") == "../../lib\\a.lib"
+    assert said(p, text: "cannot open file '..\\..\\.\\.\\.\\@o\\t.exe'") == "cannot open file '@o\\t.exe'"
+    assert said(p, text: "../.././././@o/t.exe, ../.././@l/a.lib") == "@o/t.exe, @l/a.lib"
     assert said(here(), text: "../.././x") == "../.././x"
 
 # `LIB` may name a folder from where `heroes` runs, `.` among them, and is

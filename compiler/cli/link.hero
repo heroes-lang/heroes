@@ -5,6 +5,7 @@
 # to, and this answers what the objects of a program become, a question
 # with its own key.
 
+use cli/at_word
 use cli/author_file
 use cli/files
 use cli/link_again
@@ -150,7 +151,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         list: line,
         more: link_output.pdb_words(suffix: process.exe_suffix(), at: at, inner: inner, module: room.stem)
     )
-    line @ strings.with_all(list: line, more: ["-o", stage + "/" + inner])
+    line @ strings.with_all(list: line, more: ["-o", at_word.path(stage + "/" + inner)])
 
     linked = link_floor.linked(t, j: judging, line: line, err_path: err_path)
     publish.discard(err_path)
