@@ -113,3 +113,12 @@ reads clean, and its `context` answer names no rule, memory or document beyond i
 - a paid run asks for `predictions.md`'s heading as well as the spec-warden's, and logs the sha256 of both;
 - `--first <n>` stops after the first n sessions, so a broken task is seen before the rest is paid for;
 - `run.log` names a session's label and never its arm.
+
+## What was run before the first paid session, 2026-12-23
+
+The keys, then `predictions.md` at 02:51:20, then the area, then the free preflight at 02:51:29 (cost 0, clean), then the
+commit that carries all four, then the first paid session at 02:52:09. The area had been made once before the
+predictions, to try the maker and the check; it was removed whole and made again after them, no session having run.
+`fixture/task2-key/run.sh` is the script that ran with its paths made arguments, and is unrun in that form. The sitting's
+first key was read end to end on the way: a compiler built from the seed, 0.7.0's, with `ca-certificates` alone stops at
+`no_curl`, and with `curl` alone at curl's own exit 77 for want of a store.
