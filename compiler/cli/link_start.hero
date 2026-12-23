@@ -231,7 +231,7 @@ test "a link started in a folder of its own names each of its files from there, 
         "-L../two"
         "-L."
         "build/tu-1/m.o"
-        "@odd.o"
+        "./@odd.o"
         "-la"
         "-x"
         "c"
@@ -244,7 +244,10 @@ test "a link started in a folder of its own names each of its files from there, 
         "-o"
         "out/m.exe"
     ]
-    assert placed(p, words: line) == ["clang", "-O0", "-Wl,/STACK:8388608", "-L", "../.././lib", "-L", "../.././-la", "-L../.././../two", "-L../.././.", "../.././build/tu-1/m.o", "../.././@odd.o", "-la", "-x", "c", "../.././d.c", "-Xlinker", "/PDBALTPATH:m.pdb", "-Wl,/MAP:../.././build/x.map", "-L", "/abs", "-o", "../.././out/m.exe"]
+    assert placed(p, words: line) == ["clang", "-O0", "-Wl,/STACK:8388608", "-L", "../.././lib", "-L", "../.././-la", "-L../.././../two", "-L../.././.", "../.././build/tu-1/m.o", "../../././@odd.o", "-la", "-x", "c", "../.././d.c", "-Xlinker", "/PDBALTPATH:m.pdb", "-Wl,/MAP:../.././build/x.map", "-L", "/abs", "-o", "../.././out/m.exe"]
+
+    # A word opening with `@` is a file of words to clang, and is placed as one;
+    # a file whose own name opens so is written `./@odd.o` in a line, as above.
     assert placed(p, words: ["clang", "--rsp-quoting=posix", "@build/w.rsp"]) == ["clang", "--rsp-quoting=posix", "@../.././build/w.rsp"]
     assert placed(here(), words: line) == line
 
