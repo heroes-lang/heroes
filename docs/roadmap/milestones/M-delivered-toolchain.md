@@ -70,9 +70,11 @@ platform:
    started, on every leg; `curl`'s bounds kept (`https://` only, five redirects, 30 s to connect, a
    stall averaged over 60 s, a size cap), one connection per host, a version's files over several at
    once, each held by a case of the net against a server on `127.0.0.1`.
-2. **Trust and proxies told truly**: the system's store where one exists; carried roots only where none
-   does, said on stderr; `SSL_CERT_FILE` the only roots where set, on every platform; a store lacking
-   the host's root told apart from no store; `HTTPS_PROXY`, `https_proxy`, `ALL_PROXY`, `all_proxy`
+2. **Trust and proxies told truly**: the system's store where one exists; no root carried, and a machine
+   with no store told to install `ca-certificates`, only where that is the cause (the author's *2b* of
+   2026-12-10 on decision 3218; until then *carried roots only where none does, said on stderr*);
+   `SSL_CERT_FILE` the only roots where set, on every platform; a store lacking the host's root told
+   apart from no store; `HTTPS_PROXY`, `https_proxy`, `ALL_PROXY`, `all_proxy`
    and `NO_PROXY` honoured by a tunnel, or refused at exit 2 naming the variable, never gone around.
 3. **The boundary held**: OpenSSL's hand-declared signatures and numbers checked by the net; every
    member compiled at the stated macOS floor; defects 3217, 3219, 3220 and 3221 closed; the frameworks
@@ -93,8 +95,10 @@ platform:
    answers on decision 3218 (R4).
 8. **What a built program needs**: `build`'s default level as the author ratifies (R6: `-O2`
    adopted); a macOS floor stated and carried by every object of a build, Swift's included.
-9. **The texts** of panel 270's R7, and spec § 1 at most 20 real tokens over 14,553 (the
-   spec-warden's prediction).
+9. **The texts** of panel 270's R7, and in the spec panel 274's R4 alone: § 1's three `sum` lines, each
+   two hashes, +273 real tokens (row 11454 of `docs/measurements/010-spec-budget-ledger.md`), ratified on
+   2026-12-22 (decision 3342). Until then *spec § 1 at most 20 real tokens over 14,553*, panel 270's
+   spec-warden's prediction, which that sitting falsified.
 
 **Named for the deliverable** (CLAUDE.md § 14): the toolchain delivered to somebody who has not built it.
 The names refused, `M-standalone-toolchain` and `M-whole-toolchain`, are `docs/roadmap/names.md`'s.

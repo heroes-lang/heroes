@@ -175,3 +175,8 @@ On the Windows box, over `c4d149af8`, the compiler's own tests whole read 2,971 
 one is defect 2355's test, repaired by `95ee3a049`.
 
 The seed is not refreshed in this round either: its refresh and defects 3399, 3411, 3413, 3414 and 3415 are the next push's.
+
+*Corrected 2026-12-23: the row of r-dt-next says 21 defects and 6 features named in the subjects. Counted again over
+`git log --format=%s c8d15a51d..02bec4917`, each number asked of GitHub for its kind: 26 defects, 24 of them the round's
+own, of which 3403 and 3409 stand open, and 583 and 3124 named for their tests alone; 5 features, 1080, 3223, 3225, 3227
+and 3237; 4 tasks, 810, 2084, 3158 and 3233; and decision 3337. The row stands as it was written.*

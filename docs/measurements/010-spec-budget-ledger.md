@@ -336,3 +336,8 @@ spec/heroes-spec.md --refresh` on the merged tree the same day: **12,809 on `cla
 row 9022's 11,788, **+1,021 real**, inside 16,384 with no raise; the sitting had inferred about 12,700. The
 digest moves to `5fedce6b1ec9b013`, pinned with the count in `tests/harness/suite_spec.hero` and
 `selfhost/measure/pinned.hero`.
+
+**Row 11454, corrected 2026-12-23.** The row says *provisional, author ratification pending*. Panel 274 was
+ratified by the author's reading on 2026-12-22 (decision 3342, closed that day; the sitting's own file, §
+Author's verdict). And the sitting says panel 270's *at most +20 real tokens* is passed by 258, its projected
++278 less 20; the text that landed read +273, so it is passed by 253.
