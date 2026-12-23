@@ -30,7 +30,9 @@ use emit/region_slips
 # or refuses, and each the build's own flags make an error that `-Wall`'s
 # ignore does not reach (`-Wshorten-64-to-32`, the two pointer types, a macro
 # defined again: each still an error under the region's two ignores, measured
-# with Apple clang 21 on 2026-10-14, the lane's `build/wall/`). Empty for a
+# with Apple clang 21 on 2026-10-14, the lane's `build/wall/`). Of a macro the
+# platform's clang defines, which a header may define again, clang gives no
+# warning at all (`emit/platform_macro.hero`, defect 3401). Empty for a
 # word no note names, which the compiler's tests refuse for every word of the
 # five lists, `KEPT`, `LITERAL`, `EXTENDED`, `HELD` and the build's.
 function never_for(word: str) -> str

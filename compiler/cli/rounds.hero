@@ -151,8 +151,9 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
 
         # What a refused round's own words teach the next before a tag is asked
         # (`cli/round_lessons.hero`): a function called past a header's macro,
-        # a callback handed C in the header's integer words.
-        if round_lessons.learned(s, art, answered: answered, refusals: went.refusals, struct_tags: @struct_tags) > 0
+        # a callback handed C in the header's integer words, a macro of the
+        # platform's own a header defines again.
+        if round_lessons.learned(s, art, answered: answered, refusals: went.refusals, words: compiling.unit_words(under), struct_tags: @struct_tags) > 0
             continue
         lesson = tag_spelling.learn(
             t,

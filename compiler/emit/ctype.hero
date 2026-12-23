@@ -36,6 +36,7 @@ use checker
 use emit/call_spelling
 use emit/callback_variant
 use emit/mangle
+use emit/platform_macro
 use emit/synth
 use handles
 use ir/containers
@@ -102,6 +103,10 @@ record Names
     # The callback parameters a refused round learned the header's integer
     # words of, by `<C name> <position>` (`emit/callback_variant.hero`).
     variants: {str: callback_variant.Variant}
+    # The macros a refused round learned the platform's clang defines before
+    # the unit and a group's header defines again, each marked in every unit
+    # that reads a group's header (`emit/platform_macro.hero`, defect 3401).
+    again: [str]
     # The declarations whose counted slots a C jump's unwind collects (panel
     # 258's R2, `emit/unwind_scope.hero`), empty where the program hands no C
     # library's group a function.
@@ -198,25 +203,24 @@ function new_names_qualified(s: source.Source, decls: [ast.Decl], struct_tags: {
 
         index @ index + 1
 
-    empty_options: {i64: str} = {}
-    empty_funcs: {i64: str} = {}
+    unnamed: {i64: str} = {}
     no_units: {str: str} = {}
-    none_large: {i64: bool} = {}
-    none_unwound: {i64: bool} = {}
+    none: {i64: bool} = {}
     return Names(
         aggregates: aggregates,
         satellites: satellites,
         foreign_decls: foreign_decls,
         partial_decls: partial_decls,
         handle_decls: handle_decls,
-        options: empty_options,
+        options: unnamed,
         cases: cases,
-        funcs: empty_funcs,
+        funcs: unnamed,
         lend_units: no_units,
-        large: none_large,
+        large: none,
         called: call_spelling.learned(struct_tags),
         variants: callback_variant.learned(struct_tags),
-        unwound: none_unwound,
+        again: platform_macro.learned(struct_tags),
+        unwound: none,
         doors: false
     )
 
