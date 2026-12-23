@@ -37,19 +37,24 @@
 # file name, and MSVC's `link.exe` refuses a thin library file in the words
 # it has for a text one. A library file no Windows linker's words name, or
 # that they say only is unreadable, is asked of its bytes (defect 3411,
-# `cli/library_coff.hero`).
+# `cli/library_coff.hero`). **And one of LLVM bitcode is told as that**
+# (defect 3413, `cli/bitcode.hero`), whether the linker's words name it or
+# `cli/link_bitcode.hero` found it where they name none.
 
 use ast
 use cli/archive_members
+use cli/bitcode
 use cli/libraries
 use cli/library_coff
 use cli/library_held
 use cli/library_needs
+use cli/link_bitcode
 use cli/link_report
 use cli/pkgconfig_missing
 use cli/process
 use cli/refused_files
 use cli/strings
+use cli/supplied_members
 use diag
 use emit/externs as emit_externs
 use parse
@@ -86,6 +91,9 @@ function told(message: str, s: source.Source, decls: [ast.Decl], library: [str],
     if refused.len() == 0
         refused @ library_coff.refusals(message: message, names: names, folders: folders, target: target)
 
+    if refused.len() == 0
+        refused @ link_bitcode.handed(message: message, target: target)
+
     for said in refused
         one = standing(said, folders: folders, target: target)
         found = library_of(file: one.file, names: names)
@@ -109,7 +117,8 @@ function told(message: str, s: source.Source, decls: [ast.Decl], library: [str],
 # it was where none does; a thin library file, the paths of its objects and
 # none of them, told as one no such linker reads, and which one does; and any
 # other a Windows linker says only that it cannot read, or open, by what its
-# bytes say it is (`cli/library_coff.hero`), where they say it.
+# bytes say it is (`cli/library_coff.hero`), where they say it; and one that
+# holds LLVM bitcode by that and by who wrote it, on every target.
 function standing(one: refused_files.Refused, folders: [str], target: str) -> refused_files.Refused
     file: str @= one.file
     wrong: str @= one.wrong
@@ -132,6 +141,11 @@ function standing(one: refused_files.Refused, folders: [str], target: str) -> re
 
         if read != ""
             wrong @ read
+        else if wrong == refused_files.NO_LIBRARY
+            held = bitcode.holding(path: file, arch: supplied_members.arch_of(target))
+
+            if held.len() > 0
+                wrong @ bitcode.told(held, verb: "cannot read")
     return refused_files.Refused(file: file, did: one.did, wrong: wrong)
 
 # Which of `names` `file` is the library file of, the longest winning, its
@@ -273,6 +287,11 @@ function diagnostic(one: refused_files.Refused, found: Found, whose: str, span: 
     else if !by_package.is_err()
         note @ "a `pkg-config` answer of this build names that folder, `-L" + library_needs.shown(by_package.must()) + "`: " + remedy + ", or point `PKG_CONFIG_PATH` at a `.pc` naming one"
     d.notes @ d.notes.push(note)
+
+    if bitcode.is_told(one.wrong)
+        d.notes @ d.notes.push(
+            "clang's `-flto` writes LLVM bitcode in place of machine code: compiled without it, the library holds machine code"
+        )
     return d
 
 # The first of `among` that names `folder`, as written, the two read in

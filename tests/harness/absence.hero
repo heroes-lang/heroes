@@ -2594,6 +2594,134 @@ test "a library file a Windows linker names in no word of its refusal is told by
 constant CUT_SHORT: str
     "#include <stdio.h>\n#include <stdlib.h>\nint main(int argc, char **argv) {\n    FILE *from = fopen(argv[1], \"rb\"), *to = fopen(argv[2], \"wb\");\n    char *held = malloc(1 << 20);\n    size_t n = fread(held, 1, 1 << 20, from);\n    return argc != 3 || n < 80 || fwrite(held, 1, n - 40, to) != n - 40 || fclose(to) != 0;\n}\n"
 
+# DEFECT 3413: a library of LLVM bitcode, what `-flto` writes, that the linker
+# clang starts cannot read. A linker of the lld family says why and names no
+# file, Apple's and GNU ld name it, and some die: a machine with one clang
+# shows the first two with bitcode damaged after its writer's name, and the
+# third with a linker that ends itself at the library.
+test "a library of LLVM bitcode the linker cannot read, or dies reading, is told as that at the group that links it (defect 3413)"
+    if library_tool() == "" || !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        skip_test(reason: "no tool on the PATH that makes a library file of objects here")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/bitcode3413")
+
+    for folder in ["good", "lto", "torn", "bare", "both"]
+        assert !shell.mkdir_all(dir + "/" + folder).is_err()
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "pick_a.c", text: "int pick(void) { return 1; }\nint a_only(void) { return 10; }\n"), Written(name: "b_only.c", text: "int b_only(void) { return 20; }\n"), Written(name: "tear.c", text: TORN), Written(name: "picker.hero", text: PICKER), Written(name: "extra.hero", text: other_module(header: "b.h", library: "b", bound: "b_only")), Written(name: "alone.hero", text: "use picker\n\nfunction main()\n    print(picker.chosen())\n"), Written(name: "written.hero", text: both_used(first: "picker", second: "extra", group: "picker", other: "extra")), Written(name: "sorted.hero", text: both_used(first: "extra", second: "picker", group: "picker", other: "extra"))]).is_err()
+    machine = dir + "/pick_a.o"
+    lto = dir + "/lto/pick_a.o"
+    other = dir + "/b_only.o"
+    file = library_file("a")
+    made = [
+        compile_words(scratch: scratch, flag: "-O0", source: dir + "/pick_a.c", object: machine)
+        compile_words(scratch: scratch, flag: "-O0", source: dir + "/b_only.c", object: other)
+        compile_words(scratch: scratch, flag: "-flto", source: dir + "/pick_a.c", object: lto)
+        library_words(at: dir + "/good/", library: "a", objects: [machine], thin: false)
+        library_words(at: dir + "/lto/", library: "a", objects: [lto], thin: false)
+        library_words(at: dir + "/both/", library: "b", objects: [other], thin: false)
+        ["clang", "-D_CRT_SECURE_NO_WARNINGS", dir + "/tear.c", "-o", dir + "/tear.exe"]
+        [dir + "/tear.exe", dir + "/lto/" + file, dir + "/torn/" + file]
+        [dir + "/tear.exe", dir + "/lto/" + file, dir + "/both/" + file]
+        [dir + "/tear.exe", lto, dir + "/bare/" + file]
+    ]
+
+    for one in made
+        assert shell.run(scratch: scratch, program: one[0], words: one).must().code == 0
+
+    linkers = linkers_here(scratch: scratch, dir: dir)
+    assert linkers.len() > 0
+
+    for linker in linkers
+        for one in [["torn", "alone"], ["bare", "alone"], ["both", "written"], ["both", "sorted"]]
+            told = built_by(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                program: one[1],
+                folder: one[0],
+                linker: linker
+            )
+            assert linker + one[0] + one[1] + bitcode_told(told, folder: one[0], file: file) == linker + one[0] + one[1]
+
+        built = built_by(
+            scratch: scratch,
+            compiler: compiler,
+            dir: dir,
+            program: "alone",
+            folder: "good",
+            linker: linker
+        )
+        assert linker + built.err == linker + "wrote alone.out\n"
+
+        # Bitcode this clang wrote and nothing damaged builds where its linker
+        # reads it, and is told where it does not, GNU ld and link.exe, or
+        # another clang's: never a third answer.
+        whole = built_by(
+            scratch: scratch,
+            compiler: compiler,
+            dir: dir,
+            program: "alone",
+            folder: "lto",
+            linker: linker
+        )
+
+        if whole.code != 0
+            assert linker + bitcode_told(whole, folder: "lto", file: file) == linker
+
+    if shell.exe_suffix() == ".exe"
+        print("defect 3413: a linker that dies is not asked here, where no script stands for one")
+        assert !shell.remove_tree(scratch).is_err()
+        return
+
+    # A linker that ends itself where its line names the library, or the file
+    # of words clang hands it on Linux, whose line is longer.
+    real = strings.trimmed(
+        shell.run(scratch: scratch, program: "clang", words: ["clang", "-print-prog-name=ld"]).must().out
+    )
+    dying = dir + "/dying-ld"
+    assert !write_file(path: dying, text: "#!/bin/sh\nfor word in \"$@\"; do\n    case \"$word\" in\n        -la) kill -KILL $$ ;;\n        @*) if grep -qE '(^|[ \\\"])-la($|[ \\\"])' \"${word#@}\"; then kill -KILL $$; fi ;;\n    esac\ndone\nexec " + real + " \"$@\"\n").is_err()
+    assert shell.run(scratch: scratch, program: "chmod", words: ["chmod", "755", dying]).must().code == 0
+    dead = built_by(scratch: scratch, compiler: compiler, dir: dir, program: "alone", folder: "lto", linker: dying)
+    assert bitcode_told(dead, folder: "lto", file: file) == ""
+    assert strings.contains(s: dead.err, substr: ", which this linker died reading\n")
+
+    # And of a library of machine code the linker's death is said, no library
+    # blamed for it and clang neither.
+    unsaid = built_by(scratch: scratch, compiler: compiler, dir: dir, program: "alone", folder: "good", linker: dying)
+    assert unsaid.code == 2
+    assert strings.contains(s: unsaid.err, substr: "linking stopped: the linker clang starts died (")
+    assert !strings.contains(s: unsaid.err, substr: "is LLVM bitcode")
+    assert !shell.remove_tree(scratch).is_err()
+
+# What is missing from `ran`, a build whose library `a`, `file` of `folder`,
+# is bitcode its linker could not read: "" where it is told so, once and at
+# exit 1, with who wrote it and what the author can do; else what it said.
+function bitcode_told(ran: shell.Run, folder: str, file: str) -> str
+    said = renamed(said: ran.err, from: "\\", to: "/")
+    head = "error[ffi_missing_library]: the linker cannot use `" + folder + "/" + file + "`, the file it found for the library `a` this group links: it"
+    wanted = [
+        head
+        " is LLVM bitcode, written by `"
+        ", which this linker "
+        "`--library " + folder + "` names that folder: "
+        "compiled without it, the library holds machine code"
+    ]
+
+    for one in wanted
+        if !strings.contains(s: said, substr: one)
+            return "exit " + ran.code.to_str() + ", without " + one + ": " + said
+
+    if ran.code != 1 || strings.split_text(text: said, separator: "error[").len() != 2
+        return "exit " + ran.code.to_str() + ": " + said
+    return ""
+
+# A program that copies its first file into its second, sixty-four bytes of
+# the first bitcode in it overwritten past the block that names its writer.
+constant TORN: str
+    "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(int argc, char **argv) {\n    FILE *from = fopen(argv[1], \"rb\"), *to = fopen(argv[2], \"wb\");\n    unsigned char *held = malloc(1 << 20);\n    size_t n = fread(held, 1, 1 << 20, from), at = 0;\n    while (at + 264 < n && memcmp(held + at, \"BC\\xc0\\xde\", 4) != 0) at++;\n    if (argc != 3 || at + 264 >= n) return 1;\n    memset(held + at + 200, 0xff, 64);\n    return fwrite(held, 1, n, to) != n || fclose(to) != 0;\n}\n"
+
 # What the compiler answers `words` in `dir`, run there, each link it makes by
 # the linker `linker` names, clang's own where "": the word added by the
 # variable clang edits its line with, its `#` keeping the edit unsaid. And

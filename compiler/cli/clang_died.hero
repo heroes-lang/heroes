@@ -45,6 +45,12 @@ function died_by(noise: str) -> str
         return said
     return "a signal"
 
+# Whether what died under clang's driver was the linker it started: *linker
+# command failed due to signal*, where a compile's death is *clang frontend
+# command failed due to signal* (defect 3413, Apple clang 21 and clang 22).
+function at_link(noise: str) -> bool
+    return strings.holds(text: noise, needle: "linker command failed due to signal")
+
 # What follows `marker` in one line, given as its characters `line`, or "".
 function rest_after(line: [str], marker: str) -> str
     want = marker.chars()

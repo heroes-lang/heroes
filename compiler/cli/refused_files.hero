@@ -15,11 +15,13 @@
 #               ld: malformed archive, member exceeds file size in 'lib/libz.a'
 #               ld: file cannot be mmap()ed, errno=22 (Invalid argument) path=lib/libz.a in 'lib/libz.a'
 #               ld: file cannot be open()ed, errno=13 (Permission denied) path=lib/libz.a in 'lib/libz.a'
+#               ld: could not parse bitcode object file lib/libz.a(z.o): 'Invalid encoding', ... in 'lib/libz.a(z.o)'
 #               ld: warning: ignoring file 'lib/libz.a(zv.o)': found architecture 'x86_64', required architecture 'arm64'
 #               ld: warning: ignoring file 'lib/libz.tbd': tapi error: missing required architecture arm64 in file /w/lib/libz.tbd
 #     GNU ld    /usr/bin/ld:lib/libz.a: file format not recognized; treating as linker script
 #               lib/libz.so: file not recognized: file format not recognized
 #               /usr/bin/ld: lib/libz.a: error adding symbols: archive has no index; run ranlib to add one
+#               /usr/bin/ld: lib/libz.a: error adding symbols: file format not recognized
 #               /usr/bin/ld: skipping incompatible lib/libz.a when searching for -lz
 #     ld.lld    ld.lld: error: lib/libz.a:1: unknown directive: not
 #               ld.lld: error: lib/libz.a: Archive::children failed: truncated or malformed archive (...)
@@ -64,9 +66,8 @@
 # macOS-arm64 but attempting to link with file built for macOS-x86_64*; and
 # GNU ld's and `ld.lld`'s words for a file they may not read, which the
 # container's mount, reading every file whatever its mode, could not show.
-# A reason these wordings do not measure is no refusal either, so a line
-# that names a file for another cause, an undefined name above all, is never
-# read as the file's fault.
+# A reason not measured here is no refusal: a line naming a file for another
+# cause, an undefined name above all, is never the file's fault.
 
 use cli/link_report
 use cli/strings
@@ -130,14 +131,14 @@ function ld64(line: str) -> Refused?
     if at + 5 > cs.len() - 1
         return fail(code: "none", msg: "no file after ld64's reason")
     return refused(
-        file: cs.slice(from: at + 5, to: cs.len() - 1).join(""),
+        file: link_report.placed(cs.slice(from: at + 5, to: cs.len() - 1).join("")),
         did: "cannot use",
         wrong: ld64_wrong(cs.slice(from: 0, to: at).join(""))
     )
 
 # What ld64's reason says is wrong, "" for a reason not measured.
 function ld64_wrong(reason: str) -> str
-    if reason == "unknown file type"
+    if reason == "unknown file type" || strings.starts_with(text: reason, prefix: "could not parse bitcode object file ")
         return NO_LIBRARY
 
     if reason == "file is empty"
@@ -193,18 +194,19 @@ function gnu(line: str, message: str) -> Refused?
     if !script.is_err()
         file = ffi_lookup.after(text: script.must(), marker: ":").default(script.must())
         return refused(file: strings.trimmed(file), did: "cannot use", wrong: NO_LIBRARY)
-    unknown = link_report.before(text: line, marker: ": file not recognized: file format not recognized")
+    whys = [
+        [": file not recognized: file format not recognized", NO_LIBRARY]
+        [": error adding symbols: file format not recognized", NO_LIBRARY]
+        [": error adding symbols: archive has no index", INDEXLESS]
+    ]
 
-    if !unknown.is_err()
-        return refused(file: link_report.unprefixed(unknown.must()), did: "cannot use", wrong: NO_LIBRARY)
-    indexless = link_report.before(text: line, marker: ": error adding symbols: archive has no index")
+    for why in whys
+        named = link_report.before(text: line, marker: why[0])
 
-    if !indexless.is_err()
-        return refused(
-            file: link_report.placed(link_report.unprefixed(indexless.must())),
-            did: "cannot use",
-            wrong: "it is an archive with no index of its names, which `ranlib` writes"
-        )
+        if !named.is_err()
+            file = link_report.placed(link_report.unprefixed(named.must()))
+            return refused(file: file, did: "cannot use", wrong: why[1])
+
     skipping = ffi_lookup.after(text: line, marker: ": skipping incompatible ")
 
     if skipping.is_err()
@@ -327,8 +329,7 @@ function link_exe(line: str) -> Refused?
 function built_for(machine: str, linked: str) -> str
     return "it is built for `" + machine + "`, and this program is linked for `" + linked + "`"
 
-# A refusal of `file`, where a measured wording says what is wrong with it
-# and the file is one a linker reads, an object or a library.
+# A refusal of `file`, an object or a library, where a measured wording is `wrong`.
 function refused(file: str, did: str, wrong: str) -> Refused?
     if wrong == "" || !link_report.is_file(file)
         return fail(code: "none", msg: "no measured refusal of a file")
@@ -343,6 +344,9 @@ function without_end(text: str, suffix: str) -> str?
 
 constant NO_LIBRARY: str
     "it is no library this linker can read"
+
+constant INDEXLESS: str
+    "it is an archive with no index of its names, which `ranlib` writes"
 
 constant TRUNCATED: str
     "it is truncated or malformed"
@@ -389,6 +393,15 @@ test "every linker's words for a library file it could not use are read, the fil
     )
     assert script.len() == 1 && script[0].file == "L/text-a/libz.a" && script[0].wrong == NO_LIBRARY
     assert refusals("L/trunc-so/libz.so: file not recognized: file format not recognized")[0].file == "L/trunc-so/libz.so"
+
+    # LLVM bitcode, whose words are the file's (defect 3413): Apple's ld 27200
+    # of a damaged one, GNU ld 2.44 of any.
+    damaged = refusals(
+        "ld: could not parse bitcode object file L/lto/libz.a(p.o): 'Invalid encoding', using libLTO version 'LLVM version 21.0.0' in 'L/lto/libz.a(p.o)'"
+    )
+    assert damaged.len() == 1 && damaged[0].file == "L/lto/libz.a" && damaged[0].wrong == NO_LIBRARY
+    lto = refusals("/usr/bin/ld: L/lto/libz.a: error adding symbols: file format not recognized")
+    assert lto.len() == 1 && lto[0].file == "L/lto/libz.a" && lto[0].wrong == NO_LIBRARY
     indexless = refusals("/usr/bin/ld: L/trunc-a/libz.a: error adding symbols: archive has no index; run ranlib to add one")[0]
     assert indexless.file == "L/trunc-a/libz.a"
     assert indexless.wrong == "it is an archive with no index of its names, which `ranlib` writes"

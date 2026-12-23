@@ -160,6 +160,14 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
     if died.len() == 0 && ran.signal != 0
         died @ clang_died.ending(ran.signal)
 
+    # **And a linker that died is not clang** (defect 3413): the C compiled, and
+    # the driver's own words say which of the two a signal ended.
+    if died.len() > 0 && clang_died.at_link(noise)
+        return fail(
+            code: "crashed",
+            msg: what + " stopped: the linker clang starts died (" + died + ") before it judged the program, so nothing in it was refused"
+        )
+
     if died.len() > 0
         return fail(
             code: "crashed",
