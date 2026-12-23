@@ -1,0 +1,4 @@
+over TLS: the words say which step failed, where this machine has a TLS library: true
+over TLS: the words give the number 0: false
+over a socket: the words say which step failed: true
+over a socket: the words give the number 0: false

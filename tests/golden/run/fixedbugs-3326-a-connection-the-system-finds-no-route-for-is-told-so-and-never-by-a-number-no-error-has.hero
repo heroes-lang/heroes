@@ -1,0 +1,137 @@
+# Defect 3326 (2026-12-20, lane dt-tls): on macOS a TLS connection was once
+# told *the connection failed (error 0)*, a number no error has, naming no
+# step. Network.framework hands a connection whose path no route satisfies
+# the state `waiting` with no error at all, and `hero_tls.c` told that by the
+# words of an error it does not know: measured 2026-12-23 on macOS 27.2, with
+# an address on an interface that is down, and with a name where the
+# connection was kept to an interface this Mac has not.
+#
+# The program dials an address on `gif0`, the tunnel every macOS makes at
+# boot and leaves down, over TLS and over a socket, and holds each failure's
+# words to what every leg can tell: the call fails, its words say which step
+# failed, the route or the resolver, and give no number 0. Linux and Windows
+# have no interface of that name, so their resolver is the step that fails;
+# nor is a Linux machine with no OpenSSL asked, which its line allows. No
+# packet leaves on any leg. Until the repair the TLS route's second line read
+# `true` on macOS, and its first `false`.
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    function hero_stream_close(s: Stream consumes) -> i64
+
+extern "hero_tls.h" layer
+    function hero_tls_available() -> i64
+    function hero_tls_connect(host: cstr lent, port: i64, ms: i64, @roots: [u8] counted_by roots_count lent, roots_count: u64, protocols: cstr lent, checks: i64) -> Stream acquires hero_stream_close
+    function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
+
+extern "hero_net.h" layer
+    record Socket tag hero_net_socket
+    function hero_net_close(s: Socket consumes) -> i64
+    function hero_net_connect(address: cstr lent, port: i64) -> Socket acquires hero_net_close
+    function hero_net_last_why() -> i64
+    function hero_net_last_os_error() -> i64
+    function hero_net_why_words(why: i64, os_number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
+
+# A link-local address on the interface macOS leaves down.
+constant ADDRESS: str
+    "fe80::1%gif0"
+
+# The bytes of words the two members write, far past any of their rows.
+constant ROOM: i64
+    1024
+
+function main()
+    tls = tls_words()
+    net = net_words()
+    without = hero_tls_available() == 0
+    tls_step = without || names_a_step(tls)
+    tls_zero = holds(text: tls, part: "error 0")
+    net_step = names_a_step(net)
+    net_zero = holds(text: net, part: "error 0")
+    print(f"over TLS: the words say which step failed, where this machine has a TLS library: {tls_step}")
+    print(f"over TLS: the words give the number 0: {tls_zero}")
+    print(f"over a socket: the words say which step failed: {net_step}")
+    print(f"over a socket: the words give the number 0: {net_zero}")
+    told(held: tls_step && !tls_zero, route: "TLS", words: tls)
+    told(held: net_step && !net_zero, route: "socket", words: net)
+
+# Whether the words name the step that fails for an address on such an
+# interface: the route, or the resolver that reads the interface's name.
+function names_a_step(words: str) -> bool
+    return holds(text: words, part: "no route") || holds(text: words, part: "resolver")
+
+# The words themselves where a line above failed, so a red leg says what its
+# system answered; nothing where both held, so no byte of them is pinned.
+function told(held: bool, route: str, words: str)
+    if !held
+        print(f"the {route} route's words were: {words}")
+
+# The words of a TLS connection to `ADDRESS`, "" where it was made.
+function tls_words() -> str
+    roots: [u8] @= []
+    s = hero_tls_connect(
+        host: ADDRESS.cstr(),
+        port: 443,
+        ms: 60000,
+        @roots,
+        roots_count: 0,
+        protocols: "".cstr(),
+        checks: 1
+    )
+
+    if s != nullptr
+        _ = hero_stream_close(s)
+        return ""
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_tls_last_message(@buffer, count: 1024)
+    return text_of(buffer, n: n)
+
+# The words of a socket's connection to `ADDRESS`, "" where it was made.
+function net_words() -> str
+    s = hero_net_connect(address: ADDRESS.cstr(), port: 443)
+
+    if s != nullptr
+        _ = hero_net_close(s)
+        return ""
+    why = hero_net_last_why()
+    number = hero_net_last_os_error()
+    buffer: [u8] @= zeros(ROOM)
+    n = hero_net_why_words(why: why, os_number: number, @buffer, n: 1024)
+    return text_of(buffer, n: n)
+
+# `n` zero bytes.
+function zeros(n: i64) -> [u8]
+    out: [u8] @= []
+
+    while out.len() < n
+        out @ out.push(0)
+
+    return out
+
+# The first `n` bytes of `buffer` as text, "" where `n` is outside it.
+function text_of(buffer: [u8], n: i64) -> str
+    if n <= 0 || n > buffer.len()
+        return ""
+    return buffer.slice(from: 0, to: n).validated_bytes().default("")
+
+# Whether `part` stands anywhere in `text`, its bytes compared, so no
+# character is split.
+function holds(text: str, part: str) -> bool
+    at: i64 @= 0
+
+    while at + part.len() <= text.len()
+        if holds_at(text: text, part: part, at: at)
+            return true
+        at @ at + 1
+
+    return false
+
+# Whether `part`'s bytes stand in `text` from `at`.
+function holds_at(text: str, part: str, at: i64) -> bool
+    i: i64 @= 0
+
+    while i < part.len()
+        if text[at + i] != part[i]
+            return false
+        i @ i + 1
+
+    return true

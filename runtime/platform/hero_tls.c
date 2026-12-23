@@ -4675,7 +4675,8 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
  * the loader looks for them: 74 functions and 12 constants, measured as the
  * 86 framework names `nm -u` read of this member's object before the table
  * stood (the critic's § 9b read the same 86 of the prototype's binary, with
- * the one newer function asked by hand here). */
+ * the one newer function asked by hand here). 75 functions since defect 3326,
+ * which asks a path's status. */
 #define HERO_TLS_SYMBOLS(X)                                                    \
     X(HERO_TLS_CORE_FOUNDATION, CFArrayAppendValue)                            \
     X(HERO_TLS_CORE_FOUNDATION, CFArrayCreateMutable)                          \
@@ -4756,6 +4757,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_NETWORK, nw_parameters_set_local_endpoint)                      \
     X(HERO_TLS_NETWORK, nw_path_copy_effective_local_endpoint)                 \
     X(HERO_TLS_NETWORK, nw_path_copy_effective_remote_endpoint)                \
+    X(HERO_TLS_NETWORK, nw_path_get_status)                                    \
     X(HERO_TLS_NETWORK, nw_protocol_copy_tls_definition)                       \
     X(HERO_TLS_NETWORK, nw_protocol_stack_prepend_application_protocol)        \
     X(HERO_TLS_NETWORK, nw_release)                                            \
@@ -4905,6 +4907,10 @@ typedef struct hero_tls_apple {
      * the system gave the very port it connects to
      * (`hero_tls_connect_with`). */
     bool invalid;
+    /* Whether the end dialled is a name, which the resolver is asked for,
+     * rather than an address, as Network.framework read it: a scoped one,
+     * `fe80::1%en0`, is an address. */
+    bool named;
     int64_t cert_kind;
     int64_t cert_os;
     char cert_words[HERO_TLS_WORDS_MOST];
@@ -5029,6 +5035,52 @@ static int64_t hero_tls_trust_kind(CFIndex code) {
     }
 }
 
+/* Whether no route satisfies the connection now: its path's status, asked on
+ * the queue that hands its states. False for a listener's failure, which has
+ * no connection to ask, and where the connection tells no path. */
+static bool hero_tls_apple_no_route(const hero_tls_apple *a) {
+    nw_path_t path = a->connection == NULL ? NULL : hero_tls_fw.nw_connection_copy_current_path(a->connection);
+    bool none;
+
+    if (path == NULL) {
+        return false;
+    }
+    none = hero_tls_fw.nw_path_get_status(path) == nw_path_status_unsatisfied;
+    hero_tls_fw.nw_release(path);
+    return none;
+}
+
+/* A failure handed with no error, as this layer's kind, with words.
+ *
+ * **NETWORK.FRAMEWORK NAMES NO ERROR FOR A CONNECTION NO ROUTE SATISFIES**
+ * (defect 3326, 2026-12-23). It hands the state `waiting` with a NULL error,
+ * twice within a few milliseconds, and between the two asks the resolver for
+ * a name all the same, whose failure it keeps to its own log: measured on
+ * macOS 27.2 for an address on an interface that is down (`fe80::1%gif0`),
+ * and for a name where the connection was kept to an interface the Mac has
+ * not, 60 runs of 60 each, where 640 runs of the same name on a path a route
+ * satisfied all carried the resolver's error. Until then a state with no
+ * error was told *the connection failed (error 0)*, a number no error has.
+ * So the path is asked. The words are those the other systems' rows have for
+ * the same: `hero_net.c`'s for a host no route reaches, whose number a socket
+ * asked for the address gives (65 here), and for a name its resolver's, which
+ * without a network reaches none of its servers. No number is told, the
+ * system having given none. */
+static void hero_tls_apple_unexplained(hero_tls_apple *a, int64_t stage) {
+    const char *words;
+
+    if (hero_tls_apple_no_route(a)) {
+        a->kind = HERO_TLS_UNREACHABLE;
+        words = a->named ? "no route leaves this machine for the name now, so the resolver reaches none of its servers: the network is down, or this system keeps this program from it; asking again later may answer"
+                         : "no route reaches that host from this machine, or this system's local network privacy keeps this program from it";
+    } else {
+        a->kind = HERO_TLS_OTHER;
+        words = stage == HERO_NET_AT_BIND ? "the system did not let the listener listen on that address and port now, and gave no reason"
+                                          : "the system did not make the connection now, and gave no reason";
+    }
+    (void)hero_tls_copy_text(a->words, sizeof a->words, words);
+}
+
 /* The connection's own failure as this layer's kind, with words. Under the
  * state's lock. */
 static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t stage) {
@@ -5049,6 +5101,11 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
         a->kind = a->step_kind;
         a->os = 0;
         (void)hero_tls_copy_text(a->words, sizeof a->words, a->step_words);
+        return;
+    }
+    /* No error, or one whose number is every domain's *no error*. */
+    if (code == 0) {
+        hero_tls_apple_unexplained(a, stage);
         return;
     }
     if (domain == nw_error_domain_posix) {
@@ -5142,7 +5199,7 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t s
         (void)snprintf(words, sizeof words, "the TLS handshake failed: %s (%d)", said, code);
     } else {
         a->kind = HERO_TLS_OTHER;
-        (void)snprintf(words, sizeof words, "the connection failed (error %d)", code);
+        (void)snprintf(words, sizeof words, "Network.framework failed the connection (error %d of its domain %d)", code, (int)domain);
     }
     (void)hero_tls_copy_text(a->words, sizeof a->words, words);
 }
@@ -5298,7 +5355,8 @@ static void hero_tls_apple_watch(hero_tls_apple *a) {
         case nw_connection_state_failed:
             /* Waiting is a connection that cannot be made now (refused,
              * no route), which Network.framework would retry when the
-             * network changes: the program is answered at once instead. */
+             * network changes: the program is answered at once instead. No
+             * route comes with no error (`hero_tls_apple_unexplained`). */
             if (a->state == HERO_TLS_APPLE_WAITING || a->state == HERO_TLS_APPLE_READY) {
                 hero_tls_apple_failed(a, error, HERO_NET_AT_CONNECT);
                 a->state = HERO_TLS_APPLE_FAILED;
@@ -5781,6 +5839,7 @@ static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, i
         hero_tls_said(HERO_TLS_INVALID, 0, "Network.framework took neither the host nor the parameters");
         return NULL;
     }
+    a->named = hero_tls_fw.nw_endpoint_get_type(endpoint) == nw_endpoint_type_host;
     a->connection = hero_tls_fw.nw_connection_create(endpoint, parameters);
     hero_tls_fw.nw_release(endpoint);
     hero_tls_fw.nw_release(parameters);
