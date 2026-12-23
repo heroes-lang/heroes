@@ -2118,6 +2118,164 @@ test "a --library folder named by a word opening with -l, -L, -Wl,, -framework o
 
     assert !shell.remove_tree(scratch).is_err()
 
+# DEFECT 3397: a `--library` folder whose name holds a `,` or a `=`. MSVC's
+# `link.exe` ends the folder there, so `x,y` was searched as `x`: a correct
+# program was refused, its library told missing, and where a folder `x` held
+# one of that name it was linked in the other's place at exit 0, `alone`
+# printing `7` for `1` (measured on the Windows box, link.exe 14.44 under
+# clang 20.1.8, 2026-12-23), and `written`, which the judge refuses, was told
+# of `x`'s libraries. Each folder has `x` beside it, answering 7. `asker`
+# links a library whose object asks for another by its own words, `#pragma
+# comment(lib, "t")`, which only a linker for Windows reads. Asked of each
+# linker the machine's clang can start there, `link.exe` and `lld-link`, by
+# the variable clang edits its own words with, and the one asked is in every
+# answer compared; elsewhere of clang's own.
+test "a --library folder whose name holds a comma or an equals sign is the one searched, under each linker Windows' clang can start (defect 3397)"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        return
+
+    if archiver() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/cut3397")
+
+    for folder in ["plain3397", "x,y", "x=y", "x"]
+        at = dir + "/" + folder
+        answer: str @= "1"
+
+        if folder == "x"
+            answer @ "7"
+        assert !shell.mkdir_all(at).is_err()
+        assert !objects_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: "pick_a.c", text: "int pick(void) { return " + answer + "; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n")]).is_err()
+        assert !objects_library(scratch: scratch, dir: at, library: "b", sources: [Written(name: "pick_b.c", text: "int pick(void) { return 2; }\n"), Written(name: "b_only.c", text: "int b_only(void) { return 20; }\n")]).is_err()
+
+        if shell.exe_suffix() == ".exe"
+            assert !objects_library(scratch: scratch, dir: at, library: "s", sources: [Written(name: "asks.c", text: "#pragma comment(lib, \"t\")\nint t_value(void);\nint s_value(void) { return t_value(); }\n")]).is_err()
+            assert !objects_library(scratch: scratch, dir: at, library: "t", sources: [Written(name: "asked.c", text: "int t_value(void) { return " + answer + "; }\n")]).is_err()
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "s.h", text: "int s_value(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "extra.hero", text: other_module(header: "b.h", library: "b", bound: "b_only")), Written(name: "askermod.hero", text: other_module(header: "s.h", library: "s", bound: "s_value")), Written(name: "written.hero", text: both_used(first: "picker", second: "extra", group: "picker", other: "extra")), Written(name: "alone.hero", text: "use picker\n\nfunction main()\n    print(picker.chosen())\n"), Written(name: "asker.hero", text: "use askermod\n\nfunction main()\n    print(askermod.only())\n")]).is_err()
+    linkers = linkers_here(scratch: scratch, dir: dir)
+    programs: [str] @= ["alone"]
+
+    if shell.exe_suffix() == ".exe"
+        programs @ programs.push("asker")
+        print("defect 3397: asked of ", linkers.join(" and "))
+    assert linkers.len() > 0
+
+    for linker in linkers
+        plain = built_by(
+            scratch: scratch,
+            compiler: compiler,
+            dir: dir,
+            program: "written",
+            folder: "plain3397",
+            linker: linker
+        )
+        assert plain.code == 1 && strings.contains(s: plain.err, substr: "error[ffi_defined_elsewhere]: `pick`, bound here from library `a`, is also defined by library `b`")
+        assert definitions_named(plain.err) == 2
+
+        for folder in ["plain3397", "x,y", "x=y"]
+            named = linker + ", " + folder + ": "
+            told = built_by(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                program: "written",
+                folder: folder,
+                linker: linker
+            )
+            assert named + told.err == named + renamed(said: plain.err, from: "plain3397", to: folder)
+
+            for program in programs
+                built = built_by(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: dir,
+                    program: program,
+                    folder: folder,
+                    linker: linker
+                )
+                assert named + program + " exit " + built.code.to_str() + " " + built.err == named + program + " exit 0 wrote " + program + ".out\n"
+                made = dir + "/" + program + ".out"
+                ran = shell.run(scratch: scratch, program: made, words: [made]).must()
+                assert named + program + " prints " + ran.out == named + program + " prints 1\n"
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# The program that makes a library file of objects here: `ar`, and on Windows
+# LLVM's own, "" where none is on the PATH.
+function archiver() -> str
+    if shell.exe_suffix() != ".exe"
+        return "ar"
+
+    if shell.on_path("llvm-ar") == ""
+        return ""
+    return "llvm-ar"
+
+# `library` in `dir`, a file of `sources`' objects under the name a link's
+# `-l<library>` finds here.
+function objects_library(scratch: str, dir: str, library: str, sources: [Written]) -> ()?
+    wrote(dir: dir, files: sources)?
+    file: str @= "lib" + library + ".a"
+
+    if shell.exe_suffix() == ".exe"
+        file @ library + ".lib"
+    words: [str] @= [archiver(), "rcs", dir + "/" + file]
+
+    for one in sources
+        object = dir + "/" + one.name + ".o"
+        made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-c", "-O0", dir + "/" + one.name, "-o", object])?
+
+        if made.code != 0
+            return fail(code: "not_built", msg: one.name + ": " + made.err)
+        words @ words.push(object)
+
+    made = shell.run(scratch: scratch, program: words[0], words: words)?
+
+    if made.code != 0
+        return fail(code: "not_built", msg: file + ": " + made.err)
+    return ok()
+
+# The linkers a test asks a build of: on Windows each of `link.exe` and
+# `lld-link` clang can start, named as its `-fuse-ld=` names them, asked by
+# linking a program of nothing in `dir`; elsewhere clang's own, "".
+function linkers_here(scratch: str, dir: str) -> [str]
+    if shell.exe_suffix() != ".exe"
+        return [""]
+    out: [str] @= []
+
+    if write_file(path: dir + "/nothing.c", text: "int main(void) { return 0; }\n").is_err()
+        return out
+
+    for linker in ["link", "lld"]
+        made = shell.run(
+            scratch: scratch,
+            program: "clang",
+            words: ["clang", "-fuse-ld=" + linker, dir + "/nothing.c", "-o", dir + "/nothing.exe"]
+        )
+
+        if !made.is_err() && made.must().code == 0
+            out @ out.push(linker)
+
+    return out
+
+# `built_in`, its link by the linker `linker` names, clang's own where "": the
+# word added by the variable clang edits its line with, its `#` keeping the
+# edit unsaid.
+function built_by(scratch: str, compiler: str, dir: str, program: str, folder: str, linker: str) -> shell.Run
+    given: [shell.Variable] @= []
+
+    if linker != ""
+        given @ given.push(shell.Variable(name: "CCC_OVERRIDE_OPTIONS", value: "#+-fuse-ld=" + linker))
+    return shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", program + ".hero", "--library=" + folder, "-o", program + ".out"],
+        given: given,
+        folder: dir
+    ).must()
+
 # What the compiler says building `<program>.hero` in `dir`, run there, with
 # `folder` its `--library`, named as it is written.
 function built_in(scratch: str, compiler: str, dir: str, program: str, folder: str) -> shell.Run
