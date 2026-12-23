@@ -237,6 +237,11 @@ function is_file(file: str) -> bool
 
     return strings.holds(text: file, needle: ".so.")
 
+# Whether `file`, as a linker wrote it, says the folder it stands in, by
+# either separator, a Windows drive's folder among them.
+function in_folder(file: str) -> bool
+    return strings.holds(text: file, needle: "/") || strings.holds(text: file, needle: "\\")
+
 # What GNU ld wrote after its own name, `/usr/bin/ld: ` and its kin: the
 # text after the last `: `, or the text whole where it holds none. A path
 # holds `:` and never `: ` in the reports measured, `/w/m/top.c:4:(...)`.

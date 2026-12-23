@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+PackageIdentifier: HeroesLang.Heroes
+PackageVersion: "@HEROES_VERSION@"
+PackageLocale: en-US
+Publisher: Heroes
+PublisherUrl: https://heroes-lang.org/
+PublisherSupportUrl: https://github.com/heroes-lang/heroes/issues
+PackageName: Heroes
+PackageUrl: https://heroes-lang.org/
+License: Apache-2.0
+LicenseUrl: https://github.com/heroes-lang/heroes/blob/v@HEROES_VERSION@/LICENSE
+ShortDescription: A compiled language where every plausible LLM mistake is a compile error.
+Description: |-
+  Heroes is a small compiled language designed so that every plausible mistake
+  a language model makes is a compile error. It has no null, no exceptions and
+  no implicit numeric conversion, it calls C libraries directly, and its
+  compiler is written in Heroes. A program is compiled by clang, which this
+  package depends on.
+Moniker: heroes
+Tags:
+- compiler
+- language
+- programming-language
+ReleaseNotesUrl: https://github.com/heroes-lang/heroes/releases/tag/v@HEROES_VERSION@
+InstallationNotes: |-
+  Heroes compiles your programs with clang. LLVM's installer does not put clang
+  on the PATH: add C:\Program Files\LLVM\bin to it, then open a new terminal.
+  clang links with Microsoft's C++ libraries and the Windows SDK. If you have
+  neither, install the Visual Studio Build Tools with the "Desktop development
+  with C++" workload.
+  `heroes doctor` says what this machine has and what is missing.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

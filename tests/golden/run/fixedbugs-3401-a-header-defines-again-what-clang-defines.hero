@@ -1,0 +1,25 @@
+# fixedbugs, defect 3401, lane dt-fortify, 2026-12-23.
+#
+# SYMPTOM: a program whose own header defines again a macro clang defines
+# itself was refused by `build`, *'__VERSION__' macro redefined*, where
+# `check` took it and plain clang compiles it with one warning. Met on
+# Alpine, whose clang defines `_FORTIFY_SOURCE`; every clang defines these
+# two, so the case bites on every platform.
+#
+# CAUSE: `-Werror=macro-redefined` is there for a macro two headers define
+# two ways (panel 204's R2), where the groups' order would decide what the
+# program means, and it refused clang's own definitions with them, which
+# stand before every header in every order.
+#
+# FIX: a round clang refuses for one marks that definition as one a header
+# may replace, and the next round compiles (`emit/platform_macro.hero`). The
+# program reads what its author wrote, and the platform's until that line.
+extern "fixedbugs-3401-a-header-defines-again-what-clang-defines.h"
+    function fixedbugs_3401_stood() -> i32
+    function fixedbugs_3401_version() -> i32
+    function fixedbugs_3401_no_inline() -> i32
+
+function main()
+    print(fixedbugs_3401_stood())
+    print(fixedbugs_3401_version())
+    print(fixedbugs_3401_no_inline())

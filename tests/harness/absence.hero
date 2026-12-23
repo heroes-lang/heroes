@@ -2368,6 +2368,118 @@ test "a library in the folder heroes runs from answers only where --library name
 
     assert !shell.remove_tree(scratch).is_err()
 
+# DEFECT 3400: a library file the folder `--library` names holds and the
+# linker cannot use. MSVC's `link.exe` says so in words no reader knew, so a
+# text file, an empty one, a thin library file and a directory standing for
+# `a.lib` were each *internal error: linking failed* at exit 2, and one of
+# another machine was told as a name no library defines; `lld-link` names
+# that one with no folder, which was exit 2 too (measured on the Windows box,
+# link.exe 14.44 and lld-link 20.1.8 and 23.1.1, 2026-12-23). Of the two
+# machines' library files one is this machine's, whichever it is.
+test "a library file the linker finds and cannot use is told at its group, never as an internal error, under each linker Windows' clang can start (defect 3400)"
+    if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
+        return
+
+    if library_tool() == ""
+        skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/unusable3400")
+    windows = shell.exe_suffix() == ".exe"
+    file = library_file("a")
+    rows: [[str]] @= [["text", "it is no library this linker can read"]]
+
+    if windows
+        rows @ rows.push(["empty", "it is no library this linker can read"])
+
+    for one in rows
+        assert !shell.mkdir_all(dir + "/" + one[0]).is_err()
+
+    assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "pick_a.c", text: "int pick(void) { return 1; }\nint a_only(void) { return 10; }\n"), Written(name: "picker.hero", text: PICKER), Written(name: "alone.hero", text: "use picker\n\nfunction main()\n    print(picker.chosen())\n"), Written(name: "text/" + file, text: "no library\n")]).is_err()
+    machines = ["x86_64", "aarch64"]
+
+    if windows
+        assert !write_file(path: dir + "/empty/a.lib", text: "").is_err()
+        assert !shell.mkdir_all(dir + "/folder/a.lib").is_err()
+
+        for machine in machines.push("thin")
+            assert !shell.mkdir_all(dir + "/" + machine).is_err()
+            object = dir + "/" + machine + "/pick_a.obj"
+            words: [str] @= compile_words(scratch: scratch, flag: "-O0", source: dir + "/pick_a.c", object: object)
+
+            if machine != "thin"
+                words @ words.push("--target=" + machine + "-pc-windows-msvc")
+
+            for one in [words, library_words(at: dir + "/" + machine + "/", library: "a", objects: [object], thin: machine == "thin")]
+                assert shell.run(scratch: scratch, program: one[0], words: one).must().code == 0
+
+    linkers = linkers_here(scratch: scratch, dir: dir)
+    assert linkers.len() > 0
+
+    if windows
+        print("defect 3400: asked of ", linkers.join(" and "))
+
+    for linker in linkers
+        wanted: [[str]] @= rows
+
+        if linker == "link"
+            wanted @ wanted.push(["thin", "it is a thin library file, which holds the paths of its objects and not the objects, and this linker reads none, where `lld-link` does"]).push(
+                ["folder", "it cannot be opened, which a directory named like a library gives"]
+            )
+
+        for one in wanted
+            named = linker + ", " + one[0] + ": "
+            told = built_by(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                program: "alone",
+                folder: one[0],
+                linker: linker
+            )
+            first = renamed(said: first_line(told.err), from: "\\", to: "/")
+            assert named + told.code.to_str() + " " + first == named + "1 error[ffi_missing_library]: the linker cannot use `" + one[0] + "/" + file + "`, the file it found for the library `a` this group links: " + one[1]
+            assert strings.contains(s: told.err, substr: "`--library " + one[0] + "` names that folder: ")
+
+        if windows
+            answers: [str] @= []
+            did: str @= "cannot use"
+
+            if linker == "link"
+                did @ "ignored"
+
+            for machine in machines
+                built = built_by(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: dir,
+                    program: "alone",
+                    folder: machine,
+                    linker: linker
+                )
+                answers @ answers.push(built.code.to_str())
+
+                if built.code != 0
+                    first = renamed(said: first_line(built.err), from: "\\", to: "/")
+                    parts = strings.split_text(text: first, separator: ": it is built for `")
+                    assert linker + ": " + parts[0] == linker + ": error[ffi_missing_library]: the linker " + did + " `" + machine + "/a.lib`, the file it found for the library `a` this group links"
+                    assert strings.contains(s: parts[1], substr: "`, and this program is linked for `")
+
+            if linker == "lld"
+                thin = built_by(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: dir,
+                    program: "alone",
+                    folder: "thin",
+                    linker: linker
+                )
+                assert linker + thin.err == linker + "wrote alone.out\n"
+
+            assert linker + answers.join(" ") == linker + "0 1" || linker + answers.join(" ") == linker + "1 0"
+
+    assert !shell.remove_tree(scratch).is_err()
+
 # What the compiler answers `words` in `dir`, run there, each link it makes by
 # the linker `linker` names, clang's own where "": the word added by the
 # variable clang edits its line with, its `#` keeping the edit unsaid. And

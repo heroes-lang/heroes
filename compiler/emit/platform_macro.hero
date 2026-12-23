@@ -1,0 +1,237 @@
+# A macro the platform's clang defines before a unit's first line, defined
+# again by a group's header: the header's, and no refusal (design.md §4.19;
+# panel 204's R2; defect 3401, 2026-12-23).
+#
+# **What R2 refuses is a macro two HEADERS define two ways**, since the order
+# of the program's groups would then decide what the program means. A macro
+# clang itself defines stands before every header in every order, so a header
+# that defines it again leaves no order in question, and plain clang compiles
+# it with one warning. Until this day `-Werror=macro-redefined`
+# (`cli/flags.hero`) refused both alike: Alpine's clang defines
+# `_FORTIFY_SOURCE` as 2 where it optimises, so `#define _FORTIFY_SOURCE 0` in
+# a header of the program's own built on this Mac and was refused there, at
+# `-O2` and not at `-O0`.
+#
+# **The definition that stood first is marked, and nothing else.** `#pragma
+# push_macro("X")` tells clang that the definition of `X` standing there may
+# be replaced with no warning (`Preprocessor::HandlePragmaPushMacro`), and
+# `pop_macro` just after it puts that same definition back, so the pair
+# (`marks`) changes no meaning and saves nothing a header's own `pop_macro`
+# could take: a header that asks whether `X` is defined, or reads it, before
+# defining it reads the platform's. The mark is the platform's definition's
+# alone: a second header that disagrees with the first is refused as before,
+# told with both headers. No macro is undefined and no word such as
+# `-U_FORTIFY_SOURCE` is passed, so a program that says nothing of the C
+# library's hardening keeps it.
+#
+# **Which macros is clang's answer, never a list**: this Mac's clang defines
+# 481 before a unit's first line, others define others, and the level, the
+# sanitizers and a package's `-pthread` add their own. So a refused round
+# teaches it to the next (`cli/round_lessons.hero`), as it teaches a handle's
+# tag: `learn` reads each redefinition clang refused whose earlier definition
+# stands before the unit, and the next round marks it. A program with no such
+# line is compiled as it was, its text and its keys the same. Learned beside
+# the tags, under `KEY`, which no C tag begins with.
+#
+# **A macro a library's own `-D` defines stays refused** (`library_word`): a
+# `.pc` file's word is how that library says its header is to be read, and a
+# header of the program's that says otherwise would decide it by its place.
+# And a name C11 6.10.8p4 forbids defining, `__LINE__` or `__STDC_VERSION__`,
+# is another refusal of clang's, *redefining builtin macro*, which no mark
+# reaches.
+
+use cli/pkgconfig_macros
+use cli/process
+use cli/strings
+use emit/clang_place
+use emit/ffi_lookup
+use emit/header_region
+
+constant KEY: str
+    "%macro "
+
+# What clang writes of a macro defined again another way, and of the
+# definition that stood before it.
+constant REDEFINED: str
+    "' macro redefined ["
+
+constant ERROR: str
+    ": error: '"
+
+constant EARLIER: str
+    ": note: previous definition is here"
+
+# The macros the rounds learned, out of the table they learn in.
+# ORDER: by name, as `sort` orders a `str`, so the unit is one text.
+function learned(struct_tags: {str: bool}) -> [str]
+    out: [str] @= []
+
+    for key in sort(keys(struct_tags))
+        if strings.starts_with(text: key, prefix: KEY)
+            out @ out.push(key.slice(from: KEY.len(), to: key.len()))
+
+    return out
+
+# Learn from a refused round's `refusals` each macro `over_platform` gives
+# that no round had, into the build's table; how many it learned. The table
+# only grows, so the rounds end.
+function learn(refusals: [str], words: [str], @struct_tags: {str: bool}) -> i64
+    learned_now: i64 @= 0
+
+    for refusal in refusals
+        for name in over_platform(said: refusal, words: words)
+            if struct_tags[KEY + name].is_err()
+                struct_tags[KEY + name] @ true
+                learned_now @ learned_now + 1
+
+    return learned_now
+
+# The macros clang refused in `said` because a header defines them otherwise
+# than the platform does, each once, in clang's order: the note under the
+# refusal places the earlier definition before the unit, and no `-D` of
+# `words`, those the unit compiles under, names it.
+function over_platform(said: str, words: [str]) -> [str]
+    out: [str] @= []
+    seen: {str: bool} @= {}
+    name: str @= ""
+
+    for row in ffi_lookup.lines(text: said)
+        line = clang_place.without_return(row)
+
+        # A row of clang's excerpt, a header's own text, or of the files a
+        # place was reached through.
+        if line.len() == 0 || line[0] == ' ' || !clang_place.included(line).is_err()
+            continue
+
+        if name != "" && seen[name].is_err() && before_unit(line) && !library_word(words, name: name)
+            seen[name] @ true
+            out @ out.push(name)
+        name @ refused_name(line).default("")
+
+    return out
+
+# The macro a line of clang's refuses as defined again another way.
+function refused_name(line: str) -> str?
+    at = clang_place.offset_of(text: line, needle: ERROR)?
+    rest = line.slice(from: at + ERROR.len(), to: line.len())
+    end = clang_place.offset_of(text: rest, needle: REDEFINED)?
+    return ok(rest.slice(from: 0, to: end))
+
+# Whether a line of clang's places the earlier definition before the unit's
+# first line, in no file: `<built-in>`, clang's own definitions and the
+# sanitizers', or `<command line>`, a `-D`. A file read first by the machine's
+# settings (`-include`) is a header, named by its path, and stays refused.
+function before_unit(line: str) -> bool
+    return line[0] == '<' && strings.ends_with(text: line, suffix: EARLIER)
+
+# Whether a `-D` of `words` names the macro, joined or as the next word. The
+# compiler's own two are held by the guard, which saves them
+# (`emit/guarded_names.hero`), so clang refuses neither, and every other is a
+# library's.
+function library_word(words: [str], name: str) -> bool
+    apart: bool @= false
+
+    for word in words
+        if apart && pkgconfig_macros.macro_of(word) == name
+            return true
+        apart @ word == "-D"
+
+        if !apart && strings.starts_with(text: word, prefix: "-D") && pkgconfig_macros.macro_of(word.slice(from: 2, to: word.len())) == name
+            return true
+
+    return false
+
+# The two lines that mark each name's standing definition as one a header may
+# replace; nothing where the platform defines it at another level alone.
+function marks(names: [str]) -> [str]
+    out: [str] @= []
+
+    for name in names
+        out @ out.push("#pragma push_macro(\"" + name + "\")")
+        out @ out.push("#pragma pop_macro(\"" + name + "\")")
+
+    return out
+
+# `text`, a unit's opening, with `names` marked where a unit marks them, just
+# before the region its groups' headers are read in (`emit/decls.prelude`);
+# as it is where it reads none.
+function marked(text: str, names: [str]) -> str
+    region = header_region.opening()[0]
+    out: [str] @= []
+    placed: bool @= false
+
+    for line in ffi_lookup.lines(text: text)
+        if line == region && !placed
+            placed @ true
+
+            for one in marks(names)
+                out @ out.push(one)
+
+        out @ out.push(line)
+
+    return out.join("\n") + "\n"
+
+## Tests
+
+# Clang's words of 2026-12-23, Apple clang 21: a header's definition over a
+# `-D` of the machine's, over clang's own, and over another header's.
+constant REFUSED: str
+    "In file included from u.c:1:\n./a.h:1:9: error: '_FORTIFY_SOURCE' macro redefined [-Werror,-Wmacro-redefined]\n    1 | #define _FORTIFY_SOURCE 0\n      |         ^\n<command line>:1:9: note: previous definition is here\n    1 | #define _FORTIFY_SOURCE 2\n      |         ^\nIn file included from u.c:1:\n./a.h:2:9: error: '__VERSION__' macro redefined [-Werror,-Wmacro-redefined]\n    2 | #define __VERSION__ 7\n      |         ^\n<built-in>:38:9: note: previous definition is here\n   38 | #define __VERSION__ \"Apple LLVM 21.0.0 (clang-2100.5.3.3)\"\n      |         ^\nIn file included from u.c:2:\n./b.h:1:9: error: 'LIMIT' macro redefined [-Werror,-Wmacro-redefined]\n    1 | #define LIMIT 8\n      |         ^\n./a.h:2:9: note: previous definition is here\n    2 | #define LIMIT 7\n      |         ^\n3 errors generated.\n"
+
+test "a macro clang or a -D defines before the unit is the header's to define again, another header's is not (defect 3401)"
+    assert over_platform(said: REFUSED, words: []) == ["_FORTIFY_SOURCE", "__VERSION__"]
+    assert over_platform(said: REFUSED + REFUSED, words: []) == ["_FORTIFY_SOURCE", "__VERSION__"]
+    assert over_platform(said: "", words: []).len() == 0
+    assert over_platform(said: "./a.h:1:9: error: redefining builtin macro [-Werror,-Wbuiltin-macro-redefined]\n", words: []).len() == 0
+
+test "a macro a library's own -D defines is never learned, the word joined or apart, with a value or without (defect 3401)"
+    for words in [["-D_FORTIFY_SOURCE=2"], ["-D_FORTIFY_SOURCE"], ["-D", "_FORTIFY_SOURCE=2"], ["-I", "x", "-D", "_FORTIFY_SOURCE"]]
+        assert over_platform(said: REFUSED, words: words) == ["__VERSION__"]
+
+    for words in [["-D_FORTIFY_SOURCES=2"], ["-D", "OTHER", "_FORTIFY_SOURCE"], ["-U_FORTIFY_SOURCE"]]
+        assert over_platform(said: REFUSED, words: words) == ["_FORTIFY_SOURCE", "__VERSION__"]
+
+test "a lesson is learned once and kept beside the build's others, and a unit is given it by name (defect 3401)"
+    table: {str: bool} @= {"struct tag": true}
+    assert learn(refusals: [REFUSED, REFUSED], words: [], struct_tags: @table) == 2
+    assert learn(refusals: [REFUSED], words: [], struct_tags: @table) == 0
+    assert learned(table) == ["_FORTIFY_SOURCE", "__VERSION__"]
+    assert learned({"struct tag": true}).len() == 0
+
+test "the marks stand just before the region the groups are read in, once, and a text with no name is as it was (defect 3401)"
+    region = header_region.opening()[0]
+    text = "#include \"heroes_unit.h\"\n" + region + "\n#include <a.h>\n" + region + "\n"
+    assert marked(text: text, names: []) == text
+    assert marked(text: text, names: ["X"]) == "#include \"heroes_unit.h\"\n#pragma push_macro(\"X\")\n#pragma pop_macro(\"X\")\n" + region + "\n#include <a.h>\n" + region + "\n"
+
+# What the marks rest on, asked of the platform's own clang: a macro every
+# clang defines, defined again after its mark, compiles under the build's
+# word and holds what was written; read before that it is clang's; and one
+# defined twice after the mark is refused as two headers' is.
+test "this platform's clang takes a definition over a marked one, keeps the mark's own until then, and refuses a second (defect 3401)"
+    dir = "build/selftest-platform-macro-3401"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    before = "#ifndef __VERSION__\n#error \"the mark left it undefined\"\n#endif\n"
+    again = "#define __VERSION__ 7\n"
+    kept = "_Static_assert(__VERSION__ == 7, \"the header's value\");\n"
+    lines = marks(["__VERSION__", "heroes_3401_nobody_defines"]).join("\n") + "\n"
+    assert taken(dir: dir, text: lines + before + again + kept)
+    assert !taken(dir: dir, text: before + again + kept)
+    assert !taken(dir: dir, text: lines + again + "#define __VERSION__ 8\n")
+    assert !process.remove_tree(dir).is_err()
+
+# Whether the platform's clang compiles `text` under the words that judge a
+# macro defined again.
+function taken(dir: str, text: str) -> bool
+    unit = dir + "/unit.c"
+
+    if write_file(path: unit, text: text).is_err()
+        return false
+    ran = process.run(
+        program: "clang",
+        words: ["clang", "-fsyntax-only", "-Wall", "-Werror", "-Werror=macro-redefined", unit],
+        out: process.discard(),
+        err: process.discard()
+    )
+    return ran.started && ran.code == 0

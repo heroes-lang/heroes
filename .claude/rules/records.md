@@ -200,6 +200,16 @@ ledger's row of 2026-12-03), would download no less than `seed/` and
 channels' step lands that job, no binary is uploaded, and `ci.yml`'s comment
 saying so moves with it. The sentence above stands as the rule of 2026-09-07.
 
+**The job was written 2026-12-22** (feature 810; the author's yes that evening
+to the two files beside the binary), **and no run of it had been read when this
+was**: `v0.7.0` carries no file, and the first release to carry any is the
+first tagged over a `ci.yml` that holds it. `windows-binary` is to build the
+binary at every push; `channels` is to pack beside it the source archive the
+other channels build and the agent's plugin, try each, write the versions and
+sums that stand as marks in `channels/`, and refuse a tag whose seed is not the
+tree's own compiler; `release` needs both and attaches the three on a tag
+alone. `channels/README.md` says what is given to whom after a release.
+
 **`v0.7.0` was moved once** (the author's answers of 2026-12-03, meant as
 *no 0.7.1; 0.7.0 is made when everything is finished*, and *1a*). Placed on
 `f4b5f93e7` that morning, its run read the Windows x86-64 leg red on defect

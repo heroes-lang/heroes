@@ -1,0 +1,16 @@
+# fixedbugs, defect 3401, lane dt-fortify, 2026-12-23 (panel 204's R2).
+#
+# A macro clang defines itself, defined again by two headers of the program
+# two ways. A header may define again what the platform defines, and a macro
+# two headers define two ways is refused as any other is: told with both
+# headers. Until that day clang's refusal of the first header hid the
+# second's, so the program was told of the one header alone.
+extern "fixedbugs-3401-first.h"  #~ ffi_header_refused
+    function fixedbugs_3401_first() -> i32
+
+extern "fixedbugs-3401-second.h"
+    function fixedbugs_3401_second() -> i32
+
+function main()
+    print(fixedbugs_3401_first())
+    print(fixedbugs_3401_second())

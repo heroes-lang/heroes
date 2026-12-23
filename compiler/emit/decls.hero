@@ -37,6 +37,7 @@ use emit/externs as emit_externs
 use emit/macro_guard
 use emit/mangle
 use emit/nodebug
+use emit/platform_macro
 use emit/runtime_abi
 use emit/writer
 use ir/containers
@@ -107,6 +108,11 @@ function prelude(@w: writer.Writer, p: containers.Program, target: BuildTarget, 
 
     if groups.len() > 0
         saves = macro_guard.saves(s, decls, kept: kept)
+
+        # A macro the platform's clang defines that a group's header defines
+        # again, marked as one it may (defect 3401, `emit/platform_macro.hero`).
+        for line in platform_macro.marks(names.again)
+            writer.line(@w, text: line)
 
         for line in macro_guard.around(c_text.includes(groups), bound: saves.bound)
             writer.line(@w, text: line)

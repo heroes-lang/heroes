@@ -1,0 +1,13 @@
+error[ffi_header_refused]: `fixedbugs-3401-first.h` and `fixedbugs-3401-second.h`, the headers two groups name, define the macro `__VERSION__` two ways, which C forbids: clang refuses them together, at `fixedbugs-3401-first.h` line 2 and `fixedbugs-3401-second.h` line 2: '__VERSION__' macro redefined [-Werror,-Wmacro-redefined]
+  at tests/golden/unsupported/fixedbugs-3401-two-headers-over-a-macro-clang-defines-are-refused.hero:8:8
+    |
+  8 | extern "fixedbugs-3401-first.h"  #~ ffi_header_refused
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: `fixedbugs-3401-first.h` line 2 reads `#define __VERSION__ 7`
+  note: `fixedbugs-3401-second.h` line 2 reads `#define __VERSION__ 8`
+  note: the other group names `fixedbugs-3401-second.h` at line 11
+  note: C keeps a macro as it is defined until it is undone, and refuses a definition that disagrees (C11 6.10.3p2), so the order of the two decides what a line reading `__VERSION__` means: read as this unit reads them, `fixedbugs-3401-first.h` first, its own lines would read `__VERSION__` as `fixedbugs-3401-first.h` line 2 defines it and every line after `fixedbugs-3401-second.h` line 2 as that line defines it
+  note: with `fixedbugs-3401-second.h` read before `fixedbugs-3401-first.h`, clang refuses the unit's headers too: '__VERSION__' macro redefined [-Werror,-Wmacro-redefined]
+  note: which order is the program's to choose, in a header of its own beside this file, the one place a line of C can stand between two headers: `fixedbugs-3401-first_fixedbugs-3401-second.h`, reading `#include <fixedbugs-3401-first.h>`, `#undef __VERSION__` and `#include <fixedbugs-3401-second.h>` on three lines, keeps the order the groups are written in; both groups name it in place of their headers, and it is included once
+  fix (guess): name `fixedbugs-3401-first_fixedbugs-3401-second.h`, the header of the program's own the note drafts
+  fix (guess): name `fixedbugs-3401-first_fixedbugs-3401-second.h`, the header of the program's own the note drafts (at tests/golden/unsupported/fixedbugs-3401-two-headers-over-a-macro-clang-defines-are-refused.hero:11:8)
