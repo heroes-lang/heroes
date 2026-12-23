@@ -115,9 +115,25 @@ there from the seed with the one clang line (`sources 6a6f271f7d98b0d9`):
 - **No static binary as a channel's need** (panel 270's R4): a static binary cannot `dlopen` OpenSSL,
   which the platform layer opens at run time, and the runtime against musl is task 3158's.
 
-**Unrun**: Linux x86-64 (the CI's leg reads the same commands), and whether a program whose groups
-reach the platform layer names more than these three libraries at link (the layer opens its
-libraries with `dlopen`, so `ldd` would not show them; a question, not a premise).
+**Unrun on arm64**: whether a program whose groups reach the platform layer names more than these three
+libraries at link. On x86-64 it does not, below.
+
+## Linux x86-64, measured 2026-12-23
+
+In the `heroes-linux` image (Debian 13, glibc 2.41, Debian clang 22.1.8), under Rosetta on an arm64 Mac,
+the compiler built there from the seed with the one clang line (`sources 6a6f271f7d98b0d9`). **No CI job
+runs these commands**: this page said until that day that the CI's leg reads them, and no workflow holds
+`ldd` or `objdump`. The container is where they are read.
+
+- **A program that binds nothing** at `-O2` (732,296 bytes) and at `-O0` (878,136), and the compiler
+  itself, each need `libgcc_s.so.1`, `libc.so.6` and the loader `ld-linux-x86-64.so.2`, and nothing else.
+- **Their floor is glibc 2.34**, as on arm64 and by the same calls.
+- **A program that reaches the platform layer names the same three**: the net, crypto, TLS and ui members'
+  programs of `tests/golden/run/`, at `-O0`, and their floor is 2.34 too. The layer opens OpenSSL, GTK and
+  the rest with `dlopen`, so `ldd` does not show what such a program needs beyond them.
+
+**Unrun**: an older glibc on x86-64 (on arm64 the loader refuses the binary, above); the members' programs at
+`-O2`; and what the layer opens at run time, listed as the loader maps it.
 
 ## Windows x86-64, measured 2026-12-23
 
