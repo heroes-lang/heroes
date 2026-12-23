@@ -5,11 +5,11 @@ of each, how they sign, how they are replaced, and what to do the day one is los
 
 **No real key had been made when this was written, 2026-12-22.** Every step below was run that day or in
 the first hours of the next, on throwaway keys of height 5 in a folder of this repository, unless it says
-*unrun*. It rests on three answers of the author's of the 22nd: no hardware module is bought, the first LMS key is a file on this
-Mac and the ML-DSA-87 key is made in its Secure Enclave (panel 274, decision 3342); **a spare key of
-each family is compiled in from the first real release**; and **each signature of the Enclave asks for
-Touch ID or the Mac's password**. Neither of the last two can be added later to a release or a key that
-lacks it.
+*unrun*. It rests on three answers of the author's of the 22nd: no hardware module is bought, the first
+LMS key is a file on this Mac and the ML-DSA-87 key is made in its Secure Enclave (panel 274, decision
+3342); **a spare key of each family is compiled in from the first real release**; and **each signature of
+the Enclave asks for Touch ID or the Mac's password**. Neither of the last two can be added later to a
+release or a key that lacks it.
 
 ## What the keys are
 
@@ -208,9 +208,10 @@ For an LMS key running out of leaves, or for any key you want to stop using.
 nothing asks for a finger. `build/signer/signer rotate ~/.heroes-index-keys build/index/_log ml-dsa-87
 enclave` makes a new key in the Enclave, asks for Touch ID or the password since the new key signs at
 once, and prints `bridge head 3 signed by 3 keys; the old ml-dsa-87 key retired at 3 records`. (*Unrun
-with the Enclave: it needs a person, and a software key stood for it.*) Upload that head, which every `heroes` reads, publish a release that carries the new
-`SHIPPED`, § 4 steps 8 and 9, and only then sign the next head. **From that head on, no `heroes` released
-before that one can add a package**, since no release carried this key as a spare. It exits 1, and says:
+with the Enclave: it needs a person, and a software key stood for it.*) Upload that head, which every
+`heroes` reads, publish a release that carries the new `SHIPPED`, § 4 steps 8 and 9, and only then sign
+the next head. **From that head on, no `heroes` released before that one can add a package**, since no
+release carried this key as a spare. It exits 1, and says:
 
 ```
 error[head_refused]: the index `https://index.heroes-lang.org`'s head of its log does not verify by the keys this `heroes` holds (the head carries no ML-DSA-87 signature by a key this client holds, and both are required): nothing was placed
