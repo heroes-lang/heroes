@@ -2,7 +2,7 @@ $ heroes add file://../git/yaml --tag v0.3.1 -C <work>/app
 exit 2
 stdout:
 stderr:
-error[no_git]: `file://../git/yaml` cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH
+error[no_git]: `file://../git/yaml` cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH. Only git can say here which repository that is: `<work>/app/.git` is neither a folder nor a file
 heroes.toml:
 # Defect 3420: the program's `.git` is a link (the case's `links`), which
 # `heroes` leaves to git as it leaves every repository not certainly the

@@ -178,11 +178,13 @@ function verb_of(words: [str]) -> str
 # Where the program at `folder` stands in its repository, as git answers it:
 # walked up from the folder as git walks, with no git started
 # (`fetch/repo_root.hero`, panel 270's R2, feature 3222), and asked of git
-# only where git settles it by what the walk does not read. A folder in no
-# repository has the empty root, the reason beside it, and no `file://`
-# source; and an environment that names a repository of its own, `GIT_DIR`
-# or `GIT_WORK_TREE` as a git hook's does, is refused, since git would answer
-# for that one.
+# only where git settles it by what the walk does not read. A folder whose
+# repository is not known has the empty root, and in it what a `file://`
+# source is refused with: the walk's certainty that there is none, git's own
+# answer, or that git could not be asked, each of the last two beside why the
+# walk asked git (`fetch/address.hero`); and an environment that names a
+# repository of its own, `GIT_DIR` or `GIT_WORK_TREE` as a git hook's does,
+# is refused, since git would answer for that one.
 function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
     for name in ["GIT_DIR", "GIT_WORK_TREE"]
         if environment.env(name).default("x").len() > 0
@@ -193,8 +195,11 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
 
     walked = repo_root.walked(folder, set: repo_root.steered())
 
+    if !walked.ask && walked.top.len() == 0
+        return ok(address.outside_every(walked.why))
+
     if !walked.ask
-        return ok(address.Root(top: walked.top, here: walked.here, why: walked.why))
+        return ok(address.placed(top: walked.top, here: walked.here))
     out = scratch + "/git-root.txt"
     asked = git_ran(
         tools,
@@ -204,21 +209,23 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
         failed_as: "absent"
     )
 
-    # A local failure is `absent`: git ran and found no repository here. A
+    # A local failure is `absent`: git ran and named no repository here. A
     # git that could not be started leaves no root either, and is said so: a
     # program reading its index needs no program since feature 3227, and
     # only a `file://` source, which the root admits, is refused for it.
     if asked.is_err()
         if code_of(asked) == "absent"
-            return ok(address.Root(top: "", here: "", why: reason(asked)))
+            return ok(address.unnamed(asked: walked.why, git_said: reason(asked)))
 
         if code_of(asked) == "no_git"
-            return ok(address.Root(top: "", here: "", why: address.NO_GIT))
+            return ok(address.no_git(walked.why))
         return fail(code: code_of(asked), msg: reason(asked))
     lines = parts(read_back.words(out).default(""))
 
     if lines.len() < 1 || lines[0].len() == 0
-        return ok(address.Root(top: "", here: "", why: "`git rev-parse` answered no root for `" + folder + "`"))
+        return ok(
+            address.unnamed(asked: walked.why, git_said: "`git rev-parse` answered no root for `" + folder + "`")
+        )
     prefix: str @= ""
 
     if lines.len() > 1
@@ -228,8 +235,8 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
         prefix @ prefix.slice(from: 0, to: prefix.len() - 1)
 
     if prefix.len() == 0
-        return ok(address.Root(top: lines[0], here: lines[0], why: ""))
-    return ok(address.Root(top: lines[0], here: lines[0] + "/" + prefix, why: ""))
+        return ok(address.placed(top: lines[0], here: lines[0]))
+    return ok(address.placed(top: lines[0], here: lines[0] + "/" + prefix))
 
 # The commit `tag` names at `source`, peeled through an annotated tag, asked
 # with `git ls-remote` before anything is fetched: `absent` where the source
@@ -330,7 +337,10 @@ test "the program's root is found where git finds it, and a folder that is not t
     assert root.why == ""
     nowhere = root_of(path_tools(), folder: SCRATCH + "/no-such-folder", scratch: SCRATCH).must()
     assert nowhere.top == ""
-    assert strings.starts_with(text: nowhere.why, prefix: "`git rev-parse` exited 128: ")
+    assert strings.holds(
+        text: nowhere.why,
+        needle: "git names none for the program's folder: `" + SCRATCH + "/no-such-folder` resolves to no folder whose name is text, and `git rev-parse` exited 128: "
+    )
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a tag's commit is asked of a local source through git, an annotated tag peeled, and a missing tag or source told absent"
@@ -376,12 +386,18 @@ test "a git that cannot be started is told by name, the exit the tool's, and a l
 
     # With no git the root is found all the same, by the walk (feature 3222).
     # Where the walk must ask git, from inside `.git` here, the root is
-    # unknown and said so: a `file://` source is refused as the tool's, and
-    # an `https://` one, which needs no program, is judged as ever.
+    # unknown and said so, with why git is asked: a `file://` source is
+    # refused as the tool's, and an `https://` one, which needs no program,
+    # is judged as ever. With git there, git says itself that the folder has
+    # no work tree, and the program is not told it is in no repository
+    # (defect 3424).
     walked = root_of(missing, folder: SCRATCH + "/app", scratch: SCRATCH).must()
     assert walked.top == root.top && walked.here == root.here && walked.why == ""
     unknown = root_of(missing, folder: SCRATCH + "/.git", scratch: SCRATCH).must()
-    assert unknown.top == "" && unknown.why == address.NO_GIT
+    inside = "/" + SCRATCH + "/.git` is itself a repository's folder, a bare one or one inside `.git`"
+    assert unknown.top == "" && unknown.code == "no_git" && strings.ends_with(text: unknown.why, suffix: inside)
+    refused = root_of(path_tools(), folder: SCRATCH + "/.git", scratch: SCRATCH).must()
+    assert refused.top == "" && refused.code == address.REFUSED && strings.holds(text: refused.why, needle: inside + ", and `git rev-parse` exited 128: ")
 
     match address.judged("file://../src", root: unknown)
         .ok _ => assert false
