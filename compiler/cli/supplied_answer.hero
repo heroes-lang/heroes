@@ -18,18 +18,24 @@
 
 use cli/link_flags
 use cli/object_sources
+use cli/strings
 use cli/supplied_alias
 use cli/supplied_lld
 use cli/supplied_members
 use cli/supplied_probe
 use cli/supplied_read
 use cli/supplied_thin
+use cli/supplied_thin_table
+use cli/supplied_thin_windows
 use cli/toolchain
 
-# Each traced name's supplier and the library files of `named` a link opened.
+# Each traced name's supplier, the library files of `named` a link opened,
+# and the names whose supplier a Windows map does not settle, each with every
+# file it may be (`supplied_thin_windows.mapped`, defect 3387).
 record Answer
     taken: {str: str}
     opened: [str]
+    unsettled: [supplied_read.Duplicate]
 
 # The answer of the program's own link, which said `said` and wrote the map
 # `listing`, of `line`, tracing `names`, for the library names `named`.
@@ -62,10 +68,16 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
     msvc = link_flags.msvc(t.target)
     archives = supplied_members.archives_of(line: supplied_alias.line_of(line, a: a), named: named)
     arch = supplied_members.arch_of(t.target)
-    thin = supplied_thin.read(archives: archives, names: named, arch: arch)
+    thin = supplied_thin.read(
+        archives: archives,
+        names: named,
+        arch: arch,
+        windows: supplied_thin_table.read(line: line, named: named, msvc: msvc)
+    )
+    at_map = supplied_thin_windows.mapped(listing, names: names, t: thin.windows)
     h: supplied_members.Held @= supplied_members.empty()
     held_said: str @= said
-    held_listing: str @= listing
+    held_listing: str @= at_map.listing
 
     if archives.len() > 0
         held_said @ supplied_members.held(
@@ -75,7 +87,7 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
             mapped: false,
             h: @h
         )
-        held_listing @ supplied_members.held(text: listing, archives: archives, arch: arch, mapped: apple, h: @h)
+        held_listing @ supplied_members.held(text: at_map.listing, archives: archives, arch: arch, mapped: apple, h: @h)
     first = supplied_read.taken(said: held_said, listing: held_listing, apple: apple, msvc: msvc, names: names)
     taken: {str: str} @= {}
 
@@ -97,7 +109,11 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
             ),
             a: a
         )
-    return Answer(taken: taken, opened: opened)
+    return Answer(
+        taken: taken,
+        opened: opened,
+        unsettled: restored_dups(at_map.unsettled, h: h, thin: thin)
+    )
 
 # The aliases the judge's links of `line` read through: none where no folder
 # of it needs one (`supplied_alias.needed`), or where one cannot be made,
@@ -111,20 +127,33 @@ function aliased(t: toolchain.Toolchain, line: [str], named: [str]) -> supplied_
 
 # The duplicates a probe's words `said` name, read with the members of
 # `archives` and the sources each was compiled from known (defect 3377,
-# `cli/object_sources.hero`), each member as `h` writes it in those words.
-function dups_of(said: str, archives: [str], arch: str, h: supplied_members.Held) -> [supplied_read.Duplicate]
-    return supplied_read.duplicates(said, known: object_sources.known(archives, arch: arch, h: h))
+# `cli/object_sources.hero`), each member as `h` writes it in those words,
+# and with the objects of a Windows link's library files.
+function dups_of(said: str, archives: [str], arch: str, thin: supplied_thin.Thin, h: supplied_members.Held) -> [supplied_read.Duplicate]
+    known: [object_sources.Known] @= object_sources.known(archives, arch: arch, h: h)
+
+    for one in supplied_thin_table.known(thin.windows)
+        known @ known.push(one)
+
+    return supplied_read.duplicates(said, known: known)
 
 # The duplicates a refused link's own words `message` name, read one way, the
 # library files of `named` found in `dirs`: no token stands in them, the link
-# having been run on the program's own folders.
+# having been run on the program's own folders. lld-link says its own name in
+# them, by which the library files are a Windows link's.
 function refused_dups(message: str, dirs: [str], named: [str]) -> [supplied_read.Duplicate]
     archives = supplied_members.archives_in(dirs: dirs, named: named)
-    thin = supplied_thin.read(archives: archives, names: named, arch: "")
+    none: [str] = []
+    windows: supplied_thin_table.Table @= supplied_thin_table.none()
+
+    if strings.holds(text: message, needle: "lld-link: ")
+        windows @ supplied_thin_table.found_in(dirs: dirs, named: named, own: none)
+    thin = supplied_thin.read(archives: archives, names: named, arch: "", windows: windows)
     dups = dups_of(
         said: supplied_thin.written(message, t: thin),
         archives: archives,
         arch: "",
+        thin: thin,
         h: supplied_members.empty()
     )
     return supplied_read.one_way(restored_dups(dups, h: supplied_members.empty(), thin: thin))
@@ -134,18 +163,14 @@ function refused_dups(message: str, dirs: [str], named: [str]) -> [supplied_read
 # before its library file), a thin library file's object under its name first
 # (`supplied_thin.written`).
 function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: bool, thin: supplied_thin.Thin, @h: supplied_members.Held) -> supplied_probe.Probe
+    said = supplied_thin.written(p.said, t: thin)
+
     if archives.len() == 0
-        return p
+        return supplied_probe.Probe(linked: p.linked, said: said, printed: p.printed, listing: p.listing)
     return supplied_probe.Probe(
         linked: p.linked,
         said: supplied_lld.held(
-            text: supplied_members.held(
-                text: supplied_thin.written(p.said, t: thin),
-                archives: archives,
-                arch: arch,
-                mapped: false,
-                h: @h
-            ),
+            text: supplied_members.held(text: said, archives: archives, arch: arch, mapped: false, h: @h),
             archives: archives,
             arch: arch,
             h: @h

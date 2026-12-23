@@ -32,16 +32,21 @@
 
 use ast
 use cli/layer_bound
+use cli/link_flags
 use cli/link_warning
 use cli/publish
+use cli/strings
 use cli/supplied_answer
 use cli/supplied_judged
 use cli/supplied_kept
+use cli/supplied_lines
 use cli/supplied_members
 use cli/supplied_names
 use cli/supplied_paired
 use cli/supplied_probe
 use cli/supplied_thin
+use cli/supplied_thin_table
+use cli/supplied_unsettled
 use cli/supplied_verdict
 use cli/toolchain
 use emit/externs as emit_externs
@@ -190,7 +195,7 @@ function real_words(t: toolchain.Toolchain, j: Judging) -> [str]
 
     if !j.asked
         return none
-    return supplied_probe.asking_words(
+    return supplied_lines.asking_words(
         target: t.target,
         names: traced(j),
         map_path: j.map_path,
@@ -220,18 +225,30 @@ function carried(t: toolchain.Toolchain, j: Judging, message: str) -> str
     if !j.asked
         return message
     publish.discard(j.map_path)
-    found = supplied_verdict.probes_found(
-        j,
-        p: supplied_probe.probed(t, line: j.line, names: traced(j), named: j.named)
+    probes = supplied_probe.probed(t, line: j.line, names: traced(j), named: j.named)
+    found: [str] @= supplied_verdict.probes_found(j, p: probes)
+    found @ strings.with_all(
+        list: found,
+        more: supplied_unsettled.lines(
+            j,
+            unsettled: supplied_unsettled.all_of([], p: probes),
+            taken: probes.taken,
+            found: found
+        )
     )
-
     archives = supplied_members.archives_of(line: j.line, named: j.named)
     arch = supplied_members.arch_of(t.target)
-    thin = supplied_thin.read(archives: archives, names: j.named, arch: arch)
+    thin = supplied_thin.read(
+        archives: archives,
+        names: j.named,
+        arch: arch,
+        windows: supplied_thin_table.read(line: j.line, named: j.named, msvc: link_flags.msvc(t.target))
+    )
     dups = supplied_answer.dups_of(
         said: supplied_thin.written(message, t: thin),
         archives: archives,
         arch: arch,
+        thin: thin,
         h: supplied_members.empty()
     )
 

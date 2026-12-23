@@ -1,0 +1,230 @@
+# The thin library files a Windows link reads (design.md §4.19, §1.12; defect
+# 3387): each object of theirs by its path, its last name and the names its
+# library file's index gives it, for `cli/supplied_thin_windows.hero`, which
+# reads lld-link's words by them. Split out of that module along its seam:
+# this reads the library files, that one the words.
+
+use cli/archive_members
+use cli/macho_minos
+use cli/object_sources
+use cli/process
+use cli/strings
+use cli/supplied_members
+use cli/supplied_names
+use cli/supplied_thin
+use cli/supplied_windows
+
+# An object of a thin library file: as the other linkers' readers know it
+# (`supplied_thin.Proxy`), its path in the table and its last name as the
+# words compare them, the place of its header there, and its library file's
+# index, a name to the places that define it, where it has one (`indexed`).
+record Object
+    proxy: supplied_thin.Proxy
+    bare: str
+    last: str
+    place: i64
+    indexed: bool
+    index: {str: [i64]}
+
+# What a Windows link reads: its library files in the order of its words, the
+# objects of the thin ones, and the program's own objects on its line.
+record Table
+    asked: bool
+    archives: [str]
+    objects: [Object]
+    own: [str]
+
+function none() -> Table
+    no_words: [str] = []
+    no_objects: [Object] = []
+    return Table(asked: false, archives: no_words, objects: no_objects, own: no_words)
+
+# That of the link of `line`, whose library names are `named`; none where
+# the target's linker is no Windows one (`msvc`).
+function read(line: [str], named: [str], msvc: bool) -> Table
+    if !msvc
+        return none()
+    own: [str] @= []
+
+    for word in line
+        if strings.ends_with(text: word, suffix: ".obj") || strings.ends_with(text: word, suffix: ".o")
+            own @ own.push(word)
+
+    return found_in(dirs: supplied_names.dirs_of(line), named: named, own: own)
+
+# That of the library files of `named` found in the folders `dirs`.
+function found_in(dirs: [str], named: [str], own: [str]) -> Table
+    archives: [str] @= []
+    objects: [Object] @= []
+
+    for archive in supplied_windows.resolved_in(dirs: dirs, named: named)
+        if supplied_names.named_in(archives, name: archive)
+            continue
+        archives @ archives.push(archive)
+
+        if archive_members.thin(archive)
+            objects @ with_objects(objects, archive: archive)
+
+    return Table(asked: true, archives: archives, objects: objects, own: own)
+
+function with_objects(objects: [Object], archive: str) -> [Object]
+    out: [Object] @= objects
+    index = archive_members.indexed(archive)
+    library = supplied_names.base_of(archive)
+
+    for m in archive_members.placed(path: archive, arch: "")
+        if m.name == ""
+            continue
+        outside = beside(archive: archive, name: m.name)
+        last = last_of(m.name)
+        out @ out.push(
+            Object(
+                proxy: supplied_thin.Proxy(
+                    archive: archive,
+                    path: plain(outside),
+                    held: library + "(" + m.name + ")",
+                    file: library + "(" + last + ")",
+                    outside: outside
+                ),
+                bare: plain(m.name),
+                last: last,
+                place: m.place,
+                indexed: !index.is_err(),
+                index: index.default({})
+            )
+        )
+
+    return out
+
+# The path of the object a thin library file names `name`: `name` itself with
+# a drive or a server before it, else from the library file's folder.
+function beside(archive: str, name: str) -> str
+    same = plain(name)
+
+    if name.len() > 2 && name[1] == ':' && same[2] == '/' || name.len() > 2 && same[0] == '/' && (name[1] == '/' || name[1] == '\\')
+        return name
+    return archive_members.beside(path: archive, name: name)
+
+# A path as two spellings of it are compared: each `\` a `/`, and a run of
+# them one.
+function plain(path: str) -> str
+    out: [str] @= []
+    start: i64 @= 0
+
+    for at in range(from: 0, to: path.len())
+        if path[at] == '\\' || path[at] == '/'
+            if at > start || at == 0
+                out @ out.push(path.slice(from: start, to: at) + "/")
+            start @ at + 1
+
+    return out.push(path.slice(from: start, to: path.len())).join("")
+
+# A path's last name, after its last `/` or `\`.
+function last_of(path: str) -> str
+    start: i64 @= 0
+
+    for at in range(from: 0, to: path.len())
+        if path[at] == '\\' || path[at] == '/'
+            start @ at + 1
+
+    return path.slice(from: start, to: path.len())
+
+# Whether `one` may define `name`: its library file's index says it does, or
+# there is none to ask.
+function gives(one: Object, name: str) -> bool
+    if !one.indexed
+        return true
+
+    for place in one.index[name].default([])
+        if place == one.place
+            return true
+
+    return false
+
+# Those of `objects` that may be the one a word says of `name`: the ones that
+# may define it, every one where that leaves nothing, an object built again
+# since its library file was made defining what no index says.
+function narrowed(objects: [Object], name: str) -> [Object]
+    out: [Object] @= []
+
+    for one in objects
+        if gives(one, name: name)
+            out @ out.push(one)
+
+    if out.len() == 0
+        return objects
+    return out
+
+# The one name of `objects` where they are one object, in one library file or
+# several (`supplied_thin.holders` names each), or are all of one library
+# file; "" where the words may mean two.
+function settled(objects: [Object]) -> str
+    if objects.len() == 0
+        return ""
+    one_object: bool @= true
+    one_library: bool @= true
+
+    for one in objects
+        one_object @ one_object && one.proxy.path == objects[0].proxy.path
+        one_library @ one_library && one.proxy.file == objects[0].proxy.file
+
+    if one_object || one_library
+        return objects[0].proxy.held
+    return ""
+
+# The files a Windows link's words may name (`object_sources.those_known`):
+# every object of its library files, by its last name as lld-link writes it
+# and, a thin one's, as `written` does.
+function known(t: Table) -> [object_sources.Known]
+    out: [object_sources.Known] @= []
+    none_named: [str] = []
+
+    for archive in t.archives
+        for name in archive_members.members_of(path: archive, arch: "")
+            if name != ""
+                out @ out.push(
+                    object_sources.Known(
+                        file: supplied_names.base_of(archive) + "(" + last_of(name) + ")",
+                        sources: none_named
+                    )
+                )
+
+    for one in t.objects
+        out @ out.push(object_sources.Known(file: one.proxy.held, sources: none_named))
+
+    return out
+
+## Tests
+
+# A folder, a library file with no index beside one with its own, a library
+# the program names twice, one no folder holds, and a path of each kind.
+test "a Windows link's thin library files are read with each object's path, last name and names (defect 3387)"
+    dir = "build/selftest-thin-table-3387"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/one").is_err() && !process.mkdir_all(dir + "/two").is_err()
+    names = [
+        "x.obj"
+        "sub/deep/x.obj"
+        "../up/x.obj"
+        "C:\\w\\up\\y.obj"
+        "C:/w/up/y.obj"
+        "s p/p(q.o"
+    ]
+    defined = [["pick"], ["b_only"], ["one", "two"], ["three"], ["four"], ["five"]]
+    _ = macho_minos.placed(path: dir + "/one/b.lib", data: archive_members.thin_bytes(names, gives: defined))
+    _ = macho_minos.placed(path: dir + "/two/b.lib", data: archive_members.thin_bytes(["late.obj"], gives: [["pick"]]))
+    _ = macho_minos.placed(path: dir + "/two/a.lib", data: supplied_members.archive_bytes(["a.o", "w\\c.obj"]))
+    line = ["clang", "build/unit-1.o", "-L", dir + "/one/", "-L" + dir + "/two", "-lb", "-la", "-lnone", "-lb"]
+    t = read(line: line, named: ["b", "a", "none", "b"], msvc: true)
+    assert t.asked && t.own == ["build/unit-1.o"]
+    assert t.archives == [dir + "/one//b.lib", dir + "/two/a.lib"]
+    assert t.objects.len() == 6 && t.objects[0].proxy.path == dir + "/one/x.obj" && t.objects[0].bare == "x.obj"
+    assert t.objects[1].last == "x.obj" && t.objects[1].proxy.held == "b.lib(sub/deep/x.obj)" && t.objects[1].proxy.file == "b.lib(x.obj)"
+    assert t.objects[2].proxy.path == dir + "/one/../up/x.obj"
+    assert t.objects[3].proxy.path == "C:/w/up/y.obj" && t.objects[4].proxy.path == "C:/w/up/y.obj" && t.objects[3].proxy.outside == "C:\\w\\up\\y.obj"
+    assert t.objects[5].last == "p(q.o" && t.objects[5].proxy.file == "b.lib(p(q.o)"
+    assert gives(t.objects[2], name: "two") && !gives(t.objects[2], name: "pick")
+    known_there = known(t)
+    assert known_there.len() == 14 && known_there[6].file == "a.lib(a.o)" && known_there[7].file == "a.lib(c.obj)" && known_there[9].file == "b.lib(sub/deep/x.obj)"
+    assert !read(line: line, named: ["b"], msvc: false).asked
+    assert !process.remove_tree(dir).is_err()

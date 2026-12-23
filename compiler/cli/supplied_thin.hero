@@ -25,12 +25,18 @@
 # ordinary library files holding a copy each; a supplier is the first of
 # them on the link's line, the one a link takes a name from, thin or not and
 # whichever folder it stands in.
+#
+# **lld-link names such an object by its path or its last name**, on Windows,
+# and `cli/supplied_thin_windows.hero` reads those words; its objects are
+# these, so what names a file back is one.
 
 use cli/archive_members
 use cli/process
 use cli/strings
 use cli/supplied_members
 use cli/supplied_names
+use cli/supplied_thin_table
+use cli/supplied_thin_windows
 
 # An object of the thin library file `archive`: the path GNU ld names it by,
 # the name lld gives it, `<library file>(<path>)`, its name as an ordinary
@@ -43,17 +49,26 @@ record Proxy
     outside: str
 
 # The library files a link opens for its words, in the order of the words,
-# and the objects of the thin ones.
+# and the objects of the thin ones, with what a Windows link's words are read
+# by.
 record Thin
     objects: [Proxy]
     archives: [str]
+    windows: supplied_thin_table.Table
 
 # Those of a line whose words name `names`, in its order, `archives` the files
 # its folders hold (`supplied_members.archives_of`, folder by folder): for
 # each name the first folder's alone, the one a link opens, so neither a later
-# folder's nor that file's real path is read beside it.
-function read(archives: [str], names: [str], arch: str) -> Thin
+# folder's nor that file's real path is read beside it. On Windows, those of
+# its link, `windows`.
+function read(archives: [str], names: [str], arch: str, windows: supplied_thin_table.Table) -> Thin
     objects: [Proxy] @= []
+
+    if windows.asked
+        for one in windows.objects
+            objects @ objects.push(one.proxy)
+
+        return Thin(objects: objects, archives: windows.archives, windows: windows)
     taken: [str] @= []
 
     for name in names
@@ -78,7 +93,7 @@ function read(archives: [str], names: [str], arch: str) -> Thin
                     )
                 )
 
-    return Thin(objects: objects, archives: taken)
+    return Thin(objects: objects, archives: taken, windows: windows)
 
 # A member's own name, its folders and an ordinary library file around it
 # left out: `x.o` of `../up/x.o` and of `sub/libin.a(x.o)`.
@@ -100,6 +115,9 @@ function last_name(m: archive_members.Member) -> str
 # or after a `: ` or a `; `, and up to a `:` or the line's end, the longest
 # that stands there.
 function written(text: str, t: Thin) -> str
+    if t.windows.asked
+        return supplied_thin_windows.written(text, t: t.windows)
+
     if t.objects.len() == 0
         return text
     named_by: {str: str} @= {}
@@ -252,7 +270,8 @@ test "an object of a thin library file is read under the library file's name, in
                 outside: "S/common.o"
             )
         ],
-        archives: archives
+        archives: archives,
+        windows: supplied_thin_table.none()
     )
     said = "/usr/bin/ld.bfd: S/sub/x.o: definition of pick\nS/../up/x.o\n/usr/bin/ld.bfd: S/libw.a(w.o): in function `pick':\nw.c:(.text+0x0): multiple definition of `pick'; S/sub/libin.a(x.o):a.c:(.text+0x0): first defined here\n/usr/bin/ld.bfd: /w/up/x.o: in function `S/sub/x.o':\nS/sub/x.out\n"
     assert written(said, t: t) == "/usr/bin/ld.bfd: S/liba.a(sub/x.o): definition of pick\nS/libup.a(../up/x.o)\n/usr/bin/ld.bfd: S/libw.a(w.o): in function `pick':\nw.c:(.text+0x0): multiple definition of `pick'; S/libn1.a(sub/libin.a(x.o)):a.c:(.text+0x0): first defined here\n/usr/bin/ld.bfd: S/libabs.a(/w/up/x.o): in function `S/sub/x.o':\nS/sub/x.out\n"
@@ -265,7 +284,7 @@ test "an object of a thin library file is read under the library file's name, in
     assert supplier("S/libsame.a(common.o)", t: t, turned: true) == "S/libsame2.a(common.o)"
     assert supplier("/lib/libc.so.6", t: t, turned: true) == "/lib/libc.so.6"
     assert kept_by(["S/liba.a", "S/libw.a"], t: t) == ["S/liba.a", "S/libw.a", "S/sub/x.o"]
-    inner = Thin(objects: t.objects, archives: ["S/sub/libin.a", "S/libn1.a"])
+    inner = Thin(objects: t.objects, archives: ["S/sub/libin.a", "S/libn1.a"], windows: supplied_thin_table.none())
     assert supplier("S/libn1.a(sub/libin.a(x.o))", t: inner, turned: false) == "S/sub/libin.a(x.o)"
     assert supplier("S/libn1.a(sub/libin.a(x.o))", t: inner, turned: true) == "S/libn1.a(x.o)"
 
@@ -293,7 +312,7 @@ test "thin library files are read in the order the link's words name them, not t
     line = ["-L", dir + "/one", "-L" + dir + "/two", "-lfirst", "-lnone", "-lsecond", "-lfirst"]
     named_there = ["first", "none", "second", "first"]
     archives = supplied_members.archives_of(line: line, named: named_there)
-    t = read(archives: archives, names: named_there, arch: "")
+    t = read(archives: archives, names: named_there, arch: "", windows: supplied_thin_table.none())
     assert t.archives == [dir + "/two/libfirst.a", dir + "/one/libsecond.a"]
     assert t.objects.len() == 2 && t.objects[0].path == "/w/both.o" && t.objects[1].path == "/w/both.o"
     assert supplier(t.objects[0].held, t: t, turned: false) == dir + "/two/libfirst.a(both.o)"

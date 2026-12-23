@@ -33,13 +33,15 @@ constant THIN: str
 
 # A member: its name; where its header opens in the file whose bytes hold
 # it; where its object's bytes open there and how many they are, a BSD long
-# name's left out; and that file, "" for the library file itself.
+# name's left out; that file, "" for the library file itself; and where its
+# header opens in the library file, by which its index names it.
 record Member
     name: str
     header: i64
     at: i64
     size: i64
     file: str
+    place: i64
 
 # The name of every member of the library file of objects at `path`, in the
 # slice of `arch`, in its place, a symbol table's or a table of names' empty;
@@ -135,7 +137,9 @@ function walked(path: str, arch: str, magic: str) -> [Member]
         # so a name's place is Apple's `[<n>]` less one.
         if strings.starts_with(text: name, prefix: "__.SYMDEF")
             name @ ""
-        out @ out.push(Member(name: name, header: origin, at: data + skip, size: size - skip, file: ""))
+        out @ out.push(
+            Member(name: name, header: origin, at: data + skip, size: size - skip, file: "", place: next)
+        )
 
         if follows
             next @ data + size + size % 2
@@ -175,13 +179,13 @@ function resolved(path: str, table: [Member], arch: str) -> [Member]
         file = beside(path: path, name: m.name)
 
         if m.header < 0
-            out @ out.push(Member(name: m.name, header: -1, at: 0, size: m.size, file: file))
+            out @ out.push(Member(name: m.name, header: -1, at: 0, size: m.size, file: file, place: m.place))
             continue
 
         if file != read
             held @ walked(path: file, arch: arch, magic: macho_minos.ARCHIVE)
             read @ file
-        found: Member @= Member(name: "", header: -1, at: 0, size: 0, file: file)
+        found: Member @= Member(name: "", header: -1, at: 0, size: 0, file: file, place: m.place)
 
         for inner in held
             if inner.header == m.header && inner.name != ""
@@ -190,12 +194,53 @@ function resolved(path: str, table: [Member], arch: str) -> [Member]
                     header: inner.header,
                     at: inner.at,
                     size: inner.size,
-                    file: file
+                    file: file,
+                    place: m.place
                 )
 
         out @ out.push(found)
 
     return out
+
+# The names the index of the library file at `path` gives, each with the
+# places of the headers of the members that define it, a weak definition's
+# among them: the first member, `/`, a count, a place for each name and the
+# names ended by a NUL, four bytes each and the most significant first
+# (`llvm-lib` and `llvm-ar` write a `.lib` so, thin or not; the Windows box,
+# 2026-12-23); an error where it opens with none, which is not no names.
+function indexed(path: str) -> {str: [i64]}?
+    r @= macho_bytes.reader(path)?
+    header = macho_bytes.bytes_at(r, at: 8, count: macho_minos.MEMBER_HEADER)
+    data: [u8] @= []
+
+    if header.len() == macho_minos.MEMBER_HEADER && macho_bytes.text_of(header.slice(from: 0, to: 16)) == "/"
+        data @ macho_bytes.bytes_at(
+            r,
+            at: 8 + macho_minos.MEMBER_HEADER,
+            count: macho_bytes.decimal(header.slice(from: 48, to: 58))
+        )
+    macho_bytes.done(@r)
+    count = macho_bytes.be32(data, at: 0)
+
+    if count < 0 || 4 + 4 * count > data.len()
+        return fail(code: "unread", msg: path + " opens with no index")
+    out: {str: [i64]} @= {}
+    start: i64 @= 4 + 4 * count
+
+    for k in range(from: 0, to: count)
+        end: i64 @= start
+
+        while end < data.len() && data[end] != 0
+            end @ end + 1
+
+        name = macho_bytes.text_of(data.slice(from: start, to: end))
+        out[name] @ out[name].default([]).push(macho_bytes.be32(data, at: 4 + 4 * k))
+        start @ end + 1
+
+        if start > data.len()
+            return fail(code: "unread", msg: "the index of " + path + " ends before its names do")
+
+    return ok(out)
 
 # The path a thin library file at `path` gives the file it names `name`: an
 # absolute one as it stands, else from the library file's folder, joined and
@@ -245,9 +290,9 @@ test "a thin library file's members are the files it names, a nested one's the o
         "short.o"
     ]
     assert members_of(path: dir + "/libt.a", arch: "") == names
-    assert got[2] == Member(name: "sub/x.o", header: -1, at: 0, size: 1024, file: dir + "/sub/x.o")
+    assert got[2] == Member(name: "sub/x.o", header: -1, at: 0, size: 1024, file: dir + "/sub/x.o", place: 192)
     assert got[3].file == dir + "/../up/x.o" && got[4].file == "/w/tf/up/x.o"
-    assert got[6] == Member(name: "sub/libin.a(x.o)", header: 1174, at: 1234, size: 1024, file: dir + "/sub/libin.a")
+    assert got[6] == Member(name: "sub/libin.a(x.o)", header: 1174, at: 1234, size: 1024, file: dir + "/sub/libin.a", place: 432)
     assert beside(path: "libt.a", name: "x.o") == "x.o"
     assert !process.remove_tree(dir).is_err()
 
@@ -264,3 +309,81 @@ function many(text: str, count: i64) -> str
         out @ out.push(text)
 
     return out.join("")
+
+# A thin library file as `llvm-lib /llvmlibthin` writes one, its members the
+# files `names`, each defining the C names `gives` holds for it.
+function thin_bytes(names: [str], gives: [[str]]) -> [u8]
+    long: str @= ""
+    count: i64 @= 0
+    said: str @= ""
+
+    for k in range(from: 0, to: names.len())
+        long @ long + names[k] + "/\n"
+        count @ count + gives[k].len()
+
+        for name in gives[k]
+            said @ said + name + "\n"
+
+    long @ long + many("\n", count: long.len() % 2)
+    size = 4 + 4 * count + said.len()
+    first = THIN.len() + 2 * macho_minos.MEMBER_HEADER + size + size % 2 + long.len()
+    index: [u8] @= four(count)
+    members: [u8] @= []
+    at: i64 @= 0
+
+    for k in range(from: 0, to: names.len())
+        for _ in gives[k]
+            index @ macho_minos.joined([index, four(first + k * macho_minos.MEMBER_HEADER)])
+
+        members @ macho_minos.joined([members, macho_minos.member_header(name: "/" + at.to_str(), size: 648)])
+        at @ at + names[k].len() + 2
+
+    for b in macho_bytes.bytes_of(said + many("\n", count: size % 2))
+        if b == 10
+            index @ index.push(0)
+        else
+            index @ index.push(b)
+
+    return macho_minos.joined(
+        [
+            macho_bytes.bytes_of(THIN)
+            macho_minos.member_header(name: "/", size: index.len())
+            index
+            macho_minos.member_header(name: "//", size: long.len())
+            macho_bytes.bytes_of(long)
+            members
+        ]
+    )
+
+function four(value: i64) -> [u8]
+    return [
+        to_u8(value >> 24 & 255).must()
+        to_u8(value >> 16 & 255).must()
+        to_u8(value >> 8 & 255).must()
+        to_u8(value & 255).must()
+    ]
+
+# The Windows box's `b.lib`, 292 bytes of `llvm-lib /llvmlibthin` 23.1.1
+# (2026-12-23), whose index says `b_only` at 0xac and `pick` at 0xe8, the
+# places of its two headers; and a library file with no index, one that is
+# none, and an index that ends too soon.
+test "a library file's index says which member defines each name, by its header's place (defect 3387)"
+    dir = "build/selftest-index-3387"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    data = thin_bytes(["b_only.obj", "p.obj"], gives: [["b_only"], ["pick"]])
+    assert data.len() == 292
+    file = macho_minos.placed(path: dir + "/b.lib", data: data)
+    got = indexed(file).must()
+    assert got["b_only"].must() == [172] && got["pick"].must() == [232]
+    members = placed(path: file, arch: "")
+    assert members[2].name == "b_only.obj" && members[2].place == 172 && members[3].name == "p.obj" && members[3].place == 232
+    twice = macho_minos.placed(
+        path: dir + "/two.lib",
+        data: thin_bytes(["x.obj", "sub/x.obj"], gives: [["pick", "a_only"], ["pick"]])
+    )
+    assert indexed(twice).must()["pick"].must().len() == 2 && indexed(twice).must()["a_only"].must().len() == 1
+    assert indexed(macho_minos.placed(path: dir + "/none.lib", data: macho_bytes.bytes_of(THIN))).is_err()
+    assert indexed(macho_minos.placed(path: dir + "/cut.lib", data: data.slice(from: 0, to: 84))).is_err()
+    assert indexed(dir + "/absent.lib").is_err()
+    assert !process.remove_tree(dir).is_err()
