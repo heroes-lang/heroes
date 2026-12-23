@@ -65,8 +65,8 @@ use cli/compiling
 use cli/files
 use cli/input
 use cli/libraries
-use cli/link as linking
 use cli/link_flags
+use cli/link_words
 use cli/path_room
 use cli/process
 use cli/process_names
@@ -165,7 +165,7 @@ function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, librar
         if !libraries.in_the_c_runtime(library: name)
             kept @ kept.push(name)
 
-    words = linking.link_line(
+    words = link_words.link_line(
         objects: none,
         level: under.level,
         sanitize: under.sanitize,

@@ -19,7 +19,7 @@
 #
 # THE NAME is this process's, as no other running now is called
 # (`process_names.own_id`), and a number no earlier call in this process has had
-# (`process.serial`), so two processes never share one and neither does one
+# (`process_names.serial`), so two processes never share one and neither does one
 # process asking twice. **The process id alone was not enough** (defect 3365,
 # 2026-12-23): two containers over one tree each run a `heroes` of one id,
 # whose serials count alike, and most of these names are clang's or a
@@ -69,7 +69,7 @@ use module/reading as file_reading
 # reason is 63* (measured), and on the CI's Windows leg, by 212a's measured
 # limit, the determinism suite's `-o` of a case named in 200 characters.
 function private_name(path: str) -> str
-    suffix = "." + process_names.own_id() + "-" + process.serial().to_str() + ".tmp"
+    suffix = "." + process_names.own_id() + "-" + process_names.serial().to_str() + ".tmp"
     cut: i64 @= path.len()
 
     while cut > 0 && path[cut - 1] != 47 && path[cut - 1] != 92

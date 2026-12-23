@@ -232,7 +232,7 @@ function frame_words() -> [str]
 # Every word a compile or a link at `level` takes from this file, in the order
 # each line takes them: the list, the frame word, the level, its debug word,
 # the sanitizers. A unit's compile (`compiling.unit_words`), the runtime's
-# (`toolchain.runtime_object`) and the link (`link.link_line`) read this one
+# (`toolchain.runtime_object`) and the link (`link_words.link_line`) read this one
 # list, so no word reaches one of them and not the others, and each key that
 # names these words (`toolchain.build_words`, a unit's words) names the debug
 # word with them; the frame word, the level's to no level, reaches every key

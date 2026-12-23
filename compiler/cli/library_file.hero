@@ -30,11 +30,19 @@
 # remedy its word allows. The folders `--library` names are the build's
 # (`compile.Options.library`), asked by `cli/whose.hero` of no refusal but a
 # link's.
+#
+# **A file named with no folder is looked for as the linker looks**, and one
+# that is a library, and only not this linker's, is told as that (defect
+# 3400, `standing`): `lld-link` names a library of another machine by its
+# file name, and MSVC's `link.exe` refuses a thin library file in the words
+# it has for a text one.
 
 use ast
+use cli/archive_members
 use cli/libraries
 use cli/library_held
 use cli/library_needs
+use cli/link_report
 use cli/pkgconfig_missing
 use cli/process
 use cli/refused_files
@@ -67,15 +75,13 @@ function told(message: str, s: source.Source, decls: [ast.Decl], library: [str],
     refused: [refused_files.Refused] @= refused_files.refusals(message)
 
     # The folders in the link line's order, `--library`'s before a package's.
-    if refused.len() == 0
-        refused @ library_held.refusals(
-            message: message,
-            names: names,
-            folders: strings.with_all(list: library, more: package_folders(linked)),
-            target: target
-        )
+    folders = strings.with_all(list: library, more: package_folders(linked))
 
-    for one in refused
+    if refused.len() == 0
+        refused @ library_held.refusals(message: message, names: names, folders: folders, target: target)
+
+    for said in refused
+        one = standing(said, folders: folders)
         found = library_of(file: one.file, names: names)
 
         if found.is_err()
@@ -91,6 +97,29 @@ function told(message: str, s: source.Source, decls: [ast.Decl], library: [str],
         out @ out.push(d.must())
 
     return out
+
+# `one` as the file itself answers: named with no folder, the first of
+# `folders`, in the link line's order, that holds a file of its name, or as
+# it was where none does; and a thin library file, the paths of its objects
+# and none of them, told as one no such linker reads, and which one does.
+function standing(one: refused_files.Refused, folders: [str]) -> refused_files.Refused
+    file: str @= one.file
+    wrong: str @= one.wrong
+
+    if !link_report.in_folder(file)
+        for folder in folders
+            at = library_held.joined(folder: folder, base: one.file)
+
+            if library_held.opens(at)
+                file @ at
+                break
+
+    if wrong == refused_files.NO_LIBRARY && archive_members.thin(file)
+        wrong @ "it is a thin library file, which holds the paths of its objects and not the objects, and this linker reads none"
+
+        if strings.ends_with(text: file, suffix: ".lib")
+            wrong @ wrong + ", where `lld-link` does"
+    return refused_files.Refused(file: file, did: one.did, wrong: wrong)
 
 # Which of `names` `file` is the library file of, the longest winning, its
 # file name whole at the end, after a path's separator or nothing.
@@ -224,7 +253,9 @@ function diagnostic(one: refused_files.Refused, found: Found, whose: str, span: 
     by_flag = named(folder: folder, among: library)
     by_package = named(folder: folder, among: package_folders(linked))
 
-    if !by_flag.is_err()
+    if !link_report.in_folder(one.file)
+        note @ "the linker found it in a folder it searches of its own: " + remedy + ", or pass `--library <dir>` a folder holding one"
+    else if !by_flag.is_err()
         note @ "`--library " + library_needs.shown(by_flag.must()) + "` names that folder: " + remedy + ", or take `" + library_needs.shown(found.base) + "` out of it"
     else if !by_package.is_err()
         note @ "a `pkg-config` answer of this build names that folder, `-L" + library_needs.shown(by_package.must()) + "`: " + remedy + ", or point `PKG_CONFIG_PATH` at a `.pc` naming one"
@@ -376,6 +407,69 @@ test "a file the program's words did not put on the line is not told, so the ref
     assert lexical("C:\\w\\lib\\") == "C:/w/lib"
     assert named(folder: "lib", among: ["other", "./lib/"]).must() == "./lib/"
     assert named(folder: "lib", among: ["lib2"]).is_err()
+
+# DEFECT 3400: the Windows linkers' words, as the box wrote them on
+# 2026-12-23, over folders holding what they name.
+test "a library file a Windows linker could not use is told at the group that links it, a thin one as the library it is (defect 3400)"
+    text = "extern \"a.h\" link \"a\"\n    function pick() -> i32\n\nfunction main()\n    print(pick())\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    none: [str] = []
+    msvc = "x86_64-pc-windows-msvc"
+    dir = "build/selftest-library-file-3400"
+    assert !process.remove_tree(dir).is_err()
+
+    for made in ["thin", "arm", "none"]
+        assert !process.mkdir_all(dir + "/" + made).is_err()
+
+    assert !write_file(path: dir + "/thin/a.lib", text: "!<thin>\n").is_err()
+    assert !write_file(path: dir + "/arm/a.lib", text: "!<arch>\n").is_err()
+    corrupt = " : fatal error LNK1107: invalid or corrupt file: cannot read at 0xD2\r\nclang: error: linker command failed with exit code 1107 (use -v to see invocation)\r\n"
+    thin = told(
+        message: "linking failed:\n" + dir + "/thin/a.lib" + corrupt,
+        s,
+        parsed.decls,
+        library: [dir + "/thin"],
+        linked: none,
+        build: "build",
+        target: msvc
+    )
+    assert thin.len() == 1 && thin[0].code == "ffi_missing_library" && source.span_text(s, thin[0].span) == "\"a\""
+    assert thin[0].message == "the linker cannot use `" + dir + "/thin/a.lib`, the file it found for the library `a` this group links: it is a thin library file, which holds the paths of its objects and not the objects, and this linker reads none, where `lld-link` does"
+    assert thin[0].notes == ["`--library " + dir + "/thin` names that folder: put a library this machine's linker can use in its place, or take `a.lib` out of it"]
+
+    # The same words of a file that is none.
+    other = told(
+        message: dir + "/arm/a.lib" + corrupt,
+        s,
+        parsed.decls,
+        library: [dir + "/arm"],
+        linked: none,
+        build: "build",
+        target: msvc
+    )
+    assert strings.ends_with(text: other[0].message, suffix: "this group links: it is no library this linker can read")
+
+    # `lld-link`'s name with no folder: the first folder holding the file is
+    # named, and none where the linker found it in a folder of its own.
+    machine = "lld-link: error: a.lib(p.obj): machine type arm64 conflicts with x64\r\n"
+    bare = told(
+        message: machine,
+        s,
+        parsed.decls,
+        library: [dir + "/none", dir + "/arm", dir + "/thin"],
+        linked: none,
+        build: "build",
+        target: msvc
+    )
+    assert bare[0].message == "the linker cannot use `" + dir + "/arm/a.lib`, the file it found for the library `a` this group links: it is built for `arm64`, and this program is linked for `x64`"
+    assert strings.starts_with(text: bare[0].notes[0], prefix: "`--library " + dir + "/arm` names that folder: ")
+    own = told(message: machine, s, parsed.decls, library: [dir + "/none"], linked: none, build: "build", target: msvc)
+    assert strings.starts_with(
+        text: own[0].notes[0],
+        prefix: "the linker found it in a folder it searches of its own: "
+    )
+    assert !process.remove_tree(dir).is_err()
 
 # DEFECT 2487's own shape, as GNU ld 2.44 refused it on 2026-11-12: an empty
 # `libz.so` in the folder `--library` names, read as an empty linker script

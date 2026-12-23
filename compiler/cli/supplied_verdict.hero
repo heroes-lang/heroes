@@ -21,6 +21,7 @@ use cli/supplied_judged
 use cli/supplied_kept
 use cli/supplied_names
 use cli/supplied_paired
+use cli/supplied_platform
 use cli/supplied_probe
 use cli/supplied_read
 use cli/supplied_unsettled
@@ -126,7 +127,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
             unasked @ unasked.push(b.name)
 
     if unasked.len() > 0
-        answered = supplied_probe.platform(t, line: j.line, names: unasked)
+        answered = supplied_platform.platform(t, line: j.line, names: unasked)
 
         if !answered.is_err()
             # ORDER: none, each answer is written into a map, whose order

@@ -11,15 +11,15 @@ use cli/compile
 use cli/digest
 use cli/hook_offered
 use cli/kept
-use cli/link
 use cli/link_flags
+use cli/link_words
 use cli/process
 use cli/process_names
 use cli/publish
 use cli/settled
 use cli/strings
 use cli/supplied_names
-use cli/supplied_probe
+use cli/supplied_platform
 use cli/supplied_read
 use cli/toolchain
 use cli/value_run
@@ -96,7 +96,7 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
     if !made.started || made.code != 0
         publish.discard(object)
         return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
-    heard = supplied_probe.platform_heard(
+    heard = supplied_platform.platform_heard(
         t,
         line: probe_line(t, options, site, objects: others.push(object)),
         names: names
@@ -128,9 +128,9 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
     return ok(suppliers_of(rows.join("\n")))
 
 # The round's own link line with `objects`, its program's libraries left out
-# by the probe (`supplied_probe.platform_heard`).
+# by the probe (`supplied_platform.platform_heard`).
 function probe_line(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str]) -> [str]
-    return link.link_line(
+    return link_words.link_line(
         objects: objects,
         level: options.level,
         sanitize: options.sanitize,

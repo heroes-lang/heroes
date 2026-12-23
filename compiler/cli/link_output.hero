@@ -10,6 +10,7 @@ use cli/digest
 use cli/link
 use cli/link_floor
 use cli/link_room
+use cli/link_start
 use cli/publish
 use cli/served
 use cli/strings
@@ -123,12 +124,15 @@ function published_as(binary: str, inner: str, module: str, relative: str) -> st
 # The link written straight into `at`, which is not a file. Answers the
 # author's own spelling, as a link published under `build/` does
 # (`link.link_objects`), and at the floor its files need, as that link is
-# (`cli/link_floor.hero`, decision 3337).
-function linked_into(line: [str], t: toolchain.Toolchain, at: str, binary: str) -> str?
+# (`cli/link_floor.hero`, decision 3337), started in
+# `place` (`cli/link_start.hero`).
+function linked_into(line: [str], t: toolchain.Toolchain, at: str, binary: str, place: link_start.Place) -> str?
+    j: supplied.Judging @= supplied.nothing()
+    j.place @ place
     err_path = publish.private_name(t.build + "/link-clang-stderr.txt")
     linked = link_floor.linked(
         t,
-        j: supplied.nothing(),
+        j: j,
         line: strings.with_all(list: line, more: ["-o", at]),
         err_path: err_path
     )

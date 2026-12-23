@@ -36,6 +36,9 @@ use cli/strings
 use lexer
 use module/reading
 
+extern "hero_os.h"
+    function hero_run_serial() -> i64
+
 # The file beside a folder that keeps the folder's name taken.
 constant CLAIM: str
     ".claim"
@@ -60,6 +63,13 @@ function own_id() -> str
         namespace: files.landing("/proc/self/ns/pid").default(""),
         boot: reading.text_of("/proc/sys/kernel/random/boot_id").default("")
     )
+
+# A number no earlier call in this process has answered: what makes the
+# same private file, asked for twice by one process, two names (defect
+# 134). It is the runtime's because the language has no mutable global
+# (spec § 4), and `_Atomic` there because two threads must not share one.
+function serial() -> i64
+    return hero_run_serial()
 
 # `own_id` of what the system said.
 #
@@ -118,7 +128,7 @@ function folder(stem: str) -> str?
                 publish.discard(claim)
                 return fail(code: "not_taken", msg: publish.message_of(made))
             publish.discard(claim)
-        name @ stem + "-" + process.pid().to_str() + "-" + process.serial().to_str()
+        name @ stem + "-" + process.pid().to_str() + "-" + serial().to_str()
 
     return fail(
         code: "not_taken",
@@ -285,10 +295,10 @@ test "a folder an earlier run left, and another process's, are passed over and l
 
 test "a folder that cannot be made is told at the second name, never tried a thousand times (defect 3365)"
     home = folder("build/selftest-process-names").must()
-    before = process.serial()
+    before = serial()
     long = folder(home + "/" + "x".repeat(300))
     assert strings.holds(text: said(long), needle: "cannot be made: the operating system's own reason is ")
-    assert process.serial() - before == 2
+    assert serial() - before == 2
     assert !write_file(path: home + "/file", text: "").is_err()
     assert folder(home + "/file/inner").is_err()
     assert !given_back(home).is_err()

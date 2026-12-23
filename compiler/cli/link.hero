@@ -7,13 +7,14 @@
 
 use cli/author_file
 use cli/files
-use cli/flags
-use cli/libraries
 use cli/link_again
 use cli/link_flags
 use cli/link_floor
+use cli/link_folders
 use cli/link_output
 use cli/link_room
+use cli/link_start
+use cli/link_words
 use cli/os_reason
 use cli/process
 use cli/process_names
@@ -53,8 +54,14 @@ use module/reading as file_reading
 # **Its words reach clang in a file in the binary's home** (defect 583,
 # `response_file.for_link`): they name every object, and Windows refuses a
 # line past 32,767 characters, which the compiler's own build passed.
+#
+# **A Windows link starts in a folder that holds no library, each library
+# folder MSVC's linker would misread given another** (defects 3398 and 3397,
+# `cli/link_start.hero`, `cli/link_folders.hero`): the binary's home is named
+# by the program's own words, and what the linker says of a path is told as
+# the program's.
 function link_objects(t: toolchain.Toolchain, objects: [str], module: str, output: str?, level: str, sanitize: bool, search_library: [str], pkgconfig_flags: [str], link_names: [str], layer: [str], judging: supplied.Judging) -> str?
-    line: [str] @= link_line(
+    line = link_words.link_line(
         objects: objects,
         level: level,
         sanitize: sanitize,
@@ -70,6 +77,28 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
     # d-lane-win-longname-2): no path of this home grows with the program's.
     named = link_output.home_name(module)
     home = link_output.binary_home(t, line: line, name: named + process.exe_suffix())
+    folders = link_folders.given(t, line: line)?
+    placed: supplied.Judging @= judging
+    placed.place @ folders.place
+    went = linked_home(
+        t,
+        folders: folders,
+        home: home,
+        named: named,
+        objects: objects,
+        output: output,
+        judging: placed
+    )
+    link_folders.done(folders)
+
+    match went
+        .ok binary => return ok(binary)
+        .err e     => return fail(code: e.code, msg: link_folders.said(folders, text: e.msg))
+
+# The link itself, of `folders`' line, its words' file in `home`, the output
+# named `named` and what it wrote published there or at the author's `output`.
+function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: str, named: str, objects: [str], output: str?, judging: supplied.Judging) -> str?
+    line: [str] @= folders.line
     binary: str @= home
 
     # Where the binary lands, which is `binary` itself but for an author's
@@ -99,16 +128,20 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
         # it could not be made and the build was refused.
         if files.is_special(at)
             return link_output.linked_into(
-                line: response_file.for_link(line: line, home: home)?,
+                line: link_folders.carried(folders, line: line, home: home)?,
                 t: t,
                 at: at,
-                binary: binary
+                binary: binary,
+                place: folders.place
             )
 
     # Who supplies each bound name and each name the runtime calls, asked of
     # this link itself, judged before anything is published (panel 239).
-    line @ strings.with_all(list: line, more: supplied.real_words(t, j: judging))
-    line @ response_file.for_link(line: line, home: home)?
+    line @ strings.with_all(
+        list: line,
+        more: link_start.after(folders.place, words: supplied.real_words(t, j: judging))
+    )
+    line @ link_folders.carried(folders, line: line, home: home)?
 
     # The private folder, made, and the output's name in it, or the refusal
     # naming a path past the system's limit, before a byte is linked.
@@ -153,68 +186,6 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
 
     _ = process.remove_tree(stage).is_err()
     return ok(binary)
-
-# The words of the link but its output. The compiler's flags ride it whole:
-# Debian clang 22.1.8 and Apple clang 21.0.0 link under the whole list without a
-# word (measured 2026-10-03), and the `warnings` suite reads every program's
-# link, so it fires the day one does not. Then the level, its debug word
-# (`flags.level_words`: clang's driver for Windows writes the `.pdb` only when
-# the link carries a `-g`), the sanitizers, the link's own flags
-# (`link_flags.link_flags`: `-rdynamic` on POSIX, the stack reserve and a full
-# link on Windows), the target's (`link_flags.target_words`: a reproducible
-# output from Apple's linker, defect 593, and every function bound at load on a
-# Linux target, defect 3311), the macOS `floor` every compile is handed (defect
-# 3383), the `--library` directories, the objects, a package's link words
-# (`libraries.link_words`) and the `link` names, these two in one group on a
-# Linux target (panel 238's R3), and the platform layer's archive `layer`, in
-# that group after them, since a library may call the layer (panel 260's R3),
-# else after the objects. No include directory: a link reads none, and until
-# defect 206 it took the `--include` directories and a package's whole answer,
-# whose `-F` clang on Linux called unused.
-function link_line(objects: [str], level: str, sanitize: bool, target: str, floor: [str], search_library: [str], pkgconfig_flags: [str], link_names: [str], layer: [str]) -> [str]
-    line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize))
-    line @ strings.with_all(list: line, more: link_flags.link_flags())
-    line @ strings.with_all(list: line, more: strings.with_all(list: link_flags.target_words(target), more: floor))
-    line @ strings.with_all(list: line, more: link_flags.sanitized_words(sanitize: sanitize, target: target))
-
-    for dir in search_library
-        line @ strings.with_all(list: line, more: ["-L", dir])
-
-    for object in objects
-        line @ line.push(object)
-
-    library: [str] @= []
-
-    for flag in libraries.link_words(pkgconfig_flags)
-        library @ library.push(flag)
-
-    for name in link_names
-        library @ library.push("-l" + name)
-
-    if library.len() > 0 && link_flags.groups_libraries(target)
-        library @ strings.with_all(list: library, more: layer)
-    else
-        line @ strings.with_all(list: line, more: layer)
-
-    # **One group around every library word**, a package's and a `link`
-    # name's together, where the target's linker reads an archive once, where
-    # it stands (`link_flags.groups_libraries`; defects 2365 and 2366): the
-    # written order is the module walk's, and an archive needing one named
-    # before it was *undefined reference* on GNU ld in that order, or in every
-    # order where a package's words stood first. One group and never two,
-    # since two groups side by side do not resolve across (GNU ld 2.44 in the
-    # `heroes-linux-arm64` container, measured by panel 238's critic and again
-    # by lane b26-link). A package cannot answer a group of its own: an
-    # answer holding `-Wl,--start-group` is refused `ffi_pkgconfig` at the
-    # package's string (measured, lane b26-link), no such word being on the
-    # list `libraries.refused` names.
-    if library.len() > 0 && link_flags.groups_libraries(target)
-        line @ line.push("-Wl,--start-group")
-        line @ strings.with_all(list: line, more: library)
-        line @ line.push("-Wl,--end-group")
-        return line
-
-    return strings.with_all(list: line, more: library)
 
 # A refused link's code (defect 443): `clang` is a compile clang refused, and a
 # link whose objects the linker refused is this, so the sentence said after it
@@ -551,7 +522,7 @@ test "a link over a package's compile words carries none of them and prints noth
         @told
     ).must()
     words = ["-F" + t.build, "-I" + t.build, "-DHERO_LINK_WORDS=1", "-UHERO_LINK_WORDS"]
-    line = link_line(
+    line = link_words.link_line(
         objects: [runtime, made],
         level: "-O0",
         sanitize: false,
@@ -637,7 +608,7 @@ test "a link whose objects pass what one Windows command line holds reads every 
     ).must()
     ran = process.run(program: binary, words: [binary], out: process.discard(), err: process.discard())
     assert ran.started && ran.code == 0
-    line = link_line(
+    line = link_words.link_line(
         objects: objects,
         level: "-O0",
         sanitize: false,
@@ -716,7 +687,7 @@ test "two links of the same objects into one path are one binary (defect 593)"
         assert bytes_of[0] == bytes_of[1]
 
     # The word is on the line where clang names an Apple target, and only there.
-    line = link_line(
+    line = link_words.link_line(
         objects: [runtime, made],
         level: "-O0",
         sanitize: false,
@@ -735,109 +706,6 @@ test "two links of the same objects into one path are one binary (defect 593)"
 
     assert said == link_flags.apple(t.target)
     assert !process.remove_tree(t.build).is_err()
-
-# Panel 260's R3 (the ffi-pragmatist's condition 4): a library of the
-# program's may call the platform layer, and GNU ld reads an archive once where
-# it stands, so the layer's archive goes inside the group, after the
-# libraries; with no library, and on Apple's linker, after the objects.
-test "the platform layer's archive stands inside a Linux link's group of libraries, and after the objects elsewhere (panel 260)"
-    none: [str] = []
-    linux = link_line(
-        objects: ["a.o"],
-        level: "-O0",
-        sanitize: false,
-        target: "aarch64-unknown-linux-gnu",
-        floor: [],
-        search_library: none,
-        pkgconfig_flags: none,
-        link_names: ["now"],
-        layer: ["layer.a"]
-    )
-    assert linux.slice(from: linux.len() - 5, to: linux.len()) == ["a.o", "-Wl,--start-group", "-lnow", "layer.a", "-Wl,--end-group"]
-    alone = link_line(
-        objects: ["a.o"],
-        level: "-O0",
-        sanitize: false,
-        target: "aarch64-unknown-linux-gnu",
-        floor: [],
-        search_library: none,
-        pkgconfig_flags: none,
-        link_names: none,
-        layer: ["layer.a"]
-    )
-    assert alone.slice(from: alone.len() - 2, to: alone.len()) == ["a.o", "layer.a"]
-    apple = link_line(
-        objects: ["a.o"],
-        level: "-O0",
-        sanitize: false,
-        target: "arm64-apple-darwin25.6.0",
-        floor: [],
-        search_library: none,
-        pkgconfig_flags: none,
-        link_names: ["now"],
-        layer: ["layer.a"]
-    )
-    assert apple.slice(from: apple.len() - 3, to: apple.len()) == ["a.o", "layer.a", "-lnow"]
-
-# Defect 2896: the sanitizer's two fibre calls wrapped on a sanitized Linux
-# link, so the runtime sees a switch the program tells the sanitizer of; on
-# no other link.
-test "a sanitized Linux link wraps the sanitizer's two fibre calls, and no other link does (defect 2896)"
-    none: [str] = []
-    wrapped: i64 @= 0
-
-    for word in link_line(objects: ["a.o"], level: "-O0", sanitize: true, target: "aarch64-unknown-linux-gnu", floor: [], search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
-        if strings.starts_with(text: word, prefix: "-Wl,--wrap=__sanitizer_")
-            wrapped @ wrapped + 1
-
-    assert wrapped == 2
-
-    for target in ["aarch64-unknown-linux-gnu", "arm64-apple-darwin25.6.0"]
-        for word in link_line(objects: ["a.o"], level: "-O0", sanitize: target != "aarch64-unknown-linux-gnu", target: target, floor: [], search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
-            assert !strings.starts_with(text: word, prefix: "-Wl,--wrap=")
-
-test "a Linux link holds its libraries in one group, and an Apple link holds none (panel 238)"
-    none: [str] = []
-    linux = link_line(
-        objects: ["a.o"],
-        level: "-O0",
-        sanitize: false,
-        target: "aarch64-unknown-linux-gnu",
-        floor: [],
-        search_library: none,
-        pkgconfig_flags: ["-lp"],
-        link_names: ["top", "base"],
-        layer: []
-    )
-    assert linux.slice(from: linux.len() - 5, to: linux.len()) == ["-Wl,--start-group", "-lp", "-ltop", "-lbase", "-Wl,--end-group"]
-    apple = link_line(
-        objects: ["a.o"],
-        level: "-O0",
-        sanitize: false,
-        target: "arm64-apple-darwin25.6.0",
-        floor: [],
-        search_library: none,
-        pkgconfig_flags: ["-lp"],
-        link_names: ["top", "base"],
-        layer: []
-    )
-    assert apple.slice(from: apple.len() - 4, to: apple.len()) == ["a.o", "-lp", "-ltop", "-lbase"]
-
-    # A link with no library holds no group.
-    bare = link_line(
-        objects: ["a.o"],
-        level: "-O0",
-        sanitize: false,
-        target: "aarch64-unknown-linux-gnu",
-        floor: [],
-        search_library: none,
-        pkgconfig_flags: none,
-        link_names: none,
-        layer: []
-    )
-
-    for word in bare
-        assert word != "-Wl,--start-group"
 
 # **A library that needs another links in every order the program's words
 # give it** (panel 238's R3; defects 2365 and 2366): `libtop.a`, whose

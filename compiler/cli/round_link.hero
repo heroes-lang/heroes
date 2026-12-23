@@ -11,6 +11,7 @@ use cli/compile
 use cli/layer_left
 use cli/layer_refused
 use cli/link
+use cli/link_words
 use cli/probing
 use cli/settled
 use cli/strings
@@ -29,7 +30,7 @@ function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.
 
     # Which library supplies each bound name and each name the runtime calls,
     # asked of the link (`cli/supplied.hero`, panel 239; defect 2363).
-    line = link.link_line(
+    line = link_words.link_line(
         objects: objects,
         level: options.level,
         sanitize: options.sanitize,
