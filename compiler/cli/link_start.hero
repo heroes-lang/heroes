@@ -62,7 +62,7 @@ function made(build: str) -> Place?
 # `../` for each folder of `start`, or this process's folder whole where
 # `start` is no plain relative path.
 function up_from(start: str) -> str?
-    out: str @= ""
+    out: [str] @= []
     from: i64 @= 0
 
     for at in range(from: 0, to: start.len() + 1)
@@ -75,9 +75,9 @@ function up_from(start: str) -> str?
             return ok(places.resolved(".")? + "/./")
 
         if part != "" && part != "."
-            out @ out + "../"
+            out @ out.push("../")
 
-    return ok(out + "./")
+    return ok(out.push("./").join(""))
 
 # `words`, a line's, its first word the program's own name, as the program
 # started in `p` reads them.

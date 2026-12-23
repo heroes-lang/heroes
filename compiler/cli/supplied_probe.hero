@@ -285,7 +285,11 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
         )
         .err e => return Probe(
             linked: false,
-            said: link_folders.said(folders, text: e.msg),
+            said: supplied_windows.refusal(
+                said: link_folders.said(folders, text: e.msg),
+                printed: listed,
+                msvc: link_flags.msvc(t.target)
+            ),
             printed: listed,
             listing: ""
         )

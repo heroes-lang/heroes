@@ -2056,6 +2056,14 @@ function library_words(at: str, library: str, objects: [str], thin: bool) -> [st
 
     return words
 
+# Whether the case of defect 3379 asks here of a source named `name` built
+# with `flag`: not of DWARF on Windows, where lld-link warns of each section
+# whose name passes eight characters, `.debug_abbrev`, and the build passes
+# the linker's warning on, before the words the case compares (23.1.1 on the
+# Windows box, 2026-12-23; those words were the plain library's).
+function asked_here(name: str, flag: str) -> bool
+    return a_name_here(name) && (shell.exe_suffix() != ".exe" || flag != "-gdwarf-4")
+
 # Whether a file may hold the name `name` on this machine: Windows' names
 # hold none of `:`, `*`, `?`, `"`, `<`, `>`, `|` and no line end or tab.
 function a_name_here(name: str) -> bool
@@ -2748,7 +2756,7 @@ test "a library of objects built with debugging information is refused in the pl
         label @ "_"
 
     for k in range(from: 0, to: names.len())
-        if !a_name_here(names[k])
+        if !asked_here(name: names[k], flag: flags[k])
             continue
         at = dir + "/built" + k.to_str()
         first: str @= "int pick(void) { return 1; }\n"
@@ -2787,7 +2795,7 @@ test "a library of objects built with debugging information is refused in the pl
             )
 
         for k in range(from: 1, to: names.len())
-            if !a_name_here(names[k])
+            if !asked_here(name: names[k], flag: flags[k])
                 continue
             debugged = built_in(
                 scratch: scratch,
@@ -2945,6 +2953,7 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
         for k in range(from: 0, to: folders.len())
             at = dir + "/" + folders[k]
             stand: str @= objects[k]
+            assert !shell.mkdir_all(at).is_err()
 
             if stand == "/abs"
                 stand @ dir + "/abs"
@@ -3004,17 +3013,22 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
 
     for folder in folders
         for one in linked
-            # `both` holds `libbs`'s object under every other name, `w`'s own
-            # function not among them.
-            if folder == "lib5" && (one[0] == "w" || one[0] == "bw")
-                continue
-
             # A name nothing defines, called in the library's object: asked in
             # one folder, the reading of the path being the same in each.
             if one[0] == "un" && folder != "lib"
                 continue
 
+            # Every library in both orders where the path is plainest and where
+            # the objects share one last name; in the other folders the two
+            # that a path read wrong would tell apart, `bs` and `ok`.
+            whole = folder == "lib" || folder == "each"
+
+            if !whole && one[0] != "bs" && one[0] != "ok"
+                continue
+
             for order in ["_written", "_flip"]
+                if !whole && order == "_flip"
+                    continue
                 ordinary = built_in(
                     scratch: scratch,
                     compiler: compiler,
