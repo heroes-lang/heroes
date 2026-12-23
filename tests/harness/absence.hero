@@ -1929,6 +1929,10 @@ test "a package whose -l this machine has no library for is told at its string (
 # script and has no `ar`, a library is a DLL clang builds, its names exported,
 # and the shared case alone is asked (defect 2376).
 
+# The word that builds a case's library for arm64's first macOS.
+constant ANY_MACOS: str
+    "-mmacosx-version-min=11.0"
+
 # A file a case writes: its name in the case's folder and its text.
 record Written
     name: str
@@ -1961,7 +1965,10 @@ function darwin(scratch: str) -> bool
 
 # `lib<library>` in `dir` of `sources`, each a `.c` compiled: a file of
 # objects by `ar`, or shared by clang alone where `shared`; on Windows
-# `<library>.dll` and the import library `<library>.lib` beside it.
+# `<library>.dll` and the import library `<library>.lib` beside it. On Darwin
+# built for arm64's first macOS (`ANY_MACOS`): one built for this Mac's is
+# newer than the macOS a build states, so each link against it would be raised
+# and say so (decision 3337, feature 1080), which its own cases judge.
 function c_library(scratch: str, dir: str, library: str, sources: [Written], shared: bool) -> ()?
     wrote(dir: dir, files: sources)?
 
@@ -1983,6 +1990,7 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
         words @ [
             "clang"
             "-dynamiclib"
+            ANY_MACOS
             "-install_name"
             "@rpath/lib" + library + ".dylib"
             "-o"
@@ -1993,7 +2001,7 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
 
     for one in sources
         object = dir + "/" + one.name + ".o"
-        made = shell.run(scratch: scratch, program: "clang", words: compile_words(flag: "-O0", source: dir + "/" + one.name, object: object))?
+        made = shell.run(scratch: scratch, program: "clang", words: compile_words(scratch: scratch, flag: "-O0", source: dir + "/" + one.name, object: object))?
 
         if made.code != 0
             return fail(code: "not_built", msg: one.name + ": " + made.err)
@@ -2009,10 +2017,14 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
     return ok()
 
 # The words that compile `source` as `object`: position independent but on
-# Windows, whose clang refuses `-fPIC`.
-function compile_words(flag: str, source: str, object: str) -> [str]
+# Windows, whose clang refuses `-fPIC`, and on Darwin for its first macOS
+# (`c_library`).
+function compile_words(scratch: str, flag: str, source: str, object: str) -> [str]
     if shell.exe_suffix() == ".exe"
         return ["clang", "-c", flag, source, "-o", object]
+
+    if darwin(scratch)
+        return ["clang", "-c", "-fPIC", ANY_MACOS, flag, source, "-o", object]
     return ["clang", "-c", "-fPIC", flag, source, "-o", object]
 
 # The library file of objects a link's `-l<library>` finds here.
@@ -2318,9 +2330,9 @@ test "an object compiled from a source named with a line end, a colon or a linke
         assert !shell.mkdir_all(at + "/a").is_err() && !shell.mkdir_all(at + "/b").is_err()
         assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "a/" + names[k] + ".c", text: "int pick(void) { return 1; }\n"), Written(name: "b/" + names[k] + ".c", text: "int pick(void) { return 2; }\nint b_only(void) { return 20; }\n")]).is_err()
         made = [
-            compile_words(flag: "-O0", source: at + "/a/" + names[k] + ".c", object: at + "/x.o")
-            compile_words(flag: "-O0", source: at + "/b/" + names[k] + ".c", object: at + "/y.o")
-            compile_words(flag: "-O0", source: at + "/a_only.c", object: at + "/a_only.o")
+            compile_words(scratch: scratch, flag: "-O0", source: at + "/a/" + names[k] + ".c", object: at + "/x.o")
+            compile_words(scratch: scratch, flag: "-O0", source: at + "/b/" + names[k] + ".c", object: at + "/y.o")
+            compile_words(scratch: scratch, flag: "-O0", source: at + "/a_only.c", object: at + "/a_only.o")
             library_words(at: at + "/", library: "a", objects: [at + "/x.o", at + "/a_only.o"], thin: false)
             library_words(at: at + "/", library: "b2", objects: [at + "/y.o"], thin: false)
         ]
@@ -2405,11 +2417,11 @@ test "a library of objects built with debugging information is refused in the pl
         assert !shell.mkdir_all(at + "/a").is_err() && !shell.mkdir_all(at + "/b").is_err()
         assert !wrote(dir: at, files: [Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "pick_w.c", text: "int pick(int *out) { *out = 99; return 2; }\n"), Written(name: "w_only.c", text: "int w_only(void) { return 30; }\n"), Written(name: "a/" + names[k], text: first), Written(name: "b/" + names[k], text: second)]).is_err()
         made = [
-            compile_words(flag: flags[k], source: at + "/a/" + names[k], object: at + "/x.o")
-            compile_words(flag: flags[k], source: at + "/b/" + names[k], object: at + "/y.o")
-            compile_words(flag: flags[k], source: at + "/a_only.c", object: at + "/a_only.o")
-            compile_words(flag: flags[k], source: at + "/pick_w.c", object: at + "/pick_w.o")
-            compile_words(flag: flags[k], source: at + "/w_only.c", object: at + "/w_only.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/a/" + names[k], object: at + "/x.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/b/" + names[k], object: at + "/y.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/a_only.c", object: at + "/a_only.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/pick_w.c", object: at + "/pick_w.o")
+            compile_words(scratch: scratch, flag: flags[k], source: at + "/w_only.c", object: at + "/w_only.o")
             library_words(at: at + "/", library: "a", objects: [at + "/x.o", at + "/a_only.o"], thin: false)
             library_words(at: at + "/", library: "w", objects: [at + "/pick_w.o", at + "/w_only.o"], thin: false)
             library_words(at: at + "/", library: "b2", objects: [at + "/y.o"], thin: false)
@@ -2581,7 +2593,7 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
     for kind in ["ord", "thin"]
         dir = top + "/" + kind
         assert !shell.mkdir_all(dir).is_err()
-        assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "a.c", text: "int pick(void) { return 1; }\n")]).is_err()
+        assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "a.c", text: "int pick(void) { return 1; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n")]).is_err()
 
         for one in linked
             assert !wrote(dir: dir, files: [Written(name: one[0] + ".c", text: one[2]), Written(name: "x" + one[0] + ".hero", text: other_module(header: one[1].slice(from: 0, to: 1) + ".h", library: one[0], bound: one[1])), Written(name: one[0] + "_written.hero", text: both_used(first: "picker", second: "x" + one[0], group: "picker", other: "x" + one[0])), Written(name: one[0] + "_flip.hero", text: both_used(first: "apick", second: "x" + one[0], group: "apick", other: "x" + one[0]))]).is_err()
@@ -2603,39 +2615,48 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
                 if stand == "both" && library != "ok"
                     source @ "bs"
                 object: str @= stand + "/" + source + ".o"
+                alone: str @= stand + "/a_only.o"
 
                 if stand == "x"
                     object @ library + "/x.o"
+                    alone @ library + "/a_only.o"
                     assert !shell.mkdir_all(at + "/" + library).is_err()
                 assert ran_in(
                     scratch: scratch,
                     folder: at,
-                    words: compile_words(flag: "-O0", source: dir + "/" + source + ".c", object: object)
+                    words: compile_words(
+                        scratch: scratch,
+                        flag: "-O0",
+                        source: dir + "/" + source + ".c",
+                        object: object
+                    )
                 )
+                members: [str] @= [object]
 
-                if kind == "ord"
+                # `a_only` in an object of its own, so library `a`'s other one
+                # is loaded for `pick` alone, and a weak `pick` met first keeps
+                # it out.
+                if library == "a"
                     assert ran_in(
                         scratch: scratch,
                         folder: at,
-                        words: library_words(at: "", library: library, objects: [object], thin: false)
+                        words: compile_words(scratch: scratch, flag: "-O0", source: dir + "/a_only.c", object: alone)
                     )
-                else if stand == "in"
-                    assert ran_in(
-                        scratch: scratch,
-                        folder: at,
-                        words: ["ar", "rcs", "in/libin" + library + ".a", object]
-                    )
-                    assert ran_in(
-                        scratch: scratch,
-                        folder: at,
-                        words: ["ar", "rcsT", "lib" + library + ".a", "in/libin" + library + ".a"]
-                    )
-                else
-                    assert ran_in(
-                        scratch: scratch,
-                        folder: at,
-                        words: library_words(at: "", library: library, objects: [object], thin: true)
-                    )
+                    members @ members.push(alone)
+
+                if kind == "thin" && stand == "in"
+                    inner: [str] @= ["ar", "rcs", "in/libin" + library + ".a"]
+
+                    for one in members
+                        inner @ inner.push(one)
+
+                    assert ran_in(scratch: scratch, folder: at, words: inner)
+                    members @ ["in/libin" + library + ".a"]
+                assert ran_in(
+                    scratch: scratch,
+                    folder: at,
+                    words: library_words(at: "", library: library, objects: members, thin: kind == "thin")
+                )
 
     for folder in folders
         for one in linked
@@ -2688,7 +2709,7 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
     assert ran_in(
         scratch: scratch,
         folder: lib,
-        words: compile_words(flag: "-O0", source: "../spare.c", object: "o/spare.o")
+        words: compile_words(scratch: scratch, flag: "-O0", source: "../spare.c", object: "o/spare.o")
     )
     assert ran_in(
         scratch: scratch,
@@ -2703,7 +2724,7 @@ test "two thin libraries' one C name is refused in the words of two ordinary one
     assert ran_in(
         scratch: scratch,
         folder: lib,
-        words: compile_words(flag: "-O0", source: "../spare.c", object: "o/spare.o")
+        words: compile_words(scratch: scratch, flag: "-O0", source: "../spare.c", object: "o/spare.o")
     )
     again = built_in(scratch: scratch, compiler: compiler, dir: top + "/thin", program: "ok_written", folder: "lib")
     assert again.code == 1 && strings.contains(s: again.err, substr: "a definition is in `lib/" + library_file("ok") + "(spare.o)`")
@@ -2720,7 +2741,7 @@ function reads_thin(scratch: str, nested: bool) -> bool
     assert ran_in(
         scratch: scratch,
         folder: dir,
-        words: compile_words(flag: "-O0", source: "one.c", object: "one.o")
+        words: compile_words(scratch: scratch, flag: "-O0", source: "one.c", object: "one.o")
     )
 
     if nested
@@ -2760,7 +2781,7 @@ test "two libraries' one C name is refused in the plain words whatever their obj
     dir = shell.whole_path(scratch + "/named3396")
     objects = ["x.obj", "x.o", "x.txt", "x", "x y.o", "x(y.obj", "f z.obj", "i z (1).o"]
     assert !shell.mkdir_all(dir).is_err()
-    assert !wrote(dir: dir, files: [Written(name: "a.c", text: "int pick(void) { return 1; }\nint a_only(void) { return 10; }\n"), Written(name: "w.c", text: "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n"), Written(name: "bw.c", text: "__attribute__((weak)) int pick(void) { return 3; }\nint b_only(void) { return 20; }\n"), Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "beside.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extraw.hero", text: other_module(header: "b.h", library: "bw", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "beside", group: "picker", other: "beside")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "beside", group: "apick", other: "beside")), Written(name: "weak_written.hero", text: both_used(first: "picker", second: "extraw", group: "picker", other: "extraw")), Written(name: "weak_flip.hero", text: both_used(first: "apick", second: "extraw", group: "apick", other: "extraw"))]).is_err()
+    assert !wrote(dir: dir, files: [Written(name: "a.c", text: "int pick(void) { return 1; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n"), Written(name: "w.c", text: "int pick(int *out) { *out = 99; return 2; }\nint w_only(void) { return 30; }\n"), Written(name: "bw.c", text: "__attribute__((weak)) int pick(void) { return 3; }\nint b_only(void) { return 20; }\n"), Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "w.h", text: "int w_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "apick.hero", text: PICKER), Written(name: "beside.hero", text: other_module(header: "w.h", library: "w", bound: "w_only")), Written(name: "extraw.hero", text: other_module(header: "b.h", library: "bw", bound: "b_only")), Written(name: "sig_written.hero", text: both_used(first: "picker", second: "beside", group: "picker", other: "beside")), Written(name: "sig_flip.hero", text: both_used(first: "apick", second: "beside", group: "apick", other: "beside")), Written(name: "weak_written.hero", text: both_used(first: "picker", second: "extraw", group: "picker", other: "extraw")), Written(name: "weak_flip.hero", text: both_used(first: "apick", second: "extraw", group: "apick", other: "extraw"))]).is_err()
 
     for k in range(from: 0, to: objects.len())
         for library in ["a", "w", "bw"]
@@ -2769,12 +2790,28 @@ test "two libraries' one C name is refused in the plain words whatever their obj
             assert ran_in(
                 scratch: scratch,
                 folder: at,
-                words: compile_words(flag: "-O0", source: "../../" + library + ".c", object: objects[k])
+                words: compile_words(
+                    scratch: scratch,
+                    flag: "-O0",
+                    source: "../../" + library + ".c",
+                    object: objects[k]
+                )
             )
+            members: [str] @= [objects[k]]
+
+            # `a_only` in an object of its own, so the one named is loaded for
+            # `pick` alone, and a weak `pick` met first keeps it out.
+            if library == "a"
+                assert ran_in(
+                    scratch: scratch,
+                    folder: at,
+                    words: compile_words(scratch: scratch, flag: "-O0", source: "../../a_only.c", object: "only.o")
+                )
+                members @ members.push("only.o")
             assert ran_in(
                 scratch: scratch,
                 folder: at,
-                words: library_words(at: "../", library: library, objects: [objects[k]], thin: false)
+                words: library_words(at: "../", library: library, objects: members, thin: false)
             )
 
     for program in ["sig_written", "sig_flip", "weak_written", "weak_flip"]

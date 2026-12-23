@@ -455,13 +455,13 @@ test "a word two thin library files' objects bear is given to neither where the 
 # The map's lines as lld-link writes them of `F/a.lib` and `F/b.lib`, both
 # thin (the Windows box, 2026-12-23): each object by its last name.
 function map_of(rows: [str]) -> str
-    out: str @= "  Address         Publics by Value              Rva+Base               Lib:Object\r\n\r\n"
+    out: [str] @= ["  Address         Publics by Value              Rva+Base               Lib:Object\r\n\r\n"]
 
     for row in rows
         f = supplied_names.split_on(field: row, separator: "|")
-        out @ out + " 0001:00000030       " + f[0] + "                       0000000140001030     " + f[1] + "\r\n"
+        out @ out.push(" 0001:00000030       " + f[0] + "                       0000000140001030     " + f[1] + "\r\n")
 
-    return out + " entry point at         0001:00000000\r\n"
+    return out.push(" entry point at         0001:00000000\r\n").join("")
 
 test "a map's thin object is read under its library, and one two of them bear has no supplier (defect 3387)"
     none: [str] = []

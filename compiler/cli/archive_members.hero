@@ -313,18 +313,19 @@ function many(text: str, count: i64) -> str
 # A thin library file as `llvm-lib /llvmlibthin` writes one, its members the
 # files `names`, each defining the C names `gives` holds for it.
 function thin_bytes(names: [str], gives: [[str]]) -> [u8]
-    long: str @= ""
-    count: i64 @= 0
-    said: str @= ""
+    paths: [str] @= []
+    given: [str] @= []
 
     for k in range(from: 0, to: names.len())
-        long @ long + names[k] + "/\n"
-        count @ count + gives[k].len()
+        paths @ paths.push(names[k] + "/\n")
 
         for name in gives[k]
-            said @ said + name + "\n"
+            given @ given.push(name + "\n")
 
-    long @ long + many("\n", count: long.len() % 2)
+    table = paths.join("")
+    long = table + many("\n", count: table.len() % 2)
+    said = given.join("")
+    count = given.len()
     size = 4 + 4 * count + said.len()
     first = THIN.len() + 2 * macho_minos.MEMBER_HEADER + size + size % 2 + long.len()
     index: [u8] @= four(count)
