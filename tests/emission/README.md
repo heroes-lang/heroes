@@ -45,8 +45,9 @@ program claims is a failure, not a leftover.
 
 **A program whose emission is each platform's own has one file per platform**
 and none for every platform (defect 2925, 2026-11-28): its C names what the
-platform's headers declare, so each platform writes other bytes, every one of
-them right. The program is named, with the measurement that found it, in
+platform's headers declare, or marks a macro its clang defines (defect 3401),
+so each platform writes other bytes, every one of them right. The program is
+named, with the measurement that found it, in
 `tests/harness/platform_skips.hero`'s `platform_emissions`, and its file is
 its flattened path, an `@`, and the platform as
 `tests/harness/platform_name.hero` names it from clang:
