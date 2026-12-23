@@ -181,13 +181,25 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | `refused: declined:` | the sheet was told no, or left alone. Nothing was signed and no leaf spent: run it again |
    | `refused: unattended:` | this run has no screen to ask on: a remote login, or a job. Nothing was signed: type the line in a terminal on the Mac itself |
    | `refused: absent:` | a private half is not in the folder, § 7 |
-   | `refused: differs: ... is not the log these keys last signed` | `build/index/_log` is an older copy. Download the one the host serves, and write the index over it again |
+   | `refused: differs: ... is not the log these keys last signed` | `build/index/_log` is an older copy. Take the one the host serves, § 7 step 4, and write the index over it again |
    | `refused: differs: ... counts 3 leaves spent, and the head in place was signed with leaf 3` | the LMS file is an older copy. The key is lost, § 7 |
    | `refused: invalid:` and `is inside the git work tree` | the folder became part of a repository. If `git log --all -- <folder>` shows it was ever committed, both keys are given away, § 7. If not, take the repository away from around it |
    | any other `refused:` | the index and its log disagree, and nothing was signed. Upload nothing, and read what it names |
 
-2. Upload `build/index` to the host, **`_log/checkpoint` last**: a head served before the records it
-   counts is refused by whoever reads it in between.
+2. `./heroes run rebel/generators/package_index/uploader/main.hero -- upload build/index <endpoint> heroes-index ./heroes https://index.heroes-lang.org`
+   sends what the host lacks, `<endpoint>` being `https://<account>.r2.cloudflarestorage.com`, in the one
+   order that serves a whole index at every instant: the versions' files, their listings, the log's
+   records, the head, and last each package's `versions`. This Mac asks once for its password, to let the
+   keychain give the host's key. It ends `the host serves build/index, a head of 3 records: 12 objects
+   put, 2143 there already`, with your numbers. **Never copy a file to the host by hand.** If it stops,
+   whatever stopped it, type the same line again: what was sent is found there and the rest goes on.
+
+   | it prints | do |
+   |---|---|
+   | `refused: behind:` | `build/index` is older than the host's: § 7 step 4's line, into another folder, and the generator's `write` again over it |
+   | `refused: differs:` and `an upload that never ended put it` | another upload was begun and never ended: publish that one first |
+   | `refused: unsigned:` | the head is not signed by the index's own keys |
+   | `error: credentials:` | the keychain holds no key for the host: `security add-generic-password -U -s heroes-index-r2 -a <access key id> -T "" -w` |
 
 **How many leaves are spent**: `echo $((0x$(xxd -l 8 -p ~/.heroes-index-keys/lms-1/private)))` prints one
 number, of 1,048,576. The folder is the one whose line in `keyring` says `lms` and `current`: once the
@@ -208,10 +220,10 @@ For an LMS key running out of leaves, or for any key you want to stop using.
 nothing asks for a finger. `build/signer/signer rotate ~/.heroes-index-keys build/index/_log ml-dsa-87
 enclave` makes a new key in the Enclave, asks for Touch ID or the password since the new key signs at
 once, and prints `bridge head 3 signed by 3 keys; the old ml-dsa-87 key retired at 3 records`. (*Unrun
-with the Enclave: it needs a person, and a software key stood for it.*) Upload that head, which every
-`heroes` reads, publish a release that carries the new `SHIPPED`, § 4 steps 8 and 9, and only then sign
-the next head. **From that head on, no `heroes` released before that one can add a package**, since no
-release carried this key as a spare. It exits 1, and says:
+with the Enclave: it needs a person, and a software key stood for it.*) Upload it, § 5 step 2: every
+`heroes` reads that head. Publish a release that carries the new `SHIPPED`, § 4 steps 8 and 9, and only
+then sign the next head. **From that head on, no `heroes` released before that one can add a package**,
+since no release carried this key as a spare. It exits 1, and says:
 
 ```
 error[head_refused]: the index `https://index.heroes-lang.org`'s head of its log does not verify by the keys this `heroes` holds (the head carries no ML-DSA-87 signature by a key this client holds, and both are required): nothing was placed; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network
@@ -235,7 +247,8 @@ If this Mac still has `~/.heroes-index-keys` and is the one the keys were made o
 Otherwise, on the Mac that will sign:
 
 1. §§ 1 and 2, first `rm -r ~/.heroes-index-keys` if a restored or migrated folder stands there: it is of
-   no use, and its LMS file is an older copy.
+   no use, and its LMS file is an older copy. A new Mac's keychain has no key for the host either: make a
+   new one at Cloudflare, take the old one away there, and put it in with the line of § 5's last table.
 2. `printf '%b' "$(git show v0.8.0:compiler/fetch/index_keys.hero | sed -n '/^constant SHIPPED/{n;s/^ *"//;s/"$//;p;}')" > build/release-keys`
    with the newest release's tag for `v0.8.0`. `cut -c1-60 build/release-keys` prints four lines or more,
    two of them `current` and two `spare`.
@@ -245,9 +258,14 @@ Otherwise, on the Mac that will sign:
 
 Then, on either:
 
-4. **Download the whole index the host serves** into `build/index`, `_log` with it. The size of the head
-   in it is what retires the lost key, so an older copy of it is not good enough, and on a new Mac the
-   signer cannot tell.
+4. `./heroes run rebel/generators/package_index/uploader/main.hero -- download build/index <endpoint> heroes-index ./heroes`
+   takes the whole index the host serves, `_log` with it, into a folder that must not be there, and ends
+   `build/index holds the index the host serves, a head of 3 records of index.heroes-lang.org/_log`.
+   Everything in it is held to the head, and the head to the release's keys. The size of that head is what
+   retires the lost key, so an older copy of it is not good enough, and on a new Mac the signer cannot
+   tell. If the Mac was lost while an upload was under way, the folder is whole all the same: publish
+   first what that upload was publishing. If this line itself stops, `rm -r build/index.part` and type it
+   again: a folder named `build/index` is whole or is not there.
 5. Bring the stick, plug it in, and
    `build/signer/signer take ~/.heroes-index-keys build/index/_log /Volumes/HEROES-LMS/lms-2`
    prints `lms 2 signs from the next head; lms 1 is retired at 3 records and signs nothing more`. The LMS
@@ -323,7 +341,7 @@ on, no `heroes` released before today can add a package, as in § 6.
    newer than its log: begin again from the host's.
 5. Only where the ML-DSA-87 key is now a file: put it back into the Enclave, § 6's `rotate` line. This is
    the release for it, since the older ones are being left behind already.
-6. Upload `_log/checkpoint`. Every `heroes` reads this head, the released ones and the next.
+6. Upload it, § 5 step 2: the head alone goes. Every `heroes` reads this head, the released ones and the next.
 7. Make the new spares, § 4, publish the release with its `SHIPPED`, and only then sign the next head. The
    `until` lines matter in it: each program keeps the last head it saw, and without the key that signed
    it `heroes` tells its user that the kept head *was changed on disk, or signed by a key this `heroes`
