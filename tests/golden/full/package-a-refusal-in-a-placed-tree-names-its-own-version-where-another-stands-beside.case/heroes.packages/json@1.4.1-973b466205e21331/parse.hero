@@ -1,0 +1,3 @@
+# The version before.
+function word() -> str
+    return "one"

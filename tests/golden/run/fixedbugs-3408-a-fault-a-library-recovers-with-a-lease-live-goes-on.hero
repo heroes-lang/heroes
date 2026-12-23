@@ -1,0 +1,15 @@
+# DEFECT 3408, beside it: a fault a library recovers while the program holds
+# a lease goes on, and nothing is said (lane dt-line-limit, 2026-12-23).
+#
+# The library's handler was there before the runtime's, so it is asked first;
+# it opens the page and returns, and no report is written, of the address or
+# of the lease. The program ends its lease as written, with a silent stderr.
+extern "fixedbugs-3408-a-fault-a-library-recovers-with-a-lease-live-goes-on.h"
+    function fixedbugs_3408_write_shut(v: i64) -> i64
+
+function main()
+    word = repeat("ab", 4)
+    held: cstr @= word.lease()
+    print("written past a shut page: ", fixedbugs_3408_write_shut(v: 7))
+    end_lease(@held)
+    print("the lease ended")

@@ -25,6 +25,7 @@ use cli/table as cli_table
 use diag
 use diag_render
 use library_source
+use module/release_told
 use modules
 use not_text
 use parse
@@ -139,13 +140,13 @@ function report(diagnostics: [diag.Diagnostic], s: source.Source, inv: argv.Invo
         return ok(apply_answer.hand_back(s, settled: settled.must(), inv: inv, own: apply_answer.in_root(kept, s: s)))
 
     if argv.has(inv, spelling: "--json")
-        io.eprint_raw(text: check_json.json(kept, s, holes: holes_json.unknown()))
+        io.eprint_raw(text: check_json.json(release_told.noted(kept, s), s, holes: holes_json.unknown()))
     else
         if argv.has(inv, spelling: "--brief")
             for d in kept
                 io.eprint(text: diag.render_line(d, s))
         else
-            io.eprint_raw(text: rich(kept, s))
+            io.eprint_raw(text: rich(release_told.noted(kept, s), s))
     return ok(.diagnostics_exit)
 
 # §4.17's form for the filtered list, blank line between entries.

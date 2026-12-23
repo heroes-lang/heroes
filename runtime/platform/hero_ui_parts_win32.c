@@ -757,7 +757,7 @@ static HRESULT hero_ui_parts_pressed(hero_ui_parts_element *element) {
 
 /* Whether `element`'s part is live and checked, `*checked`, under the
  * area's lock. */
-static HRESULT hero_ui_parts_checked(hero_ui_parts_element *element, bool *checked) {
+static HRESULT hero_ui_parts_read_checked(hero_ui_parts_element *element, bool *checked) {
     HRESULT done = S_OK;
 
     *checked = false;
@@ -790,7 +790,7 @@ static HRESULT STDMETHODCALLTYPE hero_ui_parts_toggle_state(IToggleProvider *sel
     if (out == NULL) {
         return E_POINTER;
     }
-    done = hero_ui_parts_checked(HERO_UI_PARTS_OF(hero_ui_parts_element, toggle, self), &checked);
+    done = hero_ui_parts_read_checked(HERO_UI_PARTS_OF(hero_ui_parts_element, toggle, self), &checked);
     *out = checked ? ToggleState_On : ToggleState_Off;
     return done;
 }
@@ -817,7 +817,7 @@ static HRESULT STDMETHODCALLTYPE hero_ui_parts_is_selected(ISelectionItemProvide
     if (out == NULL) {
         return E_POINTER;
     }
-    done = hero_ui_parts_checked(HERO_UI_PARTS_OF(hero_ui_parts_element, selection, self), &checked);
+    done = hero_ui_parts_read_checked(HERO_UI_PARTS_OF(hero_ui_parts_element, selection, self), &checked);
     *out = checked ? TRUE : FALSE;
     return done;
 }

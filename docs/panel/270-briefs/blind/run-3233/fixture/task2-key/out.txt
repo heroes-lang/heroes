@@ -1,0 +1,70 @@
+Wed Dec 23 02:47:10 CET 2026
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+Debian clang version 19.1.7 (3+b1)
+heroes 0.7.0
+sources 27ee06377fa5f0fc
+
+=== row: none
+no lines
+curl absent
+git absent
+ls: cannot access '/etc/ssl/certs/ca-certificates.crt': No such file or directory
+error[unreachable]: `https://cdn.jsdelivr.net/gh/heroes-lang/heroes@c8d15a51de79d600949d22d424fb070d3c4702bf/tests/golden/fetch/add-from-the-index.case/idx/json/versions` could not be asked: no TLS connection to `cdn.jsdelivr.net:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: this machine has no store of authorities, so none could be trusted: OpenSSL's file of authorities /usr/lib/ssl/cert.pem (SSL_CERT_FILE unset, OpenSSL's default) is absent or empty, and its folder /usr/lib/ssl/certs (SSL_CERT_DIR unset, OpenSSL's default) holds 0 entries of a hashed name; the peer's certificate was refused: unable to get local issuer certificate
+add exit=2
+row exit=2
+
+=== row: apt-get install -y --no-install-recommends ca-certificates
+lines exit=0
+curl absent
+git absent
+/etc/ssl/certs/ca-certificates.crt
+added json 1.4.2
+wrote heroes.toml
+add exit=0
+wrote main
+build exit=0
+1
+main exit=0
+row exit=0
+
+=== row: apt-get install -y --no-install-recommends curl
+lines exit=0
+curl present
+git absent
+ls: cannot access '/etc/ssl/certs/ca-certificates.crt': No such file or directory
+error[unreachable]: `https://cdn.jsdelivr.net/gh/heroes-lang/heroes@c8d15a51de79d600949d22d424fb070d3c4702bf/tests/golden/fetch/add-from-the-index.case/idx/json/versions` could not be asked: no TLS connection to `cdn.jsdelivr.net:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: this machine has no store of authorities, so none could be trusted: OpenSSL's file of authorities /usr/lib/ssl/cert.pem (SSL_CERT_FILE unset, OpenSSL's default) is absent or empty, and its folder /usr/lib/ssl/certs (SSL_CERT_DIR unset, OpenSSL's default) holds 0 entries of a hashed name; the peer's certificate was refused: unable to get local issuer certificate
+add exit=2
+row exit=2
+
+=== row: apt-get install -y --no-install-recommends git
+lines exit=0
+curl absent
+git present
+ls: cannot access '/etc/ssl/certs/ca-certificates.crt': No such file or directory
+error[unreachable]: `https://cdn.jsdelivr.net/gh/heroes-lang/heroes@c8d15a51de79d600949d22d424fb070d3c4702bf/tests/golden/fetch/add-from-the-index.case/idx/json/versions` could not be asked: no TLS connection to `cdn.jsdelivr.net:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: this machine has no store of authorities, so none could be trusted: OpenSSL's file of authorities /usr/lib/ssl/cert.pem (SSL_CERT_FILE unset, OpenSSL's default) is absent or empty, and its folder /usr/lib/ssl/certs (SSL_CERT_DIR unset, OpenSSL's default) holds 0 entries of a hashed name; the peer's certificate was refused: unable to get local issuer certificate
+add exit=2
+row exit=2
+
+=== row: apt-get install -y curl
+lines exit=0
+curl present
+git absent
+/etc/ssl/certs/ca-certificates.crt
+added json 1.4.2
+wrote heroes.toml
+add exit=0
+wrote main
+build exit=0
+1
+main exit=0
+row exit=0
+
+=== row: apt-get install -y --no-install-recommends openssl
+lines exit=0
+curl absent
+git absent
+ls: cannot access '/etc/ssl/certs/ca-certificates.crt': No such file or directory
+error[unreachable]: `https://cdn.jsdelivr.net/gh/heroes-lang/heroes@c8d15a51de79d600949d22d424fb070d3c4702bf/tests/golden/fetch/add-from-the-index.case/idx/json/versions` could not be asked: no TLS connection to `cdn.jsdelivr.net:443`: this machine holds no store of certificate authorities to check its certificate against: install the package `ca-certificates`, or name a file of authorities in `SSL_CERT_FILE`; the system says: this machine has no store of authorities, so none could be trusted: OpenSSL's file of authorities /usr/lib/ssl/cert.pem (SSL_CERT_FILE unset, OpenSSL's default) is absent or empty, and its folder /usr/lib/ssl/certs (SSL_CERT_DIR unset, OpenSSL's default) holds 0 entries of a hashed name; the peer's certificate was refused: unable to get local issuer certificate
+add exit=2
+row exit=2
+Wed Dec 23 02:49:37 CET 2026

@@ -1,0 +1,89 @@
+# fixedbugs, defect 3405, 2026-12-23: Linux gives any one word of a launch 32
+# pages, the zero that ends it among them, and refuses a longer one with the
+# number it refuses a long line with, E2BIG. The refusal told both limits and
+# the line's bytes in all, so a line of 200,000 bytes was told *at most
+# 2097152*; it tells the one word now, as many bytes as it holds, and both
+# where the line is past the other limit too, the sentence whole to its end.
+# The program hands itself a word that fills its 32 pages, which starts, one
+# a letter longer, and a line past the limit in all holding it. Darwin sets
+# no limit on one word, so there the second starts and the third is told by
+# the limit in all alone. POSIX's alone: Windows' line is characters, told by
+# 3267's case.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_run_why() -> i64
+    function hero_run_line_limit() -> i64
+    function hero_run_line_refused(why: i64) -> str
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+    constant HERO_OS_OK: i64
+
+extern "hero_sys.h" layer
+    constant HERO_SYS_SYSTEM_LINUX: i64
+    function hero_sys_system() -> i64
+    function hero_sys_page_size() -> i64
+
+function itself() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    return hero_exe_path_shown(status: @status, marks: @marks)
+
+function holds(text: str, part: str) -> bool
+    for at in range(from: 0, to: text.len() - part.len() + 1)
+        if text.slice(from: at, to: at + part.len()) == part
+            return true
+
+    return false
+
+# This program started with one word of `letters` letters and `beside` words
+# of a thousand after it: "" where it started and ended well, else what the
+# refusal says.
+function refused(letters: i64, beside: i64) -> str
+    program = itself()
+    hero_run_arg(word: program)
+    hero_run_arg(word: repeat("w", letters.to_u64().must()))
+    thousand = repeat("x", 1000)
+
+    for _ in range(from: 0, to: beside)
+        hero_run_arg(word: thousand)
+
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    said = hero_run_line_refused(why: hero_run_why())
+    hero_run_reset()
+
+    if status == HERO_OS_OK && code == 0
+        return ""
+
+    if said == ""
+        return f"status {status}, code {code}, no word on the line"
+    return said
+
+function main()
+    if args().len() > 0
+        return
+    linux = hero_sys_system() == HERO_SYS_SYSTEM_LINUX
+    room = 32 * hero_sys_page_size()
+    limit = hero_run_line_limit()
+    fills = refused(letters: room - 1, beside: 0)
+    print("a word that fills 32 pages starts: ", fills == "")
+    longer = refused(letters: room, beside: 0)
+    alone: bool @= longer == ""
+
+    if linux
+        alone @ holds(text: longer, part: f"at most {room} bytes, 32 pages, in any one word") && holds(text: longer, part: f"holds {room + 1} ") && !holds(text: longer, part: limit.to_str())
+    print("a letter more is told as one word, or starts where no word has a limit of its own: ", alone)
+    both = refused(letters: room, beside: limit / 1000)
+    whole: bool @= holds(text: both, part: f"at most {limit} bytes") && holds(text: both, part: "(system error 7)")
+
+    if linux
+        whole @ whole && holds(text: both, part: f"the longest of them {room + 1} where any one may hold at most {room}, 32 pages")
+    print("with a line past the limit in all, each limit met is told, to the sentence's end: ", whole)
+
+    if fills != "" || !alone || !whole
+        print(fills)
+        print(longer)
+        print(both)

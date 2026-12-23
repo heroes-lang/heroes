@@ -417,17 +417,9 @@ HeroStr hero_fs_landing(const char *path) {
      * 238). As bytes it is not UTF-8, and `hero_fs_found_path` refuses it as
      * Linux's arm refuses a target whose bytes are not. */
     wchar_t final[HERO_FS_PATH_MAX];
-    DWORD got = GetFinalPathNameByHandleW(h, final, (DWORD)HERO_FS_PATH_MAX, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
-    if (got == 0 || got >= (DWORD)HERO_FS_PATH_MAX) {
-        hero_fs_why_code = got == 0 ? (int64_t)GetLastError() : -(int64_t)ERROR_FILENAME_EXCED_RANGE;
-        CloseHandle(h);
-        return hero_str_from_bytes("", 0);
-    }
+    const wchar_t *at = hero_fs_win_place(h, final, &hero_fs_why_code);
     CloseHandle(h);
-    /* `\\?\C:\dir\name` for a path on a drive: the prefix goes, so the name
-     * reads as the author writes one. A UNC or volume path keeps it. */
-    const wchar_t *at = final;
-    if (got > 6 && wcsncmp(final, L"\\\\?\\", 4) == 0 && final[5] == L':') at = final + 4;
+    if (at == NULL) return hero_str_from_bytes("", 0);
     int64_t length = 0;
     char *bytes = hero_win_bytes(at, &length);
     HeroStr found = hero_fs_found_path(bytes);
@@ -505,9 +497,9 @@ HeroStr hero_fs_landing(const char *path) {
  * POSIX asks `realpath`, the C library's own walk, of the longest part of the
  * path that is there. Windows opens that part as `hero_fs_landing` opens a
  * link, FILE_FLAG_BACKUP_SEMANTICS following every link and junction, and asks
- * `GetFinalPathNameByHandleW`; a device, `NUL`, has no folders and answers as
- * it is written; a dangling link there is followed by its text, as
- * `hero_fs_landing`'s Windows arm follows one, forty deep at most
+ * where it stands (`hero_fs_win_place`, parts/fs.c); a device, `NUL`, has no
+ * folders and answers as it is written; a dangling link there is followed by
+ * its text, as `hero_fs_landing`'s Windows arm follows one, forty deep at most
  * (ERROR_CANT_RESOLVE_FILENAME, the runtime's refusal), and a loop is the
  * open's own refusal. Until defect d-windows-ci-4-1 a dangling link there was
  * no answer, as that arm gave none; and until its second repair, one whose
@@ -587,17 +579,9 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
                 return hero_fs_joined_shown(pending, tail, status, marks);
             }
             wchar_t final[HERO_FS_PATH_MAX];
-            DWORD got = GetFinalPathNameByHandleW(h, final, (DWORD)HERO_FS_PATH_MAX, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
-            if (got == 0 || got >= (DWORD)HERO_FS_PATH_MAX) {
-                hero_fs_why_code = got == 0 ? (int64_t)GetLastError() : -(int64_t)ERROR_FILENAME_EXCED_RANGE;
-                CloseHandle(h);
-                return hero_str_from_bytes("", 0);
-            }
+            const wchar_t *at = hero_fs_win_place(h, final, &hero_fs_why_code);
             CloseHandle(h);
-            /* `\\?\C:\dir` as `hero_fs_landing` reads it: the prefix goes
-             * for a path on a drive, a UNC or volume path keeps it. */
-            const wchar_t *at = final;
-            if (got > 6 && wcsncmp(final, L"\\\\?\\", 4) == 0 && final[5] == L':') at = final + 4;
+            if (at == NULL) return hero_str_from_bytes("", 0);
             int64_t bytes_length = 0;
             char *bytes = hero_win_bytes(at, &bytes_length);
             HeroStr shown = hero_fs_joined_shown(bytes, tail, status, marks);

@@ -1,0 +1,91 @@
+# fixedbugs, defect 3405, 2026-12-23: a line refused for its length was told
+# *at most 1048576 bytes* beside a measure of its words alone, 209,708 bytes:
+# every POSIX kernel counts 8 bytes of pointer with each word and each
+# variable, so a line of short words is refused with its bytes far under the
+# limit; and on musl the limit told was `sysconf`'s constant, 131,072, where
+# the kernel under it took 2,097,152. The program hands itself one-letter
+# words until their pointers are past the limit, reads the measure the
+# refusal tells, takes words away until the line comes to the limit to the
+# byte, which starts, and gives one word one letter more, which is refused
+# with a measure one past the limit. The limit is the system's own, so the
+# case holds whatever the stack's, from which Linux takes it. POSIX's alone:
+# Windows' line is characters, told by 3267's case.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_run_why() -> i64
+    function hero_run_line_limit() -> i64
+    function hero_run_line_refused(why: i64) -> str
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+    constant HERO_OS_OK: i64
+
+function itself() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    return hero_exe_path_shown(status: @status, marks: @marks)
+
+# The number that follows `mark` in `text`, -1 where none does.
+function after(text: str, mark: str) -> i64
+    for at in range(from: 0, to: text.len() - mark.len())
+        if text.slice(from: at, to: at + mark.len()) == mark
+            n: i64 @= 0
+            i: i64 @= at + mark.len()
+
+            while i < text.len() && text[i] >= '0' && text[i] <= '9'
+                n @ n * 10 + (text[i] - '0').to_i64().must()
+                i @ i + 1
+
+            return n
+
+    return -1
+
+# This program started with `words` words of one letter and one of `letters`:
+# "" where it started and ended well, else what the refusal says.
+function refused(words: i64, letters: i64) -> str
+    program = itself()
+    hero_run_arg(word: program)
+
+    for _ in range(from: 0, to: words)
+        hero_run_arg(word: "a")
+
+    hero_run_arg(word: repeat("b", letters.to_u64().must()))
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    said = hero_run_line_refused(why: hero_run_why())
+    hero_run_reset()
+
+    if status == HERO_OS_OK && code == 0
+        return ""
+
+    if said == ""
+        return f"status {status}, code {code}, no word on the line"
+    return said
+
+function main()
+    if args().len() > 0
+        return
+    limit = hero_run_line_limit()
+    words = limit / 10
+    first = refused(words: words, letters: 1)
+    told = after(text: first, mark: " come to ")
+    print("refused, the limit named: ", after(text: first, mark: " at most ") == limit)
+    print("the words' own bytes are under the limit: ", words * 2 < limit)
+    print("the measure told is past the limit: ", told > limit)
+
+    # A word of one letter comes to ten bytes, itself, its zero and its
+    # pointer: as many away as bring the line to the limit or under it, and
+    # the last word lengthened by what is left.
+    fewer = (told - limit + 9) / 10
+    left = limit - (told - fewer * 10)
+    at_limit = refused(words: words - fewer, letters: 1 + left)
+    print("a line that comes to the limit starts: ", at_limit == "")
+    past = refused(words: words - fewer, letters: 2 + left)
+    print("one byte more is told one past it: ", after(text: past, mark: " come to ") == limit + 1)
+
+    if at_limit != "" || after(text: past, mark: " come to ") != limit + 1
+        print(first)
+        print(at_limit)
+        print(past)

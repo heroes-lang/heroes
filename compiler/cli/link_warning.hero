@@ -17,6 +17,7 @@
 use cli/clang_asked
 use cli/clang_told
 use cli/io
+use cli/link_start
 use cli/process
 use cli/publish
 use cli/strings
@@ -33,15 +34,17 @@ constant WARNING: str
 # What a link's trace asks, `names`, and the words that name its folders and
 # libraries, `words`: the program's link line as its words wrote it, before
 # a file carried them (`response_file.for_link`), since the line a link runs
-# names that file alone (defect 3372).
+# names that file alone (defect 3372); and where the link is started, `place`
+# (defect 3398).
 record Trace
     names: [str]
     words: [str]
+    place: link_start.Place
 
-# A link asked to trace nothing.
-function untraced() -> Trace
+# A link started in `place`, asked to trace nothing.
+function untraced(place: link_start.Place) -> Trace
     none: [str] = []
-    return Trace(names: none, words: none)
+    return Trace(names: none, words: none, place: place)
 
 # A link, run as `run_clang` runs a line: under `LC_ALL=C` where `env` is,
 # so GNU ld's words keep their shape, and what it said printed without a C
@@ -49,9 +52,9 @@ function untraced() -> Trace
 #
 # On Windows the linker's stdout is read too where the link fails, since
 # MSVC's link.exe writes its refusals there (defect 644).
-function run_link(line: [str], what: str, err_path: str) -> ()?
+function run_link(line: [str], what: str, err_path: str, place: link_start.Place) -> ()?
     heard: str @= ""
-    return run_link_heard(line: line, what: what, err_path: err_path, traced: untraced(), heard: @heard)
+    return run_link_heard(line: line, what: what, err_path: err_path, traced: untraced(place), heard: @heard)
 
 # `run_link`, what the link wrote on both its streams handed back in `heard`
 # where it linked, and none of the lines its trace of `traced.names` wrote printed
@@ -82,6 +85,7 @@ function run_link_held(line: [str], what: str, err_path: str, traced: Trace, @he
             err_path: err_path,
             out_path: out_path,
             apart: false,
+            place: traced.place,
             printed: @printed
         )
         publish.discard(out_path)
@@ -298,8 +302,8 @@ test "an undefined reference keeps its own context line"
 test "a trace of a file in a folder holding a line end is dropped whole (defect 3372)"
     words = ["clang", "x.o", "-L", "F7/nl\nx", "-la", "-o", "x"]
     said = "/usr/bin/ld: F7/nl\nx/liba.a(pick_a.o): definition of pick\n/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"
-    assert without_traces(said, traced: Trace(names: ["pick"], words: words)) == "/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"
+    assert without_traces(said, traced: Trace(names: ["pick"], words: words, place: link_start.here())) == "/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"
 
     # The line the link runs names the file its words are in, and no folder.
     ran = ["clang", "--rsp-quoting=posix", "@build/link-words.rsp", "-o", "x"]
-    assert without_traces(said, traced: Trace(names: ["pick"], words: ran)) == "/usr/bin/ld: F7/nl\n/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"
+    assert without_traces(said, traced: Trace(names: ["pick"], words: ran, place: link_start.here())) == "/usr/bin/ld: F7/nl\n/usr/bin/ld: warning: F7/nl\nx/liba.a(a.o): kept\n"

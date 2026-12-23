@@ -198,7 +198,8 @@ int64_t hero_word_bits(void);
 int64_t hero_fs_exists(const char *path);
 int64_t hero_fs_is_directory(const char *path);
 
-/* The running executable's own path, read as the shown read reads a file:
+/* The running executable's own path, the links it was started through followed,
+ * read as the shown read reads a file:
  * HERO_OS_OK and the path, HERO_OS_NOT_TEXT with marks, or HERO_OS_NOT_FOUND
  * where this machine gives none (defect 277). `parts/fs.c` names each
  * platform's call. Bound in `compiler/cli/toolchain.hero`'s own group. */
@@ -462,13 +463,17 @@ int64_t hero_run_stream(void);
  * LAUNCH'S WAS REFUSED FOR ITS LENGTH (defect 3267). No count of words bounds
  * a launch, the list growing as it is pushed; the system's limit does, in its
  * own unit. `hero_run_line_limit`: on POSIX the bytes of a program's words and
- * its environment together, `sysconf(_SC_ARG_MAX)`, -1 where the system names
- * none; on Windows the characters of its one command line, the closing NUL
- * among them, 32,767. `hero_run_line_refused(why)`: where `why`, read after a
- * launch that answered HERO_OS_NOT_FOUND, is this system's refusal of that
- * launch's line for its length, the clause that says so, the limit and the
- * line's measure named; "" for any other reason. Read before this thread's
- * next launch. `parts/run.c` carries why each is so. */
+ * its environment together, each counted with the zero that ends it and a
+ * pointer of 8 bytes: `sysconf(_SC_ARG_MAX)` on Darwin, and on Linux, under
+ * every C library, a quarter of the soft limit of this process's stack, from
+ * 131,072 to 6,291,456 (defect 3405); -1 where the system tells none; on
+ * Windows the characters of its one command line, the closing NUL among them,
+ * 32,767. `hero_run_line_refused(why)`: where `why`, read after a launch that
+ * answered HERO_OS_NOT_FOUND, is this system's refusal of that launch's line
+ * for its length, the clause that says so, the limit and the line's measure
+ * named, a limit on one word where one word is why; "" for any other reason.
+ * Read before this thread's next launch. `parts/launch.c` and `parts/run.c`
+ * carry why each is so. */
 int64_t hero_run_line_limit(void);
 HeroStr hero_run_line_refused(int64_t why);
 

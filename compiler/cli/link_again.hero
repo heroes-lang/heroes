@@ -35,6 +35,7 @@ use cli/supplied
 use cli/supplied_judged
 use cli/supplied_kept
 use cli/supplied_names
+use cli/supplied_thin
 use cli/toolchain
 use emit/ffi_lookup
 
@@ -49,6 +50,11 @@ function asked(t: toolchain.Toolchain, j: supplied.Judging, objects: [str], line
 
     if flag != ""
         words @ uncut(line: line, flag: flag, j: j, err_path: err_path, message: message)
+
+    # An object of a thin library file that calls a name nothing defines is
+    # its library's to every reader after this (defect 3387).
+    if j.asked
+        words @ supplied_thin.calling(words, t: supplied_thin.of_link(line: j.line, names: j.named, target: t.target))
     names = link_folds.folded(words)
 
     if names.len() == 0
@@ -88,7 +94,7 @@ function asked(t: toolchain.Toolchain, j: supplied.Judging, objects: [str], line
 # it is asked for where it refuses (measured 2026-11-13), the first run's map
 # having been discarded already (`supplied.carried`).
 function uncut(line: [str], flag: str, j: supplied.Judging, err_path: str, message: str) -> str
-    again = link_warning.run_link(line: line.push("-Wl," + flag), what: "linking", err_path: err_path)
+    again = link_warning.run_link(line: line.push("-Wl," + flag), what: "linking", err_path: err_path, place: j.place)
     publish.discard(err_path)
 
     if j.asked

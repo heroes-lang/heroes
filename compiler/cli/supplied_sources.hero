@@ -31,12 +31,20 @@
 # definition of` past the one read, in a name no known one accounted for, or
 # a third definition under lld's words), the duplicate is read but not one
 # way (`Read.one_way`), its files kept only where a known one stands, and
-# its judge claims no shape of it.
+# its judge claims no shape of it. The lines GNU ld writes of itself before a
+# file are `cli/supplied_linker.hero`'s (defect 3379).
+#
+# **GNU ld up to 2.30 writes the same in two messages** (`ld/ldmain.c`'s
+# `multiple_definition`, binutils 2.30): `In function` with a capital and no
+# linker before the file, `multiple definition of `pick'` ending its line, and
+# the first file with `first defined here` on the next (defect 3386).
 
 use bytes
 use cli/object_sources
 use cli/strings
+use cli/supplied_linker
 use cli/supplied_names
+use cli/supplied_section
 
 # One duplicate read: whether the words held one (`found`), its name, its
 # files, the line past its words, and whether they read one way only.
@@ -61,6 +69,9 @@ constant MARKER: str
 constant FUNCTION: str
     ": in function `"
 
+constant OLD_FUNCTION: str
+    ": In function `"
+
 constant FIRST: str
     ": first defined here"
 
@@ -74,14 +85,22 @@ function nowhere() -> Place
 # Whether `line` is GNU ld's `in function` line, which opens a message on
 # the lines after it.
 function opens_function(line: str) -> bool
-    return strings.holds(text: line, needle: FUNCTION)
+    return strings.holds(text: line, needle: function_word(line))
+
+# GNU ld's words between the file and the function on `line`, 2.30's or, for
+# any other line, those since.
+function function_word(line: str) -> str
+    if strings.holds(text: line, needle: OLD_FUNCTION)
+        return OLD_FUNCTION
+    return FUNCTION
 
 # GNU ld's message whose `in function` line is `lines[at]`: its duplicate,
 # or nothing where the message is another, its every line passed over.
 function gnu_after(lines: [str], at: i64, known: [object_sources.Known]) -> Read
     line = lines[at]
-    k = known_at(text: line, known: known, after: FUNCTION)
-    file: str @= supplied_names.last_field(supplied_names.until_text(text: line, stop: FUNCTION))
+    word = function_word(line)
+    k = known_at(text: line, known: known, after: word)
+    file: str @= supplied_names.last_field(supplied_names.until_text(text: line, stop: word))
     place: Place @= nowhere()
 
     if k >= 0
@@ -93,7 +112,9 @@ function gnu_after(lines: [str], at: i64, known: [object_sources.Known]) -> Read
 
     if place.line < 0
         return nothing(at + 1)
-    return message(lines: lines, place: place, second: file, known: known)
+    open = bytes.locate(text: line, needle: file + word, from: 0).default(-1)
+    linker = supplied_linker.named(lines: lines, at: at, open: open)
+    return message(lines: lines, place: place, second: file, linker: linker, known: known)
 
 # GNU ld's duplicate on `lines[at]` with no `in function` line before it,
 # its own file opening the line, a datum's (`b.o:(.data+0x0)`).
@@ -102,15 +123,26 @@ function gnu_alone(lines: [str], at: i64, known: [object_sources.Known]) -> Read
     k = known_at(text: line, known: known, after: ":")
     second: str @= supplied_names.until_text(text: line, stop: ":(")
     from: i64 @= 0
+    open: i64 @= 0
 
     if k >= 0
         second @ known[k].file
-        from @ bytes.locate(text: line, needle: second + ":", from: 0).default(0) + second.len()
-    opened = section_in(text: line, from: from)
+        open @ bytes.locate(text: line, needle: second + ":", from: 0).default(0)
+        from @ open + second.len()
+    else
+        open @ second.len() - supplied_names.last_field(second).len()
+    opened = supplied_section.section_in(text: line, from: from)
 
     if opened < 0
         return nothing(at + 1)
-    return message(lines: lines, place: Place(line: at, at: opened, exact: true), second: second, known: known)
+    linker = supplied_linker.named(lines: lines, at: at, open: open)
+    return message(
+        lines: lines,
+        place: Place(line: at, at: opened, exact: true),
+        second: second,
+        linker: linker,
+        known: known
+    )
 
 # Where the section after one of `sources` opens, the name read whole from
 # `lines[at]` on, a piece on each line; nowhere where none stands there, or
@@ -123,7 +155,7 @@ function stepped(lines: [str], at: i64, sources: [str]) -> Place
         end = at + pieces.len() - 1
         last = pieces[pieces.len() - 1]
 
-        if end >= lines.len() || !strings.starts_with(text: lines[end], prefix: last) || section_in(text: lines[end], from: last.len()) != last.len()
+        if end >= lines.len() || !strings.starts_with(text: lines[end], prefix: last) || supplied_section.section_in(text: lines[end], from: last.len()) != last.len()
             continue
         same: bool @= true
 
@@ -151,54 +183,27 @@ function pieces_of(text: str) -> [str]
     return out.push(text.slice(from: start, to: text.len()))
 
 # The first section from `lines[at]` on, every line before it a piece of
-# the source's name.
+# the source's name; opening `lines[at]` with no `:` before it, at -1, for an
+# object that names no source, an assembled one's.
 function first_section(lines: [str], at: i64) -> Place
+    if at < lines.len() && strings.starts_with(text: lines[at], prefix: "(") && supplied_section.section_end(text: lines[at], at: -1) > 0
+        return Place(line: at, at: -1, exact: false)
+
     for i in range(from: at, to: lines.len())
-        found = section_in(text: lines[i], from: 0)
+        found = supplied_section.section_in(text: lines[i], from: 0)
 
         if found >= 0
             return Place(line: i, at: found, exact: false)
 
     return nowhere()
 
-# The byte of the first `:` at or past `from` in `text` that opens a
-# section, `:(<section>+0x<hex>): ` or `:<digits>: `; -1 for none.
-function section_in(text: str, from: i64) -> i64
-    for at in range(from: from, to: text.len())
-        if text[at] == ':' && section_end(text: text, at: at) > 0
-            return at
-
-    return -1
-
-# Past the `: ` that closes the section opening at the `:` at `at`; -1 where
-# none opens there.
-function section_end(text: str, at: i64) -> i64
-    k: i64 @= at + 1
-
-    if k < text.len() && text[k] == '('
-        close = bytes.locate(text: text, needle: ")", from: k).default(-1)
-        plus = bytes.locate(text: text, needle: "+0x", from: k).default(-1)
-
-        if close < 0 || plus < 0 || plus > close
-            return -1
-        k @ close + 1
-    else
-        while k < text.len() && text[k] >= '0' && text[k] <= '9'
-            k @ k + 1
-
-        if k == at + 1
-            return -1
-
-    if k + 1 < text.len() && text[k] == ':' && text[k + 1] == ' '
-        return k + 2
-    return -1
-
 # The duplicate whose section opens at `place`, `second` the file before it:
-# its name after the section, the file after its `; `, and the line past that
-# file's source, stepped over whole where a known one stands there.
-function message(lines: [str], place: Place, second: str, known: [object_sources.Known]) -> Read
+# its name after the section, the file after its `; ` and after the lines
+# `linker` wrote of itself there, and the line past that file's source,
+# stepped over whole where a known one stands there.
+function message(lines: [str], place: Place, second: str, linker: str, known: [object_sources.Known]) -> Read
     line = lines[place.line]
-    opened = section_end(text: line, at: place.at)
+    opened = supplied_section.section_end(text: line, at: place.at)
     said = "multiple definition of `"
 
     if !strings.starts_with(text: line.slice(from: opened, to: line.len()), prefix: said)
@@ -207,10 +212,23 @@ function message(lines: [str], place: Place, second: str, known: [object_sources
     name = supplied_names.until(text: rest, stop: "'")
     files: [str] @= []
     next: i64 @= place.line + 1
-    one_way: bool @= true
+    one_way: bool @= false
 
-    if strings.starts_with(text: rest, prefix: name + "'; ")
-        first = rest.slice(from: name.len() + 3, to: rest.len())
+    apart = rest == name + "'" && first_apart(lines: lines, at: place.line + 1)
+
+    if apart || strings.starts_with(text: rest, prefix: name + "'; ")
+        words: Place @= Place(line: place.line, at: line.len() - rest.len() + name.len() + 3, exact: true)
+
+        if apart
+            words @ Place(line: place.line + 1, at: 0, exact: true)
+        opens = supplied_linker.first_opens(
+            lines: lines,
+            at: words.line,
+            from: words.at,
+            linker: linker,
+            known: known
+        )
+        first = lines[opens.line].slice(from: opens.at, to: lines[opens.line].len())
         k = opening(text: first, known: known)
         file: str @= supplied_names.until(text: first, stop: ":")
         ended: Place @= nowhere()
@@ -218,22 +236,40 @@ function message(lines: [str], place: Place, second: str, known: [object_sources
         if k >= 0
             file @ known[k].file
         files @ files.push(file)
-        tail = first.slice(from: file.len() + 1, to: first.len())
+        tail: str @= ""
+
+        if file.len() < first.len()
+            tail @ first.slice(from: file.len() + 1, to: first.len())
 
         if k >= 0
-            ended @ source_end(lines: lines, at: place.line, tail: tail, sources: known[k].sources)
+            ended @ source_end(lines: lines, at: opens.line, tail: tail, sources: known[k].sources)
 
         if ended.line < 0
-            ended @ first_end(lines: lines, at: place.line, tail: tail)
+            ended @ first_end(lines: lines, at: opens.line, tail: tail)
 
         # A second section opening the same words past the one read, in a
-        # name no known source accounted for: two readings of one message.
-        one_way @ place.exact || ended.exact || next_duplicate(lines: lines, from: place.line, at: opened, to: ended.line).line < 0
+        # name no known source accounted for: two readings of one message. And
+        # a first file no reading is sure of, or none written at all, as where
+        # the first definition is an absolute symbol's: none.
+        one_way @ opens.exact && supplied_names.is_regular(second) && (place.exact || ended.exact || next_duplicate(lines: lines, from: place.line, at: opened, to: ended.line).line < 0)
         next @ ended.line + 1
 
     if second != ""
         files @ files.push(second)
     return Read(found: true, name: name, files: files, next: next, one_way: one_way)
+
+# Whether the words from `lines[at]` on are the first file's, on a line of
+# their own as GNU ld up to 2.30 writes them: `first defined here` ends one
+# of them before another message opens.
+function first_apart(lines: [str], at: i64) -> bool
+    for i in range(from: at, to: lines.len())
+        if opens_function(lines[i]) || strings.holds(text: lines[i], needle: MARKER)
+            return false
+
+        if strings.ends_with(text: lines[i], suffix: FIRST)
+            return true
+
+    return false
 
 # Where the first file's source ends, one of `sources` read whole from `tail`,
 # the rest of `lines[at]`, on: its section then `first defined here`.
@@ -264,7 +300,7 @@ function source_end(lines: [str], at: i64, tail: str, sources: [str]) -> Place
 
 # Whether `text` from `from` is a section and then `first defined here`.
 function ends_first(text: str, from: i64) -> bool
-    past = section_end(text: text, at: from)
+    past = supplied_section.section_end(text: text, at: from)
     return past > 0 && text.slice(from: past - 2, to: text.len()) == FIRST
 
 # The first line from `lines[at]` on, `tail` standing for its rest, that
@@ -295,7 +331,7 @@ function next_duplicate(lines: [str], from: i64, at: i64, to: i64) -> Place
 
         for k in range(from: start, to: lines[i].len())
             if lines[i][k] == ':'
-                past = section_end(text: lines[i], at: k)
+                past = supplied_section.section_end(text: lines[i], at: k)
 
                 if past > 0 && bytes.bytes_at(text: lines[i], at: past, needle: said)
                     return Place(line: i, at: k, exact: false)
@@ -311,22 +347,6 @@ function opening(text: str, known: [object_sources.Known]) -> i64
             found @ k
 
     return found
-
-# Those of `files` a library file of the program's holds: a known file, or
-# the library file a known one is a member of, as lld names it.
-function known_files(files: [str], known: [object_sources.Known]) -> [str]
-    out: [str] @= []
-
-    for file in files
-        held: bool @= false
-
-        for one in known
-            held @ held || one.file == file || strings.starts_with(text: one.file, prefix: file + "(")
-
-        if held
-            out @ out.push(file)
-
-    return out
 
 # The longest of `known` standing whole in `text`, at its start or after a
 # `: `, with `after` following it; -1 for none.

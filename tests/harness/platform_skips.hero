@@ -71,8 +71,14 @@ constant NO_STACK_CHK_ON_WINDOWS: str
 constant SENT_IS_POSIXS: str
     "a SIGSEGV or SIGBUS a process sends is POSIX's: the MSVC target has no `kill` and no SIGBUS, and the runtime's Windows guard is a vectored handler for the system's exceptions, which a `raise` of the C library's does not reach (Microsoft's documentation of `raise`; unrun on the box), so the case is judged on the POSIX platforms (defect 3187)"
 
+constant POINTERS_ARE_POSIXS: str
+    "a start refused for its length is E2BIG, `execve`'s, whose kernel counts a pointer with each word, holds one word to a limit of its own on Linux and adds a script's interpreter: Windows starts a program with one line of characters (`CreateProcessW`), counts no pointer in it, has no `#!` line, and is told by a sentence of its own, which `fixedbugs-3267-a-line-longer-than-the-system-takes-is-told` reads there, so the case is judged on the POSIX platforms (defect 3405)"
+
 constant SIGBUS_ON_WINDOWS: str
     "SIGBUS is POSIX's and not C11's, whose `signal.h` names SIGABRT, SIGFPE, SIGILL, SIGINT, SIGSEGV and SIGTERM alone (C11 7.14, read), and the Windows target's `signal.h` declares no SIGBUS, so the case's header is refused there at `raise(SIGBUS)`, *use of undeclared identifier 'SIGBUS'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, 2026-12-09), and built nowhere there; a SIGBUS a process sends is judged on the POSIX platforms (defect 3187; defect 3213)"
+
+constant POSIX_FAULTS_ON_WINDOWS: str
+    "a page shut and opened again by `mprotect`, a `sigaction` handler before the runtime's, and a child made by `fork` whose signal another process sends are POSIX's: the case's header is refused for both Windows targets at `sys/mman.h`, not found (`zig cc` 0.15.2 on this Mac, 2026-12-23, the header alone; MSVC's headers, the CI's Windows target, unrun), so it is built nowhere there; what the Windows guard says of a lease under a refused access is judged by `fixedbugs-3408-a-wild-write-over-a-live-lease-is-told-with-the-lease` (defect 3408)"
 
 constant HANDLER_BEFORE_IS_POSIXS: str
     "a C library's handler installed before the runtime's with `sigaction`, which gives the signal back to the default or to ignore, is POSIX's: the MSVC target has no `sigaction`, no `siginfo_t` and no SIGBUS, so the case's header is refused there at its handler's `siginfo_t`, *unknown type name 'siginfo_t'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, and the box, 2026-12-09), and built nowhere there; and the runtime's Windows guard is a vectored handler registered last, which a library's own handler does not replace (`runtime/parts/stack.c`'s Windows arm), so the case is judged on the POSIX platforms (defect 3189; defect 3213)"
@@ -123,7 +129,7 @@ constant INSTANCE_NAMED_ON_WINDOWS: str
     "Windows' stack guard says `stack exhausted` and names no function, the first sentence alone, and its room's bound says it without a name too, so a case pinning a generic function's instance by name, the frame or the room it ran out of, is judged where a name is said, Darwin and Linux, and defect 2253's cases judge Windows (defect 2371)"
 
 constant LIBRARY_FILE_ON_WINDOWS: str
-    "the Windows target links `-lh2476` as `h2476.lib` (`ffi_build.names_library`, measured on the box by panel 188 and beside defect 2398), a file of another name than the `libh2476.a` the case's folder holds for this Mac's ld64 and Linux's GNU ld, which read it under one name and refuse it in words read alike; so the file the expectation names cannot be the one the Windows link opens, and `link.exe`'s words for a file it cannot read are unrun (defect 2476)"
+    "the Windows target links `-lh2476` as `h2476.lib` (`ffi_build.names_library`, measured on the box by panel 188 and beside defect 2398), a file of another name than the `libh2476.a` the case's folder holds for this Mac's ld64 and Linux's GNU ld, which read it under one name and refuse it in words read alike; so the file the expectation names cannot be the one the Windows link opens, and both Windows linkers' words for a file they cannot use are judged by the net's own test of defect 3400 (defect 2476)"
 
 constant SECOND_EVENT_ON_WINDOWS: str
     "a second console event while the program stops is answered by Windows' own handler after the layer's, which ends the process with `STATUS_CONTROL_C_EXIT` (HandlerRoutine's page, read; the status unrun on the box), where POSIX's second SIGTERM ends it by the signal, 128 + 15 = 143, the status this case pins; no signal of POSIX's reaches a Windows program, so the shape is the stop's and the status the platform's, and the stop's other cases judge Windows' first event (panel 246's R4; lane b34-layer)"
@@ -383,6 +389,16 @@ function windows() -> [Skip]
         Skip(
             name: "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller",
             why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(name: "fixedbugs-3405-many-short-words-are-told-a-measure-past-the-limit", why: POINTERS_ARE_POSIXS)
+        Skip(name: "fixedbugs-3405-one-word-past-32-pages-is-told-as-one-word", why: POINTERS_ARE_POSIXS)
+        Skip(
+            name: "fixedbugs-3405-a-script-refused-within-the-limit-is-told-of-its-interpreter",
+            why: POINTERS_ARE_POSIXS
+        )
+        Skip(
+            name: "fixedbugs-3405-a-start-through-the-process-layer-is-told-the-same-measure",
+            why: POINTERS_ARE_POSIXS
         )
     ]
 
@@ -1697,6 +1713,14 @@ function unbuildable_on_windows() -> [Skip]
             why: SIGBUS_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3408-a-fault-a-library-recovers-with-a-lease-live-goes-on.hero",
+            why: POSIX_FAULTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3408-a-signal-sent-over-a-live-lease-says-nothing-of-it.hero",
+            why: POSIX_FAULTS_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-3189-a-fault-a-library-declines-to-the-default-is-told.hero",
             why: HANDLER_BEFORE_IS_POSIXS
         )
@@ -2113,7 +2137,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 49
+    assert windows().len() == 53
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2215,6 +2239,11 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # library, whose caller is pinned by the name Windows' guard does
     # not say.
     assert shell.exists("tests/golden/run/" + windows()[48].name + ".hero")
+
+    # Defect 3405's four refusals of a line's length, whose measure and whose
+    # one-word limit are POSIX's.
+    for one in windows().slice(from: 49, to: 53)
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.
@@ -2508,7 +2537,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # by `zig cc` 0.15.2 for both Windows targets, the header alone, on
     # 2026-12-14 (`SYSV_SWITCH_ON_WINDOWS`); the lane left this count at 345,
     # which round 274's gate read.
-    assert unbuildable_on_windows().len() == 346
+    # Then the 2 of lane dt-line-limit (defect 3408), a fault a library
+    # recovers and a signal sent to a child over a live lease: their headers
+    # refused at `sys/mman.h` not found by `zig cc` 0.15.2 for both Windows
+    # targets, the header alone, on 2026-12-23 (`POSIX_FAULTS_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 348
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

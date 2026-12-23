@@ -1,0 +1,168 @@
+# The uploader's cases (feature 3223), against a server of their own on this
+# machine (`s3_double.hero`) and the index of `fixture_index.hero`, no network
+# asked and no bucket:
+#
+#     heroes test rebel/generators/package_index/uploader/cases.hero --only "the uploader, "
+#
+# The order is read from the server's log, never from the uploader; and at
+# every point an upload can stop, a client's `heroes add` reads what the
+# server holds then, once as a program that never asked and once as one that
+# kept the head before.
+
+use <rebel>/fs
+use <rebel>/strings
+
+use fixture_index
+use fixture_runs
+use objects
+use s3_double
+use upload
+
+## Tests
+
+test "the uploader, uploaded: an index put whole in the order of its stages, eight requests at once, each object with its type and rule, then nothing to put, and a client adds from it"
+    index = fixture_runs.fresh("order/index")
+    held = fixture_runs.fresh("order/host")
+    fixture_index.first(index)
+    ran = fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert ran.msg == ""
+    assert ran.tally.held == 0
+    puts = fixture_runs.keys_of(ran.log, method: "PUT")
+    assert ran.tally.put == puts.len() && fixture_runs.in_order(ran.log, back: "GET")
+    assert fixture_index.files_of(held) == fixture_index.files_of(index)
+
+    # The host was asked for the head before anything else.
+    assert ran.log[0] == "GET _log/checkpoint 404"
+
+    rules = held + ".rules/"
+    fixed = objects.KEPT
+    assert read_file(rules + "_log/checkpoint").must() == "text/plain; charset=utf-8\nno-store"
+    assert read_file(rules + "kit/versions").must() == "text/plain; charset=utf-8\nno-store"
+    assert read_file(rules + "kit/1.0.0/compilers").must() == "text/plain; charset=utf-8\nno-store"
+    assert read_file(rules + "kit/1.0.0/list").must() == "text/plain; charset=utf-8\n" + fixed
+    assert read_file(rules + "kit/1.0.0/files/page.html").must() == "text/plain; charset=utf-8\n" + fixed
+    assert read_file(rules + "kit/1.0.0/files/bytes.bin").must() == "application/octet-stream\n" + fixed
+    assert read_file(rules + "_log/tile/0/000.p/3").must() == "application/octet-stream\n" + fixed
+
+    again = fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+    assert again.msg == ""
+    assert again.tally == upload.Tally(put: 0, held: puts.len()) && fixture_runs.keys_of(again.log, method: "PUT").len() == 0
+
+    if !fs.is_file(fixture_index.COMPILER).default(false)
+        skip_test(
+            reason: f"no compiler at {fixture_index.COMPILER}, which the repository's root holds once it is built"
+        )
+    assert fixture_index.given(index: held, app: fixture_runs.fresh("order/app"), head: "") == "1.1.0"
+
+# Which version of `kit` a client is given by a host that holds what the
+# log's puts say, the first state already there where `updating`.
+#
+# - `puts`: the keys put, in order.
+# - `updating`: whether the host held the first state.
+function due(puts: [str], updating: bool) -> str
+    head @= false
+    listed @= false
+
+    for key in puts
+        if key == "_log/checkpoint"
+            head @ true
+
+        if key == "kit/versions"
+            listed @ true
+
+    if !updating
+        if listed
+            return "1.1.0"
+        return ""
+
+    if listed
+        return "1.2.0"
+
+    if head
+        return "1.0.0"
+    return "1.1.0"
+
+# An upload of `index` cut off after its every put in turn, one request at a
+# time, a client asked at each, then taken up again and ended whole; how many
+# puts the whole takes.
+#
+# - `index`: the index's folder.
+# - `before`: the server's folder before it, "" for none.
+# - `work`: the folder these runs work in.
+# - `head`: the head a program kept before it, "" for none.
+function cut_everywhere(index: str, before: str, work: str, head: str) -> i64
+    held = work + "/host"
+    app = work + "/app"
+    whole = fixture_index.files_of(index)
+    total @= 1
+    n @= 1
+
+    while n <= total
+        _ = fixture_runs.fresh(strings.trim_prefix(s: held, prefix: fixture_index.HOME + "/"))
+
+        if before != ""
+            fixture_runs.copied(from: before, to: held)
+        fault = s3_double.Fault(method: "PUT", at: n, key: "", how: .last)
+        ran = fixture_runs.uploaded(
+            index: index,
+            served: held,
+            faults: [fault],
+            lanes: 1,
+            attempts: 1,
+            addressed: false
+        )
+        puts = fixture_runs.keys_of(ran.log, method: "PUT")
+        assert puts.len() == n
+
+        # Cut before it was read back, so even the last put is a failure.
+        assert ran.code != ""
+        wanted = due(puts, updating: before != "")
+        assert fixture_index.given(index: held, app: app, head: "") == wanted
+
+        if head != ""
+            assert fixture_index.given(index: held, app: app, head: head) == wanted
+
+        after = fixture_runs.uploaded(index: index, served: held, faults: [], lanes: 8, attempts: 1, addressed: false)
+        assert after.msg == ""
+        assert fixture_runs.in_order(after.log, back: "GET")
+
+        # Nothing put twice, and nothing lost.
+        for key in fixture_runs.keys_of(after.log, method: "PUT")
+            for had in puts
+                assert key != had
+
+        assert fixture_index.files_of(held) == whole
+        total @ n + after.tally.put
+        n @ n + 1
+
+    return total
+
+test "the uploader, uploaded: a first upload cut off after any put leaves a host whose client is given nothing or the whole index, and the next run ends it"
+    if !fs.is_file(fixture_index.COMPILER).default(false)
+        skip_test(
+            reason: f"no compiler at {fixture_index.COMPILER}, which the repository's root holds once it is built"
+        )
+    index = fixture_runs.fresh("first/index")
+    fixture_index.first(index)
+    total = cut_everywhere(index: index, before: "", work: fixture_index.HOME + "/first", head: "")
+    assert total == fixture_index.files_of(index).len()
+    print(f"a first upload cut off after each of its {total} puts")
+
+test "the uploader, uploaded: an update cut off after any put gives a client the version before or the version after, one that kept the old head too, a withdrawal from the new head on"
+    if !fs.is_file(fixture_index.COMPILER).default(false)
+        skip_test(
+            reason: f"no compiler at {fixture_index.COMPILER}, which the repository's root holds once it is built"
+        )
+    index = fixture_runs.fresh("update/index")
+    before = fixture_runs.fresh("update/before")
+    fixture_index.first(index)
+    assert fixture_runs.uploaded(index: index, served: before, faults: [], lanes: 8, attempts: 1, addressed: false).msg == ""
+    assert fixture_index.given(index: before, app: fixture_runs.fresh("update/kept"), head: "") == "1.1.0"
+    fixture_index.second(index)
+    total = cut_everywhere(
+        index: index,
+        before: before,
+        work: fixture_index.HOME + "/update",
+        head: fixture_index.HOME + "/update/kept/heroes.packages/_log-head"
+    )
+    print(f"an update cut off after each of its {total} puts")

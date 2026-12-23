@@ -12,6 +12,7 @@ error[unknown_entry]: `<strings>` is no entry of the catalogue of the package `j
     |
   1 | use <strings>/cut
     |     ^^^^^^^^^^^^^
+  note: this is heroes {\version}, and no record of the releases that check `json` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C <work>/app` places that record where the index keeps one, and `heroes add json -C <work>/app` asks for the newest version the index says heroes {\version} checks
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2539-a-placed-packages-missing-entry-is-told-fetch-places-it-as-it-is.case/idx"
 

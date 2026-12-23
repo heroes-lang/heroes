@@ -1,0 +1,38 @@
+# The place GNU ld writes after a file or its source, `:(.text+0x0): ` or a
+# line's `:12: ` (design.md §4.19; defect 3377), for
+# `cli/supplied_sources.hero`, whose every reading of a duplicate turns on
+# where it opens and where it closes.
+
+use bytes
+
+# The byte of the first `:` at or past `from` in `text` that opens a
+# section, `:(<section>+0x<hex>): ` or `:<digits>: `; -1 for none.
+function section_in(text: str, from: i64) -> i64
+    for at in range(from: from, to: text.len())
+        if text[at] == ':' && section_end(text: text, at: at) > 0
+            return at
+
+    return -1
+
+# Past the `: ` that closes the section opening at the `:` at `at`; -1 where
+# none opens there.
+function section_end(text: str, at: i64) -> i64
+    k: i64 @= at + 1
+
+    if k < text.len() && text[k] == '('
+        close = bytes.locate(text: text, needle: ")", from: k).default(-1)
+        plus = bytes.locate(text: text, needle: "+0x", from: k).default(-1)
+
+        if close < 0 || plus < 0 || plus > close
+            return -1
+        k @ close + 1
+    else
+        while k < text.len() && text[k] >= '0' && text[k] <= '9'
+            k @ k + 1
+
+        if k == at + 1
+            return -1
+
+    if k + 1 < text.len() && text[k] == ':' && text[k + 1] == ' '
+        return k + 2
+    return -1

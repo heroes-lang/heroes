@@ -1,0 +1,107 @@
+# The index read by a client before it is sent (feature 3223): the compiler
+# named adds each package from the folder itself, through a `file://` index,
+# so everything a client checks is checked, the signatures of the head by
+# the keys that release was built with above all, which this program cannot
+# verify: a head signed by the wrong keys, or damaged, is told here and never
+# served. The compiler to name is the release the index is for.
+#
+# The newest version not withdrawn is added, as a program that asks for the
+# name alone is given; where every version is withdrawn, the newest is fetched
+# as an entry pinned to it. The versions beside it are held by `plan.hero` to
+# the same listing, sum and record. A `file://` index stands inside the
+# program's own repository (`compiler/fetch/address.hero`), so the index's
+# folder must stand in the one this program runs in.
+
+use <package_index>/client
+use <package_index>/packages
+use <package_index>/served
+use <package_index>/withdrawals
+use <rebel>/fs
+use <rebel>/s3
+
+use plan
+
+# Where the programs that read the index are made, from the repository's
+# root; each is removed and made again.
+constant SCRATCH: str
+    "build/package_index/upload-read"
+
+# Whether `compiler` places a version of every package of `p` from the
+# index's own folder; what it said printed where it does not.
+#
+# - `compiler`: the compiler.
+# - `p`: the plan.
+#
+# Fails as running it or writing its programs fails.
+function read(compiler: str, p: plan.Plan) -> bool?
+    address = "file://" + s3.uri_encode(fs.resolve(p.index)?, keep_slash: true)
+
+    for name in keys(p.published)
+        app = SCRATCH + "/" + name
+
+        if fs.exists(app)?
+            fs.remove_all(app)?
+        fs.make_dir_all(app)?
+        one = newest(p.published[name]?, withdrawn: withdrawals.versions_of(index: p.index, name: name)?)
+        what = f"{name} {one.line.version}, as a client reads it from {p.index}"
+
+        words = if one.offered
+            ["add", name + "@" + one.line.version, "--index", address, "-C", app]
+        else
+            ["fetch", "-C", app]
+
+        if !one.offered
+            write_file(path: app + "/heroes.toml", text: pinned(address: address, name: name, one: one.line))?
+
+        if !client.asked(compiler: compiler, words: words, dir: "", what: what)?
+            return ok(false)
+
+    return ok(true)
+
+# The version a client is given.
+record Newest
+    # Its line.
+    line: served.Line
+    # Whether `heroes add` offers it, being not withdrawn.
+    offered: bool
+
+# The newest of `lines` not in `withdrawn`, or the newest where all are.
+#
+# - `lines`: a package's lines, one at least.
+# - `withdrawn`: its versions withdrawn.
+function newest(lines: [served.Line], withdrawn: [str]) -> Newest
+    best @= Newest(line: lines[0], offered: false)
+
+    for one in lines
+        offered @= true
+
+        for v in withdrawn
+            if v == one.version
+                offered @ false
+
+        if offered && !best.offered || offered == best.offered && packages.newer(a: one.version, than: best.line.version)
+            best @ Newest(line: one, offered: offered)
+
+    return best
+
+# The catalogue of a program pinned to `one` of `name`.
+#
+# - `address`: the index's address.
+# - `name`: the package.
+# - `one`: the version's line.
+function pinned(address: str, name: str, one: served.Line) -> str
+    return f"index = \"{address}\"\n\n[dependencies.{name}]\nversion = \"{one.version}\"\nsum = \"{one.sum}\"\n"
+
+## Tests
+
+test "the uploader, newest: the newest not withdrawn, else the newest of all, told as one no `add` offers"
+    lines = [
+        served.Line(version: "0.2.0", sum: "a")
+        served.Line(version: "0.10.0", sum: "b")
+        served.Line(version: "0.9.0", sum: "c")
+    ]
+    assert newest(lines, withdrawn: []) == Newest(line: lines[1], offered: true)
+    assert newest(lines, withdrawn: ["0.10.0"]) == Newest(line: lines[2], offered: true)
+    assert newest(lines, withdrawn: ["0.2.0", "0.9.0"]) == Newest(line: lines[1], offered: true)
+    assert newest(lines, withdrawn: ["0.2.0", "0.9.0", "0.10.0"]) == Newest(line: lines[1], offered: false)
+    assert newest([lines[0]], withdrawn: []).offered && !newest([lines[0]], withdrawn: ["0.2.0"]).offered

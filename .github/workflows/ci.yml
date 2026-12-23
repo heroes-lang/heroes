@@ -1125,6 +1125,13 @@ jobs:
       # the key it carries: stage 2 computed the one when it built the judge,
       # and the judge computes the other, so a key either computes wrong is
       # red here, at no cost, the emission being this step's anyway.
+      #
+      # AND THE LINE THAT BUILDS THE SEED BUILDS THAT EMISSION (panel 270's
+      # condition 9, feature 3227): one clang, no flag, no other file named,
+      # nothing told, and the compiler it makes answers and checks a file. The
+      # net's `seed` suite asks the same of a small program on every platform;
+      # this is the compiler's own C, whole, before a refresh makes it the
+      # seed. Its cost is one clang of the seed's size.
       - name: The seed is what today's source emits, or the judge is its own fixpoint
         if: runner.os == 'Linux'
         run: |
@@ -1136,6 +1143,11 @@ jobs:
           written="sources $(grep -o 'hero_program_sources(void) { return hero_str_from_bytes("[0-9a-f]*"' /tmp/judge.c | grep -o '[0-9a-f]\{16\}')"
           echo "its emission: $written"
           test "$written" = "$judged"
+          clang -I runtime /tmp/judge.c runtime/runtime.c -o /tmp/heroes-by-the-line 2> /tmp/line.err || { cat /tmp/line.err; exit 1; }
+          cat /tmp/line.err
+          test ! -s /tmp/line.err
+          /tmp/heroes-by-the-line --version
+          HEROES_RUNTIME="$PWD/runtime" /tmp/heroes-by-the-line check compiler/lexer.hero
           if [ "$seeded" = "$judged" ]; then
             cmp seed/heroes.c /tmp/judge.c
           else
@@ -2596,6 +2608,268 @@ jobs:
           fi
           echo "attested: $(grep -cE '^[0-9a-f]{64} [0-9a-f]{64} ' "$RUNNER_TEMP/suite.txt") tasks, their digests those of hashes.txt, every reference solution green in the strict arm and in the control arm"
 
+  # THE ONE BINARY A RELEASE CARRIES, Windows', for winget, which installs a
+  # binary and builds nothing (feature 810; panel 270's R4, and the author's
+  # answer on decision 3218: every channel builds from the seed, and a release
+  # carries one binary). Every other channel is given the source.
+  #
+  # It is built at every push and attached to a release on a release tag alone,
+  # by the `release` job at the end of this file, so the road a tag takes has
+  # been walked on the commit before it. Which stage: the first whose
+  # `--version` names the tree's own key (`.claude/rules/verification.md` § The
+  # compiler that judges is a build artifact), the seed's compiler on a
+  # release, whose seed is refreshed, and stage 2 or 3 between two refreshes.
+  # The key is `.claude/hooks/provenance.py`'s, as `owed-runs.yml` asks it, and
+  # the job hands it and the version on, so the `channels` job asks neither
+  # again.
+  windows-binary:
+    name: Windows x86-64, the binary
+    if: github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'windows'
+    runs-on: windows-latest
+    # Two stages at most over the seed's; one took 14 min 5 s on the project's
+    # own Windows machine, two processors, on 2026-12-22.
+    timeout-minutes: 120
+    outputs:
+      key: ${{ steps.stage.outputs.key }}
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # `seed/README.md`'s line for Windows at `-O2`, the level `heroes build`
+      # gives stages 2 and 3, since this binary is the one people run.
+      - name: The first stage that names the tree's key
+        id: stage
+        shell: bash
+        run: |
+          clang --version
+          key="$(env -u HEROES_RUNTIME python -I -c 'import sys; sys.path.insert(0, ".claude/hooks"); import provenance; print(provenance.tree_sources("."))' | tr -d '\r')"
+          echo "the tree's key: $key"
+          clang -O2 -I runtime seed/heroes.c runtime/runtime.c -Wl,/STACK:67108864 -o heroes-1.exe
+          stage=1
+          while ./heroes-$stage.exe --version; [ "$(./heroes-$stage.exe --version | tr -d '\r' | sed -n 's/^sources //p')" != "$key" ]; do
+            [ "$stage" -lt 3 ] \
+              || { echo "::error::no stage up to 3 says \`sources $key\`, the tree's key"; exit 1; }
+            ./heroes-$stage.exe build compiler/main.hero -o heroes-$((stage + 1)).exe
+            stage=$((stage + 1))
+          done
+          echo "::notice::stage $stage, sources $key"
+          mv heroes-$stage.exe heroes.exe
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      # `bin/` beside `share/heroes/runtime`, where an installed compiler looks
+      # for the runtime it compiles into every program. The zip's name says the
+      # version and the folder inside it does not, because winget puts that
+      # folder's `bin` on the PATH and never takes it off
+      # (`channels/winget/HeroesLang.Heroes.installer.yaml`).
+      - name: Pack it with its runtime
+        id: pack
+        shell: bash
+        run: |
+          version="$(./heroes.exe --version | tr -d '\r' | sed -n 's/^heroes //p')"
+          mkdir -p package/heroes/bin package/heroes/share/heroes
+          cp heroes.exe package/heroes/bin/
+          cp -R runtime package/heroes/share/heroes/
+          cp LICENSE LICENSE-RUNTIME-EXCEPTION NOTICE package/heroes/
+          (cd package && 7z a -tzip -mx=9 "../heroes-$version-windows-x86_64.zip" heroes)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # As a machine that installed it runs it: from the zip, outside the
+      # checkout, where no other runtime stands above it.
+      - name: The zip, unpacked elsewhere, compiles and runs a program
+        shell: bash
+        env:
+          ZIP: heroes-${{ steps.pack.outputs.version }}-windows-x86_64
+        run: |
+          at="$(cygpath -u "$RUNNER_TEMP")/installed"
+          mkdir -p "$at/work"
+          7z x "-o$(cygpath -w "$at")" "$ZIP.zip"
+          PATH="$at/heroes/bin:$PATH"
+          cd "$at/work"
+          heroes doctor
+          printf 'function main()\n    print("hello")\n' > hello.hero
+          test "$(heroes run hello.hero | tr -d '\r')" = hello
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: windows-binary
+          path: heroes-${{ steps.pack.outputs.version }}-windows-x86_64.zip
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  # WHAT EACH CHANNEL IS GIVEN, made, tried and filled in (features 810 and
+  # 2084; `channels/README.md` says what each file is and where it goes). At
+  # every push, because the image and the flake are read from the tag itself: a
+  # release whose tag cannot build them cannot be mended after.
+  #
+  # **THE MARKS.** A version, and the sum of an archive only a release makes,
+  # stand in the files of `channels/` as `@HEROES_...@` and are written here,
+  # from the archives this job has just packed. The job is red where one still
+  # stands after that, and where a number of a release or a sum has been typed
+  # by hand, so no release goes out with either: `release` needs this job.
+  channels:
+    name: The channels, tried and filled in
+    needs: windows-binary
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      KEY: ${{ needs.windows-binary.outputs.key }}
+      VERSION: ${{ needs.windows-binary.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: windows-binary
+          path: assets
+
+      # Every channel but winget builds the seed alone, so a release's seed has
+      # to be the tree's compiler, and a tag over a stale one is refused here:
+      # the other jobs read the seed's version and its bytes, and no other
+      # reads its key on a tag. Between two refreshes the seed is an earlier
+      # day's by design (`seed/README.md` § When this file must be
+      # regenerated), so the channels are tried with the one a release of this
+      # tree would carry, what its own compiler emits. And a tree whose emission
+      # the one line no longer builds is told here, at its own push, and not at
+      # the refresh.
+      - name: The seed a release carries
+        shell: bash
+        run: |
+          clang --version
+          said() { "$1" --version | sed -n 's/^sources //p'; }
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-1
+          if [ "$(said ./heroes-1)" != "$KEY" ]; then
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "::error::seed/heroes.c is a compiler of other sources, $(said ./heroes-1) where the tree's are $KEY, and every channel builds it: refresh the seed in the commit the tag names"
+              exit 1
+            fi
+            ./heroes-1 build compiler/main.hero -o heroes-2
+            ./heroes-2 build compiler/main.hero -o heroes-3
+            test "$(said ./heroes-3)" = "$KEY" \
+              || { echo "::error::stage 3 says $(said ./heroes-3) where the tree's key is $KEY"; exit 1; }
+            ./heroes-3 build compiler/main.hero --emit-c > seed/heroes.c
+            echo "::notice::the seed is an earlier day's, as between two refreshes; the channels are tried with the one this tree emits"
+          fi
+
+      # The seed, the runtime and the licences, all a channel builds from
+      # (panel 270's R4): 10,160,387 bytes on 2026-12-22, where the archive
+      # GitHub makes of the whole tag was 182,201,645. Then the one clang line
+      # of `seed/README.md` over it, laid out as the formula lays it.
+      - name: The source archive, and the compiler its one line makes
+        shell: bash
+        run: |
+          src="heroes-$VERSION"
+          git archive --format=tar --prefix="$src/seed/" --add-file=seed/heroes.c --prefix="$src/" \
+            HEAD runtime LICENSE LICENSE-RUNTIME-EXCEPTION NOTICE \
+            | gzip -9n > "assets/$src-source.tar.gz"
+          tar -xzf "assets/$src-source.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/$src"
+          mkdir -p "$RUNNER_TEMP/installed/bin" "$RUNNER_TEMP/installed/share/heroes" "$RUNNER_TEMP/work"
+          clang -I runtime seed/heroes.c runtime/runtime.c -o "$RUNNER_TEMP/installed/bin/heroes"
+          mv runtime "$RUNNER_TEMP/installed/share/heroes/"
+          echo "$RUNNER_TEMP/installed/bin" >> "$GITHUB_PATH"
+          PATH="$RUNNER_TEMP/installed/bin:$PATH"
+          cd "$RUNNER_TEMP/work"
+          heroes doctor
+          printf 'function main()\n    print("hello")\n' > hello.hero
+          test "$(heroes run hello.hero)" = hello
+          heroes --version | tee said.txt
+          grep -qx "heroes $VERSION" said.txt
+          grep -qx "sources $KEY" said.txt
+
+      # The specification has one home, `spec/heroes-spec.md`, and the plugin
+      # is given this release's when it is packed. Its hook is asked what
+      # Claude Code asks it: a file written wrong is handed back, exit 2 and
+      # the error on stderr, and a clean one says nothing.
+      - name: The agent's plugin, and what its hook answers
+        shell: bash
+        run: |
+          plugin="$RUNNER_TEMP/plugin"
+          cp -R channels/claude-code/heroes "$plugin"
+          mkdir "$plugin/skills/language/reference"
+          cp spec/heroes-spec.md "$plugin/skills/language/reference/"
+          cp LICENSE "$plugin/"
+          (cd "$plugin" && zip -q -X -r -9 "$GITHUB_WORKSPACE/assets/heroes-$VERSION-claude-code.zip" .)
+          cd "$RUNNER_TEMP/work"
+          printf 'function main()\n    print(helo)\n' > wrong.hero
+          ask() { printf '{"tool_input": {"file_path": "%s"}}' "$PWD/$1" | CLAUDE_PROJECT_DIR="$PWD" sh "$plugin/hooks/check-written.sh" 2>&1; }
+          code=0
+          answer="$(ask wrong.hero)" || code=$?
+          echo "$answer"
+          test "$code" -eq 2
+          grep -q '^wrong\.hero:2:.*error\[unknown_name\]' <<< "$answer"
+          test -z "$(ask hello.hero)"
+
+      # The image and the flake, as `channels/README.md` gives their commands,
+      # Nix in its own image, by the digest of the day this was written.
+      - name: The Docker image compiles and runs a program
+        shell: bash
+        run: |
+          docker build -f channels/docker/Dockerfile -t heroes-channel .
+          docker image ls heroes-channel
+          test "$(docker run --rm -v "$RUNNER_TEMP/work:/work" heroes-channel run hello.hero)" = hello
+
+      - name: The Nix flake compiles and runs a program
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/tree"
+          git archive HEAD flake.nix flake.lock compiler/main.hero runtime LICENSE LICENSE-RUNTIME-EXCEPTION NOTICE | tar -x -C "$RUNNER_TEMP/tree"
+          mkdir "$RUNNER_TEMP/tree/seed"
+          cp seed/heroes.c "$RUNNER_TEMP/tree/seed/"
+          test "$(docker run --rm -v "$RUNNER_TEMP/tree:/tree:ro" -v "$RUNNER_TEMP/work:/work" -w /work nixos/nix:2.36.1@sha256:c6d705b3a31501522d4492c4c136d785618a593ea0f30a6be1cbf3e5d8e0fc90 \
+            nix --extra-experimental-features 'nix-command flakes' run --no-write-lock-file path:/tree -- run hello.hero)" = hello
+
+      - name: The marks, filled in from the archives above
+        shell: bash
+        run: |
+          mkdir filled
+          cp -R channels/homebrew filled/homebrew-tap
+          cp LICENSE filled/homebrew-tap/
+          cp -R channels/winget filled/winget
+          cp channels/claude-code/.claude-plugin/marketplace.json filled/marketplace.json
+          if grep -rnE 'v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-fA-F]{64}' filled; then
+            echo '::error::a number of a release or a sum is typed by hand in the lines above, where a mark belongs (channels/README.md)'
+            exit 1
+          fi
+          sum() { sha256sum "assets/heroes-$VERSION-$1" | cut -d' ' -f1; }
+          find filled -type f -exec sed -i \
+            -e "s/@HEROES_VERSION@/$VERSION/g" \
+            -e "s/@HEROES_SOURCE_SHA256@/$(sum source.tar.gz)/g" \
+            -e "s/@HEROES_WINDOWS_SHA256@/$(sum windows-x86_64.zip)/g" \
+            -e "s/@HEROES_PLUGIN_SHA256@/$(sum claude-code.zip)/g" {} +
+          if grep -rn '@HEROES_' filled; then
+            echo '::error::the marks above are still to be filled in, so no release goes out'
+            exit 1
+          fi
+          ruby -c filled/homebrew-tap/Formula/heroes.rb
+          ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f) }' filled/winget/*.yaml
+          # The program winget is told to start is in the zip under that name.
+          started="$(ruby -ryaml -e 'puts YAML.load_file(ARGV[0])["NestedInstallerFiles"][0]["RelativeFilePath"]' filled/winget/HeroesLang.Heroes.installer.yaml)"
+          unzip -Z1 "assets/heroes-$VERSION-windows-x86_64.zip" > zipped.txt
+          grep -Fqx "${started//\\//}" zipped.txt \
+            || { echo "::error::winget's manifest starts $started, which the zip does not hold"; exit 1; }
+          python3 -I -m json.tool filled/marketplace.json
+          (cd assets && sha256sum *)
+
+      # `release-files` goes onto the release, by the `release` job;
+      # `channel-files` is what the tap, winget and the marketplace are given
+      # after it, by a person.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-files
+          path: assets
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: channel-files
+          path: filled
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true
+
   # THE RELEASE, made by the machine after every leg agrees (CLAUDE.md §14,
   # release tags). What it publishes is the tag's own source archive, which
   # GitHub makes from the tag and which carries the seed inside it, where
@@ -2604,9 +2878,15 @@ jobs:
   # message (the one paragraph a human writes), the milestone tags between the
   # previous release and this one (the chain), and the diff of
   # `spec/heroes-spec.md` between the two (the language's changelog, because
-  # the spec is the whole language). NO BINARY IS UPLOADED: https://github.com/heroes-lang/heroes/issues/820
-  # refused prebuilt binaries as a decoy without clang, and a release is not
-  # where that refusal expires.
+  # the spec is the whole language). **One binary is uploaded, Windows'**, for
+  # winget (panel 270's R4 and the author's answer on decision 3218; written
+  # 2026-12-22 with feature 810, so `v0.7.0` and the releases before it carry
+  # none): until then this comment said NO BINARY IS UPLOADED, since
+  # https://github.com/heroes-lang/heroes/issues/820 had refused prebuilt
+  # binaries as a decoy without clang, and winget's manifest names clang as a
+  # package it needs. Beside it go the source archive Homebrew builds and the
+  # agent's plugin (the author's yes that day), all three from the `channels`
+  # job, which tries each.
   #
   # The spec assert lives here rather than in the matrix because it needs the
   # previous release tag, which the matrix's `fetch-depth: 1` checkout does not
@@ -2622,10 +2902,11 @@ jobs:
   # waits for `windows-net` as well as for the matrix. And for `darwin-net`,
   # since the same day, for the same reason on Darwin; and for `linux-net`
   # since 2026-11-25, for the same reason on both Linux legs. And for `msan`,
-  # the MemorySanitizer leg, since 2026-12-14 (task 3171).
+  # the MemorySanitizer leg, since 2026-12-14 (task 3171). And for `channels`
+  # since 2026-12-22, which is red while a mark of a channel's file stands.
   release:
     name: GitHub Release
-    needs: [test, windows-net, darwin-net, linux-net, msan]
+    needs: [test, windows-net, darwin-net, linux-net, msan, channels]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -2696,6 +2977,11 @@ jobs:
           } > build-notes.md
           cat build-notes.md
 
-      - name: Create the release, with no uploaded binary
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-files
+          path: release-files
+
+      - name: Create the release, with the source archive, Windows' binary and the plugin
         shell: bash
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "heroes ${GITHUB_REF_NAME#v}" --notes-file build-notes.md
+        run: gh release create "$GITHUB_REF_NAME" release-files/* --verify-tag --title "heroes ${GITHUB_REF_NAME#v}" --notes-file build-notes.md

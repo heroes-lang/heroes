@@ -1,0 +1,51 @@
+$ heroes add json@1.1.0 -C <work>/app
+exit 0
+stdout:
+added json 1.1.0
+wrote <work>/app/heroes.toml
+stderr:
+$ heroes check <work>/app/main.hero
+exit 1
+stdout:
+stderr:
+error[type_mismatch]: expected `str`, found `i64`
+  at <work>/app/heroes.packages/json@1.1.0-739eb94913ef8ab2/parse.hero:4:12
+    |
+  4 |     return 1
+    |            ^
+  note: this is heroes {\version}, and `json` 1.1.0 needs heroes 999.0.0, the oldest release its index's record says checks it (that record says nothing of heroes {\version}): compile with heroes 999.0.0, the tag `v999.0.0`, or `heroes add json -C <work>/app` asks for the newest version the index says heroes {\version} checks
+$ cd <work>/app && heroes doc <json>/parse
+exit 1
+stdout:
+stderr:
+error[type_mismatch]: expected `str`, found `i64`
+  at heroes.packages/json@1.1.0-739eb94913ef8ab2/parse.hero:4:12
+    |
+  4 |     return 1
+    |            ^
+  note: this is heroes {\version}, and `json` 1.1.0 needs heroes 999.0.0, the oldest release its index's record says checks it (that record says nothing of heroes {\version}): compile with heroes 999.0.0, the tag `v999.0.0`, or `heroes add json` asks for the newest version the index says heroes {\version} checks
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+kept json 1.1.0 <work>/app/heroes.packages/json@1.1.0-739eb94913ef8ab2
+stderr:
+$ heroes add json@1.0.0 -C <work>/app
+exit 0
+stdout:
+changed json 1.1.0 -> 1.0.0
+wrote <work>/app/heroes.toml
+removed json 1.1.0 <work>/app/heroes.packages/json@1.1.0-739eb94913ef8ab2, which no entry names now
+stderr:
+$ heroes check <work>/app/main.hero
+exit 0
+stdout:
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-places-the-record-of-the-releases-that-check-a-package-and-a-refusal-names-the-one-it-needs.case/idx"
+
+[dependencies.json]
+version = "1.0.0"
+sum = "sha384-a320dbf8c33b8c38a489ac8caaa7eb99beb0770bce98abe6a30aa116624cefe0483205930b578835993d40b533405695 sha3-384-536d2902457c252bd69dec3c9310ca81bb5a3676a176d598b573757ac887c9a6a4b26775023b96f7578ef7c021edafe7"
+heroes.packages:
+json@1.0.0-bc142ce50627e0ef
+json@1.0.0-bc142ce50627e0ef.compilers

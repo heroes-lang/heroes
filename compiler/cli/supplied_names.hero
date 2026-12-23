@@ -242,7 +242,7 @@ function dirs_of(line: [str]) -> [str]
 # **A word and its value are one thing** (defect 3373): clang reads the word
 # after a `-L`, a `-F` or a `-framework` standing alone as that word's value,
 # a folder or a framework's name, whatever it opens with, and the line names
-# a `--library` folder so, `-L` and the folder (`link.link_line`). A folder
+# a `--library` folder so, `-L` and the folder (`link_words.link_line`). A folder
 # `-lx` is a folder and never the library `x`, which a probe turned round
 # with the libraries; a folder `-Lx` is one folder and never two. Whether
 # each word of `line` is the value of the word before it.

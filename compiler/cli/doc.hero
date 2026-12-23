@@ -74,8 +74,9 @@ record Answered
     reference: str
 
 # The verb, from the folder the command runs in: the reference on stdout.
-function run_operand(inv: argv.Invocation, library: str) -> cli_table.Exit
-    said = answered(inv, library: library, folder: "")
+# `release` is the compiler's own, as `heroes --version` prints it.
+function run_operand(inv: argv.Invocation, release: str) -> cli_table.Exit
+    said = answered(inv, library: library_source.text(), folder: "", release: release)
 
     if said.reference.len() > 0
         io.print_artifact(text: said.reference)
@@ -83,8 +84,9 @@ function run_operand(inv: argv.Invocation, library: str) -> cli_table.Exit
 
 # The run of the verb over its operand, its diagnostics told on stderr, with
 # the catalogue of `folder` (`""` the folder it runs in, else ending in `/`)
-# read for a package's module.
-function answered(inv: argv.Invocation, library: str, folder: str) -> Answered
+# read for a package's module, and the release a refusal in one names beside
+# the one it needs (`module/release_told.hero`).
+function answered(inv: argv.Invocation, library: str, folder: str, release: str) -> Answered
     path = inv.file.default("")
 
     if placed.is_package(path)
@@ -103,13 +105,18 @@ function answered(inv: argv.Invocation, library: str, folder: str) -> Answered
         if root.is_err()
             io.eprint(text: "error: " + read_failure(root))
             return Answered(exit: .failed_exit, reference: "")
-        return reading(root.must(), inv: inv, target: path, folder: folder)
+        return reading(
+            source.read_by(root.must(), release: release),
+            inv: inv,
+            target: path,
+            folder: folder
+        )
     read = input.read_compilation(path: path, library: library)
 
     if read.is_err()
         io.eprint(text: "error: " + read_failure(read))
         return Answered(exit: .failed_exit, reference: "")
-    s = read.must()
+    s = source.read_by(read.must(), release: release)
     return reading(s, inv: inv, target: source.module_at(s, s.files[0].start), folder: folder)
 
 function holds_line_break(text: str) -> bool
@@ -334,10 +341,10 @@ test "a package's module is read through the catalogue, its bare `use` lines fro
     assert !write_file(path: dir + "heroes.toml", text: "[dependencies.kit]\npath = \"kit\"\n").is_err()
     assert !write_file(path: dir + "kit/parts.hero", text: "# One.\nfunction one() -> i64\n    return 1\n").is_err()
     assert !write_file(path: dir + "kit/words.hero", text: "# Two words.\n\nuse parts\n\n# Two.\nfunction two() -> i64\n    return parts.one() + 1\n").is_err()
-    said = answered(asked("<kit>/words"), library: library_source.text(), folder: dir)
+    said = answered(asked("<kit>/words"), library: library_source.text(), folder: dir, release: "")
     assert said.exit == .ok_exit
     assert said.reference == "# <kit>/words\n\nTwo words.\n\n## function two\n\n    function two() -> i64\n\nTwo.\n\n    words.two()\n"
 
     # A module no catalogue reaches prints no reference.
-    assert answered(asked("<kit>/none"), library: library_source.text(), folder: dir).reference == ""
-    assert answered(asked("<kit>/a\nb"), library: library_source.text(), folder: dir).exit == .failed_exit
+    assert answered(asked("<kit>/none"), library: library_source.text(), folder: dir, release: "").reference == ""
+    assert answered(asked("<kit>/a\nb"), library: library_source.text(), folder: dir, release: "").exit == .failed_exit

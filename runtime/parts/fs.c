@@ -66,6 +66,33 @@ static int hero_fs_is_surrogate(const char *path) {
     return surrogate;
 }
 
+/* WHERE THE OPEN FILE OR FOLDER `h` STANDS, every link on the way followed,
+ * spelled as a program spells a path; NULL with `why` where the system does
+ * not say, or past HERO_FS_PATH_MAX. `final` holds the answer.
+ *
+ * `GetFinalPathNameByHandleW` writes `\\?\C:\dir\name` for a drive and
+ * `\\?\UNC\host\share\dir\name` for a share, and under that prefix Windows
+ * takes the path as it stands, a `/` in it a byte of a name: `/runtime` joined
+ * to either is refused, 123, where the same path without the prefix opens
+ * (measured on the box, 2026-12-22, defect 3389). So a drive's prefix goes and
+ * a share's becomes `\\host\share`. Until that defect a share's was kept, and
+ * `heroes build -o` through a link to a file on one ended in *linking failed*,
+ * lld refusing the name. A volume with no letter keeps it: it has no other
+ * name. */
+static const wchar_t *hero_fs_win_place(HANDLE h, wchar_t final[HERO_FS_PATH_MAX], int64_t *why) {
+    DWORD got = GetFinalPathNameByHandleW(h, final, (DWORD)HERO_FS_PATH_MAX, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+    if (got == 0 || got >= (DWORD)HERO_FS_PATH_MAX) {
+        *why = got == 0 ? (int64_t)GetLastError() : -(int64_t)ERROR_FILENAME_EXCED_RANGE;
+        return NULL;
+    }
+    if (wcsncmp(final, L"\\\\?\\UNC\\", 8) == 0) {
+        final[6] = L'\\';
+        return final + 6;
+    }
+    if (got > 6 && wcsncmp(final, L"\\\\?\\", 4) == 0 && final[5] == L':') return final + 4;
+    return final;
+}
+
 /* The attributes of what `path` NAMES, every link on the way and at its end
  * followed, as POSIX's `stat` reads them: the question `test -e` and `test
  * -d` ask below. INVALID_FILE_ATTRIBUTES where nothing is there, where the
@@ -459,11 +486,20 @@ int64_t hero_fs_rename(const char *from, const char *to) {
  * own call, the one place that knows which machine it is on:
  *
  *   - Windows: `GetModuleFileNameW(NULL, ...)`, the path the module was
- *     loaded by, carried back as `hero_win_bytes` writes it (parts/codepage.c):
- *     the narrow door answered a surrogate standing alone as U+FFFD under the
- *     UTF-8 code page, a valid path naming another folder, where these bytes
- *     are not UTF-8 and are named (defect 238); a path at the buffer's bound
- *     is cut, and is no answer.
+ *     loaded by, then where that file stands (`hero_fs_win_place`), so a
+ *     compiler started through a symbolic link or a junction, as a package
+ *     manager's folder of links starts one, answers where it lives, as the
+ *     other platforms' answers do (defect 3389; until then the link's own
+ *     path, and no runtime was found above it). The path it was loaded by
+ *     stands where the system gives no other, and where the other is past the
+ *     259 units Windows opens: a program whose own path takes 299, reached
+ *     through a short link to its folder, opens the files beside it by the
+ *     short path alone (measured on the box, 2026-12-22). Carried back as
+ *     `hero_win_bytes` writes it
+ *     (parts/codepage.c): the narrow door answered a surrogate standing alone
+ *     as U+FFFD under the UTF-8 code page, a valid path naming another folder,
+ *     where these bytes are not UTF-8 and are named (defect 238); a path at
+ *     the buffer's bound is cut, and is no answer.
  *   - macOS: `_NSGetExecutablePath`, then `realpath`, so a compiler reached
  *     through a link answers where it lives, as Linux's answer does.
  *   - Linux and every other POSIX: `/proc/self/exe`, the resolved path; where
@@ -483,8 +519,17 @@ HeroStr hero_exe_path_shown(int64_t *status, int64_t *marks) {
         *status = HERO_OS_NOT_FOUND;
         return hero_str_from_bytes("", 0);
     }
+    const wchar_t *at = wide;
+    wchar_t final[HERO_FS_PATH_MAX];
+    HANDLE h = CreateFileW(wide, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (h != INVALID_HANDLE_VALUE) {
+        int64_t why = 0;
+        const wchar_t *place = hero_fs_win_place(h, final, &why);
+        CloseHandle(h);
+        if (place != NULL && wcslen(place) < (size_t)MAX_PATH) at = place;
+    }
     int64_t length = 0;
-    char *bytes = hero_win_bytes(wide, &length);
+    char *bytes = hero_win_bytes(at, &length);
     HeroStr shown = hero_bytes_shown(bytes, length, status, marks);
     hero_release(bytes);
     return shown;

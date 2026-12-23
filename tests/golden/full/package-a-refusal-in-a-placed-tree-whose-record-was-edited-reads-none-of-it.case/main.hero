@@ -1,0 +1,8 @@
+# Feature 3225, 2026-12-22: a line of the record beside the tree was edited
+# since it was placed, `999.0.0 refuses` written `999.0.0 checks`, so its last
+# line no longer holds it: no release is read from it, and the note names the
+# file and the way on.
+use <json>/parse
+
+function main()
+    print(parse.word())

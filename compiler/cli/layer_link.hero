@@ -16,7 +16,7 @@
 # library has.
 #
 # **A program one of whose groups says `layer` links the archive**, inside
-# GNU ld's group of the libraries (`link.link_line`), so a layer name
+# GNU ld's group of the libraries (`link_words.link_line`), so a layer name
 # its link misses is one no member built for this target defines (R4): told
 # at its binding, or at the first group saying `layer`, with the member that
 # defines it and why this build holds none, a member written in Swift that

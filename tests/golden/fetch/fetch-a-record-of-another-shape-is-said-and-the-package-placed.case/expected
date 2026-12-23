@@ -1,0 +1,18 @@
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+placed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-d23b9bf841cca9f1
+stderr:
+note: the record of the releases that check `json` 1.0.0 is not placed beside its tree: line 1 of the index's `json/1.0.0/compilers` is not `<release> checks` or `<release> refuses`: `999.0.0 perhaps`; the package itself is as its `sum` names it, and `heroes fetch -C <work>/app` asks for the record again
+$ heroes check <work>/app/main.hero
+exit 0
+stdout:
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fetch-a-record-of-another-shape-is-said-and-the-package-placed.case/idx"
+
+[dependencies.json]
+version = "1.0.0"
+sum = "sha384-a320dbf8c33b8c38a489ac8caaa7eb99beb0770bce98abe6a30aa116624cefe0483205930b578835993d40b533405695 sha3-384-536d2902457c252bd69dec3c9310ca81bb5a3676a176d598b573757ac887c9a6a4b26775023b96f7578ef7c021edafe7"
+heroes.packages:
+json@1.0.0-d23b9bf841cca9f1

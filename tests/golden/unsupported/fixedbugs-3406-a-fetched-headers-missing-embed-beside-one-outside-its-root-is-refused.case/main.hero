@@ -1,0 +1,13 @@
+# fixedbugs, defect 3406, lane dt-line-limit, 2026-12-23.
+#
+# A shape beside defect 3406's, and the one its soundness rests on: the
+# package's header turns C23's warning off, embeds a file of the program's by
+# a climb out of its root, then one that stands nowhere. From clang 22 `-M`
+# passes over the missing one and answers 0, and a listing that left the
+# first out would let the package read a file nobody vouched for. No listing
+# is written at all, so the unit is refused before anything compiles, and the
+# refusal names the missing file under every clang.
+use <pk>/pk
+
+function main()
+    print(pk.first())

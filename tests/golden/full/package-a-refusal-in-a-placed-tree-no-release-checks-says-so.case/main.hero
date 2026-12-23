@@ -1,0 +1,7 @@
+# Feature 3225, 2026-12-22: the record beside the tree names no release that
+# checks the version, so no release is named for it, and the note names what
+# asks the index again.
+use <json>/parse
+
+function main()
+    print(parse.word())

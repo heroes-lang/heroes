@@ -75,7 +75,7 @@ function told(art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, u
 
             # The opening clang refused, compiled again where a reading asks
             # the name under a caret (`cli/caret_bytes.hero`, defect 2117).
-            unit = order_trial.written(t, text: text).default("")
+            unit = order_trial.written(t, text: ran.text).default("")
             again: caret_bytes.Again @= caret_bytes.of(words: words, unit: unit, dir: t.build + "/order")
             return of_group(stderr: ran.said, s: s, decls: art.decls, runtime: t.runtime, group: group.must(), @again)
         count @ count + 1

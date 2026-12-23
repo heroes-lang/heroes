@@ -12,7 +12,9 @@
 # program with a placed tree is copied from `tests/golden/run/`, a head is
 # written where the program keeps one, and the compiler checks and builds it
 # with the library loaded: no open may name the head, and the head's file
-# beside the tree must leave both verbs' answers as they were.
+# beside the tree must leave both verbs' answers as they were. A record of the
+# compilers that check the package is written beside its tree too, and no open
+# may name it (feature 3225).
 #
 # **The control**: the same log must name a module of the placed tree, which
 # both verbs read. A library that did not load would log nothing and read as
@@ -53,6 +55,13 @@ constant HEAD: str
 constant HEAD_TEXT: str
     "a head of the index's log, kept by `heroes add` or `heroes fetch` alone\n"
 
+# How the name of the record of the compilers that check a package ends
+# (`compilers_beside.SUFFIX`), which stands beside the package's tree and is
+# opened by a build that refuses a file of the package, never by one that
+# refuses nothing (feature 3225).
+constant RECORD: str
+    ".compilers"
+
 # The library: each path an open names, a line, appended to `$OPENS_LOG`.
 # Its own opens of the log are not interposed, since dyld does not
 # interpose the image that interposes.
@@ -92,6 +101,10 @@ function asked(scratch: str, compiler: str, work: str) -> ()?
     app = work + "/app"
     copied(from: PROGRAM, to: app)?
     write_file(path: app + "/heroes.packages/" + HEAD, text: HEAD_TEXT)?
+
+    for tree in shell.list_directories(scratch: scratch, dir: app + "/heroes.packages")?
+        write_file(path: tree + RECORD, text: "a record no build that refuses nothing opens\n")?
+
     write_file(path: work + "/opens.c", text: LIBRARY_C)?
     library = work + "/opens.dylib"
     made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-dynamiclib", "-o", library, work + "/opens.c"])?
@@ -122,15 +135,19 @@ function asked(scratch: str, compiler: str, work: str) -> ()?
         )
     return judged(read_file(log).default(""))
 
-# What the log `text` says: no open names the kept head, and one names the
-# placed tree.
+# What the log `text` says: no open names the kept head or a package's
+# record, and one names the placed tree.
 function judged(text: str) -> ()?
     head: [str] @= []
+    records: [str] @= []
     tree: i64 @= 0
 
     for line in strings.split_on(text: text, byte: '\n')
         if strings.contains(s: line, substr: HEAD)
             head @ head.push(line)
+
+        if strings.contains(s: line, substr: RECORD)
+            records @ records.push(line)
 
         if strings.contains(s: line, substr: TREE)
             tree @ tree + 1
@@ -139,6 +156,12 @@ function judged(text: str) -> ()?
         return fail(
             code: "opened",
             msg: "`heroes check` or `heroes build` opened the head of the index's log a program kept, which `heroes add` and `heroes fetch` alone read (panel 274's R8): " + head.join(", ")
+        )
+
+    if records.len() > 0
+        return fail(
+            code: "opened",
+            msg: "`heroes check` or `heroes build` of a program it refuses nothing of opened the record of the compilers that check a package, which only a refusal in that package reads (feature 3225): " + records.join(", ")
         )
 
     if tree == 0
@@ -186,6 +209,11 @@ test "a log naming the kept head is refused, naming each open, and one naming no
     match judged(tree + "\n/w/app/heroes.packages/" + HEAD + ".new\n")
         .ok _  => assert false
         .err e => assert e.code == "opened"
+
+    # A package's record is the refusal's to read (feature 3225).
+    match judged(tree + "\n/w/app/" + TREE + "0123456789abcdef" + RECORD + "\n")
+        .ok _  => assert false
+        .err e => assert e.code == "opened" && strings.contains(s: e.msg, substr: "0123456789abcdef.compilers")
 
     match judged("/w/app/main.hero\n")
         .ok _  => assert false

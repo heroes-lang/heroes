@@ -508,3 +508,23 @@ R1 to R7 stand as adopted with these amendments, the provisional mark lifted. Th
 amendments turn are corrected the same morning: 3228 (the roots), 3227 and 3224 (`gzip` and the
 inflate), and a comment on 810 (the Windows binary). Decision 3218 closes on the commit that carries
 this paragraph.
+
+**The blind reading, run and scored, 2026-12-23 at 03:13** (feature 3233, the author's *7a*; `270-reports/blind.md`, its
+tasks re-keyed in `270-briefs/blind/run-3233/`): twenty-four sessions of `claude-opus-5-5`, all counted, 3.890968 USD of
+the 20.00. The shares, six sessions an arm:
+
+| task | what the reader had | right | registered by the spec-warden |
+|---|---|---|---|
+| 1 | a refusal in a placed package, no note | 0 of 6 | 55% (30 to 75), on a task 1 since moved, so not scored |
+| 1 | the same, and feature 3225's note | 6 of 6 | 95% (85 to 100): **held** |
+| 2 | the specification as it stands, scored against `ca-certificates` alone | 6 of 6 | 40% (20 to 60): **falsified** |
+| 2 | the specification saying `heroes add` reads HTTPS itself | 6 of 6 | 60% (40 to 80): above its range |
+
+Task 1's refusal now stands in the package's file, where the message that landed is written, and both outputs are the
+compilers' own. Task 2's key was measured, on a bare `debian:trixie-slim` with `clang` and no recommends:
+`ca-certificates` alone, no `curl`; its variant B, `curl` named, is retired with the tool it described. **Without the
+note every reader sent the user to the package's author; with it every reader named both releases**, so R5's (d) is a need
+and not a convenience, and its words need no repair before they ship. **The specification's silence on what `heroes add`
+needs changed no answer**, only how sure the reader was (2 of 5 in all six without the sentence; 4 in five and 3 in one
+with it), so the spec-warden's objection to a sentence, provisional on this scoring, stands: § 1 owes none. What six
+sessions an arm cannot carry, the invented word in task 1's package among it, is in the report.

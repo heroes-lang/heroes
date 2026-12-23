@@ -1125,8 +1125,7 @@ test "fixedbugs: a program that does not build is skipped only where the machine
 # to skip**, so it runs on every platform, a program clang builds in the
 # compiler's place, and its list of two folders comes with `;` on Windows.
 test "the run form starts a case folder's compiler as its setting asks, a folder to start in writing its binary whole (defects 2428 and 3251)"
-    scratch = "build/selftest-run-starter"
-    assert !shell.remove_tree(scratch).is_err()
+    scratch = shell.own_scratch()
     dir = scratch + "/x.case"
     assert !shell.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/environment", text: "PKG_CONFIG_PATH=" + dir + "/pa:" + dir + "/pb\nPKG_CONFIG_LIBDIR=" + dir + "/pc\n").is_err()

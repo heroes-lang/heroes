@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# The zip is the one binary a release carries (decision 3218), packed by the
+# job `windows-binary` of `.github/workflows/ci.yml`: one folder, `heroes`, with
+# `bin\heroes.exe` and `share\heroes\runtime`, where the compiler looks beside
+# its prefix.
+#
+# `ArchiveBinariesDependOnPath` puts `bin` itself on the PATH, so nothing stands
+# between the command and its runtime. Without it winget runs a portable program
+# through a symbolic link in a folder of its own (read in winget's
+# `PortableInstaller.cpp`), and a `heroes.exe` started through one looked for its
+# runtime beside the link and found none (measured on Windows, 2026-12-22,
+# defect 3389).
+#
+# The folder names no version, because winget puts it on the PATH and never takes
+# it off, at an upgrade or at an uninstall. With the version in its name, an
+# upgrade left the old one's dead folder on the PATH before the new one; with
+# this one the PATH was the same after it (measured on Windows, 2026-12-23).
+PackageIdentifier: HeroesLang.Heroes
+PackageVersion: "@HEROES_VERSION@"
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: heroes\bin\heroes.exe
+  PortableCommandAlias: heroes
+ArchiveBinariesDependOnPath: true
+UpgradeBehavior: uninstallPrevious
+Commands:
+- heroes
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: LLVM.LLVM
+    MinimumVersion: 18.1.8
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/heroes-lang/heroes/releases/download/v@HEROES_VERSION@/heroes-@HEROES_VERSION@-windows-x86_64.zip
+  InstallerSha256: "@HEROES_WINDOWS_SHA256@"
+ManifestType: installer
+ManifestVersion: 1.28.0

@@ -14,6 +14,12 @@
 #   line of its own; the run went on past it (`-fsanitize-recover=memory`), so
 #   its stdout and a panic's words are still held, the exit code being the
 #   sanitizer's from the first block on;
+# - **a block a library the run opened asked for** (`msan_report.outside`): the
+#   platform layer's TLS member opens the system's OpenSSL, which no sanitizer
+#   built, so the bytes it writes read as written by nobody, there and wherever
+#   the program carries them. No read of that run is judged, and its stdout and
+#   a panic's words still are: wrong, it is a failure; right, the case is
+#   skipped with the library named, as one that links a library is;
 # - **a case whose expectation says `!sanitizer:`**, whose program corrupts
 #   memory on purpose so a sanitizer speaks (panel 173): its blocks are its
 #   subject, told on a line and not judged; with no block, a run otherwise
@@ -29,8 +35,8 @@
 # or whose words it does not say (`platform_skips.hero`), one that asks its
 # runs a setting this leg's clang line does not take (`case_setting.hero`), one
 # `--emit-c` writes no one file for, one a library this machine lacks, and one
-# whose C and the runtime alone leave a name undefined, a library's or the
-# platform layer's, which the sanitizer would not see into. And a level of one
+# whose C and the runtime alone leave a name undefined, a library's, which the
+# sanitizer would not see into. And a level of one
 # case skipped by name (`msan_skips.hero`), where MemorySanitizer's own build of
 # C at that level breaks what the case asks: the other level is judged, and
 # `msan.hero` tells the skipped one.
@@ -71,6 +77,8 @@ record Verdict
 record Judged
     failure: str
     told: [str]
+    # Why no read of the run could be judged, "" where they were.
+    unjudged: str
 
 # The seconds and the bytes a binary is given: a case's run under the
 # sanitizer is slower than the `run` form's, and none of `run/` writes more.
@@ -192,12 +200,16 @@ function verdict_of(item: cases.Case, s: Setting) -> Verdict
             _ = shell.remove_tree(c).is_err()
             return failed(name: item.name, why: "at " + level + ": " + one.failure, told: told)
 
+        if one.unjudged != ""
+            _ = shell.remove_tree(c).is_err()
+            return skipped(name: item.name, why: "at " + level + ": " + one.unjudged)
+
     _ = shell.remove_tree(c).is_err()
     return Verdict(name: item.name, outcome: "passed", detail: "", told: told)
 
 # The C `c` built under the sanitizer at `level` into `binary`: failing `library`
-# where the link leaves a name undefined, which a library or the platform layer
-# would have given, and `clang` where clang refused it otherwise.
+# where the link leaves a name undefined, which a library would have given, and
+# `clang` where clang refused it otherwise.
 function build(s: Setting, level: str, dir: str, c: str, binary: str) -> ()?
     words = words_at(s: s, level: level)
     object: str @= s.object_o0
@@ -213,7 +225,7 @@ function build(s: Setting, level: str, dir: str, c: str, binary: str) -> ()?
     if names.len() > 0
         return fail(
             code: "library",
-            msg: "its C and the runtime alone leave " + shown_names(names) + " undefined: it links a library or the platform layer, which `--emit-c` writes no word of and MemorySanitizer would not see into"
+            msg: "its C and the runtime alone leave " + shown_names(names) + " undefined: it links a library, which `--emit-c` writes no word of and MemorySanitizer would not see into"
         )
     return fail(
         code: "clang",
@@ -255,7 +267,7 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
         wrong = expectation.unmet(held, out: ran.out, err: ran.err, code: ran.code)
 
         if wrong.is_err()
-            return Judged(failure: "", told: none)
+            return Judged(failure: "", told: none, unjudged: "")
 
         if !want.sanitizer.is_err()
             return declared(needle: want.sanitizer.must(), ran: ran, wrong: wrong.must())
@@ -264,10 +276,11 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
             inlined = calls_inlined(held: held, ran: ran)
 
             if !inlined.is_err()
-                return Judged(failure: "", told: [inlined.must()])
+                return Judged(failure: "", told: [inlined.must()], unjudged: "")
         return Judged(
             failure: "ran otherwise than its expectation under MemorySanitizer, which reported no read of bytes nothing wrote: " + wrong.must(),
-            told: none
+            told: none,
+            unjudged: ""
         )
 
     if !want.sanitizer.is_err()
@@ -275,7 +288,20 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
             failure: "",
             told: [
                 "its own: its expectation's `!sanitizer:` line says it corrupts memory on purpose (panel 173), and MemorySanitizer wrote " + blocks.len().to_str() + " blocks, the first " + blocks[0].kind + " read " + blocks[0].read
-            ]
+            ],
+            unjudged: ""
+        )
+    opened = msan_report.outside(blocks)
+
+    if opened.len() > 0
+        wrong = past_the_blocks(held: held, ran: ran)
+
+        if wrong != ""
+            return Judged(failure: wrong, told: none, unjudged: "")
+        return Judged(
+            failure: "",
+            told: none,
+            unjudged: "it opened " + shown_names(opened) + " as it ran, which no sanitizer built, so MemorySanitizer saw none of the bytes written there and none of the run's " + blocks.len().to_str() + " blocks can be judged; it printed what it should"
         )
     unwritten: [msan_report.Told] @= []
     abi: [str] @= []
@@ -294,25 +320,25 @@ function judged(s: Setting, want: expectation.Expectation, level: str, ran: shel
         for t in unwritten.slice(from: 0, to: min(a: unwritten.len(), b: 3))
             lines @ lines.push(msan_report.said(t))
 
-        return Judged(failure: lines.join("\n"), told: abi)
+        return Judged(failure: lines.join("\n"), told: abi, unjudged: "")
 
+    return Judged(failure: past_the_blocks(held: held, ran: ran), told: abi, unjudged: "")
+
+# What a run that went on past its blocks did otherwise than its expectation:
+# its stdout, and the words of a panic it must end in; "" where neither is. Its
+# exit code is the sanitizer's from the first block on.
+function past_the_blocks(held: expectation.Expectation, ran: shell.Run) -> str
     if ran.out != held.stdout
-        return Judged(
-            failure: "printed something else under MemorySanitizer, past the blocks told apart\n--- expected ---\n" + held.stdout + "--- actual ---\n" + ran.out + "--- end ---",
-            told: abi
-        )
+        return "printed something else under MemorySanitizer, past the blocks told apart\n--- expected ---\n" + held.stdout + "--- actual ---\n" + ran.out + "--- end ---"
 
     match held.ending
         .panics p =>
             if !strings.contains(s: ran.err, substr: p.message)
-                return Judged(
-                    failure: "must abort saying `" + p.message + "`, and said:\n" + msan_report.without_reports(ran.err),
-                    told: abi
-                )
+                return "must abort saying `" + p.message + "`, and said:\n" + msan_report.without_reports(ran.err)
         .silent  => _ = 0
         .exits _ => _ = 0
 
-    return Judged(failure: "", told: abi)
+    return ""
 
 # The reports this leg has read MemorySanitizer write, so a `!sanitizer:` needle
 # among them is one it can be held to: its own, and a fatal signal's, which its
@@ -335,20 +361,22 @@ function declared(needle: str, ran: shell.Run, wrong: str) -> Judged
     none: [str] = []
 
     if strings.contains(s: ran.err, substr: "MemorySanitizer") && strings.contains(s: ran.err, substr: needle)
-        return Judged(failure: "", told: none)
+        return Judged(failure: "", told: none, unjudged: "")
 
     for said in SAID_BY_MSAN
         if strings.contains(s: needle, substr: said)
             return Judged(
                 failure: "ran otherwise than its expectation, and MemorySanitizer, which makes the report its `!sanitizer: " + needle + "` line asks, did not say it: " + wrong,
-                told: none
+                told: none,
+                unjudged: ""
             )
 
     return Judged(
         failure: "",
         told: [
             "its own: its expectation's `!sanitizer: " + needle + "` names a report of AddressSanitizer's, which MemorySanitizer does not make, of a program that corrupts memory on purpose (panel 173), and it ran otherwise: " + gen_cjudge.first_line(wrong)
-        ]
+        ],
+        unjudged: ""
     )
 
 # An abort at `-O2` whose `!called:` lines this binary, run alone, could not
@@ -505,8 +533,8 @@ test "shown_names: three names at most, and how many more"
     assert shown_names(["a", "b", "c", "d", "e"]) == "`a`, `b`, `c` and 2 more"
 
 test "distinct: a block said again is read once"
-    one = msan_report.Told(kind: "k", read: "#0 r", origin: "o", made_in: "#0 m", summary: "s")
-    other = msan_report.Told(kind: "k", read: "#0 r", origin: "p", made_in: "#0 m", summary: "s")
+    one = msan_report.Told(kind: "k", read: "#0 r", asker: "", origin: "o", made_in: "#0 m", summary: "s")
+    other = msan_report.Told(kind: "k", read: "#0 r", asker: "", origin: "p", made_in: "#0 m", summary: "s")
     assert distinct([one, one, other, one]).len() == 2
 
 test "judged: a run with no block is held to its expectation whole"
@@ -602,3 +630,21 @@ test "in_order: a part in the whole's order, none added"
 test "clang_end: the bound's own code names the bound"
     assert clang_end(1) == "exit 1"
     assert strings.contains(s: clang_end(124), substr: "the leg's bound of 300 s")
+
+test "judged: a run that opened a library no sanitizer built is not judged by its blocks, and is held to what it prints"
+    s = Setting(compiler: "", scratch: "", runtime: "/rt", words_o0: [], words_o2: [], object_o0: "", object_o2: "")
+    block = "==1==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x1 in memcmp (/w/build/msan-1/a-O0+0x8dc14)\n    #1 0x2  (/lib/aarch64-linux-gnu/libcrypto.so.3+0x2b0140)\n  Uninitialized value was created by a heap allocation\nSUMMARY: MemorySanitizer: use-of-uninitialized-value (/w/build/msan-1/a-O0+0x8dc14) in memcmp\n"
+    carried = "==1==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0x1 in hero_net_move /rt/platform/hero_net.c:3283:44\nSUMMARY: MemorySanitizer: use-of-uninitialized-value /rt/platform/hero_net.c:3283:44 in hero_net_move\n"
+    want = expectation.split("7\n").must()
+    right = shell.Run(code: 1, out: "7\n", err: block + carried, started: true, why: 0)
+    got = judged(s: s, want: want, level: "-O0", ran: right, dir: "/d", c: "/d/x.c")
+    assert got.failure == ""
+    assert strings.has_prefix(s: got.unjudged, prefix: "it opened `libcrypto.so.3` as it ran")
+    assert strings.contains(s: got.unjudged, substr: "none of the run's 2 blocks")
+    wrong = shell.Run(code: 1, out: "8\n", err: block, started: true, why: 0)
+    said = judged(s: s, want: want, level: "-O0", ran: wrong, dir: "/d", c: "/d/x.c")
+    assert strings.has_prefix(s: said.failure, prefix: "printed something else under MemorySanitizer")
+    assert said.unjudged == ""
+    alone = shell.Run(code: 1, out: "7\n", err: carried, started: true, why: 0)
+    kept = judged(s: s, want: want, level: "-O0", ran: alone, dir: "/d", c: "/d/x.c")
+    assert strings.has_prefix(s: kept.failure, prefix: "MemorySanitizer read bytes nothing wrote, 1 distinct blocks:")

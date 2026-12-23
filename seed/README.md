@@ -213,7 +213,7 @@ This is not (panel 085 R2).
 heroes build compiler/main.hero --emit-c -o seed/heroes.c
 ```
 
-Three things force it, and each has an instrument — the third was added
+Four things force it, and each has an instrument — the third was added
 2026-08-23 (author decision, `/decide`) because it is the one a green build
 cannot see:
 
@@ -264,6 +264,15 @@ cannot see:
    body; the batch's close regenerates it, verifies the fixpoint by `cmp`, and
    is the only commit of the batch that is ever pushed or merged. The two
    conditions above are unchanged and still bind that commit.
+4. **A member of the platform layer this file names moves** (2026-12-22,
+   feature 3227). A seed refreshed after that day ends with an `#include
+   "platform/<member>.c"` for each member the compiler reaches, six that day,
+   which is what keeps its line one line (panel 270's condition 9). So a member
+   renamed, split or taken away, or a new one that a named member now calls,
+   stops that line: *file not found*, or a name undefined at the link. The commit
+   that moves one refreshes the seed, as a commit that moves the ABI does. Its
+   instrument is the CI's first build, this file by its line, on every
+   platform.
 
 ## If the seed is already broken — how to get a compiler back
 
@@ -318,6 +327,14 @@ artifact, which CLAUDE.md §14 puts a hard stop in front of.
 
 The one thing a binary would buy is the 12-minute rung, and the chain above buys
 it for the price of a checkout.
+
+**Amended 2026-12-22** (decision 3218, feature 810): a release is to carry one,
+Windows', because winget ships a built artefact only; every other channel is to
+build this file, and the paragraphs above stand for them. None had been
+uploaded when this was written, `v0.7.0` being the newest release. Beside it
+goes an archive of this file and `runtime/`, for Homebrew, 10 MB that day where
+the whole tag's was 182: a copy and never the home, and `channels/README.md`
+§ What a release fills in gives the two commands that hold it to the tag.
 
 ## Why raw C, and why in git
 

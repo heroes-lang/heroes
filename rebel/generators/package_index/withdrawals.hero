@@ -1,0 +1,154 @@
+# A package's withdrawals (panel 270's R3, *withdrawal is a mark*; feature
+# 3223): the versions no program should be given any more, marked beside the
+# package's `versions` and never deleted, one version a line, in the
+# order of the versions, oldest first, each line ended:
+#
+#     <index>/<name>/_withdrawn
+#
+# **The mark a client reads is the log's, not this file.** `heroes add` skips
+# a version whose record `withdrawn <name> <version>` the signed log holds
+# (`compiler/fetch/index_log.hero`'s `withdrawn`), and `heroes fetch` still
+# places an entry pinned to it. This file is where that record comes from:
+# `withdraw` writes a version here, the signer owes the log the record of
+# each version here that the log does not hold (`signer/owed.hero`), and the
+# head it signs over it is the mark. Its name opens with `_` as `_builds`
+# and `_log` do, a name no package and no version has, and no released
+# compiler asks for it, so a file served and not yet signed marks nothing.
+#
+# **A withdrawal is never taken back**: the log deletes nothing, so a version
+# the log marks and this file no longer names refuses the signer's run. A
+# version withdrawn by mistake is published again as a new version.
+
+use <rebel>/fs
+use <rebel>/strings
+
+use packages
+use served
+
+# The file's name beside `versions`.
+constant RECORD: str
+    "_withdrawn"
+
+# The versions of `name` the index at `index` withdraws, oldest first, none
+# where it holds no `_withdrawn` for it.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+#
+# Fails as `lines_read` fails, and as reading the file fails.
+function versions_of(index: str, name: str) -> [str]?
+    at = served.package_folder(index: index, name: name) + "/" + RECORD
+
+    if !fs.exists(at)?
+        return ok([])
+    return lines_read(text: read_file(at)?, where: at)
+
+# The versions of a `_withdrawn` text: each a version alone on its line, in
+# the order of the versions, every line ended, none twice.
+#
+# - `text`: the file's text.
+# - `where`: the file, which a refusal names.
+#
+# Fails `invalid` naming the line by its number.
+function lines_read(text: str, where: str) -> [str]?
+    out: [str] @= []
+
+    if text.len() > 0 && !strings.has_suffix(s: text, suffix: "\n")
+        return fail(code: "invalid", msg: f"{where} does not end with a line end")
+    number @= 0
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        number @ number + 1
+
+        if !packages.version_shape(line)
+            return fail(code: "invalid", msg: f"line {number} of {where} is not a version: `{line}`")
+
+        if out.len() > 0 && !packages.newer(a: line, than: out[out.len() - 1])
+            return fail(
+                code: "invalid",
+                msg: f"line {number} of {where} names {line} after {out[out.len() - 1]}, and its versions stand oldest first, none twice"
+            )
+        out @ out.push(line)
+
+    return ok(out)
+
+# The text of a `_withdrawn` naming `versions`.
+#
+# - `versions`: the versions, none twice, in any order.
+function lines_text(versions: [str]) -> str
+    out: [str] @= []
+
+    for v in packages.oldest_first(versions)
+        out @ out.push(v + "\n")
+
+    return out.join("")
+
+# Marks `version` of `name` withdrawn in the index at `index`; whether it was
+# not marked before.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version, which its `versions` must publish.
+#
+# Fails `unpublished` where the index does not publish the version, since
+# there is then nothing to withdraw, and as reading or writing fails.
+function marked(index: str, name: str, version: str) -> bool?
+    published @= false
+
+    for one in served.lines_of(index: index, name: name)?
+        if one.version == version
+            published @ true
+
+    if !published
+        return fail(
+            code: "unpublished",
+            msg: f"{index} publishes no {name} {version}, so there is nothing to withdraw: a version is withdrawn once its line stands in `versions`"
+        )
+    held = versions_of(index: index, name: name)?
+
+    for v in held
+        if v == version
+            return ok(false)
+
+    at = served.package_folder(index: index, name: name) + "/" + RECORD
+    fs.write_atomic_text(path: at, text: lines_text(held.push(version)))?
+    return ok(true)
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-withdrawals"
+
+test "lines_read: versions oldest first, and every other shape refused by its line"
+    assert lines_read(text: "0.2.0\n0.10.0\n", where: "w").must() == ["0.2.0", "0.10.0"]
+    assert lines_read(text: "", where: "w").must() == []
+    assert lines_text(["0.10.0", "0.2.0"]) == "0.2.0\n0.10.0\n" && lines_text([]) == ""
+
+    for text in ["0.2.0", "0.10.0\n0.2.0\n", "0.2.0\n0.2.0\n", "0.2.0 why\n", "v0.2.0\n", "\n", "0.2.0\r\n", "0.2.0\n\n"]
+        match lines_read(text: text, where: "w")
+            .ok _  => assert false
+            .err e => assert e.code == "invalid"
+
+    match lines_read(text: "0.2.0\nlatest\n", where: "w")
+        .ok _  => assert false
+        .err e => assert e.msg == "line 2 of w is not a version: `latest`"
+
+test "marked: a published version is marked once, in the versions' order, and one the index does not publish is refused with nothing written"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(f"{SCRATCH}/kit").must()
+    sum = "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+    write_file(path: f"{SCRATCH}/kit/versions", text: f"0.2.0 {sum}\n0.10.0 {sum}\n").must()
+
+    match marked(index: SCRATCH, name: "kit", version: "0.3.0")
+        .ok _  => assert false
+        .err e => assert e.code == "unpublished"
+
+    assert marked(index: SCRATCH, name: "tool", version: "0.2.0").is_err()
+    assert !fs.exists(f"{SCRATCH}/kit/{RECORD}").must()
+    assert marked(index: SCRATCH, name: "kit", version: "0.10.0").must()
+    assert marked(index: SCRATCH, name: "kit", version: "0.2.0").must()
+    assert !marked(index: SCRATCH, name: "kit", version: "0.2.0").must()
+    assert read_file(f"{SCRATCH}/kit/{RECORD}").must() == "0.2.0\n0.10.0\n"
+    assert versions_of(index: SCRATCH, name: "kit").must() == ["0.2.0", "0.10.0"]
+    fs.remove_all(SCRATCH).must()

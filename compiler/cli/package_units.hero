@@ -254,10 +254,23 @@ function read_within(build: str, under: compiling.Compiling, root: str, headers:
 
     return ok()
 
-# What `clang -M` over `text` under `words` says, `""` where it could not be
-# asked: read for the header it did not find (`not_found`) and the system
+# What clang preprocessing `text` under `words` says, `""` where it could not
+# be asked: read for the file it did not find (`not_found`) and the system
 # header it stopped in (`cpp_beside.stopped_in`) alone, and never printed,
 # since a header may have opened a file of the machine's before it stopped.
+#
+# **It asks `-E`, never the listing's own `-M`** (defect 3406). An `#embed`
+# whose file is missing stops both under clang 21; from clang 22 `-M` passes
+# over it, answers 0 and writes no listing, so C2 refuses the unit as it did
+# and the question put the same way heard nothing: the package was told that
+# its headers read outside it, of a directive naming a file that is not
+# there. `-E` says the same `fatal error` at the same line and column under
+# Apple's clang 21, clang 22.1.8 and Alpine's 23.1.6 (measured 2026-12-23
+# over a missing name written angled, quoted, by a macro, after a splice,
+# after a comment, in a header the header includes, after an `#error`, and an
+# `#include`'s), and `-w` keeps the warnings `-M` never prints out of what is
+# read. **One run, and only where the listing has failed already**: a
+# package whose headers list is never asked it and pays nothing.
 function said_by(build: str, words: [str], text: str) -> str
     dir = build + "/package-reads"
 
@@ -271,7 +284,7 @@ function said_by(build: str, words: [str], text: str) -> str
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
     _ = process.run(
         program: "clang",
-        words: strings.with_all(list: line, more: ["-M", unit]),
+        words: strings.with_all(list: line, more: ["-w", "-E", unit]),
         out: process.discard(),
         err: err
     )

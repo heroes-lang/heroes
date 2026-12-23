@@ -27,14 +27,10 @@
 # by nothing else: the text is left as the linker wrote it and the place is
 # counted (`Held.ambiguous`), a known cost, measured in the lane's report.
 #
-# The table is read as `cli/macho_minos.hero` walks it, in the slice of the
-# link's architecture: BSD's long names (`#1/<n>`), GNU's names ended by a
-# `/` and its long names read from the `//` member, each member in its
-# place and a symbol table's name empty. A GNU long name ends at the first
-# line end of that table, as GNU ar's own reader ends it; a short one holds
-# a line end raw (GNU ar 2.44, measured in the Linux arm64 image).
+# The table of members is `cli/archive_members.hero`'s to read.
 
 use bytes
+use cli/archive_members
 use cli/files as places
 use cli/macho_bytes
 use cli/macho_minos
@@ -60,10 +56,7 @@ function archives_of(line: [str], named: [str]) -> [str]
 
     for dir in supplied_names.dirs_of(line)
         for name in named
-            base: str @= "lib" + name + ".a"
-
-            if strings.starts_with(text: name, prefix: ":")
-                base @ name.slice(from: 1, to: name.len())
+            base = file_name(name)
             path = dir + "/" + base
 
             if strings.ends_with(text: base, suffix: ".a") && process.path_exists(path) && !supplied_names.named_in(out, name: path)
@@ -74,6 +67,31 @@ function archives_of(line: [str], named: [str]) -> [str]
                     out @ out.push(real.must())
 
     return out
+
+# The library file of objects a link's word `-l<name>` takes: `lib<name>.a`,
+# or the name after a `:` as it stands.
+function file_name(name: str) -> str
+    if strings.starts_with(text: name, prefix: ":")
+        return name.slice(from: 1, to: name.len())
+    return "lib" + name + ".a"
+
+# The one of `archives` a link opens for `name`, the first folder's; "" for
+# none.
+function first_of(archives: [str], name: str) -> str
+    for archive in archives
+        if supplied_names.base_of(archive) == file_name(name)
+            return archive
+
+    return ""
+
+# The same of the folders `dirs`, as a refused link's own words name them.
+function archives_in(dirs: [str], named: [str]) -> [str]
+    line: [str] @= []
+
+    for dir in dirs
+        line @ line.push("-L").push(dir)
+
+    return archives_of(line: line, named: named)
 
 # `text` with each member name the readers would cut written as a token
 # (the module's doc), `archives` the files whose members are read, in the
@@ -94,7 +112,7 @@ function held(text: str, archives: [str], arch: str, mapped: bool, @h: Held) -> 
 
                 if open > 0
                     if tables[archive].is_err()
-                        tables[archive] @ members_of(path: archive, arch: arch)
+                        tables[archive] @ archive_members.members_of(path: archive, arch: arch)
                     found = standing(
                         text: text,
                         at: open,
@@ -233,98 +251,6 @@ function restored_files(list: [str], h: Held) -> [str]
 
     return out
 
-# A member of a library file of objects: its name, and where its object's
-# bytes open in the file and how many they are, a BSD long name's left out
-# (defect 3377: `cli/object_sources.hero` reads them).
-record Member
-    name: str
-    at: i64
-    size: i64
-
-# The name of every member of the library file of objects at `path`, in the
-# slice of `arch`, in its place, a symbol table's or a table of names' empty;
-# none where it is no such file.
-function members_of(path: str, arch: str) -> [str]
-    out: [str] @= []
-
-    for m in placed(path: path, arch: arch)
-        out @ out.push(m.name)
-
-    return out
-
-# Every member of that file, as `members_of` names it, in its place.
-function placed(path: str, arch: str) -> [Member]
-    out: [Member] @= []
-    opened = macho_bytes.reader(path)
-
-    if opened.is_err()
-        return out
-    r @= opened.must()
-    start = macho_minos.slice_at(r, arch: arch)
-    next: i64 @= start + 8
-    long_names: [u8] @= []
-
-    if start < 0 || macho_bytes.bytes_at(r, at: start, count: 8) != macho_bytes.bytes_of(macho_minos.ARCHIVE)
-        next @ -1
-
-    # Each header moves `next` on by 60 bytes at least, so the walk ends at
-    # the file's end whatever its sizes say.
-    while next >= 0
-        header = macho_bytes.bytes_at(r, at: next, count: macho_minos.MEMBER_HEADER)
-
-        if header.len() < macho_minos.MEMBER_HEADER
-            break
-        size = macho_bytes.decimal(header.slice(from: 48, to: 58))
-
-        if size < 0
-            break
-        data = next + macho_minos.MEMBER_HEADER
-        raw = header.slice(from: 0, to: 16)
-        name: str @= macho_bytes.text_of(raw)
-        skip: i64 @= 0
-
-        if strings.starts_with(text: name, prefix: "#1/")
-            skip @ macho_bytes.decimal(macho_bytes.bytes_of(name.slice(from: 3, to: name.len())))
-
-            if skip < 0 || skip > size
-                break
-            name @ macho_bytes.text_of(macho_bytes.bytes_at(r, at: data, count: skip))
-        else if name == "//"
-            long_names @ macho_bytes.bytes_at(r, at: data, count: size)
-            name @ ""
-        else if name == "/" || name == "/SYM64/"
-            name @ ""
-        else if strings.starts_with(text: name, prefix: "/")
-            name @ gnu_long(
-                table: long_names,
-                at: macho_bytes.decimal(macho_bytes.bytes_of(name.slice(from: 1, to: name.len())))
-            )
-        else if strings.ends_with(text: name, suffix: "/")
-            name @ name.slice(from: 0, to: name.len() - 1)
-
-        # Every member keeps its place, a symbol table's as an empty name,
-        # so a name's place is Apple's `[<n>]` less one.
-        if strings.starts_with(text: name, prefix: "__.SYMDEF")
-            name @ ""
-        out @ out.push(Member(name: name, at: data + skip, size: size - skip))
-        next @ data + size + size % 2
-
-    macho_bytes.done(@r)
-    return out
-
-# A GNU long name, from `at` in the `//` member up to its `/` and line end.
-function gnu_long(table: [u8], at: i64) -> str
-    if at < 0 || at >= table.len()
-        return ""
-    end: i64 @= at
-
-    while end < table.len() && table[end] != 10
-        end @ end + 1
-
-    if end > at && table[end - 1] == '/'
-        end @ end - 1
-    return macho_bytes.text_of(table.slice(from: at, to: end))
-
 # A target's architecture, the triple's first word: the slice of a fat
 # library file the link reads.
 function arch_of(target: str) -> str
@@ -345,7 +271,7 @@ test "an object's name the readers would cut is read against its file's members 
     archive = dir + "/liba.a"
     names = ["pick\na.o", "a_only.o", "t\tb.o", "b|r.o"]
     _ = macho_minos.placed(path: archive, data: archive_bytes(names))
-    assert members_of(path: archive, arch: "arm64") == names
+    assert archive_members.members_of(path: archive, arch: "arm64") == names
     h: Held @= empty()
     listed = "[  2] " + archive + "(pick\na.o)\n[  3] " + archive + "(a_only.o)\n"
     read = held(text: listed, archives: [archive], arch: "arm64", mapped: true, h: @h)

@@ -125,7 +125,7 @@
 #   what the order of its groups chose (`cfgone`: `3 10` written one way, `3
 #   50` the other). Refused now, and told in the program's words
 #   (`cli/macro_twice.hero`). Words, so it reaches every probe; the key names
-#   this list, so every key moved once.
+#   this list, so every key moved once. Clang's own macros: defect 3401.
 # - **-fstack-protector-strong is defect 3188's** (2026-12-08): `clang -S`
 #   guarded a frame a C door overruns for Apple's target alone. Now the
 #   canary ends in the runtime's `__stack_chk_fail` (defect 3180) and MSVC's
@@ -232,7 +232,7 @@ function frame_words() -> [str]
 # Every word a compile or a link at `level` takes from this file, in the order
 # each line takes them: the list, the frame word, the level, its debug word,
 # the sanitizers. A unit's compile (`compiling.unit_words`), the runtime's
-# (`toolchain.runtime_object`) and the link (`link.link_line`) read this one
+# (`toolchain.runtime_object`) and the link (`link_words.link_line`) read this one
 # list, so no word reaches one of them and not the others, and each key that
 # names these words (`toolchain.build_words`, a unit's words) names the debug
 # word with them; the frame word, the level's to no level, reaches every key

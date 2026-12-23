@@ -31,10 +31,10 @@
  * past 32,768 units of variables on Windows, was refused by bounds of this
  * layer's own; that premise has been dead since the layer's memory had a
  * header (M-rebel-library, 2026-11-16). What bounds a start now is the
- * system: E2BIG on POSIX, told with `sysconf(_SC_ARG_MAX)`, and on Windows
- * `CreateProcessW`'s line of 32,767 characters. Windows sets no bound on an
- * environment block since Vista (Microsoft's "Environment Variables", read
- * that day).
+ * system: E2BIG on POSIX, told with the limit it met (`hero_layer_launch.h`),
+ * and on Windows `CreateProcessW`'s line of 32,767 characters. Windows sets
+ * no bound on an environment block since Vista (Microsoft's "Environment
+ * Variables", read that day).
  *
  * NO SIGNAL EVER GOES TO A PID THE SYSTEM MAY HAVE GIVEN AWAY (POSIX). A pid
  * is the child's until the child is waited for, and from then the system
@@ -136,9 +136,10 @@
 
 #include "hero_proc.h"
 
-/* A start's lists (defect 3271), and on Linux the page E2BIG's words name. */
+/* A start's lists (defect 3271), and the limit and the measure E2BIG's words
+ * tell (defect 3405). */
 #include "hero_layer_alloc.h"
-#include "hero_layer_page.h"
+#include "hero_layer_launch.h"
 
 /* The tag that keeps this table's handles apart from every other member's
  * (2026-11-16): `HERO_HANDLE_TAG_PROC`. */
@@ -353,9 +354,11 @@ static _Thread_local int64_t hero_proc_why;
 #define HERO_PROC_FACT_LONGEST 3
 #define HERO_PROC_FACT_LINE 4
 #define HERO_PROC_FACT_LENGTH 5
-/* E2BIG's (defect 3271): `sysconf(_SC_ARG_MAX)` when the start failed, and
- * on Linux the most one word takes, 32 pages (execve(2)'s
- * MAX_ARG_STRLEN); 0 where the system named none. */
+/* E2BIG's (defects 3271 and 3405), read as the start failed: the system's
+ * limit in all, -1 where it tells none, and the most one word or variable
+ * holds, 0 where the system sets no such limit; `HERO_PROC_FACT_BYTES` is
+ * then what the system holds against the first, its pointers counted, and
+ * `HERO_PROC_FACT_LONGEST` the longest with its zero. */
 #define HERO_PROC_FACT_LIMIT 6
 #define HERO_PROC_FACT_ALONE 7
 #define HERO_PROC_FACTS 8
@@ -499,9 +502,9 @@ static void hero_proc_clear(void) {
  * by its path; `{folder}`; `{interpreter}` as the `#!` line writes it;
  * `{number}` the system's; `{room}` the row's own number, the bound a layer
  * row holds; the counts the failure measured, `{arguments}`,
- * `{variables}`, `{bytes}`, `{longest}`, `{line}`, `{length}`; and
- * `{most}`, E2BIG's limits as the system named them when the start failed
- * (`hero_proc_put_most`), nothing where it named none. */
+ * `{variables}`, `{bytes}`, `{longest}`, `{line}`, `{length}`; and `{past}`,
+ * which of its limits E2BIG says the start met, the measure told beside it
+ * (`hero_proc_put_past`). */
 typedef struct {
     int16_t why;
     int8_t stage;
@@ -784,18 +787,18 @@ static const hero_proc_reason hero_proc_reasons[] = {
                   "(system error {number})"),
 #endif
 
-    /* What the system has no more of. E2BIG is the bytes: in all, `getconf
-     * ARG_MAX` 1,048,576 on this Mac and 2,097,152 in the image, or on Linux
-     * one argument past 32 pages (execve(2)'s MAX_ARG_STRLEN); measured the
-     * same day, 4,000 arguments of 300 bytes refused here and started there,
-     * one of 200,000 bytes started here and refused there. Never the 4,096
-     * the layer counted itself (defect 3091), which it counts no more
-     * (defect 3271), and since that day the system's own limit named,
-     * `{most}`. */
+    /* What the system has no more of. E2BIG is the bytes: in all, 1,048,576
+     * on this Mac and 2,097,152 in the image, or on Linux one argument past
+     * 32 pages (execve(2)'s MAX_ARG_STRLEN); measured the same day, 4,000
+     * arguments of 300 bytes refused here and started there, one of 200,000
+     * bytes started here and refused there. Never the 4,096 the layer counted
+     * itself (defect 3091), which it counts no more (defect 3271), and since
+     * defect 3405 the limit met and the measure the system holds against it,
+     * `{past}`: until then the bytes alone, told under the limit where the
+     * pointers of many short arguments were why. */
     HERO_PROC_ROW(ARGUMENT_BYTES, START, E2BIG, LIMIT, true,
                   "the program's name, its arguments ({arguments}) and the variables handed to it ({variables}) "
-                  "are {bytes} bytes in all, the longest of them {longest}: more than this system takes for a "
-                  "start{most} (system error {number})"),
+                  "{past} (system error {number})"),
     HERO_PROC_ROW(NO_MEMORY, START, ENOMEM, LIMIT, true,
                   "the system had no memory for a new process, or \"{program}\"{at} asks more than this user may "
                   "take (system error {number})"),
@@ -1143,20 +1146,53 @@ typedef struct {
     const int64_t *facts;
 } hero_proc_told;
 
-/* E2BIG's `{most}`: the system's limits as it named them when the start
- * failed (defect 3271), nothing where it named none. */
-static void hero_proc_put_most(hero_proc_pen *pen, const int64_t *facts) {
-    if (facts[HERO_PROC_FACT_LIMIT] <= 0) {
+/* E2BIG's `{past}` (defect 3405): what the start holds and the limit that is
+ * past, in all or in any one word, both where both are. Neither is where the
+ * words the system adds itself took the start past the first, a script's
+ * interpreter's, which this layer does not count. No limit told is a system
+ * that tells none, or words asked with no failure's counts. Windows' starts
+ * meet no such row: its line's is `LINE`. */
+static void hero_proc_put_past(hero_proc_pen *pen, const int64_t *facts) {
+#if defined(_WIN32)
+    (void)pen;
+    (void)facts;
+#else
+    int64_t counted = facts[HERO_PROC_FACT_BYTES];
+    int64_t most = facts[HERO_PROC_FACT_LIMIT];
+    int64_t alone = facts[HERO_PROC_FACT_ALONE];
+    bool past = most > 0 && counted > most;
+    bool one = alone > 0 && facts[HERO_PROC_FACT_LONGEST] > alone;
+
+    if (one && !past) {
+        hero_proc_put_text(pen, "hold one of ");
+        hero_proc_put_number(pen, facts[HERO_PROC_FACT_LONGEST], true);
+        hero_proc_put_text(pen, " bytes, the zero that ends it among them: more than the ");
+        hero_proc_put_number(pen, alone, true);
+        hero_proc_put_text(pen, ", 32 pages, this system takes in any one of them");
         return;
     }
-    hero_proc_put_text(pen, ", at most ");
-    hero_proc_put_number(pen, facts[HERO_PROC_FACT_LIMIT], true);
-    hero_proc_put_text(pen, " bytes in all by `sysconf(_SC_ARG_MAX)`");
-    if (facts[HERO_PROC_FACT_ALONE] > 0) {
-        hero_proc_put_text(pen, " and at most ");
-        hero_proc_put_number(pen, facts[HERO_PROC_FACT_ALONE], true);
-        hero_proc_put_text(pen, ", 32 pages, in any one of them");
+    hero_proc_put_text(pen, "come to ");
+    hero_proc_put_number(pen, counted, true);
+    hero_proc_put_text(pen, " bytes, counting ");
+    hero_proc_put_text(pen, hero_launch_counts());
+    if (most <= 0) {
+        hero_proc_put_text(pen, ": more than this system takes for a start");
+        return;
     }
+    hero_proc_put_text(pen, past ? ": more than the " : ": within the ");
+    hero_proc_put_number(pen, most, true);
+    hero_proc_put_text(pen, " this system takes for a start, ");
+    hero_proc_put_text(pen, hero_launch_from(most));
+    if (one) {
+        hero_proc_put_text(pen, ", and the longest holds ");
+        hero_proc_put_number(pen, facts[HERO_PROC_FACT_LONGEST], true);
+        hero_proc_put_text(pen, ", more than the ");
+        hero_proc_put_number(pen, alone, true);
+        hero_proc_put_text(pen, ", 32 pages, it takes in any one of them");
+    } else if (!past) {
+        hero_proc_put_text(pen, ", until it adds words of its own, a script's interpreter among them");
+    }
+#endif
 }
 
 static void hero_proc_put_slot(hero_proc_pen *pen, const hero_proc_reason *row, const hero_proc_told *told,
@@ -1186,8 +1222,8 @@ static void hero_proc_put_slot(hero_proc_pen *pen, const hero_proc_reason *row, 
         hero_proc_put_number(pen, told->number, false);
     } else if (length == 4 && memcmp(slot, "room", 4) == 0) {
         hero_proc_put_number(pen, row->number, true);
-    } else if (length == 4 && memcmp(slot, "most", 4) == 0) {
-        hero_proc_put_most(pen, told->facts);
+    } else if (length == 4 && memcmp(slot, "past", 4) == 0) {
+        hero_proc_put_past(pen, told->facts);
     } else {
         for (size_t k = 0; k < HERO_PROC_FACTS; k += 1) {
             if (strlen(counts[k]) == length && memcmp(slot, counts[k], length) == 0) {
@@ -2786,20 +2822,6 @@ static void hero_proc_fail_unread(const char *path, const char *where, int faile
     }
 }
 
-/* What a list of words holds, for E2BIG's words: how many, their bytes each
- * with its zero, and the longest. */
-static void hero_proc_tally(char *const list[], int64_t *count, int64_t *bytes, int64_t *longest) {
-    for (size_t at = 0; list[at] != NULL; at += 1) {
-        size_t n = strlen(list[at]);
-
-        *count += 1;
-        *bytes += (int64_t)n + 1;
-        if ((int64_t)n > *longest) {
-            *longest = (int64_t)n;
-        }
-    }
-}
-
 /* **THE SYSTEM REFUSED TO START THE FILE THE SEARCH FOUND**: the reason by
  * the system's number, the file asked again where one number is several
  * reasons, and the file kept for `hero_proc_last_found` wherever the reason
@@ -2818,29 +2840,19 @@ static void hero_proc_fail_start(const char *path, const char *where, int failed
     } else if (failed == EPERM && group > 0) {
         hero_proc_fail_why(HERO_PROC_WHY_JOINING, (int64_t)failed);
     } else if (failed == E2BIG) {
-        int64_t names = 0;
-        int64_t bytes = 0;
-        int64_t longest = 0;
-        int64_t variables_count = 0;
+        hero_launch_line line;
 
         hero_proc_fail_why(HERO_PROC_WHY_ARGUMENT_BYTES, (int64_t)failed);
-        hero_proc_tally(words, &names, &bytes, &longest);
-        hero_proc_tally(variables, &variables_count, &bytes, &longest);
-        hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = names > 0 ? names - 1 : 0;
-        hero_proc_facts[HERO_PROC_FACT_VARIABLES] = variables_count;
-        hero_proc_facts[HERO_PROC_FACT_BYTES] = bytes;
-        hero_proc_facts[HERO_PROC_FACT_LONGEST] = longest;
+        hero_launch_measure(&line, words, variables);
+        hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = line.words > 0 ? line.words - 1 : 0;
+        hero_proc_facts[HERO_PROC_FACT_VARIABLES] = line.variables;
+        hero_proc_facts[HERO_PROC_FACT_LONGEST] = line.longest;
 
-        /* The system's own limits, read as it refused (defect 3271). */
-        long most = sysconf(_SC_ARG_MAX);
-
-        hero_proc_facts[HERO_PROC_FACT_LIMIT] = most > 0 ? (int64_t)most : 0;
-        hero_proc_facts[HERO_PROC_FACT_ALONE] = 0;
-#if defined(__linux__)
-        int64_t page = hero_memory_page();
-
-        hero_proc_facts[HERO_PROC_FACT_ALONE] = page > 0 ? 32 * page : 0;
-#endif
+        /* What the system holds against its limits, and they, read as it
+         * refused (defects 3271 and 3405). */
+        hero_proc_facts[HERO_PROC_FACT_BYTES] = hero_launch_counted(&line, path);
+        hero_proc_facts[HERO_PROC_FACT_LIMIT] = hero_launch_most();
+        hero_proc_facts[HERO_PROC_FACT_ALONE] = hero_launch_most_alone();
     } else {
         hero_proc_failed_at(HERO_PROC_AT_START, (int64_t)failed);
     }

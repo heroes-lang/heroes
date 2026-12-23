@@ -300,7 +300,7 @@ function flagged(found: [str], decl: i64) -> bool
     return false
 
 # The bindings of a group naming no library that `found` refuses: each is
-# asked of the platform alone (`supplied_probe.platform`).
+# asked of the platform alone (`supplied_platform.platform`).
 function lone(bound: [Bound], found: [str]) -> [Bound]
     out: [Bound] @= []
 

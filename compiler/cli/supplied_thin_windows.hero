@@ -1,0 +1,500 @@
+# The objects of the thin library files of a Windows link, read under their
+# library files' names (design.md §4.19, §1.12; defect 3387), the Windows half
+# of `cli/supplied_thin.hero`.
+#
+# **What lld-link writes of one**, measured on the Windows box with 23.1.1
+# and 20.1.8 on 2026-12-23, `P` the object's path in the library file's table
+# and `F` the folder the library file was found in, as the line gives it:
+#
+#     the map (`/MAP`)                 x.obj      P's last name, no library
+#     a duplicate, one taken by name   F\P        P alone where it is absolute
+#     a duplicate, one loaded whole    P          (20.1.8: a.lib(x.obj))
+#
+# where an ordinary library file's is `a:x.obj` and `a.lib(x.obj)`. So no
+# library of the program's was read in them, and a program two libraries of
+# which define one name built at exit 0 and called the wrong one. MSVC's
+# link.exe reads no thin library file (`LNK1107`).
+#
+# **The library files' own tables say whose each is** (`cli/supplied_thin_table.hero`),
+# and their indexes which names each object defines, so a word is held to the
+# objects that define the name it is said of. **Where two are left the words
+# do not say which, and none is picked**: a duplicate that names a word as
+# many times as objects bear it names them all, and any other is written with
+# every one of them, so it is read two ways and its shape is not claimed
+# (`Duplicate.one_way`); a name whose line in the map is such is given no
+# supplier and kept `unsettled`, for `cli/supplied_unsettled.hero` to refuse.
+
+use bytes
+use cli/strings
+use cli/supplied_names
+use cli/supplied_read
+use cli/supplied_thin
+use cli/supplied_thin_table
+use cli/supplied_windows
+use emit/ffi_lookup
+
+# A map with each thin library file's object under its library's name,
+# `a:sub/x.obj`, and the names of `names` whose object it does not settle,
+# each with every file it may be; whether any object of a thin library file
+# stands in it.
+record Mapped
+    listing: str
+    unsettled: [supplied_read.Duplicate]
+    loaded: bool
+
+function mapped(listing: str, names: [str], t: supplied_thin_table.Table) -> Mapped
+    unsettled: [supplied_read.Duplicate] @= []
+
+    if t.objects.len() == 0
+        return Mapped(listing: listing, unsettled: unsettled, loaded: false)
+    by_last: {str: [supplied_thin_table.Object]} @= {}
+
+    for one in t.objects
+        by_last[one.last] @ by_last[one.last].default([]).push(one)
+
+    own: {str: str} @= {}
+
+    for word in t.own
+        own[supplied_thin_table.last_of(word)] @ word
+
+    wanted: {str: bool} @= {}
+
+    for name in names
+        wanted[name] @ true
+
+    loaded: bool @= false
+    out: [str] @= []
+
+    for line in supplied_names.byte_lines(text: listing, needles: [], stops: [])
+        said = supplied_windows.entry(line)
+
+        if said.is_err() || by_last[said.must().file].is_err()
+            out @ out.push(line)
+            continue
+        name = said.must().name
+        bearing = supplied_thin_table.narrowed(by_last[said.must().file].must(), name: name)
+        ours = own[said.must().file]
+
+        # An object of the program's own bears the name too: it is that one
+        # unless an index gives the name to a library's.
+        if !ours.is_err() && !supplied_thin_table.gives(bearing[0], name: name)
+            out @ out.push(line)
+            continue
+        loaded @ true
+        file: str @= supplied_thin_table.settled(bearing)
+
+        if !ours.is_err()
+            file @ ""
+
+        if file == "" && !wanted[name].is_err()
+            files: [str] @= held(bearing)
+
+            if !ours.is_err()
+                files @ files.push(ours.must())
+            unsettled @ unsettled.push(supplied_read.Duplicate(name: name, files: files, one_way: false))
+            out @ out.push(line.slice(from: 0, to: said.must().at) + supplied_windows.ABSOLUTE)
+            continue
+
+        if file == ""
+            file @ bearing[0].proxy.held
+        out @ out.push(line.slice(from: 0, to: said.must().at) + map_word(file))
+
+    return Mapped(listing: out.join("\n"), unsettled: unsettled, loaded: loaded)
+
+function held(objects: [supplied_thin_table.Object]) -> [str]
+    out: [str] @= []
+
+    for one in objects
+        out @ out.push(one.proxy.held)
+
+    return out
+
+# `a.lib(sub/x.obj)` as a map writes a library's object, `a:sub/x.obj`.
+function map_word(file: str) -> str
+    library = supplied_names.byte_at(text: file, byte: '(')
+    return file.slice(from: 0, to: library - 4) + ":" + file.slice(from: library + 1, to: file.len() - 1)
+
+# One word of a duplicate of `name` that is a thin library file's object: the
+# line it stands on, the word, whether it is of the message's first
+# definition, the objects it may be, and those that may define the name.
+record Word
+    line: i64
+    text: str
+    name: str
+    first: bool
+    bearing: [supplied_thin_table.Object]
+    giving: [supplied_thin_table.Object]
+
+# A refused link's words with each such word written `a.lib(sub/x.obj)`.
+# **Every message of one name is read together**: lld-link names the
+# definition it holds first in each and one more after it, so a word that
+# stands for as many definitions as objects bear it is each of them once.
+function written(text: str, t: supplied_thin_table.Table) -> str
+    if t.objects.len() == 0 || bytes.locate(text: text, needle: "duplicate symbol: ", from: 0).is_err()
+        return text
+    lines: [str] @= ffi_lookup.lines(text: text)
+    words = words_of(lines, t: t)
+
+    for k in range(from: 0, to: words.len())
+        w = words[k]
+        ours: [str] @= []
+
+        for own in t.own
+            if supplied_thin_table.plain(own) == w.text
+                ours @ ours.push(own)
+
+        count = counted(words, like: w)
+        bearing: [supplied_thin_table.Object] @= w.giving
+
+        if count > bearing.len()
+            bearing @ w.bearing
+        files: [str] @= [supplied_thin_table.settled(bearing)]
+
+        if ours.len() == 0 && count >= bearing.len()
+            at = place_of(words, k: k)
+
+            # More definitions than the program's library files hold objects
+            # of that name: one of a file no folder of the line holds.
+            if at >= bearing.len()
+                continue
+            files @ [bearing[at].proxy.held]
+        else if ours.len() > 0 || files[0] == ""
+            files @ strings.with_all(list: held(bearing), more: ours)
+
+        for j in range(from: 0, to: files.len())
+            files[j] @ lines[w.line].slice(from: 0, to: WORD) + files[j]
+
+        lines[w.line] @ files.join("\n")
+
+    return lines.join("\n")
+
+# Such a link's words with each thin library file's object that calls a name
+# nothing defines, `>>> referenced by F\sub/x.obj:(f)`, named as an ordinary
+# one's, `a.lib(x.obj)`, held to those that define `f`; as lld-link wrote it
+# where two may be the one. Of an object built with debugging information
+# the word stands on the next line, under its source's.
+function calling(text: str, t: supplied_thin_table.Table) -> str
+    if t.objects.len() == 0 || bytes.locate(text: text, needle: REFERRED, from: 0).is_err()
+        return text
+    lines: [str] @= supplied_names.byte_lines(text: text, needles: [], stops: [])
+
+    for at in range(from: 0, to: lines.len())
+        place = bytes.locate(text: lines[at], needle: ":(", from: 0)
+
+        if !strings.starts_with(text: lines[at], prefix: REFERRED) && !strings.starts_with(text: lines[at], prefix: REFERRED_UNDER) || place.is_err()
+            continue
+        said = supplied_thin_table.plain(lines[at].slice(from: REFERRED.len(), to: place.must()))
+        rest = lines[at].slice(from: place.must(), to: lines[at].len())
+        close = bytes.locate(text: rest, needle: ")", from: 0).default(rest.len())
+        bearing: [supplied_thin_table.Object] @= []
+
+        for one in t.objects
+            if one.bare == said || one.proxy.path == said
+                bearing @ bearing.push(one)
+
+        calls = supplied_thin_table.narrowed(bearing, name: rest.slice(from: 2, to: close))
+
+        if supplied_thin_table.settled(calls) != ""
+            lines[at] @ lines[at].slice(from: 0, to: REFERRED.len()) + calls[0].proxy.file + rest
+
+    return supplied_thin.ended(lines, like: text)
+
+constant REFERRED: str
+    ">>> referenced by "
+
+constant REFERRED_UNDER: str
+    ">>>               "
+
+function words_of(lines: [str], t: supplied_thin_table.Table) -> [Word]
+    out: [Word] @= []
+    name: str @= ""
+    definition: i64 @= 0
+
+    for at in range(from: 0, to: lines.len())
+        line = lines[at]
+        opens = ffi_lookup.after(text: line, marker: "duplicate symbol: ")
+
+        if !opens.is_err()
+            name @ ffi_lookup.trimmed(opens.must())
+            definition @ 0
+            continue
+
+        if !strings.starts_with(text: line, prefix: ">>>")
+            name @ ""
+
+        if strings.starts_with(text: line, prefix: ">>> defined ")
+            definition @ definition + 1
+
+        if name == "" || line.len() <= WORD
+            continue
+        said = supplied_thin_table.plain(ffi_lookup.trimmed(line.slice(from: WORD, to: line.len())))
+        bearing: [supplied_thin_table.Object] @= []
+
+        for one in t.objects
+            if one.bare == said || one.proxy.path == said
+                bearing @ bearing.push(one)
+
+        if bearing.len() > 0
+            out @ out.push(
+                Word(
+                    line: at,
+                    text: said,
+                    name: name,
+                    first: definition < 2,
+                    bearing: bearing,
+                    giving: supplied_thin_table.narrowed(bearing, name: name)
+                )
+            )
+
+    return out
+
+# Where a definition's file opens on its line, after `>>> defined at ` and
+# after the spaces an object stands behind under its source's line.
+constant WORD: i64
+    15
+
+# How many definitions of one name one word stands for in `words`: the one
+# each message holds first once, and each second.
+function counted(words: [Word], like: Word) -> i64
+    firsts: i64 @= 0
+    seconds: i64 @= 0
+
+    for w in words
+        if w.name == like.name && w.text == like.text
+            if w.first
+                firsts @ 1
+            else
+                seconds @ seconds + 1
+
+    return firsts + seconds
+
+# Which of the objects bearing the word `words[k]` it is written as, each
+# definition the next: the first every message holds, then the others.
+function place_of(words: [Word], k: i64) -> i64
+    at: i64 @= 0
+    opened: bool @= false
+
+    if words[k].first
+        return 0
+
+    for i in range(from: 0, to: words.len())
+        w = words[i]
+
+        if w.name != words[k].name || w.text != words[k].text
+            continue
+
+        if w.first
+            opened @ true
+        else if i < k
+            at @ at + 1
+
+    if opened
+        return at + 1
+    return at
+
+## Tests
+
+# A table of thin library files, `<library>|<path in it>|<the names its
+# object defines>` each, in the folder `F` of the link's line.
+function table_of(rows: [str], own: [str]) -> supplied_thin_table.Table
+    archives: [str] @= []
+    objects: [supplied_thin_table.Object] @= []
+
+    for row in rows
+        f = supplied_names.split_on(field: row, separator: "|")
+        archive = "F/" + f[0] + ".lib"
+        last = supplied_thin_table.last_of(f[1])
+        index: {str: [i64]} @= {}
+
+        if !supplied_names.named_in(archives, name: archive)
+            archives @ archives.push(archive)
+
+        for name in supplied_names.split_on(field: f[2], separator: ",")
+            index[name] @ [objects.len()]
+
+        outside = supplied_thin_table.beside(archive: archive, name: f[1])
+        objects @ objects.push(
+            supplied_thin_table.Object(
+                proxy: supplied_thin.Proxy(
+                    archive: archive,
+                    path: supplied_thin_table.plain(outside),
+                    held: f[0] + ".lib(" + f[1] + ")",
+                    file: f[0] + ".lib(" + last + ")",
+                    outside: outside
+                ),
+                bare: supplied_thin_table.plain(f[1]),
+                last: last,
+                place: objects.len(),
+                indexed: f[2] != "none",
+                index: index
+            )
+        )
+
+    return supplied_thin_table.Table(asked: true, archives: archives, objects: objects, own: own)
+
+# The files `said`'s duplicates of `pick` name with the table `rows`, each as
+# the judge reads them at last; "two ways: " before those of one whose shape
+# is not claimed.
+function files_in(said: str, rows: [str], own: [str]) -> [str]
+    table = table_of(rows: rows, own: own)
+    t = supplied_thin.read(archives: [], names: [], arch: "", windows: table)
+    out: [str] @= []
+
+    for d in supplied_read.duplicates(written(said, t: table), known: supplied_thin_table.known(table))
+        way: str @= ""
+
+        if !d.one_way
+            way @ "two ways: "
+        out @ out.push(way + supplied_thin.named(d.files, t: t).join(" "))
+
+    return out
+
+function said_of(first: str, second: str) -> str
+    return "lld-link: error: duplicate symbol: pick\n>>> defined at " + first + "\n>>> defined at " + second + "\n"
+
+# lld-link's words, captured on the Windows box on 2026-12-23 (23.1.1 but for
+# the last, 20.1.8's), the folder's name put back: each pair on demand, then
+# loaded whole, the two in either order.
+test "a duplicate lld-link writes of a thin library file's object names its library file (defect 3387)"
+    none: [str] = []
+    paths = [
+        "both.obj"
+        "sub/deep/both.obj"
+        "../d-upper/both.obj"
+        "C:\\w\\dup\\thinraw\\d-upper\\both.obj"
+        "C:/w/dup/thinraw/d-upper/both.obj"
+        "s p/p(q.o"
+    ]
+    demanded = [
+        "F\\both.obj"
+        "F\\sub/deep/both.obj"
+        "F\\../d-upper/both.obj"
+        "C:\\w\\dup\\thinraw\\d-upper\\both.obj"
+        "C:/w/dup/thinraw/d-upper/both.obj"
+        "F\\s p/p(q.o"
+    ]
+
+    for k in range(from: 0, to: paths.len())
+        rows = ["a|a.obj|pick", "b|" + paths[k] + "|pick,b_only"]
+        file = "b.lib(" + supplied_thin_table.last_of(paths[k]) + ")"
+        assert files_in(said_of(first: "F\\a.obj", second: demanded[k]), rows: rows, own: none) == ["a.lib(a.obj) " + file]
+        assert files_in(said_of(first: demanded[k], second: "F\\a.obj"), rows: rows, own: none) == [file + " a.lib(a.obj)"]
+        assert files_in(said_of(first: "a.obj", second: paths[k]), rows: rows, own: none) == ["a.lib(a.obj) " + file]
+        assert files_in(said_of(first: paths[k], second: "a.obj"), rows: rows, own: none) == [file + " a.lib(a.obj)"]
+
+        # The other library file an ordinary one.
+        assert files_in(said_of(first: "a.lib(a.obj)", second: paths[k]), rows: [rows[1]], own: none) == ["a.lib(a.obj) " + file]
+
+    same = ["a|both.obj|pick", "b|both.obj|pick"]
+    assert files_in(said_of(first: "both.obj", second: "both.obj"), rows: same, own: none) == ["a.lib(both.obj) b.lib(both.obj)"]
+    assert files_in(said_of(first: "F\\both.obj", second: "c.lib(c.obj)"), rows: same, own: none) == ["a.lib(both.obj) b.lib(both.obj) c.lib(c.obj)"]
+    debugged = "lld-link: error: duplicate symbol: pick\n>>> defined at C:\\w\\dup\\a.c:1\n>>>            a.obj\n>>> defined at both.obj\n"
+    assert files_in(debugged, rows: ["a|a.obj|pick", "b|both.obj|pick"], own: none) == ["a.lib(a.obj) b.lib(both.obj)"]
+    assert files_in(said_of(first: "a.lib(a.obj)", second: "b.lib(both.obj)"), rows: ["a|a.obj|pick", "b|sub/both.obj|pick"], own: none) == ["a.lib(a.obj) b.lib(both.obj)"]
+
+# A name nothing defines, lld-link 22.1.8's words (Darwin, 2026-12-23): who
+# calls it is its library's, held to the index where two bear the word, and
+# as it was written where two may be the one.
+test "a thin library file's object that calls a name nothing defines is read under its library (defect 3387)"
+    none: [str] = []
+    said = "lld-link: error: undefined symbol: q\r\n>>> referenced by F\\sub/u.obj:(u_only)\r\n>>> referenced by unit-1.o:(main)\r\n"
+    wants = "lld-link: error: undefined symbol: q\r\n>>> referenced by u.lib(u.obj):(u_only)\r\n>>> referenced by unit-1.o:(main)\r\n"
+    one = ["u|sub/u.obj|u_only,u_two", "v|v.obj|v"]
+    assert calling(said, t: table_of(rows: one, own: none)) == wants
+    debugged = "lld-link: error: undefined symbol: q\n>>> referenced by C:\\w\\u.c:2\n>>>               F/sub/u.obj:(u_only)\n"
+    assert calling(debugged, t: table_of(rows: one, own: none)) == "lld-link: error: undefined symbol: q\n>>> referenced by C:\\w\\u.c:2\n>>>               u.lib(u.obj):(u_only)\n"
+    whole = "lld-link: error: undefined symbol: q\n>>> referenced by sub/u.obj:(u_only)"
+
+    for rows in [["u|sub/u.obj|u_only", "v|sub/u.obj|v"], ["v|sub/u.obj|v", "u|sub/u.obj|u_only"]]
+        apart: supplied_thin_table.Table @= table_of(rows: rows, own: none)
+        apart.objects[1].proxy.path @ "E/sub/u.obj"
+        assert calling(whole, t: apart) == "lld-link: error: undefined symbol: q\n>>> referenced by u.lib(u.obj):(u_only)"
+
+    either: supplied_thin_table.Table @= table_of(rows: ["u|sub/u.obj|u_only", "v|sub/u.obj|u_only"], own: none)
+    either.objects[1].proxy.path @ "E/sub/u.obj"
+    assert calling(whole, t: either) == whole
+    assert calling(whole, t: table_of(rows: [], own: none)) == whole
+
+# Two library files that name one path in folders of their own, loaded whole,
+# read the same: both definitions said, each is one; one said, the words may
+# mean either, and no shape is claimed, in either order; and where one file's
+# index gives the name alone it is that one's.
+test "a word two thin library files' objects bear is given to neither where the words do not say which (defect 3387)"
+    none: [str] = []
+    rows = ["a|x.obj|pick", "b|C:/w/two/x.obj|pick", "c|x.obj|pick"]
+    two = [rows[0], "b|./x.obj|pick"]
+    apart = table_of(rows: two, own: none)
+    assert apart.objects[0].proxy.path != apart.objects[1].proxy.path
+    bare: supplied_thin_table.Table @= apart
+    bare.objects[1].bare @ "x.obj"
+    twice = written(said_of(first: "x.obj", second: "x.obj"), t: bare)
+    assert twice == "lld-link: error: duplicate symbol: pick\n>>> defined at a.lib(x.obj)\n>>> defined at b.lib(./x.obj)"
+
+    for said in [said_of(first: "x.obj", second: "c.lib(c.obj)"), said_of(first: "c.lib(c.obj)", second: "x.obj")]
+        read = supplied_read.duplicates(written(said, t: bare), known: supplied_thin_table.known(bare))
+        assert read.len() == 1 && !read[0].one_way && read[0].files.len() == 2
+
+    bare.objects[1].index @ {}
+    once = supplied_read.duplicates(
+        written(said_of(first: "x.obj", second: "c.lib(c.obj)"), t: bare),
+        known: supplied_thin_table.known(bare)
+    )
+    assert once[0].one_way && once[0].files == ["a.lib(x.obj)", "c.lib(c.obj)"]
+
+    # Three definitions, two messages: the first each holds is one of them.
+    three = written(
+        said_of(first: "x.obj", second: "x.obj") + said_of(first: "x.obj", second: "d.lib(d.obj)"),
+        t: apart
+    )
+    assert strings.holds(text: three, needle: "defined at a.lib(x.obj)")
+
+    # An object of the program's own that bears the word as well.
+    ours = files_in(said_of(first: "x.obj", second: "c.lib(c.obj)"), rows: [rows[0]], own: ["x.obj"])
+    assert ours.len() == 1 && strings.starts_with(text: ours[0], prefix: "two ways: ")
+
+# The map's lines as lld-link writes them of `F/a.lib` and `F/b.lib`, both
+# thin (the Windows box, 2026-12-23): each object by its last name.
+function map_of(rows: [str]) -> str
+    out: [str] @= ["  Address         Publics by Value              Rva+Base               Lib:Object\r\n\r\n"]
+
+    for row in rows
+        f = supplied_names.split_on(field: row, separator: "|")
+        out @ out.push(" 0001:00000030       " + f[0] + "                       0000000140001030     " + f[1] + "\r\n")
+
+    return out.push(" entry point at         0001:00000000\r\n").join("")
+
+test "a map's thin object is read under its library, and one two of them bear has no supplier (defect 3387)"
+    none: [str] = []
+    listing = map_of(["pick|x.obj", "main|unit-1.o", "b_only|b(1 .o", "c_only|c:c.obj"])
+    apart = mapped(
+        listing,
+        names: ["pick", "b_only", "main"],
+        t: table_of(rows: ["a|sub/x.obj|pick", "b|../up/x.obj|other", "b|s p/b(1 .o|b_only"], own: ["build/unit-1.o"])
+    )
+    got = supplied_windows.publics(apart.listing, names: ["pick", "b_only", "main", "c_only"])
+    assert apart.unsettled.len() == 0 && apart.loaded
+    assert got["pick"].must() == "a.lib(sub/x.obj)" && got["b_only"].must() == "b.lib(s p/b(1 .o)"
+    assert got["main"].must() == "unit-1.o" && got["c_only"].must() == "c.lib(c.obj)"
+
+    # Both tables hold the last name and each may define the name: in either
+    # order, and where a library file has no index to say.
+    for rows in [["a|sub/x.obj|pick", "b|../up/x.obj|pick"], ["b|../up/x.obj|pick", "a|sub/x.obj|pick"], ["a|sub/x.obj|pick", "b|../up/x.obj|none"]]
+        open = mapped(listing, names: ["pick"], t: table_of(rows: rows, own: none))
+        assert open.loaded && open.unsettled.len() == 1 && open.unsettled[0].name == "pick" && !open.unsettled[0].one_way
+        assert open.unsettled[0].files.len() == 2 && supplied_windows.publics(open.listing, names: ["pick"])["pick"].is_err()
+
+    # One object two library files name, and two objects of one library file.
+    same = mapped(listing, names: ["pick"], t: table_of(rows: ["a|x.obj|pick", "b|x.obj|pick"], own: none))
+    assert same.unsettled.len() == 0 && supplied_windows.publics(same.listing, names: ["pick"])["pick"].must() == "a.lib(x.obj)"
+    inner = mapped(listing, names: ["pick"], t: table_of(rows: ["a|x.obj|pick", "a|sub/x.obj|pick"], own: none))
+    assert inner.unsettled.len() == 0
+
+    # An object of the program's own that bears the last name: the library's
+    # index says whether it may be the library's.
+    for gives in ["pick", "none", "other"]
+        ours = mapped(listing, names: ["pick"], t: table_of(rows: ["a|x.obj|" + gives], own: ["build/x.obj"]))
+        assert ours.unsettled.len() == 1 == (gives != "other")
+        assert !ours.loaded == (gives == "other")
+
+    nothing = mapped(listing, names: ["pick"], t: table_of(rows: [], own: none))
+    assert nothing.listing == listing && !nothing.loaded

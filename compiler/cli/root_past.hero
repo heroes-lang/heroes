@@ -62,6 +62,7 @@ use cli/environment
 use cli/files
 use cli/path_room
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/room_listing
 use cli/room_measure
@@ -85,16 +86,21 @@ function said(folder: str) -> str
 
 # **Whether clang refuses what `listed` names under `under`'s words, the
 # environment as `listed` holds it**: its text and files listed strictly, in
-# a folder of `t.build` removed after. A folder past the room is told before
-# the runtime compiles only where it does (`search_room.refusals_of`), so a
-# folder another search stands in for is never told; false where nothing
-# could be written or asked, the runtime's refusal then asking again.
+# a folder of this ask's own under `t.build`, removed after. A folder past the
+# room is told before the runtime compiles only where it does
+# (`search_room.refusals_of`), so a folder another search stands in for is
+# never told; false where nothing could be written or asked, the runtime's
+# refusal then asking again.
 function refuses(t: toolchain.Toolchain, under: compiling.Compiling, listed: room_measure.Listed) -> bool
-    base = t.build + "/room-past-" + process.pid().to_str()
+    taken = process_names.folder(t.build + "/room-past")
+
+    if taken.is_err()
+        return false
+    base = taken.must()
     unit = base + "/room.c"
 
-    if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
-        _ = process.remove_tree(base).is_err()
+    if publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
+        _ = process_names.given_back(base).is_err()
         return false
     got = room_listing.listing(
         base: base,
@@ -103,7 +109,7 @@ function refuses(t: toolchain.Toolchain, under: compiling.Compiling, listed: roo
         units: strings.with_all(list: [unit], more: listed.inputs),
         strict: true
     )
-    _ = process.remove_tree(base).is_err()
+    _ = process_names.given_back(base).is_err()
     return room_listing.refused(got)
 
 # **The toolchain located, once the environment's `SDKROOT` names no folder

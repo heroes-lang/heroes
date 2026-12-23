@@ -1,0 +1,17 @@
+# DEFECT 3408, beside it: what says nothing of a live lease (lane
+# dt-line-limit, 2026-12-23).
+#
+# A signal a process sends is told with its sender, which is the cause: no
+# access was made, so the lease live at that moment explains nothing and is
+# not named, whether the program sent it to itself or another process did. A
+# fault with no lease live says what it said before the defect.
+extern "fixedbugs-3408-a-signal-sent-over-a-live-lease-says-nothing-of-it.h"
+    function fixedbugs_3408_speaks_of_leases(how: i64) -> i64
+
+function main()
+    word = repeat("ab", 4)
+    held: cstr @= word.lease()
+    print("raised by the program: ", fixedbugs_3408_speaks_of_leases(how: 1))
+    print("sent by another process: ", fixedbugs_3408_speaks_of_leases(how: 2))
+    end_lease(@held)
+    print("a fault with no lease live: ", fixedbugs_3408_speaks_of_leases(how: 3))

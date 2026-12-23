@@ -19,6 +19,7 @@
 # the targets whose linkers write a source's name (ld64 writes none, and a
 # Windows linker names the object). Any other bytes answer no name.
 
+use cli/archive_members
 use cli/macho_bytes
 use cli/macho_minos
 use cli/process
@@ -54,28 +55,46 @@ function known(archives: [str], arch: str, h: supplied_members.Held) -> [Known]
             continue
         r @= opened.must()
 
-        for m in supplied_members.placed(path: archive, arch: arch)
+        for m in archive_members.placed(path: archive, arch: arch)
             if m.name != ""
                 out @ out.push(
-                    Known(
-                        file: archive + "(" + written(m.name, h: h) + ")",
-                        sources: sources_at(r, at: m.at, size: m.size)
-                    )
+                    Known(file: archive + "(" + written(m.name, h: h) + ")", sources: sources_of(r, m: m))
                 )
 
         macho_bytes.done(@r)
 
     return out
 
-# The members of the library files of objects `dirs` hold for the library
-# names `named`, as a refused link's own words write them, none held.
-function known_in(dirs: [str], named: [str]) -> [Known]
-    line: [str] @= []
+# The names of the sources the member `m` was compiled from, its bytes in the
+# library file `r` reads or, a thin one's, in the file it names.
+function sources_of(r: macho_bytes.Reader, m: archive_members.Member) -> [str]
+    none: [str] = []
 
-    for dir in dirs
-        line @ line.push("-L").push(dir)
+    if m.file == ""
+        return sources_at(r, at: m.at, size: m.size)
+    opened = macho_bytes.reader(m.file)
 
-    return known(supplied_members.archives_of(line: line, named: named), arch: "", h: supplied_members.empty())
+    if opened.is_err()
+        return none
+    apart @= opened.must()
+    out = sources_at(apart, at: m.at, size: m.size)
+    macho_bytes.done(@apart)
+    return out
+
+# Those of `files` a library file of the program's holds, each a known file.
+function those_known(files: [str], among: [Known]) -> [str]
+    out: [str] @= []
+
+    for file in files
+        held: bool @= false
+
+        for one in among
+            held @ held || one.file == file
+
+        if held
+            out @ out.push(file)
+
+    return out
 
 # `name` as the held words write it: its token where `h` holds one.
 function written(name: str, h: supplied_members.Held) -> str
@@ -331,6 +350,7 @@ test "an object's sources are read from its own symbol table, held to its bytes 
     assert got.len() == 2
     assert got[0].file == archive + "(x.o)" && got[0].sources == ["p: q\nr.c"]
     assert got[1].file == archive + "(\u{1}0\u{2})" && got[1].sources.len() == 0
-    assert known_in(dirs: [dir], named: ["a"])[0].sources == ["p: q\nr.c"]
-    assert known_in(dirs: [dir], named: ["b"]).len() == 0
+    in_dir = supplied_members.archives_in(dirs: [dir], named: ["a"])
+    assert known(in_dir, arch: "", h: supplied_members.empty())[0].sources == ["p: q\nr.c"]
+    assert supplied_members.archives_in(dirs: [dir], named: ["b"]).len() == 0
     assert !process.remove_tree(dir).is_err()

@@ -43,10 +43,20 @@ record Reached
     # The program's catalogue's listings, which the graph holds the program's
     # own `use` lines to (`module/unlisted.hero`).
     listings: [Listing]
+    # The release that is running, as `heroes --version` prints it, set once
+    # the program is read by the command that read it (`source.read_by`) for
+    # the note a refusal in a placed package carries
+    # (`module/release_told.hero`); "" where nobody set it, and none is told.
+    release: str
+
+# How `Package.problem` opens where the package's own catalogue is what does
+# not read, which is written by discovery and asked by the note above.
+constant OWN_UNREAD: str
+    "the package's own catalogue does not read: "
 
 # A compilation that names no package.
 function none() -> Reached
     packages: [Package] = []
     aliases: [Alias] = []
     listings: [Listing] = []
-    return Reached(packages: packages, aliases: aliases, listings: listings)
+    return Reached(packages: packages, aliases: aliases, listings: listings, release: "")

@@ -42,6 +42,7 @@
 # reported wherever the cache happens to be warm, and a cache hit can
 # never convert a failing build into a passing one.
 
+use cli/clang_answer
 use cli/clang_floor
 use cli/clang_told
 use cli/compiling
@@ -332,7 +333,7 @@ test "a unit compiled under one clang answer is compiled again under another (de
     more = strings.with_all(list: flags.level_words(level: "-O0", sanitize: false), more: ["-DHEROES_KEY_PROBE=1"])
     said = clang_floor.identity(build_dir: "build", runtime: here.runtime, words: more)
     other: toolchain.Toolchain @= here
-    other.compiler_key @ digest.digest(more.join(" ") + "|" + toolchain.answer_text(said))
+    other.compiler_key @ clang_answer.key_of(words: more, said: said)
     text = "#include <stdint.h>\nint64_t heroes_key_probe(void);\nint64_t heroes_key_probe(void) { return 1; }\n"
     none: [str] = []
     memo: {str: str} @= {}

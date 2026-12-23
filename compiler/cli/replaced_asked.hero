@@ -11,14 +11,15 @@ use cli/compile
 use cli/digest
 use cli/hook_offered
 use cli/kept
-use cli/link
 use cli/link_flags
+use cli/link_words
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/settled
 use cli/strings
 use cli/supplied_names
-use cli/supplied_probe
+use cli/supplied_platform
 use cli/supplied_read
 use cli/toolchain
 use cli/value_run
@@ -95,7 +96,7 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
     if !made.started || made.code != 0
         publish.discard(object)
         return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
-    heard = supplied_probe.platform_heard(
+    heard = supplied_platform.platform_heard(
         t,
         line: probe_line(t, options, site, objects: others.push(object)),
         names: names
@@ -127,13 +128,14 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
     return ok(suppliers_of(rows.join("\n")))
 
 # The round's own link line with `objects`, its program's libraries left out
-# by the probe (`supplied_probe.platform_heard`).
+# by the probe (`supplied_platform.platform_heard`).
 function probe_line(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str]) -> [str]
-    return link.link_line(
+    return link_words.link_line(
         objects: objects,
         level: options.level,
         sanitize: options.sanitize,
         target: t.target,
+        floor: t.floor_words,
         search_library: options.library,
         pkgconfig_flags: site.pkgconfig_flags,
         link_names: site.link_names,
@@ -206,25 +208,24 @@ test "the probe references every name asked and gives the link a main"
 # calls it, ROUNDS times over the one `build/` every thread shares. Each
 # round keys its kept answer by a fingerprint of its own, so every round
 # compiles and links the probe, and every probe asks the same name, so the
-# six compute one probe's names alike. One `i64` crosses a thread: 1 where
-# every round was answered, else 0 with a note (`ask_failed`).
-extern "hero_os.h"
-    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
-    function hero_thread_join(handle: i64) -> i64
-
-constant TOGETHER: str
-    "build/selftest-replaced-together"
+# six compute one probe's names alike. Each thread is handed the folder the
+# test took, that `build/`, and its number, and answers 1 where every round was
+# answered, else 0 with a note (`ask_failed`).
+record Beside
+    dir: str
+    index: i64
 
 constant ROUNDS: i64
     8
 
-function asks_beside(index: i64) -> i64
+function asks_beside(one: Beside) -> i64
+    index = one.index
     found = toolchain.locate_toolchain(hint: "", fingerprint: "port-test")
 
     if found.is_err()
-        return ask_failed(index: index, round: 0, words: "no toolchain was found")
+        return ask_failed(one, round: 0, words: "no toolchain was found")
     t: toolchain.Toolchain @= found.must()
-    t.build @ TOGETHER + "-" + process.pid().to_str()
+    t.build @ one.dir
     none: [str] = []
     no_words: {str: [str]} = {}
     options = compile.Options(
@@ -257,21 +258,21 @@ function asks_beside(index: i64) -> i64
         t.fingerprint @ "port-test-3216-" + index.to_str() + "-" + round.to_str()
 
         match asked(t, options, site, names: ["putchar"], units: no_units, objects: none)
-            .err e => return ask_failed(index: index, round: round, words: e.msg)
+            .err e => return ask_failed(one, round: round, words: e.msg)
             .ok said =>
                 if said["putchar"].is_err()
-                    return ask_failed(index: index, round: round, words: "no row for putchar")
+                    return ask_failed(one, round: round, words: "no row for putchar")
 
     return 1
 
-# A failed thread's round and words, left as a note beside the build for
+# A failed thread's round and words, left as a note in the build's folder for
 # the test to read, and 0.
-function ask_failed(index: i64, round: i64, words: str) -> i64
-    dir = TOGETHER + "-" + process.pid().to_str() + "-notes"
+function ask_failed(one: Beside, round: i64, words: str) -> i64
+    dir = one.dir + "/notes"
     _ = process.mkdir_all(dir).is_err()
     _ = write_file(
-        path: dir + "/failed-" + index.to_str() + ".txt",
-        text: "build " + index.to_str() + ", round " + round.to_str() + ": " + words
+        path: dir + "/failed-" + one.index.to_str() + ".txt",
+        text: "build " + one.index.to_str() + ", round " + round.to_str() + ": " + words
     ).is_err()
     return 0
 
@@ -284,22 +285,20 @@ function ask_failed(index: i64, round: i64, words: str) -> i64
 # answered, and the probes' folder keeps the kept answers alone: no C, no
 # object and no private name, each build's own copies gone with its link.
 test "six builds asking the link who supplies one name at once over one build/ are all answered, and leave no object behind (defect 3216)"
-    dir = TOGETHER + "-" + process.pid().to_str()
-    assert !process.remove_tree(dir).is_err()
-    assert !process.remove_tree(dir + "-notes").is_err()
-    handles: [i64] @= []
+    dir = process_names.folder("build/selftest-replaced-together").must()
+    threads: [(thread i64)] @= []
 
     for i in range(from: 0, to: 6)
-        handles @ handles.push(hero_thread_spawn(body: asks_beside, arg: i))
+        threads @ threads.push(spawn(asks_beside, Beside(dir: dir, index: i)).must())
 
     answered: i64 @= 0
 
-    for h in handles
-        answered @ answered + hero_thread_join(handle: h)
+    for t in threads
+        answered @ answered + t.wait()
 
     # Every failed build's note, printed first, so a red names its round and
     # its words.
-    notes = process.files_under(dir + "-notes").default([])
+    notes = process.files_under(dir + "/notes").default([])
 
     for path in notes
         print("defect 3216: " + read_file(path).default(path))
@@ -315,5 +314,4 @@ test "six builds asking the link who supplies one name at once over one build/ a
 
     # One kept answer per round of each build, each keyed apart.
     assert kept_answers == 6 * ROUNDS
-    assert !process.remove_tree(dir).is_err()
-    assert !process.remove_tree(dir + "-notes").is_err()
+    assert !process_names.given_back(dir).is_err()

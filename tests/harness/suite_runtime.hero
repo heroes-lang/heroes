@@ -67,7 +67,7 @@
 #
 # 8. Every member written in Swift compiles for the oldest macOS it says it
 #    needs, says no older one than `swiftc` refuses below, and compiles for
-#    the floor this machine builds at (defect 3220): `heroes build` hands
+#    the floor this machine's clang names of itself (defect 3220): `heroes build` hands
 #    `swiftc` the floor clang reads for the build and refuses, in words of
 #    its own, a program reaching a member for an older floor than its line
 #    says. `tests/harness/swift_floor.hero` carries it.
@@ -83,6 +83,13 @@
 #    driver manager for `hero_odbc.c`, and libsecret and GIO for
 #    `hero_keyring.c`, its two records laid out by hand among them.
 #    `tests/harness/layer_slots.hero` carries it.
+# 11. A program whose groups reach a name newer than the macOS it is built
+#    for is refused in words that name both, or built for the newer one and
+#    told so, by whose that macOS is (defect 3383); and the macOS a build
+#    states where `MACOSX_DEPLOYMENT_TARGET` names none is the newest a
+#    member of the platform layer needs, whatever machine builds (feature
+#    1080); and a value of it that names no macOS is refused before anything
+#    is compiled (defect 3390). `tests/harness/program_floor.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -96,6 +103,7 @@ use darwin_alone
 use floors
 use layer_compiles
 use layer_slots
+use program_floor
 use report
 use shell
 use strings
@@ -637,6 +645,9 @@ function run_all(scratch: str, compiler: str) -> report.Report?
         floor: LEAST_DARWIN_LINES
     )
     layer_slots.keep_slots(@r, scratch: scratch, runtime: RUNTIME)
+    program_floor.keep_names(@r, scratch: scratch, compiler: compiler)
+    program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
+    program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

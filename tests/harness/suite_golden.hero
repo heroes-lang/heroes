@@ -392,7 +392,9 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
     root: str @= ""
 
     # The release a blessed form's stamp is rendered with and must name, read
-    # once a run of a templated form, of the compiler that runs.
+    # once a run of a templated form, of the compiler that runs; and of any
+    # other form once an expectation names it by its slot
+    # (`emission_template.released`).
     version: str @= ""
 
     if shape.templated && found.len() > 0
@@ -421,6 +423,12 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
             report.keep_failure(@r, label: shape.name + "/" + item.name, detail: "  " + named_lines.reason(expectation))
         else
             line: [str] @= [compiler, shape.verb, item.source]
+            wanted: str @= expectation.must()
+
+            if !shape.templated && strings.contains(s: wanted, substr: emission_template.VERSION_SLOT)
+                if version.len() == 0
+                    version @ emission_template.version_of(scratch: scratch, compiler: compiler)?
+                wanted @ emission_template.released(expected: wanted, version: version)
 
             for flag in shape.flags
                 line @ line.push(flag)
@@ -431,7 +439,7 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
                 compiler: compiler,
                 item: item,
                 words: line,
-                expected: expectation.must()
+                expected: wanted
             )
 
             # The refusal's own words, never a sentence of this suite's: until
@@ -452,7 +460,7 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
                     scratch: scratch,
                     shape: shape,
                     item: item,
-                    expected: expectation.must(),
+                    expected: wanted,
                     said: said.must()
                 )
             else
@@ -460,7 +468,7 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
                     @r,
                     shape: shape,
                     item: item,
-                    expected: expectation.must(),
+                    expected: wanted,
                     said: said.must(),
                     refused: "",
                     version: version

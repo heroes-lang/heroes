@@ -1,0 +1,17 @@
+# fixedbugs, defect 3406, lane dt-line-limit, 2026-12-23.
+#
+# A shape beside defect 3406's: the package's header turns C23's warning off,
+# so the compile would take its `#embed`, and embeds a file of the program's
+# by a climb out of its root. clang's `-M` lists the file under every clang,
+# so C2 refuses it before anything compiles.
+# SYMPTOM: clang 23 lists an `#embed`'s file as the `-I` word made it, where
+# 21 and 22 list it whole, and the refusal told the row as listed: the same
+# program named the file from this folder under one clang and from the
+# machine's root under another.
+#
+# FIX: a path outside the root is told whole, whichever way it is listed.
+# Needs clang 19 or later, which knows `#embed`.
+use <pk>/pk
+
+function main()
+    print(pk.first())

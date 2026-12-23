@@ -6,10 +6,15 @@
 #     <vault>/lock             held while a word of the signer runs
 #     <vault>/<family>-<n>/    one key: private, public (and aux for LMS)
 #
-# A key's line is `key <family> <n> <backend> current` or `key <family> <n>
-# <backend> until <size>`, its family `lms` or `ml-dsa-87`, its backend what
-# keeps it (`software`, or `enclave` for ML-DSA-87). **Both families sign
-# every head** (R9, *both required*): exactly one current key of each.
+# A key's line is `key <family> <n> <backend> current`, `... until <size>` or
+# `... spare`, its family `lms` or `ml-dsa-87`, its backend what keeps it
+# (`software`, `enclave` for ML-DSA-87, or `absent`, its public half alone
+# being in the folder). **Both families sign every head** (R9, *both
+# required*): exactly one current key of each.
+# **A spare signs nothing while it is one** (R9 as the author amended it,
+# 2026-12-22): releases carry it so that a head it signs one day is read by
+# them, its private half stands on another disk, and here it is `absent`
+# always, at most one of each family. `spares.hero` makes it and takes it.
 # **A retired key signs nothing past its `until` size**: it signs the bridge
 # head at `until`, beside the key that replaces it and the other family's,
 # and nothing after; so a head of size `s` is signed by each family's current
@@ -17,9 +22,10 @@
 # records than a retired key's `until` is refused, since a head that key
 # signed is longer than the log.
 #
-# A verifier line is `current <verifier key>` or `until <size> <verifier key>`
-# (`note.verifier_key`): R9's keyring, each retired key with the size of the
-# last head it signed, which the client's release compiles in.
+# A verifier line is `current <verifier key>`, `until <size> <verifier key>`
+# or `spare <verifier key>` (`note.verifier_key`): R9's keyring, each retired
+# key with the size of the last head it signed, which the client's release
+# compiles in.
 
 use <rebel>/fs
 use <rebel>/numbers
@@ -41,13 +47,18 @@ constant VERIFIERS: str
 constant LOCK: str
     "lock"
 
+# The backend of a key whose private half is not in the keys' folder: a
+# spare's, on its own disk, or a lost key's, nowhere.
+constant ABSENT: str
+    "absent"
+
 # One key of the ring.
 record Key
     # Its family.
     family: note.Family
     # Its number among its family's, from 1.
     n: i64
-    # What keeps it: `software`, or `enclave` for ML-DSA-87.
+    # What keeps it: `software`, `enclave` for ML-DSA-87, or `absent`.
     backend: str
     # The size of the last head it signed once retired; -1 while current.
     until: i64
@@ -56,8 +67,10 @@ record Key
 record Keyring
     # The log's origin, every key's name.
     origin: str
-    # Its keys, in the order they were made.
+    # Its keys that sign or signed, in the order they were made or taken.
     keys: [Key]
+    # Its spares, at most one of a family, each `absent`.
+    spares: [Key]
 
 # The word a keyring writes for `family`.
 #
@@ -98,6 +111,9 @@ function text_of(ring: Keyring) -> str
             f"until {k.until}"
         out @ out + f"key {family_word(k.family)} {k.n} {k.backend} {state}\n"
 
+    for k in ring.spares
+        out @ out + f"key {family_word(k.family)} {k.n} {k.backend} spare\n"
+
     return out
 
 # The keyring of the keys' folder `keys`, read strictly.
@@ -105,7 +121,7 @@ function text_of(ring: Keyring) -> str
 # - `vault`: the keys' folder.
 #
 # Fails `invalid` where a line is not as `text_of` writes it, a key stands
-# twice, or a family has not exactly one current key.
+# twice, a family has not exactly one current key, or has two spares.
 function read(vault: str) -> Keyring?
     text = read_file(f"{vault}/{RING}")?
     lines = strings.split(s: text, sep: "\n")
@@ -116,12 +132,27 @@ function read(vault: str) -> Keyring?
             msg: f"{vault}/{RING} does not open with its origin, or does not end with a line end"
         )
     origin = lines[0].slice(from: 7, to: lines[0].len())
-    found: [Key] @= []
+    signing: [Key] @= []
+    spares: [Key] @= []
 
     for at in range(from: 1, to: lines.len() - 1)
-        found @ found.push(key_of(line: lines[at], where: f"{vault}/{RING}")?)
+        k = key_of(line: lines[at], where: f"{vault}/{RING}")?
 
-    ring = Keyring(origin: origin, keys: found)
+        if !strings.has_suffix(s: lines[at], suffix: " spare")
+            signing @ signing.push(k)
+        else if k.backend != ABSENT || !spare_of(spares, family: k.family).is_err()
+            return fail(
+                code: "invalid",
+                msg: f"`{lines[at]}` in {vault}/{RING}: a family has one spare, and its private half is not here"
+            )
+        else
+            spares @ spares.push(k)
+
+    ring = Keyring(origin: origin, keys: signing, spares: spares)
+    found: [Key] @= signing
+
+    for k in spares
+        found @ found.push(k)
 
     if text_of(ring) != text || origin.len() == 0 || strings.contains(s: origin, substr: " ") || strings.contains(s: origin, substr: "+")
         return fail(code: "invalid", msg: f"{vault}/{RING} is not spelt as the signer writes it")
@@ -144,7 +175,7 @@ function read(vault: str) -> Keyring?
 # - `where`: the file, which a refusal names.
 function key_of(line: str, where: str) -> Key?
     words = strings.split(s: line, sep: " ")
-    shaped = words.len() == 5 && words[4] == "current" || words.len() == 6 && words[4] == "until"
+    shaped = words.len() == 5 && (words[4] == "current" || words[4] == "spare") || words.len() == 6 && words[4] == "until"
 
     if !shaped || words[0] != "key"
         return fail(code: "invalid", msg: f"`{line}` in {where} is no key's line")
@@ -159,7 +190,7 @@ function key_of(line: str, where: str) -> Key?
     if n < 1 || words.len() == 6 && until < 0
         return fail(code: "invalid", msg: f"`{line}` in {where} names no key's number, or no size")
 
-    if family == .lms && words[3] != "software" || family == .ml_dsa_87 && mldsa.door_of(words[3]).is_err()
+    if words[3] != ABSENT && (family == .lms && words[3] != "software" || family == .ml_dsa_87 && mldsa.door_of(words[3]).is_err())
         return fail(code: "invalid", msg: f"`{line}` in {where} names a backend its family has not")
     return ok(Key(family: family, n: n, backend: words[3], until: until))
 
@@ -181,15 +212,38 @@ function current_of(ring: Keyring, family: note.Family) -> Key?
         )
     return ok(out[0])
 
+# The spare of `family` among `spares`.
+#
+# - `spares`: a keyring's spares.
+# - `family`: the family.
+#
+# Fails `unknown` where there is none.
+function spare_of(spares: [Key], family: note.Family) -> Key?
+    for k in spares
+        if k.family == family
+            return ok(k)
+
+    return fail(code: "unknown", msg: f"the keyring has no spare {family_word(family)} key")
+
 # The keys that sign a head of `size`: each family's current key, and every
-# retired key whose `until` is `size`.
+# retired key whose `until` is `size` and whose private half is here. A lost
+# key signs no bridge, and none is owed: the releases already out carry the
+# spare that took its place.
 #
 # - `ring`: the keyring.
 # - `size`: the head's size.
 #
-# Fails `invalid` where a retired key's `until` is past `size`.
+# Fails `invalid` where a retired key's `until` is past `size`, and `absent`
+# where a current key's private half is not in the keys' folder.
 function signers(ring: Keyring, size: i64) -> [Key]?
     out: [Key] @= [current_of(ring, family: .lms)?, current_of(ring, family: .ml_dsa_87)?]
+
+    for k in out
+        if k.backend == ABSENT
+            return fail(
+                code: "absent",
+                msg: f"the private half of {family_word(k.family)} {k.n}, the current key, is not in the keys' folder: take its spare (docs/platforms/macos/INDEX-KEYS.md § 7)"
+            )
 
     for k in ring.keys
         if k.until > size
@@ -198,16 +252,20 @@ function signers(ring: Keyring, size: i64) -> [Key]?
                 msg: f"{family_word(k.family)} {k.n} signed a head of {k.until} records, and the log holds {size}"
             )
 
-        if k.until == size
+        if k.until == size && k.backend != ABSENT
             out @ out.push(k)
 
     return ok(out)
 
-# The public key of `k`, as a head's line names it.
+# The public key of `k`, as a head's line names it; held to its private half
+# where that is here.
 #
 # - `vault`: the keys' folder.
 # - `k`: the key.
 function public_of(vault: str, k: Key) -> [u8]?
+    if k.backend == ABSENT && k.family == .ml_dsa_87
+        return mldsa.public_kept(folder_of(vault, k: k))
+
     return match k.family
         .lms       => lms.public_of(folder_of(vault, k: k))
         .ml_dsa_87 => mldsa.public_of(folder: folder_of(vault, k: k), backend: k.backend)
@@ -220,12 +278,19 @@ function public_of(vault: str, k: Key) -> [u8]?
 # - `text`: the checkpoint's text.
 # - `size`: the head's size.
 #
-# Fails `retired` where `k` is retired before `size`, and as signing fails.
+# Fails `retired` where `k` is retired before `size`, `absent` where its
+# private half is not here, and as signing fails.
 function line_of(vault: str, ring: Keyring, k: Key, text: str, size: i64) -> note.Line?
     if k.until >= 0 && size > k.until
         return fail(
             code: "retired",
             msg: f"{family_word(k.family)} {k.n} is retired at {k.until} records, and signs nothing past them: a head of {size} asked it"
+        )
+
+    if k.backend == ABSENT
+        return fail(
+            code: "absent",
+            msg: f"the private half of {family_word(k.family)} {k.n} is not in the keys' folder"
         )
     public = public_of(vault, k: k)?
     message = bytes_text(text)
@@ -287,6 +352,10 @@ function verifiers_text(vault: str, ring: Keyring) -> str?
             f"until {k.until}"
         out @ out + f"{state} {vkey}\n"
 
+    for k in ring.spares
+        vkey = note.verifier_key(ring.origin, family: k.family, public: public_of(vault, k: k)?)
+        out @ out + f"spare {vkey}\n"
+
     return ok(out)
 
 # The keyring and its verifier keys written into the keys' folder.
@@ -319,7 +388,8 @@ test "text_of and key_of: a keyring reads back to itself, and a line of another 
             Key(family: .lms, n: 1, backend: "software", until: 3)
             Key(family: .ml_dsa_87, n: 1, backend: "enclave", until: -1)
             Key(family: .lms, n: 2, backend: "software", until: -1)
-        ]
+        ],
+        spares: []
     )
     assert text_of(ring) == "origin example.org/log\nkey lms 1 software until 3\nkey ml-dsa-87 1 enclave current\nkey lms 2 software current\n"
     assert key_of(line: "key lms 2 software current", where: "x").must() == ring.keys[2]
@@ -333,7 +403,8 @@ test "signers: each family's current key, and a retired key at its until size al
             Key(family: .lms, n: 1, backend: "software", until: 3)
             Key(family: .ml_dsa_87, n: 1, backend: "software", until: -1)
             Key(family: .lms, n: 2, backend: "software", until: -1)
-        ]
+        ],
+        spares: []
     )
     at_bridge = signers(ring, size: 3).must()
     assert at_bridge.len() == 3 && at_bridge[2] == ring.keys[0]
@@ -342,6 +413,7 @@ test "signers: each family's current key, and a retired key at its until size al
     assert signers(ring, size: 2).is_err()
     two_current = Keyring(
         origin: "example.org/log",
-        keys: [ring.keys[1], ring.keys[2], Key(family: .lms, n: 3, backend: "software", until: -1)]
+        keys: [ring.keys[1], ring.keys[2], Key(family: .lms, n: 3, backend: "software", until: -1)],
+        spares: []
     )
     assert signers(two_current, size: 4).is_err()

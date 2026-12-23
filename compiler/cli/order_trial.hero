@@ -29,14 +29,18 @@ use emit/c_text
 use emit/externs as emit_externs
 use emit/ffi_lookup
 use emit/macro_guard
+use emit/platform_macro
 
 # Whether the unit compiled, whether clang could be asked at all, its first
-# error where it refused, and all it said.
+# error where it refused, all it said, and the text it read: the one asked of
+# it, with the platform's macros a header of it defines again marked as the
+# program's units mark them (`emit/platform_macro.hero`, defect 3401).
 record Ran
     asked: bool
     compiles: bool
     refusal: str
     said: str
+    text: str
 
 # The unit's opening with `headers` in this order, and `question`, a line of
 # C asked after them, or nothing. **The question stands before
@@ -47,17 +51,19 @@ record Ran
 # answering, and the author was told `stdio.h` declares it.
 function opening(headers: [str], question: str) -> str
     no_names: {str: bool} = {}
+    return opening_saving(headers, question: question, saves: macro_guard.Saves(bound: no_names, where: no_names))
+
+# The same as a file writes it that keeps the names `saves` holds: a macro of
+# a group's header the program binds means after it what that header made it,
+# where `opening`, which binds none, gives the name back.
+function opening_saving(headers: [str], question: str, saves: macro_guard.Saves) -> str
     lines: [str] @= [macro_guard.FIRST_LINE]
-
-    for line in c_text.includes(emit_externs.SEEDS)
-        lines @ lines.push(line)
-
-    for line in macro_guard.around(c_text.includes(headers), bound: no_names)
-        lines @ lines.push(line)
+    lines @ strings.with_all(list: lines, more: c_text.includes(emit_externs.SEEDS))
+    lines @ strings.with_all(list: lines, more: macro_guard.around(c_text.includes(headers), bound: saves.bound))
 
     if question != ""
         lines @ lines.push(question)
-    lines @ lines.push(macro_guard.STANDARD_LINE)
+    lines @ strings.with_all(list: lines, more: macro_guard.read_after(bound: saves.bound, where: saves.where))
     return lines.join("\n") + "\n"
 
 # A unit's headers but the compiler's own, which its opening writes first.
@@ -73,17 +79,7 @@ function theirs(headers: [str]) -> [str]
 # `clang -fsyntax-only` of `text` under `words`, written where its bytes
 # name it, so a question asked again finds its unit.
 function compiled(t: toolchain.Toolchain, words: [str], text: str) -> Ran
-    unit = written(t, text: text)
-
-    if unit.is_err()
-        return Ran(asked: false, compiles: false, refusal: "", said: "")
-    return compiled_at(
-        mode: ["-fsyntax-only"],
-        words: words,
-        unit: unit.must(),
-        dir: t.build + "/order",
-        err: t.build + "/order/order-stderr.txt"
-    )
+    return as_marked(t, words: words, text: text, generating: false)
 
 # The same, compiled into an object thrown away after, with every function a
 # header defines generated whether anything calls it or not
@@ -95,19 +91,47 @@ function compiled(t: toolchain.Toolchain, words: [str], text: str) -> Ran
 # Generated at the unit's level, so it says what the unit says: a `warning`
 # call `-O2` inlines away is said at `-O0` alone, by both.
 function generated(t: toolchain.Toolchain, words: [str], text: str) -> Ran
+    return as_marked(t, words: words, text: text, generating: true)
+
+# One trial's answer, asked again while clang refuses it for a macro the
+# platform defines and a header defines again: a round of the build marks each
+# (`emit/platform_macro.hero`, defect 3401), so a trial that did not would
+# say an order is refused that the units compile. Each asking marks a name no
+# earlier one did, so the askings end.
+function as_marked(t: toolchain.Toolchain, words: [str], text: str, generating: bool) -> Ran
+    standing: str @= text
+    marked: {str: bool} @= {}
+
+    while true
+        ran = once(t, words: words, text: standing, generating: generating)
+        fresh: [str] @= []
+
+        if !ran.compiles
+            for name in platform_macro.over_platform(said: ran.said, words: words)
+                if marked[name].is_err()
+                    marked[name] @ true
+                    fresh @ fresh.push(name)
+
+        if fresh.len() == 0
+            return ran
+        standing @ platform_macro.marked(standing, names: fresh)
+
+# `text` compiled once, by the syntax pass or into an object thrown away.
+function once(t: toolchain.Toolchain, words: [str], text: str, generating: bool) -> Ran
     unit = written(t, text: text)
 
     if unit.is_err()
-        return Ran(asked: false, compiles: false, refusal: "", said: "")
-    object = publish.private_name(t.build + "/order/order-object.o")
-    ran = compiled_at(
-        mode: ["-c", "-femit-all-decls", "-o", object],
-        words: words,
-        unit: unit.must(),
-        dir: t.build + "/order",
-        err: t.build + "/order/order-stderr.txt"
-    )
-    publish.discard(object)
+        return Ran(asked: false, compiles: false, refusal: "", said: "", text: text)
+    dir = t.build + "/order"
+    mode: [str] @= ["-fsyntax-only"]
+    object = publish.private_name(dir + "/order-object.o")
+
+    if generating
+        mode @ ["-c", "-femit-all-decls", "-o", object]
+    ran = compiled_at(mode: mode, words: words, unit: unit.must(), text: text, dir: dir, err: dir + "/order-stderr.txt")
+
+    if generating
+        publish.discard(object)
     return ran
 
 # The same of a text asked once and large, a whole program's
@@ -120,18 +144,26 @@ function compiled_once(t: toolchain.Toolchain, words: [str], text: str) -> Ran
     dir = t.build + "/order"
 
     if process.mkdir_all(dir).is_err()
-        return Ran(asked: false, compiles: false, refusal: "", said: "")
+        return Ran(asked: false, compiles: false, refusal: "", said: "", text: text)
     unit = publish.private_name(dir + "/one-file.c")
 
     if files.stage(staged: unit, text: text, like: "").is_err()
         publish.discard(unit)
-        return Ran(asked: false, compiles: false, refusal: "", said: "")
-    ran = compiled_at(mode: ["-fsyntax-only"], words: words, unit: unit, dir: dir, err: dir + "/one-file-stderr.txt")
+        return Ran(asked: false, compiles: false, refusal: "", said: "", text: text)
+    ran = compiled_at(
+        mode: ["-fsyntax-only"],
+        words: words,
+        unit: unit,
+        text: text,
+        dir: dir,
+        err: dir + "/one-file-stderr.txt"
+    )
     publish.discard(unit)
     return ran
 
-function compiled_at(mode: [str], words: [str], unit: str, dir: str, err: str) -> Ran
-    unasked = Ran(asked: false, compiles: false, refusal: "", said: "")
+# clang asked of `unit`, the file `text` was written to.
+function compiled_at(mode: [str], words: [str], unit: str, text: str, dir: str, err: str) -> Ran
+    unasked = Ran(asked: false, compiles: false, refusal: "", said: "", text: text)
     said_at = publish.private_name(err)
     line = response_file.carried(
         line: strings.with_all(list: strings.with_all(list: ["clang"], more: mode), more: words),
@@ -150,12 +182,12 @@ function compiled_at(mode: [str], words: [str], unit: str, dir: str, err: str) -
         return unasked
 
     if ran.code == 0
-        return Ran(asked: true, compiles: true, refusal: "", said: said.must())
+        return Ran(asked: true, compiles: true, refusal: "", said: said.must(), text: text)
     first = clang_first.first_error(ffi_lookup.lines(text: said.must()))
 
     if first.is_err()
-        return Ran(asked: true, compiles: false, refusal: "", said: said.must())
-    return Ran(asked: true, compiles: false, refusal: first.must().message, said: said.must())
+        return Ran(asked: true, compiles: false, refusal: "", said: said.must(), text: text)
+    return Ran(asked: true, compiles: false, refusal: first.must().message, said: said.must(), text: text)
 
 # What clang writes on stdout for `text` under `words` and `mode` (`-E -dM`,
 # say), absent where it could not or refused.
@@ -211,3 +243,24 @@ test "a unit's opening includes the runtime's files and the groups' headers alon
             seen @ seen + 1
 
     assert seen >= 7
+
+# Defect 3401: an order a unit compiles is one its trial says compiles, a
+# header over a macro the platform's clang defines among its groups, and the
+# text the trial answers with is the one that did.
+test "a trial takes a header over a macro clang defines, as the unit does, and refuses two that disagree (defect 3401)"
+    dir = "build/selftest-order-platform-3401"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a.h", text: "#define __VERSION__ 7\n").is_err()
+    assert !write_file(path: dir + "/b.h", text: "#define __VERSION__ 8\n").is_err()
+    t: toolchain.Toolchain @= toolchain.toolchain_at(runtime: "runtime", fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    words = ["-I", "runtime", "-I", dir, "-Werror=macro-redefined"]
+    asked = opening(["a.h"], question: "")
+    took = compiled(t, words: words, text: asked)
+    assert took.compiles
+    assert took.text == platform_macro.marked(text: asked, names: ["__VERSION__"])
+    both = compiled(t, words: words, text: opening(["a.h", "b.h"], question: ""))
+    assert both.asked && !both.compiles
+    assert strings.holds(text: both.said, needle: "a.h:1:9: note: previous definition is here")
+    assert !process.remove_tree(dir).is_err()

@@ -5,9 +5,10 @@
 #
 # **WHAT IT CLOSES, measured on this Mac on 2026-12-10** (macOS 27.2.1, Apple
 # clang 21.0.0, Apple Swift 6.4.2, SDK 27.2): clang reads the floor itself,
-# from `MACOSX_DEPLOYMENT_TARGET` where it is set and from the SDK's own
-# version where it is not (`SDKROOT` naming a 26.5 SDK gave its objects
-# `minos 26.5`), and `swiftc` reads neither: given the variable at 13.0, or
+# from `MACOSX_DEPLOYMENT_TARGET` where it is set and, handed no word of it,
+# from the SDK where it is not (`SDKROOT` naming a 26.5 SDK gave its objects
+# `minos 26.5`; a build hands it `macos_floor.STATED` there since feature
+# 1080), and `swiftc` reads neither: given the variable at 13.0, or
 # the 26.5 SDK by `-sdk` as a build hands it clang's, it compiled for the
 # host's 27.2. So `MACOSX_DEPLOYMENT_TARGET=13.0 heroes build` of a program
 # taking the AppKit members wrote a binary saying `minos 13.0` whose five
@@ -119,7 +120,7 @@ function told(s: source.Source, answer: str, rows: [str]) -> str
         if macos_floor.older(version: newest, than: needs)
             newest @ needs
 
-    return "cannot build `" + s.name + "` for macOS " + built + ": the platform layer's members it reaches need a newer one, " + named.join(" and ") + ", and a binary that says it runs on macOS " + built + " cannot hold them. macOS " + built + " is the floor clang reads for this build and compiles every object and the link for: `MACOSX_DEPLOYMENT_TARGET` where it is set, the version of the SDK it compiles against where it is not, and " + macos_floor.FIRST + " where either is older on an arm64 Mac. A build for macOS " + macos_floor.shown(newest) + " or newer keeps every member `" + s.name + "` reaches, `MACOSX_DEPLOYMENT_TARGET=" + macos_floor.shown(newest) + "` with an SDK of that macOS or newer; a program whose groups reach none of these members is built for " + built + "."
+    return "cannot build `" + s.name + "` for macOS " + built + ": the platform layer's members it reaches need a newer one, " + named.join(" and ") + ", and a binary that says it runs on macOS " + built + " cannot hold them. macOS " + built + " is the floor of this build, every object and the link: `MACOSX_DEPLOYMENT_TARGET` where it is set, macOS " + macos_floor.STATED + " where it is not, and " + macos_floor.FIRST + " where the variable names an older one on an arm64 Mac. A build for macOS " + macos_floor.shown(newest) + " or newer keeps every member `" + s.name + "` reaches, `MACOSX_DEPLOYMENT_TARGET=" + macos_floor.shown(newest) + "` with an SDK of that macOS or newer; a program whose groups reach none of these members is built for " + built + "."
 
 # The version a member's `text` says on its `DECLARED` line, "" where it has
 # none; failing where the line holds no version or stands twice.
@@ -227,7 +228,7 @@ test "the refusal names the floor, each member and the macOS it needs, and how a
     )
     assert strings.holds(
         text: said,
-        needle: "`MACOSX_DEPLOYMENT_TARGET` where it is set, the version of the SDK it compiles against where it is not, and 11.0 where either is older on an arm64 Mac"
+        needle: "`MACOSX_DEPLOYMENT_TARGET` where it is set, macOS 14.0 where it is not, and 11.0 where the variable names an older one on an arm64 Mac"
     )
     assert strings.holds(text: said, needle: "`MACOSX_DEPLOYMENT_TARGET=14.0`")
     assert !strings.holds(text: said, needle: "internal error")

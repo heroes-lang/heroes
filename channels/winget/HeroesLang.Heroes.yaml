@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
+# The three files of winget's manifest, as `microsoft/winget-pkgs` holds them
+# under `manifests/h/HeroesLang/Heroes/<version>/`. Written in the Heroes
+# repository, in `channels/winget/`, and given a release's version and sum by
+# its CI: change them there.
+PackageIdentifier: HeroesLang.Heroes
+PackageVersion: "@HEROES_VERSION@"
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.28.0

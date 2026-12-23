@@ -47,6 +47,7 @@
 
 use cli/files
 use cli/process
+use cli/process_names
 use cli/strings
 use fetch/edited
 use fetch/reach
@@ -97,11 +98,10 @@ function opened(program: str) -> Staging?
 
     while tried < TRIES
         tried @ tried + 1
-        folder = home + "/.fetching-" + process.pid().to_str() + "-" + process.serial().to_str()
+        folder = home + "/.fetching-" + process.pid().to_str() + "-" + process_names.serial().to_str()
 
-        # A folder of this name with no lock of this run's beside it is a
-        # killed run's, or one a compiler older than the lock made: never
-        # this run's, and never removed.
+        # A folder of this name with no lock of this run's beside it is a killed
+        # run's, or an older compiler's than the lock: never this run's, and kept.
         if files.entry(folder) == .absent
             taken: run_lock.Taken @= run_lock.took(path: folder + run_lock.SUFFIX, fresh: true)
 
@@ -259,8 +259,8 @@ record Ledger
     reach: reach.Reach
     reach_read: bool
 
-# A tree a run moved into place, or the log's head it kept (`index_log`):
-# its sum ("" for a head), and where what it replaced was set aside, or "".
+# A tree a run moved into place, or a file it wrote beside the trees, its sum
+# "" (`index_log`, `compilers_placed`); and where what it replaced went, or "".
 record Landed
     at: str
     sum: str
@@ -513,7 +513,7 @@ test "a staging name that stands is passed over and never removed (defect 2453)"
 
     # The next serials this process will ask for, each planted: a lock file
     # alone, then a folder alone, the way two killed runs leave them.
-    serial = process.serial()
+    serial = process_names.serial()
     lock_only = program + "heroes.packages/.fetching-" + pid + "-" + (serial + 1).to_str()
     folder_only = program + "heroes.packages/.fetching-" + pid + "-" + (serial + 2).to_str()
     assert !write_file(path: lock_only + run_lock.SUFFIX, text: "").is_err()

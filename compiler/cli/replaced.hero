@@ -20,7 +20,7 @@
 # are referenced from a probe object of their own, linked in the program's
 # place with the runtime, the platform layer and the platform's libraries,
 # the program's own libraries left out and unresolved names allowed
-# (`supplied_probe.platform`), and the link names each one's supplier: the
+# (`supplied_platform.platform`), and the link names each one's supplier: the
 # map on Apple's linker and on Windows', the trace on GNU ld and lld
 # (`supplied_read.taken`). A name it finds is refused; one it does not,
 # `door_one` and any name the program alone defines, is the program's. A
