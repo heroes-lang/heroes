@@ -647,7 +647,7 @@ test "a --library or --include folder, a program's folder, an output or a runtim
             over = beside + " beside plain3399, " + one.words.join(" ") + ": "
             assert over + plain.code.to_str() + plain.err == over + one.code.to_str() + plain.err
             assert !strings.contains(s: plain.err, substr: "internal error")
-            assert strings.contains(s: plain.out + plain.err, substr: one.says)
+            assert strings.contains(s: renamed(said: plain.out + plain.err, from: "\\", to: "/"), substr: one.says)
 
             for folder in folders.slice(from: 1, to: folders.len())
                 named = beside + " beside " + folder + ", " + one.words.join(" ") + ": "
