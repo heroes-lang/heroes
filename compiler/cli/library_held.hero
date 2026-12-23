@@ -31,8 +31,9 @@
 # The folders asked are those the program's words name, `--library`'s, then
 # a `pkgconfig` answer's `-L`, which the link line carries before any of
 # clang's own; a file found only in a folder of the linker's own is not
-# asked. A target whose linker's search was not measured, MSVC's and
-# MinGW's, asks nothing, so its refusal keeps the readers after this one.
+# asked. MSVC's target asks nothing here, `cli/library_coff.hero` asking its
+# libraries of COFF objects, and MinGW's, whose linker's search was not
+# measured, asks nothing, so its refusal keeps the readers after this one.
 #
 # **And a file is told only where the refusal is one it gives**: a file that
 # holds nothing where the link left a name undefined, and a comment never
@@ -138,8 +139,8 @@ function opens(file: str) -> bool
 
 # The files a target's linker searches a folder for, for `-l<name>`, in its
 # order: ld64's four, and GNU ld's and `ld.lld`'s two (each order measured
-# by an empty file of one name beside one of the next); none for a target
-# whose linker's search was not measured.
+# by an empty file of one name beside one of the next); none for MSVC's
+# target, and for one whose linker's search was not measured.
 function searched(name: str, target: str) -> [str]
     none: [str] = []
 

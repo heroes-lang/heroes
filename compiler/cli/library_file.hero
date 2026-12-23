@@ -35,11 +35,14 @@
 # that is a library, and only not this linker's, is told as that (defect
 # 3400, `standing`): `lld-link` names a library of another machine by its
 # file name, and MSVC's `link.exe` refuses a thin library file in the words
-# it has for a text one.
+# it has for a text one. A library file no Windows linker's words name, or
+# that they say only is unreadable, is asked of its bytes (defect 3411,
+# `cli/library_coff.hero`).
 
 use ast
 use cli/archive_members
 use cli/libraries
+use cli/library_coff
 use cli/library_held
 use cli/library_needs
 use cli/link_report
@@ -80,8 +83,11 @@ function told(message: str, s: source.Source, decls: [ast.Decl], library: [str],
     if refused.len() == 0
         refused @ library_held.refusals(message: message, names: names, folders: folders, target: target)
 
+    if refused.len() == 0
+        refused @ library_coff.refusals(message: message, names: names, folders: folders, target: target)
+
     for said in refused
-        one = standing(said, folders: folders)
+        one = standing(said, folders: folders, target: target)
         found = library_of(file: one.file, names: names)
 
         if found.is_err()
@@ -100,9 +106,11 @@ function told(message: str, s: source.Source, decls: [ast.Decl], library: [str],
 
 # `one` as the file itself answers: named with no folder, the first of
 # `folders`, in the link line's order, that holds a file of its name, or as
-# it was where none does; and a thin library file, the paths of its objects
-# and none of them, told as one no such linker reads, and which one does.
-function standing(one: refused_files.Refused, folders: [str]) -> refused_files.Refused
+# it was where none does; a thin library file, the paths of its objects and
+# none of them, told as one no such linker reads, and which one does; and any
+# other a Windows linker says only that it cannot read, or open, by what its
+# bytes say it is (`cli/library_coff.hero`), where they say it.
+function standing(one: refused_files.Refused, folders: [str], target: str) -> refused_files.Refused
     file: str @= one.file
     wrong: str @= one.wrong
 
@@ -119,6 +127,11 @@ function standing(one: refused_files.Refused, folders: [str]) -> refused_files.R
 
         if strings.ends_with(text: file, suffix: ".lib")
             wrong @ wrong + ", where `lld-link` does"
+    else if wrong == refused_files.NO_LIBRARY || process.is_directory(file)
+        read = library_coff.of_named(path: file, target: target)
+
+        if read != ""
+            wrong @ read
     return refused_files.Refused(file: file, did: one.did, wrong: wrong)
 
 # Which of `names` `file` is the library file of, the longest winning, its
@@ -438,7 +451,7 @@ test "a library file a Windows linker could not use is told at the group that li
     assert thin[0].message == "the linker cannot use `" + dir + "/thin/a.lib`, the file it found for the library `a` this group links: it is a thin library file, which holds the paths of its objects and not the objects, and this linker reads none, where `lld-link` does"
     assert thin[0].notes == ["`--library " + dir + "/thin` names that folder: put a library this machine's linker can use in its place, or take `a.lib` out of it"]
 
-    # The same words of a file that is none.
+    # The same words of a file that is another, told by its bytes (defect 3411).
     other = told(
         message: dir + "/arm/a.lib" + corrupt,
         s,
@@ -448,7 +461,7 @@ test "a library file a Windows linker could not use is told at the group that li
         build: "build",
         target: msvc
     )
-    assert strings.ends_with(text: other[0].message, suffix: "this group links: it is no library this linker can read")
+    assert strings.ends_with(text: other[0].message, suffix: "this group links: it is an archive holding no file")
 
     # `lld-link`'s name with no folder: the first folder holding the file is
     # named, and none where the linker found it in a folder of its own.
