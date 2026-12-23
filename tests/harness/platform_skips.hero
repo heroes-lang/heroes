@@ -1886,7 +1886,7 @@ constant TEXT_STUB_IS_APPLES: str
     "the folder `--library` names holds library `z` as a `.tbd`, a text stub Apple's linker reads as a library, so a tree that holds no binary carries a library of its own; GNU ld and lld-link read no `.tbd` and take the platform's `libz` beside it (measured on this Mac, 2026-11-11, at panel 245's landing; the other linkers' reading is their documented file types, unrun), so the shape, a library half a folder the build names holds, is judged on Darwin, and a header half the build names is judged everywhere (defect 2448)"
 
 # The cases whose shape only Apple's clang or the SDK holds, skipped on every
-# other machine by name, and three surface rows.
+# other machine by name, and four surface rows.
 function darwin_alone() -> [Skip]
     return [
         Skip(name: "fixedbugs-2344-an-empty-cpath", why: EMPTY_CPATH_IS_APPLES)
@@ -1933,6 +1933,10 @@ function darwin_alone() -> [Skip]
         )
         Skip(
             name: "the platform's header beside a library of a folder --library names is refused as two releases (panel 245's R3, defect 2448)",
+            why: TEXT_STUB_IS_APPLES
+        )
+        Skip(
+            name: "and the library's folder is told as `--library` was given it (defect 3415)",
             why: TEXT_STUB_IS_APPLES
         )
         Skip(
@@ -2291,8 +2295,9 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # one, whose definition Apple's clang alone makes `common` (defect 3196),
     # and defect 3197's, which names a library file of the SDK; and since lane
     # b-ffi2 (2026-12-09) defect 3205's two, a hook of the SDK's C library
-    # defined `hidden` and `static`.
-    assert darwin_alone().len() == 24
+    # defined `hidden` and `static`; and since lane dt-exe-link (2026-12-23)
+    # defect 3415's, a fourth such row of a library a text stub holds.
+    assert darwin_alone().len() == 25
 
 # On a machine that is not Windows nothing is skipped by name but the cases
 # whose words are Windows' alone, and on Windows those are judged.
