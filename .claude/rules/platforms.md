@@ -327,12 +327,28 @@ and its words are in `tests/harness/musl_skips.hero`:
 - lldb needs `py3-lldb` beside `lldb`, and a container started with
   `--security-opt seccomp=unconfined`, or *personality set failed*.
 
-Two open defects of the cases' own headers are skipped with their numbers:
-3369, under `--sanitize`, and 3370, on x86-64. **What is of a newer clang's
-and not of musl's**, 23.1.6 there: `-O2` defines `_FORTIFY_SOURCE`, and a
-header that defined it again was refused (defect 3401); an `#embed` clang does
-not find is passed over by `-M` (3406); and lldb 23 hands a formatter's
-children the header and not the pointer to it (3404).
+Two defects of the cases' own headers were skipped with their numbers until
+2026-12-24, 3369, under `--sanitize`, and 3370, on x86-64; both were the
+cases' premises and not the runtime's:
+
+- **AddressSanitizer begins every report with `dl_iterate_phdr`, which on musl
+  waits for the lock a `dlopen` holds while it reads its file**, so a report
+  made beside a stuck `dlopen` never comes, in plain C too, and a program's
+  `exit` waits for the same lock. The two sanitized runs of 2622's case are left out there by
+  a question asked in C (`tests/harness/musl_skips.hero`), never by the number;
+- **`libucontext`'s x86-64 load reads the saved R12 before the stack pointer**,
+  the other way round from glibc's, so 3370's case stops it at its push;
+- **under Rosetta a `--sanitize` program that asks for its stack's bounds spins
+  at its start on x86-64 musl**, one in C alone included: musl's
+  `pthread_getattr_np` walks down from the stack until a page is missing, and
+  Rosetta places the stack right above other mappings. On a real x86-64 kernel,
+  7.3.11 under QEMU, such programs start. It is the likely reason of the `exit
+  124` read above on 2026-12-21, whose case was not run again.
+
+**What is of a newer clang's and not of musl's**, 23.1.6 there: `-O2` defines
+`_FORTIFY_SOURCE`, and a header that defined it again was refused (defect
+3401); an `#embed` clang does not find is passed over by `-M` (3406); and lldb
+23 hands a formatter's children the header and not the pointer to it (3404).
 
 ## Measuring in a copy
 
