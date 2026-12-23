@@ -36,6 +36,10 @@ use cli/read_back
 use cli/strings
 use cli/supplied_shown
 
+# The word that has a Windows linker take every object of a library.
+constant WHOLE: str
+    "-Wl,/WHOLEARCHIVE:"
+
 # Where a link is started, "" for this process's own folder, and what a
 # relative path of this process's has before it there.
 record Place
@@ -103,6 +107,8 @@ function after(p: Place, words: [str]) -> [str]
         else if flag != ""
             out @ out.push(word)
             flag @ ""
+        else if strings.starts_with(text: word, prefix: WHOLE)
+            out @ out.push(asked_whole(p, words: words, word: word))
         else
             out @ out.push(alone(p, word: word))
 
@@ -120,6 +126,18 @@ function alone(p: Place, word: str) -> str
     if strings.starts_with(text: word, prefix: "-")
         return word
     return path(p, word: word)
+
+# The word of `words` that asks for a library whole. Its value is a file of
+# this process's where the line gives that file as a word too, as the platform
+# layer's archive is linked, and otherwise the library's name as the linker
+# spells it, `a.lib` for a program's `-la` (`cli/supplied_lines.hero`), which
+# no folder of this process's comes before.
+function asked_whole(p: Place, words: [str], word: str) -> str
+    library = word.slice(from: WHOLE.len(), to: word.len())
+
+    if one_of(words, word: library)
+        return WHOLE + path(p, word: library)
+    return word
 
 # `word`, a path this process reads, as the program started in `p` reads it: a
 # path from a drive's or a share's root is itself, and so is a device,
@@ -256,6 +274,25 @@ test "a link started in a folder of its own names each of its files from there, 
     # left it unplaced: *cannot open file*, on every program that links).
     assert after(p, words: ["-Wl,/MAP:build/x.map"]) == ["-Wl,/MAP:../.././build/x.map"]
     assert after(here(), words: ["-Wl,/MAP:build/x.map"]) == ["-Wl,/MAP:build/x.map"]
+
+    # A library asked for whole by the file the line gives is that file, and
+    # one asked for by its name keeps it, with a folder in it or without (the
+    # box's compiler tests over the round's merged head, 2026-12-23: the
+    # platform layer's archive, linked whole by its path, was *could not open
+    # 'build/layer-....lib'*).
+    asked = ["build/layer.lib", "-Wl,/WHOLEARCHIVE:build/layer.lib", "/abs/a.lib", "-Wl,/WHOLEARCHIVE:/abs/a.lib"]
+    assert after(p, words: asked) == ["../.././build/layer.lib", "-Wl,/WHOLEARCHIVE:../.././build/layer.lib", "/abs/a.lib", "-Wl,/WHOLEARCHIVE:/abs/a.lib"]
+    named = [
+        "-lb"
+        "-lsub/a"
+        "-Wl,/WHOLEARCHIVE:b.lib"
+        "-Wl,/WHOLEARCHIVE:sub/a.lib"
+        "-Wl,/WHOLEARCHIVE:\"b.lib\""
+        "-Wl,/WHOLEARCHIVE:"
+        "-Wl,/WHOLEARCHIVE"
+    ]
+    assert after(p, words: named) == named
+    assert after(here(), words: asked) == asked
     none: [str] = []
     assert placed(p, words: none) == none
 
