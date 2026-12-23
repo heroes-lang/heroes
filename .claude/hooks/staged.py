@@ -21,6 +21,15 @@ the staged version, so a broken file staged and then repaired in the working
 tree alone was judged by the repair and committed broken (measured 2026-10-09).
 So the files a pathspec names that differ from HEAD are judged as the working
 tree holds them, and every other staged file as the index holds it.
+
+**A file staged under a new name is one the commit adds, since 2026-12-23**
+(defect 3367). `git diff` pairs a file added with one deleted beside it and
+lists the two as `R`, or as `C` where the repository's `diff.renames` is
+`copies`, and the index was asked for `A` and `M` alone: `git mv a.hero
+b.hero` with a line edited after it printed nothing, so the file rode in a
+commit of the whole index, a merge's conclusion, or beside a pathspec that did
+not name it, unjudged. Every question here is now asked with no pairing, as
+defect 515's was, and of `T` too, a link made a file.
 """
 
 import os
@@ -56,10 +65,23 @@ def lines(text):
     return [line.strip() for line in (text or "").split("\n") if line.strip()]
 
 
+# What a comparison is asked for: each path whose content is new on its second
+# side, `A`, `M`, and `T` for a link made a file or a file made a link; with no
+# pairing, so a file moved or copied is an `A` under the name it now has
+# (defect 3367); and ended by NUL, since git quotes a name that is not ASCII
+# and the quoted name is no file's.
+CARRIED = ("diff", "-z", "--name-only", "--no-renames", "--no-relative", "--diff-filter=AMT")
+
+
+def programs(out):
+    """The `.hero` paths among `out`'s, each ended by NUL."""
+    return [rel for rel in (out or "").split("\0") if rel.endswith(".hero")]
+
+
 def staged_hero_files(top):
     """The `.hero` files the index of the worktree rooted at `top` adds or
     changes, by their paths from that root, whichever directory asks."""
-    return lines(git(top, "diff", "--cached", "--name-only", "--diff-filter=AM", "--", ":/*.hero"))
+    return programs(git(top, *CARRIED, "--cached"))
 
 
 def named_hero_files(where, paths):
@@ -69,12 +91,10 @@ def named_hero_files(where, paths):
     from the root (defect 515). With no HEAD yet, every such file git knows."""
     if not paths:
         return []
-    out = git(where, "diff", "-z", "--name-only", "--no-renames", "--no-relative", "--diff-filter=AM", "HEAD", "--", *paths)
+    out = git(where, *CARRIED, "HEAD", "--", *paths)
     if out is None:
         out = git(where, "ls-files", "-z", "--full-name", "--", *paths)
-    if out is None:
-        return []
-    return [rel for rel in out.split("\0") if rel.endswith(".hero")]
+    return programs(out)
 
 
 def unlike_their_index(top):
@@ -91,6 +111,13 @@ def index_text(top, rel):
     except (OSError, subprocess.SubprocessError):
         return None
     return done.stdout if done.returncode == 0 else None
+
+
+def link_in_index(top, rel):
+    """Whether the index holds `rel` as a symbolic link, whose text there is
+    the path it names and no program's."""
+    out = git(top, "ls-files", "-s", "-z", "--", ":(top,literal)" + rel)
+    return out is not None and out.startswith("120000 ")
 
 
 def offences(where, paths=()):
@@ -147,7 +174,12 @@ def offences(where, paths=()):
     moved = unlike_their_index(top) if others else set()
     for rel in named + others:
         path = os.path.join(top, rel)
-        held = index_text(top, rel) if rel in moved and rel not in named else None
+        beside = rel in moved and rel not in named
+        # A link the index holds and the working tree does not: what it names
+        # is a file of its own, judged where that file changes.
+        if beside and link_in_index(top, rel):
+            continue
+        held = index_text(top, rel) if beside else None
         if held is None and not os.path.isfile(path):
             continue
         how = "" if held is None else " as the index holds it"
