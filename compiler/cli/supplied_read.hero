@@ -612,9 +612,8 @@ test "a line in the middle of a duplicate that is not the linker's leaves its sh
 # section alone, which was read as no duplicate at all and turned the headline
 # as the linker's own line did; an absolute symbol's section is `*ABS*`, and
 # one defined first is written with no first file. No shape is claimed of a
-# duplicate that names one file, nor of GNU ld 2.30's words, whose first file
-# is another message (Ubuntu 18.04's binary), nor of one whose second file is
-# not written, only its source's name.
+# duplicate that names one file, nor of one whose second file is not written,
+# only its source's name.
 test "a duplicate of objects that name no source reads both files, and one that names a file alone claims no shape (defect 3379)"
     none: [object_sources.Known] = []
     known = [
@@ -635,14 +634,92 @@ test "a duplicate of objects that name no source reads both files, and one that 
 
     first = "/usr/bin/ld.bfd: S/libb2.a(b2.o): in function `pick':\n(*ABS*+0x2): multiple definition of `pick'\n"
     assert duplicates(first, known: known) == [Duplicate(name: "pick", files: ["S/libb2.a(b2.o)"], one_way: false)]
-    old = "S/libc.a(c.o): In function `pick':\nc.c:(.text+0x0): multiple definition of `pick'\nS/liba1.a(a1.o):(.text+0x0): first defined here\n"
     source = "/usr/bin/ld.bfd: c.c:(.text+0x0): multiple definition of `pick'; S/liba1.a(a1.o):(.text+0x0): first defined here\n"
+    nameless = duplicates(source, known: known)
+    assert nameless.len() == 1 && nameless[0].name == "pick" && !nameless[0].one_way
 
-    for said in [old, source]
-        for d in duplicates(said, known: known)
-            assert d.name == "pick" && !d.one_way
+# DEFECT 3386: GNU ld 2.30's own words, two messages to a duplicate and `In
+# function` with a capital, captured from Ubuntu 18.04's binary in the Linux
+# arm64 image on 2026-12-22, `-r --whole-archive` over two library files: C
+# objects, a datum, `-gdwarf-4`, an assembled object each way round, an
+# absolute symbol second, a source named `p: q`, a line end and `r.c` each
+# way round, and objects of thin library files under their names. Each reads
+# both files one way, the sources known or not.
+test "GNU ld 2.30's duplicate, its first file a message of its own, is read whole (defect 3386)"
+    none: [object_sources.Known] = []
+    texts = [
+        "S/libx.a(x.o): definition of pick\nS/libw.a(w.o): In function `pick':\nw.c:(.text+0x0): multiple definition of `pick'\nS/libx.a(x.o):x.c:(.text+0x0): first defined here\n"
+        "S/libn2.a(n2.o):(.data+0x0): multiple definition of `shared_n'\nS/libn1.a(n1.o):(.data+0x0): first defined here\n"
+        "S/libw4.a(w4.o): In function `pick':\n/w/o230/w.c:1: multiple definition of `pick'\nS/libx4.a(x4.o):/w/o230/x.c:1: first defined here\n"
+        "S/libw.a(w.o): In function `pick':\nw.c:(.text+0x0): multiple definition of `pick'\nS/liba.a(a.o):(.text+0x0): first defined here\n"
+        "S/liba.a(a.o): In function `pick':\n(.text+0x0): multiple definition of `pick'\nS/libw.a(w.o):w.c:(.text+0x0): first defined here\n"
+        "S/libb.a(b.o): In function `pick':\n(*ABS*+0x1): multiple definition of `pick'\nS/libw.a(w.o):w.c:(.text+0x0): first defined here\n"
+        "S/libw.a(w.o): In function `pick':\nw.c:(.text+0x0): multiple definition of `pick'\nS/libl.a(l.o):p: q\nr.c:(.text+0x0): first defined here\n"
+        "S/libl.a(l.o): In function `pick':\np: q\nr.c:(.text+0x0): multiple definition of `pick'\nS/libw.a(w.o):w.c:(.text+0x0): first defined here\n"
+        "S/libtx.a(o/x.o): definition of pick\nS/libtw.a(o/w.o): In function `pick':\nw.c:(.text+0x0): multiple definition of `pick'\nS/libtx.a(o/x.o):x.c:(.text+0x0): first defined here\n"
+    ]
+    first = [
+        "S/libx.a(x.o)"
+        "S/libn1.a(n1.o)"
+        "S/libx4.a(x4.o)"
+        "S/liba.a(a.o)"
+        "S/libw.a(w.o)"
+        "S/libw.a(w.o)"
+        "S/libl.a(l.o)"
+        "S/libw.a(w.o)"
+        "S/libtx.a(o/x.o)"
+    ]
+    second = [
+        "S/libw.a(w.o)"
+        "S/libn2.a(n2.o)"
+        "S/libw4.a(w4.o)"
+        "S/libw.a(w.o)"
+        "S/liba.a(a.o)"
+        "S/libb.a(b.o)"
+        "S/libw.a(w.o)"
+        "S/libl.a(l.o)"
+        "S/libtw.a(o/w.o)"
+    ]
+    sources: {str: [str]} @= {}
+    sources["S/libl.a(l.o)"] @ ["p: q\nr.c"]
+    sources["S/libw.a(w.o)"] @ ["w.c"]
+    sources["S/libx.a(x.o)"] @ ["x.c"]
 
-        assert duplicates(said, known: known).len() == 1
+    for k in range(from: 0, to: texts.len())
+        name: str @= "pick"
+
+        if k == 1
+            name @ "shared_n"
+        known = [
+            object_sources.Known(file: first[k], sources: sources[first[k]].default([]))
+            object_sources.Known(file: second[k], sources: sources[second[k]].default([]))
+        ]
+
+        for files in [known, none]
+            assert duplicates(texts[k], known: files) == [Duplicate(name: name, files: [first[k], second[k]], one_way: true)]
+
+    # Two after each other, each read with its own first file.
+    assert duplicates(texts[1] + texts[0], known: none).len() == 2 && duplicates(texts[1] + texts[0], known: none)[1].files == [first[0], second[0]]
+
+# What 2.30's words do not hold is not claimed, the same binary's: a first
+# definition that is an absolute symbol has no second message, so the message
+# after it is another duplicate's and is not taken for it; and of objects
+# built with `-g`, whose DWARF 5 that release cannot read, the linker's line
+# (`LD` for its path) opens with its name once, which no word around tells
+# from a file, so both files are kept and no shape is claimed.
+test "GNU ld 2.30's duplicate that names one file, or holds a line of the linker's, claims no shape (defect 3386)"
+    alone = "S/libw.a(w.o): In function `pick':\nw.c:(.text+0x0): multiple definition of `pick'\n"
+    datum = "S/libn2.a(n2.o):(.data+0x0): multiple definition of `shared_n'\nS/libn1.a(n1.o):(.data+0x0): first defined here\n"
+    known = [
+        object_sources.Known(file: "S/libw.a(w.o)", sources: ["w.c"])
+        object_sources.Known(file: "S/libxg.a(xg.o)", sources: ["x.c"])
+        object_sources.Known(file: "S/libwg.a(wg.o)", sources: ["w.c"])
+    ]
+    assert duplicates(alone, known: known) == [Duplicate(name: "pick", files: ["S/libw.a(w.o)"], one_way: false)]
+    both = duplicates(alone + datum, known: known)
+    assert both.len() == 2 && both[0].files == ["S/libw.a(w.o)"] && !both[0].one_way
+    debugged_there = "S/libxg.a(xg.o): definition of pick\nLD: Dwarf Error: Invalid or unhandled FORM value: 0x25.\nS/libwg.a(wg.o): In function `pick':\nw.c:(.text+0x0): multiple definition of `pick'\nLD: Dwarf Error: Invalid or unhandled FORM value: 0x25.\nS/libxg.a(xg.o):x.c:(.text+0x0): first defined here\n"
+    assert duplicates(debugged_there, known: known) == [Duplicate(name: "pick", files: ["S/libxg.a(xg.o)", "S/libwg.a(wg.o)"], one_way: false)]
 
 # The landing's: what the probes' verdict is kept by. GNU ld's `-t` names an
 # archive it opened and took nothing from (`libb.a`, measured in the
