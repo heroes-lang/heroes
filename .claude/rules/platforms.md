@@ -272,8 +272,8 @@ first dispatch of `only: alpine`. **What runs when**, written
 with its minutes in ci.yml's `net-plan`: on each push arm64's `run`, `probe`,
 `unsupported`, `generated`, `surface`, `runtime`, `control`, `fetch`,
 `special`, `cache`, `lldb` and `emission`, 341 minutes of arm64's by glibc's
-reading and between 418 and 470 with their eight builds, and x86-64's
-`runtime`; on a `v*` tag and by that dispatch the whole net on both. They are
+reading and 482 with their eight builds, the longest of the eight jobs 68 (run
+51363053491, the first), and x86-64's `runtime`; on a `v*` tag and by that dispatch the whole net on both. They are
 the suites that build a program against the C library's headers or run one, and
 `emission`, since thirteen of its files are Alpine's own and nothing else reads
 them. `lines` is not among them: its one red there was a header `run` judges on
