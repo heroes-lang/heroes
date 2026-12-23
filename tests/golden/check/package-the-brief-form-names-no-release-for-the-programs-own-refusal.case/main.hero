@@ -1,0 +1,11 @@
+# The author's decision of 2026-12-23: the same refusal in the program's own
+# file and in a placed package's, in one answer of the brief form. The note on
+# the releases stands under the package's alone: the program is its author's
+# to repair, and no release is the reason of it.
+use <json>/parse
+
+function mine() -> str
+    return 1  #~ type_mismatch
+
+function main()
+    print(mine() + parse.word())
