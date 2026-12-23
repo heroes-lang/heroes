@@ -139,15 +139,21 @@ test "every probe of a build reads the runtime from the copy the build's key nam
         sources: ""
     )
     under = compiled_under(t, options, site)
-    assert under.frozen.len() == 1
     assert under.frozen == toolchain.compile_words(t)
-    carried: bool @= false
 
-    for word in compiling.probe_words(under)
-        if word == under.frozen[0]
-            carried @ true
+    # The remaps' one word, and the macOS floor's where the platform has one
+    # (defect 3383); each reaches the probe's line.
+    assert under.frozen.len() == 1 + t.floor_words.len()
+    probing = compiling.probe_words(under)
 
-    assert carried
+    for owed in under.frozen
+        carried: bool @= false
+
+        for word in probing
+            if word == owed
+                carried @ true
+
+        assert carried
 
 # Whether the record `rows` lists `path`, each row `<16 hex><space><path>`,
 # its path read as the record's reader reads one (`deps.rows_keyed`): byte for
