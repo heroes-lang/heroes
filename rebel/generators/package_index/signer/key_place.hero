@@ -1,0 +1,141 @@
+# Where the keys' folder may stand (the author's decision of 2026-12-22 on
+# decision 3342: the index's first LMS key is a file on a Mac, so the folder
+# that holds it is the secret). **Never inside a git work tree**: this
+# project's repository is public, a key's state committed there is a key
+# given away, and a checkout that brings back an older state signs twice with
+# one leaf, which gives away the leaf's secret. Each word that makes or
+# spends a key asks it first (`signing.hero`), so a folder that was well
+# placed and has become a repository since is refused too.
+#
+# **What it asks is the disk, not git**: the folder's real place, every link
+# followed, and every folder above it, none of which may hold a `.git`, the
+# folder of a clone or the file of a linked worktree. So it runs where git is
+# not installed, and it does not see a work tree git is told of elsewhere
+# (`GIT_DIR`, `core.worktree`), nor a folder a program copies away, a backup
+# or a synchronised folder: those are the procedure's to keep off
+# (`docs/platforms/macos/INDEX-KEYS.md`).
+#
+# **The one exception is a key that signs no real log**: an origin under a
+# name RFC 2606 reserves (`example.org`, `.test` and the others), which no
+# index can be served at, since the tests and `check` make their keys under
+# this repository's `build/`.
+
+use <rebel>/fs
+use <rebel>/path
+use <rebel>/strings
+
+# The names RFC 2606 reserves whole, which no one can register.
+constant RESERVED_NAMES: [str]
+    ["example.com", "example.net", "example.org"]
+
+# The last labels RFC 2606 reserves, every name under them reserved.
+constant RESERVED_ENDINGS: [str]
+    [".example", ".invalid", ".localhost", ".test"]
+
+# Whether `origin` names a log no index can be served at.
+#
+# - `origin`: the log's origin, a host and what follows it.
+function is_reserved(origin: str) -> bool
+    host = strings.split(s: origin, sep: "/")[0]
+
+    for name in RESERVED_NAMES
+        if host == name || strings.has_suffix(s: host, suffix: f".{name}")
+            return true
+
+    for ending in RESERVED_ENDINGS
+        if strings.has_suffix(s: host, suffix: ending)
+            return true
+
+    return false
+
+# The real place of `vault`, every link followed: its own where it is there,
+# and where it is not yet, that of the nearest folder above it that is.
+#
+# - `vault`: the keys' folder.
+#
+# Fails `file_not_found` where nothing above it is there either.
+function standing(vault: str) -> str?
+    at @= vault
+
+    while !fs.exists(at)?
+        above = path.parent(at)
+
+        if above == at
+            return fail(code: "file_not_found", msg: f"no folder above {vault} is there")
+        at @ above
+
+    return fs.resolve(at)
+
+# Refuses `vault` as the folder of the keys of `origin` where it stands in a
+# git work tree.
+#
+# - `vault`: the keys' folder, there or not yet.
+# - `origin`: the log's origin, every key's name.
+#
+# Fails `invalid` naming the work tree, and as reading the disk fails.
+function allowed(vault: str, origin: str) -> ()?
+    if is_reserved(origin)
+        return ok()
+    at = standing(vault)?
+
+    folders: [str] @= [at]
+
+    for above in path.ancestors(at)
+        folders @ folders.push(above)
+
+    for folder in folders
+        if fs.exists(f"{path.with_trailing_sep(folder)}.git")?
+            return fail(
+                code: "invalid",
+                msg: f"{vault} is inside the git work tree {folder}, and the keys of {origin} never stand in one: a commit would publish them, and a checkout would bring back a state already spent; keep them outside every repository"
+            )
+
+    return ok()
+
+## Tests
+
+# The scratch these cases share, inside this repository.
+constant SCRATCH: str
+    "build/package_index/selftest-place"
+
+# The origin of the index a release reads, whose keys never stand in a work
+# tree.
+constant REAL: str
+    "index.heroes-lang.org/_log"
+
+# What `allowed` refuses `vault` with for `REAL`, "" where it does not.
+function refusal(vault: str) -> str
+    return match allowed(vault: vault, origin: REAL)
+        .ok _  => ""
+        .err e => f"{e.code}: {e.msg}"
+
+test "is_reserved: RFC 2606's names and what stands under them, and no name that only holds one"
+    for origin in ["example.org/heroes-index-test", "example.com", "log.example.net/a", "index.test/_log", "a.invalid"]
+        assert is_reserved(origin)
+
+    for origin in [REAL, "example.org.heroes-lang.org/_log", "myexample.org/_log", "heroes-lang.org/example.org", "test/_log"]
+        assert !is_reserved(origin)
+
+test "allowed: the real log's keys stand in no work tree, its top, a folder below it, one not made yet, a link into it, nor a linked worktree"
+    _ = fs.remove_all(SCRATCH).is_err()
+    clone = f"{SCRATCH}/clone"
+    fs.make_dir_all(f"{clone}/.git").must()
+    fs.make_dir_all(f"{clone}/in").must()
+    fs.symlink(target: "clone/in", name: f"{SCRATCH}/link").must()
+    top = fs.resolve(clone).must()
+
+    for vault in [clone, f"{clone}/in", f"{clone}/in/keys", f"{clone}/a/b/keys", f"{SCRATCH}/link", f"{SCRATCH}/link/keys", f"{SCRATCH}/link/../keys"]
+        assert strings.has_prefix(
+            s: refusal(vault),
+            prefix: f"invalid: {vault} is inside the git work tree {top}, and the keys of {REAL} never stand in one"
+        )
+
+    linked = f"{SCRATCH}/clone/linked"
+    fs.make_dir_all(linked).must()
+    write_file(path: f"{linked}/.git", text: "gitdir: elsewhere\n").must()
+    assert strings.contains(s: refusal(f"{linked}/keys"), substr: f"the git work tree {fs.resolve(linked).must()},")
+    assert !allowed(vault: f"{clone}/in/keys", origin: "example.org/heroes-index-test").is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "allowed: a folder outside every work tree is a place for the real log's keys"
+    assert refusal("/") == "" && refusal("/no-such-folder-of-heroes/keys") == ""

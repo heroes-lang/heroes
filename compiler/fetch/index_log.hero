@@ -1,7 +1,8 @@
 # A version of an index is placed only where the index's signed log holds
 # it (panel 274's R5 and R8, ratified 2026-12-22; design.md §1.11 and §3.5):
 # `heroes add` and `heroes fetch` read the log's head, verify it by the keys
-# this compiler holds (`fetch/index_keys.hero`), hold it to the head the
+# this compiler holds (`fetch/index_keys.hero`, and `fetch/head_judges.hero`
+# for which of them), hold it to the head the
 # program kept (`fetch/kept_head.hero`), and check that the record of the
 # version they placed, its name, version and sum, is a leaf of the tree that
 # head names, at the head's size and nowhere else.
@@ -28,8 +29,10 @@
 
 use cli/process
 use fetch/address
+use fetch/head_judges
 use fetch/index_keys
 use fetch/kept_head
+use fetch/keyring
 use fetch/log_tiles
 use fetch/reach
 use fetch/staged_room
@@ -39,6 +42,7 @@ use module/reading
 use verify/head
 use verify/note
 use verify/tree
+use verify/vectors
 
 # The most bytes a leaf's pointer may hold: an `i64` in decimal and its
 # line end.
@@ -198,31 +202,47 @@ function headed(run: str, program: str, index: address.Address, route: reach.Rea
     if !judged.is_err() && judged.must() == written.must()
         log.size @ note.decimal(reading.text_of(folder + "/size")?)?
         return ok(log)
-    ring = index_keys.shipped()?
+    ring = head_judges.judging(index: index, route: route, written: written.must(), own: index_keys.shipped()?)?
     fresh = index_keys.fresh(written.must(), ring: ring)
 
     if fresh.is_err()
         return fail(
             code: "head_refused",
-            msg: "the index `" + index.written + "`'s head of its log does not verify by the keys this `heroes` holds (" + why_head(fresh) + "): nothing was placed"
+            msg: "the index `" + index.written + "`'s head of its log does not verify by the keys this `heroes` holds (" + why_head(fresh) + "): nothing was placed" + way_on(written.must(), ring: ring)
         )
     log.size @ fresh.must().size
     write_file(path: folder + "/root", text: hex(fresh.must().root))?
 
     match kept_head.read(program)?
-        .none => write_file(path: folder + "/keep", text: written.must())?
+        .none => to_be_kept(folder: folder, written: written.must(), ring: ring)?
         .note n =>
             floor = kept_head.floor_of(program: program, text: n.text, ring: ring)?
             proof = log_tiles.consistency(log, older: floor.size)?
 
             match kept_head.judged(program: program, floor: floor, fresh: fresh.must(), proof: proof)?
-                .advanced => write_file(path: folder + "/keep", text: written.must())?
-                .first    => write_file(path: folder + "/keep", text: written.must())?
+                .advanced => to_be_kept(folder: folder, written: written.must(), ring: ring)?
+                .first    => to_be_kept(folder: folder, written: written.must(), ring: ring)?
                 .same     => _ = process.remove_file(folder + "/keep").is_err()
 
     write_file(path: folder + "/size", text: log.size.to_str())?
     write_file(path: folder + "/judged", text: written.must())?
     return ok(log)
+
+# What a refusal of the head `written` ends with where a newer `heroes` may
+# read it, "" where none would (`index_keys.newer_may_hold`). **These words
+# are in every release that ships and no later one can change them**: the
+# release that meets a key made after it is the one that has to say so.
+function way_on(written: str, ring: keyring.Keyring) -> str
+    if index_keys.newer_may_hold(written, ring: ring)
+        return "; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network"
+    return ""
+
+# The head `written`, judged, put aside in the run's `folder` as the program
+# keeps it: its text and the lines `ring` verified, none of the host's own
+# (`index_keys.to_keep`, defect 3382). Asked only where a head is kept, since
+# it checks the signatures a second time.
+function to_be_kept(folder: str, written: str, ring: keyring.Keyring) -> ()?
+    return write_file(path: folder + "/keep", text: index_keys.to_keep(written, ring: ring)?)
 
 # The head the run `ledger` judged, kept for the program at `program` where
 # it is the program's first or a newer one and a record was proved a leaf of
@@ -332,3 +352,62 @@ test "a leaf's pointer is named by the first 64 hex digits of its hash, whatever
     path = pointer_path(leaf)
     assert hex(leaf).len() == 192 && path == "leaf/" + hex(leaf).slice(from: 0, to: 64)
     assert pointer_path(leaf.slice(from: 0, to: POINTER_BYTES).push(0)) == path
+
+# The words stand in every release that ships, and a release cannot be told
+# later what it did not know: a head signed by keys made after it is read by
+# a newer one alone (panel 274's R9). Nothing else a head is refused for has
+# that way on, a changed one least of all.
+test "a head no key held signs, in either family, says to update heroes, and a head changed, unread or another log's does not (feature 3237, panel 274's R9)"
+    scratch = "build/selftest-index-log"
+    index = address.Address(
+        written: "file://../idx",
+        url: "file:///idx",
+        local: scratch + "/idx",
+        shown: "file://../idx"
+    )
+    refused = "the index `file://../idx`'s head of its log does not verify by the keys this `heroes` holds ("
+    lms = refused + "the head carries no LMS SHA-256/192 signature by a key this client holds, and both are required"
+    ml_dsa = refused + "the head carries no ML-DSA-87 signature by a key this client holds, and both are required"
+    changed = refused + "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify"
+    ending = "): nothing was placed"
+    update = ending + "; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network"
+
+    # A head of the fixture, the size it is served with, its name's own where
+    # nobody changed it, and what is told of it.
+    cases = [
+        ["both-after-40", "40", lms + update]
+        ["after-40", "40", lms + update]
+        ["ml-after-40", "40", ml_dsa + update]
+        ["head-40", "41", changed + ending]
+        ["ml-after-40", "41", changed + ending]
+        [
+            "both-after-40"
+            "040"
+            refused + "the head's size `040` is not a decimal number as a checkpoint writes one" + ending
+        ]
+        [
+            "other-origin-9"
+            "9"
+            refused + "the head is the log `example.org/heroes-index-test`'s, where this index's is `heroes-index-test-keys.invalid/_log`" + ending
+        ]
+        ["head-40", "40", "accepted"]
+    ]
+    judged: i64 @= 0
+
+    for row in vectors.rows("kept-heads.txt")
+        for one in cases
+            if row[0] == "head" && row[1] == one[0]
+                lines: [str] @= vectors.split(vectors.bytes(row[2]).validated_bytes().must(), at: '\n')
+                lines[1] @ one[1]
+                assert !process.remove_tree(scratch).is_err()
+                process.mkdir_all(scratch + "/idx/_log").must()
+                write_file(path: scratch + "/idx/_log/checkpoint", text: lines.join("\n") + "\n").must()
+
+                match headed(run: scratch + "/run", program: scratch + "/app/", index: index, route: reach.direct())
+                    .ok _  => assert one[2] == "accepted"
+                    .err e => assert e.code == "head_refused" && e.msg == one[2]
+
+                judged @ judged + 1
+
+    assert judged == cases.len()
+    assert !process.remove_tree(scratch).is_err()

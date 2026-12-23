@@ -28,9 +28,10 @@
 # verifier hold the heads to the standard.
 #
 # The private state is a file of the key's folder, made 0o700 before any
-# secret is written into it: a software key. A
-# hardware module that exports no secret (question (b)) is a backend this
-# file does not have; it would stand behind the same `made` and `signed`.
+# secret is written into it, and 0o600 itself, which each write keeps: a
+# software key. A hardware module that exports no secret (question (b)) is a
+# backend this file does not have; it would stand behind the same `made` and
+# `signed`.
 
 use <rebel>/bytes
 use <rebel>/fs
@@ -71,9 +72,14 @@ constant HSS_PUBLIC_BYTES: i64
 constant PUBLIC_BYTES: i64
     48
 
-# The most aux bytes kept beside a key, which make loading it fast.
+# The bytes of its tree kept beside a key, which every signature loads instead
+# of computing them again: the public nodes of every second level, as many
+# levels as fit (`hss_aux.c`). At height 20 these hold the tree down to its
+# twelfth level, 131,068 bytes, and leave 256 leaves to compute; the 4,096 of
+# before stopped at the sixth and left 16,384, about a minute of the
+# processor's time for each head. Chosen when a key is made, never after.
 constant AUX_BYTES: u64
-    4096
+    131_072
 
 # The heights a key may have, as RFC 9858 assigns their identifiers.
 constant HEIGHTS: [i64]
@@ -205,6 +211,7 @@ function made(folder: str, height: i64) -> [u8]?
 
     if !good || public.len() != HSS_PUBLIC_BYTES || bytes.decode_u32_be(public, at: 0).must() != 1
         return fail(code: "failed", msg: f"hash-sigs made no LMS key of height {height} in {folder}")
+    fs.set_permission(state, permission: 0o600)?
     fs.write_atomic_bytes(path: f"{folder}/public", data: public)?
     fs.write_atomic_bytes(path: f"{folder}/aux", data: aux)?
     return ok(public.slice(from: 4, to: HSS_PUBLIC_BYTES))
@@ -229,6 +236,16 @@ function spent(folder: str) -> i64?
     if state.len() < 8 || state[0] != 0 || state[1] != 0 || state[2] != 0
         return fail(code: "invalid", msg: f"{folder}/private is not an LMS key's state")
     return ok(bytes.decode_u64_be(state, at: 0).must().to_i64().must())
+
+# The leaf `signature` spent, its first 4 bytes (RFC 8554's `q`).
+#
+# - `signature`: RFC 8554's signature.
+#
+# Fails `invalid` where it is shorter than that.
+function leaf_of(signature: [u8]) -> i64?
+    if signature.len() < 4
+        return fail(code: "invalid", msg: f"an LMS signature of {signature.len()} bytes names no leaf")
+    return ok(bytes.decode_u32_be(signature, at: 0)?.to_i64().must())
 
 # RFC 8554's signature of `message` by the key in `folder`, one leaf spent and
 # its count on the storage before the signature is made, the signature
@@ -317,7 +334,9 @@ test "made and signed: a key of height 5 signs, loaded again from its state at e
     one = signed(f"{SCRATCH}/k", message: bytes.from_text("one\n")).must()
     two = signed(f"{SCRATCH}/k", message: bytes.from_text("two\n")).must()
     assert spent(f"{SCRATCH}/k").must() == 2 && fs.read_bytes(f"{SCRATCH}/k/private").must().len() > 8
-    assert one.len() == 4 + 4 + 24 + 26 * 24 + 4 + 5 * 24 && bytes.decode_u32_be(two, at: 0).must() == 1
+    assert fs.info(f"{SCRATCH}/k/private").must().permission == 0o600
+    assert one.len() == 4 + 4 + 24 + 26 * 24 + 4 + 5 * 24
+    assert leaf_of(one).must() == 0 && leaf_of(two).must() == 1 && leaf_of([0, 0, 0]).is_err()
     assert verifies(public: public, message: bytes.from_text("one\n"), signature: one)
     assert !verifies(public: public, message: bytes.from_text("two\n"), signature: one)
     assert made(f"{SCRATCH}/k", height: 5).is_err() && made(f"{SCRATCH}/h", height: 6).is_err()
