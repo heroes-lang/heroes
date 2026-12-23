@@ -94,7 +94,7 @@ function asked(t: toolchain.Toolchain, j: supplied.Judging, objects: [str], line
 # it is asked for where it refuses (measured 2026-11-13), the first run's map
 # having been discarded already (`supplied.carried`).
 function uncut(line: [str], flag: str, j: supplied.Judging, err_path: str, message: str) -> str
-    again = link_warning.run_link(line: line.push("-Wl," + flag), what: "linking", err_path: err_path)
+    again = link_warning.run_link(line: line.push("-Wl," + flag), what: "linking", err_path: err_path, place: j.place)
     publish.discard(err_path)
 
     if j.asked

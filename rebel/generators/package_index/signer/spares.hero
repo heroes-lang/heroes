@@ -1,0 +1,774 @@
+# The spare keys of the index (panel 274's R9 as the author amended it,
+# 2026-12-22): a second key of each family, compiled into every release beside
+# the key that signs, so the day that one is lost the spare signs the next
+# head and the releases already out read it. The four acts of
+# `docs/platforms/macos/INDEX-KEYS.md` that touch one:
+#
+# - `made`, a spare on a disk of its own, its public half alone kept in the
+#   keys' folder;
+# - `taken`, the spare current and the key it stands for retired, which signs
+#   nothing more;
+# - `restored`, a keys' folder of public halves alone made again on another
+#   Mac from the keys a release holds, for `taken` to fill;
+# - `forgotten`, a spare lost or stolen, out of the ring.
+#
+# **A spare on the disk of its key is no spare**: one loss would take both. So
+# `made` refuses a place on the volume the keys' folder stands on, and an
+# ML-DSA-87 spare kept by this Mac's Secure Enclave. It cannot see that two
+# volumes are one disk, nor that a stick lives in the Mac's bag: that is the
+# procedure's.
+#
+# **An LMS spare is one file, in one place, its count 0 until it is taken.**
+# A copy of it is an older state the day after it signs, so `taken` moves it,
+# the private half off its disk once it is on the Mac's, and refuses one whose
+# count is not 0, one whose line is on the head in place already, and one
+# that is the current key's again. From then on it is held as every current
+# key is (`signing.hero`, `not_older`). An ML-DSA-87 key counts nothing, so
+# its spare is copied and its disk keeps it.
+
+use <rebel>/bytes
+use <rebel>/errors
+use <rebel>/fs
+use <rebel>/io
+use <rebel>/numbers
+use <rebel>/path
+use <rebel>/strings
+
+use key_place
+use keyring
+use lms
+use log
+use mldsa
+use note
+use signing
+use tiles
+
+# What taking a spare did: the key that signs now, the one it stands for, and
+# that one's `until`, -1 where it had signed no head and left the ring.
+record Taken
+    now: keyring.Key
+    before: keyring.Key
+    until: i64
+
+# The mount of the volume `at` stands on, the longest that holds it.
+#
+# - `at`: a path, there or not yet.
+function volume_of(at: str) -> str?
+    real = key_place.standing(at)?
+    out @= ""
+
+    for v in fs.volumes()?
+        holds = real == v.mount || strings.has_prefix(s: real, prefix: path.with_trailing_sep(v.mount))
+
+        if holds && v.mount.len() > out.len()
+            out @ v.mount
+
+    if out.len() == 0
+        return fail(code: "invalid", msg: f"no volume mounted holds {at}")
+    return ok(out)
+
+# Refuses `place` for a spare of the keys in `vault`: inside a git work tree,
+# as the keys' folder is, or on the same volume as it.
+#
+# - `vault`: the keys' folder.
+# - `place`: where the spare would stand.
+# - `origin`: the log's origin.
+function apart(vault: str, place: str, origin: str) -> ()?
+    key_place.allowed(vault: place, origin: origin)?
+
+    if key_place.is_reserved(origin)
+        return ok()
+    disk = volume_of(vault)?
+
+    if volume_of(place)? == disk
+        return fail(
+            code: "invalid",
+            msg: f"{place} and {vault} stand on one volume, {disk}: what loses the key would lose its spare, so a spare is made on a disk of its own, kept away from this Mac"
+        )
+    return ok()
+
+# A spare of `family` made in `place`, a folder on a disk of its own, its
+# public half and its line written into the keys' folder.
+#
+# - `vault`: the keys' folder.
+# - `place`: the folder the spare's own folder is made in.
+# - `family`: its family.
+# - `choice`: the LMS key's height, or `software` for an ML-DSA-87 key.
+#
+# Fails `exists` where the family has a spare, `invalid` for a choice, as
+# `apart` fails and as making a key fails.
+function made(vault: str, place: str, family: note.Family, choice: str) -> keyring.Key?
+    s @= signing.locked(vault)?
+    done = made_locked(vault: vault, place: place, family: family, choice: choice)
+    errors.ignore(io.close(@s))
+    return done
+
+# `made`, the lock held.
+#
+# - `vault`: the keys' folder.
+# - `place`: the folder the spare's own folder is made in.
+# - `family`: its family.
+# - `choice`: the LMS key's height, or `software` for an ML-DSA-87 key.
+function made_locked(vault: str, place: str, family: note.Family, choice: str) -> keyring.Key?
+    ring = keyring.read(vault)?
+    key_place.allowed(vault: vault, origin: ring.origin)?
+    apart(vault: vault, place: place, origin: ring.origin)?
+    word = keyring.family_word(family)
+
+    match keyring.spare_of(ring.spares, family: family)
+        .ok k => return fail(
+            code: "exists",
+            msg: f"{word} {k.n} is the spare already: take it, or `forget` it if it is lost or stolen"
+        )
+        .err _ => _ = word
+
+    if family == .ml_dsa_87 && choice != "software"
+        return fail(
+            code: "invalid",
+            msg: f"a spare ML-DSA-87 key kept by `{choice}`: a spare is `software`, since a key of this Mac's enclave is lost with this Mac"
+        )
+    k = keyring.Key(family: family, n: next_of(vault, family: family)?, backend: keyring.ABSENT, until: -1)
+    home = keyring.folder_of(place, k: k)
+
+    match family
+        .lms       => _ = lms.made(home, height: numbers.parse_int(choice).default(0))?
+        .ml_dsa_87 => _ = mldsa.made(folder: home, backend: "software")?
+
+    kept_public(vault, k: k, public: fs.read_bytes(f"{home}/public")?)?
+    keyring.written(vault, ring: keyring.Keyring(origin: ring.origin, keys: ring.keys, spares: ring.spares.push(k)))?
+    return ok(k)
+
+# The number of the next key of `family` in `vault`: past every folder there.
+#
+# - `vault`: the keys' folder.
+# - `family`: the family.
+function next_of(vault: str, family: note.Family) -> i64?
+    n @= 1
+
+    while fs.exists(keyring.folder_of(vault, k: keyring.Key(family: family, n: n, backend: "", until: -1)))?
+        n @ n + 1
+
+    return ok(n)
+
+# The public half `public` of `k` written into the keys' folder.
+#
+# - `vault`: the keys' folder.
+# - `k`: the key.
+# - `public`: its public file.
+function kept_public(vault: str, k: keyring.Key, public: [u8]) -> ()?
+    home = keyring.folder_of(vault, k: k)
+    fs.make_dir_all(home)?
+    fs.set_permission(home, permission: 0o700)?
+    return fs.write_atomic_bytes(path: f"{home}/public", data: public)
+
+# The spare whose own folder is `home` made its family's current key, its
+# private half brought into the keys' folder, and the key it stands for
+# retired at the size of the last head it signed. **That key signs nothing
+# more**, whether it is lost or not: its line becomes `absent`.
+#
+# - `vault`: the keys' folder.
+# - `folder`: the log's folder, the log the index serves.
+# - `home`: the spare's own folder, on its disk.
+#
+# Fails `unknown` where no key of the ring has that public half; `differs`
+# where the spare has signed, or the head in place is not one the key to
+# retire signed; and as reading the log and its head fails.
+function taken(vault: str, folder: str, home: str) -> Taken?
+    s @= signing.locked(vault)?
+    done = taken_locked(vault: vault, folder: folder, home: home)
+    errors.ignore(io.close(@s))
+    return done
+
+# `taken`, the lock held.
+#
+# - `vault`: the keys' folder.
+# - `folder`: the log's folder.
+# - `home`: the spare's own folder.
+function taken_locked(vault: str, folder: str, home: str) -> Taken?
+    ring = keyring.read(vault)?
+    key_place.allowed(vault: vault, origin: ring.origin)?
+    public = fs.read_bytes(f"{home}/public")?
+    spare = named_by(vault, ring: ring, public: public)?
+    before = keyring.current_of(ring, family: spare.family)?
+
+    if spare == before
+        return finished(vault: vault, k: spare, home: home)
+    unspent(home, family: spare.family)?
+    now = keyring.Key(family: spare.family, n: spare.n, backend: "software", until: -1)
+    away = keyring.Key(family: before.family, n: before.n, backend: keyring.ABSENT, until: -1)
+    until = signed_to(vault: vault, folder: folder, ring: ring, spare: spare, before: before)?
+    kept: [keyring.Key] @= []
+    others: [keyring.Key] @= []
+
+    for k in ring.keys
+        if k != before
+            kept @ kept.push(k)
+        else if until > 0
+            kept @ kept.push(keyring.Key(family: away.family, n: away.n, backend: away.backend, until: until))
+
+    for k in ring.spares
+        if k != spare
+            others @ others.push(k)
+
+    brought(vault: vault, k: now, home: home)?
+    keyring.written(vault, ring: keyring.Keyring(origin: ring.origin, keys: kept.push(now), spares: others))?
+    left(home, family: spare.family)?
+    return ok(Taken(now: now, before: before, until: until))
+
+# The key of `ring` whose public half is the file `public`: a spare, or a
+# current key, which a run stopped after its ring was written has made it.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring.
+# - `public`: the public file beside the private half to take.
+function named_by(vault: str, ring: keyring.Keyring, public: [u8]) -> keyring.Key?
+    for k in ring.spares
+        if fs.read_bytes(f"{keyring.folder_of(vault, k: k)}/public")? == public
+            return ok(k)
+
+    for k in ring.keys
+        if k.until < 0 && fs.read_bytes(f"{keyring.folder_of(vault, k: k)}/public")? == public
+            return ok(k)
+
+    return fail(
+        code: "unknown",
+        msg: f"no spare of {vault} has that public half: it is another ring's, or a retired key's"
+    )
+
+# Refuses the private half in `home` where it has signed, or is not the half
+# of the public one beside it.
+#
+# - `home`: the spare's own folder.
+# - `family`: its family.
+function unspent(home: str, family: note.Family) -> ()?
+    match family
+        .ml_dsa_87 => _ = mldsa.public_of(folder: home, backend: "software")?
+        .lms =>
+            _ = lms.public_of(home)?
+            count = lms.spent(home)?
+
+            if count != 0
+                return fail(
+                    code: "differs",
+                    msg: f"{home}/private counts {count} leaves spent, and a spare has signed nothing: it was used elsewhere, so it is no spare; `forget` it"
+                )
+
+    return ok()
+
+# The size of the last head `before` signed, the head in place's, which is
+# held to its log first; -1 where it signed none.
+#
+# - `vault`: the keys' folder.
+# - `folder`: the log's folder.
+# - `ring`: the keyring.
+# - `spare`: the spare, whose line on that head refuses it.
+# - `before`: the key it stands for.
+function signed_to(vault: str, folder: str, ring: keyring.Keyring, spare: keyring.Key, before: keyring.Key) -> i64?
+    store = log.read(folder)?
+    lost: [keyring.Key] @= []
+
+    for k in ring.keys
+        if k == before
+            lost @ lost.push(keyring.Key(family: k.family, n: k.n, backend: keyring.ABSENT, until: k.until))
+        else
+            lost @ lost.push(k)
+
+    lost @ lost.push(spare)
+    kept = signing.kept_head(vault: vault, ring: keyring.Keyring(origin: ring.origin, keys: lost, spares: []), folder: folder, leaves: store.leaves)?
+    signed @= false
+    last = signing.not_behind(vault: vault, folder: folder, leaves: store.leaves)?
+
+    for k in kept.by
+        if k.family == spare.family && k.n == spare.n
+            return fail(
+                code: "differs",
+                msg: f"the head in place carries a line of {keyring.family_word(k.family)} {k.n}, the spare: it has signed, so the file given is an older copy of it; sign nothing with it"
+            )
+
+        if k.family == before.family && k.n == before.n
+            signed @ true
+
+    if signed && kept.size > 0
+        return ok(kept.size)
+
+    if signed || !unused(ring, before: before, last: last, size: kept.size, records: store.entries.len())
+        return fail(
+            code: "differs",
+            msg: f"{folder}/{tiles.CHECKPOINT} is not a head {keyring.family_word(before.family)} {before.n} signed, so the size it signed to is not known: bring the log the index serves"
+        )
+    return ok(-1)
+
+# Whether `before`, whose line is not on the head in place, has signed none:
+# every head is signed by every current key, so where the keys' folder
+# remembers the head in place as its last, it has not. A folder made again on
+# another Mac remembers none, and there the log says it: no head at all, or
+# one of every record that its family's key before retired at.
+#
+# - `ring`: the keyring.
+# - `before`: the key.
+# - `last`: the size of the last head the folder remembers, -1 for none.
+# - `size`: the size of the head in place, -1 for none.
+# - `records`: how many records the log holds.
+function unused(ring: keyring.Keyring, before: keyring.Key, last: i64, size: i64, records: i64) -> bool
+    if last >= 0
+        return last == size
+
+    if size < 0
+        return records == 0
+
+    for k in ring.keys
+        if k.family == before.family && k.until == size
+            return size == records
+
+    return false
+
+# The private half in `home` copied into the keys' folder as the key `k`'s,
+# readable by its owner alone before a byte of it is there.
+#
+# - `vault`: the keys' folder.
+# - `k`: the key.
+# - `home`: the spare's own folder.
+function brought(vault: str, k: keyring.Key, home: str) -> ()?
+    at = keyring.folder_of(vault, k: k)
+
+    if k.family == .lms
+        fs.write_atomic_bytes(path: f"{at}/aux", data: fs.read_bytes(f"{home}/aux")?)?
+    fs.write_atomic_bytes(path: f"{at}/private", data: fs.read_bytes(f"{home}/private")?)?
+    return fs.set_permission(f"{at}/private", permission: 0o600)
+
+# The LMS private half taken off the spare's disk, once the keys' folder holds
+# it and the ring says so: what stays is its public half.
+#
+# - `home`: the spare's own folder.
+# - `family`: its family; an ML-DSA-87 key counts nothing, so its copy stays.
+function left(home: str, family: note.Family) -> ()?
+    if family != .lms || !fs.exists(f"{home}/private")?
+        return ok()
+    fs.remove(f"{home}/private")?
+    return fs.sync_dir(home)
+
+# A run stopped after its ring was written, finished: the spare is current
+# already, so its private half leaves its disk. One that came back to that
+# disk once the key had signed, or whose key's own state is gone, is an older
+# copy, and is refused; an ML-DSA-87 key's, which counts nothing, is brought.
+#
+# - `vault`: the keys' folder.
+# - `k`: the current key.
+# - `home`: the spare's own folder.
+function finished(vault: str, k: keyring.Key, home: str) -> Taken?
+    at = keyring.folder_of(vault, k: k)
+    word = keyring.family_word(k.family)
+
+    if k.family == .ml_dsa_87
+        _ = mldsa.public_of(folder: home, backend: "software")?
+        return fail(code: "exists", msg: f"{word} {k.n} is the current key already, and nothing is left to take")
+
+    if fs.exists(f"{at}/private")? && lms.spent(at)? == 0 && fs.exists(f"{home}/private")? && lms.spent(home)? == 0
+        left(home, family: k.family)?
+        return ok(Taken(now: k, before: k, until: -1))
+    return fail(
+        code: "differs",
+        msg: f"{word} {k.n} is the current key already: a private half still in {home} is an older copy of it; delete that file, and sign nothing with it"
+    )
+
+# The spare of `family` out of the ring, lost or stolen before it signed.
+#
+# - `vault`: the keys' folder.
+# - `family`: the family.
+#
+# Fails `unknown` where there is none.
+function forgotten(vault: str, family: note.Family) -> keyring.Key?
+    s @= signing.locked(vault)?
+    done = forgotten_locked(vault, family: family)
+    errors.ignore(io.close(@s))
+    return done
+
+# `forgotten`, the lock held.
+#
+# - `vault`: the keys' folder.
+# - `family`: the family.
+function forgotten_locked(vault: str, family: note.Family) -> keyring.Key?
+    ring = keyring.read(vault)?
+    gone = keyring.spare_of(ring.spares, family: family)?
+    others: [keyring.Key] @= []
+
+    for k in ring.spares
+        if k != gone
+            others @ others.push(k)
+
+    keyring.written(vault, ring: keyring.Keyring(origin: ring.origin, keys: ring.keys, spares: others))?
+    return ok(gone)
+
+# A keys' folder made at `vault` from `verifiers`, the keys a release holds,
+# every key `absent`: on a Mac that has none of the private halves, for the
+# spares to be taken into.
+#
+# - `vault`: the keys' folder, made here where it is not there.
+# - `verifiers`: the text `keyring.verifiers_text` wrote for that release.
+#
+# Fails `exists` where the folder holds a keyring or a key, and `invalid`
+# where the text is not one the signer writes.
+function restored(vault: str, verifiers: str) -> keyring.Keyring?
+    lines = strings.split(s: verifiers, sep: "\n")
+    ring @= keyring.Keyring(origin: "", keys: [], spares: [])
+    publics: [[u8]] @= []
+    counts @= [0, 0]
+
+    for at in range(from: 0, to: lines.len() - 1)
+        words = strings.split(s: lines[at], sep: " ")
+        read = note.verifier_of(words[words.len() - 1])?
+
+        family_at = if read.family == .lms
+            0
+        else
+            1
+        counts[family_at] @ counts[family_at] + 1
+
+        until = if words.len() == 3
+            note.decimal(words[1])?
+        else
+            -1
+        k = keyring.Key(family: read.family, n: counts[family_at], backend: keyring.ABSENT, until: until)
+        ring.origin @ read.name
+        publics @ publics.push(read.public)
+
+        if words[0] == "spare"
+            ring.spares @ ring.spares.push(k)
+        else
+            ring.keys @ ring.keys.push(k)
+
+    if ring.keys.len() + ring.spares.len() == 0 || !signing.origin_shape(ring.origin)
+        return fail(code: "invalid", msg: "the text holds no key: it is the keys a release holds, a line each")
+    key_place.allowed(vault: vault, origin: ring.origin)?
+    fs.make_dir_all(vault)?
+    fs.set_permission(vault, permission: 0o700)?
+    s @= signing.locked(vault)?
+    done = restored_locked(vault: vault, ring: ring, publics: publics, verifiers: verifiers)
+    errors.ignore(io.close(@s))
+    done?
+    return ok(ring)
+
+# `restored`, the lock held.
+#
+# - `vault`: the keys' folder.
+# - `ring`: the keyring read, its spares last as the signer writes them.
+# - `publics`: each key's public half, in the text's order.
+# - `verifiers`: the text, which the folder made must write again.
+function restored_locked(vault: str, ring: keyring.Keyring, publics: [[u8]], verifiers: str) -> ()?
+    if fs.exists(f"{vault}/{keyring.RING}")? || next_of(vault, family: .lms)? != 1 || next_of(vault, family: .ml_dsa_87)? != 1
+        return fail(code: "exists", msg: f"{vault} holds keys already, and a folder is restored where there is none")
+    at @= 0
+
+    for k in ring.keys
+        kept_public(vault, k: k, public: public_file(k.family, public: publics[at]))?
+        at @ at + 1
+
+    for k in ring.spares
+        kept_public(vault, k: k, public: public_file(k.family, public: publics[at]))?
+        at @ at + 1
+
+    if keyring.verifiers_text(vault, ring: ring)? != verifiers
+        return fail(
+            code: "invalid",
+            msg: "the text is not the keys of a release as the signer writes them: copy them again, whole"
+        )
+    keyring.written(vault, ring: ring)?
+    _ = keyring.read(vault)?
+    return ok()
+
+# The public file of a key: an LMS key's as hash-sigs writes it, its count of
+# levels first; an ML-DSA-87 key's as it is.
+#
+# - `family`: the family.
+# - `public`: the public key, as a verifier key holds it.
+function public_file(family: note.Family, public: [u8]) -> [u8]
+    return match family
+        .lms       => bytes.concat([[0, 0, 0, 1], public])
+        .ml_dsa_87 => public
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-spares"
+
+# The log the tests' index serves, its origin one RFC 2606 reserves.
+constant LOG: str
+    "build/package_index/selftest-spares/index/_log"
+
+constant ORIGIN: str
+    "example.org/heroes-index-test"
+
+# A sum of R2's shape whose digits are all `digit`.
+function sum_made(digit: str) -> str
+    return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
+
+# The versions of `kit` in the test's index, one for each digit of `digits`.
+function published(digits: [str])
+    out @= ""
+    at @= 0
+
+    for d in digits
+        at @ at + 1
+        out @ out + f"{at}.0.0 {sum_made(d)}\n"
+
+    fs.make_dir_all(f"{SCRATCH}/index/kit").must()
+    write_file(path: f"{SCRATCH}/index/kit/versions", text: out).must()
+
+# A head of the test's index signed by the keys in `vault`.
+function head_signed(vault: str) -> signing.Done?
+    return signing.signed(index: f"{SCRATCH}/index", folder: LOG, vault: vault)
+
+# The first keys made, a spare of each family on a disk of its own, one head
+# signed; what a release then compiles in.
+function begun() -> str
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    _ = signing.keys_made(vault: vault, origin: ORIGIN, height: 5, backend: "software").must()
+    lms_spare = made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must()
+    ml_spare = made(vault: vault, place: f"{SCRATCH}/two", family: .ml_dsa_87, choice: "software").must()
+    assert lms_spare.n == 2 && ml_spare.n == 2
+    published(["a"])
+    assert head_signed(vault).must().lines == 2
+    return read_file(f"{vault}/verifiers").must()
+
+# The keys whose lines the head in place carries, `lms 2` a word, in its
+# order; every one verifies.
+function signers_said(vault: str) -> str
+    ring = keyring.read(vault).must()
+    head = note.parse(read_file(f"{LOG}/checkpoint").must()).must()
+    out: [str] @= []
+
+    for line in head.lines
+        k = keyring.key_of_line(vault, ring: ring, line: line).must()
+        assert keyring.verifies(vault: vault, k: k, line: line, text: head.text).must()
+        out @ out.push(f"{keyring.family_word(k.family)} {k.n}")
+
+    return out.join(", ")
+
+function code_of(got: Taken?) -> str
+    return match got
+        .ok t  => f"{keyring.family_word(t.now.family)} {t.now.n} for {t.before.n} at {t.until}"
+        .err e => e.code
+
+# The ring's file with its origin line left out.
+function ring_said(vault: str) -> str
+    text = read_file(f"{vault}/keyring").must()
+    return text.slice(from: strings.index_of(s: text, substr: "\n").must() + 1, to: text.len())
+
+test "made: a spare stands on its own disk, the keys' folder holds its public half alone, a release's line says spare, and it signs nothing while it is one"
+    release = begun()
+    vault = f"{SCRATCH}/keys"
+    assert ring_said(vault) == "key lms 1 software current\nkey ml-dsa-87 1 software current\nkey lms 2 absent spare\nkey ml-dsa-87 2 absent spare\n"
+    lines = strings.split(s: release, sep: "\n")
+    assert lines.len() == 5 && strings.has_prefix(s: lines[2], prefix: f"spare {ORIGIN}+") && strings.has_prefix(s: lines[3], prefix: f"spare {ORIGIN}+")
+    assert !fs.exists(f"{vault}/lms-2/private").must() && !fs.exists(f"{vault}/ml-dsa-87-2/private").must()
+    assert lms.spent(f"{SCRATCH}/one/lms-2").must() == 0 && fs.exists(f"{SCRATCH}/two/ml-dsa-87-2/private").must()
+    assert signers_said(vault) == "lms 1, ml-dsa-87 1"
+
+    # Never used: the next heads and a rotation are the current keys' own.
+    published(["a", "b"])
+    assert head_signed(vault).must().lines == 2 && signers_said(vault) == "lms 1, ml-dsa-87 1"
+    bridge = signing.rotated(vault: vault, folder: LOG, family: .lms, choice: "5").must()
+    assert bridge.lines == 3 && signers_said(vault) == "lms 1, lms 3, ml-dsa-87 1"
+    assert keyring.read(vault).must().spares.len() == 2 && lms.spent(f"{SCRATCH}/one/lms-2").must() == 0
+
+    # One of a family; one lost or stolen is taken out and another made.
+    again = made(vault: vault, place: f"{SCRATCH}/three", family: .lms, choice: "5")
+    assert again.is_err() && !fs.exists(f"{SCRATCH}/three").must()
+    assert forgotten(vault, family: .lms).must().n == 2 && forgotten(vault, family: .lms).is_err()
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "unknown"
+    assert made(vault: vault, place: f"{SCRATCH}/three", family: .lms, choice: "5").must().n == 4
+    assert forgotten(vault, family: .ml_dsa_87).must().n == 2
+    assert made(vault: vault, place: f"{SCRATCH}/three", family: .ml_dsa_87, choice: "enclave").is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "taken: the LMS key lost, its spare signs the head of the same size and the next, and its private half leaves its disk"
+    _ = begun()
+    vault = f"{SCRATCH}/keys"
+    fs.remove(f"{vault}/lms-1/private").must()
+    published(["a", "b"])
+    assert head_signed(vault).is_err()
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "lms 2 for 1 at 2"
+    assert ring_said(vault) == "key lms 1 absent until 2\nkey ml-dsa-87 1 software current\nkey lms 2 software current\nkey ml-dsa-87 2 absent spare\n"
+    assert !fs.exists(f"{SCRATCH}/one/lms-2/private").must() && fs.info(f"{vault}/lms-2/private").must().permission == 0o600
+    assert head_signed(vault).must().size == 3 && signers_said(vault) == "lms 2, ml-dsa-87 1"
+    assert lms.spent(f"{vault}/lms-2").must() == 1
+    fs.remove_all(SCRATCH).must()
+
+    # Nothing new to publish: the head of the same size is signed again, and
+    # the lost key's line, over the same text, stays until the next record.
+    _ = begun()
+    fs.remove(f"{vault}/lms-1/private").must()
+    _ = taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2").must()
+    same = head_signed(vault).must()
+    assert same.size == 2 && same.added == 0 && same.lines == 2 && same.kept == 1
+    assert signers_said(vault) == "lms 2, ml-dsa-87 1, lms 1" && head_signed(vault).must().lines == 0
+    published(["a", "b"])
+    grown = head_signed(vault).must()
+    assert grown.kept == 0 && signers_said(vault) == "lms 2, ml-dsa-87 1"
+    fs.remove_all(SCRATCH).must()
+
+test "taken: the ML-DSA-87 key lost, its spare signs, and a lost key that comes back signs nothing"
+    _ = begun()
+    vault = f"{SCRATCH}/keys"
+    came_back = fs.read_bytes(f"{vault}/ml-dsa-87-1/private").must()
+    fs.remove(f"{vault}/ml-dsa-87-1/private").must()
+    assert head_signed(vault).is_err()
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "ml-dsa-87 2 for 1 at 2"
+    fs.write_bytes(path: f"{vault}/ml-dsa-87-1/private", data: came_back).must()
+    assert head_signed(vault).must().size == 2 && signers_said(vault) == "lms 1, ml-dsa-87 2, ml-dsa-87 1"
+    assert fs.exists(f"{SCRATCH}/two/ml-dsa-87-2/private").must()
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "exists"
+    fs.remove_all(SCRATCH).must()
+
+test "taken: a key and its spare both lost, one made that day signs, and the head keeps the lost key's line so the releases that know no other read it"
+    _ = begun()
+    vault = f"{SCRATCH}/keys"
+    fs.remove(f"{vault}/lms-1/private").must()
+    fs.remove_all(f"{SCRATCH}/one/lms-2").must()
+    assert forgotten(vault, family: .lms).must().n == 2
+    assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 3
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-3")) == "lms 3 for 1 at 2"
+    assert head_signed(vault).must().kept == 1 && signers_said(vault) == "lms 3, ml-dsa-87 1, lms 1"
+
+    # The other family rotated at the same size keeps it too, and so does a
+    # second loss.
+    bridge = signing.rotated(vault: vault, folder: LOG, family: .ml_dsa_87, choice: "software").must()
+    assert bridge.lines == 3 && bridge.kept == 1 && signers_said(vault) == "lms 3, ml-dsa-87 1, ml-dsa-87 3, lms 1"
+    assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 4
+    fs.remove(f"{vault}/lms-3/private").must()
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4")) == "lms 4 for 3 at 2"
+    assert head_signed(vault).must().kept == 2
+    fs.remove_all(SCRATCH).must()
+
+test "restored and taken: the Mac lost with both keys, a folder made from the release's keys on another, and both spares sign the next head"
+    release = begun()
+    vault = f"{SCRATCH}/keys"
+    fs.remove_all(vault).must()
+    other = f"{SCRATCH}/other-mac"
+    ring = restored(vault: other, verifiers: release).must()
+    assert ring.origin == ORIGIN && read_file(f"{other}/verifiers").must() == release
+    published(["a", "b"])
+
+    match head_signed(other)
+        .ok _  => assert false
+        .err e => assert e.code == "absent" && strings.contains(s: e.msg, substr: "lms 1, the current key")
+
+    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "lms 2 for 1 at 2"
+    assert head_signed(other).is_err()
+    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "ml-dsa-87 2 for 1 at 2"
+    assert head_signed(other).must().size == 3 && signers_said(other) == "lms 2, ml-dsa-87 2"
+    next = strings.split(s: read_file(f"{other}/verifiers").must(), sep: "\n")
+    was = strings.split(s: release, sep: "\n")
+    assert next.len() == 5 && next[0] == strings.replace_all(s: was[0], old: "current ", new: "until 2 ") && next[1] == strings.replace_all(s: was[1], old: "current ", new: "until 2 ")
+    assert next[2] == strings.replace_all(s: was[2], old: "spare ", new: "current ") && next[3] == strings.replace_all(s: was[3], old: "spare ", new: "current ")
+
+    # A folder that holds keys is never made again, nor one from a text that
+    # is not a release's.
+    assert restored(vault: other, verifiers: release).is_err()
+
+    for bad in ["", "\n", release.slice(from: 0, to: release.len() - 1), strings.replace_all(s: release, old: "spare ", new: "spare  "), strings.replace_all(s: release, old: "current ", new: "present "), strings.replace_all(s: release, old: "current ", new: "spare ")]
+        assert restored(vault: f"{SCRATCH}/none", verifiers: bad).is_err() && !fs.exists(f"{SCRATCH}/none/keyring").must()
+
+    fs.remove_all(SCRATCH).must()
+
+test "taken: an LMS spare that has signed is refused, whatever says so: its own count, the head in place, or the ring"
+    release = begun()
+    vault = f"{SCRATCH}/keys"
+    spare = f"{SCRATCH}/one/lms-2"
+    fs.copy_tree(from: f"{SCRATCH}/one", to: f"{SCRATCH}/copy").must()
+    _ = taken(vault: vault, folder: LOG, home: spare).must()
+    _ = head_signed(vault).must()
+
+    # The copy taken again where the ring says it is the current key, before
+    # and after that key's own state is gone.
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/copy/lms-2")) == "differs"
+    fs.remove(f"{vault}/lms-2/private").must()
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/copy/lms-2")) == "differs"
+
+    # On another Mac, whose folder the older release made: the head in place
+    # carries the spare's line.
+    other = f"{SCRATCH}/other-mac"
+    _ = restored(vault: other, verifiers: release).must()
+    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/copy/lms-2")) == "differs"
+    assert !fs.exists(f"{other}/lms-2/private").must() && fs.exists(f"{SCRATCH}/copy/lms-2/private").must()
+
+    # A state that counts a leaf, signed with elsewhere.
+    _ = begun()
+    _ = lms.signed(spare, message: [1]).must()
+    assert code_of(taken(vault: vault, folder: LOG, home: spare)) == "differs"
+    assert !fs.exists(f"{vault}/lms-2/private").must() && fs.exists(f"{spare}/private").must()
+    fs.remove_all(SCRATCH).must()
+
+test "taken: a run stopped before the private half left its disk is finished by the next, and one whose key signed since is not"
+    _ = begun()
+    vault = f"{SCRATCH}/keys"
+    spare = f"{SCRATCH}/one/lms-2"
+    state = fs.read_bytes(f"{spare}/private").must()
+    _ = taken(vault: vault, folder: LOG, home: spare).must()
+    fs.write_bytes(path: f"{spare}/private", data: state).must()
+    assert code_of(taken(vault: vault, folder: LOG, home: spare)) == "lms 2 for 2 at -1"
+    assert !fs.exists(f"{spare}/private").must() && lms.spent(f"{vault}/lms-2").must() == 0
+    _ = head_signed(vault).must()
+    fs.write_bytes(path: f"{spare}/private", data: state).must()
+    assert code_of(taken(vault: vault, folder: LOG, home: spare)) == "differs" && fs.exists(f"{spare}/private").must()
+    fs.remove_all(SCRATCH).must()
+
+test "taken: the size a key signed to is the head in place's, a key that signed none leaves the ring, and a log of another head is refused"
+    _ = begun()
+    vault = f"{SCRATCH}/keys"
+    old_head = read_file(f"{LOG}/checkpoint").must()
+    _ = taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2").must()
+
+    # The spare taken and lost before it signed: the next spare takes its
+    # place, and nothing says it retired.
+    assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 3
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-3")) == "lms 3 for 2 at -1"
+    assert strings.has_prefix(
+        s: ring_said(vault),
+        prefix: "key lms 1 absent until 2\nkey ml-dsa-87 1 software current\nkey lms 3 software current\n"
+    )
+    published(["a", "b"])
+    assert head_signed(vault).must().size == 3 && signers_said(vault) == "lms 3, ml-dsa-87 1"
+
+    # A log put back to a head the key to retire never signed, its records
+    # with it or not, and whether the folder remembers a later one or not.
+    assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 4
+    published(["a", "b", "c"])
+    _ = head_signed(vault).must()
+    now_head = read_file(f"{LOG}/checkpoint").must()
+    write_file(path: f"{LOG}/checkpoint", text: old_head).must()
+    before = ring_said(vault)
+    refused = code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4"))
+    remembered = read_file(f"{vault}/last-head").must()
+    fs.remove(f"{vault}/last-head").must()
+    forgetful = code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4"))
+    write_file(path: f"{vault}/last-head", text: remembered).must()
+    write_file(path: f"{LOG}/checkpoint", text: now_head).must()
+    assert refused == "differs" && forgetful == "differs" && ring_said(vault) == before
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4")) == "lms 4 for 3 at 4"
+    fs.remove_all(SCRATCH).must()
+
+# Read from the volumes mounted on this Mac; nothing is written outside the
+# repository.
+test "apart: a spare on the volume of the keys' folder is refused, one on another is not, and a reserved origin's may stand anywhere"
+    real = "index.heroes-lang.org/_log"
+
+    match apart(vault: "/private/var", place: "/private/tmp", origin: real)
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "stand on one volume, /")
+
+    assert apart(vault: "/private/var", place: "/private/tmp", origin: ORIGIN) == ok()
+    other @= ""
+
+    for v in fs.volumes().must()
+        if v.mount != "/"
+            other @ v.mount
+
+    if other.len() > 0
+        assert volume_of(other).must() == other && !apart(vault: "/private/var", place: other, origin: real).is_err()
+
+    match apart(vault: "/private/var", place: SCRATCH, origin: real)
+        .ok _  => assert false
+        .err e => assert strings.contains(s: e.msg, substr: "is inside the git work tree")

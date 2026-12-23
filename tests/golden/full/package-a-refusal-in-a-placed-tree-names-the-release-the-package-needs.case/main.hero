@@ -1,0 +1,10 @@
+# Feature 3225, 2026-12-22 (panel 270's R5): a refusal in a placed package's
+# file names both releases, the one that is running and the oldest the
+# package's record says checks it, and the way on. The record stands beside the
+# tree, `heroes.packages/json@1.4.2-<key>.compilers`, as `heroes fetch` places
+# it. `{\version}` in the expectation is the running release's place, and
+# 999.0.0 a release no compiler that reads this case is.
+use <json>/parse
+
+function main()
+    print(parse.word())

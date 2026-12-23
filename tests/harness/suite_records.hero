@@ -6153,9 +6153,10 @@ test "a dead citation is caught, and the anchored rule ignores what it must"
     fired: report.Report @= report.empty()
     no_closed: {str: bool} = {}
     unarchived: [str] = []
+    scratch = shell.own_scratch()
     citations(
         @fired,
-        scratch: "build/harness-selftest",
+        scratch: scratch,
         present: ["design.md"],
         closed: no_closed,
         archive: Archive(state: "tree", why: "", paths: unarchived),
@@ -6181,13 +6182,17 @@ test "a dead citation is caught, and the anchored rule ignores what it must"
     # POSIX question this test's subject is not, and the box answers it no, so
     # the assertions below had never run there; git answers them there all the
     # same (measured on the box the same day).
-    planted = planted_ignores("build/harness-selftest")
+    #
+    # And in a folder of this test's own (defect 3364): the repository stood in
+    # the folder every test shares until then, where another run of this test
+    # over the tree removes it and makes its own.
+    planted = planted_ignores(scratch)
 
     if planted.is_err()
         print("SKIP suite_records: the ignore rule of a dead citation\n  " + planted_failure(planted))
     else
         excused = ignored_by_git(
-            scratch: "build/harness-selftest",
+            scratch: scratch,
             tree: planted.must(),
             tokens: ["site/dist/nosuch.html", "site/dist", "CLAUDE.md"]
         )
@@ -6205,7 +6210,7 @@ test "a dead citation is caught, and the anchored rule ignores what it must"
 
         # And no tokens means no process: the common case pays nothing.
         none: [str] = []
-        assert ignored_by_git(scratch: "build/harness-selftest", tree: planted.must(), tokens: none).len() == 0
+        assert ignored_by_git(scratch: scratch, tree: planted.must(), tokens: none).len() == 0
         assert !shell.remove_tree(planted.must()).is_err()
 
 # A repository of its own under `scratch`, `ignores`, holding the tree's rule

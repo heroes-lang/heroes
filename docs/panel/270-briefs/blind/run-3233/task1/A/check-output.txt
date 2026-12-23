@@ -1,0 +1,5 @@
+error[expected_params_close]: expected `)`, or `,` and another parameter, found a name (`shared`)
+  at heroes.packages/textkit@0.2.0-539b9fbabf7ca03c/strings.hero:437:23
+      |
+  437 | function lines(s: str shared) -> [str]
+      |                       ^^^^^^

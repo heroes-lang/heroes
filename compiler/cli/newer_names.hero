@@ -1,0 +1,322 @@
+# The names a program's groups reach that are newer than the macOS its build is
+# for: read from clang's refusal of them, and what the build says or does of
+# them (design.md §4.17, §4.19, §1.12; defect 3383, the author's answer of
+# 2026-12-22, beside decision 3337).
+#
+# **WHAT IT CLOSES, measured on this Mac on 2026-12-22** (macOS 27.2.1, SDK
+# 27.3, Apple clang 21.0.0): a group over `string.h` binding `strchrnul`,
+# macOS 15.4's, built with `MACOSX_DEPLOYMENT_TARGET` at 14.0 stopped at exit
+# 2, `internal error: compiling the generated C failed`, under clang's
+# *'strchrnul' is only available on macOS 15.4 or newer*: every warning is an
+# error in a unit's C, and no reader of clang's words knew that one, so the
+# compiler blamed itself. Two more shapes were told as the author's in words
+# that are false of a newer macOS: a constant, *no program that reads it can
+# be built*, and a name its header marks `strict`, *no program may bind it*.
+#
+# **WHY CLANG REFUSES IT, AND WHY THE BUILD MAY NOT PASS IT.** A call of a
+# macOS newer than the floor is a weak import, NULL on a system without it, so
+# a binary saying `minos 14.0` that calls `strchrnul` jumps through NULL on
+# macOS 14: a memory fault, which this language does not have (§1.12).
+#
+# **SO ONE OF TWO THINGS, by whose the floor is.** Where the author's
+# `MACOSX_DEPLOYMENT_TARGET` names it, the program is refused in plain words
+# that name what its groups reach, the macOS each is from and the value that
+# builds it. Where the variable is unset or empty the floor is this
+# compiler's, and it is raised to the newest macOS those names are from: the
+# build is made again for that macOS, every object of it, and the link says
+# so in one line, as decision 3337 has it say a library's
+# (`cli/link_floor.hero`). A program that reaches nothing newer is told
+# nothing.
+#
+# **THE MACOS IS CLANG'S WORD, never guessed**, in the two forms clang 21 and
+# 22.1.8 both write, read that day: *'f' is only available on macOS 15.4 or
+# newer* for a function, a type or a constant, and *'f' is unavailable:
+# introduced in macOS 15.4* where the header says `strict`. A refusal of that
+# class in any other words is told with clang's own line, and builds nothing.
+
+use bytes
+use cli/clang_told
+use cli/deps
+use cli/macos_floor
+use cli/strings
+
+# A name clang refused as newer than the floor, and the macOS it says the
+# name is from: "" where its words hold none this module reads, `line` then
+# being those words.
+record Named
+    name: str
+    version: str
+    line: str
+
+# A verdict's code where the build is to be made again for a newer macOS, the
+# names in hand (`cli/rounds.hero`, `cli/for_floor.hero`): nobody prints it.
+constant RAISE: str
+    "macos_floor"
+
+# What a refusal of each form writes after the name, before its version.
+constant FORMS: [str]
+    [
+        "' is only available on macOS "
+        "' is unavailable: introduced in macOS "
+    ]
+
+# The warning group clang names on the first form's line, a prefix of both of
+# its spellings.
+constant GROUP: str
+    "-Wunguarded-availability"
+
+# The names clang refused as newer than the floor in `refusals`, the texts of
+# one round's refusals: each once, in the order clang wrote them.
+function of(refusals: [str]) -> [Named]
+    out: [Named] @= []
+    seen: {str: bool} @= {}
+
+    for refusal in refusals
+        for line in deps.lines(refusal)
+            read = refused_name(line)
+
+            if read.is_err()
+                continue
+            one = read.must()
+
+            if seen[one.name + "\t" + one.version].is_err()
+                seen[one.name + "\t" + one.version] @ true
+                out @ out.push(one)
+
+    return out
+
+# `names` with each of `more` they do not hold.
+function joined(names: [Named], more: [Named]) -> [Named]
+    out: [Named] @= names
+
+    for one in more
+        held: bool @= false
+
+        for each in names
+            held @ held || each.name == one.name && each.version == one.version
+
+        if !held
+            out @ out.push(one)
+
+    return out
+
+# The name one line of clang's refuses as newer than the floor; none where it
+# is no such line.
+function refused_name(line: str) -> Named?
+    said = error_of(line)
+
+    if said.is_err()
+        return fail(code: "none", msg: "no error's first line")
+    words = said.must()
+
+    for form in FORMS
+        at = bytes.locate(text: words, needle: form, from: 0)
+
+        if at.is_err() || words[0] != '\''
+            continue
+        rest = words.slice(from: at.must() + form.len(), to: words.len())
+        end = bytes.locate(text: rest, needle: " ", from: 0).default(rest.len())
+        version = rest.slice(from: 0, to: end)
+
+        if macos_floor.is_version(version)
+            return ok(Named(name: words.slice(from: 1, to: at.must()), version: version, line: words))
+        return ok(Named(name: words.slice(from: 1, to: at.must()), version: "", line: words))
+
+    if strings.holds(text: words, needle: GROUP)
+        return ok(Named(name: "", version: "", line: words))
+    return fail(code: "none", msg: "an error of another class")
+
+# What an error's first line says after `error: `, its place left out.
+function error_of(line: str) -> str?
+    head = "error: "
+
+    if strings.starts_with(text: line, prefix: head)
+        return ok(line.slice(from: head.len(), to: line.len()))
+    at = bytes.locate(text: line, needle: ": " + head, from: 0)
+
+    if at.is_err() || line[0] == ' '
+        return fail(code: "none", msg: "no error's first line")
+    said = line.slice(from: at.must() + 2 + head.len(), to: line.len())
+
+    if said == ""
+        return fail(code: "none", msg: "an error with no words")
+    return ok(said)
+
+# Whether every error in `refusals` is one of a name newer than the floor, so
+# nothing else is there to tell.
+function alone(refusals: [str]) -> bool
+    for refusal in refusals
+        for line in deps.lines(refusal)
+            if !error_of(line).is_err() && refused_name(line).is_err()
+                return false
+
+    return true
+
+# `refusal` without clang's errors of names newer than the floor, each with
+# the include lines above it and the excerpt and notes beneath: what the
+# readers of a refusal are handed where another mistake stands beside, so a
+# name of a newer macOS is told by none of them in words false of it.
+function without(refusal: str) -> str
+    out: [str] @= []
+
+    for one in clang_told.diagnostics_of(refusal)
+        if one.lines.len() > 0 && !refused_name(one.lines[0]).is_err()
+            continue
+        out @ strings.with_all(list: strings.with_all(list: out, more: one.chain), more: one.lines)
+
+    return out.join("\n")
+
+# A refusal read `without` them: `ok` where it held nothing else.
+function left(failed: ()?) -> ()?
+    match failed
+        .ok => return ok()
+        .err e =>
+            if alone([e.msg])
+                return ok()
+            return fail(code: e.code, msg: without(e.msg))
+
+# **What the build does of `refusals`, a refused round's, with its floor at
+# `floor`** ("" where it is for no macOS): `ok` where they name nothing newer
+# or stand beside another mistake, told first; `RAISE` where the floor is this
+# compiler's and clang names a newer macOS for every one; the refusal's words
+# else, `path` the program's.
+function verdict(refusals: [str], floor: str, author_named: bool, path: str) -> ()?
+    names = of(refusals)
+
+    if floor == "" || names.len() == 0
+        return ok()
+    needs = newest(names)
+
+    if needs != "" && !macos_floor.older(version: floor, than: needs)
+        return ok()
+
+    if needs != "" && !author_named
+        return fail(code: RAISE, msg: needs)
+
+    if !alone(refusals)
+        return ok()
+    return fail(code: "failed", msg: told(names, path: path, floor: floor))
+
+# The newest macOS `names` are from, "" where one of them names none: a floor
+# raised to the others' would be a guess.
+function newest(names: [Named]) -> str
+    out: str @= ""
+
+    for one in names
+        if one.version == ""
+            return ""
+
+        if out == "" || macos_floor.older(version: out, than: one.version)
+            out @ one.version
+
+    return out
+
+# The line the link says where the floor rose from `floor` for `names`: what
+# the program needs, then why, then what to do (`cli/link_floor.hero`).
+function raised(names: [Named], floor: str) -> str
+    stood = macos_floor.shown(floor)
+    return "note: this program needs macOS " + macos_floor.shown(newest(names)) + " or newer, where " + stood + " is usual: " + reached(names) + ". Set `" + macos_floor.VARIABLE + "=" + stood + "` to be refused instead."
+
+# The message of the build's one error where the author's floor, `floor`, is
+# older than what the groups of the program at `path` reach, or where clang
+# names no macOS this module reads.
+function told(names: [Named], path: str, floor: str) -> str
+    stood = macos_floor.shown(floor)
+
+    for one in names
+        if one.version == ""
+            return "cannot build `" + path + "` for macOS " + stood + ": its groups reach a name of a newer macOS, and this compiler cannot read which in clang's words, `" + one.line + "`. Set `" + macos_floor.VARIABLE + "` to the macOS that name is from, or bind what macOS " + stood + " has."
+
+    newer = macos_floor.shown(newest(names))
+    return "cannot build `" + path + "` for macOS " + stood + ": " + reached(names) + ", and a binary that says it runs on macOS " + stood + " would call what that macOS does not have. macOS " + stood + " is the floor `" + macos_floor.VARIABLE + "` gives this build. `" + macos_floor.VARIABLE + "=" + newer + "` builds the program for macOS " + newer + " and newer, and so does a build with the variable unset; or bind what macOS " + stood + " has."
+
+# What `names` are, as a sentence says them.
+function reached(names: [Named]) -> str
+    if names.len() == 1
+        return "its groups reach `" + names[0].name + "`, which macOS has from " + macos_floor.shown(names[0].version)
+    said: [str] @= []
+
+    for one in names
+        said @ said.push("`" + one.name + "` from " + macos_floor.shown(one.version))
+
+    last = said.len() - 1
+    return "its groups reach " + said.slice(from: 0, to: last).join(", ") + " and " + said[last] + ", the macOS each is from"
+
+## Tests
+
+constant ONLY: str
+    "build/tu-1/unit-2.c:143:30: error: 'strchrnul' is only available on macOS 15.4 or newer [-Werror,-Wunguarded-availability-new]\n  143 | _Static_assert(x);\n      |     ^\n/s/_string.h:198:9: note: 'strchrnul' has been marked as being introduced in macOS 15.4 here, but the deployment target is macOS 14.0.0\nnewer.c:180:31: error: 'strchrnul' is only available on macOS 15.4 or newer [-Werror,-Wunguarded-availability-new]\n2 errors generated.\n\nthe generated C is at build/tu-1/unit-2.c"
+
+test "a refusal names each newer name once, with clang's macOS, in both of clang's forms (defect 3383)"
+    got = of(
+        [
+            ONLY
+            "a.c:3:27: error: 'late' is unavailable: introduced in macOS 26.0\n"
+            "error: 'K' is only available on macOS 26 or newer\n"
+        ]
+    )
+    assert got.len() == 3
+    assert got[0].name == "strchrnul" && got[0].version == "15.4"
+    assert got[1].name == "late" && got[1].version == "26.0"
+    assert got[2].name == "K" && got[2].version == "26"
+    assert newest(got) == "26.0"
+    assert alone([ONLY])
+    assert strings.trimmed(without(ONLY)) == ""
+
+test "an error of another class is not one, stands beside one, and words with no macOS name none (defect 3383)"
+    other = "a.c:1:1: error: 'f' is unavailable: not here\na.c:2:1: error: 'g' is unavailable: obsoleted in macOS 13.0\na.c:4:1: warning: 'h' is only available on macOS 15.0 or newer\n  5 | x: error: 'i' is only available on macOS 15.0 or newer\n"
+    assert of([other]).len() == 0
+    assert !alone([ONLY, other])
+    assert of([without(ONLY + "\n" + other)]).len() == 0
+    assert strings.holds(text: without(ONLY + "\n" + other), needle: "obsoleted in macOS 13.0")
+    unread = of(["a.c:1:1: error: something newer [-Werror,-Wunguarded-availability-new]\n", ONLY])
+    assert unread.len() == 2 && unread[0].version == "" && newest(unread) == ""
+    marked = of(
+        ["a.c:1:1: error: 'j' is only available on macOS Next or newer [-Werror,-Wunguarded-availability-new]\n"]
+    )
+    assert marked.len() == 1 && marked[0].name == "j" && newest(marked) == ""
+    said = told(marked, path: "p.hero", floor: "14.0.0")
+    assert strings.holds(
+        text: said,
+        needle: "cannot read which in clang's words, `'j' is only available on macOS Next or newer [-Werror,-Wunguarded-availability-new]`"
+    )
+    empty: [str] = []
+    assert of(empty).len() == 0 && newest(of(empty)) == ""
+
+test "the line and the refusal name the macOS, the names and the variable (defect 3383)"
+    one = of([ONLY])
+    assert raised(one, floor: "14.0.0") == "note: this program needs macOS 15.4 or newer, where 14.0 is usual: its groups reach `strchrnul`, which macOS has from 15.4. Set `MACOSX_DEPLOYMENT_TARGET=14.0` to be refused instead."
+    assert told(one, path: "newer.hero", floor: "14.0.0") == "cannot build `newer.hero` for macOS 14.0: its groups reach `strchrnul`, which macOS has from 15.4, and a binary that says it runs on macOS 14.0 would call what that macOS does not have. macOS 14.0 is the floor `MACOSX_DEPLOYMENT_TARGET` gives this build. `MACOSX_DEPLOYMENT_TARGET=15.4` builds the program for macOS 15.4 and newer, and so does a build with the variable unset; or bind what macOS 14.0 has."
+    two = of([ONLY, "error: 'K' is only available on macOS 15.0 or newer\n"])
+    assert strings.holds(
+        text: raised(two, floor: "14.0"),
+        needle: "note: this program needs macOS 15.4 or newer, where 14.0 is usual: "
+    )
+    assert strings.holds(
+        text: raised(two, floor: "14.0"),
+        needle: "its groups reach `strchrnul` from 15.4 and `K` from 15.0, the macOS each is from. Set `MACOSX_DEPLOYMENT_TARGET=14.0`"
+    )
+
+# Whose the floor is decides, and another mistake beside is told first where
+# the floor is the author's.
+test "a floor of the compiler's rises, the author's refuses, and another mistake beside is told first (defect 3383)"
+    risen = verdict([ONLY], floor: "14.0.0", author_named: false, path: "p.hero")
+    assert code_of(risen) == RAISE + " 15.4"
+    refused = verdict([ONLY], floor: "14.0.0", author_named: true, path: "p.hero")
+    assert strings.starts_with(text: code_of(refused), prefix: "failed cannot build `p.hero` for macOS 14.0: ")
+    mixed = [ONLY, "a.c:1:1: error: static assertion failed\n"]
+    assert !verdict(mixed, floor: "14.0.0", author_named: true, path: "p.hero").is_err()
+    assert code_of(verdict(mixed, floor: "14.0.0", author_named: false, path: "p.hero")) == RAISE + " 15.4"
+    assert !verdict([ONLY], floor: "15.4.0", author_named: false, path: "p.hero").is_err()
+    assert !verdict([ONLY], floor: "", author_named: false, path: "p.hero").is_err()
+    unread = ["error: 'j' is only available on macOS Next or newer\n"]
+    assert strings.holds(
+        text: code_of(verdict(unread, floor: "14.0.0", author_named: false, path: "p.hero")),
+        needle: "cannot read which in clang's words"
+    )
+
+# A verdict's code and message, "" where it passed.
+function code_of(got: ()?) -> str
+    match got
+        .ok    => return ""
+        .err e => return e.code + " " + e.msg

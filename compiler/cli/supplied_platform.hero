@@ -1,0 +1,52 @@
+# What the platform alone gives a program's names: the program's objects
+# linked with no library of its own, each name asked of that link
+# (design.md §4.19; panel 239's R1). `cli/supplied_verdict.hero` compares it
+# with the program's own link, and `cli/replaced_asked.hero` reads who defines
+# a name a header of the program's defines too. Split out of
+# `cli/supplied_probe.hero` on 2026-12-23, when the folders of defect 3397
+# passed that file over §11's 300 lines: the probe is how a link is asked, and
+# this is one question put to it.
+
+use cli/link_flags
+use cli/supplied_lines
+use cli/supplied_probe
+use cli/supplied_read
+use cli/toolchain
+
+# The platform's supplier of each of `names`, the program's objects linked
+# with no library of its own and unresolved names allowed, "" for a name it
+# did not answer; an error where that link was refused, so nothing is taken
+# from it.
+function platform(t: toolchain.Toolchain, line: [str], names: [str]) -> {str: str}?
+    alone = platform_heard(t, line: line, names: names)?
+    answered = supplied_read.taken(
+        said: alone.said,
+        listing: alone.listing,
+        apple: link_flags.apple(t.target),
+        msvc: link_flags.msvc(t.target),
+        names: names
+    )
+    out: {str: str} @= {}
+
+    for name in names
+        out[name] @ answered[name].default("")
+
+    return ok(out)
+
+# That link as it answered, each of `names` traced and every file it opened
+# listed, which `cli/replaced.hero` reads beside its suppliers; an error
+# where it was refused.
+function platform_heard(t: toolchain.Toolchain, line: [str], names: [str]) -> supplied_probe.Probe?
+    apple = link_flags.apple(t.target)
+    msvc = link_flags.msvc(t.target)
+    alone = supplied_probe.probe(
+        t,
+        line: supplied_lines.platform_only(line, apple: apple, msvc: msvc),
+        names: names,
+        tag: "platform",
+        trace: true
+    )
+
+    if !alone.linked
+        return fail(code: "refused", msg: alone.said)
+    return ok(alone)

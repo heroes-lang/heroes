@@ -163,8 +163,9 @@ function archiver_for(target: str, err_path: str) -> Archiver
 # builds (the brief of feature 2295: a program can fail without it). Until
 # defect 3084 a path clang named was `ok` unstarted, a file there that could
 # not start included, and a name on `PATH` was `ok` once it started, Apple's
-# `ar` answering its `--version` with exit 1 and a usage.
-function archiver_said(runtime: str, target: str, scratch: str?) -> str?
+# `ar` answering its `--version` with exit 1 and a usage. `floor` is what a
+# build hands clang for its macOS (`cli/doctor_build.hero`).
+function archiver_said(runtime: str, target: str, scratch: str?, floor: [str]) -> str?
     none: [str] = []
 
     if runtime_key.layer_members(runtime).default(none).len() == 0
@@ -174,13 +175,14 @@ function archiver_said(runtime: str, target: str, scratch: str?) -> str?
     tool = archiver_for(target: target, err_path: publish.private_name(dir + "/heroes-doctor-archiver.txt"))
     probe = publish.private_name(dir + "/heroes-doctor-archive")
     process.mkdir_all(probe)?
-    answer = archived_here(tool, target: target, dir: probe)
+    answer = archived_here(tool, target: target, dir: probe, floor: floor)
     _ = process.remove_tree(probe).is_err()
     return answer
 
-# `tool` asked to archive one object clang compiles in `dir`, as a build asks
-# it for the platform layer's members, and what it did told on one row.
-function archived_here(tool: Archiver, target: str, dir: str) -> str?
+# `tool` asked to archive one object clang compiles in `dir` under `floor`, as
+# a build asks it for the platform layer's members, and what it did told on
+# one row.
+function archived_here(tool: Archiver, target: str, dir: str, floor: [str]) -> str?
     unit = dir + "/member.c"
     member = dir + "/member.o"
 
@@ -188,7 +190,7 @@ function archived_here(tool: Archiver, target: str, dir: str) -> str?
         return fail(code: "no_archiver", msg: "not asked: no C file could be written at " + unit + os_reason.because())
     built = process.run(
         program: "clang",
-        words: ["clang", "-c", unit, "-o", member],
+        words: strings.with_all(list: ["clang"], more: floor).push("-c").push(unit).push("-o").push(member),
         out: process.discard(),
         err: process.discard()
     )
@@ -367,7 +369,7 @@ test "an archiver is ok only where it archives an object as a build asks it (def
     asked = process.run(program: "clang", words: ["clang", "-dumpmachine"], out: machine, err: process.discard())
     assert asked.started && asked.code == 0
     target = strings.trimmed(read_back.words(machine).must())
-    assert !archiver_said(runtime: "runtime", target: target, scratch: ok(dir)).is_err()
+    assert !archiver_said(runtime: "runtime", target: target, scratch: ok(dir), floor: []).is_err()
 
     if process.exe_suffix() == ".exe"
         assert !process.remove_tree(dir).is_err()
@@ -406,7 +408,7 @@ test "an archiver is ok only where it archives an object as a build asks it (def
         probe = shape[0] + "-probe"
         assert !process.mkdir_all(probe).is_err()
 
-        match archived_here(archiver_named(name: "ar", program: shape[0], target: target), target: target, dir: probe)
+        match archived_here(archiver_named(name: "ar", program: shape[0], target: target), target: target, dir: probe, floor: [])
             .ok    => assert false
             .err e => assert e.msg == shape[2]
 

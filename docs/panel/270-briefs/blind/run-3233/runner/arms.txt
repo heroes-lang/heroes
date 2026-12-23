@@ -1,0 +1,4 @@
+T1-A 0.80 brief.md=brief.md task.md=task1.md spec.md=inputs/spec.md main.hero=run-3233/task1/main.hero heroes.toml=run-3233/task1/heroes.toml check-output.txt=run-3233/task1/A/check-output.txt
+T1-B 0.80 brief.md=brief.md task.md=task1.md spec.md=inputs/spec.md main.hero=run-3233/task1/main.hero heroes.toml=run-3233/task1/heroes.toml check-output.txt=run-3233/task1/B/check-output.txt
+T2-A 0.80 brief.md=brief.md task.md=task2.md spec.md=inputs/spec.md
+T2-C 0.80 brief.md=brief.md task.md=task2.md spec.md=inputs/spec-C.md

@@ -1,0 +1,132 @@
+# A `MACOSX_DEPLOYMENT_TARGET` that names no macOS, refused before anything
+# is compiled: the variable, its value as the environment holds it, what a
+# version looks like and what to do (design.md §1.12, §4.17, §4.19; defect
+# 3390, beside feature 1080 and defect 3383).
+#
+# **What it closes, measured 2026-12-22 on this Mac** (Apple clang 21.0.0,
+# and Homebrew's 22.1.8 for `abc`, `16.0` and `16.1`). A build under `abc`, `14.0.0.0`, `14.0`
+# with a space after it or `14.100` said *internal error: the runtime did not
+# compile*, over clang's own line, which writes a value it cannot read as
+# `0`: *invalid version number in 'MACOSX_DEPLOYMENT_TARGET=0'*, a value the
+# author never wrote. Under `16.0` it said *compiling the generated C
+# failed*: clang takes it and compiles for macOS 26.0, warning on each line,
+# and a unit's warnings are errors (`cli/compiling.hero`).
+#
+# **CLANG IS THE JUDGE, never a rule of this compiler's about a version's
+# shape.** It is the reader of the variable, and what it takes is not what a
+# shape says: `17.0` and `25.0` are refused, macOS having gone from 15 to 26,
+# while `014.0`, `99.0` and `10.9` are taken. A clang that compiles for no macOS reads no
+# such variable, so there a value of any shape builds as it did. The answer
+# asked is the one every build asks before it compiles
+# (`cli/clang_answer.hero`), so this costs a build no clang; and `heroes
+# doctor` asks it too, so its macOS row says this line
+# (`cli/doctor_build.hero`).
+#
+# **An empty value is an unset one**, clang's own reading
+# (`macos_floor.author_named`): the build is for `macos_floor.STATED`. A
+# version clang takes that is older than the program's names need is
+# defect 3383's refusal, told where the program is linked
+# (`cli/newer_names.hero`), not here.
+
+use bytes
+use cli/environment
+use cli/macos_floor
+use cli/shell_split
+use cli/strings
+
+# What clang's `-###` answer says of a deployment version it compiles
+# another in place of, up to the version it was given.
+constant OVERRIDING: str
+    "overriding deployment version from '"
+
+# What a build is told of the environment's floor where clang's answer
+# `said`, its words or why there are none, refuses it; "" where it does not,
+# or where the author names none.
+function told(said: str?) -> str
+    if !macos_floor.author_named()
+        return ""
+    return told_of(said: said, value: environment.env_written(macos_floor.VARIABLE))
+
+# `told` of the value `value`, as a message quotes it.
+function told_of(said: str?, value: str) -> str
+    match said
+        .ok text => return overridden(built: built_for(text), value: value)
+        .err e   => return refused(words: e.msg, value: value)
+
+# Where clang's `words` name the variable, it compiled nothing for its value.
+function refused(words: str, value: str) -> str
+    if !strings.holds(text: words, needle: macos_floor.VARIABLE)
+        return ""
+    return head(value) + ", which clang takes as no macOS version, so nothing was compiled. A version is one, two or three numbers joined by `.`, as `14`, `14.0` or `14.0.1`, with nothing before or after them, and there is no macOS 16 to 25. " + instead("Set one")
+
+# Where clang compiles for `built` in place of the version it was given.
+function overridden(built: str, value: str) -> str
+    if built == ""
+        return ""
+    return head(value) + ", and there is no macOS 16 to 25: clang would compile for macOS " + built + " in its place, so nothing was compiled. " + instead("Set `" + macos_floor.VARIABLE + "=" + built + "`")
+
+# The variable and its value, a control character of it, a tab or a line end
+# among them, by its code (`shell_split.shown`).
+function head(value: str) -> str
+    return "the environment's `" + macos_floor.VARIABLE + "` is `" + shell_split.shown(value, keep_lines: false) + "`"
+
+function instead(first: str) -> str
+    return first + ", or leave the variable unset to build for macOS " + macos_floor.STATED + "."
+
+# The version clang's answer `text` says it compiles for in place of the one
+# it was given, "" where it says nothing of one: the second quoted text after
+# `OVERRIDING`.
+function built_for(text: str) -> str
+    at = bytes.locate(text: text, needle: OVERRIDING, from: 0)
+
+    if at.is_err()
+        return ""
+    between = "' to '"
+    from = bytes.locate(text: text, needle: between, from: at.must() + OVERRIDING.len())
+
+    if from.is_err()
+        return ""
+    start = from.must() + between.len()
+    end = bytes.locate(text: text, needle: "'", from: start)
+
+    if end.is_err()
+        return ""
+    version = text.slice(from: start, to: end.must())
+
+    if !macos_floor.is_version(version)
+        return ""
+    return version
+
+## Tests
+
+# clang's two refusals as this Mac's write them, and the answers that are
+# none: a value clang takes, a clang that could not be started, an answer cut
+# short. The value told is the environment's, never clang's `0`.
+test "a floor clang takes as no version is told with the value as given, and one it takes is not (defect 3390)"
+    zero: str? = fail(code: "none", msg: "clang: error: invalid version number in 'MACOSX_DEPLOYMENT_TARGET=0'\n")
+    assert told_of(said: zero, value: "14.0 ") == "the environment's `MACOSX_DEPLOYMENT_TARGET` is `14.0 `, which clang takes as no macOS version, so nothing was compiled. A version is one, two or three numbers joined by `.`, as `14`, `14.0` or `14.0.1`, with nothing before or after them, and there is no macOS 16 to 25. Set one, or leave the variable unset to build for macOS 14.0."
+    assert strings.starts_with(
+        text: told_of(said: zero, value: "14.0\t\n"),
+        prefix: "the environment's `MACOSX_DEPLOYMENT_TARGET` is `14.0<U+0009><U+000A>`, which"
+    )
+    taken: str? = ok("Apple clang version 21.0.0\n \"-cc1\" \"-triple\" \"arm64-apple-macosx14.0.0\"\n")
+    assert told_of(said: taken, value: "14") == ""
+    gone: str? = fail(code: "none", msg: "clang could not be started")
+    assert told_of(said: gone, value: "abc") == ""
+
+test "a floor clang compiles another macOS in place of is told with that one (defect 3390)"
+    moved = "clang: warning: overriding deployment version from '16.0' to '26.0' [-Woverriding-deployment-version]\n"
+    assert built_for(moved) == "26.0"
+    assert told_of(said: ok(moved), value: "16.0") == "the environment's `MACOSX_DEPLOYMENT_TARGET` is `16.0`, and there is no macOS 16 to 25: clang would compile for macOS 26.0 in its place, so nothing was compiled. Set `MACOSX_DEPLOYMENT_TARGET=26.0`, or leave the variable unset to build for macOS 14.0."
+    assert built_for("") == "" && built_for(OVERRIDING + "16.0'") == "" && built_for(OVERRIDING + "16.0' to '26.0") == ""
+    assert built_for(OVERRIDING + "16.0' to 'x'") == ""
+
+# The answer this machine's clang gives, asked under no floor of the
+# author's, or under one the tests themselves run beneath.
+test "nothing is told of a build whose environment names no floor (defect 3390)"
+    zero: str? = fail(code: "none", msg: "invalid version number in 'MACOSX_DEPLOYMENT_TARGET=0'")
+
+    if macos_floor.author_named()
+        assert told(zero) != ""
+    else
+        assert told(zero) == ""

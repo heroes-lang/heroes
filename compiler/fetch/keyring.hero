@@ -1,0 +1,248 @@
+# The index's keyring as text, read (panel 274's R9, amended by the author's
+# answer of 2026-12-22): which keys a release holds and what each may vouch
+# for. `fetch/index_keys.hero` holds the text itself and judges heads by it.
+#
+# **Written as the signer prints them** (`rebel/generators/package_index/
+# signer/keyring.hero`, its `verifiers` file): a key a line, `current <key>`,
+# `spare <key>` or `until <size> <key>`, the key signed-note's verifier key,
+# `<name>+<hex of its ID>+<base64 of 0xff, its family's identifier and its
+# public key>`. Read strictly whenever a verb asks for it: a key whose ID is
+# not the one its bytes give, a family twice current or not at all, or with
+# two spares, one key on two lines, a name that is not the ring's origin, are
+# refused, so a key pasted wrong is told before any head is judged by it.
+
+use cli/strings
+use verify/base64
+use verify/head
+use verify/note
+use verify/vectors
+
+# A key a release retired, and the size of the last head it signed.
+record Retired
+    key: head.Key
+    until: i64
+
+# The keys of the index: the origin its heads name, which every key's name
+# is, the current key of each family, the spare of each where the ring has
+# one, which every release's does (`index_keys.refused_release`), and the keys
+# retired.
+record Keyring
+    origin: str
+    current: [head.Key]
+    spare: [head.Key]
+    retired: [Retired]
+
+# The keyring `text` writes, one key a line, read strictly.
+#
+# - `text`: `current <key>`, `spare <key>` or `until <size> <key>` a line,
+#   each line ended.
+function ring_of(text: str) -> Keyring?
+    if text.len() == 0 || text[text.len() - 1] != '\n'
+        return fail(code: "keyring_refused", msg: "the index's keys are no lines, each ended by a line end")
+    current: [head.Key] @= []
+    spare: [head.Key] @= []
+    retired: [Retired] @= []
+    origin: str @= ""
+
+    for line in vectors.split(text.slice(from: 0, to: text.len() - 1), at: '\n')
+        words = vectors.split(line, at: ' ')
+        shaped = words.len() == 2 && (words[0] == "current" || words[0] == "spare") || words.len() == 3 && words[0] == "until"
+
+        if !shaped || words.join(" ") != line
+            return fail(
+                code: "keyring_refused",
+                msg: "`" + line + "` is no key's line: `current <key>`, `spare <key>` or `until <size> <key>`"
+            )
+        key = key_of(words[words.len() - 1])?
+
+        if origin.len() == 0
+            origin @ key.name
+
+        if key.name != origin
+            return fail(
+                code: "keyring_refused",
+                msg: "the key `" + key.name + "` is not named `" + origin + "`, the ring's origin, as every other is"
+            )
+
+        if held_twice(key, current: current, spare: spare, retired: retired)
+            return fail(
+                code: "keyring_refused",
+                msg: "one " + head.family_said(key.family) + " key stands on two lines: a key is current, a spare or retired"
+            )
+
+        if words[0] == "current"
+            if has_family(current, family: key.family)
+                return fail(
+                    code: "keyring_refused",
+                    msg: "two " + head.family_said(key.family) + " keys are current, where one is"
+                )
+            current @ current.push(key)
+        else if words[0] == "spare"
+            if has_family(spare, family: key.family)
+                return fail(
+                    code: "keyring_refused",
+                    msg: "two " + head.family_said(key.family) + " keys are spares, where one is"
+                )
+            spare @ spare.push(key)
+        else
+            until = note.decimal(words[1])
+
+            if until.is_err() || until.must() < 1
+                return fail(
+                    code: "keyring_refused",
+                    msg: "`" + words[1] + "` is no head's size a retired key signed up to"
+                )
+            retired @ retired.push(Retired(key: key, until: until.must()))
+
+    if current.len() != 2
+        return fail(
+            code: "keyring_refused",
+            msg: "the index's keys hold " + current.len().to_str() + " current keys, where they hold one of each family"
+        )
+    return ok(Keyring(origin: origin, current: current, spare: spare, retired: retired))
+
+# Whether a key of `family` is among those of `among`.
+function has_family(among: [head.Key], family: head.Family) -> bool
+    for one in among
+        if one.family == family
+            return true
+
+    return false
+
+# Whether `key` is on a line of the ring already, whatever that line says of
+# it: a spare that is its family's current key is no spare.
+function held_twice(key: head.Key, current: [head.Key], spare: [head.Key], retired: [Retired]) -> bool
+    for one in retired
+        if one.key == key
+            return true
+
+    for one in current
+        if one == key
+            return true
+
+    for one in spare
+        if one == key
+            return true
+
+    return false
+
+# The key a verifier key writes, its ID held to the one its bytes give.
+#
+# - `written`: `<name>+<hex of the ID>+<base64>`.
+function key_of(written: str) -> head.Key?
+    plus = place_of(written, from: 0)
+    second = place_of(written, from: plus + 1)
+
+    if plus < 1 || second < 0 || second != plus + 9
+        return fail(code: "keyring_refused", msg: "`" + cut(written) + "` is no verifier key: `<name>+<ID>+<key>`")
+    name = written.slice(from: 0, to: plus)
+    raw = base64.decode(written.slice(from: second + 1, to: written.len()))
+
+    if raw.is_err()
+        return fail(code: "keyring_refused", msg: "the key `" + name + "` is not base64 read strictly")
+    bytes = raw.must()
+    family: head.Family @= .lms
+    width: i64 @= 0
+
+    if opens(bytes, with: head.LMS_TYPE)
+        width @ 1 + head.LMS_TYPE.len()
+    else if opens(bytes, with: head.ML_DSA_TYPE)
+        family @ .ml_dsa_87
+        width @ 1 + head.ML_DSA_TYPE.len()
+    else
+        return fail(code: "keyring_refused", msg: "the key `" + name + "` is of no family this client verifies")
+    key = head.Key(name: name, family: family, public: bytes.slice(from: width, to: bytes.len()))
+
+    if vectors.hex(head.key_id(key)) != written.slice(from: plus + 1, to: second)
+        return fail(
+            code: "keyring_refused",
+            msg: "the " + head.family_said(family) + " key `" + name + "` names the ID " + written.slice(from: plus + 1, to: second) + ", where its bytes give " + vectors.hex(head.key_id(key))
+        )
+    return ok(key)
+
+function place_of(text: str, from: i64) -> i64
+    for at in range(from: from, to: text.len())
+        if text[at] == '+'
+            return at
+
+    return -1
+
+function opens(bytes: [u8], with: str) -> bool
+    if bytes.len() <= with.len() + 1 || bytes[0] != 255
+        return false
+
+    for at in range(from: 0, to: with.len())
+        if bytes[at + 1] != with[at]
+            return false
+
+    return true
+
+# A verifier key cut to what a refusal shows of it.
+function cut(written: str) -> str
+    if written.len() <= 48
+        return written
+    return written.slice(from: 0, to: 48) + "..."
+
+## Tests
+
+function vkey(label: str) -> str
+    for row in vectors.rows("kept-heads.txt")
+        if row[0] == "vkey" && row[1] == label
+            return row[2]
+
+    assert false
+    return ""
+
+test "a keyring written otherwise than the signer writes it is refused (panel 274's R9)"
+    a = vkey("lms-a")
+    b = vkey("lms-b")
+    m = vkey("ml-dsa")
+    bad = [
+        ""
+        "current " + a + "\ncurrent " + m
+        "current " + a + "\n"
+        "current " + a + "\ncurrent " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nuntil 0 " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nuntil 020 " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nretired " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nspare 20 " + b + "\ncurrent " + m + "\n"
+        "current " + a + "\nspare " + a + "\ncurrent " + m + "\n"
+        "current " + a + "\nuntil 20 " + a + "\ncurrent " + m + "\n"
+        "current " + a + "\nspare " + b + "\nuntil 20 " + b + "\ncurrent " + m + "\n"
+        "spare " + a + "\ncurrent " + b + "\nspare " + m + "\n"
+        "current " + a + " \ncurrent " + m + "\n"
+        "current " + a + "\n\ncurrent " + m + "\n"
+        "current " + a.slice(from: 0, to: 41) + "f" + a.slice(from: 42, to: a.len()) + "\ncurrent " + m + "\n"
+        "current x" + a + "\ncurrent " + m + "\n"
+        "current " + a + "\ncurrent " + m.slice(from: 0, to: m.len() - 4) + "\n"
+    ]
+
+    for one in bad
+        match ring_of(one)
+            .ok _  => assert false
+            .err e => assert e.code == "keyring_refused"
+
+    assert ring_of("current " + a + "\nuntil 20 " + b + "\ncurrent " + m + "\n").must().retired[0].until == 20
+
+    match ring_of("spare " + a + "\nspare " + b + "\n")
+        .ok _  => assert false
+        .err e => assert e.msg == "two LMS SHA-256/192 keys are spares, where one is"
+
+    spared = ring_of("current " + a + "\nspare " + b + "\ncurrent " + m + "\n").must()
+    assert spared.spare.len() == 1 && spared.spare[0] == key_of(b).must() && spared.current.len() == 2
+
+test "a key's ID is the one its bytes give, and a key of no family is refused (panel 274's R9)"
+    a = vkey("lms-a")
+    assert key_of(a).must().family == .lms
+    assert key_of(vkey("ml-dsa")).must().family == .ml_dsa_87
+    plus = place_of(a, from: 0)
+    other = a.slice(from: 0, to: plus + 1) + "00000000" + a.slice(from: plus + 9, to: a.len())
+
+    match key_of(other)
+        .ok _  => assert false
+        .err e => assert strings.starts_with(
+            text: e.msg,
+            prefix: "the LMS SHA-256/192 key `heroes-index-test-keys.invalid/_log` names the ID 00000000, where its bytes give "
+        )
+
+    assert key_of("name+0000000+AAAA").is_err() && key_of("+00000000+AAAA").is_err() && key_of("name+00000000+/w==").is_err()

@@ -1,0 +1,332 @@
+# The library folders a Windows link is given in place of the program's,
+# where MSVC's `link.exe` misreads a folder's own name (design.md §4.19,
+# §1.12; defect 3397).
+#
+# **Why**: clang hands a Windows linker each `-L` folder as one word,
+# `-libpath:<folder>`, and `link.exe` ends the folder at its first `,` or
+# `=`: `--library=x,y` was searched as `x`. Where no `x` held the library a
+# correct program was refused as naming a library the machine lacks, and where
+# one did, `x`'s library was linked in place of the one named, at exit 0 and
+# without a word (measured on the Windows box, link.exe 14.44 driven by clang
+# 20.1.8, 2026-12-23: a program answering 1 printed 7). No spelling of the
+# word is read whole: quoted, relative, absolute and from a response file it
+# is cut alike. The bytes `;`, `@`, `%`, `#`, `&`, `^`, `!`, `~`, `$`, `'`,
+# `[`, `(`, `{`, a space and an accent were each read whole there.
+#
+# **So such a link is given, for each folder so named, one the compiler
+# named**, `<k>` in the folder the link starts in (`cli/link_start.hero`),
+# holding a second name of every file standing in it. Every file and not the libraries the line names:
+# an object may ask for another library by its own words (`#pragma
+# comment(lib, "b")`), and the linker looks for a library's `.pdb` beside it.
+# The files' own paths on the line, which `link.exe` reads whole, were no
+# answer for the first: that link was refused, *cannot open file 'b.lib'*
+# (measured).
+#
+# **Only `link.exe` is given one.** `lld-link` reads the folder whole, and it
+# reads a thin library file, whose objects are named from the folder the file
+# stands in, so a second name of one elsewhere would name none; so clang is
+# asked which linker it starts (`linker`), on a line holding such a folder
+# and on no other. A link whose linker clang does not say is given the
+# folders, which both linkers read.
+#
+# The compiler's every reader keeps the program's own line: a link's words
+# are changed as they are handed to clang, here, and what the linker says of
+# a folder it was given is written back to the program's (`said`).
+
+use bytes
+use cli/clang_added
+use cli/deps
+use cli/files as places
+use cli/link_flags
+use cli/link_start
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/response_file
+use cli/strings
+use cli/supplied_alias
+use cli/supplied_names
+use cli/supplied_shown
+use cli/toolchain
+use fetch/byte_stream
+
+# A link's line as its linker is given it, each path written from the folder
+# it starts in, `place`, and what it was given there in place of the program's
+# folders: each spelling a linker may write of one, beside the folder it
+# stands for, none where it was given none.
+record Given
+    line: [str]
+    place: link_start.Place
+    spelled: [str]
+    folders: [str]
+
+# The mode of a file nobody may write (`places.mode_of`), Windows' read-only.
+constant READ_ONLY: i64
+    0x124
+
+# `line` as this link's linker reads it whole; an error where the folder it
+# starts in or one it needs could not be made, which is never passed over,
+# since the linker would search another in its place.
+function given(t: toolchain.Toolchain, line: [str]) -> Given?
+    place = link_start.of(msvc: link_flags.msvc(t.target), build: t.build)?
+
+    if !needed(line, target: t.target) || strings.holds(text: linker(t, line: line), needle: "lld")
+        none: [str] = []
+        return ok(Given(line: link_start.placed(place, words: line), place: place, spelled: none, folders: none))
+    return made(place, line: line)
+
+# Whether a folder of `line` is one MSVC's linker would cut: asked of a
+# target whose linker may be that one.
+function needed(line: [str], target: str) -> bool
+    if !link_flags.msvc(target)
+        return false
+
+    for folder in supplied_names.dirs_of(line)
+        if misread(folder)
+            return true
+
+    return false
+
+# Whether `link.exe` ends `folder` before its end.
+function misread(folder: str) -> bool
+    for at in range(from: 0, to: folder.len())
+        if folder[at] == ',' || folder[at] == '='
+            return true
+
+    return false
+
+# The name of the program clang starts to link `line`, as its `-###` prints
+# it, `link.exe` or `lld-link`; "" where clang does not say.
+function linker(t: toolchain.Toolchain, line: [str]) -> str
+    err = publish.private_name(t.build + "/link-asked.txt")
+    words_at = publish.private_name(t.build + "/link-asked.rsp")
+    carried_line = response_file.through(line: line, at: words_at, keyed: false)
+
+    if carried_line.is_err()
+        publish.discard(words_at)
+        return ""
+    run = carried_line.must()
+    ran = process.run(program: run[0], words: run.push("-###"), out: process.discard(), err: err)
+    said_ = read_back.words(err)
+    publish.discard(err)
+    publish.discard(words_at)
+
+    if !ran.started || ran.code != 0 || said_.is_err()
+        return ""
+    return linker_in(said_.must())
+
+# The program of the last job `answer` prints, clang's `-###`: the link's.
+function linker_in(answer: str) -> str
+    out: str @= ""
+
+    for row in deps.lines(answer)
+        if clang_added.opens_quoted(row)
+            words = clang_added.words_of(row)
+
+            if words.len() > 0
+                out @ supplied_names.base_of(words[0])
+
+    return out
+
+# `line` with each folder `link.exe` misreads given another in `place`, which
+# goes with what it was given where one cannot be made.
+function made(place: link_start.Place, line: [str]) -> Given?
+    values = supplied_names.valued(line)
+    out: Given @= Given(line: line, place: place, spelled: [], folders: [])
+    named: [str] @= []
+    count: i64 @= 0
+
+    for at in supplied_names.library_places(line)
+        named @ named.push(line[at].slice(from: 2, to: line[at].len()) + ".lib")
+
+    for at in supplied_alias.folder_places(line)
+        folder = supplied_alias.folder_at(line, at: at)
+
+        if supplied_alias.framework_folder(line, at: at) || !misread(folder)
+            continue
+        dir = place.start + "/" + count.to_str()
+
+        match filled(dir: dir, folder: folder, named: named)
+            .err e =>
+                link_start.done(place)
+                return fail(
+                    code: "not_written",
+                    msg: "MSVC's linker cuts the name of the library folder `" + folder + "` at its `,` or `=`, and the folder this build gives it in its place could not be made: " + e.msg
+                )
+            .ok => _ = 0
+
+        if values[at]
+            out.line[at] @ dir
+        else
+            out.line[at] @ "-L" + dir
+
+        for one in spellings(dir)
+            out.spelled @ out.spelled.push(one)
+            out.folders @ out.folders.push(folder)
+
+        count @ count + 1
+
+    out.line @ link_start.placed(place, words: out.line)
+    return ok(out)
+
+# How a linker may write `dir`: as the line gave it or from its root, each
+# with either of Windows' separators.
+function spellings(dir: str) -> [str]
+    out: [str] @= [dir]
+    real = places.resolved(dir)
+
+    if !real.is_err() && real.must() != dir
+        out @ out.push(real.must())
+
+    for one in [dir, real.default(dir)]
+        turned = supplied_shown.swapped(text: one, from: ["/"], to: ["\\"])
+
+        if !supplied_names.named_in(out, name: turned)
+            out @ out.push(turned)
+
+    return out
+
+# `dir`, made, with every file standing in `folder` named in it: none where
+# there is no such folder, which holds no library either way. A file that
+# cannot be given is left out, unless it is one the line names (`named`, in
+# any case, as Windows reads a name), whose loss would be told as the machine
+# lacking it.
+function filled(dir: str, folder: str, named: [str]) -> ()?
+    process.mkdir_all(dir)?
+
+    for name in places.every_name_in(folder)
+        place = folder + "/" + name
+
+        if !places.is_file(place)
+            continue
+        went = file_given(place: place, name: dir + "/" + name)
+
+        if went.is_err() && names_it(named, name: name)
+            return went
+
+    return ok()
+
+# `place` under the name `name`: a second name of the file, every link on the
+# way followed, or a copy where its volume or its owner refuses one. **A
+# read-only file is copied**: removing one clears its attribute first
+# (`runtime/parts/fs.c`, defect 2350), which the file's names share, so the
+# author's own would be left writable.
+function file_given(place: str, name: str) -> ()?
+    target: str @= place
+
+    if places.entry(place) == .link
+        target @ places.resolved(place)?
+
+    if places.mode_of(target) != READ_ONLY && !places.second_name(existing: target, name: name).is_err()
+        return ok()
+    return byte_stream.copied(from: target, into: name, cap: supplied_alias.ROOM, shown: place)
+
+# Whether one of `list` is `name` in any case.
+function names_it(list: [str], name: str) -> bool
+    for one in list
+        if one.len() != name.len()
+            continue
+        same: bool @= true
+
+        for at in range(from: 0, to: name.len())
+            if bytes.lower(one[at]) != bytes.lower(name[at])
+                same @ false
+
+        if same
+            return true
+
+    return false
+
+# The line that runs `line`, `g`'s with the caller's words after it, the
+# words in a file: the binary's own in its `home` (`response_file.for_link`),
+# but where the line names a folder of `g`'s, which no other build's does,
+# in that folder's.
+function carried(g: Given, line: [str], home: str) -> [str]?
+    if g.spelled.len() == 0
+        return response_file.for_link(line: line, home: home)
+    process.mkdir_all(publish.beside(path: home, name: "."))?
+    return response_file.through(line: line, at: g.place.start + "/link-words.rsp", keyed: false)
+
+# What a linker wrote, `text`, with each folder it was given written as the
+# program's.
+function said(g: Given, text: str) -> str
+    return supplied_shown.swapped(text: text, from: g.spelled, to: g.folders)
+
+# What `g` made, removed, the files it named left where they are.
+function done(g: Given)
+    link_start.done(g.place)
+
+## Tests
+
+# The bytes link.exe cuts at, in a folder standing after its `-L` or joined
+# to it; never an object's or a library's own name, which it reads whole, nor
+# another target's linker, nor a byte measured whole.
+test "a library folder is given another only where MSVC's linker would cut its name (defect 3397)"
+    msvc = "x86_64-pc-windows-msvc19.44.35207"
+    assert needed(["clang", "-L", "x,y", "-la"], target: msvc)
+    assert needed(["clang", "-LC:/w/x=y/lib", "-la"], target: msvc)
+    assert needed(["clang", "-L", "lib", "-L", "-Wl,x", "-la"], target: msvc)
+    assert !needed(["clang", "s,o.o", "-L", "a b;c@d%e#f&g^h!i~j$k'l[m](n){o}", "-la,b", "-Wl,/MAP:build/x.map"], target: msvc)
+    assert !needed(["clang", "-L", "x,y", "-la"], target: "x86_64-w64-windows-gnu")
+    assert !needed(["clang", "-L", "x,y", "-la"], target: "arm64-apple-macosx14.0.0")
+    assert !needed(["clang", "-L", "x,y", "-la"], target: "x86_64-unknown-linux-gnu")
+
+# clang's `-###` over an object and a source, its link job last: as clang
+# 20.1.8 and 23.1.1 print it on the Windows box.
+test "the linker clang starts is the program of its last job, by its name alone (defect 3397)"
+    opening = "clang version 20.1.8\nTarget: x86_64-pc-windows-msvc\nThread model: posix\nInstalledDir: C:\\w\\llvm-20.1.8\\bin\n"
+    compile = " \"C:\\\\w\\\\llvm-20.1.8\\\\bin\\\\clang.exe\" \"-cc1\" \"-o\" \"x.o\"\n"
+    link = " \"C:\\\\Program Files\\\\MSVC\\\\bin\\\\Hostx64\\\\x64\\\\link.exe\" \"-out:a.exe\" \"-libpath:x,y\"\n"
+    assert linker_in(opening + compile + link) == "link.exe"
+    assert linker_in(opening + " \"C:\\\\w\\\\llvm\\\\bin\\\\lld-link\" \"-out:a.exe\"\n") == "lld-link"
+    assert linker_in(opening) == ""
+
+# The folders given, on disk: every file of the folder and none of its
+# folders, the line's other words as they stood, what the linker writes of
+# one mapped back in either separator, and all of it gone after, the files
+# left; a read-only file copied, so its mode stays.
+test "a folder given in another's place holds its every file, and goes leaving them as they were (defect 3397)"
+    dir = "build/selftest-link-folders"
+    _ = process.remove_tree(dir).is_err()
+    folder = dir + "/x,y"
+    assert !process.mkdir_all(folder + "/deep").is_err()
+    assert !write_file(path: folder + "/a.lib", text: "a 3397\n").is_err()
+    assert !write_file(path: folder + "/b.lib", text: "b 3397\n").is_err()
+    assert !write_file(path: folder + "/a.pdb", text: "pdb 3397\n").is_err()
+    assert !places.set_mode(path: folder + "/b.lib", mode: READ_ONLY).is_err()
+    line = ["clang", "s,o.o", "-L", "plain", "-L", folder, "-L" + folder, "-la"]
+    g = made(link_start.made(dir).must(), line: line).must()
+    root = g.place.start
+    up = "../../.././"
+    assert g.line == ["clang", up + "s,o.o", "-L", up + "plain", "-L", up + root + "/0", "-L" + up + root + "/1", "-la"]
+
+    for k in ["/0", "/1"]
+        assert read_file(root + k + "/a.lib").must() == "a 3397\n"
+        assert read_file(root + k + "/b.lib").must() == "b 3397\n"
+        assert read_file(root + k + "/a.pdb").must() == "pdb 3397\n"
+        assert !process.path_exists(root + k + "/deep")
+
+    assert places.names_of(folder + "/a.lib") == 3
+    assert places.names_of(folder + "/b.lib") == 1
+    turned = supplied_shown.swapped(text: root, from: ["/"], to: ["\\"])
+    assert said(g, text: root + "/0\\a.lib : fatal error LNK1107") == folder + "\\a.lib : fatal error LNK1107"
+    assert said(g, text: "at '" + turned + "\\1\\a.pdb'") == "at '" + folder + "\\a.pdb'"
+    assert said(g, text: "plain\\a.lib") == "plain\\a.lib"
+    done(g)
+    assert !process.path_exists(root)
+    assert places.names_of(folder + "/a.lib") == 1
+    assert places.mode_of(folder + "/b.lib") == READ_ONLY
+    assert read_file(folder + "/b.lib").must() == "b 3397\n"
+    assert !process.remove_tree(dir).is_err()
+
+# A folder that is not there holds no library under either name, and a file
+# the line names that cannot be read is said, never left out.
+test "a folder given in another's place is empty where there is none, and a library that cannot be given is told (defect 3397)"
+    dir = "build/selftest-link-folders-none"
+    _ = process.remove_tree(dir).is_err()
+    g = made(link_start.made(dir).must(), line: ["clang", "-L", dir + "/no,such", "-la"]).must()
+    root = g.place.start
+    assert process.path_exists(root + "/0") && places.every_name_in(root + "/0").len() == 0
+    done(g)
+    assert names_it(["a.lib"], name: "A.LIB") && !names_it(["a.lib"], name: "b.lib") && !names_it(["a.lib"], name: "aa.lib")
+    assert !process.remove_tree(dir).is_err()

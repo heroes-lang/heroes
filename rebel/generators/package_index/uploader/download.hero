@@ -1,0 +1,315 @@
+# The index taken back from its host (feature 3223): the folder an upload
+# goes on from where this machine has none, or an older copy, which the
+# signer refuses (`docs/platforms/macos/INDEX-KEYS.md`, the day the Mac is
+# lost).
+#
+# **What is taken is what the head served says, and nothing else.** The log's
+# records are read at the head's size and held to its root; they name every
+# package, every version with its sum and every withdrawal; each version's
+# listing is held to its sum and each file to its line. So one file, the
+# head, vouches for all the rest, and the head is held to the release's keys
+# by the client that reads the folder last (`trial_read.hero`).
+#
+# **After an upload that never ended the folder is whole all the same**:
+#
+# - stopped before the head was put, it is the index before: what that run
+#   had put past it is left where it is. Published again from the same
+#   sources, a version gives the same records in the same places, so the
+#   next upload finds its files there, byte for byte, and goes on;
+# - stopped after it, it is the index after: the head's log says what each
+#   `versions` and `_withdrawn` holds, so they are written from it, whether
+#   the host was given them or not, and the next upload puts those it lacks.
+#
+# A tile of an older size of the log is not taken: nothing here needs it, and
+# it stays on the host for a client that kept the head of that size.
+#
+# **A folder is whole or not there**: everything is written into
+# `<index>.part`, which takes the folder's name last.
+
+use <package_index>/builds
+use <package_index>/compilers
+use <package_index>/listing
+use <package_index>/packages
+use <package_index>/served
+use <package_index>/withdrawals
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+use <signer>/owed
+use <signer>/records
+use <signer>/tiles
+use <signer>/tree
+
+use heads
+use host
+use lanes
+use objects
+
+# The index the host `h` serves written into the folder `index`; its head.
+#
+# - `h`: the host.
+# - `index`: the folder, which must not be there.
+#
+# Fails `usage` where the folder or its `.part` is there, `invalid` where the
+# host serves no index, `differs` where what it serves is not what its head
+# says, and as a request or writing fails.
+function downloaded(h: host.Host, index: str) -> heads.Head?
+    part = free(index)?
+    key = owed.LOG + "/" + tiles.CHECKPOINT
+    checkpoint = there_of(h, key: key)?
+    head = heads.read(checkpoint, where: f"the host's {key}")?
+    entries = entries_at(h, size: head.size)?
+    leaves: [[u8]] @= []
+    read: [records.Entry] @= []
+
+    for e in entries
+        leaves @ leaves.push(tree.leaf_hash(e))
+        read @ read.push(records.read(e)?)
+
+    heads.covers(head, leaves: leaves, where: f"the host's {key}")?
+    logged = owed.logged(read)?
+
+    for f in tiles.served_files(entries, size: entries.len())
+        written(part: part, key: owed.LOG + "/" + f.path, data: f.data)?
+
+    for at in range(from: 0, to: entries.len())
+        pointer = tiles.pointer_of(entries[at], at: at)
+        written(part: part, key: owed.LOG + "/" + pointer.path, data: pointer.data)?
+
+    jobs: [lanes.Job] @= []
+
+    for version in logged.order
+        listings(h, part: part, version: version, sum: logged.sums[version]?, jobs: @jobs)?
+
+    _ = lanes.in_lanes(h, jobs: jobs, body: get_lane)?
+
+    for name in keys(logged.names)
+        named(h, part: part, name: name, logged: logged)?
+
+    # Last, so a `.part` with a head in it lacks nothing.
+    written(part: part, key: key, data: checkpoint)?
+    fs.rename(from: part, to: index)?
+    return ok(head)
+
+# The folder an index is written into before it takes the name `index`.
+#
+# - `index`: the folder asked for.
+#
+# Fails `usage` where either is there already.
+function free(index: str) -> str?
+    part = index + ".part"
+
+    for there in [index, part]
+        if fs.exists(there)?
+            return fail(
+                code: "usage",
+                msg: f"{there} is there already, and an index is taken into a folder of its own: move it away first"
+            )
+
+    return ok(part)
+
+# The bytes the host holds under `key`.
+#
+# - `h`: the host.
+# - `key`: the key.
+#
+# Fails `invalid` where it holds none, and as the request fails.
+function there_of(h: host.Host, key: str) -> [u8]?
+    match host.asked(h, key: key)?
+        .there t => return ok(t.held.data)
+        .absent => return fail(
+            code: "invalid",
+            msg: f"the host holds no {key}, so it serves no whole index to take: a first upload that never ended is begun again from the tree"
+        )
+
+# The log's first `size` records, as its entry bundles of that size hold
+# them.
+#
+# - `h`: the host.
+# - `size`: the head's size.
+#
+# Fails `invalid` as `there_of` and `tiles.entries_of` fail.
+function entries_at(h: host.Host, size: i64) -> [[u8]]?
+    out: [[u8]] @= []
+
+    while out.len() < size
+        left = size - out.len()
+
+        width = if left < tiles.WIDTH
+            left
+        else
+            tiles.WIDTH
+        key = owed.LOG + "/" + tiles.tile_path(level: -1, n: out.len() / tiles.WIDTH, width: width)
+
+        for e in tiles.entries_of(there_of(h, key: key)?, width: width)?
+            out @ out.push(e)
+
+    return ok(out)
+
+# The listing of `version` and the records beside it written, and a job for
+# each of its files.
+#
+# - `h`: the host.
+# - `part`: the folder being written.
+# - `version`: the version, `<name> <version>`, as the log's reading spells it.
+# - `sum`: its sum, the log's.
+# - `jobs`: the files to take, added to.
+#
+# Fails `differs` where the listing does not give the sum or a line of it is
+# none of a listing's, and as `there_of` and writing fail.
+function listings(h: host.Host, part: str, version: str, sum: str, @jobs: [lanes.Job]) -> ()?
+    root = strings.replace_all(s: version, old: " ", new: "/")
+    data = there_of(h, key: root + "/list")?
+    text = bytes.to_text(data)?
+
+    if listing.sum_of(text) != sum
+        return fail(
+            code: "differs",
+            msg: f"the host's {root}/list does not give the sum its log publishes {version} with"
+        )
+    written(part: part, key: root + "/list", data: data)?
+
+    for beside in [compilers.RECORD, builds.RECORD]
+        match host.asked(h, key: root + "/" + beside)?
+            .there t => written(part: part, key: root + "/" + beside, data: t.held.data)?
+            .absent  => _ = 0
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        one = line_read(line: line, where: f"the host's {root}/list")?
+        key = f"{root}/{packages.FILES}/{one.name}"
+        jobs @ jobs.push(
+            lanes.Job(
+                object: objects.Object(
+                    key: key,
+                    path: part + "/" + key,
+                    part: version,
+                    stage: .files,
+                    kind: .fixed,
+                    source: .listed(line: one)
+                ),
+                need: .none,
+                unread: false
+            )
+        )
+
+    return ok()
+
+# One line of a listing read back.
+#
+# - `line`: the line, its end left out.
+# - `where`: the listing, which a refusal names.
+#
+# Fails `differs` where `listing.listed_of` would not write it so, or it names
+# a file a client refuses, one above the package's folder among them.
+function line_read(line: str, where: str) -> listing.Line?
+    if line.len() > listing.NAME_AT
+        one = listing.Line(
+            name: line.slice(from: listing.NAME_AT, to: line.len()),
+            sha384: line.slice(from: 0, to: 96),
+            sha3_384: line.slice(from: 97, to: 193)
+        )
+
+        if listing.listed_of([one]).text == line + "\n" && listing.name_said(one.name) == ""
+            return ok(one)
+    return fail(code: "differs", msg: f"{where} holds a line that is none of a listing's: `{line}`")
+
+# The `versions` of `name` and its `_withdrawn`, written as the log says.
+#
+# - `h`: the host.
+# - `part`: the folder being written.
+# - `name`: the package.
+# - `logged`: what the log records.
+#
+# Fails `differs` where the host lists a version the log does not hold, or
+# with another sum, and as the request and writing fail.
+function named(h: host.Host, part: str, name: str, logged: owed.Logged) -> ()?
+    lines: [served.Line] @= []
+    gone: [str] @= []
+
+    for version in logged.order
+        words = strings.split(s: version, sep: " ")
+
+        if words[0] == name
+            lines @ lines.push(served.Line(version: words[1], sum: logged.sums[version]?))
+
+    for version in logged.withdrawn
+        words = strings.split(s: version, sep: " ")
+
+        if words[0] == name
+            gone @ gone.push(words[1])
+
+    match host.asked(h, key: name + "/versions")?
+        .absent => _ = 0
+        .there t =>
+            for one in served.lines_read(text: bytes.to_text(t.held.data)?, where: f"the host's {name}/versions")?
+                if logged.sums[name + " " + one.version].default("") != one.sum
+                    return fail(
+                        code: "differs",
+                        msg: f"the host lists {name} {one.version}, and the log its head is signed over does not hold it with that sum"
+                    )
+
+    if lines.len() > 0
+        written(part: part, key: name + "/versions", data: bytes.from_text(served.lines_text(lines)))?
+
+    if gone.len() > 0
+        written(part: part, key: name + "/" + withdrawals.RECORD, data: bytes.from_text(withdrawals.lines_text(gone)))?
+    return ok()
+
+# Writes `data` as the file `key` names below `part`, its folders made.
+#
+# - `part`: the folder being written.
+# - `key`: the file's key.
+# - `data`: its bytes.
+function written(part: str, key: str, data: [u8]) -> ()?
+    at = part + "/" + key
+    fs.make_dir_all(at.slice(from: 0, to: strings.index_of_last(s: at, substr: "/")?))?
+    return fs.write_bytes(at, data: data)
+
+# Takes each file of `s`, holding it to its line.
+#
+# - `s`: the lane's share.
+function get_lane(s: lanes.Share) -> lanes.End
+    done: [lanes.Judged] @= []
+
+    for job in s.jobs
+        if lanes.stopped(s)
+            return lanes.End(done: [], code: lanes.STOPPED, msg: "")
+
+        match get_one(s.h, o: job.object)
+            .ok _  => done @ done.push(lanes.Judged(need: .none, lines: []))
+            .err e => return lanes.ended(s, code: e.code, msg: e.msg)
+
+    return lanes.End(done: done, code: "", msg: "")
+
+# One file taken.
+#
+# - `h`: the host.
+# - `o`: the object, its source its listing's line.
+#
+# Fails `differs` where the host's bytes are not its line's.
+function get_one(h: host.Host, o: objects.Object) -> ()?
+    data = there_of(h, key: o.key)?
+
+    match o.source
+        .kept _ => return fail(code: "invalid", msg: f"{o.key} has no line of a listing")
+        .listed l =>
+            if !listing.holds(data, one: l.line)
+                return fail(
+                    code: "differs",
+                    msg: f"the host's {o.key} does not hold the bytes its line of {o.part}'s listing names"
+                )
+
+    fs.make_dir_all(o.path.slice(from: 0, to: strings.index_of_last(s: o.path, substr: "/")?))?
+    return fs.write_bytes(o.path, data: data)
+
+## Tests
+
+test "the uploader, line_read: a listing's line read back whole, and one of another shape or naming a file above the package refused"
+    text = listing.listed_of([listing.line_of(name: "a b/c.hero", data: [1, 2])]).text
+    line = text.slice(from: 0, to: text.len() - 1)
+    assert line_read(line: line, where: "w").must() == listing.line_of(name: "a b/c.hero", data: [1, 2])
+    assert listing.listed_of([line_read(line: line, where: "w").must()]).text == text
+    digests = line.slice(from: 0, to: listing.NAME_AT)
+
+    for bad in ["", "x", digests, digests + "../up", digests + "/etc/hosts", digests + ".git/config", " " + line, line.slice(from: 1, to: line.len())]
+        assert line_read(line: bad, where: "w").is_err()

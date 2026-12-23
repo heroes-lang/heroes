@@ -224,7 +224,7 @@ function command(_: i64) -> i64
         .add_cmd     => hero_exit(code: cli_table.exit_code(add.run(inv, release: VERSION)))
         .fetch_cmd   => hero_exit(code: cli_table.exit_code(fetch_all.run(inv)))
         .new_cmd     => hero_exit(code: cli_table.exit_code(stub.run(inv)))
-        .doc_cmd     => hero_exit(code: cli_table.exit_code(doc.run_operand(inv, library: library_source.text())))
+        .doc_cmd     => hero_exit(code: cli_table.exit_code(doc.run_operand(inv, release: VERSION)))
         # The seven that read a program fall through to the walk
         # below. The arm is a no-op MUTATION and not a print: a
         # `print("")` here put a blank line above every diagnostic and
@@ -250,7 +250,7 @@ function command(_: i64) -> i64
     if read.is_err()
         io.eprint(text: "error: " + message_of_source(read))
         exit(code: 2)
-    s: source.Source = read.must()
+    s = source.read_by(read.must(), release: VERSION)
     unverified.say(s, inv)
     verdict: cli_table.Exit @= .ok_exit
 

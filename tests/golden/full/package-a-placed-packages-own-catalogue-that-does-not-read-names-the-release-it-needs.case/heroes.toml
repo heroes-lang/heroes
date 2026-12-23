@@ -1,0 +1,5 @@
+# `json` from the index, its tree placed under `heroes.packages/` and held to
+# its sum. The index is not here: `check` opens no network.
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-2caf60dfaba9602b00d55c7ecff2f650bfd50c9d26d987e8e8983a3ce1db50c0c0f3a0398cc396aed19ff2af8a197401 sha3-384-94fe6f56601f9ae68ab34b9143567286b569a02ea594bb09a5fe73f64169df0e8bf50b734a815949242fd8ba209a5e65"

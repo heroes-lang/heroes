@@ -1,0 +1,7 @@
+# Feature 3225, 2026-12-22: the record beside the tree holds a byte that is
+# not text. It decides no more than the note's words: the refusal stands as it
+# is, and the note names the file and the way on.
+use <json>/parse
+
+function main()
+    print(parse.word())

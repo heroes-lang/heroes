@@ -1,0 +1,6 @@
+error[type_mismatch]: expected `str`, found `i64`
+  at tests/golden/full/package-a-refusal-in-a-placed-tree-names-its-own-version-where-another-stands-beside.case/heroes.packages/json@1.4.2-e7f2c8333997e14f/parse.hero:4:12
+    |
+  4 |     return 1  #~ type_mismatch
+    |            ^
+  note: this is heroes {\version}, and `json` 1.4.2 needs heroes 999.0.0, the oldest release its index's record says checks it (that record says nothing of heroes {\version}): compile with heroes 999.0.0, the tag `v999.0.0`, or `heroes add json -C tests/golden/full/package-a-refusal-in-a-placed-tree-names-its-own-version-where-another-stands-beside.case` asks for the newest version the index says heroes {\version} checks

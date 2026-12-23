@@ -14,6 +14,7 @@
 
 use cli/clang_died
 use cli/environment
+use cli/link_start
 use cli/os_reason
 use cli/process
 use cli/publish
@@ -250,7 +251,8 @@ function linked_and_ran(dir: str, source: str) -> str?
 
     if write_file(path: unit, text: source).is_err()
         return fail(code: "none", msg: "cannot write " + unit + os_reason.because())
-    built = process.run(program: "clang", words: ["clang", unit, "-o", binary], out: process.discard(), err: said)
+    link = link_start.linked(["clang", unit, "-o", binary], msvc: process.exe_suffix() == ".exe", build: dir, err: said)?
+    built = link.ran
 
     if !built.started
         refused = refused_start(program: "clang", ran: built)
@@ -260,7 +262,7 @@ function linked_and_ran(dir: str, source: str) -> str?
         return fail(code: "none", msg: "clang is not on this machine, so nothing was linked")
 
     if built.code != 0
-        return fail(code: "none", msg: "clang could not link a C program: " + first_said(path: said, code: built.code))
+        return fail(code: "none", msg: "clang could not link a C program: " + first_said(link.said, code: built.code))
     ran = process.run(program: binary, words: [binary], out: said, err: process.discard())
     answered = reading.text_of(said)
 
@@ -272,12 +274,8 @@ function linked_and_ran(dir: str, source: str) -> str?
 # `read_back.words` reads, so a linker's words in its own code page are quoted with
 # each byte that is not UTF-8 written by its value, never dropped (defect 337),
 # and a line clang on Windows ends `\r\n` carries no `\r` inside the quotes.
-function first_said(path: str, code: i64) -> str
-    said = read_back.words(path)
-
-    if said.is_err()
-        return "it exited " + code.to_str() + " and wrote nothing that could be read back"
-    line = first_line(said.must())
+function first_said(said: str, code: i64) -> str
+    line = first_line(said)
 
     if line.len() == 0
         return "it exited " + code.to_str() + " and said nothing"

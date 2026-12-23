@@ -1,0 +1,7 @@
+# Feature 3225, 2026-12-22: two versions of `json` stand placed, each with its
+# record, 1.4.2 needing heroes 999.0.0 and 1.4.1 heroes 888.0.0. The catalogue
+# names 1.4.2, whose file is refused, so its record is the one read.
+use <json>/parse
+
+function main()
+    print(parse.word())

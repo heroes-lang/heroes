@@ -1,0 +1,331 @@
+# Which releases of the compiler a placed package needs, told where this one
+# refuses a file of it (feature 3225; panel 270's R5; design.md §4.17). A
+# package written for a later `heroes` holds forms an earlier one does not
+# read, and the refusal then names a line the reader cannot edit, the tree
+# being held to its `sum`, and a form that is no mistake. So each refusal in
+# a placed tree carries one note more: the release that is running, the one
+# the package needs, and the way on.
+#
+# **What it says is what the index's record says**, placed beside the tree by
+# `heroes add` and `heroes fetch` (`module/compilers_beside.hero`): releases
+# asked, each with its verdict. Nothing is inferred from it: a release after
+# the oldest that checks the version may refuse it, so no note says *or
+# later*; and where the record is not there, or is not as it was placed, the
+# note says so and names what places it. A package from git has no such
+# record, and a `path` entry is the author's own folder, never placed and
+# never noted.
+#
+# **Asked on the error path alone**: a build that refuses nothing calls
+# nothing here, so it opens no record (`.claude/rules/cli-surface.md` § Four
+# input classes), and no network is opened here at all. The catalogue is read
+# again, as `module/package_told.hero` reads it, to name the entry a tree is
+# placed for, once a tree.
+#
+# The tree is found in the refused file's own path, `heroes.packages/<key>/`,
+# so a file of a package checked by its path is noted as one reached through
+# a `use` is. Such a file's tree was held to its `sum` by nobody, so it is
+# here: the note is of the package the record names, never of an edited copy.
+
+use cli/given_path
+use cli/process
+use cli/strings
+use diag
+use fetch/verdicts
+use fetch/versions as version_order
+use module/catalogue
+use module/compilers_beside
+use module/fingerprint
+use module/placed
+use module/program_verbs
+use module/reached
+use placed_use
+use source
+
+# `said` with a note on each refusal that stands in a placed package's file,
+# or that a placed package's own catalogue is the cause of. Unchanged where
+# the running release is not known (`reached.Reached.release`, "").
+function noted(said: [diag.Diagnostic], s: source.Source) -> [diag.Diagnostic]
+    release = s.reached.release
+
+    if version_order.numbers(release).is_err()
+        return said
+    notes: {str: str} @= {}
+    out: [diag.Diagnostic] @= []
+
+    for d in said
+        one: diag.Diagnostic @= d
+        place = place_of(d, s)
+
+        if notes[place].is_err()
+            notes[place] @ note_at(s, place: place, release: release)
+        note = notes[place].default("")
+
+        if note.len() > 0
+            one.notes @ one.notes.push(note)
+        out @ out.push(one)
+
+    return out
+
+# The folder `d` is about, ended by its `/`: its file's, or the package's whose
+# own catalogue does not read; "" for the one the command runs in.
+function place_of(d: diag.Diagnostic, s: source.Source) -> str
+    if d.code == "package_unread"
+        for p in s.reached.packages
+            if strings.starts_with(text: p.problem, prefix: reached.OWN_UNREAD) && strings.ends_with(text: d.message, suffix: p.problem)
+                return p.root
+
+    name = source.file_at(s, d.span.start).name
+    return name.slice(from: 0, to: name.len() - given_path.last_part(name).len())
+
+# The note for a file in the folder `place`, "" where it stands in no placed
+# package's tree. **The outermost tree a catalogue places is the package's**: a
+# folder `heroes.packages/` inside a tree was published with it, so a file
+# there is a file of the package whose tree it is, and no verb writes there.
+function note_at(s: source.Source, place: str, release: str) -> str
+    for tree in trees_in(place)
+        match note_of(s, tree: tree, release: release)
+            .ok note => return note
+            .err _   => _ = 0
+
+    return ""
+
+# Each `heroes.packages/<key>` the folders of `path` stand in, the outermost
+# first and with no `/` after it. A `\` parts a path on Windows alone
+# (`cli/placed_files.hero`).
+function trees_in(path: str) -> [str]
+    windows = process.exe_suffix() == ".exe"
+    from: i64 @= 0
+    under: bool @= false
+    out: [str] @= []
+
+    for at in range(from: 0, to: path.len())
+        if path[at] == '/' || windows && path[at] == '\\'
+            part = path.slice(from: from, to: at)
+
+            if under && part.len() > 0
+                out @ out.push(path.slice(from: 0, to: at))
+            under @ part == placed_use.FOLDER
+            from @ at + 1
+
+    return out
+
+# The note for the tree at `tree`: "" where it is not its entry's, edited
+# since, and a failure where no entry of the catalogue beside its
+# `heroes.packages` is placed there.
+function note_of(s: source.Source, tree: str, release: str) -> str?
+    key = given_path.last_part(tree)
+    program = tree.slice(from: 0, to: tree.len() - key.len() - 1 - placed_use.FOLDER.len())
+    c = catalogue.read(opened: program, named: program)
+
+    if c.problem.len() == 0
+        for e in c.entries
+            if e.path.len() == 0 && placed.key(e, index: c.index) == key
+                if !held(s, tree: tree) && fingerprint.of(tree).default("") != e.sum
+                    return ok("")
+                return ok(
+                    words(
+                        e,
+                        beside: compilers_beside.read(tree),
+                        at: compilers_beside.path_of(tree),
+                        release: release,
+                        program: program
+                    )
+                )
+
+    return fail(code: "none", msg: "no entry is placed at `" + tree + "`")
+
+# Whether discovery read the package at `tree`, which it reads only where the
+# tree sums to its entry's `sum` (`module/packages.hero`).
+function held(s: source.Source, tree: str) -> bool
+    for p in s.reached.packages
+        if p.root == tree + "/"
+            return true
+
+    return false
+
+# The note's words for the entry `e`.
+#
+# - `beside`: the record that stands beside its tree, and `at` its path.
+# - `release`: the release that is running.
+# - `program`: the program's folder, "" or ending with `/`.
+function words(e: catalogue.Entry, beside: compilers_beside.Beside, at: str, release: str, program: str) -> str
+    head = "this is heroes " + release + ", and "
+    fetch = program_verbs.fetch(folder: program)
+
+    if e.git.len() > 0
+        return head + "`" + e.name + "` " + e.tag + " is from git, which keeps no record of the releases that check it: its author says which one it needs, and " + program_verbs.add_git(git: e.git, tag: "", name: e.name, folder: program) + " places another tag"
+    called = called_as(e)
+    asks = asked_by(e, release: release, program: program)
+
+    match beside
+        .none => return head + "no record of the releases that check " + called + " stands beside its tree, so the one it needs is not known here: " + fetch + " places that record where the index keeps one, and " + asks
+        .changed => return head + "`" + at + "`, the record of the releases that check " + called + ", is not as it was placed, so it is not read and the one it needs is not known here: remove it, and " + fetch + " places it again"
+        .held h => return head + needed(h.lines, called: called, release: release, asks: asks, again: fetch + " asks the index for the record again, and ")
+
+# What `asked_by` ends with where `heroes add` itself is refused: `add <name>`
+# has then just asked for that version, and took this one where there is none.
+constant OF_ONE: str
+    ", where it says so of one"
+
+# The words where `heroes add` refuses the entry `e` for a catalogue of its
+# own that does not read, "" for a `path` entry and where `release` is not
+# known: `words`, but that `add` has just asked the index for the record of the
+# tree at `tree`, and takes both back, so neither is told of the disk.
+function of_add(e: catalogue.Entry, tree: str, release: str, program: str) -> str
+    if version_order.numbers(release).is_err() || e.path.len() > 0
+        return ""
+    beside = compilers_beside.read(tree)
+
+    if e.git.len() == 0
+        head = "this is heroes " + release + ", and "
+
+        match beside
+            .none => return head + "no record of the releases that check " + called_as(e) + " was read from its index, so the one it needs is not known here"
+            .held h => return head + needed(h.lines, called: called_as(e), release: release, asks: asked_by(e, release: release, program: program) + OF_ONE, again: "")
+            .changed => _ = 0
+
+    return words(
+        e,
+        beside: beside,
+        at: compilers_beside.path_of(tree),
+        release: release,
+        program: program
+    )
+
+function called_as(e: catalogue.Entry) -> str
+    return "`" + e.name + "` " + e.version
+
+# The command that asks for another version of `e`, and what it does.
+function asked_by(e: catalogue.Entry, release: str, program: str) -> str
+    return program_verbs.add([e.name], folder: program) + " asks for the newest version the index says heroes " + release + " checks"
+
+# What a record says the version `called` needs.
+#
+# - `lines`: the record's.
+# - `asks`: the command that asks for another version, and what it does.
+# - `again`: the command that asks for the record again, "" where none does.
+function needed(lines: [verdicts.Verdict], called: str, release: str, asks: str, again: str) -> str
+    on = verdicts.said_of(lines, release: release)
+    before = verdicts.last_before(lines, release: release)
+    after = verdicts.first_after(lines, release: release)
+    silent: str @= ""
+
+    if on == .checks
+        return "the index's record says heroes " + release + " checks " + called + ": a compiler built after that release was tagged prints the same number and may refuse what it checks, and the record says nothing of this machine's headers and libraries"
+
+    if on == .nothing
+        silent @ " (that record says nothing of heroes " + release + ")"
+
+    if before.len() == 0 && after.len() == 0
+        return "the index's record names no release that checks " + called + silent + ": " + again + asks
+
+    if before.len() == 0
+        return called + " needs heroes " + after + ", the oldest release its index's record says checks it" + silent + ": compile with heroes " + after + ", the tag `v" + after + "`, or " + asks
+
+    if after.len() == 0
+        return called + " needs heroes " + before + ", the newest release its index's record says checks it" + silent + ": compile with heroes " + before + ", the tag `v" + before + "`, or " + asks
+    return called + " needs heroes " + before + " or heroes " + after + ", the nearest releases its index's record says check it" + silent + ": compile with either, the tag `v" + before + "` or `v" + after + "`, or " + asks
+
+## Tests
+
+# The words for `json` 1.4.2 in the program at `program`, its record the lines
+# `served`, and `running` the release.
+function of_record(served: str, running: str, program: str) -> str
+    lines = verdicts.read(text: served, what: "the record").must()
+    return words(
+        indexed(),
+        beside: .held(lines: lines),
+        at: "",
+        release: running,
+        program: program
+    )
+
+function indexed() -> catalogue.Entry
+    return catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "")
+
+test "the note names the release that is running and the one the package needs, as the record's lines say it (feature 3225)"
+    head = "this is heroes 0.7.0, and "
+    asks = "`heroes add json` asks for the newest version the index says heroes 0.7.0 checks"
+    assert of_record(served: "0.7.0 refuses\n0.8.0 checks\n0.9.0 checks\n", running: "0.7.0", program: "") == head + "`json` 1.4.2 needs heroes 0.8.0, the oldest release its index's record says checks it: compile with heroes 0.8.0, the tag `v0.8.0`, or " + asks
+    assert of_record(served: "0.8.0 checks\n", running: "0.7.0", program: "") == head + "`json` 1.4.2 needs heroes 0.8.0, the oldest release its index's record says checks it (that record says nothing of heroes 0.7.0): compile with heroes 0.8.0, the tag `v0.8.0`, or " + asks
+    assert of_record(served: "0.5.0 checks\n0.6.0 checks\n0.7.0 refuses\n", running: "0.7.0", program: "") == head + "`json` 1.4.2 needs heroes 0.6.0, the newest release its index's record says checks it: compile with heroes 0.6.0, the tag `v0.6.0`, or " + asks
+    assert of_record(served: "0.6.0 checks\n0.7.0 refuses\n0.8.0 checks\n", running: "0.7.0", program: "") == head + "`json` 1.4.2 needs heroes 0.6.0 or heroes 0.8.0, the nearest releases its index's record says check it: compile with either, the tag `v0.6.0` or `v0.8.0`, or " + asks
+    assert of_record(served: "0.7.0 checks\n0.8.0 refuses\n", running: "0.7.0", program: "") == head + "the index's record says heroes 0.7.0 checks `json` 1.4.2: a compiler built after that release was tagged prints the same number and may refuse what it checks, and the record says nothing of this machine's headers and libraries"
+
+    # No release checks it: refused by each asked, or none asked.
+    assert of_record(served: "0.7.0 refuses\n", running: "0.7.0", program: "") == head + "the index's record names no release that checks `json` 1.4.2: `heroes fetch` asks the index for the record again, and " + asks
+    assert of_record(served: "", running: "0.7.0", program: "app/") == head + "the index's record names no release that checks `json` 1.4.2 (that record says nothing of heroes 0.7.0): `heroes fetch -C app` asks the index for the record again, and `heroes add json -C app` asks for the newest version the index says heroes 0.7.0 checks"
+
+test "where no record can be read the note says so and names what places it, and a package from git keeps none"
+    at = "app/heroes.packages/json@1.4.2-0123456789abcdef.compilers"
+    absent = words(indexed(), beside: .none, at: at, release: "0.7.0", program: "app/")
+    assert absent == "this is heroes 0.7.0, and no record of the releases that check `json` 1.4.2 stands beside its tree, so the one it needs is not known here: `heroes fetch -C app` places that record where the index keeps one, and `heroes add json -C app` asks for the newest version the index says heroes 0.7.0 checks"
+    changed = words(indexed(), beside: .changed, at: at, release: "0.7.0", program: "app/")
+    assert changed == "this is heroes 0.7.0, and `" + at + "`, the record of the releases that check `json` 1.4.2, is not as it was placed, so it is not read and the one it needs is not known here: remove it, and `heroes fetch -C app` places it again"
+    from_git = catalogue.Entry(
+        name: "json",
+        version: "",
+        git: "https://h/a/json",
+        tag: "v1.4.2",
+        commit: "",
+        path: "",
+        sum: ""
+    )
+    assert words(from_git, beside: .none, at: at, release: "0.7.0", program: "") == "this is heroes 0.7.0, and `json` v1.4.2 is from git, which keeps no record of the releases that check it: its author says which one it needs, and `heroes add https://h/a/json --tag <the one meant>` places another tag"
+
+test "the placed trees a file stands in, the outermost first, and a name that only holds the word is none"
+    assert trees_in("app/heroes.packages/json@1.0.0-k/sub/parse.hero") == ["app/heroes.packages/json@1.0.0-k"]
+    assert trees_in("heroes.packages/json@1.0.0-k/parse.hero") == ["heroes.packages/json@1.0.0-k"]
+    assert trees_in("heroes.packages/a/heroes.packages/b/c.hero") == ["heroes.packages/a", "heroes.packages/a/heroes.packages/b"]
+    assert trees_in("heroes.packages/parse.hero").len() == 0 && trees_in("my.heroes.packages/json/parse.hero").len() == 0
+    assert trees_in("../local/parse.hero").len() == 0 && trees_in("").len() == 0
+
+test "a file under a `heroes.packages/` a package was published with is told as that package's, and no command names a folder in a tree (feature 3225)"
+    home = "build/selftest-module-release-nested/"
+    _ = process.remove_tree(home).is_err()
+    built = home + "built/"
+    text = "function word() -> str\n    return 1\n"
+    process.mkdir_all(built + "heroes.packages/inner@1.0.0-k").must()
+    write_file(path: built + "heroes.packages/inner@1.0.0-k/word.hero", text: text).must()
+    sum = fingerprint.of(home + "built").must()
+    e = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    app = home + "app/"
+    process.mkdir_all(app + "heroes.packages").must()
+    write_file(
+        path: app + "heroes.toml",
+        text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"" + sum + "\"\n"
+    ).must()
+    tree = app + "heroes.packages/" + placed.key(e, index: "")
+    process.rename_over(from: home + "built", to: tree).must()
+    s = source.new_source(name: "main.hero", text: "")
+    inner = tree + "/heroes.packages/inner@1.0.0-k/"
+    outer = note_at(s, place: tree + "/", release: "0.7.0")
+    assert outer == "this is heroes 0.7.0, and no record of the releases that check `json` 1.4.2 stands beside its tree, so the one it needs is not known here: `heroes fetch -C build/selftest-module-release-nested/app` places that record where the index keeps one, and `heroes add json -C build/selftest-module-release-nested/app` asks for the newest version the index says heroes 0.7.0 checks"
+    assert note_at(s, place: inner, release: "0.7.0") == outer
+
+    # Edited since it was placed, it is no longer what its record is of.
+    write_file(path: inner + "word.hero", text: text + "# mine\n").must()
+    assert note_at(s, place: inner, release: "0.7.0") == ""
+    assert !process.remove_tree(home).is_err()
+
+test "`heroes add` says what the record it just asked for says, and tells nothing of a tree it takes back"
+    home = "build/selftest-module-release-told/"
+    _ = process.remove_tree(home).is_err()
+    process.mkdir_all(home).must()
+    key = "json@1.4.2-0123456789abcdef"
+    tree = home + key
+    assert of_add(indexed(), tree: tree, release: "0.7.0", program: "") == "this is heroes 0.7.0, and no record of the releases that check `json` 1.4.2 was read from its index, so the one it needs is not known here"
+    write_file(
+        path: compilers_beside.path_of(tree),
+        text: compilers_beside.text_of(served: "0.8.0 checks\n", key: key)
+    ).must()
+    assert of_add(indexed(), tree: tree, release: "0.7.0", program: "") == "this is heroes 0.7.0, and `json` 1.4.2 needs heroes 0.8.0, the oldest release its index's record says checks it (that record says nothing of heroes 0.7.0): compile with heroes 0.8.0, the tag `v0.8.0`, or `heroes add json` asks for the newest version the index says heroes 0.7.0 checks" + OF_ONE
+    write_file(
+        path: compilers_beside.path_of(tree),
+        text: compilers_beside.text_of(served: "0.7.0 refuses\n", key: key)
+    ).must()
+    assert of_add(indexed(), tree: tree, release: "0.7.0", program: "") == "this is heroes 0.7.0, and the index's record names no release that checks `json` 1.4.2: `heroes add json` asks for the newest version the index says heroes 0.7.0 checks" + OF_ONE
+    beside_it = catalogue.Entry(name: "json", version: "", git: "", tag: "", commit: "", path: "../json", sum: "")
+    assert of_add(beside_it, tree: tree, release: "0.7.0", program: "") == ""
+    assert of_add(indexed(), tree: tree, release: "", program: "") == ""
+    assert !process.remove_tree(home).is_err()

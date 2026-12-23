@@ -1,0 +1,136 @@
+# The jobs of a run shared among threads (feature 3223): each request opens a
+# connection of its own, whose handshakes are most of its time, so a version
+# of thousands of small files is asked for, and put, several at once.
+#
+# **A stage is a barrier**: `in_lanes` answers once every thread has ended,
+# and `upload.hero` starts the next stage only from its answer, so requests
+# side by side never cross from one stage to the next. The first failure
+# closes the mailbox every lane looks at before each job, and the others stop
+# after the request they are in.
+
+use host
+use objects
+
+# What an object asks of this run.
+variant Need
+    # Nothing: the host serves it as it should.
+    none
+    # To be put, where the condition holds.
+    put
+        condition: host.Condition
+
+# One object and what it needs.
+record Job
+    # The object.
+    object: objects.Object
+    # What it needs.
+    need: Need
+    # Whether an earlier run may have put it and stopped before it was read
+    # back at the host's address.
+    unread: bool
+
+# What the host answered for one object.
+record Judged
+    # What the object needs.
+    need: Need
+    # The lines the host holds under it, where it only grows.
+    lines: [str]
+
+# One lane's share of a list of jobs.
+record Share
+    # The host.
+    h: host.Host
+    # The jobs, each lane's its own.
+    jobs: [Job]
+    # Closed by the first lane that fails, which stops the others.
+    stop: (mailbox bool)
+
+# What a lane ended with.
+record End
+    # What each of its jobs gave, in order.
+    done: [Judged]
+    # The code it failed with, "" where it did not.
+    code: str
+    # What it said.
+    msg: str
+
+# What `body` gives of each of `jobs`, shared among as many threads as the
+# host is spoken to by, in the jobs' order; every thread has ended when it
+# answers.
+#
+# - `h`: the host.
+# - `jobs`: the jobs.
+# - `body`: what one lane does with its share.
+#
+# Fails as the first lane to fail did, the others stopped after the request
+# they were in.
+function in_lanes(h: host.Host, jobs: [Job], body: (function(Share) -> End)) -> [Judged]?
+    count = if jobs.len() < h.lanes
+        jobs.len()
+    else
+        h.lanes
+    stop: (mailbox bool) = mailbox()
+    running: [(thread End)] @= []
+    code @= ""
+    msg @= ""
+
+    for lane in range(from: 0, to: count)
+        own: [Job] @= []
+        at @= lane
+
+        while at < jobs.len()
+            own @ own.push(jobs[at])
+            at @ at + count
+
+        match spawn(body, Share(h: h, jobs: own, stop: stop))
+            .ok t => running @ running.push(t)
+            .err e =>
+                stop.close()
+                code @ e.code
+                msg @ e.msg
+                break
+
+    ends: [End] @= []
+
+    for t in running
+        ends @ ends.push(t.wait())
+
+    for e in ends
+        if code == "" && e.code != "" && e.code != STOPPED
+            code @ e.code
+            msg @ e.msg
+
+    for e in ends
+        if code == "" && e.code == STOPPED
+            code @ STOPPED
+            msg @ "the run was stopped"
+
+    if code != ""
+        return fail(code: code, msg: msg)
+    out: [Judged] @= []
+
+    for at in range(from: 0, to: jobs.len())
+        out @ out.push(ends[at % count].done[at / count])
+
+    return ok(out)
+
+# The code of a lane that ended because another failed.
+constant STOPPED: str
+    "stopped"
+
+# Whether another lane failed.
+#
+# - `s`: this lane's share.
+function stopped(s: Share) -> bool
+    match s.stop.receive(within_ms: 0)
+        .ok _  => return true
+        .err e => return e.code != "timeout"
+
+# A lane's end at a failure, which stops the others.
+#
+# - `s`: this lane's share.
+# - `code`: the failure's code.
+# - `msg`: its message.
+function ended(s: Share, code: str, msg: str) -> End
+    s.stop.close()
+    return End(done: [], code: code, msg: msg)

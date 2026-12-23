@@ -1078,7 +1078,16 @@ headers asks alike, each such record laid out as its own module's unit lays it o
 writes the whole program as one `.c`, which is the seed's bootstrap, refused at
 exit 1 where that file cannot mean the program the units build: where it does
 not compile, or where a module's binding means something else in it, each asked
-of clang (defect 453, `cli/one_file.hero`). This paragraph said *`heroes test`
+of clang (defect 453, `cli/one_file.hero`).
+Where the program reaches the platform layer that file ends with one `#include
+"platform/<member>.c"` for each C member it reaches, in the order `runtime.c`
+names them, the same bytes on every platform, so `clang -I runtime <file>.c
+runtime/runtime.c` builds it with no flag and no other file named, the seed's
+own line (panel 270's condition 9; `cli/layer_carried.hero`). Two things the
+line does not hold: a member written in Swift, on macOS alone, whose object is
+named after it, which the file says and clang repeats there; and, for a MinGW
+target, the system's libraries by `-l`, which the line owes itself.
+This paragraph said *`heroes test`
 and `--emit-c` read the whole program as one `.c`* until the same day; it said
 *the whole program is still emitted as one `.c`* until 2026-10-10, stale since
 panel 093 made `build` per module, and it read "one file, one program, **no
@@ -3057,7 +3066,12 @@ only after its module's earlier one stands. A build whose units spell no other m
 asks clang nothing more, the compiler's own among them; such a build is not therefore one program with its
 one file, since an object of static storage a header defines is one object in each unit that reads it and one
 in the one file (panel 268, defect 3175: the sitting's programs print `0` from the units and `42` from the
-one file). Until this sitting two other modules'
+one file).
+A header of the program's own stands in that file before the platform layer's
+members, which a build compiles alone: where one changes a member, clang
+refusing it or reading a line of it otherwise, the file is not written,
+`ffi_one_file` on the group that names the header (`cli/layer_beside.hero`).
+Until this sitting two other modules'
 records read in one unit followed the order the modules were walked in: a correct program was
 refused with a false message whose fix led nowhere, four shapes built at exit 0 and printed a wrong
 value, and panel 238's walk by module name made each follow the names instead. **The specification

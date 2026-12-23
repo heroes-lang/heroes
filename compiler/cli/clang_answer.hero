@@ -1,0 +1,116 @@
+# The one answer a build asks clang for before it compiles anything, and what
+# is read from it: the compiler's part of every key, and the word that hands
+# every compile and link the build's macOS floor (panel 103; feature 1080;
+# defects 122, 2344, 3235 and 3383). Out of `cli/toolchain.hero` on 2026-12-22, when a
+# build learned to ask it again for a newer macOS (defect 3383): how clang is
+# asked, once, or once more for each macOS it is raised to, stands here, and
+# what a build is made of stands there.
+
+use cli/clang_floor
+use cli/digest
+use cli/doctor_asks
+use cli/environment
+use cli/flags
+use cli/floor_refused
+use cli/macos_floor
+use cli/strings
+
+# What clang answered: `said`, its words or why there are none; `key`, the
+# compiler's part of every key; and `floor_words`, the macOS floor's word for
+# every compile and link, or none (`cli/macos_floor.hero`).
+record Answer
+    said: str?
+    key: str
+    floor_words: [str]
+
+# clang's answer for a build over the runtime at `runtime`, its files written
+# under `build`: what `clang_floor.identity` says this machine's clang will
+# run for the unoptimised build's words, asked once a build for the reason
+# `runtime_key` is, and those words with it in the key.
+#
+# Asked with the unoptimised build's words, its `-g` among them, so the kind
+# `-g` means to this clang (`standalone` on this Mac, `constructor` on
+# Linux, `constructor` in CodeView on Windows, panel 197's critic) is in
+# the key as it was while the word was the list's; `toolchain.build_words`
+# names each level's word.
+#
+# **And on an Apple system under the stated macOS floor's word** where the
+# author names none (`macos_floor.STATED`, feature 1080), so the answer, the
+# key, the Swift members' target and the link are that macOS's; asked again
+# without it where clang then names no macOS, a clang told to compile for
+# another system, which that word says nothing of. Failing where the author
+# names a floor clang takes as no macOS (`cli/floor_refused.hero`, defect
+# 3390), its message what the build is told.
+function of_build(build: str, runtime: str) -> Answer?
+    stated = macos_floor.stated_words(apple: doctor_asks.apple_system())
+
+    if stated.len() > 0
+        asked = strings.with_all(list: asked_words(), more: stated)
+        answered = clang_floor.identity(build_dir: build, runtime: runtime, words: asked)
+
+        if macos_floor.floor(answered.default("")) != ""
+            return ok(Answer(said: answered, key: key_of(words: asked, said: answered), floor_words: stated))
+    words = asked_words()
+    said = clang_floor.identity(build_dir: build, runtime: runtime, words: words)
+    refused = floor_refused.told(said)
+
+    if refused != ""
+        return fail(code: "floor_refused", msg: refused)
+    return ok(
+        Answer(
+            said: said,
+            key: key_of(words: words, said: said),
+            floor_words: macos_floor.clang_words(said.default(""))
+        )
+    )
+
+# clang's answer for the same build made for macOS `version` (defect 3383),
+# asked anew with that floor's word, so what is read from it is that macOS's.
+# Failing where clang does not answer, or answers for another macOS.
+function of_floor(build: str, runtime: str, version: str) -> Answer?
+    floor = [macos_floor.word(version)]
+    words = strings.with_all(list: asked_words(), more: floor)
+    said = clang_floor.identity(build_dir: build, runtime: runtime, words: words)?
+    named = macos_floor.floor(said)
+
+    if named == "" || macos_floor.older(version: named, than: version)
+        return fail(
+            code: "failed",
+            msg: "asked to compile for macOS " + version + ", clang names `" + macos_floor.triple(said) + "`"
+        )
+    return ok(Answer(said: ok(said), key: key_of(words: words, said: ok(said)), floor_words: floor))
+
+function asked_words() -> [str]
+    return flags.level_words(level: "-O0", sanitize: false)
+
+# The compiler's part of every key: the words clang was asked under and its
+# answer.
+function key_of(words: [str], said: str?) -> str
+    return digest.digest(words.join(" ") + "|" + text_of(said))
+
+# What the key is given for clang's answer: the answer, or what was said instead, so a
+# clang that did not answer keys apart, its build saying why; and `CCC_OVERRIDE_OPTIONS`,
+# whose `s/-O2/...` the `-O0` answer never shows, left objects a clean build read (defect 2344).
+function text_of(said: str?) -> str
+    match said
+        .ok text => return "answered|" + text + environment.env_written(name: "CCC_OVERRIDE_OPTIONS")
+        .err e   => return "unanswered|" + e.msg + environment.env_written(name: "CCC_OVERRIDE_OPTIONS")
+
+## Tests
+
+# Where clang compiles for no macOS its answer names no floor, so a build is
+# never made again for one: the failure says what clang named. On a Mac the
+# answer, the key and the word are the newer macOS's, and asking for it again
+# gives the same key.
+test "a build asked again for a newer macOS is that one's in its answer, its key and its word (defect 3383)"
+    first = of_build(build: "build", runtime: "runtime").must()
+    again = of_floor(build: "build", runtime: "runtime", version: "40.1")
+
+    if macos_floor.floor(first.said.default("")) == ""
+        assert again.is_err()
+        return
+    newer = again.must()
+    assert macos_floor.shown(macos_floor.floor(newer.said.must())) == "40.1"
+    assert newer.floor_words.join(" ") == "-mmacosx-version-min=40.1"
+    assert newer.key != first.key
+    assert of_floor(build: "build", runtime: "runtime", version: "40.1").must().key == newer.key

@@ -52,6 +52,7 @@ use cli/files
 use cli/io
 use cli/os_reason
 use cli/process
+use cli/process_names
 use cli/shell_quote
 use cli/stands
 use cli/table as cli_table
@@ -181,7 +182,7 @@ function taken(folder: str, what: str) -> ()?
 # is left. A staged name that stands already, a run of this process number
 # killed before it ended, is refused and never removed: it is not this run's.
 function placed(made: Made) -> ()?
-    staged = made.within + ".heroes-new-" + process.pid().to_str() + "-" + process.serial().to_str()
+    staged = made.within + ".heroes-new-" + process_names.own_id() + "-" + process_names.serial().to_str()
 
     if files.entry(staged) != .absent
         return fail(

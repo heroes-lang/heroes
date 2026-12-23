@@ -1,0 +1,506 @@
+# Rule 11 of the runtime suite (`suite_runtime.hero`): the macOS a program is
+# built for, asked of the compiler under judgement on a Mac, and skipped by
+# name where clang compiles for no macOS.
+#
+# **The number a build states where the author names none** (feature 1080,
+# panel 270's R6; `macos_floor.STATED` in `compiler/cli/macos_floor.hero`).
+# It is one number, the newest macOS a member of the platform layer needs, and
+# it does not move with the machine: until 2026-12-22 the binary said the
+# older of this Mac's macOS and its SDK's, 27.2 here and another number on the
+# CI's. So a program built with the variable empty says that number, read from
+# the members' own lines (`swift_floor.hero`'s `declared`, held to `swiftc` by
+# rule 8, the members in C to 11.0 by rule 7), and nothing else: a member that
+# comes to need a newer macOS turns this red until the number moves with it,
+# and so does an object of the build compiled for another macOS, since the
+# link would be raised to it and say so (decision 3337). The author's
+# variable, older or newer, still decides, and a program reaching the members
+# in Swift builds at the number.
+#
+# **A program whose groups reach a name newer than that macOS** (defect
+# 3383, the author's answer of 2026-12-22;
+# `compiler/cli/newer_names.hero`). Until that defect clang's refusal of such
+# a name was told as the compiler's own failure, `internal error: compiling
+# the generated C failed` at exit 2, or as the author's in words false of a
+# newer macOS. Two answers, by whose the floor is. `MACOSX_DEPLOYMENT_TARGET`
+# at a macOS older than the name's: refused in words that name the name, the
+# macOS it is from and the value that builds it, no binary written. The
+# variable empty, which clang reads as unset: the program is built for the
+# newest macOS its names are from, saying so in one line, and says it again
+# from a warm cache.
+#
+# **The names are the check's own header's**, `availability(macos,
+# introduced=...)` as an SDK writes it, so the shapes are the same under every
+# SDK: a function, two of different macOS, a type, a constant, a name marked
+# `strict`, a call inside the header's own inline code, a name bound and never
+# called, and one beside another mistake, which is told first. The versions
+# are 15.0 and 15.4 against a floor of 14.0, and 40.0 and 40.1, newer than any
+# macOS there is, where the floor is the compiler's own. No program is run: a
+# binary for macOS 40 is judged by what the link wrote, read by `otool`; the
+# one program that is run is built for 15.0, older than any Mac's this check
+# meets.
+#
+# **A value of the variable that names no macOS** (defect 3390;
+# `compiler/cli/floor_refused.hero`). clang refuses one it cannot read,
+# writing `0` in its place, and takes 16.0 for 26.0, warning on each line; the
+# build said *internal error* for both. Each is refused at exit 2 in one line
+# that holds the value as given, by `build`, `run` and `test`, with no binary;
+# what clang takes, `14` and `14.0.0` among them, builds; and `check`, which
+# starts no clang, answers as it did. `heroes doctor` says the same line at its
+# macOS row, and its archiver's row is asked all the same.
+
+use report
+use shell
+use strings
+use swift_floor
+
+constant LABEL: str
+    "runtime/program-floor"
+
+# The header every shape binds from.
+constant HEADER: str
+    "#include <stdint.h>\n#define SINCE(v) __attribute__((availability(macos, introduced=v)))\nSINCE(15.0) static inline int64_t since150(void) { return 150; }\nSINCE(15.4) static inline int64_t since154(void) { return 154; }\n__attribute__((availability(macos, strict, introduced=15.4))) static inline int64_t strict154(void) { return 1540; }\nSINCE(40.0) static inline int64_t far400(void) { return 400; }\nSINCE(40.1) static inline int64_t far401(void) { return 401; }\nSINCE(15.0) typedef struct Newer { int64_t a; } Newer;\nSINCE(15.0) static inline int64_t newer_a(Newer n) { return n.a; }\nenum { OLD_K = 3, NEW_K SINCE(15.0) = 4 };\nstatic inline int64_t old(void) { return 1; }\nstatic inline int64_t wide(int32_t n) { return n; }\n"
+
+# A header whose own inline code calls the newer name.
+constant INSIDE: str
+    "#include \"names.h\"\nstatic inline int64_t inside(void) { return since150(); }\n"
+
+constant VARIABLE: str
+    "MACOSX_DEPLOYMENT_TARGET"
+
+# The floor the refused shapes are built for.
+constant FLOOR: str
+    "14.0"
+
+# One shape: its name, the header its group names, its group's bindings and
+# its `main`'s lines; the names an answer to it holds, and the macOS it names.
+record Shape
+    name: str
+    header: str
+    group: str
+    body: str
+    names: [str]
+    version: str
+
+# Every shape the author's older floor refuses.
+function refused_shapes() -> [Shape]
+    return [
+        Shape(
+            name: "function",
+            header: "names.h",
+            group: "    function since150() -> i64\n",
+            body: "    print(since150())\n",
+            names: ["`since150`"],
+            version: "15.0"
+        )
+        Shape(
+            name: "two",
+            header: "names.h",
+            group: "    function since150() -> i64\n    function since154() -> i64\n",
+            body: "    print(since150() + since154())\n",
+            names: ["`since150` from 15.0", "`since154` from 15.4"],
+            version: "15.4"
+        )
+        Shape(
+            name: "strict",
+            header: "names.h",
+            group: "    function strict154() -> i64\n",
+            body: "    print(strict154())\n",
+            names: ["`strict154`"],
+            version: "15.4"
+        )
+        Shape(
+            name: "type",
+            header: "names.h",
+            group: "    record Newer\n        a: i64\n    function newer_a(n: Newer) -> i64\n",
+            body: "    print(newer_a(Newer(a: 5)))\n",
+            names: ["`Newer`"],
+            version: "15.0"
+        )
+        Shape(
+            name: "constant",
+            header: "names.h",
+            group: "    constant NEW_K: i32\n",
+            body: "    print(NEW_K)\n",
+            names: ["`NEW_K`"],
+            version: "15.0"
+        )
+        Shape(
+            name: "inside",
+            header: "inside.h",
+            group: "    function inside() -> i64\n",
+            body: "    print(inside())\n",
+            names: ["`since150`"],
+            version: "15.0"
+        )
+        Shape(
+            name: "uncalled",
+            header: "names.h",
+            group: "    function since150() -> i64\n    function old() -> i64\n",
+            body: "    print(old())\n",
+            names: ["`since150`"],
+            version: "15.0"
+        )
+    ]
+
+# The check: every shape at a floor of the author's, then the compiler's own
+# floor raised, one case of `r`'s each.
+function keep_names(@r: report.Report, scratch: str, compiler: str)
+    label = LABEL + "/newer-names"
+
+    if !apple(scratch)
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  this machine's clang compiles for no macOS, so no name here is newer than the one a program is built for: they are the Darwin leg's to judge"
+        )
+        return
+    dir = scratch + "/program-floor"
+    laid = laid_out(dir)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + why(laid))
+        return
+
+    for shape in refused_shapes()
+        judge(
+            @r,
+            label: label + "/" + shape.name,
+            said: refused(scratch: scratch, compiler: compiler, dir: dir, shape: shape)
+        )
+
+    judge(@r, label: label + "/beside-another-mistake", said: beside(scratch: scratch, compiler: compiler, dir: dir))
+    judge(@r, label: label + "/raised", said: raised(scratch: scratch, compiler: compiler, dir: dir))
+
+# The check of the number, `files` the runtime's and `layer` the folder of the
+# platform layer's members: one case of `r`'s.
+function keep_stated(@r: report.Report, scratch: str, compiler: str, files: [str], layer: str)
+    label = LABEL + "/stated"
+
+    if !apple(scratch)
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  this machine's clang compiles for no macOS, so no program built here says one: the number is the Darwin leg's to judge"
+        )
+        return
+    needs = newest_needed(files: files, layer: layer)
+
+    if needs.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + unread(needs))
+        return
+    dir = scratch + "/stated-floor"
+    laid = laid_out(dir)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + why(laid))
+        return
+    judge(@r, label: label, said: stated(scratch: scratch, compiler: compiler, dir: dir, needs: needs.must()))
+
+# The newest macOS a member of `files` written in Swift says it compiles for,
+# arm64's first where none says one.
+function newest_needed(files: [str], layer: str) -> str?
+    out: str @= swift_floor.FIRST
+
+    for path in files
+        if !swift_floor.is_member(path: path, layer: layer)
+            continue
+        said = swift_floor.declared(read_file(path)?)?
+
+        if said != "" && swift_floor.older(version: out, than: said)
+            out @ said
+
+    return ok(out)
+
+# What is wrong with the macOS a build states, "" where nothing is: `needs`
+# where the variable is empty, the variable's value where it is not, for a
+# program that reaches no member and for one that reaches the members in Swift;
+# and a program reaching a name of macOS 15.0 raised from `needs` and run.
+function stated(scratch: str, compiler: str, dir: str, needs: str) -> str
+    for asked in [["plain", "", needs], ["swift", "", needs], ["plain", "13.0", "13.0"], ["plain", "15.4", "15.4"]]
+        got = built(scratch: scratch, compiler: compiler, dir: dir, name: asked[0], floor: asked[1])
+        minos = minos_of(scratch: scratch, binary: dir + "/" + asked[0] + ".out")
+
+        if got.code != 0 || minos != asked[2] || got.err != "wrote " + dir + "/" + asked[0] + ".out\n"
+            return "  the program `" + asked[0] + "` built with `" + VARIABLE + "=" + asked[1] + "` is not for macOS " + asked[2] + ", said by nothing but the binary: the newest macOS a member of the platform layer needs is " + needs + ", which `STATED` of compiler/cli/macos_floor.hero states where the variable names none (feature 1080). Exit " + got.code.to_str() + ", `minos` `" + minos + "`:\n" + got.err
+
+    risen = built(scratch: scratch, compiler: compiler, dir: dir, name: "function", floor: "")
+    ran = shell.run(scratch: scratch, program: dir + "/function.out", words: [dir + "/function.out"])
+
+    if risen.code != 0 || !strings.has_prefix(s: risen.err, prefix: "note: this program needs macOS 15.0 or newer, where " + needs + " is usual: ") || ran.is_err()
+        return "  a program whose groups reach a name of macOS 15.0 is not raised to it from " + needs + " and run (defect 3383, feature 1080). Exit " + risen.code.to_str() + ":\n" + risen.err
+
+    if ran.must().out != "150\n"
+        return "  a program raised to macOS 15.0 did not print its name's answer: " + ran.must().out + ran.must().err
+    return ""
+
+function unread(failed: str?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
+
+# A case kept, passed where `said` is empty.
+function judge(@r: report.Report, label: str, said: str)
+    if said == ""
+        report.keep_pass(@r)
+    else
+        report.keep_failure(@r, label: label, detail: said)
+
+# Whether this machine's clang compiles for a macOS.
+function apple(scratch: str) -> bool
+    said = shell.run(scratch: scratch, program: "clang", words: ["clang", "-dumpmachine"])
+    return !said.is_err() && strings.contains(s: said.must().out, substr: "-apple-darwin")
+
+# The values clang takes as no macOS, the shapes beside defect 3390's: no
+# number, a number with something around it, too many or too few numbers, one
+# past what clang holds, a macOS that never was.
+function no_macos() -> [str]
+    return [
+        "abc"
+        "-1"
+        "v14"
+        "14,0"
+        " "
+        " 14.0"
+        "14.0 "
+        "14."
+        "14..0"
+        "14.0.0.0"
+        "14.100"
+        "0"
+        "17.0"
+        "16.0"
+    ]
+
+# The check of a variable that names no macOS: one case of `r`'s for each
+# value, one for the verbs beside `build`, one for `doctor`, one for the values
+# clang takes.
+function keep_unread(@r: report.Report, scratch: str, compiler: str)
+    label = LABEL + "/no-macos"
+
+    if !apple(scratch)
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  this machine's clang compiles for no macOS and reads no `" + VARIABLE + "`: a value of it is the Darwin leg's to judge"
+        )
+        return
+    dir = scratch + "/unread-floor"
+    laid = laid_out(dir)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + why(laid))
+        return
+
+    for value in no_macos()
+        got = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value)
+        judge(
+            @r,
+            label: label + "/`" + value + "`",
+            said: unread_told(value: value, got: got, left: shell.exists(dir + "/plain.out"))
+        )
+
+    judge(@r, label: label + "/verbs", said: verbs_told(scratch: scratch, compiler: compiler, dir: dir))
+    judge(@r, label: label + "/doctor", said: doctored(scratch: scratch, compiler: compiler, dir: dir))
+    judge(@r, label: label + "/taken", said: taken(scratch: scratch, compiler: compiler, dir: dir))
+
+# What is wrong with the answer `got` to the variable at `value`, which names
+# no macOS, "" where nothing is; `left` whether a binary was.
+function unread_told(value: str, got: shell.Run, left: bool) -> str
+    opens = "error: the environment's `" + VARIABLE + "` is `" + value + "`, "
+    alone = strings.lines(got.err).len() == 1 && !strings.contains(s: got.err, substr: "internal error")
+
+    if got.code == 2 && strings.has_prefix(s: got.err, prefix: opens) && strings.contains(s: got.err, substr: "or leave the variable unset to build for macOS ") && alone && !left
+        return ""
+    return "  `" + VARIABLE + "` at `" + value + "`, which names no macOS, is not refused at exit 2 in one line under `" + opens + "`, with no binary (defect 3390). Exit " + got.code.to_str() + ":\n" + got.err
+
+# What is wrong with the other verbs under a value that names no macOS: `run`
+# and `test` refuse it as `build` does, and `check` starts no clang.
+function verbs_told(scratch: str, compiler: str, dir: str) -> str
+    for verb in ["run", "test"]
+        said = unread_told(
+            value: "abc",
+            got: under_abc(scratch: scratch, compiler: compiler, verb: verb, path: dir + "/plain.hero"),
+            left: false
+        )
+
+        if said != ""
+            return "  heroes " + verb + ":\n" + said
+
+    checked = under_abc(scratch: scratch, compiler: compiler, verb: "check", path: dir + "/plain.hero")
+
+    if checked.code != 0
+        return "  heroes check, which starts no clang, does not answer under `" + VARIABLE + "=abc` (defect 3390). Exit " + checked.code.to_str() + ":\n" + checked.err
+    return ""
+
+# `compiler`'s `verb` over the program at `path`, the variable at `abc`.
+function under_abc(scratch: str, compiler: str, verb: str, path: str) -> shell.Run
+    return shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, verb, path],
+        given: [shell.Variable(name: VARIABLE, value: "abc")]
+    ).must()
+
+# What is wrong with `heroes doctor` under a value that names no macOS: its
+# macOS row fails with the line `build` stops with, the archiver's is asked and
+# answered; and under one clang takes that row is that macOS's.
+function doctored(scratch: str, compiler: str, dir: str) -> str
+    for value in ["abc", "14.0 ", "16.0"]
+        line = strings.lines(built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value).err)[0]
+        got = doctor(scratch: scratch, compiler: compiler, value: value)
+        row = "FAIL  macOS floor  " + strings.without_prefix(text: line, prefix: "error: ")
+
+        if got.code != 2 || !strings.contains(s: got.out, substr: "\n" + row + "\n") || !strings.contains(s: got.out, substr: "\nok   archiver     ")
+            return "  heroes doctor under `" + VARIABLE + "=" + value + "` does not fail its macOS row with the build's line and pass its archiver's (defect 3390). Exit " + got.code.to_str() + ":\n" + got.out + "the row awaited:\n" + row
+
+    fine = doctor(scratch: scratch, compiler: compiler, value: "15.0")
+
+    if !strings.contains(s: fine.out, substr: "\nok   macOS floor  macOS 15.0, ")
+        return "  heroes doctor under `" + VARIABLE + "=15.0` does not say macOS 15.0 (defect 3390). Exit " + fine.code.to_str() + ":\n" + fine.out
+    return ""
+
+function doctor(scratch: str, compiler: str, value: str) -> shell.Run
+    return shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "doctor"],
+        given: [shell.Variable(name: VARIABLE, value: value)]
+    ).must()
+
+# What is wrong with a value clang takes: each builds, for the macOS it names.
+function taken(scratch: str, compiler: str, dir: str) -> str
+    for value in ["14", "14.0.0", "15"]
+        got = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value)
+        minos = minos_of(scratch: scratch, binary: dir + "/plain.out")
+        wanted = strings.split_text(text: value, separator: ".")[0] + ".0"
+
+        if got.code != 0 || minos != wanted
+            return "  `" + VARIABLE + "` at `" + value + "`, which clang takes, does not build for macOS " + wanted + " (defect 3390). Exit " + got.code.to_str() + ", `minos` `" + minos + "`:\n" + got.err
+
+    return ""
+
+# The headers and every shape's program written in `dir`.
+function laid_out(dir: str) -> ()?
+    _ = shell.remove_tree(dir).is_err()
+    shell.mkdir_all(dir)?
+    write_file(path: dir + "/names.h", text: HEADER)?
+    write_file(path: dir + "/inside.h", text: INSIDE)?
+
+    for shape in refused_shapes()
+        write_file(path: dir + "/" + shape.name + ".hero", text: program(header: shape.header, group: shape.group, body: shape.body))?
+
+    write_file(path: dir + "/beside.hero", text: program(header: "names.h", group: "    function wide(n: i64) -> i64\n    function since150() -> i64\n", body: "    print(wide(3) + since150())\n"))?
+    write_file(path: dir + "/far.hero", text: program(header: "names.h", group: "    function far400() -> i64\n    function far401() -> i64\n", body: "    print(far400() + far401())\n"))?
+    write_file(path: dir + "/swift.hero", text: "extern \"hero_ui.h\" layer\n    function hero_ui_on_ui_thread() -> i64\n\nfunction main()\n    print(hero_ui_on_ui_thread())\n")?
+    return write_file(
+        path: dir + "/plain.hero",
+        text: program(header: "names.h", group: "    function old() -> i64\n", body: "    print(old())\n")
+    )
+
+# A program of one group.
+function program(header: str, group: str, body: str) -> str
+    return "extern \"" + header + "\"\n" + group + "\nfunction main()\n" + body
+
+# What the compiler says building `<dir>/<name>.hero` with
+# `MACOSX_DEPLOYMENT_TARGET` at `floor`, no binary of an earlier build left.
+function built(scratch: str, compiler: str, dir: str, name: str, floor: str) -> shell.Run
+    _ = shell.remove_tree(dir + "/" + name + ".out").is_err()
+    return shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", dir + "/" + name + ".hero", "-O0", "-o", dir + "/" + name + ".out"],
+        given: [shell.Variable(name: VARIABLE, value: floor)]
+    ).must()
+
+# What is wrong with the compiler's refusal of `shape` for a floor the author
+# named, "" where nothing is.
+function refused(scratch: str, compiler: str, dir: str, shape: Shape) -> str
+    got = built(scratch: scratch, compiler: compiler, dir: dir, name: shape.name, floor: FLOOR)
+    opens = "error: cannot build `" + dir + "/" + shape.name + ".hero` for macOS " + FLOOR + ": its groups reach "
+    told: str @= ""
+
+    if got.code != 2 || !strings.has_prefix(s: got.err, prefix: opens)
+        told @ "is not refused at exit 2 under `" + opens + "`"
+    else if !strings.contains(s: got.err, substr: "`" + VARIABLE + "=" + shape.version + "` builds the program for macOS " + shape.version + " and newer")
+        told @ "does not say that `" + VARIABLE + "=" + shape.version + "` builds it"
+    else if strings.contains(s: got.err, substr: "internal error") || strings.contains(s: got.err, substr: "\nerror") || shell.exists(dir + "/" + shape.name + ".out")
+        told @ "is told twice, or as the compiler's failure, or left a binary"
+
+    for name in shape.names
+        if told == "" && !strings.contains(s: got.err, substr: name)
+            told @ "does not hold " + name
+
+    if told == ""
+        return ""
+    return "  a program whose groups reach a name newer than `" + VARIABLE + "=" + FLOOR + "`, the shape `" + shape.name + "`, " + told + " (defect 3383). Exit " + got.code.to_str() + ":\n" + got.err
+
+# What is wrong where another mistake stands beside the newer name: that one is
+# told, at its line, and the newer name by none of its readers.
+function beside(scratch: str, compiler: str, dir: str) -> str
+    got = built(scratch: scratch, compiler: compiler, dir: dir, name: "beside", floor: FLOOR)
+
+    if got.code == 1 && strings.has_prefix(s: got.err, prefix: "error[ffi_parameter_type]: ") && !strings.contains(s: got.err, substr: "since150")
+        return ""
+    return "  a mistake beside a name newer than the floor is not told alone at exit 1 (defect 3383). Exit " + got.code.to_str() + ":\n" + got.err
+
+# What is wrong where the floor is the compiler's own: a program reaching
+# names of macOS 40.0 and 40.1 is built for 40.1 and says so in one line, twice
+# alike, and one reaching nothing newer says nothing.
+function raised(scratch: str, compiler: str, dir: str) -> str
+    first = built(scratch: scratch, compiler: compiler, dir: dir, name: "far", floor: "")
+    minos = minos_of(scratch: scratch, binary: dir + "/far.out")
+    again = built(scratch: scratch, compiler: compiler, dir: dir, name: "far", floor: "")
+    plain = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: "")
+    rows = strings.lines(first.err)
+
+    if first.code != 0 || minos != "40.1"
+        return "  a program whose groups reach names of macOS 40.0 and 40.1, `" + VARIABLE + "` empty, is not built for macOS 40.1 (defect 3383). Exit " + first.code.to_str() + ", `minos` `" + minos + "`:\n" + first.err
+
+    if rows.len() != 2 || !strings.has_prefix(s: rows[0], prefix: "note: this program needs macOS 40.1 or newer, where ") || !strings.contains(s: rows[0], substr: "its groups reach `far400` from 40.0 and `far401` from 40.1, the macOS each is from. Set `" + VARIABLE + "=") || rows[1] != "wrote " + dir + "/far.out"
+        return "  a floor raised for a program's names is not said in one line naming both, before the binary written (defect 3383):\n" + first.err
+
+    if again.code != 0 || again.err != first.err
+        return "  the second build, from a warm cache, does not say what the first said (defect 3383). Exit " + again.code.to_str() + ":\n" + again.err
+
+    if plain.code != 0 || plain.err != "wrote " + dir + "/plain.out\n"
+        return "  a program whose groups reach nothing newer is told something (defect 3383). Exit " + plain.code.to_str() + ":\n" + plain.err
+    return ""
+
+# The oldest macOS `binary` says it runs on, as `otool -l` reads its load
+# commands; "" where it says none.
+function minos_of(scratch: str, binary: str) -> str
+    said = shell.run(scratch: scratch, program: "otool", words: ["otool", "-l", binary])
+
+    if said.is_err()
+        return ""
+
+    for row in strings.lines(said.must().out)
+        words = strings.words(row)
+
+        if words.len() == 2 && words[0] == "minos"
+            return words[1]
+
+    return ""
+
+function why(failed: ()?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
+
+## Tests
+
+# A name no header here declares would be refused for another reason and read
+# as red, and a name every macOS has would never be refused.
+test "each name a shape's answer holds is one its headers mark newer (defect 3383)"
+    listed = refused_shapes()
+    assert listed.len() == 7
+
+    for shape in listed
+        for name in shape.names
+            bare = strings.split_text(text: name, separator: "`")[1]
+            marked: bool @= false
+
+            for line in strings.lines(HEADER)
+                marked @ marked || strings.contains(s: line, substr: bare) && (strings.contains(s: line, substr: "SINCE(") || strings.contains(s: line, substr: "introduced="))
+
+            assert marked

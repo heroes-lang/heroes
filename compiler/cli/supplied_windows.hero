@@ -96,11 +96,10 @@ function publics(map_text: str, names: [str]) -> {str: str}
 # What a refused probe said: what it wrote on stderr, `said`, and on Windows
 # its stdout, `printed`, before it, where MSVC's link.exe writes every
 # refusal (defect 644) and lld-link nothing. Without it the link that loads
-# every library file whole was refused on words nobody read, so two
-# libraries' one C name was told as an order's, or in one note for two, and a
-# library's call of the platform layer not at all (link.exe 14.44, the
-# Windows box, 2026-12-23). The other linkers write their trace there, which
-# is no refusal's.
+# every library file whole was refused on words nobody read, and two
+# libraries' one C name was told as an order's, or in one note for two
+# (link.exe 14.44, the Windows box, 2026-12-23). The other linkers write
+# their trace there, which is no refusal's.
 function refusal(said: str, printed: str, msvc: bool) -> str
     if msvc
         return printed + said
@@ -171,12 +170,14 @@ function windows_file(word: str) -> str
         return word
     return word.slice(from: 0, to: at) + ".lib(" + word.slice(from: at + 1, to: word.len()) + ")"
 
-# The library file each of `named` is on Windows, where the folder the link
-# runs in or one its line names with `-L` holds `<name>.lib`, the first that
-# does, as the link searches them (the current folder before every other,
-# lld-link 22.1.8 asked with one file in each, 2026-12-23): what a Windows link's answers are kept by, its map naming a
-# library by its name alone (defect 2376). A library the program's folders do
-# not hold is the platform's, and is not keyed.
+# The library file each of `named` is on Windows, where a folder its line
+# names with `-L` holds `<name>.lib`, the first that does, as the link searches
+# them: what a Windows link's answers are kept by, its map naming a library by
+# its name alone (defect 2376). A library the program's folders do not hold is
+# the platform's, and is not keyed. **The folder `heroes` runs in is none of
+# them** unless the line names it: both linkers search the one they are started
+# in first, and the link is started in an empty one (`cli/link_start.hero`,
+# defect 3398).
 function resolved(line: [str], named: [str]) -> [str]
     return resolved_in(dirs: supplied_names.dirs_of(line), named: named)
 
@@ -185,14 +186,12 @@ function resolved_in(dirs: [str], named: [str]) -> [str]
     out: [str] @= []
 
     for name in named
-        path: str @= name + ".lib"
-
         for dir in dirs
-            if !process.path_exists(path)
-                path @ dir + "/" + name + ".lib"
+            path = dir + "/" + name + ".lib"
 
-        if process.path_exists(path)
-            out @ out.push(path)
+            if process.path_exists(path)
+                out @ out.push(path)
+                break
 
     return out
 
@@ -307,9 +306,9 @@ test "a probe MSVC's link.exe refused is read on its stdout, and no other linker
     assert refusal(said: clang, printed: "a.a(x.o)\n", msvc: false) == clang
     assert refusal(said: clang, printed: "", msvc: true) == clang
 
-# lld-link 22.1.8 (this Mac, 2026-12-23), asked with one file of each name,
-# takes the current folder's before the line's.
-test "a Windows link's library file is the current folder's before the line's (defect 3387)"
+# A file standing in the folder `heroes` runs in is the link's only where its
+# line names that folder, as macOS' and Linux' linkers have it.
+test "a Windows link's library file is the first the line's folders hold, never one standing where heroes runs (defects 3387 and 3398)"
     dir = "build/selftest-resolved-3387"
     name = "hero_selftest_resolved"
     here = name + ".lib"
@@ -317,5 +316,7 @@ test "a Windows link's library file is the current folder's before the line's (d
     line = ["clang", "-L", dir, "-l" + name]
     assert resolved(line: line, named: [name]) == [dir + "/" + here]
     assert !write_file(path: here, text: "").is_err()
-    assert resolved(line: line, named: [name]) == [here]
+    assert resolved(line: line, named: [name]) == [dir + "/" + here]
+    assert resolved(line: ["clang", "-L", ".", "-L", dir, "-l" + name], named: [name]) == ["./" + here]
+    assert resolved(line: ["clang", "-l" + name], named: [name]).len() == 0
     assert !process.remove_file(here).is_err() && !process.remove_tree(dir).is_err()

@@ -5,18 +5,20 @@
 # arm runs as many and no more, so a gate pays the CPU it paid before
 # (the lane's brief: *in parallel at most as the Python did*).
 #
-# **What crosses a thread is one `i64`** (`examples/threads/main.hero`), so a
-# worker learns its job from a file named by the process every thread
-# shares: `build/recovery-<pid>.job`, the compiler, the plan's folder and the
-# run's folder, one a line (`suite_cache.hero`'s precedent). Its number and
-# its phase ride in the `i64`. It reads the plan itself, writes each record
-# it makes as one line `<task>\t<json>` in a file of its own under the run's
-# `work/`, and answers 1 when every task of its share is judged; on any
-# failure it writes the reason beside them and answers 0, and the run stops
-# there, exit 2: a run with a hole is not a run two compilers can compare.
+# **What crosses to a thread is its whole job**, a `Share`: the compiler, the
+# plan's folder and the run's, its phase and its number (spec § 11's `spawn`,
+# which copies it). Until defect 3365 (2026-12-23) the first three were read
+# from `build/recovery-<pid>.job`, written where it stood, which a run of the
+# same id in another pid namespace over the tree rewrote and removed. A worker
+# reads the plan itself, writes each record it makes as one line
+# `<task>\t<json>` in a file of its own under the run's `work/`, and answers
+# whether every task of its share is judged; on any failure it writes the
+# reason beside them, and the run stops there, exit 2: a run with a hole is not
+# a run two compilers can compare.
 
-use cli/cache_folder
+use bytes
 use cli/process
+use cli/process_names
 use module/reading
 use mutate/json_fields
 use mutate/json_read
@@ -44,28 +46,12 @@ record Job
     plan_dir: str
     out: str
 
-function job_path() -> str
-    return "build/recovery-" + process.pid().to_str() + ".job"
-
-# Written in the build's cache, made with its `.gitignore` where it is not
-# yet (`cli/cache_folder.hero`, defect 3274).
-function write_job(job: Job) -> ()?
-    cache_folder.made("build")?
-
-    if write_file(path: job_path(), text: job.compiler + "\n" + job.plan_dir + "\n" + job.out + "\n").is_err()
-        return fail(code: "unwritable", msg: "cannot write " + job_path())
-    return ok()
-
-function read_job() -> Job?
-    text = reading.text_of(job_path())
-
-    if text.is_err()
-        return fail(code: "no_job", msg: "cannot read " + job_path())
-    lines = judged.told_lines(text.must())
-
-    if lines.len() != 3
-        return fail(code: "no_job", msg: job_path() + " is not three lines")
-    return ok(Job(compiler: lines[0], plan_dir: lines[1], out: lines[2]))
+# What one thread is handed: the job every worker of a run shares, the phase
+# and its number among the `JOBS`.
+record Share
+    job: Job
+    phase: i64
+    index: i64
 
 # The file a worker writes its records to, and the one its failure goes to.
 function records_path(out: str, phase: i64, index: i64) -> str
@@ -79,21 +65,16 @@ function failure_path(out: str, phase: i64, index: i64) -> str
 function alone_path(out: str, index: i64) -> str
     return out + "/work/alone-" + index.to_str() + ".jsonl"
 
-# A thread's body: `arg` is the worker's number times four plus its phase.
-function work(arg: i64) -> i64
-    index = arg / 4
-    phase = arg % 4
-    job = read_job()
-
-    if job.is_err()
-        return 0
-    done = judged_share(job.must(), phase: phase, index: index)
-
-    match done
-        .ok _ => return 1
+# A thread's body: whether its share is judged, why not beside its records.
+function work(share: Share) -> bool
+    match judged_share(share.job, phase: share.phase, index: share.index)
+        .ok _ => return true
         .err e =>
-            _ = write_file(path: failure_path(job.must().out, phase: phase, index: index), text: e.msg + "\n").is_err()
-            return 0
+            _ = write_file(
+                path: failure_path(share.job.out, phase: share.phase, index: share.index),
+                text: e.msg + "\n"
+            ).is_err()
+            return false
 
 function judged_share(job: Job, phase: i64, index: i64) -> ()?
     p = plan.read_plan(job.plan_dir)?
@@ -189,3 +170,31 @@ function read_alone(out: str) -> {str: [[str]]}?
         ]
 
     return ok(got)
+
+## Tests
+
+# Two runs of one process stand for two of one process id: what a worker is
+# handed is all it knows of its run, so neither reads the other's job nor
+# writes in the other's folder. Each is given a plan that is not there, and its
+# reason names that plan.
+test "a worker reads the job it is handed and no other run's, and leaves why it failed in its own run's folder (defect 3365)"
+    home = process_names.folder("build/selftest-mutate-workers").must()
+    threads: [(thread bool)] @= []
+
+    for name in ["one", "two"]
+        out = home + "/" + name
+        assert !process.mkdir_all(out + "/work").is_err()
+        job = Job(compiler: "heroes", plan_dir: out + "/no-plan", out: out)
+        threads @ threads.push(spawn(work, Share(job: job, phase: SINGLES, index: 3)).must())
+
+    for t in threads
+        assert !t.wait()
+
+    for name in ["one", "two"]
+        out = home + "/" + name
+        failure = failure_path(out, phase: SINGLES, index: 3)
+        assert process.files_under(out).must() == [failure]
+        said = reading.text_of(failure).must()
+        assert !bytes.locate(text: said, needle: out + "/no-plan", from: 0).is_err()
+
+    assert !process_names.given_back(home).is_err()

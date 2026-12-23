@@ -1,0 +1,6 @@
+error[package_unread]: `<json>` cannot be read: the package's own catalogue does not read: tests/golden/full/package-a-placed-packages-own-catalogue-that-does-not-read-names-the-release-it-needs.case/heroes.packages/json@1.4.2-073b9376ec8e9768/heroes.toml:2: `licence` is no line of a catalogue: above its entries it holds the `index` line alone, and each entry is a table `[dependencies.<name>]`; a catalogue holds the dependencies of the program or the package at whose root it stands and, above them, the one `index` line naming where they are read from, and nothing else
+  at tests/golden/full/package-a-placed-packages-own-catalogue-that-does-not-read-names-the-release-it-needs.case/main.hero:4:5
+    |
+  4 | use <json>/parse  #~ package_unread
+    |     ^^^^^^^^^^^^
+  note: this is heroes {\version}, and `json` 1.4.2 needs heroes 999.0.0, the oldest release its index's record says checks it (that record says nothing of heroes {\version}): compile with heroes 999.0.0, the tag `v999.0.0`, or `heroes add json -C tests/golden/full/package-a-placed-packages-own-catalogue-that-does-not-read-names-the-release-it-needs.case` asks for the newest version the index says heroes {\version} checks

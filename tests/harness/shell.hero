@@ -33,6 +33,8 @@
 #    Measured on both compilers: 3 entries for 3 files, the newline name
 #    whole, every one readable. The test below is that measurement, kept.
 
+use kept_folders
+use own_names
 use sources_key
 use strings
 
@@ -70,6 +72,7 @@ extern "hero_os.h"
     # (defect 332, `unstartable`).
     function hero_fs_kind(path: cstr lent) -> i64
     function hero_fs_landing(path: cstr lent) -> str
+    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
     constant HERO_FS_ABSENT: i64
     constant HERO_FS_LINK: i64
     function hero_dir_scan(root: cstr lent, want: i64, recursive: i64) -> i64
@@ -513,7 +516,10 @@ function spawned(scratch: str, program: str, words: [str], in_path: str, write_l
     # counts this process's calls, so two processes that share a directory
     # wrote `stdout-1` at once, which is what two runs of the net's own tests
     # in one tree did, every test a process of its own.
-    serial = pid().to_str() + "-" + hero_run_serial().to_str()
+    # **And the pid namespace the id is counted in, on Linux** (`own_id`,
+    # defect 3364, 2026-12-23): two containers over one tree each run a test of
+    # one id, whose serials count alike.
+    serial = own_id() + "-" + hero_run_serial().to_str()
     out_path = scratch + "/stdout-" + serial
     err_path = scratch + "/stderr-" + serial
     hero_run_reset()
@@ -1453,8 +1459,17 @@ function remove_tree(path: str) -> ()?
 # runs of this file in one tree ran the same test over the same files at the
 # same moment: 13 and 14 failures where either run alone read 0, measured that
 # day, every one a test reading another's files. A test that writes files asks
-# for this directory, made fresh, since a process that had the same id before
-# may have left one.
+# for this directory, which is empty when it is answered.
+#
+# **TAKEN, AND FOUND AGAIN BY WHAT ITS CLAIM SAYS** (defect 3364,
+# 2026-12-23). Until then it was `build/harness-selftest/<pid>`, removed first
+# and then made, and an id is one process's only inside one pid namespace: a
+# test in a container over this tree emptied a live test's directory and
+# removed it at its end. It is taken as a program's scratch is
+# (`own_names.hero`, defect 3363), a claim beside it made by a create that
+# fails where one stands; and since this process asks again and keeps nothing,
+# the claim holds what names the process (`own_names.holder`), which it reads
+# again to find its own (`kept_folders.kept`).
 #
 # **AND THIS FUNCTION GIVES IT BACK, NEVER ITS CALLER** (defect 2305,
 # 2026-11-07). Until then this comment said a test removes its own as it ends,
@@ -1465,30 +1480,29 @@ function remove_tree(path: str) -> ()?
 # every run added more. So the removal is registered here with C's `atexit`,
 # which runs when the process returns from `main` or calls `exit` and never
 # when it aborts: a test that passes leaves nothing behind, and one that fails
-# leaves its directory for whoever reads why, as the net leaves its own when a
-# suite cannot run. A process that asks twice registers twice, and the second
-# removal finds nothing left to remove.
+# leaves its directory, and its claim, for whoever reads why, as the net leaves
+# its own when a suite cannot run. A process that asks twice registers twice,
+# and the second removal finds nothing left to remove.
 constant SELFTEST: str
     "build/harness-selftest"
 
+# What `own_names` makes each test's directory's name from: the id follows the
+# `/` at once, so the name is no longer than it was before defect 3364.
+constant TESTS_OWN: str
+    "build/harness-selftest/"
+
 function own_scratch() -> str
-    dir = scratch_of(pid())
-    _ = remove_tree(dir).is_err()
-    _ = mkdir_all(dir).is_err()
+    dir = kept_folders.kept(TESTS_OWN).must()
 
     # C refuses only a function it has no room left to keep, and then nothing
     # would give the directory back: the process stops and says so.
     assert atexit(scratch_given_back) == 0
     return dir
 
-# The directory `own_scratch` makes for the process whose id is `id`.
-function scratch_of(id: i64) -> str
-    return SELFTEST + "/" + id.to_str()
-
-# What `atexit` runs as this process ends: its directory, removed whole, and
-# nothing said where it is already gone.
+# What `atexit` runs as this process ends: every directory it holds, removed
+# whole with its claim, and nothing said where one is already gone.
 function scratch_given_back()
-    _ = remove_tree(scratch_of(pid())).is_err()
+    kept_folders.give_back(TESTS_OWN)
 
 # This process's id: a number no other process running now in this pid
 # namespace shares, and no more. A container numbers its processes from one, and
@@ -1497,6 +1511,54 @@ function scratch_given_back()
 # until then this said the id was the one number no other process shared).
 function pid() -> i64
     return hero_os_pid()
+
+# THIS PROCESS AS NO OTHER PROCESS RUNNING NOW IS CALLED (defect 3364): its id,
+# and on Linux, where an id is one process's only inside one pid namespace, the
+# number the kernel gives that namespace and the beginning of the id it drew as
+# it started, `<pid>.<namespace>.<boot>`. The first tells two containers of one
+# kernel apart, and the second two kernels over one tree, whose own first
+# namespaces share a number. Read from `/proc` at each call and the same at each,
+# so a process finds a name it made of it again. macOS and Windows count every
+# process of a machine together, and there it is the id alone, as it is on a
+# Linux that shows this process no `/proc`.
+function own_id() -> str
+    return counted(
+        id: pid(),
+        namespace: hero_fs_landing(path: "/proc/self/ns/pid".cstr()),
+        boot: read_file("/proc/sys/kernel/random/boot_id").default("")
+    )
+
+# `own_id` of what the system said: `namespace` the name the kernel links
+# `/proc/self/ns/pid` to, `/proc/self/ns/pid:[4026531836]`, its number between
+# the brackets, and `boot` the id of the kernel's start, of which eight
+# characters are kept. The id alone where no number stands there.
+function counted(id: i64, namespace: str, boot: str) -> str
+    parts = strings.split_text(text: namespace, separator: "[")
+
+    if parts.len() != 2 || !strings.has_suffix(s: parts[1], suffix: "]")
+        return id.to_str()
+    number = strings.without_suffix(text: parts[1], suffix: "]")
+    started = strings.split_text(text: strings.trimmed(boot), separator: "-")[0]
+
+    if started == ""
+        return id.to_str() + "." + number
+    return id.to_str() + "." + number + "." + started
+
+test "a process is named by its id, and on Linux by its pid namespace and its kernel's start too (defect 3364)"
+    boot = "5f3c9a1b-0d53-4f0e-9d8e-2b1f6a7c8d9e\n"
+    assert counted(id: 7, namespace: "/proc/self/ns/pid:[4026532621]", boot: boot) == "7.4026532621.5f3c9a1b"
+    assert counted(id: 7, namespace: "/proc/self/ns/pid:[4026532733]", boot: boot) != counted(id: 7, namespace: "/proc/self/ns/pid:[4026532621]", boot: boot)
+    assert counted(id: 7, namespace: "/proc/self/ns/pid:[4026531836]", boot: "") == "7.4026531836"
+
+    # No `/proc`, which `hero_fs_landing` answers with the path itself.
+    assert counted(id: 7, namespace: "/proc/self/ns/pid", boot: "") == "7"
+    assert counted(id: 7, namespace: "", boot: "") == "7"
+    assert own_id() == own_id()
+
+    if is_directory("/proc/self/ns")
+        assert strings.split_text(text: own_id(), separator: ".").len() == 3
+    else
+        assert own_id() == pid().to_str()
 
 test "a name's suffix is asked of its bytes, whatever the name holds above ASCII"
     assert ends_with(text: "a.hero", tail: ".hero")
@@ -2219,13 +2281,47 @@ test "fixedbugs: a scratch directory is gone once its process ends, and kept whe
     assert stopped.code != 0
     kept = strings.trimmed(stopped.out)
     assert strings.has_prefix(s: kept, prefix: SELFTEST + "/")
-    assert exists(kept + "/why.txt")
-    assert !remove_tree(kept).is_err()
+    assert exists(kept + "/why.txt") && exists(kept + own_names.CLAIM)
+    assert !own_names.given_back(kept).is_err()
 
-# The child the test above builds: its own directory asked for, a file written
-# in it and the directory printed; then it ends, or it stops on an assertion.
+# DEFECT 3364 (2026-12-23): a test whose id another live test has, in another
+# pid namespace over this tree, works in a directory of its own and leaves the
+# other's as it stands. The other stands here as what it holds, its directory
+# with a file in it and the claim beside it, planted by a shell that then
+# becomes the probe, `exec` keeping its id. Until the repair the probe emptied
+# that directory, answered it and removed it at its end.
+test "fixedbugs: a test's directory is never another's of its id, which is left as it stands (defect 3364)"
+    if !can_run_scripts()
+        return
+    scratch = own_scratch()
+    probe = harness_probe(scratch: scratch, name: "scratch-of-one-id", main: SCRATCH_PROBE).must()
+
+    for claimed in [true, false]
+        plant: str @= "peer=" + SELFTEST + "/$$; mkdir -p \"$peer\" && printf theirs > \"$peer/peer-file\""
+
+        if claimed
+            plant @ plant + " && printf 'process of another\\n' > \"$peer.claim\""
+        ran = run(
+            scratch: scratch,
+            program: "/bin/sh",
+            words: ["/bin/sh", "-c", plant + " && exec \"$0\" end", probe]
+        ).must()
+        assert ran.code == 0
+        own = strings.trimmed(ran.out)
+        id = strings.split_text(text: strings.base_name(own), separator: "-")[0]
+        peer = SELFTEST + "/" + id
+        assert strings.has_prefix(s: own, prefix: peer + "-")
+        assert !exists(own) && !exists(own + own_names.CLAIM)
+        assert read_file(peer + "/peer-file").must() == "theirs"
+        assert exists(peer + own_names.CLAIM) == claimed
+        assert !remove_tree(peer).is_err()
+        assert !remove_tree(peer + own_names.CLAIM).is_err()
+
+# The child the tests above build: its own directory asked for twice, the same
+# both times, a file written in it and the directory printed; then it ends, or
+# it stops on an assertion.
 constant SCRATCH_PROBE: str
-    "use shell\n\nfunction main()\n    dir = shell.own_scratch()\n    write_file(path: dir + \"/why.txt\", text: \"what a failed run leaves\").must()\n    print(dir)\n\n    if args()[0] == \"abort\"\n        assert dir == \"\"\n"
+    "use shell\n\nfunction main()\n    dir = shell.own_scratch()\n    assert shell.own_scratch() == dir\n    write_file(path: dir + \"/why.txt\", text: \"what a failed run leaves\").must()\n    print(dir)\n\n    if args()[0] == \"abort\"\n        assert dir == \"\"\n"
 
 # A script at `path` that writes `says` and exits 0, made executable.
 function stub_named(path: str, says: str, scratch: str) -> ()?
@@ -2256,7 +2352,7 @@ function harness_probe(scratch: str, name: str, main: str) -> str?
     remove_tree(dir)?
     mkdir_all(dir)?
 
-    for module in ["absence", "mark_readers", "shell", "sources_key", "strings"]
+    for module in ["absence", "kept_folders", "mark_readers", "own_names", "shell", "sources_key", "strings"]
         text = read_file(NET + "/" + module + ".hero")?
         write_file(path: dir + "/" + module + ".hero", text: text)?
 
@@ -2347,21 +2443,21 @@ function captures_left(dir: str) -> i64
 # DEFECT 320, held as a test (2026-10-04). Two runs of the net's own tests in
 # one tree run the same test at the same moment, each test a process of its
 # own, so a run's captures and a test's files are named by the process that
-# makes them: a capture holds this process's id before its serial, as a child
+# makes them: a capture holds this process's name before its serial, as a child
 # listing the directory while it runs shows, and a test's own directory holds
-# the id and starts empty, whatever an earlier process of that id left there.
+# the id and is empty each time it is asked for, the same one each time.
 test "fixedbugs: a capture and a test's files are named by the process that makes them (defect 320)"
     if !can_run_scripts()
         return
     scratch = own_scratch()
-    assert scratch == SELFTEST + "/" + pid().to_str()
+    assert strings.has_prefix(s: scratch, prefix: TESTS_OWN + pid().to_str())
     assert !write_file(path: scratch + "/left-over", text: "").is_err()
     assert own_scratch() == scratch
     assert list_entries(scratch: scratch, dir: scratch).must().len() == 0
     listed = run(scratch: scratch, program: "/bin/sh", words: ["/bin/sh", "-c", "ls \"$0\"", scratch])
     assert !listed.is_err()
-    assert strings.contains(s: listed.must().out, substr: "stdout-" + pid().to_str() + "-")
-    assert strings.contains(s: listed.must().out, substr: "stderr-" + pid().to_str() + "-")
+    assert strings.contains(s: listed.must().out, substr: "stdout-" + own_id() + "-")
+    assert strings.contains(s: listed.must().out, substr: "stderr-" + own_id() + "-")
 
     # A program that never starts leaves no capture either.
     absent = attempted(scratch: scratch, program: "heroes-no-such-program", words: ["heroes-no-such-program"])
@@ -2426,7 +2522,7 @@ record Launched
 # `words` started by the helper in `cwd` with `setting` set (`NAME=VALUE`, or
 # `NAME=` to take it away), `-` for either left as it is.
 function launched(w: Wide, cwd: str, setting: str, words: [str]) -> Launched?
-    serial = pid().to_str() + "-" + hero_run_serial().to_str()
+    serial = own_id() + "-" + hero_run_serial().to_str()
     out = w.scratch + "/launched-out-" + serial
     err = w.scratch + "/launched-err-" + serial
     return said_launched(
@@ -2439,7 +2535,7 @@ function launched(w: Wide, cwd: str, setting: str, words: [str]) -> Launched?
 # `line` handed to the program whole, as a command line the program's C
 # runtime splits itself.
 function launched_raw(w: Wide, program: str, line: str) -> Launched?
-    serial = pid().to_str() + "-" + hero_run_serial().to_str()
+    serial = own_id() + "-" + hero_run_serial().to_str()
     out = w.scratch + "/launched-out-" + serial
     err = w.scratch + "/launched-err-" + serial
     return said_launched(w: w, said: wide(w, words: ["runraw", out, err, program, line])?, out: out, err: err)
@@ -2705,7 +2801,9 @@ test "an installed compiler finds its runtime in share/heroes/runtime under its 
     assert run(scratch: scratch, program: "cp", words: ["cp", "-R", runtime_folder().must(), cellar + "/share/heroes/runtime"]).must().code == 0
     assert run(scratch: scratch, program: "ln", words: ["ln", "-s", "../Cellar/heroes/0.7.0/bin/heroes", scratch + "/prefix/bin/heroes"]).must().code == 0
     assert !write_file(path: elsewhere + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
-    linked = whole_path(scratch + "/prefix/bin/heroes")
+
+    # The link's own path: `whole_path` of the link would be its target's.
+    linked = whole_path(scratch + "/prefix/bin") + "/heroes"
     unset = [Variable(name: "HEROES_RUNTIME", value: "")]
     doctor = run_in(
         scratch: scratch,
@@ -2728,6 +2826,115 @@ test "an installed compiler finds its runtime in share/heroes/runtime under its 
         program: whole_path(elsewhere + "/hello"),
         words: [whole_path(elsewhere + "/hello")]
     ).must()
+    assert hello.out == "hello\n"
+    assert !remove_tree(scratch).is_err()
+
+# Whether a symbolic link at `name` reading `target` was made: on Windows an
+# administrator's to make, or anybody's in developer mode.
+function link_made(target: str, name: str) -> bool
+    return hero_fs_symlink(target: target.cstr(), name: name.cstr()) == HERO_OS_OK
+
+# Defect 3389: on Windows the walk above the compiler began at the link that
+# started it, so a compiler a package manager keeps behind a folder of links
+# found no runtime, or, from this scratch folder, the checkout's; the test
+# tells the two apart. Asked of a link, a link to that link by a relative
+# name, and a link to the folder, on every platform, and on Windows of a
+# junction, which any user may make. Each is started by the link's own path,
+# which `whole_path` would follow.
+test "a compiler started through a link, a link to a link or a link to its folder finds the runtime it was installed with (defect 3389)"
+    scratch = own_scratch()
+    compiler = some_compiler().must()
+    prefix = scratch + "/prefix"
+    elsewhere = scratch + "/elsewhere"
+    exe = "heroes" + exe_suffix()
+    windows = exe_suffix() == ".exe"
+
+    for dir in [prefix + "/bin", prefix + "/share/heroes", scratch + "/links", elsewhere]
+        assert !mkdir_all(dir).is_err()
+
+    bin = whole_path(prefix + "/bin")
+    links = whole_path(scratch + "/links")
+    through: [str] @= []
+
+    if windows
+        w = wide_world(scratch).must()
+        assert !wide(w, words: ["cp", compiler, prefix + "/bin/" + exe]).is_err()
+        copied_runtime(w, to: prefix + "/share/heroes/runtime").must()
+        junction = run(
+            scratch: scratch,
+            program: "cmd",
+            words: ["cmd", "/c", "mklink", "/J", links + "\\junction", bin]
+        ).must()
+        assert junction.code == 0
+        through @ through.push(links + "\\junction\\" + exe)
+    else
+        assert run(scratch: scratch, program: "cp", words: ["cp", compiler, bin + "/" + exe]).must().code == 0
+        assert run(scratch: scratch, program: "cp", words: ["cp", "-R", runtime_folder().must(), prefix + "/share/heroes/runtime"]).must().code == 0
+
+    allowed = link_made(target: bin + "/" + exe, name: links + "/" + exe)
+    assert allowed || windows
+
+    if allowed
+        assert link_made(target: exe, name: links + "/again" + exe_suffix())
+        assert link_made(target: bin, name: links + "/folder")
+        through @ through.push(links + "/" + exe).push(links + "/again" + exe_suffix()).push(links + "/folder/" + exe)
+
+    unset = [Variable(name: "HEROES_RUNTIME", value: "")]
+    assert !write_file(path: elsewhere + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
+
+    for started in through
+        doctor = run_in(
+            scratch: scratch,
+            program: started,
+            words: [started, "doctor"],
+            given: unset,
+            folder: elsewhere
+        ).must()
+        assert strings.contains(
+            s: doctor.out,
+            substr: "\nok   runtime      " + whole_path(prefix) + "/share/heroes/runtime\n"
+        )
+
+    ran = run_in(
+        scratch: scratch,
+        program: through[0],
+        words: [through[0], "run", "hello.hero"],
+        given: unset,
+        folder: elsewhere
+    ).must()
+    assert ran.code == 0 && ran.out == "hello\n"
+    assert !remove_tree(scratch).is_err()
+
+    if !allowed
+        skip_test(
+            reason: "a junction alone was asked: Windows lets this user make no symbolic link, which takes an administrator or developer mode"
+        )
+
+# Defect 3389's neighbour: where a link's file stands on a share, the runtime
+# answered the system's own `\\?\UNC\` name, which lld refuses, so the build
+# ended in *internal error: linking failed*.
+test "fixedbugs: on Windows a build writes through a link to a file on a share (defect 3389)"
+    if exe_suffix() != ".exe"
+        return
+    scratch = own_scratch()
+    compiler = some_compiler().must()
+    here = whole_path(scratch)
+    share = "\\\\localhost\\" + here.slice(from: 0, to: 1) + "$" + here.slice(from: 2, to: here.len())
+
+    if !exists(share) || !link_made(target: share + "\\out.exe", name: here + "\\through.exe")
+        assert !remove_tree(scratch).is_err()
+        skip_test(
+            reason: "this user reaches no share of this machine's own drive at `" + share + "`, or may make no symbolic link"
+        )
+    assert !write_file(path: scratch + "/out.exe", text: "to be replaced\n").is_err()
+    assert !write_file(path: scratch + "/hello.hero", text: "function main()\n    print(\"hello\")\n").is_err()
+    built = run(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", scratch + "/hello.hero", "-o", scratch + "/through.exe"]
+    ).must()
+    assert built.code == 0
+    hello = run(scratch: scratch, program: scratch + "/out.exe", words: [scratch + "/out.exe"]).must()
     assert hello.out == "hello\n"
     assert !remove_tree(scratch).is_err()
 

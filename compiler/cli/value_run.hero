@@ -23,7 +23,7 @@
 
 use cli/flags
 use cli/link_flags
-use cli/macos_floor
+use cli/link_start
 use cli/os_reason
 use cli/process
 use cli/publish
@@ -206,7 +206,7 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
     driver_c = publish.private_name(dir + "/driver.c")
     line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: false))
     line @ strings.with_all(list: line, more: link_flags.target_words(t.target))
-    line @ strings.with_all(list: line, more: macos_floor.clang_words(t.asked_answer))
+    line @ strings.with_all(list: line, more: t.floor_words)
     line @ strings.with_all(list: line, more: checks())
     line @ strings.with_all(
         list: line,
@@ -215,12 +215,11 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
     line @ strings.with_all(list: line, more: leave_out(t.target))
     publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: false)?
     errors = publish.private_name(dir + "/link-errors.txt")
-    linked = process.run(program: "clang", words: line.push("-o").push(binary), out: process.discard(), err: errors)
+    line @ line.push("-o").push(binary)
+    linked = link_start.linked(line, msvc: link_flags.msvc(t.target), build: t.build, err: errors)
     publish.discard(driver_c)
-    said_by_linker = read_back.words(errors).default("")
-    publish.discard(errors)
-
-    refused = !linked.started || linked.code != 0
+    said_by_linker = linked?.said
+    refused = !linked.must().ran.started || linked.must().ran.code != 0
 
     # A link needing a member of the layer this build left out is the build's failure, the machine's, never a verdict kept (panel 272's R1, R3).
     left_out = value_layer.linked(t, words: layer_words, refused: refused, linker: said_by_linker)

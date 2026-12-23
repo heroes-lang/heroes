@@ -22,6 +22,13 @@
 # binary never states a macOS its libraries cannot load on, and the linker
 # never warns of one.
 #
+# **And the floor the program's own names raised is said here too** (defect
+# 3383), since it is the binary's: a build whose groups reach a name of a
+# newer macOS is made again for that one before it links
+# (`cli/newer_names.hero`), and the line it hands in
+# `toolchain.Toolchain`'s `floor_said` is printed once the link stands,
+# before a library's, which starts from the floor it raised.
+#
 # What it costs is the map on every Apple link and a read of each file's
 # headers, measured in the lane's report (`build/floor/report.md`, decision
 # 3337's closing). A link that fails at the stated floor is told as it was,
@@ -64,7 +71,7 @@ function linked(t: toolchain.Toolchain, j: supplied.Judging, line: [str], err_pa
         line: first,
         what: "linking",
         err_path: err_path,
-        traced: link_warning.Trace(names: supplied.traced(j), words: j.line),
+        traced: link_warning.Trace(names: supplied.traced(j), words: j.line, place: j.place),
         heard: @heard,
         kept: @kept
     )
@@ -80,6 +87,10 @@ function linked(t: toolchain.Toolchain, j: supplied.Judging, line: [str], err_pa
 
     if !j.asked
         publish.discard(map_path)
+
+    # The floor the program's own names raised first (`cli/newer_names.hero`).
+    if t.floor_said != ""
+        io.eprint(text: t.floor_said)
 
     if found.len() == 0
         link_warning.told(kept)
