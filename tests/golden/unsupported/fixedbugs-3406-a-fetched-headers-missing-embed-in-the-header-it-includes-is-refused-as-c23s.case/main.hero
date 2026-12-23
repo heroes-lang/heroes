@@ -1,0 +1,18 @@
+# fixedbugs, defect 3406, lane dt-line-limit, 2026-12-23.
+#
+# SYMPTOM: a fetched package's header including its own `inner.h`, which
+# writes `#embed "missing.bin"` of a file the package does not ship, was told
+# `package_reads_outside`, its headers not preprocessing from its own places,
+# under clang 22 and 23, and `ffi_header_refused`, naming the directive and
+# its line, under clang 21. C2 lists what a package reads with `clang -M`,
+# and the refusal heard which file is missing by the same question; from
+# clang 22 `-M` passes over a missing `#embed` file, answers 0 and writes no
+# listing, so there was no name to hear.
+#
+# FIX: the refusal asks `clang -E`, which stops at the missing file under
+# every clang, and only once the listing has failed. Needs clang 19 or later,
+# which knows `#embed`.
+use <pk>/pk
+
+function main()
+    print(pk.first())

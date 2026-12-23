@@ -8,8 +8,8 @@
 # **A row is held as written first, and where its spelling cannot say, where
 # the filesystem places it** (defect 2555). clang writes an `#include` or a
 # `__has_include` target as the `-I` word made it, relative where the root
-# is, but an `#embed` or a `__has_embed` target whole, from the folder clang
-# ran in: `/…/app/heroes.packages/embed@1.0.0-…/data.bin` beside the root
+# is, but, before clang 23, an `#embed` or a `__has_embed` target whole, from
+# the folder clang ran in: `/…/app/heroes.packages/embed@1.0.0-…/data.bin` beside the root
 # `heroes.packages/embed@1.0.0-…`, two spellings no lexical reading can
 # compare. Until then such a row was told `package_reads_outside`, naming a
 # file inside the root as outside it: a header asking `__has_embed` of its
@@ -31,13 +31,19 @@
 # anything is placed (C3). A listing every row of which is held as written
 # asks the filesystem nothing.
 #
-# **A path is told as written, `/` between its parts** (defect 2382): the
-# Windows box's listing writes `\`, and the refusal named the file so beside
-# the root written with `/`. Its `..` kept, its separators are made `/` by
-# `clang_place.slashed`, the rule every message telling clang's paths follows.
+# **A path is told whole, its `..` kept and `/` between its parts** (`told`;
+# defects 2382 and 3406). The Windows box's listing writes `\`, and the
+# refusal named the file so beside the root written with `/`; and clang 23
+# writes an `#embed`'s target as the `-I` word made it where 21 and 22 write
+# it whole, so the climb of one header was told two ways by two clangs
+# (Alpine's 23.1.6, 2026-12-23). No row says which directive asked for it, so
+# one rule holds for them all: a relative row is joined to the folder clang
+# ran in, this one, as clang 21 joins an `#embed`'s, and a file outside the
+# package is named where it is on the machine, whichever clang listed it.
 
 use cli/deps
 use cli/files
+use cli/held_text
 use cli/package_reads
 use cli/process
 use cli/publish
@@ -73,8 +79,8 @@ function judged(own: package_reads.Own, root: str, runtime: str, pkgconfig_flags
 
 # The paths of a listing's rows (`<digest> <path>`, after the digest of them
 # all) that are none of `own_files` and that no directory of `dirs` holds,
-# as written or where the filesystem places both (`unplaced`), told as the
-# listing wrote them, every separator `/` (defect 2382).
+# as written or where the filesystem places both (`unplaced`), each told
+# whole (`told`).
 function outside(listing: str, dirs: [str], own_files: [str]) -> [str]
     far: [str] @= []
     first: bool @= true
@@ -105,12 +111,29 @@ function outside(listing: str, dirs: [str], own_files: [str]) -> [str]
         if !allowed
             far @ far.push(written)
 
+    if far.len() == 0
+        return far
     out: [str] @= []
+    folder = files.resolved(".")
 
     for written in unplaced(written: far, dirs: dirs)
-        out @ out.push(clang_place.slashed(written))
+        out @ out.push(told(written: written, folder: folder))
 
     return out
+
+# A row's path as the refusal names it: `/` between its parts, its `..` kept,
+# and whole, a relative one joined to `folder`, where this process and the
+# clang it ran stand; as written where that folder has no name.
+function told(written: str, folder: str?) -> str
+    path = clang_place.slashed(written)
+
+    if held_text.absolute(path) || folder.is_err()
+        return path
+    base = clang_place.slashed(folder.must())
+
+    if base == "/"
+        return base + path
+    return base + "/" + path
 
 # The paths of `written`, rows no directory of `dirs` holds as written, that
 # no directory holds where the filesystem places both either: each
@@ -166,8 +189,9 @@ test "a listing is judged row by row: the root, the runtime, the toolchain's own
         .err e => e.code + " " + e.msg
 
     assert strings.starts_with(text: msg, prefix: CODE + " ")
-    assert strings.holds(text: msg, needle: "`heroes.packages/vec/../../main.h`")
-    assert strings.holds(text: msg, needle: "`heroes.packages/vec2/x.h`")
+    here = clang_place.slashed(files.resolved(".").must())
+    assert strings.holds(text: msg, needle: "`" + here + "/heroes.packages/vec/../../main.h`")
+    assert strings.holds(text: msg, needle: "`" + here + "/heroes.packages/vec2/x.h`")
     assert !strings.holds(text: msg, needle: "raylib.h")
     assert !strings.holds(text: msg, needle: "stdint.h")
     clean = "0123456789abcdef\naaaa heroes.packages/vec/vecmath.h\nbbbb runtime/heroes_unit.h\ncccc /usr/include/stdint.h"
@@ -181,8 +205,8 @@ test "a listing is judged row by row: the root, the runtime, the toolchain's own
     ).is_err()
 
 # The Windows box's listing writes `\` between a path's parts (defect 2382):
-# the file outside the root is told as written, its climb kept, `/` between
-# its parts as the root's are, and a path the root holds passes either way.
+# the file outside the root is told whole, its climb kept, `/` between its
+# parts as the root's are, and a path the root holds passes either way.
 test "a path a Windows listing names outside the root is told with `/`, its climb kept (defect 2382)"
     own = package_reads.Own(dirs: ["C:/LLVM/lib/clang/23/include"], files: [])
     listing = "0123456789abcdef\naaaa heroes.packages\\vec\\vecmath.h\nbbbb runtime\\heroes_unit.h\ncccc C:\\LLVM\\lib\\clang\\23\\include\\stdint.h\ndddd heroes.packages\\vec\\..\\..\\outside.h"
@@ -198,12 +222,32 @@ test "a path a Windows listing names outside the root is told with `/`, its clim
         .ok _  => ""
         .err e => e.msg
 
-    assert strings.holds(text: msg, needle: "reads `heroes.packages/vec/../../outside.h`, outside its root")
+    here = clang_place.slashed(files.resolved(".").must())
+    assert strings.holds(
+        text: msg,
+        needle: "reads `" + here + "/heroes.packages/vec/../../outside.h`, outside its root"
+    )
     assert !strings.holds(text: msg, needle: "\\")
     assert !strings.holds(text: msg, needle: "stdint.h") && !strings.holds(text: msg, needle: "vecmath.h")
     assert outside("0\nx C:\\pkg\\..\\x.h", dirs: ["C:/pkg"], own_files: []) == ["C:/pkg/../x.h"]
 
-# Defect 2555: clang writes an `#embed` or `__has_embed` target whole beside
+# **One file is told one way, whether its row is whole or relative** (defect
+# 3406): clang 21's row of an `#embed` climbing out of the root and clang
+# 23's of the same directive, joined to the folder both ran in; a row already
+# whole is left, and so is a relative one where that folder has no name.
+test "a row outside the root is told whole, its climb kept, whichever way clang wrote it (defect 3406)"
+    here = files.resolved(".").must()
+    row = "heroes.packages/pk@1.0.0-0123456789abcdef/../../outside.bin"
+    whole = here + "/" + row
+    old = outside("0\nx " + whole, dirs: ["heroes.packages/pk@1.0.0-0123456789abcdef"], own_files: [])
+    new = outside("0\nx " + row, dirs: ["heroes.packages/pk@1.0.0-0123456789abcdef"], own_files: [])
+    assert old == [clang_place.slashed(whole)] && new == old
+    assert told(written: "pk/../x.bin", folder: ok("/")) == "/pk/../x.bin"
+    assert told(written: "pk\\..\\x.bin", folder: ok("C:\\app")) == "C:/app/pk/../x.bin"
+    assert told(written: "D:\\x.bin", folder: ok("C:\\app")) == "D:/x.bin"
+    assert told(written: "pk/../x.bin", folder: fail(code: "unresolved", msg: "x")) == "pk/../x.bin"
+
+# Defect 2555: clang 21 writes an `#embed` or `__has_embed` target whole beside
 # a root written relative. A whole row naming a file inside the root is held
 # where the filesystem places both, its `..` among them; a whole row climbing
 # out of it, or naming a file the root does not hold, is told as written; a

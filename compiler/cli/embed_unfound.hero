@@ -18,8 +18,8 @@
 # So a missing name whose line is an `#embed` directive of a header under
 # the package's root is told as that directive, in this compiler's words:
 # clang's words for a listing C2 could not vouch for are never printed
-# (`package_units.said_by`), and `-M` reads with no warning, so the C23 one
-# is not among them.
+# (`package_units.said_by`), and they are asked for with no warning, so the
+# C23 one is not among them.
 #
 # **The line is read from the header, never from clang's excerpt**: the row
 # clang names must be one of an `#embed` directive, every directive read as
@@ -27,7 +27,9 @@
 # comment joining lines, so the row of an argument a splice carries down, or
 # of a `#` a comment opened above leaves first on its line, is the
 # directive's (Apple clang 21, 2026-12-12: `-M` names the row of the
-# argument, and reads `/* open` then ` */ #embed <x>` as a directive); the
+# argument, and reads `/* open` then ` */ #embed <x>` as a directive; `-E`,
+# which is what is asked since defect 3406, names the same rows under clang
+# 21, 22 and 23); the
 # message names the directive's first line, where its `#embed` stands. A
 # header outside the root is never read here, and keeps the refusal it had.
 

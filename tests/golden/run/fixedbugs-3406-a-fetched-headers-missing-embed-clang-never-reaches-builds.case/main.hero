@@ -1,0 +1,10 @@
+# fixedbugs, defect 3406, lane dt-line-limit, 2026-12-23.
+#
+# A shape beside defect 3406's that must stay accepted: the package's header
+# names files it does not ship in `#embed`s clang never reaches, under an
+# `#if` not taken and under a `__has_embed` that answers no. clang lists the
+# unit, so nothing is asked twice and the program builds.
+use <pk>/pk
+
+function main()
+    print(pk.first())
