@@ -10,11 +10,11 @@
 # one author-ratified exception to §10's stopping rule, admitted in
 # the class --version occupies: zero input, constant output, exit 0.
 
-use cli/archiver
 use cli/cache_folder
 use cli/clang_floor
 use cli/doctor_arch
 use cli/doctor_asks
+use cli/doctor_build
 use cli/doctor_fetch
 use cli/io
 use cli/placed_files
@@ -89,10 +89,10 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
 
     out @ out.push(arch_row(scratch: scratch, uname: "uname", clang: "clang"))
     out @ out.push(runtime_row(runtime_hint))
-    tool = archiver_row(runtime_hint: runtime_hint, scratch: scratch)
 
-    if !tool.is_err()
-        out @ out.push(tool.must())
+    # The macOS a program is for, on a Mac, and the archiver (defect 3390).
+    for one in doctor_build.rows(runtime_hint: runtime_hint, scratch: scratch)
+        out @ out.push(Check(name: one.program, ok: one.ok, detail: one.detail))
 
     # The one program `add` and `fetch` start (defect 3164; task 3231).
     for one in doctor_fetch.rows(scratch: scratch)
@@ -145,32 +145,6 @@ function runtime_row(runtime_hint: str?) -> Check
                     match runtime_key.each_file(runtime)
                         .ok    => return Check(name: "runtime", ok: true, detail: runtime)
                         .err e => return Check(name: "runtime", ok: false, detail: unfound(code: e.code, msg: e.msg))
-
-# The archiver the platform layer's archive asks for (feature 2295,
-# `cli/archiver.hero`), asked as the probes above are, in `scratch`, of the
-# target clang names and the runtime the row above found, so nothing is
-# written in a placed tree (defect 2485); no row where no runtime was found,
-# which the runtime's row tells.
-function archiver_row(runtime_hint: str?, scratch: str?) -> Check?
-    hint = runtime_hint?
-    runtime = runtime_places.located(hint)?
-    machine = doctor_asks.capture(program: "clang", words: ["clang", "-dumpmachine"], scratch: scratch)
-
-    # A clang that did not start is the clang row's to tell (defect 3074),
-    # never this row's a second time.
-    if machine.is_err()
-        detail: str @= "not asked: clang named no target"
-
-        if doctor_asks.unasked(machine)
-            detail @ doctor_asks.told(machine, otherwise: detail)
-        return ok(Check(name: "archiver", ok: false, detail: detail))
-    said = archiver.archiver_said(runtime: runtime, target: machine.must(), scratch: scratch)
-
-    detail = match said
-        .ok text => text
-        .err e   => e.msg
-
-    return ok(Check(name: "archiver", ok: !said.is_err(), detail: detail))
 
 # Where the linker and the C libraries live, asked as each platform's
 # toolchain answers it (defect 336). **The platform is the runtime's, never
@@ -344,15 +318,20 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     # the swiftc row after the linker's (defect 2626), present and found on
     # every Mac these tests build on, whose toolchain carries it; and nine
     # since defect 3164, git's and curl's after the archiver's; eight since
-    # task 3231's part B, curl's gone.
+    # task 3231's part B, curl's gone; on macOS one more before the
+    # archiver's since defect 3390, the macOS a program built here is for.
     swift: i64 @= 0
+    floor: i64 @= 0
 
     if process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
         swift @ 1
+        floor @ 1
+        assert got[5 + swift].name == "macOS floor"
+        assert got[5 + swift].ok
         assert got[3].name == "swiftc"
         assert got[3].ok
         assert strings.holds(text: got[3].detail, needle: "Swift")
-    assert got.len() == 8 + swift
+    assert got.len() == 8 + swift + floor
     assert got[1].name == "clang floor"
     assert got[0].name == "clang"
     assert got[0].ok
@@ -366,11 +345,11 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     assert got[4 + swift].name == "runtime"
     assert got[4 + swift].ok
     assert got[4 + swift].detail == "runtime"
-    assert got[5 + swift].name == "archiver"
-    assert got[5 + swift].ok
-    assert got[6 + swift].name == "git"
-    assert got[7 + swift].ok
-    assert got[7 + swift].detail == "build/ writable"
+    assert got[5 + swift + floor].name == "archiver"
+    assert got[5 + swift + floor].ok
+    assert got[6 + swift + floor].name == "git"
+    assert got[7 + swift + floor].ok
+    assert got[7 + swift + floor].detail == "build/ writable"
 
     # The Zen: twenty laws, pinned byte for byte.
     expected = "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. Code written by a model should be easy for us to read.\n 3. Any page can be the first. Make it stand on its own.\n 4. A short spec leaves room in the prompt for the program.\n 5. The spelling is new. The ideas should feel familiar.\n 6. Turn and face the strange. Every odd choice needs a reason.\n 7. Each idea deserves one clear way to write it down.\n 8. It may take a second look, unless you're the Starman.\n 9. Sound and vision. What you see on the page is what runs.\n10. If a call changes its argument, the call should say so.\n11. A repeated name is cheaper than two swapped arguments.\n12. Make every plausible model mistake a compile error.\n13. Write ??? for the part you haven't worked out yet.\n14. Let the compiler find the bug before your users do.\n15. An error message should tell you what to change.\n16. Ashes to ashes. Crashes and memory leaks are bugs.\n17. Never crashing in the same car. Assume C may keep a pointer.\n18. When pretty code and safe code disagree, safe code wins.\n19. Rebel is the standard library you can leave on the shelf.\n20. We can be heroes, just for one day.\n"
@@ -515,12 +494,13 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     # row and, on macOS, the swiftc row among them (defect 3083: the linker's
     # was a row named `linker` until then, its platform asked of `uname`). The
     # arch row is the runtime's, asked of no program (defect 3086). One row
-    # fewer since task 3231's part B took curl's away.
+    # fewer since task 3231's part B took curl's away, and on macOS one more
+    # since defect 3390, the macOS a program is for.
     darwin = process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
-    swift: i64 @= 0
+    apple: i64 @= 0
 
     if darwin
-        swift @ 1
+        apple @ 2
 
     for one in unasked
         if one.name == "runtime"
@@ -531,7 +511,7 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
             assert one.detail == "not asked: no folder"
             assert !one.ok
 
-    assert unasked.len() == 7 + swift
+    assert unasked.len() == 7 + apple
     assert darwin == (unasked[1].name == "xcode CLT" && unasked[2].name == "swiftc")
     assert !process.path_exists(build)
     assert !process.remove_tree(root).is_err()

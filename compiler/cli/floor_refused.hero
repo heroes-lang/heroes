@@ -18,7 +18,9 @@
 # while `014.0`, `99.0` and `10.9` are taken. A clang that compiles for no macOS reads no
 # such variable, so there a value of any shape builds as it did. The answer
 # asked is the one every build asks before it compiles
-# (`cli/clang_answer.hero`), so this costs a build no clang.
+# (`cli/clang_answer.hero`), so this costs a build no clang; and `heroes
+# doctor` asks it too, so its macOS row says this line
+# (`cli/doctor_build.hero`).
 #
 # **An empty value is an unset one**, clang's own reading
 # (`macos_floor.author_named`): the build is for `macos_floor.STATED`. A

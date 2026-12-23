@@ -45,7 +45,8 @@
 # build said *internal error* for both. Each is refused at exit 2 in one line
 # that holds the value as given, by `build`, `run` and `test`, with no binary;
 # what clang takes, `14` and `14.0.0` among them, builds; and `check`, which
-# starts no clang, answers as it did.
+# starts no clang, answers as it did. `heroes doctor` says the same line at its
+# macOS row, and its archiver's row is asked all the same.
 
 use report
 use shell
@@ -271,7 +272,8 @@ function no_macos() -> [str]
     ]
 
 # The check of a variable that names no macOS: one case of `r`'s for each
-# value, one for the verbs beside `build`, one for the values clang takes.
+# value, one for the verbs beside `build`, one for `doctor`, one for the values
+# clang takes.
 function keep_unread(@r: report.Report, scratch: str, compiler: str)
     label = LABEL + "/no-macos"
 
@@ -298,6 +300,7 @@ function keep_unread(@r: report.Report, scratch: str, compiler: str)
         )
 
     judge(@r, label: label + "/verbs", said: verbs_told(scratch: scratch, compiler: compiler, dir: dir))
+    judge(@r, label: label + "/doctor", said: doctored(scratch: scratch, compiler: compiler, dir: dir))
     judge(@r, label: label + "/taken", said: taken(scratch: scratch, compiler: compiler, dir: dir))
 
 # What is wrong with the answer `got` to the variable at `value`, which names
@@ -336,6 +339,32 @@ function under_abc(scratch: str, compiler: str, verb: str, path: str) -> shell.R
         program: compiler,
         words: [compiler, verb, path],
         given: [shell.Variable(name: VARIABLE, value: "abc")]
+    ).must()
+
+# What is wrong with `heroes doctor` under a value that names no macOS: its
+# macOS row fails with the line `build` stops with, the archiver's is asked and
+# answered; and under one clang takes that row is that macOS's.
+function doctored(scratch: str, compiler: str, dir: str) -> str
+    for value in ["abc", "14.0 ", "16.0"]
+        line = strings.lines(built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value).err)[0]
+        got = doctor(scratch: scratch, compiler: compiler, value: value)
+        row = "FAIL  macOS floor  " + strings.without_prefix(text: line, prefix: "error: ")
+
+        if got.code != 2 || !strings.contains(s: got.out, substr: "\n" + row + "\n") || !strings.contains(s: got.out, substr: "\nok   archiver     ")
+            return "  heroes doctor under `" + VARIABLE + "=" + value + "` does not fail its macOS row with the build's line and pass its archiver's (defect 3390). Exit " + got.code.to_str() + ":\n" + got.out + "the row awaited:\n" + row
+
+    fine = doctor(scratch: scratch, compiler: compiler, value: "15.0")
+
+    if !strings.contains(s: fine.out, substr: "\nok   macOS floor  macOS 15.0, ")
+        return "  heroes doctor under `" + VARIABLE + "=15.0` does not say macOS 15.0 (defect 3390). Exit " + fine.code.to_str() + ":\n" + fine.out
+    return ""
+
+function doctor(scratch: str, compiler: str, value: str) -> shell.Run
+    return shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "doctor"],
+        given: [shell.Variable(name: VARIABLE, value: value)]
     ).must()
 
 # What is wrong with a value clang takes: each builds, for the macOS it names.
