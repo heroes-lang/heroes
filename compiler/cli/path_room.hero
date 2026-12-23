@@ -57,6 +57,30 @@ function limit(folder: bool) -> i64
         return hero_path_limit(folder: 1)
     return hero_path_limit(folder: 0)
 
+# What `deep` leaves a name: more than a private name's suffix ever takes, 52
+# bytes (`publish.NAME_KEPT`), and little enough that a name filling it passes
+# the limit with one.
+constant DEEP_ROOM: i64
+    75
+
+# A folder under `top` whose path leaves a name DEEP_ROOM units of the limit,
+# the separator after it counted: parts of 100 characters, then one of what is
+# left over, or `top` itself where it leaves no more than that. The tests of a
+# name held to the limit ask it, so that they judge one room on every system: a
+# folder made of parts of 100 alone left what the limit happened to, 75 on
+# macOS and 27 on Linux, where a suffix of 32 found no room (defect 3416).
+function deep(top: str) -> str
+    parts: [str] @= [top]
+    over: i64 @= limit(folder: false) - judged(top + "/").units - DEEP_ROOM
+
+    while over > 201
+        parts @ parts.push("d".repeat(100))
+        over @ over - 101
+
+    if over > 1
+        parts @ parts.push("d".repeat(to_u64(over - 1).must()))
+    return parts.join("/")
+
 # Where `path` takes more than the limit, the clause that says so, its
 # whole path, its length and the limit named; "" where it fits, or where
 # the system would not answer, whose own words then follow the attempt.

@@ -432,12 +432,7 @@ test "a private name keeps one part of a path within 255 bytes, cut at a charact
 # paths are only asked, never made, so any depth is fine on any system.
 test "a private name keeps to the system's limit on a path, cutting the name's end, never a character (d-lane-ci-compiler-3)"
     most = path_room.limit(folder: false)
-    parts: [str] @= ["build/selftest-private-room"]
-
-    while most - path_room.judged(parts.join("/") + "/").units >= 120
-        parts @ parts.push("d".repeat(100))
-
-    dir = parts.join("/")
+    dir = path_room.deep("build/selftest-private-room")
     room = most - path_room.judged(dir + "/").units
     fits = dir + "/" + "n".repeat(to_u64(room - 2).must())
     cut = private_name(fits)
