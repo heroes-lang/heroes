@@ -36,6 +36,7 @@ line beneath the row.
 | 274, fourth push | `a720e42a5` by the files' times, its head unrecorded (the seed's log written at 05:16:01, two minutes after that merge, the newest commit then); then defects 3308 (`20455a3e0`, fast-forwarded) and 3309 (`1b861804b`) by their own cases | 6 defects, 3304 to 3309, and the latency close (`e7fc8e972`) | 632.2 s (seed 12.8, stage 2 176.4, stage 3 170.0, emissions 84.6 and 188.4) | 510.4 s, user 385.3 | 1,034.3 s, user 732.7 | none: `emission` 1,613.6 s and `lines` 1,515.9 s whole, `rebel` 553.9 s, `canonical` 211.9 s, `records` 105.2 s, `runtime` 53.4 s, `unseen` 16.8 s | none whole; the families `handler` 1,096.2 s, `callback` 712.3 s, defect 2919's 281.2 s, `signal` 230.1 s, `watchdog` 227.3 s | none | 314.2 s, user 754.5 | 611.4 s, user 569.6 | none | none | unread |
 | 274, fifth push, the close | `2a7332c2b` with the close's texts and task 3171's leg moved back into `ci.yml` | 3 defects (3311, 3312, 3314), and tasks 3004, 3015 and 3171 closed on their runs | 943.6 s (stage 2 227.4, built by the seed's compiler of an earlier step; stage 3 188.1; the fixpoint 528.2, stage 4 and the two emissions) | 774.1 s, user 545.2 | 1,070.5 s, user 706.0 | none: 4 side by side, `records` 242.9 s, `unseen` 27.6 s, `spec` 33.8 s, `latency` 25.7 s, `layout` 24.3 s, `runtime` 75.3 s, the hooks' tests 92.0 s, and after the leg's move `records` 131.1 s, `unseen` 22.6 s, `spec` 29.3 s, `canonical` 320.2 s | none whole; defect 3312's two cases 46.8 s, 3311's 38.7 s, the witness 37.5 s, the burnt fibre 28.4 s | 216.3 s, user 46.3 | 379.3 s, user 940.1 | none, `rebel/` unmoved | none | none | 2.65 to 9.23, the one-minute load at each item's start and end |
 | r-3321 | `d0fe14259`, lane r-3321 merged with `origin/main` at `1b92cd38e`; answered to `8c6a47908` | 3 (3321, 3322, 3323) | 506.5 s (seed 11.8, stage 2 68.3, stage 3 69.4, stage 4 179.8, emissions 88.9 and 88.4) | 532.5 s, user 405.7 | 1,042.9 s, user 708.6 | 10,623 s wall, user 18,906.0, across this Mac's hibernation from 23:55:41 to 00:02:45 and a load up to 228.85: the night's cost, not the gate's | 10,623.4 s, user 5,763.7, one case red at a timeout and green alone in 93.7 s; in the second pass 9,255.5 s, user 5,516.9 | 91.1 s, user 43.9; in the second pass 115.9 s, user 44.3 | 283.2 s, user 660.6, 680 pages, over `8c6a47908` | none, `rebel/` unmoved | 731.8 s (seed 11.9, stage 2 178.1, stage 3 180.8, stage 4 183.0, emissions 89.5 and 88.6) | 9,256 s wall, user 10,265.7: `run` 9,255.5 s, `emission` 2,455.1, `probe` 2,125.3, the net's own tests 1,352.2, `canonical` 306.2, `records` 125.2, `runtime` 81.7, `spec` 30.2, `unseen` 22.9 | 1.20 to 18.66 at the first pass's steps, 228.85 between them at 00:04:01; 2.25 to 8.07 at the second's |
+| r-dt | gates A and B: `ac3ef1f01`, whose `compiler/`, `runtime/` and `seed/` are `963e1668c`'s, the blessings' commit adding 31 files of `tests/emission/` alone; gate C: `fa993e627`, stopped at its first two reds, then `027b24df0`, the head pushed | 27 defects, 7 tasks, 8 features and decision 3337 named in the subjects of the 95 commits and 54 merges over `11fd65519`; the gate's: `layout/concat` (`7c5367c4d`, defect 3388 as the coordinator filed it), the hints fixture of `surface` (`055e55aa6`), the `fetch` floor 108 to 145 (`e48469861`) | 808.6 s (seed 12.3, stage 2 92.6, stage 3 322.9, stage 4 46.8, emissions 270.6 and 63.4), over `963e1668c` | 911.1 s, user 616.6, 2,852 tests | 1,413.5 s, user 773.8, 867 tests | 7,060.2 s wall, user 12,113.2, 5 side by side over `ac3ef1f01`: 33 jobs, 18,092 passed, 0 failed, 50 skipped; nine withheld for gate C | four shards, 2,931.2 to 3,118.9 s, user 1,214.2 to 1,457.3; the longest suite `determinism`, 4,128.7 s, user 1,576.7 | 117.8 s, user 28.0, sys 35.8, over `027b24df0`, on 2026-12-23 | 142.5 s, user 257.4, 680 pages, over `027b24df0`, on the charger | 283.2 s, user 217.4, over `027b24df0`, `rebel/` having moved | 1,311.1 s over `027b24df0` (seed 18.4, stage 2 179.9, stage 3 456.0, stage 4 58.6, emissions 509.7 and 88.5) | 3,385 s and 2,345 s of wall, 20:13:02 to 21:09:27 and 22:16:53 to 22:55:58, 4 side by side with the lanes' two builds counted out: the compiler's own tests 1,114.5 s, user 657.4, 2,874 tests; the net's own tests 1,455.9 s, user 791.2, 869 tests; `surface` 571.2, `canonical` 201.7, `records` 188.3, `layout` 175.5, `fetch` 94.8, `spec` 22.4, `unseen` 17.5; `run` 1/4 2,588.5, 2/4 2,442.7 and 3/4 2,269.3, `probe` 726.2, `annotations` 74.9, `control` 73.2, `special` 67.9, `compat` 65.7, `runtime` 54.8, `fixes` 35.0, `lldb` 27.8, `check` 16.7 and ten more under 15 s each; after the battery's stop, from 22:16:53 on the charger, `corpus` 457.3, `rebel` 186.1 and the hooks' tests 140.5; `run` 4/4 2,344.7; `latency` 9.7 on 2026-12-23 | 3.31 at gate B's start, 62.33 at 16:18:40 and 115.18 at its end, 17:10:56, other lanes building beside it; 6.94 to 65.18 in gate C over `027b24df0` |
 
 Round 268, 2026-12-08: the first launch of the full net ran no suite, `xargs -I` refusing a line longer than its 255 bytes, and `cache` started beside the site's build and Rebel's index check; it was stopped after 26.2 s and run alone at the end, so the `cache` above is that second run. The answers were rebuilt twice, once over `00da09a35` and once over `ec670412f`, each with its fixpoint (`s2 = s3` both times). The re-read ran 25 jobs: the compiler's tests, the net's own tests, `unsupported`, `check`, `full`, `annotations`, `layout`, `records`, `spec`, `unseen` and Rebel's index whole, and `run`, `lines`, `determinism`, `warnings` and `emission` narrowed to the cases the answers moved.
 
@@ -56,3 +57,85 @@ Round 274, its third push, 2026-12-14: the gate judged `4477d2d71`, the round's 
 Round 274, its fourth push, 2026-12-14: its row is written at the close, its own commit having written none; read from the gate's files in the coordinator's scratch folder, every step under `/usr/bin/time -p` but the loads, which those files did not keep. Defects 3308 and 3309 merged after its gate and were judged by their own cases (3309: `run` of its three cases, `runtime` and `emission`, exit 0 each). Round 274, its fifth push, 2026-12-14: the gate started at 19:57:46 four at a time; a restart of the coordinator's session at about 20:17 killed it with the net's own tests unfinished and `cache` not started; both ran again from 20:21, beside `canonical`, `records`, `unseen` and `spec` after task 3171's leg moved back into `ci.yml` (two workflows and two comments of the harness), and the site's build ran beside them, five of the push's eight commits and the close's texts touching files it reads, from 20:24:17 to 20:30:36, 680 pages at exit 0. Every item passed, 0 failed; `cache`, alone, ended the gate at 20:42:32, its `real` 216.3 s against `user` and `sys` 122.3, so it waited for part of its run.
 
 Round r-3321, 2026-12-17 to 18: defects 3321, 3322 and 3323 in one lane, its eight commits over `dc5d1f4b1`, merged with `origin/main` at `d0fe14259` (measurements 064 and 065, `docs/` alone). Stage 3 judged, `compiler/library_source.hero` having moved since the seed's refresh, its sources `594008d12a2f6146` the tree's, its emission and stage 4's the same 45,787,347 bytes by `cmp`; the seed's compiler checked the harness's two roots at exit 0. The compiler's own tests and the net's own tests first ended at once: `cp` of stage 3 over the earlier binary at `./heroes` left a file the system killed on its first run (exit 137 on `--version`, its bytes equal to stage 3's by `cmp`); removed and copied again, it ran, and they read 2,648 and 842, all passed. Gate B's first pool, started at 22:44:16, ended with the coordinating session's restart before 23:07:33 with no count line, and started again at 23:07:47 in a session of its own. That pass ran across this Mac's hibernation: on battery at 1%, it entered Low Power Sleep at 23:55:41 and woke from hibernation at 00:02:45 as its charger was attached (`pmset -g log`); another project's book build ran beside it from about 23:35 (load 74.18 at 23:37:15), and at 00:03:46 11,122 MB of swap stood in use, at 00:04:01 the load 228.85. So its real times are the night's cost, not the gate's, and the second pass's stand beside them. It read 37 suites and forms green and two red. `run` read 1,473 and 1: defect 2334's case ended at `--sanitize` with exit 124, a timeout, and read 1 and 0 alone in 93.7 s with the same judge. `records` read 36 and 1: `records/numbered` found the review's item labels, `M2` among them, in `runtime/parts/cfi.c` and `tests/harness/platform_skips.hero`. They were answered at `8c6a47908`, every label the lane had added said in plain words in 18 files, each case's line count kept so no blessed emission moved; and `unsupported` told `FLOOR` at 617 against 482, which this row's commit raises. The answers moved `runtime/` and the key: stage 3 judged again, `7054be7c6f54261f`, its emission and stage 4's the same bytes; then `run` 1,474, `emission` 4,727, `probe` 31, the net's own tests 842, `canonical` 2, `runtime` 22, `records` 37, `unseen` 3 and `spec` 42 four at a time, `cache` 10 alone and the site's build, 680 pages, every one 0 failed. No Linux bless: the lane added 11 blessed emissions and changed none, and both passes walked all 11 on this Mac, which skips none of them.
+
+Round r-dt, 2026-12-22: M-delivered-toolchain's lanes in one round, judged in three gates over three heads. Gate A first
+judged `8767d34e4` and read four reds, which lane dt-gatefix answered: defect 2355's word test finding `-Xlinker`,
+`-map` and `-mmacosx-version-min=` unlisted in `link_floor.hero`; the thesis instrument reading `abort` where
+`timeout` was owed; `fetch`'s proxy count, 12 against 6; and the `-O0` build clock of `latency`. Over that head, on a
+still machine from 12:39:02 to 14:01:50, the timed series ran, every clock by the latency instrument (alternate pairs,
+the first discarded, a run waiting more than 0.10 s past `user` and `sys` discarded) or by `/usr/bin/time -p`. Defect
+3362's flush of every write costs 1.52 s per million small writes into a file and 0.31 s into a pipe, and is within
+noise for whole lines and for the compiler building itself (+0.5 %). Defect 3359 on the `build` clock, panel 274's R3 on
+`check`, and decision 3337 on `check`, `build` and `corpus` (`--runs 9`) all read within noise; 3337's `build` leans
+slower, 6 of 7 untied pairs, median +0.4 %. The floor's own `build` kept only 2 pairs, so it is weak. Defect 3368's
+constructors cost 4.2 to 5.2 microseconds to `main` where a context library is found, and 0.4 where none is, against
+an A/A of -0.25 to +0.21. The `latency` suite itself runs no clock: it holds the latency ledger's newest row (taken 2026-12-14, sources
+`097c3f490681c7ae`) to its pins, and read 5 passed over `ac3ef1f01` and over `027b24df0`.
+
+Gate A ran again over `963e1668c`, dt-gatefix merged: stage 3's sources `2407a2e12a77b966`, its emission and stage 4's
+48,812,610 bytes alike by `cmp`, the compiler's own tests 2,852 and the net's own tests 867, all passed. The net's own
+tests ran with `HEROES_COMPILER` naming stage 3, because a first run through `./heroes` read ten reds, the wrapper's
+artefact and not the compiler's. The Linux arm64 container read `emission` over the same tree, 19 red: the round's new
+cases, nothing blessed for them. It blessed them and read 1,207, 1,204, 1,202 and 1,195 passed after. This Mac read the
+same 19 and the 12 programs whose emission is each platform's, now `macosx27.3`, red; it skips none of the 19, so it
+blessed all 31 itself, the 19 byte-equal to Linux's and the 12 to their `macosx27.2` files, and they are `ac3ef1f01`.
+The refusals floor of `emission` read 70 against 49 before that commit: 19 new cases unblessed, 44 programs `--emit-c`
+refuses, and 7 skipped on both platforms, `pkg-config` packages neither knows. After it the count is 51, 4 % over the
+floor, so nothing was raised.
+
+Gate B judged `ac3ef1f01`, five side by side from 15:13:16 to 17:10:56, and withheld nine suites the next head moved:
+`fetch`, `cache`, `fixes`, `surface`, `spec`, `layout`, `canonical`, `order` and `unseen`. So `layout` and `surface`,
+red since commits that `ac3ef1f01` already held, were found only in gate C. Every one of the 33 jobs read 0 failed. Gate C
+judged `fa993e627` from 16:47:36; across the Mac's battery running out its stage 3 took 4,323.5 s of wall for 609.3 of
+user. Its first reds stopped it: `layout/concat`, four `+` growing a text in a loop in `compiler/module/catalogue.hero`
+and `entry_held.hero`, from `86143f9a7`; and `surface`'s hints check, whose index, written by the run with no signed log,
+was refused `no_log` since panel 274's R5 (`36fc94f49`). Gate C then judged `027b24df0` from 19:55:33, those two answered
+and `fetch`'s floor raised to the 145 cases its walk finds: stage 3's sources `27ee06377fa5f0fc`, its emission and stage
+4's 49,082,678 bytes alike, the seed's two checks at exit 0, and `layout` 8, `surface` 506, `fetch` 147 with 0 skipped,
+`records` 39, `unseen` 3, `spec` 42 and `canonical` 2, all 0 failed. Then, four at a time: the compiler's own tests
+2,874 and the net's own tests 869, all passed; `run` 1/4, 2/4 and 3/4, 376, 377 and 377; `probe` 31; `check` 930,
+`annotations` 1,726, `fixes` 1,275, `descriptors` and `wholes` 1,655 each, `full` 83, `control` 32, `ir` 30,
+`permissive` 23, `runtime` 22, `special` 17, `lldb` 17, `emit` 14, `grammar` 12, `doc` 11, `doc_refused` 7, `order` 3,
+`seed` 1 and `compat` 1; every one 0 failed, its three skips gate B's own (`run`'s defect 437 case, `compat/v0.7.0`
+and `runtime/slots`). From 21:02 the battery stood at 25 % or less and nothing new started; `run 3/4`, the last job
+running, ended at 21:09:27. The Mac slept at 7 % from 21:34:45 and the pool went on from 22:16:53 on the charger:
+`rebel` 22 and `corpus` 71, 0 failed; the hooks' tests 320, `OK`; the site's build 680 pages and Rebel's index check
+green, both at exit 0, the tree clean after them; `run` 4/4 375, 0 failed, at 22:55:58, its one skip defect 589's case, gate B's too. The coordinator's session
+restarted after that with no job running, and the last two ran on 2026-12-23, alone: `latency` 5 and `cache` 10, 0 failed,
+the gate ending at 01:16:01.
+
+Six suites keep gate B's reading over `ac3ef1f01`: `emission`, `lines`, `determinism`, `warnings`, `units` and
+`generated`. Between `ac3ef1f01` and `027b24df0` nothing moved in `compiler/emit/`, `compiler/ir/`, `compiler/check/` or
+`runtime/` (`git diff --name-only`); inside `compiler/` only `cli/`, `fetch/` and two files of `module/` moved. Those two
+change words that run only for a catalogue entry whose `sum` is `sha256-` and 64 digits, a form the head holds only in the
+three 3343 cases, Rebel's registry example and the site's two package pages. Thirty programs of `tests/golden/run/`,
+picked by a rule written before either side was emitted, emit byte-identical C under both heads' compilers. None of the
+six reads the fixtures or `.gitattributes`, and the CI's legs run all six whole after the push. `ir`, `emit`,
+`descriptors`, `wholes`, `control`, `runtime` and `latency` could have been carried and ran again, being cheap.
+
+The seed is not refreshed in this round. Its sources `6a6f271f7d98b0d9` are those of its refresh at `604f28486`
+(2026-12-06), behind the tree on purpose, so the fixpoint is stage 3's emission against stage 4's. The compiler's own
+link changed in this round: `compiler/cli/environment.hero` now reaches `hero_sys` through the platform layer. So the C
+of today's sources does not link by the seed's one `clang` line: 21 undefined names of `hero_sys`, `hero_stream` and
+`hero_tls`, which then need `hero_net` and `hero_time`, as lane dt-channels read them, not this gate. That is owed to
+lane dt-seed-line before the next refresh.
+
+On the Windows box, over `027b24df0`, a clone with git's defaults exits 0, its longest tracked path 226 characters. The
+compiler built there reads the tree's sources `27ee06377fa5f0fc`, `run 3228` reads 2 passed, `fetch` reads 132 passed, 0
+failed and 15 skipped against the floor of 145, and each of the three repaired test titles reads 1 passed. The compiler's
+own tests were not read whole on Windows over this head.
+
+The times stand under their conditions. The machine ran on battery from the afternoon; at 4 % at 17:07 the coordinator told every
+lane to pause, and gate C's stage 3 over `fa993e627` ran across that. Gate B's load reached 115.18 at its end with other lanes' builds beside it. Gate C over `027b24df0` ran beside two
+lanes' builds held to two at most, and on battery from 85 % at 19:21. The VS Code crash folder held 55 dumps through gate
+A, the timed series and gate B. Between 19:40 and 20:06 it took 26 more, 25 naming the worktree promised-handle and one
+promised-must, none naming r-dt: another session's, not the gate's. That session removed those 26 at the author's word, from
+21:05:18, and the folder read 55 again at 21:07:03.
+
+A correction of the record: `41dcce6bd` (06:31:21) writes panel 274 as *decision 3342, provisional, author ratification
+pending*. The author's reading had ratified R1 to R14 eighteen minutes earlier, at `f5686f123` (06:13:30), on a line of
+history `41dcce6bd` does not descend from.
+
+Panel 249's archive (`docs/panel/249-reports/evidence.md`) packs the text of the seats' Go homes, the Go toolchain's own
+files among it. The author was asked on 2026-12-22 whether to take them out and chose that they stay, so the archive is
+left as the sitting wrote it.
