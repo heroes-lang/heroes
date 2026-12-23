@@ -344,3 +344,11 @@ int main(int hero_argc, char **hero_argv) {
     hero_runtime_check_leaks();
     return 0;
 }
+
+/* The members of the platform layer this program reaches, in the order runtime.c names them. `heroes build` compiles each alone and links it; here they are part of this file, so `clang -I runtime <this file> runtime/runtime.c` links the program with no other file named. */
+/* On macOS alone the program also calls what is written in Swift, which a C file cannot include. There, first `swiftc -parse-as-library -c runtime/platform/hero_crypto_cryptokit.swift`, then `clang -I runtime <this file> runtime/runtime.c hero_crypto_cryptokit.o`; `heroes build` does both. On every other system the line above is all there is. */
+#if defined(__APPLE__)
+#pragma message("on macOS this file links only with hero_crypto_cryptokit.o named after runtime/runtime.c: make it first with `swiftc -parse-as-library -c runtime/platform/hero_crypto_cryptokit.swift`, or let `heroes build` do both")
+#endif
+#include "platform/hero_layer_one_file.h"
+#include "platform/hero_crypto.c"
