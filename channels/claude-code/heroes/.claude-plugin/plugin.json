@@ -1,0 +1,13 @@
+{
+  "name": "heroes",
+  "displayName": "Heroes",
+  "description": "Write Heroes: the language's rules and its whole specification as a skill, and the compiler's answer after every file written",
+  "author": {
+    "name": "Heroes",
+    "url": "https://heroes-lang.org/"
+  },
+  "homepage": "https://heroes-lang.org/",
+  "repository": "https://github.com/heroes-lang/heroes",
+  "license": "Apache-2.0",
+  "keywords": ["heroes", "compiler", "language"]
+}
