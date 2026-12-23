@@ -745,9 +745,11 @@ jobs:
           done
           odbcinst -q -d | grep -qx '\[SQLite3\]' \
             || { echo '::error::unixODBC knows no driver named SQLite3 after the install, so sql/odbc would skip its SQLite tests'; exit 1; }
-          command -v dbus-run-session gnome-keyring-daemon secret-tool > /dev/null \
-            || { echo '::error::dbus-run-session, gnome-keyring-daemon or secret-tool is missing, so keyring would answer `unsupported`'; exit 1; }
           # One name a call: `command -v` of several is true where any is there.
+          for wanted in dbus-run-session gnome-keyring-daemon secret-tool; do
+            command -v "$wanted" > /dev/null \
+              || { echo "::error::$wanted is missing after the install, so keyring would answer \`unsupported\`"; exit 1; }
+          done
           for wanted in openbox xprop xdpyinfo; do
             command -v "$wanted" > /dev/null \
               || { echo "::error::$wanted is missing after the install, and the drivers' step starts ui's window manager with it"; exit 1; }
