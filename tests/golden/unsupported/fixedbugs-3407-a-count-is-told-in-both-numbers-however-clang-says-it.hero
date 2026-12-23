@@ -1,0 +1,24 @@
+# fixedbugs, defect 3407, lane dt-line-limit, 2026-12-23.
+#
+# SYMPTOM: `function strlen() -> u64` was told *declared with 0 parameters,
+# and `string.h` gives it 1* on musl, and *a different number of parameters*
+# with no number on macOS and glibc. clang says `expected 1, have 0` where the
+# header leaves the function's one parameter unnamed, as musl's does, and
+# `single argument 's' was not specified` where it names it, and the reader
+# knew the first alone.
+#
+# FIX: each way clang says a count is read as the two numbers: the one named
+# parameter given nothing or too much, the unnamed one, and the one before a
+# variadic's `...`.
+
+extern "fixedbugs-3407-arity.h"
+    function f3407_named() -> i64  #~ ffi_call_shape
+    function f3407_unnamed() -> i64  #~ ffi_call_shape
+    function f3407_twice(first: i64, second: i64) -> i64  #~ ffi_call_shape
+    function f3407_open() -> i64  #~ ffi_call_shape
+
+function main()
+    print(f3407_named())
+    print(f3407_unnamed())
+    print(f3407_twice(first: 1, second: 2))
+    print(f3407_open())
