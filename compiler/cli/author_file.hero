@@ -38,6 +38,7 @@
 use cli/files
 use cli/os_reason
 use cli/path_room
+use cli/pour
 use cli/process
 use cli/publish
 use cli/strings
@@ -47,7 +48,9 @@ use cli/strings
 # Something at the landing that is not a file, `/dev/null` as an `-o`, holds
 # no bytes a failed write could lose and cannot be renamed over, so it is
 # written directly, as `fopen` wrote it until defect 134's publish refused
-# it (measured: `--emit-c -o /dev/null` exit 2 since, where clang takes it).
+# it (measured: `--emit-c -o /dev/null` exit 2 since, where clang takes it),
+# and a FIFO nothing comes to read is refused, never waited for without end
+# (defect 3414).
 function rewrite(path: str, text: str) -> ()?
     long = path_room.beyond(path)
 
@@ -62,8 +65,10 @@ function rewrite(path: str, text: str) -> ()?
         .absent => return staged_over(path: path, at: at, text: text, like: "")
         .file   => return carried_over(path: path, at: at, text: text)
         .other =>
-            if write_file(path: at, text: text).is_err()
-                return fail(code: "not_written", msg: "cannot write " + path + os_reason.because())
+            went = pour.a_text(text: text, into: at)
+
+            if went.is_err()
+                return fail(code: "not_written", msg: "cannot write " + path + publish.message_of(went))
             return ok()
         .directory => return untouched(path: path, what: "a directory is there")
         .link      => return untouched(path: path, what: "it is still a link once its links are followed")

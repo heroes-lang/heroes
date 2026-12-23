@@ -1,0 +1,66 @@
+# A program or a text handed to what the author's `-o` names and is no file: a
+# device, `/dev/null` or `NUL`, and a FIFO (design.md §3.1, §1.12; defect
+# 3414). Nothing there can be renamed over, and nothing can be made beside it,
+# so what `cli/publish.hero` does for a file is done here by writing.
+#
+# **A FIFO nothing reads ends the build in words.** `--emit-c -o` at one opened
+# it as `fopen` does and waited for ever, and so did `ld.lld` linking there
+# (both measured, 2026-12-23), where GNU ld said *internal error: linking
+# failed* and Apple's `ld` put a file in its place. The C is
+# `runtime/parts/pour.c`, which carries how a reader that leaves early ends
+# nothing by its signal.
+
+use cli/os_reason
+use cli/stands
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+
+# The compiler's own calls: a file's bytes, or a text's, handed to a device or
+# a FIFO (`runtime/parts/pour.c`).
+extern "hero_compiler.h"
+    function hero_fs_pour(from: cstr lent, into: cstr lent, wait_ms: i64) -> i64
+    function hero_fs_pour_text(text: str, into: cstr lent, wait_ms: i64) -> i64
+    constant HERO_POUR_UNREAD: i64
+    constant HERO_POUR_LEFT: i64
+
+# How many seconds a FIFO is given for something to open it for reading, once
+# the bytes are ready to be written: a build whose reader is started just
+# after it finds that reader, and one nothing reads ends.
+constant READER_WAIT: i64
+    5
+
+# The bytes of the file at `from`, or `text`'s, written into the device or FIFO
+# at `into`, which nothing is renamed over. The failure's message is the reason
+# alone, in words where what stands there is a FIFO nothing reads to its end.
+function a_file(from: str, into: str) -> ()?
+    return handed(
+        answer: hero_fs_pour(from: from.cstr(), into: into.cstr(), wait_ms: READER_WAIT * 1000),
+        into: into
+    )
+
+function a_text(text: str, into: str) -> ()?
+    return handed(
+        answer: hero_fs_pour_text(text: text, into: into.cstr(), wait_ms: READER_WAIT * 1000),
+        into: into
+    )
+
+function handed(answer: i64, into: str) -> ()?
+    why = os_reason.because()
+
+    if answer == HERO_OS_OK
+        return ok()
+
+    if stands.said(into) == "a FIFO"
+        if answer == HERO_POUR_UNREAD
+            return fail(
+                code: "not_written",
+                msg: ": it is a FIFO, and nothing opened it to read in " + READER_WAIT.to_str() + " seconds: start what reads it first, then ask again"
+            )
+
+        if answer == HERO_POUR_LEFT
+            return fail(
+                code: "not_written",
+                msg: ": it is a FIFO, and what read it left before all of it was written"
+            )
+    return fail(code: "not_written", msg: why)

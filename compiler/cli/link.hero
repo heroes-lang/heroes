@@ -122,18 +122,15 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         at @ author_file.landing_for(binary)?
         keyed @ false
 
-        # Something that is not a file, `-o /dev/null`, cannot be renamed
-        # over and holds nothing to lose: the linker writes into it, as
-        # `clang -o /dev/null` does (measured), where a private name beside
-        # it could not be made and the build was refused.
-        if files.is_special(at)
-            return link_output.linked_into(
-                line: link_folders.carried(folders, line: line, home: home)?,
-                t: t,
-                at: at,
-                binary: binary,
-                place: folders.place
-            )
+    # Something that is no file, `-o /dev/null`, `NUL`, a pipe, cannot be
+    # renamed over and nothing can be made beside it: the program is linked
+    # under `build/` as one with no `-o` is, and its bytes are written into it
+    # (`link_output.poured`, which says what the linker writing there cost).
+    into: str @= ""
+
+    if !output.is_err() && files.is_special(at)
+        into @ at
+        at @ t.build + "/" + named
 
     # Who supplies each bound name and each name the runtime calls, asked of
     # this link itself, judged before anything is published (panel 239).
@@ -164,6 +161,9 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         said = link_again.asked(t, j: judging, objects: objects, line: line, err_path: err_path, message: note)
         _ = process.remove_tree(stage).is_err()
         return fail(code: link_code(linked), msg: said)
+
+    if into.len() > 0
+        return link_output.poured(stage: stage, inner: inner, into: into, binary: binary)
     wrote = process.files_under(stage)
 
     if wrote.is_err()
