@@ -372,6 +372,19 @@ def unwrap(value, wanted):
     raise Unread("not a " + wanted)
 
 
+def pointed(value):
+    """`value`, or the pointer to it where it is a container's header. An array
+    and a map are pointers to their header, and `Children` is registered for
+    the pointer; lldb 22 hands it the pointer and lldb 23 the header it points
+    at (`HeroArrayHeader`, not a pointer, under 23.1.6; defect 3404)."""
+    if type_name(value.GetType()) not in (ARRAY, MAP):
+        return value
+    pointer = value.AddressOf()
+    if not pointer.IsValid():
+        raise Unread("address of a header")
+    return pointer
+
+
 def made(value, name, address, sbtype):
     """A child named `name` of type `sbtype` at `address`, read lazily."""
     child = value.CreateValueFromAddress(name, address, sbtype)
@@ -1064,7 +1077,7 @@ class Children(object):
     def build(self):
         self.view, self.kids, self.count = None, [], 0
         proc = process_of(self.value)
-        plain = self.value.GetNonSyntheticValue()
+        plain = pointed(self.value.GetNonSyntheticValue())
         kind = kind_of(proc, plain.GetType())
         if plain.TypeIsPointerType() and kind not in ("array", "map"):
             plain = unwrap(plain, type_name(plain.GetType().GetPointeeType()))
