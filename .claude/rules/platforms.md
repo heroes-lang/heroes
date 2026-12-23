@@ -275,7 +275,7 @@ with its minutes in ci.yml's `net-plan`: on each push arm64's `run`, `probe`,
 reading and between 418 and 470 with their eight builds, and x86-64's
 `runtime`; on a `v*` tag and by that dispatch the whole net on both. They are
 the suites that build a program against the C library's headers or run one, and
-`emission`, since twelve of its files are Alpine's own and nothing else reads
+`emission`, since thirteen of its files are Alpine's own and nothing else reads
 them. `lines` is not among them: its one red there was a header `run` judges on
 every push (defect 3401). A milestone's tag starts no run (the author,
 2026-09-10). So a red of another suite on musl reaches the next tag or dispatch
@@ -295,15 +295,16 @@ and its words are in `tests/harness/musl_skips.hero`:
   every run, and no other case is ever given it. It is preloaded because a
   link drops it (`--as-needed`), and `libucontext.so.1` alone does not keep
   the signal mask (defect 3368);
-- twelve programs' emitted C is each platform's own and is blessed for
+- thirteen programs' emitted C is each platform's own and is blessed for
   `linux-aarch64-alpine3.25.0`. Read against Ubuntu arm64's, five are the same
-  bytes and seven differ, by musl's own field names in `regex_t` and
+  bytes and eight differ, by musl's own field names in `regex_t` and
   `pthread_mutex_t`, by seventeen names of glibc's maths library and its macro
-  `__INT64_C`, none of which musl's headers hold, and by SDL 3.4.20's event
-  members where Ubuntu has 3.2.10. **That last one moves with Alpine's
+  `__INT64_C`, none of which musl's headers hold, by the two lines that keep
+  `_FORTIFY_SOURCE` (defect 3401), and by SDL 3.4.20's event members where
+  Ubuntu has 3.2.10. **That last one moves with Alpine's
   package**: `emission/run/ffi-a-construction-polls-an-sdl3-event` red alone,
   in Alpine alone, its difference among the event's members, is a newer
-  `sdl3-dev` and is blessed from the file the leg hands back. x86-64's twelve
+  `sdl3-dev` and is blessed from the file the leg hands back. x86-64's thirteen
   are unread, red at the first dispatch, whose artifact
   `emission-alpine-ubuntu-26.04-part-7` hands them back;
 - a freed block goes back to the system at once at most sizes, so a second
