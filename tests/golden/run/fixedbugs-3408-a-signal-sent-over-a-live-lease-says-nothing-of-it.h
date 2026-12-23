@@ -12,7 +12,7 @@
 #include <unistd.h>
 
 #if defined(__has_feature)
-#if __has_feature(address_sanitizer)
+#if __has_feature(address_sanitizer) || __has_feature(memory_sanitizer)
 #define FIXEDBUGS_3408_SANITIZED 1
 #endif
 #endif
