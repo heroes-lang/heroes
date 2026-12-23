@@ -17,9 +17,10 @@
 # C program built and run here, whose exit 0 says the case's shape is not to be
 # had. So the row holds on whichever machine answers so, and falls by itself on
 # an Alpine that answers otherwise. Only an open defect of a case asks clang's
-# target (`Asked.target`), whose `-dumpmachine` ends in the C library it
-# compiles for: `aarch64-alpine-linux-musl`. Either is asked only where a case
-# named here is reached.
+# target (`Asked.target`; no row does since defects 3369's and 3370's
+# repairs), whose `-dumpmachine` ends in the C library it compiles for:
+# `aarch64-alpine-linux-musl`. Either is asked only where a case named here is
+# reached.
 
 use shell
 use strings
@@ -60,14 +61,6 @@ function skipped() -> [Skip]
             asked: .program(source: LOADER_STOPS_A_REPORT),
             cause: "a sanitizer's report waits for the loader the case holds",
             why: REPORT_WAITS_2622
-        )
-        Skip(
-            form: "run",
-            name: "fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused",
-            leg: "",
-            asked: .target(machine: "x86_64"),
-            cause: "defect 3370, open",
-            why: TRIP_2916
         )
         Skip(
             form: "run",
@@ -129,9 +122,6 @@ function skipped() -> [Skip]
 
 constant REPORT_WAITS_2622: str
     "the case holds the loader in a `dlopen` that never answers, and AddressSanitizer begins every report by listing the program's images with `dl_iterate_phdr`, which on this machine waits for the one lock that `dlopen` holds while it reads its file (a C program here was answered only once its `dlopen` was let go), so no report says anything past `AddressSanitizer:DEADLYSIGNAL`. The sanitizer does it with no runtime of Heroes' in the program: one in C alone stops the same way at a null read, a use after a `free`, a read past a block and a second `free` (musl 1.2.6, Alpine 3.25 arm64, 2026-12-23, the waiting call read by gdb). The runs without the sanitizer, whose report is the runtime's own and asks the loader nothing, are judged here"
-
-constant TRIP_2916: str
-    "defect 3370, open: the case's header makes the C library's load of a context fault after its stack pointer, at the saved R12, which `libucontext` loads before the stack pointer on x86-64, so the header stops the program itself, exit 6, and the case's shape cannot be posed (Alpine 3.25 x86-64 under emulation, 2026-12-22); it is judged on arm64"
 
 constant UNMAPPED: str
     "this machine's allocator gives a freed block of the case's size back to the system at once (a C program allocated 65,600 bytes here, freed them, and `msync` of their page answered ENOMEM, not mapped), so what touches the block after its last release, the runtime's own look at its mark included, meets a page no longer mapped: the runtime tells an access refused at its address and the program dies of SIGSEGV, exit 139, before the mark can be asked, as the case's header foresees of an unmapped block (musl's allocator, Alpine 3.25 arm64, 2026-12-23: so at 1,000 bytes and from 20,000 to 200,000, and the mark named at 8, 64, 400, 2,000 and 10,000); the runs under the sanitizer, whose allocator keeps the block, are judged here"
@@ -299,11 +289,11 @@ test "the skips are counted by their cause, each case named with the runs it lea
     rows = skipped()
     skips = [
         "SKIP run/" + rows[0].name + " at " + rows[0].leg + "\n  " + rows[0].why
+        "SKIP run/" + rows[3].name + "\n  " + rows[3].why
         "SKIP run/" + rows[4].name + "\n  " + rows[4].why
-        "SKIP run/" + rows[5].name + "\n  " + rows[5].why
-        "SKIP run/" + rows[2].name + "\n  another reason"
+        "SKIP run/" + rows[1].name + "\n  another reason"
     ]
-    assert told(skips) == "  1 for this cause: a sanitizer's report waits for the loader the case holds\n    " + rows[0].name + " at --sanitize\n  2 for this cause: OpenSSL is built without its asynchronous jobs\n    " + rows[4].name + "\n    " + rows[5].name
+    assert told(skips) == "  1 for this cause: a sanitizer's report waits for the loader the case holds\n    " + rows[0].name + " at --sanitize\n  2 for this cause: OpenSSL is built without its asynchronous jobs\n    " + rows[3].name + "\n    " + rows[4].name
     assert told([]) == ""
 
 test "a row that asks the target holds on musl alone, and on its architecture where it names one"
