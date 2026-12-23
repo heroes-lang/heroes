@@ -7,17 +7,14 @@
 # answers what its outputs are called.
 
 use cli/digest
-use cli/link
-use cli/link_floor
 use cli/link_room
-use cli/link_start
+use cli/pour
+use cli/process
 use cli/publish
 use cli/served
 use cli/strings
-use cli/supplied
 use cli/toolchain
 use cli/unit_names
-use cli/units
 
 # **The author's `-o` takes the platform's suffix where its last part has
 # none** (defect 359, 2026-10-05): on Windows `build -o name` wrote `name`,
@@ -121,25 +118,24 @@ function published_as(binary: str, inner: str, module: str, relative: str) -> st
         return binary + relative.slice(from: module.len(), to: relative.len())
     return binary + "." + relative
 
-# The link written straight into `at`, which is not a file. Answers the
-# author's own spelling, as a link published under `build/` does
-# (`link.link_objects`), and at the floor its files need, as that link is
-# (`cli/link_floor.hero`, decision 3337), started in
-# `place` (`cli/link_start.hero`).
-function linked_into(line: [str], t: toolchain.Toolchain, at: str, binary: str, place: link_start.Place) -> str?
-    j: supplied.Judging @= supplied.nothing()
-    j.place @ place
-    err_path = publish.private_name(t.build + "/link-clang-stderr.txt")
-    linked = link_floor.linked(
-        t,
-        j: j,
-        line: strings.with_all(list: line, more: ["-o", at]),
-        err_path: err_path
-    )
-    publish.discard(err_path)
+# The program linked as `inner` in `stage` written into `into`, the device or
+# the FIFO the author's `-o` names, and `stage` removed. Answers the author's
+# own spelling, as a link published under `build/` does (`link.link_objects`).
+#
+# **The linker wrote into it itself until 2026-12-23** (defect 3414), and
+# three things were wrong with that. MSVC's `link.exe` reads its output as it
+# writes it, so `-o NUL` was *internal error: linking failed*, LNK1107, on a
+# program with nothing wrong in it, and `lld-link` answered `NUL:` and
+# `\\.\NUL` so with words of its own. A link that wrote there was judged by
+# nobody: a C name two of a program's libraries define, exit 1 at `-o x`, was
+# *wrote /dev/null* at exit 0. And Apple's `ld` put a file in a FIFO's place,
+# whose reader got nothing.
+function poured(stage: str, inner: str, into: str, binary: str) -> str?
+    went = pour.a_file(from: stage + "/" + inner, into: into)
+    _ = process.remove_tree(stage).is_err()
 
-    if linked.is_err()
-        return fail(code: link.link_code(linked), msg: units.failure_note(linked))
+    if went.is_err()
+        return fail(code: "not_written", msg: "cannot write " + binary + publish.message_of(went))
     return ok(binary)
 
 ## Tests
@@ -181,3 +177,30 @@ test "a binary's own name keeps at most 48 bytes, two long names sharing a begin
         served.seal_of(unit_names.object_of(dir: "build/tu-" + "0".repeat(16), component: long, sum: "0".repeat(16)))
     )
     assert pdb.len() < seal.len()
+
+# The bytes past one read of the runtime's, whole, into a file standing there
+# already, as a device does, that the case can read back: a FIFO's and a
+# device's are the net's (`link_cases.hero`).
+test "what a linker wrote is handed to a device, and its folder goes whether or not it could be (defect 3414)"
+    dir = "build/selftest-poured"
+    device: str @= "/dev/null"
+
+    if process.exe_suffix() == ".exe"
+        device @ "NUL"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/stage").is_err()
+    held = "a program's bytes\n".repeat(9000)
+    assert !write_file(path: dir + "/stage/p", text: held).is_err()
+    assert !write_file(path: dir + "/read", text: "").is_err()
+    assert !pour.a_file(from: dir + "/stage/p", into: dir + "/read").is_err()
+    assert read_file(dir + "/read").must() == held
+    assert poured(stage: dir + "/stage", inner: "p", into: device, binary: "said").must() == "said"
+    assert !process.path_exists(dir + "/stage")
+    gone = poured(stage: dir + "/stage", inner: "p", into: device, binary: "said")
+    assert gone.is_err()
+
+    match gone
+        .ok    => assert false
+        .err e => assert e.code == "not_written" && strings.starts_with(text: e.msg, prefix: "cannot write said: ")
+
+    assert !process.remove_tree(dir).is_err()

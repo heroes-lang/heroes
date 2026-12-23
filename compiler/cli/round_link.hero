@@ -11,6 +11,7 @@ use cli/compile
 use cli/layer_left
 use cli/layer_refused
 use cli/link
+use cli/link_bitcode
 use cli/link_words
 use cli/probing
 use cli/settled
@@ -61,7 +62,11 @@ function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.
         )
     )
 
+    # A refused link, or a linker that died, asked which library of LLVM
+    # bitcode it stopped at, where it names no file (defect 3413).
+    read = link_bitcode.asked(t, line: line, went)
+
     # A refused link needing a member this build left out is told that
     # member, where it stopped and its level (`cli/layer_left.hero`, panel
     # 272's R3); every other refusal goes on as it came.
-    return layer_left.told_at_link(went, lead: layer_refused.build_lead(s.name), t: t, layer: site.layer)
+    return layer_left.told_at_link(read, lead: layer_refused.build_lead(s.name), t: t, layer: site.layer)

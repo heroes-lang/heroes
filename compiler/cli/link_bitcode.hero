@@ -1,0 +1,326 @@
+# A library of LLVM bitcode a refused link's linker could not read, found
+# where the linker's words name no file (design.md §4.19, §4.17; defect 3413,
+# 2026-12-23): `cli/bitcode.hero` reads what a file holds, this asks which
+# one the linker stopped at, and `cli/library_file.hero` tells it at its
+# group.
+#
+# **What it closes, measured 2026-12-23**, a library of one function compiled
+# with `-flto` by one LLVM and linked by another's linker:
+#
+#     Apple's ld 27200, clang 22's or 23's      dies, signal 6 or 11
+#     ld64.lld 22, Apple clang 21's             dies, signal 6
+#     ld64.lld 22, clang 23's -flto=thin        Invalid summary version 14. ..., then
+#                                               undefined symbol: _pick
+#     ld.lld 22, clang 23's                     Invalid summary version 14. ...
+#     lld-link 20, clang 23's                   Invalid record
+#
+# Not one names the library, and `heroes` said *clang died on the C* of the
+# first two, *no library on the link line defines it* of the third, which one
+# did, and *internal error: linking failed* of the last two. GNU ld and
+# MSVC's link.exe name the file (`cli/refused_files.hero`).
+#
+# **A link pays nothing for it** unless its linker died, or refused in words
+# that name no file and are no undefined or doubled name's (`nameless`). Then
+# the file the linker takes for each library of the line is asked whether it
+# holds bitcode, and where none does nothing more is asked.
+#
+# **And whose the refusal is, the linker answers**: the same line is linked
+# once with none of the program's libraries, and once with each that holds
+# bitcode alone, loaded whole and its unresolved names allowed. Where the
+# first links and the second dies, or refuses in the very words of the
+# program's link, that library is the one. So a good library of bitcode
+# beside a bad one is never told, nor any where the linker died of another
+# cause. What a program finds here is handed on in the refusal's words, as
+# every reader's finding is (`supplied_judged.marker`).
+
+use cli/bitcode
+use cli/bitcode_producer
+use cli/clang_added
+use cli/coff_archive
+use cli/library_coff
+use cli/library_held
+use cli/link
+use cli/link_flags
+use cli/link_report
+use cli/macho_bytes
+use cli/macho_minos
+use cli/process
+use cli/refused_files
+use cli/strings
+use cli/supplied_judged
+use cli/supplied_lines
+use cli/supplied_members
+use cli/supplied_names
+use cli/supplied_paired
+use cli/supplied_probe
+use cli/toolchain
+use emit/ffi_lookup
+
+# A library of the line, by its name and the file the linker takes for it.
+record Candidate
+    name: str
+    file: str
+
+# The kind of the marker that hands on a library found here, and what its
+# last field says of a linker that died.
+constant KIND: str
+    "bitcode"
+
+constant DIED: str
+    "died"
+
+# `went`, the link of `line`, as it came; where a library of bitcode is what
+# it stopped at, its refusal with a marker for each, a refusal of the
+# linker's (`link.REFUSED`) also where the linker died.
+function asked(t: toolchain.Toolchain, line: [str], went: str?) -> str?
+    match went
+        .ok binary => return ok(binary)
+        .err e =>
+            died = e.code == "crashed"
+
+            if !died && e.code != link.REFUSED
+                return went
+            words = nameless(e.msg)
+
+            if !died && (words.len() == 0 || refused_files.refusals(e.msg).len() > 0)
+                return went
+            found = blamed(t, line: line, held: candidates(t, line: line), words: words)
+
+            if found.len() > 0
+                return fail(code: link.REFUSED, msg: found.join("\n") + "\n" + e.msg)
+
+            # No name is missing while what would have defined it went unread.
+            if unread(words) && link_report.references(e.msg).len() > 0
+                return fail(code: "unread", msg: e.msg)
+            return went
+
+# The libraries `line` names whose files hold bitcode, each once, in its
+# order: the folders are the line's, then those clang's own link job adds,
+# `LIBRARY_PATH`'s among them, and `LIB`'s, which MSVC's linkers search.
+function candidates(t: toolchain.Toolchain, line: [str]) -> [Candidate]
+    out: [Candidate] @= []
+    places = supplied_names.library_places(line)
+
+    if places.len() == 0
+        return out
+    msvc = link_flags.msvc(t.target)
+    where = supplied_paired.searched(t, line: line)
+    folders: [str] @= strings.with_all(list: where.named, more: where.own)
+
+    if msvc
+        folders @ strings.with_all(list: folders, more: clang_added.elements_of("LIB"))
+    seen: {str: bool} @= {}
+
+    for at in places
+        name = line[at].slice(from: 2, to: line[at].len())
+
+        if !seen[name].is_err()
+            continue
+        seen[name] @ true
+        file: str? @= library_held.taken(name: name, folders: folders, target: t.target)
+
+        if msvc
+            file @ library_coff.taken(name: name, folders: folders)
+
+        if !file.is_err() && bitcode.holding(path: file.must(), arch: supplied_members.arch_of(t.target)).len() > 0
+            out @ out.push(Candidate(name: name, file: file.must()))
+
+    return out
+
+# A marker for each of `held` the linker stops at alone as it stopped
+# at the program's link, whose words that name no file are `words`; none
+# where it stops with no library at all, which no library is the cause of.
+function blamed(t: toolchain.Toolchain, line: [str], held: [Candidate], words: [str]) -> [str]
+    out: [str] @= []
+
+    if held.len() == 0 || !alone(t, line: line, name: "").linked
+        return out
+
+    for one in held
+        said = alone(t, line: line, name: one.name)
+        how: str @= ""
+        own: [str] @= []
+
+        if said.died
+            how @ DIED
+
+        for word in nameless(said.said)
+            if of_bitcode(said: word, file: one.file, arch: supplied_members.arch_of(t.target))
+                own @ own.push(word)
+
+        if !said.linked && (said.died || shares(own: own, words: words))
+            out @ out.push(
+                supplied_judged.marker(kind: KIND, decl: -1, name: "", file: one.file, library: one.name, order: how)
+            )
+
+    return out
+
+# Whether `said`, one of a linker's words, can be of the bitcode the library
+# file `file` holds: it names none of its members, or one that is bitcode.
+function of_bitcode(said: str, file: str, arch: str) -> bool
+    named = ffi_lookup.after(text: said, marker: supplied_names.base_of(file) + "(")
+
+    if named.is_err()
+        return true
+    member = link_report.before(text: named.must(), marker: ")").default("")
+    return bitcode.holds_member(path: file, arch: arch, member: member)
+
+# Whether a refusal of `own` words is the program's link's: one of `words`,
+# or any where that linker died, which leaves it no words.
+function shares(own: [str], words: [str]) -> bool
+    if words.len() == 0
+        return own.len() > 0
+    return supplied_names.shares(a: own, b: words)
+
+# The link of `line` with the library `name` alone, loaded whole, and with
+# none where it is "", unresolved names allowed.
+function alone(t: toolchain.Toolchain, line: [str], name: str) -> supplied_probe.Probe
+    none: [str] = []
+    return supplied_probe.probe(
+        t,
+        line: supplied_lines.whole_line(
+            only(line, name: name),
+            apple: link_flags.apple(t.target),
+            msvc: link_flags.msvc(t.target)
+        ),
+        names: none,
+        tag: "alone",
+        trace: false
+    )
+
+# `line` with the first of its library words that names `name`, and no other.
+function only(line: [str], name: str) -> [str]
+    out: [str] @= []
+    kept: bool @= false
+    places: {i64: bool} @= {}
+
+    for at in supplied_names.library_places(line)
+        places[at] @ true
+
+    for at in range(from: 0, to: line.len())
+        if places[at].is_err()
+            out @ out.push(line[at])
+        else if !kept && line[at] == "-l" + name
+            kept @ true
+            out @ out.push(line[at])
+
+    return out
+
+# The errors of `message` the linker gave in words of its own that name no
+# file it could not use: each line of `ld.lld`'s, `ld64.lld`'s, `lld-link`'s
+# or Apple's ld's, what follows the linker's name, but for those another
+# reader has, a name not defined or defined twice, a library or a framework
+# not found, and the count of what went before.
+function nameless(message: str) -> [str]
+    out: [str] @= []
+
+    for raw in supplied_names.byte_lines(text: message, needles: ["lld: error: ", "lld-link: error: ", "ld: "], stops: [])
+        line = link_report.unreturned(raw)
+        said: str @= ""
+
+        for head in ["ld.lld: error: ", "ld64.lld: error: ", "lld-link: error: ", "ld: "]
+            if said == "" && strings.starts_with(text: line, prefix: head)
+                said @ line.slice(from: head.len(), to: line.len())
+
+        if said != "" && !told_elsewhere(said)
+            out @ out.push(said)
+
+    return out
+
+function told_elsewhere(said: str) -> bool
+    for head in ELSEWHERE
+        if strings.starts_with(text: said, prefix: head)
+            return true
+
+    return strings.ends_with(text: said, suffix: " duplicate symbols") || strings.ends_with(text: said, suffix: "' not found")
+
+constant ELSEWHERE: [str]
+    [
+        "undefined "
+        "duplicate symbol"
+        "too many errors "
+        "unable to find library "
+        "library not found "
+        "framework not found "
+        "could not open "
+        "cannot open "
+        "symbol(s) not found "
+        "warning: "
+    ]
+
+# Whether one of `words` is LLVM's bitcode reader's: the two measured, after
+# which a linker goes on and tells the names it did not read as undefined.
+function unread(words: [str]) -> bool
+    for one in words
+        if strings.starts_with(text: one, prefix: "Invalid record") || strings.starts_with(text: one, prefix: "Invalid summary version ")
+            return true
+
+    return false
+
+# The libraries of bitcode `message` hands on, each with what this linker did
+# with it, in the order found.
+function handed(message: str, target: str) -> [refused_files.Refused]
+    out: [refused_files.Refused] @= []
+
+    for line in ffi_lookup.lines(text: message)
+        f = supplied_judged.fields(line)
+
+        if f.len() != 7 || f[1] != KIND
+            continue
+        verb: str @= "cannot read"
+
+        if f[6] == DIED
+            verb @ "died reading"
+        held = bitcode.holding(path: f[4], arch: supplied_members.arch_of(target))
+        wrong = bitcode.told(held, verb: verb)
+
+        if wrong != ""
+            out @ out.push(refused_files.Refused(file: f[4], did: "cannot use", wrong: wrong))
+
+    return out
+
+## Tests
+
+test "the errors a linker gives that name no file are read, and no other reader's (defect 3413)"
+    version = "Invalid summary version 14. Version should be in the range [1-12]."
+    assert nameless("linking failed:\nld.lld: error: " + version + "\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n") == [version]
+    assert nameless("ld64.lld: error: " + version + "\nld64.lld: error: undefined symbol: _pick\n>>> referenced by build/x.o:(symbol _main+0x8)\n") == [version]
+    assert nameless("lld-link: error: Invalid record\r\nlld-link: error: too many errors emitted, stopping now (use /errorlimit:0 to see all errors)\r\n") == ["Invalid record"]
+    apple = "Undefined symbols for architecture arm64:\n  \"_pick\", referenced from:\n      _main in m.o\nld: symbol(s) not found for architecture arm64\n"
+    assert nameless(apple + "ld: library 'a' not found\nld: 1 duplicate symbols\nld: warning: ignoring duplicate libraries: '-la'\nld: framework 'Nope' not found\n").len() == 0
+    assert nameless("/usr/bin/ld: cannot find -la: No such file or directory\nld.lld: error: unable to find library -la\nlld-link: error: could not open 'a.lib': no such file or directory\n").len() == 0
+
+    # The very words, or, where the linker died and left none, any.
+    assert shares(own: [version], words: [version]) && !shares(own: ["Invalid record"], words: [version])
+    assert shares(own: [version], words: []) && !shares(own: [], words: [])
+    assert unread([version]) && unread(["Invalid record (Producer: 'LLVM23.1.6' Reader: 'LLVM 22.1.8')"]) && !unread(["string table empty"])
+
+test "the line a library is asked alone by keeps every word but the other libraries (defect 3413)"
+    line = ["clang", "-L", "-lx", "m.o", "-la", "-lb", "-framework", "-lc", "-la"]
+    assert only(line, name: "a") == ["clang", "-L", "-lx", "m.o", "-la", "-framework", "-lc"]
+    assert only(line, name: "") == ["clang", "-L", "-lx", "m.o", "-framework", "-lc"]
+
+test "a library handed on is told by the bitcode it holds and by what its linker did (defect 3413)"
+    dir = "build/selftest-link-bitcode-3413"
+    assert !process.mkdir_all(dir).is_err()
+    file = dir + "/liba.a"
+    machine = macho_bytes.bytes_of("\u{7f}ELF\u{2}\u{1}\u{1} and more")
+    held = coff_archive.archive(
+        [machine, bitcode_producer.spelt(bitcode_producer.MSVC_22)],
+        names: ["m.o", "a.o"],
+        indexed: true
+    )
+    assert macho_minos.placed(path: file, data: held) != ""
+    mark = supplied_judged.marker(kind: KIND, decl: -1, name: "", file: file, library: "a", order: "")
+    dead = supplied_judged.marker(kind: KIND, decl: -1, name: "", file: file, library: "a", order: DIED)
+    linux = "aarch64-unknown-linux-gnu"
+    read = handed(message: mark + "\nlinking failed:\nld.lld: error: Invalid record\n", target: linux)
+    assert read.len() == 1 && read[0].file == file && read[0].did == "cannot use"
+    assert read[0].wrong == "its object `a.o` is LLVM bitcode, written by `LLVM22.1.8`, which this linker cannot read"
+    assert handed(message: dead, target: linux)[0].wrong == "its object `a.o` is LLVM bitcode, written by `LLVM22.1.8`, which this linker died reading"
+    assert handed(message: "linking failed:\nld.lld: error: Invalid record\n", target: linux).len() == 0
+
+    # A member that is machine code is not what the bitcode is told for.
+    assert of_bitcode(said: "Invalid record", file: file, arch: "aarch64") && of_bitcode(said: "x/liba.a(a.o): Invalid record", file: file, arch: "aarch64")
+    assert !of_bitcode(said: "x/liba.a(m.o): unknown section", file: file, arch: "aarch64")
+    assert !process.remove_tree(dir).is_err()

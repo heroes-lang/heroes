@@ -1,0 +1,324 @@
+# Which LLVM wrote a stream of bitcode, read from the bytes it opens with
+# (design.md §4.19; defect 3413, 2026-12-23), for `cli/bitcode.hero`.
+#
+# **The writer says who it is**: bitcode opens with an identification block
+# (id 13) whose first record is the producer, `LLVM23.1.6` for clang 23.1.6
+# and `APPLE_1_2100.5.3.3_0` for Apple clang 21 (measured 2026-12-23,
+# `llvm-bcanalyzer` 22 the oracle). It is a stream of bits, the least
+# significant first (LLVM's *Bitcode File Format*, § Bitstream Container
+# Format): a block's records are read by the abbreviations it defines, so the
+# producer is read whichever form its writer took.
+
+use cli/macho_bytes
+
+# Where a stream of bits is read, by the bit.
+record Bits
+    data: [u8]
+    at: i64
+
+# One operand of an abbreviation: how it is written, `LITERAL` or one of
+# LLVM's encodings, and its value or its width.
+record Operand
+    how: i64
+    value: i64
+
+constant LITERAL: i64
+    0
+
+constant FIXED: i64
+    1
+
+constant VARIABLE: i64
+    2
+
+constant ARRAY: i64
+    3
+
+constant CHAR6: i64
+    4
+
+# The alphabet of six bits LLVM writes a name in.
+constant SIX: str
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._"
+
+# Whether `data` opens as bitcode does, bare or in the wrapper Apple's
+# targets put before it.
+function is_bitcode(data: [u8]) -> bool
+    return macho_bytes.le32(stream(data), at: 0) == 0xdec04342
+
+# The bitcode of `data`, a wrapper's header taken off, whose third word is
+# where the bitcode opens.
+function stream(data: [u8]) -> [u8]
+    if macho_bytes.le32(data, at: 0) != 0x0b17c0de
+        return data
+    from = macho_bytes.le32(data, at: 8)
+
+    if from < 0 || from > data.len()
+        return data
+    return data.slice(from: from, to: data.len())
+
+# The producer the bitcode `data` opens with says; "" where it says none, or
+# where its bytes end first.
+function of(data: [u8]) -> str
+    b: Bits @= Bits(data: stream(data), at: 32)
+
+    # A block opens: the abbreviation 1 in two bits, the block's id, the width
+    # its own abbreviations take, then its length in words, on a word's start.
+    if fixed(@b, width: 2) != 1 || variable(@b, width: 8) != 13
+        return ""
+    width = variable(@b, width: 4)
+    b.at @ (b.at + 31) / 32 * 32
+    words = fixed(@b, width: 32)
+
+    if width < 2 || width > 32 || words < 0
+        return ""
+    end = b.at + words * 32
+    shapes: [[Operand]] @= []
+
+    # Each turn reads `width` bits at least, and a read past the end is -1.
+    while b.at < end
+        id = fixed(@b, width: width)
+        read: [i64] @= []
+
+        if id == 2
+            shapes @ shapes.push(defined(@b))
+            continue
+
+        if id == 3
+            read @ unabbreviated(@b)
+        else if id >= 4 && id - 4 < shapes.len()
+            read @ abbreviated(@b, shape: shapes[id - 4])
+        else
+            return ""
+
+        if read.len() > 1 && read[0] == 1
+            return text(read.slice(from: 1, to: read.len()))
+
+        if read.len() == 0
+            return ""
+
+    return ""
+
+# The operands of an abbreviation a block defines: how many, then each a
+# literal or an encoding, the first two of which are followed by a width.
+function defined(@b: Bits) -> [Operand]
+    out: [Operand] @= []
+    count = variable(@b, width: 5)
+
+    for k in range(from: 0, to: count)
+        _ = k
+
+        if fixed(@b, width: 1) == 1
+            out @ out.push(Operand(how: LITERAL, value: variable(@b, width: 8)))
+            continue
+        how = fixed(@b, width: 3)
+        value: i64 @= 0
+
+        if how == FIXED || how == VARIABLE
+            value @ variable(@b, width: 5)
+
+        if how < 0
+            return out
+        out @ out.push(Operand(how: how, value: value))
+
+    return out
+
+# A record written with no abbreviation: its code, its count and its values.
+function unabbreviated(@b: Bits) -> [i64]
+    out: [i64] @= [variable(@b, width: 6)]
+    count = variable(@b, width: 6)
+
+    for k in range(from: 0, to: count)
+        _ = k
+        value = variable(@b, width: 6)
+
+        if value < 0
+            return []
+        out @ out.push(value)
+
+    return out
+
+# A record written as `shape` says; none where its bytes end first, or where
+# it holds a blob, which no producer is.
+function abbreviated(@b: Bits, shape: [Operand]) -> [i64]
+    out: [i64] @= []
+    k: i64 @= 0
+
+    while k < shape.len()
+        one = shape[k]
+        times: i64 @= 1
+        each: Operand @= one
+
+        if one.how == ARRAY
+            if k + 1 >= shape.len()
+                return []
+            k @ k + 1
+            each @ shape[k]
+            times @ variable(@b, width: 6)
+
+            # No more values than bits, so a count that is no count ends.
+            if times < 0 || times > b.data.len() * 8
+                return []
+
+        for n in range(from: 0, to: times)
+            _ = n
+            value = scalar(@b, one: each)
+
+            if value < 0
+                return []
+            out @ out.push(value)
+
+        k @ k + 1
+
+    return out
+
+# One operand's value; -1 where it is none, or past the end.
+function scalar(@b: Bits, one: Operand) -> i64
+    if one.how == LITERAL
+        return one.value
+
+    if one.how == FIXED
+        return fixed(@b, width: one.value)
+
+    if one.how == VARIABLE
+        return variable(@b, width: one.value)
+
+    if one.how != CHAR6
+        return -1
+    at = fixed(@b, width: 6)
+
+    if at < 0
+        return -1
+    return to_i64(SIX[at]).must()
+
+# The next `width` bits, the first the least significant; -1 past the end, or
+# for more than a word.
+function fixed(@b: Bits, width: i64) -> i64
+    from = b.at
+    b.at @ from + width
+
+    if width < 0 || width > 32 || from + width > b.data.len() * 8
+        return -1
+    out: i64 @= 0
+
+    for k in range(from: 0, to: width)
+        at = from + k
+        out @ out | (to_i64(b.data[at / 8]).must() >> at % 8 & 1) << k
+
+    return out
+
+# A number in groups of `width` bits, the last bit of each saying whether
+# another follows; -1 past the end, or past what an `i64` holds.
+function variable(@b: Bits, width: i64) -> i64
+    if width < 2 || width > 32
+        return -1
+    more = 1 << width - 1
+    out: i64 @= 0
+    shift: i64 @= 0
+
+    while shift < 62
+        group = fixed(@b, width: width)
+
+        if group < 0
+            return -1
+        value = group & more - 1
+
+        if shift > 30 && value != 0
+            return -1
+        out @ out | value << shift
+
+        if group & more == 0
+            return out
+        shift @ shift + width - 1
+
+    return -1
+
+# The text of a record's values; "" where one is no character that prints.
+function text(values: [i64]) -> str
+    out: [u8] @= []
+
+    for value in values
+        if value <= 0x20 || value > 0x7e || value == 0x60
+            return ""
+        out @ out.push(to_u8(value).must())
+
+    return out.validated_bytes().default("")
+
+## Tests
+
+# The bytes `hex` spells, two digits each.
+function spelt(hex: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: hex.len() / 2)
+        out @ out.push(to_u8(digit(hex[2 * at]) << 4 | digit(hex[2 * at + 1])).must())
+
+    return out
+
+function digit(byte: u8) -> i64
+    if byte >= 'a'
+        return to_i64(byte - 'a').must() + 10
+    return to_i64(byte - '0').must()
+
+# `fields`, each a value and its width, as LLVM writes them: the first bit
+# the least significant.
+function packed(fields: [[i64]]) -> [u8]
+    bits: [i64] @= []
+
+    for one in fields
+        for k in range(from: 0, to: one[1])
+            bits @ bits.push(one[0] >> k & 1)
+
+    while bits.len() % 32 != 0
+        bits @ bits.push(0)
+
+    out: [u8] @= []
+
+    for at in range(from: 0, to: bits.len() / 8)
+        byte: i64 @= 0
+
+        for k in range(from: 0, to: 8)
+            byte @ byte | bits[8 * at + k] << k
+
+        out @ out.push(to_u8(byte).must())
+
+    return out
+
+# The openings `llvm-bcanalyzer` 22 read these producers in, 2026-12-23: clang
+# 23.1.6's for macOS with `-flto=thin`, Apple clang 21's with `-flto`, and
+# 22.1.8's for MSVC's target.
+constant THIN_23: str
+    "dec0170b0000000014000000880c0000ffffffff4243c0de3514000005000000620c30244a59bea67dfbb5af0b51804c01000000210c0000e70200000b02210002000000"
+
+constant APPLE_21: str
+    "dec0170b0000000014000000340a0000ffffffff4243c0de3514000007000000620c30249496a6a5f7d7bf5dd3b49ffbb77fffb41005c81400000000210c00004f020000"
+
+constant MSVC_22: str
+    "4243c0de3514000005000000620c30244a59bea66dfbb5cf0b51804c01000000210c00005d0200000b022100"
+
+test "the producer a library's bitcode says is read, whichever form its writer took (defect 3413)"
+    assert of(spelt(THIN_23)) == "LLVM23.1.6"
+    assert of(spelt(APPLE_21)) == "APPLE_1_2100.5.3.3_0"
+    assert of(spelt(MSVC_22)) == "LLVM22.1.8"
+
+    # Written with no abbreviation, as LLVM writes a name its six-bit alphabet
+    # cannot spell.
+    name = "LLVM23.0.0-rc1"
+    fields: [[i64]] @= [[0xdec04342, 32], [1, 2], [13, 8], [5, 4], [0, 18], [20, 32], [3, 5], [1, 6], [name.len(), 6]]
+
+    for at in range(from: 0, to: name.len())
+        value = to_i64(name[at]).must()
+        fields @ fields.push([value & 31 | 32, 6]).push([value >> 5, 6])
+
+    assert of(packed(fields)) == name
+
+    # Cut before its last letter, or no bitcode at all, it says none, and never
+    # a part: clang 23's ends in the forty-fifth byte.
+    whole = spelt(THIN_23)
+
+    for count in range(from: 0, to: 45)
+        assert of(whole.slice(from: 0, to: count)) == ""
+
+    assert of(whole.slice(from: 0, to: 45)) == "LLVM23.1.6"
+
+    assert !is_bitcode(spelt("7f454c4602010100")) && !is_bitcode([]) && !is_bitcode(spelt("dec0170b"))

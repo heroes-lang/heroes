@@ -1,0 +1,244 @@
+# What a library file of COFF objects holds, read from its bytes: what is
+# wrong with the whole of it for a link on MSVC's target, or with one member
+# (design.md §4.19; defect 3411, 2026-12-23), for `cli/library_coff.hero`,
+# which says what each linker's words left out.
+#
+# **In one order**, each shape measured on the Windows box, `lld-link` 20.1.8
+# and 23.1.1 and `link.exe` 14.44.35207: it is a directory; it ends before a
+# member, its index or a member its index places does; it holds nothing; it
+# has no index of its names, which `llvm-ranlib` writes and both linkers then
+# read; no member of it is of the target's machine, or an object at all. A
+# member that is no known object, LLVM's bitcode among them, is taken as one
+# that fits, the safe direction: nothing is told.
+
+use cli/archive_members
+use cli/macho_bytes
+use cli/macho_minos
+use cli/process
+use cli/refused_files
+
+# What an object's first bytes say of the machine it is for: a name of
+# `lld-link`'s, or one of these.
+constant ANY: str
+    "any"
+
+constant NO_OBJECT: str
+    "none"
+
+# What is wrong with the whole of the library file at `path`, for a link for
+# `machine`, said after the file's name; "" where nothing is, or where it is
+# no archive, which both linkers name.
+function wrong_with(path: str, machine: str) -> str
+    if process.is_directory(path)
+        return "it is a directory"
+    opened = macho_bytes.reader(path)
+
+    if opened.is_err()
+        return ""
+    r @= opened.must()
+    magic = macho_bytes.bytes_at(r, at: 0, count: 8)
+    thin = magic == macho_bytes.bytes_of(archive_members.THIN)
+    said: str @= ""
+
+    if thin || magic == macho_bytes.bytes_of(macho_minos.ARCHIVE)
+        said @ wrong_in(r, path: path, thin: thin, machine: machine)
+    macho_bytes.done(@r)
+    return said
+
+# The same of the archive `r` reads.
+function wrong_in(r: macho_bytes.Reader, path: str, thin: bool, machine: str) -> str
+    first = macho_bytes.bytes_at(r, at: 8, count: macho_minos.MEMBER_HEADER)
+
+    if first.len() == 0
+        return "it is an archive holding no file"
+    members = archive_members.placed(path: path, arch: "")
+
+    if cut(r, members: members, thin: thin, first: first)
+        return refused_files.TRUNCATED
+
+    if members.len() == 0
+        return ""
+
+    if members[0].name != "" || macho_bytes.text_of(first.slice(from: 0, to: 16)) == "//"
+        return "it is an archive with no index of its names, which `llvm-ranlib` writes"
+    unread: str @= ""
+    other: str @= ""
+
+    for m in members
+        if m.name == ""
+            continue
+        built = machine_in(member_opening(r, m: m))
+
+        if built == machine || built == ANY
+            return ""
+
+        if built == NO_OBJECT && unread == ""
+            unread @ m.name
+        else if built != NO_OBJECT && other == ""
+            other @ built
+
+    if other != ""
+        return refused_files.built_for(machine: other, linked: machine)
+
+    if unread != ""
+        return no_object(unread)
+    return ""
+
+# Whether the archive ends before what it holds does: inside a member's
+# header or its bytes, or before a member its index places.
+function cut(r: macho_bytes.Reader, members: [archive_members.Member], thin: bool, first: [u8]) -> bool
+    next: i64 @= 8
+
+    if members.len() > 0
+        last = members[members.len() - 1]
+        next @ last.place + macho_minos.MEMBER_HEADER
+
+        if !thin || last.name == ""
+            next @ last.at + last.size
+
+            if last.size > 0 && macho_bytes.bytes_at(r, at: next - 1, count: 1).len() == 0
+                return true
+            next @ next + next % 2
+    left = macho_bytes.bytes_at(r, at: next, count: macho_minos.MEMBER_HEADER).len()
+
+    if left > 0 && left < macho_minos.MEMBER_HEADER
+        return true
+
+    if macho_bytes.text_of(first.slice(from: 0, to: 16)) != "/"
+        return false
+    index = 8 + macho_minos.MEMBER_HEADER
+    count = macho_bytes.be32(macho_bytes.bytes_at(r, at: index, count: 4), at: 0)
+
+    if count < 0 || 4 + 4 * count > members[0].size
+        return true
+    places = macho_bytes.bytes_at(r, at: index + 4, count: 4 * count)
+    farthest: i64 @= 0
+
+    for k in range(from: 0, to: count)
+        if macho_bytes.be32(places, at: 4 * k) > farthest
+            farthest @ macho_bytes.be32(places, at: 4 * k)
+
+    return macho_bytes.bytes_at(r, at: farthest, count: 8).len() < 8
+
+# Whether the member `m` of the library file at `path` is an object no
+# Windows linker reads.
+function unreadable(path: str, m: archive_members.Member) -> bool
+    opened = macho_bytes.reader(path)
+
+    if opened.is_err()
+        return false
+    r @= opened.must()
+    built = machine_in(member_opening(r, m: m))
+    macho_bytes.done(@r)
+    return built == NO_OBJECT
+
+# The bytes a member's object opens with, in this file or in its own; none
+# where that file is not there.
+function member_opening(r: macho_bytes.Reader, m: archive_members.Member) -> [u8]
+    if m.file == ""
+        return macho_bytes.bytes_at(r, at: m.at, count: 8)
+    none: [u8] = []
+    opened = macho_bytes.reader(m.file)
+
+    if opened.is_err()
+        return none
+    own @= opened.must()
+    out = macho_bytes.bytes_at(own, at: m.at, count: 8)
+    macho_bytes.done(@own)
+    return out
+
+# The machine an object opening with `head` is for: a COFF object's first two
+# bytes, or, where it opens with `00 00 ff ff`, a DLL's import, a big object
+# or a compiler's own, the two at its sixth; `ANY` for a COFF object of no
+# machine and for bytes not known.
+function machine_in(head: [u8]) -> str
+    if head.len() < 8
+        return ANY
+    first = macho_bytes.le32(head, at: 0)
+
+    for one in [0x464c457f, 0xfeedfacf, 0xfeedface, 0xcffaedfe, 0xcefaedfe, 0x6d736100]
+        if first == one
+            return NO_OBJECT
+
+    code: i64 @= first & 0xffff
+
+    if first == 0xffff0000
+        code @ macho_bytes.le32(head, at: 4) >> 16
+    names = {0x14c: "x86", 0x1c4: "arm", 0x8664: "x64", 0xaa64: "arm64"}
+    return names[code].default(ANY)
+
+function no_object(member: str) -> str
+    return "it holds `" + member + "`, which is no object file this linker reads"
+
+## Tests
+
+# An archive as `llvm-ar` writes one, `members` a name and its object's bytes
+# each, an index of one name first where `indexed`, which places the last.
+function archive(members: [[u8]], names: [str], indexed: bool) -> [u8]
+    out: [u8] @= macho_bytes.bytes_of(macho_minos.ARCHIVE)
+    index: i64 @= 0
+
+    if indexed
+        index @ macho_minos.MEMBER_HEADER + 10
+    last: i64 @= out.len() + index
+    body: [u8] @= []
+
+    for k in range(from: 0, to: members.len())
+        last @ out.len() + index + body.len()
+        body @ macho_minos.joined(
+            [body, macho_minos.member_header(name: names[k] + "/", size: members[k].len()), members[k]]
+        )
+
+    if indexed
+        out @ macho_minos.joined(
+            [out, macho_minos.member_header(name: "/", size: 10), macho_minos.be(1), macho_minos.be(last), ['p', 0]]
+        )
+    return macho_minos.joined([out, body])
+
+# An object of the machine whose two bytes these are, of twenty bytes.
+function object(low: u8, high: u8) -> [u8]
+    return macho_minos.joined([[low, high, 1, 0], macho_bytes.bytes_of("sixteen bytes on")])
+
+# DEFECT 3411's shapes, each a file `llvm-ar` 22.1.8 writes for its objects:
+# what is wrong with each by its bytes, and one that is fine among them.
+test "a library file a Windows link reads nothing from is known by its bytes (defect 3411)"
+    dir = "build/selftest-coff-3411"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/folder").is_err()
+    x64 = object(low: 0x64, high: 0x86)
+    x86 = object(low: 0x4c, high: 0x01)
+    elf = macho_bytes.bytes_of("\u{7f}ELF\u{2}\u{1}\u{1} and more")
+    imported: [u8] = macho_minos.joined([[0, 0, 0xff, 0xff, 0, 0, 0x4c, 0x01], macho_bytes.bytes_of("an import")])
+    asked: [[u8]] = [
+        archive([x64], names: ["p.obj"], indexed: true)
+        archive([x64], names: ["p.obj"], indexed: false)
+        archive([x86, x86], names: ["q.obj", "p.obj"], indexed: true)
+        archive([x86, x64], names: ["q.obj", "p.obj"], indexed: true)
+        archive([elf], names: ["p.o"], indexed: true)
+        archive([imported], names: ["e.dll"], indexed: true)
+        archive([[0x42, 0x43, 0xc0, 0xde, 1, 2, 3, 4, 5, 6]], names: ["b.obj"], indexed: true)
+        macho_bytes.bytes_of(macho_minos.ARCHIVE)
+        macho_bytes.bytes_of("no library\n")
+        archive([x64, elf], names: ["p.obj", "p.o"], indexed: true)
+    ]
+    index = "it is an archive with no index of its names, which `llvm-ranlib` writes"
+    other = "it is built for `x86`, and this program is linked for `x64`"
+    unread = "it holds `p.o`, which is no object file this linker reads"
+    wanted = ["", index, other, "", unread, other, "", "it is an archive holding no file", "", ""]
+
+    for k in range(from: 0, to: asked.len())
+        at = macho_minos.placed(path: dir + "/a" + k.to_str() + ".lib", data: asked[k])
+        assert k.to_str() + wrong_with(path: at, machine: "x64") == k.to_str() + wanted[k]
+
+    assert wrong_with(path: dir + "/folder", machine: "x64") == "it is a directory"
+    assert wrong_with(path: dir + "/absent.lib", machine: "x64") == ""
+
+    # An archive cut at every byte past its first eight, whatever a linker
+    # would say of each.
+    whole = archive([x64, x64], names: ["q.obj", "p.obj"], indexed: true)
+
+    for n in range(from: 9, to: whole.len())
+        at = macho_minos.placed(path: dir + "/cut.lib", data: whole.slice(from: 0, to: n))
+        assert n.to_str() + wrong_with(path: at, machine: "x64") == n.to_str() + refused_files.TRUNCATED
+
+    assert !process.remove_tree(dir).is_err()

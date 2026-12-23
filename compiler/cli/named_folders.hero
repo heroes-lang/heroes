@@ -58,7 +58,7 @@ function of_compiler(under: compiling.Compiling, pkgconfigs: {str: [str]}) -> {s
         out @ taken(
             out,
             dir: package_reads.lexical(one),
-            origin: shadowed_words.Origin(kind: shadowed_words.INCLUDE, name: "")
+            origin: shadowed_words.Origin(kind: shadowed_words.INCLUDE, name: one)
         )
 
     # ORDER: by the package's name, as `sort` orders a `str`; where two
@@ -139,6 +139,7 @@ test "a folder is told by the first word that names it, the compiler's before th
     )
     origins = of_compiler(under, pkgconfigs: {"zlib": ["-Ipkg", "-Iboth", "-DZ=1"], "own": ["-Isrc/."]})
     assert origins["inc"].must().kind == shadowed_words.INCLUDE && origins["both"].must().kind == shadowed_words.INCLUDE
+    assert origins["inc"].must().name == "inc" && origins["both"].must().name == "./both"
     assert origins["pkg"].must().kind == shadowed_words.PKGCONFIG && origins["pkg"].must().name == "zlib"
 
     # The program's own folder, which the package `own` names as well, is the

@@ -1,0 +1,281 @@
+# A `.lib` a Windows link took and could not use, asked of the file itself
+# where the linker's words name no file (design.md §4.19, §4.17; defect 3411,
+# 2026-12-23): `cli/library_held.hero`'s question for a target whose
+# libraries hold COFF objects, MSVC's.
+#
+# **What it closes, measured 2026-12-23** on the Windows box, `lld-link`
+# 20.1.8 and 23.1.1, and on this Mac, 22.1.8. A directory of the library's
+# name, an archive with no index of its names, one holding no file, one of
+# 32-bit objects, whose C names open with a `_`, and one of Mach-O objects:
+# not a word of any, and the names it should have defined are undefined. An
+# ELF object is `unknown file type: <member>` and a thin library file whose
+# object is gone or cut `could not get the buffer for the member defining
+# symbol <name>: <file>(<member>)` and `Could not parse <member>`, the
+# library named by none or not as one. **And an archive cut short is told in
+# any words at all**: `lld-link` read past the end of one cut at each of its
+# 1,456 bytes and said *string table empty*, *should not refer to special
+# section*, *unknown file type* and, at 30 of them, *undefined symbol*. Until
+# then the silent ones were told as a name no library of the program defines,
+# which one did, and the rest were *internal error: linking failed* at exit 2.
+#
+# **So the bytes say what is wrong** (`cli/coff_archive.hero`). `link.exe`
+# names each such file but one, an archive whose index gives the name to an
+# ELF object, which it passes over with no word; and where either names the
+# file and says only that it cannot read it, `cli/library_file.hero` asks the
+# same question (`of_named`), so one file is told in one sentence by both.
+#
+# **The file is the first folder's entry of the name**, a directory among
+# them: neither linker passes one over for the next folder's (measured with
+# each shape in the first folder and a good library in the second).
+
+use cli/archive_members
+use cli/coff_archive
+use cli/library_held
+use cli/link_flags
+use cli/link_report
+use cli/macho_bytes
+use cli/macho_minos
+use cli/process
+use cli/refused_files
+use cli/strings
+use emit/ffi_lookup
+
+# The files a refused link for `target` took for `names` from `folders`, the
+# program's words, that it could not use and `message` names nowhere; none
+# where the refusal is not one such a file gives, or the target is not
+# MSVC's.
+function refusals(message: str, names: [str], folders: [str], target: str) -> [refused_files.Refused]
+    out: [refused_files.Refused] @= []
+    machine = machine_for(target)
+    undefined = link_report.references(message)
+
+    if machine == "" || undefined.len() == 0 && !in_error(message)
+        return out
+    named = members_named(message)
+    seen: {str: bool} @= {}
+
+    for name in names
+        file = taken(name: name, folders: folders)
+
+        if file.is_err() || !seen[name].is_err()
+            continue
+        seen[name] @ true
+        path = file.must()
+        wrong: str @= coff_archive.wrong_with(path: path, machine: machine)
+        did: str @= "read nothing from"
+
+        # What leaves its names undefined is told only of a link that lacks
+        # some; an archive cut short may have been told in any words.
+        if wrong == refused_files.TRUNCATED
+            did @ "cannot use"
+        else if undefined.len() == 0
+            wrong @ ""
+
+        if wrong == ""
+            wrong @ wrong_member(path, named: named, undefined: undefined)
+            did @ "cannot use"
+
+        if wrong != ""
+            out @ out.push(refused_files.Refused(file: path, did: did, wrong: wrong))
+
+    return out
+
+# Whether `message` holds an error of `lld-link`'s that a file it read can
+# give: any but a file it did not find and a name defined twice.
+function in_error(message: str) -> bool
+    for line in ffi_lookup.lines(text: message)
+        said = ffi_lookup.after(text: line, marker: "lld-link: error: ").default("")
+
+        if said != "" && !strings.starts_with(text: said, prefix: "duplicate symbol") && !strings.starts_with(text: said, prefix: "could not open ")
+            return true
+
+    return false
+
+# The members `lld-link` says it could not read, naming no library.
+function members_named(message: str) -> [str]
+    out: [str] @= []
+
+    for raw in ffi_lookup.lines(text: message)
+        line = link_report.unreturned(raw)
+
+        for words in ["lld-link: error: unknown file type: ", "lld-link: error: Could not parse "]
+            if strings.starts_with(text: line, prefix: words)
+                out @ out.push(line.slice(from: words.len(), to: line.len()))
+
+        lost = ffi_lookup.after(
+            text: line,
+            marker: "lld-link: error: could not get the buffer for the member defining symbol "
+        )
+
+        if !lost.is_err()
+            held = ffi_lookup.after(text: lost.must(), marker: ".lib(").default("")
+            out @ out.push(link_report.before(text: held, marker: "): ").default(""))
+
+    return out
+
+# The machine a target's links are for, by `lld-link`'s name of it; "" for a
+# target whose libraries are not asked.
+function machine_for(target: str) -> str
+    if !link_flags.msvc(target)
+        return ""
+
+    for one in [["x86_64-", "x64"], ["aarch64-", "arm64"], ["arm64-", "arm64"], ["i386-", "x86"], ["i586-", "x86"], ["i686-", "x86"]]
+        if strings.starts_with(text: target, prefix: one[0])
+            return one[1]
+
+    return ""
+
+# The entry a Windows linker takes for the library `name`: the first
+# folder's that holds one, a directory too; an error where none does.
+function taken(name: str, folders: [str]) -> str?
+    for folder in folders
+        file = library_held.joined(folder: folder, base: name + ".lib")
+
+        if folder != "" && process.path_exists(file)
+            return ok(file)
+
+    return fail(code: "none", msg: "no folder the build names holds a file for the library")
+
+# What is wrong with the library file at `path`, which a link for `target`
+# names and says only that it cannot read: the whole of it, or a member of it
+# that is no object, since `link.exe` names the library for one; "" where its
+# bytes say nothing.
+function of_named(path: str, target: str) -> str
+    machine = machine_for(target)
+
+    if machine == ""
+        return ""
+    whole = coff_archive.wrong_with(path: path, machine: machine)
+
+    if whole != ""
+        return whole
+
+    for m in archive_members.placed(path: path, arch: "")
+        if m.name != "" && coff_archive.unreadable(path, m: m)
+            return coff_archive.no_object(m.name)
+
+    return ""
+
+# What is wrong with a member of the library file at `path` the link needed:
+# one of `named`, by the name the library gives it or its file's, or one its
+# index gives a name left `undefined` that is no object, which `link.exe`
+# passes over with no word of it; "" where it holds none of them.
+function wrong_member(path: str, named: [str], undefined: [link_report.Reference]) -> str
+    if named.len() == 0 && undefined.len() == 0
+        return ""
+    members = archive_members.placed(path: path, arch: "")
+
+    for m in members
+        for one in named
+            if m.name == "" || !same_member(said: one, name: m.name)
+                continue
+
+            if m.file != "" && !process.path_exists(m.file)
+                return "it is a thin library file, and `" + m.name + "`, an object it holds the path of, is not there"
+            return coff_archive.no_object(m.name)
+
+    index = archive_members.indexed(path)
+
+    if undefined.len() == 0 || index.is_err()
+        return ""
+    wanted: {i64: bool} @= {}
+
+    for one in undefined
+        for place in index.must()[one.symbol].default([])
+            wanted[place] @ true
+
+    for m in members
+        if m.name != "" && !wanted[m.place].is_err() && coff_archive.unreadable(path, m: m)
+            return coff_archive.no_object(m.name)
+
+    return ""
+
+# Whether `said`, a member as `lld-link` writes it, is the one `name` gives:
+# its name in the library, or, in a thin one, a path that ends with it.
+function same_member(said: str, name: str) -> bool
+    from = said.len() - name.len()
+
+    if from < 0 || from > 0 && !separates(said[from - 1])
+        return false
+
+    for at in range(from: 0, to: name.len())
+        if said[from + at] != name[at] && !(separates(said[from + at]) && separates(name[at]))
+            return false
+
+    return true
+
+function separates(byte: u8) -> bool
+    return byte == '/' || byte == '\\'
+
+## Tests
+
+# The words each refusal was given on this Mac, `lld-link` 22.1.8, 2026-12-23.
+test "a Windows link's refusal is told by the library file it took, where its words name none (defect 3411)"
+    dir = "build/selftest-coff-told-3411"
+    _ = process.remove_tree(dir).is_err()
+
+    for made in ["folder/a.lib", "elf", "cut", "thin", "good"]
+        assert !process.mkdir_all(dir + "/" + made).is_err()
+
+    x64 = coff_archive.object(low: 0x64, high: 0x86)
+    elf = macho_bytes.bytes_of("\u{7f}ELF\u{2}\u{1}\u{1} and more")
+    good = coff_archive.archive([x64, elf], names: ["p.obj", "pelf.o"], indexed: true)
+    assert macho_minos.placed(path: dir + "/elf/a.lib", data: good) != ""
+    assert macho_minos.placed(path: dir + "/good/a.lib", data: coff_archive.archive([x64], names: ["p.obj"], indexed: true)) != ""
+    assert macho_minos.placed(path: dir + "/cut/a.lib", data: good.slice(from: 0, to: good.len() - 3)) != ""
+    thin = archive_members.thin_bytes(["sub/p.obj"], gives: [["pick"]])
+    assert macho_minos.placed(path: dir + "/thin/a.lib", data: thin) != ""
+    undefined = "lld-link: error: undefined symbol: pick\n>>> referenced by m.obj:(main)\n"
+    lost = "lld-link: error: could not get the buffer for the member defining symbol pick: " + dir + "/thin\\a.lib(sub/p.obj): No such file or directory\n"
+    msvc = "x86_64-pc-windows-msvc"
+    rows = [
+        ["folder", undefined, "read nothing from", "it is a directory"]
+        ["folder", "lld-link: error: could not open 'b.lib': no such file or directory\n", "", ""]
+        ["good", undefined, "", ""]
+        ["elf", undefined, "", ""]
+        [
+            "elf"
+            "m.obj : error LNK2019: unresolved external symbol p referenced in function main\r\n"
+            "cannot use"
+            "it holds `pelf.o`, which is no object file this linker reads"
+        ]
+        [
+            "elf"
+            "lld-link: error: unknown file type: pelf.o\r\n"
+            "cannot use"
+            "it holds `pelf.o`, which is no object file this linker reads"
+        ]
+        ["cut", "lld-link: error: string table empty\n", "cannot use", refused_files.TRUNCATED]
+        ["cut", undefined, "cannot use", refused_files.TRUNCATED]
+        ["cut", "lld-link: error: duplicate symbol: pick\n", "", ""]
+        [
+            "thin"
+            lost
+            "cannot use"
+            "it is a thin library file, and `sub/p.obj`, an object it holds the path of, is not there"
+        ]
+    ]
+
+    for k in range(from: 0, to: rows.len())
+        got = refusals(
+            message: rows[k][1],
+            names: ["a", "a"],
+            folders: ["", dir + "/none", dir + "/" + rows[k][0], dir + "/good"],
+            target: msvc
+        )
+        said: [str] @= []
+
+        for one in got
+            said @ said.push(one.file + " " + one.did + " " + one.wrong)
+
+        wanted: str @= ""
+
+        if rows[k][2] != ""
+            wanted @ dir + "/" + rows[k][0] + "/a.lib " + rows[k][2] + " " + rows[k][3]
+        assert k.to_str() + said.join("|") == k.to_str() + wanted
+
+    assert of_named(path: dir + "/elf/a.lib", target: msvc) == "it holds `pelf.o`, which is no object file this linker reads" && of_named(path: dir + "/good/a.lib", target: msvc) == ""
+    assert of_named(path: dir + "/folder/a.lib", target: "x86_64-unknown-linux-gnu") == ""
+    assert refusals(message: undefined, names: ["a"], folders: [dir + "/folder"], target: "aarch64-unknown-linux-gnu").len() == 0
+    assert same_member(said: "thin\\sub\\p.obj", name: "sub/p.obj") && !same_member(said: "top.obj", name: "p.obj") && !same_member(said: "p.obj", name: "sub/p.obj")
+    assert !process.remove_tree(dir).is_err()

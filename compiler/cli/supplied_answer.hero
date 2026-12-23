@@ -166,9 +166,10 @@ function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: 
     said = supplied_thin.written(p.said, t: thin)
 
     if archives.len() == 0
-        return supplied_probe.Probe(linked: p.linked, said: said, printed: p.printed, listing: p.listing)
+        return supplied_probe.Probe(linked: p.linked, died: p.died, said: said, printed: p.printed, listing: p.listing)
     return supplied_probe.Probe(
         linked: p.linked,
+        died: p.died,
         said: supplied_lld.held(
             text: supplied_members.held(text: said, archives: archives, arch: arch, mapped: false, h: @h),
             archives: archives,

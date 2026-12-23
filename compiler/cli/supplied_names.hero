@@ -5,6 +5,7 @@
 # parsed for one (panel 188's rule for a library's name), as
 # `cli/library_needs.hero` asks it.
 
+use cli/package_reads
 use cli/process
 use cli/strings
 use emit/ffi_lookup
@@ -318,7 +319,24 @@ function tied(own: [str], dir: str, file: str) -> bool
 
     return true
 
+# The word of `words` that names `folder`, a path read lexically, as the build
+# was given it, `./lib` for `lib`: a refusal says the folder its author wrote
+# and compares it read so (defect 3415). `folder` itself where no word names
+# it.
+function as_given(words: [str], folder: str) -> str
+    for word in words
+        if word.len() > 0 && package_reads.lexical(word) == folder
+            return word
+
+    return folder
+
 ## Tests
+
+test "a folder is told by the word that named it, and by its own reading where none did (defect 3415)"
+    words = ["lib", "", "./inc", "two/", "a/../b"]
+    assert as_given(words, folder: "lib") == "lib" && as_given(words, folder: "inc") == "./inc"
+    assert as_given(words, folder: "two") == "two/" && as_given(words, folder: "b") == "a/../b"
+    assert as_given(words, folder: ".") == "." && as_given(words, folder: "/x") == "/x"
 
 # DEFECT 3373's reading: a word and its value are one thing. `-L -Lx` names
 # one folder, `-L -L` the folder `-L`, a `-F`'s or a `-framework`'s value is

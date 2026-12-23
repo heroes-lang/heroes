@@ -1,0 +1,162 @@
+# Whether a library file holds LLVM bitcode, what clang's `-flto` writes in
+# place of machine code, and what is said of one that does (design.md §4.19,
+# §4.17; defect 3413, 2026-12-23), for `cli/link_bitcode.hero`, which asks
+# where a linker's words name no file, and `cli/library_file.hero`, which asks
+# of a file they name. Which LLVM wrote it is read by
+# `cli/bitcode_producer.hero`, and is all that is told, never a range of
+# versions a linker reads: the reader need not be the older of the two (the
+# same day, `ld64.lld` 22 died on Apple clang 21's).
+#
+# **An object holding machine code beside bitcode** (`-ffat-lto-objects`,
+# `-fembed-bitcode`) opens as an object does and is one: every linker reads it.
+
+use cli/archive_members
+use cli/bitcode_producer
+use cli/coff_archive
+use cli/library_needs
+use cli/macho_bytes
+use cli/macho_minos
+use cli/process
+use cli/strings
+
+# One member of a library file that is bitcode, "" where the file itself is,
+# and its producer, "" where its bytes say none.
+record Held
+    member: str
+    producer: str
+
+# A producer's block ends well before this many bytes of its file.
+constant OPENING: i64
+    1024
+
+# The bitcode the library file at `path` holds in its slice of `arch`, the
+# first member of each producer in the file's order; none where it holds none.
+function holding(path: str, arch: str) -> [Held]
+    out: [Held] @= []
+    seen: {str: bool} @= {}
+    opened = macho_bytes.reader(path)
+
+    if opened.is_err()
+        return out
+    r @= opened.must()
+    start = macho_minos.slice_at(r, arch: arch)
+
+    if start >= 0
+        bare = macho_bytes.bytes_at(r, at: start, count: OPENING)
+
+        if bitcode_producer.is_bitcode(bare)
+            out @ out.push(Held(member: "", producer: bitcode_producer.of(bare)))
+
+    for m in archive_members.placed(path: path, arch: arch)
+        if m.name == ""
+            continue
+        data = member_bytes(r, m: m)
+
+        if !bitcode_producer.is_bitcode(data)
+            continue
+        by = bitcode_producer.of(data)
+
+        if seen[by].is_err()
+            seen[by] @ true
+            out @ out.push(Held(member: m.name, producer: by))
+
+    macho_bytes.done(@r)
+    return out
+
+# Whether the library file at `path` holds a member `member` that is bitcode.
+function holds_member(path: str, arch: str, member: str) -> bool
+    opened = macho_bytes.reader(path)
+
+    if opened.is_err()
+        return false
+    r @= opened.must()
+    found: bool @= false
+
+    for m in archive_members.placed(path: path, arch: arch)
+        if m.name == member && member != ""
+            found @ found || bitcode_producer.is_bitcode(member_bytes(r, m: m))
+
+    macho_bytes.done(@r)
+    return found
+
+# The bytes the member `m` of `r`'s file opens with, in a thin one the file
+# the member's name is the path of.
+function member_bytes(r: macho_bytes.Reader, m: archive_members.Member) -> [u8]
+    none: [u8] = []
+
+    if m.file == ""
+        return macho_bytes.bytes_at(r, at: m.at, count: OPENING)
+    opened = macho_bytes.reader(m.file)
+
+    if opened.is_err()
+        return none
+    own @= opened.must()
+    out = macho_bytes.bytes_at(own, at: m.at, count: OPENING)
+    macho_bytes.done(@own)
+    return out
+
+# What is said of a file holding `held`, after its name: `verb` is what this
+# linker does with it.
+function told(held: [Held], verb: str) -> str
+    if held.len() == 0
+        return ""
+
+    if held.len() == 1
+        what: str @= "it"
+
+        if held[0].member != ""
+            what @ "its object `" + library_needs.shown(held[0].member) + "`"
+        return what + " is LLVM bitcode" + written(held[0].producer) + ", which this linker " + verb
+    each: [str] @= []
+
+    for one in held
+        each @ each.push("`" + library_needs.shown(one.member) + "`" + written(one.producer))
+
+    return "it holds LLVM bitcode, " + each.slice(from: 0, to: each.len() - 1).join("; ") + "; and " + each[each.len() - 1] + ", which this linker " + verb
+
+# Whether `wrong`, what is said of a file, is `told`'s.
+function is_told(wrong: str) -> bool
+    return strings.holds(text: wrong, needle: "LLVM bitcode")
+
+function written(by: str) -> str
+    if by == ""
+        return ""
+    return ", written by `" + by + "`"
+
+## Tests
+
+test "a library file is told by the bitcode it holds, a member of each producer or the file itself (defect 3413)"
+    dir = "build/selftest-bitcode-3413"
+    assert !process.mkdir_all(dir).is_err()
+    machine = macho_bytes.bytes_of("\u{7f}ELF\u{2}\u{1}\u{1} and more")
+    mixed = coff_archive.archive(
+        [
+            machine
+            bitcode_producer.spelt(bitcode_producer.MSVC_22)
+            bitcode_producer.spelt(bitcode_producer.MSVC_22)
+            bitcode_producer.spelt(bitcode_producer.APPLE_21)
+        ],
+        names: ["m.o", "a.o", "b.o", "c`.o"],
+        indexed: true
+    )
+    assert macho_minos.placed(path: dir + "/libmixed.a", data: mixed) != ""
+    assert macho_minos.placed(path: dir + "/libbare.a", data: bitcode_producer.spelt(bitcode_producer.THIN_23)) != ""
+    one = coff_archive.archive(
+        [machine, bitcode_producer.spelt(bitcode_producer.THIN_23)],
+        names: ["m.o", "a.o"],
+        indexed: true
+    )
+    assert macho_minos.placed(path: dir + "/libone.a", data: one) != ""
+    assert macho_minos.placed(path: dir + "/libgood.a", data: coff_archive.archive([machine], names: ["m.o"], indexed: true)) != ""
+    assert told(holding(path: dir + "/libone.a", arch: "arm64"), verb: "cannot read") == "its object `a.o` is LLVM bitcode, written by `LLVM23.1.6`, which this linker cannot read"
+    assert told(holding(path: dir + "/libbare.a", arch: "arm64"), verb: "died reading") == "it is LLVM bitcode, written by `LLVM23.1.6`, which this linker died reading"
+    both = holding(path: dir + "/libmixed.a", arch: "arm64")
+    assert both.len() == 2 && both[0].member == "a.o"
+    assert strings.starts_with(
+        text: told(both, verb: "cannot read"),
+        prefix: "it holds LLVM bitcode, `a.o`, written by `LLVM22.1.8`; and "
+    )
+    assert holds_member(path: dir + "/libone.a", arch: "arm64", member: "a.o") && !holds_member(path: dir + "/libone.a", arch: "arm64", member: "m.o")
+    assert holding(path: dir + "/libgood.a", arch: "arm64").len() == 0 && holding(path: dir + "/absent.a", arch: "").len() == 0
+    assert told([Held(member: "", producer: "")], verb: "cannot read") == "it is LLVM bitcode, which this linker cannot read" && told([], verb: "x") == ""
+    assert !process.remove_tree(dir).is_err()
