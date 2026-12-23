@@ -11,23 +11,31 @@ use mutate/cut_workers
 use mutate/json_fields
 use mutate/judged
 
-extern "hero_os.h"
-    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
-    function hero_thread_join(handle: i64) -> i64
-
-# One phase over `tasks` on `cut_workers.JOBS` threads; its records in
-# task order.
-function run(out: str, which: i64, tasks: [str]) -> [str]?
+# One phase of `job` over `tasks` on `cut_workers.JOBS` threads; its records
+# in task order.
+function run(job: cut_workers.Job, which: i64, tasks: [str]) -> [str]?
+    out = job.out
     cut_workers.written(cut_workers.tasks_path(out, phase: which), lines: tasks)?
-    handles: [i64] @= []
+    threads: [(thread bool)] @= []
+    refused: str @= ""
 
     for index in range(from: 0, to: cut_workers.JOBS)
-        handles @ handles.push(hero_thread_spawn(body: cut_workers.work, arg: index * 8 + which))
+        match spawn(cut_workers.work, cut_workers.Share(job: job, phase: which, index: index))
+            .ok t  => threads @ threads.push(t)
+            .err e => refused @ e.msg
 
     done: i64 @= 0
 
-    for h in handles
-        done @ done + hero_thread_join(handle: h)
+    # Every thread is waited for, also where one could not be started.
+    for t in threads
+        if t.wait()
+            done @ done + 1
+
+    if refused.len() > 0
+        return fail(
+            code: "worker_failed",
+            msg: "a worker of phase " + which.to_str() + " could not be started: " + refused
+        )
 
     if done != cut_workers.JOBS
         return fail(code: "worker_failed", msg: failures(out, which: which))
@@ -73,5 +81,5 @@ function failures(out: str, which: i64) -> str
             said @ said.push("worker " + index.to_str() + ": " + got.must())
 
     if said.len() == 0
-        return "a worker of phase " + which.to_str() + " could not read its job"
+        return "a worker of phase " + which.to_str() + " ended without saying why"
     return said.join("")

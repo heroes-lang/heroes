@@ -1,13 +1,13 @@
 # The workers of a recovery plan's cut: `JOBS` threads, each running every
 # `JOBS`-th task of a phase as child processes of the compiler that cuts
-# (defect 448). The shape is `mutate/workers.hero`'s, the replay's: what
-# crosses a thread is one `i64`, the worker's number times eight plus its
-# phase; the job, the compiler and the cut's folder, is a file under
-# `build/` named by this process; each phase's tasks are a file of the
-# cut's `work/`, one a line; each worker writes `<task>\t<record>` lines to
-# a file of its own and answers 1, or writes why it could not and answers
-# 0, and the cut stops there, exit 2: a plan cut over a hole is not the
-# plan of its tree.
+# (defect 448). The shape is `mutate/workers.hero`'s, the replay's: a thread
+# is handed its whole job, the compiler, the cut's folder, its phase and its
+# number (defect 3365: the first two were a file under `build/` named by the
+# process id until 2026-12-23); each phase's tasks are a file of the cut's
+# `work/`, one a line; each worker writes `<task>\t<record>` lines to a file of
+# its own and answers true, or writes why it could not and answers false, and
+# the cut stops there, exit 2: a plan cut over a hole is not the plan of its
+# tree.
 #
 # The phases, in the order a cut makes them (the Python's `recovery.py`):
 # the census, `check --brief` of every program of the tree where it stands;
@@ -16,8 +16,6 @@
 # singles, each chosen mutant planted beside its program and judged in
 # both arms; the halves, the singles a pair's fallback added, judged so.
 
-use cli/cache_folder
-use cli/process
 use module/reading as file_reading
 use mutate/brief
 use mutate/child
@@ -49,28 +47,12 @@ record Job
     compiler: str
     out: str
 
-function job_path() -> str
-    return "build/cut-" + process.pid().to_str() + ".job"
-
-# Written in the build's cache, made with its `.gitignore` where it is not
-# yet (`cli/cache_folder.hero`, defect 3274).
-function write_job(job: Job) -> ()?
-    cache_folder.made("build")?
-
-    if write_file(path: job_path(), text: job.compiler + "\n" + job.out + "\n").is_err()
-        return fail(code: "unwritable", msg: "cannot write " + job_path())
-    return ok()
-
-function read_job() -> Job?
-    text = file_reading.text_of(job_path())
-
-    if text.is_err()
-        return fail(code: "no_job", msg: "cannot read " + job_path())
-    lines = judged.told_lines(text.must())
-
-    if lines.len() != 2
-        return fail(code: "no_job", msg: job_path() + " is not two lines")
-    return ok(Job(compiler: lines[0], out: lines[1]))
+# What one thread is handed: the job every worker of a cut shares, the phase
+# and its number among the `JOBS`.
+record Share
+    job: Job
+    phase: i64
+    index: i64
 
 function tasks_path(out: str, phase: i64) -> str
     return out + "/work/tasks-" + phase.to_str() + ".txt"
@@ -84,20 +66,16 @@ function failure_path(out: str, phase: i64, index: i64) -> str
 function dump_path(out: str, task: i64) -> str
     return out + "/work/lex/" + task.to_str() + ".json"
 
-# A thread's body: `arg` is the worker's number times eight plus its phase.
-function work(arg: i64) -> i64
-    index = arg / 8
-    phase = arg % 8
-    job = read_job()
-
-    if job.is_err()
-        return 0
-
-    match share(job.must(), phase: phase, index: index)
-        .ok _ => return 1
+# A thread's body: whether its share is made, why not beside its records.
+function work(handed: Share) -> bool
+    match share(handed.job, phase: handed.phase, index: handed.index)
+        .ok _ => return true
         .err e =>
-            _ = write_file(path: failure_path(job.must().out, phase: phase, index: index), text: e.msg + "\n").is_err()
-            return 0
+            _ = write_file(
+                path: failure_path(handed.job.out, phase: handed.phase, index: handed.index),
+                text: e.msg + "\n"
+            ).is_err()
+            return false
 
 function share(job: Job, phase: i64, index: i64) -> ()?
     text = file_reading.text_of(tasks_path(job.out, phase: phase))

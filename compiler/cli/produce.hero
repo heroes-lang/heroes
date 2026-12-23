@@ -35,6 +35,7 @@ use cli/input
 use cli/io
 use cli/kept
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/runtime_bound
 use cli/shadowed
@@ -144,9 +145,7 @@ test "the one file reads another module's record as its own module does, beside 
     if process.exe_suffix() == ".exe"
         return
     library = library_source.text()
-    dir = "build/selftest-agreed-packlib-" + process.pid().to_str()
-    assert !process.remove_tree(dir).is_err()
-    assert !process.mkdir_all(dir).is_err()
+    dir = process_names.folder("build/selftest-agreed-packlib").must()
     files = [
         [
             "pk.h"
@@ -228,7 +227,7 @@ test "the one file reads another module's record as its own module does, beside 
     ran = process.run(program: dir + "/one", words: [dir + "/one"], out: dir + "/one.txt", err: said)
     assert ran.started && ran.code == 0
     assert read_file(dir + "/one.txt").must() == "4\n1\n1000\n"
-    assert !process.remove_tree(dir).is_err()
+    assert !process_names.given_back(dir).is_err()
 
 # A build that cannot put its binary or its C where the author asked,
 # with every other step fine: the failure names the path and says why, and

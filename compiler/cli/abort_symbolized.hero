@@ -81,6 +81,7 @@
 use bytes
 use cli/clang_asked
 use cli/process
+use cli/process_names
 use cli/strings
 use module/listing
 use module/reading
@@ -399,6 +400,7 @@ test "a count is read from its decimal digits alone"
     assert decimal("1234567890123456789").is_err()
 
 test "no line tables are linked from a file that is no binary, and nothing is left beside it"
-    scratch = "build/abort-symbolized-linked-test-" + process.pid().to_str()
-    assert linked_tables(binary: "compiler/cli/abort_symbolized.hero", scratch: scratch).is_err()
-    assert !process.path_exists(scratch + ".dwarf")
+    dir = process_names.folder("build/abort-symbolized-linked-test").must()
+    assert linked_tables(binary: "compiler/cli/abort_symbolized.hero", scratch: dir + "/linked").is_err()
+    assert !process.path_exists(dir + "/linked.dwarf")
+    assert !process_names.given_back(dir).is_err()
