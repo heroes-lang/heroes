@@ -81,6 +81,10 @@ AM_VALUED = frozenset("CpS")
 # The options of `git am` that name the paths its patch reaches: the rest of
 # what `rebase-apply/apply-opt` holds is not asked of `git apply --numstat`.
 AM_PATH_OPTIONS = ("-p", "--directory", "--include", "--exclude")
+# A commit's short options that take a value, the rest of their word; and the
+# ones of them that take the next word where the rest is empty.
+COMMIT_VALUED = frozenset("mFCctUuS")
+COMMIT_NEXT = frozenset("mFCctU")
 WHOLE = frozenset({".", "./", ":", ":/", ":/*", "*", ":(top)", ":(top)*", ":(top)."})
 
 
@@ -150,6 +154,43 @@ def paths_of(rest):
     if rest is None or "--" not in rest:
         return []
     return literal(rest[rest.index("--") + 1:])
+
+
+def built_on(rest):
+    """What git builds the commit on whose words after `git commit` are
+    `rest`: "HEAD" with a pathspec, which takes HEAD's tree and the paths
+    named; "index" with none, a sequence's `--continue` (`rest` None) among
+    them, and with `--include`, which adds the paths to the index; None where
+    one of the paths is the shell's to expand, so the words do not say what
+    the commit carries."""
+    if rest is None or "--" not in rest:
+        return "index"
+    at = rest.index("--")
+    options, paths = rest[:at], rest[at + 1:]
+    if len(literal(paths)) != len(paths):
+        return None
+    return "HEAD" if paths and not includes(options) else "index"
+
+
+def includes(options):
+    """Whether the options of a `git commit` hold `--include`, by a prefix git
+    takes for it (`--inc` and longer), or `-i`, alone or in a cluster: a
+    letter that takes a value ends its cluster, and takes the next word where
+    nothing follows it."""
+    words = iter(options)
+    for word in words:
+        if len(word) >= 5 and "--include".startswith(word):
+            return True
+        if not word.startswith("-") or word.startswith("--"):
+            continue
+        for at in range(1, len(word)):
+            if word[at] == "i":
+                return True
+            if word[at] in COMMIT_VALUED:
+                if word[at] in COMMIT_NEXT and at + 1 == len(word):
+                    next(words, None)
+                break
+    return False
 
 
 def whole_tree(path, where):

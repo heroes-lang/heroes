@@ -212,11 +212,13 @@ def verdict(root, rel, text=None, counted=None):
 # § The top of the compiler's tree). The judge is `tests/harness/layout_top.hero`,
 # which `layout` asks of the whole tree; this mirror asks the written file at
 # the moment of writing, reading `TOP` and `PARSER` from that module on disk so
-# the two cannot drift, and says nothing where it cannot read them.
+# the two cannot drift, and says nothing where it cannot read them. The commit
+# guard asks the same of what a commit carries, its tables and its tree read
+# from what git will hold (`carried_top.py`, defect 3425).
 TOP_MODULE = os.path.join("tests", "harness", "layout_top.hero")
 TOP_ROW = re.compile(r'^\s*"([A-Za-z0-9_]+) ([a-z]+)"\s*$')
 PARSER_LINE = re.compile(r'^\s*\[(.*)\]\s*$')
-USE_LINE = re.compile(r"^use ([A-Za-z0-9_/]+)")
+USE_LINE = re.compile(r"^use ([A-Za-z0-9_/]+)", re.MULTILINE)
 
 
 def top_tables(root):
@@ -224,11 +226,17 @@ def top_tables(root):
     file in `root`: (set, list), or (None, None) where it cannot be read."""
     try:
         with open(os.path.join(root, TOP_MODULE), encoding="utf-8") as handle:
-            lines = handle.read().split("\n")
-    except OSError:
+            text = handle.read()
+    except (OSError, UnicodeDecodeError):
         return None, None
+    return tables_in(text)
+
+
+def tables_in(text):
+    """`TOP`'s module names and `PARSER`'s entries in `text`, the judge's
+    file: (set, list), or (None, None) where either is not there to read."""
     top, parser, inside = set(), None, None
-    for row in lines:
+    for row in text.split("\n"):
         if row.startswith("constant TOP"):
             inside = "top"
             continue
@@ -254,7 +262,7 @@ def top_tables(root):
 
 def uses_in(text):
     """The modules a module's text names in its `use` lines."""
-    return [match.group(1) for match in map(USE_LINE.match, text.split("\n")) if match]
+    return USE_LINE.findall(text)
 
 
 def is_parser(name, parser):
@@ -299,6 +307,21 @@ def chain_between(start, goal, uses):
     return []
 
 
+def lexical_reach(uses):
+    """Every module the lexical layer holds or reaches through its `use`
+    lines, one walk from all of `lex/` at once, as
+    `layout_top.lexical_reach` walks it."""
+    queue = [name for name in uses if name.startswith("lex/")]
+    seen, at = set(queue), 0
+    while at < len(queue):
+        for target in uses[queue[at]]:
+            if target not in seen and target in uses:
+                seen.add(target)
+                queue.append(target)
+        at += 1
+    return seen
+
+
 def through_lexical(name, uses, parser):
     """The chain from a module of `lex/` through `name` to a module of
     `parser`, as `layout_top.reaching_through` finds it, or []: `name` itself
@@ -328,18 +351,9 @@ def top_verdict(root, rel, text):
     judge's tables cannot be read."""
     if not rel.startswith("compiler/") or not rel.endswith(".hero"):
         return None
-    name = rel[len("compiler/"):-len(".hero")]
     top, parser = top_tables(root)
     if top is None:
         return None
-    told = []
-    if "/" not in name and name not in top:
-        told.append(
-            rel + " stands at the top of the compiler's tree, and `TOP` in " + TOP_MODULE + " has no row for it: "
-            "a new module is born in the directory of the phase it serves, and one that belongs at the top "
-            "takes a row with its reason (`.claude/rules/module-shape.md` § The top of the compiler's tree; "
-            "the `layout` suite is the judge)."
-        )
     uses = {}
     base = os.path.join(root, "compiler")
     for folder, _, files in os.walk(base):
@@ -352,7 +366,24 @@ def top_verdict(root, rel, text):
                         uses[module] = uses_in(handle.read())
                 except OSError:
                     continue
-    uses[name] = uses_in(text)
+    uses[rel[len("compiler/"):-len(".hero")]] = uses_in(text)
+    told = top_rows(rel, top, parser, uses)
+    return "\n".join(told) if told else None
+
+
+def top_rows(rel, top, parser, uses):
+    """What `rel`, a module of `compiler/`, is refused for where it stands,
+    one line each and none where nothing is: `top` and `parser` the judge's
+    tables, `uses` every module's `use` lines, `rel`'s own among them."""
+    name = rel[len("compiler/"):-len(".hero")]
+    told = []
+    if "/" not in name and name not in top:
+        told.append(
+            rel + " stands at the top of the compiler's tree, and `TOP` in " + TOP_MODULE + " has no row for it: "
+            "a new module is born in the directory of the phase it serves, and one that belongs at the top "
+            "takes a row with its reason (`.claude/rules/module-shape.md` § The top of the compiler's tree; "
+            "the `layout` suite is the judge)."
+        )
     chain = through_lexical(name, uses, parser)
     if chain:
         said = " reaches the parser's " if name.startswith("lex/") else " lets the lexical layer reach the parser's "
@@ -361,4 +392,4 @@ def top_verdict(root, rel, text):
             "The lexical layer reads text and tokens; what reads the parser's cursor or its tree stands in `parse/` "
             "(`.claude/rules/module-shape.md` § The top of the compiler's tree; the `layout` suite is the judge)."
         )
-    return "\n".join(told) if told else None
+    return told
