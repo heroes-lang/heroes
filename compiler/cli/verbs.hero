@@ -107,7 +107,12 @@ function run_run(path: str, s: source.Source, inv: argv.Invocation, t: toolchain
         library: argv.values_of(inv, spelling: "--library"),
         permissive: argv.has(inv, spelling: "--permissive")
     )
-    made = produce.produce(path: path, s: s, options: options, t: t, version: version)
+
+    # Without `-o` the binary starts here and is nobody's to keep, so the
+    # macOS it is linked for is not said (`cli/link_floor.hero`).
+    here: toolchain.Toolchain @= t
+    here.floor_told @ !options.output.is_err()
+    made = produce.produce(path: path, s: s, options: options, t: here, version: version)
 
     if made.is_err()
         return exit_of(made)
@@ -188,7 +193,11 @@ function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchai
         library: argv.values_of(inv, spelling: "--library"),
         permissive: argv.has(inv, spelling: "--permissive")
     )
-    made = produce.produce(path: path, s: s, options: options, t: t, version: version)
+
+    # The tests start here too, as a `run` without `-o` does.
+    here: toolchain.Toolchain @= t
+    here.floor_told @ false
+    made = produce.produce(path: path, s: s, options: options, t: here, version: version)
 
     if made.is_err()
         return exit_of(made)

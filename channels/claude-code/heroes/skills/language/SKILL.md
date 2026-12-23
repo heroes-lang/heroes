@@ -6,11 +6,10 @@ description: Write, read or repair programs in Heroes, the compiled language who
 # Writing Heroes
 
 Heroes is not in your training data as it is today, so do not write it from
-memory of another language. Read
-[reference/heroes-spec.md](reference/heroes-spec.md) before the first `.hero`
-file of a session: it is the whole language in one file, and it is the
-specification of the release this plugin came with. Go back to its sections
-rather than guess.
+memory of another language. Read `heroes-spec.md`, in the folder `reference/`
+beside this file, before the first `.hero` file of a session: it is the whole
+language in one file, and it is the specification of the release this plugin
+came with. Go back to its sections rather than guess.
 
 ## What other languages would get wrong
 

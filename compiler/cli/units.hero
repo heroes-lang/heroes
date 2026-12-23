@@ -14,7 +14,7 @@
 # fingerprint was the Heroes `VERSION`, so until then an object compiled by
 # Apple clang 21 was a warm hit for Homebrew clang 22.1.8, and one compiled
 # without a flag for a compiler that passes it (panel 182's critic). **And,
-# since defect 2472, the compiler's own sources** (`toolchain.fingerprint_of`), so
+# since defect 2472, the compiler's own sources** (`key_opening.of`), so
 # a cold compile's verdict a warm hit serves is never another compiler's. Link names deliberately do NOT enter it: the link line
 # is re-run on every build (it is one clang call over cached objects),
 # so a `link` edit takes effect without a recompile — which is the
@@ -52,6 +52,7 @@ use cli/flags
 use cli/front_check
 use cli/io
 use cli/kept
+use cli/key_opening
 use cli/libraries
 use cli/opening
 use cli/process
@@ -394,7 +395,7 @@ test "a unit compiled under one clang answer is compiled again under another (de
 test "a unit compiled by one compiler is compiled again by another of the same release (defect 2472)"
     here = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     other: toolchain.Toolchain @= here
-    other.fingerprint @ toolchain.fingerprint_of(release: "port-test", sources: "0123456789abcdef")
+    other.fingerprint @ key_opening.of(release: "port-test", sources: "0123456789abcdef")
     assert other.fingerprint != here.fingerprint
     text = "#include <stdint.h>\nint64_t heroes_key_2472(void);\nint64_t heroes_key_2472(void) { return 2472; }\n"
     none: [str] = []

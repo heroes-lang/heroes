@@ -1,0 +1,50 @@
+# How every key under `build/` opens: the release, the shape of what a build
+# leaves there, and the sources of the compiler that leaves it
+# (`cli/toolchain.hero`, whose `Toolchain.fingerprint` is this text). A
+# module of its own since 2026-12-23, when the toolchain passed §11's 300
+# lines.
+
+# WHAT A BUILD LEAVES UNDER `build/` HAS A SHAPE, AND EVERY KEY NAMES IT.
+# `fingerprint` was the Heroes `VERSION` alone until defect 2472 (below),
+# which moves at a release, so a compiler that changes what it writes there
+# between releases would read what an older one left: before defect 134
+# records, replays and C were written in place, and a build killed half-way
+# left files no later build can trust (an empty pointee verdict failed every
+# build after it). A new word here is a new directory for every key; the old
+# ones are never read: `sealed` since every kept text carries its seal
+# (`cli/kept.hero`, 357).
+constant LAYOUT: str
+    "sealed"
+
+# **And every key names the compiler that wrote it** (defect 2472,
+# 2026-11-11): `fingerprint` carries this compiler's own sources, the key
+# `heroes --version` prints on its second line (`emit/provenance.hero`,
+# panel 222's R1), beside the release and the layout word, and every key
+# under `build/` opens with it. A verdict a cold compile reaches and a warm
+# hit serves (`cli/unit_verdict.hero`) was served to every compiler of one
+# `VERSION` until then: measured on the base with two compilers one judge
+# apart, the one whose judge refused a unit built it at exit 0 from the
+# object the other had kept, and refused it cold at exit 2. A compiler moves
+# between two releases, and its release's word does not. The openings were
+# keyed by these sources for that reason already (`cli/opening.hero`,
+# defect 2289), and the pointee and layout checks each named one more text.
+extern "hero_os.h"
+    function hero_program_sources() -> str
+
+# The fingerprint every key opens with: the release the driver names, the
+# layout of what a build leaves, and the sources of the compiler that leaves
+# it, so no two compilers read each other's objects or answers.
+function of(release: str, sources: str) -> str
+    return release + "|" + LAYOUT + "|sources:" + sources
+
+# The opening of this compiler's own keys, for the release `release`.
+function of_this(release: str) -> str
+    return of(release: release, sources: hero_program_sources())
+
+## Tests
+
+test "a key's opening names the compiler's own sources, so two compilers of one release share none (defect 2472)"
+    assert hero_program_sources().len() == 16
+    assert of_this("port-test") == of(release: "port-test", sources: hero_program_sources())
+    assert of(release: "port-test", sources: "0123456789abcdef") != of(release: "port-test", sources: "fedcba9876543210")
+    assert of(release: "port-test", sources: "0123456789abcdef") != of(release: "port-other", sources: "0123456789abcdef")

@@ -1014,7 +1014,10 @@ function skips_in(out: str) -> [str]
 # reasons indented beneath. **A test that prints a fixture's output prints
 # here** (defect 2069): report.hero's tests printed four fixture verdicts,
 # `SKIP unsupported/x` among them, into every run until 2026-10-14, where a
-# fixture's skip read as the run's.
+# fixture's skip read as the run's. A `skip_test`'s own line is the runner's,
+# `SKIP "<title>": <reason>`, quoted as its `ok` is: read as a stray until
+# 2026-12-23, when two of `absence`'s tests first skipped on a Mac under the
+# MemorySanitizer leg's program.
 function strays(out: str, modules: [str]) -> [str]
     said: [str] @= []
     inside: bool @= false
@@ -1029,7 +1032,7 @@ function strays(out: str, modules: [str]) -> [str]
             inside @ true
             continue
 
-        if line == "" || strings.has_prefix(s: line, prefix: "ok   \"") || strings.has_prefix(s: line, prefix: "FAIL \"")
+        if line == "" || strings.has_prefix(s: line, prefix: "ok   \"") || strings.has_prefix(s: line, prefix: "FAIL \"") || strings.has_prefix(s: line, prefix: SKIPPED)
             continue
 
         if counts(words)
@@ -1037,6 +1040,24 @@ function strays(out: str, modules: [str]) -> [str]
         said @ said.push(line)
 
     return said
+
+# How the runner opens the line of a test that skipped itself.
+constant SKIPPED: str
+    "SKIP \""
+
+# The count line of a run of `held` tests that failed none, as the runner
+# writes it (`compiler/cli/test_outcome.hero`'s `verdict`): all passed, or how
+# many of them skipped themselves, by the lines `out` holds of those.
+function verdict_of(held: i64, out: str) -> str
+    skipped: i64 @= 0
+
+    for line in strings.lines(out)
+        if strings.has_prefix(s: line, prefix: SKIPPED)
+            skipped @ skipped + 1
+
+    if skipped == 0
+        return held.to_str() + " tests, all passed"
+    return held.to_str() + " tests, " + skipped.to_str() + " skipped"
 
 # What a root's `heroes test` run says of itself when it ended at an exit other
 # than 0 and named no failing test: the compiler's own words, as it wrote them,
@@ -1094,6 +1115,10 @@ test "a run's own lines are its verdicts, its count and its tests' skips, and a 
     assert counts(["164", "tests,", "2", "failed"])
     assert !counts(["self-test:", "1", "passed,"])
     assert strays(out: "SKIP elsewhere: x\n", modules: modules) == ["SKIP elsewhere: x"]
+    skipped = "ok   \"a\"\nSKIP \"b\": no server\nSKIP \"c\": no `ld`\n3 tests, 2 skipped\n"
+    assert strays(out: skipped, modules: modules).len() == 0
+    assert verdict_of(held: 3, out: skipped) == "3 tests, 2 skipped"
+    assert verdict_of(held: 2, out: "ok   \"a\"\nSKIP unsupported/x\nok   \"b\"\n2 tests, all passed\n") == "2 tests, all passed"
 
 test "a run's skips are read with their reasons, and nothing else"
     assert skips_in("ok   \"a\"\nSKIP x: y\n  because\n  and so\nok   \"b\"\n  not a reason\nSKIP z\n") == ["SKIP x: y", "  because", "  and so", "SKIP z"]
@@ -1172,7 +1197,7 @@ test "the issue program's own tests run with the net's own, every block its modu
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the thesis instrument's own tests run with the net's own, every block its modules hold and all passed"
@@ -1203,7 +1228,7 @@ test "the thesis instrument's own tests run with the net's own, every block its 
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the generator's own tests run with the net's own, every block its modules hold and all passed"
@@ -1230,7 +1255,7 @@ test "the generator's own tests run with the net's own, every block its modules 
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the latency instrument's own tests run with the net's own, every block its modules hold and all passed"
@@ -1257,7 +1282,7 @@ test "the latency instrument's own tests run with the net's own, every block its
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the coherence review's readout's own tests run with the net's own, every block its modules hold and all passed"
@@ -1284,7 +1309,7 @@ test "the coherence review's readout's own tests run with the net's own, every b
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the check of Rebel's programs' own tests run with the net's own, every block its modules hold and all passed"
@@ -1311,7 +1336,7 @@ test "the check of Rebel's programs' own tests run with the net's own, every blo
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the MemorySanitizer leg's own tests run with the net's own, every block its modules hold and all passed"
@@ -1338,7 +1363,7 @@ test "the MemorySanitizer leg's own tests run with the net's own, every block it
         if counts(strings.words(line))
             said @ said.push(line)
 
-    assert said == [held.to_str() + " tests, all passed"]
+    assert said == [verdict_of(held: held, out: ran.out)]
     assert !shell.remove_tree(scratch).is_err()
 
 test "the third word binds the suites that walk cases, records narrowed to a path, and no other"
