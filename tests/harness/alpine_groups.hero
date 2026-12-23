@@ -1,0 +1,137 @@
+# The two groups `.github/workflows/ci.yml` parts the net's suites into for
+# Alpine Linux, held to the net's own list (task 3158, the coordinator's ruling
+# of 2026-12-23).
+#
+# The whole net there is about nine hours of a runner on each architecture, so
+# a push runs the suites whose answer musl can change, those that build a
+# program against its headers or run one on it (`GROUPS[0]`), and a release tag
+# or a dispatch runs the whole net. The others read text or compare two builds
+# of one compiler (`GROUPS[1]`), and a red of theirs on musl reaches the next
+# tag or dispatch and not the push. A push's twelve are 341 minutes of GitHub's
+# arm64 runner by run 50982642926's reading on glibc, and between 418 and 470
+# with the build each of their eight jobs makes.
+#
+# **`emission` is in the first**: twelve files of `tests/emission/` are Alpine's
+# own bytes, of the programs whose C names what each platform's headers
+# declare, and no other suite reads them. **`lines` is in the second**: its one
+# red in Alpine was a header that defines `_FORTIFY_SOURCE` (defect 3401), which
+# `run` judges on every push (both read on 2026-12-23).
+#
+# **A suite added later is in neither until somebody places it**, and a list
+# that ages in silence would leave it unrun there with every part green. The
+# workflow runs an unplaced suite with the push's and says so; this check is
+# the red, on every machine that runs the net's own tests, before the push.
+
+use strings
+
+constant WORKFLOW: str
+    ".github/workflows/ci.yml"
+
+constant DISPATCHER: str
+    "tests/harness/main.hero"
+
+# The two names of the workflow's plan step, each a shell word list.
+constant GROUPS: [str]
+    ["on_musl", "off_musl"]
+
+# The words of the list `name` in the workflow's text: the row `name="a b c"`.
+# None where no row, or more than one, writes it.
+function listed(workflow: str, name: str) -> [str]?
+    found: [str] @= []
+    rows: i64 @= 0
+
+    for row in strings.lines(workflow)
+        line = strings.trimmed(row)
+
+        if strings.has_prefix(s: line, prefix: name + "=\"") && strings.has_suffix(s: line, suffix: "\"")
+            rows @ rows + 1
+            found @ strings.split_text(text: line.slice(from: name.len() + 2, to: line.len() - 1), separator: " ")
+
+    if rows != 1
+        return fail(
+            code: "unread",
+            msg: WORKFLOW + " writes the list `" + name + "` " + rows.to_str() + " times, where it is one row, `" + name + "=\"a b c\"`"
+        )
+    return ok(found)
+
+# The suites the dispatcher's text selects by their own block, in its order.
+# The golden forms are selected in a loop, so the caller, which holds their
+# shapes, gives their names.
+function blocks(dispatcher: str) -> [str]
+    out: [str] @= []
+    opener = "if only == \"\" || only == \""
+
+    for row in strings.lines(dispatcher)
+        line = strings.trimmed(row)
+
+        if strings.has_prefix(s: line, prefix: opener) && strings.has_suffix(s: line, suffix: "\"")
+            out @ out.push(line.slice(from: opener.len(), to: line.len() - 1))
+
+    return out
+
+# How many golden forms the dispatcher's loop holds, `suite_golden.shape_<x>()`
+# one a row: held to the count of names the caller gives, so a form added to
+# the loop alone is seen.
+function forms(dispatcher: str) -> i64
+    n: i64 @= 0
+
+    for row in strings.lines(dispatcher)
+        line = strings.trimmed(row)
+
+        if strings.has_prefix(s: line, prefix: "suite_golden.shape_") && strings.has_suffix(s: line, suffix: "()")
+            n @ n + 1
+
+    return n
+
+# What is wrong with the two groups `on` and `off` against the net's `suites`,
+# one row each: a suite in neither or named twice, and a name no suite has.
+function misplaced(suites: [str], on: [str], off: [str]) -> [str]
+    out: [str] @= []
+
+    for suite in suites
+        times = count(names: on, name: suite) + count(names: off, name: suite)
+
+        if times == 0
+            out @ out.push(
+                "`" + suite + "` is in neither `" + GROUPS[0] + "` nor `" + GROUPS[1] + "` of " + WORKFLOW + ": place it, in the first where it builds a program against the C library's headers or runs one, else in the second"
+            )
+        else if times > 1
+            out @ out.push("`" + suite + "` is named " + times.to_str() + " times in the two lists of " + WORKFLOW)
+
+    for name in on
+        if count(names: suites, name: name) == 0
+            out @ out.push("`" + name + "` in `" + GROUPS[0] + "` is no suite of the net")
+
+    for name in off
+        if count(names: suites, name: name) == 0
+            out @ out.push("`" + name + "` in `" + GROUPS[1] + "` is no suite of the net")
+
+    return out
+
+function count(names: [str], name: str) -> i64
+    n: i64 @= 0
+
+    for one in names
+        if one == name
+            n @ n + 1
+
+    return n
+
+## Tests
+
+test "a suite in neither group is told, one in both, and a name no suite has"
+    assert misplaced(suites: ["run", "ir"], on: ["run"], off: ["ir"]) == []
+    neither = misplaced(suites: ["run", "ir", "new"], on: ["run"], off: ["ir"])
+    assert neither.len() == 1
+    assert strings.has_prefix(s: neither[0], prefix: "`new` is in neither `on_musl` nor `off_musl`")
+    assert misplaced(suites: ["run"], on: ["run"], off: ["run"]) == ["`run` is named 2 times in the two lists of .github/workflows/ci.yml"]
+    assert misplaced(suites: ["run"], on: ["run"], off: ["gone"]) == ["`gone` in `off_musl` is no suite of the net"]
+
+test "the two readers read the rows they name, and a list written twice is none"
+    text = "x\n          on_musl=\"run probe\"\n          off_musl=\"ir\"\n"
+    assert listed(workflow: text, name: "on_musl").must() == ["run", "probe"]
+    assert listed(workflow: text, name: "off_musl").must() == ["ir"]
+    assert listed(workflow: text + text, name: "on_musl").is_err()
+    assert listed(workflow: "", name: "on_musl").is_err()
+    assert forms("        suite_golden.shape_ir()\n    ]\n        suite_golden.shape_ir().name\n") == 1
+    assert blocks("    if only == \"\" || only == \"run\"\n        got = 1\n    if only == \"\" || only == \"unseen\"\n") == ["run", "unseen"]

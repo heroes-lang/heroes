@@ -197,6 +197,9 @@ on:
           # arm64 too and `arm` next to `darwin` in one list would read as the
           # wrong thing. What it selects is Linux arm64.
           - arm
+          # `alpine` since 2026-12-23 (task 3158): the whole net against musl,
+          # on both architectures, and nothing else.
+          - alpine
       # **The mutation score, opted into.** Measured in run 33781889835, the
       # first full three-leg run after the score landed: the step alone cost
       # **1294 s on Linux and 1908 s on Windows**, against 586 s and 1474 s for
@@ -274,6 +277,7 @@ permissions:
 jobs:
   test:
     name: ${{ matrix.name }}
+    if: github.event_name != 'workflow_dispatch' || inputs.only != 'alpine'
     runs-on: ${{ matrix.os }}
     # A leg that has not ended after four hours is hung, not slow: the slowest,
     # Windows, read under two hours on 2026-10-25, and GitHub's default lets a
@@ -1298,12 +1302,16 @@ jobs:
       windows: ${{ steps.plan.outputs.windows }}
       darwin: ${{ steps.plan.outputs.darwin }}
       linux: ${{ steps.plan.outputs.linux }}
+      alpine: ${{ steps.plan.outputs.alpine }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Every suite of the net in exactly one part, on each leg
         id: plan
         shell: bash
+        env:
+          ALPINE_WHOLE: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.only == 'alpine') }}
+          ALPINE_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.only || 'all' }}
         run: |
           set -euo pipefail
           main=tests/harness/main.hero
@@ -1732,6 +1740,75 @@ jobs:
             "lines unsupported corpus" \
             "probe"
 
+          # ALPINE'S TWO GROUPS (task 3158, the coordinator's ruling of
+          # 2026-12-23): which suites a push runs against musl, and which wait
+          # for a release tag or the dispatch `only: alpine`. **A suite is in
+          # the first where it builds a program against the C library's headers
+          # or runs one on it**, so that musl can change its answer, or where it
+          # judges bytes that are Alpine's own; and in the second where it reads
+          # text, or asks one compiler the same question twice and compares.
+          # `emission` is in the first by its reading there (2026-12-23): twelve
+          # programs' C names what each platform's headers declare, twelve files
+          # of `tests/emission/` are Alpine's, and no other suite reads them.
+          # `lines` was red there once, on a header `run` judges on every push
+          # (defect 3401), so it is in the second.
+          # The whole net there is about nine hours of a runner on each
+          # architecture (run 50982642926's Linux parts, 2026-12-22, on glibc:
+          # arm64 567.7 minutes, x86-64 540.4, and each part's own build), past
+          # what a push can carry; the first group is 341 of arm64's. What it
+          # gives up: a red of the second group on musl reaches the next tag or
+          # dispatch, and not the push.
+          #
+          # **Every suite of the net is in exactly one of the two.** The net's
+          # own tests hold it (`tests/harness/alpine_groups.hero`), red before
+          # the push; and here a suite in neither runs with the first group,
+          # and the step says so, so that it is never unrun in silence.
+          on_musl="run unsupported control cache generated lldb surface special fetch probe runtime emission"
+          off_musl="check ir emit permissive full doc doc_refused annotations determinism descriptors wholes seed units fixes lines compat corpus warnings records spec grammar layout canonical rebel order unseen latency"
+          push=()
+          for s in "${net[@]}"; do
+            case " $off_musl " in
+              *" $s "*) ;;
+              *)
+                case " $on_musl " in
+                  *" $s "*) ;;
+                  *) echo "::warning::\`$s\` is in neither of Alpine's two groups, so it runs there on this push: place it in \`on_musl\` or \`off_musl\`" ;;
+                esac
+                push+=("$s") ;;
+            esac
+          done
+
+          # The parts a push runs, sized at arm64's minutes on run 50982642926:
+          # run 216.6 in five shards of 43.3; emission 43.3; probe 38.3; and the
+          # last part, the nine others, 42.9: unsupported 15.8, generated 13.2,
+          # surface 5.7, control 2.0, special 1.6, cache 1.4, runtime 1.3, fetch
+          # 1.1, lldb 0.8. Each part adds its packages and its own build, 9.6 to
+          # 16.1 minutes on that run, so arm64's eight are between 418 and 470.
+          # The parts are unrun on GitHub's runners: `run`'s shards read in
+          # Alpine on this project's Mac took glibc's minutes on the runner,
+          # beside other work, so no clock. x86-64 runs `runtime` alone on a
+          # push, as it has since the leg stood. A tag's parts, the whole net's,
+          # are the Linux table's above, on both architectures.
+          whole=("${net[@]}")
+          net=("${push[@]}")
+          plan alpine_push "run:1/5" "run:2/5" "run:3/5" "run:4/5" "run:5/5" "emission" "probe"
+          net=(runtime)
+          plan alpine_runtime
+          net=("${whole[@]}")
+          given() { sed -n "s/^$1=//p" "$GITHUB_OUTPUT"; }
+          leg() { jq -cn --arg name "$1" --arg os "$2" --argjson parts "$3" '$parts | map({name: $name, os: $os} + .)'; }
+          arm=$(given alpine_push)
+          x86=$(given alpine_runtime)
+          if [ "$ALPINE_WHOLE" = true ]; then
+            arm=$(given linux)
+            x86=$(given linux)
+          fi
+          arm=$(leg "Linux arm64" ubuntu-26.04-arm "$arm")
+          x86=$(leg "Linux x86-64" ubuntu-26.04 "$x86")
+          if [ "$ALPINE_ONLY" = arm ]; then x86='[]'; fi
+          if [ "$ALPINE_ONLY" = linux ]; then arm='[]'; fi
+          jq -cn --argjson arm "$arm" --argjson x86 "$x86" '$arm + $x86' | sed 's/^/alpine=/' >> "$GITHUB_OUTPUT"
+
   # The parts, as `net-plan` gives them. Each is the matrix leg's own
   # ground for the net, step for step, the comments of those steps above saying
   # why each is there: SDL3 and a pkg-config from vcpkg, stage 1 built from the
@@ -2083,46 +2160,76 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  # THE musl LEG (task 3158): the runtime built and run against musl, the C
-  # library of Alpine Linux, on both Linux architectures. The author's *2b* of
-  # 2026-12-06 made musl a task, promising nothing until the platform is added.
-  # Lane dt-musl gave musl an arm at each glibc extension the runtime reached
-  # (`dladdr1`, `dlvsym`, `__longjmp_chk` and the context functions musl does
-  # not define, `ioctl`'s request type, a `.preinit_array` musl never runs) and
-  # ran this job's script in `alpine:3.25.0` on this project's Mac, arm64
-  # natively and x86-64 under Rosetta. **What it holds**: the seed, the judge
-  # and the `runtime` suite, so the runtime compiles under the compiler's own
-  # words and a compiler built against musl builds itself. **What it does not
-  # hold**: the net, for the reasons `.claude/rules/platforms.md` § musl writes
-  # down. The container is started by `docker run`, the line measured on the
-  # Mac, and the checkout is the runner's own. Not among the `release` job's
-  # needs until a push's run has read it green.
+  # THE musl LEG (task 3158): the net run against musl, the C library of Alpine
+  # Linux. The author's *2b* of 2026-12-06 made musl a task, promising nothing
+  # until the platform is added. Lane dt-musl gave musl an arm at each glibc
+  # extension the runtime reached (`dladdr1`, `dlvsym`, `__longjmp_chk` and the
+  # context functions musl does not define, `ioctl`'s request type, a
+  # `.preinit_array` musl never runs), and until 2026-12-23 this job held the
+  # seed, the judge and the `runtime` suite alone.
+  #
+  # **What it holds since** (`net-plan`, where the two groups and their minutes
+  # are written): on each push arm64's parts of the suites musl can answer
+  # otherwise, and x86-64's `runtime`; on a release tag, and by the dispatch
+  # `only: alpine`, the whole net in the Linux nets' parts, on both. A
+  # milestone's tag starts no run of this workflow (this file's `tags:`).
+  # What each suite read there first, and what a case skipped by name rests on:
+  # `.claude/rules/platforms.md` § musl, `tests/harness/musl_skips.hero` and
+  # `tests/harness/context_functions.hero`. The container is started by `docker
+  # run`, the line measured on the Mac, and the checkout is the runner's own.
+  # Not among the `release` job's needs until a push's run has read it green.
   alpine:
-    name: ${{ matrix.leg.name }}, musl in Alpine, the runtime
-    if: github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arm'
+    name: ${{ matrix.leg.name }}, musl in Alpine, the net ${{ matrix.leg.part }} (${{ matrix.leg.label }})
+    needs: net-plan
+    if: github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arm' || inputs.only == 'alpine'
     runs-on: ${{ matrix.leg.os }}
-    # The step's script read 814 s in Alpine arm64 on this project's Mac and
-    # 3,725 s in Alpine x86-64 there under Rosetta (2026-12-21), the packages'
-    # install included; on GitHub's runners it is unrun.
-    timeout-minutes: 120
+    # The step's script of 2026-12-21, its suites the `runtime` one, read 814 s
+    # in Alpine arm64 on this project's Mac and 3,725 s in Alpine x86-64 there
+    # under Rosetta, the packages' install included; a part of the net adds up
+    # to about 43 minutes of suites on a push and 63 on a tag, by glibc's
+    # minutes. On GitHub's runners both are unrun.
+    timeout-minutes: 240
     strategy:
+      # No part's failure hides another's, nor one leg's the other's.
       fail-fast: false
       matrix:
-        leg: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.only == 'linux') && '[{"name":"Linux x86-64","os":"ubuntu-26.04"}]' || (github.event_name == 'workflow_dispatch' && inputs.only == 'arm') && '[{"name":"Linux arm64","os":"ubuntu-26.04-arm"}]' || '[{"name":"Linux x86-64","os":"ubuntu-26.04"},{"name":"Linux arm64","os":"ubuntu-26.04-arm"}]') }}
+        leg: ${{ fromJSON(needs.net-plan.outputs.alpine) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # The image by its digest, `alpine:3.25.0`'s index on the day the lane
       # measured it, so a later Alpine cannot change the question in silence.
+      #
       # The packages: clang and its linker and runtimes, musl's headers, the
-      # kernel's, `build-base` for the `libgcc_s` the link names, and the
-      # headers the `runtime` suite compiles its CUPS, ODBC, libsecret and
-      # OpenSSL slots against (red, never skipped, where one is missing).
-      - name: In Alpine, the compiler from the seed, the judge, stage 3, and the runtime suite
+      # kernel's, `build-base` for the `libgcc_s` the link names; the headers
+      # the `runtime` suite compiles its CUPS, ODBC, libsecret and OpenSSL slots
+      # against (red, never skipped, where one is missing); `git`, which twelve
+      # `run` cases ask for the repository's root, the checkout trusted since
+      # the container's root does not own it; what the examples and the cases
+      # bind, as the Linux legs install it: SQLite, curl and SDL3, found by
+      # `pkgconf`; `llvm` for `llvm-symbolizer`, without which a sanitizer's
+      # report names no line of a `.hero` (`fixedbugs-322-*`); `lldb` with
+      # `py3-lldb`, the module the formatter is written against; and
+      # `libucontext`, which the net preloads into the cases that call a context
+      # function themselves, named one by one in `context_functions.hero`, and
+      # into nothing else: a program on a plain Alpine has none of it.
+      #
+      # `seccomp=unconfined`: lldb asks the kernel for a process with its
+      # addresses unrandomised, and Docker's own profile refuses it that
+      # (*personality set failed: Operation not permitted*).
+      #
+      # The suites run as the other nets' parts run theirs, one harness process
+      # for each word, built by stage 1 and judging stage 3. Each run of a suite
+      # ends in its count line, and the `run` form's says after it which cases
+      # it skipped and for which cause, and which ran with the library.
+      - name: In Alpine, the compiler from the seed, the judge, stage 3, and this part's suites
         shell: bash
+        env:
+          SUITES: ${{ matrix.leg.suites }}
         run: |
-          docker run --rm -v "$PWD":/w -w /w alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc sh -euc '
-            apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base cups-dev unixodbc-dev libsecret-dev openssl-dev
+          docker run --rm --security-opt seccomp=unconfined -e SUITES -v "$PWD":/w -w /w alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc sh -euc '
+            apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base cups-dev unixodbc-dev libsecret-dev openssl-dev git sqlite-dev curl-dev sdl3-dev pkgconf llvm lldb py3-lldb libucontext
+            git config --global --add safe.directory /w
             cat /etc/alpine-release
             clang --version
             clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
@@ -2131,7 +2238,19 @@ jobs:
             ./heroes-next --version
             ./heroes-next build compiler/main.hero -o heroes
             ./heroes --version
-            ./heroes-from-seed run tests/harness/main.hero -- ./heroes runtime'
+            worst=0
+            red=""
+            for word in $SUITES; do
+              suite=${word%%:*}
+              shard=""
+              if [ "$word" != "$suite" ]; then shard=${word#*:}; fi
+              code=0
+              ./heroes-from-seed run tests/harness/main.hero -- ./heroes $suite $shard || code=$?
+              if [ "$code" -ne 0 ]; then red="$red $suite $shard (exit $code)"; fi
+              if [ "$code" -gt "$worst" ]; then worst=$code; fi
+            done
+            if [ -n "$red" ]; then echo "::error::the suites of this part that did not end green:$red"; fi
+            exit "$worst"'
 
       # Panel 274's R10 on musl (feature 974), as the `test` job's step of
       # that name says, with the judge the step above left in the checkout,
@@ -2142,8 +2261,10 @@ jobs:
       # the container's root does not own the runner's checkout, and the
       # client hands the question of a `file://` index's repository to git
       # where the owner is not certainly the user (`compiler/fetch/repo_root.hero`).
+      # In the one part of each leg that runs the `runtime` suite.
       - name: In Alpine, the index's versions built as fetched packages, nothing run (panel 274's R10)
         id: r10
+        if: contains(format(' {0} ', matrix.leg.suites), ' runtime ')
         shell: bash
         run: |
           leg="alpine-$(printf '%s' "${{ matrix.leg.name }}" | sed 's/^Linux //' | tr 'A-Z' 'a-z')"
@@ -2165,14 +2286,14 @@ jobs:
 
       # The step every leg that runs the harness carries (decision 1a, defect
       # 2925; `suite_emission.hero`'s test holds one upload to each net), the
-      # container's `/w` being the runner's checkout. The `runtime` suite
-      # hands back nothing today, so the folder is absent and the step uploads
-      # nothing; a suite this leg adds later that hands back is carried home.
+      # container's `/w` being the runner's checkout. A push's `emission` hands
+      # back arm64's, and a tag's or the dispatch's each architecture's:
+      # x86-64's twelve are blessed from there, no machine having read them.
       - name: Hand back the emissions this platform has nothing blessed for
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: emission-alpine-${{ matrix.leg.os }}
+          name: emission-alpine-${{ matrix.leg.os }}-part-${{ matrix.leg.number }}
           path: build/emission-handed-back
           if-no-files-found: ignore
           retention-days: 7

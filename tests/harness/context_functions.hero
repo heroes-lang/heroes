@@ -1,0 +1,439 @@
+# The cases whose own C calls `getcontext`, `setcontext`, `swapcontext` or
+# `makecontext`, and what a machine whose C library defines none of the four
+# judges them with (task 3158, 2026-12-23).
+#
+# POSIX.1-2008 removed the four, and musl, Alpine Linux's C library, declares
+# them in `ucontext.h` and defines none. A program that calls one there is
+# stopped at the call, exit 134: *panic: the C library's own getcontext was
+# not found, and the program called it* (`runtime/parts/sigjump.c`,
+# `hero_jmp_lacks`). That stop is the runtime's answer to such a program and
+# no case's question, so each case below read red in Alpine 3.25 arm64, and
+# every other case of the form ran there with nothing beside the C library.
+#
+# **Those cases alone are given a library that defines the four**, Alpine's
+# `libucontext`, preloaded into the program's run (`given`), and the form's
+# report names each of them with the library it ran with
+# (`report.keep_note`), so a green run says which of its cases a plain Alpine
+# would have stopped. A case not named here is never given it: a net green
+# under a preloaded library would say nothing of a program on a plain Alpine
+# (the coordinator's ruling, 2026-12-23).
+#
+# **The machine is asked, never the platform's name** (`here`): whether a header
+# declares the four; then whether clang links a program that calls them; and
+# where it does not, whether it does with each library of `LIBRARIES`. So a
+# machine that declares none, as Windows, and one that defines them, as glibc
+# and macOS, judge the cases as they are, and a machine that declares them and
+# has neither the functions nor a library skips them by name, counted as a
+# missing library is.
+#
+# **Preloaded and not linked**: the runtime defines the four names in the
+# executable, so Alpine's linker, whose clang passes `--as-needed`, drops a
+# `libucontext` the program links as needed by nothing, and the program is
+# stopped all the same (defect 3368's closing comment).
+#
+# **`libucontext_posix.so.1` before `libucontext.so.1`**: both are the one
+# package's, and only the first keeps and loads the signal mask as POSIX says
+# of the four (defect 3368, measured in Alpine 3.25 arm64), which is what the
+# cases' headers were written against.
+
+use shell
+use strings
+
+# How this machine gives the four functions: `own` where its C library defines
+# them; else `preload`, the library that does, "" where none is here; and
+# `said`, the linker's words where the C library defines none.
+record Functions
+    own: bool
+    preload: str
+    said: str
+
+constant LIBRARIES: [str]
+    ["libucontext_posix.so.1", "libucontext.so.1"]
+
+# The words a link names every one of them with: `libucontext_posix.so.1`
+# needs `libucontext.so.1`, whose `makecontext` it does not define again, and a
+# link takes a name from a library its own line names and never from one that
+# library needs, where a preload loads the two.
+function link_words(library: str) -> [str]
+    words: [str] @= ["-Wl,--no-as-needed", "-l:" + library]
+
+    if library == LIBRARIES[0]
+        words @ words.push("-l:" + LIBRARIES[1])
+    return words
+
+# A program calling the four, each through its header's declaration.
+constant PROBE: str
+    "#define _GNU_SOURCE 1\n#define _XOPEN_SOURCE 700\n#include <ucontext.h>\nstatic ucontext_t a, b;\nstatic void body(void) { }\nint main(void) {\n    if (getcontext(&a) != 0) return 1;\n    makecontext(&a, body, 0);\n    if (swapcontext(&b, &a) != 0) return 2;\n    return setcontext(&b);\n}\n"
+
+# The machine whose C library defines the four, for a form none of whose cases
+# is named below, and for a test.
+function own() -> Functions
+    return Functions(own: true, preload: "", said: "")
+
+# This machine's answer, asked of clang.
+function here(scratch: str) -> Functions?
+    shell.mkdir_all(scratch)?
+    source = scratch + "/context-probe.c"
+    binary = scratch + "/context-probe" + shell.exe_suffix()
+    write_file(path: source, text: PROBE)?
+    declared = shell.attempted(scratch: scratch, program: "clang", words: ["clang", "-w", "-fsyntax-only", source])?
+
+    # Where no header declares the four, as on Windows, a case's own C calls
+    # them in no arm this machine compiles, so it is judged as it is.
+    if declared.code != 0
+        return ok(own())
+    plain = shell.attempted(scratch: scratch, program: "clang", words: ["clang", "-w", source, "-o", binary])?
+
+    if plain.code == 0
+        return ok(own())
+
+    for library in LIBRARIES
+        words: [str] @= ["clang", "-w", source, "-o", binary]
+
+        for word in link_words(library)
+            words @ words.push(word)
+
+        linked = shell.attempted(scratch: scratch, program: "clang", words: words)?
+
+        if linked.code == 0
+            return ok(Functions(own: false, preload: library, said: said_of(plain.err)))
+
+    return ok(Functions(own: false, preload: "", said: said_of(plain.err)))
+
+# The row of the linker's words that names the function, or their first.
+function said_of(err: str) -> str
+    for row in strings.lines(err)
+        if strings.contains(s: row, substr: "getcontext")
+            return strings.trimmed(row)
+
+    return strings.trimmed(strings.lines(err + "\n")[0])
+
+# Whether the case `name` of `run/` calls one of the four in its own C.
+function called_by(name: str) -> bool
+    for one in CALLERS
+        if one == name
+            return true
+
+    return false
+
+# The fewest of the cases below that stand in `tests/golden/run/`, floored from
+# both sides by the form (`floors.check`) where the C library defines none of
+# the four: under it, cases were renamed or lost and their names left here;
+# well past it, the list grew and the number is raised on purpose.
+constant LEAST: i64
+    211
+
+# What the form says of a case below that passes with nothing given.
+constant NEEDLESS: str
+    "  it is named in `CALLERS` of `tests/harness/context_functions.hero` as stopped where the C library defines no context function, and its `-O0` program passes here with nothing given it: take its name off the list"
+
+# What it says of a case that is not below and was stopped at one of the four.
+constant TO_NAME: str
+    "  the runtime stopped it at a context function this machine's C library does not define, and the case is not named in `CALLERS` of `tests/harness/context_functions.hero`: where its own C calls the function, name it there, and it is judged with the library this machine has"
+
+# Whether the case `name`, which the form found red with the words `said`, was
+# stopped at a context function and is not named below.
+function unnamed(name: str, said: str) -> bool
+    if called_by(name)
+        return false
+
+    for f in ["getcontext", "setcontext", "swapcontext", "makecontext"]
+        if strings.contains(s: said, substr: "the C library's own " + f + " was not found, and the program called it")
+            return true
+
+    return false
+
+# What a run of a program calling one of the four is given on this machine.
+function given(f: Functions) -> [shell.Variable]
+    if f.own || f.preload == ""
+        return []
+    return [shell.Variable(name: "LD_PRELOAD", value: f.preload)]
+
+# Why such a program is judged nowhere on this machine, "" where it is.
+function unjudged(f: Functions) -> str
+    if f.own || f.preload != ""
+        return ""
+    return "its own C calls `getcontext`, `setcontext`, `swapcontext` or `makecontext`, which this machine's C library does not define (" + f.said + "), and none of " + LIBRARIES.join(", ") + " is here to give them, so it is judged where one is"
+
+# The note of the cases `names`, run with the library.
+function told(f: Functions, names: [str]) -> str
+    count = names.len().to_str()
+    return "  run with " + f.preload + " preloaded, and no other case: " + count + ", whose own C calls `getcontext`, `setcontext`, `swapcontext` or `makecontext`, which this machine's C library does not define (" + f.said + "); without it the runtime stops each at the call:\n    " + names.join("\n    ")
+
+# THE CASES, each read in Alpine 3.25 arm64 with no library preloaded and
+# stopped there at one of the four functions (2026-12-23), or, where its
+# header looks for `swapcontext` in the loaded images itself, answering its -9
+# for *none of them defines it* (of defects 2702, 2851 and 2868). A case added
+# later that calls one is red there until it is named here, with the runtime's
+# words for the function it called.
+constant CALLERS: [str]
+    [
+        "fixedbugs-2679-a-context-saved-into-a-heap-buffer-freed-before-the-next-save-runs"
+        "fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-0-0-is-refused"
+        "fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-0-1-is-refused"
+        "fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-2-0-is-refused"
+        "fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-2-1-is-refused"
+        "fixedbugs-2702-a-coroutine-stack-unmapped-and-mapped-again-as-the-alternate-stack-runs"
+        "fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-coroutine-calls-the-function-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-coroutine-calls-the-function-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-handler-calls-it-after-the-coroutine-swaps-back-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-getcontext-and-setcontext-pair-the-coroutine-calls-the-function-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-getcontext-and-setcontext-pair-the-coroutine-calls-the-function-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-jumps-into-a-coroutine-on-the-own-stack-which-calls-the-function-runs"
+        "fixedbugs-2702-a-handler-jumps-into-a-coroutine-that-resumes-it-is-refused"
+        "fixedbugs-2702-a-handler-left-by-a-jump-and-jumped-back-into-by-getcontext-is-refused"
+        "fixedbugs-2702-a-handler-left-by-setcontext-to-its-coroutine-runs"
+        "fixedbugs-2702-a-handler-left-by-setcontext-to-the-runner-runs"
+        "fixedbugs-2702-a-handler-on-the-alternate-stack-left-by-setcontext-to-its-coroutine-is-refused"
+        "fixedbugs-2702-a-handler-resumed-by-a-jump-from-its-coroutine-then-left-runs"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-1-alternate-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-1-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-2-alternate-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-2-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-3-alternate-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-3-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-0-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-0-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-2-on-an-alternate-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-2-on-the-own-stack-is-refused"
+        "fixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-1-is-refused"
+        "fixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-2-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused"
+        "fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-runs"
+        "fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-runs"
+        "fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-runs"
+        "fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-runs"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-0-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-1-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-2-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-0-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-1-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-2-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-0-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused"
+        "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-2-1-is-refused"
+        "fixedbugs-2702-a-stale-coroutine-range-swapped-into-once-and-a-jump-out-runs"
+        "fixedbugs-2702-handlers-suspended-and-resumed-out-of-order-is-refused"
+        "fixedbugs-2705-a-siglongjmp-out-of-a-handler-into-a-live-coroutine-runs"
+        "fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs"
+        "fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-an-ended-coroutines-stack-runs"
+        "fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused"
+        "fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-before-it-is-refused"
+        "fixedbugs-2707-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-runs"
+        "fixedbugs-2707-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-before-it-runs"
+        "fixedbugs-2745-a-nested-handler-jumps-into-a-coroutine-on-the-heap-that-resumes-it-handlers-on-an-alternate-stack-is-refused"
+        "fixedbugs-2745-a-nested-handler-jumps-into-a-coroutine-on-the-heap-that-resumes-it-handlers-on-the-own-stack-is-refused"
+        "fixedbugs-2745-a-nested-handler-jumps-into-a-coroutine-on-the-own-stack-that-resumes-it-handlers-on-an-alternate-stack-is-refused"
+        "fixedbugs-2745-a-nested-handler-jumps-into-a-coroutine-on-the-own-stack-that-resumes-it-handlers-on-the-own-stack-is-refused"
+        "fixedbugs-2848-a-coroutine-makecontext-hands-twelve-arguments-reads-all-twelve-runs"
+        "fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-heap-runs"
+        "fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-runners-frame-runs"
+        "fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-heap-is-refused"
+        "fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-runners-frame-is-refused"
+        "fixedbugs-2848-getcontext-and-setcontext-as-a-jump-on-the-own-stack-then-a-jump-out-of-a-handler-runs"
+        "fixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-heap-runs"
+        "fixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-runners-frame-runs"
+        "fixedbugs-2850-a-handler-jumps-into-a-coroutine-made-after-the-uc-link-naming-it-runs"
+        "fixedbugs-2850-a-handler-jumps-into-the-third-coroutine-of-a-chain-of-uc-links-runs"
+        "fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs"
+        "fixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-heap-context-runs"
+        "fixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-static-context-runs"
+        "fixedbugs-2851-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-heap-context-coroutines-ended-stack-runs"
+        "fixedbugs-2852-fibres-carved-from-a-frame-call-the-function-under-the-sanitizer-and-run"
+        "fixedbugs-2853-fibres-carved-from-a-frame-entered-by-setcontext-then-longjmp-run-under-the-sanitizer"
+        "fixedbugs-2855-a-handler-left-by-a-jump-and-jumped-back-into-from-a-coroutine-on-the-heap-is-refused"
+        "fixedbugs-2868-a-coroutine-entered-by-setcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs"
+        "fixedbugs-2868-a-coroutine-entered-by-swapcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs"
+        "fixedbugs-2868-a-handler-on-a-coroutine-resumed-unseen-that-saved-inside-itself-then-left-by-a-jump-is-refused"
+        "fixedbugs-2868-a-handler-saving-nothing-jumps-into-a-coroutine-that-yielded-unseen-into-another-context-runs"
+        "fixedbugs-2868-a-handler-that-saved-inside-itself-jumps-into-a-coroutine-that-yielded-unseen-into-another-context-is-refused"
+        "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts"
+        "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts"
+        "fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts"
+        "fixedbugs-2870-a-mutual-recursion-past-a-coroutines-stack-aborts"
+        "fixedbugs-2871-a-handler-on-an-alternate-stack-saving-into-the-context-an-interrupted-swapcontext-loads-is-refused"
+        "fixedbugs-2871-a-handler-saving-into-the-context-an-interrupted-setcontext-loads-is-refused"
+        "fixedbugs-2871-a-handler-saving-into-the-context-an-interrupted-swapcontext-loads-is-refused"
+        "fixedbugs-2871-a-handler-setcontext-to-the-context-an-interrupted-swapcontext-saves-is-refused"
+        "fixedbugs-2871-a-handler-swapping-contexts-outside-any-switch-runs"
+        "fixedbugs-2871-a-handler-swapping-other-contexts-inside-a-swapcontext-runs"
+        "fixedbugs-2871-a-handler-that-switches-nothing-inside-a-swapcontext-runs"
+        "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs"
+        "fixedbugs-2872-a-handler-on-a-coroutines-stack-that-saved-inside-itself-then-left-by-a-jump-is-refused"
+        "fixedbugs-2872-a-handler-on-the-own-stack-saving-nothing-left-by-a-jump-onto-a-coroutine-on-the-heap-runs"
+        "fixedbugs-2872-a-handler-on-the-own-stack-that-saved-inside-itself-then-jumped-onto-a-coroutine-on-the-heap-is-refused"
+        "fixedbugs-2872-a-handler-on-the-own-stack-that-saved-inside-itself-then-jumped-onto-a-coroutine-on-the-runners-frame-is-refused"
+        "fixedbugs-2896-a-coroutine-on-a-heap-stack-jumping-within-its-own-frames-ends-the-program-there-under-the-sanitizer"
+        "fixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames-run-under-the-sanitizer"
+        "fixedbugs-2913-a-c-and-heroes-alternation-and-a-callback-with-little-room-run-right-as-deep-as-the-base-ran-them"
+        "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it"
+        "fixedbugs-2913-a-callback-c-suspends-on-one-thread-and-resumes-on-another-is-refused"
+        "fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below"
+        "fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused"
+        "fixedbugs-2913-a-callback-recursing-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below"
+        "fixedbugs-2913-a-callback-recursing-past-a-coroutines-stack-in-a-static-array-is-told-with-nothing-written-below"
+        "fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below"
+        "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes"
+        "fixedbugs-2913-callbacks-c-passes-arguments-in-memory-are-handed-them-as-c-passed-them"
+        "fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below"
+        "fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right"
+        "fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right"
+        "fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks"
+        "fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right"
+        "fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right"
+        "fixedbugs-2916-a-handler-loading-the-context-a-setcontext-loads-at-its-first-instructions-is-refused"
+        "fixedbugs-2916-a-handler-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused"
+        "fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused"
+        "fixedbugs-2916-a-handler-on-an-alternate-stack-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused"
+        "fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs"
+        "fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-carved-from-the-runners-frame-is-refused"
+        "fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-is-refused"
+        "fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-a-coroutine-that-called-nothing-is-stopped-at-its-return"
+        "fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return"
+        "fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-into-the-heap-then-jumped-to-the-runner-is-refused"
+        "fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-on-the-runners-frame-then-jumped-to-the-runner-is-refused"
+        "fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-then-jumped-to-the-runner-is-refused"
+        "fixedbugs-2919-a-handler-on-the-alternate-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-is-refused"
+        "fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-into-the-heap-then-jumped-onto-a-coroutine-is-refused"
+        "fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-carved-from-the-runners-frame-is-refused"
+        "fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-is-refused"
+        "fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-is-refused"
+        "fixedbugs-3214-a-handler-swapped-away-on-the-own-stack-whose-runner-zeroes-the-stack-below-it-then-resumes-it-that-leaves-runs"
+        "fixedbugs-3248-a-watchdog-whose-handler-outlasts-its-period-jumps-back-without-nesting"
+        "fixedbugs-3252-c-recursing-past-a-stack-c-made-under-a-callback-ends-as-a-panic"
+        "fixedbugs-3259-a-coroutine-moved-onto-a-carved-stack-by-cs-own-call-and-back-keeps-its-bound"
+        "fixedbugs-3259-a-coroutine-moved-onto-a-heap-stack-by-cs-own-call-and-back-keeps-its-bound"
+        "fixedbugs-3259-a-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-frame-register-forged-at-makecontext-and-where-c-calls-back-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-frame-register-inside-the-block-naming-a-record-above-it-where-c-calls-back-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-frame-register-of-0-where-c-calls-back-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-helper-with-no-unwind-table-leaving-its-callers-record-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-helper-with-no-unwind-table-writing-its-own-record-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-pair-above-the-block-changed-before-the-switch-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-pair-above-the-block-left-as-written-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-pair-changed-while-the-coroutine-is-suspended-keeps-its-bound-once-resumed"
+        "fixedbugs-3259-a-pair-inside-the-block-changed-before-the-switch-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-pair-inside-the-block-left-as-written-keeps-a-coroutines-bound"
+        "fixedbugs-3259-a-stale-record-a-switch-names-in-a-reused-block-keeps-a-coroutines-bound"
+        "fixedbugs-3259-an-unaligned-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound"
+        "fixedbugs-3259-two-carvers-a-callback-on-the-upper-block-keeps-the-lower-coroutines-bound"
+        "fixedbugs-3319-a-stack-run-out-is-told-with-a-kibibyte-of-it-left-to-the-handler"
+        "fixedbugs-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held"
+        "fixedbugs-a-c-jump-made-where-a-helper-once-carved-a-coroutines-stack-gives-back-what-the-callback-held"
+        "fixedbugs-a-c-longjmp-over-a-callback-inside-a-coroutine-gives-its-room-back"
+        "fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room"
+        "fixedbugs-a-callback-c-calls-where-a-helper-once-carved-a-coroutines-stack-has-the-threads-room"
+        "fixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs"
+        "fixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs"
+        "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack"
+        "fixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-ends-through-uc-link-runs"
+        "fixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-yields-by-saving-into-another-runs"
+        "fixedbugs-a-coroutine-that-makes-the-context-it-was-switched-to-unreadable-and-yields-by-saving-into-another-runs"
+        "fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs"
+        "fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-yields-by-saving-into-another-runs"
+        "fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs"
+        "fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-own-stack-runs"
+        "fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run"
+        "fixedbugs-a-jump-onto-mains-save-where-a-helper-abandoned-a-coroutine-is-refused-as-another-threads"
+        "fixedbugs-a-jump-onto-mains-save-where-a-helper-called-again-carves-nothing-is-refused-as-another-threads"
+        "fixedbugs-a-jump-onto-mains-save-where-a-helper-once-made-a-context-is-refused-as-another-threads"
+        "fixedbugs-a-jump-onto-mains-save-where-a-helper-once-ran-a-coroutine-is-refused-as-another-threads"
+        "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was"
+        "fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told"
+        "fixedbugs-c-returning-into-a-callback-while-a-handler-it-left-by-a-jump-is-away-is-refused"
+        "fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away"
+        "fixedbugs-c-returning-into-the-program-while-a-handler-left-for-good-on-an-abandoned-coroutine-stands-is-refused"
+        "fixedbugs-c-returning-into-the-program-while-a-handler-on-a-coroutines-stack-it-left-by-a-jump-is-away-is-refused"
+        "fixedbugs-c-returning-into-the-program-while-a-handler-on-an-alternate-stack-it-left-by-a-jump-is-away-is-refused"
+        "fixedbugs-c-returning-into-the-program-while-a-handler-that-saved-inside-itself-is-away-is-refused"
+        "fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back"
+        "fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back"
+        "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back"
+        "fixedbugs-callbacks-left-by-setcontext-where-a-helper-once-carved-a-coroutines-stack-are-given-back"
+        "fixedbugs-coroutines-copied-out-and-in-of-one-heap-region-over-makecontext-each-keep-their-large-values"
+        "fixedbugs-coroutines-holding-large-values-resumed-in-either-order-each-give-their-own-room-back"
+        "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back"
+        "fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back"
+        "fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-default-found-leave-its-large-value-alone"
+        "fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-next-found-leave-its-large-value-alone"
+        "fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-the-c-librarys-handle-found-leave-its-large-value-alone"
+        "fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-the-programs-own-handle-found-leave-its-large-value-alone"
+        "fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-the-dlsym-of-dlsym-found-leave-its-large-value-alone"
+        "fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-the-systems-other-lookup-found-leave-its-large-value-alone"
+        "fixedbugs-coroutines-on-stacks-carved-from-the-threads-own-leave-its-large-value-alone"
+        "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer"
+        "fixedbugs-jumps-out-of-callbacks-give-each-thread-its-own-fake-stack-back-and-leave-none-mapped"
+        "fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back"
+        "fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs"
+        "fixedbugs-three-coroutines-holding-large-values-resumed-in-every-order-each-give-their-own-room-back"
+        "fixedbugs-twenty-one-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs"
+    ]
+
+## Tests
+
+test "every case given a library is a case of run/ whose own header names a context function, once"
+    seen: {str: bool} @= {}
+
+    for one in CALLERS
+        assert seen[one].is_err()
+        seen[one] @ true
+        assert called_by(one)
+        assert names_one(one)
+
+    assert !called_by("fixedbugs-no-such-case")
+    assert !names_one("fixedbugs-584-sprintf-with-fortification-off-builds-silent")
+
+test "this machine's C library defines the four, or a library here does, the one that keeps the signal mask first"
+    f = here(shell.own_scratch()).must()
+    assert f.own == (f.said == "")
+    assert f.own || f.preload == "" || f.preload == LIBRARIES[0]
+    assert given(own()).len() == 0
+    assert given(Functions(own: false, preload: "", said: "none")).len() == 0
+    lent = given(Functions(own: false, preload: LIBRARIES[0], said: "none"))
+    assert lent.len() == 1
+    assert lent[0].name == "LD_PRELOAD" && lent[0].value == LIBRARIES[0]
+    assert unjudged(own()) == ""
+    assert unjudged(Functions(own: false, preload: "", said: "none")) != ""
+
+test "a case stopped at a context function is told to be named, and only where it is not"
+    stopped = "panic: the C library's own swapcontext was not found, and the program called it"
+    assert unnamed(name: "fixedbugs-no-such-case", said: stopped)
+    assert !unnamed(name: CALLERS[0], said: stopped)
+    assert !unnamed(name: "fixedbugs-no-such-case", said: "panic: integer overflow")
+
+# Whether a header the case `name` binds holds the name of one of the four.
+function names_one(name: str) -> bool
+    dir: str @= "tests/golden/run/"
+    source: str @= dir + name + ".hero"
+
+    if !shell.exists(source)
+        dir @ dir + name + ".case/"
+        source @ dir + "main.hero"
+
+    for row in strings.lines(read_file(source).must())
+        if !strings.has_prefix(s: row, prefix: "extern \"")
+            continue
+        rest = row.slice(from: 8, to: row.len())
+        header = strings.split_on(text: rest, byte: 34)[0]
+        text = read_file(dir + header)
+
+        if text.is_err()
+            continue
+
+        for f in ["getcontext", "setcontext", "swapcontext", "makecontext"]
+            if strings.contains(s: text.must(), substr: f)
+                return true
+
+    return false

@@ -1,0 +1,321 @@
+# The cases of `tests/golden/` a machine of musl's cannot judge, each named whole
+# with its form, the runs it leaves out there and why (task 3158, 2026-12-23).
+#
+# **A skip here is a fact about a case on musl, never a way to be green**: what
+# the machine's own libraries do not hold, or an open defect of the case
+# itself, which the reason names and whose repair takes the row away. A case
+# the runtime or the compiler fails there stays red. The case is judged whole
+# on every other platform, and here in every run the row does not name; the
+# skip is printed on every run of the form, and a renamed case stops being
+# skipped and is judged, loudly (the test below holds each name to a case that
+# exists).
+#
+# A case that calls a function musl does not define is none of these:
+# `context_functions.hero` gives it a library that does.
+#
+# **What is a fact of a library is asked of the library** (`Asked.program`): a
+# C program built and run here, whose exit 0 says the case's shape is not to be
+# had. So the row holds on whichever machine answers so, and falls by itself on
+# an Alpine that answers otherwise. Only an open defect of a case asks clang's
+# target (`Asked.target`), whose `-dumpmachine` ends in the C library it
+# compiles for: `aarch64-alpine-linux-musl`. Either is asked only where a case
+# named here is reached.
+
+use shell
+use strings
+
+# What a row asks of this machine before it holds: that clang compiles for
+# musl, on the architecture whose word opens clang's answer, "" for every one;
+# or that `source`, a C program, exits 0 here.
+variant Asked
+    target
+        machine: str
+    program
+        source: str
+
+# `form` is the folder of `tests/golden/` the case stands in, and `leg` the runs
+# of the `run` form left out: "" for every one, `PLAIN` for the two without the
+# sanitizer and `SANITISED` for the two under it; `cause` is the few words the
+# form's count of its skips is told by, and `why` the whole reason.
+record Skip
+    form: str
+    name: str
+    leg: str
+    asked: Asked
+    cause: str
+    why: str
+
+constant PLAIN: str
+    "-O0 and -O2"
+
+constant SANITISED: str
+    "--sanitize"
+
+function skipped() -> [Skip]
+    return [
+        Skip(
+            form: "run",
+            name: "fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told",
+            leg: SANITISED,
+            asked: .target(machine: ""),
+            cause: "defect 3369, open",
+            why: LOADER_HELD_2622
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused",
+            leg: "",
+            asked: .target(machine: "x86_64"),
+            cause: "defect 3370, open",
+            why: TRIP_2916
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-314-a-str-released-twice-is-named-at-every-size",
+            leg: PLAIN,
+            asked: .program(source: FREED_IS_UNMAPPED),
+            cause: "a freed block is given back to the system at once",
+            why: UNMAPPED
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read",
+            leg: PLAIN,
+            asked: .program(source: FREED_IS_UNMAPPED),
+            cause: "a freed block is given back to the system at once",
+            why: UNMAPPED
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer",
+            leg: "",
+            asked: .program(source: OPENSSL_WITHOUT_JOBS),
+            cause: "OpenSSL is built without its asynchronous jobs",
+            why: OPENSSL_NO_ASYNC
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer",
+            leg: "",
+            asked: .program(source: OPENSSL_WITHOUT_JOBS),
+            cause: "OpenSSL is built without its asynchronous jobs",
+            why: OPENSSL_NO_ASYNC
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so",
+            leg: PLAIN,
+            asked: .program(source: FREED_TWICE_FAULTS),
+            cause: "a block freed twice ends in a null read of the allocator's own",
+            why: TWICE_IS_A_NULL_READ
+        )
+        Skip(
+            form: "run",
+            name: "fixedbugs-2679-the-runtime-says-which-route-decides-a-jump",
+            leg: "",
+            asked: .program(source: NO_CONTEXT_FUNCTION),
+            cause: "the C library defines no context function",
+            why: ROUTE_WITHOUT_CONTEXTS
+        )
+        Skip(
+            form: "unsupported",
+            name: "fixedbugs-568-a-name-hidden-under-x-open-is-told-that-switch",
+            leg: "",
+            asked: .program(source: X_OPEN_BY_DEFAULT),
+            cause: "the C library defines `_XOPEN_SOURCE` itself",
+            why: X_OPEN_DEFINED
+        )
+    ]
+
+constant LOADER_HELD_2622: str
+    "defect 3369, open: the case's header holds musl's loader in a `dlopen` that never answers, and AddressSanitizer's report stops there after its first line, `AddressSanitizer:DEADLYSIGNAL`, until the watchdog ends the run; the runs without the sanitizer are judged here (Alpine 3.25 arm64, 2026-12-22 and 2026-12-23)"
+
+constant TRIP_2916: str
+    "defect 3370, open: the case's header makes the C library's load of a context fault after its stack pointer, at the saved R12, which `libucontext` loads before the stack pointer on x86-64, so the header stops the program itself, exit 6, and the case's shape cannot be posed (Alpine 3.25 x86-64 under emulation, 2026-12-22); it is judged on arm64"
+
+constant UNMAPPED: str
+    "this machine's allocator gives a freed block of the case's size back to the system at once (a C program allocated 65,600 bytes here, freed them, and `msync` of their page answered ENOMEM, not mapped), so what touches the block after its last release, the runtime's own look at its mark included, meets a page no longer mapped: the runtime tells an access refused at its address and the program dies of SIGSEGV, exit 139, before the mark can be asked, as the case's header foresees of an unmapped block (musl's allocator, Alpine 3.25 arm64, 2026-12-23: so at 1,000 bytes and from 20,000 to 200,000, and the mark named at 8, 64, 400, 2,000 and 10,000); the runs under the sanitizer, whose allocator keeps the block, are judged here"
+
+constant OPENSSL_NO_ASYNC: str
+    "this machine's OpenSSL is built without its asynchronous jobs (`OPENSSL_NO_ASYNC`, as Alpine's is, 3.25 of 2026-12-23), whose fibres are made by `makecontext`, so `ASYNC_start_job` starts none and the case has no fibre to ask about"
+
+constant TWICE_IS_A_NULL_READ: str
+    "this machine's allocator stops a second `free` of one block by reading through a null of its own (a C program here freed 16 bytes twice and was sent SIGSEGV), so the runtime tells a null pointer read through, its second reason a C object already given back, and closes with *This runtime raised neither*, exit 134, where the case's words are the ones for a signal the C library raises itself (musl's allocator, Alpine 3.25 arm64, 2026-12-23); the runs under the sanitizer, whose report is the same everywhere, are judged here"
+
+constant ROUTE_WITHOUT_CONTEXTS: str
+    "the case's *route 3* says that a jump of the `setjmp` family and a jump into a context both read where they will land, and this machine's C library defines no `swapcontext` (`dlsym` finds none), so the second has no route and the runtime says *route 1*, the first alone, as the case's header writes of a platform that answers lower (Alpine 3.25 arm64, 2026-12-23); the case calls no context function itself, so it is given no library that has them"
+
+constant X_OPEN_DEFINED: str
+    "this machine's C library defines `_XOPEN_SOURCE` itself in the first of its headers a unit reads (musl's `features.h`, where a program defines no switch; a C program here that includes `stdio.h` found it defined), so the case's name is hidden until such a header is read and no longer, and the refusal says so, *only after `stdio.h`*, with its own route, in place of the switch glibc's headers and macOS's leave to the program (Alpine 3.25 arm64, 2026-12-23)"
+
+# Exits 0 where a second `free` of one block is stopped by a fault of memory,
+# and 1, or by the signal the C library raises, anywhere else.
+constant FREED_TWICE_FAULTS: str
+    "#include <signal.h>\n#include <stdlib.h>\n#include <unistd.h>\nstatic void faulted(int s) { (void)s; _exit(0); }\nint main(void) {\n    signal(SIGSEGV, faulted);\n    void *volatile p = malloc(16);\n    free(p);\n    free(p);\n    return 1;\n}\n"
+
+# Exits 0 where no image of a plain program defines `swapcontext`.
+constant NO_CONTEXT_FUNCTION: str
+    "#define _GNU_SOURCE 1\n#include <dlfcn.h>\n#include <stddef.h>\nint main(void) {\n    return dlsym(RTLD_DEFAULT, \"swapcontext\") == NULL ? 0 : 1;\n}\n"
+
+# Exits 0 where a program that defines no switch finds `_XOPEN_SOURCE` defined
+# once a header of C's own is read.
+constant X_OPEN_BY_DEFAULT: str
+    "#include <stdio.h>\nint main(void) {\n#ifdef _XOPEN_SOURCE\n    return 0;\n#else\n    return 1;\n#endif\n}\n"
+
+# Exits 0 where OpenSSL says it was built without its asynchronous jobs.
+constant OPENSSL_WITHOUT_JOBS: str
+    "#include <openssl/opensslconf.h>\nint main(void) {\n#ifdef OPENSSL_NO_ASYNC\n    return 0;\n#else\n    return 1;\n#endif\n}\n"
+
+# Exits 0 where the page of a freed block of the size defects 314's and 462's
+# cases hold is no longer mapped, which `msync` answers with ENOMEM and never by
+# a fault.
+constant FREED_IS_UNMAPPED: str
+    "#define _GNU_SOURCE 1\n#include <errno.h>\n#include <stdint.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/mman.h>\n#include <unistd.h>\nint main(void) {\n    char *volatile block = malloc(65600);\n    if (block == NULL) return 2;\n    memset(block, 1, 65600);\n    uintptr_t size = (uintptr_t)sysconf(_SC_PAGESIZE);\n    void *page = (void *)((uintptr_t)block & ~(size - 1));\n    free(block);\n    return msync(page, size, MS_ASYNC) == -1 && errno == ENOMEM ? 0 : 1;\n}\n"
+
+# Why the runs `leg` of the case `name` of the form `form` are not judged on this
+# machine: absent, they are judged.
+function reason(scratch: str, form: str, name: str, leg: str) -> str?
+    for one in skipped()
+        if one.form == form && one.name == name && one.leg == leg && holds(scratch: scratch, asked: one.asked)?
+            return ok(one.why)
+
+    return fail(code: "judged", msg: "judged on this machine")
+
+# **How many skips each cause made, for the form's report**, read from `skips`,
+# the report's own, so a run says at its end what it left out and why: "" where
+# no row held here.
+function told(skips: [str]) -> str
+    causes: [str] @= []
+
+    for one in skipped()
+        if !named(names: causes, name: one.cause)
+            causes @ causes.push(one.cause)
+
+    out: [str] @= []
+
+    for cause in causes
+        cases: [str] @= []
+
+        for one in skipped()
+            if one.cause == cause && skipped_in(skips: skips, one: one)
+                cases @ cases.push("    " + one.name + where_of(one.leg))
+
+        if cases.len() > 0
+            out @ out.push("  " + cases.len().to_str() + " for this cause: " + cause + "\n" + cases.join("\n"))
+
+    return out.join("\n")
+
+# Whether the report's `skips` hold the row `one`'s.
+function skipped_in(skips: [str], one: Skip) -> bool
+    for text in skips
+        if strings.has_prefix(s: text, prefix: "SKIP " + one.form + "/" + one.name) && strings.contains(s: text, substr: one.why)
+            return true
+
+    return false
+
+# The runs a row leaves out, as the count names them.
+function where_of(leg: str) -> str
+    if leg == ""
+        return ""
+    return " at " + leg
+
+function named(names: [str], name: str) -> bool
+    for one in names
+        if one == name
+            return true
+
+    return false
+
+# **A row whose question this machine no longer answers so**, where clang
+# compiles for musl, its case judged whole again and said, so the row is taken
+# away on purpose and never left to stand for nothing: "" where the case `name`
+# has none. A row for one architecture is not another's to answer.
+function fallen(scratch: str, name: str) -> str
+    for one in skipped()
+        if one.name != name || !on_musl(said: target(scratch).default(""), machine: "")
+            continue
+
+        match one.asked
+            .target _ => _ = 0
+            .program p =>
+                if !exits_zero(scratch: scratch, source: p.source).default(false)
+                    return "  this machine's C library is musl and no longer answers as the row of `tests/harness/musl_skips.hero` says (" + one.cause + "), so the case is judged here; take the row away"
+
+    return ""
+
+# Whether this machine answers a row's question as the row says. A program
+# clang cannot build here, for a header the machine lacks, answers nothing, and
+# the case is judged.
+function holds(scratch: str, asked: Asked) -> bool?
+    match asked
+        .target t  => return ok(on_musl(said: target(scratch)?, machine: t.machine))
+        .program p => return exits_zero(scratch: scratch, source: p.source)
+
+# Whether the C program `source` builds here and exits 0.
+function exits_zero(scratch: str, source: str) -> bool?
+    shell.mkdir_all(scratch)?
+    path = scratch + "/musl-skip-probe.c"
+    binary = scratch + "/musl-skip-probe" + shell.exe_suffix()
+    write_file(path: path, text: source)?
+    built = shell.attempted(scratch: scratch, program: "clang", words: ["clang", "-w", path, "-o", binary])?
+
+    if built.code != 0
+        return ok(false)
+    ran = shell.attempted(scratch: scratch, program: binary, words: [binary])?
+    return ok(ran.code == 0)
+
+# Whether `said`, clang's word for its target, is musl's on the architecture
+# `machine`.
+function on_musl(said: str, machine: str) -> bool
+    return strings.contains(s: said, substr: "-linux-musl") && strings.has_prefix(s: said, prefix: machine)
+
+# The target clang compiles for here.
+function target(scratch: str) -> str?
+    asked = shell.attempted(scratch: scratch, program: "clang", words: ["clang", "-dumpmachine"])?
+
+    if asked.code != 0
+        return fail(
+            code: "unasked",
+            msg: "clang could not be asked which target it compiles for: " + strings.trimmed(asked.err)
+        )
+    return ok(strings.trimmed(asked.out))
+
+## Tests
+
+test "every case skipped on musl is a case that exists, with its reason"
+    for one in skipped()
+        assert shell.exists("tests/golden/" + one.form + "/" + one.name + ".hero")
+        assert one.leg == "" || one.leg == PLAIN || one.leg == SANITISED
+        assert one.why != ""
+
+test "the skips are counted by their cause, each case named with the runs it leaves out"
+    rows = skipped()
+    skips = [
+        "SKIP run/" + rows[0].name + " at " + rows[0].leg + "\n  " + rows[0].why
+        "SKIP run/" + rows[4].name + "\n  " + rows[4].why
+        "SKIP run/" + rows[5].name + "\n  " + rows[5].why
+        "SKIP run/" + rows[2].name + "\n  another reason"
+    ]
+    assert told(skips) == "  1 for this cause: defect 3369, open\n    " + rows[0].name + " at --sanitize\n  2 for this cause: OpenSSL is built without its asynchronous jobs\n    " + rows[4].name + "\n    " + rows[5].name
+    assert told([]) == ""
+
+test "a row that asks the target holds on musl alone, and on its architecture where it names one"
+    assert on_musl(said: "aarch64-alpine-linux-musl", machine: "")
+    assert on_musl(said: "x86_64-alpine-linux-musl", machine: "")
+    assert !on_musl(said: "aarch64-unknown-linux-gnu", machine: "")
+    assert !on_musl(said: "arm64-apple-darwin27.2.0", machine: "")
+    assert !on_musl(said: "aarch64-alpine-linux-musl", machine: "x86_64")
+    assert on_musl(said: "x86_64-alpine-linux-musl", machine: "x86_64")
+    assert !on_musl(said: "x86_64-pc-windows-msvc", machine: "x86_64")
+
+test "a row that asks a program holds at its exit 0 alone, and never where clang refuses it"
+    scratch = shell.own_scratch()
+    assert holds(scratch: scratch, asked: .program(source: "int main(void) { return 0; }\n")).must()
+    assert !holds(scratch: scratch, asked: .program(source: "int main(void) { return 1; }\n")).must()
+    assert !holds(scratch: scratch, asked: .program(source: "#include <no-such-header.h>\nint main(void) { return 0; }\n")).must()
+
+test "reason: a case no row names is judged, and so is a leg its row leaves in"
+    scratch = shell.own_scratch()
+    assert reason(scratch: scratch, form: "run", name: "fixedbugs-no-such-case", leg: "").is_err()
+    assert reason(scratch: scratch, form: "run", name: skipped()[0].name, leg: "").is_err()
+    assert reason(scratch: scratch, form: "run", name: skipped()[0].name, leg: PLAIN).is_err()
