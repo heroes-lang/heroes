@@ -189,6 +189,7 @@ constant PID_NAMERS: [str]
 function pid_namers(texts: {str: str}) -> [str]
     out: {str: bool} @= {}
 
+    # ORDER: none — a set of names, sorted below.
     for module in keys(texts)
         text = texts[module].must()
         tokens = lexer.lex_one(text).tokens
