@@ -12,8 +12,9 @@
 # the Windows box, link.exe 14.44 and lld-link 23.1.1, 2026-12-23). On macOS
 # and Linux no linker looks there.
 #
-# **So every link MSVC's target makes is started in `<build>/link-at.<pid>-<n>.tmp`**,
-# where no library stands, and each relative path of its line is given from
+# **So every link MSVC's target makes is started in `<build>/link-at-<pid>`**,
+# taken as no other process's (`process_names.folder`, defect 3365), where no
+# library stands, and each relative path of its line is given from
 # there, `../.././` before it (`placed`): the folder `heroes` runs in answers
 # where the program's words name it, `--library=.`, and nowhere else. Written
 # so and not as a whole path, since the folder `heroes` runs in may hold a
@@ -29,6 +30,7 @@
 use cli/environment
 use cli/files as places
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/read_back
 use cli/strings
@@ -53,8 +55,7 @@ function of(msvc: bool, build: str) -> Place?
 
 # A folder holding no library, made under `build`, which `done` removes.
 function made(build: str) -> Place?
-    start = publish.private_name(build + "/link-at")
-    process.mkdir_all(start)?
+    start = process_names.folder(build + "/link-at")?
     return ok(Place(start: start, up: up_from(start)?))
 
 # What a relative path of this process's has before it, read in `start`: one
@@ -210,7 +211,7 @@ function said(p: Place, text: str) -> str
 # The folder `p` made, removed.
 function done(p: Place)
     if p.start != ""
-        _ = process.remove_tree(p.start).is_err()
+        _ = process_names.given_back(p.start).is_err()
 
 ## Tests
 

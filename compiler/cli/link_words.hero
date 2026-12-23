@@ -13,27 +13,26 @@ use cli/link_flags
 use cli/strings
 
 # The words of the link but its output. The compiler's flags ride it whole:
-# Debian clang 22.1.8 and Apple clang 21.0.0 link under the whole list
-# without a word (measured 2026-10-03), and the `warnings` suite reads every
-# program's link, so it fires the day a clang does not. Then the level, its
-# debug word (`flags.level_words`: clang's driver for Windows writes the
-# `.pdb` only when the link line carries a `-g` word), the sanitizers, the
-# link's own flags (`link_flags.link_flags`, which carries the
-# measurements: `-rdynamic` on POSIX, the stack reserve and a full link on
-# Windows), the target's (`link_flags.target_words`: a reproducible output
-# from Apple's linker, defect 593, and every function bound at load on a
-# Linux target, defect 3311), the `--library` directories, the
-# objects, a package's link words (`libraries.link_words`) and the `link`
-# names, these two in one group on a Linux target (panel 238's R3), and the
-# platform layer's archive `layer`, in that group after them where it stands,
-# since a library may call the layer (panel 260's R3), else after the objects. No
-# include directory: a link reads none, and until defect 206 the link took
-# the `--include` directories and a package's whole answer, whose `-F` clang
-# on Linux called *argument unused during compilation*.
-function link_line(objects: [str], level: str, sanitize: bool, target: str, search_library: [str], pkgconfig_flags: [str], link_names: [str], layer: [str]) -> [str]
+# Debian clang 22.1.8 and Apple clang 21.0.0 link under the whole list without a
+# word (measured 2026-10-03), and the `warnings` suite reads every program's
+# link, so it fires the day one does not. Then the level, its debug word
+# (`flags.level_words`: clang's driver for Windows writes the `.pdb` only when
+# the link carries a `-g`), the sanitizers, the link's own flags
+# (`link_flags.link_flags`: `-rdynamic` on POSIX, the stack reserve and a full
+# link on Windows), the target's (`link_flags.target_words`: a reproducible
+# output from Apple's linker, defect 593, and every function bound at load on a
+# Linux target, defect 3311), the macOS `floor` every compile is handed (defect
+# 3383), the `--library` directories, the objects, a package's link words
+# (`libraries.link_words`) and the `link` names, these two in one group on a
+# Linux target (panel 238's R3), and the platform layer's archive `layer`, in
+# that group after them, since a library may call the layer (panel 260's R3),
+# else after the objects. No include directory: a link reads none, and until
+# defect 206 it took the `--include` directories and a package's whole answer,
+# whose `-F` clang on Linux called unused.
+function link_line(objects: [str], level: str, sanitize: bool, target: str, floor: [str], search_library: [str], pkgconfig_flags: [str], link_names: [str], layer: [str]) -> [str]
     line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize))
     line @ strings.with_all(list: line, more: link_flags.link_flags())
-    line @ strings.with_all(list: line, more: link_flags.target_words(target))
+    line @ strings.with_all(list: line, more: strings.with_all(list: link_flags.target_words(target), more: floor))
     line @ strings.with_all(list: line, more: link_flags.sanitized_words(sanitize: sanitize, target: target))
 
     for dir in search_library
@@ -86,6 +85,7 @@ test "the platform layer's archive stands inside a Linux link's group of librari
         level: "-O0",
         sanitize: false,
         target: "aarch64-unknown-linux-gnu",
+        floor: [],
         search_library: none,
         pkgconfig_flags: none,
         link_names: ["now"],
@@ -97,6 +97,7 @@ test "the platform layer's archive stands inside a Linux link's group of librari
         level: "-O0",
         sanitize: false,
         target: "aarch64-unknown-linux-gnu",
+        floor: [],
         search_library: none,
         pkgconfig_flags: none,
         link_names: none,
@@ -108,6 +109,7 @@ test "the platform layer's archive stands inside a Linux link's group of librari
         level: "-O0",
         sanitize: false,
         target: "arm64-apple-darwin25.6.0",
+        floor: [],
         search_library: none,
         pkgconfig_flags: none,
         link_names: ["now"],
@@ -122,14 +124,14 @@ test "a sanitized Linux link wraps the sanitizer's two fibre calls, and no other
     none: [str] = []
     wrapped: i64 @= 0
 
-    for word in link_line(objects: ["a.o"], level: "-O0", sanitize: true, target: "aarch64-unknown-linux-gnu", search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
+    for word in link_line(objects: ["a.o"], level: "-O0", sanitize: true, target: "aarch64-unknown-linux-gnu", floor: [], search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
         if strings.starts_with(text: word, prefix: "-Wl,--wrap=__sanitizer_")
             wrapped @ wrapped + 1
 
     assert wrapped == 2
 
     for target in ["aarch64-unknown-linux-gnu", "arm64-apple-darwin25.6.0"]
-        for word in link_line(objects: ["a.o"], level: "-O0", sanitize: target != "aarch64-unknown-linux-gnu", target: target, search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
+        for word in link_line(objects: ["a.o"], level: "-O0", sanitize: target != "aarch64-unknown-linux-gnu", target: target, floor: [], search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
             assert !strings.starts_with(text: word, prefix: "-Wl,--wrap=")
 
 test "a Linux link holds its libraries in one group, and an Apple link holds none (panel 238)"
@@ -139,6 +141,7 @@ test "a Linux link holds its libraries in one group, and an Apple link holds non
         level: "-O0",
         sanitize: false,
         target: "aarch64-unknown-linux-gnu",
+        floor: [],
         search_library: none,
         pkgconfig_flags: ["-lp"],
         link_names: ["top", "base"],
@@ -150,6 +153,7 @@ test "a Linux link holds its libraries in one group, and an Apple link holds non
         level: "-O0",
         sanitize: false,
         target: "arm64-apple-darwin25.6.0",
+        floor: [],
         search_library: none,
         pkgconfig_flags: ["-lp"],
         link_names: ["top", "base"],
@@ -163,6 +167,7 @@ test "a Linux link holds its libraries in one group, and an Apple link holds non
         level: "-O0",
         sanitize: false,
         target: "aarch64-unknown-linux-gnu",
+        floor: [],
         search_library: none,
         pkgconfig_flags: none,
         link_names: none,
