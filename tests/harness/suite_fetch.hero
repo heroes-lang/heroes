@@ -70,6 +70,21 @@
 # program's folder is under `build/`, inside this repository, which is what
 # admits a `file://` source (R9's C4). So the suite runs in a checkout.
 #
+# **A case that hides git is a repository of its own** (defect 3420).
+# `heroes` finds a program's repository itself only where the answer is
+# certainly git's and asks git otherwise (`compiler/fetch/repo_root.hero`),
+# so in the checkout it is the checkout that decides which of the two it
+# does: who owns it, what its configuration says (defect 3318's CI), which
+# device `build/` is on. With git at hand both ways end in one answer, the
+# suite having asked git for the root before any case; with git hidden the
+# second ends in another refusal, that the program's repository is not
+# known. So the scratch folder of a case that sets `PATH` is made a
+# repository by whoever runs the suite, and nothing of the checkout is
+# asked: such a case reads its index over `<https>`, since a `file://` one
+# in the checkout is outside its repository. What it still inherits is the
+# environment of the person running the suite: `GIT_CEILING_DIRECTORIES` set
+# there sends the walk to git, and the case is red.
+#
 # **A case whose commands or `before.toml` name `<https>` is served over TLS
 # on the loopback** (feature 3227): its folder is served by
 # `fetch_served.hero` for as long as its commands run, `<https>/idx` being
@@ -535,10 +550,13 @@ function hex_run(text: str, from: i64) -> bool
 
 # The case's scratch folder: the program's folder with its own files and its
 # catalogue, a `local/` beside it, and each git source made a repository and
-# tagged.
+# tagged; itself a repository where the case hides git (defect 3420).
 function made_work(scratch: str, dir: str, work: str) -> ()?
     shell.remove_tree(work)?
     shell.mkdir_all(work + "/app")?
+
+    if sets_path(dir)
+        git(scratch: scratch, at: work, words: ["init", "-q"])?
 
     if shell.is_directory(dir + "/app")
         copied(from: dir + "/app", to: work + "/app")?
@@ -634,6 +652,10 @@ function committed(scratch: str, at: str, tags: [str]) -> ()?
 
     return ok()
 
+# git run in `at` with `words`, nothing asked of the configuration of the
+# person running the suite: a repository of another format, which a machine
+# may make by default, holds an `extensions` entry, and `heroes` leaves such
+# a one to git (`compiler/fetch/git_config.hero`).
 function git(scratch: str, at: str, words: [str]) -> ()?
     settings = [
         "git"
@@ -649,6 +671,10 @@ function git(scratch: str, at: str, words: [str]) -> ()?
         "core.hooksPath=" + at + "/.git/no-hooks"
         "-c"
         "init.defaultBranch=main"
+        "-c"
+        "init.defaultObjectFormat=sha1"
+        "-c"
+        "init.defaultRefFormat=files"
     ]
     ran = shell.run_given(scratch: scratch, program: "git", words: both(first: settings, second: words), given: identity())?
 
@@ -911,6 +937,21 @@ test "a case gives its commands the variables it admits, and refuses any other (
             .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
 
     assert !shell.remove_tree(dir).is_err()
+
+# Defect 3420: with git hidden, the words of a refusal were the checkout's to
+# choose, by who owned it. The scratch folder is a repository, of the format
+# `heroes` reads itself, in each case that sets `PATH`, and in no other,
+# whose index stands in the checkout.
+test "a case that hides git is a repository of its own, and any other stands in the checkout's (defect 3420)"
+    scratch = shell.own_scratch()
+    work = scratch + "/work"
+    assert !made_work(scratch: scratch, dir: ROOT + "/add-and-fetch-with-no-curl-or-git.case", work: work).is_err()
+    assert strings.has_prefix(s: read_file(work + "/.git/HEAD").must(), prefix: "ref: refs/heads/")
+    assert !strings.contains(s: read_file(work + "/.git/config").must(), substr: "extensions")
+    assert !made_work(scratch: scratch, dir: ROOT + "/add-a-git-source.case", work: work).is_err()
+    assert !shell.exists(work + "/.git")
+    assert shell.is_directory(work + "/git/yaml/.git")
+    assert !shell.remove_tree(scratch).is_err()
 
 test "a command line may start in a folder of the case, every path then written whole (defect 2479)"
     assert start_of(["cd", "<work>/app", "&&", "build", "x.hero"]) == "<work>/app"
