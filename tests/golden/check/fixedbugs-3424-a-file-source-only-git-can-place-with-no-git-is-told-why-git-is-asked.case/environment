@@ -1,0 +1,4 @@
+# No folder of the run's PATH holds git, and a ceiling sends the question of
+# the program's repository to git on every machine.
+PATH=<root>/build/no-tools
+GIT_CEILING_DIRECTORIES=<root>
