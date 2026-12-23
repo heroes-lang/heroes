@@ -27,6 +27,13 @@
 #               ld.lld: error: cannot open lib/libz.a: Is a directory
 #               ld.lld: error: lib/libz.a(zv.o) is incompatible with elf64-littleaarch64
 #     lld-link  lld-link: error: lib/z.lib: unknown file type
+#               lld-link: error: z.lib(zv.obj): machine type arm64 conflicts with x64
+#     link.exe  lib\z.lib : fatal error LNK1107: invalid or corrupt file: cannot read at 0xF
+#               lib\z.lib : fatal error LNK1136: invalid or corrupt file
+#               lib\z.lib : fatal error LNK1127: library is corrupt
+#               lib\z.lib : warning LNK4272: library machine type 'ARM64' conflicts with target machine type 'x64'
+#               lib\z.lib : warning LNK4003: invalid library format; library ignored
+#               LINK : fatal error LNK1104: cannot open file 'lib\z.lib'
 #
 # a text file, a `.tbd` whose first line is a comment, a file cut short, a
 # directory, a file this user may not read and a file of another machine, in
@@ -38,9 +45,21 @@
 # ELF archive's member alone, `unknown file type: zv.o`; where no line names
 # a file, `cli/library_held.hero` asks the files the link took (defect 2487).
 #
-# **Unrun, and so not read**: MSVC's `link.exe`, the CI's Windows linker,
-# whose words for such a file nobody here has measured (its `LNK1107` is a
-# question, not a premise); an ld64 older than this Mac's, whose warning for
+# **MSVC's `link.exe`, the CI's Windows linker, was read by none of these
+# forms until defect 3400** (2026-12-23), and every file it could not use was
+# *internal error: linking failed* at exit 2. Measured that day on the
+# Windows box, `link.exe` 14.44.35207 through clang 20.1.8 and 23.1.1, its
+# words above for, in their order: a text file, one of one byte, an archive
+# cut in its first member, an ELF archive, a DLL and a thin library file; an
+# empty file; an archive cut in its last member; one of another machine; one
+# with no index; and a directory. A line is read by its `LNK` code, its words
+# being the language of the machine's Visual Studio. `link.exe` refuses a
+# thin library file as it refuses a text one, though it is a library
+# `lld-link` reads, so what is wrong is said of this linker alone, and
+# `cli/library_file.hero` asks the file. `lld-link`'s second line, measured
+# the same day (both clangs'), names the file with no folder.
+#
+# **Unrun, and so not read**: an ld64 older than this Mac's, whose warning for
 # another architecture is said to read *ignoring file X, building for
 # macOS-arm64 but attempting to link with file built for macOS-x86_64*; and
 # GNU ld's and `ld.lld`'s words for a file they may not read, which the
@@ -76,6 +95,9 @@ function refusals(message: str) -> [Refused]
 
         if one.is_err()
             one @ lld(line)
+
+        if one.is_err()
+            one @ link_exe(line)
 
         if !one.is_err()
             out @ out.push(one.must())
@@ -151,7 +173,10 @@ function machine_of(reason: str) -> str
     required = ffi_lookup.after(text: reason, marker: "required architecture '")
 
     if !found.is_err() && !required.is_err()
-        return "it is built for `" + ffi_lookup.up_to_quote(found.must()) + "`, and this program is linked for `" + ffi_lookup.up_to_quote(required.must()) + "`"
+        return built_for(
+            machine: ffi_lookup.up_to_quote(found.must()),
+            linked: ffi_lookup.up_to_quote(required.must())
+        )
     tapi = ffi_lookup.words(text: ffi_lookup.after(text: reason, marker: "missing required architecture ").default(""))
 
     if tapi.len() > 0
@@ -243,7 +268,64 @@ function lld_wrong(said: str) -> str
 
     if ffi_lookup.has(text: said, needle: "truncated or malformed archive") || strings.starts_with(text: said, prefix: "section header table goes past the end of the file")
         return TRUNCATED
+    machine = link_report.before(
+        text: ffi_lookup.after(text: said, marker: "machine type ").default(""),
+        marker: " conflicts with "
+    )
+
+    if !machine.is_err()
+        return built_for(
+            machine: machine.must(),
+            linked: ffi_lookup.after(text: said, marker: " conflicts with ").must()
+        )
     return ""
+
+# What a line of `link.exe` says it could not use, `<file> : <kind> LNK<code>:
+# <words>`, by its code. The file `LNK1104` could not open stands in quotes
+# after it, and is one the link found only where the line gives its folder:
+# a name alone is a library no folder holds, `emit/ffi_build.hero`'s.
+function link_exe(line: str) -> Refused?
+    head = link_report.before(text: line, marker: " : ")?
+    said = ffi_lookup.after(text: line, marker: " LNK")?
+    code = link_report.before(text: said, marker: ": ")?
+    file = link_report.placed(head)
+
+    if code == "1107" || code == "1136"
+        return refused(file: file, did: "cannot use", wrong: NO_LIBRARY)
+
+    if code == "1127"
+        return refused(file: file, did: "cannot use", wrong: TRUNCATED)
+
+    if code == "4003"
+        return refused(file: file, did: "ignored", wrong: NO_LIBRARY)
+    quoted = ffi_lookup.after(text: said, marker: "'").default("")
+
+    if code == "4272"
+        machine = ffi_lookup.up_to_quote(quoted)
+        linked = ffi_lookup.up_to_quote(
+            ffi_lookup.after(text: ffi_lookup.after(text: quoted, marker: "'").default(""), marker: "'").default("")
+        )
+
+        if machine == "" || linked == ""
+            return refused(
+                file: file,
+                did: "ignored",
+                wrong: "it is built for another machine than this program is linked for"
+            )
+        return refused(file: file, did: "ignored", wrong: built_for(machine: machine, linked: linked))
+    opened = without_end(text: quoted, suffix: "'").default("")
+
+    if code != "1104" || !link_report.in_folder(opened)
+        return fail(code: "none", msg: "no refusal of link.exe's")
+    return refused(
+        file: opened,
+        did: "cannot use",
+        wrong: "it cannot be opened, which a directory named like a library gives"
+    )
+
+# What is wrong with a file of `machine` in a program linked for `linked`.
+function built_for(machine: str, linked: str) -> str
+    return "it is built for `" + machine + "`, and this program is linked for `" + linked + "`"
 
 # A refusal of `file`, where a measured wording says what is wrong with it
 # and the file is one a linker reads, an object or a library.
@@ -331,6 +413,41 @@ test "every linker's words for a library file it could not use are read, the fil
     # A Windows path's drive and a CRLF line end, written here as `lld-link`
     # would write them on the box (unrun there for this wording).
     assert refusals("lld-link: error: C:\\w\\lib\\z.lib: unknown file type\r\n")[0].file == "C:\\w\\lib\\z.lib"
+
+# DEFECT 3400: the words measured on the Windows box on 2026-12-23, word for
+# word, a folder's name aside.
+test "link.exe's words for a library file it could not use are read by their code, and lld-link's for one of another machine (defect 3400)"
+    text = refusals(
+        "a.o : error LNK2019: unresolved external symbol pick referenced in function main\r\ntext\\a.lib : fatal error LNK1107: invalid or corrupt file: cannot read at 0xF\r\nclang: error: linker command failed with exit code 1107 (use -v to see invocation)\r\n"
+    )
+    assert text.len() == 1
+    assert text[0].file == "text\\a.lib" && text[0].did == "cannot use" && text[0].wrong == NO_LIBRARY
+    assert refusals("empty\\a.lib : fatal error LNK1136: invalid or corrupt file")[0].wrong == NO_LIBRARY
+    assert refusals("s p\\a.lib(p.obj) : fatal error LNK1107: invalid or corrupt file: cannot read at 0x1")[0].file == "s p\\a.lib"
+    assert refusals("C:\\w\\a.lib : fatal error LNK1127: library is corrupt")[0].wrong == TRUNCATED
+    ignored = refusals("noindex\\a.lib : warning LNK4003: invalid library format; library ignored")[0]
+    assert ignored.did == "ignored" && ignored.wrong == NO_LIBRARY
+    other = refusals(
+        "arm\\a.lib : warning LNK4272: library machine type 'ARM64' conflicts with target machine type 'x64'\r\nt.exe : fatal error LNK1120: 1 unresolved externals\r\n"
+    )
+    assert other.len() == 1 && other[0].file == "arm\\a.lib" && other[0].did == "ignored"
+    assert other[0].wrong == "it is built for `ARM64`, and this program is linked for `x64`"
+    folder = refusals("LINK : fatal error LNK1104: cannot open file 'it's\\a.lib'")[0]
+    assert folder.file == "it's\\a.lib" && folder.wrong == "it cannot be opened, which a directory named like a library gives"
+
+    # Another language's words, the code alone the same.
+    assert refusals("x\\a.lib : schwerwiegender Fehler LNK1107: Datei ungültig")[0].wrong == NO_LIBRARY
+    assert refusals("x\\a.lib : Warnung LNK4272: Computertyp")[0].wrong == "it is built for another machine than this program is linked for"
+
+    # `lld-link` names the file with no folder.
+    lld_other = refusals("lld-link: error: a.lib(parm.obj): machine type arm64 conflicts with x64\r\n")
+    assert lld_other.len() == 1 && lld_other[0].file == "a.lib"
+    assert lld_other[0].wrong == "it is built for `arm64`, and this program is linked for `x64`"
+
+    # No refusal of a library file: a library no folder holds, a program that
+    # cannot be written, a count, a name nothing defines, a line cut short.
+    for line in ["LINK : fatal error LNK1104: cannot open file 'b.lib'", "LINK : fatal error LNK1181: cannot open input file 'a.lib'", "LINK : fatal error LNK1104: cannot open file 'out\\t.exe'", "t.exe : fatal error LNK1120: 1 unresolved externals", "a.lib(p.obj) : error LNK2019: unresolved external symbol pick referenced in function main", "a.lib(p.obj) : warning LNK4099: PDB 'p.pdb' was not found", "x\\a.lib : fatal error LNK1107", "x\\a.lib : fatal error LNK", " : LNK1107: ", "LINK : fatal error LNK1104: cannot open file '"]
+        assert refusals(line).len() == 0
 
 test "a line naming a file for another cause, or no file, is no refusal of it (defect 2476)"
     # GNU ld's skip where it found another file and the link went on.
