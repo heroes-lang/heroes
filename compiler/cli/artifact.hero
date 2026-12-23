@@ -152,7 +152,7 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
     # the one line builds it (panel 270's condition 9; `cli/layer_carried.hero`):
     # nothing where it reaches none, and refused as above where a header of the
     # program's own would change one (`cli/layer_beside.hero`).
-    carried = layer_carried.text(layer_carried.carried(t, under: under, s, art.decls, headers: headers)?)
+    carried = layer_carried.text(layer_carried.carried(t, under: under, art.program, s, art.decls, headers: headers)?)
     changed = layer_beside.refused(t, under: under, s, art.decls, headers: headers, carried: carried)
 
     if changed.len() > 0

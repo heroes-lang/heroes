@@ -21,6 +21,14 @@
 # the compiler's own names `hero_stream_net.c` because `hero_tls.c` includes
 # its header, for the reasons it reads there, and calls none of its functions.
 #
+# **A HEADER OF THE LAYER'S COUNTS WHERE A FUNCTION BOUND FROM IT IS CALLED**
+# somewhere in the program, or taken as a value: a program that names one for
+# its constants, or binds a function and never calls it, needs no member of it
+# at the link, so its file is the bytes it was and links as it did, whatever
+# its own headers hold. A header of the program's own that reaches the layer
+# counts by being named: what its bodies and its macros call is C's, and no
+# text of the program's says it.
+#
 # **THE ORDER IS `runtime.c`'S**, the order it names the members in, read from
 # that file (`frozen.layer_members`) and written nowhere else. Before the first
 # stands `platform/hero_layer_one_file.h`, which makes once the choices a
@@ -71,7 +79,9 @@ use cli/process
 use cli/runtime_key
 use cli/strings
 use cli/toolchain
+use emit/callback_door
 use emit/ffi_lookup
+use ir/containers
 use source
 
 # What the one file carries: the C members it includes and the Swift members
@@ -80,20 +90,22 @@ record Carried
     members: [str]
     swift: [str]
 
-# The members a program reaches, whose one file reads `headers`; none where no
-# group of it says `layer`, or where its groups' headers reach none.
-function carried(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str]) -> Carried?
+# The members the program `p` reaches, whose one file reads `headers`; none
+# where no group of it says `layer`, or where it calls nothing of the layer's.
+function carried(t: toolchain.Toolchain, under: compiling.Compiling, p: containers.Program, s: source.Source, decls: [ast.Decl], headers: [str]) -> Carried?
     if !layer_header.declared(decls)
         return ok(nothing())
     files = runtime_key.layer_files(t.runtime)?
     named: [str] @= []
     others: [str] @= []
+    calls = called_from(p, s: s, decls: decls)
 
     # A header the runtime's list holds is the runtime's, since a unit
     # searches the runtime's folder first; any other is walked.
     for header in order_trial.theirs(headers)
         if layer_header.names_layer(header, files: files)
-            named @ named.push(header)
+            if !calls[header].is_err()
+                named @ named.push(header)
         else
             others @ others.push(header)
 
@@ -107,6 +119,19 @@ function carried(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
     if named.len() == 0
         return ok(nothing())
     return of_named(t, named: named)
+
+# The headers of the groups whose functions the program calls or takes as a
+# value, by the emitter's own walk of the calls its C makes.
+function called_from(p: containers.Program, s: source.Source, decls: [ast.Decl]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for at in callback_door.called(p, at: range(from: 0, to: p.functions.len()))
+        header = layer_header.head_of(decls[at]).header
+
+        if !header.is_err()
+            out[layer_header.bare(source.span_text(s, header.must()))] @ true
+
+    return out
 
 function nothing() -> Carried
     none: [str] = []

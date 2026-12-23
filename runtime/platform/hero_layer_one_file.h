@@ -20,16 +20,23 @@
  * choice a member makes is made here first.
  *
  * AND IT IS HALF OF THE GUARANTEE: `runtime.c`'S ORDER IS THE OTHER HALF, and
- * the members are never put in another. Two Windows headers cannot be read in
- * either order whatever stands before them: `d2d1.h`, which
+ * the members are never put in another. Two of MinGW's headers cannot be read
+ * in either order whatever stands before them: its `d2d1.h`, which
  * `hero_ui_canvas_win32.c` reads, writes `DECLARE_INTERFACE` its own way, and
- * `shlobj.h`, which `hero_sys.c` and `hero_ui_win32.c` read, uses it. Measured
- * 2026-12-22 against MinGW's headers, by Apple's clang for
- * `x86_64-w64-windows-gnu`: after this header each of the 946 pairs of members
- * in `runtime.c`'s order compiles with nothing told, and all of them in one
- * file do; all of them in the reverse order do not, and neither do two alone,
- * the canvas before `hero_sys.c` or before `hero_ui_win32.c`, twenty-one
- * errors each. Against the macOS SDK all of them compile in both orders.
+ * its `shlobj.h`, which `hero_sys.c` and `hero_ui_win32.c` read, uses it.
+ * Measured 2026-12-22, every member in one file after this header:
+ *
+ * - MinGW's headers (zig 0.15.2's), `x86_64-w64-windows-gnu`: in `runtime.c`'s
+ *   order nothing is told, nor of any of the 946 pairs in it; in the reverse
+ *   order it does not compile, and neither do two alone, the canvas before
+ *   `hero_sys.c` or before `hero_ui_win32.c`, twenty-one errors each.
+ * - Microsoft's SDK 10.0.26100, clang 23.1.1 and 20.1.8 for
+ *   `x86_64-pc-windows-msvc`: nothing is told in either order, and in
+ *   `runtime.c`'s it links with `runtime.c` alone. **Without this header** the
+ *   reverse order does not compile, `IPropertyStore_GetValue` undeclared in
+ *   `hero_audio_wasapi.c`, and `runtime.c`'s tells nine warnings of
+ *   `hero_ui_parts_win32.c`'s constant tables.
+ * - the macOS SDK: it compiles in both orders.
  *
  * WHAT A NEW MEMBER OWES: a macro it defines for a system header to read is
  * defined here too, spelled the same, or the second definition is told by
