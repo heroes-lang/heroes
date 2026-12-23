@@ -6,6 +6,7 @@
 # passed that file over §11's 300 lines: `link` runs the link, and this
 # answers what its outputs are called.
 
+use cli/at_word
 use cli/digest
 use cli/link
 use cli/link_floor
@@ -133,7 +134,7 @@ function linked_into(line: [str], t: toolchain.Toolchain, at: str, binary: str, 
     linked = link_floor.linked(
         t,
         j: j,
-        line: strings.with_all(list: line, more: ["-o", at]),
+        line: strings.with_all(list: line, more: ["-o", at_word.path(at)]),
         err_path: err_path
     )
     publish.discard(err_path)

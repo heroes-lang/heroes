@@ -1,0 +1,143 @@
+# A path that opens with `@`, as the compiler hands it to clang, to a linker
+# or to `nm`, and what they say of it read back (design.md §4.19, §1.12;
+# defect 3399).
+#
+# **Why**: each of those programs reads a word opening with `@` as the name
+# of a file holding more words. A folder may be named so: with `--library=@x`,
+# `--include=@x` or a program standing in `@x`, and a folder `x` beside it, a
+# correct program ended in *internal error*, clang refusing to open `x`; with
+# a file `x` beside it, its text was words of the line, and the library or
+# the header standing in `@x` was told missing. `-o @x/t` beside a file `x`
+# ended the same way in Apple's linker, and `nm` listed nothing of a library
+# in `@x`. With nothing named `x`, each took the word as it stood (measured on
+# macOS, Apple clang 21 and clang 22.1.8, 2026-12-23).
+#
+# **So no path is handed to one of them opening with `@`**: `line` writes a
+# whole line, wherever one is written to a file of words
+# (`response_file.text_of`), and `path` one word a caller adds beside it. The
+# compiler's own words keep the program's spelling, and so do its keys: only
+# the word handed over changes, in one of two ways.
+#
+# - A folder after `-L` is joined to it, `-L@x`: clang hands a linker that
+#   word however the two stood, so a linker finds and names each library by
+#   the program's own spelling, and the judge of who supplies a name compares
+#   the words the program wrote.
+# - Any other is written from the folder the compiler runs in, `././@x`.
+#   Joined it would be read as before: clang hands its own compile `-I` and
+#   `@x` apart, and opens `x` there (measured).
+#
+# **Two `./` and not one**, since a program may name `./@x` itself and is told
+# that; `said` takes the two away from what clang wrote, where a path opens
+# with them, and `MAPPED` has clang do it in `__FILE__` and in the debug
+# information, so neither a message nor a program says a spelling nobody
+# wrote. A program that names `././@x` is told `@x`, the same folder, and so
+# is a header's text quoted by clang that holds the five bytes.
+#
+# A word of `-Xclang` could carry `-I@x` whole, and was refused: clang puts it
+# after the folders of `CPATH`, so another folder's header would answer
+# (measured).
+
+use cli/strings
+
+# What stands before a path's `@`.
+constant BEFORE: str
+    "././"
+
+# The word that has clang write each such path in what it compiles as the
+# program does.
+constant MAPPED: str
+    "-ffile-prefix-map=././@=@"
+
+# `word`, a path, as a program that reads `@<file>` as words takes it for a
+# path.
+function path(word: str) -> str
+    if opens(word)
+        return BEFORE + word
+    return word
+
+function opens(word: str) -> bool
+    return word.len() > 0 && word[0] == '@'
+
+# `words`, a line's, as clang takes each for what it is, every one that opens
+# with `@` being a path but `own`, the one word the compiler means to be
+# opened ("" for none).
+function line(words: [str], own: str) -> [str]
+    out: [str] @= []
+    folder: bool @= false
+    searched: bool @= false
+    mapped: bool @= false
+
+    for word in words
+        if folder && opens(word)
+            out @ out.slice(from: 0, to: out.len() - 1).push("-L" + word)
+        else if word == own
+            out @ out.push(word)
+        else
+            out @ out.push(path(word))
+            mapped @ mapped || searched && opens(word)
+
+        # A folder named `-L` is the value of the word before it.
+        folder @ word == "-L" && !folder
+        searched @ word == "-I" && !searched
+
+    if mapped
+        out @ out.push(MAPPED)
+    return out
+
+# `text`, what such a program wrote, each path it was given by `path` written
+# as the program's.
+function said(text: str) -> str
+    parts: [str] @= []
+    start: i64 @= 0
+    at: i64 @= BEFORE.len()
+
+    while at < text.len()
+        if text[at] == '@' && given_at(text, at: at)
+            parts @ parts.push(text.slice(from: start, to: at - BEFORE.len()))
+            start @ at
+        at @ at + 1
+
+    if start == 0
+        return text
+    return parts.push(text.slice(from: start, to: text.len())).join("")
+
+# Whether the `@` of `text` at `at` opens a path `path` wrote: the two `./`
+# stand before it, with either of Windows' separators, and nothing of a longer
+# path before them, `../.././@x` being a linker's (`cli/link_start.hero`).
+function given_at(text: str, at: i64) -> bool
+    if text[at - 4] != '.' || !separator(text[at - 3]) || text[at - 2] != '.' || !separator(text[at - 1])
+        return false
+    return at == 4 || !named(text[at - 5])
+
+function separator(b: u8) -> bool
+    return b == '/' || b == '\\'
+
+# Whether a path may hold `b` before one of its folders' names ends.
+function named(b: u8) -> bool
+    return separator(b) || b == '.' || b == '_' || b == '-' || b >= 128 || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+
+## Tests
+
+test "no path of a line is handed over opening with `@`, and every other word is itself (defect 3399)"
+    assert line(["clang", "-L", "@x", "-L", "lib", "-L", "@", "a.o", "-la"], own: "") == ["clang", "-L@x", "-L", "lib", "-L@", "a.o", "-la"]
+    assert line(["clang", "-I", "rt", "-I", "@x", "-I", "@a b/y", "-I", "s/@y"], own: "") == ["clang", "-I", "rt", "-I", "././@x", "-I", "././@a b/y", "-I", "s/@y", MAPPED]
+    assert line(["clang", "@odd.o", "-o", "@o/t"], own: "") == ["clang", "././@odd.o", "-o", "././@o/t"]
+    plain = ["clang", "-I", "./@x", "-L", "/w/@x", "-L./@x", "-Wl,-rpath,x@y", ""]
+    assert line(plain, own: "") == plain
+
+    # The word the compiler means to be opened, and never a folder's place.
+    assert line(["clang", "-I", "rt", "@b/w.rsp", "@c.o"], own: "@b/w.rsp") == ["clang", "-I", "rt", "@b/w.rsp", "././@c.o"]
+
+    # A folder named `-L`, and a flag with nothing after it.
+    assert line(["clang", "-L", "-L", "@odd.o", "-L"], own: "") == ["clang", "-L", "-L", "././@odd.o", "-L"]
+    assert path("@") == "././@" && path("") == "" && path("x@y") == "x@y"
+
+test "what clang writes of such a path is read back as the program's, and no other path is touched (defect 3399)"
+    assert said("././@x/a.h:1:7: error: no\nIn file included from ././@x/b.h:2:\n") == "@x/a.h:1:7: error: no\nIn file included from @x/b.h:2:\n"
+    assert said("# 1 \"././@x/a.h\" 1\n'.\\.\\@x\\a.h'") == "# 1 \"@x/a.h\" 1\n'@x\\a.h'"
+
+    for one in ["./@x/a.h:1:7", "/w/././@x/a.h", "s/././@y", "../.././@x/a.lib", "x././@y", "é././@y", "@x/a.h", "a@b", "././", ""]
+        assert said(one) == one
+
+    assert said("././@") == "@" && said(path("@x")) == "@x"
+    assert strings.holds(text: MAPPED, needle: "=" + BEFORE + "@=@")

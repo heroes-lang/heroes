@@ -66,6 +66,7 @@
 # stands, as every build did before this module, under the key of what
 # stands there.
 
+use cli/at_word
 use cli/cache_folder
 use cli/digest
 use cli/files
@@ -208,7 +209,7 @@ function clang_text(named: str, folder: str, overlay: str) -> str?
 function rsp_text(listed: [str]) -> str
     out: [str] @= []
 
-    for word in listed
+    for word in at_word.line(listed, own: "")
         pieces: [str] @= ["\""]
 
         for c in word.chars()

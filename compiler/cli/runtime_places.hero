@@ -13,6 +13,7 @@
 # built for, asked of its header before any unit is written (defect 2259).
 
 use cli/environment
+use cli/files
 use cli/process
 use cli/shown_answer
 use emit/runtime_abi
@@ -231,6 +232,22 @@ function located(hint: str) -> str?
 
     return fail(code: "failed", msg: not_found(beside))
 
+# `runtime`, a folder `located` answers, as every program started over it is
+# given it: itself, but where its name opens with `@`, which clang and
+# `swiftc` each read as a file of words, its whole path (defect 3399). Whole,
+# where `cli/at_word.hero` writes a path from here: `swiftc` takes a leading
+# `././` away and opens the file all the same (measured on macOS,
+# 2026-12-23), and so does each name clang lists, which this folder is
+# compared with. And once, here, before the many lines that name it.
+function handed(runtime: str) -> str
+    if runtime.len() == 0 || runtime[0] != '@'
+        return runtime
+    here = files.resolved(".")
+
+    if here.is_err()
+        return runtime
+    return here.must() + "/" + runtime
+
 # The places named, as they were looked in, and the way to name another:
 # where no `HEROES_RUNTIME` is set, since one that is set is the only place.
 function not_found(beside: Beside) -> str
@@ -320,3 +337,9 @@ test "a runtime of another release is told before clang, named or found (defect 
     match of_this_release(dir: dir, named: false)
         .ok _  => assert false
         .err e => assert e.msg == "the Heroes runtime found at `" + dir + "` is not the one this compiler is built for: its heroes_runtime.h defines no HERO_RUNTIME_ABI, and this compiler needs " + needs + "\n  set HEROES_RUNTIME=<dir> to the runtime this compiler came with, or " + again
+
+test "a runtime whose name opens with `@` is given to every program by its whole path, and any other as it is named (defect 3399)"
+    assert handed("@rt") == files.resolved(".").must() + "/@rt"
+
+    for one in ["runtime", "./@rt", "/w/@rt", "../r@t", ""]
+        assert handed(one) == one

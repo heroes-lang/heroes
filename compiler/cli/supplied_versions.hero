@@ -27,6 +27,7 @@
 # files and only on a refusal's path; an `nm` that cannot run or cannot read
 # the file answers no version, so the binding stays refused, the loud way.
 
+use cli/at_word
 use cli/link_flags
 use cli/process
 use cli/publish
@@ -96,7 +97,12 @@ function symbols(t: toolchain.Toolchain, file: str) -> str
     base = publish.private_name(t.build + "/supplied-versions")
     out = base + ".out.txt"
     err = base + ".err.txt"
-    ran = process.run(program: "nm", words: ["nm", "-D", "--with-symbol-versions", file], out: out, err: err)
+    ran = process.run(
+        program: "nm",
+        words: ["nm", "-D", "--with-symbol-versions", at_word.path(file)],
+        out: out,
+        err: err
+    )
     listing = reading.text_of(out).default("")
     publish.discard(out)
     publish.discard(err)

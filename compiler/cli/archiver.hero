@@ -32,6 +32,7 @@
 # `ZERO_AR_DATE=1`, which every archiver is given (`process.run_given`, the
 # compiler's own environment untouched) and only Apple's reads.
 
+use cli/at_word
 use cli/clang_asked
 use cli/clang_died
 use cli/doctor_asks
@@ -282,7 +283,8 @@ function symbols_listed(t: toolchain.Toolchain, path: str, out: str) -> process.
     return symbols_listed_with(t, flags: [], path: path, out: out)
 
 # The same lister told `flags` before `path`: `-m` for Darwin's linkage
-# words, `-D` for an ELF shared file's exports (`cli/hook_offered.hero`).
+# words, `-D` for an ELF shared file's exports (`cli/hook_offered.hero`). A
+# library in a folder `@x` is listed too (`cli/at_word.hero`).
 function symbols_listed_with(t: toolchain.Toolchain, flags: [str], path: str, out: str) -> process.Ran
     lister: str @= "nm"
 
@@ -293,7 +295,7 @@ function symbols_listed_with(t: toolchain.Toolchain, flags: [str], path: str, ou
             lister @ "llvm-nm"
     return process.run(
         program: lister,
-        words: strings.with_all(list: strings.with_all(list: [lister], more: flags), more: [path]),
+        words: strings.with_all(list: strings.with_all(list: [lister], more: flags), more: [at_word.path(path)]),
         out: out,
         err: process.discard()
     )
