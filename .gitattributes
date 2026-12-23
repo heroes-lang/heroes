@@ -56,3 +56,7 @@ rebel/library/** -text
 # alone changes and that push runs no test of the compiler; its bytes are the
 # case, so git never touches them.
 tests/golden/surface-fixtures/notext3069/** binary
+
+# The logs a suite serves beside an index are hashes and signed text, held byte
+# for byte by their signatures: git never converts a line end in one.
+tests/golden/**/_log/** -text
