@@ -10,7 +10,9 @@
 # member's.
 #
 # **So clang is asked, twice, of the headers and the members alone**, without
-# the program's own text, whose names the mangler keeps apart:
+# the program's own text, whose names the mangler keeps apart, after the
+# opening the file writes: the names the program binds keep in it what a
+# header made them, and are given back before the members (`opening`):
 #
 # - **do they compile together**, `-fsyntax-only`;
 # - **does a macro of theirs rewrite a member**, `-E -dD`: each macro they
@@ -29,6 +31,13 @@
 # header brings is the program's, a library's header installed among the
 # system's included: ncurses' `move` and `timeout` are macros there too.
 #
+# **THE OPENING IS THE FILE'S OWN**, not the one of a program that binds
+# nothing, as it was until 2026-12-23: a name the guard saves
+# (`emit/guarded_names.hero`) keeps its header's meaning where the program
+# binds it, so `constant INT64_MIN: i64` over `#define INT64_MIN 5` left the
+# sockets' member reading 5, and the two questions, which saw it given back,
+# told nothing.
+#
 # Asked only where the program names a header that is not the layer's; a
 # program of the layer's headers alone has none that could. A refusal is
 # `ffi_one_file`, at exit 1, on the group whose header alone does it, and no
@@ -41,11 +50,11 @@
 
 use ast
 use check/layer_header
-use cli/bound_said
 use cli/clang_first
 use cli/compiling
 use cli/layer_bound
 use cli/layer_carried
+use cli/layer_macros
 use cli/order_trial
 use cli/package_units
 use cli/process
@@ -53,15 +62,16 @@ use cli/runtime_key
 use cli/strings
 use cli/toolchain
 use diag
-use emit/clang_place
 use emit/ffi_lookup
+use emit/macro_guard
 use parse
 use source
 use token
 
-# The refusal of the one file that reads `headers` and then `carried`, the
-# members' lines, or none where each member is what a build compiles.
-function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], carried: str) -> [diag.Diagnostic]
+# The refusal of the one file that reads `headers`, keeps the names `saves`
+# holds and then reads `carried`, the members' lines, or none where each member
+# is what a build compiles.
+function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], saves: macro_guard.Saves, carried: str) -> [diag.Diagnostic]
     none: [diag.Diagnostic] = []
     files = runtime_key.layer_files(t.runtime).default([])
     asked = order_trial.theirs(headers)
@@ -78,7 +88,7 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
     # Under the words the one file is asked under (`cli/one_file.hero`),
     # without the ones that make a warning an error: the line a reader
     # compiles the file by has none of those.
-    a = Asking(t: t, words: compiling.probe_words(package_units.with_roots(under, s)), carried: carried)
+    a = Asking(t: t, words: compiling.probe_words(package_units.with_roots(under, s)), saves: saves, carried: carried)
     whole = compiled(a, headers: asked)
 
     if !whole.asked
@@ -92,7 +102,7 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
 
     if alone.is_err()
         return none
-    known = files_of(alone.must())
+    known = layer_macros.files_of(alone.must())
     changed = moved(a, headers: asked, known: known)
 
     if changed.is_err()
@@ -102,7 +112,7 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
             s,
             decls,
             header: rewriting(a, headers: asked, layers: layers, known: known),
-            said: rewritten(changed.must())
+            said: layer_macros.rewritten(changed.must())
         )
     ]
 
@@ -110,10 +120,21 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
 record Asking
     t: toolchain.Toolchain
     words: [str]
+    saves: macro_guard.Saves
     carried: str
 
+# What the file writes of `headers`, up to the first member: the program's text
+# left out, which stands before the lines that take its names back.
+function opening(a: Asking, headers: [str]) -> str
+    said = order_trial.opening_saving(headers, question: "", saves: a.saves)
+    back = macro_guard.taken_back(a.saves.bound)
+
+    if headers.len() == 0 || back.len() == 0
+        return said
+    return said + back.join("\n") + "\n"
+
 function compiled(a: Asking, headers: [str]) -> order_trial.Ran
-    return order_trial.compiled_once(a.t, words: a.words, text: order_trial.opening(headers, question: "") + a.carried)
+    return order_trial.compiled_once(a.t, words: a.words, text: opening(a, headers: headers) + a.carried)
 
 # What clang preprocesses of `headers`, the lines `put_back` and the members,
 # each `#define` and `#undef` in its place.
@@ -125,187 +146,27 @@ function read(a: Asking, headers: [str], put_back: [str]) -> str?
     return order_trial.output(
         a.t,
         words: a.words,
-        text: order_trial.opening(headers, question: "") + between + a.carried,
+        text: opening(a, headers: headers) + between + a.carried,
         mode: ["-E", "-dD"]
     )
 
-# Every file a preprocessed text entered.
-function files_of(text: str) -> {str: bool}
-    out: {str: bool} @= {}
-
-    for row in ffi_lookup.lines(text: text)
-        if bound_said.marker(row)
-            out[bound_said.marker_file(row)] @ true
-
-    return out
-
 # The first line of a member that a macro of `headers` rewrites.
-function moved(a: Asking, headers: [str], known: {str: bool}) -> Moved?
+function moved(a: Asking, headers: [str], known: {str: bool}) -> layer_macros.Moved?
     nothing: [str] = []
     beside = read(a, headers: headers, put_back: nothing)?
-    touched = left(text: beside, runtime: a.t.runtime, known: known)
+    touched = layer_macros.left(text: beside, runtime: a.t.runtime, known: known)
 
     if touched.len() == 0
         return fail(code: "none", msg: "no macro is the program's")
-    opening = order_trial.output(a.t, words: a.words, text: order_trial.opening(headers, question: ""), mode: ["-E", "-dM"])?
-    back = resets(touched, live: opening)
+    live = order_trial.output(a.t, words: a.words, text: opening(a, headers: headers), mode: ["-E", "-dM"])?
+    back = layer_macros.resets(touched, live: live)
 
     if back.len() == 0
         return fail(code: "none", msg: "no macro is the program's")
-    return differing(
-        alone: by_file(text: read(a, headers: headers, put_back: back)?, runtime: a.t.runtime),
-        beside: by_file(text: beside, runtime: a.t.runtime)
+    return layer_macros.differing(
+        alone: layer_macros.by_file(text: read(a, headers: headers, put_back: back)?, runtime: a.t.runtime),
+        beside: layer_macros.by_file(text: beside, runtime: a.t.runtime)
     )
-
-# Each macro a header of the program's defines or takes away, as the files the
-# members read without it leave the name: its `#define` line, "" where they
-# leave none. Read from the opening's part of a `-dD` text. The runtime's files
-# and the unit's own text are the compiler's, never the program's; and an
-# `#undef` of theirs is passed over, since each stands between a save of the
-# name and its give-back, which clang prints neither of
-# (`emit/macro_guard.hero`, `bound_said.in_force`).
-function left(text: str, runtime: str, known: {str: bool}) -> {str: str}
-    defined: {str: str} @= {}
-    touched: {str: bool} @= {}
-    own: str @= ""
-    compilers: bool @= false
-    theirs: bool @= false
-
-    for row in ffi_lookup.lines(text: text)
-        line = clang_place.without_return(row)
-
-        if bound_said.marker(line)
-            path = bound_said.marker_file(line)
-
-            if own == ""
-                own @ path
-            inside = layer_bound.runtime_inside(runtime: runtime, path: path)
-
-            if inside == layer_carried.ONE_FILE
-                break
-            compilers @ path == own || inside != ""
-            theirs @ !compilers && known[path].is_err()
-            continue
-        name = bound_said.directive_name(line)
-
-        if name == ""
-            continue
-
-        if theirs
-            touched[name] @ true
-        else if strings.starts_with(text: line, prefix: DEFINE)
-            defined[name] @ line
-        else if !compilers
-            defined[name] @ ""
-
-    out: {str: str} @= {}
-
-    for name in keys(touched)
-        out[name] @ defined[name].default("")
-
-    return out
-
-# The lines that put each macro of `touched` back as it holds it, where the
-# opening leaves it otherwise: `live` is clang's `-dM` table after it. So a
-# name the opening saves and gives back, or one the program writes as the C
-# library does, is let be.
-function resets(touched: {str: str}, live: str) -> [str]
-    now: {str: str} @= {}
-
-    for row in ffi_lookup.lines(text: live)
-        line = clang_place.without_return(row)
-        name = bound_said.directive_name(line)
-
-        if name != ""
-            now[name] @ line
-
-    out: [str] @= []
-
-    # ORDER: by name, so one program asks clang one text.
-    for name in sort(keys(touched))
-        was = touched[name].must()
-
-        if now[name].default("") != was
-            out @ out.push("#undef " + name)
-
-            if was != ""
-                out @ out.push(was)
-
-    return out
-
-constant DEFINE: str
-    "#define "
-
-# Each file of the layer's in a preprocessed text, by its path in the
-# runtime's folder: its lines that hold more than blanks and name no macro.
-function by_file(text: str, runtime: str) -> {str: [str]}
-    out: {str: [str]} @= {}
-    names: {str: str} @= {}
-    file: str @= ""
-    lines: [str] @= []
-
-    for row in ffi_lookup.lines(text: text)
-        line = clang_place.without_return(row)
-
-        if bound_said.marker(line)
-            path = bound_said.marker_file(line)
-
-            if names[path].is_err()
-                names[path] @ members_file(runtime: runtime, path: path)
-            next = names[path].must()
-
-            if next != file
-                if file != ""
-                    out[file] @ lines
-                file @ next
-                lines @ []
-
-                if file != "" && !out[file].is_err()
-                    lines @ out[file].must()
-        else if file != "" && ffi_lookup.trimmed(line) != "" && bound_said.directive_name(line) == ""
-            lines @ lines.push(line)
-
-    if file != ""
-        out[file] @ lines
-    return out
-
-# `path` in the runtime's folder where it is a member's text: a file under
-# `platform/`, or the C a member compiles inside itself, under `vendor/`; ""
-# for any other, the layer's own headers among them, which a build's unit
-# reads after the program's too.
-function members_file(runtime: str, path: str) -> str
-    inside = layer_bound.runtime_inside(runtime: runtime, path: path)
-
-    for folder in [runtime_key.LAYER, runtime_key.VENDOR]
-        if inside.len() > folder.len() && inside.slice(from: 0, to: folder.len()) == folder
-            return inside
-
-    return ""
-
-# The first line of a member that reads otherwise beside the program's
-# headers: the file, the line without them and with them, "" where one ends.
-record Moved
-    file: str
-    alone: str
-    beside: str
-
-function differing(alone: {str: [str]}, beside: {str: [str]}) -> Moved?
-    # ORDER: by the file's path, so two machines name one file.
-    for file in sort(keys(alone))
-        one = alone[file].must()
-        two = beside[file].default([])
-
-        for at in range(from: 0, to: one.len())
-            if at >= two.len()
-                return ok(Moved(file: file, alone: ffi_lookup.trimmed(one[at]), beside: ""))
-
-            if one[at] != two[at]
-                return ok(Moved(file: file, alone: ffi_lookup.trimmed(one[at]), beside: ffi_lookup.trimmed(two[at])))
-
-        if two.len() > one.len()
-            return ok(Moved(file: file, alone: "", beside: ffi_lookup.trimmed(two[one.len()])))
-
-    return fail(code: "none", msg: "every member reads as it does alone")
 
 # The first header of the program's own that does it with the layer's alone
 # before the members; "" where only several together do.
@@ -340,14 +201,6 @@ function uncompiled(ran: order_trial.Ran) -> str
     if first.is_err()
         return "clang refuses the member after it: " + ran.refusal
     return "clang refuses `" + last_part(first.must().place.path) + "` line " + first.must().place.row.to_str() + " after it: " + first.must().message
-
-function rewritten(m: Moved) -> str
-    if m.beside == ""
-        return "`" + m.file + "` reads without its line `" + m.alone + "` after it"
-
-    if m.alone == ""
-        return "`" + m.file + "` reads with a line more after it, `" + m.beside + "`"
-    return "`" + m.file + "` reads `" + m.beside + "` after it, where alone it reads `" + m.alone + "`"
 
 function last_part(path: str) -> str
     cut: i64 @= path.len()
@@ -406,16 +259,22 @@ function verb(header: str) -> str
 # What `refused` answers for a program naming the clock's header and `own.h`,
 # holding `text`, beside it; or `own.h` alone, where `named` is false.
 function asked_beside(t: toolchain.Toolchain, text: str, named: bool) -> [diag.Diagnostic]
+    return asked_binding(t, text: text, named: named, binds: "")
+
+# The same of a program whose group of `own.h` holds the lines `binds` too.
+function asked_binding(t: toolchain.Toolchain, text: str, named: bool, binds: str) -> [diag.Diagnostic]
     assert !process.mkdir_all(t.build).is_err()
     assert !write_file(path: t.build + "/own.h", text: text).is_err()
-    program: str @= "extern \"own.h\"\n    function own_one() -> i32\n"
+    program: str @= "extern \"own.h\"\n    function own_one() -> i32\n" + binds
     headers: [str] @= ["own.h"]
 
     if named
         program @ "extern \"hero_time.h\" layer\n    function hero_time_monotonic_ns() -> i64\n\n" + program
         headers @ ["hero_time.h", "own.h"]
     none: [str] = []
+    no_names: {str: bool} = {}
     s = source.new_source(name: "main.hero", text: program)
+    decls = parse.parse(program).decls
     return refused(
         t,
         under: compiling.of_toolchain(
@@ -427,9 +286,10 @@ function asked_beside(t: toolchain.Toolchain, text: str, named: bool) -> [diag.D
             source_dir: ""
         ),
         s: s,
-        decls: parse.parse(program).decls,
+        decls: decls,
         headers: headers,
-        carried: layer_carried.text(layer_carried.of_named(t, named: ["hero_time.h"]).must())
+        saves: macro_guard.saves(s, decls, kept: no_names),
+        carried: layer_carried.text(layer_carried.of_named(t, named: ["hero_time.h"]).must(), back: [])
     )
 
 # Each header is the program's and builds with it, since a build compiles the
@@ -457,6 +317,12 @@ test "a header of the program's that a member of the layer collides with or is r
     same = "#define HERO_TIME_NS_PER_S INT64_C(1000000000)\n#undef INT32_MAX\n#define INT32_MAX 2147483647\n"
     assert asked_beside(t, text: clean + same, named: true).len() == 0
 
+    # One the program binds keeps its header's meaning in the unit: a name the
+    # guard saves is taken back before the members, and a member that reads
+    # any other is rewritten by it.
+    assert asked_binding(t, text: clean + "#define seconds 7\n", named: true, binds: "    constant seconds: i64\n").len() == 0
+    assert asked_binding(t, text: clean + "#define scaled 7\n", named: true, binds: "    constant scaled: i64\n").len() == 1
+
     # A name a member gives its own.
     collides = asked_beside(
         t,
@@ -475,15 +341,3 @@ test "a header of the program's that a member of the layer collides with or is r
     assert strings.holds(text: rewrites[0].message, needle: "`platform/hero_time.c` reads `")
     assert rewrites[0].span == collides[0].span
     assert !process.remove_tree(t.build).is_err()
-
-test "a macro is put back as the files the members read leave it, and one of theirs is left alone (feature 3227)"
-    text = "# 1 \"u.c\"\n#define A 1\n# 1 \"sys.h\" 1\n#define B 2\n#define C 3\n#define F 6\n#undef F\n# 1 \"own.h\" 1\n#undef B\n#define B 9\n#undef C\n#define data x\n#define D 4\n#undef D\n#undef F\n#define F 8\n#define G 7\n# 1 \"u.c\" 2\n#undef data\n# 1 \"rt/heroes_guard_close.h\" 1\n#undef G\n# 1 \"rt/platform/hero_layer_one_file.h\" 1\n#define E 5\n"
-    known: {str: bool} @= {}
-    known["sys.h"] @ true
-    touched = left(text: text, runtime: "rt", known: known)
-    assert sort(keys(touched)) == ["B", "C", "D", "F", "G", "data"]
-    assert touched["B"].must() == "#define B 2" && touched["C"].must() == "#define C 3" && touched["F"].must() == ""
-
-    # `G` was given back as it stood before the header.
-    live = "#define A 1\n#define B 9\n#define F 8\n#define data x\n"
-    assert resets(touched, live: live) == ["#undef B", "#define B 2", "#undef C", "#define C 3", "#undef F", "#undef data"]

@@ -33,7 +33,7 @@
 # compiler takes tomorrow is asked tomorrow, on every platform, for one
 # emission and one clang. Until 2026-12-22 the one file named no member of the
 # layer, and this program's link left `hero_tls_available` undefined.
-# Three programs with a header of their own stand beside it (`shapes`).
+# Eight programs with a header of their own stand beside it (`shapes`).
 # **The compiler's own emission whole** is the CI's, which writes it already
 # to hold the seed to it (`.github/workflows/ci.yml`, *The seed is what
 # today's source emits, or the judge is its own fixpoint*), and builds it
@@ -104,7 +104,14 @@ function run_all(scratch: str, compiler: str) -> report.Report?
         report.keep_failure(@r, label: "seed/line", detail: built)
 
     for one in shapes()
-        told = one_line(scratch: scratch, compiler: compiler, name: one.name, program: one.program, header: one.header)
+        told = one_line(
+            scratch: scratch,
+            compiler: compiler,
+            name: one.name,
+            program: one.program,
+            header: one.header,
+            other: one.other
+        )
 
         if told == ""
             report.keep_pass(@r)
@@ -114,16 +121,21 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     return ok(r)
 
 # A program with a header of its own beside it, `own.h`, that builds and must
-# have a one file: each was refused one by the first compiler that carried the
-# layer's members (205c676bf, 2026-12-22), but the last, asked beside them.
+# have a one file that is that program. The first two were refused one by the
+# first compiler that carried the layer's members (205c676bf, 2026-12-22); the
+# last four, of the compiler after it (3c7bcbe0f), were two files clang refuses
+# and two it builds into another program; the two between were asked beside
+# them. `other` is `other.h`, "" where the program names none.
 record Shape
     name: str
     program: str
     header: str
+    other: str
 
 function shapes() -> [Shape]
     clock = "extern \"hero_time.h\" layer\n    function hero_time_monotonic_ns() -> i64\n\n"
-    own = "extern \"own.h\"\n    function own_one() -> i32\n\n"
+    bare = "extern \"own.h\"\n    function own_one() -> i32\n"
+    own = bare + "\n"
     asks = "    assert hero_time_monotonic_ns() >= 0\n"
     ends = "    assert own_one() == 1\n    print(\"" + LINKED + "\")\n"
     answers = "static inline int32_t own_one(void) { return 1; }\n"
@@ -132,20 +144,63 @@ function shapes() -> [Shape]
         Shape(
             name: "a-header-including-the-layers",
             program: "extern \"own.h\" layer\n    function hero_time_monotonic_ns() -> i64\n    function own_one() -> i32\n\nfunction main()\n" + asks + ends,
-            header: "#include \"hero_time.h\"\n" + answers
+            header: "#include \"hero_time.h\"\n" + answers,
+            other: ""
         )
         # No member is needed, so none is carried for the `static` to meet.
         Shape(
             name: "a-layer-header-nothing-is-called-from",
             program: clock + own + "function main()\n" + ends,
-            header: "#include <stdint.h>\n" + answers + "static int64_t hero_time_fail(int64_t kind) { return kind; }\n"
+            header: "#include <stdint.h>\n" + answers + "static int64_t hero_time_fail(int64_t kind) { return kind; }\n",
+            other: ""
         )
         # A macro the layer defines too, by the same text: its header's, and
         # its member's own.
         Shape(
             name: "a-macro-of-the-layers-name-and-text",
             program: clock + own + "function main()\n" + asks + ends,
-            header: "#include <stdint.h>\n" + answers + "#define HERO_TIME_OK 0\n#define HERO_TIME_NS_PER_S INT64_C(1000000000)\n"
+            header: "#include <stdint.h>\n" + answers + "#define HERO_TIME_OK 0\n#define HERO_TIME_NS_PER_S INT64_C(1000000000)\n",
+            other: ""
+        )
+        # Macros of names the unit saves around the program's headers, and the
+        # members spell as their own (`runtime/heroes_guard_open.h`).
+        Shape(
+            name: "a-macro-of-a-name-the-unit-saves",
+            program: clock + own + "function main()\n" + asks + ends,
+            header: "#include <stdint.h>\n" + answers + "#define data hours\n#define text hours\n#define seconds hours\n",
+            other: ""
+        )
+        # One the program binds means what its header says for the program,
+        # and nothing for the members after it.
+        Shape(
+            name: "a-saved-name-the-program-binds",
+            program: clock + bare + "    constant seconds: i64\n\nfunction main()\n" + asks + "    assert seconds == 7\n" + ends,
+            header: "#include <stdint.h>\n" + answers + "#define seconds 7\n",
+            other: ""
+        )
+        # The same with a second header of the program's defining it too.
+        Shape(
+            name: "a-saved-name-two-headers-define",
+            program: clock + bare + "    constant seconds: i64\n\nextern \"other.h\"\n    function other_one() -> i32\n\nfunction main()\n" + asks + "    assert seconds == 7 && other_one() == 2\n" + ends,
+            header: "#include <stdint.h>\n" + answers + "#define seconds 7\n",
+            other: "#include <stdint.h>\nstatic inline int32_t other_one(void) { return 2; }\n#define seconds 7\n"
+        )
+        # One that rewrites a member into C clang takes: a function of the
+        # header's with a macro over it, whose clock answered -1 in the one file.
+        Shape(
+            name: "a-saved-name-that-is-a-function-with-a-macro-over-it",
+            program: clock + bare + "    function INT64_C(c: i64) -> i64\n\nfunction main()\n    assert hero_time_monotonic_ns() > 0\n    assert INT64_C(3) == 0\n" + ends,
+            header: "#include <stdint.h>\n" + answers + "static inline int64_t (INT64_C)(int64_t c) { return c; }\n#undef INT64_C\n#define INT64_C(c) ((INT64_C)(c) * 0)\n",
+            other: ""
+        )
+        # And another: the sockets' table of reasons holds `INT64_MIN` for
+        # *every other number*, so the one file answered 34, *refused for
+        # another reason*, where `run` says 30.
+        Shape(
+            name: "a-saved-name-of-the-c-librarys-the-program-binds",
+            program: "extern \"hero_net.h\" layer\n    constant HERO_NET_AT_BIND: i64\n    constant HERO_NET_WHY_BIND_IN_USE: i64\n    function hero_net_why_of(stage: i64, number: i64) -> i64\n\n" + bare + "    constant INT64_MIN: i64\n\nfunction main()\n    assert hero_net_why_of(stage: HERO_NET_AT_BIND, number: INT64_MIN) == HERO_NET_WHY_BIND_IN_USE\n" + ends,
+            header: "#include <errno.h>\n#include <stdint.h>\n" + answers + "#undef INT64_MIN\n#if defined(_WIN32)\n#define INT64_MIN 10048\n#else\n#define INT64_MIN EADDRINUSE\n#endif\n",
+            other: ""
         )
     ]
 
@@ -222,13 +277,14 @@ constant LINKED: str
 function compiler_line(scratch: str, compiler: str, program: str) -> str
     if !strings.contains(s: program, substr: "() >= 0)")
         return "  no group of " + COMPILER + "/ that says `layer` binds a function taking nothing, so the seed's line is asked of a program that calls no member: a group moved or respelled is this suite's `GROUP_OPENS` and `GROUP_SAYS` to correct"
-    return one_line(scratch: scratch, compiler: compiler, name: "compiler", program: program, header: "")
+    return one_line(scratch: scratch, compiler: compiler, name: "compiler", program: program, header: "", other: "")
 
-# What the one line says of `program`, whose `own.h` holds `header`: "" where
+# What the one line says of `program`, whose `own.h` holds `header` and whose
+# `other.h` holds `other`, each written where it holds something: "" where
 # clang builds its one file with nothing told and the binary prints, else what
 # to do. The line names one folder more than the seed's where a header of the
 # program's own stands beside it, as whoever compiles the file does.
-function one_line(scratch: str, compiler: str, name: str, program: str, header: str) -> str
+function one_line(scratch: str, compiler: str, name: str, program: str, header: str, other: str) -> str
     dir = scratch + "/seed-line-" + name
     c = dir + "/main.c"
     binary = shell.whole_path(dir + "/main" + shell.exe_suffix())
@@ -243,8 +299,11 @@ function one_line(scratch: str, compiler: str, name: str, program: str, header: 
 
         if write_file(path: dir + "/own.h", text: header).is_err()
             return "  cannot write " + dir + "/own.h"
+
+    if other != "" && write_file(path: dir + "/other.h", text: other).is_err()
+        return "  cannot write " + dir + "/other.h"
     line @ line.push(c).push(runtime + "/runtime.c").push("-o").push(binary)
-    shown = "\n" + program + header
+    shown = "\n" + program + header + other
     emitted = shell.run(
         scratch: scratch,
         program: compiler,

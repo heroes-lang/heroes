@@ -72,6 +72,7 @@ use cli/toolchain
 use emit
 use emit/externs as emit_externs
 use emit/lend_type
+use emit/macro_guard
 use source
 
 # The artifact, written or printed, AFTER the build's own rounds have passed. A
@@ -152,15 +153,23 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
     # the one line builds it (panel 270's condition 9; `cli/layer_carried.hero`):
     # nothing where it reaches none, and refused as above where a header of the
     # program's own would change one (`cli/layer_beside.hero`).
-    carried = layer_carried.text(layer_carried.carried(t, under: under, art.program, s, art.decls, headers: headers)?)
-    changed = layer_beside.refused(t, under: under, s, art.decls, headers: headers, carried: carried)
+    carried = layer_carried.carried(t, under: under, art.program, s, art.decls, headers: headers)?
+    saves = macro_guard.saves(s, art.decls, kept: kept)
+    changed = layer_beside.refused(
+        t,
+        under: under,
+        s,
+        art.decls,
+        headers: headers,
+        saves: saves,
+        carried: layer_carried.text(carried, back: [])
+    )
 
     if changed.len() > 0
         _ = compile.stage(changed, s, permissive: false).is_err()
         return fail(code: "diagnostics", msg: "the one file would not mean the program the units build")
 
-    if carried != ""
-        text @ text + carried
+    text @ text + layer_carried.text(carried, back: macro_guard.taken_back(saves.bound))
 
     if options.output.is_err()
         io.print_artifact(text: text)

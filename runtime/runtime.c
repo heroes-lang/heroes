@@ -465,7 +465,15 @@
 #include "parts/lock.c"
 
 /* THE PLATFORM LAYER'S FILES, NAMED HERE AND COMPILED ELSEWHERE (panel 234's
- * R6; feature 2295). Sockets and a monotonic clock are C files of their own
+ * R6; feature 2295).
+ *
+ * A MEMBER RENAMED, SPLIT OR TAKEN AWAY HERE OWES ONE THING MORE THAN ITS LINE
+ * BELOW: `seed/heroes.c` names by its file each member the compiler itself
+ * reaches, so where it names this one the same commit refreshes the seed, or
+ * no compiler builds from C (`seed/README.md`, the fourth of its reasons;
+ * 2026-12-22).
+ *
+ * Sockets and a monotonic clock are C files of their own
  * beside the runtime, each archived alone and taken by the linker only into a
  * program that calls it (`compiler/cli/layer.hero`), so this translation unit
  * compiles none of them: the preprocessor never reads the block below. It

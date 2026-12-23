@@ -49,6 +49,7 @@ use cli/digest
 use cli/files
 use cli/flags
 use cli/frozen
+use cli/layer_closure
 use cli/layer_compiled
 use cli/layer_left
 use cli/layer_reach
@@ -152,7 +153,7 @@ function linked_program(t: toolchain.Toolchain, dir: str, name: str, body: str) 
         t,
         level: "-O0",
         sanitize: false,
-        swift: layer_reach.reached(t, named: layer_reach.includes(body)).must()
+        swift: layer_reach.reached(t, named: layer_closure.includes(body)).must()
     ).must()
     assert words.len() == 1
 
@@ -279,9 +280,9 @@ function taken(members: [Defined], by: [Defined]) -> [str]
     out: [str] @= []
 
     for one in members
-        if one.member != "" && !layer_reach.has(out, name: one.member)
+        if one.member != "" && !layer_closure.has(out, name: one.member)
             for own in by
-                if own.name == one.name && !layer_reach.has(out, name: one.member)
+                if own.name == one.name && !layer_closure.has(out, name: one.member)
                     out @ out.push(one.member)
 
     return out
@@ -385,7 +386,7 @@ test "a link carrying the layer takes only the members a program calls (feature 
         assert taken(members: members, by: defined_by(t, path: archived)).len() + bare == layered.len()
 
         # **What the linker finds here by a name, the one file `--emit-c`
-        # writes finds by the runtime's text** (`layer_reach.closed`, read by
+        # writes finds by the runtime's text** (`layer_closure.closed`, read by
         # `cli/layer_carried.hero`): a member calling another's function
         # reaches that member from its own header, an arm no include names
         # among them. One it does not reach is a name the one line leaves
@@ -402,8 +403,8 @@ test "a link carrying the layer takes only the members a program calls (feature 
 
             if from != need.member
                 followed @ followed + 1
-                assert layer_reach.has(
-                    layer_reach.closed(t, named: [need.member + ".h"], arms: true).must(),
+                assert layer_closure.has(
+                    layer_closure.closed(t, named: [need.member + ".h"], arms: true).must(),
                     name: from + ".c"
                 )
 
@@ -412,11 +413,11 @@ test "a link carrying the layer takes only the members a program calls (feature 
         assert taken(members: members, by: defined_by(t, path: clock)) == ["hero_time"]
         assert taken(members: members, by: defined_by(t, path: named)).len() == 0
         net_took = taken(members: members, by: defined_by(t, path: net))
-        assert layer_reach.has(net_took, name: "hero_net")
-        assert !layer_reach.has(net_took, name: "hero_time")
+        assert layer_closure.has(net_took, name: "hero_net")
+        assert !layer_closure.has(net_took, name: "hero_time")
         both_took = taken(members: members, by: defined_by(t, path: both))
-        assert layer_reach.has(both_took, name: "hero_net")
-        assert layer_reach.has(both_took, name: "hero_time")
+        assert layer_closure.has(both_took, name: "hero_net")
+        assert layer_closure.has(both_took, name: "hero_time")
     assert !process.remove_tree(dir).is_err()
 
 # **On an Apple target the archive of a program reaching `hero_crypto.h`
@@ -442,8 +443,8 @@ test "an Apple target's layer seals by its CryptoKit member, which only a progra
     )
     archived = archive(t, level: "-O0", sanitize: false, swift: layer_reach.reached(t, named: ["hero_crypto.h"]).must()).must()[0]
     took = taken(members: defined_by(t, path: archived), by: defined_by(t, path: sealing))
-    assert layer_reach.has(took, name: "hero_crypto")
-    assert layer_reach.has(took, name: "hero_crypto_cryptokit")
+    assert layer_closure.has(took, name: "hero_crypto")
+    assert layer_closure.has(took, name: "hero_crypto_cryptokit")
 
     # Its needs recorded under the name the archive gives it, the one a
     # link's map names (defect 2489's record).

@@ -157,38 +157,6 @@ function folders_of(groups: [str], s: source.Source, decls: [ast.Decl]) -> {str:
 
     return out
 
-# Every file the walk of `groups`' headers finds, the headers themselves
-# first, each package's under its own words as `stopped` walks them: what the
-# one file `--emit-c` writes asks to know which of the platform layer a header
-# of the program's own reaches (`cli/layer_carried.hero`). Every conditional
-# is read as true but `#if 0`, so the answer is the headers' own and never
-# the platform's the build runs on.
-function files_reached(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str], s: source.Source, decls: [ast.Decl]) -> [str]
-    heads = folders_of(groups, s, decls)
-    out: [str] @= []
-
-    # ORDER: as `stopped` walks them, "" first.
-    for folder in sort(keys(heads))
-        head = heads[folder].must()
-
-        if head.headers.len() == 0
-            continue
-        w = walk_of(
-            opening: compiling.include_lines(head.headers),
-            groups: head.headers,
-            search: search_of(t, under: owned_under(under, place: head.place))
-        )
-
-        # ORDER: none is kept, since the caller asks the list for its members.
-        for name in sort(keys(w.roots))
-            out @ out.push(w.roots[name].must())
-
-        for includer in sort(keys(w.edges))
-            for path in w.edges[includer].must()
-                out @ out.push(path)
-
-    return out
-
 # What a unit of the package placed at `place` compiles under, as
 # `package_units.unit_under` says; the program's own words for "".
 function owned_under(under: compiling.Compiling, place: package_units.Place) -> compiling.Compiling

@@ -12,8 +12,8 @@
 #
 # **THE SAME BYTES ON EVERY PLATFORM.** Which members is read from the headers
 # the groups name, from what a header of the program's own includes, every
-# conditional read as true (`include_stands.files_reached`), and from the
-# runtime's own text (`layer_reach.closed`): never from the target, from what
+# conditional read as true (`files_reached`), and from the
+# runtime's own text (`layer_closure.closed`): never from the target, from what
 # this machine's linker would take, or from which arm it compiles. So a member
 # another platform's program calls is named here too, and compiles to nothing
 # where it is not wanted, as its text stands under that platform's condition.
@@ -72,7 +72,7 @@ use cli/compiling
 use cli/frozen
 use cli/include_stands
 use cli/layer_bound
-use cli/layer_reach
+use cli/layer_closure
 use cli/layer_swift
 use cli/order_trial
 use cli/process
@@ -110,7 +110,7 @@ function carried(t: toolchain.Toolchain, under: compiling.Compiling, p: containe
             others @ others.push(header)
 
     if others.len() > 0
-        for path in include_stands.files_reached(t, under: under, groups: others, s, decls: decls)
+        for path in files_reached(t, under: under, groups: others, s, decls: decls)
             inside = layer_bound.layer_path(runtime: t.runtime, path: path, files: files)
 
             if inside.len() > 0 && !layer_bound.has(named, name: inside)
@@ -119,6 +119,37 @@ function carried(t: toolchain.Toolchain, under: compiling.Compiling, p: containe
     if named.len() == 0
         return ok(nothing())
     return of_named(t, named: named)
+
+# Every file the walk of `groups`' headers finds, the headers themselves
+# first, each package's under its own words as `include_stands.stopped` walks
+# them, so as to know which of the platform layer a header of the program's own
+# reaches. Every conditional is read as true but `#if 0`, so the answer is the
+# headers' own and never the platform's the build runs on.
+function files_reached(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str], s: source.Source, decls: [ast.Decl]) -> [str]
+    heads = include_stands.folders_of(groups, s, decls)
+    out: [str] @= []
+
+    # ORDER: as `include_stands.stopped` walks them, "" first.
+    for folder in sort(keys(heads))
+        head = heads[folder].must()
+
+        if head.headers.len() == 0
+            continue
+        w = include_stands.walk_of(
+            opening: compiling.include_lines(head.headers),
+            groups: head.headers,
+            search: include_stands.search_of(t, under: include_stands.owned_under(under, place: head.place))
+        )
+
+        # ORDER: none is kept, since the caller asks the list for its members.
+        for name in sort(keys(w.roots))
+            out @ out.push(w.roots[name].must())
+
+        for includer in sort(keys(w.edges))
+            for path in w.edges[includer].must()
+                out @ out.push(path)
+
+    return out
 
 # The headers of the groups whose functions the program calls or takes as a
 # value, by the emitter's own walk of the calls its C makes.
@@ -139,23 +170,25 @@ function nothing() -> Carried
 
 # The members the layer's headers `named` reach.
 function of_named(t: toolchain.Toolchain, named: [str]) -> Carried?
-    reach = layer_reach.closed(t, named: named, arms: true)?
+    reach = layer_closure.closed(t, named: named, arms: true)?
     members: [str] @= []
     swift: [str] @= []
 
     for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime)?
-        if layer_reach.has(reach, name: layer_reach.base_of(member))
-            members @ members.push(runtime_key.LAYER + layer_reach.base_of(member))
+        if layer_closure.has(reach, name: layer_closure.base_of(member))
+            members @ members.push(runtime_key.LAYER + layer_closure.base_of(member))
 
     for member in frozen.swift_members(overlay: t.frozen, runtime: t.runtime)?
-        if layer_reach.has(reach, name: layer_swift.name_of(member) + ".h")
-            swift @ swift.push(runtime_key.LAYER + layer_reach.base_of(member))
+        if layer_closure.has(reach, name: layer_swift.name_of(member) + ".h")
+            swift @ swift.push(runtime_key.LAYER + layer_closure.base_of(member))
 
     return ok(Carried(members: members, swift: swift))
 
 # What the one file writes after the program's own text, "" where it carries
-# nothing, so such a program's file is the bytes it was.
-function text(c: Carried) -> str
+# nothing, so such a program's file is the bytes it was: `back`, the lines that
+# end what the program's headers mean by a name the unit kept for its own C
+# (`emit/macro_guard.taken_back`), then the members.
+function text(c: Carried, back: [str]) -> str
     if c.members.len() == 0
         return ""
     lines: [str] @= [
@@ -165,7 +198,7 @@ function text(c: Carried) -> str
 
     if c.swift.len() > 0
         lines @ strings.with_all(list: lines, more: in_words(c.swift))
-    lines @ lines.push("#include \"" + ONE_FILE + "\"")
+    lines @ strings.with_all(list: lines, more: back).push("#include \"" + ONE_FILE + "\"")
 
     for member in c.members
         lines @ lines.push("#include \"" + member + "\"")
@@ -202,11 +235,11 @@ function in_words(swift: [str]) -> [str]
 # nothing: the CI holds the seed to what each of its platforms emits.
 test "the one file names the members a header reaches in runtime.c's order, the same for every target, and none where none is reached (feature 3227)"
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
-    whole = text(of_named(t, named: ["hero_tls.h", "hero_ui.h", "hero_crypto.h", "hero_audio.h"]).must())
+    whole = text(of_named(t, named: ["hero_tls.h", "hero_ui.h", "hero_crypto.h", "hero_audio.h"]).must(), back: [])
 
     for target in ["x86_64-pc-windows-msvc", "aarch64-unknown-linux-gnu", "arm64-apple-darwin27.2.0"]
         t.target @ target
-        assert text(of_named(t, named: ["hero_tls.h", "hero_ui.h", "hero_crypto.h", "hero_audio.h"]).must()) == whole
+        assert text(of_named(t, named: ["hero_tls.h", "hero_ui.h", "hero_crypto.h", "hero_audio.h"]).must(), back: []) == whole
 
     tls = of_named(t, named: ["hero_tls.h"]).must()
     assert tls.members == ["platform/hero_net.c", "platform/hero_stream.c", "platform/hero_stream_net.c", "platform/hero_time.c", "platform/hero_tls.c"]
@@ -219,8 +252,8 @@ test "the one file names the members a header reaches in runtime.c's order, the 
     for arm in ["platform/hero_audio_coreaudio.c", "platform/hero_audio_pulse.c", "platform/hero_audio_wasapi.c"]
         assert layer_bound.has(audio, name: arm)
 
-    assert text(of_named(t, named: ["stdio.h"]).must()) == ""
-    assert text(nothing()) == ""
+    assert text(of_named(t, named: ["stdio.h"]).must(), back: ["#include \"heroes_standard.h\""]) == ""
+    assert text(nothing(), back: []) == ""
 
 # The one file and `runtime.c` say one order, `frozen.layer_members`', read
 # from the text `text` writes.
@@ -230,13 +263,13 @@ test "the one file carries every member in the order runtime.c names them, each 
     wanted: [str] @= ["#include \"" + ONE_FILE + "\""]
 
     for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime).must()
-        base = layer_reach.base_of(member)
+        base = layer_closure.base_of(member)
         named @ named.push(base.slice(from: 0, to: base.len() - 2) + ".h")
         wanted @ wanted.push("#include \"" + runtime_key.LAYER + base + "\"")
 
     said: [str] @= []
 
-    for line in ffi_lookup.lines(text: text(of_named(t, named: named).must()))
+    for line in ffi_lookup.lines(text: text(of_named(t, named: named).must(), back: []))
         if strings.starts_with(text: line, prefix: "#include")
             said @ said.push(line)
 
@@ -256,7 +289,7 @@ test "every C member of the layer compiles in one file, with nothing told (featu
     members: [str] @= []
 
     for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime).must()
-        members @ members.push(runtime_key.LAYER + layer_reach.base_of(member))
+        members @ members.push(runtime_key.LAYER + layer_closure.base_of(member))
 
     under = compiling.of_toolchain(
         t,
@@ -269,7 +302,7 @@ test "every C member of the layer compiles in one file, with nothing told (featu
     ran = order_trial.compiled_once(
         t,
         words: compiling.probe_words(under),
-        text: order_trial.opening(none, question: "") + text(Carried(members: members, swift: none))
+        text: order_trial.opening(none, question: "") + text(Carried(members: members, swift: none), back: [])
     )
     assert ran.asked && ran.compiles
     assert ran.said == ""

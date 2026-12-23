@@ -146,6 +146,54 @@ function around(lines: [str], bound: {str: bool}) -> [str]
 
     return out
 
+# The lines that end what a group's header means by each name `around` pushed
+# again, for C that stands after the unit's own and is none of it: the members
+# of the platform layer the one file carries (`cli/layer_carried.hero`, feature
+# 3227), which a build compiles with no header of the program's. `around`
+# leaves under the header's meaning the one the name had before the groups,
+# saved by the open, so one more pop gives it; and the ten
+# `heroes_standard.h` defines, undefined there, it defines where it is read
+# again. None where no name of the list is bound.
+#
+# Until 2026-12-23 no line did: `constant seconds: i64` over `#define seconds
+# 7` was a one file clang refused, and `constant INT64_MIN: i64` over `#define
+# INT64_MIN 5` one it built, whose sockets compared their reasons with 5.
+function taken_back(bound: {str: bool}) -> [str]
+    out: [str] @= []
+
+    for name in guarded_names.names()
+        if !bound[name].is_err()
+            out @ out.push("#pragma pop_macro(\"" + name + "\")")
+
+    if out.len() == 0
+        return out
+    return out.push(STANDARD_LINE)
+
+# The names a unit saves around the C library it reads after its groups
+# (`read_after`): `bound` in every unit, the names the program binds and those
+# a macro it binds reaches (`cli/bound_kept.hero`), which `around` keeps too;
+# `where` only where the unit defines it, a macro of a group's header that
+# library reads (`cli/library_saved.hero`, defect d-lane-macro-members4-1).
+record Saves
+    bound: {str: bool}
+    where: {str: bool}
+
+# Those of a program whose rounds learned `kept`: `true` for a name of the
+# first kind, `false` for one of the second.
+function saves(s: source.Source, decls: [ast.Decl], kept: {str: bool}) -> Saves
+    bound: {str: bool} @= bound_names(s, decls)
+    where: {str: bool} @= {}
+
+    # ORDER: none — each name sets one key to true, which every order leaves
+    # the same; `around` and `read_after` order what they write.
+    for name in keys(kept)
+        if kept[name].must()
+            bound[name] @ true
+        else
+            where[name] @ true
+
+    return Saves(bound: bound, where: where)
+
 # `heroes_standard.h` read with every name the program binds saved, and
 # undefined unless C reserves it, given back after, so a bound name means
 # where the unit's C stands what its header made it, whatever the C library
@@ -288,6 +336,19 @@ test "the groups' includes stand between the guard's two, a bound name of the li
     assert got[head.len()] == "#pragma clang diagnostic error \"-Wreturn-type\""
     assert got[got.len() - 2 - deprecation.BESIDE.len()] == checks_raised.lines()[checks_raised.lines().len() - 1]
     assert got[got.len() - 1 - deprecation.BESIDE.len()] == deprecation.QUIET
+
+# One pop more for each name `around` pushed again, then the ten defined
+# again, and nothing where it pushed none.
+test "each name a group's header kept is taken back after the unit, and none where none was kept (feature 3227)"
+    bound: {str: bool} @= {}
+    bound["LIMIT"] @ true
+    assert taken_back(bound).len() == 0
+    bound["INT64_MIN"] @ true
+    bound["seconds"] @ true
+    again = c_words.pragmas(text: around(["#include <a.h>"], bound: bound).join("\n"), word: "push_macro")
+    back = taken_back(bound)
+    assert c_words.pragmas(text: back.join("\n"), word: "pop_macro") == again.slice(from: 0, to: 2)
+    assert back.len() == 3 && back[2] == STANDARD_LINE
 
 # The two runtime files save and give back this list, in its order, and no
 # other name: a line added to one and not here is named.

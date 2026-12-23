@@ -12,8 +12,8 @@
 # groups name (`extern "hero_crypto.h"`), and a header reaches every file it
 # includes; a C member of the layer, `platform/<name>.c`, is reached where
 # its own header `<name>.h` is, and reaches every file it includes. So the
-# headers reached are closed over those includes, each file of the runtime
-# read once, and a Swift member is compiled where its C header is among
+# headers reached are closed over those includes (`cli/layer_closure.hero`),
+# each file of the runtime read once, and a Swift member is compiled where its C header is among
 # them. Every include counts, under whatever condition it stands, so the
 # reach errs only toward compiling a member no link takes.
 #
@@ -26,16 +26,15 @@ use ast
 use check/layer_header
 use cli/compile
 use cli/flags
-use cli/frozen
 use cli/io
 use cli/layer
+use cli/layer_closure
 use cli/layer_left
 use cli/layer_swift
 use cli/libraries
 use cli/link
 use cli/link_flags
 use cli/process
-use cli/runtime_key
 use cli/shadowed_members
 use cli/strings
 use cli/supplied
@@ -43,7 +42,6 @@ use cli/swift_floor
 use cli/told_failure
 use cli/toolchain
 use emit/externs as emit_externs
-use module/reading
 use parse
 use source
 use token
@@ -121,7 +119,7 @@ function headers_of(s: source.Source, decls: [ast.Decl]) -> [str]
         header = header_of(d)
 
         if !header.is_err()
-            out @ once(out, name: emit_externs.unquoted(s, span: header.must()))
+            out @ layer_closure.once(out, name: emit_externs.unquoted(s, span: header.must()))
 
     return out
 
@@ -145,183 +143,14 @@ function reached(t: toolchain.Toolchain, named: [str]) -> [str]?
 
     if members.len() == 0
         return ok(none)
-    reach = closed(t, named: named, arms: false)?
+    reach = layer_closure.closed(t, named: named, arms: false)?
     out: [str] @= []
 
     for member in members
-        if has(reach, name: layer_swift.name_of(member) + ".h")
+        if layer_closure.has(reach, name: layer_swift.name_of(member) + ".h")
             out @ out.push(member)
 
     return ok(out)
-
-# The runtime's files the headers `named` reach, each by its last part, those
-# headers first: closed over the includes of every file reached, a C member
-# reached where its own header is (`opens_into`). **With `arms`, a member no
-# include names is reached too**: `hero_ui.c` calls `hero_ui_arm_*`, which
-# `hero_ui_gtk.c` or `hero_ui_win32.c` defines, through the private header
-# both include, `platform/hero_ui_arm.h`, and `hero_audio.c` its three arms the
-# same way. An arm's own header says so by including that header of
-# `platform/`, so an arm is reached where the header it includes there is. The
-# linker finds an arm in the archive by the names it defines, so a build never
-# asks for them; the one file `--emit-c` writes has no archive beside it
-# (`cli/layer_carried.hero`).
-function closed(t: toolchain.Toolchain, named: [str], arms: bool) -> [str]?
-    home = frozen.read_from(overlay: t.frozen, runtime: t.runtime)
-    files = runtime_key.made_of(home)?
-    reach: [str] @= []
-
-    for name in named
-        reach @ once(reach, name: base_of(name))
-
-    read: [bool] @= []
-    shared: [[str]] @= []
-
-    for file in files
-        read @ read.push(false)
-        through: [str] @= []
-
-        if arms && !own_header(file, among: files).is_err()
-            for name in includes(reading.text_of(own_header(file, among: files).must())?)
-                if has_part(text: name, part: "platform/")
-                    through @ through.push(base_of(name))
-        shared @ shared.push(through)
-
-    grew: bool @= true
-
-    while grew
-        grew @ false
-        at: i64 @= 0
-
-        for file in files
-            if !read[at] && (opens_into(file: file, reach: reach) || any_of(names: shared[at], reach: reach))
-                read[at] @ true
-                grew @ true
-
-                for name in includes(reading.text_of(file)?)
-                    reach @ once(reach, name: base_of(name))
-
-                # The member itself, whose own header it includes; an arm's
-                # is named here as any other's is.
-                reach @ once(reach, name: base_of(file))
-            at @ at + 1
-
-    return ok(reach)
-
-# The header a C member of the layer is named after, among the runtime's
-# files: `hero_net.h` for `platform/hero_net.c`, beside the runtime's or
-# under `platform/`.
-function own_header(file: str, among: [str]) -> str?
-    base = base_of(file)
-
-    if ends_with(text: base, suffix: ".c") && has_part(text: file, part: "/platform/")
-        for one in among
-            if base_of(one) == base.slice(from: 0, to: base.len() - 2) + ".h"
-                return ok(one)
-
-    return fail(code: "none", msg: "no member of the layer")
-
-function any_of(names: [str], reach: [str]) -> bool
-    for name in names
-        if has(reach, name: name)
-            return true
-
-    return false
-
-# Whether the runtime's `file` is reached: a header that is, or a C member of
-# the layer whose own header is.
-function opens_into(file: str, reach: [str]) -> bool
-    base = base_of(file)
-
-    if ends_with(text: base, suffix: ".h")
-        return has(reach, name: base)
-
-    if ends_with(text: base, suffix: ".c") && has_part(text: file, part: "/platform/")
-        return has(reach, name: base.slice(from: 0, to: base.len() - 2) + ".h")
-    return false
-
-# Every include of a C text, quoted or angled, `# include "x.h"` and an
-# indented one among them, in the order written: the runtime's members write
-# their own headers quoted, and a program's unit writes a group's header
-# angled (`emit/c_text.hero`).
-function includes(text: str) -> [str]
-    out: [str] @= []
-    at: i64 @= 0
-
-    while at < text.len()
-        stop: i64 @= at
-
-        while stop < text.len() && text[stop] != '\n'
-            stop @ stop + 1
-
-        i: i64 @= blanks(text, from: at, to: stop)
-
-        if i < stop && text[i] == '#'
-            i @ blanks(text, from: i + 1, to: stop)
-            word = "include"
-
-            if i + word.len() <= stop && text.slice(from: i, to: i + word.len()) == word
-                i @ blanks(text, from: i + word.len(), to: stop)
-
-                if i < stop && (text[i] == '"' || text[i] == '<')
-                    close: u8 @= '"'
-
-                    if text[i] == '<'
-                        close @ '>'
-                    shut: i64 @= i + 1
-
-                    while shut < stop && text[shut] != close
-                        shut @ shut + 1
-
-                    if shut < stop
-                        out @ out.push(text.slice(from: i + 1, to: shut))
-        at @ stop + 1
-
-    return out
-
-# The first offset from `from` before `to` that is no space or tab.
-function blanks(text: str, from: i64, to: i64) -> i64
-    i: i64 @= from
-
-    while i < to && (text[i] == ' ' || text[i] == '\t')
-        i @ i + 1
-
-    return i
-
-# A path's last part.
-function base_of(path: str) -> str
-    cut: i64 @= path.len()
-
-    while cut > 0 && path[cut - 1] != '/'
-        cut @ cut - 1
-
-    return path.slice(from: cut, to: path.len())
-
-function once(names: [str], name: str) -> [str]
-    if has(names, name: name)
-        return names
-    return names.push(name)
-
-function has(names: [str], name: str) -> bool
-    for one in names
-        if one == name
-            return true
-
-    return false
-
-# Byte by byte, never `text` cut at `suffix`'s length from its end (defect
-# 3099), which splits a character of a name above ASCII before it.
-function ends_with(text: str, suffix: str) -> bool
-    return strings.ends_with(text: text, suffix: suffix)
-
-function has_part(text: str, part: str) -> bool
-    at: i64 @= 0
-
-    while at + part.len() <= text.len()
-        if text.slice(from: at, to: at + part.len()) == part
-            return true
-        at @ at + 1
-
-    return false
 
 # `t` with the platform layer on every link a build of `decls` makes, its
 # own and the value probe's (`cli/value_run.hero`), exactly where a group of
@@ -584,12 +413,4 @@ test "a program reaches a member written in Swift only through the C member that
     assert reached(t, named: ["hero_ui.h", "hero_crypto.h"]).must() == layer_swift.members(t).must()
 
     # Read from a unit's text, a group's header angled as the emitter writes it.
-    assert reached(t, named: includes("#include <stdint.h>\n#include <hero_crypto.h>\n")).must().len() == 1
-
-test "an include is read quoted or angled, indented or spaced, and nothing else is one"
-    text = "#include \"a.h\"\n  #  include <b.h>\n#include\t\"c/d.h\"\n// #include \"no.h\"\n#define include \"no.h\"\n#include \"open\n"
-    assert includes(text) == ["a.h", "b.h", "c/d.h"]
-    assert base_of("c/d.h") == "d.h"
-    assert opens_into(file: "runtime/platform/hero_net.c", reach: ["hero_net.h"])
-    assert !opens_into(file: "runtime/vendor/x/hero_net.c", reach: ["hero_net.h"])
-    assert opens_into(file: "runtime/hero_net.h", reach: ["hero_net.h"])
+    assert reached(t, named: layer_closure.includes("#include <stdint.h>\n#include <hero_crypto.h>\n")).must().len() == 1

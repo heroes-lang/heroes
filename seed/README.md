@@ -268,8 +268,8 @@ cannot see:
    feature 3227). A seed refreshed after that day ends with an `#include
    "platform/<member>.c"` for each member the compiler reaches, six that day,
    which is what keeps its line one line (panel 270's condition 9). So a member
-   renamed or taken away, or a new one that a named member now calls, stops
-   that line: *file not found*, or a name undefined at the link. The commit
+   renamed, split or taken away, or a new one that a named member now calls,
+   stops that line: *file not found*, or a name undefined at the link. The commit
    that moves one refreshes the seed, as a commit that moves the ABI does. Its
    instrument is the CI's first build, this file by its line, on every
    platform.

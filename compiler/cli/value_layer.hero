@@ -14,6 +14,7 @@
 # archive that left a member out goes with the link (R5).
 
 use cli/layer
+use cli/layer_closure
 use cli/layer_left
 use cli/layer_reach
 use cli/layer_refused
@@ -31,7 +32,7 @@ function of_probe(t: toolchain.Toolchain, level: str, unit: str) -> [str]?
         t,
         level: level,
         sanitize: false,
-        swift: layer_reach.reached(t, named: layer_reach.includes(unit))?
+        swift: layer_reach.reached(t, named: layer_closure.includes(unit))?
     )
 
 # After the probe's link over `words`, `linker` what the linker said where it
