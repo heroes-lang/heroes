@@ -373,7 +373,7 @@ int64_t hero_tls_remote(hero_stream *s, void *address, uint64_t address_count, i
 
 /* The kind of the last call's failure on this thread, `HERO_TLS_OK` after a
  * call that did not fail, and the platform's own number for it (0 where the
- * layer itself refused). */
+ * layer itself refused, or the platform gave none). */
 int64_t hero_tls_last_error(void);
 int64_t hero_tls_last_os_error(void);
 

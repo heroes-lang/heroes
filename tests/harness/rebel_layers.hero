@@ -12,8 +12,10 @@
 #   unlisted  **a subpackage with no row in README § A1 and no ledger**: every face,
 #             a module a program may name that is no floor, is a row of the
 #             table and has its own `<path>.ledger` (README § A8); a module that holds
-#             an `extern` group is a floor and is named `hero_<x>` (README § A2); and
-#             every row names a face and a ledger
+#             an `extern` group is a floor and is named `hero_<x>` (README § A2);
+#             every row names a face and a ledger; and **a private module no face
+#             and no floor reaches**, by its `use` lines or by those of the
+#             private modules it uses, is told as well (`unreached`, defect 3348)
 #   uses      **a row whose column "may use" is not what its package uses**: the
 #             packages a row names there are the packages its modules' `use`
 #             lines name, its private modules and floors included (README § A1),
@@ -206,6 +208,56 @@ function unlisted(rows: [rebel_tree.Row], modules: [rebel_tree.Module], ledgers:
 
     return out
 
+# The private modules nothing a program can name reaches: spec § 1 lets no
+# program name a path with `internal` in it, so what compiles a private module
+# in somebody's build is a face or a floor that uses it, itself or through
+# other private modules. One reached by neither is compiled by no build, its
+# `extern` group read by no compiler, and a mistake in it stands unseen.
+# `threads/internal/lives` stood so from 2026-11-22, when `threads.hero`
+# stopped using it, to defect 3348. A `use` that names no module of the source
+# is the compiler's to refuse, and is passed over here.
+function unreached(modules: [rebel_tree.Module]) -> [Placed]
+    texts: {str: str} @= {}
+    reached: {str: bool} @= {}
+    waiting: [str] @= []
+
+    for m in modules
+        texts[m.path] @ m.text
+
+        if !rebel_tree.is_private(m.path)
+            reached[m.path] @ true
+            waiting @ waiting.push(m.path)
+
+    at: i64 @= 0
+
+    while at < waiting.len()
+        for row in strings.lines(texts[waiting[at]].must())
+            if !strings.has_prefix(s: row, prefix: "use ") || strings.has_prefix(s: row, prefix: "use <")
+                continue
+            used = used_path(row)
+
+            if texts[used].is_err() || !reached[used].is_err()
+                continue
+            reached[used] @ true
+            waiting @ waiting.push(used)
+
+        at @ at + 1
+
+    out: [Placed] @= []
+
+    for m in modules
+        if reached[m.path].is_err()
+            out @ out.push(
+                Placed(
+                    path: m.path,
+                    line: 0,
+                    key: "unreached " + m.path,
+                    said: "a private module no face and no floor uses, itself or through another private module, so no program's build compiles it (spec § 1): delete it, or `use` it where it is owed"
+                )
+            )
+
+    return out
+
 # The rows whose column "may use" is not the packages their modules use:
 # `named` is the column by row (`rebel_tree.named_uses`), and a module's
 # packages are its `use` lines', its own package and the modules no row holds
@@ -356,3 +408,27 @@ test "a face with no row or no ledger, a floor misnamed and a row with no face a
 
     assert found_keys == ["floor misnamed math/libm", "no row compress/zstd/tables", "no ledger compress/zstd/tables", "no face io", "row without ledger io"]
     assert told(found[0]) == "math/libm.hero:3: a floor, its `extern` group binding C, and not named `hero_<x>` (README § A2)"
+
+# The planted witnesses: a private module nothing uses, and two that use only
+# each other, are told; one a face uses, one reached through it, one a floor
+# uses under another name, and a `use` that names no module are not.
+test "a private module no face and no floor reaches is found, two that use only each other too"
+    modules = [
+        rebel_tree.Module(path: "io", text: "# I.\n\nuse io/internal/near\nuse io/internal/gone\n")
+        rebel_tree.Module(path: "io/hero_stream", text: "# S.\n\nuse io/internal/whys as w\n")
+        rebel_tree.Module(path: "io/internal/alone", text: "# A.\n\nuse io\n\nextern \"stdlib.h\"\n")
+        rebel_tree.Module(path: "io/internal/far", text: "# F.\n")
+        rebel_tree.Module(path: "io/internal/left", text: "# L.\n\nuse io/internal/right\n")
+        rebel_tree.Module(path: "io/internal/near", text: "# N.\n\nuse io/internal/far\n")
+        rebel_tree.Module(path: "io/internal/right", text: "# R.\n\nuse io/internal/left\n")
+        rebel_tree.Module(path: "io/internal/whys", text: "# W.\n")
+    ]
+    found = unreached(modules)
+    found_keys: [str] @= []
+
+    for one in found
+        found_keys @ found_keys.push(one.key)
+
+    assert found_keys == ["unreached io/internal/alone", "unreached io/internal/left", "unreached io/internal/right"]
+    assert told(found[0]) == "io/internal/alone: a private module no face and no floor uses, itself or through another private module, so no program's build compiles it (spec § 1): delete it, or `use` it where it is owed"
+    assert unreached([]).len() == 0
