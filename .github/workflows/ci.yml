@@ -2536,18 +2536,20 @@ jobs:
           echo "key=$key" >> "$GITHUB_OUTPUT"
 
       # `bin/` beside `share/heroes/runtime`, where an installed compiler looks
-      # for the runtime it compiles into every program.
+      # for the runtime it compiles into every program. The zip's name says the
+      # version and the folder inside it does not, because winget puts that
+      # folder's `bin` on the PATH and never takes it off
+      # (`channels/winget/HeroesLang.Heroes.installer.yaml`).
       - name: Pack it with its runtime
         id: pack
         shell: bash
         run: |
           version="$(./heroes.exe --version | tr -d '\r' | sed -n 's/^heroes //p')"
-          name="heroes-$version-windows-x86_64"
-          mkdir -p "$name/bin" "$name/share/heroes"
-          cp heroes.exe "$name/bin/"
-          cp -R runtime "$name/share/heroes/"
-          cp LICENSE LICENSE-RUNTIME-EXCEPTION NOTICE "$name/"
-          7z a -tzip -mx=9 "$name.zip" "$name"
+          mkdir -p package/heroes/bin package/heroes/share/heroes
+          cp heroes.exe package/heroes/bin/
+          cp -R runtime package/heroes/share/heroes/
+          cp LICENSE LICENSE-RUNTIME-EXCEPTION NOTICE package/heroes/
+          (cd package && 7z a -tzip -mx=9 "../heroes-$version-windows-x86_64.zip" heroes)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       # As a machine that installed it runs it: from the zip, outside the
@@ -2560,7 +2562,7 @@ jobs:
           at="$(cygpath -u "$RUNNER_TEMP")/installed"
           mkdir -p "$at/work"
           7z x "-o$(cygpath -w "$at")" "$ZIP.zip"
-          PATH="$at/$ZIP/bin:$PATH"
+          PATH="$at/heroes/bin:$PATH"
           cd "$at/work"
           heroes doctor
           printf 'function main()\n    print("hello")\n' > hello.hero
@@ -2720,6 +2722,11 @@ jobs:
           fi
           ruby -c filled/homebrew-tap/Formula/heroes.rb
           ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f) }' filled/winget/*.yaml
+          # The program winget is told to start is in the zip under that name.
+          started="$(ruby -ryaml -e 'puts YAML.load_file(ARGV[0])["NestedInstallerFiles"][0]["RelativeFilePath"]' filled/winget/HeroesLang.Heroes.installer.yaml)"
+          unzip -Z1 "assets/heroes-$VERSION-windows-x86_64.zip" > zipped.txt
+          grep -Fqx "${started//\\//}" zipped.txt \
+            || { echo "::error::winget's manifest starts $started, which the zip does not hold"; exit 1; }
           python3 -I -m json.tool filled/marketplace.json
           (cd assets && sha256sum *)
 
