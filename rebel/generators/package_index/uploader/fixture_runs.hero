@@ -5,6 +5,7 @@
 use <rebel>/fs
 use <rebel>/strings
 
+use download
 use fixture_index
 use host
 use plan
@@ -61,6 +62,22 @@ function uploaded(index: str, served: str, faults: [s3_double.Fault], lanes: i64
     match outcome
         .ok tally => return Ran(code: "", msg: "", tally: tally, log: log)
         .err e    => return Ran(code: e.code, msg: e.msg, tally: upload.Tally(put: 0, held: 0), log: log)
+
+# The index a server of the folder `served` holds, taken into `index`.
+#
+# - `served`: the folder the server keeps.
+# - `index`: the folder it is taken into, with its `.part` removed first.
+function taken(served: str, index: str) -> Ran
+    for one in [index, index + ".part"]
+        _ = fs.remove_all(one).is_err()
+
+    r @= s3_double.started(folder: served, credentials: fixture_index.credentials(), faults: []).must()
+    outcome = download.downloaded(host_of(r, lanes: 8, attempts: 1, addressed: false), index: index)
+    log = s3_double.stopped(@r).must()
+
+    match outcome
+        .ok head => return Ran(code: "", msg: "", tally: upload.Tally(put: 0, held: head.size), log: log)
+        .err e   => return Ran(code: e.code, msg: e.msg, tally: upload.Tally(put: 0, held: 0), log: log)
 
 # The lines of `log` that are a `method` answered 200, their keys.
 #

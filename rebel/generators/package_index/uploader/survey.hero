@@ -144,6 +144,12 @@ function judged(o: objects.Object, data: [u8], answer: host.Answer) -> lanes.Jud
         .absent => return ok(lanes.Judged(need: .put(condition: .free), lines: []))
         .there t =>
             if o.kind == .fixed
+                if t.held.data != data && o.stage == .log
+                    return fail(
+                        code: "differs",
+                        msg: f"the host serves {o.key} with other bytes than this index's log gives there, past the head it serves: an upload that never ended put it, of other versions or withdrawals than these, or it was damaged since; publish what that upload was publishing first, whose records are the same bytes, or, with no other upload running, take that file away by hand; nothing was sent"
+                    )
+
                 if t.held.data != data
                     return fail(
                         code: "differs",

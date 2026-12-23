@@ -206,12 +206,13 @@ jobs:
       # on, a Mac, whose keychain holds its key, so no Windows machine ever
       # runs it. It is not run in `generators`, one Linux leg, since the
       # platform it is for is Darwin.
-      - name: rebel/generators/package_index/uploader, an index uploaded to a server of the test's own, cut off after its every put, a client adding from each
+      - name: rebel/generators/package_index/uploader, an index uploaded to a server of the test's own, cut off after its every put, a client adding from each, and taken back whole
         if: runner.os != 'Windows'
         run: |
           ./heroes test rebel/generators/package_index/uploader/main.hero --only 'the uploader, '
           ./heroes test rebel/generators/package_index/uploader/cases.hero --only 'the uploader, '
           ./heroes test rebel/generators/package_index/uploader/cases_faults.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_again.hero --only 'the uploader, '
 
   # ─────────────── Every generated table still its generator's ───────────────
   #
