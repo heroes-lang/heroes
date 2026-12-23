@@ -22,7 +22,7 @@
 #   module cycles then (until panel 252's R1, 2026-11-19).
 # - the release's fingerprint and the runtime hint arrive as PARAMETERS
 #   from the driver; what this compiler was compiled from is its own
-#   answer (`hero_program_sources`, defect 2472), and where it stands the
+#   answer (`cli/key_opening.hero`, defect 2472), and where it stands the
 #   runtime's (`hero_exe_path_shown`, defect 277), the one file that knows
 #   what machine it is on.
 # - the runtime's contents are gathered by one shell glob (`cat` in
@@ -37,6 +37,7 @@ use cli/digest
 use cli/flags
 use cli/frozen
 use cli/io
+use cli/key_opening
 use cli/link_flags
 use cli/opening
 use cli/process
@@ -48,38 +49,11 @@ use cli/stood
 use cli/strings
 use emit/runtime_abi
 
-# WHAT A BUILD LEAVES UNDER `build/` HAS A SHAPE, AND EVERY KEY NAMES IT.
-# `fingerprint` was the Heroes `VERSION` alone until defect 2472 (below),
-# which moves at a release, so a compiler that changes what it writes there
-# between releases would read what an older one left: before defect 134
-# records, replays and C were written in place, and a build killed half-way
-# left files no later build can trust (an empty pointee verdict failed every
-# build after it). A new word here is a new directory for every key; the old
-# ones are never read: `sealed` since every kept text carries its seal
-# (`cli/kept.hero`, 357).
-constant LAYOUT: str
-    "sealed"
-
-# **And every key names the compiler that wrote it** (defect 2472,
-# 2026-11-11): `fingerprint` carries this compiler's own sources, the key
-# `heroes --version` prints on its second line (`emit/provenance.hero`,
-# panel 222's R1), beside the release and the layout word, and every key
-# under `build/` opens with it. A verdict a cold compile reaches and a warm
-# hit serves (`cli/unit_verdict.hero`) was served to every compiler of one
-# `VERSION` until then: measured on the base with two compilers one judge
-# apart, the one whose judge refused a unit built it at exit 0 from the
-# object the other had kept, and refused it cold at exit 2. A compiler moves
-# between two releases, and its release's word does not. The openings were
-# keyed by these sources for that reason already (`cli/opening.hero`,
-# defect 2289), and the pointee and layout checks each named one more text.
-extern "hero_os.h"
-    function hero_program_sources() -> str
-
 record Toolchain
     runtime: str
     build: str
     # The release, the layout word and this compiler's own sources
-    # (`fingerprint_of`), with which every key under `build/` opens.
+    # (`cli/key_opening.hero`), with which every key under `build/` opens.
     fingerprint: str
     # The runtime's whole contents, already hashed. It is a FIELD and
     # not a call because the per-module path asks for it once per
@@ -112,6 +86,9 @@ record Toolchain
     # the line the link says where the build raised it (`at_floor`), or "".
     floor_words: [str]
     floor_said: str
+    # Whether a link says the floor it raised (`cli/link_floor.hero`): of a
+    # binary its author keeps, never of one `run` or `test` starts here.
+    floor_told: bool
     # Whether the program built links the platform layer: a group of it says
     # `layer` (panel 260). Set by `cli/for_floor.hero` once the program is
     # read, so every link a build makes, its own and the value probe's
@@ -137,7 +114,7 @@ function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
         Toolchain(
             runtime: runtime,
             build: "build",
-            fingerprint: fingerprint_of(release: fingerprint, sources: hero_program_sources()),
+            fingerprint: key_opening.of_this(fingerprint),
             runtime_key: kept.key,
             frozen: kept.overlay,
             compiler_key: answer.key,
@@ -146,6 +123,7 @@ function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
             asked_answer: said,
             floor_words: answer.floor_words,
             floor_said: "",
+            floor_told: true,
             layered: false
         )
     )
@@ -162,12 +140,6 @@ function at_floor(t: Toolchain, version: str, said: str) -> Toolchain?
     out.floor_words @ answer.floor_words
     out.floor_said @ said
     return ok(out)
-
-# The fingerprint every key opens with: the release the driver names, the
-# layout of what a build leaves, and the sources of the compiler that leaves
-# it, so no two compilers read each other's objects or answers.
-function fingerprint_of(release: str, sources: str) -> str
-    return release + "|" + LAYOUT + "|sources:" + sources
 
 # The words a key carries for the level, its debug word and the sanitizers:
 # the flags themselves, so a sanitizer list that grows is another key, where
@@ -580,9 +552,7 @@ test "a header written into the runtime's search after a build is another runtim
 # apart; the units' half is `cli/units.hero`'s test of the same defect.
 test "every key opens with the compiler's own sources, so two compilers of one release share none (defect 2472)"
     t = locate_toolchain(hint: "", fingerprint: "port-test").must()
-    assert t.fingerprint == fingerprint_of(release: "port-test", sources: hero_program_sources())
-    assert hero_program_sources().len() == 16
-    assert fingerprint_of(release: "port-test", sources: "0123456789abcdef") != fingerprint_of(release: "port-test", sources: "fedcba9876543210")
+    assert t.fingerprint == key_opening.of_this("port-test")
 
 test "an object compiled under one clang answer is never served under another (defect 122)"
     found = locate_toolchain(hint: "", fingerprint: "port-test")

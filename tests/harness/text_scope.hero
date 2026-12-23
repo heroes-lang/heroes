@@ -748,10 +748,17 @@ function reach(@sources: {str: str}, @ran: {str: bool}, @unread: [str], program:
 # out with the dispatcher, and what they reach past a heavy suite was read by
 # nothing.
 #
+# **A program a step writes itself is no file of the tree** (2026-12-23): the
+# job that tries an installed compiler writes `hello.hero` with `>` in a
+# folder of its own and runs it, and this check asked the tree for it. One is
+# left out where its name has no folder and a line of ci.yml writes it with
+# `>`, its whole text being that line's; a path is always read.
+#
 # - `code`: the text of `CODE_WORKFLOW`
 function programs_of(code: str) -> Programs
     run: [str] @= []
     tested: [str] @= []
+    made = written_by(code)
 
     for line in strings.lines(code)
         if is_comment(line)
@@ -767,12 +774,32 @@ function programs_of(code: str) -> Programs
             if !strings.has_suffix(s: named, suffix: ".hero") || named == DISPATCHER || strings.has_prefix(s: named, prefix: COMPILER)
                 continue
 
+            if held_in(named, among: made)
+                continue
+
             if verb == "run" && !held_in(named, among: run)
                 run @ run.push(named)
             else if verb == "test" && !held_in(named, among: tested)
                 tested @ tested.push(named)
 
     return Programs(run: run, tested: tested)
+
+# The files a step of `code` writes with `>` under a name with no folder.
+function written_by(code: str) -> [str]
+    out: [str] @= []
+
+    for line in strings.lines(code)
+        if is_comment(line)
+            continue
+        words = strings.words(line)
+
+        for at in range(from: 1, to: words.len())
+            named = unquoted_word(words[at])
+
+            if words[at - 1] == ">" && !strings.contains(s: named, substr: "/") && !held_in(named, among: out)
+                out @ out.push(named)
+
+    return out
 
 # A word of a shell line without the quotes that open or close it, as a path
 # inside `sh -c '...'` stands.
@@ -1200,6 +1227,21 @@ test "fixedbugs: a program a step of ci.yml runs by its path is read, the harnes
     got = programs_of(rows.join("\n"))
     assert got.run == ["rebel/generators/package_index/main.hero", "examples/gallery/00-first.hero", "tests/harness/msan.hero", "rebel/quoted/main.hero"]
     assert got.tested == ["rebel/tested/main.hero"]
+
+    # One a step writes is not the tree's, one it writes at a path is read,
+    # and so is one of the same shape no line writes.
+    written = [
+        "      - run: |"
+        "          # printf 'x' > commented.hero"
+        "          printf 'function main()\n    print(\"hello\")\n' > hello.hero"
+        "          test \"$(heroes run hello.hero | tr -d '\r')\" = hello"
+        "          printf 'x' > rebel/over.hero"
+        "          heroes run rebel/over.hero && heroes test hello.hero"
+        "          heroes run commented.hero && heroes run other.hero"
+    ]
+    mine = programs_of(written.join("\n"))
+    assert mine.run == ["rebel/over.hero", "commented.hero", "other.hero"]
+    assert mine.tested.len() == 0
     assert tidied("rebel/generators/package_index/../../library/0.1.0/files/fs.hero") == "rebel/library/0.1.0/files/fs.hero"
     assert tidied("a/./b//c.hero") == "a/b/c.hero"
     assert tidied("../a/b/../c.hero") == "../a/c.hero"

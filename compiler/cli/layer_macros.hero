@@ -66,6 +66,7 @@ function left(text: str, runtime: str, known: {str: bool}) -> {str: str}
 
     out: {str: str} @= {}
 
+    # ORDER: none — each name sets its own key, and `resets` walks them sorted.
     for name in keys(touched)
         out[name] @ defined[name].default("")
 

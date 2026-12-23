@@ -48,6 +48,7 @@
 # starts no clang, answers as it did. `heroes doctor` says the same line at its
 # macOS row, and its archiver's row is asked all the same.
 
+use link_cases
 use report
 use shell
 use strings
@@ -218,7 +219,7 @@ function newest_needed(files: [str], layer: str) -> str?
 function stated(scratch: str, compiler: str, dir: str, needs: str) -> str
     for asked in [["plain", "", needs], ["swift", "", needs], ["plain", "13.0", "13.0"], ["plain", "15.4", "15.4"]]
         got = built(scratch: scratch, compiler: compiler, dir: dir, name: asked[0], floor: asked[1])
-        minos = minos_of(scratch: scratch, binary: dir + "/" + asked[0] + ".out")
+        minos = link_cases.minos_of(scratch: scratch, binary: dir + "/" + asked[0] + ".out")
 
         if got.code != 0 || minos != asked[2] || got.err != "wrote " + dir + "/" + asked[0] + ".out\n"
             return "  the program `" + asked[0] + "` built with `" + VARIABLE + "=" + asked[1] + "` is not for macOS " + asked[2] + ", said by nothing but the binary: the newest macOS a member of the platform layer needs is " + needs + ", which `STATED` of compiler/cli/macos_floor.hero states where the variable names none (feature 1080). Exit " + got.code.to_str() + ", `minos` `" + minos + "`:\n" + got.err
@@ -231,6 +232,27 @@ function stated(scratch: str, compiler: str, dir: str, needs: str) -> str
 
     if ran.must().out != "150\n"
         return "  a program raised to macOS 15.0 did not print its name's answer: " + ran.must().out + ran.must().err
+    return unsaid(scratch: scratch, compiler: compiler, dir: dir)
+
+# What is wrong where a program raised to macOS 15.0 starts on this machine at
+# once and nobody keeps its binary, by `run` without `-o` and by `test`: the
+# raised floor is not said, since stderr there is the program's own (decision
+# 3337, narrowed 2026-12-23).
+function unsaid(scratch: str, compiler: str, dir: str) -> str
+    for asked in [["run", "150\n"], ["test", ""]]
+        got = shell.run_given(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, asked[0], dir + "/started.hero", "-O0"],
+            given: [shell.Variable(name: VARIABLE, value: "")]
+        )
+
+        if got.is_err()
+            return "  `heroes " + asked[0] + "` of a program raised to macOS 15.0 could not be started"
+
+        if got.must().code != 0 || got.must().err != "" || asked[1] != "" && got.must().out != asked[1]
+            return "  `heroes " + asked[0] + "` of a program raised to macOS 15.0, whose binary starts here and is not kept, says more than the program does (decision 3337). Exit " + got.must().code.to_str() + ":\n" + got.must().out + got.must().err
+
     return ""
 
 function unread(failed: str?) -> str
@@ -371,7 +393,7 @@ function doctor(scratch: str, compiler: str, value: str) -> shell.Run
 function taken(scratch: str, compiler: str, dir: str) -> str
     for value in ["14", "14.0.0", "15"]
         got = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value)
-        minos = minos_of(scratch: scratch, binary: dir + "/plain.out")
+        minos = link_cases.minos_of(scratch: scratch, binary: dir + "/plain.out")
         wanted = strings.split_text(text: value, separator: ".")[0] + ".0"
 
         if got.code != 0 || minos != wanted
@@ -392,6 +414,7 @@ function laid_out(dir: str) -> ()?
     write_file(path: dir + "/beside.hero", text: program(header: "names.h", group: "    function wide(n: i64) -> i64\n    function since150() -> i64\n", body: "    print(wide(3) + since150())\n"))?
     write_file(path: dir + "/far.hero", text: program(header: "names.h", group: "    function far400() -> i64\n    function far401() -> i64\n", body: "    print(far400() + far401())\n"))?
     write_file(path: dir + "/swift.hero", text: "extern \"hero_ui.h\" layer\n    function hero_ui_on_ui_thread() -> i64\n\nfunction main()\n    print(hero_ui_on_ui_thread())\n")?
+    write_file(path: dir + "/started.hero", text: program(header: "names.h", group: "    function since150() -> i64\n", body: "    print(since150())\n") + "\ntest \"its name answers\"\n    assert since150() == 150\n")?
     return write_file(
         path: dir + "/plain.hero",
         text: program(header: "names.h", group: "    function old() -> i64\n", body: "    print(old())\n")
@@ -448,7 +471,7 @@ function beside(scratch: str, compiler: str, dir: str) -> str
 # alike, and one reaching nothing newer says nothing.
 function raised(scratch: str, compiler: str, dir: str) -> str
     first = built(scratch: scratch, compiler: compiler, dir: dir, name: "far", floor: "")
-    minos = minos_of(scratch: scratch, binary: dir + "/far.out")
+    minos = link_cases.minos_of(scratch: scratch, binary: dir + "/far.out")
     again = built(scratch: scratch, compiler: compiler, dir: dir, name: "far", floor: "")
     plain = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: "")
     rows = strings.lines(first.err)
@@ -464,22 +487,6 @@ function raised(scratch: str, compiler: str, dir: str) -> str
 
     if plain.code != 0 || plain.err != "wrote " + dir + "/plain.out\n"
         return "  a program whose groups reach nothing newer is told something (defect 3383). Exit " + plain.code.to_str() + ":\n" + plain.err
-    return ""
-
-# The oldest macOS `binary` says it runs on, as `otool -l` reads its load
-# commands; "" where it says none.
-function minos_of(scratch: str, binary: str) -> str
-    said = shell.run(scratch: scratch, program: "otool", words: ["otool", "-l", binary])
-
-    if said.is_err()
-        return ""
-
-    for row in strings.lines(said.must().out)
-        words = strings.words(row)
-
-        if words.len() == 2 && words[0] == "minos"
-            return words[1]
-
     return ""
 
 function why(failed: ()?) -> str
