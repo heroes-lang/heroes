@@ -2354,7 +2354,10 @@ test "the tables are what this module is, so they are counted"
     # whose one file joined two headers' names of internal linkage, each
     # built by `run` and refused by `--emit-c`, `onefile3249/`, `init` and
     # `extern`.
-    assert ffi_probes().len() == 49
+    # 49 -> 51 on 2026-12-23, defect 3415 (lane dt-exe-link): the folder of
+    # `--include` and of `--library` told as it was given, `./` and all, by
+    # the pairing's two refusals.
+    assert ffi_probes().len() == 51
 
     # 33 -> 35 on 2026-09-03, M-robustness-guards step 2: `qualifyptr`'s two
     # rows — the program whose `certain` fix reproduced itself, now a guess,
@@ -2609,7 +2612,9 @@ test "the tables are what this module is, so they are counted"
     # 233 -> 235 on 2026-12-21, feature 2460 (lane dt-cli): a `path` package
     # told what a fetched build of it refuses, a header climbing out of its
     # folder, `would2460out/`, and one it does not ship, `would2460unshipped/`.
-    assert verb_probes().len() == 235
+    # 235 -> 236 on 2026-12-23, defect 3415 (lane dt-exe-link): and by the
+    # header standing in for a package's.
+    assert verb_probes().len() == 236
 
     # 117 on 2026-09-27, panel 180 R5: the compiler-engineer's break map, one
     # row per shape, its exit the adopted sentence's; a shape added to the map
