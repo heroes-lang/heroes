@@ -14,8 +14,8 @@
 # `[`, `(`, `{`, a space and an accent were each read whole there.
 #
 # **So such a link is given, for each folder so named, one the compiler
-# named**, `<build>/link-folders.<pid>-<n>.tmp/<k>`, holding a second name of
-# every file standing in it. Every file and not the libraries the line names:
+# named**, `<k>` in the folder the link starts in (`cli/link_start.hero`),
+# holding a second name of every file standing in it. Every file and not the libraries the line names:
 # an object may ask for another library by its own words (`#pragma
 # comment(lib, "b")`), and the linker looks for a library's `.pdb` beside it.
 # The files' own paths on the line, which `link.exe` reads whole, were no
@@ -38,6 +38,7 @@ use cli/clang_added
 use cli/deps
 use cli/files as places
 use cli/link_flags
+use cli/link_start
 use cli/process
 use cli/publish
 use cli/read_back
@@ -49,12 +50,13 @@ use cli/supplied_shown
 use cli/toolchain
 use fetch/byte_stream
 
-# A link's line as its linker is given it, and the folder holding what it was
-# given in place of the program's folders, "" where it was given none: each
-# spelling a linker may write of one, beside the folder it stands for.
+# A link's line as its linker is given it, each path written from the folder
+# it starts in, `place`, and what it was given there in place of the program's
+# folders: each spelling a linker may write of one, beside the folder it
+# stands for, none where it was given none.
 record Given
     line: [str]
-    root: str
+    place: link_start.Place
     spelled: [str]
     folders: [str]
 
@@ -62,18 +64,16 @@ record Given
 constant READ_ONLY: i64
     0x124
 
-# `line`, its own.
-function own(line: [str]) -> Given
-    none: [str] = []
-    return Given(line: line, root: "", spelled: none, folders: none)
-
-# `line` as this link's linker reads it whole; an error where a folder it
-# needs could not be made, which is never passed over, since the linker would
-# search another in its place.
+# `line` as this link's linker reads it whole; an error where the folder it
+# starts in or one it needs could not be made, which is never passed over,
+# since the linker would search another in its place.
 function given(t: toolchain.Toolchain, line: [str]) -> Given?
+    place = link_start.of(msvc: link_flags.msvc(t.target), build: t.build)?
+
     if !needed(line, target: t.target) || strings.holds(text: linker(t, line: line), needle: "lld")
-        return ok(own(line))
-    return made(build: t.build, line: line)
+        none: [str] = []
+        return ok(Given(line: link_start.placed(place, words: line), place: place, spelled: none, folders: none))
+    return made(place, line: line)
 
 # Whether a folder of `line` is one MSVC's linker would cut: asked of a
 # target whose linker may be that one.
@@ -128,12 +128,11 @@ function linker_in(answer: str) -> str
 
     return out
 
-# `line` with each folder `link.exe` misreads given another under `build`.
-function made(build: str, line: [str]) -> Given?
-    root = publish.private_name(build + "/link-folders")
-    process.mkdir_all(root)?
+# `line` with each folder `link.exe` misreads given another in `place`, which
+# goes with what it was given where one cannot be made.
+function made(place: link_start.Place, line: [str]) -> Given?
     values = supplied_names.valued(line)
-    out: Given @= Given(line: line, root: root, spelled: [], folders: [])
+    out: Given @= Given(line: line, place: place, spelled: [], folders: [])
     named: [str] @= []
     count: i64 @= 0
 
@@ -145,11 +144,11 @@ function made(build: str, line: [str]) -> Given?
 
         if supplied_alias.framework_folder(line, at: at) || !misread(folder)
             continue
-        dir = root + "/" + count.to_str()
+        dir = place.start + "/" + count.to_str()
 
         match filled(dir: dir, folder: folder, named: named)
             .err e =>
-                _ = process.remove_tree(root).is_err()
+                link_start.done(place)
                 return fail(
                     code: "not_written",
                     msg: "MSVC's linker cuts the name of the library folder `" + folder + "` at its `,` or `=`, and the folder this build gives it in its place could not be made: " + e.msg
@@ -167,6 +166,7 @@ function made(build: str, line: [str]) -> Given?
 
         count @ count + 1
 
+    out.line @ link_start.placed(place, words: out.line)
     return ok(out)
 
 # How a linker may write `dir`: as the line gave it or from its root, each
@@ -242,10 +242,10 @@ function names_it(list: [str], name: str) -> bool
 # but where the line names a folder of `g`'s, which no other build's does,
 # in that folder's.
 function carried(g: Given, line: [str], home: str) -> [str]?
-    if g.root == ""
+    if g.spelled.len() == 0
         return response_file.for_link(line: line, home: home)
     process.mkdir_all(publish.beside(path: home, name: "."))?
-    return response_file.through(line: line, at: g.root + "/link-words.rsp", keyed: false)
+    return response_file.through(line: line, at: g.place.start + "/link-words.rsp", keyed: false)
 
 # What a linker wrote, `text`, with each folder it was given written as the
 # program's.
@@ -254,8 +254,7 @@ function said(g: Given, text: str) -> str
 
 # What `g` made, removed, the files it named left where they are.
 function done(g: Given)
-    if g.root != ""
-        _ = process.remove_tree(g.root).is_err()
+    link_start.done(g.place)
 
 ## Tests
 
@@ -296,23 +295,25 @@ test "a folder given in another's place holds its every file, and goes leaving t
     assert !write_file(path: folder + "/a.pdb", text: "pdb 3397\n").is_err()
     assert !places.set_mode(path: folder + "/b.lib", mode: READ_ONLY).is_err()
     line = ["clang", "s,o.o", "-L", "plain", "-L", folder, "-L" + folder, "-la"]
-    g = made(build: dir, line: line).must()
-    assert g.line == ["clang", "s,o.o", "-L", "plain", "-L", g.root + "/0", "-L" + g.root + "/1", "-la"]
+    g = made(link_start.made(dir).must(), line: line).must()
+    root = g.place.start
+    up = "../../.././"
+    assert g.line == ["clang", up + "s,o.o", "-L", up + "plain", "-L", up + root + "/0", "-L" + up + root + "/1", "-la"]
 
     for k in ["/0", "/1"]
-        assert read_file(g.root + k + "/a.lib").must() == "a 3397\n"
-        assert read_file(g.root + k + "/b.lib").must() == "b 3397\n"
-        assert read_file(g.root + k + "/a.pdb").must() == "pdb 3397\n"
-        assert !process.path_exists(g.root + k + "/deep")
+        assert read_file(root + k + "/a.lib").must() == "a 3397\n"
+        assert read_file(root + k + "/b.lib").must() == "b 3397\n"
+        assert read_file(root + k + "/a.pdb").must() == "pdb 3397\n"
+        assert !process.path_exists(root + k + "/deep")
 
     assert places.names_of(folder + "/a.lib") == 3
     assert places.names_of(folder + "/b.lib") == 1
-    turned = supplied_shown.swapped(text: g.root, from: ["/"], to: ["\\"])
-    assert said(g, text: g.root + "/0\\a.lib : fatal error LNK1107") == folder + "\\a.lib : fatal error LNK1107"
+    turned = supplied_shown.swapped(text: root, from: ["/"], to: ["\\"])
+    assert said(g, text: root + "/0\\a.lib : fatal error LNK1107") == folder + "\\a.lib : fatal error LNK1107"
     assert said(g, text: "at '" + turned + "\\1\\a.pdb'") == "at '" + folder + "\\a.pdb'"
     assert said(g, text: "plain\\a.lib") == "plain\\a.lib"
     done(g)
-    assert !process.path_exists(g.root)
+    assert !process.path_exists(root)
     assert places.names_of(folder + "/a.lib") == 1
     assert places.mode_of(folder + "/b.lib") == READ_ONLY
     assert read_file(folder + "/b.lib").must() == "b 3397\n"
@@ -323,8 +324,9 @@ test "a folder given in another's place holds its every file, and goes leaving t
 test "a folder given in another's place is empty where there is none, and a library that cannot be given is told (defect 3397)"
     dir = "build/selftest-link-folders-none"
     _ = process.remove_tree(dir).is_err()
-    g = made(build: dir, line: ["clang", "-L", dir + "/no,such", "-la"]).must()
-    assert process.path_exists(g.root + "/0") && places.every_name_in(g.root + "/0").len() == 0
+    g = made(link_start.made(dir).must(), line: ["clang", "-L", dir + "/no,such", "-la"]).must()
+    root = g.place.start
+    assert process.path_exists(root + "/0") && places.every_name_in(root + "/0").len() == 0
     done(g)
     assert names_it(["a.lib"], name: "A.LIB") && !names_it(["a.lib"], name: "b.lib") && !names_it(["a.lib"], name: "aa.lib")
     assert !process.remove_tree(dir).is_err()

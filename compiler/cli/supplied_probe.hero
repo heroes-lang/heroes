@@ -37,6 +37,7 @@
 use cli/clang_asked
 use cli/link_flags
 use cli/link_folders
+use cli/link_start
 use cli/process
 use cli/publish
 use cli/response_file
@@ -240,9 +241,9 @@ function probe_words(target: str, line: [str], names: [str], trace: bool, map_pa
 # One probe link of `line`, into private names it removes; with `trace`, each
 # name traced; every file it opened listed. A file of its words that cannot
 # be written is answered as a link that could not run is, refused with the
-# reason (`clang_asked.asked_apart`). **It reads the folders the program's own
-# link reads**, each MSVC's linker would misread given another
-# (`cli/link_folders.hero`, defect 3397).
+# reason (`clang_asked.answered`). **It reads the folders the program's own
+# link reads, started where that one is** (`cli/link_folders.hero`, defect 3397;
+# `cli/link_start.hero`, defect 3398).
 function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trace: bool) -> Probe
     base = publish.private_name(t.build + "/supplied-" + tag)
     binary = base + process.exe_suffix()
@@ -260,7 +261,7 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
         line: folders.line,
         names: names,
         trace: trace,
-        map_path: map_path,
+        map_path: link_start.path(folders.place, word: map_path),
         at: words_path,
         binary: binary
     )
@@ -270,12 +271,14 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
         link_folders.done(folders)
         return Probe(linked: false, said: failure_of(run), printed: "", listing: "")
     printed: str @= ""
-    asked = clang_asked.asked_apart(
+    asked = clang_asked.answered(
         program: run.must()[0],
         words: run.must(),
         what: "asking the link which library supplies each name",
         err_path: err_path,
         out_path: out_path,
+        apart: true,
+        place: folders.place,
         printed: @printed
     )
     map_read = reading.text_of(map_path).default("")

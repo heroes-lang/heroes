@@ -145,7 +145,7 @@ function runtime(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.S
 function link(t: toolchain.Toolchain, s: source.Source, values: {str: str}, under: compiling.Compiling, library: [str], names: [str]) -> str?
     if values.len() == 0
         return fail(code: "unnamed", msg: "the environment names no SDK")
-    dir = t.build + "/sysroot-" + process.pid().to_str() + "-" + process.serial().to_str()
+    dir = t.build + "/sysroot-" + process.pid().to_str() + "-" + publish.serial().to_str()
     words = linked_words(t, under: under, library: library, names: names)
     told = link_in(t, s, values: values, words: words, dir: dir)
     _ = process.remove_tree(dir).is_err()

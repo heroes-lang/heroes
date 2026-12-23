@@ -13,6 +13,7 @@ use cli/link_floor
 use cli/link_folders
 use cli/link_output
 use cli/link_room
+use cli/link_start
 use cli/link_words
 use cli/os_reason
 use cli/process
@@ -53,10 +54,11 @@ use module/reading as file_reading
 # `response_file.for_link`): they name every object, and Windows refuses a
 # line past 32,767 characters, which the compiler's own build passed.
 #
-# **Each library folder MSVC's linker would misread is given another while it
-# links** (defect 3397, `cli/link_folders.hero`): the binary's home is named by
-# the program's own words, and what the linker says of a folder is told as the
-# program's.
+# **A Windows link starts in a folder that holds no library, each library
+# folder MSVC's linker would misread given another** (defects 3398 and 3397,
+# `cli/link_start.hero`, `cli/link_folders.hero`): the binary's home is named
+# by the program's own words, and what the linker says of a path is told as
+# the program's.
 function link_objects(t: toolchain.Toolchain, objects: [str], module: str, output: str?, level: str, sanitize: bool, search_library: [str], pkgconfig_flags: [str], link_names: [str], layer: [str], judging: supplied.Judging) -> str?
     line = link_words.link_line(
         objects: objects,
@@ -74,6 +76,8 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
     named = link_output.home_name(module)
     home = link_output.binary_home(t, line: line, name: named + process.exe_suffix())
     folders = link_folders.given(t, line: line)?
+    placed: supplied.Judging @= judging
+    placed.place @ folders.place
     went = linked_home(
         t,
         folders: folders,
@@ -81,7 +85,7 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
         named: named,
         objects: objects,
         output: output,
-        judging: judging
+        judging: placed
     )
     link_folders.done(folders)
 
@@ -125,12 +129,16 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
                 line: link_folders.carried(folders, line: line, home: home)?,
                 t: t,
                 at: at,
-                binary: binary
+                binary: binary,
+                place: folders.place
             )
 
     # Who supplies each bound name and each name the runtime calls, asked of
     # this link itself, judged before anything is published (panel 239).
-    line @ strings.with_all(list: line, more: supplied.real_words(t, j: judging))
+    line @ strings.with_all(
+        list: line,
+        more: link_start.after(folders.place, words: supplied.real_words(t, j: judging))
+    )
     line @ link_folders.carried(folders, line: line, home: home)?
 
     # The private folder, made, and the output's name in it, or the refusal

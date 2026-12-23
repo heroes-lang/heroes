@@ -64,7 +64,7 @@ function linked(t: toolchain.Toolchain, j: supplied.Judging, line: [str], err_pa
         line: first,
         what: "linking",
         err_path: err_path,
-        traced: link_warning.Trace(names: supplied.traced(j), words: j.line),
+        traced: link_warning.Trace(names: supplied.traced(j), words: j.line, place: j.place),
         heard: @heard,
         kept: @kept
     )

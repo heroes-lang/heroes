@@ -18,7 +18,7 @@
 # publish taking the one staged file the other five were about to publish.
 #
 # THE NAME is this process's id and a number no earlier call in this
-# process has had (`process.serial`), so two processes never share one and
+# process has had (`serial`), so two processes never share one and
 # neither does one process asking twice. It sits beside its destination,
 # in the same directory, because a rename across two volumes is a copy.
 # **And it keeps to the system's limit on a path** (step 218e,
@@ -49,6 +49,9 @@ use cli/process
 use cli/strings
 use module/reading as file_reading
 
+extern "hero_os.h"
+    function hero_run_serial() -> i64
+
 # A name for `path` that no other process, and no other call in this one,
 # will ever ask for. The last part of the path keeps at most NAME_KEPT bytes
 # of its own name, cut at a character, so that what is added never makes a
@@ -63,7 +66,7 @@ use module/reading as file_reading
 # reason is 63* (measured), and on the CI's Windows leg, by 212a's measured
 # limit, the determinism suite's `-o` of a case named in 200 characters.
 function private_name(path: str) -> str
-    suffix = "." + process.pid().to_str() + "-" + process.serial().to_str() + ".tmp"
+    suffix = "." + process.pid().to_str() + "-" + serial().to_str() + ".tmp"
     cut: i64 @= path.len()
 
     while cut > 0 && path[cut - 1] != 47 && path[cut - 1] != 92
@@ -235,6 +238,13 @@ function message_of(failed: ()?) -> str
         .ok    => return ""
         .err e => return e.msg
 
+# A number no earlier call in this process has answered: what makes the
+# same private file, asked for twice by one process, two names (defect
+# 134). It is the runtime's because the language has no mutable global
+# (spec § 4), and `_Atomic` there because two threads must not share one.
+function serial() -> i64
+    return hero_run_serial()
+
 ## Tests
 
 function failure_of(failed: ()?) -> str
@@ -267,14 +277,14 @@ test "a private name a killed build left behind is passed over and never written
     assert !process.mkdir_all(dir).is_err()
     target = dir + "/kept.txt"
     asked = private_name(target)
-    serial: i64 @= 0
+    number: i64 @= 0
     at: i64 @= (target + "." + process.pid().to_str() + "-").len()
 
     while at < asked.len() - 4
-        serial @ serial * 10 + (asked[at] - '0').to_i64().must()
+        number @ number * 10 + (asked[at] - '0').to_i64().must()
         at @ at + 1
 
-    left = target + "." + process.pid().to_str() + "-" + (serial + 1).to_str() + ".tmp"
+    left = target + "." + process.pid().to_str() + "-" + (number + 1).to_str() + ".tmp"
     assert !write_file(path: left, text: "LEFT BY A KILLED BUILD").is_err()
     assert !write_whole(path: target, text: "NEW", keyed: true).is_err()
     assert read_file(target).must() == "NEW"

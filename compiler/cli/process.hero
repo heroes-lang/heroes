@@ -47,6 +47,8 @@ extern "hero_os.h"
     # One variable for the next program alone (panel 242's R6): this
     # process's environment is never written.
     function hero_run_env(name: str, value: str)
+    # The next program's own folder, never this process's (panel 248's R3).
+    function hero_run_dir(folder: str)
     # `lent`: each call reads the path while it runs and keeps nothing of it
     # (panel 171). Without the word a lend is refused, because a C parameter
     # is assumed to keep what it is handed. `runtime/parts/os.c` is the C.
@@ -61,7 +63,6 @@ extern "hero_os.h"
     function hero_fs_rename(from: cstr lent, to: cstr lent) -> i64
     function hero_dir_remove_tree(path: cstr lent) -> i64
     function hero_os_pid() -> i64
-    function hero_run_serial() -> i64
     function hero_dir_at_shown(index: i64, @status: i64, @marks: i64) -> str
     constant HERO_OS_OK: i64
     constant HERO_OS_NO_STREAM: i64
@@ -132,13 +133,18 @@ record Variable
 # choice). A name that is empty, holds `=` or holds a NUL, and a value
 # holding a NUL, are the runtime's panics; every caller names a constant.
 function run_given(program: str, words: [str], out: str, err: str, given: [Variable]) -> Ran
-    return run_fed(program: program, words: words, input: "", out: out, err: err, given: given)
+    return run_fed(folder: "", program: program, words: words, input: "", out: out, err: err, given: given)
 
 # `run_given`, the program reading its standard input from the file at
 # `input`, inherited where `input` is "" (feature 3222: one `git cat-file
-# --batch` reads the objects it is asked for there, one a line).
-function run_fed(program: str, words: [str], input: str, out: str, err: str, given: [Variable]) -> Ran
+# --batch` reads the objects it is asked for there, one a line), and started
+# in `folder` but where that is "" (defect 3398): `folder` and the streams'
+# files are read here, a relative path in `words` or `given` there.
+function run_fed(folder: str, program: str, words: [str], input: str, out: str, err: str, given: [Variable]) -> Ran
     hero_run_reset()
+
+    if folder != ""
+        hero_run_dir(folder: folder)
 
     for word in words
         hero_run_arg(word: word)
@@ -312,13 +318,6 @@ function unnamed_said(written: str) -> str
 # writes (defect 057's rule; `cli/publish.hero` names every private file by it).
 function pid() -> i64
     return hero_os_pid()
-
-# A number no earlier call in this process has answered: what makes the
-# same private file, asked for twice by one process, two names (defect
-# 134). It is the runtime's because the language has no mutable global
-# (spec § 4), and `_Atomic` there because two threads must not share one.
-function serial() -> i64
-    return hero_run_serial()
 
 ## Tests
 

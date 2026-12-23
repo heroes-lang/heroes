@@ -141,6 +141,7 @@ function git_ran(tools: Tools, words: [str], out: str, scratch: str, failed_as: 
 function git_fed(tools: Tools, words: [str], input: str, out: str, scratch: str, failed_as: str) -> ()?
     said_path = scratch + "/git-said.txt"
     ran = process.run_fed(
+        folder: "",
         program: tools.git,
         words: strings.with_all(list: git_given.settings(tools.git), more: words),
         input: input,
