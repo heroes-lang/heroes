@@ -29,16 +29,15 @@
 #   the shell's sorted order) because the language has no readdir;
 #   same fact, same key, different plumbing.
 
+use cli/clang_answer
 use cli/clang_asked
 use cli/clang_floor
 use cli/deps
 use cli/digest
-use cli/environment
 use cli/flags
 use cli/frozen
 use cli/io
 use cli/link_flags
-use cli/macos_floor
 use cli/opening
 use cli/process
 use cli/publish
@@ -96,13 +95,9 @@ record Toolchain
     # defect 3124 (`compiling.Compiling`'s `frozen`); "" where none was made.
     frozen: str
     # THE C COMPILER AND THE FLAGS EVERY OBJECT IS COMPILED UNDER, hashed
-    # (defect 122, panel 182's item 4): what `clang_floor.identity` says this
-    # machine's clang will run for the unoptimised build's words
-    # (`flags.level_words`), and those words themselves. Every
-    # key under `build/` that names an object or an answer clang gave carries
-    # it, so another clang, another flag or another sysroot is another
-    # directory and never a warm hit. Asked once, here, for the reason
-    # `runtime_key` is.
+    # (defect 122, panel 182's item 4; `cli/clang_answer.hero`). Every key
+    # under `build/` that names an object or an answer clang gave carries it,
+    # so another clang, flag or sysroot is another directory, never a warm hit.
     compiler_key: str
     # That answer's first line, the version banner the floor is checked on;
     # empty when clang did not answer.
@@ -113,8 +108,12 @@ record Toolchain
     target: str
     # The answer whole, "" where none came, which `cli/clang_added.hero` reads (defect 2344).
     asked_answer: str
+    # The word handing every compile and link the macOS floor, or none; and
+    # the line the link says where the build raised it (`at_floor`), or "".
+    floor_words: [str]
+    floor_said: str
     # Whether the program built links the platform layer: a group of it says
-    # `layer` (panel 260). Set by `cli/produce.hero` once the program is
+    # `layer` (panel 260). Set by `cli/for_floor.hero` once the program is
     # read, so every link a build makes, its own and the value probe's
     # (`cli/value_run.hero`), carries the layer exactly then; false for a
     # toolchain no program has been read for.
@@ -131,13 +130,8 @@ function locate_toolchain(hint: str, fingerprint: str) -> Toolchain?
 function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
     kept = frozen.made(runtime: runtime, build: "build")?
 
-    # Asked with the unoptimised build's words, its `-g` among them, so the kind
-    # `-g` means to this clang (`standalone` on this Mac, `constructor` on
-    # Linux, `constructor` in CodeView on Windows, panel 197's critic) is in
-    # the key as it was while the word was the list's; `build_words` names
-    # each level's word.
-    asked = flags.level_words(level: "-O0", sanitize: false)
-    said = clang_floor.identity(build_dir: "build", runtime: runtime, words: asked)
+    answer = clang_answer.of_build(build: "build", runtime: runtime)?
+    said = answer.said.default("")
 
     return ok(
         Toolchain(
@@ -146,27 +140,34 @@ function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
             fingerprint: fingerprint_of(release: fingerprint, sources: hero_program_sources()),
             runtime_key: kept.key,
             frozen: kept.overlay,
-            compiler_key: digest.digest(asked.join(" ") + "|" + answer_text(said)),
-            compiler_banner: clang_floor.banner(said.default("")),
-            target: clang_floor.target(said.default("")),
-            asked_answer: said.default(""),
+            compiler_key: answer.key,
+            compiler_banner: clang_floor.banner(said),
+            target: clang_floor.target(said),
+            asked_answer: said,
+            floor_words: answer.floor_words,
+            floor_said: "",
             layered: false
         )
     )
+
+# **The toolchain of `t`'s build made again for macOS `version`** (defect
+# 3383), newer than its floor: clang asked anew (`cli/clang_answer.hero`), so
+# every key, `swiftc`'s target and the link's floor are that macOS's. `said`
+# is the line the link says of it.
+function at_floor(t: Toolchain, version: str, said: str) -> Toolchain?
+    answer = clang_answer.of_floor(build: t.build, runtime: t.runtime, version: version)?
+    out: Toolchain @= t
+    out.compiler_key @ answer.key
+    out.asked_answer @ answer.said.default("")
+    out.floor_words @ answer.floor_words
+    out.floor_said @ said
+    return ok(out)
 
 # The fingerprint every key opens with: the release the driver names, the
 # layout of what a build leaves, and the sources of the compiler that leaves
 # it, so no two compilers read each other's objects or answers.
 function fingerprint_of(release: str, sources: str) -> str
     return release + "|" + LAYOUT + "|sources:" + sources
-
-# What the key is given for clang's answer: the answer, or what was said instead, so a
-# clang that did not answer keys apart, its build saying why; and `CCC_OVERRIDE_OPTIONS`,
-# whose `s/-O2/...` the `-O0` answer never shows, left objects a clean build read (defect 2344).
-function answer_text(said: str?) -> str
-    match said
-        .ok text => return "answered|" + text + environment.env_written(name: "CCC_OVERRIDE_OPTIONS")
-        .err e   => return "unanswered|" + e.msg + environment.env_written(name: "CCC_OVERRIDE_OPTIONS")
 
 # The words a key carries for the level, its debug word and the sanitizers:
 # the flags themselves, so a sanitizer list that grows is another key, where
@@ -225,10 +226,9 @@ function object_words(t: Toolchain, named: str) -> [str]
 
 # The words every clang compile of `t`'s build takes beside its level's: its
 # runtime read from the copy its key names (`frozen.words`, defect 3124), and
-# the macOS floor its objects keep where clang reads an older one (defect 3235).
+# its macOS floor's word (`floor_words`, defects 3235 and 3383).
 function compile_words(t: Toolchain) -> [str]
-    floor = macos_floor.clang_words(t.asked_answer)
-    return strings.with_all(list: frozen.words(overlay: t.frozen, runtime: t.runtime), more: floor)
+    return strings.with_all(list: frozen.words(overlay: t.frozen, runtime: t.runtime), more: t.floor_words)
 
 # Compile the runtime once and cache it, keyed on its own contents,
 # the level and the compiler. A stale relink is silent, so the key is
@@ -601,7 +601,7 @@ test "an object compiled under one clang answer is never served under another (d
     said = clang_floor.identity(build_dir: "build", runtime: here.runtime, words: more)
     assert !said.is_err()
     other: Toolchain @= here
-    other.compiler_key @ digest.digest(more.join(" ") + "|" + answer_text(said))
+    other.compiler_key @ clang_answer.key_of(words: more, said: said)
     assert other.compiler_key != here.compiler_key
 
     # Warm under one, then the other: a second object is COMPILED rather

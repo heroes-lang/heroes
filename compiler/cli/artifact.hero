@@ -24,7 +24,7 @@
 # wrote `0xAAAAAAAA` over the next stack slot — design.md §1.12, measured. Its
 # *no* is the whole point, so it must be able to say it.
 #
-# **The tag's spelling is the ROUNDS' answer, handed in.** `cli/produce.hero`
+# **The tag's spelling is the ROUNDS' answer, handed in.** `cli/for_floor.hero`
 # runs the build's rounds first; when clang says *must use 'struct' tag* the
 # word is learned and the round runs again, and only a build that PASSED reaches
 # `write_c`, which re-renders with what was learned. So `--emit-c` refuses what
@@ -51,7 +51,7 @@
 #
 # ## The one-way edge
 #
-# This file does the work and returns a verdict; `cli/produce.hero` decides
+# This file does the work and returns a verdict; `cli/for_floor.hero` decides
 # whose fault a failure is, because `blamed` lives there and is the round's too.
 # The arrow points one way, which was the condition under which this seam
 # could exist at all while Heroes refused module cycles (until panel 252's R1, 2026-11-19).
@@ -78,7 +78,7 @@ use source
 #
 # `struct_tags` is what those rounds learned from clang — the handles whose
 # tag the header spells with `struct` in front — and `version` is the build's,
-# because `emit_maybe` stamps it. Both come from `cli/produce.hero`, which owns
+# because `emit_maybe` stamps it. Both come from `cli/for_floor.hero`, which owns
 # the rounds; this file only applies their answer.
 #
 # `probings` are the build's, each module's headers asked its own questions

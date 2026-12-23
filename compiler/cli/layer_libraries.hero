@@ -51,7 +51,7 @@ record Linking
     pkgconfig_flags: [str]
 
 # The program's: each `link` group's library but one the C runtime holds, as
-# a build's link names them (`cli/produce.hero`), with `folders` and the
+# a build's link names them (`cli/for_floor.hero`), with `folders` and the
 # packages' answers `pkgconfig_flags`.
 function linking_of(s: source.Source, decls: [ast.Decl], folders: [str], pkgconfig_flags: [str]) -> Linking
     names: [str] @= []

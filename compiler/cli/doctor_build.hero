@@ -1,0 +1,161 @@
+# The two rows `heroes doctor` gives what a build asks clang before it
+# compiles a program: the macOS the program is for, and the archiver of the
+# platform layer's members (design.md §4.17, §4.19; feature 2295, defects
+# 3084 and 3390). Out of `cli/doctor.hero` on 2026-12-23, when the first joined the
+# second there.
+#
+# **The macOS row asks what a build asks** (`cli/clang_answer.hero`), so a
+# `MACOSX_DEPLOYMENT_TARGET` that names no macOS is told here in the very line
+# a build stops with (`cli/floor_refused.hero`, defect 3390). Until that day
+# the variable was named by no row: at `abc` the archiver's said *clang
+# compiled no object to archive, a C file of one line*, a fault of the
+# environment told as the archiver's, and at `16.0`, which clang takes for
+# 26.0 and a build refuses, every row was `ok`. Where the value is refused the
+# archiver is asked all the same, its one object compiled for the stated
+# macOS, which clang takes over the variable (measured 2026-12-23, Apple clang
+# 21.0.0), so its row says what is true of the archiver.
+#
+# No macOS row where clang compiles for none, nor where no runtime was found
+# or clang did not answer, which the rows above tell.
+
+use cli/archiver
+use cli/clang_answer
+use cli/doctor_asks
+use cli/doctor_fetch
+use cli/environment
+use cli/macos_floor
+use cli/process
+use cli/publish
+use cli/runtime_places
+
+# The rows, their answers written in `scratch`; none where no runtime was
+# found, which the runtime's row tells.
+function rows(runtime_hint: str?, scratch: str?) -> [doctor_fetch.Asked]
+    out: [doctor_fetch.Asked] @= []
+    found = runtime_at(runtime_hint)
+
+    if found.is_err()
+        return out
+    runtime = found.must()
+    words: [str] @= []
+
+    if doctor_asks.apple_system()
+        asked = answered(runtime: runtime, scratch: scratch)
+
+        match asked
+            .ok answer => words @ answer.floor_words
+            .err _     => words @ [macos_floor.word(macos_floor.STATED)]
+
+        row = floor_row(asked)
+
+        if !row.is_err()
+            out @ out.push(row.must())
+    return out.push(archiver_row(runtime: runtime, scratch: scratch, floor: words))
+
+function runtime_at(runtime_hint: str?) -> str?
+    hint = runtime_hint?
+    return runtime_places.located(hint)
+
+# What clang answers a build over the runtime at `runtime`, asked in a folder
+# of its own in `scratch`, taken away after: a build keeps the words it hands
+# clang (`cli/response_file.hero`), and doctor leaves nothing there (defect
+# 2485). Failing in `scratch`'s own words where there is none.
+function answered(runtime: str, scratch: str?) -> clang_answer.Answer?
+    dir = publish.private_name(scratch? + "/heroes-doctor-floor")
+    asked = clang_answer.of_build(build: dir, runtime: runtime)
+    _ = process.remove_tree(dir).is_err()
+    return asked
+
+# The macOS row of what a build was answered, `asked`: the version, and the
+# variable's value where it names one; a refused variable in the build's own
+# words, and why nothing was asked in its own; no row where the answer names
+# no macOS.
+function floor_row(asked: clang_answer.Answer?) -> doctor_fetch.Asked?
+    name = "macOS floor"
+
+    match asked
+        .err e => return ok(doctor_fetch.Asked(program: name, ok: false, detail: e.msg))
+        .ok answer =>
+            version = macos_floor.floor(answer.said.default(""))
+
+            if version == ""
+                return fail(code: "none", msg: "clang compiles for no macOS")
+            whose: str @= ""
+
+            if macos_floor.author_named()
+                whose @ "; `" + macos_floor.VARIABLE + "` is `" + environment.env_written(macos_floor.VARIABLE) + "`"
+            return ok(
+                doctor_fetch.Asked(
+                    program: name,
+                    ok: true,
+                    detail: "macOS " + macos_floor.shown(version) + ", the oldest a program built here is for" + whose
+                )
+            )
+
+# The archiver the platform layer's archive asks for (feature 2295,
+# `cli/archiver.hero`), asked as doctor's probes are, in `scratch`, of the
+# target clang names and the runtime found, so nothing is written in a placed
+# tree (defect 2485); `floor` the words a build hands clang for its macOS.
+function archiver_row(runtime: str, scratch: str?, floor: [str]) -> doctor_fetch.Asked
+    machine = doctor_asks.capture(program: "clang", words: ["clang", "-dumpmachine"], scratch: scratch)
+
+    # A clang that did not start is the clang row's to tell (defect 3074),
+    # never this row's a second time.
+    if machine.is_err()
+        detail: str @= "not asked: clang named no target"
+
+        if doctor_asks.unasked(machine)
+            detail @ doctor_asks.told(machine, otherwise: detail)
+        return doctor_fetch.Asked(program: "archiver", ok: false, detail: detail)
+    said = archiver.archiver_said(runtime: runtime, target: machine.must(), scratch: scratch, floor: floor)
+
+    detail = match said
+        .ok text => text
+        .err e   => e.msg
+
+    return doctor_fetch.Asked(program: "archiver", ok: !said.is_err(), detail: detail)
+
+## Tests
+
+# A refused variable is told in the build's words, a taken one by the macOS
+# clang names, and an answer that names no macOS, Linux's or none, by no row.
+test "doctor's macOS row says the build's own refusal, or the macOS a program is for (defect 3390)"
+    refused: clang_answer.Answer? = fail(code: "floor_refused", msg: "the environment's words")
+    told = floor_row(refused).must()
+    assert told.program == "macOS floor" && !told.ok && told.detail == "the environment's words"
+    none: [str] = []
+    taken = clang_answer.Answer(
+        said: ok("\"-triple\" \"arm64-apple-macosx14.0.0\""),
+        key: "",
+        floor_words: none
+    )
+    got = floor_row(ok(taken)).must()
+    assert got.ok
+
+    if !macos_floor.author_named()
+        assert got.detail == "macOS 14.0, the oldest a program built here is for"
+    linux = clang_answer.Answer(
+        said: ok("\"-triple\" \"aarch64-unknown-linux-gnu\""),
+        key: "",
+        floor_words: none
+    )
+    assert floor_row(ok(linux)).is_err()
+    silent = clang_answer.Answer(
+        said: fail(code: "none", msg: "clang could not be started"),
+        key: "",
+        floor_words: none
+    )
+    assert floor_row(ok(silent)).is_err()
+
+# This machine's rows: the archiver's last and answered, the macOS one before
+# it on a Mac alone; none where no runtime is found.
+test "doctor asks the macOS and the archiver as a build does, and neither where no runtime is found (defect 3390)"
+    got = rows(runtime_hint: ok(""), scratch: ok("build"))
+    mac = doctor_asks.apple_system()
+
+    if mac
+        assert got.len() == 2 && got[0].program == "macOS floor" && got[0].ok
+    else
+        assert got.len() == 1
+    assert got[got.len() - 1].program == "archiver" && got[got.len() - 1].ok
+    assert rows(runtime_hint: ok("build/no-such-runtime"), scratch: ok("build")).len() == 0

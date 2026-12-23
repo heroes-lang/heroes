@@ -1929,6 +1929,10 @@ test "a package whose -l this machine has no library for is told at its string (
 # script and has no `ar`, a library is a DLL clang builds, its names exported,
 # and the shared case alone is asked (defect 2376).
 
+# The word that builds a case's library for arm64's first macOS.
+constant ANY_MACOS: str
+    "-mmacosx-version-min=11.0"
+
 # A file a case writes: its name in the case's folder and its text.
 record Written
     name: str
@@ -1961,7 +1965,10 @@ function darwin(scratch: str) -> bool
 
 # `lib<library>` in `dir` of `sources`, each a `.c` compiled: a file of
 # objects by `ar`, or shared by clang alone where `shared`; on Windows
-# `<library>.dll` and the import library `<library>.lib` beside it.
+# `<library>.dll` and the import library `<library>.lib` beside it. On Darwin
+# built for arm64's first macOS (`ANY_MACOS`): one built for this Mac's is
+# newer than the macOS a build states, so each link against it would be raised
+# and say so (decision 3337, feature 1080), which its own cases judge.
 function c_library(scratch: str, dir: str, library: str, sources: [Written], shared: bool) -> ()?
     wrote(dir: dir, files: sources)?
 
@@ -1982,6 +1989,7 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
         words @ [
             "clang"
             "-dynamiclib"
+            ANY_MACOS
             "-install_name"
             "@rpath/lib" + library + ".dylib"
             "-o"
@@ -1990,9 +1998,15 @@ function c_library(scratch: str, dir: str, library: str, sources: [Written], sha
     else if shared
         words @ ["clang", "-shared", "-o", dir + "/lib" + library + ".so"]
 
+    mac = darwin(scratch)
+
     for one in sources
         object = dir + "/" + one.name + ".o"
-        made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-c", "-fPIC", "-O0", dir + "/" + one.name, "-o", object])?
+        line: [str] @= ["clang", "-c", "-fPIC", "-O0", dir + "/" + one.name, "-o", object]
+
+        if mac
+            line @ line.push(ANY_MACOS)
+        made = shell.run(scratch: scratch, program: "clang", words: line)?
 
         if made.code != 0
             return fail(code: "not_built", msg: one.name + ": " + made.err)

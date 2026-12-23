@@ -134,6 +134,7 @@ function probe_line(t: toolchain.Toolchain, options: compile.Options, site: sett
         level: options.level,
         sanitize: options.sanitize,
         target: t.target,
+        floor: t.floor_words,
         search_library: options.library,
         pkgconfig_flags: site.pkgconfig_flags,
         link_names: site.link_names,
