@@ -1,0 +1,22 @@
+# fixedbugs, defect 3408, lane dt-line-limit, 2026-12-23.
+#
+# SYMPTOM: a program whose C faults while a `.lease()` is live was told the
+# address the access was refused at and nothing of the lease, where a C library
+# that ends by a signal it raises is told *the process died with 1 lease(s)
+# still live*. musl's `free` of a pointer that is not its own faults, so
+# `c-frees-a-lease-and-the-runtime-names-it` died there with the lease unnamed.
+#
+# FIX: the fault guard says what it knows first, the address, then the same
+# count and the same reason, from the one text both handlers use
+# (`runtime/parts/os.c`, `HERO_LEASE_TAIL`). The words below open with *And*,
+# which only the fault guard's report says, after its address.
+extern "fixedbugs-3408-a-wild-write-over-a-live-lease-is-told-with-the-lease.h"
+    function fixedbugs_3408_write_given_back(v: i64)
+
+function main()
+    word = repeat("ab", 4)
+    held: cstr @= word.lease()
+    print("before")
+    fixedbugs_3408_write_given_back(v: 7)
+    end_lease(@held)
+    print("not reached")

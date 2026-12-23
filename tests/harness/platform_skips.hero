@@ -77,6 +77,9 @@ constant POINTERS_ARE_POSIXS: str
 constant SIGBUS_ON_WINDOWS: str
     "SIGBUS is POSIX's and not C11's, whose `signal.h` names SIGABRT, SIGFPE, SIGILL, SIGINT, SIGSEGV and SIGTERM alone (C11 7.14, read), and the Windows target's `signal.h` declares no SIGBUS, so the case's header is refused there at `raise(SIGBUS)`, *use of undeclared identifier 'SIGBUS'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, 2026-12-09), and built nowhere there; a SIGBUS a process sends is judged on the POSIX platforms (defect 3187; defect 3213)"
 
+constant POSIX_FAULTS_ON_WINDOWS: str
+    "a page shut and opened again by `mprotect`, a `sigaction` handler before the runtime's, and a child made by `fork` whose signal another process sends are POSIX's: the case's header is refused for both Windows targets at `sys/mman.h`, not found (`zig cc` 0.15.2 on this Mac, 2026-12-23, the header alone; MSVC's headers, the CI's Windows target, unrun), so it is built nowhere there; what the Windows guard says of a lease under a refused access is judged by `fixedbugs-3408-a-wild-write-over-a-live-lease-is-told-with-the-lease` (defect 3408)"
+
 constant HANDLER_BEFORE_IS_POSIXS: str
     "a C library's handler installed before the runtime's with `sigaction`, which gives the signal back to the default or to ignore, is POSIX's: the MSVC target has no `sigaction`, no `siginfo_t` and no SIGBUS, so the case's header is refused there at its handler's `siginfo_t`, *unknown type name 'siginfo_t'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, and the box, 2026-12-09), and built nowhere there; and the runtime's Windows guard is a vectored handler registered last, which a library's own handler does not replace (`runtime/parts/stack.c`'s Windows arm), so the case is judged on the POSIX platforms (defect 3189; defect 3213)"
 
@@ -1710,6 +1713,14 @@ function unbuildable_on_windows() -> [Skip]
             why: SIGBUS_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3408-a-fault-a-library-recovers-with-a-lease-live-goes-on.hero",
+            why: POSIX_FAULTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3408-a-signal-sent-over-a-live-lease-says-nothing-of-it.hero",
+            why: POSIX_FAULTS_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-3189-a-fault-a-library-declines-to-the-default-is-told.hero",
             why: HANDLER_BEFORE_IS_POSIXS
         )
@@ -2526,7 +2537,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # by `zig cc` 0.15.2 for both Windows targets, the header alone, on
     # 2026-12-14 (`SYSV_SWITCH_ON_WINDOWS`); the lane left this count at 345,
     # which round 274's gate read.
-    assert unbuildable_on_windows().len() == 346
+    # Then the 2 of lane dt-line-limit (defect 3408), a fault a library
+    # recovers and a signal sent to a child over a live lease: their headers
+    # refused at `sys/mman.h` not found by `zig cc` 0.15.2 for both Windows
+    # targets, the header alone, on 2026-12-23 (`POSIX_FAULTS_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 348
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

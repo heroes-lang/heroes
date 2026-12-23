@@ -332,6 +332,11 @@ enum { HERO_NULL_READ, HERO_NULL_WRITE, HERO_NULL_USED };
     "  to its end, which a handler installed without `SA_NODEFER`, the signals it can meet in its\n" \
     "  `sa_mask`, cannot do; and on x86-64 for an address the processor refuses to form.\n"
 
+/* What a report of an access refused adds where a `.lease()` is live as the
+ * process dies, and nothing where none is: `parts/os.c`'s, defined below
+ * beside the words it shares with that file's own reports (defect 3408). */
+static void hero_lease_say_live(void);
+
 /* WHAT A CALL TO ADDRESS ZERO SAYS, one string for every arm that tells it,
  * POSIX's, Windows' and Windows' under the sanitizer (defect 2578). */
 #define HERO_NULL_CALL_SAID \
@@ -1691,6 +1696,19 @@ static pid_t hero_stack_sender(const siginfo_t *si) {
  * handler's own end (`parts/os.c`, defect 2585), and the process ends inside
  * this handler by the signal it is dying of, as plain C does with no handler.
  *
+ * A FAULT OVER A LIVE LEASE SAYS SO, AFTER WHAT IT KNOWS (defect 3408,
+ * 2026-12-23). musl's `free` follows the mark that stands before the pointer it
+ * is given and faults on it, where macOS's and glibc's raise a signal
+ * `parts/os.c` takes, so a lease C freed was told there by its address alone.
+ * The address is the surer fact and stays first; the count of leases live and
+ * the reason `parts/os.c` gives come after the tail, from that file's one text
+ * (`hero_lease_say_live`), and with none live no byte moves. Said of an access
+ * refused, of one the system does not place, and of a signal the kernel sent,
+ * since on x86-64 that is what an address the processor refuses to form
+ * arrives as, musl's mark among them. NOT of a signal a process sent: its
+ * sender is the cause and is named, and no access was made, so what was live
+ * then explains nothing.
+ *
  * NOTHING WHERE THE RUNTIME HAS SPOKEN OR THIS THREAD IS TELLING. A second
  * fault inside another arm's report on this thread (a SIGBUS met in a walk a
  * SIGSEGV began) ends the process by its signal as before, so no line is
@@ -1742,6 +1760,7 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
                            : raised == HERO_RAISED_KERNEL ? HERO_KERNEL_TAIL
                                                           : HERO_UNTOLD_TAIL);
         }
+        if (raised != HERO_RAISED_SENT) hero_lease_say_live();
     }
     struct sigaction dfl;
     memset(&dfl, 0, sizeof dfl);
@@ -2501,6 +2520,7 @@ static LONG WINAPI hero_stack_last_chance(EXCEPTION_POINTERS *ep) {
                            ? "\n  The process is dying of exception 0xC0000005, an access violation, and this runtime did not raise it.\n"
                            : "\n  The process is dying of exception 0xC0000006, a page that could not be read in, and this runtime did not raise it.\n");
     hero_stack_veh_say(HERO_REFUSED_TAIL);
+    hero_lease_say_live();
     return verdict;
 }
 
