@@ -56,10 +56,7 @@ function archives_of(line: [str], named: [str]) -> [str]
 
     for dir in supplied_names.dirs_of(line)
         for name in named
-            base: str @= "lib" + name + ".a"
-
-            if strings.starts_with(text: name, prefix: ":")
-                base @ name.slice(from: 1, to: name.len())
+            base = file_name(name)
             path = dir + "/" + base
 
             if strings.ends_with(text: base, suffix: ".a") && process.path_exists(path) && !supplied_names.named_in(out, name: path)
@@ -70,6 +67,22 @@ function archives_of(line: [str], named: [str]) -> [str]
                     out @ out.push(real.must())
 
     return out
+
+# The library file of objects a link's word `-l<name>` takes: `lib<name>.a`,
+# or the name after a `:` as it stands.
+function file_name(name: str) -> str
+    if strings.starts_with(text: name, prefix: ":")
+        return name.slice(from: 1, to: name.len())
+    return "lib" + name + ".a"
+
+# The one of `archives` a link opens for `name`, the first folder's; "" for
+# none.
+function first_of(archives: [str], name: str) -> str
+    for archive in archives
+        if supplied_names.base_of(archive) == file_name(name)
+            return archive
+
+    return ""
 
 # The same of the folders `dirs`, as a refused link's own words name them.
 function archives_in(dirs: [str], named: [str]) -> [str]

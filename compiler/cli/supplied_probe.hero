@@ -109,7 +109,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     seen_line = supplied_alias.line_of(line, a: a)
     archives = supplied_members.archives_of(line: seen_line, named: named)
     arch = supplied_members.arch_of(t.target)
-    thin = supplied_thin.read(archives, arch: arch)
+    thin = supplied_thin.read(archives: archives, names: named, arch: arch)
     h: supplied_members.Held @= supplied_members.empty()
     second = supplied_answer.held_probe(
         probe(t, line: supplied_lines.reversed(seen_line), names: names, tag: "reversed", trace: true),

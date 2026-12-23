@@ -62,7 +62,7 @@ function read(t: toolchain.Toolchain, said: str, listing: str, line: [str], name
     msvc = link_flags.msvc(t.target)
     archives = supplied_members.archives_of(line: supplied_alias.line_of(line, a: a), named: named)
     arch = supplied_members.arch_of(t.target)
-    thin = supplied_thin.read(archives, arch: arch)
+    thin = supplied_thin.read(archives: archives, names: named, arch: arch)
     h: supplied_members.Held @= supplied_members.empty()
     held_said: str @= said
     held_listing: str @= listing
@@ -120,7 +120,7 @@ function dups_of(said: str, archives: [str], arch: str, h: supplied_members.Held
 # having been run on the program's own folders.
 function refused_dups(message: str, dirs: [str], named: [str]) -> [supplied_read.Duplicate]
     archives = supplied_members.archives_in(dirs: dirs, named: named)
-    thin = supplied_thin.read(archives, arch: "")
+    thin = supplied_thin.read(archives: archives, names: named, arch: "")
     dups = dups_of(
         said: supplied_thin.written(message, t: thin),
         archives: archives,

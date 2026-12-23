@@ -23,10 +23,13 @@
 # too: the linker's word is then one path for both. A duplicate of it names
 # every library file that holds it, so the program is refused as with two
 # ordinary library files holding a copy each; a supplier is the first of
-# them on the link's line, the one a link takes a name from.
+# them on the link's line, the one a link takes a name from, thin or not and
+# whichever folder it stands in.
 
 use cli/archive_members
+use cli/process
 use cli/strings
+use cli/supplied_members
 use cli/supplied_names
 
 # An object of the thin library file `archive`: the path GNU ld names it by,
@@ -39,25 +42,28 @@ record Proxy
     file: str
     outside: str
 
-# The objects of the thin ones among `archives`, in their order, and the
-# library files themselves. Of two of one name only the first is read, the
-# one a link opens: the other is a later folder's, or the first's real path,
-# which `supplied_members.archives_of` lists for Apple's words.
+# The library files a link opens for its words, in the order of the words,
+# and the objects of the thin ones.
 record Thin
     objects: [Proxy]
     archives: [str]
 
-function read(archives: [str], arch: str) -> Thin
+# Those of a line whose words name `names`, in its order, `archives` the files
+# its folders hold (`supplied_members.archives_of`, folder by folder): for
+# each name the first folder's alone, the one a link opens, so neither a later
+# folder's nor that file's real path is read beside it.
+function read(archives: [str], names: [str], arch: str) -> Thin
     objects: [Proxy] @= []
+    taken: [str] @= []
 
-    bases: [str] @= []
+    for name in names
+        archive = supplied_members.first_of(archives, name: name)
 
-    for archive in archives
-        base = supplied_names.base_of(archive)
-        first = !supplied_names.named_in(bases, name: base)
-        bases @ bases.push(base)
+        if archive == "" || supplied_names.named_in(taken, name: archive)
+            continue
+        taken @ taken.push(archive)
 
-        if !first || !archive_members.thin(archive)
+        if !archive_members.thin(archive)
             continue
 
         for m in archive_members.placed(path: archive, arch: arch)
@@ -72,7 +78,7 @@ function read(archives: [str], arch: str) -> Thin
                     )
                 )
 
-    return Thin(objects: objects, archives: archives)
+    return Thin(objects: objects, archives: taken)
 
 # A member's own name, its folders and an ordinary library file around it
 # left out: `x.o` of `../up/x.o` and of `sub/libin.a(x.o)`.
@@ -159,7 +165,8 @@ function supplier(file: str, t: Thin, turned: bool) -> str
         return named_there[named_there.len() - 1]
     return named_there[0]
 
-# Every name `file` has: its own where no thin library file holds it.
+# Every name `file` has, in the order the link's words name the library files
+# that hold it: its own where no thin one does.
 function holders(file: str, t: Thin) -> [str]
     out: [str] @= []
     path: str @= file
@@ -168,17 +175,16 @@ function holders(file: str, t: Thin) -> [str]
         if one.held == file
             path @ one.path
 
-    for one in t.objects
-        if one.path == path
-            out @ out.push(one.file)
-
-    if out.len() == 0
-        return [file]
-
     for archive in t.archives
         if strings.starts_with(text: path, prefix: archive + "(")
             out @ out.push(path)
 
+        for one in t.objects
+            if one.archive == archive && one.path == path
+                out @ out.push(one.file)
+
+    if out.len() == 0
+        return [file]
     return out
 
 # `files`, the library files an answer is kept by, with each file that holds
@@ -259,3 +265,37 @@ test "an object of a thin library file is read under the library file's name, in
     assert supplier("S/libsame.a(common.o)", t: t, turned: true) == "S/libsame2.a(common.o)"
     assert supplier("/lib/libc.so.6", t: t, turned: true) == "/lib/libc.so.6"
     assert kept_by(["S/liba.a", "S/libw.a"], t: t) == ["S/liba.a", "S/libw.a", "S/sub/x.o"]
+    inner = Thin(objects: t.objects, archives: ["S/sub/libin.a", "S/libn1.a"])
+    assert supplier("S/libn1.a(sub/libin.a(x.o))", t: inner, turned: false) == "S/sub/libin.a(x.o)"
+    assert supplier("S/libn1.a(sub/libin.a(x.o))", t: inner, turned: true) == "S/libn1.a(x.o)"
+
+# Two folders, the library the line names first in the second of them, both
+# files holding one object by its absolute path; a later folder's file of a
+# name already taken, and a word no folder holds a library file of objects
+# for, are not read.
+test "thin library files are read in the order the link's words name them, not their folders' (defect 3387)"
+    dir = "build/selftest-thin-order-3387"
+    _ = process.remove_tree(dir).is_err()
+    long = "/w/both.o/\n"
+    text = "!<thin>\n//                                              11        `\n" + long + "\n/0                                              3         `\n"
+    files = [
+        "one/libsecond.a"
+        "two/libfirst.a"
+        "two/libsecond.a"
+    ]
+
+    for folder in ["one", "two"]
+        assert !process.mkdir_all(dir + "/" + folder).is_err()
+
+    for file in files
+        assert !write_file(path: dir + "/" + file, text: text).is_err()
+
+    line = ["-L", dir + "/one", "-L" + dir + "/two", "-lfirst", "-lnone", "-lsecond", "-lfirst"]
+    named_there = ["first", "none", "second", "first"]
+    archives = supplied_members.archives_of(line: line, named: named_there)
+    t = read(archives: archives, names: named_there, arch: "")
+    assert t.archives == [dir + "/two/libfirst.a", dir + "/one/libsecond.a"]
+    assert t.objects.len() == 2 && t.objects[0].path == "/w/both.o" && t.objects[1].path == "/w/both.o"
+    assert supplier(t.objects[0].held, t: t, turned: false) == dir + "/two/libfirst.a(both.o)"
+    assert supplier(t.objects[0].held, t: t, turned: true) == dir + "/one/libsecond.a(both.o)"
+    assert !process.remove_tree(dir).is_err()
