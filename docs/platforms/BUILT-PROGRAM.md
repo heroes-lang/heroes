@@ -13,7 +13,7 @@ author debugs; the readings below are the same at both levels.
 |---|---|---|
 | macOS | `otool -L <binary>` | `otool -l <binary> \| grep -A4 LC_BUILD_VERSION`, its `minos` line |
 | Linux | `ldd <binary>`, or `readelf -d <binary> \| grep NEEDED` where `ldd` must not run it | `objdump -T <binary> \| grep -o 'GLIBC_[0-9.]*' \| sort -V \| tail -1` |
-| Windows | `llvm-objdump -p <binary>.exe`, its `DLL Name` lines | none of its own: a DLL the machine lacks is told by the loader (unrun) |
+| Windows | `llvm-objdump -p <binary>.exe`, its `DLL Name` lines | the same command's `MajorSubsystemVersion`, which claims less than the imports ask |
 
 ## macOS, measured 2026-12-21
 
@@ -119,8 +119,31 @@ there from the seed with the one clang line (`sources 6a6f271f7d98b0d9`):
 reach the platform layer names more than these three libraries at link (the layer opens its
 libraries with `dlopen`, so `ldd` would not show them; a question, not a premise).
 
-## Windows, unrun
+## Windows x86-64, measured 2026-12-23
 
-Not measured on 2026-12-21: the box was not started for it. The first reading there runs
-`llvm-objdump -p` on a program built at `-O2` and on `heroes.exe`, and writes their `DLL Name` lines
-here.
+On Windows Server 2025 (10.0.26100), clang 23.1.1 for `x86_64-pc-windows-msvc`, with the compiler at
+`bd28469ea` (`sources 37485fa341383447`). Each program was copied alone into an empty folder and run
+with Windows' own two folders on the PATH, under a debugger naming every DLL the loader mapped:
+
+- **A program that binds nothing** (`print("hello")`) names `KERNEL32.dll` and `ADVAPI32.dll` and
+  nothing else, at `-O2` (842,240 bytes) and at `-O0` (894,976).
+- **One that reaches the platform layer names more, all of it Windows' own**: the net member
+  `WS2_32.dll` and `IPHLPAPI.DLL`; TLS those, `CRYPT32.dll`, `ncrypt.dll` and `Secur32.dll`, SChannel's
+  and no OpenSSL; the ui member the net's and twelve of the desktop's (`USER32.dll`, `GDI32.dll`,
+  `COMCTL32.dll`, `COMDLG32.dll`, `SHELL32.dll`, `ole32.dll` and the rest).
+- **It needs no Visual C++ redistributable**: the C runtime is linked into the binary, and none of these
+  programs named or loaded `vcruntime140.dll` or `msvcp140.dll`, which that machine holds.
+- **Its floor is Windows 7, and Windows 8 where the program reaches `hero_time.h` or TLS**, though the
+  header says 6.0, the linker's default: every program imports `QueryUnbiasedInterruptTime`, and those
+  `GetSystemTimePreciseAsFileTime`, which the SDK declares from 7 and from 8. Read from the imports; no
+  Windows older than 10.0.26100 was run.
+- **A DLL the machine lacks is told by its number alone**: the program exits `0xC0000135` (-1073741515
+  in cmd and in PowerShell) and writes nothing on either stream. A library a program binds itself
+  travels beside it.
+- **A library opened late is in no import table**: Direct2D, DirectWrite and UI Automation for a drawing
+  area, ODBC, and WinHTTP for the proxy are Windows' own; `WebView2Loader.dll`, for a web view, is not,
+  and ships beside the program.
+
+**Unrun**: a Windows that never had a toolchain (the box can run neither Windows Sandbox nor a
+container); a window on a desktop; Windows on arm64; a Windows older than 10.0.26100; and the imports of
+`heroes.exe` itself.
