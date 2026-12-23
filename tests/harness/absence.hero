@@ -2206,7 +2206,7 @@ test "a --library folder whose name holds a comma or an equals sign is the one s
     if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
         return
 
-    if archiver() == ""
+    if library_tool() == ""
         skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
     scratch = shell.own_scratch()
     compiler = shell.whole_path(shell.some_compiler().must())
@@ -2219,12 +2219,12 @@ test "a --library folder whose name holds a comma or an equals sign is the one s
         if folder == "x"
             answer @ "7"
         assert !shell.mkdir_all(at).is_err()
-        assert !objects_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: "pick_a.c", text: "int pick(void) { return " + answer + "; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n")]).is_err()
-        assert !objects_library(scratch: scratch, dir: at, library: "b", sources: [Written(name: "pick_b.c", text: "int pick(void) { return 2; }\n"), Written(name: "b_only.c", text: "int b_only(void) { return 20; }\n")]).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: "pick_a.c", text: "int pick(void) { return " + answer + "; }\n"), Written(name: "a_only.c", text: "int a_only(void) { return 10; }\n")], shared: false).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "b", sources: [Written(name: "pick_b.c", text: "int pick(void) { return 2; }\n"), Written(name: "b_only.c", text: "int b_only(void) { return 20; }\n")], shared: false).is_err()
 
         if shell.exe_suffix() == ".exe"
-            assert !objects_library(scratch: scratch, dir: at, library: "s", sources: [Written(name: "asks.c", text: "#pragma comment(lib, \"t\")\nint t_value(void);\nint s_value(void) { return t_value(); }\n")]).is_err()
-            assert !objects_library(scratch: scratch, dir: at, library: "t", sources: [Written(name: "asked.c", text: "int t_value(void) { return " + answer + "; }\n")]).is_err()
+            assert !c_library(scratch: scratch, dir: at, library: "s", sources: [Written(name: "asks.c", text: "#pragma comment(lib, \"t\")\nint t_value(void);\nint s_value(void) { return t_value(); }\n")], shared: false).is_err()
+            assert !c_library(scratch: scratch, dir: at, library: "t", sources: [Written(name: "asked.c", text: "int t_value(void) { return " + answer + "; }\n")], shared: false).is_err()
 
     assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "b.h", text: "int b_only(void);\n"), Written(name: "s.h", text: "int s_value(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "extra.hero", text: other_module(header: "b.h", library: "b", bound: "b_only")), Written(name: "askermod.hero", text: other_module(header: "s.h", library: "s", bound: "s_value")), Written(name: "written.hero", text: both_used(first: "picker", second: "extra", group: "picker", other: "extra")), Written(name: "alone.hero", text: "use picker\n\nfunction main()\n    print(picker.chosen())\n"), Written(name: "asker.hero", text: "use askermod\n\nfunction main()\n    print(askermod.only())\n")]).is_err()
     linkers = linkers_here(scratch: scratch, dir: dir)
@@ -2288,7 +2288,7 @@ test "a library in the folder heroes runs from answers only where --library name
     if !shell.can_run_scripts() && shell.exe_suffix() != ".exe"
         return
 
-    if archiver() == ""
+    if library_tool() == ""
         skip_test(reason: "no `llvm-ar` on the PATH, which makes a library file of objects here")
     scratch = shell.own_scratch()
     compiler = shell.whole_path(shell.some_compiler().must())
@@ -2299,11 +2299,11 @@ test "a library in the folder heroes runs from answers only where --library name
         answer = place.slice(from: 0, to: 1)
         at = dir + "/" + place.slice(from: 2, to: place.len())
         assert !shell.mkdir_all(at).is_err()
-        assert !objects_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: "pick_a.c", text: "int pick(void) { return " + answer + "; }\nint a_only(void) { return 10; }\n")]).is_err()
+        assert !c_library(scratch: scratch, dir: at, library: "a", sources: [Written(name: "pick_a.c", text: "int pick(void) { return " + answer + "; }\nint a_only(void) { return 10; }\n")], shared: false).is_err()
 
         if windows
-            assert !objects_library(scratch: scratch, dir: at, library: "s", sources: [Written(name: "asks.c", text: "#pragma comment(lib, \"t\")\nint t_value(void);\nint s_value(void) { return t_value(); }\n")]).is_err()
-            assert !objects_library(scratch: scratch, dir: at, library: "t", sources: [Written(name: "asked.c", text: "int t_value(void) { return " + answer + "; }\n")]).is_err()
+            assert !c_library(scratch: scratch, dir: at, library: "s", sources: [Written(name: "asks.c", text: "#pragma comment(lib, \"t\")\nint t_value(void);\nint s_value(void) { return t_value(); }\n")], shared: false).is_err()
+            assert !c_library(scratch: scratch, dir: at, library: "t", sources: [Written(name: "asked.c", text: "int t_value(void) { return " + answer + "; }\n")], shared: false).is_err()
 
     assert !wrote(dir: dir, files: [Written(name: "a.h", text: "int pick(void);\nint a_only(void);\n"), Written(name: "s.h", text: "int s_value(void);\n"), Written(name: "picker.hero", text: PICKER), Written(name: "askermod.hero", text: other_module(header: "s.h", library: "s", bound: "s_value")), Written(name: "alone.hero", text: "use picker\n\nfunction main()\n    print(picker.chosen())\n\n## Tests\n\ntest \"the named folder's\"\n    assert picker.chosen() == 1\n"), Written(name: "asker.hero", text: "use askermod\n\nfunction main()\n    print(askermod.only())\n"), Written(name: "turned.hero", text: "extern \"winsock2.h\" link \"ws2_32\"\n    function htons(value: u16) -> u16\n\nfunction main()\n    print(htons(value: 1))\n")]).is_err()
     rows: [[str]] @= [
@@ -2314,7 +2314,7 @@ test "a library in the folder heroes runs from answers only where --library name
     ]
 
     if windows
-        assert !objects_library(scratch: scratch, dir: dir, library: "ws2_32", sources: [Written(name: "own_htons.c", text: "unsigned short __stdcall htons(unsigned short value) { return 7; }\n")]).is_err()
+        assert !c_library(scratch: scratch, dir: dir, library: "ws2_32", sources: [Written(name: "own_htons.c", text: "unsigned short __stdcall htons(unsigned short value) { return 7; }\n")], shared: false).is_err()
         rows @ rows.push(["asker", "1\n", "--library=lib"]).push(["asker", "7\n", "--library=."]).push(
             ["turned", "256\n"]
         )
@@ -2388,40 +2388,6 @@ function strings_after(list: [str], more: [str]) -> [str]
         out @ out.push(one)
 
     return out
-
-# The program that makes a library file of objects here: `ar`, and on Windows
-# LLVM's own, "" where none is on the PATH.
-function archiver() -> str
-    if shell.exe_suffix() != ".exe"
-        return "ar"
-
-    if shell.on_path("llvm-ar") == ""
-        return ""
-    return "llvm-ar"
-
-# `library` in `dir`, a file of `sources`' objects under the name a link's
-# `-l<library>` finds here.
-function objects_library(scratch: str, dir: str, library: str, sources: [Written]) -> ()?
-    wrote(dir: dir, files: sources)?
-    file: str @= "lib" + library + ".a"
-
-    if shell.exe_suffix() == ".exe"
-        file @ library + ".lib"
-    words: [str] @= [archiver(), "rcs", dir + "/" + file]
-
-    for one in sources
-        object = dir + "/" + one.name + ".o"
-        made = shell.run(scratch: scratch, program: "clang", words: ["clang", "-c", "-O0", dir + "/" + one.name, "-o", object])?
-
-        if made.code != 0
-            return fail(code: "not_built", msg: one.name + ": " + made.err)
-        words @ words.push(object)
-
-    made = shell.run(scratch: scratch, program: words[0], words: words)?
-
-    if made.code != 0
-        return fail(code: "not_built", msg: file + ": " + made.err)
-    return ok()
 
 # The linkers a test asks a build of: on Windows each of `link.exe` and
 # `lld-link` clang can start, named as its `-fuse-ld=` names them, asked by
