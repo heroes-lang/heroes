@@ -1,0 +1,10 @@
+# fixedbugs, defect 3406, lane dt-line-limit, 2026-12-23.
+#
+# A shape beside defect 3406's: a package's header that embeds its own data
+# file and turns C23's warning off is accepted, so its `#embed` is one the
+# compile does read. clang's `-M` lists the file under 21, 22 and 23, whole or
+# as the `-I` word made it, and C2 holds it inside the root either way.
+use <pk>/pk
+
+function main()
+    print(pk.first())

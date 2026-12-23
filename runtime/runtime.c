@@ -166,6 +166,13 @@
 #include "platform/hero_layer_page.h"
 #include "parts/page.c"
 
+/* The longest line POSIX starts a program with and the measure it takes of
+ * one (defect 3405): needs only page.c above it; asked by run.c below, and by
+ * the platform layer's `hero_proc.c` through the header its members alone
+ * include. */
+#include "platform/hero_layer_launch.h"
+#include "parts/launch.c"
+
 /* The executable's own functions by name on Linux, the `static` ones that
  * glibc's `dladdr` cannot see among them (defect 2371). Needs nothing; asked by
  * stack.c below, for every name a fault's report gives. */

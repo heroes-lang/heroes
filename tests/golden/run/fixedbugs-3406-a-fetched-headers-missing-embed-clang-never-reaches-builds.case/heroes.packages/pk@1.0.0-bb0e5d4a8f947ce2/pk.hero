@@ -1,0 +1,8 @@
+# The package `pk` of the case two folders up, as `heroes fetch` places
+# it: a module binding the header it ships, whose `#embed`s of files it does
+# not ship are never reached (defect 3406).
+extern "pk.h"
+    function pk_first() -> i64
+
+function first() -> i64
+    return pk_first()

@@ -192,6 +192,25 @@ static char **hero_argv = NULL;
  * dies exactly as it did. Without it the three programs defect 070 is about
  * died on Windows with **zero bytes** while saying their piece on the other
  * two, and the goldens that pin the report were red on that leg. */
+
+/* THE WORDS OF A DEATH OVER LIVE LEASES, one text for every report that says
+ * them (defect 3408, 2026-12-23): the reports of this file, which open with
+ * them, and the fault guard's of an access refused (`parts/stack.c`), which
+ * says what it knows first, the address, and these after. Until that day the
+ * fault guard never asked: a C library ends a bad `free` by a signal it raises
+ * on macOS and in glibc, which this file's handlers take, and musl's follows
+ * the mark before the pointer it is given and faults, so a lease C freed was
+ * told there as an access refused and nothing of the lease. */
+#define HERO_LEASE_DIED "the process died with "
+#define HERO_LEASE_LIVE " lease(s) still live"
+#define HERO_LEASE_TAIL \
+    "\n  `end_lease` is the only thing that may free a `.lease()`. If one reached a C\n" \
+    "  function that frees what it is handed, that is this death; if not, this says\n" \
+    "  only what was live when the process ended.\n"
+
+/* How the fault guard's report goes on to them. */
+#define HERO_LEASE_AND "  And "
+
 #if defined(_WIN32)
 #include <windows.h>
 #include <io.h>
@@ -212,14 +231,19 @@ static void hero_lease_say_count_win(long long v) {
 
 static void hero_lease_say_win(const char *s) { _write(2, s, (unsigned int)strlen(s)); }
 
-/* The lease line, one text for the three ways this arm is reached. */
-static void hero_lease_say_leases_win(void) {
-    hero_lease_say_win("panic: the process died with ");
+/* The lease line, one text for the three ways this arm is reached and for the
+ * fault guard's filter, `opening` what stands before it. */
+static void hero_lease_say_leases_win(const char *opening) {
+    hero_lease_say_win(opening);
+    hero_lease_say_win(HERO_LEASE_DIED);
     hero_lease_say_count_win((long long)hero_live_held);
-    hero_lease_say_win(" lease(s) still live\n"
-                       "  `end_lease` is the only thing that may free a `.lease()`. If one reached a C\n"
-                       "  function that frees what it is handed, that is this death; if not, this says\n"
-                       "  only what was live when the process ended.\n");
+    hero_lease_say_win(HERO_LEASE_LIVE HERO_LEASE_TAIL);
+}
+
+/* What `stack.c`'s filter of last resort adds to an access refused: nothing
+ * where no lease is live. */
+__attribute__((unused)) static void hero_lease_say_live(void) {
+    if (hero_live_held > 0) hero_lease_say_leases_win(HERO_LEASE_AND);
 }
 
 static LONG WINAPI hero_lease_veh(EXCEPTION_POINTERS *ep) {
@@ -227,7 +251,7 @@ static LONG WINAPI hero_lease_veh(EXCEPTION_POINTERS *ep) {
      * the number is written with what it is beside it, as the file's other
      * arms write theirs. */
     if (ep->ExceptionRecord->ExceptionCode == 0xC0000374L && !hero_runtime_spoke && hero_live_held > 0) {
-        hero_lease_say_leases_win();
+        hero_lease_say_leases_win("panic: ");
     } else if (ep->ExceptionRecord->ExceptionCode == 0xC0000374L && !hero_runtime_spoke) {
         /* With no lease live, and still a line (panel 175): a pointer C made and
          * gave back twice died here with zero bytes. The exception is
@@ -279,7 +303,7 @@ static void __cdecl hero_lease_abrt_win(int signum) {
         return;
     }
     if (!hero_runtime_spoke && hero_live_held > 0) {
-        hero_lease_say_leases_win();
+        hero_lease_say_leases_win("panic: ");
     } else if (!hero_runtime_spoke) {
         /* Raised by this process, always: a signal on this platform never comes
          * from another one. */
@@ -304,7 +328,7 @@ static LONG WINAPI hero_lease_last_chance(EXCEPTION_POINTERS *ep) {
     if (verdict == EXCEPTION_CONTINUE_EXECUTION) return verdict;
     const char *what = hero_lease_trap_name_win(ep->ExceptionRecord->ExceptionCode);
     if (what != NULL && !hero_runtime_spoke && hero_live_held > 0) {
-        hero_lease_say_leases_win();
+        hero_lease_say_leases_win("panic: ");
     } else if (what != NULL && !hero_runtime_spoke) {
         hero_lease_say_win("panic: the process is dying of ");
         hero_lease_say_win(what);
@@ -376,6 +400,30 @@ static void hero_lease_say_count(long long v) {
     }
     if (v < 0) buf[--at] = '-';
     hero_stack_say(buf + at);
+}
+
+/* That `held` leases were live as the process died, `opening` what stands
+ * before it and `who` the program's function it died under, NULL where none is
+ * known or the report has named it. Written as every line of a handler's is,
+ * with `write` alone and nothing allocated. */
+static void hero_lease_say_leases(const char *opening, int64_t held, const char *who) {
+    hero_stack_say(opening);
+    hero_stack_say(HERO_LEASE_DIED);
+    hero_lease_say_count((long long)held);
+    hero_stack_say(HERO_LEASE_LIVE);
+    if (who != NULL) {
+        hero_stack_say(", under ");
+        hero_stack_say_heroes_name(who);
+    }
+    hero_stack_say(HERO_LEASE_TAIL);
+}
+
+/* What `hero_stack_pass_on` adds to its report of a fault (`parts/stack.c`,
+ * which says of which): nothing where no lease is live. */
+__attribute__((unused)) static void hero_lease_say_live(void) {
+    int64_t held = hero_live_held;
+
+    if (held > 0) hero_lease_say_leases(HERO_LEASE_AND, held, NULL);
 }
 
 /* Who raised the signal, from `siginfo_t` and nothing else, and only where it
@@ -603,16 +651,7 @@ static void hero_lease_crash(int signum, siginfo_t *si, void *ctx) {
          * 175's landing. */
         const char *who = hero_stack_blame(pc, fp, sp, lr);
         if (held > 0) {
-            hero_stack_say("panic: the process died with ");
-            hero_lease_say_count((long long)held);
-            hero_stack_say(" lease(s) still live");
-            if (who != NULL) {
-                hero_stack_say(", under ");
-                hero_stack_say_heroes_name(who);
-            }
-            hero_stack_say("\n  `end_lease` is the only thing that may free a `.lease()`. If one reached a C\n"
-                           "  function that frees what it is handed, that is this death; if not, this says\n"
-                           "  only what was live when the process ended.\n");
+            hero_lease_say_leases("panic: ", held, who);
         } else {
             hero_stack_say("panic: the process is dying of ");
             hero_lease_say_origin(signum, si);

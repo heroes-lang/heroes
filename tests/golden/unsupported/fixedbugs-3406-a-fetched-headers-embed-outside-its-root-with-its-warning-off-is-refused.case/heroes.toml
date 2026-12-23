@@ -1,0 +1,5 @@
+# The package of defect 3406's case, placed in `heroes.packages/`.
+
+[dependencies.pk]
+version = "1.0.0"
+sum = "sha384-ec94f00d9a62ffeddf687a22b3ed3a72bfda0ed98c974321fa748c7e3efae84a5ac78a6ae05945f3643b926b41359c9f sha3-384-2fe4771263c2de8424565ce1e09b0b2d6b952e2ffea19972abf7d4d89da057ee4a4aff66856f63778f82a41a543f0024"

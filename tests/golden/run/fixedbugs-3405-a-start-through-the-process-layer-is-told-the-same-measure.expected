@@ -1,0 +1,6 @@
+refused, the limit named: true
+the arguments' own bytes are under the limit: true
+the measure told is past the limit: true
+a line that comes to the limit starts: true
+one byte more is told one past it: true
+a word past 32 pages is told as one word, or starts where no word has a limit of its own: true

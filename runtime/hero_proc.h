@@ -351,8 +351,9 @@ typedef struct hero_proc hero_proc;
  * `CommandLineToArgvW` and the C runtime undo, so a child that reads its
  * line that way gets each argument back whole; the arguments must be UTF-8.
  * As many as the system takes, the layer counting none itself (defect 3271):
- * on POSIX E2BIG, told with `sysconf(_SC_ARG_MAX)`, and on Windows a line
- * past 32,767 characters, are `HERO_PROC_LIMIT`.
+ * on POSIX E2BIG, told with the limit met and the measure the system holds
+ * against it, a pointer counted with each argument and variable (defect
+ * 3405), and on Windows a line past 32,767 characters, are `HERO_PROC_LIMIT`.
  *
  * THE ENVIRONMENT: `HERO_PROC_ENV_PARENT`, and `environment` is not read; or
  * `HERO_PROC_ENV_GIVEN`, and it is `environment_count` bytes holding each

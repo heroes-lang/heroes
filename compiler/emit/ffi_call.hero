@@ -46,6 +46,7 @@ use ast
 use check/render
 use check/state
 use checker
+use cli/strings
 use diag
 use emit/ffi_lookup
 use emit/ffi_macro_name
@@ -61,6 +62,9 @@ constant TOO_MANY: str
 
 constant TOO_FEW: str
     "too few arguments to function call"
+
+constant AT_LEAST: str
+    "at least "
 
 constant NOT_A_LITERAL: str
     "format string is not a string literal"
@@ -81,27 +85,48 @@ constant MACRO_UNFED: [str]
         "too few arguments provided to function-like macro invocation"
     ]
 
-# `expected N, have M` — clang's own count, read back so the message can
-# say the header's number and the author's.
+# clang's own counts, read back so the message can say the header's number
+# and the author's: how many parameters the header names, how many the call
+# this declaration implies gives it, and whether the header ends them with
+# `...`, the one case where clang says *at least*.
 record Counts
     expected: i64
     have: i64
+    variadic: bool
 
+# **clang says a count in five ways, and which one is the header's doing**
+# (defect 3407; Apple's clang 21, 22.1.8 and Alpine's 23.1.6 alike,
+# 2026-12-23). `expected 2, have 3` is the plain one, `expected at least 2,
+# have 1` a variadic's; and where the header gives a function ONE parameter
+# and names it, clang names it too: `expected single argument 's', have 2
+# arguments`, `single argument 's' was not specified` where the call gives it
+# nothing, `at least argument 's' must be specified` where a `...` follows.
+# Until then all but the plain one were read as no count, so `strlen` declared with
+# no parameter was told both numbers on musl, whose `string.h` leaves the
+# parameter unnamed, and *a different number* on macOS and glibc, which name
+# it: one mistake in two sentences, the poorer one where the header says more.
 function counts(text: str) -> Counts?
-    e = ffi_lookup.after(text: text, marker: "expected ")
+    if ffi_lookup.has(text: text, needle: ", single argument '")
+        return ok(Counts(expected: 1, have: 0, variadic: false))
 
-    if e.is_err()
+    if ffi_lookup.has(text: text, needle: ", at least argument '")
+        return ok(Counts(expected: 1, have: 0, variadic: true))
+    expected = ffi_lookup.after(text: text, marker: ", expected ")?
+    given = ffi_lookup.words(text: ffi_lookup.after(text: expected, marker: ", have ")?)
+
+    if given.len() == 0
         return fail(code: "none", msg: "no count")
-    words = ffi_lookup.words(text: e.must())
+    have = ffi_lookup.number(given[0])?
 
-    if words.len() < 3
-        return fail(code: "none", msg: "no count")
-    expected = ffi_lookup.number(trim_comma(words[0]))
-    have = ffi_lookup.number(words[2])
+    if strings.starts_with(text: expected, prefix: "single argument '")
+        return ok(Counts(expected: 1, have: have, variadic: false))
+    least = strings.starts_with(text: expected, prefix: AT_LEAST)
+    from: i64 @= 0
 
-    if expected.is_err() || have.is_err()
-        return fail(code: "none", msg: "not numbers")
-    return ok(Counts(expected: expected.must(), have: have.must()))
+    if least
+        from @ AT_LEAST.len()
+    words = ffi_lookup.words(text: expected.slice(from: from, to: expected.len()))
+    return ok(Counts(expected: ffi_lookup.number(trim_comma(words[0]))?, have: have, variadic: least))
 
 function trim_comma(text: str) -> str
     if text.len() > 0 && text[text.len() - 1] == ','
@@ -137,7 +162,11 @@ function call_shape(s: source.Source, decls: [ast.Decl], p: containers.Program, 
         message: str @= "`" + name + "` is declared with a different number of parameters from `" + header + "`'s — clang read the header, and the call this declaration implies does not fit it"
 
         if !n.is_err()
-            message @ "`" + name + "` is declared with " + n.must().have.to_str() + " parameters, and `" + header + "` gives it " + n.must().expected.to_str() + " — clang read the header, and the call this declaration implies does not fit it"
+            ends: str @= ""
+
+            if n.must().variadic
+                ends @ " before its `...`"
+            message @ "`" + name + "` is declared with " + n.must().have.to_str() + " parameters, and `" + header + "` gives it " + n.must().expected.to_str() + ends + " — clang read the header, and the call this declaration implies does not fit it"
         d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_call_shape", message: message, span: span)
         d.notes @ d.notes.push(
             "spec § 13: an `extern` is checked against the real header. Declare exactly the parameters the header has, at its widths; a function it declares variadic (`...`) takes nothing a binding can type past it, so a header of your own defines a `static inline` function of a new name with a fixed prototype that calls it, and the group binds that"
@@ -332,6 +361,22 @@ test "the arity text is read into the author's declaration, with both counts"
         low.program,
         line: "t.hero:2:139: error: incompatible pointer types passing 'int *' to parameter of type 'long *'"
     ).is_err()
+
+# **Every way clang says a count gives both numbers** (defect 3407): the
+# header's one parameter named or not, nothing given it or too much, and a
+# variadic's *at least*; a line with no count gives none, and the message then
+# says no number.
+test "each of clang's ways of saying a count is read as the header's number and the call's (defect 3407)"
+    plain = counts("error: too few arguments to function call, expected 1, have 0").must()
+    named = counts("error: too few arguments to function call, single argument '__s' was not specified").must()
+    assert plain == named && named == Counts(expected: 1, have: 0, variadic: false)
+    assert counts("error: too many arguments to function call, expected single argument '__s', have 2 arguments").must() == Counts(expected: 1, have: 2, variadic: false)
+    assert counts("error: too many arguments to function call, expected 12, have 13").must() == Counts(expected: 12, have: 13, variadic: false)
+    assert counts("error: too few arguments to function call, expected at least 2, have 1").must() == Counts(expected: 2, have: 1, variadic: true)
+    assert counts("error: too few arguments to function call, at least argument 'f' must be specified").must() == Counts(expected: 1, have: 0, variadic: true)
+    assert counts("error: too few arguments to function call").is_err()
+    assert counts("error: too few arguments to function call, expected some, have 1").is_err()
+    assert counts("error: too few arguments to function call, expected 2").is_err()
 
 test "the format-security text lands on the declaration with the door as its repair"
     text = "extern \"stdio.h\"\n    function printf(format: cstr) -> i32\n\nfunction main()\n    print(1)\n"
