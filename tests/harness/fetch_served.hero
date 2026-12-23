@@ -16,6 +16,14 @@
 # outside the folder: a part `..`, a `%`, or a byte outside 33 to 126 is a
 # `404`.
 #
+# **Coded `gzip`** (defect 3402): a case whose `gzip` file holds a part of a
+# path is served each file whose path holds it coded, in either framing, as a
+# host does for a client that asks for it: `/` for every file, `/_log/tile/`
+# for the hashes of its index's log alone. A file is stored and not compressed
+# (`coded`), 23 bytes longer than it is, so a leaf of the log, 2 bytes, and a
+# tile, whose cap is its own length, are longer coded than their caps, as
+# `gzip` makes them.
+#
 # **As a proxy's tunnel** (feature 3228): a case whose `environment` names
 # `<proxy>` is served by a server that first reads the `CONNECT` a client
 # writes to an HTTP proxy, its request line, `Host` and `User-Agent`, and
@@ -35,6 +43,8 @@
 # acceptor's by `TICK_MS` between two looks at its stop, a handler's by
 # `WAIT_MS` a read, so `stopped` returns within seconds whatever a client
 # left open.
+
+use strings
 
 extern "hero_stream.h" layer
     record Stream tag hero_stream
@@ -88,17 +98,21 @@ constant PIECE: i64
     1000
 
 # What the acceptor is given: the folder it serves, whether it reads a
-# proxy's `CONNECT` first, the mailbox its port goes back through (-1 where
-# it could not listen), and the one its stop comes through.
+# proxy's `CONNECT` first, what the path of a file it codes holds ("" where
+# it codes none), the mailbox its port goes back through (-1 where it could
+# not listen), and the one its stop comes through.
 record Setup
     folder: str
     tunnel: bool
+    gzip: str
     ports: (mailbox i64)
     stop: (mailbox i64)
 
-# What a handler is given: the folder, and the connections handed to it.
+# What a handler is given: the folder, what the path of a coded file holds,
+# and the connections handed to it.
 record Crew
     folder: str
+    gzip: str
     conns: (mailbox Stream)
 
 # A server running: the origin its addresses start with, the proxy a client
@@ -124,10 +138,11 @@ function authority() -> str
 #
 # - `folder`: the folder served, `<https>/x` being its file `x`.
 # - `tunnel`: whether each connection opens with a proxy's `CONNECT`.
-function started(folder: str, tunnel: bool) -> Running?
+# - `gzip`: what the path of a file it codes holds, "" to code none.
+function started(folder: str, tunnel: bool, gzip: str) -> Running?
     ports: (mailbox i64) = mailbox()
     stop: (mailbox i64) = mailbox()
-    t = spawn(acceptor, Setup(folder: folder, tunnel: tunnel, ports: ports, stop: stop))?
+    t = spawn(acceptor, Setup(folder: folder, tunnel: tunnel, gzip: gzip, ports: ports, stop: stop))?
 
     match ports.receive(within_ms: WAIT_MS)
         .err e =>
@@ -183,7 +198,7 @@ function acceptor(set: Setup) -> i64
         _ = set.ports.send(-1).is_err()
         return 0
     conns: (mailbox Stream) = mailbox()
-    crew = Crew(folder: set.folder, conns: conns)
+    crew = Crew(folder: set.folder, gzip: set.gzip, conns: conns)
     handlers: [(thread i64)] @= []
 
     for _ in range(from: 0, to: HANDLERS)
@@ -263,7 +278,7 @@ function handler(crew: Crew) -> i64
         match crew.conns.receive(within_ms: -1)
             .err _ => break
             .ok s =>
-                answered @ answered + conversed(s, folder: crew.folder)
+                answered @ answered + conversed(s, folder: crew.folder, gzip: crew.gzip)
                 _ = hero_stream_close(s)
 
     return answered
@@ -273,7 +288,8 @@ function handler(crew: Crew) -> i64
 #
 # - `s`: the connection.
 # - `folder`: the folder served.
-function conversed(s: Stream, folder: str) -> i64
+# - `gzip`: what the path of a file it codes holds, "" to code none.
+function conversed(s: Stream, folder: str, gzip: str) -> i64
     _ = hero_tls_set_deadline(s, ms: WAIT_MS)
     pending: [u8] @= []
     answered: i64 @= 0
@@ -287,18 +303,20 @@ function conversed(s: Stream, folder: str) -> i64
         body: [u8] @= []
         found = path.len() > 0 && read_whole(folder + path, @body)
         sent: bool @= false
+        head: str @= "HTTP/1.1 200 OK\r\n"
+
+        if gzip.len() > 0 && strings.contains(s: path, substr: gzip)
+            head @ head + "Content-Encoding: gzip\r\n"
+            body @ coded(body)
 
         if !found
             sent @ written(s, data: bytes_of("HTTP/1.1 404 Not Found\r\nContent-Length: 10\r\n\r\nnot found\n"))
         else if path.len() > 5 && path.slice(from: path.len() - 5, to: path.len()) == ".hero"
-            sent @ written(s, data: chunked(body))
+            sent @ written(s, data: chunked(head, body: body))
         else
             sent @ written(
                 s,
-                data: joined(
-                    a: bytes_of("HTTP/1.1 200 OK\r\nContent-Length: " + body.len().to_str() + "\r\n\r\n"),
-                    b: body
-                )
+                data: joined(a: bytes_of(head + "Content-Length: " + body.len().to_str() + "\r\n\r\n"), b: body)
             )
 
         if !sent
@@ -404,11 +422,70 @@ function read_whole(path: str, @into: [u8]) -> bool
     _ = hero_stream_close(f)
     return whole
 
-# A `200` holding `body` chunked, in pieces of `PIECE` bytes.
+# `body` as a `gzip` body (RFC 1952) of stored blocks (RFC 1951 section
+# 3.2.4), 5 bytes and up to 65,535 of `body` each: 10 bytes, the blocks, and
+# the 8 of its CRC-32 and size.
 #
 # - `body`: the bytes.
-function chunked(body: [u8]) -> [u8]
-    out: [u8] @= bytes_of("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n")
+function coded(body: [u8]) -> [u8]
+    out: [u8] @= [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff]
+    at: i64 @= 0
+    last: i64 @= 0
+
+    while last == 0
+        n: i64 @= body.len() - at
+
+        if n > 65535
+            n @ 65535
+        else
+            last @ 1
+        out @ out.push(last.to_u8().must())
+        little(@out, value: n, width: 2)
+        little(@out, value: 65535 - n, width: 2)
+
+        for b in body.slice(from: at, to: at + n)
+            out @ out.push(b)
+
+        at @ at + n
+
+    little(@out, value: crc32(body), width: 4)
+    little(@out, value: body.len(), width: 4)
+    return out
+
+# `value` in `width` bytes, the lowest first, put at the end of `out`.
+#
+# - `out`: where they go.
+# - `value`: the number, 0 or more.
+# - `width`: how many bytes.
+function little(@out: [u8], value: i64, width: i64)
+    for i in range(from: 0, to: width)
+        out @ out.push((value >> 8 * i & 255).to_u8().must())
+
+# The CRC-32 of `body` (RFC 1952 section 8), a bit at a time.
+#
+# - `body`: the bytes.
+function crc32(body: [u8]) -> i64
+    crc: i64 @= 0xffff_ffff
+
+    for b in body
+        crc @ crc ^ b.to_i64().must()
+
+        for _ in range(from: 0, to: 8)
+            low = crc & 1
+            crc @ crc >> 1
+
+            if low == 1
+                crc @ crc ^ 0xedb8_8320
+
+    return crc ^ 0xffff_ffff
+
+# An answer of `head`'s lines holding `body` chunked, in pieces of `PIECE`
+# bytes.
+#
+# - `head`: the status line and the fields before the framing's.
+# - `body`: the bytes.
+function chunked(head: str, body: [u8]) -> [u8]
+    out: [u8] @= bytes_of(head + "Transfer-Encoding: chunked\r\n\r\n")
     at: i64 @= 0
 
     while at < body.len()
@@ -483,3 +560,17 @@ function joined(a: [u8], b: [u8]) -> [u8]
         out @ out.push(x)
 
     return out
+
+test "coded: a file as gzip of stored blocks, zlib's own bytes for two but the system it names, the last block alone marked last, and an empty file's one block (defect 3402)"
+    assert crc32(bytes_of("123456789")) == 0xcbf4_3926
+    assert coded(bytes_of("0\n")) == [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff, 1, 2, 0, 0xfd, 0xff, 0x30, 0x0a, 0x12, 0xcd, 0x4a, 0x7e, 2, 0, 0, 0]
+    assert coded([]) == [0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff, 1, 0, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0]
+    long: [u8] @= []
+
+    for _ in range(from: 0, to: 65536)
+        long @ long.push('h')
+
+    two = coded(long)
+    assert two.len() == 10 + 5 + 65535 + 5 + 1 + 8
+    assert two.slice(from: 10, to: 16) == [0, 0xff, 0xff, 0, 0, 'h']
+    assert two.slice(from: 65550, to: 65556) == [1, 1, 0, 0xfe, 0xff, 'h']
