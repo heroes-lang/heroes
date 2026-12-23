@@ -1,0 +1,76 @@
+# Which log goes to which bucket (feature 3223). A bucket serves one log for
+# good: nothing the uploader puts is taken away, and a head of another log is
+# never put over the one served (`heads.extends`), so the first head decides.
+#
+# **The index's bucket takes the index's log alone.** A trial index is signed
+# by the test keys (`signer/trial.hero`), whose private halves anybody has,
+# and a client reads one signed so only where it stands on its own machine
+# (panel 274's R9). The client named to the uploader reads the folder there,
+# through a `file://` address (`trial_read.hero`), so it takes a head no
+# program elsewhere would, and says nothing of it: the head's own words are
+# read here, before anything is sent.
+#
+# **A trial has a bucket of its own**, for the same reason turned round: put
+# in the index's, its log would stand where the index's has to, and each
+# file would have to be taken away by hand first.
+
+# The log of the index, as its keys are named: the address a program with no
+# `index` line reads, its scheme taken off, and the log's folder.
+constant INDEX_LOG: str
+    "index.heroes-lang.org/_log"
+
+# The index's bucket, by the author's decision.
+constant INDEX_BUCKET: str
+    "heroes-index"
+
+# Refuses the head of the log `origin` for the bucket `bucket`.
+#
+# - `trial`: whether a trial was asked for, not the index.
+# - `origin`: the log the head names.
+# - `bucket`: the bucket's name.
+#
+# Fails `unsigned` where the index is asked for and the head is not of its
+# log, or a trial and it is, and `usage` where a trial names the index's
+# bucket.
+function aimed(trial: bool, origin: str, bucket: str) -> ()?
+    if !trial
+        if origin == INDEX_LOG
+            return ok()
+        return fail(
+            code: "unsigned",
+            msg: f"its head is of the log `{origin}`, and the index's is `{INDEX_LOG}`: no released heroes would read it; sign it with the index's own keys, or send it as a `trial`; nothing was sent"
+        )
+
+    if bucket == INDEX_BUCKET
+        return fail(
+            code: "usage",
+            msg: f"`{INDEX_BUCKET}` is the index's own bucket, and a trial's log would stand there where the index's has to: name another bucket"
+        )
+
+    if origin == INDEX_LOG
+        return fail(
+            code: "unsigned",
+            msg: f"its head is of the index's own log, `{INDEX_LOG}`, and a trial is signed by the test keys: `upload` sends the index; nothing was sent"
+        )
+    return ok()
+
+## Tests
+
+# The code `aimed` refuses with, "" where it does not.
+function refused(trial: bool, origin: str, bucket: str) -> str
+    match aimed(trial: trial, origin: origin, bucket: bucket)
+        .ok _  => return ""
+        .err e => return e.code
+
+test "the uploader, aimed: the index's own log goes by `upload` alone, any other by `trial` alone and never to the index's bucket"
+    test_log = "heroes-index-test-keys.invalid/_log"
+    assert refused(trial: false, origin: INDEX_LOG, bucket: INDEX_BUCKET) == ""
+    assert refused(trial: false, origin: INDEX_LOG, bucket: "heroes-index-rehearsal") == ""
+    assert refused(trial: true, origin: test_log, bucket: "heroes-index-trial") == ""
+
+    for origin in [test_log, "", "index.heroes-lang.org", "index.heroes-lang.org/_log/", "Index.heroes-lang.org/_log"]
+        assert refused(trial: false, origin: origin, bucket: INDEX_BUCKET) == "unsigned"
+        assert refused(trial: false, origin: origin, bucket: "heroes-index-trial") == "unsigned"
+
+    assert refused(trial: true, origin: test_log, bucket: INDEX_BUCKET) == "usage"
+    assert refused(trial: true, origin: INDEX_LOG, bucket: "heroes-index-trial") == "unsigned"

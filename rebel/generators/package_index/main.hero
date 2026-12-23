@@ -8,6 +8,7 @@
 #     <index>/<name>/<version>/list          the listing `sum` is both digests of
 #     <index>/<name>/<version>/files/<path>  each file at its own address
 #     <index>/<name>/<version>/compilers     which releases of heroes check it
+#     <index>/<name>/_withdrawn              the versions withdrawn, no client's
 #
 # The packages and their versions are the tree's (`packages.hero`: Rebel,
 # each version folder of `rebel/library/`); a version's listing and sum are
@@ -55,6 +56,7 @@
 #     heroes run rebel/generators/package_index/main.hero -- write <folder> <builds>
 #     heroes run rebel/generators/package_index/main.hero -- check <compiler>
 #     heroes run rebel/generators/package_index/main.hero -- build <compiler> <leg>
+#     heroes run rebel/generators/package_index/main.hero -- withdraw <folder> <name> <version>
 #
 # `write` writes every version the tree holds into `<folder>`, the copy the
 # host is given, and holds every version the folder publishes already to the
@@ -76,15 +78,20 @@
 # index into `build/` and builds each version holding a group a face
 # reaches on `<leg>`, one of `builds.LEGS`, by `<compiler>`, writing its
 # line under `build/package_index/builds/`, the leg's artifact (`leg.hero`).
-# Both give that trial index a log signed by the test keys the compiler
-# ships (`signer/trial.hero`, run by `<compiler>`) before any `heroes add`,
-# since a compiler places a version only where an index's signed log holds
-# it (panel 274's R5); the copy `write` hands a host is signed by the
-# signer, by the index's own keys, never these.
+# `withdraw` marks a version `<folder>` publishes as withdrawn
+# (`withdrawals.hero`), deleting nothing: the signer's next run logs the mark
+# and signs the head that holds it, and from that head on `heroes add` skips
+# the version, while `heroes fetch` still places an entry pinned to it (panel
+# 270's R3). `check` and `build` give their trial index a log signed by the
+# test keys the compiler ships (`signer/trial.hero`, run by `<compiler>`)
+# before any `heroes add`, since a compiler places a version only where an
+# index's signed log holds it (panel 274's R5); the copy `write` hands a host
+# is signed by the signer, by the index's own keys, never these.
 # Each exits 0 where it did what it
 # was asked, 1 where the folder publishes other bytes than the tree's or a
 # version no leg built (for `write`), the client's reading does not give back
-# the tree's files (for `check`) or a version gave no verdict (for `build`),
+# the tree's files (for `check`), a version gave no verdict (for `build`) or
+# the folder does not publish the version (for `withdraw`),
 # and 2 where its words are not these or a file cannot be read or
 # written.
 
@@ -102,6 +109,7 @@ use listing
 use packages
 use releases
 use served
+use withdrawals
 
 # Where `build` writes its index and its consumers, from the repository's
 # root; removed and made again by each `build`.
@@ -110,15 +118,18 @@ constant LEG_SCRATCH: str
 
 # Does what `words` ask.
 #
-# - `words`: `write <folder> <builds>`, `check <compiler>` or
-#   `build <compiler> <leg>`.
+# - `words`: `write <folder> <builds>`, `check <compiler>`,
+#   `build <compiler> <leg>` or `withdraw <folder> <name> <version>`.
 #
-# Fails as reading the tree, writing the folder, running the client or
-# building on the leg fails.
+# Fails as reading the tree, writing the folder, running the client,
+# building on the leg or marking the version fails.
 function run(words: [str]) -> i64?
     if words[0] == "write"
         given = builds.given_of(words[2])?
         return written(index: words[1], guarded: true, asked: releases.every_release()?, given: given)
+
+    if words[0] == "withdraw"
+        return withdrew(index: words[1], name: words[2], version: words[3])
 
     scratch = if words[0] == "build"
         LEG_SCRATCH
@@ -139,6 +150,27 @@ function run(words: [str]) -> i64?
     if words[0] == "build"
         return leg.built_on(compiler: words[1], leg: words[2], scratch: scratch)
     return client.read_back(compiler: words[1], scratch: scratch)
+
+# Marks `version` of `name` withdrawn in the index at `index`, and says what
+# the mark waits for.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+#
+# Fails as `withdrawals.marked` fails, but for `unpublished`, which is
+# answered as `tablekit.DIFFERS` with its message printed.
+function withdrew(index: str, name: str, version: str) -> i64?
+    match withdrawals.marked(index: index, name: name, version: version)
+        .ok new =>
+            if new
+                print(
+                    f"{name} {version} is marked withdrawn in {index}: sign the log, then upload, and `heroes add` skips it from that head on"
+                )
+            else
+                print(f"{name} {version} is marked withdrawn in {index} already")
+            return ok(tablekit.DONE)
+        .err e => return differs(code: e.code, msg: e.msg)
 
 # Every version of every package the tree publishes, written into the index
 # at `index` or held to it, then each package's `versions`.
@@ -230,13 +262,13 @@ function version_settled(index: str, name: str, version: str, root: str, l: list
         builds_recorded(folder: served.package_folder(index: index, name: name) + "/" + version, what: what, legs: legs)?
     return ok(outcome)
 
-# A failure answered: `differs` and `unbuilt` as `tablekit.DIFFERS` with
-# its message printed, any other code handed on.
+# A failure answered: `differs`, `unbuilt` and `unpublished` as
+# `tablekit.DIFFERS` with its message printed, any other code handed on.
 #
 # - `code`: the failure's code.
 # - `msg`: its message.
 function differs(code: str, msg: str) -> i64?
-    if code != "differs" && code != "unbuilt"
+    if code != "differs" && code != "unbuilt" && code != "unpublished"
         return fail(code: code, msg: msg)
     print(msg)
     return ok(tablekit.DIFFERS)
@@ -311,10 +343,11 @@ function main()
     words = tablekit.command_words("package_index")
     two = words.len() == 2 && words[0] == "check"
     three = words.len() == 3 && (words[0] == "write" || words[0] == "build")
+    four = words.len() == 4 && words[0] == "withdraw"
 
-    if !two && !three
+    if !two && !three && !four
         print(
-            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <folder> <builds> | check <compiler> | build <compiler> <leg>"
+            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <folder> <builds> | check <compiler> | build <compiler> <leg> | withdraw <folder> <name> <version>"
         )
         exit(code: 2)
 

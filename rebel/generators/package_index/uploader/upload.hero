@@ -1,0 +1,131 @@
+# The upload and its order (feature 3223). **The order is the safety
+# property**: a client may ask at any instant, this run may stop at any
+# instant, and what the host then serves must be a whole index, the one
+# before or the one after.
+#
+# **What a client asks** (`compiler/fetch/index_source.hero`,
+# `index_log.hero`): for `heroes add`, `<name>/versions`; the log's
+# checkpoint, held to the keys compiled in and, through tiles, to the head the
+# program kept; for each version, newest first, the pointer of its withdrawal's
+# record; the version's `compilers` and `list`; the pointer of the version's
+# record and the tiles that prove it; its files. For `heroes fetch` of a
+# pinned entry, the same from `list` on. It refuses a version whose record its
+# head does not prove (`unlogged`), a head older than the one it kept
+# (`older_head`), one that does not extend it (`inconsistent_head`), and any
+# byte its listing does not name.
+#
+# **So nothing is put before everything it names is served**, in five stages,
+# each a barrier: every object of one is read back, where a client reads it,
+# before the first of the next is put.
+#
+# 1. **The versions' files.** Nothing on the host names them.
+# 2. **Their listings and records.** `list` names files that are served.
+#    `versions` does not name the version yet, so no client asks.
+# 3. **The log's entries, tiles and pointers.** The head served is still the
+#    old one, and every tile it is proved by stays: a partial tile of an older
+#    size is another file, never replaced nor removed. A pointer past the
+#    head served marks nothing, for a withdrawal, and proves nothing, for a
+#    version no client was told of.
+# 4. **The checkpoint.** It names a tree whose every tile is served, so a
+#    client that kept the old head proves this one extends it. The versions
+#    listed are proved as before; the withdrawals in it take effect here.
+# 5. **Each package's `versions`, with its withdrawals.** Its new line names a
+#    version whose files, listing and record are served, under a head that
+#    holds it. A client asks the checkpoint after `versions`, so one that read
+#    the new line reads the new head: this is why the head is put first, why
+#    it is read back at the client's address before this stage, and why no
+#    cache may keep it.
+#
+# **Stopped anywhere, the host serves the index before this run until the one
+# request that puts a package's `versions`, and the one after from it on**,
+# but for the withdrawals, which stand from stage 4. Within a stage the order
+# is nothing, so its objects go side by side.
+#
+# **The other order of each pair fails a client**: `versions` before the head
+# is `unlogged`; the head before its tiles is a proof that cannot be asked,
+# and a client that kept a head can add nothing; `versions` before the files
+# is a version that cannot be placed.
+#
+# **Run again, it goes on**: `survey.hero` finds what is there. Nothing is
+# ever deleted.
+
+use host
+use lanes
+use objects
+use plan
+use survey
+
+# What a run did.
+record Tally
+    # The objects put.
+    put: i64
+    # The objects the host served already, byte for byte.
+    held: i64
+
+# The index of `p` put on `h`, stage by stage.
+#
+# - `h`: the host.
+# - `p`: the plan.
+#
+# Fails as `survey.surveyed` fails, nothing written; and as a put or a
+# reading back fails, what was put before it staying, each stage before its
+# own whole.
+function uploaded(h: host.Host, p: plan.Plan) -> Tally?
+    jobs = survey.surveyed(h, p: p)?
+    put @= 0
+
+    for stage in objects.stages()
+        due: [lanes.Job] @= []
+        fresh @= 0
+
+        for job in jobs
+            if job.object.stage == stage && asks(job, addressed: h.address != "")
+                due @ due.push(job)
+
+                if job.need != .none
+                    fresh @ fresh + 1
+
+        if due.len() > 0
+            _ = lanes.in_lanes(h, jobs: due, body: put_lane)?
+            print(f"{objects.stage_named(stage)}: {fresh} put, {due.len()} read back")
+        put @ put + fresh
+
+    return ok(Tally(put: put, held: jobs.len() - put))
+
+# Whether `job` has anything to do in its stage: a put, or the reading back
+# an earlier run may not have done.
+#
+# - `job`: the job.
+# - `addressed`: whether the host has an address a client reads; without one
+#   the survey read the bucket already.
+function asks(job: lanes.Job, addressed: bool) -> bool
+    return job.need != .none || addressed && job.unread
+
+# Puts and reads back each object of `s`.
+#
+# - `s`: the lane's share.
+function put_lane(s: lanes.Share) -> lanes.End
+    done: [lanes.Judged] @= []
+
+    for job in s.jobs
+        if lanes.stopped(s)
+            return lanes.End(done: [], code: lanes.STOPPED, msg: "")
+
+        match put_one(s.h, job: job)
+            .ok _  => done @ done.push(lanes.Judged(need: .none, lines: []))
+            .err e => return lanes.ended(s, code: e.code, msg: e.msg)
+
+    return lanes.End(done: done, code: "", msg: "")
+
+# One object put, where it needs it, and read back.
+#
+# - `h`: the host.
+# - `job`: the object and its need.
+function put_one(h: host.Host, job: lanes.Job) -> ()?
+    data = objects.bytes_of(job.object)?
+
+    match job.need
+        .none  => _ = 0
+        .put p => host.put(h, o: job.object, data: data, condition: p.condition)?
+
+    return host.read_back(h, o: job.object, data: data)

@@ -1,0 +1,176 @@
+# What the uploader puts on the host (feature 3223): one object for each
+# file a written index serves, its key the file's path below the index's
+# folder, so a client's address and the host's key are one text; when each is
+# put, how it may change, and what the host is told to say of it.
+#
+# **Its type.** The log's tiles and entry bundles are
+# `application/octet-stream` and its checkpoint `text/plain; charset=utf-8`,
+# as C2SP's tlog-tiles asks of each. Every other file is
+# `text/plain; charset=utf-8` where its bytes are UTF-8 with no zero byte,
+# and `application/octet-stream` where they are not, never a type read from
+# its name: a client of the index reads bytes and no type, Cloudflare
+# compresses `text/plain` and rewrites nothing in it, as it may in
+# `text/html`, and a package's `.html` or `.svg` opened in a browser at the
+# index's address is then shown as text, never run there.
+#
+# **Its cache rule, by what a stale answer would do to a client.** An object
+# that never changes has no stale answer: `public, max-age=31536000,
+# immutable`, as tlog-tiles advises for its own. An object that changes is
+# `no-store`, which no cache in front of the host may keep:
+#
+# - a stale **checkpoint** freezes a client on an old head: a withdrawal made
+#   since is not seen, a client that kept the newer head refuses the answer
+#   as `older_head`, and beside a newer `versions` the version is refused
+#   `unlogged`;
+# - a stale **`versions`** hides a published version;
+# - a stale **`compilers`** hides the verdict of a release just made, so its
+#   users are given an older version, or none.
+#
+# tlog-tiles asks that a checkpoint not be cached beyond a few seconds; none
+# is asked here, since one answer costs the host a read and nothing else.
+
+use <package_index>/listing
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+
+# When an object is put, in the order of `stages()`: `upload.hero` argues
+# the order.
+variant Stage
+    # A version's files.
+    files
+    # What names a version's files: its listing, and the records beside it.
+    listings
+    # The log's entry bundles, tiles and pointers.
+    log
+    # The log's checkpoint, the head.
+    head
+    # What names the versions: each package's `versions`, and its withdrawals.
+    versions
+
+# How an object may change on the host.
+variant Kind
+    # Never: a published version's bytes, and the log's files.
+    fixed
+    # Its lines are only added to.
+    grows
+    # It is the log's head, replaced by one that extends it.
+    head
+
+# Where an object's bytes are.
+variant Source
+    # In its file, read again when they are asked and held to the line of the
+    # version's listing, so an index of many versions is never held in memory.
+    listed
+        line: listing.Line
+    # As the plan read them.
+    kept
+        data: [u8]
+
+# One object.
+record Object
+    # Its key, the file's path below the index's folder, `/` between its
+    # parts.
+    key: str
+    # The file.
+    path: str
+    # What it belongs to: `<name> <version>`, a package's name, or `_log`.
+    part: str
+    # When it is put.
+    stage: Stage
+    # How it may change.
+    kind: Kind
+    # Where its bytes are.
+    source: Source
+
+# The stages, in the order they are put.
+function stages() -> [Stage]
+    return [.files, .listings, .log, .head, .versions]
+
+# What a stage is called in a message.
+#
+# - `stage`: the stage.
+function stage_named(stage: Stage) -> str
+    match stage
+        .files    => return "the versions' files"
+        .listings => return "their listings and records"
+        .log      => return "the log's entries, tiles and pointers"
+        .head     => return "the log's checkpoint"
+        .versions => return "the packages' `versions`"
+
+# The bytes of `o`, the same at every call or refused.
+#
+# - `o`: the object.
+#
+# Fails `differs` where its file no longer holds the bytes its listing's
+# line names, and as reading fails.
+function bytes_of(o: Object) -> [u8]?
+    match o.source
+        .kept k => return ok(k.data)
+        .listed l =>
+            data = fs.read_bytes(o.path)?
+
+            if !listing.holds(data, l.line)
+                return fail(
+                    code: "differs",
+                    msg: f"{o.path} changed while the index was uploaded: it does not hold the bytes its line of {o.part}'s listing names"
+                )
+            return ok(data)
+
+# The type of an object's binary files.
+constant BINARY: str
+    "application/octet-stream"
+
+# The type of an object's text files.
+constant TEXT: str
+    "text/plain; charset=utf-8"
+
+# The `Content-Type` the host is told to say of `o`.
+#
+# - `o`: the object.
+# - `data`: its bytes.
+function type_of(o: Object, data: [u8]) -> str
+    if strings.has_prefix(s: o.key, prefix: "_log/tile/")
+        return BINARY
+
+    if bytes.to_text(data).is_err() || bytes.contains(s: data, substr: [0])
+        return BINARY
+    return TEXT
+
+# The cache rule of an object that never changes: kept a year, never asked
+# again.
+constant KEPT: str
+    "public, max-age=31536000, immutable"
+
+# The cache rule of an object that changes: kept by no cache.
+constant FRESH: str
+    "no-store"
+
+# The `Cache-Control` the host is told to say of `o`.
+#
+# - `o`: the object.
+function cache_of(o: Object) -> str
+    match o.kind
+        .fixed => return KEPT
+        .grows => return FRESH
+        .head  => return FRESH
+
+## Tests
+
+# An object of the tests' own.
+function made(key: str, kind: Kind) -> Object
+    return Object(key: key, path: "", part: "kit 1.0.0", stage: .files, kind: kind, source: .kept(data: []))
+
+test "the uploader, type_of: text by its bytes and never by its name, a tile always binary, a zero byte or bytes that are not UTF-8 binary"
+    page = made(key: "kit/1.0.0/files/page.html", kind: .fixed)
+    assert type_of(page, data: bytes.from_text("<script>")) == TEXT
+    assert type_of(page, data: []) == TEXT
+    assert type_of(page, data: bytes.from_text("a").push(0)) == BINARY
+    assert type_of(page, data: [255, 254]) == BINARY
+    assert type_of(made(key: "_log/tile/0/000.p/1", kind: .fixed), data: bytes.from_text("text")) == BINARY
+    assert type_of(made(key: "_log/checkpoint", kind: .head), data: bytes.from_text("text")) == TEXT
+
+test "the uploader, cache_of: what changes is kept by no cache, what does not is kept a year"
+    assert cache_of(made(key: "_log/checkpoint", kind: .head)) == "no-store"
+    assert cache_of(made(key: "kit/versions", kind: .grows)) == "no-store"
+    assert cache_of(made(key: "kit/1.0.0/list", kind: .fixed)) == KEPT

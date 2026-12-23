@@ -1,0 +1,149 @@
+# The index the uploader's cases put on a server of their own (feature
+# 3223): written by the generator's own modules and signed by the test keys the
+# compiler ships (`signer/trial.hero`), so a compiler built from this tree
+# reads it as it reads the real one; and that compiler's reading of a folder.
+#
+# Two states of it, a run apart. **The first** publishes `kit` 1.0.0 and
+# 1.1.0. **The second** publishes `kit` 1.2.0 and the package `tool`, gives
+# `kit` 1.1.0's record a release more, and withdraws `kit` 1.1.0. So a client
+# that asks for `kit` is given 1.1.0 by the first, 1.2.0 by the second, and
+# 1.0.0 between the second's head and its `versions`, where the withdrawal
+# holds and the new version is not told of: which of the three it is given
+# says what the host serves.
+
+use <package_index>/compilers
+use <package_index>/listing
+use <package_index>/served
+use <package_index>/withdrawals
+use <rebel>/fs
+use <rebel>/process
+use <rebel>/s3
+use <rebel>/strings
+use <rebel>/time
+use <signer>/trial
+
+# The folder these cases work in, in the repository, as a `file://` index
+# must be.
+constant HOME: str
+    "build/package_index/selftest-uploader"
+
+# The compiler that reads the index, at the repository's root.
+constant COMPILER: str
+    "./heroes"
+
+# The key the test's server and the uploader share: the one Amazon's
+# published examples use, which opens nothing.
+function credentials() -> s3.Credentials
+    return s3.Credentials(
+        access_key_id: "AKIAIOSFODNN7EXAMPLE",
+        secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        session_token: ""
+    )
+
+# The version `version` of `name` published in the index at `index`: a face,
+# the private module it uses, a page, a file of bytes and a name with a space.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+function published(index: str, name: str, version: str)
+    root = f"{HOME}/tree/{name}/{version}"
+    fs.make_dir_all(f"{root}/{name}/internal").must()
+    write_file(
+        path: f"{root}/{name}.hero",
+        text: f"# The test's face.\n\nuse {name}/internal/helper\n\n# Which version it is.\nfunction which() -> str\n    return helper.value()\n"
+    ).must()
+    write_file(
+        path: f"{root}/{name}/internal/helper.hero",
+        text: f"# What the face uses.\n\n# The version.\nfunction value() -> str\n    return \"{version}\"\n"
+    ).must()
+    write_file(path: f"{root}/page.html", text: "<p>a page\n").must()
+    write_file(path: f"{root}/read me.txt", text: "a name with a space\n").must()
+    fs.write_bytes(f"{root}/bytes.bin", data: [0, 255, 1, 254]).must()
+    l = listing.listed(root).must()
+    lines = served.lines_of(index: index, name: name).must()
+    _ = served.settled(index: index, name: name, version: version, root: root, l: l, lines: lines).must()
+    verdicts(index: index, name: name, version: version, releases: ["0.7.0"])
+    write_file(
+        path: f"{index}/{name}/versions",
+        text: served.lines_text(lines.push(served.Line(version: version, sum: l.sum)))
+    ).must()
+
+# The record of `name` `version` written: each of `releases` checks it.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+# - `releases`: the releases, oldest first.
+function verdicts(index: str, name: str, version: str, releases: [str])
+    out: [str] @= []
+
+    for r in releases
+        out @ out.push(r + " checks\n")
+
+    write_file(path: f"{index}/{name}/{version}/{compilers.RECORD}", text: out.join("")).must()
+
+# The first state written at `index`, which is removed first, and signed.
+#
+# - `index`: the index's folder.
+function first(index: str)
+    _ = fs.remove_all(index).is_err()
+    published(index: index, name: "kit", version: "1.0.0")
+    published(index: index, name: "kit", version: "1.1.0")
+    _ = trial.signed(index).must()
+
+# The second state written over the first at `index`, and signed.
+#
+# - `index`: the index's folder.
+function second(index: str)
+    published(index: index, name: "kit", version: "1.2.0")
+    published(index: index, name: "tool", version: "1.0.0")
+    verdicts(index: index, name: "kit", version: "1.1.0", releases: ["0.7.0", "0.8.0"])
+    assert withdrawals.marked(index: index, name: "kit", version: "1.1.0").must()
+    _ = trial.signed(index).must()
+
+# The version of `kit` a program is given by `heroes add kit` from the index
+# at `index`, "" where it is refused.
+#
+# - `index`: the index's folder.
+# - `app`: the program's folder, removed and made again.
+# - `head`: the file of a head the program kept, "" for none.
+#
+# A refusal's words are printed only by a test that fails.
+function given(index: str, app: str, head: str) -> str
+    _ = fs.remove_all(app).is_err()
+    fs.make_dir_all(app + "/heroes.packages").must()
+
+    if head != ""
+        _ = fs.copy_file(from: head, to: app + "/heroes.packages/_log-head").must()
+    ended = ran(["add", "kit", "--index", "file://" + fs.resolve(index).must(), "-C", app])
+
+    if ended != 0
+        return ""
+    text = read_file(app + "/heroes.toml").must()
+    return strings.split(s: strings.split(s: text, sep: "version = \"")[1], sep: "\"")[0]
+
+# The code the compiler ended with, run with `words`.
+#
+# - `words`: its words.
+function ran(words: [str]) -> i64
+    c = process.command(program: fs.to_abs(COMPILER).must(), arguments: words)
+    piped = process.with_error(process.with_output(c, .pipe), .pipe)
+    done = process.run(process.with_time_limit(piped, time.minutes(5))).must()
+
+    match done.status
+        .exited e   => return e.code
+        .signaled _ => return -1
+        .timed_out  => return -2
+
+# Every file under `folder`, each with its bytes' text.
+#
+# - `folder`: the folder.
+function files_of(folder: str) -> {str: [u8]}
+    out: {str: [u8]} @= {}
+
+    for e in fs.walk(folder).must()
+        if e.kind == .file
+            out[e.name] @ fs.read_bytes(folder + "/" + e.name).must()
+
+    return out

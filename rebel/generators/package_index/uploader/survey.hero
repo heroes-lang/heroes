@@ -1,0 +1,249 @@
+# What the host holds of an index before a byte of it is sent (feature 3223):
+# every object of the plan is asked for and compared, and the whole run is
+# refused, nothing written, where the host holds what this index may not
+# follow.
+#
+# **What refuses the run:**
+#
+# - the host's head is one this index's does not extend (`heads.extends`), an
+#   old copy of the index or a second machine's; it is asked first, alone, so
+#   an old copy is told by one request;
+# - the host serves other bytes under an object that never changes, since a
+#   published version's bytes never do, nor the log's;
+# - an object that only grows holds a line on the host that this index's
+#   lacks: a version, a verdict or a withdrawal another copy published;
+# - the host lists a version and serves no head, which no upload leaves
+#   (`upload.hero`'s order), so something else wrote there or took it away.
+# - the address a client reads answers anything but 404 for an object that was
+#   never published (`host.absence_held`), which a client refuses.
+#
+# An object that is there, its bytes ours and its type or cache rule not, is
+# put again with the same bytes: the rules may change, the bytes do not.
+#
+# **A run stopped half way is taken up here and nowhere else**: what it had put
+# is found and compared as anything else, so no record of the run is kept,
+# and none can be wrong.
+
+use <rebel>/bytes
+use <rebel>/strings
+use <signer>/owed
+use <signer>/tiles
+
+use heads
+use host
+use lanes
+use objects
+use plan
+
+# Each object of `p` with what the host `h` lacks of it, in the plan's order.
+#
+# - `h`: the host.
+# - `p`: the plan.
+#
+# Fails `behind` or `differs` as this module's head says, before anything is
+# written, and as a request fails.
+function surveyed(h: host.Host, p: plan.Plan) -> [lanes.Job]?
+    head_need = head_judged(h, p: p)?
+
+    if h.address != ""
+        host.absence_held(h, key: never_published())?
+    others: [lanes.Job] @= []
+
+    for o in p.objects
+        if o.kind != .head
+            others @ others.push(lanes.Job(object: o, need: .none, unread: false))
+
+    answers = lanes.in_lanes(h, jobs: others, body: asked_lane)?
+    listed: {str: bool} @= {}
+
+    for at in range(from: 0, to: others.len())
+        o = others[at].object
+
+        if o.key == o.part + "/versions"
+            for line in answers[at].lines
+                listed[o.part + " " + strings.split(s: line, sep: " ")[0]] @ true
+
+    if head_need.lines.len() == 0 && keys(listed).len() > 0
+        return fail(
+            code: "differs",
+            msg: f"the host lists {keys(listed)[0]} and serves no {owed.LOG}/{tiles.CHECKPOINT}, which no upload leaves so: look at what the bucket holds; nothing was sent"
+        )
+    out: [lanes.Job] @= []
+    passed @= 0
+
+    for o in p.objects
+        if o.kind == .head
+            out @ out.push(lanes.Job(object: o, need: head_need.need, unread: true))
+            continue
+        need = answers[passed].need
+        passed @ passed + 1
+
+        unread = match o.stage
+            .files    => listed[o.part].is_err()
+            .listings => listed[o.part].is_err()
+            .log      => head_need.need != .none
+            .head     => true
+            .versions => true
+
+        out @ out.push(lanes.Job(object: o, need: need, unread: unread))
+
+    return ok(out)
+
+# A key nothing ever publishes, of the shape a client asks most and finds
+# least, a withdrawal mark's pointer: the pointer of a text that is no record
+# of the log (`records.read` refuses it), so no log holds it.
+function never_published() -> str
+    return owed.LOG + "/" + tiles.pointer_of(bytes.from_text("never published\n"), at: 0).path
+
+# What the log's head needs, the host's own held to be one it extends; its
+# `lines` hold the host's origin where it serves a head, and nothing where it
+# serves none.
+#
+# - `h`: the host.
+# - `p`: the plan.
+#
+# Fails as `heads.read` and `heads.extends` fail, and as the request fails.
+function head_judged(h: host.Host, p: plan.Plan) -> lanes.Judged?
+    key = owed.LOG + "/" + tiles.CHECKPOINT
+
+    match host.asked(h, key: key)?
+        .absent => return ok(lanes.Judged(need: .put(condition: .free), lines: []))
+        .there t =>
+            theirs = heads.read(t.held.data, where: f"the host's {key}")?
+            heads.extends(ours: p.head, leaves: p.leaves, theirs: theirs)?
+
+            for o in p.objects
+                if o.kind == .head
+                    return ok(
+                        lanes.Judged(need: need_of(o, data: objects.bytes_of(o)?, held: t.held), lines: [theirs.origin])
+                    )
+
+            return fail(code: "invalid", msg: "the plan holds no head")
+
+# What `o` needs where the host holds `held` under its key, its bytes judged
+# already.
+#
+# - `o`: the object.
+# - `data`: its bytes.
+# - `held`: what the host holds.
+function need_of(o: objects.Object, data: [u8], held: host.Held) -> lanes.Need
+    if held.data == data && host.difference(.there(held: held), o: o, data: data, cached: false) == ""
+        return .none
+    return .put(condition: .unchanged(etag: held.etag))
+
+# One object held to what the host answered for it.
+#
+# - `o`: the object, not the head.
+# - `data`: its bytes.
+# - `answer`: the host's answer.
+#
+# Fails `differs` where the host serves other bytes under what never
+# changes, and `behind` where it holds a line this index lacks.
+function judged(o: objects.Object, data: [u8], answer: host.Answer) -> lanes.Judged?
+    match answer
+        .absent => return ok(lanes.Judged(need: .put(condition: .free), lines: []))
+        .there t =>
+            if o.kind == .fixed
+                if t.held.data != data && o.stage == .log
+                    return fail(
+                        code: "differs",
+                        msg: f"the host serves {o.key} with other bytes than this index's log gives there, past the head it serves: an upload that never ended put it, of other versions or withdrawals than these, or it was damaged since; publish what that upload was publishing first, whose records are the same bytes, or, with no other upload running, take that file away by hand; nothing was sent"
+                    )
+
+                if t.held.data != data
+                    return fail(
+                        code: "differs",
+                        msg: f"the host serves {o.key} with other bytes ({t.held.data.len()}, and this index holds {data.len()}), and what is published never changes: a change is a new version; nothing was sent"
+                    )
+                return ok(lanes.Judged(need: need_of(o, data: data, held: t.held), lines: []))
+            theirs = lines_of(t.held.data)
+            ours: {str: bool} @= {}
+
+            for line in lines_of(data)
+                ours[line] @ true
+
+            for line in theirs
+                if ours[line].is_err()
+                    return fail(
+                        code: "behind",
+                        msg: f"the host's {o.key} holds the line `{line}`, and this index's does not: this index is an old copy, or another machine published since; nothing was sent"
+                    )
+
+            return ok(lanes.Judged(need: need_of(o, data: data, held: t.held), lines: theirs))
+
+# The lines of `data`, a text, their ends left out.
+#
+# - `data`: the bytes.
+function lines_of(data: [u8]) -> [str]
+    return strings.split_terminated(s: bytes.to_text_lossy(data), sep: "\n")
+
+# Asks the host for each object of `s` and judges it.
+#
+# - `s`: the lane's share.
+function asked_lane(s: lanes.Share) -> lanes.End
+    done: [lanes.Judged] @= []
+
+    for job in s.jobs
+        if lanes.stopped(s)
+            return lanes.End(done: [], code: lanes.STOPPED, msg: "")
+
+        match asked_one(s.h, o: job.object)
+            .ok one => done @ done.push(one)
+            .err e  => return lanes.ended(s, code: e.code, msg: e.msg)
+
+    return lanes.End(done: done, code: "", msg: "")
+
+# One object asked for and judged.
+#
+# - `h`: the host.
+# - `o`: the object.
+function asked_one(h: host.Host, o: objects.Object) -> lanes.Judged?
+    data = objects.bytes_of(o)?
+    return judged(o, data: data, answer: host.asked(h, key: o.key)?)
+
+## Tests
+
+# An object of the tests' own.
+function object_made(key: str, kind: objects.Kind, text: str) -> objects.Object
+    return objects.Object(
+        key: key,
+        path: "",
+        part: "kit",
+        stage: .versions,
+        kind: kind,
+        source: .kept(data: bytes.from_text(text))
+    )
+
+# A host's answer holding `text` with the type and rule `o` is put with.
+function answer_made(o: objects.Object, text: str) -> host.Answer
+    data = bytes.from_text(text)
+    return .there(
+        held: host.Held(
+            data: data,
+            content_type: objects.type_of(o, data: data),
+            cache: objects.cache_of(o),
+            etag: "\"e\""
+        )
+    )
+
+# The code `judged` refuses with, "" where it does not.
+function refusal(o: objects.Object, text: str, theirs: str) -> str
+    match judged(o, data: bytes.from_text(text), answer: answer_made(o, text: theirs))
+        .ok _  => return ""
+        .err e => return e.code
+
+test "the uploader, judged: what never changes is kept or refused, what grows is put over what it holds and refused where it would lose a line"
+    list = object_made(key: "kit/1.0.0/list", kind: .fixed, text: "a\n")
+    same = judged(list, data: bytes.from_text("a\n"), answer: answer_made(list, text: "a\n")).must()
+    assert same.need == .none
+    assert judged(list, data: bytes.from_text("a\n"), answer: .absent).must().need == .put(condition: .free)
+    assert refusal(list, text: "a\n", theirs: "b\n") == "differs"
+    lines = object_made(key: "kit/versions", kind: .grows, text: "")
+    grown = judged(lines, data: bytes.from_text("1\n2\n3\n"), answer: answer_made(lines, text: "1\n3\n")).must()
+    assert grown.need == .put(condition: .unchanged(etag: "\"e\"")) && grown.lines == ["1", "3"]
+    assert refusal(lines, text: "1\n2\n", theirs: "1\n3\n") == "behind"
+    assert refusal(lines, text: "1 checks\n", theirs: "1 refuses\n") == "behind"
+
+    # The bytes ours and the cache rule not: put again over themselves.
+    worn = host.Held(data: bytes.from_text("a\n"), content_type: objects.TEXT, cache: "", etag: "\"w\"")
+    assert judged(list, data: bytes.from_text("a\n"), answer: .there(held: worn)).must().need == .put(condition: .unchanged(etag: "\"w\""))
