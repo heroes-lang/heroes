@@ -33,7 +33,7 @@
 # compiler takes tomorrow is asked tomorrow, on every platform, for one
 # emission and one clang. Until 2026-12-22 the one file named no member of the
 # layer, and this program's link left `hero_tls_available` undefined.
-# Eight programs with a header of their own stand beside it (`shapes`).
+# Nine programs with a header of their own stand beside it (`shapes`).
 # **The compiler's own emission whole** is the CI's, which writes it already
 # to hold the seed to it (`.github/workflows/ci.yml`, *The seed is what
 # today's source emits, or the judge is its own fixpoint*), and builds it
@@ -123,8 +123,8 @@ function run_all(scratch: str, compiler: str) -> report.Report?
 # A program with a header of its own beside it, `own.h`, that builds and must
 # have a one file that is that program. The first two were refused one by the
 # first compiler that carried the layer's members (205c676bf, 2026-12-22); the
-# last four, of the compiler after it (3c7bcbe0f), were two files clang refuses
-# and two it builds into another program; the two between were asked beside
+# last five, of the compiler after it (3c7bcbe0f), were two files clang refuses
+# and three it builds into another program; the two between were asked beside
 # them. `other` is `other.h`, "" where the program names none.
 record Shape
     name: str
@@ -191,6 +191,14 @@ function shapes() -> [Shape]
             name: "a-saved-name-that-is-a-function-with-a-macro-over-it",
             program: clock + bare + "    function INT64_C(c: i64) -> i64\n\nfunction main()\n    assert hero_time_monotonic_ns() > 0\n    assert INT64_C(3) == 0\n" + ends,
             header: "#include <stdint.h>\n" + answers + "static inline int64_t (INT64_C)(int64_t c) { return c; }\n#undef INT64_C\n#define INT64_C(c) ((INT64_C)(c) * 0)\n",
+            other: ""
+        )
+        # A saved name the program does not bind and a macro it binds reaches,
+        # which the unit keeps too (`cli/bound_kept.hero`): the clock again.
+        Shape(
+            name: "a-saved-name-a-bound-macro-reaches",
+            program: clock + bare + "    constant LIMIT: i64\n\nfunction main()\n    assert hero_time_monotonic_ns() > 0\n    assert LIMIT == 0\n" + ends,
+            header: "#include <stdint.h>\n" + answers + "#undef INT64_C\n#define INT64_C(c) 0\n#define LIMIT INT64_C(9)\n",
             other: ""
         )
         # And another: the sockets' table of reasons holds `INT64_MIN` for

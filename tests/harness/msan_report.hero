@@ -32,6 +32,17 @@
 # `h_value_main` at `-O2` (task 3171, the CI's leg at 21dbc7ca7, 2026-12-13),
 # so the parameter is sought as many calls below that frame as the name holds
 # the inliner's `.i`, in a function of the program's own C (`inlined_depth`).
+#
+# **AND ONE WRITER IS NOT SEEN: A LIBRARY THE RUN OPENED.** A member of the
+# platform layer opens the system's own OpenSSL at the first call that needs it
+# (`runtime/platform/hero_tls.c`), which no sanitizer built, so every byte it
+# writes reads as written by nobody: in Linux arm64 on 2026-12-23 one TLS case
+# wrote 3,258 blocks, asked by `libcrypto.so.3` itself or by the `memcmp` it
+# called. They do not end there: the bytes it wrote were reported again where
+# this runtime sent them and where the program printed them, so no block of
+# such a run can be told true. The library is told by the block's own frames,
+# the first that is no function of the sanitizer's (`asker`, `outside`), and
+# the leg says so rather than judging (`tests/harness/msan_case.hero`).
 
 use strings
 
@@ -41,6 +52,10 @@ record Told
     kind: str
     # The frame that read: its `#0` line, as written.
     read: str
+    # The frame that asked for the read: the first that names a source or a
+    # shared object. The sanitizer's own `memcmp`, inside the program's binary
+    # with no source, is `#0` of a read its caller asked for. "" where none does.
+    asker: str
     # The origin's sentence, `Uninitialized value was created by ...`, "" where
     # the block holds none.
     origin: str
@@ -81,6 +96,7 @@ function told(err: str) -> [Told]
             )
         )
         read: str @= ""
+        asker: str @= ""
         origin: str @= ""
         made_in: str @= ""
         summary: str @= ""
@@ -88,6 +104,9 @@ function told(err: str) -> [Told]
 
         while at < rows.len() && !strings.contains(s: rows[at], substr: WARNING)
             line = strings.trimmed(rows[at])
+
+            if asker == "" && origin == "" && strings.has_prefix(s: line, prefix: "#") && placed(line)
+                asker @ line
 
             if read == "" && strings.has_prefix(s: line, prefix: "#0 ")
                 read @ line
@@ -102,9 +121,59 @@ function told(err: str) -> [Told]
                 break
             at @ at + 1
 
-        out @ out.push(Told(kind: kind, read: read, origin: origin, made_in: made_in, summary: summary))
+        out @ out.push(Told(kind: kind, read: read, asker: asker, origin: origin, made_in: made_in, summary: summary))
 
     return out
+
+# Whether a frame line names a source or a shared object: every frame but one of
+# a binary's own function compiled with no line table, which the sanitizer's
+# runtime is.
+function placed(frame: str) -> bool
+    return frame_file(frame) != "" && !strings.has_prefix(s: frame_file(frame), prefix: "(") || shared_object(frame) != ""
+
+# The shared object a frame line names, `libcrypto.so.3` of
+# `#1 0x... in CRYPTO_strdup (/lib/aarch64-linux-gnu/libcrypto.so.3+0x257de4)`,
+# its folder and its offset taken off; "" where it names none, a binary among
+# them.
+function shared_object(frame: str) -> str
+    for word in strings.words(frame)
+        if !strings.has_prefix(s: word, prefix: "(/")
+            continue
+        pieces = strings.split_text(text: word, separator: "/")
+        last = strings.split_text(text: pieces[pieces.len() - 1], separator: "+0x")[0]
+
+        if strings.has_suffix(s: last, suffix: ".so") || strings.contains(s: last, substr: ".so.")
+            return last
+
+    return ""
+
+# The C library's own shared objects, glibc's and musl's: a read one of them
+# asks is a read the program handed it, which this leg judges.
+constant C_LIBRARY: [str]
+    ["libc.so", "libm.so", "ld-linux", "ld-musl"]
+
+# The shared objects, other than the C library's, that asked for a read in
+# `blocks`, each once: libraries the run opened, which this leg did not build.
+function outside(blocks: [Told]) -> [str]
+    out: [str] @= []
+    seen: {str: bool} @= {}
+
+    for t in blocks
+        name = shared_object(t.asker)
+
+        if name == "" || !seen[name].is_err() || of_the_c_library(name)
+            continue
+        seen[name] @ true
+        out @ out.push(name)
+
+    return out
+
+function of_the_c_library(name: str) -> bool
+    for one in C_LIBRARY
+        if strings.has_prefix(s: name, prefix: one)
+            return true
+
+    return false
 
 # The function a frame line names, `gap_all_bytes` of `#0 0x... in
 # gap_all_bytes /w0/./gap.h:7:18`; "" where it names none (a frame of a
@@ -451,3 +520,13 @@ test "without_reports: the program's own words are left, the sanitizer's taken o
     assert without_reports(RECORDED) == "7\npanic: a str's block has lost its mark\n"
     assert without_reports("") == ""
     assert without_reports("panic: x\n") == "panic: x\n"
+
+test "outside: a library the run opened is told by the frame that asked, through the sanitizer's own memcmp, and the C library is none"
+    direct = "==7==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0xffff9c427de4 in CRYPTO_strdup (/lib/aarch64-linux-gnu/libcrypto.so.3+0x257de4) (BuildId: fc8a)\n    #1 0xaaaa1 in hero_tls_open /rt/platform/hero_tls.c:9:1\n\n  Uninitialized value was created by an allocation of 'words' in the stack frame\n    #0 0xaaaa1 in hero_tls_open /rt/platform/hero_tls.c:8:1\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value (/lib/aarch64-linux-gnu/libcrypto.so.3+0x257de4) in CRYPTO_strdup\n"
+    through = "==7==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0xaaaac866dc14 in memcmp (/w/build/msan-7/a-O0+0x8dc14) (BuildId: 9481)\n    #1 0xffffb7480140  (/lib/aarch64-linux-gnu/libcrypto.so.3+0x2b0140) (BuildId: fc8a)\n\n  Uninitialized value was created by a heap allocation\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value (/w/build/msan-7/a-O0+0x8dc14) in memcmp\n"
+    ours = "==7==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0xaaaac866dc14 in memcmp (/w/build/msan-7/a-O0+0x8dc14) (BuildId: 9481)\n    #1 0xaaaa2 in hero_x /rt/parts/x.c:1:1\n    #2 0xffffab612258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: 1)\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value (/w/build/msan-7/a-O0+0x8dc14) in memcmp\n"
+    libc = "==7==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 0xffffab612258  (/lib/aarch64-linux-gnu/libc.so.6+0x22258) (BuildId: 1)\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value (/lib/aarch64-linux-gnu/libc.so.6+0x22258)\n"
+    assert outside(told(direct + through + ours + libc)) == ["libcrypto.so.3"]
+    assert outside(told(ours + libc)).len() == 0
+    assert strings.contains(s: told(through)[0].asker, substr: "libcrypto.so.3+0x2b0140")
+    assert strings.contains(s: told(ours)[0].asker, substr: "/rt/parts/x.c")
