@@ -26,12 +26,12 @@ constant MACRO_CODE: str
     "shadowed_macro"
 
 # **Who named a folder** (panel 237's R3): the program, its own folder;
-# `--include`; a package, by its name; a variable of the environment, by its
-# name; clang's own configuration, Apple clang's `-I/usr/local/include` or a
-# configuration file; a package of the catalogue, fetched or a `path`
-# entry's, by its alias, whose folder its own units and every unit reading
-# its group records search (defect 2357); "" where none is known, which no
-# build reaches.
+# `--include`, by the word it was given (defect 3415); a package, by its name;
+# a variable of the environment, by its name; clang's own configuration, Apple
+# clang's `-I/usr/local/include` or a configuration file; a package of the
+# catalogue, fetched or a `path` entry's, by its alias, whose folder its own
+# units and every unit reading its group records search (defect 2357); ""
+# where none is known, which no build reaches.
 record Origin
     kind: str
     name: str
@@ -128,7 +128,7 @@ function header(one: stand_in.Shadow, origin: Origin, runtime: bool) -> diag.Dia
     reaches: str @= "every `#include " + spelled + "` of the build reads what it holds"
 
     if one.asked
-        lead @ "a header asks only whether `" + one.named + "` exists, with `" + asked_with(one) + "`, and the file standing in `" + one.folder + "` answers yes in " + whose_place + " place: "
+        lead @ "a header asks only whether `" + one.named + "` exists, with `" + asked_with(one) + "`, and the file standing in `" + given(origin, folder: one.folder) + "` answers yes in " + whose_place + " place: "
         reaches @ "every `__has_include(" + spelled + ")` and `#include " + spelled + "` of the build finds it there"
 
     if origin.kind == PKGCONFIG
@@ -139,7 +139,7 @@ function header(one: stand_in.Shadow, origin: Origin, runtime: bool) -> diag.Dia
         d.notes @ d.notes.push(lead + fetched_remedy(folder: one.folder, package: origin.name, reaches: reaches))
     else
         d.notes @ d.notes.push(
-            lead + "rename the file, or move it out of `" + one.folder + "`: " + named_by(origin, folder: one.folder) + ", and " + reaches
+            lead + "rename the file, or move it out of `" + given(origin, folder: one.folder) + "`: " + named_by(origin, folder: one.folder) + ", and " + reaches
         )
 
     # The search found a name the platform holds for a header of the same
@@ -183,6 +183,13 @@ function header(one: stand_in.Shadow, origin: Origin, runtime: bool) -> diag.Dia
 # Homebrew's Cellar, a remedy nobody can take.
 function library_remedy(folder: str, named: str, library: str, reaches: str) -> str
     return "`" + folder + "` is the library `" + library + "`'s, named by `pkg-config`'s answer for it, so the file is that library's own, which no edit of this program renames or moves, and " + reaches + ": build against a copy of `" + library + "` whose folders hold no `" + named + "`, its `.pc` named in `PKG_CONFIG_PATH`, or name the library with `link` rather than `pkgconfig`, so the build reads the system's headers for it"
+
+# The folder as its author wrote it, `./inc` for `inc`: the folder compared is
+# a path read lexically, and `--include`'s origin keeps the word it was given.
+function given(origin: Origin, folder: str) -> str
+    if origin.kind == INCLUDE && origin.name.len() > 0
+        return origin.name
+    return folder
 
 # **Who named the folder, in words** (panel 237's R3): the one origin the
 # reader changes, never the three it might be, which the note said until then.
@@ -240,7 +247,7 @@ function package_header(path: str, folder: str, wanted: str, package: str, origi
         d.notes @ d.notes.push(fetched_remedy(folder: folder, package: origin.name, reaches: reaches))
     else
         d.notes @ d.notes.push(
-            "rename the file, or move it out of `" + folder + "`: " + named_by(origin, folder: folder) + ", and " + reaches
+            "rename the file, or move it out of `" + given(origin, folder: folder) + "`: " + named_by(origin, folder: folder) + ", and " + reaches
         )
     return d
 
@@ -324,11 +331,11 @@ test "a file a header only asks after is told as answering the question, and a f
             asked: false,
             operator: ""
         ),
-        origin: Origin(kind: INCLUDE, name: ""),
+        origin: Origin(kind: INCLUDE, name: "./inc/"),
         runtime: false
     )
     assert read.message == "`inc/stdio.h` stands in for the C library's `<stdio.h>`, which the C this compiler writes reads: a folder this build names is searched before the system's, so its file is read in the library's place"
-    assert read.notes == ["rename the file, or move it out of `inc`: `--include` names that folder, and every `#include <stdio.h>` of the build reads what it holds"]
+    assert read.notes == ["rename the file, or move it out of `./inc/`: `--include` names that folder, and every `#include <stdio.h>` of the build reads what it holds"]
 
 # **The header that asks is named, and the quoted question offered** (defect
 # 2468): where a header's text says it asks, the message names it and the

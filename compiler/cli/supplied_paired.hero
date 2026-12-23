@@ -92,10 +92,11 @@ function asked_of(t: toolchain.Toolchain, asking: Asking, line: [str], bound: [s
 
     return []
 
-# The header folders of one header list: those the build names, the
-# runtime's and clang's own, the program's own, and the package whose answer
-# named each folder a package's answer named.
+# The header folders of one header list: each `--include` as it was given,
+# those the build names, the runtime's and clang's own, the program's own, and
+# the package whose answer named each folder a package's answer named.
 record Folders
+    given: [str]
     named: [str]
     others: [str]
     program: str
@@ -175,7 +176,7 @@ function folders(t: toolchain.Toolchain, one: probing.Probing, pkgconfigs: {str:
 
         if !compilers[dir].is_err() && compilers[dir].must().kind == shadowed_words.PROGRAM
             program @ dir
-    return Folders(named: named, others: others, program: program, packages: packages)
+    return Folders(given: one.under.search_include, named: named, others: others, program: program, packages: packages)
 
 # `name`'s first declaring file a folder other than the program's own found,
 # and the named folder that found it; absent where every one is the
@@ -192,7 +193,7 @@ function judged_file(name: str, decl: i64, files: [str], where: Folders, group: 
                 name: name,
                 decl: decl,
                 file: file,
-                folder: folder,
+                folder: supplied_names.as_given(where.given, folder: folder),
                 package: where.packages[folder].default(""),
                 group: group,
                 searched: strings.with_all(list: where.named, more: where.others)
@@ -310,7 +311,7 @@ function judged(t: toolchain.Toolchain, declared: [Declared], supplied: {str: st
         variable: str @= ""
 
         if library_named
-            library @ dir
+            library @ supplied_names.as_given(dirs, folder: dir)
 
         if supplied_names.named_in(where.environment, name: dir)
             variable @ "LIBRARY_PATH"
@@ -369,6 +370,7 @@ test "a name the program's own folder declares first is judged by its next decla
     packages: {str: str} @= {}
     packages["/opt/pk/include"] @ "pk"
     where = Folders(
+        given: ["/opt/./keg/include/"],
         named: [".", "/opt/keg/include", "/opt/pk/include"],
         others: ["runtime", "/sdk/usr/include"],
         program: ".",
@@ -389,7 +391,7 @@ test "a name the program's own folder declares first is judged by its next decla
         where: where,
         group: ""
     ).must()
-    assert keg.folder == "/opt/keg/include" && keg.package == ""
+    assert keg.folder == "/opt/./keg/include/" && keg.package == ""
 
     # The package the binding's group asks, and every folder of the search,
     # go with each name to be judged against that package's word (defect 2480).
