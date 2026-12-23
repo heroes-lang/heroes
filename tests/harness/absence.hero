@@ -4292,6 +4292,49 @@ test "a link is raised to the newest macOS a library it links says, said in one 
     assert old.code == 0 && old.err == "wrote " + dir + "/old.out\n" && minos_of(scratch: scratch, binary: dir + "/old.out") == FLOOR_STATED
     assert !shell.remove_tree(scratch).is_err()
 
+# **The line is for whoever keeps the binary** (`cli/link_floor.hero`,
+# 2026-12-23): `build` says it, and `run` with an `-o`; `run` without one and
+# `test` start what they link here at once, and until that day each told it
+# on stderr before the program's own, on every run of a program linking one
+# of Homebrew's libraries. The library's macOS, 15.0, is older than any Mac's
+# this check meets, and its install name is its own path, so the program
+# starts.
+test "a program `run` or `test` starts here is not told the floor its link was raised to, and one kept by `-o` is (decision 3337)"
+    if !shell.can_run_scripts() || !darwin(shell.own_scratch())
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.some_compiler().must()
+    dir = scratch + "/told3337"
+    assert !shell.mkdir_all(dir).is_err()
+    library = dir + "/libnewer.dylib"
+    assert !floor_dylib(scratch: scratch, dir: dir, name: "newer", version: "15.0", path: library, install: library).is_err()
+    program = dir + "/told.hero"
+    assert !write_file(path: program, text: floor_program(["newer"]) + "\ntest \"seven\"\n    assert newer_value() == 7\n").is_err()
+    given = [shell.Variable(name: "MACOSX_DEPLOYMENT_TARGET", value: FLOOR_STATED)]
+    ran = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", program, "--library", dir],
+        given: given
+    ).must()
+    assert ran.code == 0 && ran.out == "7\n" && ran.err == ""
+    tested = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "test", program, "--library", dir],
+        given: given
+    ).must()
+    assert tested.code == 0 && tested.err == ""
+    kept = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", program, "--library", dir, "-o", dir + "/told.out"],
+        given: given
+    ).must()
+    assert kept.code == 0 && kept.out == "7\n" && strings.has_prefix(s: kept.err, prefix: "note: the program is linked for macOS 15.0, not " + FLOOR_STATED)
+    assert minos_of(scratch: scratch, binary: dir + "/told.out") == "15.0"
+    assert !shell.remove_tree(scratch).is_err()
+
 test "a framework, a text stub of the fifth version and an archive's used member raise a link's floor, an unused member does not (decision 3337)"
     if !shell.can_run_scripts() || !darwin(shell.own_scratch())
         return
