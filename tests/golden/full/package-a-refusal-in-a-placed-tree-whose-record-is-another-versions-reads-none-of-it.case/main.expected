@@ -1,0 +1,6 @@
+error[type_mismatch]: expected `str`, found `i64`
+  at tests/golden/full/package-a-refusal-in-a-placed-tree-whose-record-is-another-versions-reads-none-of-it.case/heroes.packages/json@1.4.2-e7f2c8333997e14f/parse.hero:4:12
+    |
+  4 |     return 1  #~ type_mismatch
+    |            ^
+  note: this is heroes {\version}, and `tests/golden/full/package-a-refusal-in-a-placed-tree-whose-record-is-another-versions-reads-none-of-it.case/heroes.packages/json@1.4.2-e7f2c8333997e14f.compilers`, the record of the releases that check `json` 1.4.2, is not as it was placed, so it is not read and the one it needs is not known here: remove it, and `heroes fetch -C tests/golden/full/package-a-refusal-in-a-placed-tree-whose-record-is-another-versions-reads-none-of-it.case` places it again

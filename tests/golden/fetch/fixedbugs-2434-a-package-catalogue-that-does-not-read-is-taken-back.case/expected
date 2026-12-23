@@ -2,7 +2,7 @@ $ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-243
 exit 1
 stdout:
 stderr:
-error[catalogue_refused]: the catalogue of the package `json` does not read: <json>/heroes.toml:1: a value is a string between double quotes: `version = "1.4.2"`
+error[catalogue_refused]: the catalogue of the package `json` does not read: <json>/heroes.toml:1: a value is a string between double quotes: `version = "1.4.2"` — this is heroes {\version}, and no record of the releases that check `json` 1.0.0 was read from its index, so the one it needs is not known here
 heroes.toml:
 (none)
 heroes.packages:

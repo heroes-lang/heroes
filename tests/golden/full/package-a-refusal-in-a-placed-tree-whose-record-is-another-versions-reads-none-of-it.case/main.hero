@@ -1,0 +1,7 @@
+# Feature 3225, 2026-12-22: the record beside the tree is the one placed for
+# 1.4.1, copied under this tree's name, whole. Its last line is taken over the
+# key it was placed under, so it is not this version's record.
+use <json>/parse
+
+function main()
+    print(parse.word())

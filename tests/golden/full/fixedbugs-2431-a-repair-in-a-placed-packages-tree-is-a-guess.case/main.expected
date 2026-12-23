@@ -3,4 +3,5 @@ error[package_unmarked]: there is no module `rebel/strconv` of the package `json
     |
   4 | use rebel/strconv  #~ package_unmarked
     |     ^^^^^^^^^^^^^
+  note: this is heroes {\version}, and no record of the releases that check `json` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/full/fixedbugs-2431-a-repair-in-a-placed-packages-tree-is-a-guess.case` places that record where the index keeps one, and `heroes add json -C tests/golden/full/fixedbugs-2431-a-repair-in-a-placed-packages-tree-is-a-guess.case` asks for the newest version the index says heroes {\version} checks
   fix (guess): write `use <rebel>/strconv`

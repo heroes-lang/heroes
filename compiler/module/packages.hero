@@ -193,7 +193,7 @@ function problem_of(@b: Book, @code: str, package: reached.Package, e: catalogue
     own = catalogue.read(opened: package.opened, named: package.root)
 
     if own.problem.len() > 0
-        return "the package's own catalogue does not read: " + own.problem
+        return reached.OWN_UNREAD + own.problem
 
     # A `path` a fetched package's catalogue may not hold is told before its
     # entries are mapped, in the verbs' code and words (defect 2446), since

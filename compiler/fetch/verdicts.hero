@@ -1,0 +1,137 @@
+# The lines of a version's record of the compilers that check it, read (feature
+# 3225; panel 270's R5): `<release> checks` or `<release> refuses`, the release
+# three numbers as `heroes --version` prints them, oldest first, none twice and
+# nothing else, every line ended; empty where no release was asked. The index
+# serves the record (`fetch/checked_by.hero`), a placed tree has it beside it
+# (`module/compilers_beside.hero`), and both are read here, strictly.
+#
+# Split out of `fetch/checked_by.hero` on 2026-12-22, the day the record
+# beside a placed tree became its second reader. A number of ten digits or
+# more is refused here since that day: `sums.version_shape` admits one, and
+# `versions.numbers`, which orders two releases, reads nine, so a record of
+# one such line alone was read as a release no release is compared with.
+
+use cli/strings
+use fetch/versions as version_order
+use module/sums
+
+# One line of a record: a release, and whether its compiler checks the
+# version.
+record Verdict
+    release: str
+    checks: bool
+
+# The lines of the record `text`, which `what` names in a refusal, "the
+# index's `json/1.4.2/compilers`": each `<release> checks` or `<release>
+# refuses`, oldest release first, none twice, every one ended.
+function read(text: str, what: str) -> [Verdict]?
+    if text.len() > 0 && text[text.len() - 1] != '\n'
+        return fail(
+            code: "index_refused",
+            msg: what + " ends inside a line, and every line of it ends with a line end"
+        )
+    out: [Verdict] @= []
+    start: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] == '\n'
+            out @ out.push(
+                verdict(line: text.slice(from: start, to: at), number: out.len() + 1, what: what, before: out)?
+            )
+            start @ at + 1
+
+    return ok(out)
+
+# Line `number` of a record, held to its shape and to the lines `before` it.
+function verdict(line: str, number: i64, what: str, before: [Verdict]) -> Verdict?
+    space: i64 @= 0
+
+    while space < line.len() && line[space] != ' '
+        space @ space + 1
+
+    release = line.slice(from: 0, to: space)
+    word: str @= ""
+
+    if space < line.len()
+        word @ line.slice(from: space + 1, to: line.len())
+
+    if !sums.version_shape(release) || version_order.numbers(release).is_err() || word != "checks" && word != "refuses"
+        return fail(
+            code: "index_refused",
+            msg: "line " + number.to_str() + " of " + what + " is not `<release> checks` or `<release> refuses`: `" + line + "`"
+        )
+
+    if before.len() > 0 && !version_order.newer(a: release, than: before[before.len() - 1].release).default(false)
+        return fail(
+            code: "index_refused",
+            msg: "line " + number.to_str() + " of " + what + " names " + release + " after " + before[before.len() - 1].release + ", and its releases stand oldest first, each once"
+        )
+    return ok(Verdict(release: release, checks: word == "checks"))
+
+# What `lines` say of `release`: that it checks the version, that it refuses
+# it, or nothing.
+variant Said
+    checks
+    refuses
+    nothing
+
+function said_of(lines: [Verdict], release: str) -> Said
+    for v in lines
+        if v.release == release
+            if v.checks
+                return .checks
+            return .refuses
+
+    return .nothing
+
+# The newest release before `release` that `lines` say checks the version, ""
+# where they name none.
+function last_before(lines: [Verdict], release: str) -> str
+    out: str @= ""
+
+    for v in lines
+        if v.checks && version_order.newer(a: release, than: v.release).default(false)
+            out @ v.release
+
+    return out
+
+# The oldest release after `release` that `lines` say checks the version, ""
+# where they name none.
+function first_after(lines: [Verdict], release: str) -> str
+    for v in lines
+        if v.checks && version_order.newer(a: v.release, than: release).default(false)
+            return v.release
+
+    return ""
+
+## Tests
+
+test "read: each line a release and its verdict, oldest first and once, every line ended, and nothing else"
+    assert read(text: "", what: "the index's `j`").must().len() == 0
+    lines = read(text: "0.6.0 refuses\n0.7.0 checks\n10.0.0 checks\n", what: "the index's `j`").must()
+    assert lines.len() == 3 && lines[0].release == "0.6.0" && !lines[0].checks && lines[2].release == "10.0.0" && lines[2].checks
+    head = "line 1 of the index's `j` is not `<release> checks` or `<release> refuses`: "
+
+    for bad in ["0.7.0 check\n", "0.7.0  checks\n", "v0.7.0 checks\n", "0.7 checks\n", "0.7.0\n", "0.7.0 checks \n", "0.7.0 checks\r\n", "\n", "0.1234567890.0 checks\n"]
+        match read(text: bad, what: "the index's `j`")
+            .ok _  => assert false
+            .err e => assert e.code == "index_refused" && e.msg == head + "`" + bad.slice(from: 0, to: bad.len() - 1) + "`"
+
+    match read(text: "0.7.0 checks", what: "the index's `j`")
+        .ok _  => assert false
+        .err e => assert e.msg == "the index's `j` ends inside a line, and every line of it ends with a line end"
+
+    for bad in ["0.7.0 checks\n0.6.0 checks\n", "0.7.0 checks\n0.7.0 refuses\n"]
+        match read(text: bad, what: "the index's `j`")
+            .ok _  => assert false
+            .err e => assert strings.holds(text: e.msg, needle: "and its releases stand oldest first, each once")
+
+test "the releases nearest to one a record says check the version, and what it says of that one"
+    lines = read(text: "0.5.0 checks\n0.6.0 checks\n0.7.0 refuses\n0.9.0 checks\n0.10.0 checks\n", what: "r").must()
+    assert last_before(lines, release: "0.7.0") == "0.6.0" && first_after(lines, release: "0.7.0") == "0.9.0"
+    assert last_before(lines, release: "0.5.0") == "" && first_after(lines, release: "0.5.0") == "0.6.0"
+    assert last_before(lines, release: "0.10.0") == "0.9.0" && first_after(lines, release: "0.10.0") == ""
+    assert said_of(lines, release: "0.7.0") == .refuses && said_of(lines, release: "0.10.0") == .checks
+    assert said_of(lines, release: "0.8.0") == .nothing
+    none = read(text: "0.7.0 refuses\n", what: "r").must()
+    assert last_before(none, release: "0.8.0") == "" && first_after(none, release: "0.6.0") == ""

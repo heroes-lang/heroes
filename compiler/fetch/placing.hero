@@ -26,11 +26,16 @@
 # this run found standing, is summed from the disk as before. Until then
 # every file of an added package was hashed three times, the third over the
 # tree the second had just checked.
+#
+# **An index's tree has its version's record beside it** (feature 3225,
+# `fetch/compilers_placed.hero`), asked for here for a tree fetched and a tree
+# kept alike, and never a reason to refuse either.
 
 use cli/given_path
 use cli/process
 use fetch/address
 use fetch/closure
+use fetch/compilers_placed
 use fetch/git_source
 use fetch/index_source
 use fetch/staging
@@ -38,6 +43,7 @@ use fetch/transport
 use module/catalogue
 use module/fingerprint
 use module/placed
+use module/release_told
 
 # Where an entry's tree stands, and whether this call fetched it.
 record Placed
@@ -57,6 +63,8 @@ function placed_tree(@ledger: staging.Ledger, tools: transport.Tools, e: catalog
     at = program + "heroes.packages/" + placed.key(e, index: index)
 
     if process.is_directory(at) && summed(ledger, at: at, sum: e.sum) && closure.holds_exactly(at, listed: listed)
+        if e.git.len() == 0
+            compilers_placed.settled(@ledger, e: e, at: at, root: root, index: index)
         return ok(Placed(folder: at, fetched: false))
 
     if e.git.len() > 0
@@ -66,12 +74,9 @@ function placed_tree(@ledger: staging.Ledger, tools: transport.Tools, e: catalog
                 fetched: true
             )
         )
-    return ok(
-        Placed(
-            folder: index_source.fetched(@ledger, e: e, program: program, root: root, index: index, listed: listed)?,
-            fetched: true
-        )
-    )
+    folder = index_source.fetched(@ledger, e: e, program: program, root: root, index: index, listed: listed)?
+    compilers_placed.settled(@ledger, e: e, at: folder, root: root, index: index)
+    return ok(Placed(folder: folder, fetched: true))
 
 # Whether the tree at `at` sums to `sum`: the run `ledger` moved it there
 # itself at that sum, having summed it as it was staged, or it sums so now,
@@ -91,14 +96,22 @@ function summed(ledger: staging.Ledger lent, at: str, sum: str) -> bool
 # holds none; refused where it does not read, its place named in the
 # package, `<json>/heroes.toml:3`, as a `use <json>/...` line names its
 # modules: the refusal is a refused run's, which takes the tree away again
-# (defect 2434), so a path into it would name a file that is gone.
-function own_catalogue(e: catalogue.Entry, folder: str) -> catalogue.Catalogue?
+# (defect 2434), so a path into it would name a file that is gone. A
+# catalogue of a form a later release reads is refused so, and the refusal
+# names the release the package needs beside `release`, the one running (""
+# where the caller tells no reader), for the program at `program`
+# (`module/release_told.hero`, feature 3225).
+function own_catalogue(e: catalogue.Entry, folder: str, release: str, program: str) -> catalogue.Catalogue?
     c = catalogue.read(opened: folder + "/", named: "<" + e.name + ">/")
 
     if c.problem.len() > 0
+        needs: str @= release_told.of_add(e, tree: folder, release: release, program: program)
+
+        if needs.len() > 0
+            needs @ " — " + needs
         return fail(
             code: "catalogue_refused",
-            msg: "the catalogue of the package `" + e.name + "` does not read: " + c.problem
+            msg: "the catalogue of the package `" + e.name + "` does not read: " + c.problem + needs
         )
     return ok(c)
 

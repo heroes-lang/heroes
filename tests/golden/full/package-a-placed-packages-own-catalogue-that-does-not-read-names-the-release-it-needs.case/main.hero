@@ -1,0 +1,7 @@
+# Feature 3225, 2026-12-22: the package's own catalogue holds a line this
+# release does not read, so the refusal stands at the program's `use`, and the
+# note is the placed package's all the same.
+use <json>/parse  #~ package_unread
+
+function main()
+    print(parse.word())

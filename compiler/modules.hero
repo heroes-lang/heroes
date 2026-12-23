@@ -134,7 +134,12 @@ function load_edited(path: str, root_text: str, edited: [source.InputFile], libr
         source.InputFile(name: source.LIBRARY_FILE, module: source.LIBRARY_MODULE, text: library, is_library: true)
     )
     out: source.Source @= reading.placed(source.from_files(files), modules: each)
-    out.reached @ reached.Reached(packages: book.reached, aliases: book.aliases, listings: book.program.listings)
+    out.reached @ reached.Reached(
+        packages: book.reached,
+        aliases: book.aliases,
+        listings: book.program.listings,
+        release: ""
+    )
     return ok(out)
 
 ## The graph's own errors — against the finished Source

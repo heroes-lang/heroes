@@ -150,7 +150,7 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
     )
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
     wanted = add_wanted.entry_of(@ledger, inv, tools: tools, program: program, root: root, c: held, release: release)?
-    built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted)?
+    built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted, release: release)?
 
     # The head of the index's log the run trusted, kept once its trees are
     # placed and before the catalogue names them, and taken back with them

@@ -140,7 +140,7 @@ function program_of(user: str) -> source.Source
 function packaged(s: source.Source) -> source.Source
     one = reached.Package(alias: "slots", root: "slots", opened: "slots", problem: "", code: "", unverified: true)
     out: source.Source @= s
-    out.reached @ reached.Reached(packages: [one], aliases: [], listings: [])
+    out.reached @ reached.Reached(packages: [one], aliases: [], listings: [], release: "")
     return out
 
 test "the bracket's record is static and the saved place goes back"
