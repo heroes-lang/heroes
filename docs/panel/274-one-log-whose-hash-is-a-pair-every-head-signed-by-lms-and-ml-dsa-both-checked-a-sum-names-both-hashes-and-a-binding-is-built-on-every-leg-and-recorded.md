@@ -696,3 +696,25 @@ sitting's:
 
 So the sentence above that nothing of § The alternative recorded is taken holds for the reading of 05:55 and not for the
 custody since. A reading, not by delegation.
+
+**The author's third word, 2026-12-22** (`date` read 19:26:10 as it was applied), to the coordinator's seven questions
+of that evening, each put with its recommendation, meant as *yes to all your recommendations*. Three are this
+sitting's:
+
+- **R9 is amended: a spare key of each family is compiled in from the first real release.** R9 wrote a keyring of one
+  current key per family, so a release that is out refuses every head signed by a key made after it, and a change of
+  key, planned or forced by a loss, ends `heroes add` for every older release. A spare is made with the first keys and
+  named in the first ring, so a head it signs is read by a release already out. Both families stay required on every
+  fresh head, and a retired key still signs nothing past its `until` size. What it costs, as lane dt-keys put it and
+  not measured here: about 3.6 KB of constants, and two more objects to guard. A spare kept beside the key it stands
+  for is lost with it, so the written procedure says where each one stands.
+- **The Secure Enclave asks who is there at every signature**: the ML-DSA-87 key is made with Touch ID or the
+  account's password required at each use, which can be set only as the key is made. Without it any program of the
+  account may ask the Enclave to sign.
+- **Which indexes a release judges by the test keys**, the question § What is open leaves on the goldens' signed
+  indexes: only an index on the same machine, a `file://` address or `https://127.0.0.1` with a port, whose head names
+  the test log. Neither of the two routes named there: no variable of the environment reaches a released compiler, and
+  no index is exempt from its signatures. A remote index that names the test log is refused.
+
+A reading, not by delegation. Unbuilt as this is written: the spare, and the Enclave's question at each signature. The
+rule on the test keys is built on lane dt-keys and not merged.

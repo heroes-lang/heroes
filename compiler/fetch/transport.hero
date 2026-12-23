@@ -409,13 +409,25 @@ test "a local file is read byte for byte, and a missing file, a folder and a fil
                 assert told.exit_of(e.code) == 1
 
     # A path past what this system opens, by one name or whole, is never an
-    # absence, which every reader takes as what the index serves (3223).
+    # absence, which every reader takes as what the index serves (3223). It
+    # is told whole and as the system spells it, with `\` on Windows, where
+    # the address and git's root are spelled with `/`.
     for shape in ["n".repeat(256), "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x"]
-        match got(at: address.judged("file://../src/" + shape, root: root).must(), into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
+        long = address.judged("file://../src/" + shape, root: root).must()
+        spelled: [str] @= []
+
+        for c in long.local.chars()
+            if c == "/" && process.exe_suffix() == ".exe"
+                spelled @ spelled.push("\\")
+            else
+                spelled @ spelled.push(c)
+
+        match got(at: long, into: SCRATCH + "/got.txt", cap: 1024, route: reach.direct())
             .ok _ => assert false
             .err e =>
                 assert e.code == "source_refused" && told.exit_of(e.code) == 1
-                assert strings.starts_with(text: e.msg, prefix: "`file://../src/n") && strings.holds(text: e.msg, needle: "` cannot be opened on this machine: " + root.top) && strings.holds(text: e.msg, needle: ", past the ")
+                assert strings.starts_with(text: long.local, prefix: root.top + "/") && strings.ends_with(text: long.local, suffix: "/src/" + shape)
+                assert strings.starts_with(text: e.msg, prefix: "`file://../src/" + shape + "` cannot be opened on this machine: " + spelled.join("") + " ") && strings.holds(text: e.msg, needle: ", past the ")
 
     match got(at: file, into: SCRATCH + "/got.txt", cap: 4, route: reach.direct())
         .ok _ => assert false
