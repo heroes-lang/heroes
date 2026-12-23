@@ -825,9 +825,7 @@ test "a path's last part and folder are asked of every byte, the first included 
     assert folder_of("tests/golden/fetch/file.tar.gz") == "tests/golden/fetch"
 
 test "a case's link is two words, and a line of another shape is refused before any link is made (defect 2474)"
-    dir = "build/selftest-fetch-links"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert links_of(dir).len() == 0
     assert !write_file(path: dir + "/links", text: "alone\n\nlnk app/heroes.packages\n").is_err()
     assert links_of(dir) == ["alone", "lnk app/heroes.packages"]
@@ -845,9 +843,7 @@ test "a case's link is two words, and a line of another shape is refused before 
 # does not admit, or a line that names no variable, is refused before any
 # command runs, every name it admits named.
 test "a case gives its commands the variables it admits, and refuses any other (task 2312)"
-    dir = "build/selftest-fetch-environment"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert !sets_path(dir)
     own = IDENTITY.len() + PROXIES.len()
     assert given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must().len() == own
