@@ -114,7 +114,7 @@ function environment_stopped(t: toolchain.Toolchain, options: compile.Options, a
 # room for the names clang looks for in it (`cli/search_room.hero`, step 212i)
 # and nothing of a folder the program, a package or the environment names
 # stands in for a header of the library or the runtime, the opening's or a
-# group's; the build stopped, its refusals told, otherwise. `cli/produce.hero` asks it where the site is settled, before any probe compiles.
+# group's; the build stopped, its refusals told, otherwise. `cli/for_floor.hero` asks it where the site is settled, before any probe compiles.
 function checked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, art: compile.Artifact, s: source.Source) -> compiling.Compiling?
     groups = order_trial.theirs(emit_externs.headers(art.program, s, art.decls))
     under = search_room.left(t, under: settled.compiled_under(t, options, site), groups: groups, s)?

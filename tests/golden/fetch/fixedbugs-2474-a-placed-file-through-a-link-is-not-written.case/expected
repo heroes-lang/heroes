@@ -23,6 +23,7 @@ error[wrong_label]: `twice` has nothing called `n` at this position — it is `x
     |
   5 |     return twice(n: 7)
     |                  ^
+  note: this is heroes {\version}, and no record of the releases that check `json` 1.4.2 stands beside its tree, so the one it needs is not known here: `heroes fetch -C <work>/app` places that record where the index keeps one, and `heroes add json -C <work>/app` asks for the newest version the index says heroes {\version} checks
   fix (certain): write `x:`
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2474-a-placed-file-through-a-link-is-not-written.case/idx"

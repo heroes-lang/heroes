@@ -32,9 +32,11 @@
 use cli/files
 use cli/process
 use cli/strings
+use fetch/compilers_placed
 use fetch/run_lock
 use fetch/stage_home
 use fetch/staging
+use module/compilers_beside
 use module/fingerprint
 use module/reading
 use module/standing
@@ -136,7 +138,8 @@ function undone(program: str, folder: str) -> bool
 
 # One line of a dead run's ledger taken back: the tree it placed at its key,
 # where it still sums to what was placed, moved into the run's folder, which
-# goes with it, as `taken-<line>`, a name no run's own `undone-<n>` holds. A
+# goes with it, as `taken-<line>`, a name no run's own `undone-<n>` holds, and
+# with it the record beside it (`fetch/compilers_placed.hero`). A
 # line that is not a key and a sum, a key that names anything but a folder in
 # `heroes.packages/`, and a tree changed since, stay.
 function taken_away(program: str, folder: str, row: str, index: i64)
@@ -147,7 +150,10 @@ function taken_away(program: str, folder: str, row: str, index: i64)
     at = program + staging.PLACED + "/" + parts[0]
 
     if files.entry(at) == .directory && fingerprint.of(at).default("") == parts[1]
-        _ = process.rename_over(from: at, to: folder + "/taken-" + index.to_str()).is_err()
+        into = folder + "/taken-" + index.to_str()
+
+        if !process.rename_over(from: at, to: into).is_err()
+            compilers_placed.gone_with(at: at, into: into + compilers_beside.SUFFIX)
 
 # A key as a placed tree's folder is named, `<name>@<version>-<key>`: a name
 # in `heroes.packages/`, never a path out of it or one of the runs' own.
@@ -231,9 +237,19 @@ test "a tree a killed run placed is taken away, and one changed since stays (def
 
     sum = fingerprint.of(home + "/json@1.0.0-k").must()
     write_file(path: home + "/yaml@1.0.0-k/x.hero", text: text + "# the author edited this\n").must()
+
+    # Each with its record beside it (feature 3225).
+    for key in ["json@1.0.0-k", "yaml@1.0.0-k"]
+        write_file(
+            path: compilers_beside.path_of(home + "/" + key),
+            text: compilers_beside.text_of(served: "0.7.0 checks\n", key: key)
+        ).must()
+
     planted(folder: home + "/.fetching-1-1", ledger: "found 0\njson@1.0.0-k\t" + sum + "\nyaml@1.0.0-k\t" + sum + "\n")
     recovered(program)
     assert !process.path_exists(home + "/json@1.0.0-k")
+    assert !process.path_exists(compilers_beside.path_of(home + "/json@1.0.0-k"))
+    assert process.path_exists(compilers_beside.path_of(home + "/yaml@1.0.0-k"))
     assert read_file(home + "/yaml@1.0.0-k/x.hero").must() == text + "# the author edited this\n"
     assert names(home).len() == 0
     assert !process.remove_tree(program).is_err()

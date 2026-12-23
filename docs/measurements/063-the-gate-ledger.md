@@ -113,6 +113,13 @@ picked by a rule written before either side was emitted, emit byte-identical C u
 six reads the fixtures or `.gitattributes`, and the CI's legs run all six whole after the push. `ir`, `emit`,
 `descriptors`, `wholes`, `control`, `runtime` and `latency` could have been carried and ran again, being cheap.
 
+*Corrected 2026-12-23: seven suites kept gate B's reading and not six.* `unsupported` is the seventh, left out of the
+list above and out of gate C, and its words are written in `compiler/cli/`, where sixteen files moved between the two
+heads, so the reason given for the six does not hold for it. It was read over `c8d15a51d`, which differs from
+`027b24df0` by this file alone, on 2026-12-23 from 02:23:23 to 02:34:07, after the push: 612 passed, 0 failed, 8
+skipped, gate B's own counts; 643.0 s of wall, user 300.2, sys 201.4, beside two other lanes' jobs. The agent that
+closed the round's issues found it, by looking for the log of each suite a closing text named.
+
 The seed is not refreshed in this round. Its sources `6a6f271f7d98b0d9` are those of its refresh at `604f28486`
 (2026-12-06), behind the tree on purpose, so the fixpoint is stage 3's emission against stage 4's. The compiler's own
 link changed in this round: `compiler/cli/environment.hero` now reaches `hero_sys` through the platform layer. So the C

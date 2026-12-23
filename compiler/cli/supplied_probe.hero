@@ -48,6 +48,9 @@ use cli/supplied_lines
 use cli/supplied_members
 use cli/supplied_names
 use cli/supplied_read
+use cli/supplied_thin
+use cli/supplied_thin_table
+use cli/supplied_thin_windows
 use cli/supplied_windows
 use cli/toolchain
 use module/reading
@@ -63,10 +66,11 @@ record Probe
 # What the probes said, the linker's answers and never a verdict, so a kept
 # answer is judged again against the program as it stands: whether the
 # probe in the other order ran and linked, each traced name's supplier there
-# or the duplicates it was refused on; whether the whole probe ran and
-# linked and the duplicates it was refused on; the platform's supplier of
-# each name it was asked; and every library file of the program's any of them
-# opened.
+# and those its map does not settle, one way told of none
+# (`supplied_thin_windows.mapped`), or the duplicates it was refused on;
+# whether the whole probe ran and linked and the duplicates it was refused
+# on; the platform's supplier of each name it was asked; and every library
+# file of the program's any of them opened.
 record Probes
     reversed: bool
     reversed_linked: bool
@@ -97,9 +101,8 @@ function none() -> Probes
 # The probes of `line`, whose library names are `named`, tracing `names`.
 # **Every probe reads through the aliases of the line's folders where one
 # holds a byte the linker's words cannot carry, and every member name the
-# readers would cut is read against its file's members** (defect 3372,
-# `cli/supplied_alias.hero`, `cli/supplied_members.hero`): each file the
-# probes name is the program's own path once they answer (`named_back`).
+# readers would cut is read against its file's members** (defects 3372 and
+# 3387): each file named is the program's own path at last (`named_back`).
 function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Probes
     out: Probes @= none()
 
@@ -111,12 +114,19 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     seen_line = supplied_alias.line_of(line, a: a)
     archives = supplied_members.archives_of(line: seen_line, named: named)
     arch = supplied_members.arch_of(t.target)
+    thin = supplied_thin.read(
+        archives: archives,
+        names: named,
+        arch: arch,
+        windows: supplied_thin_table.read(line: line, named: named, msvc: msvc)
+    )
     h: supplied_members.Held @= supplied_members.empty()
     second = supplied_answer.held_probe(
         probe(t, line: supplied_lines.reversed(seen_line), names: names, tag: "reversed", trace: true),
         archives: archives,
         arch: arch,
         apple: apple,
+        thin: thin,
         h: @h
     )
     out.reversed @ true
@@ -125,26 +135,22 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     seen: bool @= true
 
     if second.linked
+        at_map = supplied_thin_windows.mapped(second.listing, names: names, t: thin.windows)
+        out.refused @ at_map.unsettled
         out.taken @ supplied_read.taken(
             said: second.said,
-            listing: second.listing,
+            listing: at_map.listing,
             apple: apple,
             msvc: msvc,
             names: names
         )
-        seen @ supplied_read.files_seen(
-            said: second.said,
-            listing: second.listing,
-            apple: apple,
-            msvc: msvc,
-            named: named
-        )
+        seen @ at_map.loaded || supplied_read.files_seen(said: second.said, listing: at_map.listing, apple: apple, msvc: msvc, named: named)
     else
-        out.refused @ supplied_answer.dups_of(said: second.said, archives: archives, arch: arch, h: h)
+        out.refused @ supplied_answer.dups_of(said: second.said, archives: archives, arch: arch, thin: thin, h: h)
 
     if !seen
         supplied_alias.done(a)
-        return supplied_answer.named_back(out, h: h, a: a)
+        return supplied_answer.named_back(out, h: h, thin: thin, a: a)
     none_traced: [str] = []
     whole = supplied_answer.held_probe(
         probe(
@@ -157,6 +163,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
         archives: archives,
         arch: arch,
         apple: apple,
+        thin: thin,
         h: @h
     )
     out.whole @ true
@@ -164,9 +171,9 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     out.files @ with_new(list: out.files, more: files_of(heard: whole, line: line, named: named, msvc: msvc))
 
     if !whole.linked
-        out.dups @ supplied_answer.dups_of(said: whole.said, archives: archives, arch: arch, h: h)
+        out.dups @ supplied_answer.dups_of(said: whole.said, archives: archives, arch: arch, thin: thin, h: h)
     supplied_alias.done(a)
-    return supplied_answer.named_back(out, h: h, a: a)
+    return supplied_answer.named_back(out, h: h, thin: thin, a: a)
 
 function with_new(list: [str], more: [str]) -> [str]
     out: [str] @= list
@@ -175,29 +182,6 @@ function with_new(list: [str], more: [str]) -> [str]
         if !supplied_names.named_in(out, name: one)
             out @ out.push(one)
 
-    return out
-
-# The words that ask a link who supplied each of `names`, GNU ld's and lld's
-# trace, or Apple's map or a Windows linker's (`/MAP`, lld-link's and
-# link.exe's alike, defect 2376) written to `map_path`, and where `listed`,
-# which files it opened, a POSIX linker's `-t`, which each of the three
-# writes on its standard output (measured): what the probes' answers are kept
-# by, asked only where there are probes. A Windows link's files are its `-L`
-# folders' (`supplied_read.resolved`), its map naming a library by its name.
-function asking_words(target: str, names: [str], map_path: str, listed: bool) -> [str]
-    out: [str] @= []
-
-    if link_flags.msvc(target)
-        return ["-Wl,/MAP:" + map_path]
-
-    if link_flags.apple(target)
-        out @ ["-Wl,-map," + map_path]
-    else
-        for name in names
-            out @ out.push("-Wl,--trace-symbol=" + name)
-
-    if listed
-        return out.push("-Wl,-t")
     return out
 
 # The library files of `named` a probe read: its `-t` and Apple's map, or a
@@ -231,7 +215,7 @@ function probe_words(target: str, line: [str], names: [str], trace: bool, map_pa
     if trace
         words @ strings.with_all(
             list: words,
-            more: asking_words(target: target, names: names, map_path: map_path, listed: true)
+            more: supplied_lines.asking_words(target: target, names: names, map_path: map_path, listed: true)
         )
     else if !link_flags.msvc(target)
         words @ words.push("-Wl,-t")
@@ -320,11 +304,6 @@ function failure_of(made: [str]?) -> str
 
 ## Tests
 
-test "a probe asks a link who supplied each name in its platform's own words (panel 239)"
-    assert asking_words(target: "arm64-apple-darwin25.0.0", names: ["pick"], map_path: "m.map", listed: true) == ["-Wl,-map,m.map", "-Wl,-t"]
-    assert asking_words(target: "x86_64-pc-windows-msvc", names: ["pick"], map_path: "m.map", listed: true) == ["-Wl,/MAP:m.map"]
-    assert asking_words(target: "aarch64-unknown-linux-gnu", names: ["pick", "puts"], map_path: "", listed: false) == ["-Wl,--trace-symbol=pick", "-Wl,--trace-symbol=puts"]
-
 # **A probe's line is a few words whatever the program** (defect 3263): its
 # words, every object and every traced name, are in the file, by the rule
 # `cli/response_file.hero` writes, on each platform's link. Then a probe of
@@ -356,12 +335,12 @@ test "a probe of more objects and names than a line may hold carries them in a f
             at: at,
             binary: dir + "/p"
         ).must()
-        asked = asking_words(target: target, names: names, map_path: map_path, listed: true)
+        asked = supplied_lines.asking_words(target: target, names: names, map_path: map_path, listed: true)
         assert words.len() <= 7
         assert words[words.len() - 3] == "@" + at
         assert read_file(at).must() == response_file.text_of(strings.with_all(list: line, more: asked))
 
-    assert asking_words(target: "aarch64-unknown-linux-gnu", names: names, map_path: map_path, listed: true).len() == 5001
+    assert supplied_lines.asking_words(target: "aarch64-unknown-linux-gnu", names: names, map_path: map_path, listed: true).len() == 5001
     assert probe_words(target: "aarch64-unknown-linux-gnu", line: line, names: names, trace: false, map_path: map_path, at: at, binary: dir + "/p").must().len() <= 7
     assert read_file(at).must() == response_file.text_of(line.push("-Wl,-t"))
     assert probe_words(

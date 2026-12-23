@@ -69,6 +69,7 @@ use cli/link_flags
 use cli/link_words
 use cli/path_room
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/response_file
 use cli/room_link
@@ -145,16 +146,16 @@ function runtime(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.S
 function link(t: toolchain.Toolchain, s: source.Source, values: {str: str}, under: compiling.Compiling, library: [str], names: [str]) -> str?
     if values.len() == 0
         return fail(code: "unnamed", msg: "the environment names no SDK")
-    dir = t.build + "/sysroot-" + process.pid().to_str() + "-" + publish.serial().to_str()
+    dir = process_names.folder(t.build + "/sysroot")?
     words = linked_words(t, under: under, library: library, names: names)
     told = link_in(t, s, values: values, words: words, dir: dir)
-    _ = process.remove_tree(dir).is_err()
+    _ = process_names.given_back(dir).is_err()
     return told
 
 # The words a build links with, but its objects and the platform layer's
 # archive: its level, sanitizers and link flags, the folders `--library`
 # names, a package's link words and the `link` names of its groups, but the
-# C runtime's, as `cli/produce.hero` settles them; and `-g0`, so no debug
+# C runtime's, as `cli/for_floor.hero` settles them; and `-g0`, so no debug
 # map is made of a program of nothing.
 function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, library: [str], names: [str]) -> [str]
     kept: [str] @= []
@@ -169,6 +170,7 @@ function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, librar
         level: under.level,
         sanitize: under.sanitize,
         target: t.target,
+        floor: t.floor_words,
         search_library: library,
         pkgconfig_flags: under.pkgconfig_flags,
         link_names: kept,
@@ -176,15 +178,14 @@ function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, librar
     )
     return words.push("-g0")
 
-# `link`'s question, asked in `dir`, which it makes: `words` and a program of
-# nothing linked. The line's words go in a file there, as the real link's do
-# (`response_file.carried`, defect 583), so every run that asks it, `-###`
-# (`root_named.asked`), each length (`room_link.links`) and each variable
-# taken out (`accepted`), is a few words: a program's every library folder
-# and library on the line stopped the compiler past the runtime's 4,096
+# `link`'s question, asked in `dir`, a folder of this ask's own: `words` and a
+# program of nothing linked. The line's words go in a file there, as the real
+# link's do (`response_file.carried`, defect 583), so every run that asks it,
+# `-###` (`root_named.asked`), each length (`room_link.links`) and each
+# variable taken out (`accepted`), is a few words: a program's every library
+# folder and library on the line stopped the compiler past the runtime's 4,096
 # words (defect 3269).
 function link_in(t: toolchain.Toolchain, s: source.Source, values: {str: str}, words: [str], dir: str) -> str?
-    process.mkdir_all(dir)?
     write_file(path: dir + "/nothing.c", text: "int main(void) { return 0; }\n")?
     line = response_file.carried(
         line: strings.with_all(list: words, more: [dir + "/nothing.c", "-o", dir + "/nothing" + process.exe_suffix()]),

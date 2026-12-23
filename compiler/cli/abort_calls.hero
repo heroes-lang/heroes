@@ -38,7 +38,7 @@ use cli/abort_symbolized as symbolized
 use cli/environment
 use cli/io
 use cli/process
-use cli/publish
+use cli/process_names
 use cli/strings
 use emit/ctype
 use emit/mangle
@@ -66,9 +66,10 @@ record Told
     cut: bool
 
 # The file a run's calls are written to, under the build folder, named by
-# this process and a serial, so two runs at once never share one.
+# this process as no other running now is called (`process_names.own_id`, defect
+# 3365) and a serial, so two runs at once never share one.
 function file_in(build: str) -> str
-    return build + "/calls-" + process.pid().to_str() + "-" + publish.serial().to_str() + ".txt"
+    return build + "/calls-" + process_names.own_id() + "-" + process_names.serial().to_str() + ".txt"
 
 # What the program is given at its start: the variables `beside` asks, and
 # the one naming the file.

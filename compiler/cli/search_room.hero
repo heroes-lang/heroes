@@ -68,6 +68,7 @@ use cli/input
 use cli/package_units
 use cli/path_room
 use cli/process
+use cli/process_names
 use cli/response_file
 use cli/room_environment
 use cli/room_listing
@@ -219,10 +220,17 @@ function refusals_of(t: toolchain.Toolchain, under: compiling.Compiling, named: 
 
     if risky.len() == 0
         return strings.with_all(list: out, more: past)
-    base = t.build + "/room-" + process.pid().to_str()
+
+    # With no folder to make the stand-ins in, no folder is told: the job that
+    # reads them refuses again (`room_measure.rooms` answers the same way).
+    taken = process_names.folder(t.build + "/room")
+
+    if taken.is_err()
+        return strings.with_all(list: out, more: past)
+    base = taken.must()
     asked = room_measure.Listed(text: listed.text, inputs: listed.inputs, variables: given)
     room = room_measure.rooms(base: base, under: under, risky: risky, listed: asked, spelled: spelled)
-    _ = process.remove_tree(base).is_err()
+    _ = process_names.given_back(base).is_err()
 
     for folder in risky
         most = room[folder]

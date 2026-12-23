@@ -365,3 +365,7 @@ int main(int hero_argc, char **hero_argv) {
     hero_runtime_check_leaks();
     return 0;
 }
+
+/* The members of the platform layer this program reaches, in the order runtime.c names them. `heroes build` compiles each alone and links it; here they are part of this file, so `clang -I runtime <this file> runtime/runtime.c` links the program with no other file named. */
+#include "platform/hero_layer_one_file.h"
+#include "platform/hero_time.c"

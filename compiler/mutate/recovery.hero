@@ -32,10 +32,6 @@ use mutate/json_read
 use mutate/plan
 use mutate/workers
 
-extern "hero_os.h"
-    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
-    function hero_thread_join(handle: i64) -> i64
-
 # What a run judged.
 record Made
     programs: i64
@@ -55,8 +51,8 @@ function replay(compiler: str, plan_dir: str, out: str) -> Made?
     p = plan.read_plan(plan_dir)?
     files = plan.files(p)
 
-    # The cache the job is written in, made first, so an `-o` under it finds
-    # it made with its `.gitignore` (`cli/cache_folder.hero`, defect 3274).
+    # The build's cache, made first, so an `-o` under it finds it made with its
+    # `.gitignore` (`cli/cache_folder.hero`, defect 3274).
     cache_folder.made("build")?
     process.mkdir_all(out + "/work")?
     version = child.bounded(program: compiler, words: [compiler, "--version"], capture: out + "/work/version")
@@ -70,12 +66,12 @@ function replay(compiler: str, plan_dir: str, out: str) -> Made?
     if version.must().exit != 0
         return fail(code: "no_compiler", msg: "`" + compiler + " --version` exited " + version.must().exit.to_str())
     mirrored(plan_dir: plan_dir, out: out, files: files)?
-    workers.write_job(workers.Job(compiler: compiler, plan_dir: plan_dir, out: out))?
-    corpus = phase(out, which: workers.CORPUS, count: files.len())?
+    job = workers.Job(compiler: compiler, plan_dir: plan_dir, out: out)
+    corpus = phase(job, which: workers.CORPUS, count: files.len())?
     written(out + "/corpus.jsonl", lines: corpus)?
-    singles = phase(out, which: workers.SINGLES, count: p.singles.len())?
+    singles = phase(job, which: workers.SINGLES, count: p.singles.len())?
     written(out + "/singles.jsonl", lines: singles)?
-    pairs = phase(out, which: workers.PAIRS, count: p.pairs.len())?
+    pairs = phase(job, which: workers.PAIRS, count: p.pairs.len())?
     written(out + "/pairs.jsonl", lines: pairs)?
     told = json_fields.strings(lines_of(version.must().out))
     run: json_read.Json = .fields(
@@ -93,7 +89,6 @@ function replay(compiler: str, plan_dir: str, out: str) -> Made?
         ]
     )
     written(out + "/run.json", lines: [json_fields.written(run)])?
-    process.remove_file(workers.job_path())?
     return ok(Made(programs: files.len(), singles: p.singles.len(), pairs: p.pairs.len()))
 
 function has_byte(text: str, byte: u8) -> bool
@@ -169,17 +164,30 @@ function directory(path: str) -> str
         return "/"
     return path.slice(from: 0, to: at)
 
-# One phase on `workers.JOBS` threads, its `count` records in task order.
-function phase(out: str, which: i64, count: i64) -> [str]?
-    handles: [i64] @= []
+# One phase of `job` on `workers.JOBS` threads, its `count` records in task
+# order.
+function phase(job: workers.Job, which: i64, count: i64) -> [str]?
+    out = job.out
+    threads: [(thread bool)] @= []
+    refused: str @= ""
 
     for index in range(from: 0, to: workers.JOBS)
-        handles @ handles.push(hero_thread_spawn(body: workers.work, arg: index * 4 + which))
+        match spawn(workers.work, workers.Share(job: job, phase: which, index: index))
+            .ok t  => threads @ threads.push(t)
+            .err e => refused @ e.msg
 
     done: i64 @= 0
 
-    for h in handles
-        done @ done + hero_thread_join(handle: h)
+    # Every thread is waited for, also where one could not be started.
+    for t in threads
+        if t.wait()
+            done @ done + 1
+
+    if refused.len() > 0
+        return fail(
+            code: "worker_failed",
+            msg: "a worker of phase " + which.to_str() + " could not be started: " + refused
+        )
 
     if done != workers.JOBS
         return fail(code: "worker_failed", msg: failures(out, which: which))
@@ -234,7 +242,7 @@ function failures(out: str, which: i64) -> str
             said @ said.push("worker " + index.to_str() + ": " + got.must())
 
     if said.len() == 0
-        return "a worker of phase " + which.to_str() + " could not read its job"
+        return "a worker of phase " + which.to_str() + " ended without saying why"
     return said.join("")
 
 function first_tab(line: str) -> i64

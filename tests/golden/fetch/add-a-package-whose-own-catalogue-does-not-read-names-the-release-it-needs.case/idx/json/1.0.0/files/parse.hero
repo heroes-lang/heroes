@@ -1,0 +1,3 @@
+# A word of the package's.
+function word() -> str
+    return "one"

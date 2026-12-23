@@ -40,23 +40,18 @@ use fetch/made_repo
 use fetch/reach
 use fetch/staging
 use fetch/transport
+use fetch/verdicts
 use fetch/versions as version_order
 use module/program_verbs
 use module/reading
-use module/sums
 use verify/tree
 
-# One line of a record: a release, and whether its compiler checks the
-# version.
-record Verdict
-    release: str
-    checks: bool
-
-# A version's record as the index serves it: whether it serves one, and its
-# lines.
+# A version's record as the index serves it: whether it serves one, its text
+# and its lines.
 record Record
     served: bool
-    verdicts: [Verdict]
+    text: str
+    verdicts: [verdicts.Verdict]
 
 # The version `heroes add` takes, and what the choice says on stderr, ""
 # for nothing.
@@ -190,11 +185,7 @@ function and_joined(words: [str]) -> str
 
 # Whether `r` says the release `release` checks its version.
 function checked(r: Record, release: str) -> bool
-    for v in r.verdicts
-        if v.release == release
-            return v.checks
-
-    return false
+    return verdicts.said_of(r.verdicts, release: release) == .checks
 
 # `listed`, the newest version first, two of one version kept in their
 # order.
@@ -226,59 +217,14 @@ function record_of(index: address.Address, name: str, version: str, scratch: str
 
     if asked.is_err()
         if code_of(asked) == "absent"
-            return ok(Record(served: false, verdicts: []))
+            return ok(Record(served: false, text: "", verdicts: []))
         return fail(code: code_of(asked), msg: why(asked))
 
     match reading.text_of(into)
-        .err _   => return fail(code: "index_refused", msg: "the index's `" + at + "` is not text")
-        .ok text => return ok(Record(served: true, verdicts: verdicts(text: text, what: at)?))
-
-# The lines of the record `text`, the index's `what`: each `<release>
-# checks` or `<release> refuses`, oldest release first, none twice, every
-# one ended.
-function verdicts(text: str, what: str) -> [Verdict]?
-    if text.len() > 0 && text[text.len() - 1] != '\n'
-        return fail(
-            code: "index_refused",
-            msg: "the index's `" + what + "` ends inside a line, and every line of it ends with a line end"
+        .err _ => return fail(code: "index_refused", msg: "the index's `" + at + "` is not text")
+        .ok text => return ok(
+            Record(served: true, text: text, verdicts: verdicts.read(text: text, what: "the index's `" + at + "`")?)
         )
-    out: [Verdict] @= []
-    start: i64 @= 0
-
-    for at in range(from: 0, to: text.len())
-        if text[at] == '\n'
-            out @ out.push(
-                verdict(line: text.slice(from: start, to: at), number: out.len() + 1, what: what, before: out)?
-            )
-            start @ at + 1
-
-    return ok(out)
-
-# Line `number` of a record, held to its shape and to the lines `before` it.
-function verdict(line: str, number: i64, what: str, before: [Verdict]) -> Verdict?
-    space: i64 @= 0
-
-    while space < line.len() && line[space] != ' '
-        space @ space + 1
-
-    release = line.slice(from: 0, to: space)
-    word: str @= ""
-
-    if space < line.len()
-        word @ line.slice(from: space + 1, to: line.len())
-
-    if !sums.version_shape(release) || word != "checks" && word != "refuses"
-        return fail(
-            code: "index_refused",
-            msg: "line " + number.to_str() + " of the index's `" + what + "` is not `<release> checks` or `<release> refuses`: `" + line + "`"
-        )
-
-    if before.len() > 0 && !version_order.newer(a: release, than: before[before.len() - 1].release).default(false)
-        return fail(
-            code: "index_refused",
-            msg: "line " + number.to_str() + " of the index's `" + what + "` names " + release + " after " + before[before.len() - 1].release + ", and its releases stand oldest first, each once"
-        )
-    return ok(Verdict(release: release, checks: word == "checks"))
 
 function code_of(failed: ()?) -> str
     match failed
@@ -335,26 +281,6 @@ function choice(index: address.Address, release: str) -> [str]
     match c
         .ok one => return [one.pick.version, one.said]
         .err e  => return [e.code, e.msg]
-
-test "verdicts: each line a release and its verdict, oldest first and once, every line ended, and nothing else"
-    assert verdicts(text: "", what: "j").must().len() == 0
-    read = verdicts(text: "0.6.0 refuses\n0.7.0 checks\n10.0.0 checks\n", what: "j").must()
-    assert read.len() == 3 && read[0].release == "0.6.0" && !read[0].checks && read[2].release == "10.0.0" && read[2].checks
-    head = "line 1 of the index's `j` is not `<release> checks` or `<release> refuses`: "
-
-    for bad in ["0.7.0 check\n", "0.7.0  checks\n", "v0.7.0 checks\n", "0.7 checks\n", "0.7.0\n", "0.7.0 checks \n", "0.7.0 checks\r\n", "\n"]
-        match verdicts(text: bad, what: "j")
-            .ok _  => assert false
-            .err e => assert e.code == "index_refused" && e.msg == head + "`" + bad.slice(from: 0, to: bad.len() - 1) + "`"
-
-    match verdicts(text: "0.7.0 checks", what: "j")
-        .ok _  => assert false
-        .err e => assert e.msg == "the index's `j` ends inside a line, and every line of it ends with a line end"
-
-    for bad in ["0.7.0 checks\n0.6.0 checks\n", "0.7.0 checks\n0.7.0 refuses\n"]
-        match verdicts(text: bad, what: "j")
-            .ok _  => assert false
-            .err e => assert strings.holds(text: e.msg, needle: "and its releases stand oldest first, each once")
 
 test "chosen: the newest version whose record says this release checks it, the newest said where none does, and an index with no records read as before"
     index = index_made()

@@ -49,6 +49,26 @@ constant LIMIT: str
 constant PENDING: str
     "pending"
 
+# The longest header of a member read here (RFC 1952 section 2.3): its 10
+# fixed bytes, an extra field of up to 65,535 after the 2 that give its
+# length, a name and a comment of up to `wrapping.FIELD_MOST` each and the 0
+# that ends it, and the 2 of the header's own CRC.
+constant HEADER_MOST: i64
+    10 + 2 + 65535 + 2 * (wrapping.FIELD_MOST + 1) + 2
+
+# What follows a member's last block: its CRC-32 and its size.
+constant TRAILER: i64
+    8
+
+# The largest `i64`, which a length past it is held at.
+constant I64_MOST: i64
+    0x7fff_ffff_ffff_ffff
+
+# What opens a stored block (RFC 1951 section 3.2.4): 3 bits, the rest of
+# their byte, and its length twice.
+constant STORED_OPENING: i64
+    5
+
 # A gzip body being inflated: the window, the body fed and not yet read, and
 # the bytes inflated and not yet handed out. It holds no handle, and `=`
 # copies it.
@@ -63,6 +83,28 @@ record Gunzip
 #   counted, 0 or more; a limit below 0 makes the first `out` fail `invalid`.
 function gunzip(limit: i64) -> Gunzip
     return Gunzip(state: inflater.start(wrap: wrapping.GZIP, limit: limit, multi: true))
+
+# The most bytes a gzip body may be where it may inflate to `limit`: what a
+# client reads of one before it gives up, so a small file coded in more bytes
+# than it holds is read whole and a body that never ends is not (defect 3402).
+#
+# **Where it comes from**: one member, its header the longest read here, and
+# `limit` bytes that do not compress. RFC 1951 codes those stored, 5 bytes
+# more for each block of up to 65,535, or with its fixed codes, 9 bits a byte
+# at most and 10 bits for the block, so `limit`, an eighth of it and 5 is as
+# long as either makes them. The eighth holds as well what a host adds that
+# flushes as it sends, 10 bytes a piece stored, or codes each piece as a
+# member, 23, where a piece is 184 bytes or more. **It is a bound and no rule
+# of the format**: a gzip body may hold any number of empty blocks, empty
+# members and zeros after the last.
+#
+# - `limit`: the most bytes the body may inflate to, 0 or more.
+function coded_most(limit: i64) -> i64
+    over = HEADER_MOST + STORED_OPENING + limit / 8 + TRAILER
+
+    if limit > I64_MOST - over
+        return I64_MOST
+    return limit + over
 
 # Gives `g` more of the compressed body, which `out` inflates.
 #
@@ -335,3 +377,47 @@ test "out: a million bytes inflated a thousand at a time keep a bounded window"
     assert total == samples.ZLIB_ZEROS_LEN
     assert held_most < 2 * inflater.DROP_AT + inflater.WINDOW
     assert body.len() < 1100
+
+# RFC 1951's two ways to code bytes that do not compress, each at its longest
+# and as one block or the fewest: stored, and the fixed codes at 9 bits a
+# byte. A cap of the client is 20 bytes at the least and 536,870,912 at the
+# most (`fetch/index_log.hero`, `fetch/index_files.hero`).
+test "coded_most: the longest header and either coding of a file of the limit fit it, from no byte to the largest, and no limit overflows it (defect 3402)"
+    assert HEADER_MOST == 196621
+    assert coded_most(0) == 196634 && coded_most(20) == 196656
+    assert coded_most(16777216) == 19071002 && coded_most(536870912) == 604176410
+
+    for limit in [0, 1, 2, 7, 8, 20, 21, 96, 65535, 65536, 131070, 131071, 16777216, 536870912]
+        blocks: i64 @= (limit + 65534) / 65535
+
+        if blocks == 0
+            blocks @ 1
+        assert HEADER_MOST + 5 * blocks + limit + TRAILER <= coded_most(limit)
+        assert HEADER_MOST + (9 * limit + 10 + 7) / 8 + TRAILER <= coded_most(limit)
+
+    for limit in [I64_MOST, I64_MOST - 1, I64_MOST - 196634, I64_MOST / 9 * 8 + 8]
+        assert coded_most(limit) == I64_MOST
+
+    assert coded_most(8000000000000000000) == 9000000000000196634
+
+test "coded_most: a member of the longest header there is, over a stored file of the limit, is the bound's own length but for its eighth, and is read (defect 3402)"
+    head: [u8] @= [0x1f, 0x8b, 8, 0x1e, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff]
+
+    for _ in range(from: 0, to: 65535)
+        head @ head.push('e')
+
+    for _ in range(from: 0, to: 2)
+        for _ in range(from: 0, to: wrapping.FIELD_MOST)
+            head @ head.push('n')
+
+        head @ head.push(0)
+
+    bitout.put_little(@head, value: to_i64(checksum.crc32(head)).must() & 0xffff, width: 2)
+    assert head.len() == HEADER_MOST
+    file = samples.text().slice(from: 0, to: 20)
+    body: [u8] @= joined(a: head, b: [1, 20, 0, 235, 255])
+    body @ joined(a: body, b: file)
+    bitout.put_little(@body, value: to_i64(checksum.crc32(file)).must(), width: 4)
+    bitout.put_little(@body, value: 20, width: 4)
+    assert body.len() == coded_most(20) - 20 / 8
+    assert inflated(body, limit: 20, step: 65536, most: 4096).must() == file

@@ -1,0 +1,6 @@
+add json@1.1.0 -C <work>/app
+check <work>/app/main.hero
+cd <work>/app && doc <json>/parse
+fetch -C <work>/app
+add json@1.0.0 -C <work>/app
+check <work>/app/main.hero

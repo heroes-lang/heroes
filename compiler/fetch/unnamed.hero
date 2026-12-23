@@ -45,12 +45,21 @@
 # placed under is what a build reads to say which line moved
 # (`module/placed_beside.hero`), and the author is mid-edit; nor does `heroes
 # add <entry>/<path>`, which places one entry and asks no other.
+#
+# **A tree's record goes with it** (feature 3225,
+# `fetch/compilers_placed.hero`), and a record whose tree is not there, taken
+# away by hand, goes by itself at a run that sweeps; one changed since a verb
+# wrote it stays, said with why.
 
 use cli/files
+use cli/given_path
 use cli/process
+use cli/strings
+use fetch/compilers_placed
 use fetch/placing
 use fetch/staging
 use module/catalogue
+use module/compilers_beside
 use module/entry_name
 use module/fingerprint
 use module/placed
@@ -104,10 +113,12 @@ function said_of(program: str, run: str, e: catalogue.Entry, key: str, serial: i
 
     if fingerprint.of(at).default("") != e.sum
         return kept + "it was changed since `" + e.name + "` " + placing.at_said(e) + " was placed there, and the change is yours" + keep
-    moved = process.rename_over(from: at, to: run + "/unnamed-" + serial.to_str())
+    into = run + "/unnamed-" + serial.to_str()
+    moved = process.rename_over(from: at, to: into)
 
     if moved.is_err()
         return kept + "it cannot be moved away: " + staging.why(moved)
+    compilers_placed.gone_with(at: at, into: into + compilers_beside.SUFFIX)
     return "removed " + e.name + " " + placing.at_said(e) + " " + at + ", which no entry names now"
 
 function held(named: [str], key: str) -> bool
@@ -151,7 +162,21 @@ function swept(program: str, run: str, c: catalogue.Catalogue, judged: [str]) ->
         if key_shaped(name) && !held(named, key: name)
             out @ out.push(swept_one(at: home + "/" + name, run: run, c: c, name: name, serial: out.len()))
 
+    # The records whose tree is not there, once the trees that go are gone.
+    for name in sort(files.every_name_in(home))
+        if record_of_key(name)
+            said = compilers_placed.dead(home: home, name: name, into: run + "/dead-" + out.len().to_str())
+
+            if said.len() > 0
+                out @ out.push(said)
+
     return out
+
+# Whether `name` is a record's, a key's shape and then `.compilers`
+# (`module/compilers_beside.hero`).
+function record_of_key(name: str) -> bool
+    bare = name.len() - compilers_beside.SUFFIX.len()
+    return strings.ends_with(text: name, suffix: compilers_beside.SUFFIX) && key_shaped(name.slice(from: 0, to: bare))
 
 # What is said of `name`, standing at `at`, which no entry names: removed
 # where it is the index package its name writes, placed and unchanged, the
@@ -174,10 +199,12 @@ function swept_one(at: str, run: str, c: catalogue.Catalogue, name: str, serial:
 
     if placed.key(e, index: c.index) != name
         return kept + "its files do not sum to `" + e.name + "` " + e.version + " of the catalogue's index as its name says it was placed, so it was changed since, placed from another source, or placed by an older `heroes`, whose key was taken over another form of `sum`, and nothing says it can be placed again" + keep
-    moved = process.rename_over(from: at, to: run + "/swept-" + serial.to_str())
+    into = run + "/swept-" + serial.to_str()
+    moved = process.rename_over(from: at, to: into)
 
     if moved.is_err()
         return kept + "it cannot be moved away: " + staging.why(moved)
+    compilers_placed.gone_with(at: at, into: into + compilers_beside.SUFFIX)
     return "removed " + e.name + " " + e.version + " " + at + ", which no entry names now"
 
 # How many hexadecimal digits close a key (`placed.keyed`).
@@ -369,4 +396,59 @@ test "a tree a hand edit left goes where its files sum to the key its name holds
         assert told[2] == "kept " + linked + ", which no entry names now: a link to a folder stands there, which no verb places, so it is yours" + keep
         assert files.entry(linked) == .link
 
+    assert !process.remove_tree(program).is_err()
+
+# Feature 3225: the record beside a tree (`module/compilers_beside.hero`)
+# goes with the tree, and stays with one that stays; one whose tree is not
+# there goes by itself where a verb wrote it, and stays, said with why, where
+# it changed since.
+test "a record goes with the tree it stands beside, and one with no tree goes where a verb wrote it (feature 3225)"
+    program = "build/selftest-fetch-swept-records/"
+    home = program + "heroes.packages/"
+    assert !process.remove_tree(program).is_err()
+    text = "function on() -> bool\n    return true\n"
+    tree_at(dir: program + "v1", text: text)
+    sum = fingerprint.of(program + "v1").must()
+    c = catalogue.parsed(file: program + "heroes.toml", text: kit(version: "1.1.0", sum: sum))
+    current = home + placed.key(c.entries[0], index: c.index)
+    old = home + placed.key(kit_at(version: "1.0.0", sum: sum), index: c.index)
+    edited = home + placed.key(kit_at(version: "0.9.0", sum: sum), index: c.index)
+    gone = home + placed.key(kit_at(version: "0.8.0", sum: sum), index: c.index)
+    torn = home + placed.key(kit_at(version: "0.7.0", sum: sum), index: c.index)
+    tree_at(dir: current, text: text)
+    tree_at(dir: old, text: text)
+    tree_at(dir: edited, text: text + "# mine\n")
+
+    for tree in [current, old, edited, gone]
+        write_file(
+            path: compilers_beside.path_of(tree),
+            text: compilers_beside.text_of(served: "0.7.0 checks\n", key: given_path.last_part(tree))
+        ).must()
+
+    write_file(path: compilers_beside.path_of(torn), text: "0.7.0 checks\n").must()
+    write_file(path: home + "notes.compilers", text: "mine\n").must()
+    ledger: staging.Ledger @= staging.begun(program).must()
+    said = swept(program: ledger.program, run: ledger.folder, c: c, judged: [])
+    staging.ended(@ledger)
+    records: [str] @= []
+
+    for line in said
+        if strings.holds(text: line, needle: ".compilers")
+            records @ records.push(line)
+
+    whole = [
+        "kept " + compilers_beside.path_of(torn) + ", the record of a package whose tree is not there: it is not as a verb wrote it, so it may be yours; move it out of `heroes.packages/` to keep it, or remove it"
+        "removed " + compilers_beside.path_of(gone) + ", the record of a package whose tree is not there"
+    ]
+    assert sort(records) == sort(whole)
+    assert process.path_exists(compilers_beside.path_of(current)) && process.path_exists(compilers_beside.path_of(edited))
+    assert !process.path_exists(compilers_beside.path_of(old)) && !process.path_exists(compilers_beside.path_of(gone))
+    assert process.path_exists(compilers_beside.path_of(torn)) && process.path_exists(home + "notes.compilers")
+
+    # The catalogue moving to another version takes the record with the tree.
+    after = catalogue.parsed(file: program + "heroes.toml", text: kit(version: "1.2.0", sum: sum))
+    moved: staging.Ledger @= staging.begun(program).must()
+    assert removed(program: moved.program, run: moved.folder, before: c, after: after) == ["removed kit 1.1.0 " + current + ", which no entry names now"]
+    staging.ended(@moved)
+    assert !process.path_exists(current) && !process.path_exists(compilers_beside.path_of(current))
     assert !process.remove_tree(program).is_err()

@@ -118,6 +118,12 @@ function with_library(name: str, user: str, library: str) -> Source
     ]
     return from_files(inputs)
 
+# `s` as the compiler of release `release` read it (`reached.Reached`).
+function read_by(s: Source, release: str) -> Source
+    out: Source @= s
+    out.reached.release @ release
+    return out
+
 # The general constructor: N files, concatenated in the order given.
 #
 # **One newline joins each pair, and it belongs to neither file.** It is

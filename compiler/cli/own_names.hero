@@ -463,9 +463,21 @@ test "every name the unit writes after its groups is one a header's macro cannot
 
     outside: [str] @= []
     declared: [str] @= []
+    no_names: {str: bool} = {}
 
     for target in [emit.emit_for(target: .program_build, p: p, c: cc, s: s, decls: parsed.decls, version: "0.0.0-test", sources: "0123456789abcdef"), emit.emit_for(target: .tests_build, p: p, c: cc, s: s, decls: parsed.decls, version: "0.0.0-test", sources: "0123456789abcdef")]
         assert target.diagnostics.len() == 0
+
+        # And the opening a question asks clang of is the one the emitter
+        # writes, the names the program binds kept in both (feature 3227).
+        assert strings.holds(
+            text: target.c,
+            needle: order_trial.opening_saving(
+                ["scan.h"],
+                question: "",
+                saves: macro_guard.saves(s, parsed.decls, kept: no_names)
+            )
+        )
         at = clang_place.offset_of(text: target.c, needle: macro_guard.CLOSE_LINE).must()
         words = unit_names.unit_words(target.c.slice(from: at + macro_guard.CLOSE_LINE.len(), to: target.c.len()))
 

@@ -644,7 +644,14 @@ int64_t hero_syslog_unified(const char *subsystem, const char *category, int64_t
     }
     os_log_type_t type = level <= 2 ? OS_LOG_TYPE_FAULT : level == 3 ? OS_LOG_TYPE_ERROR : level <= 5 ? OS_LOG_TYPE_DEFAULT : level == 6 ? OS_LOG_TYPE_INFO : OS_LOG_TYPE_DEBUG;
 
+    /* The SDK's macro writes an attribute, `stack_protector_ignore`, that a
+     * clang older than the SDK does not know and warns of, in words no
+     * program's author can act on (defect 3403). Not knowing it, that clang
+     * guards the call's buffer like any other. */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-attributes"
     os_log_with_type(log, type, "%{public}s", line);
+#pragma clang diagnostic pop
     os_release(log);
     return hero_syslog_done();
 #else

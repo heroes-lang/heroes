@@ -1,0 +1,6 @@
+error[type_mismatch]: expected `str`, found `i64`
+  at tests/golden/full/package-a-refusal-in-a-placed-tree-no-release-checks-says-so.case/heroes.packages/json@1.4.2-e7f2c8333997e14f/parse.hero:4:12
+    |
+  4 |     return 1  #~ type_mismatch
+    |            ^
+  note: this is heroes {\version}, and the index's record names no release that checks `json` 1.4.2 (that record says nothing of heroes {\version}): `heroes fetch -C tests/golden/full/package-a-refusal-in-a-placed-tree-no-release-checks-says-so.case` asks the index for the record again, and `heroes add json -C tests/golden/full/package-a-refusal-in-a-placed-tree-no-release-checks-says-so.case` asks for the newest version the index says heroes {\version} checks

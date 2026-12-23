@@ -33,6 +33,9 @@
 #                    `git` nor `curl`, which reads a `file://` or an
 #                    `https://` index all the same, or a git told of
 #                    another repository, each the verbs' answer
+#     gzip           for a case served over `<https>`, what the path of a
+#                    file its host codes `gzip` holds: `/` for every file
+#                    (defect 3402)
 #     expected       the transcript, byte for byte
 #
 # **No link is ever made in the tree**: a case's links are made in its
@@ -104,6 +107,7 @@
 # that name.
 
 use case_setting
+use emission_template
 use fetch_served
 use floors
 use kept_opens
@@ -329,6 +333,15 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             detail: "  the case is served over `<https>`, and this machine has no TLS library for the loopback server"
         )
         return
+    gzip = strings.trimmed(read_file(dir + "/gzip").default(""))
+
+    if gzip != "" && !served
+        report.keep_failure(
+            @r,
+            label: label,
+            detail: "  " + dir + "/gzip says which files are served coded, and no line of the case names `<https>`"
+        )
+        return
     given = given_of(dir: dir, work: work, root: root)
 
     if given.is_err()
@@ -347,7 +360,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     origin: str @= ""
 
     if served
-        listening = fetch_served.started(dir, tunnel: tunnel)
+        listening = fetch_served.started(folder: dir, tunnel: tunnel, gzip: gzip)
 
         if listening.is_err()
             report.keep_failure(@r, label: label, detail: "  " + listening_said(listening))
@@ -373,7 +386,17 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             origin: origin
         )
         _ = fetch_served.stopped(listening.must())
-        judged(@r, label: label, dir: dir, work: work, root: root, got: got, origin: origin)
+        judged(
+            @r,
+            scratch: scratch,
+            compiler: compiler,
+            label: label,
+            dir: dir,
+            work: work,
+            root: root,
+            got: got,
+            origin: origin
+        )
         return
     got = transcript(
         scratch: scratch,
@@ -384,13 +407,24 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
         given: given.must(),
         origin: origin
     )
-    judged(@r, label: label, dir: dir, work: work, root: root, got: got, origin: origin)
+    judged(
+        @r,
+        scratch: scratch,
+        compiler: compiler,
+        label: label,
+        dir: dir,
+        work: work,
+        root: root,
+        got: got,
+        origin: origin
+    )
 
 # The transcript `got` held to the case's `expected`: the server's
 # `origin`, where the case was served, written `<https>` and each key's
 # digits `<key>`, then the case's scratch folder and the root written as
-# `replaced` writes them.
-function judged(@r: report.Report, label: str, dir: str, work: str, root: str, got: str?, origin: str)
+# `replaced` writes them; `expected` with the release of `compiler` written
+# where it holds the slot for one (`emission_template.released`).
+function judged(@r: report.Report, scratch: str, compiler: str, label: str, dir: str, work: str, root: str, got: str?, origin: str)
     if got.is_err()
         report.keep_failure(@r, label: label, detail: "  " + why_text(got))
         return
@@ -399,7 +433,15 @@ function judged(@r: report.Report, label: str, dir: str, work: str, root: str, g
     if origin.len() > 0
         text @ keys_hidden(swapped(text: text, old: origin, new: "<https>"))
     actual = replaced(text: text, work: work, root: root, windows: shell.exe_suffix() == ".exe")
-    expected = read_file(dir + "/expected")
+    expected: str? @= read_file(dir + "/expected")
+
+    if strings.contains(s: expected.default(""), substr: emission_template.VERSION_SLOT)
+        version = emission_template.version_of(scratch: scratch, compiler: compiler)
+
+        if version.is_err()
+            report.keep_failure(@r, label: label, detail: "  " + why_text(version))
+            return
+        expected @ ok(emission_template.released(expected: expected.must(), version: version.must()))
 
     if expected.is_err()
         report.keep_failure(
@@ -660,6 +702,12 @@ function transcript(scratch: str, compiler: str, dir: str, work: str, root: str,
     if shell.is_directory(work + "/app/heroes.packages")
         for placed in shell.list_directories(scratch: scratch, dir: work + "/app/heroes.packages")?
             out @ out.push(last_part(placed) + "\n")
+
+        # The records of the compilers that check a package, beside its tree
+        # (feature 3225, `compiler/module/compilers_beside.hero`).
+        for beside in shell.list_entries(scratch: scratch, dir: work + "/app/heroes.packages")?
+            if strings.has_suffix(s: beside, suffix: ".compilers")
+                out @ out.push(last_part(beside) + "\n")
     else
         out @ out.push("(none)\n")
     return ok(out.join(""))
@@ -825,9 +873,7 @@ test "a path's last part and folder are asked of every byte, the first included 
     assert folder_of("tests/golden/fetch/file.tar.gz") == "tests/golden/fetch"
 
 test "a case's link is two words, and a line of another shape is refused before any link is made (defect 2474)"
-    dir = "build/selftest-fetch-links"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert links_of(dir).len() == 0
     assert !write_file(path: dir + "/links", text: "alone\n\nlnk app/heroes.packages\n").is_err()
     assert links_of(dir) == ["alone", "lnk app/heroes.packages"]
@@ -845,9 +891,7 @@ test "a case's link is two words, and a line of another shape is refused before 
 # does not admit, or a line that names no variable, is refused before any
 # command runs, every name it admits named.
 test "a case gives its commands the variables it admits, and refuses any other (task 2312)"
-    dir = "build/selftest-fetch-environment"
-    assert !shell.remove_tree(dir).is_err()
-    assert !shell.mkdir_all(dir).is_err()
+    dir = shell.own_scratch()
     assert !sets_path(dir)
     own = IDENTITY.len() + PROXIES.len()
     assert given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must().len() == own

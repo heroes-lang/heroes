@@ -19,37 +19,32 @@
 # 360), the question both verbs that compile ask once it fails; the rounds
 # themselves to `cli/rounds.hero` on 2026-10-10 (panel 202), once each asked
 # every module's headers apart.
+#
+# **And split a third time on 2026-12-22** (defect 3383): the half from the
+# runtime object to the binary is `cli/for_floor.hero`, one build for one
+# macOS floor, because it runs again for a newer macOS where the program's
+# groups reach a name of one. What stays here is asked once whatever the
+# floor: the clang, the program's C, and what is told before clang compiles.
 
 use bytes
-use cli/agreed
-use cli/artifact
 use cli/clang_floor
 use cli/compile
 use cli/compiling
-use cli/declared_by
+use cli/for_floor
 use cli/input
 use cli/io
 use cli/kept
-use cli/layer_left
-use cli/layer_reach
-use cli/libraries
-use cli/pointee_ask
 use cli/process
+use cli/process_names
 use cli/publish
-use cli/rounds
 use cli/runtime_bound
-use cli/runtime_refused
-use cli/settled
 use cli/shadowed
 use cli/told_failure
 use cli/toolchain
 use cli/whose
 use emit/externs as emit_externs
-use emit/ffi_asked
-use emit/pkgconfig_headers
 use emit/provenance
 use library_source
-use modules
 use source
 
 record Produced
@@ -61,15 +56,8 @@ record Produced
 # directory, the C written beside its object, the runtime object, the
 # link — and on a link failure, THE ONE DECISION §7 names: emit_ffi
 # explains the stderr, and a verdict about the author's extern exits 1
-# on their line where everything else stays internal error at 2. A platform layer that left a member out goes once the build has linked or stopped (panel 272's R5).
+# on their line where everything else stays internal error at 2.
 function produce(path: str, s: source.Source, options: compile.Options, t: toolchain.Toolchain, version: str) -> Produced?
-    layer: [str] @= []
-    made = produced(path: path, s: s, options: options, t: t, version: version, layer: @layer)
-    layer_left.release(layer)
-    return made
-
-# The pipeline whole, `layer` the platform layer's link words once asked.
-function produced(path: str, s: source.Source, options: compile.Options, t: toolchain.Toolchain, version: str, @layer: [str]) -> Produced?
     # The clang floor, once per build and before anything is emitted
     # (panel 103, author instruction): an older clang is exit 2 with the
     # version found and the floor, not a wrong verdict later. Checked on the
@@ -131,172 +119,13 @@ function produced(path: str, s: source.Source, options: compile.Options, t: tool
     shadowed.environment_stopped(t, options, art.must(), s)?
     runtime_bound.stopped(s, art.must().decls, build: t.build, runtime: t.runtime, permissive: options.permissive)?
 
-    # Where the binary lands is the round's to learn, from the link line it
-    # runs (`link.link_objects`), and the C of every unit is written where
-    # it is compiled (`units.tu_object`). Both used to live under
-    # `build/<hash>/`, a hash of the source alone, computed here.
-    object = toolchain.runtime_object(t, level: options.level, sanitize: options.sanitize)
+    binary = for_floor.run(t, path: path, s: s, options: options, art: art.must(), version: version, sources: sources)?
+    none_e: [str] = []
 
-    # **The runtime did not compile only where clang said so** (defect 134):
-    # this line was printed for every failure, a publish that met another
-    # build's object included, five builds in six started together on a cold
-    # `build/`, and clang's own words were never printed at all. Any other
-    # failure is the machine's, said as itself: the path and the reason.
-    if object.is_err()
-        if path_code(object) == "clang"
-            # A clang without its sanitizer runtime, or an SDK the environment names where clang finds no C library, is the machine's, told so and never blamed on the compiler (defects 2108, 2920).
-            # Told there, the build's one error (defect 3236).
-            return fail(code: told_failure.CODE, msg: runtime_refused.told(t, options, s, note: failure_note(object)))
-        return fail(code: "failed", msg: failure_note(object))
-
-    # The platform layer's archive, on every link after the objects, with the Swift members the program reaches (panel 234's R6, defect 2625); none for `--emit-c`, which links nothing.
-    layer @ layer_reach.for_build(t, level: options.level, sanitize: options.sanitize, s: s, decls: art.must().decls, links: !art.must().emit_c)?
-
-    # What the header said each `@` parameter points at (defect 010): filled
-    # by the pointee check inside the round, empty for the package failure
-    # explained first, since no pointee has been asked about yet.
-    answered: [pointee_ask.Answered] @= []
-
-    # Asked before clang runs, so a package that is not installed is
-    # reported as itself rather than as a header clang could not find.
-    each = libraries.resolve_each(art.must().pkgconfigs, build_dir: t.build)
-    pkgconfig_flags: [str]? @= fail(code: "none", msg: "not asked")
-
-    match each
-        .ok words => pkgconfig_flags @ ok(libraries.words_of(words, pkgconfigs: art.must().pkgconfigs))
-        .err e    => pkgconfig_flags @ fail(code: e.code, msg: e.msg)
-
-    no_tags: {str: bool} = {}
-
-    if pkgconfig_flags.is_err()
-        # **A package failure is the AUTHOR's, so it goes through the same
-        # ffi mapping a clang failure does.** The bootstrap asks
-        # `resolve_pkgconfigs` from INSIDE toolchain::link, so its marker
-        # text arrives at `explain` with everything else; the port asks it
-        # here, one call earlier, and the message used to be printed raw.
-        # Measured 2026-08-18 by tests/harness on
-        # `unsupported/ffi-records-only-group-cannot-claim-its-package`:
-        # the terminal got `heroes-ffi-pkgconfig ...` and four bare lines —
-        # no code, no `at file:line:col`, no source snippet, no notes,
-        # which is every part of §4.17 at once, in the one class where the
-        # compiler is allowed to blame the author's own `extern` (§7).
-        message = failure_text(pkgconfig_flags)
-
-        if whose.blamed(message, art.must(), s, answered, struct_tags: no_tags, asked: ffi_asked.nothing())
-            return fail(code: "diagnostics", msg: "the package could not answer")
-        io.eprint(text: message)
-        return fail(code: "diagnostics", msg: "the package could not answer")
-    names: [str] @= []
-
-    for name in art.must().link
-        if !libraries.in_the_c_runtime(library: name)
-            names @ names.push(name)
-
-    # The source's own directory, so extern "mylib.h" finds a header
-    # beside the .hero file — the unit lives under build/<hash>/ and
-    # an angled include never searches the source's directory. An
-    # empty parent is the current directory, not the absence of one.
-    source_dir: str @= modules.open_directory(path)
-
-    if source_dir.len() == 0
-        source_dir @ "."
-    site = settled.Site(
-        object: object.must(),
-        layer: layer,
-        output: options.output,
-        link: !art.must().emit_c,
-        source_dir: source_dir,
-        link_names: names,
-        pkgconfig_flags: pkgconfig_flags.must(),
-        pkgconfig_words: each.must(),
-        by_header: pkgconfig_headers.by_header(art.must().program, s, art.must().decls),
-        version: version,
-        sources: sources
-    )
-    under = shadowed.checked(t, options, site, art.must(), s)?
-
-    # THE ROUNDS (`cli/rounds.hero`; defect 037, panel 152 R1): each asks every
-    # module's headers its questions, then compiles and links, and runs again
-    # where clang asked `struct` for a handle's tag. What a build settles
-    # before any of them, each module's plan and the probes of their headers,
-    # is planned once (panel 202's C0, `cli/probing.hero`), every group record a
-    # unit spells of another module read there as its own module reads it, or
-    # refused before any of them (panel 239, `cli/agreed.hero`).
-    lt = layer_reach.linked_toolchain(t, decls: art.must().decls)
-    planned = agreed.planned(lt, under: under, art.must(), s, site, target: options.target)?
-
-    # Each name a group binds asked of the header its group names, where the
-    # module's unit reads it, one question per header list (spec § 13;
-    # defects 2413 and 2429, `cli/declared_by.hero`).
-    declared_by.stopped(lt, planned.probings, s, art.must().decls, permissive: options.permissive)?
-    went = rounds.run(lt, options, art.must(), s, site, under: under, planned: planned, answered: @answered)
-
-    if went.verdict.is_err()
-        return fail(code: whose.failure_code(went.verdict), msg: whose.failure_message(went.verdict))
-
-    # **`--emit-c` WRITES AFTER THE ROUNDS, WHICH COMPILE AND DO NOT LINK FOR
-    # IT** (panel 157 R1; defect 049, 2026-09-17). It sat above them until then,
-    # so the artifact was the bare spelling clang had just refused, and a program
-    # this machine cannot build got yesterday's C at exit 0 where `build` said
-    # `ffi_missing_header` at exit 1. Now one refusal above answers both verbs.
+    # `--emit-c` wrote the C and linked nothing.
     if art.must().emit_c
-        wrote = artifact.write_c(
-            lt,
-            options,
-            art.must(),
-            s,
-            answered: @answered,
-            planned: planned,
-            under: under,
-            struct_tags: went.struct_tags,
-            kept: went.kept,
-            site: site
-        )
-
-        # The one file refused, told already (defect 453).
-        if whose.failure_code(wrote) == "diagnostics"
-            return fail(code: "diagnostics", msg: whose.failure_message(wrote))
-
-        if wrote.is_err()
-            refused = whose.of_refusal(
-                wrote,
-                art.must(),
-                s,
-                lt,
-                under: under,
-                answered: answered,
-                struct_tags: went.struct_tags,
-                asked: went.asked,
-                asking: planned.probings,
-                unit_headers: emit_externs.headers(art.must().program, s, art.must().decls),
-                refused: "the artifact was not written",
-                beside: []
-            )
-            return fail(code: whose.failure_code(refused), msg: whose.failure_message(refused))
-        none_e: [str] = []
         return ok(Produced(binary: "", tests: none_e, stopped: true))
-    return ok(Produced(binary: went.binary, tests: art.must().tests, stopped: false))
-
-# The failure's message, out of a fallible that is known to be err.
-function failure_text(failed: [str]?) -> str
-    match failed
-        .ok    => return ""
-        .err e => return e.msg
-
-# A failed `()?`'s message and code, the floor's and the round's, are `cli/whose.hero`'s.
-
-function path_code(failed: str?) -> str
-    match failed
-        .ok    => return ""
-        .err e => return e.code
-
-function failure_note(failed: str?) -> str
-    match failed
-        .ok    => return ""
-        .err e => return e.msg
-
-# What clang's refusal of the runtime says, the sanitizer's and the SDK's
-# among it, is `cli/runtime_refused.hero`'s since M-rebel-library step 223b.
+    return ok(Produced(binary: binary, tests: art.must().tests, stopped: false))
 
 ## Tests
 
@@ -316,9 +145,7 @@ test "the one file reads another module's record as its own module does, beside 
     if process.exe_suffix() == ".exe"
         return
     library = library_source.text()
-    dir = "build/selftest-agreed-packlib-" + process.pid().to_str()
-    assert !process.remove_tree(dir).is_err()
-    assert !process.mkdir_all(dir).is_err()
+    dir = process_names.folder("build/selftest-agreed-packlib").must()
     files = [
         [
             "pk.h"
@@ -400,7 +227,7 @@ test "the one file reads another module's record as its own module does, beside 
     ran = process.run(program: dir + "/one", words: [dir + "/one"], out: dir + "/one.txt", err: said)
     assert ran.started && ran.code == 0
     assert read_file(dir + "/one.txt").must() == "4\n1\n1000\n"
-    assert !process.remove_tree(dir).is_err()
+    assert !process_names.given_back(dir).is_err()
 
 # A build that cannot put its binary or its C where the author asked,
 # with every other step fine: the failure names the path and says why, and

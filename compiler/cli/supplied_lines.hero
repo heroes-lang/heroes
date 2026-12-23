@@ -16,6 +16,7 @@
 # `--library` folder as `-L` and the folder, and a folder `-lx` turned round
 # with the libraries made the probe ask of another line (defect 3373).
 
+use cli/link_flags
 use cli/strings
 use cli/supplied_names
 
@@ -99,6 +100,29 @@ function held(places: [i64], at: i64) -> bool
 
     return false
 
+# The words that ask a link who supplied each of `names`, GNU ld's and lld's
+# trace, or Apple's map or a Windows linker's (`/MAP`, lld-link's and
+# link.exe's alike, defect 2376) written to `map_path`, and where `listed`,
+# which files it opened, a POSIX linker's `-t`, which each of the three
+# writes on its standard output (measured): what the probes' answers are kept
+# by, asked only where there are probes. A Windows link's files are its `-L`
+# folders' (`supplied_read.resolved`), its map naming a library by its name.
+function asking_words(target: str, names: [str], map_path: str, listed: bool) -> [str]
+    out: [str] @= []
+
+    if link_flags.msvc(target)
+        return ["-Wl,/MAP:" + map_path]
+
+    if link_flags.apple(target)
+        out @ ["-Wl,-map," + map_path]
+    else
+        for name in names
+            out @ out.push("-Wl,--trace-symbol=" + name)
+
+    if listed
+        return out.push("-Wl,-t")
+    return out
+
 ## Tests
 
 test "the reversed, the whole and the platform's lines move the -l words alone (panel 239)"
@@ -147,3 +171,8 @@ test "a --library folder opening like a word stays the folder on every probe's l
     windows = ["clang", "-L", "-lx", "x.obj", "-la", "-lb"]
     assert whole_line(windows, apple: false, msvc: true) == ["clang", "-L", "-lx", "x.obj", "-la", "-lb", "-Wl,/WHOLEARCHIVE:a.lib", "-Wl,/WHOLEARCHIVE:b.lib", "-Wl,/FORCE:UNRESOLVED", "-Wl,/errorlimit:0"]
     assert platform_only(windows, apple: false, msvc: true) == ["clang", "-L", "-lx", "x.obj", "-Wl,/FORCE:UNRESOLVED"]
+
+test "a probe asks a link who supplied each name in its platform's own words (panel 239)"
+    assert asking_words(target: "arm64-apple-darwin25.0.0", names: ["pick"], map_path: "m.map", listed: true) == ["-Wl,-map,m.map", "-Wl,-t"]
+    assert asking_words(target: "x86_64-pc-windows-msvc", names: ["pick"], map_path: "m.map", listed: true) == ["-Wl,/MAP:m.map"]
+    assert asking_words(target: "aarch64-unknown-linux-gnu", names: ["pick", "puts"], map_path: "", listed: false) == ["-Wl,--trace-symbol=pick", "-Wl,--trace-symbol=puts"]

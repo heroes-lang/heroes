@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-head-does-not-read.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[head_refused]: the index `file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-head-does-not-read.case/idx`'s head of its log does not verify by the keys this `heroes` holds (the head's size `040` is not a decimal number as a checkpoint writes one): nothing was placed
+heroes.toml:
+(none)
+heroes.packages:
+(none)

@@ -1,7 +1,7 @@
 # Rule 8 of the runtime suite (`suite_runtime.hero`): every member of the
 # platform layer written in Swift compiles for the oldest macOS it says it
 # needs, says no older one than `swiftc` refuses below, and compiles for the
-# floor this machine builds at (defect 3220; panel 270's R6).
+# floor this machine's clang names of itself (defect 3220; panel 270's R6).
 #
 # **WHY IT IS A CHECK.** `heroes build` hands `swiftc` the floor clang reads
 # for the build, as `-target` (`compiler/cli/swift_floor.hero`), so a member
@@ -25,9 +25,10 @@
 # macOS, which clang raises any older floor to, a refusal holding only
 # `is only available in macOS <v> or newer` errors names what the member
 # needs, the newest `<v>`, and any other error is red; at the floor its line
-# says, it compiles; and at the floor this machine's clang builds at, read
-# from its `-###` answer as the compiler reads it, it compiles, which also
-# sees a call the SDK obsoletes. On a machine whose clang compiles for no
+# says, it compiles; and at the floor this machine's clang names where it is
+# handed none, read from its `-###` answer, newer than the one a build states
+# (`program_floor.hero`), it compiles, which also sees a call the SDK
+# obsoletes. On a machine whose clang compiles for no
 # macOS the Swift members are compiled by no build, and this rule says so as
 # a skip.
 

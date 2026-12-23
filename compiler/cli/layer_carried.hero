@@ -1,0 +1,319 @@
+# The members of the platform layer the one file `--emit-c` writes carries
+# (design.md §4.19, §4.20; panel 270's condition 9, ratified; feature 3227).
+#
+# **THE LINE IS ONE LINE**: `clang -I runtime <file>.c runtime/runtime.c`
+# builds what `--emit-c` wrote, the seed first of all, with no flag and no
+# other file named. A build links the layer's archive (`cli/layer.hero`) and
+# the linker takes the members a program calls; the one file has no archive
+# beside it, so it names after its own text, one `#include` each, every member
+# the program reaches. Until 2026-12-22 it named none: a program whose groups
+# say `layer` left its names undefined there, and so did the compiler itself
+# once it fetched over the layer's own TLS, twenty-one names.
+#
+# **THE SAME BYTES ON EVERY PLATFORM.** Which members is read from the headers
+# the groups name, from what a header of the program's own includes, every
+# conditional read as true (`files_reached`), and from the
+# runtime's own text (`layer_closure.closed`): never from the target, from what
+# this machine's linker would take, or from which arm it compiles. So a member
+# another platform's program calls is named here too, and compiles to nothing
+# where it is not wanted, as its text stands under that platform's condition.
+# The reach errs toward a member no call takes, which costs the file its line:
+# the compiler's own names `hero_stream_net.c` because `hero_tls.c` includes
+# its header, for the reasons it reads there, and calls none of its functions.
+#
+# **A HEADER OF THE LAYER'S COUNTS WHERE A FUNCTION BOUND FROM IT IS CALLED**
+# somewhere in the program, or taken as a value: a program that names one for
+# its constants, or binds a function and never calls it, needs no member of it
+# at the link, so its file is the bytes it was and links as it did, whatever
+# its own headers hold. A header of the program's own that reaches the layer
+# counts by being named: what its bodies and its macros call is C's, and no
+# text of the program's says it.
+#
+# **THE ORDER IS `runtime.c`'S**, the order it names the members in, read from
+# that file (`frozen.layer_members`) and written nowhere else. Before the first
+# stands `platform/hero_layer_one_file.h`, which makes once the choices a
+# member compiled alone makes before its first system header.
+#
+# **AFTER THE PROGRAM, NEVER BEFORE IT**: a unit reads its groups' headers
+# before any header of the C library (panel 205's R3), and `windows.h` before
+# them would rewrite names of theirs. What a header of the program's own does
+# to a member it stands before is `cli/layer_beside.hero`'s to ask.
+#
+# **A MEMBER WRITTEN IN SWIFT IS NO `#include`.** Two families have one, the
+# ciphers and the windows, and on macOS alone. The file names each in words,
+# and where clang reads it on macOS it says there what makes the object and
+# where to name it, since the linker's own words name only what is missing.
+#
+# **A FILE WITH NO `main`** carries its members all the same: it is C for
+# another program to compile, and the names it leaves undefined are that
+# program's to give; two such files in one program each carry theirs, so a
+# program made of two is written as one.
+#
+# **WHAT THE LINE LINKS OF THE SYSTEM'S** a member names itself, by the word
+# the target's clang reads for it: nothing on Linux and on macOS, where a
+# member opens its libraries at the first call that needs them, and
+# `#pragma comment(lib, ...)` for an MSVC target, the one `heroes build` links
+# for on Windows. **For a MinGW target clang ignores that pragma, so there the
+# line owes its `-l` words itself**, as a build there would, which the compiler
+# has none of. Measured 2026-12-22 with zig 0.15.2's clang and lld for
+# `x86_64-windows-gnu`: a program with no layer links by the one line; one
+# reaching the net, sys, stream, stream_net, time and TLS members compiles by
+# it with nothing told and leaves the sockets', `bcrypt`'s and `crypt32`'s
+# names undefined; with `-lws2_32 -liphlpapi -lsecur32 -lcrypt32 -lncrypt
+# -lbcrypt -lshell32 -lole32 -luuid -ladvapi32` after it, it links.
+#
+# **What it cannot see**: a library the program links that calls the layer
+# itself (`cli/layer_libraries.hero`), read from the library's object, which is
+# this machine's. The line that names that library names its members too.
+
+use ast
+use check/layer_header
+use cli/compiling
+use cli/frozen
+use cli/include_stands
+use cli/layer_bound
+use cli/layer_closure
+use cli/layer_swift
+use cli/order_trial
+use cli/process
+use cli/runtime_key
+use cli/strings
+use cli/toolchain
+use emit/callback_door
+use emit/ffi_lookup
+use ir/containers
+use source
+
+# What the one file carries: the C members it includes and the Swift members
+# it names in words, each as `runtime.c` writes it, in `runtime.c`'s order.
+record Carried
+    members: [str]
+    swift: [str]
+
+# The members the program `p` reaches, whose one file reads `headers`; none
+# where no group of it says `layer`, or where it calls nothing of the layer's.
+function carried(t: toolchain.Toolchain, under: compiling.Compiling, p: containers.Program, s: source.Source, decls: [ast.Decl], headers: [str]) -> Carried?
+    if !layer_header.declared(decls)
+        return ok(nothing())
+    files = runtime_key.layer_files(t.runtime)?
+    named: [str] @= []
+    others: [str] @= []
+    calls = called_from(p, s: s, decls: decls)
+
+    # A header the runtime's list holds is the runtime's, since a unit
+    # searches the runtime's folder first; any other is walked.
+    for header in order_trial.theirs(headers)
+        if layer_header.names_layer(header, files: files)
+            if !calls[header].is_err()
+                named @ named.push(header)
+        else
+            others @ others.push(header)
+
+    if others.len() > 0
+        for path in files_reached(t, under: under, groups: others, s, decls: decls)
+            inside = layer_bound.layer_path(runtime: t.runtime, path: path, files: files)
+
+            if inside.len() > 0 && !layer_bound.has(named, name: inside)
+                named @ named.push(inside)
+
+    if named.len() == 0
+        return ok(nothing())
+    return of_named(t, named: named)
+
+# Every file the walk of `groups`' headers finds, the headers themselves
+# first, each package's under its own words as `include_stands.stopped` walks
+# them, so as to know which of the platform layer a header of the program's own
+# reaches. Every conditional is read as true but `#if 0`, so the answer is the
+# headers' own and never the platform's the build runs on.
+function files_reached(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str], s: source.Source, decls: [ast.Decl]) -> [str]
+    heads = include_stands.folders_of(groups, s, decls)
+    out: [str] @= []
+
+    # ORDER: as `include_stands.stopped` walks them, "" first.
+    for folder in sort(keys(heads))
+        head = heads[folder].must()
+
+        if head.headers.len() == 0
+            continue
+        w = include_stands.walk_of(
+            opening: compiling.include_lines(head.headers),
+            groups: head.headers,
+            search: include_stands.search_of(t, under: include_stands.owned_under(under, place: head.place))
+        )
+
+        # ORDER: none is kept, since the caller asks the list for its members.
+        for name in sort(keys(w.roots))
+            out @ out.push(w.roots[name].must())
+
+        for includer in sort(keys(w.edges))
+            for path in w.edges[includer].must()
+                out @ out.push(path)
+
+    return out
+
+# The headers of the groups whose functions the program calls or takes as a
+# value, by the emitter's own walk of the calls its C makes.
+function called_from(p: containers.Program, s: source.Source, decls: [ast.Decl]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for at in callback_door.called(p, at: range(from: 0, to: p.functions.len()))
+        header = layer_header.head_of(decls[at]).header
+
+        if !header.is_err()
+            out[layer_header.bare(source.span_text(s, header.must()))] @ true
+
+    return out
+
+function nothing() -> Carried
+    none: [str] = []
+    return Carried(members: none, swift: none)
+
+# The members the layer's headers `named` reach.
+function of_named(t: toolchain.Toolchain, named: [str]) -> Carried?
+    reach = layer_closure.closed(t, named: named, arms: true)?
+    members: [str] @= []
+    swift: [str] @= []
+
+    for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime)?
+        if layer_closure.has(reach, name: layer_closure.base_of(member))
+            members @ members.push(runtime_key.LAYER + layer_closure.base_of(member))
+
+    for member in frozen.swift_members(overlay: t.frozen, runtime: t.runtime)?
+        if layer_closure.has(reach, name: layer_swift.name_of(member) + ".h")
+            swift @ swift.push(runtime_key.LAYER + layer_closure.base_of(member))
+
+    return ok(Carried(members: members, swift: swift))
+
+# What the one file writes after the program's own text, "" where it carries
+# nothing, so such a program's file is the bytes it was: `back`, the lines that
+# end what the program's headers mean by a name the unit kept for its own C
+# (`emit/macro_guard.taken_back`), then the members.
+function text(c: Carried, back: [str]) -> str
+    if c.members.len() == 0
+        return ""
+    lines: [str] @= [
+        ""
+        "/* The members of the platform layer this program reaches, in the order runtime.c names them. `heroes build` compiles each alone and links it; here they are part of this file, so `clang -I runtime <this file> runtime/runtime.c` links the program with no other file named. */"
+    ]
+
+    if c.swift.len() > 0
+        lines @ strings.with_all(list: lines, more: in_words(c.swift))
+    lines @ strings.with_all(list: lines, more: back).push("#include \"" + ONE_FILE + "\"")
+
+    for member in c.members
+        lines @ lines.push("#include \"" + member + "\"")
+
+    return lines.join("\n") + "\n"
+
+# The header that stands before the first member.
+constant ONE_FILE: str
+    "platform/hero_layer_one_file.h"
+
+# The members written in Swift, told to who reads the file, and to who
+# compiles it on macOS: a message and no error, which `-Werror` leaves one,
+# since the object it asks for may stand on the line already.
+function in_words(swift: [str]) -> [str]
+    sources: [str] @= []
+    objects: [str] @= []
+
+    for member in swift
+        sources @ sources.push("runtime/" + member)
+        objects @ objects.push(layer_swift.name_of(member) + ".o")
+
+    compile = "swiftc -parse-as-library -c " + sources.join(" ")
+    link = "clang -I runtime <this file> runtime/runtime.c " + objects.join(" ")
+    return [
+        "/* On macOS alone the program also calls what is written in Swift, which a C file cannot include. There, first `" + compile + "`, then `" + link + "`; `heroes build` does both. On every other system the line above is all there is. */"
+        "#if defined(__APPLE__)"
+        "#pragma message(\"on macOS this file links only with " + objects.join(" ") + " named after runtime/runtime.c: make it first with `" + compile + "`, or let `heroes build` do both\")"
+        "#endif"
+    ]
+
+## Tests
+
+# A program is its bytes whichever machine wrote them, so the target moves
+# nothing: the CI holds the seed to what each of its platforms emits.
+test "the one file names the members a header reaches in runtime.c's order, the same for every target, and none where none is reached (feature 3227)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    whole = text(of_named(t, named: ["hero_tls.h", "hero_ui.h", "hero_crypto.h", "hero_audio.h"]).must(), back: [])
+
+    for target in ["x86_64-pc-windows-msvc", "aarch64-unknown-linux-gnu", "arm64-apple-darwin27.2.0"]
+        t.target @ target
+        assert text(of_named(t, named: ["hero_tls.h", "hero_ui.h", "hero_crypto.h", "hero_audio.h"]).must(), back: []) == whole
+
+    tls = of_named(t, named: ["hero_tls.h"]).must()
+    assert tls.members == ["platform/hero_net.c", "platform/hero_stream.c", "platform/hero_stream_net.c", "platform/hero_time.c", "platform/hero_tls.c"]
+    assert tls.swift.len() == 0
+
+    # Each arm, though `hero_audio.c` calls it through a header of its own and
+    # two of the three compile to nothing on any one machine.
+    audio = of_named(t, named: ["hero_audio.h"]).must().members
+
+    for arm in ["platform/hero_audio_coreaudio.c", "platform/hero_audio_pulse.c", "platform/hero_audio_wasapi.c"]
+        assert layer_bound.has(audio, name: arm)
+
+    assert text(of_named(t, named: ["stdio.h"]).must(), back: ["#include \"heroes_standard.h\""]) == ""
+    assert text(nothing(), back: []) == ""
+
+# The one file and `runtime.c` say one order, `frozen.layer_members`', read
+# from the text `text` writes.
+test "the one file carries every member in the order runtime.c names them, each once, after the header that stands before the first (feature 3227)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    named: [str] @= []
+    wanted: [str] @= ["#include \"" + ONE_FILE + "\""]
+
+    for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime).must()
+        base = layer_closure.base_of(member)
+        named @ named.push(base.slice(from: 0, to: base.len() - 2) + ".h")
+        wanted @ wanted.push("#include \"" + runtime_key.LAYER + base + "\"")
+
+    said: [str] @= []
+
+    for line in ffi_lookup.lines(text: text(of_named(t, named: named).must(), back: []))
+        if strings.starts_with(text: line, prefix: "#include")
+            said @ said.push(line)
+
+    assert said == wanted
+
+# **What `platform/hero_layer_one_file.h` promises, on the machine this runs
+# on**: every C member in one unit, after a unit's own opening, compiles with
+# nothing told. A member that sets a macro a system header reads, or gives a
+# helper a name another member gave its own, is red here on the platform it
+# does it on (`hero_ui_parts_win32.c` did, `hero_ui_parts_checked`, until
+# 2026-12-22).
+test "every C member of the layer compiles in one file, with nothing told (feature 3227)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layer-carried"
+    assert !process.remove_tree(t.build).is_err()
+    none: [str] = []
+    members: [str] @= []
+
+    for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime).must()
+        members @ members.push(runtime_key.LAYER + layer_closure.base_of(member))
+
+    under = compiling.of_toolchain(
+        t,
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        source_dir: ""
+    )
+    ran = order_trial.compiled_once(
+        t,
+        words: compiling.probe_words(under),
+        text: order_trial.opening(none, question: "") + text(Carried(members: members, swift: none), back: [])
+    )
+    assert ran.asked && ran.compiles
+    assert ran.said == ""
+    assert !process.remove_tree(t.build).is_err()
+
+test "a member written in Swift is told in the file and by clang on macOS, with what makes its object and where to name it (feature 3227)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    crypto = of_named(t, named: ["hero_crypto.h"]).must()
+    assert crypto.swift == ["platform/hero_crypto_cryptokit.swift"]
+    said = in_words(crypto.swift)
+    assert said[0] == "/* On macOS alone the program also calls what is written in Swift, which a C file cannot include. There, first `swiftc -parse-as-library -c runtime/platform/hero_crypto_cryptokit.swift`, then `clang -I runtime <this file> runtime/runtime.c hero_crypto_cryptokit.o`; `heroes build` does both. On every other system the line above is all there is. */"
+    assert said[1] == "#if defined(__APPLE__)"
+    assert said[2] == "#pragma message(\"on macOS this file links only with hero_crypto_cryptokit.o named after runtime/runtime.c: make it first with `swiftc -parse-as-library -c runtime/platform/hero_crypto_cryptokit.swift`, or let `heroes build` do both\")"
+    assert said[3] == "#endif"

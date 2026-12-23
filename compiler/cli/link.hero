@@ -17,6 +17,7 @@ use cli/link_start
 use cli/link_words
 use cli/os_reason
 use cli/process
+use cli/process_names
 use cli/publish
 use cli/response_file
 use cli/strings
@@ -65,6 +66,7 @@ function link_objects(t: toolchain.Toolchain, objects: [str], module: str, outpu
         level: level,
         sanitize: sanitize,
         target: t.target,
+        floor: t.floor_words,
         search_library: search_library,
         pkgconfig_flags: pkgconfig_flags,
         link_names: link_names,
@@ -205,16 +207,13 @@ function link_code(failed: ()?) -> str
 
 # THE CONCURRENT CASE's body, run on six threads at once by the test of that
 # name below: its own toolchain, one scratch `build/` for all six, and a
-# whole build, the runtime's object, one unit and the link. One `i64`
-# crosses a thread (`examples/threads/main.hero`), so the answer is 1 for a
-# binary that is there and runs, and 0 for anything else, with a note of
-# where and why (`failed_at`).
-extern "hero_os.h"
-    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
-    function hero_thread_join(handle: i64) -> i64
-
-constant TOGETHER_BUILD: str
-    "build/selftest-together"
+# whole build, the runtime's object, one unit and the link. Each thread is
+# handed the folder the test took, and its number, and answers 1 for a binary
+# that is there and runs, and 0 for anything else, with a note of where and
+# why (`failed_at`).
+record Beside
+    dir: str
+    index: i64
 
 # A failed build's place and the words clang or the system gave there, left
 # in `dir` for the test to read (defect 2142): the CI's Windows leg read five
@@ -244,8 +243,9 @@ function notes_in(dir: str) -> [str]
 
     return notes
 
-function build_beside(index: i64) -> i64
-    dir = TOGETHER_BUILD + "-" + process.pid().to_str()
+function build_beside(one: Beside) -> i64
+    dir = one.dir
+    index = one.index
     found = toolchain.locate_toolchain(hint: "", fingerprint: "port-test")
 
     if found.is_err()
@@ -314,17 +314,16 @@ function build_beside(index: i64) -> i64
     return 1
 
 test "six builds of one cold program started at once all succeed, and publish one object and one binary (defect 134)"
-    dir = TOGETHER_BUILD + "-" + process.pid().to_str()
-    assert !process.remove_tree(dir).is_err()
-    handles: [i64] @= []
+    dir = process_names.folder("build/selftest-together").must()
+    threads: [(thread i64)] @= []
 
     for i in range(from: 0, to: 6)
-        handles @ handles.push(hero_thread_spawn(body: build_beside, arg: i))
+        threads @ threads.push(spawn(build_beside, Beside(dir: dir, index: i)).must())
 
     done: i64 @= 0
 
-    for h in handles
-        done @ done + hero_thread_join(handle: h)
+    for t in threads
+        done @ done + t.wait()
 
     # Every failed build's note, so a red names its place and its words.
     assert notes_in(dir).join("\n") == ""
@@ -344,7 +343,7 @@ test "six builds of one cold program started at once all succeed, and publish on
     # The runtime's object and the unit's; one binary.
     assert objects == 2
     assert binaries == 1
-    assert !process.remove_tree(dir).is_err()
+    assert !process_names.given_back(dir).is_err()
 
 # **Two cold compiles of one unit, and of the runtime, write one object**
 # (defect 2142): clang names its output in a Windows object's debug
@@ -353,7 +352,7 @@ test "six builds of one cold program started at once all succeed, and publish on
 # `LNK1104`. Named by its unit, it is these bytes on every platform.
 test "two cold compiles of one unit, and of the runtime, each write one object byte for byte (defect 2142)"
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
-    t.build @ "build/selftest-one-object-" + process.pid().to_str()
+    t.build @ process_names.folder("build/selftest-one-object").must()
     digests: [str] @= []
     objects: [str] @= []
 
@@ -385,14 +384,14 @@ test "two cold compiles of one unit, and of the runtime, each write one object b
     assert objects[0] == objects[2] && objects[1] == objects[3]
     assert digests[0] == digests[2]
     assert digests[1] == digests[3]
-    assert !process.remove_tree(t.build).is_err()
+    assert !process_names.given_back(t.build).is_err()
 
 # The concurrent case's own instrument, witnessed: a failed build's note is
 # read back whole, and a directory with none, or none at all, reads nothing
 # (defect 2142).
 test "a failed build's note names its place and its words, and a build with none leaves none"
-    dir = "build/selftest-notes-" + process.pid().to_str()
-    assert !process.remove_tree(dir).is_err()
+    home = process_names.folder("build/selftest-notes").must()
+    dir = home + "/notes"
     assert notes_in(dir).len() == 0
     assert failed_at(dir: dir, index: 4, step: "the link", words: "clang said no") == 0
     assert failed_at(dir: dir, index: 5, step: "the run", words: "it exited 1, signal or exception 0") == 0
@@ -401,7 +400,7 @@ test "a failed build's note names its place and its words, and a build with none
     told = notes.join("\n")
     assert strings.holds(text: told, needle: "build 4, the link: clang said no")
     assert strings.holds(text: told, needle: "build 5, the run: it exited 1, signal or exception 0")
-    assert !process.remove_tree(dir).is_err()
+    assert !process_names.given_back(home).is_err()
 
 test "a binary's home is named by every word of its link line, and an author's -o is theirs (defect 134)"
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
@@ -528,6 +527,7 @@ test "a link over a package's compile words carries none of them and prints noth
         level: "-O0",
         sanitize: false,
         target: t.target,
+        floor: [],
         search_library: none,
         pkgconfig_flags: words,
         link_names: none,
@@ -613,6 +613,7 @@ test "a link whose objects pass what one Windows command line holds reads every 
         level: "-O0",
         sanitize: false,
         target: t.target,
+        floor: [],
         search_library: none,
         pkgconfig_flags: none,
         link_names: none,
@@ -691,6 +692,7 @@ test "two links of the same objects into one path are one binary (defect 593)"
         level: "-O0",
         sanitize: false,
         target: t.target,
+        floor: [],
         search_library: none,
         pkgconfig_flags: none,
         link_names: none,
@@ -730,10 +732,8 @@ test "a library that needs another links in every order its words are written in
     if process.exe_suffix() == ".exe"
         return
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
-    t.build @ "build/selftest-link-groups-" + process.pid().to_str()
-    dir = t.build
-    assert !process.remove_tree(dir).is_err()
-    assert !process.mkdir_all(dir).is_err()
+    dir = process_names.folder("build/selftest-link-groups").must()
+    t.build @ dir
     said = dir + "/said.txt"
     sources = [
         ["top", "int base_helper(void);\nint top_value(void);\nint top_value(void) { return base_helper() + 1; }\n"]
@@ -801,4 +801,4 @@ test "a library that needs another links in every order its words are written in
         )
         assert ran.started && ran.code == 0
 
-    assert !process.remove_tree(dir).is_err()
+    assert !process_names.given_back(dir).is_err()

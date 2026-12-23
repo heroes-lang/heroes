@@ -1,0 +1,326 @@
+# A NAME NO OTHER PROCESS HOLDS, for a file or a folder of the compiler's own
+# under `build/` (defect 3365, 2026-12-23; design.md §1.12, §3.1). A process id
+# is one process's only inside one pid namespace and at one moment: two
+# containers over one mounted tree each run a `heroes` of one id, and until
+# that day a folder named by the id alone, and made by a call that succeeds
+# where one stands, was one folder for both, which the first to end removed
+# while the other worked in it.
+#
+# **Two ways, by who writes there.**
+#
+# `folder` takes a folder: the name's claim, `<folder>.claim`, is made first by
+# a create that fails where anything stands (`files.stage`: `O_EXCL` on POSIX,
+# `CREATE_NEW` on Windows), and on that failure the next name is tried, so two
+# processes never both hold one, and what an earlier run left, or another
+# holds, is left as it stands. The claim is a file because the runtime gives no
+# `mkdir` that fails where a folder stands. The bare `<stem>-<pid>` is tried
+# first and a serial follows only where it stands, so no path is longer than it
+# was. The caller carries the name it was given, to a thread too, and gives it
+# back by `given_back`. The harness takes its own the same way
+# (`tests/harness/own_names.hero`, defect 3363).
+#
+# `own_id` names the process where the name is another program's to create: an
+# object clang writes, a stream a child is handed (`publish.private_name`).
+# None of those can be made first by a create that fails, clang and the
+# linker writing over what stands, so the name itself is one no other process
+# running now makes: the id, and on Linux what the id is counted in.
+#
+# A test below holds every line of the compiler that names a thing by the
+# process id to `PID_NAMERS`, so a new one is read before it lands.
+
+use bytes
+use cli/files
+use cli/process
+use cli/publish
+use cli/strings
+use lexer
+use module/reading
+
+extern "hero_os.h"
+    function hero_run_serial() -> i64
+
+# The file beside a folder that keeps the folder's name taken.
+constant CLAIM: str
+    ".claim"
+
+# How many names one taking tries. A name is passed over only where something
+# stands at it, a live process of this id in another pid namespace or a run of
+# it that was killed, a handful at most.
+constant TRIES: i64
+    1000
+
+# This process as no other process running now is called: its id, and on Linux
+# the number the kernel gives the pid namespace the id is counted in and the
+# beginning of the id the kernel drew as it started,
+# `<pid>.<namespace>.<boot>`. The first tells two containers of one kernel
+# apart, and the second two kernels over one tree, whose own first namespaces
+# share a number. Read from `/proc` at each call and the same at each. macOS
+# and Windows count every process of a machine together, and there it is the id
+# alone, as it is on a Linux that shows this process no `/proc`.
+function own_id() -> str
+    return counted(
+        id: process.pid(),
+        namespace: files.landing("/proc/self/ns/pid").default(""),
+        boot: reading.text_of("/proc/sys/kernel/random/boot_id").default("")
+    )
+
+# A number no earlier call in this process has answered: what makes the
+# same private file, asked for twice by one process, two names (defect
+# 134). It is the runtime's because the language has no mutable global
+# (spec § 4), and `_Atomic` there because two threads must not share one.
+function serial() -> i64
+    return hero_run_serial()
+
+# `own_id` of what the system said.
+#
+# - `id`: the process's id.
+# - `namespace`: the name the kernel links `/proc/self/ns/pid` to,
+#   `/proc/self/ns/pid:[4026531836]`, its number between the brackets; the id
+#   alone is the answer where none stands there.
+# - `boot`: the id of the kernel's start, of which eight characters are kept,
+#   what stands before its first `-`.
+function counted(id: i64, namespace: str, boot: str) -> str
+    open = bytes.locate(text: namespace, needle: "[", from: 0).default(-1)
+
+    if open < 0 || !strings.ends_with(text: namespace, suffix: "]")
+        return id.to_str()
+    number = namespace.slice(from: open + 1, to: namespace.len() - 1)
+    dash = bytes.locate(text: boot, needle: "-", from: 0).default(-1)
+
+    if dash < 0
+        return id.to_str() + "." + number
+    return id.to_str() + "." + number + "." + boot.slice(from: 0, to: dash)
+
+# A folder made new and empty at `<stem>-<pid>`, or where something stands
+# there at `<stem>-<pid>-<serial>`, which no other process holds: the folder, or
+# why none could be made. The folder the stem is in is made first where it is
+# not there. A create refused where nothing is found to stand is tried once more
+# under the next name, since who held the name may have given it back between
+# the two calls; refused there too, it is told, every later name being refused
+# the same way.
+function folder(stem: str) -> str?
+    above = publish.beside(path: stem, name: "")
+
+    if above.len() > 0
+        process.mkdir_all(above)?
+    name: str @= stem + "-" + process.pid().to_str()
+    refused: bool @= false
+
+    for _ in range(from: 0, to: TRIES)
+        claim = name + CLAIM
+        claimed = files.stage(staged: claim, text: "", like: "")
+
+        if claimed.is_err()
+            found = files.entry(claim)
+            nothing = found == .absent || found == .unknown
+
+            if nothing && refused
+                return fail(code: "not_taken", msg: "`" + claim + "` cannot be made" + publish.message_of(claimed))
+            refused @ nothing
+        else
+            # Only a holder of the claim makes the folder, so one that stands
+            # here is no run's of this module, and is left as it stands.
+            if files.entry(name) == .absent
+                made = process.mkdir_all(name)
+
+                if !made.is_err()
+                    return ok(name)
+                publish.discard(claim)
+                return fail(code: "not_taken", msg: publish.message_of(made))
+            publish.discard(claim)
+        name @ stem + "-" + process.pid().to_str() + "-" + serial().to_str()
+
+    return fail(
+        code: "not_taken",
+        msg: TRIES.to_str() + " names beside `" + stem + "-" + process.pid().to_str() + "` stood already: remove the ones no run holds"
+    )
+
+# A folder `folder` made, removed whole and then its claim, in that order, so
+# the folder never stands without what keeps its name taken.
+function given_back(made: str) -> ()?
+    process.remove_tree(made)?
+    return process.remove_file(made + CLAIM)
+
+## Tests
+
+# THE COMPILER'S LINES THAT NAME A THING BY THE PROCESS ID, each its module and
+# the declaration that holds the line, a function's name or a test's title:
+#
+# - `cli/process_names`: the names taken and made, above, and their tests;
+# - `cli/process pid`: the binding itself;
+# - `cli/publish private_name`: every private name (`own_id`), and its tests;
+# - `cli/abort_calls file_in`: the file a program tells its calls in, which the
+#   program's own create makes and refuses to write where one stands
+#   (`own_id`);
+# - `cli/stub placed`: the folder `heroes new` stages, refused where one stands
+#   (`own_id`);
+# - `fetch/staging opened`: a staging folder made only under a lock made by a
+#   create that fails, the next name taken where one stands (defect 2453), its
+#   test, and `fetch/staged_room no_room`, which asks the room of such a name
+#   and makes nothing.
+constant PID_NAMERS: [str]
+    [
+        "cli/abort_calls file_in"
+        "cli/process pid"
+        "cli/process_names a folder an earlier run left, and another process's, are passed over and left as they stand (defect 3365)"
+        "cli/process_names a process is named by its id, and on Linux by its pid namespace and its kernel's start too (defect 3365)"
+        "cli/process_names folder"
+        "cli/process_names own_id"
+        "cli/process_names two folders taken by one process are two, the bare name first, and each is given back with its claim (defect 3365)"
+        "cli/publish a private name a killed build left behind is passed over and never written into (defect 357)"
+        "cli/publish a private name is this process's own, and a second ask is another name"
+        "cli/publish a private name keeps one part of a path within 255 bytes, cut at a character, and a short name whole"
+        "cli/publish a private name keeps to the system's limit on a path, cutting the name's end, never a character (d-lane-ci-compiler-3)"
+        "cli/publish private_name"
+        "cli/stub placed"
+        "fetch/staged_room no_room"
+        "fetch/staging a staging name that stands is passed over and never removed (defect 2453)"
+        "fetch/staging opened"
+    ]
+
+# Every declaration of the compiler's modules that reads the process id, by a
+# call of `pid`, `own_id` or `hero_os_pid`, each once, as `<module> <name>`.
+# Asked of the lexer's tokens, so a comment and a literal that spell a call are
+# none; a program in a literal, which a test hands the compiler, is that
+# program's.
+#
+# - `texts`: each module's path under `compiler/`, with no `.hero`, and its
+#   text.
+function pid_namers(texts: {str: str}) -> [str]
+    out: {str: bool} @= {}
+
+    for module in keys(texts)
+        text = texts[module].must()
+        tokens = lexer.lex_one(text).tokens
+        within: str @= ""
+
+        for at in range(from: 0, to: tokens.len() - 1)
+            one = tokens[at]
+            next = tokens[at + 1]
+            begins = one.span.start == 0 || text[one.span.start - 1] == '\n'
+
+            if begins && one.kind == .kw_function
+                within @ text.slice(from: next.span.start, to: next.span.end)
+            else if begins && one.kind == .kw_test
+                within @ text.slice(from: next.span.start + 1, to: next.span.end - 1)
+            else if begins && one.kind == .kw_extern
+                within @ ""
+            else if within != "" && next.kind == .lparen && reads_id(text.slice(from: one.span.start, to: one.span.end))
+                out[module + " " + within] @ true
+
+    # ORDER: ascending by bytes, as `PID_NAMERS` is written.
+    return sort(keys(out))
+
+function reads_id(name: str) -> bool
+    return name == "pid" || name == "own_id" || name == "hero_os_pid"
+
+test "every line of the compiler that names a thing by the process id is one PID_NAMERS holds, and each it holds is one (defect 3365)"
+    texts: {str: str} @= {}
+
+    for path in process.files_under("compiler").must()
+        if strings.ends_with(text: path, suffix: ".hero")
+            texts[path.slice(from: 9, to: path.len() - 5)] @ read_file(path).must()
+
+    found = pid_namers(texts)
+
+    for one in found
+        if !strings.holds(text: "\n" + PID_NAMERS.join("\n") + "\n", needle: "\n" + one + "\n")
+            print("not held in PID_NAMERS, a name made of the process id: " + one)
+
+    for one in PID_NAMERS
+        if !strings.holds(text: "\n" + found.join("\n") + "\n", needle: "\n" + one + "\n")
+            print("held in PID_NAMERS and read by no line: " + one)
+
+    assert found == PID_NAMERS
+
+test "a reader of the process id is found in a function and in a test, and never in a comment, a literal or a binding"
+    texts: {str: str} @= {}
+    texts["a"] @ "# process.pid()\nfunction one() -> str\n    # pid()\n    return process.pid().to_str()\n\nfunction two() -> str\n    return \"pid() own_id()\"\n\ntest \"three\"\n    assert process_names.own_id() == \"\"\n\nfunction four() -> i64\n    return my_pid()\n"
+    texts["b"] @ "extern \"hero_os.h\"\n    function hero_os_pid() -> i64\n\nfunction pid() -> i64\n    return hero_os_pid()\n"
+    assert pid_namers(texts) == ["a one", "a three", "b pid"]
+
+test "a process is named by its id, and on Linux by its pid namespace and its kernel's start too (defect 3365)"
+    boot = "5f3c9a1b-0d53-4f0e-9d8e-2b1f6a7c8d9e\n"
+    one = counted(id: 7, namespace: "/proc/self/ns/pid:[4026532621]", boot: boot)
+    assert one == "7.4026532621.5f3c9a1b"
+    assert one != counted(id: 7, namespace: "/proc/self/ns/pid:[4026532733]", boot: boot)
+    assert counted(id: 7, namespace: "/proc/self/ns/pid:[4026531836]", boot: "") == "7.4026531836"
+
+    # No `/proc`: `files.landing` answers a path where nothing stands with the
+    # path itself.
+    assert counted(id: 7, namespace: "/proc/self/ns/pid", boot: "") == "7"
+    assert counted(id: 7, namespace: "", boot: "") == "7"
+    assert own_id() == own_id()
+    assert strings.starts_with(text: own_id() + ".", prefix: process.pid().to_str() + ".")
+    assert own_id() == process.pid().to_str() == !process.is_directory("/proc/self/ns")
+
+test "two folders taken by one process are two, the bare name first, and each is given back with its claim (defect 3365)"
+    home = folder("build/selftest-process-names").must()
+    first = folder(home + "/twice").must()
+    second = folder(home + "/twice").must()
+    assert first == home + "/twice-" + process.pid().to_str()
+    assert strings.starts_with(text: second, prefix: first + "-")
+    assert process.is_directory(first) && process.is_directory(second)
+    assert process.path_exists(first + CLAIM) && process.path_exists(second + CLAIM)
+    assert !given_back(first).is_err()
+    assert process.files_under(home).must() == [second + CLAIM]
+    assert !given_back(second).is_err()
+    assert !given_back(home).is_err()
+    assert !process.path_exists(home) && !process.path_exists(home + CLAIM)
+
+# The other process stands here as what it leaves on the disk: a folder with a
+# file of its own in it, with its claim, with none as every such folder was
+# made until defect 3365, and a claim whose folder is not made yet.
+test "a folder an earlier run left, and another process's, are passed over and left as they stand (defect 3365)"
+    home = folder("build/selftest-process-names").must()
+
+    for shape in ["claimed", "bare", "claiming"]
+        stem = home + "/" + shape
+        theirs = stem + "-" + process.pid().to_str()
+
+        if shape != "claiming"
+            assert !process.mkdir_all(theirs).is_err()
+            assert !write_file(path: theirs + "/theirs", text: "kept").is_err()
+
+        if shape != "bare"
+            assert !write_file(path: theirs + CLAIM, text: "").is_err()
+        got = folder(stem).must()
+        assert strings.starts_with(text: got, prefix: theirs + "-")
+        assert process.files_under(got).must().len() == 0
+        assert !given_back(got).is_err()
+        assert process.path_exists(theirs + CLAIM) == (shape != "bare")
+        assert shape == "claiming" || read_file(theirs + "/theirs").must() == "kept"
+
+    assert !given_back(home).is_err()
+
+test "a folder that cannot be made is told at the second name, never tried a thousand times (defect 3365)"
+    home = folder("build/selftest-process-names").must()
+    before = serial()
+    long = folder(home + "/" + "x".repeat(300))
+    assert strings.holds(text: said(long), needle: "cannot be made: the operating system's own reason is ")
+    assert serial() - before == 2
+    assert !write_file(path: home + "/file", text: "").is_err()
+    assert folder(home + "/file/inner").is_err()
+    assert !given_back(home).is_err()
+
+# **A folder named with its separator at the end is listed and removed as the
+# folder it names** (d-windows-ci-6-2, 2026-11-26): the Windows scan asked for
+# `<root>\*` and joined a child as `<root>/<name>`. It stands here because it
+# works in a folder of its own; the root's half is `cli/process.hero`'s.
+test "a folder named with its separator at the end is listed and removed (d-windows-ci-6-2)"
+    dir = folder("build/selftest-open-ended").must()
+    assert !process.mkdir_all(dir + "/inner").is_err()
+    assert !write_file(path: dir + "/inner/one.txt", text: "one\n").is_err()
+    assert process.walk(dir + "/").must().files.len() == 1
+
+    if process.exe_suffix() == ".exe"
+        assert process.walk(dir + "\\").must().files.len() == 1
+
+    assert !process.remove_tree(dir + "/").is_err()
+    assert !process.path_exists(dir)
+    assert !given_back(dir).is_err()
+
+function said(got: str?) -> str
+    match got
+        .ok _  => return ""
+        .err e => return e.msg
