@@ -38,6 +38,14 @@
 # binary for macOS 40 is judged by what the link wrote, read by `otool`; the
 # one program that is run is built for 15.0, older than any Mac's this check
 # meets.
+#
+# **A value of the variable that names no macOS** (defect 3390;
+# `compiler/cli/floor_refused.hero`). clang refuses one it cannot read,
+# writing `0` in its place, and takes 16.0 for 26.0, warning on each line; the
+# build said *internal error* for both. Each is refused at exit 2 in one line
+# that holds the value as given, by `build`, `run` and `test`, with no binary;
+# what clang takes, `14` and `14.0.0` among them, builds; and `check`, which
+# starts no clang, answers as it did.
 
 use report
 use shell
@@ -240,6 +248,107 @@ function judge(@r: report.Report, label: str, said: str)
 function apple(scratch: str) -> bool
     said = shell.run(scratch: scratch, program: "clang", words: ["clang", "-dumpmachine"])
     return !said.is_err() && strings.contains(s: said.must().out, substr: "-apple-darwin")
+
+# The values clang takes as no macOS, the shapes beside defect 3390's: no
+# number, a number with something around it, too many or too few numbers, one
+# past what clang holds, a macOS that never was.
+function no_macos() -> [str]
+    return [
+        "abc"
+        "-1"
+        "v14"
+        "14,0"
+        " "
+        " 14.0"
+        "14.0 "
+        "14."
+        "14..0"
+        "14.0.0.0"
+        "14.100"
+        "0"
+        "17.0"
+        "16.0"
+    ]
+
+# The check of a variable that names no macOS: one case of `r`'s for each
+# value, one for the verbs beside `build`, one for the values clang takes.
+function keep_unread(@r: report.Report, scratch: str, compiler: str)
+    label = LABEL + "/no-macos"
+
+    if !apple(scratch)
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  this machine's clang compiles for no macOS and reads no `" + VARIABLE + "`: a value of it is the Darwin leg's to judge"
+        )
+        return
+    dir = scratch + "/unread-floor"
+    laid = laid_out(dir)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: label, detail: "  " + why(laid))
+        return
+
+    for value in no_macos()
+        got = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value)
+        judge(
+            @r,
+            label: label + "/`" + value + "`",
+            said: unread_told(value: value, got: got, left: shell.exists(dir + "/plain.out"))
+        )
+
+    judge(@r, label: label + "/verbs", said: verbs_told(scratch: scratch, compiler: compiler, dir: dir))
+    judge(@r, label: label + "/taken", said: taken(scratch: scratch, compiler: compiler, dir: dir))
+
+# What is wrong with the answer `got` to the variable at `value`, which names
+# no macOS, "" where nothing is; `left` whether a binary was.
+function unread_told(value: str, got: shell.Run, left: bool) -> str
+    opens = "error: the environment's `" + VARIABLE + "` is `" + value + "`, "
+    alone = strings.lines(got.err).len() == 1 && !strings.contains(s: got.err, substr: "internal error")
+
+    if got.code == 2 && strings.has_prefix(s: got.err, prefix: opens) && strings.contains(s: got.err, substr: "or leave the variable unset to build for macOS ") && alone && !left
+        return ""
+    return "  `" + VARIABLE + "` at `" + value + "`, which names no macOS, is not refused at exit 2 in one line under `" + opens + "`, with no binary (defect 3390). Exit " + got.code.to_str() + ":\n" + got.err
+
+# What is wrong with the other verbs under a value that names no macOS: `run`
+# and `test` refuse it as `build` does, and `check` starts no clang.
+function verbs_told(scratch: str, compiler: str, dir: str) -> str
+    for verb in ["run", "test"]
+        said = unread_told(
+            value: "abc",
+            got: under_abc(scratch: scratch, compiler: compiler, verb: verb, path: dir + "/plain.hero"),
+            left: false
+        )
+
+        if said != ""
+            return "  heroes " + verb + ":\n" + said
+
+    checked = under_abc(scratch: scratch, compiler: compiler, verb: "check", path: dir + "/plain.hero")
+
+    if checked.code != 0
+        return "  heroes check, which starts no clang, does not answer under `" + VARIABLE + "=abc` (defect 3390). Exit " + checked.code.to_str() + ":\n" + checked.err
+    return ""
+
+# `compiler`'s `verb` over the program at `path`, the variable at `abc`.
+function under_abc(scratch: str, compiler: str, verb: str, path: str) -> shell.Run
+    return shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, verb, path],
+        given: [shell.Variable(name: VARIABLE, value: "abc")]
+    ).must()
+
+# What is wrong with a value clang takes: each builds, for the macOS it names.
+function taken(scratch: str, compiler: str, dir: str) -> str
+    for value in ["14", "14.0.0", "15"]
+        got = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value)
+        minos = minos_of(scratch: scratch, binary: dir + "/plain.out")
+        wanted = strings.split_text(text: value, separator: ".")[0] + ".0"
+
+        if got.code != 0 || minos != wanted
+            return "  `" + VARIABLE + "` at `" + value + "`, which clang takes, does not build for macOS " + wanted + " (defect 3390). Exit " + got.code.to_str() + ", `minos` `" + minos + "`:\n" + got.err
+
+    return ""
 
 # The headers and every shape's program written in `dir`.
 function laid_out(dir: str) -> ()?

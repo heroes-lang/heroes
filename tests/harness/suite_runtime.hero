@@ -88,7 +88,8 @@
 #    told so, by whose that macOS is (defect 3383); and the macOS a build
 #    states where `MACOSX_DEPLOYMENT_TARGET` names none is the newest a
 #    member of the platform layer needs, whatever machine builds (feature
-#    1080). `tests/harness/program_floor.hero` carries it.
+#    1080); and a value of it that names no macOS is refused before anything
+#    is compiled (defect 3390). `tests/harness/program_floor.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -646,6 +647,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     layer_slots.keep_slots(@r, scratch: scratch, runtime: RUNTIME)
     program_floor.keep_names(@r, scratch: scratch, compiler: compiler)
     program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
+    program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

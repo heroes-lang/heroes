@@ -11,6 +11,7 @@ use cli/digest
 use cli/doctor_asks
 use cli/environment
 use cli/flags
+use cli/floor_refused
 use cli/macos_floor
 use cli/strings
 
@@ -37,8 +38,10 @@ record Answer
 # author names none (`macos_floor.STATED`, feature 1080), so the answer, the
 # key, the Swift members' target and the link are that macOS's; asked again
 # without it where clang then names no macOS, a clang told to compile for
-# another system, which that word says nothing of.
-function of_build(build: str, runtime: str) -> Answer
+# another system, which that word says nothing of. Failing where the author
+# names a floor clang takes as no macOS (`cli/floor_refused.hero`, defect
+# 3390), its message what the build is told.
+function of_build(build: str, runtime: str) -> Answer?
     stated = macos_floor.stated_words(apple: doctor_asks.apple_system())
 
     if stated.len() > 0
@@ -46,13 +49,19 @@ function of_build(build: str, runtime: str) -> Answer
         answered = clang_floor.identity(build_dir: build, runtime: runtime, words: asked)
 
         if macos_floor.floor(answered.default("")) != ""
-            return Answer(said: answered, key: key_of(words: asked, said: answered), floor_words: stated)
+            return ok(Answer(said: answered, key: key_of(words: asked, said: answered), floor_words: stated))
     words = asked_words()
     said = clang_floor.identity(build_dir: build, runtime: runtime, words: words)
-    return Answer(
-        said: said,
-        key: key_of(words: words, said: said),
-        floor_words: macos_floor.clang_words(said.default(""))
+    refused = floor_refused.told(said)
+
+    if refused != ""
+        return fail(code: "floor_refused", msg: refused)
+    return ok(
+        Answer(
+            said: said,
+            key: key_of(words: words, said: said),
+            floor_words: macos_floor.clang_words(said.default(""))
+        )
     )
 
 # clang's answer for the same build made for macOS `version` (defect 3383),
@@ -94,7 +103,7 @@ function text_of(said: str?) -> str
 # answer, the key and the word are the newer macOS's, and asking for it again
 # gives the same key.
 test "a build asked again for a newer macOS is that one's in its answer, its key and its word (defect 3383)"
-    first = of_build(build: "build", runtime: "runtime")
+    first = of_build(build: "build", runtime: "runtime").must()
     again = of_floor(build: "build", runtime: "runtime", version: "40.1")
 
     if macos_floor.floor(first.said.default("")) == ""

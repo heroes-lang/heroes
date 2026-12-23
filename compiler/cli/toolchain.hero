@@ -130,7 +130,7 @@ function locate_toolchain(hint: str, fingerprint: str) -> Toolchain?
 function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
     kept = frozen.made(runtime: runtime, build: "build")?
 
-    answer = clang_answer.of_build(build: "build", runtime: runtime)
+    answer = clang_answer.of_build(build: "build", runtime: runtime)?
     said = answer.said.default("")
 
     return ok(
