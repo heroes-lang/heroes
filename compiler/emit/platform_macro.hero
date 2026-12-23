@@ -174,27 +174,37 @@ function marked(text: str, names: [str]) -> str
 ## Tests
 
 # Clang's words of 2026-12-23, Apple clang 21: a header's definition over a
-# `-D` of the machine's, over clang's own, and over another header's.
-constant REFUSED: str
-    "In file included from u.c:1:\n./a.h:1:9: error: '_FORTIFY_SOURCE' macro redefined [-Werror,-Wmacro-redefined]\n    1 | #define _FORTIFY_SOURCE 0\n      |         ^\n<command line>:1:9: note: previous definition is here\n    1 | #define _FORTIFY_SOURCE 2\n      |         ^\nIn file included from u.c:1:\n./a.h:2:9: error: '__VERSION__' macro redefined [-Werror,-Wmacro-redefined]\n    2 | #define __VERSION__ 7\n      |         ^\n<built-in>:38:9: note: previous definition is here\n   38 | #define __VERSION__ \"Apple LLVM 21.0.0 (clang-2100.5.3.3)\"\n      |         ^\nIn file included from u.c:2:\n./b.h:1:9: error: 'LIMIT' macro redefined [-Werror,-Wmacro-redefined]\n    1 | #define LIMIT 8\n      |         ^\n./a.h:2:9: note: previous definition is here\n    2 | #define LIMIT 7\n      |         ^\n3 errors generated.\n"
+# `-D` of the machine's, `flag`, over clang's own, `own`, and over another
+# header's. Each test gives the two names, because C reserves them and the
+# check of defect 2333 (`macro_guard.hero`) reads every reserved name this
+# folder writes outside a `test` as one the emitter writes.
+function refused(flag: str, own: str) -> str
+    over_flag = "In file included from u.c:1:\n./a.h:1:9: error: '" + flag + "' macro redefined [-Werror,-Wmacro-redefined]\n    1 | #define " + flag + " 0\n      |         ^\n<command line>:1:9: note: previous definition is here\n    1 | #define " + flag + " 2\n      |         ^\n"
+    over_own = "In file included from u.c:1:\n./a.h:2:9: error: '" + own + "' macro redefined [-Werror,-Wmacro-redefined]\n    2 | #define " + own + " 7\n      |         ^\n<built-in>:38:9: note: previous definition is here\n   38 | #define " + own + " \"Apple LLVM 21.0.0 (clang-2100.5.3.3)\"\n      |         ^\n"
+    over_header = "In file included from u.c:2:\n./b.h:1:9: error: 'LIMIT' macro redefined [-Werror,-Wmacro-redefined]\n    1 | #define LIMIT 8\n      |         ^\n./a.h:2:9: note: previous definition is here\n    2 | #define LIMIT 7\n      |         ^\n3 errors generated.\n"
+    return over_flag + over_own + over_header
 
 test "a macro clang or a -D defines before the unit is the header's to define again, another header's is not (defect 3401)"
-    assert over_platform(said: REFUSED, words: []) == ["_FORTIFY_SOURCE", "__VERSION__"]
-    assert over_platform(said: REFUSED + REFUSED, words: []) == ["_FORTIFY_SOURCE", "__VERSION__"]
+    said = refused(flag: "_FORTIFY_SOURCE", own: "__VERSION__")
+    assert over_platform(said: said, words: []) == ["_FORTIFY_SOURCE", "__VERSION__"]
+    assert over_platform(said: said + said, words: []) == ["_FORTIFY_SOURCE", "__VERSION__"]
     assert over_platform(said: "", words: []).len() == 0
     assert over_platform(said: "./a.h:1:9: error: redefining builtin macro [-Werror,-Wbuiltin-macro-redefined]\n", words: []).len() == 0
 
 test "a macro a library's own -D defines is never learned, the word joined or apart, with a value or without (defect 3401)"
+    said = refused(flag: "_FORTIFY_SOURCE", own: "__VERSION__")
+
     for words in [["-D_FORTIFY_SOURCE=2"], ["-D_FORTIFY_SOURCE"], ["-D", "_FORTIFY_SOURCE=2"], ["-I", "x", "-D", "_FORTIFY_SOURCE"]]
-        assert over_platform(said: REFUSED, words: words) == ["__VERSION__"]
+        assert over_platform(said: said, words: words) == ["__VERSION__"]
 
     for words in [["-D_FORTIFY_SOURCES=2"], ["-D", "OTHER", "_FORTIFY_SOURCE"], ["-U_FORTIFY_SOURCE"]]
-        assert over_platform(said: REFUSED, words: words) == ["_FORTIFY_SOURCE", "__VERSION__"]
+        assert over_platform(said: said, words: words) == ["_FORTIFY_SOURCE", "__VERSION__"]
 
 test "a lesson is learned once and kept beside the build's others, and a unit is given it by name (defect 3401)"
+    said = refused(flag: "_FORTIFY_SOURCE", own: "__VERSION__")
     table: {str: bool} @= {"struct tag": true}
-    assert learn(refusals: [REFUSED, REFUSED], words: [], struct_tags: @table) == 2
-    assert learn(refusals: [REFUSED], words: [], struct_tags: @table) == 0
+    assert learn(refusals: [said, said], words: [], struct_tags: @table) == 2
+    assert learn(refusals: [said], words: [], struct_tags: @table) == 0
     assert learned(table) == ["_FORTIFY_SOURCE", "__VERSION__"]
     assert learned({"struct tag": true}).len() == 0
 
