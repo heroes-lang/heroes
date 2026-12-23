@@ -226,22 +226,22 @@ test "this platform's clang takes a definition over a marked one, keeps the mark
     again = "#define __VERSION__ 7\n"
     kept = "_Static_assert(__VERSION__ == 7, \"the header's value\");\n"
     lines = marks(["__VERSION__", "heroes_3401_nobody_defines"]).join("\n") + "\n"
-    assert taken(dir: dir, text: lines + before + again + kept)
-    assert !taken(dir: dir, text: before + again + kept)
-    assert !taken(dir: dir, text: lines + again + "#define __VERSION__ 8\n")
-    assert !process.remove_tree(dir).is_err()
-
-# Whether the platform's clang compiles `text` under the words that judge a
-# macro defined again.
-function taken(dir: str, text: str) -> bool
     unit = dir + "/unit.c"
+    taken: [bool] @= []
 
-    if write_file(path: unit, text: text).is_err()
-        return false
-    ran = process.run(
-        program: "clang",
-        words: ["clang", "-fsyntax-only", "-Wall", "-Werror", "-Werror=macro-redefined", unit],
-        out: process.discard(),
-        err: process.discard()
-    )
-    return ran.started && ran.code == 0
+    # Asked here and not in a function of its own: the words a module hands
+    # clang outside its tests are a job's (`cli/clang_jobs.hero`, defect 2355),
+    # and these are the test's alone.
+    for text in [lines + before + again + kept, before + again + kept, lines + again + "#define __VERSION__ 8\n"]
+        assert !write_file(path: unit, text: text).is_err()
+        ran = process.run(
+            program: "clang",
+            words: ["clang", "-fsyntax-only", "-Wall", "-Werror", "-Werror=macro-redefined", unit],
+            out: process.discard(),
+            err: process.discard()
+        )
+        assert ran.started
+        taken @ taken.push(ran.code == 0)
+
+    assert taken == [true, false, false]
+    assert !process.remove_tree(dir).is_err()

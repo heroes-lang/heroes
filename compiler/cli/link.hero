@@ -614,7 +614,7 @@ test "a link whose objects pass what one Windows command line holds reads every 
         level: "-O0",
         sanitize: false,
         target: t.target,
-        floor: [],
+        floor: t.floor_words,
         search_library: none,
         pkgconfig_flags: none,
         link_names: none,

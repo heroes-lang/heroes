@@ -141,15 +141,21 @@ function asked_whole(p: Place, words: [str], word: str) -> str
     return word
 
 # `word`, a path this process reads, as the program started in `p` reads it: a
-# path from a drive's or a share's root is itself, and so is a device,
-# `NUL`; one from a drive's own folder, `C:lib`, is written whole.
+# path from a drive's or a share's root is itself, and so is a device named
+# alone, `NUL`; one from a drive's own folder, `C:lib`, is written whole. A
+# device under a folder, `dir/NUL`, is reached through that folder as a file
+# is, and so is given from `p` like one.
 function path(p: Place, word: str) -> str
-    if p.start == "" || word == "" || rooted(word) || places.is_special(word)
+    if p.start == "" || word == "" || rooted(word) || bare(word) && places.is_special(word)
         return word
 
     if drive_of(word)
         return places.resolved(word).default(word)
     return p.up + word
+
+# Whether `word` names no folder.
+function bare(word: str) -> bool
+    return !strings.holds(text: word, needle: "/") && !strings.holds(text: word, needle: "\\")
 
 # Whether `word` is read from a root, `/x`, `\x`, `C:/x`.
 function rooted(word: str) -> bool
@@ -270,6 +276,16 @@ test "a link started in a folder of its own names each of its files from there, 
     # a file whose own name opens so is written `./@odd.o` in a line, as above.
     assert placed(p, words: ["clang", "--rsp-quoting=posix", "@build/w.rsp"]) == ["clang", "--rsp-quoting=posix", "@../.././build/w.rsp"]
     assert placed(here(), words: line) == line
+
+    # A device is itself where it is named alone, and is given from there under
+    # a folder, `build` standing while this runs (the box's readings of `-o`,
+    # 2026-12-23: lld-link wrote into `dir\NUL` until a link started in a
+    # folder of its own, and then could not open it).
+    assert after(p, words: ["-o", "build/NUL"]) == ["-o", "../.././build/NUL"]
+    assert after(p, words: ["-o", "build\\NUL"]) == ["-o", "../.././build\\NUL"]
+
+    if process.exe_suffix() == ".exe"
+        assert after(p, words: ["-o", "NUL"]) == ["-o", "NUL"]
 
     # What the program's own link asks beside its line holds no program's name:
     # its first word is a map's (the first run on the box, 2026-12-23, which

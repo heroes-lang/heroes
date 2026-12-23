@@ -29,6 +29,14 @@
 # `toolchain.Toolchain`'s `floor_said` is printed once the link stands,
 # before a library's, which starts from the floor it raised.
 #
+# **Both lines are for whoever keeps the binary**, so `build` says them, and
+# `run` with an `-o`; `run` without one and `test` say neither
+# (`toolchain.Toolchain`'s `floor_told`, 2026-12-23): what they link starts
+# here at once and goes to no older macOS, and a line on stderr before the
+# program's own is one each caller of `run` would have to tell from it. On a
+# Mac with Homebrew's libraries it stood before every run of a program that
+# links one (the round's gate, 2026-12-23).
+#
 # What it costs is the map on every Apple link and a read of each file's
 # headers, measured in the lane's report (`build/floor/report.md`, decision
 # 3337's closing). A link that fails at the stated floor is told as it was,
@@ -89,13 +97,15 @@ function linked(t: toolchain.Toolchain, j: supplied.Judging, line: [str], err_pa
         publish.discard(map_path)
 
     # The floor the program's own names raised first (`cli/newer_names.hero`).
-    if t.floor_said != ""
+    if t.floor_told && t.floor_said != ""
         io.eprint(text: t.floor_said)
 
     if found.len() == 0
         link_warning.told(kept)
         return supplied_verdict.after_link(t, j: j, said: heard)
-    io.eprint(text: said(found, floor: floor))
+
+    if t.floor_told
+        io.eprint(text: said(found, floor: floor))
     return supplied.linked(t, j: j, line: line.push("-mmacosx-version-min=" + newest(found)), err_path: err_path)
 
 # The floor the build compiles for, where the target is Apple's and clang's

@@ -52,8 +52,8 @@ author's to take:
    the repository's licence, committed and pushed there. Then `brew install heroes-lang/tap/heroes`.
 2. **winget**: on Windows, `winget validate --manifest winget`, then a pull
    request to `microsoft/winget-pkgs` with the three files.
-3. **Claude Code**: `marketplace.json`, committed as
-   `site/public/claude-code/marketplace.json`, which the site serves at
+3. **Claude Code**: `marketplace.json`, committed under `site/public/` in a
+   folder `claude-code/`, which the site serves at
    `https://heroes-lang.org/claude-code/marketplace.json` (the author's answer
    of 2026-12-22). **Only after the release**: until then nothing stands at that
    path, and the address answers 404, since a list written sooner would name an

@@ -283,7 +283,7 @@ constant HEX: str
 
 # What an overlay's name says it was made for: the runtime's folder as the
 # toolchain names it, and this compiler's own sources, as every key under
-# `build/` opens with them (`toolchain.fingerprint_of`), so a compiler that
+# `build/` opens with them (`key_opening.of`), so a compiler that
 # writes another overlay reads none of this one's.
 function named_for(runtime: str) -> str
     return digest.digest(hero_program_sources() + "|" + runtime)
