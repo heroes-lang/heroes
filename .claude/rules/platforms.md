@@ -263,6 +263,76 @@ otherwise:
   whether by Rosetta or by musl's x86-64 a question; `fixedbugs-2522-*` was
   not run there.
 
+**Corrected 2026-12-23, task 3158: the net runs there**, and the leg is no
+longer the `runtime` suite alone. The suites were read in `alpine:3.25.0`,
+arm64 natively on this project's Mac, on c8d15a51d (stage 3, `sources
+27ee06377fa5f0fc`), and what each read is the table of task 3158's closing
+comment; x86-64 is unrun but for `runtime` under Rosetta, and waits for the
+first dispatch of `only: alpine`. **What runs when**, written
+with its minutes in ci.yml's `net-plan`: on each push arm64's `run`, `probe`,
+`unsupported`, `generated`, `surface`, `runtime`, `control`, `fetch`,
+`special`, `cache`, `lldb` and `emission`, 341 minutes of arm64's by glibc's
+reading and between 418 and 470 with their eight builds, and x86-64's
+`runtime`; on a `v*` tag and by that dispatch the whole net on both. They are
+the suites that build a program against the C library's headers or run one, and
+`emission`, since twelve of its files are Alpine's own and nothing else reads
+them. `lines` is not among them: its one red there was a header `run` judges on
+every push (defect 3401). A milestone's tag starts no run (the author,
+2026-09-10). So a red of another suite on musl reaches the next tag or dispatch
+and not the push. A suite the net gains is placed in one of the two
+groups or the net's own tests are red (`tests/harness/alpine_groups.hero`).
+
+**What a machine of musl's does otherwise, each measured there, and what the
+net does about it.** A skip asks the machine a question in C, never its name,
+and its words are in `tests/harness/musl_skips.hero`:
+
+- **a program that calls `getcontext`, `setcontext`, `swapcontext` or
+  `makecontext` without `libucontext` is stopped at the call**, exit 134, and
+  told *panic: the C library's own getcontext was not found, and the program
+  called it*; the 211 cases of `run` that call one in their own C, and the
+  `spares` walk of `special`, run with `libucontext_posix.so.1` preloaded, are
+  named one by one in `tests/harness/context_functions.hero` and printed on
+  every run, and no other case is ever given it. It is preloaded because a
+  link drops it (`--as-needed`), and `libucontext.so.1` alone does not keep
+  the signal mask (defect 3368);
+- twelve programs' emitted C is each platform's own and is blessed for
+  `linux-aarch64-alpine3.25.0`. Read against Ubuntu arm64's, five are the same
+  bytes and seven differ, by musl's own field names in `regex_t` and
+  `pthread_mutex_t`, by seventeen names of glibc's maths library and its macro
+  `__INT64_C`, none of which musl's headers hold, and by SDL 3.4.20's event
+  members where Ubuntu has 3.2.10. **That last one moves with Alpine's
+  package**: `emission/run/ffi-a-construction-polls-an-sdl3-event` red alone,
+  in Alpine alone, its difference among the event's members, is a newer
+  `sdl3-dev` and is blessed from the file the leg hands back. x86-64's twelve
+  are unread, red at the first dispatch, whose artifact
+  `emission-alpine-ubuntu-26.04-part-7` hands them back;
+- a freed block goes back to the system at once at most sizes, so a second
+  release of a `str` is told as a refused access, exit 139, before its mark
+  can be asked; and a second `free` of one block is stopped inside `free` by a
+  null read, told as one, exit 134;
+- `features.h` defines `_XOPEN_SOURCE` itself, so a name a header hides under
+  it is told as hidden until a header of C's own is read;
+- a jump into a context has no route, so the runtime's own answer is *route 1*
+  where glibc's and macOS's is 3;
+- OpenSSL is built there without its asynchronous jobs (`OPENSSL_NO_ASYNC`);
+- `sysconf(_SC_ARG_MAX)` answers 131,072 where the kernel takes about 2 MB, so
+  a refused line was told a limit it had not met (defect 3405);
+- a bad `free` is a fault inside musl's `free` and not a signal the C library
+  raises, so a lease C frees was told as a refused access, the lease unnamed,
+  until the handler of the fault asked for the live ones too (defect 3408);
+- **`--sanitize` names no line of a `.hero` without the package `llvm`**: the
+  `clang` package brings no `llvm-symbolizer`, and AddressSanitizer then
+  prints addresses alone;
+- lldb needs `py3-lldb` beside `lldb`, and a container started with
+  `--security-opt seccomp=unconfined`, or *personality set failed*.
+
+Two open defects of the cases' own headers are skipped with their numbers:
+3369, under `--sanitize`, and 3370, on x86-64. **What is of a newer clang's
+and not of musl's**, 23.1.6 there: `-O2` defines `_FORTIFY_SOURCE`, and a
+header that defined it again was refused (defect 3401); an `#embed` clang does
+not find is passed over by `-M` (3406); and lldb 23 hands a formatter's
+children the header and not the pointer to it (3404).
+
 ## Measuring in a copy
 
 A copy of the tree without `.git` cannot run the net's `records` suite, because
