@@ -48,6 +48,7 @@
 # starts no clang, answers as it did. `heroes doctor` says the same line at its
 # macOS row, and its archiver's row is asked all the same.
 
+use link_cases
 use report
 use shell
 use strings
@@ -218,7 +219,7 @@ function newest_needed(files: [str], layer: str) -> str?
 function stated(scratch: str, compiler: str, dir: str, needs: str) -> str
     for asked in [["plain", "", needs], ["swift", "", needs], ["plain", "13.0", "13.0"], ["plain", "15.4", "15.4"]]
         got = built(scratch: scratch, compiler: compiler, dir: dir, name: asked[0], floor: asked[1])
-        minos = minos_of(scratch: scratch, binary: dir + "/" + asked[0] + ".out")
+        minos = link_cases.minos_of(scratch: scratch, binary: dir + "/" + asked[0] + ".out")
 
         if got.code != 0 || minos != asked[2] || got.err != "wrote " + dir + "/" + asked[0] + ".out\n"
             return "  the program `" + asked[0] + "` built with `" + VARIABLE + "=" + asked[1] + "` is not for macOS " + asked[2] + ", said by nothing but the binary: the newest macOS a member of the platform layer needs is " + needs + ", which `STATED` of compiler/cli/macos_floor.hero states where the variable names none (feature 1080). Exit " + got.code.to_str() + ", `minos` `" + minos + "`:\n" + got.err
@@ -371,7 +372,7 @@ function doctor(scratch: str, compiler: str, value: str) -> shell.Run
 function taken(scratch: str, compiler: str, dir: str) -> str
     for value in ["14", "14.0.0", "15"]
         got = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: value)
-        minos = minos_of(scratch: scratch, binary: dir + "/plain.out")
+        minos = link_cases.minos_of(scratch: scratch, binary: dir + "/plain.out")
         wanted = strings.split_text(text: value, separator: ".")[0] + ".0"
 
         if got.code != 0 || minos != wanted
@@ -448,7 +449,7 @@ function beside(scratch: str, compiler: str, dir: str) -> str
 # alike, and one reaching nothing newer says nothing.
 function raised(scratch: str, compiler: str, dir: str) -> str
     first = built(scratch: scratch, compiler: compiler, dir: dir, name: "far", floor: "")
-    minos = minos_of(scratch: scratch, binary: dir + "/far.out")
+    minos = link_cases.minos_of(scratch: scratch, binary: dir + "/far.out")
     again = built(scratch: scratch, compiler: compiler, dir: dir, name: "far", floor: "")
     plain = built(scratch: scratch, compiler: compiler, dir: dir, name: "plain", floor: "")
     rows = strings.lines(first.err)
@@ -464,22 +465,6 @@ function raised(scratch: str, compiler: str, dir: str) -> str
 
     if plain.code != 0 || plain.err != "wrote " + dir + "/plain.out\n"
         return "  a program whose groups reach nothing newer is told something (defect 3383). Exit " + plain.code.to_str() + ":\n" + plain.err
-    return ""
-
-# The oldest macOS `binary` says it runs on, as `otool -l` reads its load
-# commands; "" where it says none.
-function minos_of(scratch: str, binary: str) -> str
-    said = shell.run(scratch: scratch, program: "otool", words: ["otool", "-l", binary])
-
-    if said.is_err()
-        return ""
-
-    for row in strings.lines(said.must().out)
-        words = strings.words(row)
-
-        if words.len() == 2 && words[0] == "minos"
-            return words[1]
-
     return ""
 
 function why(failed: ()?) -> str
