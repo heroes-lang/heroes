@@ -3,9 +3,9 @@
 For the author, by hand, one command at a time. It says how the keys are made, two that sign and a spare
 of each, how they sign, how they are replaced, and what to do the day one is lost.
 
-**No real key had been made when this was written, 2026-12-22.** Every step below was run that day on
-throwaway keys of height 5 in a folder of this repository, unless it says *unrun*. It rests on three
-answers of the author's of that day: no hardware module is bought, the first LMS key is a file on this
+**No real key had been made when this was written, 2026-12-22.** Every step below was run that day or in
+the first hours of the next, on throwaway keys of height 5 in a folder of this repository, unless it says
+*unrun*. It rests on three answers of the author's of the 22nd: no hardware module is bought, the first LMS key is a file on this
 Mac and the ML-DSA-87 key is made in its Secure Enclave (panel 274, decision 3342); **a spare key of
 each family is compiled in from the first real release**; and **each signature of the Enclave asks for
 Touch ID or the Mac's password**. Neither of the last two can be added later to a release or a key that
@@ -206,8 +206,9 @@ For an LMS key running out of leaves, or for any key you want to stop using.
 
 **Back into the Enclave.** Once the ML-DSA-87 spare has taken over, both keys are files on this Mac and
 nothing asks for a finger. `build/signer/signer rotate ~/.heroes-index-keys build/index/_log ml-dsa-87
-enclave` makes a new key in the Enclave and prints `bridge head 3 signed by 3 keys; the old ml-dsa-87 key
-retired at 3 records`. Upload that head, which every `heroes` reads, publish a release that carries the new
+enclave` makes a new key in the Enclave, asks for Touch ID or the password since the new key signs at
+once, and prints `bridge head 3 signed by 3 keys; the old ml-dsa-87 key retired at 3 records`. (*Unrun
+with the Enclave: it needs a person, and a software key stood for it.*) Upload that head, which every `heroes` reads, publish a release that carries the new
 `SHIPPED`, § 4 steps 8 and 9, and only then sign the next head. **From that head on, no `heroes` released
 before that one can add a package**, since no release carried this key as a spare. It exits 1, and says:
 
@@ -308,8 +309,7 @@ finished.
 
 The last resort, when one kind of key has nothing left. **What goes on working**: everything but
 publishing, since the host serves the last head you signed. **What stops**: from the first new version
-on, no `heroes` released before today can add a package, as in § 6. *These steps in this order are unrun;
-the signer's own cases run each of them.*
+on, no `heroes` released before today can add a package, as in § 6.
 
 1. § 7 steps 1 to 4: a folder that knows the old public keys, and the whole index from the host.
 2. § 7 step 5 for the other kind of key, where its key is lost and its spare is not.
