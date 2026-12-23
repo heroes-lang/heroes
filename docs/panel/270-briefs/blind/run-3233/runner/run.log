@@ -1,0 +1,8 @@
+check_area: the area and 25 folders, 10 texts sessions read, 37 names, 0 faults
+2026-12-23 02:51:24 claude 2.1.352 (Claude Code)
+2026-12-23 02:51:29 preflight: preflight run exit=1 subtype=success is_error=True terminal_reason=api_error cost=0 models=none turns=1 denials=0 report.md=no answer=result session=ecbf5847-6b32-46f0-a2a6-cee3eb328fc5 does not count
+2026-12-23 02:51:29 preflight: <cli tmp> listing before and after differ in 0 lines (other sessions on this Mac write there too)
+2026-12-23 02:51:29 preflight: cost 0, session ecbf5847-6b32-46f0-a2a6-cee3eb328fc5
+2026-12-23 02:51:39 preflight scan: preflight ecbf5847 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-23 02:51:39 preflight: holds: cost 0, no file naming its session under <cli tmp>, <tmp>/T/, /private/tmp or ~/.claude, a clean scan
+2026-12-23 02:51:39 preflight only: stopped before any paid session
