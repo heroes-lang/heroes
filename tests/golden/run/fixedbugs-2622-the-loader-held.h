@@ -21,8 +21,13 @@
  * and its report waits on the loader's lock before its stack (measured on the
  * box, clang 23.1.1, `--sanitize -O0`: `access-violation on unknown address`
  * and two lines more, then nothing until a 30 s kill). There it holds
- * nothing and answers 1, so the leg judges ASan's words alone; on Linux the
- * same leg ended with its report while the loader was held. */
+ * nothing and answers 1, so the leg judges ASan's words alone; on Linux with
+ * glibc the same leg ended with its report while the loader was held. With
+ * musl the report waits too, before its first word: ASan begins it by listing
+ * the images, `dl_iterate_phdr`, which takes the one lock musl's `dlopen`
+ * holds while it reads its file. There the loader is held all the same, and
+ * the leg is left out by the net, which asks the machine that question first
+ * (`tests/harness/musl_skips.hero`, defect 3369). */
 #include <stdint.h>
 #include <string.h>
 

@@ -40,7 +40,17 @@
  * saved RSP, `movq 0x48(%rdx), %r12` after `movq 0xa0(%rdx), %rsp` and the
  * loads of RBX and RBP; glibc 2.41, read by llvm-objdump in Linux arm64 and
  * x86-64): the coroutine's context is laid so that word lies on a page the
- * program protects for the one switch, and the read faults (SIGSEGV). Darwin's `_setcontext` reads nothing after taking
+ * program protects for the one switch, and the read faults (SIGSEGV).
+ * libucontext, which gives musl the four functions, takes arm64's stack
+ * pointer before that same block; its x86-64 load takes RBP, RBX and R8 to
+ * R15 before the stack pointer, and the two words it reads after it lie
+ * between words it has read, so no page of the context stops it there and not
+ * before (Alpine 3.25's libucontext 1.5.2, read by objdump; defect 3370).
+ * There the load's next instruction is made to fault instead, its push of the
+ * address it returns to onto the coroutine's stack: the word it writes is the
+ * second of a page the program lets nobody write for the one switch, and the
+ * kernel's frame for the handler goes below that page.
+ * Darwin's `_setcontext` reads nothing after taking
  * the stack pointer, but checks the link register it took, which it does not
  * sign itself where the context's flags say it is not signed with the B key:
  * a word whose authentication bits do not strip to itself, that flag
@@ -49,8 +59,8 @@
  * context back before it reads anything. Elsewhere (Darwin x86-64) shape 2
  * still waits for its timer.
  *
- * Portable: Darwin (`_XOPEN_SOURCE`) and glibc (`_GNU_SOURCE`), arm64 and
- * x86-64.
+ * Portable: Darwin (`_XOPEN_SOURCE`), glibc and musl with libucontext
+ * (`_GNU_SOURCE`), arm64 and x86-64.
  * sw_run shape 0: the interrupted call is a `swapcontext` from the thread's
  *     own stack to the coroutine, once it has run three rounds, at its first
  *     instruction (the address the program's own call reaches, read at run
@@ -194,6 +204,38 @@ __attribute__((naked, noinline)) static int sw_pose(ucontext_t *a0, const uconte
 #endif
 }
 
+#if defined(__linux__) && defined(__x86_64__) && !defined(__GLIBC__)
+/* Shape 2 where the load is libucontext's (above): the coroutine goes home
+ * from `sw_lower` bytes further down its stack, so that the word under the
+ * stack pointer its save keeps, where the load pushes, lies 8 bytes into a
+ * page, the lowest place a call's alignment lets it have. How far the save
+ * lies below the coroutine's own frame is the runtime's and the library's to
+ * say, so it is read from the save of the round before, and is the same at
+ * every round. A whole page more the first time, so the page lies inside the
+ * coroutine's stack. */
+#define SW_TRIP_PUSH 1
+static size_t sw_lower;
+__attribute__((naked, noinline)) static int sw_lowered(ucontext_t *from, const ucontext_t *to, size_t by) {
+    __asm__ volatile(
+        "pushq %rbp\n\t"
+        "movq %rsp, %rbp\n\t"
+        "subq %rdx, %rsp\n\t"
+        "callq swapcontext@PLT\n\t"
+        "leave\n\t"
+        "retq");
+}
+static void sw_go_home(void) {
+    if (sw_shape == 2 && sw_rounds > 1) {
+        uintptr_t pc = 0, sp = 0, fp = 0, ret = 0, page = (uintptr_t)sysconf(_SC_PAGESIZE);
+        sw_regs(&sw_co, &pc, &sp, &fp, &ret);
+        sw_lower += ((sp - 16) & (page - 1)) + (sw_lower == 0 ? page : 0);
+    }
+    sw_lowered(&sw_co, &sw_main, sw_lower);
+}
+#else
+static void sw_go_home(void) { swapcontext(&sw_co, &sw_main); }
+#endif
+
 /* The coroutine: it counts a round and goes home, or back to the handler
  * that asked it to. */
 static void sw_co_body(void) {
@@ -204,7 +246,7 @@ static void sw_co_body(void) {
             sw_back = 0;
             swapcontext(&sw_co, &sw_h);
         } else {
-            swapcontext(&sw_co, &sw_main);
+            sw_go_home();
         }
     }
 }
@@ -276,7 +318,26 @@ static void sw_on_pose(int sig, siginfo_t *info, void *ctx) {
  * its context after taking its stack pointer, that word made to stop the
  * load there, for the one switch (`sw_trip_arm`), and put back by the trip's
  * handler before it reads anything (`sw_trip_disarm`). */
-#if defined(__linux__) && (defined(__aarch64__) || defined(__x86_64__))
+#if defined(SW_TRIP_PUSH)
+#include <sys/mman.h>
+#define SW_TRIP_SIG SIGSEGV
+/* The page whose second word the load pushes to, readable and not written. */
+static char *sw_trip_lo, *sw_trip_hi;
+static ucontext_t *sw_trip_place(void) { return &sw_co_own; }
+static int sw_trip_arm(void) {
+    uintptr_t pc = 0, sp = 0, fp = 0, ret = 0, page = (uintptr_t)sysconf(_SC_PAGESIZE);
+    sw_regs(&sw_co, &pc, &sp, &fp, &ret);
+    if (((sp - 16) & (page - 1)) != 0 || sp - 16 < sw_co_lo || sp - 16 + page > sw_co_hi) return -1;
+    sw_trip_lo = (char *)sp - 16;
+    sw_trip_hi = sw_trip_lo + page;
+    return mprotect(sw_trip_lo, page, PROT_READ);
+}
+static void sw_trip_disarm(void) { mprotect(sw_trip_lo, (size_t)(sw_trip_hi - sw_trip_lo), PROT_READ | PROT_WRITE); }
+static int sw_trip_ours(const siginfo_t *info) {
+    const char *a = (const char *)info->si_addr;
+    return a >= sw_trip_lo && a < sw_trip_hi;
+}
+#elif defined(__linux__) && (defined(__aarch64__) || defined(__x86_64__))
 #include <sys/mman.h>
 #define SW_TRIP_SIG SIGSEGV
 #if defined(__aarch64__)
