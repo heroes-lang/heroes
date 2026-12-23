@@ -30,6 +30,15 @@
 # `linked_program`'s assert in the compiler's tests, is what keeps the
 # project's own slip red on every leg.
 #
+# **AND CLANG SAYS NOTHING OF ONE** (defect 3403). A build prints what clang
+# says of a member at exit 0, so a warning there stands on the stderr of a
+# correct program's build, about a file its author never wrote: with SDK 27.3
+# and Homebrew's clang 22.1.8, twelve lines of `hero_syslog.c`, whose
+# `os_log_with_type` expands to an attribute that clang does not know. This
+# rule read the exit code alone and passed it. So a member clang takes and
+# speaks of is told here with clang's words, under the clang this machine has
+# first on its PATH: what another clang says is read where that one is first.
+#
 # **AND ON DARWIN, EVERY APPLE ARM AT THE OLDEST macOS APPLE SILICON RUNS**
 # (defect 3219, panel 270's R1, seventh condition). A call of a macOS newer
 # than the one a program is built for is a weak import, NULL on a system
@@ -85,6 +94,7 @@ constant AVAILABILITY: [str]
 # the level and clang's words; the count held to `floor`, Rule 4's.
 function keep_compiles(@r: report.Report, scratch: str, compiler: str, sources: [str], runtime: str, layer: str, floor: i64)
     refused: [str] @= []
+    spoken: [str] @= []
     members: i64 @= 0
 
     for level in LEVELS
@@ -119,10 +129,12 @@ function keep_compiles(@r: report.Report, scratch: str, compiler: str, sources: 
                 )
                 continue
 
+            told = "    " + path + " at " + level + ", `clang " + words.slice(from: 1, to: words.len()).join(" ") + "`:\n" + ran.must().err
+
             if ran.must().code != 0
-                refused @ refused.push(
-                    "    " + path + " at " + level + ", `clang " + words.slice(from: 1, to: words.len()).join(" ") + "`:\n" + ran.must().err
-                )
+                refused @ refused.push(told)
+            else if ran.must().err != ""
+                spoken @ spoken.push(told)
 
         _ = shell.remove_tree(object).is_err()
 
@@ -131,6 +143,12 @@ function keep_compiles(@r: report.Report, scratch: str, compiler: str, sources: 
             @r,
             label: "runtime/members",
             detail: "  a member of the platform layer does not compile alone on this machine as a build compiles it, so a build here leaves it out and every program whose link needs it is refused (defect 3130, panel 272's R4):\n" + refused.join("\n")
+        )
+    else if spoken.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/members",
+            detail: "  clang takes a member of the platform layer and warns of it, so a build here prints that warning on the stderr of a correct program, about a file its author never wrote (defect 3403). Repair the member, or quiet that one warning around the one place that brings it:\n" + spoken.join("\n")
         )
     else
         report.keep_pass(@r)
