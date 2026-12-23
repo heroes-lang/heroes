@@ -1121,6 +1121,13 @@ jobs:
       # the key it carries: stage 2 computed the one when it built the judge,
       # and the judge computes the other, so a key either computes wrong is
       # red here, at no cost, the emission being this step's anyway.
+      #
+      # AND THE LINE THAT BUILDS THE SEED BUILDS THAT EMISSION (panel 270's
+      # condition 9, feature 3227): one clang, no flag, no other file named,
+      # nothing told, and the compiler it makes answers and checks a file. The
+      # net's `seed` suite asks the same of a small program on every platform;
+      # this is the compiler's own C, whole, before a refresh makes it the
+      # seed. Its cost is one clang of the seed's size.
       - name: The seed is what today's source emits, or the judge is its own fixpoint
         if: runner.os == 'Linux'
         run: |
@@ -1132,6 +1139,11 @@ jobs:
           written="sources $(grep -o 'hero_program_sources(void) { return hero_str_from_bytes("[0-9a-f]*"' /tmp/judge.c | grep -o '[0-9a-f]\{16\}')"
           echo "its emission: $written"
           test "$written" = "$judged"
+          clang -I runtime /tmp/judge.c runtime/runtime.c -o /tmp/heroes-by-the-line 2> /tmp/line.err || { cat /tmp/line.err; exit 1; }
+          cat /tmp/line.err
+          test ! -s /tmp/line.err
+          /tmp/heroes-by-the-line --version
+          HEROES_RUNTIME="$PWD/runtime" /tmp/heroes-by-the-line check compiler/lexer.hero
           if [ "$seeded" = "$judged" ]; then
             cmp seed/heroes.c /tmp/judge.c
           else
