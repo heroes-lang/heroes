@@ -124,18 +124,19 @@ function verify(written: str, origin: str, held: [Key]) -> Head?
 function vouched(written: str, held: [Key]) -> str?
     parsed = note.parse(written)?
     message = bytes_of(parsed.text)
-    out: str @= parsed.text + "\n"
-    served = note.split(written.slice(from: out.len(), to: written.len() - 1), at: '\n')
+    opening = parsed.text + "\n"
+    served = note.split(written.slice(from: opening.len(), to: written.len() - 1), at: '\n')
+    out: [str] @= [opening]
 
     for at in range(from: 0, to: served.len())
         line = parsed.lines[at]
 
         for key in held
             if key.name == line.name && key_id(key) == line.id && signs(key, message: message, signature: line.signature)
-                out @ out + served[at] + "\n"
+                out @ out.push(served[at] + "\n")
                 break
 
-    return ok(out)
+    return ok(out.join(""))
 
 # Whether `signature` is `key`'s over `message`, by its family's verifier.
 function signs(key: Key, message: [u8], signature: [u8]) -> bool

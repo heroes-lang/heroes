@@ -348,17 +348,18 @@ function line_by(key: str, label: str) -> str
 # before it.
 function with_line(label: str, line: str, after: i64) -> str
     written = note_of(label)
-    out: str @= note.parse(written).must().text + "\n"
-    lines = vectors.split(written.slice(from: out.len(), to: written.len() - 1), at: '\n')
+    opening = note.parse(written).must().text + "\n"
+    lines = vectors.split(written.slice(from: opening.len(), to: written.len() - 1), at: '\n')
+    out: [str] @= [opening]
 
     for at in range(from: 0, to: lines.len())
         if at == after
-            out @ out + line
-        out @ out + lines[at] + "\n"
+            out @ out.push(line)
+        out @ out.push(lines[at] + "\n")
 
     if after == lines.len()
-        out @ out + line
-    return out
+        out @ out.push(line)
+    return out.join("")
 
 # What `ring` keeps of a head it read fresh, or the refusal's code.
 function kept_of(written: str, ring: keyring.Keyring) -> str

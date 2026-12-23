@@ -91,7 +91,7 @@ From the root of this repository, on a clean `main`, with `./heroes` built.
    each `current index.heroes-lang.org/_log+` and a key. Leave the Mac plugged in, its lid open.
 
    **The time is an estimate; a key of height 20 has never been made here, *unrun*.** Height 15 took
-   27.8 and 29.7 s, 98 s of the processor's time each (Apple M3, 8 cores, other work beside it, load 17
+   27.8 and 29.7 s, 98 s of the processor's time each (this Mac, 8 cores, other work beside it, load 17
    to 25), and height 10 took 3.1 s of it: the cost follows the number of leaves, and height 20 has 32
    times height 15's. So about 15 minutes, 52 of the processor's. Panel 274's own run at height 15 gives
    17 the same way. A signature is estimated at under a second: 0.1 s at height 15.

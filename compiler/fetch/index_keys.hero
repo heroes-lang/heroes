@@ -214,14 +214,14 @@ function ring_spares() -> keyring.Keyring
 # A ring of the fixture's keys, each written `current <label>` or
 # `until <size> <label>`.
 function ring_named(written: [str]) -> keyring.Keyring
-    text: str @= ""
+    lines: [str] @= []
 
     for one in written
         words = vectors.split(one, at: ' ')
         label = words[words.len() - 1]
-        text @ text + one.slice(from: 0, to: one.len() - label.len()) + vkey(label) + "\n"
+        lines @ lines.push(one.slice(from: 0, to: one.len() - label.len()) + vkey(label) + "\n")
 
-    return keyring.ring_of(text).must()
+    return keyring.ring_of(lines.join("")).must()
 
 function code_of(got: head.Head?) -> str
     return match got
