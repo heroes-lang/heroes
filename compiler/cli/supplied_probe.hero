@@ -302,7 +302,12 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
 
     match asked
         .ok said => return Probe(linked: true, said: printed + said, printed: printed, listing: map_read)
-        .err e   => return Probe(linked: false, said: e.msg, printed: printed, listing: "")
+        .err e => return Probe(
+            linked: false,
+            said: supplied_windows.refusal(said: e.msg, printed: printed, msvc: link_flags.msvc(t.target)),
+            printed: printed,
+            listing: ""
+        )
 
 # What a run's words that could not be made said.
 function failure_of(made: [str]?) -> str

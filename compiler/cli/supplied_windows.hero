@@ -93,6 +93,19 @@ function publics(map_text: str, names: [str]) -> {str: str}
 
     return out
 
+# What a refused probe said: what it wrote on stderr, `said`, and on Windows
+# its stdout, `printed`, before it, where MSVC's link.exe writes every
+# refusal (defect 644) and lld-link nothing. Without it the link that loads
+# every library file whole was refused on words nobody read, so two
+# libraries' one C name was told as an order's, or in one note for two, and a
+# library's call of the platform layer not at all (link.exe 14.44, the
+# Windows box, 2026-12-23). The other linkers write their trace there, which
+# is no refusal's.
+function refusal(said: str, printed: str, msvc: bool) -> str
+    if msvc
+        return printed + said
+    return said
+
 # What a Windows map writes where a name has no file (defect 3215).
 constant ABSOLUTE: str
     "<absolute>"
@@ -283,6 +296,16 @@ test "a Windows map's file is read whole, and a library's object known by no end
     # Of another shape than the columns', the last word, as before.
     assert entry(" 0001:00000030       pick                       0000000140001030 f a:x.o").must().file == "a:x.o"
     assert entry(" 0001:00000000 00000e7cH .text                   CODE").is_err() && entry("").is_err()
+
+# link.exe 14.44's own words of the Windows box, 2026-12-23: the duplicate on
+# stdout, clang's count on stderr. A macOS or Linux link's trace, on stdout
+# too, is no part of what refused it.
+test "a probe MSVC's link.exe refused is read on its stdout, and no other linker's (defect 3379)"
+    twice = "a.lib(x.o) : error LNK2005: pick already defined in w.lib(pick_w.o)\r\nby.exe : fatal error LNK1169: one or more multiply defined symbols found\r\n"
+    clang = "clang: error: linker command failed with exit code 1169 (use -v to see invocation)\n"
+    assert refusal(said: clang, printed: twice, msvc: true) == twice + clang
+    assert refusal(said: clang, printed: "a.a(x.o)\n", msvc: false) == clang
+    assert refusal(said: clang, printed: "", msvc: true) == clang
 
 # lld-link 22.1.8 (this Mac, 2026-12-23), asked with one file of each name,
 # takes the current folder's before the line's.
