@@ -63,6 +63,17 @@
 # the case and never the repository's root. Until then the spawn could start
 # a child in no folder but this process's, so `/usr/bin/env -C` started such
 # a case, and it was skipped by name on Windows, which has no `env`.
+#
+# **A case that hides git runs in a copy that is a repository of its own**
+# (defect 3420). `heroes` finds a program's repository itself only where the
+# answer is certainly git's and asks git otherwise
+# (`compiler/fetch/repo_root.hero`), so in the checkout it is the checkout,
+# by who owns it or what its configuration says, that decides which it does;
+# with git hidden the second ends in another refusal. So the copy of a case
+# that sets `PATH` is made a repository by whoever runs the harness
+# (`own_repository`), as `suite_fetch.hero` makes its cases' scratch folder.
+# A case that means git to be asked says so itself: `GIT_CEILING_DIRECTORIES`
+# beside its `PATH` sends the walk to git on every machine.
 
 use apply_tree
 use shell
@@ -94,6 +105,14 @@ constant PKG_CONFIG_READS: [str]
 # holds edits, never folders.
 constant FOLDER_LISTS: [str]
     ["PATH", "GIT_CEILING_DIRECTORIES", "CPATH", "C_INCLUDE_PATH", "PKG_CONFIG_PATH", "PKG_CONFIG_LIBDIR"]
+
+# The settings a repository the harness makes is made with, whatever the
+# machine makes by default: git's `sha1` objects and `files` references, the
+# format `heroes` reads itself. Another format is written as an `extensions`
+# entry, which `heroes` leaves to git (`compiler/fetch/git_config.hero`).
+# `suite_fetch.hero` makes its own repositories with them too.
+constant REPOSITORY: [str]
+    ["-c", "init.defaultBranch=main", "-c", "init.defaultObjectFormat=sha1", "-c", "init.defaultRefFormat=files"]
 
 # What a case asks of its run: each variable `NAME=VALUE`, each link `name
 # target`, as written, and the folder it starts in, "" for none.
@@ -157,6 +176,15 @@ function skip_here(s: Setting) -> str
 function started_in_folder(s: Setting) -> bool
     return s.directory.len() > 0
 
+# Whether the case gives its run a `PATH` of its own, which is how one hides
+# git.
+function sets_path(s: Setting) -> bool
+    for pair in s.environment
+        if strings.has_prefix(s: pair, prefix: "PATH=")
+            return true
+
+    return false
+
 # Whether a run failed as a case skipped here.
 function is_skip(said: shell.Run?) -> bool
     match said
@@ -199,18 +227,39 @@ function repository_root(scratch: str) -> str?
         )
     return ok(strings.trimmed(asked.out))
 
+# The folder `at` made a repository, nothing in it committed, with none of
+# the hooks and files a machine's template would put in it.
+function own_repository(scratch: str, at: str) -> ()?
+    words: [str] @= ["git", "-C", at]
+
+    for one in REPOSITORY
+        words @ words.push(one)
+
+    for one in ["init", "-q", "--template="]
+        words @ words.push(one)
+
+    made = shell.run(scratch: scratch, program: "git", words: words)?
+
+    if made.code != 0
+        return fail(code: "setting", msg: "`git init` in " + at + " exited " + made.code.to_str() + ": " + made.err)
+    return ok()
+
 # The run of `words` for the case in `dir` as `s` asks it, what it printed
-# written back as the case's own: in a copy holding its links or starting in
-# its folder, every variable given to its run alone at the spawn, the case's
-# and then the caller's `given` (a sanitised leg's fill, defect 3257), and its
-# folder given there too where it starts in one of its own.
+# written back as the case's own: in a copy holding its links, starting in
+# its folder or a repository of its own where it hides git, every variable
+# given to its run alone at the spawn, the case's and then the caller's
+# `given` (a sanitised leg's fill, defect 3257), and its folder given there
+# too where it starts in one of its own.
 function ran(scratch: str, program: str, words: [str], dir: str, s: Setting, root: str, given: [shell.Variable]) -> shell.Run?
     at: str @= dir
     line: [str] @= words
 
-    if s.links.len() > 0 || s.directory.len() > 0
+    if s.links.len() > 0 || s.directory.len() > 0 || sets_path(s)
         at @ scratch + "/set/" + strings.base_name(path: dir)
         apply_tree.copy_tree(scratch: scratch, from: dir, to: at)?
+
+        if sets_path(s)
+            own_repository(scratch: scratch, at: at)?
 
         for link in s.links
             parts = strings.split_on(text: link, byte: 32)
@@ -570,4 +619,27 @@ test "a case's variables reach its run at the spawn on every platform, and a dir
         .err e => e.code
 
     assert refused == "no_folder"
+    assert !shell.remove_tree(scratch).is_err()
+
+# Defect 3420: with git hidden, whoever owned the checkout chose the words
+# `check/package-a-file-source-with-no-git` was told. Asked of git itself,
+# which answers the root of the folder it is started for: the copy of a case
+# that sets `PATH`, and the checkout for any other.
+test "a case that hides git runs in a repository of its own, and any other in the checkout's (defect 3420)"
+    scratch = shell.own_scratch()
+    dir = scratch + "/x.case"
+    assert !shell.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/main.hero", text: "function main()\n").is_err()
+    root = repository_root(scratch).must()
+    asked = ["git", "-C", dir, "rev-parse", "--show-toplevel"]
+    hidden = Setting(environment: ["PATH=<root>/build/no-tools"], links: [], directory: "")
+    plain = Setting(environment: ["CPATH="], links: [], directory: "")
+    assert sets_path(hidden) && !sets_path(plain)
+    own = ran(scratch: scratch, program: "git", words: asked, dir: dir, s: hidden, root: root, given: []).must()
+    assert own.out == "<root>/" + dir + "\n"
+    shared = ran(scratch: scratch, program: "git", words: asked, dir: dir, s: plain, root: root, given: []).must()
+    assert shared.out == "<root>\n"
+    assert !own_repository(scratch: scratch, at: dir).is_err()
+    assert strings.has_prefix(s: read_file(dir + "/.git/HEAD").must(), prefix: "ref: refs/heads/")
+    assert !strings.contains(s: read_file(dir + "/.git/config").must(), substr: "extensions")
     assert !shell.remove_tree(scratch).is_err()

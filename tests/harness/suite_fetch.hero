@@ -653,9 +653,8 @@ function committed(scratch: str, at: str, tags: [str]) -> ()?
     return ok()
 
 # git run in `at` with `words`, nothing asked of the configuration of the
-# person running the suite: a repository of another format, which a machine
-# may make by default, holds an `extensions` entry, and `heroes` leaves such
-# a one to git (`compiler/fetch/git_config.hero`).
+# person running the suite, a repository's format among it
+# (`case_setting.REPOSITORY`).
 function git(scratch: str, at: str, words: [str]) -> ()?
     settings = [
         "git"
@@ -669,14 +668,9 @@ function git(scratch: str, at: str, words: [str]) -> ()?
         "tag.gpgsign=false"
         "-c"
         "core.hooksPath=" + at + "/.git/no-hooks"
-        "-c"
-        "init.defaultBranch=main"
-        "-c"
-        "init.defaultObjectFormat=sha1"
-        "-c"
-        "init.defaultRefFormat=files"
     ]
-    ran = shell.run_given(scratch: scratch, program: "git", words: both(first: settings, second: words), given: identity())?
+    line = both(first: both(first: settings, second: case_setting.REPOSITORY), second: words)
+    ran = shell.run_given(scratch: scratch, program: "git", words: line, given: identity())?
 
     if ran.code != 0
         return fail(
