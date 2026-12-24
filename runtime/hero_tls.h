@@ -228,7 +228,10 @@ hero_stream *hero_tls_connect(const char *host, int64_t port, int64_t ms, const 
 
 /* A socket listening for TLS connections on `address` (`127.0.0.1`, `::1`,
  * or "" for every address of the machine) at `port`, 0 asking the system
- * for a free one, which `hero_tls_port` reads back. Every connection
+ * for a free one, which `hero_tls_port` reads back. A name is looked up, and
+ * the listener stands on the first of its addresses it can stand on and on no
+ * other: `localhost` is this machine alone. One the resolver has no address
+ * for makes no listener, `HERO_TLS_NOT_FOUND`. Every connection
  * accepted presents `chain`, the PEM of the certificate first and of the
  * authorities that signed it after, and proves it holds `key`, the PEM of
  * its private key (PKCS #8, or RSA's or EC's own form), RSA or ECDSA on

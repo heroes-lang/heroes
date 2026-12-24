@@ -93,7 +93,10 @@ typedef struct hero_net_socket hero_net_socket;
 
 /* A socket listening on `address` (`127.0.0.1`, `::1`, or "" for every
  * address of the machine) at `port`, 0 asking the system for a free one,
- * which `hero_net_port` reads back. */
+ * which `hero_net_port` reads back. A name is looked up, and the listener
+ * stands on the first of its addresses it can stand on and on no other:
+ * `localhost` is this machine alone. One the resolver has no address for
+ * makes no listener, `HERO_NET_NOT_FOUND`. */
 hero_net_socket *hero_net_listen(const char *address, int64_t port);
 
 /* A connection to `address` (a number or a name) at `port`. */
