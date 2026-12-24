@@ -95,8 +95,9 @@
 # version no leg built (for `write`), the client's reading does not give back
 # the tree's files (for `check`), a version gave no verdict (for `build`) or
 # the folder does not publish the version (for `withdraw`),
-# and 2 where its words are not these or a file cannot be read or
-# written.
+# and 2 where its words are not these, a request or a version's own
+# catalogue is refused (`requests.hero`, `own_catalogue.hero`), or a file
+# cannot be read or written.
 
 use <rebel>/fs
 use <tablekit>/tablekit

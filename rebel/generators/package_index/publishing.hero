@@ -5,7 +5,8 @@
 # whose line is not written yet is published to nobody.
 #
 # The order for one version: git asked that the last commit holds its files,
-# where they are this repository's; its files listed (`listing.hero`); the
+# where they are this repository's; its files listed (`listing.hero`); its
+# own catalogue held to what the index publishes (`own_catalogue.hero`); the
 # legs' lines asked where it binds C (`builds.hero`); its files copied, or
 # held to the ones published (`served.hero`); then the records beside it.
 # Before a name's versions, the word of who publishes it is asked, and one
@@ -20,6 +21,7 @@ use builds
 use compilers
 use consumer
 use listing
+use own_catalogue
 use packages
 use publisher
 use releases
@@ -122,10 +124,11 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
     return ok()
 
 # One version of `name` written into the index at `index` or held to it,
-# as `served.settled` does, and, where `gated`, held to the legs' lines
-# first: a version holding a group a face reaches that the index does not
-# publish yet is refused unless a leg built it, before any of its bytes are
-# written, and the legs' lines are written beside it, published or held.
+# as `served.settled` does. One the index does not publish yet is judged
+# before any of its bytes are written: its own catalogue
+# (`own_catalogue.held`), and, where `gated`, the legs' lines, a version
+# holding a group a face reaches being refused unless a leg built it. The
+# legs' lines are written beside it, published or held.
 #
 # - `index`: the index's folder.
 # - `name`: the package.
@@ -138,13 +141,17 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
 # - `legs`: the legs' lines for the version.
 #
 # Fails `unbuilt` as `builds.refused_unless_built` does, and as
-# `served.settled`, `consumer.planned` and writing the record fail.
+# `own_catalogue.held`, `served.settled`, `consumer.planned` and writing the
+# record fail.
 function version_settled(index: str, name: str, version: str, root: str, l: listing.Listed, lines: [served.Line], gated: bool, legs: [builds.Line]) -> served.Outcome?
     what = f"{name} {version}"
     reaching = gated && consumer.planned(root)?.named.len() > 0
 
-    if reaching && !published_in(lines, version: version)
-        builds.refused_unless_built(what: what, lines: legs)?
+    if !published_in(lines, version: version)
+        own_catalogue.held(index: index, root: root, what: what)?
+
+        if reaching
+            builds.refused_unless_built(what: what, lines: legs)?
     outcome = served.settled(index: index, name: name, version: version, root: root, l: l, lines: lines)?
 
     if reaching
@@ -354,4 +361,28 @@ test "written: the publisher's word written with a name's first versions, and a 
     theirs = packages.Asked(name: "kit", publisher: "bo", version: "2.0.0", root: kit.root, here: true)
     assert written(index: index, asked: [theirs], terms: terms).must() == tablekit.DIFFERS
     assert !fs.exists(index + "/kit/2.0.0").must() && read_file(index + "/kit/" + publisher.RECORD).must() == "ana\n"
+    fs.remove_all(TEST_SCRATCH).must()
+
+test "written: a version whose own catalogue names a version asked for above it is published, and one naming a folder or a version not yet there is refused, nothing of it written"
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    index = TEST_SCRATCH + "/index"
+    terms = Terms(guarded: false, releases: [], builds: {})
+    base = packages.Asked(name: "base", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/base", here: true)
+    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", here: true)
+    b = test_version(root: base.root, binds: false)
+    _ = test_version(root: kit.root, binds: false)
+    write_file(path: kit.root + "/heroes.toml", text: "[dependencies.base]\npath = \"../base\"\n").must()
+
+    match written(index: index, asked: [base, kit], terms: terms)
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "names a folder of its author's machine")
+
+    write_file(
+        path: kit.root + "/heroes.toml",
+        text: f"[dependencies.base]\nversion = \"1.0.0\"\nsum = \"{b.sum}\"\n"
+    ).must()
+    fs.remove_all(index).must()
+    assert written(index: index, asked: [kit, base], terms: terms).is_err() && !fs.exists(index + "/kit").must()
+    assert written(index: index, asked: [base, kit], terms: terms).must() == tablekit.DONE
+    assert fs.is_file(index + "/kit/versions").must()
     fs.remove_all(TEST_SCRATCH).must()
