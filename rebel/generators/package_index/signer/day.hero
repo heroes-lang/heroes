@@ -1,0 +1,113 @@
+# The day a head tells (`FORMAT.md` § The log, the record `state`; panel
+# 277's R12): the day, in UTC, the head that first counts the record was
+# signed, which `heroes add` says on its own line, so an old genuine head
+# shows itself. It is a fact a reader is told, never one it refuses by.
+#
+# **One a day, the last of what a run appends** (`owed_by`): a head that says
+# anything new says its day too, a run stopped before its head and finished
+# the next day among them, and a second head of one day adds none. A record
+# is found by the hash of its bytes (`log.places_of`), so one text stands
+# once in a log.
+#
+# **A clock is not believed over the log**: a day before the last one the log
+# holds is a clock gone back, or a log signed once by a clock gone ahead, and
+# only a person can say which. The run stops and says both days, and the day
+# written after the signer's words, which must be the clock's, is the person
+# saying it.
+
+use <rebel>/time
+
+use records
+
+# The day a run is made on.
+record Today
+    # The day, `YYYY-MM-DD`, in UTC.
+    day: str
+    # Whether a person said it is this one.
+    sure: bool
+
+# Today, in UTC, by this machine's clock.
+#
+# Fails as reading the clock fails.
+function today() -> str?
+    return ok(records.day_of(time.now()?))
+
+# Today, by this machine's clock and by a person, who writes the day.
+#
+# - `said`: the day the person wrote.
+#
+# Fails `refused` where the clock says another.
+function sure_of(said: str) -> Today?
+    clock = today()?
+
+    if said != clock
+        return fail(
+            code: "refused",
+            msg: f"the day written is `{said}`, and this machine's clock says {clock}, in UTC: the two must be one"
+        )
+    return ok(Today(day: said, sure: true))
+
+# The `state` record a run of `today` appends after a log's `entries`, "" for
+# none: none where nothing is `new`, or where the log's last day is today.
+#
+# - `entries`: the log's records, in order.
+# - `new`: whether the head about to be signed says anything the one in place
+#   does not.
+# - `now`: the day.
+#
+# Fails `refused` where the log's last day is a later one and nobody said so,
+# or where the log holds this day before another.
+function owed_by(entries: [records.Entry], new: bool, now: Today) -> str?
+    last @= ""
+    held @= false
+
+    for e in entries
+        match e
+            .state s =>
+                last @ s.day
+                held @ held || s.day == now.day
+            .named _ | .published _ | .withdrawn _ => _ = 0
+
+    if !new || last == now.day
+        return ok("")
+
+    if later(one: last, than: now.day) && !now.sure
+        return fail(
+            code: "refused",
+            msg: f"the log's last day is {last}, and this machine's clock says {now.day}: set the clock right and sign again. If the clock is right, the log was signed once by one that was not: write {now.day} after the words of `sign`, and it is the log's day from now on"
+        )
+
+    if held
+        return fail(
+            code: "refused",
+            msg: f"the log holds the day {now.day} already, before the day {last}, and one record stands in it once: sign tomorrow"
+        )
+    return ok(now.day)
+
+# Whether the day `one` is after `than`: their text's order is time's.
+#
+# - `one`: a day.
+# - `than`: another, "" for none.
+function later(one: str, than: str) -> bool
+    return one != than && sort([one, than])[1] == one
+
+## Tests
+
+test "day.owed_by: one record a day where something is new, a clock gone back refused until a person says the day, and a day the log holds already never twice"
+    named: records.Entry = .named(name: "kit", publisher: "ana")
+    one: [records.Entry] = [named, .state(day: "2026-12-24")]
+    assert owed_by(entries: [], new: false, now: Today(day: "2026-12-24", sure: false)).must() == ""
+    assert owed_by(entries: [named], new: true, now: Today(day: "2026-12-24", sure: false)).must() == "2026-12-24"
+    assert owed_by(entries: one, new: true, now: Today(day: "2026-12-24", sure: false)).must() == ""
+    assert owed_by(entries: one, new: false, now: Today(day: "2026-12-25", sure: false)).must() == ""
+    assert owed_by(entries: one, new: true, now: Today(day: "2026-12-25", sure: false)).must() == "2026-12-25"
+
+    ahead = one.push(.state(day: "2036-01-01"))
+    assert owed_by(entries: ahead, new: true, now: Today(day: "2026-12-25", sure: false)).is_err()
+    assert owed_by(entries: ahead, new: true, now: Today(day: "2026-12-25", sure: true)).must() == "2026-12-25"
+    assert owed_by(entries: ahead, new: true, now: Today(day: "2026-12-24", sure: true)).is_err()
+
+test "day.sure_of: a day a person writes is the clock's or is refused"
+    clock = today().must()
+    assert records.day_shape(clock) && sure_of("2026-01-01").is_err()
+    assert sure_of(clock).must().sure || today().must() != clock

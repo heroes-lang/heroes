@@ -48,7 +48,10 @@ constant MOST: i64
 constant SHAPE_SAID: str
     "a publisher's word is 2 to 64 lowercase letters, digits and `-`, opening with a letter, with no `-` at its end and no two together"
 
-# Whether `word` is a publisher's word.
+# Whether `word` is a publisher's word, as this program writes one. **The
+# writer is narrower than the reader**: `FORMAT.md` § The log, the paragraph
+# *The publisher*, takes 1 to 128 bytes of printable ASCII with no space, so a
+# word this one is widened to later is read by every `heroes` out by then.
 #
 # - `word`: the text asked.
 function shape(word: str) -> bool

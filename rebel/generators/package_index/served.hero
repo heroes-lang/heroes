@@ -1,24 +1,23 @@
 # The index's folder, the files a static host serves, written one version
 # at a time and never rewritten (panel 270's R3: *a version once published is
-# never overwritten and never deleted*). The layout is the one the client
-# reads, `compiler/fetch/index_source.hero`:
+# never overwritten and never deleted*). `FORMAT.md` says the layout, and
+# this module writes three of its paths:
 #
-#     <index>/<name>/versions                one `<version> <sum>` a line
-#     <index>/<name>/<version>/list          the version's listing
-#     <index>/<name>/<version>/files/<path>  each file at its own address
+#     <index>/<name>/versions                 one `<version> <sum>` a line
+#     <index>/<name>/<version>/list           the version's listing
+#     <index>/<name>/_streams/<2>/<62>        its files' bytes (`streams.hero`)
 #
 # **A version is published in a folder once its line stands in the
-# package's `versions`**, which is written last, after every file and the
+# package's `versions`**, which is written last, after its streams and its
 # listing, so a reader of a folder a write left half done finds no line
-# whose files are missing. A version already published is held to the
-# tree, never written: its line's sum, its listing and every file of it,
-# byte for byte, and a folder holding a file its listing does not name; any
-# difference is refused, since a published version's bytes never change and
-# a change is a new version. A version not yet published is written, its
-# files over any a stopped write left, but a file there that its listing
-# does not name is refused rather than removed. A line of `versions` whose
-# version the tree no longer holds is kept, with its files: the index never
-# deletes.
+# whose bytes are missing. A version already published is held to the
+# tree, never written: its line's sum, its listing, and every stream opened
+# and held to the listing's lines; any difference is refused, since a
+# published version's bytes never change and a change is a new version. A
+# version not yet published is written, its listing over one a stopped write
+# left. A file in a version's folder that this program does not write there is
+# refused rather than removed or served. A line of `versions` whose version
+# the tree no longer holds is kept, with its bytes: the index never deletes.
 #
 # `versions` is read as strictly as the client reads it, and written in the
 # order of the versions, oldest first, each line ended. A line is
@@ -33,11 +32,13 @@
 # published line never changes), so no folder this program writes holds the
 # two forms side by side.
 
+use <rebel>/bytes
 use <rebel>/fs
 use <rebel>/strings
 
 use listing
 use packages
+use streams
 
 # One line of a package's `versions`.
 record Line
@@ -48,9 +49,9 @@ record Line
 
 # What writing one version did.
 variant Outcome
-    # Its files, its listing and its line were written.
+    # Its listing and the streams the index did not hold were written.
     written
-        files: i64
+        streams: i64
     # It was published already, and is the tree's byte for byte.
     held
 
@@ -204,9 +205,12 @@ function hex_run(s: str, from: i64, to: i64) -> bool
 # - `lines`: what the index publishes of `name` already.
 #
 # Fails `differs` where the index publishes the version with other bytes, or
-# holds a file its listing does not name; and as reading or writing fails.
+# its folder holds a file that is none of a version's; and as
+# `streams.kept`, reading and writing fail.
 function settled(index: str, name: str, version: str, root: str, l: listing.Listed, lines: [Line]) -> Outcome?
-    folder = package_folder(index: index, name: name) + "/" + version
+    package = package_folder(index: index, name: name)
+    folder = package + "/" + version
+    strays(folder)?
 
     for one in lines
         if one.version == version
@@ -215,80 +219,47 @@ function settled(index: str, name: str, version: str, root: str, l: listing.List
                     code: "differs",
                     msg: f"{index} publishes {name} {version} with the sum {one.sum}, and the tree's files sum to {l.sum}: a published version's bytes never change, so a change to them is a new version"
                 )
-            held(folder: folder, l: l, what: f"{name} {version}")?
+            at = folder + "/" + LIST
+
+            if !fs.is_file(at)? || read_file(at)? != l.text
+                return fail(code: "differs", msg: f"{at} is not the listing of {name} {version}'s files in the tree")
+            streams.held(folder: package, l: l)?
             return ok(.held)
 
-    strays(folder: folder, l: l, what: f"{name} {version}")?
+    wrote = streams.kept(folder: package, l: l, root: root)?
+    fs.make_dir_all(folder)?
+    fs.write_atomic_text(path: folder + "/" + LIST, text: l.text)?
+    return ok(.written(streams: wrote))
 
-    for one in l.lines
-        target = folder + "/" + packages.FILES + "/" + one.name
-        fs.make_dir_all(parent_of(target))?
-        _ = fs.copy_file(from: root + "/" + one.name, to: target)?
-
-        if !listing.holds(fs.read_bytes(target)?, one)
-            return fail(
-                code: "differs",
-                msg: f"{target} was copied from {root}/{one.name} and does not hold its bytes: the file changed while the index was written"
-            )
-
-    write_file(path: folder + "/list", text: l.text)?
-    return ok(.written(files: l.lines.len()))
-
-# A published version's folder held to its listing: the listing itself and
-# every file byte for byte, and no file its listing does not name.
+# Refuses anything in a version's folder that no version's folder holds
+# (`in_a_version`): a host would serve it, and nothing signed names it.
 #
-# - `folder`: the version's folder in the index.
-# - `l`: the listing the tree's files give.
-# - `what`: the package and version, which a refusal names.
+# - `folder`: the version's folder in the index, there or not.
 #
-# Fails `differs` at the first difference, naming it.
-function held(folder: str, l: listing.Listed, what: str) -> ()?
-    if !fs.is_file(folder + "/list")? || read_file(folder + "/list")? != l.text
-        return fail(code: "differs", msg: f"{folder}/list is not the listing of {what}'s files in the tree")
-    strays(folder: folder, l: l, what: what)?
-
-    for one in l.lines
-        at = folder + "/" + packages.FILES + "/" + one.name
-
-        if !fs.is_file(at)? || !listing.holds(fs.read_bytes(at)?, one)
-            return fail(
-                code: "differs",
-                msg: f"{at} is missing or does not hold the bytes its line of {what}'s listing names"
-            )
-
-    return ok()
-
-# Refuses a file under a version's folder that its listing does not name.
-#
-# - `folder`: the version's folder in the index.
-# - `l`: the version's listing.
-# - `what`: the package and version, which a refusal names.
-#
-# Fails `differs` naming the first such file.
-function strays(folder: str, l: listing.Listed, what: str) -> ()?
-    files = folder + "/" + packages.FILES
-
-    if !fs.exists(files)?
+# Fails `differs` naming the first such entry.
+function strays(folder: str) -> ()?
+    if !fs.exists(folder)?
         return ok()
-    named: {str: bool} @= {}
 
-    for one in l.lines
-        named[one.name] @ true
-
-    for name in listing.names_under(files).default([])
-        if named[name].is_err()
+    for e in fs.read_dir(folder)?
+        if e.kind != .file || !in_a_version(e.name)
             return fail(
                 code: "differs",
-                msg: f"{files}/{name} is no file of {what}'s listing, and the index removes nothing: take it out by hand if no reader was ever served it"
+                msg: f"{folder}/{e.name} is nothing the index keeps in a version's folder, which holds `list`, `places`, `compilers` and `_builds` alone, and the index removes nothing: take it out by hand if no reader was ever served it"
             )
 
     return ok()
 
-# The folder `at` stands in: everything before its last `/`.
+# A version's listing, in its folder.
+constant LIST: str
+    "list"
+
+# Whether a version's folder holds a file of the name `name` (`FORMAT.md`
+# § The folder).
 #
-# - `at`: a path holding a `/`.
-function parent_of(at: str) -> str
-    return at.slice(from: 0, to: strings.index_of_last(s: at, substr: "/").default(0))
+# - `name`: the name asked.
+function in_a_version(name: str) -> bool
+    return name == LIST || name == "places" || name == "compilers" || name == "_builds"
 
 ## Tests
 
@@ -370,11 +341,14 @@ test "settled: a version is written once, held to the tree after, and refused wh
     index = SCRATCH + "/index"
 
     match settled(index: index, name: "kit", version: "1.0.0", root: SCRATCH + "/tree", l: l, lines: []).must()
-        .written w => assert w.files == 2
+        .written w => assert w.streams == 2
         .held      => assert false
 
     assert read_file(index + "/kit/1.0.0/list").must() == l.text
-    assert read_file(index + "/kit/1.0.0/files/sub/b.txt").must() == "b\n"
+    assert !fs.exists(index + "/kit/1.0.0/files").must()
+    s = streams.streams_of(l)
+    served_at = index + "/kit/" + s[0].address
+    assert s[0].lines[0].name == "a.hero" && streams.read(folder: index + "/kit", s: s[1]).must() == [bytes.from_text("b\n")]
     published = [Line(version: "1.0.0", sum: l.sum)]
 
     match settled(index: index, name: "kit", version: "1.0.0", root: SCRATCH + "/tree", l: l, lines: published).must()
@@ -389,20 +363,47 @@ test "settled: a version is written once, held to the tree after, and refused wh
         .ok _  => assert false
         .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "a change to them is a new version")
 
-    assert read_file(index + "/kit/1.0.0/files/a.hero").must() == "one\n"
+    assert streams.read(folder: index + "/kit", s: s[0]).must() == [bytes.from_text("one\n")]
 
-    # A served file edited in the index, and a stray file beside it.
-    write_file(path: index + "/kit/1.0.0/files/a.hero", text: "one!\n").must()
+    # The next version changes one file of the two: one stream more, and the
+    # folder that did not change is the one served already.
+    match settled(index: index, name: "kit", version: "1.1.0", root: SCRATCH + "/tree", l: moved, lines: published).must()
+        .written w => assert w.streams == 1
+        .held      => assert false
+
+    # A served stream one byte short, a listing edited, and what no version's
+    # folder holds: a stray file, and the folder an older generator wrote.
+    whole = fs.read_bytes(served_at).must()
+    _ = source_made(at: SCRATCH + "/tree", text: "one\n")
+    fs.write_bytes(path: served_at, data: whole.slice(from: 0, to: whole.len() - 1)).must()
 
     match settled(index: index, name: "kit", version: "1.0.0", root: SCRATCH + "/tree", l: l, lines: published)
         .ok _  => assert false
-        .err e => assert e.code == "differs"
+        .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: s[0].address)
 
-    write_file(path: index + "/kit/1.0.0/files/a.hero", text: "one\n").must()
-    write_file(path: index + "/kit/1.0.0/files/extra.md", text: "x\n").must()
+    fs.write_bytes(path: served_at, data: whole).must()
+    write_file(path: index + "/kit/1.0.0/list", text: moved.text).must()
 
     match settled(index: index, name: "kit", version: "1.0.0", root: SCRATCH + "/tree", l: l, lines: published)
         .ok _  => assert false
-        .err e => assert strings.contains(s: e.msg, substr: "extra.md is no file")
+        .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "is not the listing of kit 1.0.0's files")
+
+    write_file(path: index + "/kit/1.0.0/list", text: l.text).must()
+
+    for name in ["places", "compilers", "_builds"]
+        write_file(path: index + "/kit/1.0.0/" + name, text: "").must()
+
+    assert !settled(index: index, name: "kit", version: "1.0.0", root: SCRATCH + "/tree", l: l, lines: published).is_err()
+
+    for name in ["extra.md", "files/a.hero"]
+        fs.make_dir_all(index + "/kit/1.0.0/files").must()
+        write_file(path: index + "/kit/1.0.0/" + name, text: "x\n").must()
+
+        match settled(index: index, name: "kit", version: "1.0.0", root: SCRATCH + "/tree", l: l, lines: published)
+            .ok _  => assert false
+            .err e => assert strings.contains(s: e.msg, substr: "is nothing the index keeps in a version's folder")
+
+        fs.remove_all(index + "/kit/1.0.0/files").must()
+        _ = fs.remove(index + "/kit/1.0.0/extra.md").is_err()
 
     fs.remove_all(SCRATCH).must()

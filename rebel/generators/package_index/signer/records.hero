@@ -1,14 +1,19 @@
-# The log's records (feature 3223, panel 274's R5): what one leaf of the log
-# holds. The synthesis leaves the leaf's bytes open (§ What is open and
-# unrun, *"the log's leaf record"*), so they are chosen here, and a client
-# and this signer agree on them byte for byte: each record is one line of
-# text, its words apart by one space, ending with one line end, so a client
-# writes the record it expects from what it was about to trust and hashes
-# it, never parsing a stranger's bytes first:
+# The log's records (`FORMAT.md` § The log; feature 3223, panel 274's R5,
+# panel 277's R9 and R12): what one leaf of the log holds, one line of text,
+# its words apart by one space, ending with one line end:
 #
 #     name <name> <publisher>\n            a name's first publisher
 #     version <name> <version> <sum>\n     a published version and its sum
 #     withdrawn <name> <version>\n         a version withdrawn, a mark
+#     state <YYYY-MM-DD>\n                 the day a head was signed
+#
+# **A client reads by rules that let the log grow, and this file does not**: a
+# client passes over a kind it does not know and words after a kind's own; a
+# signer that did would append to, and sign, a log it only half understands.
+# So `read` takes these four kinds with their own words and no other, and a
+# signer older than its log stops at the first record it does not know,
+# saying so, before it appends or signs anything. The day a kind is added,
+# the signer learns it first and the log holds one after.
 #
 # **A name** is an entry's name as a catalogue writes it, lowercase letters,
 # digits and `_`, opening with a letter (`compiler/module/entry_name.hero`'s
@@ -26,10 +31,12 @@
 # does not read back to the same bytes it was read from is refused, so one
 # record has one spelling.
 
+use <package_index>/format_example
 use <package_index>/packages
 use <package_index>/served
 use <rebel>/bytes
 use <rebel>/strings
+use <rebel>/time
 
 # The most bytes a record holds: what a 16-bit length counts.
 constant MOST_BYTES: i64
@@ -54,6 +61,9 @@ variant Entry
     withdrawn
         name: str
         version: str
+    # The day the head that first counts this record was signed.
+    state
+        day: str
 
 # The text of `e`, its line end included.
 #
@@ -63,6 +73,7 @@ function text_of(e: Entry) -> str
         .named n     => f"name {n.name} {n.publisher}\n"
         .published p => f"version {p.name} {p.version} {p.sum}\n"
         .withdrawn w => f"withdrawn {w.name} {w.version}\n"
+        .state s     => f"state {s.day}\n"
 
 # The bytes of `e`, which the log's leaf hashes.
 #
@@ -74,9 +85,10 @@ function bytes_of(e: Entry) -> [u8]
 #
 # - `data`: one entry of a bundle.
 #
-# Fails `invalid` naming what is wrong: not text, no single line end at its
-# end, a kind this log does not write, a word of the wrong shape, or a
-# spelling that is not the one `text_of` writes.
+# Fails `unknown` where its kind is none of the four, a mark among them, and
+# `invalid` naming what else is wrong: not text, no single line end at its
+# end, a word more, less or of the wrong shape, or a spelling that is not the
+# one `text_of` writes.
 function read(data: [u8]) -> Entry?
     if data.len() > MOST_BYTES
         return fail(code: "invalid", msg: f"a record of {data.len()} bytes, past the {MOST_BYTES} a record holds")
@@ -108,10 +120,42 @@ function entry_of(words: [str], line: str) -> Entry?
 
     if words.len() == 3 && words[0] == "withdrawn" && packages.name_shape(words[1]) && packages.version_shape(words[2])
         return ok(.withdrawn(name: words[1], version: words[2]))
+
+    if words.len() == 2 && words[0] == "state" && day_shape(words[1])
+        return ok(.state(day: words[1]))
+
+    for kind in KINDS
+        if words[0] == kind
+            return fail(
+                code: "invalid",
+                msg: f"`{line}` is no record this signer writes: a `{kind}` with other words than its own"
+            )
+
     return fail(
-        code: "invalid",
-        msg: f"`{line}` is no record this log writes: `name`, `version` or `withdrawn` with its words"
+        code: "unknown",
+        msg: f"the log holds a record this signer does not know, `{line}`: a newer one wrote it, so sign with the signer of the newest tree, never with this one"
     )
+
+# The kinds of record this signer knows.
+constant KINDS: [str]
+    ["name", "version", "withdrawn", "state"]
+
+# Whether `day` is a day of the calendar, `YYYY-MM-DD`.
+#
+# - `day`: the text asked.
+function day_shape(day: str) -> bool
+    if day.len() != 10
+        return false
+
+    match time.parse(day + "T00:00:00Z", layout: .rfc3339)
+        .ok t  => return day_of(t) == day
+        .err _ => return false
+
+# The day `t` falls on in UTC, `YYYY-MM-DD`.
+#
+# - `t`: the instant.
+function day_of(t: time.Instant) -> str
+    return time.format(t, layout: .rfc3339_seconds).slice(from: 0, to: 10)
 
 # Whether `publisher` is a publisher's word: 1 to `MOST_PUBLISHER` bytes of
 # printable ASCII but the space.
@@ -166,3 +210,29 @@ test "read: every record text_of writes reads back to itself, and every other sp
         assert read(bytes.from_text(one)).is_err()
 
     assert read([110, 97, 109, 101, 32, 255, 10]).is_err()
+
+test "day_shape: the calendar's days, a leap year's twenty-ninth among them, and nothing else"
+    for day in ["2026-12-24", "2028-02-29", "2000-02-29", "2026-01-31"]
+        assert day_shape(day)
+
+    for day in ["", "2026-13-24", "2026-00-10", "2026-02-29", "2100-02-29", "2026-04-31", "2026-4-3", "26-12-2400", "2026/12/24", "2026-12-24 ", "2026-12-2a", "+026-12-24"]
+        assert !day_shape(day)
+
+test "read: of the page's table of records, the signer takes the rows a reader keeps whole and refuses every other, a kind it does not know as `unknown`"
+    sum = strings.trim_suffix(s: format_example.block("sum of example/index/kit/1.0.0/list").must(), suffix: "\n")
+    rows = strings.split_terminated(s: format_example.block("records read").must(), sep: "\n")
+    assert rows.len() > 20
+
+    for row in rows
+        halves = strings.split_once(s: strings.replace_all(s: row, old: " S", new: " " + sum), sep: "=> ").must()
+        said = strings.trim_end(halves.before)
+        kind = strings.split(s: said, sep: " ")[0]
+
+        code = if kind == "name" || kind == "version" || kind == "withdrawn" || kind == "state"
+            "invalid"
+        else
+            "unknown"
+
+        match read(bytes.from_text(said + "\n"))
+            .ok e  => assert halves.after == said && text_of(e) == said + "\n"
+            .err e => assert halves.after != said && e.code == code

@@ -4,10 +4,12 @@
 # write one head; R2's one write a second to one object makes the head one
 # writer's, which this is.
 #
-# **Signing** reads the log (`log.read`, every file held to its records),
-# the records the index is owed (`owed.owed`, a logged version changed or
-# gone refusing the run before anything is signed), appends them, every
-# file on the storage **before any signature**, and then signs a head of the
+# **Signing** reads the log (`log.read`, every file held to its records) and
+# the head in place, the records the index is owed (`owed.owed`, a logged
+# version changed or gone, or a new one the index does not hold whole,
+# refusing the run before anything is appended) and the day the head tells
+# (`day.hero`), appends them, every file on the storage **before any
+# signature**, and then signs a head of the
 # log's size by every key that signs it (`keyring.signers`): unless the head
 # in place already has that size and a verified line of each of those keys,
 # which is *nothing new*, no leaf spent. A head is signed whenever its size
@@ -38,8 +40,9 @@
 #
 # **Signing refuses a folder that is not the index of the keys' log**
 # (`stamp.hero`), before it reads the log: a rehearsal is never given a head
-# by the index's keys. Rotating refuses a log with no head: its bridge head
-# would be the log's first, signed over a folder nothing was asked of.
+# by the index's keys. Rotating reads no index, so it says nothing new: its
+# bridge head counts what the head in place counts, and a log with no head, or
+# with records no head counts yet, is refused.
 #
 # **The keys' folder remembers the last head it signed**, its text alone, in
 # `last-head`, as a client keeps the last it trusted (R8): a log in place that
@@ -48,13 +51,14 @@
 # the log, signed by the index's own keys, which every `heroes` that saw the
 # first refuses for good (`split_view`).
 
-use <package_index>/publisher
+use <package_index>/made_version
 use <rebel>/errors
 use <rebel>/fs
 use <rebel>/io
 use <rebel>/numbers
 use <rebel>/strings
 
+use day
 use key_place
 use keyring
 use lms
@@ -62,6 +66,7 @@ use log
 use mldsa
 use note
 use owed
+use records
 use stamp
 use tiles
 use tree
@@ -338,6 +343,9 @@ function carried(vault: str, ring: keyring.Keyring, folder: str, text: str, size
 # - `root`: its root.
 # - `added`: how many records the log grew by.
 # - `signers`: the keys that sign it.
+#
+# Fails `invalid` where the head would be past what a reader takes, and as
+# signing and writing fail.
 function head_written(vault: str, ring: keyring.Keyring, folder: str, size: i64, root: [u8], added: i64, signers: [keyring.Key]) -> Done?
     text = note.checkpoint_text(note.Checkpoint(origin: ring.origin, size: size, root: root))
     old = carried(vault: vault, ring: ring, folder: folder, text: text, size: size)?
@@ -358,7 +366,14 @@ function head_written(vault: str, ring: keyring.Keyring, folder: str, size: i64,
     for one in old
         lines @ lines.push(one)
 
-    fs.write_atomic_text(path: f"{folder}/{tiles.CHECKPOINT}", text: note.note_text(text, lines: lines))?
+    whole = note.note_text(text, lines: lines)
+
+    if whole.len() > tiles.MOST_CHECKPOINT
+        return fail(
+            code: "invalid",
+            msg: f"a head of {lines.len()} signatures is {whole.len()} bytes, and `heroes` reads {tiles.MOST_CHECKPOINT} of one: retire a key before signing"
+        )
+    fs.write_atomic_text(path: f"{folder}/{tiles.CHECKPOINT}", text: whole)?
     remembered(vault: vault, text: text)?
     return ok(Done(size: size, added: added, lines: signers.len(), kept: old.len()))
 
@@ -369,12 +384,15 @@ function head_written(vault: str, ring: keyring.Keyring, folder: str, size: i64,
 # - `index`: the index's folder.
 # - `folder`: the log's folder.
 # - `vault`: the keys' folder.
+# - `now`: the day the head tells.
 #
-# Fails as `stamp.held`, `log.read`, `not_behind`, `owed.owed`, `log.appended`, `kept_head` and signing
-# fail; what was appended before a failure stays, and the next run signs it.
-function signed(index: str, folder: str, vault: str) -> Done?
+# Fails `invalid` where there is no record to sign, and as `stamp.held`,
+# `log.read`, `not_behind`, `kept_head`, `owed.owed`, `day.owed_by`,
+# `log.appended` and signing fail; what was appended before a failure stays,
+# and the next run signs it.
+function signed(index: str, folder: str, vault: str, now: day.Today) -> Done?
     s @= locked(vault)?
-    done = signed_locked(index: index, folder: folder, vault: vault)
+    done = signed_locked(index: index, folder: folder, vault: vault, now: now)
     errors.ignore(io.close(@s))
     return done
 
@@ -383,17 +401,29 @@ function signed(index: str, folder: str, vault: str) -> Done?
 # - `index`: the index's folder.
 # - `folder`: the log's folder.
 # - `vault`: the keys' folder.
-function signed_locked(index: str, folder: str, vault: str) -> Done?
+# - `now`: the day the head tells.
+function signed_locked(index: str, folder: str, vault: str, now: day.Today) -> Done?
     ring = keyring.read(vault)?
     key_place.allowed(vault: vault, origin: ring.origin)?
     stamp.held(index: index, log_name: ring.origin)?
     store = log.read(folder)?
     _ = not_behind(vault: vault, folder: folder, leaves: store.leaves)?
-    added = owed.owed(index: index, entries: log.entries_read(store))?
+    kept = kept_head(vault: vault, ring: ring, folder: folder, leaves: store.leaves)?
+    read = log.entries_read(store)
+    added: [records.Entry] @= owed.owed(index: index, entries: read)?
+
+    if read.len() + added.len() == 0
+        return fail(
+            code: "invalid",
+            msg: f"{index} publishes no version and its log holds no record, so there is nothing to sign: a log's first head is for ever, and an empty one says nothing"
+        )
+    said = day.owed_by(entries: read, new: added.len() > 0 || kept.size < read.len(), now: now)?
+
+    if said.len() > 0
+        added @ added.push(.state(day: said))
     grown = log.appended(store, added: added)?
     size = grown.entries.len()
     wanted = keyring.signers(ring, size: size)?
-    kept = kept_head(vault: vault, ring: ring, folder: folder, leaves: grown.leaves)?
 
     if kept.size == size && covered(wanted: wanted, by: kept.by)
         remembered(vault: vault, text: note.parse(read_file(f"{folder}/{tiles.CHECKPOINT}")?)?.text)?
@@ -451,6 +481,12 @@ function rotated_locked(vault: str, folder: str, family: note.Family, choice: st
             code: "invalid",
             msg: f"the log in {folder} has no head, and a bridge head is signed over one: sign the log first"
         )
+
+    if in_place.size < size
+        return fail(
+            code: "invalid",
+            msg: f"the log in {folder} holds {size} records and its head counts {in_place.size}, so a run of `sign` stopped before it signed: sign the log first, and rotate then"
+        )
     old = keyring.current_of(ring, family: family)?
     n @= 1
 
@@ -498,11 +534,22 @@ constant SCRATCH: str
 function sum_made(digit: str) -> str
     return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
 
-# `name`'s `versions` in the test's index, each `<version> <sum>`.
-function published_made(name: str, text: str)
-    fs.make_dir_all(f"{SCRATCH}/index/{name}").must()
-    write_file(path: f"{SCRATCH}/index/{name}/{publisher.RECORD}", text: "heroes-lang\n").must()
-    write_file(path: f"{SCRATCH}/index/{name}/versions", text: text).must()
+# The test's index holding `versions` of `kit` and nothing else, each whole
+# and with the same bytes every time.
+#
+# - `versions`: the versions.
+function kit_made(versions: [str])
+    _ = fs.remove_all(f"{SCRATCH}/index/kit").is_err()
+
+    for v in versions
+        number = numbers.parse_int(strings.replace_all(s: v, old: ".", new: "")).must()
+        _ = made_version.made(index: f"{SCRATCH}/index", name: "kit", version: v, number: number).must()
+
+# The day the tests sign on, said by nobody.
+#
+# - `text`: the day.
+function on(text: str) -> day.Today
+    return day.Today(day: text, sure: false)
 
 # The head in the test's log, read.
 function head_read() -> note.Note
@@ -513,19 +560,34 @@ test "signed: keys made, a head signed, nothing new spends no leaf, a version pu
     vault = f"{SCRATCH}/keys"
     ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
     assert keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").is_err()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n")
-    first = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
-    assert first.size == 3 && first.added == 3 && first.lines == 2
+    kit_made(["1.0.0", "2.0.0"])
+    first = signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).must()
+    assert first.size == 4 && first.added == 4 && first.lines == 2
     lms_folder = keyring.folder_of(vault, k: ring.keys[0])
     assert lms.spent(lms_folder).must() == 1
-    again = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
-    assert again.size == 3 && again.lines == 0 && lms.spent(lms_folder).must() == 1
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n2.1.0 {sum_made("c")}\n")
-    third = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
-    assert third.size == 4 && third.added == 1 && third.lines == 2 && lms.spent(lms_folder).must() == 2
+    again = signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).must()
+    assert again.size == 4 && again.lines == 0 && lms.spent(lms_folder).must() == 1
+    kit_made(["1.0.0", "2.0.0", "2.1.0"])
+    third = signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).must()
+    assert third.size == 5 && third.added == 1 && third.lines == 2 && lms.spent(lms_folder).must() == 2
     head = head_read()
     c = note.checkpoint_of(head.text).must()
-    assert c.size == 4 && c.origin == "example.org/heroes-index-test"
+    assert c.size == 5 && c.origin == "example.org/heroes-index-test"
 
     for line in head.lines
         k = keyring.key_of_line(vault, ring: ring, line: line).must()
@@ -539,8 +601,8 @@ test "rotated: the bridge head is signed by the old key, the new one and the oth
     ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
     assert rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5").is_err()
     assert keyring.read(vault).must() == ring && !fs.exists(f"{vault}/lms-2").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    kit_made(["1.0.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault, now: on("2026-12-24")).must()
     head_at = f"{SCRATCH}/index/_log/{tiles.CHECKPOINT}"
     first = read_file(head_at).must()
     fs.remove(head_at).must()
@@ -551,23 +613,28 @@ test "rotated: the bridge head is signed by the old key, the new one and the oth
 
     write_file(path: head_at, text: first).must()
     bridge = rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5").must()
-    assert bridge.size == 2 && bridge.lines == 3 && head_read().lines.len() == 3
+    assert bridge.size == 3 && bridge.lines == 3 && head_read().lines.len() == 3
     after_ring = keyring.read(vault).must()
     old = after_ring.keys[0]
-    assert old.until == 2 && keyring.current_of(after_ring, family: .lms).must().n == 2
+    assert old.until == 3 && keyring.current_of(after_ring, family: .lms).must().n == 2
     assert strings.has_prefix(
         s: read_file(f"{vault}/verifiers").must(),
-        prefix: "until 2 example.org/heroes-index-test+"
+        prefix: "until 3 example.org/heroes-index-test+"
     )
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
-    next = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
-    assert next.size == 3 && next.lines == 2
+    kit_made(["1.0.0", "1.1.0"])
+    next = signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).must()
+    assert next.size == 4 && next.lines == 2
     old_id = note.key_id(ring.origin, family: .lms, public: keyring.public_of(vault, k: old).must())
 
     for line in head_read().lines
         assert line.id != old_id
 
-    match keyring.line_of(vault: vault, ring: after_ring, k: old, text: head_read().text, size: 3)
+    match keyring.line_of(vault: vault, ring: after_ring, k: old, text: head_read().text, size: 4)
         .ok _  => assert false
         .err e => assert e.code == "retired"
 
@@ -577,20 +644,30 @@ test "signed: a logged version changed in the index refuses before anything is s
     _ = fs.remove_all(SCRATCH).is_err()
     vault = f"{SCRATCH}/keys"
     ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    kit_made(["1.0.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault, now: on("2026-12-24")).must()
     lms_folder = keyring.folder_of(vault, k: ring.keys[0])
-    published_made(name: "kit", text: f"1.0.0 {sum_made("d")}\n")
-    assert signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).is_err()
+    write_file(path: f"{SCRATCH}/index/kit/versions", text: f"1.0.0 {sum_made("d")}\n").must()
+    assert signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).is_err()
     assert lms.spent(lms_folder).must() == 1
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
+    kit_made(["1.0.0"])
     head = read_file(f"{SCRATCH}/index/_log/checkpoint").must()
     other = note.checkpoint_text(note.Checkpoint(origin: ring.origin, size: 2, root: tree.pair([])))
     write_file(
         path: f"{SCRATCH}/index/_log/checkpoint",
         text: strings.replace_all(s: head, old: note.parse(head).must().text, new: other)
     ).must()
-    assert signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).is_err()
+    assert signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).is_err()
     assert lms.spent(lms_folder).must() == 1
     fs.remove_all(SCRATCH).must()
 
@@ -598,16 +675,21 @@ test "rotated: ML-DSA-87's key rotated the same way, the bridge signed by both o
     _ = fs.remove_all(SCRATCH).is_err()
     vault = f"{SCRATCH}/keys"
     ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    kit_made(["1.0.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault, now: on("2026-12-24")).must()
     bridge = rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .ml_dsa_87, choice: "software").must()
-    assert bridge.size == 2 && bridge.lines == 3
+    assert bridge.size == 3 && bridge.lines == 3
     after_ring = keyring.read(vault).must()
-    assert after_ring.keys[1].until == 2 && keyring.current_of(after_ring, family: .ml_dsa_87).must().n == 2
+    assert after_ring.keys[1].until == 3 && keyring.current_of(after_ring, family: .ml_dsa_87).must().n == 2
     assert rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .ml_dsa_87, choice: "hardware").is_err()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
-    next = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
-    assert next.size == 3 && next.lines == 2
+    kit_made(["1.0.0", "1.1.0"])
+    next = signed(
+        index: f"{SCRATCH}/index",
+        folder: f"{SCRATCH}/index/_log",
+        vault: vault,
+        now: on("2026-12-24")
+    ).must()
+    assert next.size == 4 && next.lines == 2
     old_id = note.key_id(ring.origin, family: .ml_dsa_87, public: keyring.public_of(vault, k: ring.keys[1]).must())
 
     for line in head_read().lines
@@ -632,8 +714,8 @@ test "keys_made, signed and rotated: the real log's keys inside a git work tree 
         new: "index.heroes-lang.org/_log"
     )
     write_file(path: f"{vault}/keyring", text: ring).must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).is_err()
+    kit_made(["1.0.0"])
+    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).is_err()
     assert rotated(vault: vault, folder: log_folder, family: .lms, choice: "5").is_err()
     assert !fs.exists(log_folder).must() && lms.spent(f"{vault}/lms-1").must() == 0
     fs.remove_all(SCRATCH).must()
@@ -645,22 +727,22 @@ test "signed and rotated: an LMS state put back from a copy older than the head 
     _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
     state = f"{vault}/lms-1/private"
     unspent = fs.read_bytes(state).must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    kit_made(["1.0.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).must()
     current = fs.read_bytes(state).must()
     head = read_file(f"{log_folder}/checkpoint").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
+    kit_made(["1.0.0", "1.1.0"])
     fs.write_bytes(path: state, data: unspent).must()
 
-    match signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault)
+    match signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24"))
         .ok _  => assert false
         .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "counts 0 leaves spent")
 
     assert rotated(vault: vault, folder: log_folder, family: .lms, choice: "5").is_err()
     assert read_file(f"{log_folder}/checkpoint").must() == head && fs.read_bytes(state).must() == unspent
     fs.write_bytes(path: state, data: current).must()
-    next = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
-    assert next.size == 3 && next.lines == 2 && lms.spent(f"{vault}/lms-1").must() == 2
+    next = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).must()
+    assert next.size == 4 && next.lines == 2 && lms.spent(f"{vault}/lms-1").must() == 2
     fs.remove_all(SCRATCH).must()
 
 test "signed and rotated: a log older than the last head signed, or made again from nothing, is refused, and no second version of it is signed"
@@ -668,26 +750,26 @@ test "signed and rotated: a log older than the last head signed, or made again f
     vault = f"{SCRATCH}/keys"
     log_folder = f"{SCRATCH}/index/_log"
     _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    kit_made(["1.0.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).must()
     fs.copy_tree(from: log_folder, to: f"{SCRATCH}/older").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    kit_made(["1.0.0", "1.1.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).must()
     spent = lms.spent(f"{vault}/lms-1").must()
 
     # The log of one version ago, its head and its records agreeing, and the
-    # index grown past both: signed, it would fork the log at 3.
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.2.0 {sum_made("c")}\n")
-    older = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/older", vault: vault)
+    # index grown past both: signed, it would fork the log at 4.
+    kit_made(["1.0.0", "1.2.0"])
+    older = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/older", vault: vault, now: on("2026-12-24"))
 
     match older
         .ok _  => assert false
-        .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "of 2 records, is not the log these keys last signed, at 3")
+        .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "of 3 records, is not the log these keys last signed, at 4")
 
     assert rotated(vault: vault, folder: f"{SCRATCH}/older", family: .lms, choice: "5").is_err()
 
     # No log at all, which the next head would have begun again.
-    match signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/none", vault: vault)
+    match signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/none", vault: vault, now: on("2026-12-24"))
         .ok _  => assert false
         .err e => assert e.code == "differs"
 
@@ -695,9 +777,9 @@ test "signed and rotated: a log older than the last head signed, or made again f
 
     # The head written and the run stopped before it was remembered: the next
     # run, with nothing new, remembers it.
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
+    kit_made(["1.0.0", "1.1.0"])
     fs.remove(f"{vault}/last-head").must()
-    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must().lines == 0
+    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).must().lines == 0
     assert read_file(f"{vault}/last-head").must() == head_read().text
     fs.remove_all(SCRATCH).must()
 
@@ -706,12 +788,50 @@ test "signed: a retired key whose file is gone refuses the run, and is never rea
     vault = f"{SCRATCH}/keys"
     log_folder = f"{SCRATCH}/index/_log"
     _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
-    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).must()
+    kit_made(["1.0.0"])
+    _ = signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).must()
     _ = rotated(vault: vault, folder: log_folder, family: .ml_dsa_87, choice: "software").must()
     fs.remove_all(f"{vault}/ml-dsa-87-1/private").must()
     spent = lms.spent(f"{vault}/lms-1").must()
-    published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n1.1.0 {sum_made("b")}\n")
-    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault).is_err()
+    kit_made(["1.0.0", "1.1.0"])
+    assert signed(index: f"{SCRATCH}/index", folder: log_folder, vault: vault, now: on("2026-12-24")).is_err()
     assert lms.spent(f"{vault}/lms-1").must() == spent && head_read().lines.len() == 3
+    fs.remove_all(SCRATCH).must()
+
+test "signed: a head that says anything new says its day, once a day and last of what it appends, an empty index is not signed, and a clock gone back appends nothing"
+    _ = fs.remove_all(SCRATCH).is_err()
+    vault = f"{SCRATCH}/keys"
+    index = f"{SCRATCH}/index"
+    log_folder = f"{index}/_log"
+    _ = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
+    fs.make_dir_all(index).must()
+    assert signed(index: index, folder: log_folder, vault: vault, now: on("2026-12-24")).is_err() && !fs.exists(log_folder).must()
+
+    kit_made(["1.0.0"])
+    _ = signed(index: index, folder: log_folder, vault: vault, now: on("2026-12-24")).must()
+    assert signed(index: index, folder: log_folder, vault: vault, now: on("2026-12-25")).must().added == 0
+    kit_made(["1.0.0", "1.1.0"])
+
+    match signed(index: index, folder: log_folder, vault: vault, now: on("2026-12-23"))
+        .ok _  => assert false
+        .err e => assert e.code == "refused" && strings.contains(s: e.msg, substr: "the log's last day is 2026-12-24")
+
+    assert log.read(log_folder).must().entries.len() == 3
+    second = signed(index: index, folder: log_folder, vault: vault, now: on("2026-12-25")).must()
+    assert second.size == 5 && second.added == 2
+
+    # The records appended and the run stopped before its head: the day after,
+    # the head says the day it is signed.
+    fs.remove(f"{log_folder}/checkpoint").must()
+    late = signed(index: index, folder: log_folder, vault: vault, now: on("2026-12-26")).must()
+    texts: [str] = log.entries_read(log.read(log_folder).must()).map(records.text_of)
+    assert late.size == 6 && texts[2] == "state 2026-12-24\n" && texts[4] == "state 2026-12-25\n" && texts[5] == "state 2026-12-26\n"
+
+    # A record no head counts yet: no bridge head is the first to count it.
+    _ = log.appended(log.read(log_folder).must(), added: [.state(day: "2026-12-27")]).must()
+
+    match rotated(vault: vault, folder: log_folder, family: .lms, choice: "5")
+        .ok _  => assert false
+        .err e => assert strings.contains(s: e.msg, substr: "holds 7 records and its head counts 6") && !fs.exists(f"{vault}/lms-2").must()
+
     fs.remove_all(SCRATCH).must()
