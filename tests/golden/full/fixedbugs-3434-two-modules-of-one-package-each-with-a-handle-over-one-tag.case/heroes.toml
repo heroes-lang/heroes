@@ -1,0 +1,4 @@
+# The catalogue of defect 3434's case beside it: one package, two of whose
+# modules give one C tag a handle.
+[dependencies.pa]
+path = "vendor/pa"

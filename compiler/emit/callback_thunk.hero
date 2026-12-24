@@ -50,6 +50,7 @@ use check/table
 use checker
 use cli/strings
 use emit/callback_guard
+use emit/callback_spelled
 use emit/callback_variant
 use emit/ctype
 use emit/large_value
@@ -283,7 +284,7 @@ function crossings(p: instances.Held, c: state.Checked, names: ctype.Names, decl
         if index < callee.params.len()
             ty = callee.slots[callee.params[index]].ty
 
-            taught = names.variants[callback_variant.site(name: callee.name, index: index)]
+            taught = callback_spelled.taught(names, c, callee, index: index)
 
             # A callback the header writes in other integer words crosses
             # through its variant's table (`emit/callback_variant.hero`).

@@ -18,19 +18,19 @@
 use cli/assemble
 use cli/compile
 use cli/compiling
+use cli/header_ask
 use cli/pointee_ask
 use cli/probing
 use cli/toolchain
 use cli/whose
 use diag
-use emit/ffi_asked
 use source
 use token
 
 # What a refused round tells, and its verdict: `failed` the round's, `modules`
 # those it names, `units` every unit clang refused in it, `library` the
 # folders `--library` names, which a refused link searched (defect 2476).
-function tell(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked?, planned: probing.Planned, modules: [str], units: [assemble.Refused], library: [str], beside: [diag.Diagnostic]) -> ()?
+function tell(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: [header_ask.Answer], planned: probing.Planned, modules: [str], units: [assemble.Refused], library: [str], beside: [diag.Diagnostic]) -> ()?
     if units.len() == 0
         read = whose.reading(
             failed,

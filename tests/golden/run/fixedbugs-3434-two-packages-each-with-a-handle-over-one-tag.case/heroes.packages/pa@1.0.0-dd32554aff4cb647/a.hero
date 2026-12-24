@@ -1,0 +1,30 @@
+# The package `pa`'s one module, a handle and a record over the two tags the
+# program and the other package bind too.
+
+extern "pa.h"
+    record Ctx tag ctx
+    record Corner tag point
+        x: i32
+        y: i32
+    function pa_new(n: i32) -> Ctx acquires pa_drop
+    function pa_read(c: Ctx) -> i32
+    function pa_drop(c: Ctx consumes)
+    function pa_point() -> Corner
+
+function make(n: i32) -> Ctx
+    return pa_new(n)
+
+function value(c: Ctx) -> i32
+    return pa_read(c)
+
+function same(x: Ctx, y: Ctx) -> bool
+    return x == y
+
+function drop(@c: Ctx consumes)
+    pa_drop(c)
+
+function corner() -> Corner
+    return pa_point()
+
+function sum(c: Corner) -> i32
+    return c.x + c.y

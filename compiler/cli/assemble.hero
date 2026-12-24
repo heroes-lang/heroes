@@ -12,7 +12,7 @@
 # clang's own statement that the word names a struct tag of exactly that
 # spelling, and it is the one place the qualifier can be learned without the
 # compiler guessing: `produce` reads it off the round's refusals
-# (`emit/ffi_tag.hero`'s `needs_struct`), adds the tag to `struct_tags`, and
+# (`emit/struct_word.hero`'s `needs_struct`), adds the tag to `struct_tags`, and
 # asks for the round again. Everything a round needs and does not decide rides
 # in `Site` (`cli/settled.hero`), so two rounds cannot differ in anything
 # but that set.

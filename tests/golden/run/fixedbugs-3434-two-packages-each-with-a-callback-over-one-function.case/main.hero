@@ -1,0 +1,21 @@
+# Fixed defect 3434, 2026-12-24, panel 278's R6, lane dt-ffi-names, a shape
+# beside it: two packages each hand one library's function a callback whose
+# integers the header writes with C's other words, over a handle each names
+# through a typedef of its own.
+#
+# SYMPTOM: the values were right, and `pb`'s function reached C with none of the
+# runtime's door: the C holding both probed `pb`'s binding with `pa`'s words,
+# `long (*)(byte_a *, long)`, and looked for `pb`'s function in the table of
+# `pa`'s, which does not hold it, so C was handed the function itself.
+#
+# CAUSE: what a refused round learned of a callback stood at the C function's
+# name and the parameter's position alone, whoever bound it.
+#
+# FIX: it stands at the callback as its declaration spells it too
+# (`emit/callback_spelled.hero`): two variants, one a package, each its own
+# function's. On Windows, where C has one word for 64 bits, neither is written.
+use <pa>/a
+use <pb>/b
+
+function main()
+    print(f"{a.run()} {b.run()}")

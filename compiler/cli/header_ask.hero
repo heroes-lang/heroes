@@ -41,10 +41,12 @@ use source
 # headers** (panel 202's C0, defect 559): a module's unit reads its own
 # groups' headers, so a question asked of every header at once is asked of a
 # unit no build compiles, and two headers each module reads alone did not
-# compile together there. The answers are one (`emit/ffi_answer.merged`), the
-# first asked first.
-function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, struct_tags: {str: bool}, asking: [probing.Probing]) -> ffi_asked.Asked
-    out: ffi_asked.Asked @= ffi_asked.nothing()
+# compile together there. **And each answer keeps whose it is**: one C word may
+# be a struct's tag in one package's header and a typedef in another's
+# (defect 3434), so the reader of a refused unit takes the answers of its own
+# modules (`of`), and never the program's as one.
+function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, struct_tags: {str: bool}, asking: [probing.Probing]) -> [Answer]
+    out: [Answer] @= []
 
     for one in asking
         text = ffi_asked.unit(
@@ -71,9 +73,33 @@ function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, st
             headers: one.headers,
             found: switched
         )
-        out @ ffi_answer.merged(first: out, then: answer)
+        out @ out.push(Answer(modules: one.modules, said: answer))
 
     return out
+
+# What one unit's headers answered, and the modules whose units read them.
+record Answer
+    modules: [str]
+    said: ffi_asked.Asked
+
+# The answers of the units `asking` are, as one (`emit/ffi_answer.merged`), the
+# first asked first: a refused unit's is one, and a link's is every module's.
+function of(answers: [Answer], asking: [probing.Probing]) -> ffi_asked.Asked
+    out: ffi_asked.Asked @= ffi_asked.nothing()
+
+    for one in answers
+        if shares(asking, modules: one.modules)
+            out @ ffi_answer.merged(first: out, then: one.said)
+
+    return out
+
+# Whether any of `asking` is one of these modules' units.
+function shares(asking: [probing.Probing], modules: [str]) -> bool
+    for module in modules
+        if probing.holding(asking, modules: [module]).len() > 0
+            return true
+
+    return false
 
 # One unit's answer: nothing where it could not be written or clang could
 # not start.
@@ -121,7 +147,7 @@ function asked_all(t: toolchain.Toolchain, art: compile.Artifact, s: source.Sour
         pkgconfig_words: no_words,
         by_header: no_words
     )
-    return ask(t, art, s, struct_tags: struct_tags, asking: planned.probings)
+    return of(ask(t, art, s, struct_tags: struct_tags, asking: planned.probings), asking: planned.probings)
 
 # The defect's own declaration, asked of the real `errno.h`: what is said
 # again lands on the declaration's line, and `errno` is no value. `BUFSIZ`,

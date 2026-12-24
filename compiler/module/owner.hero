@@ -1,0 +1,51 @@
+# Whose a C name is: the package whose module binds it (spec § 13; panel 278's
+# rulings on defect 3434, 2026-12-24).
+#
+# **Two packages that bind one C library are each right alone, and were refused
+# together.** The rules that ask one thing of a C name, one handle a tag, one
+# contract a function, one freer a string, were asked of the whole program,
+# and a program that depends on two packages cannot repair either: neither
+# author is wrong, and neither file is the program's. So those rules are asked
+# of a package: the program's own modules are one, and each package placed or
+# given by `path` another. Inside one they stand as they were, since its author
+# can write the one declaration and `use` it.
+#
+# The name a table keeps is the package's mark and the C name, `<db>/sqlite3`,
+# and for the program's own modules the C name alone, so a program with no
+# package keeps every key it had.
+
+use module/placed
+use source
+use token
+
+# `<json>/` where the declaration at `offset` stands in the package `json`, ""
+# in a module of the program's own.
+function of(s: source.Source, offset: i64) -> str
+    return placed.package_of(source.module_at(s, offset))
+
+# The C name `span` holds, as its package's: the key of a table that asks one
+# thing of a name in one package.
+function key(s: source.Source, span: token.Span) -> str
+    return of(s, span.start) + source.span_text(s, span)
+
+## Tests
+
+test "a C name is its package's, and the program's own modules are one (defect 3434)"
+    text = "Db tag db\n"
+    s = source.from_files(
+        [
+            source.InputFile(name: "main.hero", module: "main", text: text, is_library: false)
+            source.InputFile(name: "deep/geom.hero", module: "deep/geom", text: text, is_library: false)
+            source.InputFile(name: "a/db.hero", module: "<one>/db", text: text, is_library: false)
+            source.InputFile(name: "a/more.hero", module: "<one>/in/more", text: text, is_library: false)
+            source.InputFile(name: "b/db.hero", module: "<two>/db", text: text, is_library: false)
+        ]
+    )
+    keys_of: [str] @= []
+
+    for entry in s.files
+        keys_of @ keys_of.push(key(s, token.Span(start: entry.start + 7, end: entry.start + 9)))
+
+    assert keys_of == ["db", "db", "<one>/db", "<one>/db", "<two>/db"]
+    assert of(s, 0) == ""
+    assert of(s, s.files[4].start) == "<two>/"

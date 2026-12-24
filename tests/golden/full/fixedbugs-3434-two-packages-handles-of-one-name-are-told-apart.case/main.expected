@@ -1,0 +1,7 @@
+note: the package `pa` is read from the folder `tests/golden/full/fixedbugs-3434-two-packages-handles-of-one-name-are-told-apart.case/vendor/pa/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
+note: the package `pb` is read from the folder `tests/golden/full/fixedbugs-3434-two-packages-handles-of-one-name-are-told-apart.case/vendor/pb/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
+error[type_mismatch]: expected `b.Ctx`, found `a.Ctx`
+  at tests/golden/full/fixedbugs-3434-two-packages-handles-of-one-name-are-told-apart.case/main.hero:9:19
+    |
+  9 |     print(b.value(one))  #~ type_mismatch
+    |                   ^^^

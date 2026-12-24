@@ -1,0 +1,7 @@
+# The package's first module, the handle's home.
+
+extern "ctx.h"
+    record Ctx tag ctx
+
+function one() -> i64
+    return 1
