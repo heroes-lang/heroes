@@ -4,3 +4,6 @@ packages = ["bytes", "compress", "crypto", "fs", "numbers", "path", "process", "
 
 [dependencies.tablekit]
 path = "../tablekit"
+
+[dependencies.heroes_compiler]
+path = "../../../compiler"

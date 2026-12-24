@@ -310,15 +310,15 @@ test "first_face: the first module at the root that is no floor, in the order of
     s = "0".repeat(96.to_u64().must())
     l = listing.listed_of(
         [
-            listing.Line(name: "README.md", sha384: s, sha3_384: s)
-            listing.Line(name: "a/deep.hero", sha384: s, sha3_384: s)
-            listing.Line(name: "hero_floor.hero", sha384: s, sha3_384: s)
-            listing.Line(name: "strings.hero", sha384: s, sha3_384: s)
-            listing.Line(name: "zip.hero", sha384: s, sha3_384: s)
+            listing.Line(name: "README.md", sha384: s, sha3_384: s, size: 1)
+            listing.Line(name: "a/deep.hero", sha384: s, sha3_384: s, size: 1)
+            listing.Line(name: "hero_floor.hero", sha384: s, sha3_384: s, size: 1)
+            listing.Line(name: "strings.hero", sha384: s, sha3_384: s, size: 1)
+            listing.Line(name: "zip.hero", sha384: s, sha3_384: s, size: 1)
         ]
     )
     assert first_face(l).must() == "strings"
-    assert first_face(listing.listed_of([listing.Line(name: "a/b.hero", sha384: s, sha3_384: s)])).is_err()
+    assert first_face(listing.listed_of([listing.Line(name: "a/b.hero", sha384: s, sha3_384: s, size: 1)])).is_err()
 
 # The compiler a test reads its index with: the one every gate builds at the
 # repository's root, where `heroes test` of this program runs.
