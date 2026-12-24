@@ -38,6 +38,7 @@ use fetch/made_log
 use fetch/made_repo
 use fetch/reach
 use fetch/staging
+use fetch/stopped
 use fetch/transport
 use fetch/verdicts
 use fetch/versions as version_order
@@ -56,6 +57,14 @@ record Record
 record Choice
     pick: logged.Listed
     said: str
+
+# The versions newer than the one taken that `heroes add` may not take, the
+# newest first: those the index's log marks withdrawn, and those a record made
+# after this release stops, with that record's words each.
+record Passed
+    withdrawn: [str]
+    stopped: [str]
+    said: [str]
 
 # The version of `name` `heroes add` takes of those the index's log holds,
 # what the choice says written on stderr.
@@ -79,15 +88,25 @@ function taken(index: address.Address, name: str, log: logged.Log lent, release:
 # (panel 270's R3, feature 3223; `logged.is_withdrawn`), so the newest is
 # the newest not withdrawn, and the versions newer than it the log marks
 # withdrawn are said; where every version is withdrawn, the add is refused
-# `absent`, as a version the index does not list is.
+# `absent`, as a version the index does not list is. **And so is a version a
+# record made after this release stops** (panel 277's R9;
+# `fetch/stopped.hero`), its record shown.
 function chosen(index: address.Address, name: str, log: logged.Log lent, release: str, scratch: str, route: reach.Reach, program: str) -> Choice?
-    skipped: [str] @= []
+    skipped: Passed @= Passed(withdrawn: [], stopped: [], said: [])
     found: [logged.Listed] @= []
 
     for one in newest_first(logged.published(log, name: name))
+        stop = stopped.of(log, name: name, version: one.version)
+
+        if stop.line.len() > 0
+            if found.len() == 0
+                skipped.stopped @ skipped.stopped.push(one.version)
+                skipped.said @ skipped.said.push("the index's log " + stopped.said(stop))
+            continue
+
         if logged.is_withdrawn(log, name: name, version: one.version)
             if found.len() == 0
-                skipped @ skipped.push(one.version)
+                skipped.withdrawn @ skipped.withdrawn.push(one.version)
             continue
         r = record_of(index: index, name: name, version: one.version, scratch: scratch, route: route)?
 
@@ -102,23 +121,29 @@ function chosen(index: address.Address, name: str, log: logged.Log lent, release
                     Choice(
                         pick: one,
                         said: then(
-                            first: withdrawn_said(name: name, skipped: skipped),
-                            second: "the record of `" + name + "` " + found[0].version + ", the newest version the index lists" + not_withdrawn(skipped) + ", does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + found[0].version], folder: program) + " adds " + found[0].version + " as written"
+                            first: passed_said(name: name, skipped: skipped),
+                            second: "the record of `" + name + "` " + found[0].version + ", the newest version the index lists" + left_of(skipped) + ", does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + found[0].version], folder: program) + " adds " + found[0].version + " as written"
                         )
                     )
                 )
 
+    if found.len() == 0 && skipped.stopped.len() > 0
+        return fail(
+            code: "index_refused",
+            msg: "of the versions of `" + name + "` the index `" + index.written + "` lists, `heroes add` may take none: " + passed_said(name: name, skipped: skipped) + "; update `heroes`"
+        )
+
     if found.len() == 0
         return fail(
             code: "absent",
-            msg: "the index `" + index.written + "`'s log marks every version of `" + name + "` it lists withdrawn, " + and_joined(skipped) + ", and `heroes add` takes no withdrawn version"
+            msg: "the index `" + index.written + "`'s log marks every version of `" + name + "` it lists withdrawn, " + and_joined(skipped.withdrawn) + ", and `heroes add` takes no withdrawn version"
         )
     return ok(
         Choice(
             pick: found[0],
             said: then(
-                first: withdrawn_said(name: name, skipped: skipped),
-                second: "no version of `" + name + "` the index lists" + not_withdrawn(skipped) + " has a record saying heroes " + release + " checks it, so the newest, " + found[0].version + ", is added: a form in it this compiler does not read is told when the program is built"
+                first: passed_said(name: name, skipped: skipped),
+                second: "no version of `" + name + "` the index lists" + left_of(skipped) + " has a record saying heroes " + release + " checks it, so the newest, " + found[0].version + ", is added: a form in it this compiler does not read is told when the program is built"
             )
         )
     )
@@ -131,12 +156,14 @@ function chosen(index: address.Address, name: str, log: logged.Log lent, release
 #
 # The arguments are `taken`'s, `version` one the log holds.
 function offered(index: address.Address, name: str, version: str, log: logged.Log lent, program: str) -> ()?
+    stopped.refused(index.written, s: stopped.of(log, name: name, version: version))?
+
     if !logged.is_withdrawn(log, name: name, version: version)
         return ok()
     head = "the index `" + index.written + "`'s log marks `" + name + "` " + version + " withdrawn, and `heroes add` takes no withdrawn version: "
 
     for one in newest_first(logged.published(log, name: name))
-        if !logged.is_withdrawn(log, name: name, version: one.version)
+        if !logged.is_withdrawn(log, name: name, version: one.version) && stopped.of(log, name: name, version: one.version).line.len() == 0
             return fail(
                 code: "absent",
                 msg: head + program_verbs.add([name], folder: program) + " writes the entry at the newest version it lists not withdrawn, " + one.version + ", and places it"
@@ -144,26 +171,36 @@ function offered(index: address.Address, name: str, version: str, log: logged.Lo
 
     return fail(code: "absent", msg: head + "it lists no version of `" + name + "` that is not")
 
-# What `heroes add` says where it takes `pick`, the newest version not
-# withdrawn, past the versions `skipped`: "" where none was.
-function quietly(name: str, skipped: [str], pick: str) -> str
-    if skipped.len() == 0
+# What `heroes add` says where it takes `pick`, the newest version it may,
+# past the versions `skipped`: "" where none was.
+function quietly(name: str, skipped: Passed, pick: str) -> str
+    if skipped.withdrawn.len() == 0 && skipped.stopped.len() == 0
         return ""
-    return withdrawn_said(name: name, skipped: skipped) + ", so " + pick + ", the newest version it lists not withdrawn, is added"
+    way: str @= ""
+
+    if skipped.stopped.len() > 0
+        way @ "; update `heroes`"
+    return passed_said(name: name, skipped: skipped) + ", so " + pick + ", the newest version it lists" + left_of(skipped) + ", is added" + way
 
 # What `heroes add` says of the versions `skipped`, newer than every version
-# not withdrawn and withdrawn in the index's log, "" where none is.
-function withdrawn_said(name: str, skipped: [str]) -> str
-    if skipped.len() == 0
-        return ""
-    return "the index's log marks `" + name + "` " + and_joined(skipped) + " withdrawn"
+# it may take, "" where none is.
+function passed_said(name: str, skipped: Passed) -> str
+    marked: str @= ""
 
-# The words that narrow "the index lists" where withdrawn versions were
-# skipped.
-function not_withdrawn(skipped: [str]) -> str
-    if skipped.len() == 0
-        return ""
-    return " not withdrawn"
+    if skipped.withdrawn.len() > 0
+        marked @ "the index's log marks `" + name + "` " + and_joined(skipped.withdrawn) + " withdrawn"
+    return then(first: marked, second: skipped.said.join("; "))
+
+# The words that narrow "the index lists" where versions were skipped.
+function left_of(skipped: Passed) -> str
+    if skipped.stopped.len() == 0
+        if skipped.withdrawn.len() == 0
+            return ""
+        return " not withdrawn"
+
+    if skipped.withdrawn.len() == 0
+        return " not stopped"
+    return " neither withdrawn nor stopped"
 
 # `first` and `second` as one note, either "" left out.
 function then(first: str, second: str) -> str

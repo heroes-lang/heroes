@@ -7,7 +7,8 @@
 # holds yet, a log without the record,
 # records that are not the signed head's (one left out, one that hides a
 # withdrawal, no record at all, a folder where they stand), a record of a kind
-# this release does not know, a log past one bundle, the log a program kept
+# this release does not know, one it may not pass over, a log past one
+# bundle, the log a program kept
 # beside the one its index serves (each of panel 274's R8's verdicts, and
 # panel 277's R8's), and the withdrawal marks of panel 270's R3, one of them
 # past its head (R12's order: the signer writes a record before it signs the
@@ -196,6 +197,20 @@ function crafted(fetch: str, signers: test_keys.Keys) -> [Crafted]?
             kept: []
         )
     )
+
+    # A record of a kind made after this release that no release may pass over:
+    # what its first word names is refused, and nothing else.
+    for one in [["add-skips-the-version-a-marked-record-stops", "revoked! json@2.0.0 https://example.org/why\n"], ["fetch-refuses-the-package-a-marked-record-stops-and-places-the-rest", "revoked! kit by a court\n"], ["add-and-fetch-refuse-an-index-a-marked-record-stops-whole", "closed! * https://example.org/moved\n"]]
+        own_records = fixture_files.records_of(f"{fetch}/{one[0]}.case/idx")?
+        out @ out.push(
+            Crafted(
+                name: one[0],
+                log: fixture_files.read_of(
+                    fixture_files.files_of(own_records.push(bytes.from_text(one[1])), signers: signers)
+                ),
+                kept: []
+            )
+        )
 
     # A record of a kind made after this release, in the root and passed over,
     # and enough of them to fill a bundle and open the next.
