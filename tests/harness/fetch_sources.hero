@@ -1,0 +1,215 @@
+# The git sources a case of the fetch suite holds (`suite_fetch.hero`), made
+# repositories in the case's scratch folder by the machine's own git, with
+# one identity, one date and nothing of the configuration of whoever runs the
+# suite, so a commit is the same on every machine (panel 242's R6).
+#
+# **A source is a folder or a stream.** `git/<name>/` holds its files, each
+# committed once and tagged by the lines of `git/<name>.tags`. What a folder
+# of this repository cannot hold on every machine, two names one disk takes
+# for one, `NUL.txt`, thirty thousand files, is `git/<name>.import`, a stream
+# `git fast-import` reads: it names each path and each tag itself, and no
+# file of it ever stands on a disk before `heroes` is asked for it.
+
+use case_setting
+use shell
+use strings
+
+# The identity and the date every git source of a case is committed with.
+constant IDENTITY: [str]
+    [
+        "GIT_AUTHOR_NAME=heroes"
+        "GIT_AUTHOR_EMAIL=heroes@example.invalid"
+        "GIT_AUTHOR_DATE=2026-11-08T00:00:00Z"
+        "GIT_COMMITTER_NAME=heroes"
+        "GIT_COMMITTER_EMAIL=heroes@example.invalid"
+        "GIT_COMMITTER_DATE=2026-11-08T00:00:00Z"
+    ]
+
+# The identity as the variables each program this suite starts is given, so
+# the compiler's own git runs under it as the suite's do.
+function identity() -> [shell.Variable]
+    out: [shell.Variable] @= []
+
+    for pair in IDENTITY
+        cut = strings.index_of(text: pair, needle: "=").must()
+        out @ out.push(
+            shell.Variable(name: pair.slice(from: 0, to: cut), value: pair.slice(from: cut + 1, to: pair.len()))
+        )
+
+    return out
+
+# The format the git source at `source` is made in, "" for git's plain one.
+function format_of(source: str) -> str
+    return strings.trimmed(read_file(source + ".format").default(""))
+
+# git's words that make a repository in `format`, "" for the plain one the
+# variables `git` gives already ask for. git takes the word over them, and
+# refuses it where it knows no other format, where it reads past a variable.
+function made_in(format: str) -> [str]
+    if format.len() == 0
+        return ["init", "-q", "--template="]
+    return ["init", "-q", "--template=", "--object-format=" + format]
+
+# The most seconds one run of git on a source may take.
+constant SECONDS: i64
+    300
+
+# git's exit where it does not know a word it is given, its `usage`.
+constant GIT_USAGE: i64
+    129
+
+# Why the machine's git cannot make a source of the case in `dir`, "" where
+# it can: asked of git by making an empty repository in each format a source
+# names, and answered by the exit git keeps for a word it does not know. Any
+# other failure is no reason to skip: the source's own `init` tells it.
+function format_unmade(scratch: str, dir: str) -> str
+    probe = scratch + "/fetch-format"
+
+    for source in shell.list_directories(scratch: scratch, dir: dir + "/git").default([])
+        format = format_of(source)
+
+        if format.len() > 0
+            if shell.remove_tree(probe).is_err() || shell.mkdir_all(probe).is_err()
+                return ""
+            asked = git_ran(scratch: scratch, at: probe, words: made_in(format))
+            _ = shell.remove_tree(probe).is_err()
+
+            if !asked.is_err() && asked.must().code == GIT_USAGE
+                return "the case's git source `" + strings.base_name(source) + "` names its objects by " + format + ", and this machine's git makes no such repository: it refuses `git init --object-format=" + format + "`"
+
+    return ""
+
+# The folder `at` made a repository in `format`, every file committed once and
+# `tags` set on the commit.
+function committed(scratch: str, at: str, format: str, tags: [str]) -> ()?
+    git(scratch: scratch, at: at, words: made_in(format))?
+    files: [str] @= []
+
+    for path in shell.walk_into(at, skip: [".git"])?
+        files @ files.push(path.slice(from: at.len() + 1, to: path.len()))
+
+    git(scratch: scratch, at: at, words: shell.both(first: ["add", "--"], second: files))?
+    git(scratch: scratch, at: at, words: shell.both(first: ["commit", "-q", "-m", "the source", "--"], second: files))?
+
+    for tag in tags
+        git(scratch: scratch, at: at, words: ["tag", "--", tag])?
+
+    return ok()
+
+# The repository at `at`, made and filled by the stream of `git fast-import`
+# in the file `stream`.
+#
+# `git init` notes a disk that takes `A` and `a` for one, and `fast-import`
+# would then take them so too, whose two names are what a stream is for.
+function imported(scratch: str, at: str, stream: str) -> ()?
+    shell.mkdir_all(at)?
+    git(scratch: scratch, at: at, words: made_in(""))?
+    ran = git_fed(scratch: scratch, at: at, words: ["-c", "core.ignoreCase=false", "fast-import", "--quiet"], fed: stream)?
+
+    if ran.code != 0
+        return fail(
+            code: "git",
+            msg: "`git fast-import` of " + stream + " exited " + ran.code.to_str() + ": " + ran.err
+        )
+    return ok()
+
+# git run in `at` with `words`, refused with its own words where it exits
+# with anything but 0.
+function git(scratch: str, at: str, words: [str]) -> ()?
+    _ = git_said(scratch: scratch, at: at, words: words)?
+    return ok()
+
+# What git prints in `at` for `words`, refused as `git` refuses.
+function git_said(scratch: str, at: str, words: [str]) -> str?
+    ran = git_ran(scratch: scratch, at: at, words: words)?
+
+    if ran.code != 0
+        return fail(
+            code: "git",
+            msg: "`git " + words.join(" ") + "` in " + at + " exited " + ran.code.to_str() + ": " + ran.err
+        )
+    return ok(ran.out)
+
+# git's run in `at` with `words`, nothing asked of the configuration of the
+# person running the suite, a repository's format among it
+# (`case_setting.REPOSITORY` and `repository_format`).
+function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
+    return git_fed(scratch: scratch, at: at, words: words, fed: "")
+
+# `git_ran`, the file `fed` its input, "" for none.
+function git_fed(scratch: str, at: str, words: [str], fed: str) -> shell.Run?
+    settings = [
+        "git"
+        "-C"
+        at
+        "-c"
+        "core.autocrlf=false"
+        "-c"
+        "commit.gpgsign=false"
+        "-c"
+        "tag.gpgsign=false"
+        "-c"
+        "core.hooksPath=" + at + "/.git/no-hooks"
+    ]
+    line = shell.both(first: shell.both(first: settings, second: case_setting.REPOSITORY), second: words)
+    variables: [shell.Variable] @= identity()
+
+    for one in case_setting.repository_format()
+        variables @ variables.push(one)
+
+    return shell.run_bounded_given(
+        scratch: scratch,
+        program: "git",
+        words: line,
+        seconds: SECONDS,
+        bytes: 0,
+        stdin_path: fed,
+        given: variables
+    )
+
+## Tests
+
+test "a git source is made in the format its case names, and one this machine's git cannot make is skipped with its reason (defect 3431)"
+    assert made_in("") == ["init", "-q", "--template="]
+    scratch = shell.own_scratch()
+    dir = scratch + "/one.case"
+    assert !shell.mkdir_all(dir + "/git/plain").is_err()
+    assert !write_file(path: dir + "/git/plain/a.txt", text: "a\n").is_err()
+    assert format_of(dir + "/git/plain") == "" && format_unmade(scratch: scratch, dir: dir) == ""
+    assert !committed(scratch: scratch, at: dir + "/git/plain", format: "", tags: ["v1"]).is_err()
+    assert git_ran(scratch: scratch, at: dir + "/git/plain", words: ["rev-parse", "v1"]).must().out.len() == 41
+
+    assert !shell.mkdir_all(dir + "/git/wide").is_err()
+    assert !write_file(path: dir + "/git/wide/a.txt", text: "a\n").is_err()
+    assert !write_file(path: dir + "/git/wide.format", text: "sha256\n").is_err()
+    why_not = format_unmade(scratch: scratch, dir: dir)
+
+    if why_not.len() > 0
+        assert why_not == "the case's git source `wide` names its objects by sha256, and this machine's git makes no such repository: it refuses `git init --object-format=sha256`"
+    else
+        assert !committed(scratch: scratch, at: dir + "/git/wide", format: format_of(dir + "/git/wide"), tags: ["v1"]).is_err()
+        assert git_ran(scratch: scratch, at: dir + "/git/wide", words: ["rev-parse", "v1"]).must().out.len() == 65
+
+        # A format git has the word for and does not know is the case's
+        # mistake, told by its own `init` and never a skip.
+        assert !write_file(path: dir + "/git/wide.format", text: "sha3\n").is_err()
+        assert format_unmade(scratch: scratch, dir: dir) == ""
+        assert committed(scratch: scratch, at: dir + "/git/wide", format: "sha3", tags: []).is_err()
+
+    assert !shell.remove_tree(scratch).is_err()
+
+test "a source given as a stream holds the names no folder of this repository can, and one git cannot read is told with git's words"
+    scratch = shell.own_scratch()
+    assert !shell.mkdir_all(scratch).is_err()
+    stream = scratch + "/one.import"
+    assert !write_file(path: stream, text: "blob\nmark :1\ndata 2\na\n\ncommit refs/tags/v1\ncommitter heroes <heroes@example.invalid> 1793923200 +0000\ndata 4\none\n\nM 100644 :1 NUL.txt\nM 100644 :1 nul.TXT\n").is_err()
+    at = scratch + "/one"
+    assert !imported(scratch: scratch, at: at, stream: stream).is_err()
+    assert git_ran(scratch: scratch, at: at, words: ["ls-tree", "--name-only", "v1"]).must().out == "NUL.txt\nnul.TXT\n"
+    assert !write_file(path: stream, text: "no command\n").is_err()
+
+    match imported(scratch: scratch, at: scratch + "/two", stream: stream)
+        .ok _  => assert false
+        .err e => assert strings.has_prefix(s: e.msg, prefix: "`git fast-import` of " + stream + " exited 128: ")
+
+    assert !shell.remove_tree(scratch).is_err()
