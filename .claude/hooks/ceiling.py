@@ -215,6 +215,14 @@ def verdict(root, rel, text=None, counted=None):
 # the two cannot drift, and says nothing where it cannot read them. The commit
 # guard asks the same of what a commit carries, its tables and its tree read
 # from what git will hold (`carried_top.py`, defect 3425).
+#
+# **And a row of `TOP` a module left behind is told, since 2026-12-24**
+# (`rows_left`). `layout` run whole was the first to say it, since a narrowed
+# run asks no row it did not walk, and the move itself, `git mv`, is a command
+# no write hook runs on. What the author writes next is watched: the `use`
+# lines of the modules that named it, and the judge's own file. On a module's
+# write the names of the tree are in hand, so the question is a look in a
+# table; on the judge's file's they are walked, with no file opened.
 TOP_MODULE = os.path.join("tests", "harness", "layout_top.hero")
 TOP_ROW = re.compile(r'^\s*"([A-Za-z0-9_]+) ([a-z]+)"\s*$')
 PARSER_LINE = re.compile(r'^\s*\[(.*)\]\s*$')
@@ -342,33 +350,60 @@ def through_lexical(name, uses, parser):
     return head + tail[1:]
 
 
+def modules_in(root):
+    """Each module of `compiler/` in `root`, as a `use` line spells it, with
+    the path of its file."""
+    base = os.path.join(root, "compiler")
+    for folder, _, files in os.walk(base):
+        for one in files:
+            if one.endswith(".hero"):
+                path = os.path.join(folder, one)
+                yield os.path.relpath(path, base)[: -len(".hero")].replace(os.sep, "/"), path
+
+
 def top_verdict(root, rel, text):
     """A refusal for a module written at the top of `compiler/` that `TOP`
     has no row for, and for a module through which a module of `lex/` reaches
     the parser, of `lex/` or outside it (a foundation the layer uses taking
     `use cursor` is the shape `pkgconfig_head.hero` had), `text` read for the
-    written file and the disk for the rest; None otherwise, and wherever the
-    judge's tables cannot be read."""
+    written file and the disk for the rest; and, on the write of a module or
+    of the judge's own file, for a row of `TOP` that names no module at the
+    top; None otherwise, and wherever the judge's tables cannot be read."""
+    if rel == TOP_MODULE:
+        top, _parser = tables_in(text)
+        told = rows_left(top, {name for name, _path in modules_in(root)}) if top is not None else []
+        return "\n".join(told) if told else None
     if not rel.startswith("compiler/") or not rel.endswith(".hero"):
         return None
     top, parser = top_tables(root)
     if top is None:
         return None
     uses = {}
-    base = os.path.join(root, "compiler")
-    for folder, _, files in os.walk(base):
-        for one in files:
-            if one.endswith(".hero"):
-                path = os.path.join(folder, one)
-                module = os.path.relpath(path, base)[: -len(".hero")].replace(os.sep, "/")
-                try:
-                    with open(path, encoding="utf-8", errors="replace") as handle:
-                        uses[module] = uses_in(handle.read())
-                except OSError:
-                    continue
+    for module, path in modules_in(root):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                uses[module] = uses_in(handle.read())
+        except OSError:
+            continue
     uses[rel[len("compiler/"):-len(".hero")]] = uses_in(text)
-    told = top_rows(rel, top, parser, uses)
+    told = top_rows(rel, top, parser, uses) + rows_left(top, uses)
     return "\n".join(told) if told else None
+
+
+def rows_left(top, modules):
+    """The rows of `TOP`, `top` their names, that name no module at the top of
+    a tree whose modules are `modules`, one line each, with where a module of
+    that name stands now."""
+    told = []
+    for name in sorted(name for name in top if name not in modules):
+        now = sorted(one for one in modules if one.endswith("/" + name))
+        told.append(
+            "`TOP` in " + TOP_MODULE + " has a row for " + name + ", and no module of that name stands at the top of "
+            "the compiler's tree" + ("; one stands at compiler/" + ".hero and compiler/".join(now) + ".hero" if now else "")
+            + ". A module moved into a directory, or removed, leaves its row with it (`.claude/rules/module-shape.md` "
+            "§ The top of the compiler's tree; the `layout` suite, run whole, is the judge)."
+        )
+    return told
 
 
 def top_rows(rel, top, parser, uses):

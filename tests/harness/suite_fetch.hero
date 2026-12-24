@@ -735,7 +735,7 @@ function git(scratch: str, at: str, words: [str]) -> ()?
 
 # git's run in `at` with `words`, nothing asked of the configuration of the
 # person running the suite, a repository's format among it
-# (`case_setting.REPOSITORY` and `repository_format`).
+# (`case_setting.REPOSITORY` and `repository_variables`).
 function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
     settings = [
         "git"
@@ -753,7 +753,7 @@ function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
     line = both(first: both(first: settings, second: case_setting.REPOSITORY), second: words)
     variables: [shell.Variable] @= identity()
 
-    for one in case_setting.repository_format()
+    for one in case_setting.repository_variables()
         variables @ variables.push(one)
 
     return shell.run_given(scratch: scratch, program: "git", words: line, given: variables)
