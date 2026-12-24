@@ -8,7 +8,7 @@
 # --include rebel/generators/package_index/signer/hash-sigs --library <out>`:
 #
 #     heroes run F .../signer/main.hero -- keys <keys> <origin> <height> <backend>
-#     heroes run F .../signer/main.hero -- sign <index> <log> <keys>
+#     heroes run F .../signer/main.hero -- sign <index> <log> <keys> [<day>]
 #     heroes run F .../signer/main.hero -- rotate <keys> <log> <family> <choice>
 #     heroes run F .../signer/main.hero -- spare <keys> <place> <family> <choice>
 #     heroes run F .../signer/main.hero -- take <keys> <log> <spare>
@@ -32,6 +32,9 @@
 # origin `index.heroes-lang.org/_log` for the index at
 # `https://index.heroes-lang.org` (C2SP tlog-tiles: an origin SHOULD be the
 # log's URL prefix without its scheme): the operand `<log>` is that folder.
+# The day the head tells is this machine's, in UTC, and it is printed; where
+# the log's last day is later than the clock's, `<day>` is a person saying
+# that the clock is right (`day.hero`).
 #
 # `rotate` replaces the current key of `<family>` (`lms` or `ml-dsa-87`) by
 # a new one, of the height or kept by the backend `<choice>` names, and signs
@@ -66,10 +69,12 @@
 # Exits 0 where it did what it was asked, 1 where it refused, saying why,
 # and 2 where its words are not these.
 
+use <package_index>/made_version
 use <rebel>/fs
 use <rebel>/numbers
 use <rebel>/process
 
+use day
 use keyring
 use lms
 use log
@@ -104,12 +109,18 @@ function run(words: [str]) -> str?
             f"keys made in {words[1]} for {ring.origin}; the verifier keys a release compiles in:\n{read_file(f"{words[1]}/{keyring.VERIFIERS}")?}"
         )
 
-    if words.len() == 4 && words[0] == "sign"
-        done = signing.signed(index: words[1], folder: words[2], vault: words[3])?
+    if (words.len() == 4 || words.len() == 5) && words[0] == "sign"
+        now = if words.len() == 5
+            day.sure_of(words[4])?
+        else
+            day.Today(day: day.today()?, sure: false)
+        done = signing.signed(index: words[1], folder: words[2], vault: words[3], now: now)?
 
         if done.lines == 0
             return ok(f"nothing new: the head of {done.size} records stands, no leaf spent")
-        return ok(f"head {done.size} signed by {done.lines} keys, {done.added} records appended{kept_said(done)}")
+        return ok(
+            f"head {done.size} signed by {done.lines} keys, {done.added} records appended, on {now.day}{kept_said(done)}"
+        )
 
     if words.len() == 5 && words[0] == "rotate"
         family = keyring.family_of(words[3])?
@@ -142,7 +153,7 @@ function run(words: [str]) -> str?
         return checked(compiler: words[1], out: words[2])
     return fail(
         code: "usage",
-        msg: "usage: main.hero -- keys <keys> <origin> <height> <backend> | sign <index> <log> <keys> | rotate <keys> <log> <family> <choice> | spare <keys> <place> <family> <choice> | take <keys> <log> <spare> | restore <keys> <verifiers> | forget <keys> <family> | check <compiler> <out>"
+        msg: "usage: main.hero -- keys <keys> <origin> <height> <backend> | sign <index> <log> <keys> [<day>] | rotate <keys> <log> <family> <choice> | spare <keys> <place> <family> <choice> | take <keys> <log> <spare> | restore <keys> <verifiers> | forget <keys> <family> | check <compiler> <out>"
     )
 
 # What a head kept of the one before it, nothing where it kept nothing.
@@ -175,27 +186,22 @@ function step(words: [str]) -> str?
     print(f"  signer {words.join(" ")}: {said}")
     return ok(said)
 
-# `name`'s `versions` in `check`'s index.
+# `version` of `name` published in `check`'s index, whole.
 #
 # - `name`: the package.
-# - `text`: the file.
-function published(name: str, text: str) -> ()?
-    fs.make_dir_all(f"{CHECK}/index/{name}")?
-    write_file(path: f"{CHECK}/index/{name}/versions", text: text)?
+# - `version`: the version.
+# - `number`: what its face answers.
+function published(name: str, version: str, number: i64) -> ()?
+    _ = made_version.made(index: f"{CHECK}/index", name: name, version: version, number: number)?
     return ok()
 
-# A sum of R2's shape whose digits are all `digit`.
-#
-# - `digit`: one hexadecimal digit.
-function sum_made(digit: str) -> str
-    return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
-
-# The head in `check`'s log held: its size `size`, its root the log's, every
+# The head in `check`'s log held: it counts `size` records beside the days'
+# (`check` may run past midnight), its root is the log's, every
 # line one of the keyring's keys and verifying, `lines` of them, and none by
 # a key whose `until` is below `size`; then kept as `heads/<name>`, for the
 # independent verifier.
 #
-# - `size`: the size it must have.
+# - `size`: how many records it must count beside the days'.
 # - `lines`: how many lines it must carry.
 # - `name`: the name it is kept as.
 function held(size: i64, lines: i64, name: str) -> ()?
@@ -205,17 +211,23 @@ function held(size: i64, lines: i64, name: str) -> ()?
     store = log.read(folder)?
     n = note.parse(read_file(f"{folder}/{tiles.CHECKPOINT}")?)?
     c = note.checkpoint_of(n.text)?
+    days @= 0
 
-    if c.size != size || store.entries.len() != size || c.root != tree.root_of(store.leaves) || c.origin != CHECK_ORIGIN || n.lines.len() != lines
+    for e in log.entries_read(store)
+        match e
+            .state _                               => days @ days + 1
+            .named _ | .published _ | .withdrawn _ => _ = 0
+
+    if days == 0 || c.size != size + days || store.entries.len() != c.size || c.root != tree.root_of(store.leaves) || c.origin != CHECK_ORIGIN || n.lines.len() != lines
         return fail(
             code: "differs",
-            msg: f"the head names {c.size} records and carries {n.lines.len()} lines, where {size} and {lines} were asked, or its root or origin is not the log's"
+            msg: f"the head names {c.size} records, {days} of them days, and carries {n.lines.len()} lines, where {size} beside the days and {lines} were asked, or its root or origin is not the log's"
         )
 
     for line in n.lines
         k = keyring.key_of_line(vault, ring: ring, line: line)?
 
-        if !keyring.verifies(vault: vault, k: k, line: line, text: n.text)? || k.until >= 0 && k.until < size
+        if !keyring.verifies(vault: vault, k: k, line: line, text: n.text)? || k.until >= 0 && k.until < c.size
             return fail(
                 code: "differs",
                 msg: f"a line of {keyring.family_word(k.family)} {k.n} does not verify, or signs past its until"
@@ -272,12 +284,13 @@ function checked(compiler: str, out: str) -> str?
     index = f"{CHECK}/index"
     folder = f"{index}/_log"
     vault = f"{CHECK}/keys"
-    published(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n")?
+    published(name: "kit", version: "1.0.0", number: 1)?
+    published(name: "kit", version: "2.0.0", number: 2)?
     _ = step(["keys", vault, CHECK_ORIGIN, "5", "software"])?
     _ = step(["sign", index, folder, vault])?
     held(size: 3, lines: 2, name: "1-first-process")?
     counted(first: 1, second: -1)?
-    published(name: "kit", text: f"1.0.0 {sum_made("a")}\n2.0.0 {sum_made("b")}\n2.1.0 {sum_made("c")}\n")?
+    published(name: "kit", version: "2.1.0", number: 3)?
     _ = step(["sign", index, folder, vault])?
     held(size: 4, lines: 2, name: "2-second-process")?
     counted(first: 2, second: -1)?
@@ -287,14 +300,14 @@ function checked(compiler: str, out: str) -> str?
     _ = step(["rotate", vault, folder, "lms", "5"])?
     held(size: 4, lines: 3, name: "4-bridge")?
     counted(first: 3, second: 1)?
-    published(name: "zip", text: f"0.1.0 {sum_made("d")}\n")?
+    published(name: "zip", version: "0.1.0", number: 4)?
     _ = step(["sign", index, folder, vault])?
     held(size: 6, lines: 2, name: "5-after-bridge")?
     counted(first: 3, second: 2)?
     _ = step(["rotate", vault, folder, "ml-dsa-87", "software"])?
     held(size: 6, lines: 3, name: "6-ml-dsa-87-bridge")?
     counted(first: 3, second: 3)?
-    published(name: "zip", text: f"0.1.0 {sum_made("d")}\n0.2.0 {sum_made("e")}\n")?
+    published(name: "zip", version: "0.2.0", number: 5)?
     _ = step(["sign", index, folder, vault])?
     held(size: 7, lines: 2, name: "7-after-ml-dsa-87-bridge")?
     counted(first: 3, second: 4)?
@@ -306,7 +319,7 @@ function checked(compiler: str, out: str) -> str?
     # The key it stands for signed this same head: its line stays.
     held(size: 7, lines: 3, name: "8-lms-spare")?
     _ = step(["take", vault, folder, f"{CHECK}/ml-dsa-87-disk/ml-dsa-87-3"])?
-    published(name: "zip", text: f"0.1.0 {sum_made("d")}\n0.2.0 {sum_made("e")}\n0.3.0 {sum_made("f")}\n")?
+    published(name: "zip", version: "0.3.0", number: 6)?
     _ = step(["sign", index, folder, vault])?
     held(size: 8, lines: 2, name: "9-both-spares")?
 

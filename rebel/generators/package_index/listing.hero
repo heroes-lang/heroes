@@ -1,46 +1,43 @@
-# A version's listing and its `sum`, in panel 274's two-hash form (R2,
-# provisional, decision 3342): one line per file under the version's root,
-# its SHA-384 in lowercase hexadecimal, one space, its SHA3-384 in lowercase
-# hexadecimal, two spaces, its name with `/` between its parts and a line
-# end, the lines in the order of the names' bytes, so a name opens at byte
-# 195 (`NAME_AT`); the `sum` is `sha384-` and the SHA-384 of that text, a
-# space, `sha3-384-` and the SHA3-384 of the SAME text, 209 characters
-# (`SUM_LENGTH`), spec § 1's `sum` in the sitting's shape A. Each half covers
-# both columns of every line, so a file changed under one hash alone
-# changes the listing, and the other half. The client holds the listing it
-# fetches to the catalogue's `sum` before it asks for any file, and each file
-# to its line as it lands (`compiler/fetch/index_source.hero`, its half
-# written in another lane), so this text is the one thing every byte the
-# index serves is checked against. Until panel 274 the listing was each
-# file's SHA-256 and two spaces, and the `sum` `sha256-` and its SHA-256
-# (panel 235's R7), which the index never served at its default address
-# (R11).
+# A version's listing and its `sum` (`FORMAT.md` § A listing and its `sum`;
+# panel 274's R2 for the two hashes, panel 277's R2 for the sizes): one line a
+# file, in the order of the paths' bytes, each ended,
+#
+#     <sha384> <sha3-384> <size>  <path>
+#
+# and the `sum`, `sha384-` and the SHA-384 of that whole text, one space,
+# `sha3-384-` and the SHA3-384 of the SAME text, 209 characters
+# (`SUM_LENGTH`), spec § 1's. Each half covers every column of every line, so
+# a file changed under one hash alone changes the listing, and the other
+# half. The client holds the listing it fetches to the catalogue's `sum`
+# before it asks for any file, and each file to its line as it lands, so this
+# text is the one thing every byte the index serves is checked against.
+#
+# **The size is there to be asked before a byte is**: a reader knows how long
+# each stream runs, and refuses a version past the caps with nothing
+# downloaded. This program asks the same caps first (`MOST_BYTES`,
+# `MOST_LISTING`), of the disk and before a file is read, so a version no
+# client would take is never published.
 #
 # **Both digests are Rebel's** (`crypto.sha384` and `crypto.sha3_384`,
-# FIPS 180-4 and FIPS 202): this is a program of Rebel's, and
-# `.claude/rules/rebel.md`'s refusal binds `compiler/` alone, which writes its
-# own (R1). Held to the sitting's independent reference,
-# `py/ref_fingerprint.py` (build-log's, `hashlib`), by the pinned texts of the
-# tests below.
+# FIPS 180-4 and FIPS 202). Held to the page's example, whose sums Python's
+# `hashlib` made, by the tests below.
 #
-# **The names are judged as the client judges a listing's**
-# (`compiler/fetch/tree_names.hero` and `listing_read.hero`), so a version
-# the client would refuse is refused here, before it is published, rather
-# than served and refused by every program that asks for it: an empty name,
-# one opening with `/`, holding a control character, `\`, `:` or `..`, with
-# an empty part, a part `.` or a part `.git` in any case; `heroes.list` at the
-# root, where a placed part keeps its version's listing; two names one where
-# ASCII case is ignored, or a file and a folder so; and anything under the
-# root that is neither a file nor a folder, a link above all, which the
-# client never places. A version holding no file is refused too: it is no
-# package. These rules are the client's, copied; `check` runs the client
-# itself over what `write` writes, which is where a rule that drifted shows.
+# **The names are judged by the compiler's own judge** (`names.hero`), and
+# anything under the root that is neither a file nor a folder is refused, a
+# link above all, which the client never places. A version holding no file is
+# refused too: it is no package.
+#
+# **`read` is the one reader** of a listing's text, the generator's and the
+# signer's: strict, since this program wrote it.
 
 use <rebel>/bytes
 use <rebel>/crypto
 use <rebel>/fs
+use <rebel>/numbers
 use <rebel>/path
 use <rebel>/strings
+
+use names
 
 # The name a placed part keeps its version's listing under, at its root
 # (`compiler/module/fingerprint.hero`'s `LISTING`), which no file of a
@@ -48,17 +45,25 @@ use <rebel>/strings
 constant LISTING: str
     "heroes.list"
 
-# Where a listing's line puts the file's name: 96 digits, a space, 96
-# digits and two spaces before it.
-constant NAME_AT: i64
-    195
+# The most bytes one file holds, and all the files of one version together.
+constant MOST_BYTES: i64
+    536_870_912
+
+# The most bytes a listing's text holds.
+constant MOST_LISTING: i64
+    16_777_216
+
+# Where a listing's line puts the file's size: 96 digits, a space, 96 digits
+# and a space before it.
+constant SIZE_AT: i64
+    194
 
 # How many characters a `sum` holds: `sha384-`, 96 digits, ` sha3-384-` and
 # 96 digits.
 constant SUM_LENGTH: i64
     209
 
-# One line of a listing: a file's name and its two digests.
+# One line of a listing: a file's name, its two digests and its size.
 record Line
     # Its name below the version's root, `/` between its parts.
     name: str
@@ -66,6 +71,8 @@ record Line
     sha384: str
     # Its SHA3-384, 96 lowercase hexadecimal digits.
     sha3_384: str
+    # Its size, in bytes.
+    size: i64
 
 # A version's listing.
 record Listed
@@ -82,16 +89,49 @@ record Listed
 # - `root`: the version's root, its `files/` folder.
 #
 # Fails `invalid` where a name is one the client refuses, an entry is
-# neither a file nor a folder, or the root holds no file; and as walking the
-# root or reading a file fails.
+# neither a file nor a folder, the root holds no file, or a file, the files
+# together or the listing are past the caps; and as walking the root or
+# reading a file fails.
 function listed(root: str) -> Listed?
-    names = names_under(root)?
+    found = names_under(root)?
+    total @= 0
+
+    # Every size is asked of the disk before any file is read.
+    for name in found
+        size = fs.info(root + "/" + name)?.size
+        total @ total + size
+        said = size_said(name: name, size: size, total: total)
+
+        if said.len() > 0
+            return fail(code: "invalid", msg: f"{root}: {said}")
+
     lines: [Line] @= []
 
-    for name in names
+    for name in found
         lines @ lines.push(line_of(name: name, data: fs.read_bytes(root + "/" + name)?))
 
-    return ok(listed_of(lines))
+    l = listed_of(lines)
+
+    if l.text.len() > MOST_LISTING
+        return fail(
+            code: "invalid",
+            msg: f"{root}: its listing is {l.text.len()} bytes, and one is at most {MOST_LISTING}: publish fewer files"
+        )
+    return ok(l)
+
+# What the caps refuse of the file `name` of `size` bytes, `total` being the
+# bytes of the files up to it, or "" where they take it.
+#
+# - `name`: the file's name.
+# - `size`: its size.
+# - `total`: the sizes added up, its own among them.
+function size_said(name: str, size: i64, total: i64) -> str
+    if size > MOST_BYTES
+        return f"`{name}` is {size} bytes, and one file is at most {MOST_BYTES}"
+
+    if total > MOST_BYTES
+        return f"its files are more than {MOST_BYTES} bytes together at `{name}`, and a version's are at most that"
+    return ""
 
 # The line of a listing that names the file `name` whose bytes are `data`.
 #
@@ -101,29 +141,113 @@ function line_of(name: str, data: [u8]) -> Line
     return Line(
         name: name,
         sha384: bytes.format_hex(crypto.sha384(data)),
-        sha3_384: bytes.format_hex(crypto.sha3_384(data))
+        sha3_384: bytes.format_hex(crypto.sha3_384(data)),
+        size: data.len()
     )
 
-# Whether `data` are the bytes the line `one` names: both its digests.
+# Whether `data` are the bytes the line `one` names: its size and both its
+# digests.
 #
 # - `data`: the bytes asked.
 # - `one`: the listing's line.
 function holds(data: [u8], one: Line) -> bool
-    made = line_of(name: one.name, data: data)
-    return made.sha384 == one.sha384 && made.sha3_384 == one.sha3_384
+    return data.len() == one.size && line_of(name: one.name, data: data) == one
 
 # The listing whose lines are `lines`, already in the order of their names'
 # bytes.
 #
 # - `lines`: the lines.
 function listed_of(lines: [Line]) -> Listed
-    written: [str] @= []
-
-    for one in lines
-        written @ written.push(one.sha384 + " " + one.sha3_384 + "  " + one.name + "\n")
-
-    text = written.join("")
+    text = lines.map(line_text).join("")
     return Listed(lines: lines, text: text, sum: sum_of(text))
+
+# One line as a listing writes it, its line end included.
+#
+# - `one`: the line.
+function line_text(one: Line) -> str
+    return f"{one.sha384} {one.sha3_384} {one.size}  {one.name}\n"
+
+# The listing whose text is `text`, read as strictly as it is written.
+#
+# - `text`: the listing's text.
+# - `where`: the file it was read from, which a refusal names.
+#
+# Fails `invalid` naming the first line that is not one, a name refused, a
+# line out of the order of the names' bytes, or what the caps refuse.
+function read(text: str, where: str) -> Listed?
+    if text.len() == 0 || text.len() > MOST_LISTING || text[text.len() - 1] != '\n'
+        return fail(
+            code: "invalid",
+            msg: f"{where} is no listing: one holds 1 to {MOST_LISTING} bytes and ends with a line end, and this holds {text.len()}"
+        )
+    lines: [Line] @= []
+    total @= 0
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        one = match line_read(line)
+            .ok l => l
+            .err _ => return fail(
+                code: "invalid",
+                msg: f"line {lines.len() + 1} of {where} is not `<sha384> <sha3-384> <size>  <path>`: `{line}`"
+            )
+
+        if lines.len() > 0 && sort([lines[lines.len() - 1].name, one.name])[0] == one.name
+            return fail(
+                code: "invalid",
+                msg: f"line {lines.len() + 1} of {where} names `{one.name}` after `{lines[lines.len() - 1].name}`: a listing's lines stand in the order of the names' bytes, each once"
+            )
+        total @ total + one.size
+        said = size_said(name: one.name, size: one.size, total: total)
+
+        if said.len() > 0
+            return fail(code: "invalid", msg: f"{where}: {said}")
+        lines @ lines.push(one)
+
+    said = names.refused(lines.map(name_of))
+
+    if said.len() > 0
+        return fail(code: "invalid", msg: f"{where}: {said}")
+    return ok(Listed(lines: lines, text: text, sum: sum_of(text)))
+
+# One line of a listing read, its line end taken away.
+#
+# - `line`: the line.
+#
+# Fails `invalid` where it is not one; its name is not judged here.
+function line_read(line: str) -> Line?
+    name_at = strings.index_of(s: line, substr: "  ").default(-1) + 2
+
+    if name_at > SIZE_AT + 2 && name_at < line.len()
+        size = numbers.parse_int(line.slice(from: SIZE_AT, to: name_at - 2)).default(-1)
+
+        one = Line(
+            name: line.slice(from: name_at, to: line.len()),
+            sha384: line.slice(from: 0, to: 96),
+            sha3_384: line.slice(from: 97, to: 193),
+            size: size
+        )
+
+        # Written again it is the same text, so a sign, a zero before the size
+        # or another space is no line.
+        if size >= 0 && digits(one.sha384) && digits(one.sha3_384) && line_text(one) == line + "\n"
+            return ok(one)
+    return fail(code: "invalid", msg: "not a line of a listing")
+
+# Whether `text` is lowercase hexadecimal digits alone.
+#
+# - `text`: the text asked.
+function digits(text: str) -> bool
+    for at in range(from: 0, to: text.len())
+        if !(text[at] >= '0' && text[at] <= '9' || text[at] >= 'a' && text[at] <= 'f')
+            return false
+
+    return true
+
+# The name of one line.
+#
+# - `one`: the line.
+function name_of(one: Line) -> str
+    return one.name
 
 # The `sum` of a listing's text.
 #
@@ -132,19 +256,20 @@ function sum_of(text: str) -> str
     return "sha384-" + bytes.format_hex(crypto.sha384_text(text)) + " sha3-384-" + bytes.format_hex(crypto.sha3_384_text(text))
 
 # The names of the files under `root`, `/` between their parts, in the order
-# of their bytes, each judged as the client judges a listing's.
+# of their bytes, each judged as the client judges a listing's
+# (`names.hero`).
 #
 # - `root`: the folder walked.
 #
 # Fails as `listed` does, before any file is read.
 function names_under(root: str) -> [str]?
-    names: [str] @= []
+    found: [str] @= []
 
     for e in fs.walk(root)?
         name = slashed(e.name)
 
         match e.kind
-            .file      => names @ names.push(name)
+            .file      => found @ found.push(name)
             .directory => _ = 0
             .link => return fail(
                 code: "invalid",
@@ -155,20 +280,13 @@ function names_under(root: str) -> [str]?
                 msg: f"{root}/{name} is neither a file nor a folder: a version holds files and folders alone"
             )
 
-    if names.len() == 0
+    if found.len() == 0
         return fail(code: "invalid", msg: f"{root} holds no file, and a version that holds none is no package")
-    sorted = sort(names)
+    sorted = sort(found)
+    said = names.refused(sorted)
 
-    for name in sorted
-        said = name_said(name)
-
-        if said.len() > 0
-            return fail(code: "invalid", msg: f"{root}: {said}")
-
-    twice = collision(sorted)
-
-    if twice.len() > 0
-        return fail(code: "invalid", msg: f"{root}: {twice}")
+    if said.len() > 0
+        return fail(code: "invalid", msg: f"{root}: {said}")
     return ok(sorted)
 
 # A walk's name with the system's separator written `/`, as a listing
@@ -180,83 +298,27 @@ function slashed(name: str) -> str
         return name
     return strings.replace_all(s: name, old: path.sep(), new: "/")
 
-# What the client refuses in one name of a listing, or "" where it refuses
-# nothing (`compiler/fetch/tree_names.hero`'s `name_said`).
-#
-# - `name`: the name, `/` between its parts.
-function name_said(name: str) -> str
-    if name.len() == 0
-        return "an empty name"
-
-    if name[0] == '/'
-        return f"`{name}` opens with `/`, which names a place outside the package"
-
-    if name == LISTING
-        return f"`{name}` stands at the root, the name a placed part keeps its version's listing under"
-
-    for at in range(from: 0, to: name.len())
-        b = name[at]
-
-        if b < 32 || b == 127
-            return "a name holds a control character, which no file of a package's may"
-
-        if b == '\\' || b == ':'
-            return f"`{name}` holds a `\\` or a `:`, which one system reads as a separator or a drive"
-
-        if b == '.' && at + 1 < name.len() && name[at + 1] == '.'
-            return f"`{name}` holds `..`, which names a place above the package"
-
-    for part in strings.split(s: name, sep: "/")
-        if part.len() == 0
-            return f"`{name}` has an empty part"
-
-        if part == "."
-            return f"`{name}` has a part `.`"
-
-        if strings.to_lower_ascii(part) == ".git"
-            return f"`{name}` has a part `.git`, which would make the package's folder a repository inside the program's"
-
-    return ""
-
-# The first pair of `names` a volume that ignores ASCII case holds as one, a
-# file's name or a folder above one, or a file and a folder of one name; ""
-# where none is (`compiler/fetch/tree_names.hero`'s `collision`).
-#
-# - `names`: the names, `/` between their parts.
-function collision(names: [str]) -> str
-    seen: {str: str} @= {}
-
-    for name in names
-        for at in range(from: 0, to: name.len() + 1)
-            if at == name.len() || name[at] == '/'
-                spelt = name.slice(from: 0, to: at)
-                kind @= "d"
-
-                if at == name.len()
-                    kind @ "f"
-                folded = strings.to_lower_ascii(spelt)
-                held = seen[folded]
-
-                if held.is_err()
-                    seen[folded] @ kind + spelt
-                else
-                    first = held.must().slice(from: 1, to: held.must().len())
-
-                    if first != spelt
-                        return f"`{first}` and `{spelt}` are one name where case is ignored, as it is on macOS and Windows by default"
-
-                    if held.must().slice(from: 0, to: 1) != kind
-                        return f"`{spelt}` is a file and a folder at once"
-
-    return ""
-
 ## Tests
+
+# The page of format's example, from the repository's root.
+constant EXAMPLE: str
+    "rebel/generators/package_index/example"
 
 # The scratch these cases share, under the generator's own build folder.
 constant SCRATCH: str
     "build/package_index/selftest-listing"
 
-test "listed: each file's SHA-384, a space, its SHA3-384, two spaces and its name, in the order of the names' bytes, and the sum of both digests of that text, as py/ref_fingerprint.py writes them"
+test "listed: the page's example, each version's listing its tree's byte for byte, and the sum the record holds"
+    records = read_file(EXAMPLE + "/records.txt").must()
+
+    for version in ["1.0.0", "1.1.0"]
+        got = listed(EXAMPLE + "/tree/kit/" + version).must()
+        assert got.text == read_file(EXAMPLE + "/index/kit/" + version + "/list").must()
+        assert strings.contains(s: records, substr: f"version kit {version} {got.sum}\n") && got.sum.len() == SUM_LENGTH
+        again = read(text: got.text, where: "list").must()
+        assert again.lines == got.lines && again.sum == got.sum
+
+test "listed: each file's SHA-384, a space, its SHA3-384, a space, its size, two spaces and its name, in the order of the names' bytes"
     _ = fs.remove_all(SCRATCH).is_err()
     fs.make_dir_all(SCRATCH + "/sub").must()
     write_file(path: SCRATCH + "/b.hero", text: "one\n").must()
@@ -264,28 +326,28 @@ test "listed: each file's SHA-384, a space, its SHA3-384, two spaces and its nam
     write_file(path: SCRATCH + "/sub/c.hero", text: "two\n").must()
     got = listed(SCRATCH).must()
 
-    # Each digest and the sum below are `hashlib`'s, written by the
-    # sitting's reference over the same three files (`listing_two` and
-    # `sum_two`, run under `python3 -I` on 2026-12-21).
+    # Each digest is `hashlib`'s, written by panel 274's reference over the
+    # same three files (run under `python3 -I` on 2026-12-21).
     empty = "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
     one = "26ef118f2f89eef186c8fe55afa74b6e103e487be838239e6b3ab41c4f914a0bbb19566b92bb3d64e0ae0f894dbc3789 28c458153ce2b77bc336a63f4c8813201ae915fda4917b9cdff63e5bbd0b923bd9bc13618fc3333c0321b5fa169b138f"
     two = "ecb4963e6992538d78509eb8fce31ab813301c1aa970f5741264c32cc8c4bec064befb298973688caf5504b6fe31bd16 192ae6e151961a7afe23d4b4d1decf671371add70ceaefaaf45df9c046471969d2129475686a9dd469c7c4f85a2a7259"
-    assert got.text == f"{empty}  a.txt\n{one}  b.hero\n{two}  sub/c.hero\n"
+    assert got.text == f"{empty} 0  a.txt\n{one} 4  b.hero\n{two} 4  sub/c.hero\n"
     assert got.lines.len() == 3 && got.lines[2].name == "sub/c.hero" && got.lines[2].sha384 + " " + got.lines[2].sha3_384 == two
-    assert got.sum == "sha384-0cf18e5208dacf7bc76449c3fd4f46a8581a944ee74211026fc9a5693f3ec84ced6d7d1129a87110243a3ffaf06c55aa sha3-384-e31b56d13103f3cf754bd4da19e63a288d213ac88f504c276fe98e24a010fe0be52713ed493083612484ebc0f9294a8c"
-    assert got.sum.len() == SUM_LENGTH && got.text.slice(from: NAME_AT, to: NAME_AT + 5) == "a.txt"
+    assert got.sum == sum_of(got.text) && got.sum.len() == SUM_LENGTH && got.lines[0].size == 0
     fs.remove_all(SCRATCH).must()
 
 test "sum_of: the empty listing's sum is both digests of nothing, the sitting's own vector"
     assert sum_of("") == "sha384-38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b sha3-384-0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004"
 
-test "holds: a file's bytes against its line, each digest asked, one changed under either refused"
+test "holds: a file's bytes against its line, its size and each digest asked, one changed under any refused"
     data: [u8] = [111, 110, 101, 10]
     one = line_of(name: "b.hero", data: data)
     assert holds(data, one)
     assert !holds([111, 110, 101], one)
-    assert !holds(data, Line(name: "b.hero", sha384: one.sha384, sha3_384: "0".repeat(96.to_u64().must())))
-    assert !holds(data, Line(name: "b.hero", sha384: "0".repeat(96.to_u64().must()), sha3_384: one.sha3_384))
+    zeros = "0".repeat(96.to_u64().must())
+    assert !holds(data, Line(name: "b.hero", sha384: one.sha384, sha3_384: zeros, size: 4))
+    assert !holds(data, Line(name: "b.hero", sha384: zeros, sha3_384: one.sha3_384, size: 4))
+    assert !holds(data, Line(name: "b.hero", sha384: one.sha384, sha3_384: one.sha3_384, size: 5))
 
 test "listed: a version holding no file, or a link, is refused before any file is read"
     _ = fs.remove_all(SCRATCH).is_err()
@@ -301,16 +363,24 @@ test "listed: a version holding no file, or a link, is refused before any file i
 
     fs.remove_all(SCRATCH).must()
 
-test "name_said: every shape the client refuses is told, and a name it takes passes"
-    assert name_said("parse.hero") == "" && name_said("sub/deeper/note.txt") == ""
-    assert name_said("données.hero") == "" && name_said(".gitignore") == "" && name_said("a/heroes.list") == ""
-    assert name_said("") != "" && name_said("/abs") != "" && name_said("heroes.list") != ""
-    assert name_said("a\tb") != "" && name_said("a\\b") != "" && name_said("c:x") != ""
-    assert name_said("a/../b") != "" && name_said("a..b") != "" && name_said("a//b") != ""
-    assert name_said("a/./b") != "" && name_said(".git/x") != "" && name_said("sub/.GIT/x") != ""
+test "read: every shape that is no listing is refused, by its line or by its cap"
+    zeros = "0".repeat(96.to_u64().must())
+    two = f"{zeros} {zeros}"
+    good = f"{two} 4  a/b.txt\n{two} 0  a/c.txt\n{two} {MOST_BYTES - 4}  kit.hero\n"
+    assert read(text: good, where: "l").must().text == good
+    assert read(text: f"{two} 1  a  b.txt\n", where: "l").must().lines[0].name == "a  b.txt"
 
-test "collision: two names one where case is ignored, and a file and a folder of one name"
-    assert collision(["a/b.hero", "a/c.hero", "b.hero"]) == ""
-    assert collision(["A.hero", "a.hero"]) == "`A.hero` and `a.hero` are one name where case is ignored, as it is on macOS and Windows by default"
-    assert collision(["Sub/x", "sub/y"]) != ""
-    assert collision(["x", "x/y"]) == "`x` is a file and a folder at once"
+    for text in ["", "\n", f"{two} 4  a.txt", f"{two}  a.txt\n", f"{two} 4 a.txt\n", f"{two} 4  \n", f"{two} 04  a.txt\n", f"{two} +4  a.txt\n", f"{two} -4  a.txt\n", f"{two} 4_0  a.txt\n", f"{two} four  a.txt\n", f"{two}   4  a.txt\n", f"{zeros}0 {zeros} 4  a.txt\n", f"{zeros} {zeros.slice(from: 1, to: 96)}A 4  a.txt\n", f"{two} 4  b.txt\n{two} 4  a.txt\n", f"{two} 4  a.txt\n{two} 4  a.txt\n", f"{two} 4  ../a.txt\n", f"{two} 4  A.txt\n{two} 4  a.txt\n", f"{two} 4  a.txt\n\n", f"{two} {MOST_BYTES + 1}  a.txt\n", f"{two} {MOST_BYTES}  a.txt\n{two} 1  b.txt\n", f"{two} 99999999999999999999  a.txt\n"]
+        match read(text: text, where: "l")
+            .ok _ =>
+                print("taken: ", text)
+                assert false
+            .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "l")
+
+test "size_said: the caps ask one file and the files together, a byte past each"
+    assert size_said(name: "a", size: MOST_BYTES, total: MOST_BYTES) == "" && size_said(name: "a", size: 0, total: 0) == ""
+    assert strings.contains(
+        s: size_said(name: "a", size: MOST_BYTES + 1, total: MOST_BYTES + 1),
+        substr: "one file is at most"
+    )
+    assert strings.contains(s: size_said(name: "a", size: 1, total: MOST_BYTES + 1), substr: "together")

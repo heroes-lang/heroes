@@ -1,0 +1,327 @@
+# A version's bytes as the index serves them (`FORMAT.md` § A stream; panel
+# 277's R2): the files that stand in one folder are one gzip member, a file
+# at the version's root a member of its own, their bytes one after another in
+# the listing's order with nothing between them, and its address is made of
+# those files' own lines, `<name>/_streams/<2 digits>/<62 digits>`.
+#
+# **So a folder no version changed keeps its address and is written once**: a
+# stream the index holds is never written again, since two compressors, or one
+# of two years, need not give the same bytes, and a published path never
+# changes. It is opened and held to its lines instead, every time the version
+# is asked for again, so a copy of the index a disk damaged is told here and
+# not by whoever installs from it.
+#
+# **`opened` is the one reader**, the generator's and the signer's: it stops
+# at the first byte past what the listing says, takes no name and no length
+# from the stream, and holds each file to both its hashes.
+
+use <rebel>/bytes
+use <rebel>/compress
+use <rebel>/crypto
+use <rebel>/fs
+use <rebel>/path
+use <rebel>/strings
+
+use listing
+
+# The folder of a package's streams, beside its versions.
+constant FOLDER: str
+    "_streams"
+
+# The most bytes one stream holds as it is served: what the first host takes
+# for one file (`FORMAT.md` § The caps).
+constant MOST_SERVED: i64
+    26_214_400
+
+# One stream: where it stands below its package's folder, and the lines of
+# its files in the listing's order.
+record Stream
+    # Its address, `_streams/<2 digits>/<62 digits>`.
+    address: str
+    # Its files' lines.
+    lines: [listing.Line]
+
+# The streams of the listing `l`, in the order their first files stand in it.
+#
+# - `l`: a version's listing.
+function streams_of(l: listing.Listed) -> [Stream]
+    at: {str: i64} @= {}
+    groups: [[listing.Line]] @= []
+
+    for one in l.lines
+        key = folder_of(one.name)
+
+        match at[key]
+            .ok n => groups[n] @ groups[n].push(one)
+            .err _ =>
+                at[key] @ groups.len()
+                groups @ groups.push([one])
+
+    return groups.map(stream_made)
+
+# The stream whose files' lines are `lines`.
+#
+# - `lines`: the lines, one or more.
+function stream_made(lines: [listing.Line]) -> Stream
+    text = lines.map(listing.line_text).join("")
+    digits = bytes.format_hex(crypto.sha384_text(text))
+    return Stream(address: f"{FOLDER}/{digits.slice(from: 0, to: 2)}/{digits.slice(from: 2, to: 64)}", lines: lines)
+
+# The folder `name` stands in with its `/`, or `name` itself at the root,
+# which no folder's name is.
+#
+# - `name`: a file's name, `/` between its parts.
+function folder_of(name: str) -> str
+    match strings.index_of_last(s: name, substr: "/")
+        .ok at => return name.slice(from: 0, to: at + 1)
+        .err _ => return name
+
+# How many bytes the files of `lines` hold together.
+#
+# - `lines`: the lines.
+function size_of(lines: [listing.Line]) -> i64
+    total @= 0
+
+    for one in lines
+        total @ total + one.size
+
+    return total
+
+# The bytes of the stream of `s`, its files read below `root`, each held to
+# its line as it is read.
+#
+# - `s`: the stream.
+# - `root`: the version's files.
+#
+# Fails `differs` where a file is not its line's any more, `invalid` where
+# the stream is more than the host serves, and as reading fails.
+function packed(s: Stream, root: str) -> [u8]?
+    parts: [[u8]] @= []
+
+    for one in s.lines
+        data = fs.read_bytes(root + "/" + one.name)?
+
+        if !listing.holds(data, one: one)
+            return fail(
+                code: "differs",
+                msg: f"{root}/{one.name} changed while its version was being written: run this again"
+            )
+        parts @ parts.push(data)
+
+    options @= compress.default_options(.gzip)
+    options.level @ compress.BEST_COMPRESSION
+    made = compress.compress(bytes.concat(parts), options: options)?
+    said = served_said(made.len())
+
+    if said.len() > 0
+        return fail(code: "invalid", msg: f"the files standing beside {root}/{s.lines[0].name} {said}")
+    return ok(made)
+
+# What the host's cap refuses of a stream of `size` bytes as served, or ""
+# where it takes it.
+#
+# - `size`: its bytes, compressed.
+function served_said(size: i64) -> str
+    if size > MOST_SERVED
+        return f"are {size} bytes compressed, and the host takes {MOST_SERVED} for one file: put some of them in another folder"
+    return ""
+
+# The files of the stream `s` whose served bytes are `data`, in the order of
+# its lines, each held to its line.
+#
+# - `s`: the stream.
+# - `data`: its bytes as they are served.
+#
+# Fails `differs` where they are no one gzip member of exactly those files,
+# naming the first that is not its line's.
+function opened(s: Stream, data: [u8]) -> [[u8]]?
+    total = size_of(s.lines)
+
+    got = match compress.decompress_leading(data, format: .gzip, limit: total)
+        .ok g  => g
+        .err e => return fail(code: "differs", msg: f"{s.address} is no stream of {total} bytes: {e.msg}")
+
+    if got.data.len() != total || got.used != data.len()
+        return fail(
+            code: "differs",
+            msg: f"{s.address} holds {got.data.len()} bytes in {got.used} of its {data.len()}, where its files' lines say {total} and nothing after them"
+        )
+    out: [[u8]] @= []
+    from @= 0
+
+    for one in s.lines
+        cut = got.data.slice(from: from, to: from + one.size)
+
+        if !listing.holds(cut, one: one)
+            return fail(code: "differs", msg: f"{s.address} does not hold the bytes the listing names for {one.name}")
+        out @ out.push(cut)
+        from @ from + one.size
+
+    return ok(out)
+
+# The files of the stream `s` as `folder`, a package's folder of the index,
+# holds it, in the order of its lines, each held to its line.
+#
+# - `folder`: the package's folder.
+# - `s`: the stream.
+#
+# Fails `differs` where the index does not hold it, and as `opened` and
+# reading it fail.
+function read(folder: str, s: Stream) -> [[u8]]?
+    at = folder + "/" + s.address
+
+    if !fs.is_file(at)?
+        return fail(code: "differs", msg: f"{at}, the stream of {s.lines[0].name}, is not in the index")
+    return opened(s, data: fs.read_bytes(at)?)
+
+# Holds `folder`, a package's folder of the index, to the listing `l`: every
+# stream of it there, and every file its line's.
+#
+# - `folder`: the package's folder.
+# - `l`: a version's listing.
+#
+# Fails as `read` fails.
+function held(folder: str, l: listing.Listed) -> ()?
+    for s in streams_of(l)
+        _ = read(folder: folder, s: s)?
+
+    return ok()
+
+# How many streams of `l` the index does not hold.
+#
+# - `folder`: the package's folder.
+# - `l`: a version's listing.
+#
+# Fails as asking the file system fails.
+function missing(folder: str, l: listing.Listed) -> i64?
+    count @= 0
+
+    for s in streams_of(l)
+        if !fs.exists(folder + "/" + s.address)?
+            count @ count + 1
+
+    return ok(count)
+
+# Writes into `folder`, a package's folder of the index, every stream of `l`
+# it does not hold, and holds the others to their lines; how many it wrote.
+#
+# - `folder`: the package's folder.
+# - `l`: a version's listing.
+# - `root`: the version's files.
+#
+# Fails as `packed` and `opened` fail, and as reading or writing fails.
+function kept(folder: str, l: listing.Listed, root: str) -> i64?
+    wrote @= 0
+
+    for s in streams_of(l)
+        at = folder + "/" + s.address
+
+        if fs.exists(at)?
+            _ = read(folder: folder, s: s)?
+        else
+            fs.make_dir_all(path.parent(at))?
+
+            # Whole beside its place, then renamed: a write stopped halfway
+            # leaves no half of a stream at an address that never changes.
+            fs.write_atomic_bytes(path: at, data: packed(s, root: root)?)?
+            wrote @ wrote + 1
+
+    return ok(wrote)
+
+## Tests
+
+# The page of format's example, from the repository's root.
+constant EXAMPLE: str
+    "rebel/generators/package_index/example"
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-streams"
+
+test "streams_of: the page's example, every stream served read back as its files, no other served, and an address the page names"
+    addresses: {str: i64} @= {}
+
+    for version in ["1.0.0", "1.1.0"]
+        l = listing.listed(f"{EXAMPLE}/tree/kit/{version}").must()
+        held(folder: EXAMPLE + "/index/kit", l: l).must()
+
+        for s in streams_of(l)
+            addresses[s.address] @ s.lines.len()
+            files = read(folder: EXAMPLE + "/index/kit", s: s).must()
+
+            for n in range(from: 0, to: files.len())
+                assert files[n] == fs.read_bytes(f"{EXAMPLE}/tree/kit/{version}/{s.lines[n].name}").must()
+
+    found @= 0
+
+    for e in fs.walk(EXAMPLE + "/index/kit/" + FOLDER).must()
+        if e.kind == .file
+            found @ found + 1
+            assert !addresses[FOLDER + "/" + listing.slashed(e.name)].is_err()
+
+    assert found == addresses.len() && found == 5
+
+    # `a/` holds three files, though `a/b/`'s two stand between them.
+    assert addresses["_streams/60/4da9e37c40ee8c2dbd590def87a790e508c62ff53dd823195bfdce6cbeaa7d"].must() == 3
+    assert folder_of("a/b/c.txt") == "a/b/" && folder_of("kit.hero") == "kit.hero"
+
+test "kept: every stream written once, a stream the index holds left as it stands whoever compressed it, and the next version's one new"
+    _ = fs.remove_all(SCRATCH).is_err()
+    folder = SCRATCH + "/kit"
+    one = listing.listed(EXAMPLE + "/tree/kit/1.0.0").must()
+    two = listing.listed(EXAMPLE + "/tree/kit/1.1.0").must()
+    a = streams_of(one)[0]
+
+    # The page's own bytes of `a/`, which Python compressed.
+    fs.make_dir_all(path.parent(folder + "/" + a.address)).must()
+    theirs = fs.read_bytes(EXAMPLE + "/index/kit/" + a.address).must()
+    fs.write_bytes(path: folder + "/" + a.address, data: theirs).must()
+    assert missing(folder: folder, l: one).must() == 3
+    assert kept(folder: folder, l: one, root: EXAMPLE + "/tree/kit/1.0.0").must() == 3
+    assert fs.read_bytes(folder + "/" + a.address).must() == theirs
+    assert kept(folder: folder, l: one, root: EXAMPLE + "/tree/kit/1.0.0").must() == 0
+    assert held(folder: folder, l: two).is_err()
+    assert kept(folder: folder, l: two, root: EXAMPLE + "/tree/kit/1.1.0").must() == 1
+    held(folder: folder, l: one).must()
+    held(folder: folder, l: two).must()
+
+    # A file that changed after it was listed is no version's.
+    assert packed(a, root: EXAMPLE + "/tree/kit/1.0.0").must().len() > 0
+    fs.make_dir_all(SCRATCH + "/moved/a").must()
+
+    for l in a.lines
+        write_file(path: SCRATCH + "/moved/" + l.name, text: "x\n").must()
+
+    match packed(a, root: SCRATCH + "/moved")
+        .ok _  => assert false
+        .err e => assert e.code == "differs"
+
+    fs.remove_all(SCRATCH).must()
+
+test "opened: one gzip member of exactly the files' bytes, and every other body refused by the stream's address"
+    zero = listing.line_of(name: "a/none.txt", data: [])
+    one = listing.line_of(name: "a/one.txt", data: bytes.from_text("one\n"))
+    s = stream_made([zero, one])
+    good = compress.compress(bytes.from_text("one\n"), options: compress.default_options(.gzip)).must()
+    assert opened(s, data: good).must() == [[], bytes.from_text("one\n")]
+    empty = compress.compress([], options: compress.default_options(.gzip)).must()
+    assert opened(stream_made([zero]), data: empty).must() == [[]]
+    other = compress.compress(bytes.from_text("two\n"), options: compress.default_options(.gzip)).must()
+    longer = compress.compress(bytes.from_text("one\none\n"), options: compress.default_options(.gzip)).must()
+    shorter = compress.compress(bytes.from_text("one"), options: compress.default_options(.gzip)).must()
+    crc @= good
+    crc[good.len() - 8] @ 255 - crc[good.len() - 8]
+
+    # Nothing, plain text, another file of the same size, more bytes, fewer,
+    # a member cut short, one with a byte or an empty member after it, a CRC
+    # that is not its bytes'.
+    for data in [[], bytes.from_text("one\n"), other, longer, shorter, good.slice(from: 0, to: good.len() - 1), good.push(0), bytes.concat([good, empty]), crc, empty]
+        match opened(s, data: data)
+            .ok _ =>
+                print("opened: ", bytes.format_hex(data))
+                assert false
+            .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: s.address)
+
+test "served_said: the host's cap, a byte past it refused"
+    assert served_said(MOST_SERVED) == "" && served_said(0) == ""
+    assert strings.contains(s: served_said(MOST_SERVED + 1), substr: "put some of them in another folder")

@@ -1,0 +1,192 @@
+# A version read whole out of the index before its record is signed: **what
+# is logged is for ever, so what is logged is what can be installed**. The
+# generator judged the version from the tree; this judges it again from the
+# files a host will serve, as whoever installs it reads them, with nothing
+# of the tree beside it. A stream a disk damaged, a listing edited by hand
+# or a folder half copied is found here, before a head says otherwise.
+#
+# Asked of each version the log does not hold yet (`owed.hero`):
+#
+# - its folder holds nothing but what a version's folder holds
+#   (`served.strays`), since a host would serve the rest;
+# - its `list` is a listing of the page's form (`listing.read`), its names
+#   and its caps judged, and sums to what `versions` says;
+# - each stream it names is there and holds its files' bytes, each file held
+#   to both its hashes (`streams.opened`);
+# - its own catalogue names only versions this index publishes
+#   (`own_catalogue.judged`);
+# - its `_builds` says that the four legs a version waits for read the same
+#   files, and, where a face of it reaches C, that one built it
+#   (`builds.hero`).
+#
+# Everything is read in memory, one stream at a time: the signer writes
+# nothing but the log and the keys' folder.
+
+use <package_index>/builds
+use <package_index>/consumer
+use <package_index>/listing
+use <package_index>/own_catalogue
+use <package_index>/served
+use <package_index>/streams
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+
+# Refuses the version `version` of `name` where the index at `index` does not
+# hold it whole, its listing summing to `sum`, or where the generator would
+# not have published it.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+# - `sum`: the sum its `versions` line gives.
+#
+# Fails `differs` where a file of it is missing or is not what it is named
+# by, `unbuilt` where the legs' lines do not take it, `invalid` where its
+# listing, its catalogue or its record is refused, and as reading fails.
+function held(index: str, name: str, version: str, sum: str) -> ()?
+    what = f"{name} {version}"
+    package = served.package_folder(index: index, name: name)
+    folder = package + "/" + version
+    served.strays(folder)?
+
+    if !fs.is_file(folder + "/list")?
+        return fail(
+            code: "differs",
+            msg: f"{folder}/list is not there, and the index publishes {what}: write the index again with the generator"
+        )
+    l = listing.read(text: read_file(folder + "/list")?, where: folder + "/list")?
+
+    if l.sum != sum
+        return fail(
+            code: "differs",
+            msg: f"{folder}/list sums to {l.sum}, and {package}/versions publishes {what} with {sum}"
+        )
+
+    modules: [consumer.Module] @= []
+    tops: [str] @= []
+    catalogue @= ""
+
+    for s in streams.streams_of(l)
+        files = streams.read(folder: package, s: s)?
+
+        for n in range(from: 0, to: files.len())
+            file = s.lines[n].name
+
+            if !strings.contains(s: file, substr: "/")
+                tops @ tops.push(file)
+
+            if file == own_catalogue.FILE
+                catalogue @ text_of(files[n], file: file, what: what)?
+
+            if strings.has_suffix(s: file, suffix: ".hero")
+                modules @ modules.push(
+                    consumer.module_of(
+                        name: strings.trim_suffix(s: file, suffix: ".hero"),
+                        text: text_of(files[n], file: file, what: what)?
+                    )
+                )
+
+    own_catalogue.judged(index: index, tops: tops, text: catalogue, what: what)?
+    lines = builds.record_of(folder)?
+    builds.refused_unless_agreed(what: what, sum: sum, lines: lines)?
+
+    if consumer.plan_of(modules).named.len() > 0
+        builds.refused_unless_built(what: what, lines: lines)?
+    return ok()
+
+# The text of one file.
+#
+# - `data`: its bytes.
+# - `file`: its name.
+# - `what`: the version it is of, which a refusal names.
+#
+# Fails `invalid` where it is not UTF-8.
+function text_of(data: [u8], file: str, what: str) -> str?
+    match bytes.to_text(data)
+        .ok text => return ok(text)
+        .err e   => return fail(code: "invalid", msg: f"{file} of {what} is no text the compiler reads: {e.msg}")
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-whole"
+
+# A version of the test's own, laid into the index at `SCRATCH` with no
+# question of the generator's asked, as a hand would: its sum.
+#
+# - `version`: the version of `kit`.
+# - `face`: the text of its one face.
+# - `catalogue`: its own `heroes.toml`, or "" for none.
+# - `lines`: whether its `_builds` stands, each leg saying nothing of it
+#   reaches C.
+function laid(version: str, face: str, catalogue: str, lines: bool) -> str
+    root = f"{SCRATCH}/tree/{version}"
+    fs.make_dir_all(root + "/deep").must()
+    write_file(path: root + "/kit.hero", text: face).must()
+    write_file(path: root + "/deep/none.txt", text: "").must()
+
+    if catalogue.len() > 0
+        write_file(path: root + "/heroes.toml", text: catalogue).must()
+    l = listing.listed(root).must()
+    _ = served.settled(index: SCRATCH + "/index", name: "kit", version: version, root: root, l: l, lines: []).must()
+
+    if lines
+        write_file(
+            path: f"{SCRATCH}/index/kit/{version}/{builds.RECORD}",
+            text: builds.lines_text(builds.unbuilt_lines(l.sum))
+        ).must()
+    return l.sum
+
+# What `held` says of `version`, "" where it takes it.
+#
+# - `version`: the version of `kit`.
+# - `sum`: the sum its `versions` line would give.
+function said_of(version: str, sum: str) -> str
+    return match held(index: SCRATCH + "/index", name: "kit", version: version, sum: sum)
+        .ok _  => ""
+        .err e => f"{e.code}: {e.msg}"
+
+test "whole.held: a version the index holds whole is taken; one of another sum, a stream gone or damaged, a listing edited, the legs' lines missing, a group nobody built and a catalogue naming a folder are refused"
+    _ = fs.remove_all(SCRATCH).is_err()
+    plain = "# The face.\n\n# One.\nfunction one() -> i64\n    return 1\n"
+    binds = "# The face.\n\nextern \"kit.h\"\n    function kit_one() -> i64\n\n# One.\nfunction one() -> i64\n    return 1\n"
+    sum = laid(version: "1.0.0", face: plain, catalogue: "", lines: true)
+    assert said_of(version: "1.0.0", sum: sum) == ""
+
+    for one in [["1.0.1", plain, "", "waits for"], ["1.0.2", binds, "", "holds an `extern` group"], ["1.0.3", plain, "[dependencies.base]\npath = \"../base\"\n", "names a folder of its author's machine"], ["1.0.4", plain, "index = \"https://example.org\"\n", "holds an `index` line"]]
+        said = said_of(
+            version: one[0],
+            sum: laid(version: one[0], face: one[1], catalogue: one[2], lines: one[0] != "1.0.1")
+        )
+
+        if !strings.contains(s: said, substr: one[3])
+            print(one[0], " -> ", said)
+            assert false
+
+    assert strings.contains(
+        s: said_of(version: "1.0.0", sum: listing.sum_of("")),
+        substr: "publishes kit 1.0.0 with sha384-38b0"
+    )
+    assert strings.contains(s: said_of(version: "2.0.0", sum: sum), substr: "list is not there")
+    list = SCRATCH + "/index/kit/1.0.0/list"
+    text = read_file(list).must()
+    first = streams.streams_of(listing.read(text: text, where: "list").must())[0]
+    at = SCRATCH + "/index/kit/" + first.address
+    data = fs.read_bytes(at).must()
+    fs.remove(at).must()
+    assert strings.contains(s: said_of(version: "1.0.0", sum: sum), substr: "is not in the index")
+    fs.write_bytes(path: at, data: data.slice(from: 0, to: data.len() - 1)).must()
+    assert strings.has_prefix(s: said_of(version: "1.0.0", sum: sum), prefix: "differs: " + first.address)
+    fs.write_bytes(path: at, data: data).must()
+    write_file(path: list, text: strings.replace_all(s: text, old: "kit.hero", new: "kit.herp")).must()
+    assert strings.contains(s: said_of(version: "1.0.0", sum: sum), substr: "list sums to")
+    write_file(path: list, text: text + "\n").must()
+    assert strings.has_prefix(s: said_of(version: "1.0.0", sum: sum), prefix: "invalid: ")
+    write_file(path: list, text: text).must()
+    write_file(path: SCRATCH + "/index/kit/1.0.0/notes.txt", text: "mine\n").must()
+    assert strings.contains(s: said_of(version: "1.0.0", sum: sum), substr: "notes.txt is nothing the index keeps")
+    fs.remove(SCRATCH + "/index/kit/1.0.0/notes.txt").must()
+    assert said_of(version: "1.0.0", sum: sum) == ""
+    fs.remove_all(SCRATCH).must()

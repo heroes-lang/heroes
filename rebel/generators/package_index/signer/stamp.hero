@@ -1,0 +1,79 @@
+# Which index's folder a set of keys may sign: the one written for their log
+# (`../origin.hero`, panel 277's critic, item 12). **The keys of the index's
+# own log sign only a folder stamped with that log**, which the generator's
+# `write` makes and its `rehearse` never does, so a rehearsal over real files
+# and real records cannot be given the first head by the real keys: a head
+# signed is for ever, whoever published it. **The keys of a log no index is
+# served at** (`key_place.is_reserved`) sign a folder with no stamp or with
+# another such log's, as the tests and `check` make, and never the index's.
+#
+# It is asked before the log is read, so nothing is appended and no leaf is
+# spent over a folder refused.
+
+use <package_index>/origin
+use <rebel>/fs
+use <rebel>/strings
+
+use key_place
+
+# Refuses the index at `index` as one the keys of the log `log_name` sign.
+#
+# - `index`: the index's folder.
+# - `log_name`: the log the keys name, their keyring's origin.
+#
+# Fails `refused` saying what the folder is for and what to do, and as
+# reading the stamp fails.
+function held(index: str, log_name: str) -> ()?
+    said = origin.of(index)?
+
+    if key_place.is_reserved(log_name)
+        if said == "" || key_place.is_reserved(said)
+            return ok()
+        return fail(
+            code: "refused",
+            msg: f"{index} is the index of the log `{said}`, and these keys are a rehearsal's, of `{log_name}`: write a folder with the generator's `rehearse` and sign that one"
+        )
+
+    if said == log_name
+        return ok()
+
+    if said == ""
+        return fail(
+            code: "refused",
+            msg: f"{index} does not say which log it is for, and the keys of `{log_name}` sign only a folder that says theirs: write it with the generator's `write`, which stamps it"
+        )
+    return fail(
+        code: "refused",
+        msg: f"{index} is the index of the log `{said}`, and the keys of `{log_name}` never sign it: a head they sign is for ever, and this folder is a rehearsal's or another index's"
+    )
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-stamp"
+
+# What `held` refuses `log_name`'s keys with, "" where it takes them.
+#
+# - `log_name`: the log the keys name.
+function refusal(log_name: str) -> str
+    return match held(index: SCRATCH, log_name: log_name)
+        .ok _  => ""
+        .err e => e.code + ": " + e.msg
+
+test "stamp.held: the index's keys sign the index's folder alone, a rehearsal's keys any folder but the index's, and a stamp of another shape is told"
+    tests = "example.org/heroes-index-test"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(SCRATCH).must()
+    assert strings.contains(s: refusal(origin.INDEX), substr: "does not say which log it is for") && refusal(tests) == ""
+
+    origin.stamped(index: SCRATCH, origin: origin.REHEARSAL).must()
+    assert strings.contains(s: refusal(origin.INDEX), substr: "never sign it") && refusal(tests) == "" && refusal(origin.REHEARSAL) == ""
+
+    write_file(path: SCRATCH + "/" + origin.RECORD, text: origin.INDEX + "\n").must()
+    assert refusal(origin.INDEX) == ""
+    assert strings.contains(s: refusal(tests), substr: "these keys are a rehearsal's") && strings.has_prefix(s: refusal("other.heroes-lang.org/_log"), prefix: "refused: ")
+
+    write_file(path: SCRATCH + "/" + origin.RECORD, text: origin.INDEX).must()
+    assert strings.has_prefix(s: refusal(origin.INDEX), prefix: "invalid: ")
+    fs.remove_all(SCRATCH).must()
