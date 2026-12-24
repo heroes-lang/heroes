@@ -59,6 +59,7 @@
 # Run from the repository's root:
 #
 #     heroes run rebel/generators/package_index/main.hero -- write <compiler> <folder> <builds>
+#     heroes run rebel/generators/package_index/main.hero -- rehearse <compiler> <folder> <builds>
 #     heroes run rebel/generators/package_index/main.hero -- check <compiler>
 #     heroes run rebel/generators/package_index/main.hero -- build <compiler> <leg>
 #     heroes run rebel/generators/package_index/main.hero -- withdraw <folder> <name> <version>
@@ -76,6 +77,8 @@
 # each version it publishes or holds; and it writes each version's
 # record, every release tag of this repository asked that the record does
 # not name yet, its compiler built under `build/` by git, tar and clang.
+# `rehearse` does all that `write` does, into a folder stamped as a
+# rehearsal's (`origin.hero`), which the index's keys never sign.
 # `check` writes the index of the
 # tree into a folder of its own under `build/` and runs the client's own
 # reading of it, `<compiler>`'s `heroes add` from a program in this
@@ -109,6 +112,7 @@ use <tablekit>/tablekit
 use builds
 use client
 use leg
+use origin
 use publishing
 use releases
 use requests
@@ -126,8 +130,9 @@ constant LEG_SCRATCH: str
 
 # Does what `words` ask.
 #
-# - `words`: `write <compiler> <folder> <builds>`, `check <compiler>`,
-#   `build <compiler> <leg>` or `withdraw <folder> <name> <version>`.
+# - `words`: `write <compiler> <folder> <builds>`, `rehearse` with the same,
+#   `check <compiler>`, `build <compiler> <leg>` or `withdraw <folder> <name>
+#   <version>`.
 #
 # Fails as reading the requests or a version, writing the folder, running the client,
 # building on the leg or marking the version fails.
@@ -136,7 +141,12 @@ function run(words: [str]) -> i64?
         return withdrew(index: words[1], name: words[2], version: words[3])
     asked = requests.read(path: requests.REQUESTS, compiler: words[1], scratch: REQUESTED, local: false)?
 
-    if words[0] == "write"
+    if words[0] == "write" || words[0] == "rehearse"
+        for_log = if words[0] == "write"
+            origin.INDEX
+        else
+            origin.REHEARSAL
+        origin.stamped(index: words[2], origin: for_log)?
         terms = publishing.Terms(guarded: true, releases: releases.every_release()?, builds: builds.given_of(words[3])?)
         return publishing.written(index: words[2], asked: asked, terms: terms)
 
@@ -148,6 +158,7 @@ function run(words: [str]) -> i64?
     if fs.exists(scratch)?
         fs.remove_all(scratch)?
     index = scratch + "/" + client.INDEX
+    origin.stamped(index: index, origin: origin.REHEARSAL)?
     terms = publishing.Terms(guarded: false, releases: [], builds: {})
     code = publishing.written(index: index, asked: asked, terms: terms)?
 
@@ -168,9 +179,11 @@ function run(words: [str]) -> i64?
 # - `name`: the package.
 # - `version`: the version.
 #
-# Fails as `withdrawals.marked` fails, but for `unpublished`, which is
+# Fails as `withdrawals.marked` and `origin.restored` fail, but for `unpublished`, which is
 # answered as `tablekit.DIFFERS` with its message printed.
 function withdrew(index: str, name: str, version: str) -> i64?
+    origin.restored(index)?
+
     match withdrawals.marked(index: index, name: name, version: version)
         .ok new =>
             if new
@@ -186,11 +199,11 @@ function main()
     words = tablekit.command_words("package_index")
     two = words.len() == 2 && words[0] == "check"
     three = words.len() == 3 && words[0] == "build"
-    four = words.len() == 4 && (words[0] == "withdraw" || words[0] == "write")
+    four = words.len() == 4 && (words[0] == "withdraw" || words[0] == "write" || words[0] == "rehearse")
 
     if !two && !three && !four
         print(
-            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <compiler> <folder> <builds> | check <compiler> | build <compiler> <leg> | withdraw <folder> <name> <version>"
+            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <compiler> <folder> <builds> | rehearse <compiler> <folder> <builds> | check <compiler> | build <compiler> <leg> | withdraw <folder> <name> <version>"
         )
         exit(code: 2)
 

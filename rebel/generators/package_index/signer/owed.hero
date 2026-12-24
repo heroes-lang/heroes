@@ -7,9 +7,10 @@
 # whose name is an entry's name is a package, its `versions` read by
 # `served.lines_of`, as strictly as the client reads it; a folder with no
 # `versions` publishes nothing yet, as `served.hero` writes `versions` last.
-# The log's own folder, `LOG`, is the one other name the root may hold;
-# anything else there is refused, so nothing the host serves beside the
-# packages goes unlogged without a word.
+# The log's own folder, `LOG`, and the stamp of the log the folder is for
+# (`../origin.hero`) are the two other names the root may hold; anything else
+# there is refused, so nothing the host serves beside the packages goes
+# unlogged without a word.
 #
 # **The records owed** are, name by name in the order of the names' bytes, a
 # `name` record before a name's first version where the log holds none for
@@ -41,6 +42,7 @@
 
 use <package_index>/builds
 use <package_index>/consumer
+use <package_index>/origin
 use <package_index>/packages
 use <package_index>/publisher
 use <package_index>/served
@@ -112,19 +114,19 @@ function logged(entries: [records.Entry]) -> Logged?
 #
 # - `index`: the index's folder.
 #
-# Fails `invalid` where its root holds anything but packages' folders and
-# the log's, and as reading fails.
+# Fails `invalid` where its root holds anything but packages' folders, the
+# log's and the stamp, and as reading fails.
 function names_in(index: str) -> [str]?
     out: [str] @= []
 
     for e in fs.read_dir(index)?
-        if e.name == LOG && e.kind == .directory
+        if e.name == LOG && e.kind == .directory || e.name == origin.RECORD && e.kind == .file
             continue
 
         if e.kind != .directory || !packages.name_shape(e.name)
             return fail(
                 code: "invalid",
-                msg: f"{index}/{e.name} is neither a package's folder nor the log's `{LOG}`, and the signer logs only what it reads"
+                msg: f"{index}/{e.name} is neither a package's folder, nor the log's `{LOG}`, nor the stamp `{origin.RECORD}`, and the signer logs only what it reads"
             )
         out @ out.push(e.name)
 

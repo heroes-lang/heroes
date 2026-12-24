@@ -36,6 +36,11 @@
 # a state counting no more leaves than the one that head spent was put back
 # from a copy, and signing with it would spend a leaf twice (`not_older`).
 #
+# **Signing refuses a folder that is not the index of the keys' log**
+# (`stamp.hero`), before it reads the log: a rehearsal is never given a head
+# by the index's keys. Rotating refuses a log with no head: its bridge head
+# would be the log's first, signed over a folder nothing was asked of.
+#
 # **The keys' folder remembers the last head it signed**, its text alone, in
 # `last-head`, as a client keeps the last it trusted (R8): a log in place that
 # is not that log grown, an older copy or one made again from nothing, is
@@ -57,6 +62,7 @@ use log
 use mldsa
 use note
 use owed
+use stamp
 use tiles
 use tree
 
@@ -364,7 +370,7 @@ function head_written(vault: str, ring: keyring.Keyring, folder: str, size: i64,
 # - `folder`: the log's folder.
 # - `vault`: the keys' folder.
 #
-# Fails as `log.read`, `not_behind`, `owed.owed`, `log.appended`, `kept_head` and signing
+# Fails as `stamp.held`, `log.read`, `not_behind`, `owed.owed`, `log.appended`, `kept_head` and signing
 # fail; what was appended before a failure stays, and the next run signs it.
 function signed(index: str, folder: str, vault: str) -> Done?
     s @= locked(vault)?
@@ -380,6 +386,7 @@ function signed(index: str, folder: str, vault: str) -> Done?
 function signed_locked(index: str, folder: str, vault: str) -> Done?
     ring = keyring.read(vault)?
     key_place.allowed(vault: vault, origin: ring.origin)?
+    stamp.held(index: index, log_name: ring.origin)?
     store = log.read(folder)?
     _ = not_behind(vault: vault, folder: folder, leaves: store.leaves)?
     added = owed.owed(index: index, entries: log.entries_read(store))?
@@ -437,7 +444,13 @@ function rotated_locked(vault: str, folder: str, family: note.Family, choice: st
             msg: f"the log in {folder} holds no record, so the old key signed no head and nothing retires it: sign the log first, or make the first keys again"
         )
     _ = not_behind(vault: vault, folder: folder, leaves: store.leaves)?
-    _ = kept_head(vault: vault, ring: ring, folder: folder, leaves: store.leaves)?
+    in_place = kept_head(vault: vault, ring: ring, folder: folder, leaves: store.leaves)?
+
+    if in_place.size < 0
+        return fail(
+            code: "invalid",
+            msg: f"the log in {folder} has no head, and a bridge head is signed over one: sign the log first"
+        )
     old = keyring.current_of(ring, family: family)?
     n @= 1
 
@@ -520,7 +533,7 @@ test "signed: keys made, a head signed, nothing new spends no leaf, a version pu
 
     fs.remove_all(SCRATCH).must()
 
-test "rotated: the bridge head is signed by the old key, the new one and the other family's, and nothing after it by the old"
+test "rotated: the bridge head is signed by the old key, the new one and the other family's, nothing after it by the old, and none over a log with no head"
     _ = fs.remove_all(SCRATCH).is_err()
     vault = f"{SCRATCH}/keys"
     ring = keys_made(vault: vault, origin: "example.org/heroes-index-test", height: 5, backend: "software").must()
@@ -528,6 +541,15 @@ test "rotated: the bridge head is signed by the old key, the new one and the oth
     assert keyring.read(vault).must() == ring && !fs.exists(f"{vault}/lms-2").must()
     published_made(name: "kit", text: f"1.0.0 {sum_made("a")}\n")
     _ = signed(index: f"{SCRATCH}/index", folder: f"{SCRATCH}/index/_log", vault: vault).must()
+    head_at = f"{SCRATCH}/index/_log/{tiles.CHECKPOINT}"
+    first = read_file(head_at).must()
+    fs.remove(head_at).must()
+
+    match rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5")
+        .ok _  => assert false
+        .err e => assert strings.contains(s: e.msg, substr: "has no head") && !fs.exists(f"{vault}/lms-2").must()
+
+    write_file(path: head_at, text: first).must()
     bridge = rotated(vault: vault, folder: f"{SCRATCH}/index/_log", family: .lms, choice: "5").must()
     assert bridge.size == 2 && bridge.lines == 3 && head_read().lines.len() == 3
     after_ring = keyring.read(vault).must()
