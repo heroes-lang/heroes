@@ -15,6 +15,18 @@
 use <rebel>/fs
 use <rebel>/strings
 
+use places
+
+# Whose a version's files are, which says where they stand in public.
+variant Stands
+    # This repository's own: its last commit must hold them.
+    here
+    # Of the git a request names, `heroes add` having taken them.
+    git
+        place: places.Git
+    # Of nobody's git: a version a test or the signer's `check` makes.
+    made
+
 # One version the index is asked to publish, its bytes on this machine.
 record Asked
     # The name a catalogue's entry and a `use <name>/...` write.
@@ -25,9 +37,8 @@ record Asked
     version: str
     # Its files, from the repository's root.
     root: str
-    # Whether they are this repository's own, so its last commit must hold
-    # them; otherwise `heroes add` took them from the git a request names.
-    here: bool
+    # Whose they are.
+    stands: Stands
 
 # The folder of a version's own files inside its version folder.
 constant FILES: str

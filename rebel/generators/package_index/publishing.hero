@@ -9,7 +9,8 @@
 # own catalogue held to what the index publishes (`own_catalogue.hero`); the
 # legs of the CI asked that each read the same files, and that one built it
 # where it binds C (`builds.hero`); its files put into streams, or held to the
-# ones published (`served.hero`); then the records beside it.
+# ones published (`served.hero`); then the records beside it, which releases
+# check it (`compilers.hero`) and where else it stands (`places.hero`).
 # Before a name's versions, the word of who publishes it is asked, and one
 # the index says another holds is refused (`publisher.hero`).
 
@@ -24,8 +25,10 @@ use consumer
 use listing
 use own_catalogue
 use packages
+use places
 use publisher
 use releases
+use room
 use served
 use streams
 
@@ -93,10 +96,13 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
             continue
         wanted @ wanted.push(one.version)
 
-        if terms.guarded && one.here
+        if terms.guarded && one.stands == .here
             committed(one.root)?
         l = listing.listed(one.root)?
         legs = terms.builds[f"{name} {one.version}"].default([])
+
+        if terms.guarded && !published_in(lines, version: one.version)
+            room.held(index: index, one: one, l: l)?
 
         match version_settled(index: index, name: name, version: one.version, root: one.root, l: l, lines: lines, gated: terms.guarded, legs: legs)?
             .written w =>
@@ -111,6 +117,7 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
         if terms.guarded
             folder = served.package_folder(index: index, name: name) + "/" + one.version
             compilers.recorded(folder: folder, root: one.root, name: name, version: one.version, l: l, asked: terms.releases)?
+            places.kept(folder: folder, text: places_of(one)?)?
 
     for one in lines
         if !held_by(wanted, wanted: one.version)
@@ -126,6 +133,21 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
 
     write_file(path: served.package_folder(index: index, name: name) + "/versions", text: served.lines_text(lines))?
     return ok()
+
+# Where the version `one` stands beside the index's own streams, as the text
+# of its `places`. An address no other machine reads, a test's, is no place.
+#
+# - `one`: the version asked for.
+#
+# Fails as `places.ours` fails.
+function places_of(one: packages.Asked) -> str?
+    match one.stands
+        .here => return ok(places.text_of(places.ours(one.root)?))
+        .made => return ok(places.HERE)
+        .git g =>
+            if !strings.has_prefix(s: g.place.address, prefix: "https://")
+                return ok(places.HERE)
+            return ok(places.text_of(g.place))
 
 # One version of `name` written into the index at `index` or held to it,
 # as `served.settled` does. One the index does not publish yet is judged
@@ -249,8 +271,8 @@ function committed(root: str) -> ()?
 
 test "held_by and names_of: a word held, one not, and each name once in the order it was asked"
     assert held_by(["0.1.0", "0.2.0"], wanted: "0.2.0") && !held_by(["0.1.0"], wanted: "0.1.1") && !held_by([], wanted: "0.1.0")
-    one = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", here: true)
-    two = packages.Asked(name: "yam", publisher: "ana", version: "1.0.0", root: "y", here: true)
+    one = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .here)
+    two = packages.Asked(name: "yam", publisher: "ana", version: "1.0.0", root: "y", stands: .here)
     assert names_of([one, two, one]) == ["kit", "yam"] && names_of([]) == []
 
 # The scratch of the tests below.
@@ -280,17 +302,13 @@ function test_version(root: str, binds: bool) -> listing.Listed
     ).must()
     return listing.listed(root).must()
 
-# The lines of the four legs a version waits for, each of `sum`, none
-# built: what a version holding no group gets.
-#
-# - `sum`: the sum each read.
-function test_legs(sum: str) -> [builds.Line]
-    out: [builds.Line] @= []
-
-    for leg in builds.WAITED_FOR
-        out @ out.push(builds.Line(leg: leg, sum: sum, kind: builds.NO_GROUP, code: ""))
-
-    return out
+test "places_of: a public git's folder beside the index's own streams, and the streams alone for a version no other machine can take"
+    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .made)
+    assert places_of(kit).must() == "here\n"
+    near = places.Git(address: "file:///k", tree: "ab", commit: "cd")
+    assert places_of(packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .git(place: near))).must() == "here\n"
+    far = places.Git(address: "https://example.org/k", tree: "ab", commit: "cd")
+    assert places_of(packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .git(place: far))).must() == "here\ngit https://example.org/k ab cd\n"
 
 test "version_settled: a version the legs did not all read the same, or holding a group none built, is refused and nothing of it written, one a leg built is written with its record, and a published record grows and never changes"
     _ = fs.remove_all(TEST_SCRATCH).is_err()
@@ -363,8 +381,8 @@ test "version_settled: a version the legs did not all read the same, or holding 
     plain = TEST_SCRATCH + "/plain"
     lp = test_version(root: plain, binds: false)
 
-    match version_settled(index: index, name: "kit", version: "2.0.0", root: plain, l: lp, lines: published, gated: true, legs: test_legs(lp.sum))
-        .ok _  => assert read_file(index + "/kit/2.0.0/" + builds.RECORD).must() == builds.lines_text(test_legs(lp.sum))
+    match version_settled(index: index, name: "kit", version: "2.0.0", root: plain, l: lp, lines: published, gated: true, legs: builds.unbuilt_lines(lp.sum))
+        .ok _  => assert read_file(index + "/kit/2.0.0/" + builds.RECORD).must() == builds.lines_text(builds.unbuilt_lines(lp.sum))
         .err _ => assert false
 
     assert version_settled(
@@ -384,9 +402,15 @@ test "written: two names asked in one text, a second run no change, a later vers
     _ = fs.remove_all(TEST_SCRATCH).is_err()
     index = TEST_SCRATCH + "/index"
     terms = Terms(guarded: false, releases: [], builds: {})
-    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", here: true)
-    yam = packages.Asked(name: "yam", publisher: "bo", version: "0.1.0", root: TEST_SCRATCH + "/yam", here: false)
-    later = packages.Asked(name: "kit", publisher: "ana", version: "1.1.0", root: TEST_SCRATCH + "/later", here: true)
+    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", stands: .here)
+    yam = packages.Asked(name: "yam", publisher: "bo", version: "0.1.0", root: TEST_SCRATCH + "/yam", stands: .made)
+    later = packages.Asked(
+        name: "kit",
+        publisher: "ana",
+        version: "1.1.0",
+        root: TEST_SCRATCH + "/later",
+        stands: .here
+    )
     k = test_version(root: kit.root, binds: false)
     _ = test_version(root: yam.root, binds: false)
     write_file(path: yam.root + "/EMPTY", text: "").must()
@@ -404,7 +428,7 @@ test "written: two names asked in one text, a second run no change, a later vers
     write_file(path: kit.root + "/kit.hero", text: "# Another.\n").must()
     assert written(index: index, asked: [kit], terms: terms).must() == tablekit.DIFFERS
     assert read_file(index + "/kit/versions").must() == f"{first}1.1.0 {n.sum}\n"
-    bare = packages.Asked(name: "bare", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/bare", here: true)
+    bare = packages.Asked(name: "bare", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/bare", stands: .here)
     fs.make_dir_all(bare.root).must()
     assert written(index: index, asked: [bare], terms: terms).is_err() && !fs.exists(index + "/bare").must()
     fs.remove_all(TEST_SCRATCH).must()
@@ -413,11 +437,11 @@ test "written: the publisher's word written with a name's first versions, and a 
     _ = fs.remove_all(TEST_SCRATCH).is_err()
     index = TEST_SCRATCH + "/index"
     terms = Terms(guarded: false, releases: [], builds: {})
-    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", here: true)
+    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", stands: .here)
     _ = test_version(root: kit.root, binds: false)
     assert written(index: index, asked: [kit], terms: terms).must() == tablekit.DONE
     assert read_file(index + "/kit/" + publisher.RECORD).must() == "ana\n"
-    theirs = packages.Asked(name: "kit", publisher: "bo", version: "2.0.0", root: kit.root, here: true)
+    theirs = packages.Asked(name: "kit", publisher: "bo", version: "2.0.0", root: kit.root, stands: .here)
     assert written(index: index, asked: [theirs], terms: terms).must() == tablekit.DIFFERS
     assert !fs.exists(index + "/kit/2.0.0").must() && read_file(index + "/kit/" + publisher.RECORD).must() == "ana\n"
     fs.remove_all(TEST_SCRATCH).must()
@@ -426,8 +450,8 @@ test "written: a version whose own catalogue names a version asked for above it 
     _ = fs.remove_all(TEST_SCRATCH).is_err()
     index = TEST_SCRATCH + "/index"
     terms = Terms(guarded: false, releases: [], builds: {})
-    base = packages.Asked(name: "base", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/base", here: true)
-    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", here: true)
+    base = packages.Asked(name: "base", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/base", stands: .here)
+    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", stands: .here)
     b = test_version(root: base.root, binds: false)
     _ = test_version(root: kit.root, binds: false)
     write_file(path: kit.root + "/heroes.toml", text: "[dependencies.base]\npath = \"../base\"\n").must()

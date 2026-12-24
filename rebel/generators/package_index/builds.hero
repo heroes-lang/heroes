@@ -321,6 +321,18 @@ function refused_where_apart(what: str, sum: str, lines: [Line]) -> ()?
 
     return ok()
 
+# The lines of a version nothing of which reaches C, one for each leg it
+# waits for, every one of them having read files of the sum `sum`.
+#
+# - `sum`: the version's sum.
+function unbuilt_lines(sum: str) -> [Line]
+    out: [Line] @= []
+
+    for leg in WAITED_FOR
+        out @ out.push(Line(leg: leg, sum: sum, kind: NO_GROUP, code: ""))
+
+    return out
+
 # Whether a leg of `lines` built the version.
 #
 # - `lines`: the record's lines.
@@ -484,11 +496,7 @@ test "refused_unless_built: a version one leg built passes, and one no leg built
 
 test "refused_unless_agreed: the four legs' sums the files', one leg missing, one of the four or an Alpine one with other bytes, each told"
     a = sum_made("a")
-    whole: [Line] @= []
-
-    for leg in WAITED_FOR
-        whole @ whole.push(Line(leg: leg, sum: a, kind: NO_GROUP, code: ""))
-
+    whole = unbuilt_lines(a)
     assert !refused_unless_agreed(what: "kit 1.0.0", sum: a, lines: whole).is_err()
 
     match refused_unless_agreed(what: "kit 1.0.0", sum: a, lines: whole.slice(from: 0, to: 3))

@@ -23,6 +23,11 @@
 # asked of the compiler**, which alone knows which words no `use` writes
 # between `<` and `>`: a copy of its keywords here would be one more list to
 # forget.
+#
+# **The door is closed** (`DOOR_OPEN`; panel 277's R18, feature 3349): the
+# index takes this project's own packages alone until the author opens it, and
+# `ASKING.md` is the page that tells a stranger so. Everything behind it is
+# built and tested, and one word here opens it.
 
 use <rebel>/fs
 use <rebel>/process
@@ -30,12 +35,22 @@ use <rebel>/strings
 
 use listing
 use packages
+use places
 use publisher
 use ran
 
 # The text, from the repository's root.
 constant REQUESTS: str
     "rebel/generators/package_index/requests.txt"
+
+# Whether a publisher other than `OURS` may ask: the author's word, and
+# `ASKING.md`'s opening line says the same.
+constant DOOR_OPEN: bool
+    false
+
+# This project's own publisher's word.
+constant OURS: str
+    "heroes-lang"
 
 # How long one `heroes add` of a request may run, in seconds.
 constant LIMIT_SECONDS: i64
@@ -72,22 +87,35 @@ record Request
 # - `path`: the text.
 # - `compiler`: the compiler whose `heroes add` takes a git's version.
 # - `scratch`: a folder of this repository, removed and made again.
-# - `local`: whether a `file://` address is admitted, as in a rehearsal.
+# - `local`: whether a `file://` address and any publisher are admitted, as
+#   in a test.
 #
-# Fails `invalid` as `lines_of` and `listed` do, and as reading the text or
-# running the compiler fails.
+# Fails `invalid` as `lines_of`, `door_held` and `listed` do, and as reading
+# the text or running the compiler fails.
 function read(path: str, compiler: str, scratch: str, local: bool) -> [packages.Asked]?
     if !fs.is_file(path)?
         return fail(
             code: "invalid",
             msg: f"there is no {path}, the text saying what the index is asked to publish: run this from the repository's root"
         )
-    return listed(
-        lines_of(text: read_file(path)?, path: path, local: local)?,
-        compiler: compiler,
-        scratch: scratch,
-        path: path
-    )
+    asked = lines_of(text: read_file(path)?, path: path, local: local)?
+    door_held(asked, path: path, open: DOOR_OPEN || local)?
+    return listed(asked, compiler: compiler, scratch: scratch, path: path)
+
+# Refuses a request of anybody but this project while the door is closed.
+#
+# - `requests`: the requests.
+# - `path`: the text's path, which a refusal names.
+# - `open`: whether the door is open.
+function door_held(requests: [Request], path: str, open: bool) -> ()?
+    for r in requests
+        if !open && r.publisher != OURS
+            return fail(
+                code: "invalid",
+                msg: f"line {r.line} of {path} asks for `{r.name}` of `{r.publisher}`, and the index takes this project's own packages alone until its author opens it: leave the request waiting"
+            )
+
+    return ok()
 
 # The requests `text` holds, each judged by its words alone.
 #
@@ -279,15 +307,18 @@ function listed(requests: [Request], compiler: str, scratch: str, path: str) -> 
                     publisher: r.publisher,
                     version: version,
                     root: t.library + "/" + version + "/" + packages.FILES,
-                    here: true
+                    stands: .here
                 )
-                .git _ => packages.Asked(
-                    name: r.name,
-                    publisher: r.publisher,
-                    version: version,
-                    root: taken(r, compiler: compiler, scratch: scratch, path: path)?,
-                    here: false
-                )
+                .git g =>
+                    root = taken(r, compiler: compiler, scratch: scratch, path: path)?
+                    place = places.theirs(address: g.address, tag: g.tag, commit: g.commit, folder: g.folder, scratch: scratch + "/bare")?
+                    packages.Asked(
+                        name: r.name,
+                        publisher: r.publisher,
+                        version: version,
+                        root: root,
+                        stands: .git(place: place)
+                    )
 
             out @ out.push(one)
 
@@ -460,6 +491,23 @@ test "lines_of: no request, two publishers of one name, two libraries of one nam
     assert refusal(text: f"kit ana git {good}\n", local: false) == ""
     assert refusal(text: f"kit ana git file://../k v1 {NO_COMMIT} . 1.0.0\n", local: true) == ""
 
+test "door_held: closed, this project's own requests alone, and another's refused by its line; open, anybody's"
+    ours = lines_of(text: "# ours\nyam heroes-lang tree k\n", path: "r.txt", local: false).must()
+    both = lines_of(text: "yam heroes-lang tree k\nkit ana tree l\n", path: "r.txt", local: false).must()
+    assert !door_held(ours, path: "r.txt", open: false).is_err() && !door_held(both, path: "r.txt", open: true).is_err()
+
+    match door_held(both, path: "r.txt", open: false)
+        .ok _  => assert false
+        .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "line 2 of r.txt asks for `kit` of `ana`")
+
+    # The page a stranger reads says what the constant says.
+    closed = strings.contains(s: read_file(ASKING).must(), substr: "**The door is closed today.**")
+    assert closed != DOOR_OPEN
+
+# The page that tells a stranger how to ask, from the repository's root.
+constant ASKING: str
+    "rebel/generators/package_index/ASKING.md"
+
 # git run with `words` in the folder `dir`, as a person of the test's own;
 # what it wrote.
 #
@@ -517,9 +565,14 @@ test "listed: a library's versions and a git's one, each with its files, and a n
     text = f"{tree}kit bo git {source} 1.0.0\n"
     write_file(path: SCRATCH + "/r.txt", text: text).must()
     got = read(path: SCRATCH + "/r.txt", compiler: TEST_COMPILER, scratch: apps, local: true).must()
-    assert got.len() == 3 && got[0].version == "0.1.0" && got[1].version == "0.2.0" && got[1].here
+    assert got.len() == 3 && got[0].version == "0.1.0" && got[1].version == "0.2.0" && got[1].stands == .here
     assert got[1].root == SCRATCH + "/kits/yam/0.2.0/files"
-    assert got[2].name == "kit" && got[2].publisher == "bo" && got[2].version == "1.0.0" && !got[2].here
+    assert got[2].name == "kit" && got[2].publisher == "bo" && got[2].version == "1.0.0"
+
+    match got[2].stands
+        .git g        => assert g.place.commit == first && g.place.tree == git_said(dir: SCRATCH + "/src", words: ["rev-parse", first + ":code"])
+        .here | .made => assert false
+
     assert fs.is_file(got[2].root + "/kit.hero").must() && !fs.exists(got[2].root + "/README.md").must()
 
     for one in [[f"kit bo git {source} 1.0.0\n".repeat(2.to_u64().must()), "line 2 of r.txt asks for kit 1.0.0, and line 1 asked for it"], [f"{tree}yam ana git {source} 0.2.0\n", "line 2 of r.txt asks for yam 0.2.0, and line 1"], [f"match ana tree {SCRATCH}/kits/yam\n", "`match` is no name a program can write"], [f"none ana tree {SCRATCH}/kits/none\n", "holds no version of none"], ["gone ana tree build/no_such_library\n", "there is no folder build/no_such_library"], [f"kit bo git file://../../src v1.0.0 {second} code 1.0.0\n", "does not stand at the commit"], [f"kit bo git file://../../src v9.0.0 {first} code 1.0.0\n", "ended with 1"], [f"kit bo git file://../../src v1.0.0 {first} codes 1.0.0\n", "holds no folder codes"]]
