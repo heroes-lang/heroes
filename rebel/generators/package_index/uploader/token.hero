@@ -1,0 +1,118 @@
+# The token the uploader deploys with (feature 3223; panel 277): read from
+# one environment variable, by its name, at the moment of each request that
+# carries it, and kept in no value of this program between two. Never an
+# argument, which every program of the machine can list; never a file.
+#
+# **An environment is inherited**, which is what speaks against it: so every
+# program the uploader starts, `git` and the compiler, is started by
+# `without`, whose environment lacks the variable.
+#
+# **What it may do is one thing**, `Workers Scripts Write` on the one
+# account, which every request of `deploy.hero` accepts
+# (`developers.cloudflare.com/api/`, read 2026-12-24): no zone, no billing, no
+# DNS, so the worst a lost one does is another deployment, which the client's
+# signed head refuses.
+#
+# Nothing here prints it, and `scrubbed` cuts it out of whatever a server
+# says.
+
+use <rebel>/os
+use <rebel>/process
+use <rebel>/strings
+
+# The variable the token is in.
+constant VARIABLE: str
+    "HEROES_INDEX_TOKEN"
+
+# The fewest bytes a token has.
+constant LEAST: i64
+    16
+
+# The token in `variable`.
+#
+# - `variable`: the variable's name, `VARIABLE`.
+#
+# Fails `credentials`, saying what to run and never what it read, where the
+# variable is not set or does not hold a token's shape: letters, digits, `_`
+# and `-`, so no line end or space of a paste reaches a request.
+function kept(variable: str) -> str?
+    read = match os.env(variable)
+        .ok t  => t
+        .err _ => return refused(variable: variable, said: "is not set")
+
+    if read.len() < LEAST
+        return refused(variable: variable, said: f"holds {read.len()} bytes, too few for a token")
+
+    for at in range(from: 0, to: read.len())
+        b = read[at]
+
+        if !(b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_' || b == '-')
+            return refused(
+                variable: variable,
+                said: f"holds a byte no token has, at {at + 1} of {read.len()}: a space or a line end of the paste, most often"
+            )
+
+    return ok(read)
+
+# The token in this program's own variable, read now.
+#
+# Fails as `kept` fails.
+function own() -> str?
+    return kept(VARIABLE)
+
+# The refusal every failure here is.
+#
+# - `variable`: the variable's name.
+# - `said`: what is wrong with it.
+function refused(variable: str, said: str) -> str?
+    return fail(
+        code: "credentials",
+        msg: f"the environment variable {variable} {said}; set it for this one shell with `read -rs {variable} && export {variable}`, which shows nothing and leaves nothing in its history, and `unset {variable}` after"
+    )
+
+# `c` started without the token in its environment.
+#
+# - `c`: the command.
+# - `variable`: the variable's name, `VARIABLE`.
+function without(c: process.Command, variable: str) -> process.Command
+    return process.with_env_removed(c, name: variable)
+
+# `said` with each of `secrets` cut out of it.
+#
+# - `said`: what a server or a program said.
+# - `secrets`: what must not be told, "" for none.
+function scrubbed(said: str, secrets: [str]) -> str
+    out @= said
+
+    for one in secrets
+        if one != ""
+            out @ strings.replace_all(s: out, old: one, new: "<cut>")
+
+    return out
+
+## Tests
+
+test "the uploader, kept: a variable that is not set is refused with what to type, and nothing read is told"
+    match kept("HEROES_INDEX_TOKEN_SELFTEST_NONE")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "credentials"
+            assert e.msg == "the environment variable HEROES_INDEX_TOKEN_SELFTEST_NONE is not set; set it for this one shell with `read -rs HEROES_INDEX_TOKEN_SELFTEST_NONE && export HEROES_INDEX_TOKEN_SELFTEST_NONE`, which shows nothing and leaves nothing in its history, and `unset HEROES_INDEX_TOKEN_SELFTEST_NONE` after"
+
+    # A variable every machine has, and no token: its value is not told.
+    path = os.env("PATH").must()
+
+    match kept("PATH")
+        .ok _  => assert false
+        .err e => assert e.code == "credentials" && !strings.contains(s: e.msg, substr: path)
+
+test "the uploader, without: a program started so does not hold the variable, and holds the others"
+    c = process.with_env(process.command("true", arguments: []), name: "HEROES_UPLOADER_SELFTEST", value: "secret-word")
+    assert !process.env_of(c).must()["HEROES_UPLOADER_SELFTEST"].is_err()
+    bare = without(c, variable: "HEROES_UPLOADER_SELFTEST")
+    assert process.env_of(bare).must()["HEROES_UPLOADER_SELFTEST"].is_err()
+    assert !process.env_of(bare).must()["PATH"].is_err()
+
+test "the uploader, scrubbed: each secret cut wherever it stands, an empty one cutting nothing"
+    assert scrubbed("you sent Bearer abc, abc", secrets: ["abc", ""]) == "you sent Bearer <cut>, <cut>"
+    assert scrubbed("nothing", secrets: [""]) == "nothing"

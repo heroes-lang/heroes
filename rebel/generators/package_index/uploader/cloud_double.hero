@@ -1,0 +1,654 @@
+# A server of the tests' own on 127.0.0.1 that answers as Cloudflare
+# documents its API and its static assets for the requests the uploader makes
+# (feature 3223; panel 277), so its cases need no network, no account and no
+# token of anybody's. The pages, read on 2026-12-24, are the ones at the head of
+# `deploy.hero`.
+#
+# **What it holds a request to is what the pages say**: the token on every
+# call but the files', which carry their session's word; a Worker there
+# before a version of it; a manifest whose paths open with `/` and whose
+# hashes are 2 to 32 hex digits, an even count (else 400, code 10304), of at
+# most 20,000 files of 25 MiB; `base64=true` and a part for each file, named
+# by a hash the session still lacks, of the size the manifest says; a version
+# only from the word of a finished upload; a deployment only of a version
+# that is there, at 100 per cent.
+#
+# **What it serves is the manifest deployed, whole**: a path the last one
+# named and this one does not is a 404 from the deployment on, with the
+# default header fields the pages give. The folder it is started with holds
+# the same files at every instant, so a client reads it through `file://`.
+#
+# **What no page says it cannot know**, and the private trial asks the real
+# host. Its log is every request in the order it was answered, `<kind>
+# <detail> <status>`; a request that goes wrong is a `Fault`.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/http
+use <rebel>/io
+use <rebel>/json
+use <rebel>/net
+use <rebel>/strings
+use <rebel>/url
+
+# The account it serves.
+constant ACCOUNT: str
+    "0123456789abcdef0123456789abcdef"
+
+# The most files of one upload request, a number of its own: the pages give
+# none.
+constant BUCKET: i64
+    5
+
+# How a request goes wrong.
+variant How
+    # Nothing done, answered with this status, the request's own
+    # authorization written into the message as a careless host may.
+    refused
+        status: i64
+    # Nothing done, answered 429 with this `Retry-After`.
+    busy
+        seconds: i64
+    # Done, and answered 500.
+    late
+    # The connection closed with no answer, nothing done.
+    cut
+    # Done, and the connection closed with no answer.
+    cut_after
+    # Done and answered, and nothing answered from the next request on: the
+    # uploader is stopped here.
+    last
+    # A client's `GET` answered from the deployment before this one.
+    stale
+    # A client's `GET` answered with one byte more than the file has.
+    altered
+    # A version read back with these members beside its own.
+    changed
+        members: str
+
+# A request that goes wrong.
+record Fault
+    # Its kind, a word of the log; "" for any.
+    kind: str
+    # Which one of its kind, from 1; 0 for every one.
+    at: i64
+    # How.
+    how: How
+
+# What the server is started with.
+record Setup
+    # The folder what it serves is written into.
+    folder: str
+    # The token it takes.
+    token: str
+    # Where it says its port, once.
+    port: (mailbox i64)
+    # Where it writes its log.
+    log: (mailbox str)
+    # What goes wrong from the next `/again` on.
+    faults: (mailbox [Fault])
+
+# A server running.
+record Running
+    # Its own address, which is a client's too: `http://127.0.0.1:<port>`.
+    address: str
+    # The API's address on it.
+    api: str
+    # Its log.
+    log: (mailbox str)
+    # What goes wrong next.
+    faults: (mailbox [Fault])
+    # Its thread.
+    thread: (thread str)
+
+# A server that holds nothing yet, started.
+#
+# - `folder`: the folder what it serves is written into, removed first.
+# - `token`: the token it takes.
+#
+# Fails as the thread or the listener fails.
+function started(folder: str, token: str) -> Running?
+    _ = fs.remove_all(folder).is_err()
+    fs.make_dir_all(folder)?
+    port: (mailbox i64) = mailbox()
+    log: (mailbox str) = mailbox()
+    faults: (mailbox [Fault]) = mailbox()
+    t = spawn(serve, Setup(folder: folder, token: token, port: port, log: log, faults: faults))?
+    at = port.receive(within_ms: 10_000)?
+    address = f"http://127.0.0.1:{at}"
+    return ok(Running(address: address, api: address + "/api", log: log, faults: faults, thread: t))
+
+# Sets what goes wrong from here on, the requests counted from 1 again, and
+# answers again where it had stopped; what it holds stays, and its log so far
+# is dropped.
+#
+# - `r`: the server.
+# - `faults`: what goes wrong.
+#
+# Fails as the request fails.
+function again(r: Running lent, faults: [Fault]) -> ()?
+    r.faults.send(faults)?
+    _ = http.require_success(http.get(http.default_client(), target: r.address + "/again")?)?
+    _ = log_of(r)
+    return ok()
+
+# The log since the last call, in order.
+#
+# - `r`: the server.
+function log_of(r: Running lent) -> [str]
+    out: [str] @= []
+
+    while true
+        match r.log.receive(within_ms: 0)
+            .ok line => out @ out.push(line)
+            .err _   => return out
+
+# Ends the server.
+#
+# - `r`: the server.
+#
+# Fails where it ended with a failure of its own, which a test must never
+# take for the uploader's.
+function stopped(@r: Running) -> ()?
+    _ = http.get(http.default_client(), target: r.address + "/stop").is_err()
+    said = r.thread.wait()
+
+    if said != ""
+        return fail(code: "failed", msg: said)
+    return ok()
+
+# A file it was sent.
+record Blob
+    # Its type.
+    content_type: str
+    # Its bytes.
+    data: [u8]
+
+# An upload under way.
+record Session
+    # Each path and its hash.
+    manifest: {str: str}
+    # The size the manifest gives each hash.
+    sizes: {str: i64}
+
+# What the server remembers between requests.
+record State
+    # What goes wrong.
+    faults: [Fault]
+    # How many requests of each kind it was asked, "" counting all.
+    counts: {str: i64}
+    # Whether it answers nothing any more.
+    dead: bool
+    # The Workers, by name.
+    workers: {str: json.Value}
+    # The files it was sent, by hash.
+    blobs: {str: Blob}
+    # The uploads under way, by their word.
+    sessions: {str: Session}
+    # The manifests of the uploads that ended, by their last word.
+    ended: {str: {str: str}}
+    # The versions, by id, as it gives them back.
+    versions: {str: json.Value}
+    # Their manifests.
+    manifests: {str: {str: str}}
+    # What is served, each path and its hash.
+    served: {str: str}
+    # What was served before.
+    before: {str: str}
+    # The next number an id or a word is made of.
+    next: i64
+
+# Serves until it is asked for `/stop`; "" or what failed.
+#
+# - `setup`: what it was started with.
+function serve(setup: Setup) -> str
+    match serving(setup)
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+# `serve`, its failures handed on.
+#
+# - `setup`: what it was started with.
+function serving(setup: Setup) -> ()?
+    l @= net.listen("127.0.0.1", port: 0)?
+    setup.port.send(l.address.port)?
+    state @= State(
+        faults: [],
+        counts: {},
+        dead: false,
+        workers: {},
+        blobs: {},
+        sessions: {},
+        ended: {},
+        versions: {},
+        manifests: {},
+        served: {},
+        before: {},
+        next: 1
+    )
+
+    while true
+        c = net.accept(l, deadline_ms: 120_000)?
+        reader @= io.reader(c.stream)
+        limits @= http.default_limits()
+        limits.body_bytes @ 268_435_456
+        asked = http.read_request(@reader, limits: limits)
+
+        if asked.is_err()
+            io.close(@reader.stream)?
+            continue
+        r = asked.must()
+        control = r.url.path == "/stop" || r.url.path == "/again"
+
+        if control
+            http.write_response(reader.stream, response: http.respond_text(200, text: "done"), method: "GET")?
+
+        if r.url.path == "/stop"
+            io.close(@reader.stream)?
+            net.close_listener(@l)?
+            return ok()
+
+        if r.url.path == "/again"
+            state.faults @ setup.faults.receive(within_ms: 1_000)?
+            state.counts @ {}
+            state.dead @ false
+        else if !state.dead
+            match answered(setup, state: @state, r: r)?
+                .answer a =>
+                    # The uploader may be gone before its answer: no news here.
+                    _ = http.write_response(reader.stream, response: a.response, method: r.method).is_err()
+                .silence => _ = 0
+
+        io.close(@reader.stream)?
+
+# What is sent for a request.
+variant Sent
+    # An answer.
+    answer
+        response: http.Response
+    # Nothing: the connection is closed.
+    silence
+
+# What a request is: its kind, a word of the log, and what it is about.
+record Asked
+    # `WORKER`, `MAKE`, `SESSION`, `BUCKET`, `VERSION`, `BACK`, `DEPLOY`, a
+    # client's `READ`, or `NONE`.
+    kind: str
+    # The Worker, the version or the path.
+    detail: str
+
+# What `r` is.
+#
+# - `r`: the request.
+function asked_of(r: http.Request) -> Asked
+    base = f"/api/accounts/{ACCOUNT}/workers"
+    path = url.unescape(r.url.path).default("")
+
+    if !strings.has_prefix(s: path, prefix: "/api/")
+        if r.method == "GET" && !http.has_header(r.headers, name: "Authorization")
+            return Asked(kind: "READ", detail: path)
+        return Asked(kind: "NONE", detail: path)
+    parts = strings.split(s: strings.trim_prefix(s: path, prefix: base), sep: "/")
+
+    if parts.len() == 2 && parts[1] == "workers" && r.method == "POST"
+        return Asked(kind: "MAKE", detail: "-")
+
+    if parts.len() == 3 && parts[1] == "workers" && r.method == "GET"
+        return Asked(kind: "WORKER", detail: parts[2])
+
+    if parts.len() == 3 && parts[1] == "assets" && parts[2] == "upload" && r.method == "POST" && r.url.query == "base64=true"
+        return Asked(kind: "BUCKET", detail: "-")
+
+    if parts.len() == 4 && parts[1] == "scripts" && parts[3] == "assets-upload-session" && r.method == "POST"
+        return Asked(kind: "SESSION", detail: parts[2])
+
+    if parts.len() == 4 && parts[1] == "scripts" && parts[3] == "deployments" && r.method == "POST"
+        return Asked(kind: "DEPLOY", detail: parts[2])
+
+    # A version asked to be served at once would be another request than the
+    # uploader's: it has no query.
+    if parts.len() == 4 && parts[1] == "workers" && parts[3] == "versions" && r.method == "POST" && r.url.query == ""
+        return Asked(kind: "VERSION", detail: parts[2])
+
+    if parts.len() == 5 && parts[1] == "workers" && parts[3] == "versions" && r.method == "GET"
+        return Asked(kind: "BACK", detail: parts[4])
+    return Asked(kind: "NONE", detail: path)
+
+# What `r` is answered, its line of the log written.
+#
+# - `setup`: what the server was started with.
+# - `state`: what it remembers.
+# - `r`: the request.
+#
+# Fails as writing the folder fails.
+function answered(setup: Setup, @state: State, r: http.Request) -> Sent?
+    a = asked_of(r)
+
+    match fault_of(@state, kind: a.kind)
+        .err _ => return ok(told(setup, a: a, sent: done(setup, state: @state, a: a, r: r)?))
+        .ok how =>
+            match how
+                .refused f =>
+                    sent = http.value_of(r.headers, name: "Authorization").default("")
+                    return ok(
+                        told(
+                            setup,
+                            a: a,
+                            sent: refusal(status: f.status, code: 10_000, said: "refused: you sent " + sent)
+                        )
+                    )
+                .busy b =>
+                    out @= refusal(status: 429, code: 971, said: "please wait")
+                    out.headers @ http.with_header(out.headers, name: "Retry-After", value: b.seconds.to_str())
+                    return ok(told(setup, a: a, sent: out))
+                .late =>
+                    _ = done(setup, state: @state, a: a, r: r)?
+                    return ok(told(setup, a: a, sent: refusal(status: 500, code: 10_013, said: "an unknown error")))
+                .cut => return ok(silent(setup, a: a))
+                .cut_after =>
+                    _ = done(setup, state: @state, a: a, r: r)?
+                    return ok(silent(setup, a: a))
+                .last =>
+                    sent = done(setup, state: @state, a: a, r: r)?
+                    state.dead @ true
+                    return ok(told(setup, a: a, sent: sent))
+                .stale => return ok(told(setup, a: a, sent: file_of(state, manifest: state.before, path: a.detail)))
+                .altered =>
+                    out @= done(setup, state: @state, a: a, r: r)?
+                    out.body @ out.body.push(10)
+                    return ok(told(setup, a: a, sent: out))
+                .changed c =>
+                    whole @= json.members_of(state.versions[a.detail]?)?
+                    more = json.members_of(json.parse(c.members)?)?
+
+                    for k in keys(more)
+                        whole[k] @ more[k]?
+
+                    return ok(told(setup, a: a, sent: reply(200, result: .object(members: whole))))
+
+# How the request being answered goes wrong; fails where it does not.
+#
+# - `state`: what the server remembers, this request counted in it.
+# - `kind`: the request's kind.
+function fault_of(@state: State, kind: str) -> How?
+    state.counts[""] @ state.counts[""].default(0) + 1
+    state.counts[kind] @ state.counts[kind].default(0) + 1
+
+    for f in state.faults
+        if (f.kind == "" || f.kind == kind) && (f.at == 0 || f.at == state.counts[f.kind].must())
+            return ok(f.how)
+
+    return fail(code: "none", msg: "nothing goes wrong")
+
+# The answer `sent`, its line of the log written.
+#
+# - `setup`: what the server was started with.
+# - `a`: the request.
+# - `sent`: the answer.
+function told(setup: Setup, a: Asked, sent: http.Response) -> Sent
+    _ = setup.log.send(f"{a.kind} {a.detail} {sent.status}").is_err()
+    return .answer(response: sent)
+
+# No answer, its line of the log written with the status 0.
+#
+# - `setup`: what the server was started with.
+# - `a`: the request.
+function silent(setup: Setup, a: Asked) -> Sent
+    _ = setup.log.send(f"{a.kind} {a.detail} 0").is_err()
+    return .silence
+
+# An answer of the API's: its envelope round `result`.
+#
+# - `status`: its status.
+# - `result`: what it gives.
+function reply(status: i64, result: json.Value) -> http.Response
+    whole: json.Value = .object(
+        members: {"result": result, "success": .boolean(v: true), "errors": .null_value, "messages": .null_value}
+    )
+    return http.respond_json(status, value: whole).must()
+
+# A refusal of the API's.
+#
+# - `status`: its status.
+# - `code`: Cloudflare's code.
+# - `said`: its message.
+function refusal(status: i64, code: i64, said: str) -> http.Response
+    one: json.Value = .object(members: {"code": .number(v: to_f64(code)), "message": .text(v: said)})
+    whole: json.Value = .object(
+        members: {
+            "result": .null_value
+            "success": .boolean(v: false)
+            "errors": .list(items: [one])
+            "messages": .list(items: [])
+        }
+    )
+    return http.respond_json(status, value: whole).must()
+
+# What the request does and is answered where nothing goes wrong.
+#
+# - `setup`: what the server was started with.
+# - `state`: what it remembers.
+# - `a`: what the request is.
+# - `r`: the request.
+#
+# Fails as writing the folder fails.
+function done(setup: Setup, @state: State, a: Asked, r: http.Request) -> http.Response?
+    if a.kind == "READ"
+        return ok(file_of(state, manifest: state.served, path: a.detail))
+
+    if a.kind == "NONE"
+        return ok(refusal(status: 404, code: 7_003, said: f"could not route to {r.method} {a.detail}"))
+    bearer = http.bearer_token_of(r).default("")
+
+    if a.kind == "BUCKET"
+        return ok(bucket(@state, r: r, word: bearer))
+
+    if bearer != setup.token
+        return ok(refusal(status: 403, code: 10_000, said: "Authentication error"))
+
+    if a.kind == "MAKE"
+        return ok(worker_made(@state, r: r))
+
+    if a.kind == "SESSION"
+        return ok(session(@state, r: r))
+
+    if state.workers[strings.split(s: r.url.path, sep: "/")[6]].is_err()
+        return ok(refusal(status: 404, code: 10_007, said: "This Worker does not exist on your account."))
+
+    if a.kind == "WORKER"
+        return ok(reply(200, result: state.workers[a.detail]?))
+
+    if a.kind == "VERSION"
+        return ok(version(@state, r: r))
+
+    if a.kind == "BACK"
+        match state.versions[a.detail]
+            .ok v  => return ok(reply(200, result: v))
+            .err _ => return ok(refusal(status: 404, code: 10_222, said: "no such version"))
+    return deployment(setup, state: @state, r: r)
+
+# The JSON `r` carries, `null` where it carries none.
+#
+# - `r`: the request.
+function value_in(r: http.Request) -> json.Value
+    return json.parse(bytes.to_text(r.body).default("")).default(.null_value)
+
+# A Worker made.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function worker_made(@state: State, r: http.Request) -> http.Response
+    v = value_in(r)
+    name = json.text_at(v, key: "name").default("")
+
+    for needed in ["logpush", "name", "observability", "subdomain", "tags", "tail_consumers"]
+        if json.member(v, key: needed).is_err()
+            return refusal(status: 400, code: 10_021, said: f"`{needed}` is required")
+
+    if !state.workers[name].is_err()
+        return refusal(status: 409, code: 10_040, said: "a Worker of this name is there")
+    state.workers[name] @ v
+    return reply(200, result: v)
+
+# An upload opened: its manifest held to the pages, and the files the server
+# lacks, `BUCKET` to a request.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function session(@state: State, r: http.Request) -> http.Response
+    manifest: {str: str} @= {}
+    sizes: {str: i64} @= {}
+    files = json.members_of(json.member(value_in(r), key: "manifest").default(.null_value)).default({})
+
+    if files.len() == 0 || files.len() > 20_000
+        return refusal(status: 400, code: 10_304, said: f"a manifest of {files.len()} files")
+
+    for path in keys(files)
+        hash = json.text_at(files[path].must(), key: "hash").default("")
+        size = json.int_at(files[path].must(), key: "size").default(-1)
+
+        if path[0] != '/' || hash.len() < 2 || hash.len() > 32 || hash.len() % 2 != 0 || bytes.parse_hex(hash).is_err()
+            return refusal(status: 400, code: 10_304, said: f"the manifest's `{path}` is not of its shape")
+
+        if size < 0 || size > 26_214_400
+            return refusal(status: 400, code: 10_304, said: f"`{path}` is of {size} bytes")
+        manifest[path] @ hash
+        sizes[hash] @ size
+
+    word = f"upload-word-{state.next}"
+    state.next @ state.next + 1
+    state.sessions[word] @ Session(manifest: manifest, sizes: sizes)
+    due = lacked(state, sizes: sizes)
+    buckets: [json.Value] @= []
+    at @= 0
+
+    while at < due.len()
+        one: [json.Value] @= []
+
+        while one.len() < BUCKET && at < due.len()
+            one @ one.push(.text(v: due[at]))
+            at @ at + 1
+
+        buckets @ buckets.push(.list(items: one))
+
+    if due.len() == 0
+        state.ended[word] @ manifest
+    return reply(200, result: .object(members: {"jwt": .text(v: word), "buckets": .list(items: buckets)}))
+
+# The hashes of `sizes` the server was never sent.
+#
+# - `state`: what it remembers.
+# - `sizes`: the hashes, each with its size.
+function lacked(state: State, sizes: {str: i64}) -> [str]
+    out: [str] @= []
+
+    for hash in keys(sizes)
+        if state.blobs[hash].is_err()
+            out @ out.push(hash)
+
+    return out
+
+# A request of files.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+# - `word`: the word it carries.
+function bucket(@state: State, r: http.Request, word: str) -> http.Response
+    s = match state.sessions[word]
+        .ok found => found
+        .err _    => return refusal(status: 401, code: 10_000, said: "no upload has this word")
+
+    limits @= http.default_part_limits()
+    limits.part_bytes @ 67_108_864
+    limits.body_bytes @ 268_435_456
+    parts = http.parts_of(r, limits: limits).default([])
+
+    if parts.len() == 0
+        return refusal(status: 400, code: 10_304, said: "no form, or an empty one")
+
+    for p in parts
+        data = bytes.parse_base64(bytes.to_text(p.data).default("-")).default([])
+        size = s.sizes[p.name].default(-1)
+
+        if size != data.len() || p.filename != p.name || p.content_type == ""
+            return refusal(
+                status: 400,
+                code: 10_304,
+                said: f"the part `{p.name}` is of {data.len()} bytes and not of {size}"
+            )
+        state.blobs[p.name] @ Blob(content_type: p.content_type, data: data)
+
+    if lacked(state, sizes: s.sizes).len() > 0
+        return reply(202, result: .object(members: {}))
+    last = f"ended-word-{state.next}"
+    state.next @ state.next + 1
+    state.ended[last] @ s.manifest
+    return reply(201, result: .object(members: {"jwt": .text(v: last)}))
+
+# A version made, serving nobody.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function version(@state: State, r: http.Request) -> http.Response
+    v = value_in(r)
+    word = json.text_of(json.value_at(v, pointer: "/assets/jwt").default(.null_value)).default("")
+
+    if state.ended[word].is_err()
+        return refusal(status: 400, code: 10_021, said: "the assets' word is of no upload that ended")
+    n = strings.pad_zeros(state.next.to_str(), width: 12)
+    id = f"00000000-0000-4000-8000-{n}"
+    state.next @ state.next + 1
+    config = json.value_at(v, pointer: "/assets/config").default(.object(members: {}))
+    cache = json.member(v, key: "cache_options").default(.null_value)
+    state.versions[id] @ .object(
+        members: {
+            "id": .text(v: id)
+            "assets": .object(members: {"config": config})
+            "cache_options": cache
+            "compatibility_date": json.member(v, key: "compatibility_date").default(.null_value)
+        }
+    )
+    state.manifests[id] @ state.ended[word].must()
+    return reply(200, result: state.versions[id].must())
+
+# A version served to everyone, and the folder made what it serves.
+#
+# - `setup`: what the server was started with.
+# - `state`: what it remembers.
+# - `r`: the request.
+#
+# Fails as writing the folder fails.
+function deployment(setup: Setup, @state: State, r: http.Request) -> http.Response?
+    v = value_in(r)
+    id = json.text_of(json.value_at(v, pointer: "/versions/0/version_id").default(.null_value)).default("")
+    share = json.int_of(json.value_at(v, pointer: "/versions/0/percentage").default(.null_value)).default(0)
+
+    if json.text_at(v, key: "strategy").default("") != "percentage" || share != 100 || state.manifests[id].is_err()
+        return ok(refusal(status: 400, code: 10_021, said: "no such version, or not all of the traffic"))
+    state.before @ state.served
+    state.served @ state.manifests[id]?
+    fs.remove_all(setup.folder)?
+
+    for path in keys(state.served)
+        file = setup.folder + path
+        fs.make_dir_all(file.slice(from: 0, to: strings.index_of_last(s: file, substr: "/")?))?
+        fs.write_bytes(file, data: state.blobs[state.served[path]?]?.data)?
+
+    return ok(reply(200, result: .object(members: {"id": .text(v: id)})))
+
+# What a client is answered for `path`: the file and the header fields the
+# pages give by default, or 404.
+#
+# - `state`: what the server remembers.
+# - `manifest`: what is served.
+# - `path`: the path.
+function file_of(state: State, manifest: {str: str}, path: str) -> http.Response
+    hash = match manifest[path]
+        .ok h  => h
+        .err _ => return http.respond_text(404, text: "Not Found")
+
+    b = state.blobs[hash].must()
+    out @= http.respond(200, content_type: b.content_type, body: b.data)
+    out.headers @ http.with_header(out.headers, name: "Cache-Control", value: "public, max-age=0, must-revalidate")
+    out.headers @ http.with_header(out.headers, name: "ETag", value: f"\"{hash}\"")
+    return out
