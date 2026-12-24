@@ -21,6 +21,7 @@ use cli/before_units
 use cli/bound_macro
 use cli/compile
 use cli/compiling
+use cli/header_ask
 use cli/macos_floor
 use cli/newer_names
 use cli/pointee_ask
@@ -37,20 +38,19 @@ use cli/value_beside
 use cli/value_early
 use cli/value_run
 use cli/whose
-use emit/ffi_asked
 use emit/lend_type
 use source
 
 # What the rounds came back with: the verdict, the failure already told where
 # it is the author's (`cli/refused_units.hero`); where the binary landed; the
-# tags they learned; the header's answer where the last one asked it; the
+# tags they learned; each unit's headers' answer where the last one asked them; the
 # names a bound macro reaches the guard keeps (defect 2059); and, where the
 # verdict is `newer_names.RAISE`, the names newer than the build's macOS.
 record Rounds
     verdict: ()?
     binary: str
     struct_tags: {str: bool}
-    asked: ffi_asked.Asked?
+    asked: [header_ask.Answer]
     kept: {str: bool}
     newer: [newer_names.Named]
 
@@ -58,7 +58,7 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
     struct_tags: {str: bool} @= {}
     linked: ()? @= ok()
     binary: str @= ""
-    asked: ffi_asked.Asked? @= fail(code: "none", msg: "the header was not asked")
+    asked: [header_ask.Answer] @= []
     none: [newer_names.Named] = []
     refused_in: [str] @= []
     units_refused: [assemble.Refused] @= []

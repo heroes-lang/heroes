@@ -1,0 +1,7 @@
+# A module of the program's own beside `main`, with a handle over the same tag.
+
+extern "ctx.h"
+    record Other tag ctx  #~ duplicate_tag
+
+function three() -> i64
+    return 3

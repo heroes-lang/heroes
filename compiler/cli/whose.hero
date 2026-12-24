@@ -52,11 +52,12 @@ record Reading
 # then clang's words are printed as `internal error` and `refused` says what
 # could not be done. Only clang's own words are read for it: a path the author
 # wrote after `-o` could spell a marker, and a publish that failed there is not
-# the header disagreeing with anybody. `asked` is the header's answer where the
-# rounds asked it already, under these very `struct_tags`
-# (`cli/tag_spelling.hero`, defect 400), so it is not asked twice; `asking`
+# the header disagreeing with anybody. `asked` holds each unit's headers'
+# answer where the rounds asked them already, under these very `struct_tags`
+# (`cli/tag_spelling.hero`, defect 400), so none is asked twice; `asking`
 # are the headers of the units the refusal is (`cli/probing.hero`), each
-# asked its own modules' questions where it is asked.
+# asked its own modules' questions where it is asked, and theirs alone are the
+# answers read (defect 3434): another package's word is another word.
 #
 # `unit_headers` are the headers the refused unit includes, in its order: a
 # header clang refused there that compiles alone is told after the earlier
@@ -66,7 +67,7 @@ record Reading
 # round's refusal, a link's among them, is read by `cli/refused_units.hero`
 # with the folders `--library` names. Given none here, a library file a link
 # could not use would still be told, its note the one true of every folder.
-function of_refusal(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked?, asking: [probing.Probing], unit_headers: [str], refused: str, beside: [diag.Diagnostic]) -> ()?
+function of_refusal(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: [header_ask.Answer], asking: [probing.Probing], unit_headers: [str], refused: str, beside: [diag.Diagnostic]) -> ()?
     no_folders: [str] = []
     read = reading(
         failed,
@@ -98,7 +99,7 @@ function tell(read: Reading, s: source.Source, beside: [diag.Diagnostic]) -> ()?
 
 # `of_refusal`'s reading, each class asked in its order; `library` are the
 # folders `--library` names, which the link searched.
-function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked?, asking: [probing.Probing], unit_headers: [str], library: [str], refused: str) -> Reading
+function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: [header_ask.Answer], asking: [probing.Probing], unit_headers: [str], library: [str], refused: str) -> Reading
     code = failure_code(failed)
     message = failure_message(failed) + deep_types.note(code, art.decls, art.checked, s)
     none: [diag.Diagnostic] = []
@@ -191,12 +192,11 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
 
     # Asked only now, of a round clang refused (defect 152), unless the rounds
     # asked it already.
-    answer: ffi_asked.Asked @= ffi_asked.nothing()
+    answers: [header_ask.Answer] @= asked
 
-    if asked.is_err()
-        answer @ header_ask.ask(t, art, s, struct_tags: struct_tags, asking: asking)
-    else
-        answer @ asked.must()
+    if answers.len() == 0
+        answers @ header_ask.ask(t, art, s, struct_tags: struct_tags, asking: asking)
+    answer: ffi_asked.Asked @= header_ask.of(answers, asking: asking)
 
     # What each bound name's object-like macros reach, where clang found a
     # name undeclared (`cli/reach_ask.hero`, defect 2061).

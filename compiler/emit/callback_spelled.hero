@@ -1,0 +1,66 @@
+# A callback as this compiler's C spells it, and what the rounds learned of it
+# (design.md §4.19; spec § 13; defect 3434, panel 278, 2026-12-24). Out of
+# `emit/callback_learn.hero` the day a variant's site took its base.
+#
+# **Two bindings of one C function are two callbacks.** A variant stood at the
+# C name and the parameter's position alone, so of two packages that each bind
+# one library's `each`, one declaring its context `ptr` and the other a handle,
+# the round learned the header's words for the first and never for the second,
+# whose refusal then blamed a declaration that is right. So whoever writes or
+# crosses a callback asks here, by the callback's own type.
+
+use check/state
+use check/table
+use emit/callback_variant
+use emit/ctype
+use ir/containers
+
+# A function type's result and parameters as its typedef spells them
+# (`types.function_type`), where every position crosses by value: none for
+# one with an `@` or `lent` position or a value kept off the frame, whose C
+# a variant does not write.
+function spelled(names: ctype.Names, c: state.Checked, ty: i64) -> [str]?
+    return match table.get(c.types, ty)
+        .function_ty ft => positions(names, c, params: ft.params, modes: ft.modes, result: ft.result)
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => fail(code: "none", msg: "not a function type")
+        .array | .fixed | .map | .named | .fallible | .case_ty => fail(code: "none", msg: "not a function type")
+        .failure | .generic | .error | .thread_ty | .mailbox_ty => fail(code: "none", msg: "not a function type")
+
+function positions(names: ctype.Names, c: state.Checked, params: table.Params, modes: table.Params, result: i64) -> [str]?
+    if names.large[result].default(false)
+        return fail(code: "none", msg: "a result kept off the frame")
+    out: [str] @= [ctype.c_result(names, c: c, ty: result)]
+    held = table.params_of(c.types, params)
+    marked = table.modes_of(c.types, modes, count: held.len())
+
+    for i in range(from: 0, to: held.len())
+        if marked[i].len() > 0 || names.large[held[i]].default(false)
+            return fail(code: "none", msg: "a position that is a place")
+        one = ctype.c_type(names, c: c, ty: held[i])?
+        out @ out.push(one)
+
+    return ok(out)
+
+# What the rounds learned of the extern `f`'s parameter at `index`: none
+# where it is no callback, and none where nothing was learned, asked first,
+# so a program that learned nothing spells nothing here.
+function taught(names: ctype.Names, c: state.Checked, f: containers.Function, index: i64) -> callback_variant.Variant?
+    if names.variants.len() == 0
+        return fail(code: "none", msg: "nothing learned")
+    base = spelled(names, c, ty: f.slots[f.params[index]].ty)?
+    return names.variants[callback_variant.site(name: f.name, index: index, base: base)]
+
+# Every learned callback's assertions of the binding `f`, in the order of its
+# parameters, after its probe on the probe's own line: each parameter's
+# pushed onto a `[str]` and joined once, as `callback_variant.asserted`
+# writes one callback's (defect 105).
+function asserted_all(names: ctype.Names, c: state.Checked, f: containers.Function) -> str
+    out: [str] @= []
+
+    for i in range(from: 0, to: f.params.len())
+        held = taught(names, c, f, index: i)
+
+        if !held.is_err()
+            out @ out.push(callback_variant.asserted(held.must()))
+
+    return out.join("")

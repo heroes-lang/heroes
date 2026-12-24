@@ -1,0 +1,9 @@
+# The catalogue of defect 3434's case beside it: two packages placed in
+# `heroes.packages/` that bind one C library, each through a header of its own folder.
+[dependencies.pa]
+version = "1.0.0"
+sum = "sha384-b9f36bee4036c8185a5a2fbf3fde63f675aa9886100c6239db67ef655e1b72e2e9714b2ef05fa631395b8455ab35f7a7 sha3-384-09131d1fa30c3c2c558c49f7f47ca71a5fcae8bd9145e614480455c9b6bcc69801e9fe8e08589aa34b433c23d2bd538c"
+
+[dependencies.pb]
+version = "1.0.0"
+sum = "sha384-be65de9d3dec3e19f78a92142128aa57c8167d312bb5f16df2647f72aca27bfff1127bbc35959f3e5d49ba31826327ac sha3-384-f2b946f23006c1db8444386c9b72609eedf8e5292bedb0077b977484bf312a169ac6988403e319600367b38e0fc626c1"

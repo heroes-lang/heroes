@@ -21,7 +21,7 @@ use check/freer_marks
 use check/state
 use check/table
 use checker
-use emit/callback_variant
+use emit/callback_spelled
 use emit/checks_raised
 use emit/ctype
 use emit/externs as emit_externs
@@ -129,7 +129,7 @@ function extern_probes(@w: writer.Writer, p: containers.Program, c: state.Checke
             Probe(
                 file: found.file,
                 line: found.line,
-                text: probe_line(probe: probe_name(module: module, name: name), name: name, parameters: parameters.must(), arguments: arguments) + callback_variant.asserted_all(names.variants, name: f.name, count: f.params.len())
+                text: probe_line(probe: probe_name(module: module, name: name), name: name, parameters: parameters.must(), arguments: arguments) + callback_spelled.asserted_all(names, c, f)
             )
         )
 

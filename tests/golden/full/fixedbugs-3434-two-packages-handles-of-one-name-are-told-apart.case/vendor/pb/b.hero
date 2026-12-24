@@ -1,0 +1,16 @@
+# The package `pb`'s one module.
+
+extern "pb.h"
+    record Ctx tag ctx
+    function pb_new(n: i32) -> Ctx acquires pb_drop
+    function pb_read(c: Ctx) -> i32
+    function pb_drop(c: Ctx consumes)
+
+function make(n: i32) -> Ctx
+    return pb_new(n)
+
+function value(c: Ctx) -> i32
+    return pb_read(c)
+
+function drop(@c: Ctx consumes)
+    pb_drop(c)

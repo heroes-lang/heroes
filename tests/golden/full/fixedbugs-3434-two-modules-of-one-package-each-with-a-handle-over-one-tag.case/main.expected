@@ -1,0 +1,18 @@
+note: the package `pa` is read from the folder `tests/golden/full/fixedbugs-3434-two-modules-of-one-package-each-with-a-handle-over-one-tag.case/vendor/pa/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
+error[duplicate_tag]: `Ctx` is a second handle over `ctx`: `Ctx` is the first, at tests/golden/full/fixedbugs-3434-two-modules-of-one-package-each-with-a-handle-over-one-tag.case/vendor/pa/first.hero:4 — one tag, one of each kind in a package
+  at tests/golden/full/fixedbugs-3434-two-modules-of-one-package-each-with-a-handle-over-one-tag.case/vendor/pa/second.hero:4:12
+    |
+  4 |     record Ctx tag ctx  #~ duplicate_tag
+    |            ^^^
+  note: the two are ONE C type, so nothing C checks tells them apart. Declare it once: drop this record and write `first.Ctx` where `Ctx` stands, with `use first` at the top of this file
+  note: if the two are two things to the program, two roles of one C type, give the second a C name of its own in a header of the program's own that includes the library's, `typedef <the C type> Ctx_t;`, and write `record Ctx tag Ctx_t`
+  note: one tag may carry a HANDLE and a record WITH FIELDS, two different C types, `struct ctx *` and `struct ctx`: that pair is how a struct C hands back by pointer is both pointed at and read (§ 13). And another package's record over the same tag is that package's own type
+
+error[duplicate_tag]: `Other` is a second handle over `ctx`: `Mine` is the first, at tests/golden/full/fixedbugs-3434-two-modules-of-one-package-each-with-a-handle-over-one-tag.case/main.hero:15 — one tag, one of each kind in a package
+  at tests/golden/full/fixedbugs-3434-two-modules-of-one-package-each-with-a-handle-over-one-tag.case/other.hero:4:12
+    |
+  4 |     record Other tag ctx  #~ duplicate_tag
+    |            ^^^^^
+  note: the two are ONE C type, so nothing C checks tells them apart. Declare it once: drop this record and write `main.Mine` where `Other` stands, with `use main` at the top of this file
+  note: if the two are two things to the program, two roles of one C type, give the second a C name of its own in a header of the program's own that includes the library's, `typedef <the C type> Other_t;`, and write `record Other tag Other_t`
+  note: one tag may carry a HANDLE and a record WITH FIELDS, two different C types, `struct ctx *` and `struct ctx`: that pair is how a struct C hands back by pointer is both pointed at and read (§ 13). And another package's record over the same tag is that package's own type

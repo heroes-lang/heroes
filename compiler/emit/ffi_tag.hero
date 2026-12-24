@@ -16,16 +16,12 @@ use diag
 use emit/externs as emit_externs
 use emit/ffi_held
 use emit/ffi_lookup
+use emit/struct_word
 use handles
 use parse
 use resolve
 use source
 use token
-
-# What clang says when a bare word names a struct tag and nothing else: the
-# one message this file reads for two purposes, so it is written once.
-constant STRUCT_TAG: str
-    "must use 'struct' tag to refer to type '"
 
 # clang's "must use 'struct' tag to refer to type 'Plain'" — the
 # header declares the struct ONLY as a tag, and the group's record did
@@ -36,7 +32,7 @@ constant STRUCT_TAG: str
 # the Heroes name and C's need not agree — but they need not, and
 # --apply gets them compiling first.
 function missing_tag(s: source.Source, decls: [ast.Decl], line: str) -> diag.Diagnostic?
-    quoted = ffi_lookup.after(text: line, marker: STRUCT_TAG)
+    quoted = ffi_lookup.after(text: line, marker: struct_word.STRUCT_TAG)
 
     if quoted.is_err()
         return fail(code: "none", msg: "not a tag line")
@@ -59,10 +55,10 @@ function missing_tag(s: source.Source, decls: [ast.Decl], line: str) -> diag.Dia
     # `internal error: compiling the generated C failed` instead. With the lookup
     # repaired the message arrives, and on THIS shape it is not a mistake at all:
     # the tag is right and the header needs `struct` in front of it, which
-    # `needs_struct` below reads and `cli/produce.hero` supplies. So a handle's
+    # `struct_word.needs_struct` reads and `cli/produce.hero` supplies. So a handle's
     # tag is left to the driver here, and the old text — which told an author
     # who wrote `tag addrinfo` to write `tag addrinfo` — is not written.
-    if handle_tagged(s, decls, name: name)
+    if struct_word.handle_tagged(s, decls, name: name)
         return fail(code: "none", msg: "the tag is right and the driver supplies the qualifier")
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_missing_tag",
@@ -81,60 +77,6 @@ function missing_tag(s: source.Source, decls: [ast.Decl], line: str) -> diag.Dia
         )
     )
     return ok(d)
-
-# Whether some HANDLE of this program names this C tag. The question is asked of
-# the tag and never of the Heroes name, because those are deliberately allowed to
-# differ and clang's message carries C's. A record WITH fields is asked nothing:
-# the emitter already writes it as `struct <tag>`, so clang's *must use 'struct'*
-# can only ever be about a handle, whose tag is written bare.
-function handle_tagged(s: source.Source, decls: [ast.Decl], name: str) -> bool
-    for decl in decls
-        match decl.kind
-            .record_decl rec =>
-                if !rec.tag.is_err() && handles.is_handle(decl)
-                    if source.span_text(s, rec.tag.must()) == name
-                        return true
-            .constant_decl | .function_decl | .variant_decl | .test_decl => continue
-
-    return false
-
-# The handle tags clang said need `struct` in front of them, read off a failed
-# round's stderr (panel 152 R1, defect 037; `cli/produce.hero` is the caller).
-#
-# **What is learned is the one qualifier the header itself demands, and never a
-# name the author did not write.** Clang produces *must use 'struct' tag to refer
-# to type 'addrinfo'* only when the bare word `addrinfo` names a struct tag of
-# exactly that spelling; a misspelled tag gets *unknown type name* and a tag the
-# header defines with a typedef gets silence, so the three cases stay three
-# (panel 152's measurement, and the reason a generated probe was refused: a
-# `struct nosuchtype *p;` compiles at exit 0 and one bit cannot tell them apart).
-# The word is kept as the identity: the emitter writes `struct addrinfo *` on the
-# next round, and every refusal clang would make of the author's own word
-# survives, because the author's own word is still what it is asked about.
-#
-# Distinct, in order of first appearance, so the set is a function of the text.
-function needs_struct(s: source.Source, decls: [ast.Decl], stderr: str) -> [str]
-    out: [str] @= []
-
-    for line in ffi_lookup.lines(text: stderr)
-        quoted = ffi_lookup.after(text: line, marker: STRUCT_TAG)
-
-        if quoted.is_err()
-            continue
-        name = ffi_lookup.up_to_quote(quoted.must())
-
-        if !handle_tagged(s, decls, name: name)
-            continue
-        already: bool @= false
-
-        for one in out
-            if one == name
-                already @ true
-
-        if !already
-            out @ out.push(name)
-
-    return out
 
 # clang's "incomplete definition of type 'struct NoSuchTag'", the group's
 # record whose tag clang cannot lay out, is read in `emit/ffi_incomplete.hero`
@@ -167,8 +109,7 @@ record TaggedRecord
 # `ffi_unknown_tag` on the HANDLE's line, and printed as its repair the very line
 # it was pointing at.
 #
-# A tag with only one record answers the same either way, which is every binding
-# in this tree today.
+# A tag with only one record answers the same either way.
 function record_by_tag(s: source.Source, decls: [ast.Decl], tag_name: str, want_handle: bool) -> TaggedRecord?
     fallback: TaggedRecord? @= fail(code: "none", msg: "no record names this tag")
 
@@ -359,7 +300,7 @@ test "missing_tag carries the certain fix that writes the marker"
 
     # And a record with fields is never a tag to learn: the emitter already
     # writes it as `struct Plain`.
-    assert needs_struct(s, parsed.decls, stderr: line).len() == 0
+    assert struct_word.needs_struct(s, parsed.decls, stderr: line).len() == 0
 
 test "a handle's tag that clang says needs `struct` is learned once, and is not a diagnostic"
     text = "extern \"netdb.h\"\n    record AI tag addrinfo\n    function freeaddrinfo(ai: AI consumes)\n\nfunction main()\n    print(0)\n"
@@ -372,7 +313,7 @@ test "a handle's tag that clang says needs `struct` is learned once, and is not 
 
     # Twice on two lines, plus a tag no record carries: one word learned.
     stderr = line + "\nmain.c:9:1: error: must use 'struct' tag to refer to type 'addrinfo'\nmain.c:10:1: error: must use 'struct' tag to refer to type 'ghost'\n"
-    assert needs_struct(s, parsed.decls, stderr: stderr) == ["addrinfo"]
+    assert struct_word.needs_struct(s, parsed.decls, stderr: stderr) == ["addrinfo"]
 
     # The message about a handle's tag is the driver's, not an error.
     assert missing_tag(s, parsed.decls, line: line).is_err()

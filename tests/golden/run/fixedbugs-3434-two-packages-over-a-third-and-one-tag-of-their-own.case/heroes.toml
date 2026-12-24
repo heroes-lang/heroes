@@ -1,0 +1,13 @@
+# The catalogue of defect 3434's case beside it: two packages placed in
+# `heroes.packages/` that depend on a third, all three with a handle over one tag.
+[dependencies.pa]
+version = "1.0.0"
+sum = "sha384-712307ae26ce142acbdefda1f89cc328f3414fcb9350bb7cdce431cd7edd2aaa1c50006bcae5d1f4e791fa8cbbdc3e1d sha3-384-641631f176b5f7533047f1bde60d0a920a0331295ebd9c7a6b4dfd29049f2837099b5c994b8081238a775178bfa1cdd4"
+
+[dependencies.pb]
+version = "1.0.0"
+sum = "sha384-09788d7a62b672a5bbde9d95fa4714f91e69ed8eb0f1960a892e192c8af2b4ecc206e2ed3f42e7c44a07dd5da9e4541a sha3-384-751bf365ce69910e5ac6f6cc3d6a634d44417a5be124cd53d77d1251e121cc76a6b2a9603cc4fcfe8a88b7f9be66c64c"
+
+[dependencies.pc]
+version = "1.0.0"
+sum = "sha384-fb377e48c1505644ef1edd4ce56c939e6e4f9c4ddb3998fa493905065000d2a8c7dd27a19bea72427e381129255fa976 sha3-384-fe80788660b33577d033f44ea92215e9d7380e7bc14dfe569db45739397938dbda6f7c5e51c8c37018180fe77f23b3d3"
