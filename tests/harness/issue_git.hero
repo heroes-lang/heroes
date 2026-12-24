@@ -18,6 +18,7 @@
 # `file` refuses to read a draft (the CI's checkout is one commit deep).
 
 use cards
+use case_setting
 use own_names
 use shell
 use strings
@@ -175,9 +176,8 @@ test "a clone that cannot answer a draft's history says why, and one that can sa
     scratch = shell.own_scratch()
     empty = scratch + "/empty"
     shell.mkdir_all(empty).must()
-    made = shell.attempted(scratch: scratch, program: "git", words: ["git", "-C", empty, "init", "-q"]).must()
 
-    if !made.started || made.code != 0
+    if case_setting.own_repository(scratch: scratch, at: empty).is_err()
         print(skip_said(subject: "issue_git: a clone's history", why: "git did not make a repository at " + empty))
         _ = shell.remove_tree(scratch).is_err()
         return

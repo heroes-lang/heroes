@@ -316,7 +316,7 @@ function fixture(scratch: str, compiler: str, dir: str) -> Place?
     for pair in IDENTITY
         identity @ identity.push(shell.Variable(name: pair[0], value: pair[1]))
 
-    for one in case_setting.repository_format()
+    for one in case_setting.repository_variables()
         identity @ identity.push(one)
 
     for asked in [["init", "-q", "--template="], ["add", "yaml.hero"], ["commit", "-q", "-m", "one"], ["tag", "v1.0.0"]]

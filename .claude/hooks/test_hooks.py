@@ -80,10 +80,22 @@ esac
 exit 0
 """
 
+# **No git run here reads the machine it runs on** (2026-12-24), the tests'
+# own nor the guard's, the write hook's and the sweep's, which take this
+# process's environment: until then that was said to the first alone, so the
+# guard's `git diff` ran a `post-index-change` hook of the person's in a
+# test's repository. Every `GIT_*` of the session goes, a count of settings
+# (`GIT_CONFIG_COUNT`), an outer git's `-c` and a repository named by
+# `GIT_DIR` among them. The user's file and the system's are unread, since
+# git runs the hooks either names, `core.hooksPath`'s and, since 2.54.0, each
+# `hook.<name>.command`. And a repository is made from no template, whose
+# `hooks/` is copied into it.
+for name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[name]
+os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_TEMPLATE_DIR="")
+
 GIT_ENV = dict(
     os.environ,
-    GIT_CONFIG_GLOBAL=os.devnull,
-    GIT_CONFIG_NOSYSTEM="1",
     GIT_AUTHOR_NAME="t",
     GIT_AUTHOR_EMAIL="t@t",
     GIT_COMMITTER_NAME="t",
@@ -211,6 +223,66 @@ class Isolated(unittest.TestCase):
         )
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stderr, "")
+
+
+class NoStranger(unittest.TestCase):
+    """No hook of the machine's runs in a repository these tests make
+    (2026-12-24): three of them run in a process of their own, on a machine
+    whose configuration names one for every event a commit reaches, by the
+    user's file, by the system's and by the environment, and on one whose
+    template holds them; each hook writes who named it into one file."""
+
+    EVENTS = ("pre-commit", "commit-msg", "post-commit", "post-index-change", "reference-transaction", "post-checkout")
+    RUN = ("CommitTree.test_a_canonical_staged_file_passes", "CommitWords.test_a_path_ahead_of", "Carried.test_a_merge_concluded")
+
+    def setUp(self):
+        self.top = fresh("hooks-stranger-")
+        self.log = os.path.join(self.top, "ran.txt")
+
+    def folder(self, name, who):
+        """A folder of hooks, one an event."""
+        for event in self.EVENTS:
+            path = write(os.path.join(self.top, name, event), "#!/bin/sh\necho '" + who + "' " + event + " >> '" + self.log + "'\n")
+            os.chmod(path, 0o755)
+        return os.path.join(self.top, name)
+
+    def named(self, who):
+        """The settings that name a hook an event, as (key, value) pairs."""
+        out = []
+        for event in self.EVENTS:
+            out += [("hook." + who + "-" + event + ".event", event), ("hook." + who + "-" + event + ".command", "echo " + who + " " + event + " >> '" + self.log + "'; true")]
+        return out
+
+    def ran(self, **machine):
+        """What the hooks wrote while the tests `RUN` names ran on a machine
+        whose environment holds `machine`, those tests having passed."""
+        env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        env.update(machine)
+        done = subprocess.run(
+            [sys.executable, "-I", "-m", "unittest", "discover", "-s", HOOKS, "-t", HOOKS] + [word for name in self.RUN for word in ("-k", "test_hooks." + name)],
+            env=env, cwd=self.top, capture_output=True, text=True, timeout=300,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Ran 3 tests", done.stderr)
+        return sorted(set(read(self.log).split("\n"))) if os.path.exists(self.log) else []
+
+    def test_no_hook_a_configuration_names_runs(self):
+        for name, who in (("home/.gitconfig", "user"), ("system", "system")):
+            rows = [("core.hooksPath", self.folder("path", "path"))] + self.named(who)
+            write(os.path.join(self.top, name), "")
+            for key, value in rows:
+                git(self.top, "config", "--file", os.path.join(self.top, name), key, value)
+        given = self.named("counted")
+        machine = {"GIT_CONFIG_COUNT": str(len(given))}
+        for at, (key, value) in enumerate(given):
+            machine.update({"GIT_CONFIG_KEY_" + str(at): key, "GIT_CONFIG_VALUE_" + str(at): value})
+        said = self.ran(HOME=os.path.join(self.top, "home"), GIT_CONFIG_SYSTEM=os.path.join(self.top, "system"), **machine)
+        self.assertEqual(said, [])
+
+    def test_no_hook_of_a_template_runs(self):
+        self.folder(os.path.join("template", "hooks"), "template")
+        self.assertEqual(self.ran(GIT_TEMPLATE_DIR=os.path.join(self.top, "template")), [])
+        self.assertFalse(os.path.exists(os.path.join(make_tree(os.path.join(self.top, "tree"), repo=True), ".git", "hooks")))
 
 
 class Place(unittest.TestCase):
@@ -1433,11 +1505,6 @@ class Discards(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-514-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        # The guard asks git's configuration as the command would, so this
-        # machine's own is kept out of what the tests read.
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
 
     def refused(self, command, cwd=None):
         said = guard_bash.verdict(command, cwd or self.tree)
@@ -1676,9 +1743,6 @@ class Overwrites(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-529-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
         every_state(self.tree)
 
     def refused(self, command, cwd=None):
@@ -1896,9 +1960,6 @@ class Runs(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-534-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
         every_state(self.tree)
 
     def refused(self, command, cwd=None):
@@ -2021,9 +2082,6 @@ class Plumbing(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-535-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
         every_state(self.tree)
         # A staged new file the disk no longer holds, the state `-m` and
         # `--remove` write over.
@@ -4063,7 +4121,7 @@ class SweepDaemons(unittest.TestCase):
         if directory is None:
             directory = os.path.join(fresh("hooks-sweep-private-"), "id")
             git(self.root, "init", "-q", "--bare", directory)
-        env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "GIT_CONFIG_GLOBAL": os.devnull,
+        env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
                "GIT_DIR": directory, "GIT_WORK_TREE": folder}
         one = subprocess.Popen(["git", "-c", "core.fsmonitor=", "fsmonitor--daemon", "run"], cwd=self.root, env=env,
                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

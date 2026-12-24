@@ -11,6 +11,7 @@
 # one-time cleanup that rots on the next commit.
 
 use cards
+use case_setting
 use credit
 use floors
 use github_issues
@@ -6220,16 +6221,11 @@ function planted_ignores(scratch: str) -> str?
     dir = scratch + "/ignores"
     _ = shell.remove_tree(dir).is_err()
     shell.mkdir_all(dir + "/site")?
-    made = shell.attempted(scratch: scratch, program: "git", words: ["git", "-C", dir, "init", "-q"])?
 
-    if !made.started
-        return fail(code: "git", msg: "git does not start on this machine, so its ignore rules cannot be asked here")
+    match case_setting.own_repository(scratch: scratch, at: dir)
+        .ok _  => _ = 0
+        .err e => return fail(code: "git", msg: strings.trimmed(e.msg) + ", so git's ignore rules cannot be asked here")
 
-    if made.code != 0
-        return fail(
-            code: "git",
-            msg: "`git init` at " + dir + " exited " + made.code.to_str() + ": " + strings.trimmed(made.err) + ", so git's ignore rules cannot be asked here"
-        )
     write_file(path: dir + "/site/.gitignore", text: "dist/\n")?
     return ok(dir)
 
