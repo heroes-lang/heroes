@@ -9,7 +9,7 @@ exit 1
 stdout:
 stderr:
 error[type_mismatch]: expected `str`, found `i64`
-  at <work>/app/heroes.packages/json@1.1.0-739eb94913ef8ab2/parse.hero:4:12
+  at <work>/app/heroes.packages/json@1.1.0-dca1acb260aa5c3b/parse.hero:4:12
     |
   4 |     return 1
     |            ^
@@ -19,7 +19,7 @@ exit 1
 stdout:
 stderr:
 error[type_mismatch]: expected `str`, found `i64`
-  at heroes.packages/json@1.1.0-739eb94913ef8ab2/parse.hero:4:12
+  at heroes.packages/json@1.1.0-dca1acb260aa5c3b/parse.hero:4:12
     |
   4 |     return 1
     |            ^
@@ -27,14 +27,14 @@ error[type_mismatch]: expected `str`, found `i64`
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept json 1.1.0 <work>/app/heroes.packages/json@1.1.0-739eb94913ef8ab2
+kept json 1.1.0 <work>/app/heroes.packages/json@1.1.0-dca1acb260aa5c3b
 stderr:
 $ heroes add json@1.0.0 -C <work>/app
 exit 0
 stdout:
 changed json 1.1.0 -> 1.0.0
 wrote <work>/app/heroes.toml
-removed json 1.1.0 <work>/app/heroes.packages/json@1.1.0-739eb94913ef8ab2, which no entry names now
+removed json 1.1.0 <work>/app/heroes.packages/json@1.1.0-dca1acb260aa5c3b, which no entry names now
 stderr:
 $ heroes check <work>/app/main.hero
 exit 0
@@ -45,7 +45,7 @@ index = "file://../../../../../tests/golden/fetch/add-places-the-record-of-the-r
 
 [dependencies.json]
 version = "1.0.0"
-sum = "sha384-a320dbf8c33b8c38a489ac8caaa7eb99beb0770bce98abe6a30aa116624cefe0483205930b578835993d40b533405695 sha3-384-536d2902457c252bd69dec3c9310ca81bb5a3676a176d598b573757ac887c9a6a4b26775023b96f7578ef7c021edafe7"
+sum = "sha384-2544519cc06acd0a324130afc023b8b1350f6e5f214b8326c4a95734c3a3923ba455630b559ff48e7fec3b2883d0a09b sha3-384-6cfdd2cfeccd148cfb924f3a5e85e60f151953787489b83f61c541fde3a5b23a761fba039343d79cb5c7fe1e798c249c"
 heroes.packages:
-json@1.0.0-bc142ce50627e0ef
-json@1.0.0-bc142ce50627e0ef.compilers
+json@1.0.0-d7424557e0135616
+json@1.0.0-d7424557e0135616.compilers

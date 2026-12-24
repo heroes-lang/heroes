@@ -1,5 +1,5 @@
-error[ffi_header_refused]: `string`, which a header of the fetched package at `tests/golden/unsupported/fixedbugs-3181-a-fetched-packages-header-needing-c-plus-plus-is-told-it-does-not-compile-as-c.case/heroes.packages/pk@1.0.0-f3c8a7abbd6bf293` includes, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and a fetched package's unit is C as every unit of a Heroes program is
-  at tests/golden/unsupported/fixedbugs-3181-a-fetched-packages-header-needing-c-plus-plus-is-told-it-does-not-compile-as-c.case/heroes.packages/pk@1.0.0-f3c8a7abbd6bf293/pk.hero:4:5
+error[ffi_header_refused]: `string`, which a header of the fetched package at `tests/golden/unsupported/fixedbugs-3181-a-fetched-packages-header-needing-c-plus-plus-is-told-it-does-not-compile-as-c.case/heroes.packages/pk@1.0.0-b1d433d793034c33` includes, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and a fetched package's unit is C as every unit of a Heroes program is
+  at tests/golden/unsupported/fixedbugs-3181-a-fetched-packages-header-needing-c-plus-plus-is-told-it-does-not-compile-as-c.case/heroes.packages/pk@1.0.0-b1d433d793034c33/pk.hero:4:5
     |
   4 |     constant PK_V: i64  #~ ffi_header_refused
     |     ^^^^^^^^^^^^^^^^^^

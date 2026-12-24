@@ -1,0 +1,10 @@
+add early --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add longer --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add second --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add cut --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add checksum --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add length --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add plain --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add less --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add more --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+add absent --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app

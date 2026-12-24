@@ -1,0 +1,6 @@
+# Needs a `cut` whose second file the index lists and does not hold.
+index = "file://../../../../../tests/golden/fetch/fixedbugs-2434-a-write-cut-short-takes-back-what-was-placed.case/idx"
+
+[dependencies.cut]
+version = "1.0.0"
+sum = "sha384-df581844fffee1e2f4b6006565a568c81174904ef993053cc4ae926a91b8d6501cb5fdad306ef14777b7f50fb2452a84 sha3-384-1e40a0ac9ebc7f0255e25452a3423beb6e9a31fc274fa84084d850fae5d36abf6a553fec87ca7403bd8a6b5880b6b9ee"

@@ -1,5 +1,0 @@
-# The catalogue of the package `rb`: the package `qt`, as the program lists it.
-
-[dependencies.qt]
-version = "1.0.0"
-sum = "sha384-16ffabd4f0d40d6a6805ca5251a0333abdf90eea1612b3179c36919ed0054fbee48a443c7918396f5efca3fccdd2ed9e sha3-384-e091ec2113278ba9d37d6620aad23a7a3c337ca91085ca96ac5a203345d5e6ef4ff623ff7916723887467b93357deda3"

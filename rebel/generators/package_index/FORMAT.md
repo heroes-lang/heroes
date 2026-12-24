@@ -11,9 +11,9 @@ for byte, and `records read` is a table of cases. Sums and streams were made apa
 
 ## The folder
 
-An index is a folder of files. A host serves each at `<address>/<path>`, exactly as it stands, with `200`, and answers
-`404` for a path that is not here, never a page. No file carries a `Content-Encoding` of its own making: a stream is a
-file, not a coding of one.
+An index is a folder of files. A host serves each but `_origin` at `<address>/<path>`, exactly as it stands, with `200`,
+and answers `404` for `_origin` and for a path that is not here, never a page. No file carries a `Content-Encoding` of its
+own making: a stream is a file, not a coding of one.
 
 | path | what it holds | who reads it | changes |
 |---|---|---|---|
@@ -25,6 +25,7 @@ file, not a coding of one.
 | `<name>/<version>/places` | where else the bytes stand | client | yes, fresh |
 | `<name>/<version>/compilers` | which releases check it | client | yes, fresh |
 | `<name>/versions`, `<name>/publisher`, `<name>/_withdrawn`, `<name>/<version>/_builds` | what the signer reads | signer | yes |
+| `_origin` | the origin of the log the folder is written for, alone on its line, `index.heroes-lang.org/_log` | generator, signer, uploader; **never served** | never |
 
 *Never* means for ever: once served, a path is never changed and never dropped, a partial tile of an older head included.
 *Fresh* means that a cache asks the host again each time (`Cache-Control: no-cache`); the rest may be kept for ever. A file goes

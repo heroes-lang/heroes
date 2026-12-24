@@ -219,7 +219,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 6 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 6 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 _Static_assert(__builtin_classify_type(((struct pk_rgba *)0)->r) == 1 && sizeof(((struct pk_rgba *)0)->r) == sizeof(uint8_t) && (_Generic(((struct pk_rgba *)0)->r, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Rgba r");
 _Static_assert(__builtin_classify_type(((struct pk_rgba *)0)->g) == 1 && sizeof(((struct pk_rgba *)0)->g) == sizeof(uint8_t) && (_Generic(((struct pk_rgba *)0)->g, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Rgba g");
 _Static_assert(__builtin_classify_type(((struct pk_rgba *)0)->b) == 1 && sizeof(((struct pk_rgba *)0)->b) == sizeof(uint8_t) && (_Generic(((struct pk_rgba *)0)->b, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Rgba b");
@@ -380,12 +380,12 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0
 #line 381 "main.c"
 }
 
-#line 13 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 13 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 double h_1pkpk_PK_HALF(void) {
 #line 386 "main.c"
     _Static_assert(HERO_RET_F64(PK_HALF), "heroes-ffi-return PK_HALF f64");
     _Static_assert(__builtin_constant_p(PK_HALF), "heroes-ffi-const PK_HALF");
-#line 13 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 13 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_HALF;
 #line 391 "main.c"
 }
@@ -402,7 +402,7 @@ double h_1pkpk_PK_HALF(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 14 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 14 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int64_t h_1pkpk_PK_GREEN(void) {
 #line 408 "main.c"
     _Static_assert(HERO_RET_INT(PK_GREEN), "heroes-ffi-return PK_GREEN i64");
@@ -414,7 +414,7 @@ int64_t h_1pkpk_PK_GREEN(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 14 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 14 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_GREEN;
 #line 420 "main.c"
 #pragma clang diagnostic pop
@@ -432,7 +432,7 @@ int64_t h_1pkpk_PK_GREEN(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 15 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 15 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int32_t h_1pkpk_PK_OBJECT(void) {
 #line 438 "main.c"
     _Static_assert(HERO_RET_I32(PK_OBJECT), "heroes-ffi-return PK_OBJECT i32");
@@ -444,7 +444,7 @@ int32_t h_1pkpk_PK_OBJECT(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 15 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 15 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_OBJECT;
 #line 450 "main.c"
 #pragma clang diagnostic pop
@@ -462,7 +462,7 @@ int32_t h_1pkpk_PK_OBJECT(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 16 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 16 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int32_t h_1pkpk_PK_OBJECT_SUM(void) {
 #line 468 "main.c"
     _Static_assert(HERO_RET_I32(PK_OBJECT_SUM), "heroes-ffi-return PK_OBJECT_SUM i32");
@@ -474,7 +474,7 @@ int32_t h_1pkpk_PK_OBJECT_SUM(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 16 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 16 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_OBJECT_SUM;
 #line 480 "main.c"
 #pragma clang diagnostic pop
@@ -492,7 +492,7 @@ int32_t h_1pkpk_PK_OBJECT_SUM(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 17 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 17 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int32_t h_1pkpk_PK_FDIV(void) {
 #line 498 "main.c"
     _Static_assert(HERO_RET_I32(PK_FDIV), "heroes-ffi-return PK_FDIV i32");
@@ -504,7 +504,7 @@ int32_t h_1pkpk_PK_FDIV(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 17 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 17 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_FDIV;
 #line 510 "main.c"
 #pragma clang diagnostic pop
@@ -522,7 +522,7 @@ int32_t h_1pkpk_PK_FDIV(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 18 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 18 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int32_t h_1pkpk_PK_FDIV_OBJECT(void) {
 #line 528 "main.c"
     _Static_assert(HERO_RET_I32(PK_FDIV_OBJECT), "heroes-ffi-return PK_FDIV_OBJECT i32");
@@ -534,7 +534,7 @@ int32_t h_1pkpk_PK_FDIV_OBJECT(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 18 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 18 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_FDIV_OBJECT;
 #line 540 "main.c"
 #pragma clang diagnostic pop
@@ -552,7 +552,7 @@ int32_t h_1pkpk_PK_FDIV_OBJECT(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 19 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 19 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int8_t h_1pkpk_PK_I8(void) {
 #line 558 "main.c"
     _Static_assert(HERO_RET_I8(PK_I8), "heroes-ffi-return PK_I8 i8");
@@ -564,7 +564,7 @@ int8_t h_1pkpk_PK_I8(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 19 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 19 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_I8;
 #line 570 "main.c"
 #pragma clang diagnostic pop
@@ -582,7 +582,7 @@ int8_t h_1pkpk_PK_I8(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 20 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 20 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int16_t h_1pkpk_PK_I16(void) {
 #line 588 "main.c"
     _Static_assert(HERO_RET_I16(PK_I16), "heroes-ffi-return PK_I16 i16");
@@ -594,7 +594,7 @@ int16_t h_1pkpk_PK_I16(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 20 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 20 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_I16;
 #line 600 "main.c"
 #pragma clang diagnostic pop
@@ -612,7 +612,7 @@ int16_t h_1pkpk_PK_I16(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 21 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 21 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int32_t h_1pkpk_PK_I32_LOW(void) {
 #line 618 "main.c"
     _Static_assert(HERO_RET_I32(PK_I32_LOW), "heroes-ffi-return PK_I32_LOW i32");
@@ -624,7 +624,7 @@ int32_t h_1pkpk_PK_I32_LOW(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 21 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 21 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_I32_LOW;
 #line 630 "main.c"
 #pragma clang diagnostic pop
@@ -642,7 +642,7 @@ int32_t h_1pkpk_PK_I32_LOW(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 22 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 22 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int32_t h_1pkpk_PK_I32_HIGH(void) {
 #line 648 "main.c"
     _Static_assert(HERO_RET_I32(PK_I32_HIGH), "heroes-ffi-return PK_I32_HIGH i32");
@@ -654,7 +654,7 @@ int32_t h_1pkpk_PK_I32_HIGH(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 22 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 22 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_I32_HIGH;
 #line 660 "main.c"
 #pragma clang diagnostic pop
@@ -672,7 +672,7 @@ int32_t h_1pkpk_PK_I32_HIGH(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 23 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 23 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int64_t h_1pkpk_PK_I64_LOW(void) {
 #line 678 "main.c"
     _Static_assert(HERO_RET_INT(PK_I64_LOW), "heroes-ffi-return PK_I64_LOW i64");
@@ -684,7 +684,7 @@ int64_t h_1pkpk_PK_I64_LOW(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 23 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 23 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_I64_LOW;
 #line 690 "main.c"
 #pragma clang diagnostic pop
@@ -702,7 +702,7 @@ int64_t h_1pkpk_PK_I64_LOW(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 24 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 24 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int64_t h_1pkpk_PK_I64_HIGH(void) {
 #line 708 "main.c"
     _Static_assert(HERO_RET_INT(PK_I64_HIGH), "heroes-ffi-return PK_I64_HIGH i64");
@@ -714,7 +714,7 @@ int64_t h_1pkpk_PK_I64_HIGH(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 24 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 24 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_I64_HIGH;
 #line 720 "main.c"
 #pragma clang diagnostic pop
@@ -732,7 +732,7 @@ int64_t h_1pkpk_PK_I64_HIGH(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 25 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 25 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 uint8_t h_1pkpk_PK_U8(void) {
 #line 738 "main.c"
     _Static_assert(HERO_RET_U8(PK_U8), "heroes-ffi-return PK_U8 u8");
@@ -744,7 +744,7 @@ uint8_t h_1pkpk_PK_U8(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 25 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 25 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_U8;
 #line 750 "main.c"
 #pragma clang diagnostic pop
@@ -762,7 +762,7 @@ uint8_t h_1pkpk_PK_U8(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 26 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 26 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 uint16_t h_1pkpk_PK_U16(void) {
 #line 768 "main.c"
     _Static_assert(HERO_RET_U16(PK_U16), "heroes-ffi-return PK_U16 u16");
@@ -774,7 +774,7 @@ uint16_t h_1pkpk_PK_U16(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 26 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 26 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_U16;
 #line 780 "main.c"
 #pragma clang diagnostic pop
@@ -792,7 +792,7 @@ uint16_t h_1pkpk_PK_U16(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 27 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 27 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 uint32_t h_1pkpk_PK_U32(void) {
 #line 798 "main.c"
     _Static_assert(HERO_RET_U32(PK_U32), "heroes-ffi-return PK_U32 u32");
@@ -804,7 +804,7 @@ uint32_t h_1pkpk_PK_U32(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 27 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 27 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_U32;
 #line 810 "main.c"
 #pragma clang diagnostic pop
@@ -822,7 +822,7 @@ uint32_t h_1pkpk_PK_U32(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 28 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 28 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 uint64_t h_1pkpk_PK_U64(void) {
 #line 828 "main.c"
     _Static_assert(HERO_RET_U64(PK_U64), "heroes-ffi-return PK_U64 u64");
@@ -834,7 +834,7 @@ uint64_t h_1pkpk_PK_U64(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 28 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 28 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_U64;
 #line 840 "main.c"
 #pragma clang diagnostic pop
@@ -852,12 +852,12 @@ uint64_t h_1pkpk_PK_U64(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 29 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 29 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 double h_1pkpk_PK_INF(void) {
 #line 858 "main.c"
     _Static_assert(HERO_RET_F64(PK_INF), "heroes-ffi-return PK_INF f64");
     _Static_assert(__builtin_constant_p(PK_INF), "heroes-ffi-const PK_INF");
-#line 29 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 29 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_INF;
 #line 863 "main.c"
 }
@@ -874,12 +874,12 @@ double h_1pkpk_PK_INF(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 30 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 30 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 double h_1pkpk_PK_DEG(void) {
 #line 880 "main.c"
     _Static_assert(HERO_RET_F64(PK_DEG), "heroes-ffi-return PK_DEG f64");
     _Static_assert(__builtin_constant_p(PK_DEG), "heroes-ffi-const PK_DEG");
-#line 30 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 30 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     return PK_DEG;
 #line 885 "main.c"
 }
@@ -896,7 +896,7 @@ double h_1pkpk_PK_DEG(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 31 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 31 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 struct pk_rgba h_1pkpk_PK_RAYWHITE(void) {
 #line 902 "main.c"
 #pragma clang diagnostic push
@@ -908,7 +908,7 @@ struct pk_rgba h_1pkpk_PK_RAYWHITE(void) {
 #pragma clang diagnostic error "-Wpointer-sign"
 #pragma clang diagnostic ignored "-Wmissing-braces"
 #pragma clang diagnostic ignored "-Winitializer-overrides"
-#line 31 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 31 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     static struct pk_rgba hero_constant_value = PK_RAYWHITE;
 #line 914 "main.c"
 #pragma clang diagnostic pop
@@ -927,7 +927,7 @@ struct pk_rgba h_1pkpk_PK_RAYWHITE(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 32 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 32 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 struct pk_pair h_1pkpk_PK_PAIR(void) {
 #line 933 "main.c"
 #pragma clang diagnostic push
@@ -939,7 +939,7 @@ struct pk_pair h_1pkpk_PK_PAIR(void) {
 #pragma clang diagnostic error "-Wpointer-sign"
 #pragma clang diagnostic ignored "-Wmissing-braces"
 #pragma clang diagnostic ignored "-Winitializer-overrides"
-#line 32 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 32 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     static struct pk_pair hero_constant_value = PK_PAIR;
 #line 945 "main.c"
 #pragma clang diagnostic pop
@@ -958,7 +958,7 @@ struct pk_pair h_1pkpk_PK_PAIR(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 33 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 33 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 struct pk_pair h_1pkpk_PK_PAIR_OBJECT(void) {
 #line 964 "main.c"
 #pragma clang diagnostic push
@@ -970,7 +970,7 @@ struct pk_pair h_1pkpk_PK_PAIR_OBJECT(void) {
 #pragma clang diagnostic error "-Wpointer-sign"
 #pragma clang diagnostic ignored "-Wmissing-braces"
 #pragma clang diagnostic ignored "-Winitializer-overrides"
-#line 33 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 33 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
     static struct pk_pair hero_constant_value = PK_PAIR_OBJECT;
 #line 976 "main.c"
 #pragma clang diagnostic pop
@@ -989,7 +989,7 @@ struct pk_pair h_1pkpk_PK_PAIR_OBJECT(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 37 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 37 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 void h_1pkpk_report(void) { HERO_NODEBUG _Bool h0_b0, t20, t23, t24; struct pk_rgba h1_white; struct pk_pair h2_pair; struct pk_pair h3_held; HERO_NODEBUG double t1, t17, t18, t19, t21, t22; HERO_NODEBUG int64_t t2, t11, t12; HERO_NODEBUG int32_t t3, t4, t5, t6, t9, t10, t29, t30, t32, t33; HERO_NODEBUG int8_t t7; HERO_NODEBUG int16_t t8; HERO_NODEBUG uint8_t t13, t26, t27; HERO_NODEBUG uint16_t t14; HERO_NODEBUG uint32_t t15; HERO_NODEBUG uint64_t t16; HERO_NODEBUG struct pk_rgba t25; HERO_NODEBUG struct pk_pair t28, t31; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_HALF(); hero_print_f64(t1); hero_print_end();
     t2 = h_1pkpk_PK_GREEN(); hero_print_int(t2); hero_print_end();
@@ -1021,7 +1021,7 @@ void h_1pkpk_report(void) { HERO_NODEBUG _Bool h0_b0, t20, t23, t24; struct pk_r
 #line 1022 "main.c"
 }
 
-#line 68 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-2ffbfd2adbf9e88d/pk.hero"
+#line 68 "tests/golden/run/ffi-a-fetched-constant-c-defines-is-valued-with-nothing-run.case/heroes.packages/pk@1.0.0-677062ecf6358257/pk.hero"
 int64_t h_1pkpk_witnessed(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.witnessed", 69, 12}; t1 = pk_witnessed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_witnessed"); } return t1;
 #line 1028 "main.c"

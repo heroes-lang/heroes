@@ -4,42 +4,42 @@ stdout:
 added json 1.4.2
 wrote <work>/app/heroes.toml
 stderr:
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes build ../../main.hero --emit-c -o <work>/out.c
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes build ../../main.hero --emit-c -o <work>/out.c
 exit 2
 stdout:
 stderr:
-error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes build ../../main.hero -o <work>/out
+error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes build ../../main.hero -o <work>/out
 exit 2
 stdout:
 stderr:
-error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes run ../../main.hero
+error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes run ../../main.hero
 exit 2
 stdout:
 stderr:
-error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes test ../../main.hero
+error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes test ../../main.hero
 exit 2
 stdout:
 stderr:
-error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes new mine
+error: the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/build/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes new mine
 exit 2
 stdout:
 stderr:
-error[bad_usage]: the program's folder, the one this command runs in with no `-C`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them, or name one with `-C`; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-2479-a-command-run-from-inside-a-placed-tree-writes-nothing-there.case/idx
+error[bad_usage]: the program's folder, the one this command runs in with no `-C`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them, or name one with `-C`; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-2479-a-command-run-from-inside-a-placed-tree-writes-nothing-there.case/idx
 exit 2
 stdout:
 stderr:
-error[bad_usage]: the program's folder, the one this command runs in with no `-C`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them, or name one with `-C`; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes fetch
+error[bad_usage]: the program's folder, the one this command runs in with no `-C`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them, or name one with `-C`; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes fetch
 exit 2
 stdout:
 stderr:
-error[bad_usage]: the program's folder, the one this command runs in with no `-C`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-bceded166e57329e/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them, or name one with `-C`; nothing was written
-$ cd <work>/app/heroes.packages/json@1.4.2-bceded166e57329e && heroes check parse.hero
+error[bad_usage]: the program's folder, the one this command runs in with no `-C`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-f22d603c2e566854/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them, or name one with `-C`; nothing was written
+$ cd <work>/app/heroes.packages/json@1.4.2-f22d603c2e566854 && heroes check parse.hero
 exit 0
 stdout:
 stderr:
@@ -56,6 +56,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2479-a-command-run-f
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-79eadaa38d367ff1410943d30baede696dacda6ccc524a33b7f2cab466c3a860efb0a586f7482a3371fe6330e5a5fd2a sha3-384-0050db5b729a35b471f51618b70dfeb5473b3e26609c30e9816672b76d500155ee39102c15d125e2cb905c851a685c03"
+sum = "sha384-4df117b6da0e8f1ecdc6f973b3db875c8106f33a6faaec79a091f7430f3d498b63dbb36c6c584d6153a087f665043016 sha3-384-6adffdd8f23650be2e03f0ded3e93513bcd6d36c941174b0e4725820e89221c0f441344741b69d33658efd231de6ce4a"
 heroes.packages:
-json@1.4.2-bceded166e57329e
+json@1.4.2-f22d603c2e566854
