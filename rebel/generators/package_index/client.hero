@@ -34,13 +34,13 @@
 # of the index, and either is told with what the compiler said.
 
 use <rebel>/fs
-use <rebel>/process
 use <rebel>/strings
-use <rebel>/time
 use <tablekit>/tablekit
 
 use listing
 use packages
+use publisher
+use ran
 use served
 
 # Where `check` writes its index and its programs, from the repository's
@@ -86,28 +86,29 @@ function trial_signed(compiler: str, scratch: str) -> bool?
         what: "the trial index's log, signed by the test keys"
     )
 
-# Every version the index under `scratch` publishes read back by `compiler`
-# and held to the tree.
+# Every version of `versions` read back by `compiler` from the index under
+# `scratch` and held to the files asked for.
 #
 # - `compiler`: the compiler whose `heroes add` reads the index.
 # - `scratch`: the folder holding the index, where the programs are made.
+# - `versions`: the versions the index was written from.
 #
-# Fails as running the compiler or reading a file fails.
-function read_back(compiler: str, scratch: str) -> i64?
+# Fails `invalid` where the index publishes no line for one, and as running
+# the compiler or reading a file fails.
+function read_back(compiler: str, scratch: str, versions: [packages.Asked]) -> i64?
     code @= tablekit.DONE
 
-    for p in packages.published()
-        for one in served.lines_of(index: scratch + "/" + INDEX, name: p.name)?
-            root = p.library + "/" + one.version + "/" + packages.FILES
-            tree = listing.listed(root)?
-            code @ tablekit.worst(
-                a: code,
-                b: whole(compiler: compiler, scratch: scratch, name: p.name, one: one, tree: tree)?
-            )
-            code @ tablekit.worst(
-                a: code,
-                b: part(compiler: compiler, scratch: scratch, name: p.name, one: one, tree: tree)?
-            )
+    for a in versions
+        one = served.line_for(index: scratch + "/" + INDEX, name: a.name, version: a.version)?
+        tree = listing.listed(a.root)?
+        code @ tablekit.worst(
+            a: code,
+            b: whole(compiler: compiler, scratch: scratch, name: a.name, one: one, tree: tree)?
+        )
+        code @ tablekit.worst(
+            a: code,
+            b: part(compiler: compiler, scratch: scratch, name: a.name, one: one, tree: tree)?
+        )
 
     return ok(code)
 
@@ -293,22 +294,11 @@ function placed(app: str, name: str, version: str) -> str?
 #
 # Fails as starting it fails.
 function asked(compiler: str, words: [str], dir: str, what: str) -> bool?
-    c @= process.command(program: fs.to_abs(compiler)?, arguments: words)
+    said = ran.ended(compiler: compiler, words: words, dir: dir, seconds: LIMIT_SECONDS)?
 
-    if dir.len() > 0
-        c @ process.with_dir(c, dir)
-    piped = process.with_error(process.with_output(c, .pipe), .pipe)
-    finished = process.run(process.with_time_limit(piped, time.seconds(LIMIT_SECONDS)))?
-    said = finished.output.validated_bytes().default("") + finished.error.validated_bytes().default("")
-
-    match finished.status
-        .exited e =>
-            if e.code == 0
-                return ok(true)
-            print(f"{what}: `heroes {words.join(" ")}` ended with the code {e.code}:\n{said}")
-        .signaled s => print(f"{what}: `heroes {words.join(" ")}` was ended by the signal {s.signal}:\n{said}")
-        .timed_out  => print(f"{what}: `heroes {words.join(" ")}` ran past {LIMIT_SECONDS} s")
-
+    if said.code == 0
+        return ok(true)
+    print(f"{what}: `heroes {words.join(" ")}` ended with the code {said.code}:\n{said.said}")
     return ok(false)
 
 ## Tests
@@ -359,6 +349,7 @@ function kit_published() -> served.Line
     index = TEST_SCRATCH + "/" + INDEX
     _ = served.settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: []).must()
     one = served.Line(version: "1.0.0", sum: l.sum)
+    write_file(path: index + "/kit/" + publisher.RECORD, text: "ana\n").must()
     write_file(path: index + "/kit/versions", text: served.lines_text([one])).must()
     return one
 

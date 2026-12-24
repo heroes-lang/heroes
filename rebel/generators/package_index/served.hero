@@ -75,6 +75,20 @@ function lines_of(index: str, name: str) -> [Line]?
         return ok([])
     return lines_read(text: read_file(at)?, where: at)
 
+# The line of `version` of `name` in the index at `index`.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+#
+# Fails `invalid` where the index lists none, and as `lines_of` fails.
+function line_for(index: str, name: str, version: str) -> Line?
+    for one in lines_of(index: index, name: name)?
+        if one.version == version
+            return ok(one)
+
+    return fail(code: "invalid", msg: f"{package_folder(index: index, name: name)}/versions lists no {name} {version}")
+
 # The lines of a `versions` text, read as the client reads them: each
 # `<version> <sum>` and a line end, a version of the client's form, the first
 # space, and a sum of `sum_shape`'s form, no version twice.

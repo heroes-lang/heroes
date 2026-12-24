@@ -26,6 +26,7 @@
 # key is (`signing.hero`, `not_older`). An ML-DSA-87 key counts nothing, so
 # its spare is copied and its disk keeps it.
 
+use <package_index>/publisher
 use <rebel>/bytes
 use <rebel>/errors
 use <rebel>/fs
@@ -513,6 +514,7 @@ function published(digits: [str])
         out @ out + f"{at}.0.0 {sum_made(d)}\n"
 
     fs.make_dir_all(f"{SCRATCH}/index/kit").must()
+    write_file(path: f"{SCRATCH}/index/kit/{publisher.RECORD}", text: "heroes-lang\n").must()
     write_file(path: f"{SCRATCH}/index/kit/versions", text: out).must()
 
 # A head of the test's index signed by the keys in `vault`.

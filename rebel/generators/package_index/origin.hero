@@ -1,0 +1,162 @@
+# Which log an index's folder is written for, said in the folder itself:
+# `<index>/_origin`, the origin of the log alone on its line.
+#
+# **It is there so that a rehearsal cannot become the index** (panel 277's
+# critic, item 12: Certificate Transparency's Mammoth log and Android's own
+# show what a test record in a real log costs, and no record of a log is
+# ever taken back). A rehearsal of the whole road, with Rebel's real files
+# and the CI's real records, gives a folder no reader can tell from the real
+# one, and the first head the index's keys sign over it would be the log's
+# for ever. So the word that writes the folder says what it is for: `write`
+# stamps the index's own origin, `rehearse`, `check` and `build` a
+# rehearsal's, whose name no host can have. The signer holds the two apart
+# (`signer/key_place.hero`): keys of the index's origin sign only a folder
+# stamped with it, and keys of a rehearsal never sign the index's.
+#
+# **A folder's stamp never changes.** One that holds files and no stamp is
+# stamped only where the head in its log names that origin already, as a copy
+# taken from the host does; any other is refused, since nothing says what it
+# was made for.
+
+use <rebel>/fs
+use <rebel>/strings
+
+# The stamp's name at the index's root: no package's, since a name opens with
+# a letter.
+constant RECORD: str
+    "_origin"
+
+# The index's own log.
+constant INDEX: str
+    "index.heroes-lang.org/_log"
+
+# The log of a rehearsal: `.invalid` is a name no host ever has (RFC 2606).
+constant REHEARSAL: str
+    "rehearsal.invalid/_log"
+
+# The head of an index's log, below its root.
+constant HEAD: str
+    "_log/checkpoint"
+
+# The origin the folder `index` is stamped with, "" where it holds no stamp.
+#
+# - `index`: the index's folder.
+#
+# Fails `invalid` where the stamp is not one word and a line end, and as
+# reading it fails.
+function of(index: str) -> str?
+    at = index + "/" + RECORD
+
+    if !fs.exists(at)?
+        return ok("")
+    text = read_file(at)?
+    word = strings.trim_suffix(s: text, suffix: "\n")
+
+    if word.len() == 0 || text != word + "\n" || strings.contains(s: word, substr: "\n") || strings.contains(s: word, substr: " ")
+        return fail(code: "invalid", msg: f"{at} is not a log's origin and a line end")
+    return ok(word)
+
+# Stamps the folder `index`, made here where it is not there, as the index of
+# the log `origin`, or holds the stamp it has.
+#
+# - `index`: the index's folder.
+# - `origin`: the log's origin, `INDEX` or `REHEARSAL`.
+#
+# Fails `refused` where the folder is another log's or does not say whose,
+# and as reading or writing fails.
+function stamped(index: str, origin: str) -> ()?
+    has = of(index)?
+
+    if has == origin
+        return ok()
+
+    if has != ""
+        return fail(
+            code: "refused",
+            msg: f"{index} is the index of the log `{has}`, and this would write it as `{origin}`'s: a rehearsal and the index never share a folder, so name another one"
+        )
+
+    if fs.exists(index)?
+        for _ in fs.read_dir(index)?
+            if head_of(index)? != origin
+                return fail(
+                    code: "refused",
+                    msg: f"{index} holds files and says nowhere which log they are for: take the index the host serves into a folder of its own, or name an empty one"
+                )
+            break
+    else
+        fs.make_dir_all(index)?
+    write_file(path: index + "/" + RECORD, text: origin + "\n")?
+    return ok()
+
+# Stamps the folder `index`, where it has no stamp and the head in its log is
+# the index's own, as a copy taken from the host is before it is marked and
+# signed again.
+#
+# - `index`: the index's folder.
+#
+# Fails as `of` and `head_of` fail, and as writing fails.
+function restored(index: str) -> ()?
+    if of(index)? == "" && head_of(index)? == INDEX
+        write_file(path: index + "/" + RECORD, text: INDEX + "\n")?
+    return ok()
+
+# The origin the head in the log of `index` names, its first line; "" where
+# there is no head.
+#
+# - `index`: the index's folder.
+function head_of(index: str) -> str?
+    if !fs.exists(index + "/" + HEAD)?
+        return ok("")
+    return ok(strings.split(s: read_file(index + "/" + HEAD)?, sep: "\n")[0])
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-origin"
+
+test "origin.stamped: a new folder and an empty one stamped, a second time no change, a rehearsal's never the index's, and a folder with files stamped only where its head names the log"
+    _ = fs.remove_all(SCRATCH).is_err()
+    index = SCRATCH + "/index"
+    assert of(index).must() == ""
+    stamped(index: index, origin: INDEX).must()
+    stamped(index: index, origin: INDEX).must()
+    assert of(index).must() == INDEX && read_file(index + "/" + RECORD).must() == INDEX + "\n"
+
+    match stamped(index: index, origin: REHEARSAL)
+        .ok _  => assert false
+        .err e => assert e.code == "refused" && strings.contains(s: e.msg, substr: "a rehearsal and the index never share a folder")
+
+    other = SCRATCH + "/other"
+    fs.make_dir_all(other).must()
+    stamped(index: other, origin: REHEARSAL).must()
+    assert stamped(index: other, origin: INDEX).is_err() && of(other).must() == REHEARSAL
+
+    copy = SCRATCH + "/copy"
+    fs.make_dir_all(copy + "/kit").must()
+    assert stamped(index: copy, origin: INDEX).is_err() && of(copy).must() == ""
+    fs.make_dir_all(copy + "/_log").must()
+
+    for origin in [REHEARSAL, INDEX]
+        write_file(path: copy + "/" + HEAD, text: origin + "\n1\nroot\n\n").must()
+        assert stamped(index: copy, origin: INDEX).is_err() == (origin == REHEARSAL)
+
+    assert of(copy).must() == INDEX
+
+    # A copy taken from the host, marked: stamped by its head alone.
+    fs.remove(copy + "/" + RECORD).must()
+    restored(copy).must()
+    assert of(copy).must() == INDEX
+    restored(other).must()
+    assert of(other).must() == REHEARSAL
+    fs.remove(copy + "/" + RECORD).must()
+    fs.remove(copy + "/" + HEAD).must()
+    restored(copy).must()
+    assert of(copy).must() == ""
+
+    for text in ["", INDEX, "\n", INDEX + "\n\n", "two words\n"]
+        write_file(path: other + "/" + RECORD, text: text).must()
+        assert of(other).is_err()
+
+    fs.remove_all(SCRATCH).must()

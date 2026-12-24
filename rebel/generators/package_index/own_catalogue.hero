@@ -1,0 +1,164 @@
+# What a version's own `heroes.toml` may hold before the index publishes it
+# (panel 235's R6 and R20: the refusals of a package's own catalogue are
+# applied where it is published, not first met by whoever installs it).
+#
+# **Only packages of this index, each by its `version` and its `sum`.** A
+# consumer's `heroes add` refuses a fetched package that names a folder of
+# its author's machine, `path`, or an `index` of its own, so a version
+# holding either is one nobody can install, and a record of the log is for
+# ever. **A `git` entry is refused too**: a version of the index then rests
+# on this index alone, its withdrawals and its mirror, and never on a
+# repository that moves or goes. Admitting one later costs nothing; taking
+# one back, once a head holds it, cannot be done.
+#
+# **It is read as TOML and held to a list of what may stand there**, so a key
+# nobody thought of is refused rather than passed by. The compiler's own
+# reader takes less than TOML does (`compiler/module/catalogue.hero`), and
+# what it refuses beyond this the generator's `check` meets, which runs it.
+
+use <rebel>/fs
+use <rebel>/strings
+use <rebel>/toml
+
+use packages
+use served
+
+# The catalogue's name at a version's root.
+constant FILE: str
+    "heroes.toml"
+
+# Refuses the version whose files stand at `root` where its own catalogue
+# holds anything but versions the index at `index` publishes.
+#
+# - `index`: the index's folder.
+# - `root`: the version's files.
+# - `what`: the package and version, which a refusal names.
+#
+# Fails `invalid` naming the entry and what to write instead, and as reading
+# fails.
+function held(index: str, root: str, what: str) -> ()?
+    for e in fs.read_dir(root)?
+        if e.name != FILE && strings.to_lower_ascii(e.name) == FILE
+            return fail(
+                code: "invalid",
+                msg: f"{what} holds `{e.name}`, which one system reads as `{FILE}` and another does not: name it `{FILE}`, or something else"
+            )
+
+    if !fs.exists(root + "/" + FILE)?
+        return ok()
+
+    top = match toml.parse(read_file(root + "/" + FILE)?)
+        .ok v  => v
+        .err e => return fail(code: "invalid", msg: f"the {FILE} of {what} is no catalogue: {e.msg}")
+
+    for key in keys_of(top)
+        if key == "index"
+            return fail(
+                code: "invalid",
+                msg: f"the {FILE} of {what} holds an `index` line, which only the program's own catalogue may: take the line away"
+            )
+
+        if key != "dependencies"
+            return fail(
+                code: "invalid",
+                msg: f"the {FILE} of {what} holds `{key}`, and a package's catalogue holds its dependencies alone"
+            )
+        entries = toml.value_at(top, path: [key])?
+
+        for name in keys_of(entries)
+            entry_held(index: index, entry: toml.value_at(entries, path: [name])?, name: name, what: what)?
+
+    return ok()
+
+# Refuses the entry `entry` of `name` where it is not a version the index at
+# `index` publishes, with its sum.
+#
+# - `index`: the index's folder.
+# - `entry`: the entry's table.
+# - `name`: the package it names.
+# - `what`: the version whose catalogue it is, which a refusal names.
+function entry_held(index: str, entry: toml.Value, name: str, what: str) -> ()?
+    where = f"the entry `{name}` in the {FILE} of {what}"
+
+    if !packages.name_shape(name)
+        return fail(code: "invalid", msg: f"{where} is no package's name")
+
+    for key in keys_of(entry)
+        if key == "path"
+            return fail(
+                code: "invalid",
+                msg: f"{where} names a folder of its author's machine, `path`: publish `{name}` first, then name it by its `version` and its `sum`"
+            )
+
+        if key == "git" || key == "tag" || key == "commit"
+            return fail(
+                code: "invalid",
+                msg: f"{where} is read from a git, `{key}`, and a version of the index rests on the index alone: publish `{name}` first, then name it by its `version` and its `sum`"
+            )
+
+        if key != "version" && key != "sum" && key != "packages"
+            return fail(code: "invalid", msg: f"{where} holds `{key}`, which no entry has")
+
+    version = toml.text_at(entry, key: "version").default("")
+    sum = toml.text_at(entry, key: "sum").default("")
+
+    if !packages.version_shape(version) || !served.sum_shape(sum)
+        return fail(code: "invalid", msg: f"{where} needs a `version` and the `sum` `heroes add` writes with it")
+
+    match served.line_for(index: index, name: name, version: version)
+        .ok line =>
+            if line.sum != sum
+                return fail(
+                    code: "invalid",
+                    msg: f"{where} gives {name} {version} the sum {sum}, and the index publishes it with {line.sum}: `heroes add {name}@{version}` writes the right one"
+                )
+        .err _ => return fail(
+            code: "invalid",
+            msg: f"{where} names {name} {version}, which the index does not publish: ask for it on a line above {what}'s"
+        )
+
+    return ok()
+
+# The keys of a table, in the order written; none where `v` is no table.
+#
+# - `v`: the value.
+function keys_of(v: toml.Value) -> [str]
+    return match v
+        .table t => keys(t.members)
+        .text _ | .integer _ | .float _ | .boolean _ | .date_time _ | .local_date_time _ | .local_date _ | .local_time _ | .array _ => []
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-own-catalogue"
+
+test "own_catalogue.held: no catalogue, one of versions the index publishes, and each entry an index cannot serve refused by name"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(SCRATCH + "/index/base").must()
+    fs.make_dir_all(SCRATCH + "/root").must()
+    a = "a".repeat(96.to_u64().must())
+    sum = f"sha384-{a} sha3-384-{a}"
+    b = "b".repeat(96.to_u64().must())
+    other = f"sha384-{b} sha3-384-{b}"
+    write_file(path: SCRATCH + "/index/base/versions", text: f"1.0.0 {sum}\n").must()
+    assert !held(index: SCRATCH + "/index", root: SCRATCH + "/root", what: "kit 1.0.0").is_err()
+    good = f"# what kit uses\n[dependencies.base]\nversion = \"1.0.0\"\nsum = \"{sum}\"\npackages = [\n    \"one\", # a comment\n]\n"
+    base = "[dependencies.base]\n"
+
+    for one in [["", ""], ["# nothing yet\n", ""], [good, ""], [f"{base}path = \"../base\"\n", "names a folder of its author's machine"], [f"{base}\"path\" = '../base'\n", "names a folder of its author's machine"], ["dependencies.base.path = \"../base\"\n", "names a folder of its author's machine"], ["dependencies = { base = { path = \"../base\" } }\n", "names a folder of its author's machine"], [f"index = \"https://example.org\"\n{good}", "holds an `index` line"], [f"{base}git = \"https://example.org/base\"\n", "is read from a git"], [f"{good}commit = \"00\"\n", "is read from a git"], [f"{base}version = \"1.0.0\"\n", "needs a `version` and the `sum`"], [f"{base}version = \"1.0.0\"\nsum = \"{other}\"\n", "writes the right one"], [f"{base}version = \"1.0.1\"\nsum = \"{sum}\"\n", "which the index does not publish"], [f"[dependencies.gone]\nversion = \"1.0.0\"\nsum = \"{sum}\"\n", "ask for it on a line above kit 1.0.0's"], [f"{good}flags = \"-O2\"\n", "holds `flags`"], ["[package]\nname = \"kit\"\n", "holds `package`"], ["[dependencies.Base]\nversion = \"1.0.0\"\n", "is no package's name"], ["[dependencies\n", "is no catalogue"]]
+        write_file(path: SCRATCH + "/root/heroes.toml", text: one[0]).must()
+
+        said = match held(index: SCRATCH + "/index", root: SCRATCH + "/root", what: "kit 1.0.0")
+            .ok _  => ""
+            .err e => e.msg
+
+        if one[1] == "" != (said == "") || !strings.contains(s: said, substr: one[1])
+            print(one[0], " -> ", said)
+            assert false
+
+    fs.remove_all(SCRATCH + "/root").must()
+    fs.make_dir_all(SCRATCH + "/root").must()
+    write_file(path: SCRATCH + "/root/Heroes.toml", text: good).must()
+    assert held(index: SCRATCH + "/index", root: SCRATCH + "/root", what: "kit 1.0.0").is_err()
+    fs.remove_all(SCRATCH).must()
