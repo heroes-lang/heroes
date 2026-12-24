@@ -25,7 +25,12 @@
 #                    word of `git/<name>.format` names, `sha256` (defect
 #                    3431)
 #     idx/           a static index, read where it stands and never copied,
-#                    so its file that is not text needs no copy
+#                    so its file that is not text needs no copy; its logs and
+#                    its streams are written by
+#                    `rebel/generators/package_index/signer/fixtures.hero`
+#     tree/          `<name>/<version>/`, the files a version of that index
+#                    was made of, which no command reads: an index serves a
+#                    folder of them as one stream (panel 277's R2)
 #     links          `<name> <target>` a line, a symbolic link made in the
 #                    case's scratch folder before its first command,
 #                    holding `<target>` as written (defect 2474)

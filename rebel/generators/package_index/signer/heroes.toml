@@ -1,6 +1,6 @@
 [dependencies.rebel]
 path = "../../../library/0.1.0/files"
-packages = ["bytes", "crypto", "errors", "fs", "io", "numbers", "path", "process", "strings"]
+packages = ["bytes", "compress", "crypto", "errors", "fs", "io", "numbers", "path", "process", "strings"]
 
 [dependencies.tablekit]
 path = "../../tablekit"

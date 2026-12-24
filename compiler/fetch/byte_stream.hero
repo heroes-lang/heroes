@@ -189,6 +189,18 @@ function bytes_of(path: str) -> [u8]?
 
     return ok(out)
 
+# The file at `path`, one this run wrote, opened to be read with `read_some`
+# off its `handle`, and closed by `shut`; one that cannot be opened is the
+# machine's, as for `bytes_of`.
+#
+# - `path`: the file read.
+function reading(path: str) -> Sink?
+    source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if source == nullptr
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be read: " + unopened(path))
+    return ok(Sink(handle: source, path: path, written: 0))
+
 # Up to `CHUNK` bytes read off `s` into `into`, which then holds exactly
 # them: how many, 0 at its end, -1 where the read failed, `timed_out` then
 # saying whether a deadline ended it.

@@ -1,23 +1,24 @@
 # A package read from a static index (panel 235's R20, the first version's
 # reading of it, and R9's C4, ratified 2026-11-07): files a site or a folder
 # serves, read by `heroes` itself since feature 3227 (`fetch/https_get.hero`;
-# with curl until then), and nothing run on the other side. Its layout is the
-# one the ffi-pragmatist measured (its § 4), every name below fixed by R19's
-# goldens:
+# with curl until then), and nothing run on the other side. Its layout is
+# `rebel/generators/package_index/FORMAT.md`'s, every name below fixed by
+# R19's goldens and panel 277's R2:
 #
 #     <index>/<name>/versions              one `<version> <sum>` a line
 #     <index>/<name>/<version>/list        the listing the sum is taken over
-#     <index>/<name>/<version>/files/<path>  each file at its own address
+#     <index>/<name>/_streams/<2>/<62>     the files of one folder, a gzip
 #
 # **Why these names.** `versions` is crates.io's sparse index, one file per
 # package holding a line per version with its checksum (RFC 2789), and Go's
 # proxy `@v/list`, one version a line; `list` is the very text `sum` is the
 # two hashes of (`module/fingerprint.hero`'s listing, Go's `h1` with two),
-# so a listing is checked against the catalogue before any file is asked for;
-# and each file at its own address, as JSR serves them, so the first version
-# needed `curl` alone and no archive, no `tar` and no zlib (the ffi-pragmatist's
-# route nobody listed, its § 3), and since feature 3227 no program at all. A version's files are never rewritten once
-# published (crates.io, the survey's Table 3), which an exact sum relies on.
+# so a listing is checked against the catalogue before any file is asked for.
+# Until panel 277 each file stood at an address of its own, more files than
+# the index's first host holds; a folder's are one stream since
+# (`fetch/folder_stream.hero`), which two versions share where it did not
+# change. Nothing published is rewritten (crates.io, the survey's Table 3),
+# which an exact sum relies on.
 #
 # **Checked twice before it is placed**: each file against its line of the
 # listing as it lands, so a file the index changed is named; and the staged
@@ -30,11 +31,13 @@
 use cli/process
 use cli/strings
 use fetch/address
+use fetch/folder_stream
 use fetch/index_files
 use fetch/index_log
 use fetch/listing_read
 use fetch/made_index
 use fetch/made_repo
+use fetch/made_streams
 use fetch/reach
 use fetch/staging
 use fetch/transport
@@ -262,7 +265,6 @@ function written(index: address.Address, name: str, version: str, sum: str, s: s
 
     return index_files.written(
         index: index,
-        base: base,
         s: s,
         listing: listing,
         files: files,
@@ -459,10 +461,13 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
     assert !process.path_exists(s.tree + "/parse.hero")
     staging.dropped(@s)
 
-    # One byte appended to a file on the index, as the ffi-pragmatist's
-    # tampered site did: the listing still sums to the entry's, the file no
-    # longer to its line.
-    assert !write_file(path: SCRATCH + "/idx/json/1.4.2/files/sub/note.txt", text: "deep!\n").is_err()
+    # One byte of a file changed on the index, as the ffi-pragmatist's
+    # tampered site did: the listing still sums to the entry's, the file its
+    # stream holds no longer to its line.
+    lines = listing_read.lines_of_listing(read_file(SCRATCH + "/idx/json/1.4.2/list").must()).must()
+    held = folder_stream.groups_of([lines[lines.len() - 1]])[0]
+    changed: [u8] = ['D', 'e', 'e', 'p', '\n']
+    made_streams.written(path: SCRATCH + "/idx/json/" + held.address, data: made_streams.member(changed)).must()
 
     ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
 
@@ -472,7 +477,7 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
             assert e.code == "sum_mismatch"
             assert strings.starts_with(
                 text: e.msg,
-                prefix: "`sub/note.txt` of json 1.4.2 does not match its line of the listing"
+                prefix: "`file://../idx/json/" + held.address + "` serves another `sub/note.txt` of json 1.4.2 than the one its listing names, "
             )
 
     assert ledger.landed.len() == 0
@@ -485,7 +490,7 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
 # fetched, and nothing lands where the name points.
 test "a listing naming a place above the package, out of order or twice is refused before any file is fetched"
     m = index_made()
-    h = "1".repeat(96.to_u64().must()) + " " + "2".repeat(96.to_u64().must())
+    h = "1".repeat(96.to_u64().must()) + " " + "2".repeat(96.to_u64().must()) + " 1"
     hostile = [
         h + "  ../../../escaped.txt\n"
         h + "  b\n" + h + "  a\n"
@@ -496,7 +501,7 @@ test "a listing naming a place above the package, out of order or twice is refus
     index = address.judged("file://../idx", root: m.root).must()
 
     for listing in hostile
-        assert !process.mkdir_all(SCRATCH + "/idx/evil/1.0.0/files").is_err()
+        assert !process.mkdir_all(SCRATCH + "/idx/evil/1.0.0").is_err()
         assert !write_file(path: SCRATCH + "/idx/evil/1.0.0/list", text: listing).is_err()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
