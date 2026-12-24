@@ -989,6 +989,115 @@ class Pathspec(unittest.TestCase):
         self.refused("python3 -c \"import urllib.request; urllib.request.urlopen('https://api.anthropic.com/v1/messages')\"")
 
 
+class CommitWords(unittest.TestCase):
+    """The words after `git commit` are read as git reads them
+    (`commit_words.py`, 2026-12-24): a value is no option, a path ahead of the
+    `--` is a path, a redirection is the shell's, and the last of two options
+    that contradict each other holds. Each line is judged and then run, so
+    what the guard says is held to what git carries: `a.txt` is this
+    conversation's, `b.txt` a peer's, staged, and `c.txt` a peer's edit."""
+
+    def setUp(self):
+        self.top = fresh("hooks-words-")
+        self.made = 0
+
+    def tree(self):
+        self.made += 1
+        tree = make_tree(os.path.join(self.top, "t" + str(self.made)), repo=True)
+        for name in ("a.txt", "b.txt", "c.txt"):
+            staged(tree, name, name + "\n")
+        git(tree, "commit", "-q", "-m", "abc", "--", "a.txt", "b.txt", "c.txt")
+        write(os.path.join(tree, "a.txt"), "a mine\n")
+        staged(tree, "b.txt", "a peer's, staged\n")
+        write(os.path.join(tree, "c.txt"), "a peer's, unstaged\n")
+        for name, text in (("m", "message\n"), ("empty", ""), ("list", "a.txt\n")):
+            write(os.path.join(tree, name), text)
+        return tree
+
+    def judged(self, line):
+        """(what the guard says of `line`, the files its commit carries)."""
+        tree = self.tree()
+        said = guard_bash.verdict(line, tree)
+        before = git(tree, "rev-parse", "HEAD").stdout.strip()
+        subprocess.run(["/bin/sh", "-c", line], cwd=tree, env=dict(GIT_ENV, GIT_EDITOR="true"), stdin=subprocess.DEVNULL, capture_output=True)
+        return said, git(tree, "diff", "--name-only", before, "HEAD").stdout.split()
+
+    def test_a_line_that_carries_a_peer_s_file_is_refused(self):
+        for line, words in (
+            ("git commit . -m x -- a.txt", "names the whole tree"),
+            ("git commit -F m -- 2>&1", "names no path"),
+            ("git commit -F m -- > log", "names no path"),
+            ("git commit -F m -- $nothing 2>&1", "is an expansion"),
+            ("git commit --amend -mo --", "names no path"),
+            ("git commit --amend -m --only --", "names no path"),
+            ("git commit --amend -o --no-only -m x --", "names no path"),
+            ("git commit -m --", "with no `--` takes the WHOLE index"),
+            ("git commit -am x", "`git commit -a`"),
+            ("git commit --all -m x", "`git commit -a`"),
+            ("git commit --pathspec-from-file=empty -m x --", "a file this guard does not read"),
+        ):
+            said, carried = self.judged(line)
+            self.assertTrue({"b.txt", "c.txt"} & set(carried), line)
+            self.assertIn(words, said or "", line)
+
+    def test_a_line_that_carries_its_own_path_alone_passes(self):
+        for line in (
+            "git commit -m x -- a.txt",
+            "git commit -ma -- a.txt",
+            "git commit -m'fix a thing' -- a.txt",
+            "git commit -qm --all -- a.txt",
+            "git commit --message -a -- a.txt",
+            "git commit -m x a.txt --",
+            "git commit --onl -m x -- a.txt",
+            "git commit -F m -- a.txt>log",
+            "git commit -F m > log 2>&1 -- a.txt",
+            "git commit -uno -m x -- a.txt",
+        ):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, ["a.txt"], line)
+            self.assertIsNone(said, line)
+
+    def test_amending_the_message_alone_passes_by_any_name_git_takes(self):
+        for line in ("git commit --amend -o -m x --", "git commit --am --onl -m x --", "git commit --amend --no-only -om x --"):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, [], line)
+            self.assertIsNone(said, line)
+
+    def test_a_path_with_no_dash_dash_is_told_what_is_so(self):
+        for line in ("git commit -m x a.txt", "git commit -m x --end-of-options a.txt", "git commit -m -- a.txt"):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, ["a.txt"], line)
+            self.assertIn("names a path, a.txt, with no `--` ahead of it", said or "", line)
+            self.assertNotIn("WHOLE index", said, line)
+
+    def test_a_path_ahead_of_the_dash_dash_is_judged_as_one_behind_it(self):
+        tree = self.tree()
+        staged(tree, "examples/x.hero", "fine\n")
+        git(tree, "commit", "-q", "-m", "x", "--", "examples/x.hero")
+        write(os.path.join(tree, "examples", "x.hero"), "BROKEN\n")
+        for line in ("git commit examples/x.hero -m x -- a.txt", "git commit -F m -- examples/x.hero>log"):
+            self.assertIn("examples/x.hero does not parse", guard_bash.verdict(line, tree) or "", line)
+
+    def test_the_options_are_git_s_own(self):
+        import commit_words
+
+        said = git(self.tree(), "commit", "--git-completion-helper-all").stdout.split()
+        said = [word[2:] for word in said if word != "--"]
+        self.assertIn("include", said)
+        for word in said:
+            name = word.removesuffix("=")
+            known = name in commit_words.LONG or name.startswith("no-") and name[3:] in commit_words.LONG
+            self.assertTrue(known, word)
+            self.assertEqual(word.endswith("="), name in commit_words.VALUED, word)
+
+    def test_a_beginning_several_options_share_is_read_as_each(self):
+        import commit_words
+
+        self.assertEqual(commit_words.read(["--int"]).options, {"interactive", "inter-hunk-context"})
+        self.assertEqual(commit_words.read(["--patch", "--no-pa"]).options, {"patch"})
+        self.assertEqual(commit_words.read(["-i", "--no-inc", "--", "x"]).options, set())
+
+
 def branched(tree, side_file="a.txt"):
     """`tree` holding `a.txt` and `b.txt`, a branch `other` that changes
     `a.txt` then `b.txt` in two commits, and `main` changing `side_file`, so a

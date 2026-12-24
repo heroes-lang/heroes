@@ -386,15 +386,6 @@ def git_args(w, *verbs):
     return None
 
 
-def short_flags(w):
-    """Every letter of every clustered short flag, so `-am` yields a and m."""
-    out = set()
-    for token in w:
-        if token.startswith("-") and not token.startswith("--"):
-            out.update(token[1:])
-    return out
-
-
 def is_harness_run(w):
     """`heroes run tests/harness/main.hero -- <compiler> ...`, whatever the
     binary is called and whether the harness is named from the tree's root or
@@ -904,8 +895,11 @@ def judged(raw, w, here, segment, command, cwd, seen=frozenset()):
                 "touched. " + CONTRACT
             )
 
+    # The commit's words as git reads them (`commit_words.py`): until
+    # 2026-12-24 a letter of a message was read as an option of its own.
     rest = git_args(w, "commit")
-    if rest is not None and ("a" in short_flags(rest) or "--all" in rest):
+    given = commits.commit_words.read(rest) if rest is not None else None
+    if given is not None and "all" in given.options:
         return (
             "refused: `git commit -a` stages files this conversation may "
             "not have read. Stage by name, then commit. " + CONTRACT
@@ -928,20 +922,17 @@ def judged(raw, w, here, segment, command, cwd, seen=frozenset()):
     # when the index holds no file the operation did not bring
     # (`commits.concluded`). A rebase or an am takes a pathspec, so a bare
     # commit while one stands keeps this refusal (defect 487).
-    if rest is not None and "--" not in rest:
-        sequence = commits.concluded(where, None)
-        if sequence:
-            return sequence
-        if sequence is None:
-            return (
-                "refused: `git commit` with no `--` takes the WHOLE index, "
-                "including whatever a parallel session has staged in this "
-                "shared checkout. Naming the paths to `git add` does not limit "
-                "the commit; only the pathspec does. Write "
-                "`git commit -- <paths>`. " + CONTRACT + " (CL-070)"
-            )
-    if rest is not None:
-        said = commits.pathspec(rest, where)
+    if given is not None:
+        said = commits.unread(given)
+        if said is not None:
+            return said
+        if not given.ended:
+            sequence = commits.concluded(where, None)
+            if sequence:
+                return sequence
+            if sequence is None:
+                return commits.unlimited(given)
+        said = commits.pathspec(given, where)
         if said is not None:
             return said
     # A rebase and an am are concluded the same way, and `--cont` is
@@ -954,8 +945,7 @@ def judged(raw, w, here, segment, command, cwd, seen=frozenset()):
                 return said
             rest = more
     if rest is not None:
-        committed = git_args(w, "commit")
-        offences = staged.offences(where, commits.paths_of(committed), commits.built_on(committed))
+        offences = staged.offences(where, commits.paths_of(given), commits.built_on(given))
         if offences:
             return (
                 "refused: a `.hero` file this commit carries would reach the suites with "
