@@ -1,0 +1,96 @@
+# The index taken back, from each of its two places (feature 3223), against a
+# server and a bare repository of their own on this machine:
+#
+#     heroes test rebel/generators/package_index/uploader/cases_download.hero --only "the uploader, "
+
+use <rebel>/fs
+use <rebel>/strings
+
+use address
+use api
+use cloud_double
+use cloud_state
+use download
+use fixture_index
+use folder
+use forge_double
+use mirror
+use upload
+
+# The folder these cases work in.
+constant HOME: str
+    fixture_index.HOME + "/download"
+
+# The token the server takes: it opens nothing.
+constant TOKEN: str
+    "selftest-token-that-opens-nothing"
+
+# The token, as a host asks for it.
+function secret() -> str?
+    return ok(TOKEN)
+
+## Tests
+
+test "the uploader, download: from the mirror and from the address the folder comes back byte for byte, a tile of an older head with it, and an upload goes on from either"
+    index = HOME + "/index"
+    r @= cloud_double.started(folder: HOME + "/host", token: TOKEN).must()
+    bare = fs.to_abs(HOME + "/host.mirror").must()
+    _ = fs.remove_all(bare).is_err()
+    fs.make_dir_all(bare).must()
+    _ = mirror.ran(work: "", words: ["init", "--quiet", "--bare", bare], input: "").must()
+    p = upload.Places(
+        mirror: bare,
+        forge: forge_double.forge_of(r.address),
+        address: address.Address(at: r.address, waits: [1, 1]),
+        host: api.Host(
+            api: r.api,
+            account: cloud_state.ACCOUNT,
+            worker: "heroes-index-selftest",
+            secret: secret,
+            waits: [1, 1, 1]
+        )
+    )
+
+    # Nothing published: neither gives a folder.
+    taken = HOME + "/taken"
+    _ = fs.remove_all(taken).is_err()
+    part = download.begun(taken).must()
+    assert part == taken + ".part"
+    assert download.from_mirror(url: bare, part: part).is_err() && download.from_address(p.address, part: part).is_err()
+    fixture_index.first(index)
+    upload.sent(upload.planned(folder.whole(index).must(), p: p, compiler: "").must()).must()
+    fixture_index.second(index)
+    upload.sent(upload.planned(folder.whole(index).must(), p: p, compiler: "").must()).must()
+    ours = fixture_index.files_of(index)
+    assert !ours["_log/tile/entries/000.p/3"].is_err()
+
+    for from in ["mirror", "address"]
+        # A run before left half of one.
+        fixture_index.written(taken + ".part/kit/1.0.0/list", data: [1])
+        into = download.begun(taken).must()
+
+        if from == "mirror"
+            download.from_mirror(url: bare, part: into).must()
+        else
+            download.from_address(p.address, part: into).must()
+        assert fixture_index.files_of(into) == ours
+        assert upload.level(upload.planned(folder.whole(into).must(), p: p, compiler: "").must())
+
+    # A path the log sends a client to and the address lost.
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "READ", at: 12, how: .refused(status: 404))]).must()
+
+    match download.from_address(p.address, part: download.begun(taken).must())
+        .ok _  => assert false
+        .err e => assert e.code == "missing" && strings.contains(s: e.msg, substr: "take it from the mirror")
+
+    cloud_double.stopped(@r).must()
+
+test "the uploader, begun: a folder that is there is never written into"
+    at = HOME + "/there"
+    fixture_index.written(at + "/x", data: [1])
+
+    match download.begun(at)
+        .ok _  => assert false
+        .err e => assert e.code == "usage"
+
+    assert fs.read_bytes(at + "/x").must() == [1]

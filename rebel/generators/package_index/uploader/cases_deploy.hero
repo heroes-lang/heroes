@@ -14,6 +14,7 @@ use <rebel>/strings
 
 use api
 use cloud_double
+use cloud_state
 use deploy
 use files
 
@@ -35,7 +36,7 @@ function secret() -> str?
 function host_of(r: cloud_double.Running lent) -> api.Host
     return api.Host(
         api: r.api,
-        account: cloud_double.ACCOUNT,
+        account: cloud_state.ACCOUNT,
         worker: "heroes-index-selftest",
         secret: secret,
         waits: [1, 1, 1]

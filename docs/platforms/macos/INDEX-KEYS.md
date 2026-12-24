@@ -186,20 +186,33 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | `refused: invalid:` and `is inside the git work tree` | the folder became part of a repository. If `git log --all -- <folder>` shows it was ever committed, both keys are given away, § 7. If not, take the repository away from around it |
    | any other `refused:` | the index and its log disagree, and nothing was signed. Upload nothing, and read what it names |
 
-2. `./heroes run rebel/generators/package_index/uploader/main.hero -- upload build/index <endpoint> heroes-index ./heroes https://index.heroes-lang.org`
-   sends what the host lacks, `<endpoint>` being `https://<account>.r2.cloudflarestorage.com`, in the one
-   order that serves a whole index at every instant: the versions' files, their listings, the log's
-   records, the head, and last each package's `versions`. This Mac asks once for its password, to let the
-   keychain give the host's key. It ends `the host serves build/index, a head of 3 records: 12 objects
-   put, 2143 there already`, with your numbers. **Never copy a file to the host by hand.** If it stops,
-   whatever stopped it, type the same line again: what was sent is found there and the rest goes on.
+2. `./heroes build rebel/generators/package_index/uploader/main.hero -o build/uploader`
+   prints `wrote build/uploader`.
+
+3. `read -rs T && HEROES_INDEX_TOKEN=$T build/uploader upload build/index ./heroes <account>; unset T`
+   waits for the host's token, shows nothing as you paste it, and gives it to this one program. It is a
+   Cloudflare token that may do one thing, `Workers Scripts Edit`, on the one account; never write it in a
+   command or a file. `<account>` is the account's id, 32 digits on Cloudflare's dashboard.
+   It reads everything first, and says what it found and what it will do: how much of each limit is left,
+   what the mirror lacks, what the address lacks. **Nothing is sent until you type `publish`.** Then it
+   pushes the mirror, `https://github.com/heroes-lang/index`, by your own `git`, reads it back, and only then
+   deploys the folder, which every client sees in one instant, and reads each file back. It ends
+   `https://index.heroes-lang.org serves each of the 2155 files`, with your number, or, where there is nothing
+   to do, `the mirror and https://index.heroes-lang.org hold this index already`. **Never push to the mirror or
+   deploy by hand.** If it stops, whatever stopped it, type the same line again.
 
    | it prints | do |
    |---|---|
-   | `refused: behind:` | `build/index` is older than the host's: § 7 step 4's line, into another folder, and the generator's `write` again over it |
-   | `refused: differs:` and `an upload that never ended put it` | another upload was begun and never ended: publish that one first |
-   | `refused: unsigned:` | the head is not signed by the index's own keys |
-   | `error: credentials:` | the keychain holds no key for the host: `security add-generic-password -U -s heroes-index-r2 -a <access key id> -T "" -w` |
+   | `refused: missing:`, `refused: behind:` or `refused: differs:` | `build/index` lacks, or changes, what was published: an older copy, most often. § 7 step 4's line, into another folder, and the generator's `write` again over it |
+   | `refused: taken:` | another machine is publishing. When it has ended, § 7 step 4 as above |
+   | `refused: limit:` | the folder is past what a free place holds. Nothing was sent, and it says which |
+   | `refused: unstamped:` or `refused: unsigned:` | the folder is not one `write` wrote, or its head is not signed by the index's own keys: a rehearsal's, most often |
+   | `refused: unread:` | the `heroes` you named does not take the index, and says why |
+   | `refused: unserved:` and `public` | the mirror is private: open it in its settings on GitHub |
+   | `refused: unserved:` and `custom domain` | the first time, the address is given to the Worker by hand: on the dashboard, the Worker `heroes-index`, Settings, Domains & Routes, `index.heroes-lang.org`. Then the same line again |
+   | `refused: costly:` | the Worker was given something that is counted, and could be charged. Nothing was deployed: take away on the dashboard what it names |
+   | `error: credentials:` | the token is not set, was cut in the paste, or is not one of this account's |
+   | `error: unanswered:` | one of the two places did not answer. The same line again, later |
 
 **How many leaves are spent**: `echo $((0x$(xxd -l 8 -p ~/.heroes-index-keys/lms-1/private)))` prints one
 number, of 1,048,576. The folder is the one whose line in `keyring` says `lms` and `current`: once the
@@ -220,7 +233,7 @@ For an LMS key running out of leaves, or for any key you want to stop using.
 nothing asks for a finger. `build/signer/signer rotate ~/.heroes-index-keys build/index/_log ml-dsa-87
 enclave` makes a new key in the Enclave, asks for Touch ID or the password since the new key signs at
 once, and prints `bridge head 3 signed by 3 keys; the old ml-dsa-87 key retired at 3 records`. (*Unrun
-with the Enclave: it needs a person, and a software key stood for it.*) Upload it, § 5 step 2: every
+with the Enclave: it needs a person, and a software key stood for it.*) Upload it, § 5 step 3: every
 `heroes` reads that head. Publish a release that carries the new `SHIPPED`, § 4 steps 8 and 9, and only
 then sign the next head. **From that head on, no `heroes` released before that one can add a package**,
 since no release carried this key as a spare. It exits 1, and says:
@@ -247,8 +260,8 @@ If this Mac still has `~/.heroes-index-keys` and is the one the keys were made o
 Otherwise, on the Mac that will sign:
 
 1. §§ 1 and 2, first `rm -r ~/.heroes-index-keys` if a restored or migrated folder stands there: it is of
-   no use, and its LMS file is an older copy. A new Mac's keychain has no key for the host either: make a
-   new one at Cloudflare, take the old one away there, and put it in with the line of § 5's last table.
+   no use, and its LMS file is an older copy. Where the Mac was lost or stolen, make a new token at
+   Cloudflare and take the old one away there, and do the same on GitHub with what its `git` pushed by.
 2. `printf '%b' "$(git show v0.8.0:compiler/fetch/index_keys.hero | sed -n '/^constant SHIPPED/{n;s/^ *"//;s/"$//;p;}')" > build/release-keys`
    with the newest release's tag for `v0.8.0`. `cut -c1-60 build/release-keys` prints four lines or more,
    two of them `current` and two `spare`.
@@ -258,14 +271,15 @@ Otherwise, on the Mac that will sign:
 
 Then, on either:
 
-4. `./heroes run rebel/generators/package_index/uploader/main.hero -- download build/index <endpoint> heroes-index ./heroes`
-   takes the whole index the host serves, `_log` with it, into a folder that must not be there, and ends
-   `build/index holds the index the host serves, a head of 3 records of index.heroes-lang.org/_log`.
+4. `build/uploader download build/index ./heroes mirror`, `build/uploader` built as in § 5 step 2,
+   takes the whole index from the mirror, `_log` with it, into a folder that must not be there, and ends
+   ``build/index holds the index the mirror serves, a head of 3 records of `index.heroes-lang.org/_log` ``.
+   It needs no token. With `address` for `mirror` it takes it from the address, where the mirror is lost.
    Everything in it is held to the head, and the head to the release's keys. The size of that head is what
    retires the lost key, so an older copy of it is not good enough, and on a new Mac the signer cannot
-   tell. If the Mac was lost while an upload was under way, the folder is whole all the same: publish
-   first what that upload was publishing. If this line itself stops, `rm -r build/index.part` and type it
-   again: a folder named `build/index` is whole or is not there.
+   tell. If the Mac was lost while an upload was under way, the mirror is whole all the same, and never
+   behind the address: go on from it. If this line itself stops, type it again: a folder named `build/index`
+   is whole or is not there.
 5. Bring the stick, plug it in, and
    `build/signer/signer take ~/.heroes-index-keys build/index/_log /Volumes/HEROES-LMS/lms-2`
    prints `lms 2 signs from the next head; lms 1 is retired at 3 records and signs nothing more`. The LMS
@@ -289,9 +303,9 @@ Then, on either:
    spare and no other, so until the new release is the one people use, a second loss of the same kind is
    § 9.
 
-**If the key may be in somebody's hands** and not only lost, do the same the same day, and change the
-host's credentials first. The releases already out still take the old key's signature, so the new release
-is what ends it. A thief needs one key of each kind and the host to show anybody a false index.
+**If the key may be in somebody's hands** and not only lost, do the same the same day, and take away
+the host's token and GitHub's first. The releases already out still take the old key's signature, so the
+new release is what ends it. A thief needs one key of each kind and the host to show anybody a false index.
 
 **A spare lost, stolen, or on a stick that failed**: `build/signer/signer forget ~/.heroes-index-keys lms`
 (or `ml-dsa-87`) prints `lms 2 is no spare any more; make another`. Then § 4 for that one, and a release. If
@@ -341,14 +355,14 @@ on, no `heroes` released before today can add a package, as in § 6.
    newer than its log: begin again from the host's.
 5. Only where the ML-DSA-87 key is now a file: put it back into the Enclave, § 6's `rotate` line. This is
    the release for it, since the older ones are being left behind already.
-6. Upload it, § 5 step 2: the head alone goes. Every `heroes` reads this head, the released ones and the next.
+6. Upload it, § 5 steps 2 and 3: the head alone goes. Every `heroes` reads this head, the released ones and the next.
 7. Make the new spares, § 4, publish the release with its `SHIPPED`, and only then sign the next head. The
    `until` lines matter in it: each program keeps the last head it saw, and without the key that signed
    it `heroes` tells its user that the kept head *was changed on disk, or signed by a key this `heroes`
    no longer holds*.
 
-**If the keys may be in somebody's hands**, do not wait between the release and the next head, and change
-the host's credentials first.
+**If the keys may be in somebody's hands**, do not wait between the release and the next head, and take
+away the host's token and GitHub's first.
 
 ## 10. Who holds what
 

@@ -29,8 +29,8 @@
 #     applications' catalogues asked for every face of Rebel, by the check of
 #     Rebel's programs (`tests/harness/rebel_apps.hero`, README § A10), a
 #     small jq among them (`rebel/examples/jq/`);
-#   - **the package index's uploader** against a server of its cases' own, on
-#     every leg but Windows (`rebel/generators/package_index/uploader/`,
+#   - **the package index's uploader** against a server and a mirror of its
+#     cases' own, on every leg but Windows (`rebel/generators/package_index/uploader/`,
 #     feature 3223).
 #
 # Every system library a Rebel package links or loads is installed below, on
@@ -192,27 +192,29 @@ jobs:
         run: ./heroes-from-seed${{ matrix.leg.exe }} run tests/harness/main.hero -- ./heroes${{ matrix.leg.exe }} rebel
 
       # The uploader of the Heroes package index (feature 3223), which puts a
-      # signed index on the bucket clients read it from. It writes no table, so
-      # no `check` of the `generators` job judges it, and what it owes is what a
-      # client is given at every point an upload may stop. Its cases put an
-      # index of the test keys on an S3 server of their own, a thread of the
-      # test's own program on 127.0.0.1, and ask the compiler built above for
-      # `heroes add` at each: no bucket, no network, no secret and no paid
-      # request, and the one access key they sign with is the one Amazon
-      # prints in its documentation. The first line also compiles the program
-      # as it is run, its key's reader with it.
+      # signed index where clients read it: a mirror in a public git repository
+      # first, then the static files of a Cloudflare Worker (panel 277). It
+      # writes no table, so no `check` of the `generators` job judges it, and
+      # what it owes is that no published path is ever dropped, and that a
+      # client is given a whole index at every point an upload may stop. Its
+      # cases put an index of the test keys on a server of their own, a thread
+      # of the test's own program on 127.0.0.1 that answers as Cloudflare's
+      # pages say, and in a bare repository on this disk: no account, no
+      # network, no secret, and a token that opens nothing. **No job here
+      # publishes the index, and none ever does**: a person does, at a terminal.
+      # The first line also compiles the program as it is run.
       #
       # On every leg but Windows: it runs on the machine the index is signed
-      # on, a Mac, whose keychain holds its key, so no Windows machine ever
-      # runs it. It is not run in `generators`, one Linux leg, since the
-      # platform it is for is Darwin.
-      - name: rebel/generators/package_index/uploader, an index uploaded to a server of the test's own, cut off after its every put, a client adding from each, and taken back whole
+      # on, a Mac, so no Windows machine ever runs it. It is not run in
+      # `generators`, one Linux leg, since the platform it is for is Darwin.
+      - name: rebel/generators/package_index/uploader, an index sent to a server and a mirror of the test's own, stopped after each request, refused where it would drop a path, and taken back whole
         if: runner.os != 'Windows'
         run: |
           ./heroes test rebel/generators/package_index/uploader/main.hero --only 'the uploader, '
-          ./heroes test rebel/generators/package_index/uploader/cases.hero --only 'the uploader, '
-          ./heroes test rebel/generators/package_index/uploader/cases_faults.hero --only 'the uploader, '
-          ./heroes test rebel/generators/package_index/uploader/cases_again.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_deploy.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_mirror.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_upload.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_download.hero --only 'the uploader, '
 
   # ─────────────── Every generated table still its generator's ───────────────
   #

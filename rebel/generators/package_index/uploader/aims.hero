@@ -1,76 +1,201 @@
-# Which log goes to which bucket (feature 3223). A bucket serves one log for
-# good: nothing the uploader puts is taken away, and a head of another log is
-# never put over the one served (`heads.extends`), so the first head decides.
+# Which log goes where (feature 3223; panel 277's R1 and R4). An address
+# serves one log for good: its head is never put over another log's
+# (`heads.extends`), and a client keeps the head it read, so the first one
+# decides.
 #
-# **The index's bucket takes the index's log alone.** A trial index is signed
-# by the test keys (`signer/trial.hero`), whose private halves anybody has,
-# and a client reads one signed so only where it stands on its own machine
-# (panel 274's R9). The client named to the uploader reads the folder there,
-# through a `file://` address (`trial_read.hero`), so it takes a head no
-# program elsewhere would, and says nothing of it: the head's own words are
-# read here, before anything is sent.
+# **The index's places are constants, and take the index's log alone.** A
+# trial index is signed by the test keys (`signer/trial.hero`), whose private
+# halves anybody has; the client named to the uploader reads the folder on
+# this machine, where it takes a head no program elsewhere would, and says
+# nothing of it: the head's own words are read here, before anything is sent.
 #
-# **A trial has a bucket of its own**, for the same reason turned round: put
-# in the index's, its log would stand where the index's has to, and each
-# file would have to be taken away by hand first.
+# **The folder says what it was written for, and is asked first**: its stamp,
+# `_origin` (`../origin.hero`), is `write`'s for the index and `rehearse`'s for
+# a rehearsal, and no reader can tell the two folders apart without it. The
+# index's places take the first alone, a trial's the second alone. The stamp
+# is this machine's: no place is sent it, and `download` writes it again.
+#
+# **A trial names places of its own**, for the same reason turned round: a
+# trial's log at the index's address, or in its mirror, would stand where the
+# index's has to.
 
-# The log of the index, as its keys are named: the address a program with no
-# `index` line reads, its scheme taken off, and the log's folder.
-constant INDEX_LOG: str
-    "index.heroes-lang.org/_log"
+use <package_index>/origin
+use <rebel>/fs
+use <rebel>/strings
 
-# The index's bucket, by the author's decision.
-constant INDEX_BUCKET: str
+# The address a client reads the index at first.
+constant INDEX_ADDRESS: str
+    "https://index.heroes-lang.org"
+
+# The Worker that serves it.
+constant INDEX_WORKER: str
     "heroes-index"
 
-# Refuses the head of the log `origin` for the bucket `bucket`.
+# The mirror, whose name never moves: a released heroes holds it, and follows
+# no redirect for a head. Provisional: the name is the author's to choose
+# (panel 277's R4).
+constant INDEX_MIRROR: str
+    "https://github.com/heroes-lang/index"
+
+# Where one index goes.
+record Aim
+    # The Worker that serves it.
+    worker: str
+    # The address a client reads it at.
+    address: str
+    # Its mirror.
+    mirror: str
+
+# The index's own places.
+function index() -> Aim
+    return Aim(worker: INDEX_WORKER, address: INDEX_ADDRESS, mirror: INDEX_MIRROR)
+
+# Refuses the folder at `folder` for `aim` by its stamp, before anything else
+# of it is read.
 #
-# - `trial`: whether a trial was asked for, not the index.
-# - `origin`: the log the head names.
-# - `bucket`: the bucket's name.
+# - `aim`: where it would go.
+# - `folder`: the index's folder.
 #
-# Fails `unsigned` where the index is asked for and the head is not of its
-# log, or a trial and it is, and `usage` where a trial names the index's
-# bucket.
-function aimed(trial: bool, origin: str, bucket: str) -> ()?
-    if !trial
-        if origin == INDEX_LOG
+# Fails `unstamped` where it has none, `invalid` where it is no stamp, and
+# `unsigned` where it is another's, each saying what was read and expected.
+function stamped(aim: Aim, folder: str) -> ()?
+    at = f"{folder}/{origin.RECORD}"
+
+    expected = if aim == index()
+        origin.INDEX
+    else
+        origin.REHEARSAL
+
+    word = if aim == index()
+        "write"
+    else
+        "rehearse"
+
+    match origin.of(folder)
+        .err _ => return fail(
+            code: "invalid",
+            msg: f"{at} says `{read_file(at).default("")}`, which is no stamp, and `{expected}` alone on its line was expected: nothing was read past it nor sent; the generator's `{word}` writes it into a folder of its own"
+        )
+        .ok said =>
+            if said == expected
+                return ok()
+
+            if said == ""
+                return fail(
+                    code: "unstamped",
+                    msg: f"{at} is not there, and `{expected}` was expected in it: nothing says which log this folder was written for, so nothing was sent; the generator's `{word}` stamps the folder it writes, and `download` the one it takes back"
+                )
+            return fail(
+                code: "unsigned",
+                msg: f"{at} says `{said}`, and `{expected}` was expected: a rehearsal's folder never goes to the index's places, nor the index's to a trial's; nothing was sent"
+            )
+
+# The stamp of a folder taken back whose head is of the log `named`.
+#
+# - `named`: the log.
+function stamp_of(named: str) -> str
+    if named == origin.INDEX
+        return origin.INDEX
+    return origin.REHEARSAL
+
+# Refuses the head of the log `named` for `aim`.
+#
+# - `aim`: where it would go.
+# - `named`: the log the head names.
+#
+# Fails `unsigned` where the index's places are given another log, or a
+# trial's the index's, and `usage` where a trial names one of the index's
+# places.
+function aimed(aim: Aim, named: str) -> ()?
+    if aim == index()
+        if named == origin.INDEX
             return ok()
         return fail(
             code: "unsigned",
-            msg: f"its head is of the log `{origin}`, and the index's is `{INDEX_LOG}`: no released heroes would read it; sign it with the index's own keys, or send it as a `trial`; nothing was sent"
+            msg: f"its head is of the log `{named}`, and the index's is `{origin.INDEX}`: no released heroes would read it; sign it with the index's own keys, or send it as a `trial`; nothing was sent"
         )
 
-    if bucket == INDEX_BUCKET
+    if aim.worker == INDEX_WORKER || aim.address == INDEX_ADDRESS || aim.mirror == INDEX_MIRROR
         return fail(
             code: "usage",
-            msg: f"`{INDEX_BUCKET}` is the index's own bucket, and a trial's log would stand there where the index's has to: name another bucket"
+            msg: f"`{INDEX_WORKER}`, {INDEX_ADDRESS} and {INDEX_MIRROR} are the index's own, and a trial's log would stand there where the index's has to: name a Worker, an address and a mirror of the trial's; nothing was sent"
         )
 
-    if origin == INDEX_LOG
+    if named == origin.INDEX
         return fail(
             code: "unsigned",
-            msg: f"its head is of the index's own log, `{INDEX_LOG}`, and a trial is signed by the test keys: `upload` sends the index; nothing was sent"
+            msg: f"its head is of the index's own log, `{origin.INDEX}`, and a trial is signed by the test keys: `upload` sends the index; nothing was sent"
         )
     return ok()
 
 ## Tests
 
 # The code `aimed` refuses with, "" where it does not.
-function refused(trial: bool, origin: str, bucket: str) -> str
-    match aimed(trial: trial, origin: origin, bucket: bucket)
+function refused(aim: Aim, named: str) -> str
+    match aimed(aim, named: named)
         .ok _  => return ""
         .err e => return e.code
 
-test "the uploader, aimed: the index's own log goes by `upload` alone, any other by `trial` alone and never to the index's bucket"
+test "the uploader, aimed: the index's own log goes to the index's places alone, and a trial's to none of them"
     test_log = "heroes-index-test-keys.invalid/_log"
-    assert refused(trial: false, origin: INDEX_LOG, bucket: INDEX_BUCKET) == ""
-    assert refused(trial: false, origin: INDEX_LOG, bucket: "heroes-index-rehearsal") == ""
-    assert refused(trial: true, origin: test_log, bucket: "heroes-index-trial") == ""
+    trial = Aim(
+        worker: "heroes-index-trial",
+        address: "https://trial.example.org",
+        mirror: "https://github.com/heroes-lang/trial"
+    )
+    assert refused(index(), named: origin.INDEX) == "" && refused(trial, named: test_log) == ""
+    assert refused(trial, named: origin.INDEX) == "unsigned"
 
-    for origin in [test_log, "", "index.heroes-lang.org", "index.heroes-lang.org/_log/", "Index.heroes-lang.org/_log"]
-        assert refused(trial: false, origin: origin, bucket: INDEX_BUCKET) == "unsigned"
-        assert refused(trial: false, origin: origin, bucket: "heroes-index-trial") == "unsigned"
+    for named in [test_log, "", "index.heroes-lang.org", "index.heroes-lang.org/_log/", "Index.heroes-lang.org/_log"]
+        assert refused(index(), named: named) == "unsigned"
 
-    assert refused(trial: true, origin: test_log, bucket: INDEX_BUCKET) == "usage"
-    assert refused(trial: true, origin: INDEX_LOG, bucket: "heroes-index-trial") == "unsigned"
+    near @= trial
+    near.worker @ INDEX_WORKER
+    assert refused(near, named: test_log) == "usage"
+    near @ trial
+    near.address @ INDEX_ADDRESS
+    assert refused(near, named: test_log) == "usage"
+    near @ trial
+    near.mirror @ INDEX_MIRROR
+    assert refused(near, named: test_log) == "usage" && refused(near, named: origin.INDEX) == "usage"
+
+# What `stamped` refuses `folder` with for `aim`, "" where it does not.
+function unstamped(aim: Aim, folder: str) -> str
+    match stamped(aim, folder: folder)
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+test "the uploader, stamped: a folder with no stamp, one that is no stamp and a rehearsal's are refused for the index, and a trial takes the rehearsal's alone"
+    folder = "build/package_index/selftest-uploader/stamps"
+    _ = fs.remove_all(folder).is_err()
+    fs.make_dir_all(folder).must()
+    trial = Aim(worker: "a", address: "https://trial.example.org", mirror: "https://github.com/heroes-lang/trial")
+    at = f"{folder}/_origin"
+    said @= unstamped(index(), folder: folder)
+    assert strings.has_prefix(
+        s: said,
+        prefix: f"unstamped: {at} is not there, and `index.heroes-lang.org/_log` was expected in it"
+    )
+    assert strings.has_prefix(
+        s: unstamped(trial, folder: folder),
+        prefix: f"unstamped: {at} is not there, and `rehearsal.invalid/_log` was expected"
+    )
+
+    for bad in ["", "\n", "index.heroes-lang.org/_log", "index.heroes-lang.org/_log\nmore\n", "two words\n"]
+        write_file(path: at, text: bad).must()
+        said @ unstamped(index(), folder: folder)
+        assert strings.has_prefix(
+            s: said,
+            prefix: f"invalid: {at} says `{bad}`, which is no stamp, and `index.heroes-lang.org/_log` alone"
+        )
+
+    write_file(path: at, text: "rehearsal.invalid/_log\n").must()
+    said @ unstamped(index(), folder: folder)
+    assert strings.has_prefix(
+        s: said,
+        prefix: f"unsigned: {at} says `rehearsal.invalid/_log`, and `index.heroes-lang.org/_log` was expected"
+    )
+    assert unstamped(trial, folder: folder) == ""
+    write_file(path: at, text: "index.heroes-lang.org/_log\n").must()
+    assert unstamped(index(), folder: folder) == "" && strings.has_prefix(s: unstamped(trial, folder: folder), prefix: "unsigned: ")
+    assert stamp_of("index.heroes-lang.org/_log") == "index.heroes-lang.org/_log" && stamp_of("heroes-index-test-keys.invalid/_log") == "rehearsal.invalid/_log"

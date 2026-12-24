@@ -3,9 +3,11 @@
 # carries it, and kept in no value of this program between two. Never an
 # argument, which every program of the machine can list; never a file.
 #
-# **An environment is inherited**, which is what speaks against it: so every
-# program the uploader starts, `git` and the compiler, is started by
-# `without`, whose environment lacks the variable.
+# **An environment is inherited**, which is what speaks against it. So the
+# person gives it to this one program, built beforehand, and exports it to no
+# shell (`docs/platforms/macos/INDEX-KEYS.md` § 5); and every program the
+# uploader starts, `git` and the compiler, is started by `without`, whose
+# environment lacks the variable.
 #
 # **What it may do is one thing**, `Workers Scripts Write` on the one
 # account, which every request of `deploy.hero` accepts
@@ -67,7 +69,7 @@ function own() -> str?
 function refused(variable: str, said: str) -> str?
     return fail(
         code: "credentials",
-        msg: f"the environment variable {variable} {said}; set it for this one shell with `read -rs {variable} && export {variable}`, which shows nothing and leaves nothing in its history, and `unset {variable}` after"
+        msg: f"the environment variable {variable} {said}; type the same command as `read -rs T && {variable}=$T <command>; unset T` and paste the token, which shows nothing, leaves nothing in the shell's history, and gives it to this one program"
     )
 
 # `c` started without the token in its environment.
@@ -97,7 +99,7 @@ test "the uploader, kept: a variable that is not set is refused with what to typ
         .ok _ => assert false
         .err e =>
             assert e.code == "credentials"
-            assert e.msg == "the environment variable HEROES_INDEX_TOKEN_SELFTEST_NONE is not set; set it for this one shell with `read -rs HEROES_INDEX_TOKEN_SELFTEST_NONE && export HEROES_INDEX_TOKEN_SELFTEST_NONE`, which shows nothing and leaves nothing in its history, and `unset HEROES_INDEX_TOKEN_SELFTEST_NONE` after"
+            assert e.msg == "the environment variable HEROES_INDEX_TOKEN_SELFTEST_NONE is not set; type the same command as `read -rs T && HEROES_INDEX_TOKEN_SELFTEST_NONE=$T <command>; unset T` and paste the token, which shows nothing, leaves nothing in the shell's history, and gives it to this one program"
 
     # A variable every machine has, and no token: its value is not told.
     path = os.env("PATH").must()

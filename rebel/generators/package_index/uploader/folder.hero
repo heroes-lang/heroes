@@ -1,0 +1,374 @@
+# The index's folder read whole and held whole, by the page of its format
+# (`../FORMAT.md`), before anything is sent (feature 3223; panel 277's R20): a
+# deployment is the whole folder, so a folder that lacks a file takes it from
+# every client, and what is sent is what a client of this very folder would
+# be given, each version of it, or nothing.
+#
+# **What is held**, in the order it is asked:
+#
+# - every file is one the page knows (`files.kind_of`);
+# - the log reads, every tile and pointer held to its records (`log.read`),
+#   every file its records give is there, and its head is signed over all of
+#   them (`heads.covers`);
+# - the log owes the index nothing (`owed.owed`): every version `versions`
+#   publishes is logged with its sum, and every withdrawal is;
+# - every version the log publishes has its `list`, of the sum its record
+#   gives, and every stream that listing names, each opened and every file in
+#   it held to its line, as a client holds it.
+#
+# **What is sent is what the log publishes**, and what stands beside it: a
+# version's folder with no record is one a stopped `write` left, and so is a
+# stream no listing names. Neither is sent, and each is told. One that was
+# served once is refused instead, by what the mirror holds
+# (`published.hero`). The folder's stamp, `_origin`, stays on this machine and
+# is asked before this module is reached (`aims.stamped`).
+#
+# The page's lines, streams and records are read by `../format_example.hero`,
+# the program that holds the page to its own example, so the two cannot
+# drift.
+
+use <package_index>/format_example
+use <package_index>/origin
+use <rebel>/bytes
+use <rebel>/compress
+use <rebel>/fs
+use <rebel>/lists
+use <rebel>/strings
+use <signer>/log
+use <signer>/owed
+use <signer>/tiles
+
+use files
+use heads
+
+# One version the log publishes.
+record Version
+    # The package.
+    name: str
+    # The version.
+    version: str
+    # The sum its record gives.
+    sum: str
+    # The place of its record in the log, from 0.
+    at: i64
+    # The paths a client is sent to by it, its `list` and its streams.
+    keys: [str]
+
+# An index ready to be sent.
+record Folder
+    # Its folder.
+    index: str
+    # Every file it serves, in the order of their paths.
+    files: [files.File]
+    # Its log's head.
+    head: heads.Head
+    # The hash of each record of its log, in order.
+    leaves: [[u8]]
+    # The records, in order.
+    entries: [[u8]]
+    # The versions the log publishes, in its order.
+    versions: [Version]
+    # What stands in the folder and is not sent, a sentence each.
+    left: [str]
+
+# The index at `index`, read and held.
+#
+# - `index`: the index's folder.
+#
+# Fails `unsigned` where its log owes it a record, `missing` where a file a
+# client is sent to is not there, `differs` or `invalid` where one is not
+# what the others say, and as reading fails.
+function whole(index: str) -> Folder?
+    root = f"{index}/{owed.LOG}"
+    checkpoint = checkpoint_of(index)
+
+    if !fs.exists(checkpoint)?
+        return fail(
+            code: "unsigned",
+            msg: f"{checkpoint} is not there, so nothing vouches for this folder: run the signer's `sign` first, or name the index's folder"
+        )
+    head = heads.read(fs.read_bytes(checkpoint)?, where: checkpoint)?
+    store = log.read(root)?
+    due = owed.owed(index: index, entries: log.entries_read(store))?
+
+    if due.len() > 0
+        return fail(
+            code: "unsigned",
+            msg: f"the log beside {index} lacks {due.len()} records the index owes it, versions or withdrawals: run the signer's `sign` first, since a client believes the log alone"
+        )
+    heads.covers(head, leaves: store.leaves, where: checkpoint)?
+    there = keys_in(index)?
+    versions = versions_of(store.entries)
+    sent: {str: bool} @= {}
+
+    for key in log_keys(store.entries, size: store.entries.len())
+        needed(there, key: key, index: index)?
+
+    for key in keys(there)
+        if strings.has_prefix(s: key, prefix: owed.LOG + "/")
+            sent[key] @ true
+
+    held: [Version] @= []
+
+    for v in versions
+        one = version_held(index, v: v, there: there, opened: sent)?
+        held @ held.push(one)
+
+        for key in lists.concat(xs: one.keys, then: beside(v))
+            if !there[key].is_err()
+                sent[key] @ true
+
+    out: [files.File] @= []
+    left: [str] @= []
+
+    for key in sort(keys(there))
+        if sent[key].is_err()
+            left @ left.push(f"{index}/{key} is of no version the log publishes")
+        else
+            out @ out.push(files.made(index: index, key: key, data: fs.read_bytes(index + "/" + key)?)?)
+
+    return ok(
+        Folder(
+            index: index,
+            files: out,
+            head: head,
+            leaves: store.leaves,
+            entries: store.entries,
+            versions: held,
+            left: left
+        )
+    )
+
+# The file of the head of the index at `index`.
+#
+# - `index`: the index's folder.
+function checkpoint_of(index: str) -> str
+    return f"{index}/{owed.LOG}/{tiles.CHECKPOINT}"
+
+# Every file under `index` by its path, each one the page knows.
+#
+# - `index`: the index's folder.
+#
+# Fails `invalid` where one is none of the page's, or is no plain file.
+function keys_in(index: str) -> {str: bool}?
+    out: {str: bool} @= {}
+
+    for e in fs.walk(index)?
+        if e.kind == .directory || e.name == origin.RECORD
+            continue
+        key = strings.replace_all(s: e.name, old: "\\", new: "/")
+
+        if e.kind != .file
+            return fail(
+                code: "invalid",
+                msg: f"{index}/{key} is a link or another thing that is no file: an index holds files alone"
+            )
+        _ = files.kind_of(key)?
+        out[key] @ true
+
+    return ok(out)
+
+# Refuses a path a client is sent to and the folder does not hold.
+#
+# - `there`: the folder's paths.
+# - `key`: the path.
+# - `index`: the index's folder.
+#
+# Fails `missing`.
+function needed(there: {str: bool}, key: str, index: str) -> ()?
+    if !there[key].is_err()
+        return ok()
+    return fail(
+        code: "missing",
+        msg: f"{index}/{key} is not there and the log sends a client to it: this folder is not the whole index, and a deployment would take what it lacks from every client; `download` takes the whole index back"
+    )
+
+# The versions the records of `entries` publish, by the page's rules: the
+# first record of a version holds, a record of another shape says nothing.
+#
+# - `entries`: the log's records, in order.
+function versions_of(entries: [[u8]]) -> [Version]
+    out: [Version] @= []
+    had: {str: bool} @= {}
+
+    for at in range(from: 0, to: entries.len())
+        words = strings.split(
+            s: format_example.read_as(strings.trim_suffix(s: bytes.to_text(entries[at]).default(""), suffix: "\n")),
+            sep: " "
+        )
+
+        if words[0] == "version" && had[words[1] + " " + words[2]].is_err()
+            had[words[1] + " " + words[2]] @ true
+            out @ out.push(Version(name: words[1], version: words[2], sum: words[3] + " " + words[4], at: at, keys: []))
+
+    return out
+
+# The paths of the log a head of `size` records sends a client to: its
+# checkpoint, the bundles and tiles of that size, and each record's pointer.
+#
+# - `entries`: the log's records, at least `size` of them.
+# - `size`: the head's size.
+function log_keys(entries: [[u8]], size: i64) -> [str]
+    out: [str] @= [f"{owed.LOG}/{tiles.CHECKPOINT}"]
+
+    for f in tiles.served_files(entries, size: size)
+        out @ out.push(f"{owed.LOG}/{f.path}")
+
+    for at in range(from: 0, to: size)
+        out @ out.push(f"{owed.LOG}/{tiles.pointer_of(entries[at], at: at).path}")
+
+    return out
+
+# The paths that stand beside a version where its writer put them, and that
+# a client or the signer may ask for.
+#
+# - `v`: the version.
+function beside(v: Version) -> [str]
+    root = f"{v.name}/{v.version}"
+    return [
+        f"{v.name}/versions"
+        f"{v.name}/publisher"
+        f"{v.name}/_withdrawn"
+        f"{root}/places"
+        f"{root}/compilers"
+        f"{root}/_builds"
+    ]
+
+# `v` with its paths, its listing held to its record and each stream to the
+# listing.
+#
+# - `index`: the index's folder.
+# - `v`: the version.
+# - `there`: the folder's paths.
+# - `opened`: the streams held already, for another version that shares them.
+#
+# Fails `missing` where a path is not there, and `differs` where a file is
+# not what its record or its line says.
+function version_held(index: str, v: Version, there: {str: bool}, opened: {str: bool}) -> Version?
+    key = list_of(v)
+    needed(there, key: key, index: index)?
+    out @= v
+    out.keys @ [key]
+
+    for lines in format_example.streams_of(listing_of(index, v: v)?)
+        stream = v.name + "/" + format_example.address_of(lines)
+        needed(there, key: stream, index: index)?
+        out.keys @ out.keys.push(stream)
+
+        if opened[stream].is_err()
+            said = wrong_in(fs.read_bytes(index + "/" + stream)?, lines: lines)
+
+            if said != ""
+                return fail(
+                    code: "differs",
+                    msg: f"{index}/{stream}, a stream of {v.name} {v.version}: {said}"
+                )
+
+    return ok(out)
+
+# The path of `v`'s listing.
+#
+# - `v`: the version.
+function list_of(v: Version) -> str
+    return f"{v.name}/{v.version}/list"
+
+# The lines of `v`'s listing, held to its record.
+#
+# - `index`: the index's folder.
+# - `v`: the version.
+#
+# Fails `differs` where it is not the listing its record is the sum of, and
+# as reading it fails.
+function listing_of(index: str, v: Version) -> [format_example.Line]?
+    text = read_file(index + "/" + list_of(v))?
+
+    if format_example.sum_of(text) != v.sum
+        return fail(
+            code: "differs",
+            msg: f"{index}/{list_of(v)} is not the listing the log's record of {v.name} {v.version} is the sum of"
+        )
+    return format_example.lines_of(text)
+
+# What is wrong with the stream `data` of the files of `lines`, "" for
+# nothing: one gzip member and nothing after it, its bytes cut at each size
+# and each piece held to its line.
+#
+# - `data`: the stream.
+# - `lines`: its lines of the listing.
+function wrong_in(data: [u8], lines: [format_example.Line]) -> str
+    total @= 0
+
+    for one in lines
+        total @ total + one.size
+
+    match compress.decompress_leading(data, format: .gzip, limit: total)
+        .err e => return f"it does not open to its {total} bytes ({e.msg})"
+        .ok opened =>
+            if opened.used != data.len()
+                return f"{data.len() - opened.used} bytes stand after its one member"
+
+            if opened.data.len() != total
+                return f"it opens to {opened.data.len()} bytes and its lines say {total}"
+            from @= 0
+
+            for one in lines
+                if format_example.line_of(path: one.path, data: opened.data.slice(from: from, to: from + one.size)) != one.text
+                    return f"`{one.path}` in it is not the file its line names"
+                from @ from + one.size
+
+            return ""
+
+# Every path a head of `size` records promised its clients: the log's of
+# that size, and each version's it publishes.
+#
+# - `f`: the folder, whose log that head is a head of.
+# - `size`: the head's size.
+function promised(f: Folder, size: i64) -> [str]
+    out @= log_keys(f.entries, size: size)
+
+    for v in f.versions
+        if v.at < size
+            out @ lists.concat(xs: out, then: v.keys)
+
+    return out
+
+## Tests
+
+test "the uploader, wrong_in: a stream opened as a client opens it, and each way it is not its lines told"
+    a = bytes.from_text("one\n")
+    b = bytes.from_text("two\n")
+    lines = format_example.lines_of(
+        format_example.line_of(path: "a/b.txt", data: a) + format_example.line_of(path: "a/c.txt", data: b)
+    ).must()
+    options = compress.default_options(.gzip)
+    whole_one = compress.compress(bytes.concat([a, b]), options: options).must()
+    assert wrong_in(whole_one, lines: lines) == ""
+    assert wrong_in(whole_one.push(0), lines: lines) == "1 bytes stand after its one member"
+    assert wrong_in(compress.compress(bytes.concat([b, a]), options: options).must(), lines: lines) == "`a/b.txt` in it is not the file its line names"
+    assert wrong_in(compress.compress(a, options: options).must(), lines: lines) == "it opens to 4 bytes and its lines say 8"
+    assert strings.has_prefix(
+        s: wrong_in(compress.compress(bytes.concat([a, b]).push(10), options: options).must(), lines: lines),
+        prefix: "it does not open to its 8 bytes"
+    )
+    assert strings.has_prefix(s: wrong_in([], lines: lines), prefix: "it does not open to its 8 bytes")
+    assert strings.has_prefix(
+        s: wrong_in(bytes.concat([a, b]), lines: lines),
+        prefix: "it does not open to its 8 bytes"
+    )
+
+    # A stream of empty files is a stream.
+    empty = format_example.lines_of(format_example.line_of(path: "none.txt", data: [])).must()
+    assert wrong_in(compress.compress([], options: options).must(), lines: empty) == ""
+
+test "the uploader, versions_of: the page's own example read by its rules, the first record of a version the one that holds"
+    text = read_file(format_example.HOME + "/example/records.txt").must()
+    entries: [[u8]] @= []
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        entries @ entries.push(bytes.from_text(line + "\n"))
+
+    twice = entries.push(entries[1]).push(bytes.from_text("version kit 9.9.9 sha384-0 sha3-384-0\n")).push(
+        bytes.from_text("colour kit blue\n")
+    )
+    out = versions_of(twice)
+    assert out.len() == 2 && out[0].version == "1.0.0" && out[0].at == 1 && out[1].version == "1.1.0" && out[1].at == 2

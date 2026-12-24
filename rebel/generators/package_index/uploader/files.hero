@@ -25,7 +25,6 @@ use <rebel>/crypto
 use <rebel>/fs
 use <rebel>/strings
 use <signer>/owed
-use <signer>/records
 use <signer>/tiles
 
 # How a served file may change.
@@ -96,7 +95,7 @@ function kind_of(key: str) -> Kind?
             return ok(.fixed)
         return no
 
-    if !records.name_shape(parts[0])
+    if !packages.name_shape(parts[0])
         return no
 
     if parts.len() == 2
