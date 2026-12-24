@@ -4559,6 +4559,30 @@ class TheTop(unittest.TestCase):
         self.assertEqual(code, 2, said)
         self.assertIn("compiler/token.hero lets the lexical layer reach the parser's cursor: lex/scan uses token uses cursor", said)
 
+    def test_a_row_a_module_left_behind_is_told_at_the_next_write_of_a_module(self):
+        """`git mv` runs no write hook; the `use` lines it leaves to be
+        changed are written, and so is the judge's own file."""
+        self.module("compiler/parse/cursor.hero", "use token\n\nrecord Cursor\n    pos: i64\n")
+        user = self.module("compiler/parse/walk.hero", "use parse/cursor\n\nfunction w()\n    return\n")
+        self.assertEqual(written(self.tree, user), (0, ""))
+        os.remove(os.path.join(self.tree, "compiler", "cursor.hero"))
+        for path in (user, os.path.join(self.tree, "tests", "harness", "layout_top.hero")):
+            code, said = written(self.tree, path)
+            self.assertEqual(code, 2, said)
+            self.assertIn("has a row for cursor, and no module of that name stands at the top", said)
+            self.assertIn("one stands at compiler/parse/cursor.hero.", said)
+            self.assertEqual(said.count("has a row for"), 1, said)
+        self.assertEqual(written(self.tree, self.module("examples/x.hero", "fine\n")), (0, ""))
+        judge = self.module("tests/harness/layout_top.hero", self.TABLES.replace('        "cursor awaiting"\n', ""))
+        for path in (user, judge):
+            self.assertEqual(written(self.tree, path), (0, ""), path)
+
+    def test_a_row_written_for_no_module_is_told(self):
+        judge = self.module("tests/harness/layout_top.hero", self.TABLES.replace('"token foundation"\n', '"token foundation"\n        "ghost door"\n'))
+        code, said = written(self.tree, judge)
+        self.assertEqual(code, 2, said)
+        self.assertIn("has a row for ghost, and no module of that name stands at the top of the compiler's tree. A module", said)
+
     def test_a_tree_without_the_judge_says_nothing(self):
         os.remove(os.path.join(self.tree, "tests", "harness", "layout_top.hero"))
         code, said = written(self.tree, self.module("compiler/stray.hero", "function f()\n    return\n"))
@@ -4649,6 +4673,63 @@ class TheTopCarried(unittest.TestCase):
             self.assertIsNone(self.said("git commit " + options + " -- compiler/scan.hero"), options)
         for options in ("-F m", "-mi", "-m -i", "-F i", "--amend -F m", "-o -F m"):
             self.assertIn(self.TOLD, self.said("git commit " + options + " -- compiler/scan.hero") or "", options)
+
+    LEFT = "has a row for cursor, and no module of that name stands at the top"
+
+    def without_row(self):
+        """The judge's text with no row for `cursor`."""
+        return TheTop.TABLES.replace('        "cursor awaiting"\n', "")
+
+    def test_a_row_the_commit_s_move_leaves_behind_is_told(self):
+        self.moved("compiler/cursor.hero", "compiler/parse/cursor.hero")
+        for paths in ("compiler/cursor.hero compiler/parse/cursor.hero", "compiler", "compiler/cursor.hero"):
+            said = self.said("git commit -F m -- " + paths)
+            self.assertIn(self.LEFT, said or "", paths)
+            self.assertNotIn("The working tree's", said)
+        self.assertIn("one stands at compiler/parse/cursor.hero.", self.said("git commit -F m -- compiler"))
+        # The commit of the new name alone, and of another file, leave the
+        # old one at the top.
+        for paths in ("compiler/parse/cursor.hero", "examples/x.hero"):
+            self.assertIsNone(self.said("git commit -F m -- " + paths), paths)
+
+    def test_a_row_taken_out_with_its_module_passes_and_one_left_out_is_told_what_to_do(self):
+        self.moved("compiler/cursor.hero", "compiler/parse/cursor.hero")
+        staged(self.tree, "tests/harness/layout_top.hero", self.without_row())
+        self.assertIsNone(self.said("git commit -F m -- compiler tests/harness/layout_top.hero"))
+        said = self.said("git commit -F m -- compiler")
+        self.assertIn(self.LEFT, said)
+        self.assertIn("has it out and this commit does not carry that", said)
+        self.commit("m", "compiler")
+        self.assertIn("cursor awaiting", git(self.tree, "show", "HEAD:tests/harness/layout_top.hero").stdout)
+        # HEAD holds it now, so it is no later commit's; the row's own passes.
+        staged(self.tree, "compiler/token.hero", "record Span\n    first: i64\n")
+        self.assertIsNone(self.said("git commit -F m -- compiler/token.hero"))
+        self.assertIsNone(self.said("git commit -F m -- tests/harness/layout_top.hero"))
+
+    def test_a_module_removed_and_its_row_left_is_told_by_a_commit_of_the_removal_alone(self):
+        os.remove(os.path.join(self.tree, "compiler", "cursor.hero"))
+        self.assertIn(self.LEFT, self.said("git commit -F m -- compiler/cursor.hero") or "")
+        git(self.tree, "rm", "-q", "--", "compiler/cursor.hero")
+        self.assertIn(self.LEFT, self.said("git commit -F m -- compiler/cursor.hero") or "")
+        self.assertIsNone(self.said("git commit -F m -- examples/x.hero"))
+        # A path the shell has still to expand may be the row's.
+        self.assertIsNone(self.said("git commit -F m -- compiler/cursor.hero $more"))
+        staged(self.tree, "tests/harness/layout_top.hero", self.without_row())
+        self.assertIsNone(self.said("git commit -F m -- compiler/cursor.hero tests/harness"))
+
+    def test_a_row_added_for_no_module_is_told_by_the_judge_s_own_commit(self):
+        write(os.path.join(self.tree, "tests", "harness", "layout_top.hero"), self.with_row())
+        self.assertIn("has a row for scan, and no module", self.said("git commit -F m -- tests/harness/layout_top.hero") or "")
+
+    def test_a_merge_that_leaves_a_row_behind_is_told_and_one_that_takes_it_out_passes(self):
+        moved = (("compiler/cursor.hero", ""), ("compiler/parse/cursor.hero", self.LAID["compiler/cursor.hero"]))
+        merging(self.tree, *moved)
+        for command in ("git merge --continue", "git commit --no-edit"):
+            self.assertIn(self.LEFT, self.said(command) or "", command)
+        staged(self.tree, "tests/harness/layout_top.hero", self.without_row())
+        import carried_top
+
+        self.assertEqual(carried_top.offences(self.tree, self.tree, [], [], [], ["compiler/cursor.hero"], "index"), [])
 
     def test_a_module_moved_into_the_lexical_layer_is_told_its_chain(self):
         staged(self.tree, "compiler/parse/deep.hero", "use parse/walk\n\nfunction d()\n    return\n")
@@ -4743,7 +4824,7 @@ class TheTopCarried(unittest.TestCase):
         self.assertIn(self.TOLD, self.said(both))
         git(self.tree, "rm", "-q", "-f", "--", "tests/harness/layout_top.hero")
         self.assertIsNone(self.said(both + " tests/harness/layout_top.hero"))
-        self.assertEqual(carried_top.offences(self.tree, self.tree, ["compiler/scan.hero"], ["compiler/scan.hero"], [], "index"), [])
+        self.assertEqual(carried_top.offences(self.tree, self.tree, ["compiler/scan.hero"], ["compiler/scan.hero"], [], [], "index"), [])
 
     def test_a_first_commit_and_a_conflict_give_no_opinion(self):
         import carried_top
@@ -4773,6 +4854,8 @@ class TheTopCarried(unittest.TestCase):
         modules = [rel for rel in tree if rel != carried_top.JUDGE]
         self.assertGreater(len(modules), 1000)
         self.assertEqual(carried_top.asked(root, modules, tree), [])
+        rows, _parser = carried_top.ceiling.tables_in(tree[carried_top.JUDGE])
+        self.assertEqual(carried_top.ceiling.rows_left(rows, {carried_top.module_of(rel) for rel in modules}), [])
 
 
 class TheCompilerDirectory(unittest.TestCase):

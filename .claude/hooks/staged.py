@@ -47,6 +47,9 @@ import ceiling
 import marks
 import trees
 
+# The judge's file, as git spells its path.
+TABLES = ceiling.TOP_MODULE.replace(os.sep, "/")
+
 
 def git(where, *args):
     """`git <args>` run in `where`, its stdout, or None when it fails."""
@@ -74,21 +77,25 @@ def lines(text):
 
 
 # What a comparison is asked for: each path whose content is new on its second
-# side, `A`, `M`, and `T` for a link made a file or a file made a link; with no
-# pairing, so a file moved or copied is an `A` under the name it now has
-# (defect 3367); and ended by NUL, since git quotes a name that is not ASCII
-# and the quoted name is no file's.
-CARRIED = ("diff", "-z", "--name-only", "--no-renames", "--no-relative", "--diff-filter=AMT")
+# side, `A`, `M`, and `T` for a link made a file or a file made a link, and
+# `D`, one it no longer holds; with no pairing, so a file moved or copied is an
+# `A` under the name it now has (defect 3367); and ended by NUL, since git
+# quotes a name that is not ASCII and the quoted name is no file's.
+CARRIED = ("diff", "-z", "--name-status", "--no-renames", "--no-relative", "--diff-filter=AMTD")
 
 
 def programs(out):
-    """The `.hero` paths among `out`'s, each ended by NUL."""
-    return [rel for rel in (out or "").split("\0") if rel.endswith(".hero")]
+    """The `.hero` paths of the comparison `out`, a status and a path in turn,
+    each ended by NUL: (those the second side holds, those it has lost)."""
+    said = (out or "").split("\0")
+    rows = [(how, rel) for how, rel in zip(said[::2], said[1::2]) if rel.endswith(".hero")]
+    return [rel for how, rel in rows if how != "D"], [rel for how, rel in rows if how == "D"]
 
 
 def staged_hero_files(top):
     """The `.hero` files the index of the worktree rooted at `top` adds or
-    changes, by their paths from that root, whichever directory asks."""
+    changes, and those it removes, by their paths from that root, whichever
+    directory asks."""
     return programs(git(top, *CARRIED, "--cached"))
 
 
@@ -96,12 +103,14 @@ def named_hero_files(where, paths):
     """The `.hero` files a commit's pathspec `paths`, read in `where`, takes
     from the working tree: each file git knows that it matches and that the
     working tree adds or changes against HEAD, staged or not, by its path
-    from the root (defect 515). With no HEAD yet, every such file git knows."""
+    from the root (defect 515); and each it removes. With no HEAD yet, every
+    such file git knows."""
     if not paths:
-        return []
+        return [], []
     out = git(where, *CARRIED, "HEAD", "--", *paths)
     if out is None:
         out = git(where, "ls-files", "-z", "--full-name", "--", *paths)
+        return [rel for rel in (out or "").split("\0") if rel.endswith(".hero")], []
     return programs(out)
 
 
@@ -181,7 +190,8 @@ def offences(where, paths=(), base="index"):
     **Where a module of `compiler/` stands is asked too, since 2026-12-24**
     (defect 3425, `carried_top.py`), of the tree the commit leaves: `base` is
     what git builds it on, "index" or "HEAD", or None where its words do not
-    say (`commits.built_on`).
+    say (`commits.built_on`). And whether the commit leaves a row of `TOP`
+    behind, a module moved or removed and its row not.
     """
     top = toplevel(where)
     if top is None:
@@ -190,8 +200,9 @@ def offences(where, paths=(), base="index"):
     can_fmt = trees.runnable(compiler)
     found = []
     marked = []
-    named = named_hero_files(where, list(paths))
-    others = [rel for rel in staged_hero_files(top) if rel not in named]
+    named, gone = named_hero_files(where, list(paths))
+    others, unstaged = staged_hero_files(top)
+    others = [rel for rel in others if rel not in named]
     if others and paths:
         dropped = named_in_index(where, list(paths))
         others = [rel for rel in others if rel not in dropped]
@@ -258,11 +269,12 @@ def offences(where, paths=(), base="index"):
             over = ceiling.verdict(top, rel, text=held.decode("utf-8", errors="replace"), counted="the version the index holds")
         if over is not None:
             found.append(over.split("\n")[0])
-    if any(rel.startswith("compiler/") for rel in named + others):
-        # Imported by the commits that carry a module, the few that ask it.
+    if any(rel.startswith("compiler/") or rel == TABLES for rel in named + others + gone + unstaged):
+        # Imported by the commits that carry a module, or the tables that say
+        # where one may stand, the few that ask it.
         import carried_top
 
-        found += carried_top.offences(top, where, list(paths), named, others, base)
+        found += carried_top.offences(top, where, list(paths), named, others, gone + unstaged, base)
     if marked:
         # Each by the name its case runs under, the folder's less `.case` for
         # a file of a folder case (defect 2370), and told by its source.
