@@ -921,12 +921,14 @@ def judged(raw, w, here, segment, command, cwd, seen=frozenset()):
     # a partial commit while it stands, so a bare commit then is allowed
     # when the index holds no file the operation did not bring
     # (`commits.concluded`). A rebase or an am takes a pathspec, so a bare
-    # commit while one stands keeps this refusal (defect 487).
+    # commit while one stands keeps this refusal (defect 487). And
+    # `--include` takes the whole index beside its paths, so it is asked the
+    # same (`commits.py`, 2026-12-24).
     if given is not None:
-        said = commits.unread(given)
+        said = commits.picked(given) or commits.unread(given)
         if said is not None:
             return said
-        if not given.ended:
+        if not given.ended or "include" in given.options:
             sequence = commits.concluded(where, None)
             if sequence:
                 return sequence

@@ -56,6 +56,17 @@ spelling that can be one (`continues`).
 **The words of a `git commit` are read once, as git reads them, since
 2026-12-24** (`commit_words.py`): which options hold, a value never taken for
 one, and every path it names, ahead of its `--` or behind it.
+
+**A path limits a commit only where git takes nothing else with it, since the
+same day.** `git commit -i -- <paths>`, `--include` and every beginning of it,
+adds the paths to the index and commits the whole index; measured in a
+throwaway repository, git 2.98.0, a file a peer had staged rode in it with
+this guard silent. So it is judged as a commit with no `--` is: refused,
+unless a merge, a pick or a revert stands, whose conclusion takes the index
+anyway and is held to the files it brings (`concluded`). `-p` and
+`--interactive` commit the whole index too, and with it whatever hunk is
+picked once the command runs, after this guard has read the tree, so they are
+refused wherever they stand (`picked`).
 """
 
 import os
@@ -111,8 +122,15 @@ def literal(paths):
 
 
 def unlimited(said):
-    """The refusal of a `git commit` with no `--`, by what its words, `said`,
-    name (`commit_words.read`)."""
+    """The refusal of a `git commit` with no `--`, or with `--include`, by what
+    its words, `said`, name (`commit_words.read`)."""
+    if "include" in said.options:
+        return (
+            "refused: `git commit --include` (`-i`) adds the paths it names to the index and "
+            "commits the WHOLE index, including whatever a parallel session has staged in this "
+            "shared checkout. A path limits a commit only without it. Write "
+            "`git commit -- <paths>`. " + CONTRACT + " (CL-070)"
+        )
     paths = literal(said.before)
     if paths:
         return (
@@ -140,6 +158,20 @@ def unread(said):
         "refused: `git commit --pathspec-from-file` names its paths in a file this guard does "
         "not read, and a file that names none leaves the commit the WHOLE index. Name the paths "
         "after `--`. " + CONTRACT + " (CL-070)"
+    )
+
+
+def picked(said):
+    """A refusal for a `git commit` whose hunks are picked while it runs, or
+    None."""
+    held = [name for name in ("patch", "interactive") if name in said.options]
+    if not held:
+        return None
+    return (
+        "refused: `git commit --" + held[0] + "` commits the WHOLE index, whatever paths it names, "
+        "including what a parallel session has staged in this shared checkout, and the hunks "
+        "picked once it runs, which no guard has read. Write `git commit -- <paths>`. "
+        + CONTRACT + " (CL-070)"
     )
 
 
