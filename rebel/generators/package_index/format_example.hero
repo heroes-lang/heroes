@@ -1,0 +1,371 @@
+# The page of format held to its own example (`FORMAT.md`, panel 277): what
+# the client, the generator, the signer and the uploader are each written
+# against is bytes, so a program reads them. `example/index/` is a small
+# index made by the page and `example/tree/` the files it publishes; the
+# reference that made them is Python's `hashlib` and `gzip`, and this module
+# makes every digest, address, record and root again with Rebel's own.
+#
+# **What it reads of the page** is its fenced blocks, each named by the words
+# after its opening fence (`block`): a file of the example quoted whole, a
+# listing's `sum`, a stream's bytes in hexadecimal, a root, and the table of
+# records with what a reader makes of each (`records read`), which `read_as`
+# answers here and each lane's own reader is held to in its tests.
+#
+# It writes nothing and no command reaches it: its tests are what it is for,
+# `heroes test rebel/generators/package_index/format_example.hero`.
+
+use <rebel>/bytes
+use <rebel>/compress
+use <rebel>/crypto
+use <rebel>/fs
+use <rebel>/numbers
+use <rebel>/strings
+
+# The folder of the page and its example, from the repository's root.
+constant HOME: str
+    "rebel/generators/package_index"
+
+# The page.
+constant PAGE: str
+    HOME + "/FORMAT.md"
+
+# The most bytes one file, and all the files of one version, may hold.
+constant MOST_BYTES: i64
+    536870912
+
+# The kinds of record heroes 0.8.0 knows, each with how many words are its
+# own after it.
+constant KINDS: {str: i64}
+    {"name": 2, "version": 4, "withdrawn": 2, "state": 1}
+
+# One line of a listing.
+record Line
+    # The line whole, its line end included.
+    text: str
+    # The file's size, in bytes.
+    size: i64
+    # The file's path.
+    path: str
+
+# The lines of the page's fenced block opened by `label`, each ended.
+#
+# - `label`: the words after the opening fence.
+#
+# Fails `invalid` where the page holds no such block.
+function block(label: str) -> str?
+    page = read_file(PAGE)?
+    opening = "\n```" + label + "\n"
+    at = strings.index_of(s: page, substr: opening).default(-1)
+
+    if at < 0
+        return fail(code: "invalid", msg: f"{PAGE} holds no block `{label}`")
+    rest = page.slice(from: at + opening.len(), to: page.len())
+    end = strings.index_of(s: rest, substr: "```").default(rest.len())
+    return ok(rest.slice(from: 0, to: end))
+
+# The `sum` of a listing's text.
+#
+# - `text`: the listing.
+function sum_of(text: str) -> str
+    return "sha384-" + bytes.format_hex(crypto.sha384_text(text)) + " sha3-384-" + bytes.format_hex(crypto.sha3_384_text(text))
+
+# The line of a listing that names the file `path` holding `data`.
+#
+# - `path`: the file's path.
+# - `data`: its bytes.
+function line_of(path: str, data: [u8]) -> str
+    return bytes.format_hex(crypto.sha384(data)) + " " + bytes.format_hex(crypto.sha3_384(data)) + f" {data.len()}  {path}\n"
+
+# The lines of the listing `text`.
+#
+# - `text`: a listing the page's rules take.
+function lines_of(text: str) -> [Line]?
+    out: [Line] @= []
+
+    for one in strings.split_terminated(s: text, sep: "\n")
+        halves = strings.split_once(s: one, sep: "  ")?
+        words = strings.split(s: halves.before, sep: " ")
+        out @ out.push(Line(text: one + "\n", size: numbers.parse_int(words[2])?, path: halves.after))
+
+    return ok(out)
+
+# The streams of a listing: each folder's lines together, a file at the root
+# alone, in the order each is first met.
+#
+# - `lines`: the listing's lines.
+function streams_of(lines: [Line]) -> [[Line]]
+    at: {str: i64} @= {}
+    out: [[Line]] @= []
+
+    for one in lines
+        key = folder_of(one.path)
+
+        match at[key]
+            .ok n => out[n] @ out[n].push(one)
+            .err _ =>
+                at[key] @ out.len()
+                out @ out.push([one])
+
+    return out
+
+# A path's folder with its `/`, or the path itself where it stands at the
+# root, which no folder's name is.
+#
+# - `path`: the path.
+function folder_of(path: str) -> str
+    at = strings.index_of_last(s: path, substr: "/").default(-1)
+
+    if at < 0
+        return path
+    return path.slice(from: 0, to: at + 1)
+
+# Where the stream of `lines` stands under its package's folder.
+#
+# - `lines`: the stream's lines of the listing.
+function address_of(lines: [Line]) -> str
+    text @= ""
+
+    for one in lines
+        text @ text + one.text
+
+    digits = bytes.format_hex(crypto.sha384_text(text))
+    return "_streams/" + digits.slice(from: 0, to: 2) + "/" + digits.slice(from: 2, to: 64)
+
+# What a reader makes of the record `line`, its line end left out: the
+# record's own words, `passed over`, or `stops ` and what it stops.
+#
+# - `line`: the record.
+function read_as(line: str) -> str
+    words = strings.split(s: line, sep: " ")
+    kind = words[0]
+
+    if strings.has_suffix(s: kind, suffix: "!")
+        if words.len() > 1 && reach_shape(words[1])
+            return "stops " + words[1]
+        return "stops *"
+    own = KINDS[kind].default(-1)
+
+    if own < 0 || words.len() < own + 1
+        return "passed over"
+    said = words.slice(from: 0, to: own + 1)
+
+    held = if kind == "state"
+        day_shape(said[1])
+    else if kind == "name"
+        name_shape(said[1]) && said[2].len() > 0 && said[2].len() <= 128
+    else if kind == "version"
+        name_shape(said[1]) && version_shape(said[2]) && sum_shape(said[3] + " " + said[4])
+    else
+        name_shape(said[1]) && version_shape(said[2])
+
+    if !held
+        return "passed over"
+    return said.join(" ")
+
+# Whether `word` names what a marked record may stop: a package, one version
+# of it, or the whole index.
+#
+# - `word`: the word after the kind.
+function reach_shape(word: str) -> bool
+    if word == "*" || name_shape(word)
+        return true
+
+    match strings.split_once(s: word, sep: "@")
+        .ok h  => return name_shape(h.before) && version_shape(h.after)
+        .err _ => return false
+
+function name_shape(name: str) -> bool
+    for at in range(from: 0, to: name.len())
+        b = name[at]
+        letter = b >= 'a' && b <= 'z'
+
+        if !letter && (at == 0 || !(b >= '0' && b <= '9' || b == '_'))
+            return false
+
+    return name.len() > 0
+
+function version_shape(version: str) -> bool
+    parts = strings.split(s: version, sep: ".")
+
+    for part in parts
+        if !digits_only(part) || part.len() == 0 || part.len() > 9 || part.len() > 1 && part[0] == '0'
+            return false
+
+    return parts.len() == 3
+
+function sum_shape(sum: str) -> bool
+    if sum.len() != 209 || sum.slice(from: 0, to: 7) != "sha384-" || sum.slice(from: 103, to: 113) != " sha3-384-"
+        return false
+    digits = sum.slice(from: 7, to: 103) + sum.slice(from: 113, to: 209)
+
+    for at in range(from: 0, to: digits.len())
+        if !(digits[at] >= '0' && digits[at] <= '9' || digits[at] >= 'a' && digits[at] <= 'f')
+            return false
+
+    return true
+
+# Whether `day` is a day of the calendar, `YYYY-MM-DD`.
+#
+# - `day`: the word asked.
+function day_shape(day: str) -> bool
+    if day.len() != 10 || day[4] != '-' || day[7] != '-'
+        return false
+    parts = strings.split(s: day, sep: "-")
+
+    if parts.len() != 3 || !digits_only(parts.join(""))
+        return false
+    year = numbers.parse_int(parts[0]).must()
+    month = numbers.parse_int(parts[1]).must()
+    leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+
+    if month < 1 || month > 12
+        return false
+    most @= [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+
+    if month == 2 && leap
+        most @ 29
+    of_month = numbers.parse_int(parts[2]).must()
+    return of_month >= 1 && of_month <= most
+
+function digits_only(text: str) -> bool
+    for at in range(from: 0, to: text.len())
+        if text[at] < '0' || text[at] > '9'
+            return false
+
+    return true
+
+# The pair the log hashes with.
+#
+# - `data`: the bytes hashed.
+function pair(data: [u8]) -> [u8]
+    return bytes.concat([crypto.sha384(data), crypto.sha3_384(data)])
+
+# RFC 9162's root of the leaves `leaves`, one or more.
+#
+# - `leaves`: their hashes, in order.
+function root_of(leaves: [[u8]]) -> [u8]
+    if leaves.len() == 1
+        return leaves[0]
+    split @= 1
+
+    while split * 2 < leaves.len()
+        split @ split * 2
+
+    return pair(
+        bytes.concat(
+            [[1], root_of(leaves.slice(from: 0, to: split)), root_of(leaves.slice(from: split, to: leaves.len()))]
+        )
+    )
+
+## Tests
+
+test "each file the page quotes is the example's, byte for byte"
+    for name in ["example/index/kit/1.0.0/list", "example/records.txt", "example/index/kit/1.0.0/places"]
+        assert block(name).must() == read_file(HOME + "/" + name).must()
+
+test "each version's listing is its tree's, its size on its line, and its sum the page's and the record's"
+    records = read_file(HOME + "/example/records.txt").must()
+
+    for version in ["1.0.0", "1.1.0"]
+        tree = HOME + "/example/tree/kit/" + version
+        names: [str] @= []
+
+        for e in fs.walk(tree).must()
+            if e.kind == .file
+                names @ names.push(strings.replace_all(s: e.name, old: "\\", new: "/"))
+
+        made: str @= ""
+
+        for name in sort(names)
+            made @ made + line_of(path: name, data: fs.read_bytes(tree + "/" + name).must())
+
+        listing = read_file(HOME + "/example/index/kit/" + version + "/list").must()
+        assert made == listing
+        assert strings.contains(s: records, substr: f"version kit {version} {sum_of(listing)}\n")
+
+    assert block("sum of example/index/kit/1.0.0/list").must() == sum_of(block("example/index/kit/1.0.0/list").must()) + "\n"
+
+test "each folder's stream stands at the address its lines make, holds its files' bytes in the listing's order, and no other stream is served"
+    page = read_file(PAGE).must()
+    served: {str: bool} @= {}
+
+    for version in ["1.0.0", "1.1.0"]
+        lines = lines_of(read_file(HOME + "/example/index/kit/" + version + "/list").must()).must()
+        most @= 0
+
+        for stream in streams_of(lines)
+            at = address_of(stream)
+            served[at] @ true
+            wanted: [[u8]] @= []
+
+            for one in stream
+                data = fs.read_bytes(HOME + "/example/tree/kit/" + version + "/" + one.path).must()
+                assert data.len() == one.size
+                wanted @ wanted.push(data)
+                most @ most + one.size
+
+            packed = fs.read_bytes(HOME + "/example/index/kit/" + at).must()
+            whole = bytes.concat(wanted)
+            got = compress.decompress_leading(packed, format: .gzip, limit: whole.len()).must()
+            assert got.data == whole && got.used == packed.len()
+            assert strings.contains(s: page, substr: "`" + at.slice(from: "_streams/".len(), to: at.len()) + "`")
+
+        assert most <= MOST_BYTES
+
+    found @= 0
+
+    for e in fs.walk(HOME + "/example/index/kit/_streams").must()
+        if e.kind == .file
+            found @ found + 1
+            assert served["_streams/" + strings.replace_all(s: e.name, old: "\\", new: "/")].default(false)
+
+    assert found == served.len() && found == 5
+    at = "kit/_streams/60/4da9e37c40ee8c2dbd590def87a790e508c62ff53dd823195bfdce6cbeaa7d"
+    quoted = block("hex of example/index/" + at).must()
+    assert quoted == bytes.format_hex(fs.read_bytes(HOME + "/example/index/" + at).must()) + "\n"
+
+test "the log's bundle is the records, each after its length, and their root is the page's and the head's"
+    log = HOME + "/example/index/_log"
+    records = strings.split_terminated(s: read_file(HOME + "/example/records.txt").must(), sep: "\n")
+    bundle: [[u8]] @= []
+    leaves: [[u8]] @= []
+
+    for one in records
+        data = bytes.from_text(one + "\n")
+        bundle @ bundle.push(bytes.encode_u16_be(data.len().to_u16().must()))
+        bundle @ bundle.push(data)
+        leaves @ leaves.push(pair(bytes.concat([[0], data])))
+        assert read_as(one) == one
+
+    width = records.len().to_str()
+    assert fs.read_bytes(log + "/tile/entries/000.p/" + width).must() == bytes.concat(bundle)
+    assert fs.read_bytes(log + "/tile/0/000.p/" + width).must() == bytes.concat(leaves)
+
+    for at in range(from: 0, to: leaves.len())
+        pointer = bytes.format_hex(leaves[at]).slice(from: 0, to: 64)
+        assert read_file(log + "/leaf/" + pointer).must() == f"{at}\n"
+
+    root = bytes.format_base64(root_of(leaves))
+    assert block("root of example/records.txt").must() == root + "\n"
+    head = strings.split(s: read_file(log + "/checkpoint").must(), sep: "\n")
+    assert head[1] == width && head[2] == root && head[3] == ""
+
+test "each record of the page's table is read as the page says"
+    sum = strings.trim_suffix(s: block("sum of example/index/kit/1.0.0/list").must(), suffix: "\n")
+    asked @= 0
+
+    for row in strings.split_terminated(s: block("records read").must(), sep: "\n")
+        halves = strings.split_once(s: row, sep: "=> ").must()
+        line = strings.replace_all(s: strings.trim_end(halves.before), old: " S", new: " " + sum)
+        wanted = strings.replace_all(s: halves.after, old: " S", new: " " + sum)
+
+        if read_as(line) != wanted
+            print(f"`{line}` is read as `{read_as(line)}`, and the page says `{wanted}`")
+        assert read_as(line) == wanted
+        asked @ asked + 1
+
+    assert asked == 22
+
+test "a day is the calendar's, a leap year's twenty-ninth among them"
+    assert day_shape("2028-02-29") && !day_shape("2026-02-29") && !day_shape("2100-02-29") && day_shape("2000-02-29")
+    assert !day_shape("2026-00-10") && !day_shape("2026-04-31") && !day_shape("2026-4-3") && !day_shape("26-12-2400")
