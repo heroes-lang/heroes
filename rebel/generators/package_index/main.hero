@@ -10,8 +10,10 @@
 #     <index>/<name>/<version>/compilers     which releases of heroes check it
 #     <index>/<name>/_withdrawn              the versions withdrawn, no client's
 #
-# The packages and their versions are the tree's (`packages.hero`: Rebel,
-# each version folder of `rebel/library/`); a version's listing and sum are
+# The packages and their versions are the ones a text of this repository asks
+# for, `requests.txt` (panel 277's R17, `requests.hero`): Rebel's, each
+# version folder of `rebel/library/`, and later a version in a public git,
+# taken by `heroes add`. A version's listing and sum are
 # panel 274's R2, SHA-384 and SHA3-384 (`listing.hero`), the form the client
 # reads from the release that reads it on (R11), and the folder is written one
 # version at a time and never rewritten (`served.hero`). Beside each
@@ -53,14 +55,15 @@
 #
 # Run from the repository's root:
 #
-#     heroes run rebel/generators/package_index/main.hero -- write <folder> <builds>
+#     heroes run rebel/generators/package_index/main.hero -- write <compiler> <folder> <builds>
 #     heroes run rebel/generators/package_index/main.hero -- check <compiler>
 #     heroes run rebel/generators/package_index/main.hero -- build <compiler> <leg>
 #     heroes run rebel/generators/package_index/main.hero -- withdraw <folder> <name> <version>
 #
-# `write` writes every version the tree holds into `<folder>`, the copy the
-# host is given, and holds every version the folder publishes already to the
-# tree byte for byte; it refuses a version whose folder in the tree git does
+# `write` writes every version asked for into `<folder>`, the copy the host
+# is given (`publishing.hero`), `<compiler>` taking the ones a git holds, and
+# holds every version the folder publishes already to the ones asked for,
+# byte for byte; it refuses a version whose folder in the tree git does
 # not see as committed, untracked and ignored files included, so what is
 # published is what the repository holds; it refuses a version holding a
 # group a face reaches that no leg's line in `<builds>` says `built`, the
@@ -96,20 +99,20 @@
 # written.
 
 use <rebel>/fs
-use <rebel>/process
-use <rebel>/strings
 use <tablekit>/tablekit
 
 use builds
 use client
-use compilers
-use consumer
 use leg
-use listing
-use packages
+use publishing
 use releases
-use served
+use requests
 use withdrawals
+
+# Where the versions a request takes from a git are placed, from the
+# repository's root; removed and made again by each run.
+constant REQUESTED: str
+    "build/package_index/requested"
 
 # Where `build` writes its index and its consumers, from the repository's
 # root; removed and made again by each `build`.
@@ -118,18 +121,19 @@ constant LEG_SCRATCH: str
 
 # Does what `words` ask.
 #
-# - `words`: `write <folder> <builds>`, `check <compiler>`,
+# - `words`: `write <compiler> <folder> <builds>`, `check <compiler>`,
 #   `build <compiler> <leg>` or `withdraw <folder> <name> <version>`.
 #
-# Fails as reading the tree, writing the folder, running the client,
+# Fails as reading the requests or a version, writing the folder, running the client,
 # building on the leg or marking the version fails.
 function run(words: [str]) -> i64?
-    if words[0] == "write"
-        given = builds.given_of(words[2])?
-        return written(index: words[1], guarded: true, asked: releases.every_release()?, given: given)
-
     if words[0] == "withdraw"
         return withdrew(index: words[1], name: words[2], version: words[3])
+    asked = requests.read(path: requests.REQUESTS, compiler: words[1], scratch: REQUESTED, local: false)?
+
+    if words[0] == "write"
+        terms = publishing.Terms(guarded: true, releases: releases.every_release()?, builds: builds.given_of(words[3])?)
+        return publishing.written(index: words[2], asked: asked, terms: terms)
 
     scratch = if words[0] == "build"
         LEG_SCRATCH
@@ -139,7 +143,8 @@ function run(words: [str]) -> i64?
     if fs.exists(scratch)?
         fs.remove_all(scratch)?
     index = scratch + "/" + client.INDEX
-    code = written(index: index, guarded: false, asked: [], given: {})?
+    terms = publishing.Terms(guarded: false, releases: [], builds: {})
+    code = publishing.written(index: index, asked: asked, terms: terms)?
 
     if code != tablekit.DONE
         return ok(code)
@@ -148,8 +153,8 @@ function run(words: [str]) -> i64?
         return ok(tablekit.DIFFERS)
 
     if words[0] == "build"
-        return leg.built_on(compiler: words[1], leg: words[2], scratch: scratch)
-    return client.read_back(compiler: words[1], scratch: scratch)
+        return leg.built_on(compiler: words[1], leg: words[2], scratch: scratch, asked: asked)
+    return client.read_back(compiler: words[1], scratch: scratch, versions: asked)
 
 # Marks `version` of `name` withdrawn in the index at `index`, and says what
 # the mark waits for.
@@ -170,184 +175,17 @@ function withdrew(index: str, name: str, version: str) -> i64?
             else
                 print(f"{name} {version} is marked withdrawn in {index} already")
             return ok(tablekit.DONE)
-        .err e => return differs(code: e.code, msg: e.msg)
-
-# Every version of every package the tree publishes, written into the index
-# at `index` or held to it, then each package's `versions`.
-#
-# - `index`: the index's folder.
-# - `guarded`: whether a version folder git does not see as committed is
-#   refused, and each version's record written, as for the copy a host is
-#   given.
-# - `asked`: the releases each version's record asks, oldest first.
-# - `given`: the legs' lines, by `<name> <version>` (`builds.given_of`).
-#
-# Fails as `served.lines_of`, `served.settled`, `compilers.recorded` and
-# `builds.refused_unless_built` fail but for `differs` and `unbuilt`, which
-# are answered as `tablekit.DIFFERS` with their message printed.
-function written(index: str, guarded: bool, asked: [releases.Release], given: {str: [builds.Line]}) -> i64?
-    for p in packages.published()
-        lines: [served.Line] @= []
-
-        match served.lines_of(index: index, name: p.name)
-            .ok got => lines @ got
-            .err e  => return differs(code: e.code, msg: e.msg)
-
-        tree = packages.versions_of(p)?
-
-        for version in tree
-            root = p.library + "/" + version + "/" + packages.FILES
-
-            if guarded
-                committed(root)?
-            l = listing.listed(root)?
-            legs = given[f"{p.name} {version}"].default([])
-
-            match version_settled(index: index, name: p.name, version: version, root: root, l: l, lines: lines, gated: guarded, legs: legs)
-                .ok outcome =>
-                    match outcome
-                        .written w =>
-                            lines @ lines.push(served.Line(version: version, sum: l.sum))
-                            print(f"wrote {p.name} {version} into {index}: {w.files} files, {l.sum}")
-                        .held => print(
-                            f"{p.name} {version} is published in {index} already, its files the tree's byte for byte"
-                        )
-                .err e => return differs(code: e.code, msg: e.msg)
-
-            if guarded
-                folder = served.package_folder(index: index, name: p.name) + "/" + version
-
-                match compilers.recorded(folder: folder, name: p.name, version: version, l: l, asked: asked)
-                    .ok _  => _ = 0
-                    .err e => return differs(code: e.code, msg: e.msg)
-
-        for one in lines
-            if !held_by(tree, version: one.version)
-                print(
-                    f"{p.name} {one.version} is published in {index} and no longer in the tree: kept, since the index deletes nothing"
-                )
-
-        fs.make_dir_all(served.package_folder(index: index, name: p.name))?
-        write_file(path: served.package_folder(index: index, name: p.name) + "/versions", text: served.lines_text(lines))?
-
-    return ok(tablekit.DONE)
-
-# One version of `name` written into the index at `index` or held to it,
-# as `served.settled` does, and, where `gated`, held to the legs' lines
-# first: a version holding a group a face reaches that the index does not
-# publish yet is refused unless a leg built it, before any of its bytes are
-# written, and the legs' lines are written beside it, published or held.
-#
-# - `index`: the index's folder.
-# - `name`: the package.
-# - `version`: the version.
-# - `root`: the version's files in the tree.
-# - `l`: their listing.
-# - `lines`: what the index publishes of `name` already.
-# - `gated`: whether the legs' lines are asked, as for the copy a host is
-#   given.
-# - `legs`: the legs' lines for the version.
-#
-# Fails `unbuilt` as `builds.refused_unless_built` does, and as
-# `served.settled`, `consumer.planned` and writing the record fail.
-function version_settled(index: str, name: str, version: str, root: str, l: listing.Listed, lines: [served.Line], gated: bool, legs: [builds.Line]) -> served.Outcome?
-    what = f"{name} {version}"
-    reaching = gated && consumer.planned(root)?.named.len() > 0
-
-    if reaching && !published_in(lines, version: version)
-        builds.refused_unless_built(what: what, lines: legs)?
-    outcome = served.settled(index: index, name: name, version: version, root: root, l: l, lines: lines)?
-
-    if reaching
-        builds_recorded(folder: served.package_folder(index: index, name: name) + "/" + version, what: what, legs: legs)?
-    return ok(outcome)
-
-# A failure answered: `differs`, `unbuilt` and `unpublished` as
-# `tablekit.DIFFERS` with its message printed, any other code handed on.
-#
-# - `code`: the failure's code.
-# - `msg`: its message.
-function differs(code: str, msg: str) -> i64?
-    if code != "differs" && code != "unbuilt" && code != "unpublished"
-        return fail(code: code, msg: msg)
-    print(msg)
-    return ok(tablekit.DIFFERS)
-
-# Whether `lines`, a package's `versions`, publish `version`.
-#
-# - `lines`: the lines.
-# - `version`: the version asked.
-function published_in(lines: [served.Line], version: str) -> bool
-    for one in lines
-        if one.version == version
-            return true
-
-    return false
-
-# The record of the version folder `folder` written: the lines it holds
-# kept, each leg of `legs` it does not name added, and a leg whose new line
-# differs from the one it holds told, never rewritten (`builds.merged`).
-#
-# - `folder`: the version's folder in the index, its files written.
-# - `what`: the package and version, which the lines printed name.
-# - `legs`: the legs' new lines.
-#
-# Fails as reading or writing the record fails.
-function builds_recorded(folder: str, what: str, legs: [builds.Line]) -> ()?
-    whole = builds.merged(held: builds.record_of(folder)?, given: legs)
-
-    if whole.lines.len() == 0
-        return ok()
-
-    for m in whole.moved
-        print(f"{what}: the record's line of {m}; a published record never changes, so it stands")
-
-    write_file(path: folder + "/" + builds.RECORD, text: builds.lines_text(whole.lines))?
-    print(f"{what}: its record of the legs' builds, {whole.lines.len()} lines")
-    return ok()
-
-# Whether `versions` holds `version`.
-#
-# - `versions`: the versions.
-# - `version`: the one asked.
-function held_by(versions: [str], version: str) -> bool
-    for v in versions
-        if v == version
-            return true
-
-    return false
-
-# Refuses a version folder git does not see as committed: a file changed,
-# staged, untracked or ignored under it, each of which would publish bytes
-# the repository does not hold.
-#
-# - `root`: the version's files, from the repository's root.
-#
-# Fails `uncommitted` naming git's first line, and `failed` where git
-# cannot answer.
-function committed(root: str) -> ()?
-    asked = process.command(
-        program: "git",
-        arguments: ["status", "--porcelain=v1", "--untracked-files=all", "--ignored", "--", root]
-    )
-    said = process.capture(process.with_error(asked, .pipe))?
-
-    if said.len() > 0
-        return fail(
-            code: "uncommitted",
-            msg: f"{root} is not as the repository's last commit holds it, so its bytes are not the repository's; git says:\n{said}"
-        )
-    return ok()
+        .err e => return publishing.differs(code: e.code, msg: e.msg)
 
 function main()
     words = tablekit.command_words("package_index")
     two = words.len() == 2 && words[0] == "check"
-    three = words.len() == 3 && (words[0] == "write" || words[0] == "build")
-    four = words.len() == 4 && words[0] == "withdraw"
+    three = words.len() == 3 && words[0] == "build"
+    four = words.len() == 4 && (words[0] == "withdraw" || words[0] == "write")
 
     if !two && !three && !four
         print(
-            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <folder> <builds> | check <compiler> | build <compiler> <leg> | withdraw <folder> <name> <version>"
+            "usage, from the repository's root: heroes run rebel/generators/package_index/main.hero -- write <compiler> <folder> <builds> | check <compiler> | build <compiler> <leg> | withdraw <folder> <name> <version>"
         )
         exit(code: 2)
 
@@ -356,88 +194,3 @@ function main()
         .err e =>
             print("error: ", e.code, ": ", e.msg)
             exit(code: 2)
-
-## Tests
-
-test "held_by: a version held, and one not"
-    assert held_by(["0.1.0", "0.2.0"], version: "0.2.0")
-    assert !held_by(["0.1.0"], version: "0.1.1") && !held_by([], version: "0.1.0")
-
-# The scratch of the test below.
-constant TEST_SCRATCH: str
-    "build/package_index/selftest-main"
-
-# A version of the test's own under `TEST_SCRATCH`, its one face binding a
-# C function where `binds`; its listing.
-#
-# - `root`: the version's files.
-# - `binds`: whether the face holds an `extern` group.
-function test_version(root: str, binds: bool) -> listing.Listed
-    fs.make_dir_all(root).must()
-
-    group = if binds
-        "extern \"kit.h\"\n    function kit_one() -> i64\n\n"
-    else
-        ""
-    write_file(
-        path: root + "/kit.hero",
-        text: f"# The test's face.\n\n{group}# The number one.\nfunction one() -> i64\n    return 1\n"
-    ).must()
-    return listing.listed(root).must()
-
-test "version_settled: a version holding a group no leg built is refused and nothing of it written, one a leg built is written with its record, and a published record grows and never changes"
-    _ = fs.remove_all(TEST_SCRATCH).is_err()
-    root = TEST_SCRATCH + "/tree"
-    index = TEST_SCRATCH + "/index"
-    l = test_version(root: root, binds: true)
-    absent = builds.Line(leg: "linux-x86-64", kind: builds.HEADER_ABSENT, code: builds.MISSING_HEADER)
-    refused = builds.Line(leg: "windows-x86-64", kind: builds.BINDING_REFUSED, code: "ffi_parameter_type")
-    built = builds.Line(leg: "darwin-arm64", kind: builds.BUILT, code: "")
-
-    # No leg built it: refused, naming each leg and its class, nothing written.
-    for legs in [[], [absent, refused]]
-        match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: true, legs: legs)
-            .ok _  => assert false
-            .err e => assert e.code == "unbuilt" && strings.contains(s: e.msg, substr: "kit 1.0.0 holds an `extern` group")
-
-    assert !fs.exists(index + "/kit/1.0.0").must()
-
-    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: false, legs: [])
-        .ok _  => assert !fs.exists(index + "/kit/1.0.0/" + builds.RECORD).must()
-        .err _ => assert false
-
-    fs.remove_all(index).must()
-
-    # One leg built it: written, its record beside it.
-    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: true, legs: [absent, built])
-        .ok outcome =>
-            match outcome
-                .written _ => _ = 0
-                .held      => assert false
-        .err _ => assert false
-
-    kept_at = index + "/kit/1.0.0/" + builds.RECORD
-    assert read_file(kept_at).must() == "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\n"
-
-    # Published: a new leg's line added, a line that moved kept as it was.
-    published = [served.Line(version: "1.0.0", sum: l.sum)]
-    moved = builds.Line(leg: "darwin-arm64", kind: builds.BINDING_REFUSED, code: "ffi_return_type")
-
-    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: published, gated: true, legs: [refused, moved])
-        .ok outcome =>
-            match outcome
-                .written _ => assert false
-                .held      => _ = 0
-        .err _ => assert false
-
-    assert read_file(kept_at).must() == "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\nwindows-x86-64 binding-refused ffi_parameter_type\n"
-
-    # A version holding no group needs no leg and gets no record.
-    plain = TEST_SCRATCH + "/plain"
-    lp = test_version(root: plain, binds: false)
-
-    match version_settled(index: index, name: "kit", version: "2.0.0", root: plain, l: lp, lines: published, gated: true, legs: [])
-        .ok _  => assert !fs.exists(index + "/kit/2.0.0/" + builds.RECORD).must()
-        .err _ => assert false
-
-    fs.remove_all(TEST_SCRATCH).must()

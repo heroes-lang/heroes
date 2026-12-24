@@ -18,9 +18,7 @@
 
 use <rebel>/fs
 use <rebel>/path
-use <rebel>/process
 use <rebel>/strings
-use <rebel>/time
 use <tablekit>/tablekit
 
 use builds
@@ -28,6 +26,7 @@ use client
 use consumer
 use listing
 use packages
+use ran
 use served
 
 # Where the leg writes each version's record, from the repository's root:
@@ -50,25 +49,19 @@ variant Outcome
     unclassed
         said: str
 
-# How one command ended: its code, and what it wrote.
-record Ended
-    # The exit code, -1 where it was ended by a signal or its time ran out.
-    code: i64
-    # Its output and its error, as text.
-    said: str
-
-# Every version the index under `scratch` publishes built on `leg` by
-# `compiler`, each one holding a group a face reaches given its line under
-# `OUT`.
+# Every version of `asked` the index under `scratch` publishes built on
+# `leg` by `compiler`, each one holding a group a face reaches given its line
+# under `OUT`.
 #
 # - `compiler`: the compiler the leg built.
 # - `leg`: the leg, one of `builds.LEGS`.
 # - `scratch`: the folder holding the index, where the programs are made.
+# - `asked`: the versions the index was written from.
 #
 # Fails `invalid` where `leg` is none of the legs, and as running the
 # compiler, reading or writing fails; answers `tablekit.DIFFERS` where a
 # version gave no verdict, every other version still built.
-function built_on(compiler: str, leg: str, scratch: str) -> i64?
+function built_on(compiler: str, leg: str, scratch: str, asked: [packages.Asked]) -> i64?
     if !builds.leg_shape(leg)
         return fail(code: "invalid", msg: f"`{leg}` is no leg: {builds.LEGS.join(", ")}")
 
@@ -77,32 +70,28 @@ function built_on(compiler: str, leg: str, scratch: str) -> i64?
     fs.make_dir_all(OUT)?
     code @= tablekit.DONE
 
-    for p in packages.published()
-        index = scratch + "/" + client.INDEX
+    for one in asked
+        what = f"{one.name} {one.version}"
+        at = served.package_folder(index: scratch + "/" + client.INDEX, name: one.name) + "/" + one.version
+        plan = consumer.planned(at + "/" + packages.FILES)?
 
-        for one in served.lines_of(index: index, name: p.name)?
-            what = f"{p.name} {one.version}"
-            plan = consumer.planned(served.package_folder(index: index, name: p.name) + "/" + one.version + "/" + packages.FILES)?
+        for h in plan.unreached
+            print(f"{what}: {h}.hero holds an `extern` group no face reaches, so no consumer compiles it")
 
-            for h in plan.unreached
-                print(f"{what}: {h}.hero holds an `extern` group no face reaches, so no consumer compiles it")
+        if plan.named.len() == 0
+            print(f"{what} holds no `extern` group a face reaches: nothing to build, no line")
+            continue
+        print(f"{what}: {plan.holding.len()} modules hold a group, {plan.named.len()} faces touch them, built on {leg}")
 
-            if plan.named.len() == 0
-                print(f"{what} holds no `extern` group a face reaches: nothing to build, no line")
-                continue
-            print(
-                f"{what}: {plan.holding.len()} modules hold a group, {plan.named.len()} faces touch them, built on {leg}"
-            )
-
-            match built(compiler: compiler, scratch: scratch, name: p.name, version: one.version, plan: plan, leg: leg)?
-                .classed c =>
-                    folder = OUT + "/" + p.name + "/" + one.version
-                    fs.make_dir_all(folder)?
-                    write_file(path: folder + "/" + builds.RECORD, text: builds.lines_text([c.line]))?
-                    print(f"{what}: {builds.said(c.line)}")
-                .unclassed u =>
-                    print(f"{what} gave no verdict on {leg}, so its record holds no line of {leg}:\n{u.said}")
-                    code @ tablekit.worst(a: code, b: tablekit.DIFFERS)
+        match built(compiler: compiler, scratch: scratch, name: one.name, version: one.version, plan: plan, leg: leg)?
+            .classed c =>
+                folder = OUT + "/" + one.name + "/" + one.version
+                fs.make_dir_all(folder)?
+                write_file(path: folder + "/" + builds.RECORD, text: builds.lines_text([c.line]))?
+                print(f"{what}: {builds.said(c.line)}")
+            .unclassed u =>
+                print(f"{what} gave no verdict on {leg}, so its record holds no line of {leg}:\n{u.said}")
+                code @ tablekit.worst(a: code, b: tablekit.DIFFERS)
 
     return ok(code)
 
@@ -125,11 +114,11 @@ function built(compiler: str, scratch: str, name: str, version: str, plan: consu
     fs.make_dir_all(app)?
     write_file(path: app + "/main.hero", text: consumer.program_text(name: name, version: version, plan: plan))?
     words = client.added(app: app, name: name, version: version)
-    added = ended(compiler: compiler, words: words, dir: "")?
+    added = ran.ended(compiler: compiler, words: words, dir: "", seconds: LIMIT_SECONDS)?
 
     if added.code != 0
         return ok(.unclassed(said: f"`heroes {words.join(" ")}` ended with {added.code}:\n{added.said}"))
-    made = ended(compiler: compiler, words: ["build", "main.hero", "-o", "consumer" + exe_suffix()], dir: app)?
+    made = ran.ended(compiler: compiler, words: ["build", "main.hero", "-o", "consumer" + exe_suffix()], dir: app, seconds: LIMIT_SECONDS)?
     return ok(outcome_of(leg: leg, code: made.code, said: made.said))
 
 # What a build that ended with `code`, saying `said`, tells of `leg`: built
@@ -183,28 +172,6 @@ function exe_suffix() -> str
         return ".exe"
     return ""
 
-# `compiler` run with `words` in the folder `dir`, "" for this one, its
-# output and error held, at most `LIMIT_SECONDS`.
-#
-# - `compiler`: the compiler.
-# - `words`: its words.
-# - `dir`: the folder.
-#
-# Fails as starting it fails.
-function ended(compiler: str, words: [str], dir: str) -> Ended?
-    c @= process.command(program: fs.to_abs(compiler)?, arguments: words)
-
-    if dir.len() > 0
-        c @ process.with_dir(c, dir)
-    piped = process.with_error(process.with_output(c, .pipe), .pipe)
-    finished = process.run(process.with_time_limit(piped, time.seconds(LIMIT_SECONDS)))?
-    said = finished.output.validated_bytes().default("") + finished.error.validated_bytes().default("")
-
-    match finished.status
-        .exited e   => return ok(Ended(code: e.code, said: said))
-        .signaled s => return ok(Ended(code: -1, said: f"ended by the signal {s.signal}\n{said}"))
-        .timed_out  => return ok(Ended(code: -1, said: f"ran past {LIMIT_SECONDS} s\n{said}"))
-
 ## Tests
 
 test "codes_told: each error's code, opening a line or after a place, and nothing else"
@@ -225,7 +192,7 @@ test "outcome_of: built at 0, each refusal by its class, and every other ending 
         .classed c   => assert builds.said(c.line) == "windows-x86-64 binding-refused ffi_parameter_type"
         .unclassed _ => assert false
 
-    for asked in [Ended(code: 1, said: "error[unused_binding]: x\n"), Ended(code: 2, said: "internal error\n"), Ended(code: -1, said: "ran past\n"), Ended(code: 1, said: "nothing coded\n"), Ended(code: 1, said: "error[ffi_missing_header]: a\nerror[type_mismatch]: b\n")]
+    for asked in [ran.Ended(code: 1, said: "error[unused_binding]: x\n"), ran.Ended(code: 2, said: "internal error\n"), ran.Ended(code: -1, said: "ran past\n"), ran.Ended(code: 1, said: "nothing coded\n"), ran.Ended(code: 1, said: "error[ffi_missing_header]: a\nerror[type_mismatch]: b\n")]
         match outcome_of(leg: "linux-arm64", code: asked.code, said: asked.said)
             .classed _   => assert false
             .unclassed _ => _ = 0

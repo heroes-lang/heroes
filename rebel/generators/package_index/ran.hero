@@ -1,0 +1,39 @@
+# A program of the project run to its end by the generator, its output held:
+# the compiler a leg builds with (`leg.hero`), and the one that takes a
+# version from the git a request names (`requests.hero`). Every run has a
+# bound in time, since each may be handed a stranger's source, and one ended
+# by a signal or past its time has a code no program gives, -1.
+
+use <rebel>/fs
+use <rebel>/process
+use <rebel>/time
+
+# How one command ended: its code, and what it wrote.
+record Ended
+    # The exit code, -1 where it was ended by a signal or its time ran out.
+    code: i64
+    # Its output and its error, as text.
+    said: str
+
+# `compiler` run with `words` in the folder `dir`, "" for this one, its
+# output and error held, at most `seconds`.
+#
+# - `compiler`: the compiler.
+# - `words`: its words.
+# - `dir`: the folder.
+# - `seconds`: how long it may run.
+#
+# Fails as starting it fails.
+function ended(compiler: str, words: [str], dir: str, seconds: i64) -> Ended?
+    c @= process.command(program: fs.to_abs(compiler)?, arguments: words)
+
+    if dir.len() > 0
+        c @ process.with_dir(c, dir)
+    piped = process.with_error(process.with_output(c, .pipe), .pipe)
+    finished = process.run(process.with_time_limit(piped, time.seconds(seconds)))?
+    said = finished.output.validated_bytes().default("") + finished.error.validated_bytes().default("")
+
+    match finished.status
+        .exited e   => return ok(Ended(code: e.code, said: said))
+        .signaled s => return ok(Ended(code: -1, said: f"ended by the signal {s.signal}\n{said}"))
+        .timed_out  => return ok(Ended(code: -1, said: f"ran past {seconds} s\n{said}"))

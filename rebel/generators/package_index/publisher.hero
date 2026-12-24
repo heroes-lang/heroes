@@ -1,0 +1,153 @@
+# Who publishes a name, and the word's road from the request to the signer
+# (panel 277's R15; critic's rows 2 and 3 of what is owed before the first
+# signed head). The log's `name` record holds the word for ever, and the
+# signer reads the index and never the tree, so the generator writes it
+# beside the package's `versions`, before them:
+#
+#     <index>/<name>/publisher        the word, alone on its line
+#
+# which no `heroes` asks for (`FORMAT.md` § The folder). Until panel 277 the
+# signer held one word in its own code and wrote it for every name, a
+# stranger's too.
+#
+# **What kind of word it is, written before the first head**: a word whoever
+# holds the name chose for themselves, once, in the request that first asked
+# for it. It says two names have one publisher, and it is what `heroes add`
+# shows. **It proves nothing more**: it is no account of any forge, no
+# domain and no key, and the index checked none of them. An account's number
+# may come later as an added word of the record (R9), and would say so.
+#
+# **Whoever is first holds the name**: a name the index publishes keeps the
+# word it was first given, and a request giving it another is refused, here
+# and again by the signer, where the log is what holds it. So a second
+# claimant to a name is answered by the file, never by a person's memory.
+#
+# **Its shape is narrower than the log's record needs**: lowercase letters,
+# digits and `-`, opening with a letter, none at its end and no two together,
+# 2 to 64 bytes. Two words a reader takes for one, by a capital or a mark
+# that looks like another, are then not two publishers; a shape is widened
+# later at no cost, and what a head has signed is never narrowed.
+
+use <rebel>/fs
+use <rebel>/strings
+
+use served
+
+# The file's name beside `versions`.
+constant RECORD: str
+    "publisher"
+
+# The fewest and the most bytes a word holds.
+constant FEWEST: i64
+    2
+
+constant MOST: i64
+    64
+
+# What a refusal of a word says one is.
+constant SHAPE_SAID: str
+    "a publisher's word is 2 to 64 lowercase letters, digits and `-`, opening with a letter, with no `-` at its end and no two together"
+
+# Whether `word` is a publisher's word.
+#
+# - `word`: the text asked.
+function shape(word: str) -> bool
+    if word.len() < FEWEST || word.len() > MOST || word[0] < 'a' || word[0] > 'z' || word[word.len() - 1] == '-'
+        return false
+
+    for at in range(from: 1, to: word.len())
+        b = word[at]
+
+        if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '-' && word[at - 1] != '-')
+            return false
+
+    return true
+
+# Who publishes `name` in the index at `index`, "" where the index does not
+# say.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+#
+# Fails `invalid` where the file is not one word and a line end, and as
+# reading it fails.
+function word_of(index: str, name: str) -> str?
+    at = served.package_folder(index: index, name: name) + "/" + RECORD
+
+    if !fs.exists(at)?
+        return ok("")
+    text = read_file(at)?
+    word = strings.trim_suffix(s: text, suffix: "\n")
+
+    if text != word + "\n" || !shape(word)
+        return fail(code: "invalid", msg: f"{at} is not one publisher's word and a line end: {SHAPE_SAID}")
+    return ok(word)
+
+# Refuses `word` as the publisher of `name` where the index at `index`
+# already says another.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `word`: the word its request gives.
+#
+# Fails `refused` naming both, and as `word_of` fails.
+function held(index: str, name: str, word: str) -> ()?
+    first = word_of(index: index, name: name)?
+
+    if first != "" && first != word
+        return fail(
+            code: "refused",
+            msg: f"`{name}` is published by `{first}` in {index}, and a request gives it to `{word}`: a name is its first publisher's, so ask for another name"
+        )
+    return ok()
+
+# Writes `word` as the publisher of `name` in the index at `index`, whose
+# folder is there, or holds it to the one written already.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `word`: the word its request gives.
+#
+# Fails as `held` fails, and as writing fails.
+function kept(index: str, name: str, word: str) -> ()?
+    held(index: index, name: name, word: word)?
+
+    if word_of(index: index, name: name)? == ""
+        write_file(path: served.package_folder(index: index, name: name) + "/" + RECORD, text: word + "\n")?
+    return ok()
+
+## Tests
+
+# The scratch these cases share.
+constant SCRATCH: str
+    "build/package_index/selftest-publisher"
+
+test "publisher.shape: a word of lowercase letters, digits and single `-`, and every other refused"
+    for word in ["heroes-lang", "ana", "a1", "a-b-c", "x".repeat(64.to_u64().must())]
+        assert shape(word)
+
+    for word in ["", "a", "1ana", "-ana", "ana-", "a--b", "Ana", "ana b", "ana.org", "ana_b", "añа", "x".repeat(65.to_u64().must())]
+        assert !shape(word)
+
+test "publisher.kept: the first word holds the name, the same is no change, another is refused, and a file of any other shape is told"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(SCRATCH + "/kit").must()
+    assert word_of(index: SCRATCH, name: "kit").must() == ""
+    kept(index: SCRATCH, name: "kit", word: "ana").must()
+    assert read_file(f"{SCRATCH}/kit/{RECORD}").must() == "ana\n"
+    kept(index: SCRATCH, name: "kit", word: "ana").must()
+
+    match kept(index: SCRATCH, name: "kit", word: "bo-2")
+        .ok _  => assert false
+        .err e => assert e.code == "refused" && strings.contains(s: e.msg, substr: "`kit` is published by `ana`")
+
+    assert word_of(index: SCRATCH, name: "kit").must() == "ana"
+
+    for text in ["", "ana", "ana\n\n", "Ana\n", "ana bo\n", "ana\r\n"]
+        write_file(path: f"{SCRATCH}/kit/{RECORD}", text: text).must()
+
+        match word_of(index: SCRATCH, name: "kit")
+            .ok _  => assert false
+            .err e => assert e.code == "invalid"
+
+    fs.remove_all(SCRATCH).must()
