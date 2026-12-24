@@ -1,14 +1,20 @@
 # The generator of the Heroes package index's static files (panel 270's R3
 # and the author's *4c*, decision 3218; feature 3224): every version of every
-# package this tree publishes, written as the files a static host serves,
-# one address per file, in exactly the layout the client reads
-# (`compiler/fetch/index_source.hero`, `index_files.hero`):
+# package this tree publishes, written as the files a static host serves.
+# **`FORMAT.md` says every path and every byte**, for the client, the signer
+# and the uploader too; what this program writes of it:
 #
-#     <index>/<name>/versions                one `<version> <sum>` a line
-#     <index>/<name>/<version>/list          the listing `sum` is both digests of
-#     <index>/<name>/<version>/files/<path>  each file at its own address
-#     <index>/<name>/<version>/compilers     which releases of heroes check it
-#     <index>/<name>/_withdrawn              the versions withdrawn, no client's
+#     <index>/<name>/versions             one `<version> <sum>` a line
+#     <index>/<name>/publisher            who publishes the name
+#     <index>/<name>/_withdrawn           the versions withdrawn
+#     <index>/<name>/_streams/<2>/<62>    the bytes of one folder of files
+#     <index>/<name>/<version>/list       the listing `sum` is both digests of
+#     <index>/<name>/<version>/places     where else the version stands
+#     <index>/<name>/<version>/compilers  which releases of heroes check it
+#     <index>/<name>/<version>/_builds    what each leg of the CI made of it
+#
+# `_log/` is the signer's (`signer/`), and `_origin` says whose log it is
+# (`origin.hero`).
 #
 # The packages and their versions are the ones a text of this repository asks
 # for, `requests.txt` (panel 277's R17, `requests.hero`): Rebel's, each
@@ -21,10 +27,8 @@
 # feature 3225): one `<release> checks` or `<release> refuses` a line, each
 # release's compiler built from its tag's seed and asked (`compilers.hero`,
 # `releases.hero`), which `heroes add` reads to take the newest version its
-# own release checks. The host serves
-# the folder as it stands; which host, and the upload, are the publishing
-# step's, never this program's (the author's answer of 2026-12-20 on 3224:
-# a Cloudflare R2 bucket behind `https://index.heroes-lang.org`).
+# own release checks. The host serves the folder as it stands; which host, and
+# the upload, are `uploader/`'s, never this program's.
 #
 # **The default address never serves today's `sha256-` form** (panel 274's
 # R11), and this program knows no address: it writes shape A alone, into the

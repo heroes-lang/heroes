@@ -8,8 +8,8 @@
 # where they are this repository's; its files listed (`listing.hero`); its
 # own catalogue held to what the index publishes (`own_catalogue.hero`); the
 # legs of the CI asked that each read the same files, and that one built it
-# where it binds C (`builds.hero`); its files copied, or held to the ones
-# published (`served.hero`); then the records beside it.
+# where it binds C (`builds.hero`); its files put into streams, or held to the
+# ones published (`served.hero`); then the records beside it.
 # Before a name's versions, the word of who publishes it is asked, and one
 # the index says another holds is refused (`publisher.hero`).
 
@@ -27,6 +27,7 @@ use packages
 use publisher
 use releases
 use served
+use streams
 
 # What the folder is written under.
 record Terms
@@ -100,14 +101,16 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
         match version_settled(index: index, name: name, version: one.version, root: one.root, l: l, lines: lines, gated: terms.guarded, legs: legs)?
             .written w =>
                 lines @ lines.push(served.Line(version: one.version, sum: l.sum))
-                print(f"wrote {name} {one.version} into {index}: {w.files} files, {l.sum}")
+                print(
+                    f"wrote {name} {one.version} into {index}: {l.lines.len()} files, {w.streams} streams new, {l.sum}"
+                )
             .held => print(
                 f"{name} {one.version} is published in {index} already, its files the ones asked for byte for byte"
             )
 
         if terms.guarded
             folder = served.package_folder(index: index, name: name) + "/" + one.version
-            compilers.recorded(folder: folder, name: name, version: one.version, l: l, asked: terms.releases)?
+            compilers.recorded(folder: folder, root: one.root, name: name, version: one.version, l: l, asked: terms.releases)?
 
     for one in lines
         if !held_by(wanted, wanted: one.version)
@@ -389,7 +392,8 @@ test "written: two names asked in one text, a second run no change, a later vers
     write_file(path: yam.root + "/EMPTY", text: "").must()
     n = test_version(root: later.root, binds: true)
     assert written(index: index, asked: [kit, yam], terms: terms).must() == tablekit.DONE
-    assert fs.read_bytes(index + "/yam/0.1.0/files/EMPTY").must() == []
+    empty = streams.streams_of(listing.listed(yam.root).must())[0]
+    assert empty.lines[0].name == "EMPTY" && streams.read(folder: index + "/yam", s: empty).must() == [[]]
     first = read_file(index + "/kit/versions").must()
     assert first == f"1.0.0 {k.sum}\n"
     assert written(index: index, asked: [yam, kit], terms: terms).must() == tablekit.DONE

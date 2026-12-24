@@ -42,6 +42,7 @@ use packages
 use publisher
 use ran
 use served
+use streams
 
 # Where `check` writes its index and its programs, from the repository's
 # root; removed and made again by each `check`.
@@ -353,7 +354,7 @@ function kit_published() -> served.Line
     write_file(path: index + "/kit/versions", text: served.lines_text([one])).must()
     return one
 
-test "whole and part: the compiler's own `heroes add` reads back what the generator writes, whole and as a part, and refuses a served file the index changed"
+test "whole and part: the compiler's own `heroes add` reads back what the generator writes, whole and as a part, and refuses a stream the index changed"
     if !fs.is_file(TEST_COMPILER).default(false)
         skip_test(reason: f"no compiler at {TEST_COMPILER}, which the repository's root holds once it is built")
     _ = fs.remove_all(TEST_SCRATCH).is_err()
@@ -364,9 +365,16 @@ test "whole and part: the compiler's own `heroes add` reads back what the genera
     assert part(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DONE
     assert fs.is_file(TEST_SCRATCH + "/whole-kit-1.0.0/heroes.toml").must()
 
-    # One byte appended to a served file: the listing still sums to the
-    # entry's, the file no longer to its line, so the client places nothing.
-    write_file(path: TEST_SCRATCH + "/" + INDEX + "/kit/1.0.0/files/notes.txt", text: "no part places this!\n").must()
+    # A stream of one other byte in the place of a file's own: the listing
+    # still sums to the entry's, the file no longer to its line, so the client
+    # places nothing.
+    notes = streams.streams_of(tree)[2]
+    assert notes.lines[0].name == "notes.txt"
+    other = TEST_SCRATCH + "/other"
+    fs.make_dir_all(other).must()
+    write_file(path: other + "/notes.txt", text: "no part places it!!\n").must()
+    changed = streams.packed(streams.streams_of(listing.listed(other).must())[0], root: other).must()
+    fs.write_bytes(path: TEST_SCRATCH + "/" + INDEX + "/kit/" + notes.address, data: changed).must()
     fs.remove_all(TEST_SCRATCH + "/whole-kit-1.0.0").must()
     assert whole(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "kit", one: one, tree: tree).must() == tablekit.DIFFERS
     fs.remove_all(TEST_SCRATCH).must()
