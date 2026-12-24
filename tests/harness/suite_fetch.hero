@@ -576,7 +576,7 @@ function made_work(scratch: str, dir: str, work: str) -> ()?
     shell.mkdir_all(work + "/app")?
 
     if sets_path(dir) || sets(dir: dir, name: OWNER)
-        git(scratch: scratch, at: work, words: ["init", "-q"])?
+        git(scratch: scratch, at: work, words: ["init", "-q", "--template="])?
 
     if shell.is_directory(dir + "/app")
         copied(from: dir + "/app", to: work + "/app")?
@@ -658,7 +658,7 @@ function copied(from: str, to: str) -> ()?
 # The folder `at` made a repository, every file committed once and `tags`
 # set on the commit.
 function committed(scratch: str, at: str, tags: [str]) -> ()?
-    git(scratch: scratch, at: at, words: ["init", "-q"])?
+    git(scratch: scratch, at: at, words: ["init", "-q", "--template="])?
     files: [str] @= []
 
     for path in shell.walk_into(at, skip: [".git"])?
@@ -674,7 +674,7 @@ function committed(scratch: str, at: str, tags: [str]) -> ()?
 
 # git run in `at` with `words`, nothing asked of the configuration of the
 # person running the suite, a repository's format among it
-# (`case_setting.REPOSITORY`).
+# (`case_setting.REPOSITORY` and `repository_format`).
 function git(scratch: str, at: str, words: [str]) -> ()?
     settings = [
         "git"
@@ -690,7 +690,12 @@ function git(scratch: str, at: str, words: [str]) -> ()?
         "core.hooksPath=" + at + "/.git/no-hooks"
     ]
     line = both(first: both(first: settings, second: case_setting.REPOSITORY), second: words)
-    ran = shell.run_given(scratch: scratch, program: "git", words: line, given: identity())?
+    variables: [shell.Variable] @= identity()
+
+    for one in case_setting.repository_format()
+        variables @ variables.push(one)
+
+    ran = shell.run_given(scratch: scratch, program: "git", words: line, given: variables)?
 
     if ran.code != 0
         return fail(

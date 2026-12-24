@@ -107,12 +107,50 @@ constant FOLDER_LISTS: [str]
     ["PATH", "GIT_CEILING_DIRECTORIES", "CPATH", "C_INCLUDE_PATH", "PKG_CONFIG_PATH", "PKG_CONFIG_LIBDIR"]
 
 # The settings a repository the harness makes is made with, whatever the
-# machine makes by default: git's `sha1` objects and `files` references, the
-# format `heroes` reads itself. Another format is written as an `extensions`
-# entry, which `heroes` leaves to git (`compiler/fetch/git_config.hero`).
-# `suite_fetch.hero` makes its own repositories with them too.
+# machine makes by default: its branch, nothing ignored and no attribute by a
+# file outside it, and no hook a configuration names, which git runs whatever
+# `core.hooksPath` says and which a git that knows the word turns off by its
+# event (`compiler/fetch/made_repo.hero`'s `HOOK_EVENTS`). `suite_fetch.hero`
+# and `surface_hints.hero` make their own repositories with them too, and with
+# `repository_format`.
 constant REPOSITORY: [str]
-    ["-c", "init.defaultBranch=main", "-c", "init.defaultObjectFormat=sha1", "-c", "init.defaultRefFormat=files"]
+    [
+        "-c"
+        "init.defaultBranch=main"
+        "-c"
+        "core.excludesFile="
+        "-c"
+        "core.attributesFile="
+        "-c"
+        "hook.pre-commit.enabled=false"
+        "-c"
+        "hook.prepare-commit-msg.enabled=false"
+        "-c"
+        "hook.commit-msg.enabled=false"
+        "-c"
+        "hook.post-commit.enabled=false"
+        "-c"
+        "hook.post-index-change.enabled=false"
+        "-c"
+        "hook.reference-transaction.enabled=false"
+    ]
+
+# The format of that repository, git's `sha1` objects and `files` references,
+# which `heroes` reads itself. Another is written as an `extensions` entry,
+# which `heroes` leaves to git (`compiler/fetch/git_config.hero`).
+#
+# **As variables of the git that makes it, never by `-c`** (defect 3430,
+# `compiler/fetch/made_repo.hero` the same): git asks these two before any
+# configuration, so `-c init.defaultRefFormat=files`, which this was, lost to
+# a machine that sets `GIT_DEFAULT_REF_FORMAT`. They are given to the
+# harness's own git alone and never to a case's compiler, so what a case's
+# `environment` gives its run is neither lost to them nor able to move them.
+function repository_format() -> [shell.Variable]
+    return [
+        shell.Variable(name: "GIT_DEFAULT_HASH", value: "sha1")
+        shell.Variable(name: "GIT_DEFAULT_REF_FORMAT", value: "files")
+        shell.Variable(name: "GIT_ATTR_NOSYSTEM", value: "1")
+    ]
 
 # What a case asks of its run: each variable `NAME=VALUE`, each link `name
 # target`, as written, and the folder it starts in, "" for none.
@@ -238,7 +276,7 @@ function own_repository(scratch: str, at: str) -> ()?
     for one in ["init", "-q", "--template="]
         words @ words.push(one)
 
-    made = shell.run(scratch: scratch, program: "git", words: words)?
+    made = shell.run_given(scratch: scratch, program: "git", words: words, given: repository_format())?
 
     if made.code != 0
         return fail(code: "setting", msg: "`git init` in " + at + " exited " + made.code.to_str() + ": " + made.err)
