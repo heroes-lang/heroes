@@ -93,10 +93,11 @@ typedef struct hero_net_socket hero_net_socket;
 
 /* A socket listening on `address` (`127.0.0.1`, `::1`, or "" for every
  * address of the machine) at `port`, 0 asking the system for a free one,
- * which `hero_net_port` reads back. A name is looked up, and the listener
- * stands on the first of its addresses it can stand on and on no other:
- * `localhost` is this machine alone. One the resolver has no address for
- * makes no listener, `HERO_NET_NOT_FOUND`. */
+ * which `hero_net_port` reads back. "" is IPv4's addresses and IPv6's, and
+ * IPv4's alone where the machine has no IPv6. A name is looked up, and the
+ * listener stands on the first of its addresses it can stand on and on no
+ * other: `localhost` is this machine alone. One the resolver has no address
+ * for makes no listener, `HERO_NET_NOT_FOUND`. */
 hero_net_socket *hero_net_listen(const char *address, int64_t port);
 
 /* A connection to `address` (a number or a name) at `port`. */
@@ -557,10 +558,12 @@ int64_t hero_net_name_of(const char *address, void *buffer, uint64_t count);
  * `hero_net_local`, and the one of the peer it is connected to,
  * `hero_net_remote`. The text goes into `address` (AN ADDRESS AS TEXT,
  * above), the port into `*port`, and the answer is the text's bytes; or -1,
- * nothing written. A socket bound to every address says `0.0.0.0` or `::`
- * until it is connected. A socket with no peer, a listener, a datagram
- * socket or a connection never made, fails `hero_net_remote` with
- * `HERO_NET_RESET`. Neither waits, so neither is ended by the stop. */
+ * nothing written. A connection over IPv4 is told by IPv4's text,
+ * `192.0.2.1`, whatever socket accepted it. A socket bound to every address
+ * says `0.0.0.0` or `::` until it is connected. A socket with no peer, a
+ * listener, a datagram socket or a connection never made, fails
+ * `hero_net_remote` with `HERO_NET_RESET`. Neither waits, so neither is
+ * ended by the stop. */
 int64_t hero_net_local(hero_net_socket *s, void *address, uint64_t address_count, int64_t *port);
 int64_t hero_net_remote(hero_net_socket *s, void *address, uint64_t address_count, int64_t *port);
 

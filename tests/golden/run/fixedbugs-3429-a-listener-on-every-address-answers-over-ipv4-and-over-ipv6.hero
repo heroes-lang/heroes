@@ -1,0 +1,154 @@
+# Defect 3429: on Linux a listener on "", every address of the machine by both
+# headers, stood on IPv4's alone: the system's list for no host opens with
+# `0.0.0.0` on glibc and with `::` on macOS, and the first of it was taken. One
+# socket of IPv6 that takes IPv4 too stands on both now, asked for on every
+# platform, and IPv4's alone where the machine has no IPv6.
+#
+# A client that dials such a listener over IPv4 is told by IPv4's text,
+# `127.0.0.1`, whatever socket accepted it, so a program that lets in a list
+# of IPv4 networks still knows it: on macOS it read `::ffff:127.0.0.1` until
+# then. And `*` names no host on any platform: glibc's resolver reads it as no
+# host at all, so a listener on it stood on every IPv4 address there and was
+# refused on macOS. "" is the one spelling. Nothing leaves the machine, and no
+# resolver is asked for `*`.
+extern "hero_tls.h" layer
+    record Listener tag hero_tls_listener
+    function hero_tls_available() -> i64
+    function hero_tls_listen(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent) -> Listener acquires hero_tls_close_listener
+    function hero_tls_port(l: Listener) -> i64
+    function hero_tls_close_listener(l: Listener consumes) -> i64
+
+extern "hero_net.h" layer
+    record Socket tag hero_net_socket
+    constant HERO_NET_NOT_FOUND: i64
+    function hero_net_close(s: Socket consumes) -> i64
+    function hero_net_listen(address: cstr lent, port: i64) -> Socket acquires hero_net_close
+    function hero_net_connect(address: cstr lent, port: i64) -> Socket acquires hero_net_close
+    function hero_net_accept(listener: Socket) -> Socket acquires hero_net_close
+    function hero_net_set_deadline(s: Socket, ms: i64) -> i64
+    function hero_net_port(s: Socket) -> i64
+    function hero_net_remote(s: Socket, @address: [u8] counted_by count lent, count: u64, @port: i64) -> i64
+    function hero_net_last_error() -> i64
+
+# A certificate for `localhost` and its key, Rebel's test data
+# (`rebel/library/0.1.0/files/tls/internal/fixture.hero`), public.
+constant CHAIN: str
+    "-----BEGIN CERTIFICATE-----\n" + "MIIBpTCCAUygAwIBAgIBAjAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBIZXJvZXMg\n" + "VGVzdCBSb290MCAXDTE5MDYwMTAwMDAwMFoYDzIxMjUxMjMxMDAwMDAwWjAUMRIw\n" + "EAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATO79nj\n" + "NbopvreBu82h4GCHrmvyaJa1zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9n\n" + "gihslNCiOCwV0j01o4GFMIGCMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgWg\n" + "MBMGA1UdJQQMMAoGCCsGAQUFBwMBMCwGA1UdEQQlMCOCCWxvY2FsaG9zdIcEfwAA\n" + "AYcQAAAAAAAAAAAAAAAAAAAAATAfBgNVHSMEGDAWgBSTPamNrWDohiTjyYvPi3wV\n" + "JGUMzTAKBggqhkjOPQQDAgNHADBEAiAP1F0TEI7otH8UxVt3nyIHyyeJaBXFPu2c\n" + "QoF1uUJSZAIgeAYxh1TM5z2UBLpthzV+YMMUkk3Z8Z5xTtDOuuN4+nE=\n" + "-----END CERTIFICATE-----\n"
+
+constant KEY: str
+    "-----BEGIN PRIVATE KEY-----\n" + "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5ifBmeK8qwBRK+2E\n" + "gvXhhtbB7EoeX1Jt2XvVrTvh0+WhRANCAATO79njNbopvreBu82h4GCHrmvyaJa1\n" + "zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9ngihslNCiOCwV0j01\n" + "-----END PRIVATE KEY-----\n"
+
+function main()
+    six = has_six()
+    l = hero_net_listen(address: "".cstr(), port: 0)
+
+    if l == nullptr
+        print(f"no listener on every address: {hero_net_last_error()}")
+        return
+    port = hero_net_port(l)
+    _ = hero_net_set_deadline(l, ms: 60000)
+    four_answers = answers("127.0.0.1", port: port)
+    print(f"a socket on every address answers over IPv4: {four_answers}")
+    four_told = client_of(l)
+    print(f"its client is told by IPv4's text: {four_told == "127.0.0.1"}")
+    six_answers = !six || answers("::1", port: port)
+    print(f"it answers over IPv6 where the machine has it: {six_answers}")
+    six_told = !six || client_of(l) == "::1"
+    print(f"and tells that client by IPv6's: {six_told}")
+    _ = hero_net_close(l)
+    over_tls(six)
+    star = hero_net_listen(address: "*".cstr(), port: 0)
+
+    if star != nullptr
+        print("* is a name nowhere: false")
+        _ = hero_net_close(star)
+    else
+        print(f"* is a name nowhere: {hero_net_last_error() == HERO_NET_NOT_FOUND}")
+
+# The two lines of a TLS listener on every address, `six` whether this machine
+# has IPv6; both hold where it has no TLS.
+function over_tls(six: bool)
+    without = hero_tls_available() == 0
+    port: i64 @= 0
+    t = tls_listener()
+
+    if t != nullptr
+        port @ hero_tls_port(t)
+    four = without || answers("127.0.0.1", port: port)
+    print(f"TLS on every address answers over IPv4: {four}")
+    both = without || !six || answers("::1", port: port)
+    print(f"and over IPv6 where the machine has it: {both}")
+
+    if t != nullptr
+        _ = hero_tls_close_listener(t)
+
+# Whether this machine has IPv6: a socket can stand on ::1.
+function has_six() -> bool
+    s = hero_net_listen(address: "::1".cstr(), port: 0)
+
+    if s == nullptr
+        return false
+    _ = hero_net_close(s)
+    return true
+
+# Whether a connection to `address` at `port` is made.
+function answers(address: str, port: i64) -> bool
+    s = hero_net_connect(address: address.cstr(), port: port)
+
+    if s == nullptr
+        return false
+    _ = hero_net_close(s)
+    return true
+
+# The address of the next client `l` holds, "" where it holds none.
+function client_of(l: Socket) -> str
+    s = hero_net_accept(l)
+
+    if s == nullptr
+        return ""
+    text: [u8] @= zeros(64)
+    port: i64 @= 0
+    n = hero_net_remote(s, @text, count: 64, @port)
+    _ = hero_net_close(s)
+    return text_of(text, n: n)
+
+# A TLS listener on every address at a port the system gives, or `nullptr`
+# where this machine has no TLS.
+function tls_listener() -> Listener
+    chain: [u8] @= bytes_of(CHAIN)
+    key: [u8] @= bytes_of(KEY)
+    return hero_tls_listen(
+        address: "".cstr(),
+        port: 0,
+        chain: @chain,
+        chain_count: chain.len().to_u64().must(),
+        key: @key,
+        key_count: key.len().to_u64().must(),
+        protocols: "".cstr()
+    )
+
+# The bytes of `s`.
+function bytes_of(s: str) -> [u8]
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < s.len()
+        out @ out.push(s[at])
+        at @ at + 1
+
+    return out
+
+# `n` zero bytes.
+function zeros(n: i64) -> [u8]
+    out: [u8] @= []
+
+    while out.len() < n
+        out @ out.push(0)
+
+    return out
+
+# The first `n` bytes of `buffer` as text, "" where `n` is outside it.
+function text_of(buffer: [u8], n: i64) -> str
+    if n <= 0 || n > buffer.len()
+        return ""
+    return buffer.slice(from: 0, to: n).validated_bytes().default("")
