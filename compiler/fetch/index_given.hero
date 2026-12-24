@@ -12,9 +12,10 @@ use cli/process
 use cli/strings
 use fetch/address
 use fetch/address_form
+use fetch/catalogue_edit
 use fetch/index_keys
-use fetch/index_source
 use fetch/made_repo
+use fetch/places
 use fetch/staging
 use fetch/transport
 use fetch/verb_place
@@ -51,7 +52,7 @@ function line(inv: argv.Invocation, c: catalogue.Catalogue) -> str?
 # folder as it found it. What the index then serves is the index's to answer
 # when the verb asks it.
 function refusal(inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue) -> ()?
-    written = index_source.written_index(line(inv, c: c)?)
+    written = places.written_index(line(inv, c: c)?)
     address.shaped(written)?
 
     if !strings.starts_with(text: written, prefix: "file://")
@@ -115,9 +116,9 @@ test "a file index outside the program's repository is refused as add refuses it
 # build of a commit that moves `VERSION` while the test keys stand fails
 # here, and the release's own CI runs this on every leg (panel 274's R9).
 test "a release ships the index's keys, and they name the log of the Heroes index (panel 274's R9)"
-    assert index_keys.origin_of(index_source.HEROES_INDEX) == "index.heroes-lang.org/_log"
+    assert index_keys.origin_of(places.HEROES_INDEX) == "index.heroes-lang.org/_log"
     version: str @= ""
-    lines = index_source.lines_of(reading.text_of("compiler/main.hero").must())
+    lines = catalogue_edit.lines_of(reading.text_of("compiler/main.hero").must())
 
     for at in range(from: 0, to: lines.len() - 1)
         if lines[at] == "constant VERSION: str"
@@ -127,7 +128,7 @@ test "a release ships the index's keys, and they name the log of the Heroes inde
     refused = index_keys.refused_release(
         index_keys.shipped().must(),
         release: version,
-        origin: index_keys.origin_of(index_source.HEROES_INDEX)
+        origin: index_keys.origin_of(places.HEROES_INDEX)
     )
 
     if refused.len() > 0

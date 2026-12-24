@@ -6,12 +6,10 @@
 
 use cli/process
 use fetch/folder_stream
-use fetch/index_log
 use fetch/made_log
 use fetch/made_repo
 use fetch/made_streams
 use module/fingerprint
-use module/reading
 
 # Where the files of a version published into `idx` stand as a tree, beside
 # the index and never in it: what its streams are made of.
@@ -22,9 +20,8 @@ function tree_of(idx: str, name: str, version: str) -> str
 # and its text in turn, and `raw`, a path and its bytes in hexadecimal in
 # turn, written as a tree beside the index (`tree_of`); the version's listing,
 # read by the compiler's own fingerprint, and the streams of its folders
-# (`fetch/made_streams.hero`); its line added to the package's `versions`; and
-# its record appended to the index's signed log (`fetch/made_log.hero`, panel
-# 274's R5). The sum an honest entry holds.
+# (`fetch/made_streams.hero`); and its record appended to the index's signed
+# log (`fetch/made_log.hero`, panel 274's R5). The sum an honest entry holds.
 function published(idx: str, name: str, version: str, files: [str], raw: [str]) -> str?
     base = idx + "/" + name + "/" + version
     tree = tree_of(idx: idx, name: name, version: version)
@@ -48,7 +45,5 @@ function published(idx: str, name: str, version: str, files: [str], raw: [str]) 
     write_file(path: base + "/list", text: listing)?
     made_streams.published(folder: idx + "/" + name, tree: tree, listing: listing)?
     sum = fingerprint.sum_of(listing)
-    listed = reading.text_of(idx + "/" + name + "/versions").default("")
-    write_file(path: idx + "/" + name + "/versions", text: listed + version + " " + sum + "\n")?
-    made_log.appended(idx: idx, entry: index_log.record_of(name: name, version: version, sum: sum))?
+    made_log.appended(idx: idx, entry: made_log.record_of(name: name, version: version, sum: sum))?
     return ok(sum)

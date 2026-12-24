@@ -72,7 +72,7 @@ $ heroes add folder --index file://../../../../../tests/golden/fetch/add-a-listi
 exit 1
 stdout:
 stderr:
-error[source_refused]: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/folder/versions` is a folder, where a file was asked for
+error[source_refused]: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/folder/1.0.0/list` is a folder, where a file was asked for
 $ heroes add bare --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 exit 1
 stdout:

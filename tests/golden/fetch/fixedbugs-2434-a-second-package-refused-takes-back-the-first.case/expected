@@ -2,7 +2,7 @@ $ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-243
 exit 1
 stdout:
 stderr:
-error[sum_mismatch]: the listing of strings 1.0.0 at the index `file://../../../../../tests/golden/fetch/fixedbugs-2434-a-second-package-refused-takes-back-the-first.case/idx` sums to `sha384-8d6bf91b92a08b917137e346799c369f9bc61dc4bc95a1268920798e88b0d61cc9389e1329e69a6f6f01f2defb93a985 sha3-384-e6483e64a2d8acdd1ac5fd200c875a5053bb474776add95d7c995f61c4ace04fc2accf443a29f6c6294b203eb69a0bba`, and the catalogue's `sum` for it is `sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`: the package is not the one its entry was written for, and nothing was fetched
+error[sum_mismatch]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2434-a-second-package-refused-takes-back-the-first.case/idx`'s log, of 2 records, holds strings 1.0.0 with the sum `sha384-8d6bf91b92a08b917137e346799c369f9bc61dc4bc95a1268920798e88b0d61cc9389e1329e69a6f6f01f2defb93a985 sha3-384-e6483e64a2d8acdd1ac5fd200c875a5053bb474776add95d7c995f61c4ace04fc2accf443a29f6c6294b203eb69a0bba`, and the catalogue's `sum` for it is `sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`: the package is not the one its entry was written for, and nothing was fetched
 heroes.toml:
 (none)
 heroes.packages:

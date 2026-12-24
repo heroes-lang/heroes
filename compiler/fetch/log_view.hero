@@ -1,0 +1,578 @@
+# Which log of an index a run goes by (panel 274's R8, amended by panel 277's
+# R8): of the one its program kept and the heads the index's places served,
+# the longest whose records are all here and make the root a signed head
+# names. Every other head is held to those records, with no proof served:
+# the root of their first `n` is the root a head of `n` must name.
+#
+# **What is refused is a contradiction, and what is told is a delay.** A log
+# only grows, so an older head is a cache in front of a host, or a mirror
+# written a minute later: it takes nothing from what the program already
+# holds, the run goes by the longer log, and where nothing longer was served
+# than what the program kept, it says so. Two heads of which neither is the
+# other's beginning are two versions of one log, each signed by the index's
+# keys, and nothing is done by either (`split_view`; `inconsistent_head` where
+# the longer one is the one served). Until R8 an older head stopped every
+# verb, `older_head`, so one stale cache stopped a pinned `fetch` of what the
+# program's own log already vouched for; that refusal stays where the program
+# kept a head and not its records, since nothing here then says what stands
+# between the two.
+#
+# **A head whose records cannot be read is no head to go by**, whoever signed
+# it: the next longest is taken, and why this one was not is told, or is the
+# refusal where there is no other.
+
+use cli/process
+use fetch/address
+use fetch/index_keys
+use fetch/kept_head
+use fetch/keyring
+use fetch/log_read
+use fetch/logged
+use fetch/made_heads
+use fetch/made_log
+use fetch/made_streams
+use fetch/reach
+use verify/note
+use verify/vectors
+
+# What one place of an index answered when it was asked for its head.
+record Heard
+    place: address.Address
+
+    # The head as served, and the keys that judged it.
+    written: str
+    ring: keyring.Keyring
+    size: i64
+    root: [u8]
+
+    # Why this head is not gone by, "" where it verified: the fact, and what
+    # a refusal says after it.
+    code: str
+    why: str
+    ending: str
+
+# The log a run goes by.
+record View
+    lines: [str]
+
+    # Which head served it is, `KEPT` for the program's own.
+    chosen: i64
+
+    # What the run says on stderr, a note each.
+    notes: [str]
+
+    # Whether a place said what its log is now; without one, what the program
+    # kept is gone by and nothing new is known.
+    news: bool
+
+constant KEPT: i64
+    -1
+
+# The log to go by, of `kept`, the one the program at `program` kept, and
+# `heard`, what the places answered, in their order, at least one; those not
+# gone by are marked in `heard`. Fails as the first place did where there is
+# none, and where two of them disagree.
+#
+# - `route`: how the places are reached; `into` the file a bundle lands in.
+function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, route: reach.Reach, into: str) -> View?
+    sizes: [i64] @= []
+
+    for one in heard
+        sizes @ sizes.push(one.size)
+
+    sizes @ sizes.push(kept.size)
+    lines: [str] @= kept.lines
+    held: i64 @= -1
+    chosen: i64 @= KEPT
+    roots: [[u8]] @= []
+
+    if kept.whole
+        held @ kept.size
+        roots @ log_read.roots_of(lines, at: sizes)
+    best: i64 @= longest(heard, past: held)
+
+    while best != KEPT && chosen == KEPT
+        match log_read.whole(index: heard[best].place, route: route, into: into, size: heard[best].size, root: heard[best].root, have: kept.lines, at: sizes)
+            .err e =>
+                heard[best].code @ e.code
+                heard[best].why @ e.msg
+                best @ longest(heard, past: held)
+            .ok w =>
+                chosen @ best
+                held @ heard[best].size
+                lines @ w.lines
+                roots @ w.roots
+
+    if held < 0
+        return fail(code: heard[0].code, msg: heard[0].why + heard[0].ending)
+    by: str @= heard[0].place.shown
+
+    if chosen != KEPT
+        by @ heard[chosen].place.shown
+    held_to_kept(kept, program: program, by: by, size: held, root: roots[heard.len()])?
+    notes: [str] @= []
+    news: bool @= false
+    newest: i64 @= KEPT
+
+    for at in range(from: 0, to: heard.len())
+        if heard[at].code.len() > 0
+            notes @ notes.push(heard[at].why)
+        else
+            news @ true
+
+            if newest == KEPT || heard[at].size > heard[newest].size
+                newest @ at
+
+            if roots[at] != heard[at].root
+                return two_logs(heard[at], chosen: chosen, heard: heard, size: held, program: program)
+
+    if news && heard[newest].size < held
+        notes @ notes.push(
+            "the index at `" + heard[newest].place.shown + "` served a head of its log at " + logged.records(heard[newest].size) + ", older than the " + held.to_str() + " this program kept: a cache in front of it most likely served an old copy"
+        )
+
+    if chosen == KEPT && notes.len() > 0
+        notes[notes.len() - 1] @ notes[notes.len() - 1] + "; this run goes by the log this program kept, of " + logged.records(held)
+    return ok(View(lines: lines, chosen: chosen, notes: notes, news: news))
+
+# The first of `heard` whose head verified and counts more records than any
+# other and than `past`, `KEPT` where there is none.
+function longest(heard: [Heard], past: i64) -> i64
+    best: i64 @= KEPT
+    size: i64 @= past
+
+    for at in range(from: 0, to: heard.len())
+        if heard[at].code.len() == 0 && heard[at].size > size
+            best @ at
+            size @ heard[at].size
+
+    return best
+
+# The head the program kept held to the log gone by, `by` serving it, of
+# `size` records whose first `kept.size` make `root`, empty where they are
+# fewer.
+function held_to_kept(kept: kept_head.Kept, program: str, by: str, size: i64, root: [u8]) -> ()?
+    path = kept_head.path_of(program)
+
+    if kept.size < 0
+        return ok()
+
+    if kept.size > size
+        return fail(
+            code: "older_head",
+            msg: "the index at `" + by + "` served a head of its log at " + logged.records(size) + ", older than the head at " + logged.records(kept.size) + " this program kept in `" + path + "`, whose records are not beside it: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute"
+        )
+
+    if root == kept.root
+        return ok()
+
+    if kept.size == size
+        return fail(
+            code: "split_view",
+            msg: "the index at `" + by + "` served a head of its log at " + logged.records(size) + " whose root is not the one this program kept at that size in `" + path + "`: two versions of one log, each signed by the index's keys"
+        )
+    return fail(
+        code: "inconsistent_head",
+        msg: "the head of its log at " + logged.records(size) + " the index at `" + by + "` served does not extend the head at " + logged.records(kept.size) + " this program kept in `" + path + "`: the log was rewritten"
+    )
+
+# The head `one`, which is not the beginning of the log gone by, of `size`
+# records: the program's own, or another place's.
+function two_logs(one: Heard, chosen: i64, heard: [Heard], size: i64, program: str) -> View?
+    said = "the index at `" + one.place.shown + "` served a head of its log at " + logged.records(one.size)
+
+    if chosen == KEPT
+        if one.size == size
+            return fail(
+                code: "split_view",
+                msg: said + " whose root is not the one this program kept at that size in `" + kept_head.path_of(program) + "`: two versions of one log, each signed by the index's keys"
+            )
+        return fail(
+            code: "split_view",
+            msg: said + ", which is not the beginning of the " + size.to_str() + " this program kept in `" + kept_head.path_of(program) + "`: two versions of one log, each signed by the index's keys"
+        )
+
+    if one.size == size
+        return fail(
+            code: "split_view",
+            msg: said + " whose root is not the one `" + heard[chosen].place.shown + "` serves at that size: two versions of one log, each signed by the index's keys"
+        )
+    return fail(
+        code: "split_view",
+        msg: said + ", which is not the beginning of the " + size.to_str() + " served at `" + heard[chosen].place.shown + "`: two versions of one log, each signed by the index's keys"
+    )
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-view"
+
+# A place of the index, the folder `at` under the scratch, serving `lines`.
+function place(at: str, lines: [str]) -> address.Address
+    path = SCRATCH + "/" + at + "/_log/" + log_read.bundle_path(n: 0, width: lines.len())
+    made_streams.written(path: path, data: made_log.bundle_of(lines)).must()
+    return address.Address(
+        written: "file://../" + at,
+        url: "file:///" + at,
+        local: SCRATCH + "/" + at,
+        shown: "file://../" + at
+    )
+
+# The head `text` as the place `at` serves it, over the records of the log
+# it is a head of, the fork's where `fork`; `ring` judges it.
+function served(at: str, text: str, fork: bool, ring: keyring.Keyring) -> Heard?
+    h = index_keys.fresh(text, ring: ring)?
+    return ok(
+        Heard(
+            place: place(at: at, lines: made_heads.records(size: h.size, fork: fork)),
+            written: text,
+            ring: ring,
+            size: h.size,
+            root: h.root,
+            code: "",
+            why: "",
+            ending: ""
+        )
+    )
+
+# A place that said nothing of its log.
+function silent(at: str) -> Heard
+    return Heard(
+        place: address.Address(
+            written: "file://../" + at,
+            url: "file:///" + at,
+            local: SCRATCH + "/" + at,
+            shown: "file://../" + at
+        ),
+        written: "",
+        ring: made_heads.ring_old(),
+        size: -1,
+        root: [],
+        code: "unreachable",
+        why: "`file://../" + at + "` did not answer",
+        ending: ": nothing was placed"
+    )
+
+# What a program keeps: the head `text` and, where `whole`, its records.
+record Before
+    text: str
+    fork: bool
+    whole: bool
+
+function none() -> Before
+    return Before(text: "", fork: false, whole: false)
+
+function holding(label: str) -> Before
+    return Before(text: made_heads.note_of(label), fork: label == "fork-20" || label == "fork-40", whole: true)
+
+function kept_as(b: Before, ring: keyring.Keyring) -> kept_head.Kept?
+    if b.text.len() == 0
+        return ok(kept_head.nothing())
+    h = kept_head.floor_of(program: "app/", text: b.text, ring: ring)?
+    out: kept_head.Kept @= kept_head.Kept(size: h.size, root: h.root, lines: [], whole: false)
+
+    if b.whole
+        out.lines @ made_heads.records(size: h.size, fork: b.fork)
+        out.whole @ true
+    return ok(out)
+
+# One step as `add` and `fetch` take it: the head `text` served and
+# verified, then held to what the program keeps; what it answered and the
+# size gone by, or the refusal's code.
+function step(b: Before, text: str, fork: bool, ring: keyring.Keyring) -> str
+    one = served(at: "idx", text: text, fork: fork, ring: ring)
+
+    if one.is_err()
+        return code_of(one)
+    return went(b, heard: [one.must()], ring: ring)
+
+function went(b: Before, heard: [Heard], ring: keyring.Keyring) -> str
+    match view_of(b, heard: heard, ring: ring)
+        .err e => return e.code
+        .ok v =>
+            size = v.lines.len().to_str()
+
+            if v.chosen != KEPT
+                if b.text.len() == 0
+                    return "first " + size
+                return "advanced " + size
+
+            if v.notes.len() > 0
+                return "kept " + size
+            return "same " + size
+
+function view_of(b: Before, heard: [Heard], ring: keyring.Keyring) -> View?
+    asked: [Heard] @= heard
+    kept = kept_as(b, ring: ring)?
+    return agreed(@asked, kept: kept, program: "app/", route: reach.direct(), into: SCRATCH + "/bundle")
+
+function code_of(one: Heard?) -> str
+    return match one
+        .ok _  => ""
+        .err e => e.code
+
+# What the run says of its choice, its notes joined, or the refusal's words.
+function said_of(got: View?) -> str
+    return match got
+        .ok v  => v.notes.join(" | ")
+        .err e => e.msg
+
+test "the fork's records make its heads' roots, and the log's its own"
+    for row in made_heads.rows()
+        if row[0] == "root"
+            size = vectors.number(row[2])
+            assert log_read.roots_of(made_heads.records(size: size, fork: row[1] == "fork"), at: [size])[0] == vectors.bytes(row[3])
+
+test "no head kept: a verified head is gone by on first use, a refused one is not (panel 274's R8)"
+    assert step(none(), text: made_heads.note_of("head-9"), fork: false, ring: made_heads.ring_old()) == "first 9"
+    assert step(none(), text: made_heads.note_of("only-lms-9"), fork: false, ring: made_heads.ring_old()) == "missing_signature"
+
+test "the kept head again is the same head, and a newer one whose first records are the kept ones is gone by, the records kept or not (panel 274's R8, panel 277's R8)"
+    assert step(holding("head-9"), text: made_heads.note_of("head-9"), fork: false, ring: made_heads.ring_old()) == "same 9"
+
+    for whole in [true, false]
+        for pair in [["head-9", "head-20"], ["head-5", "head-9"], ["head-20", "head-40"], ["head-9", "head-40"]]
+            before = Before(text: made_heads.note_of(pair[0]), fork: false, whole: whole)
+            size = pair[1].slice(from: 5, to: pair[1].len())
+            assert step(before, text: made_heads.note_of(pair[1]), fork: false, ring: made_heads.ring_old()) == "advanced " + size
+
+    # The head kept with no records beside it: they are read again.
+    alone = Before(text: made_heads.note_of("head-9"), fork: false, whole: false)
+    assert step(alone, text: made_heads.note_of("head-9"), fork: false, ring: made_heads.ring_old()) == "advanced 9"
+
+# Panel 277's R8: until it, an older head refused every verb.
+test "a head older than the kept one is told and the kept log gone by, and refused only where its records are not kept (panel 277's R8)"
+    assert step(holding("head-20"), text: made_heads.note_of("head-9"), fork: false, ring: made_heads.ring_old()) == "kept 20"
+    older = [served(at: "idx", text: made_heads.note_of("head-5"), fork: false, ring: made_heads.ring_old()).must()]
+    view = view_of(holding("head-40"), heard: older, ring: made_heads.ring_old())
+    assert view.must().news && view.must().lines == made_heads.records(size: 40, fork: false)
+    assert said_of(view) == "the index at `file://../idx` served a head of its log at 5 records, older than the 40 this program kept: a cache in front of it most likely served an old copy; this run goes by the log this program kept, of 40 records"
+    alone = Before(text: made_heads.note_of("head-40"), fork: false, whole: false)
+    assert went(alone, heard: older, ring: made_heads.ring_old()) == "older_head"
+    assert said_of(view_of(alone, heard: older, ring: made_heads.ring_old())) == "the index at `file://../idx` served a head of its log at 5 records, older than the head at 40 records this program kept in `app/heroes.packages/_log-head`, whose records are not beside it: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute"
+
+test "a newer head whose first records are not the kept ones, and one of the kept size with another root, are refused, the records kept or not (panel 274's R8)"
+    for whole in [true, false]
+        before = Before(text: made_heads.note_of("head-20"), fork: false, whole: whole)
+        assert step(before, text: made_heads.note_of("fork-40"), fork: true, ring: made_heads.ring_old()) == "inconsistent_head"
+        assert step(before, text: made_heads.note_of("fork-20"), fork: true, ring: made_heads.ring_old()) == "split_view"
+
+    newer = [served(at: "idx", text: made_heads.note_of("fork-40"), fork: true, ring: made_heads.ring_old()).must()]
+    assert said_of(view_of(holding("head-20"), heard: newer, ring: made_heads.ring_old())) == "the head of its log at 40 records the index at `file://../idx` served does not extend the head at 20 records this program kept in `app/heroes.packages/_log-head`: the log was rewritten"
+
+    # An older head of the fork, past where the two part.
+    assert step(holding("head-40"), text: made_heads.note_of("fork-20"), fork: true, ring: made_heads.ring_old()) == "split_view"
+    other = [served(at: "idx", text: made_heads.note_of("fork-20"), fork: true, ring: made_heads.ring_old()).must()]
+    assert said_of(view_of(holding("head-40"), heard: other, ring: made_heads.ring_old())) == "the index at `file://../idx` served a head of its log at 20 records, which is not the beginning of the 40 this program kept in `app/heroes.packages/_log-head`: two versions of one log, each signed by the index's keys"
+
+test "a fork after the kept head passes once, then the true log is refused: one program sees only its own view (panel 274's R8)"
+    assert step(holding("head-9"), text: made_heads.note_of("fork-20"), fork: true, ring: made_heads.ring_old()) == "advanced 20"
+    assert step(holding("fork-20"), text: made_heads.note_of("head-40"), fork: false, ring: made_heads.ring_old()) == "inconsistent_head"
+
+# A signed head whose records its host does not serve, or serves changed.
+test "a head whose records are not served is not gone by: the kept log is, told, and with none kept its fault is the refusal (panel 277's R8)"
+    ring = made_heads.ring_old()
+    path = SCRATCH + "/idx/_log/" + log_read.bundle_path(n: 0, width: 20)
+    one = served(at: "idx", text: made_heads.note_of("head-20"), fork: false, ring: ring).must()
+    fewer: [str] @= made_heads.records(size: 20, fork: false)
+    fewer[3] @ fewer[2]
+    made_streams.written(path: path, data: made_log.bundle_of(fewer)).must()
+    changed = "the records the index at `file://../idx` serves are not those its signed head of 20 records counts, one of them missing, added or changed"
+    assert went(none(), heard: [one], ring: ring) == "unlogged"
+    assert said_of(view_of(none(), heard: [one], ring: ring)) == changed
+    assert went(holding("head-9"), heard: [one], ring: ring) == "kept 9"
+    assert said_of(view_of(holding("head-9"), heard: [one], ring: ring)) == changed + "; this run goes by the log this program kept, of 9 records"
+    assert !view_of(holding("head-9"), heard: [one], ring: ring).must().news
+    process.remove_file(path).must()
+    gone = "there is no file `file://../idx/_log/tile/entries/000.p/20`, and the index's signed head of 20 records counts what it holds"
+    assert went(none(), heard: [one], ring: ring) == "index_refused"
+    assert said_of(view_of(none(), heard: [one], ring: ring)) == gone
+
+test "of two places the longer log is gone by, a second a record behind or the same is no fault, and two that disagree are refused (panel 277's R8)"
+    ring = made_heads.ring_old()
+    long = served(at: "one", text: made_heads.note_of("head-40"), fork: false, ring: ring).must()
+    same = served(at: "two", text: made_heads.note_of("head-40"), fork: false, ring: ring).must()
+    behind = served(at: "two", text: made_heads.note_of("head-20"), fork: false, ring: ring).must()
+
+    for pair in [[long, same], [long, behind], [behind, long]]
+        view = view_of(none(), heard: pair, ring: ring).must()
+        assert view.lines.len() == 40 && view.notes.len() == 0 && view.news
+
+    assert view_of(none(), heard: [behind, long], ring: ring).must().chosen == 1
+    assert view_of(none(), heard: [long, same], ring: ring).must().chosen == 0
+    other = served(at: "two", text: made_heads.note_of("fork-20"), fork: true, ring: ring).must()
+    at_40 = served(at: "two", text: made_heads.note_of("fork-40"), fork: true, ring: ring).must()
+
+    for pair in [[long, other], [other, long], [long, at_40]]
+        assert went(none(), heard: pair, ring: ring) == "split_view"
+
+    assert said_of(view_of(none(), heard: [long, other], ring: ring)) == "the index at `file://../two` served a head of its log at 20 records, which is not the beginning of the 40 served at `file://../one`: two versions of one log, each signed by the index's keys"
+
+test "a place that says nothing leaves the other's log, and where both do the kept one, or the first one's refusal (panel 277's R3 and R8)"
+    ring = made_heads.ring_old()
+    good = served(at: "two", text: made_heads.note_of("head-20"), fork: false, ring: ring).must()
+    one = view_of(holding("head-9"), heard: [silent("one"), good], ring: ring).must()
+    assert one.chosen == 1 && one.news && one.notes == ["`file://../one` did not answer"]
+    both = view_of(holding("head-9"), heard: [silent("one"), silent("two")], ring: ring).must()
+    assert both.chosen == KEPT && !both.news && both.lines.len() == 9
+    assert both.notes == ["`file://../one` did not answer", "`file://../two` did not answer; this run goes by the log this program kept, of 9 records"]
+    assert went(none(), heard: [silent("one"), silent("two")], ring: ring) == "unreachable"
+    assert said_of(view_of(none(), heard: [silent("one"), silent("two")], ring: ring)) == "`file://../one` did not answer: nothing was placed"
+
+test "a rotation: the head kept under the old key survives the new release, and an old release is cut off after the bridge (panel 274's R8 and R9)"
+    assert step(holding("head-9"), text: made_heads.note_of("after-40"), fork: false, ring: made_heads.ring_new()) == "advanced 40"
+    assert step(holding("head-9"), text: made_heads.note_of("bridge-20"), fork: false, ring: made_heads.ring_old()) == "advanced 20"
+    assert step(holding("bridge-20"), text: made_heads.note_of("after-40"), fork: false, ring: made_heads.ring_new()) == "advanced 40"
+    assert step(holding("head-20"), text: made_heads.note_of("after-40"), fork: false, ring: made_heads.ring_old()) == "missing_signature"
+    assert step(holding("retired-only-40"), text: made_heads.note_of("after-40"), fork: false, ring: made_heads.ring_new()) == "kept_unverified"
+
+test "ML-DSA-87's rotation: the head kept under the old key survives the new release, and an old release is cut off after the bridge (panel 274's R8, R9 and R13)"
+    assert step(holding("head-9"), text: made_heads.note_of("ml-after-40"), fork: false, ring: made_heads.ring_ml()) == "advanced 40"
+    assert step(holding("head-9"), text: made_heads.note_of("ml-bridge-20"), fork: false, ring: made_heads.ring_old()) == "advanced 20"
+    assert step(holding("ml-bridge-20"), text: made_heads.note_of("ml-after-40"), fork: false, ring: made_heads.ring_ml()) == "advanced 40"
+    assert step(holding("head-20"), text: made_heads.note_of("ml-after-40"), fork: false, ring: made_heads.ring_old()) == "missing_signature"
+    assert step(holding("head-40"), text: made_heads.note_of("ml-after-40"), fork: false, ring: made_heads.ring_ml()) == "kept_unverified"
+
+test "both families rotated at once, with a bridge and without one: a kept head survives the new release, one past an until or a fresh one by an old key does not (panel 274's R8, R9 and R13)"
+    assert step(holding("head-9"), text: made_heads.note_of("both-bridge-20"), fork: false, ring: made_heads.ring_old()) == "advanced 20"
+    assert step(holding("both-bridge-20"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "advanced 40"
+    assert step(holding("head-9"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "advanced 40"
+    assert step(holding("head-20"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_old()) == "missing_signature"
+
+    # Both old keys lost, no bridge signed: the new release reads the same
+    # size signed again by the new two, and an old release reads none of it.
+    assert step(holding("head-20"), text: made_heads.note_of("both-new-20"), fork: false, ring: made_heads.ring_both()) == "same 20"
+    assert step(holding("head-20"), text: made_heads.note_of("both-new-20"), fork: false, ring: made_heads.ring_old()) == "missing_signature"
+
+    # One family's new key beside the other's old one.
+    assert step(holding("new-lms-old-ml-20"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "advanced 40"
+    assert step(holding("old-lms-new-ml-20"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "advanced 40"
+    assert step(holding("after-40"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "kept_unverified"
+    assert step(holding("ml-after-40"), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "kept_unverified"
+    assert step(holding("head-9"), text: made_heads.note_of("after-40"), fork: false, ring: made_heads.ring_both()) == "missing_signature"
+
+# What `ring` keeps of a head it read fresh, or the refusal's code.
+function kept_of(written: str, ring: keyring.Keyring) -> str
+    match index_keys.fresh(written, ring: ring)
+        .ok _  => return index_keys.to_keep(written, ring: ring).must()
+        .err e => return e.code
+
+# A line over another head's text is a dead one under its key's own name and
+# ID, both public in a release, so a host needs no key to write one.
+test "a line of a key this release does not hold is never kept, so the release that holds it reads the head as signed (defect 3382, panel 274's R6 and R8)"
+    for after in range(from: 0, to: 3)
+        by_lms = made_heads.with_line(
+            label: "head-9",
+            line: made_heads.line_by(key: "lms-b", label: "after-40"),
+            after: after
+        )
+        by_ml = made_heads.with_line(
+            label: "head-9",
+            line: made_heads.line_by(key: "ml-dsa-b", label: "ml-after-40"),
+            after: after
+        )
+        assert kept_of(by_lms, ring: made_heads.ring_old()) == made_heads.note_of("head-9")
+        assert kept_of(by_ml, ring: made_heads.ring_old()) == made_heads.note_of("head-9")
+        assert step(Before(text: kept_of(by_lms, ring: made_heads.ring_old()), fork: false, whole: true), text: made_heads.note_of("after-40"), fork: false, ring: made_heads.ring_new()) == "advanced 40"
+        assert step(Before(text: kept_of(by_ml, ring: made_heads.ring_old()), fork: false, whole: true), text: made_heads.note_of("ml-after-40"), fork: false, ring: made_heads.ring_ml()) == "advanced 40"
+
+    # Both families' at once, and the line of a key no release will hold.
+    both = made_heads.with_line(
+        label: "head-9",
+        line: made_heads.line_by(key: "lms-b", label: "both-after-40") + made_heads.line_by(key: "ml-dsa-b", label: "both-after-40"),
+        after: 1
+    )
+    assert kept_of(both, ring: made_heads.ring_old()) == made_heads.note_of("head-9")
+    witness = made_heads.line_by(key: "lms-b", label: "after-40").slice(from: 0, to: 4) + "witness.invalid AAAAAAA=\n"
+    assert kept_of(made_heads.with_line(label: "head-9", line: witness, after: 2), ring: made_heads.ring_old()) == made_heads.note_of("head-9")
+
+    # One key's line twice is no note, whoever's the key: nothing is kept.
+    twice = made_heads.line_by(key: "lms-b", label: "after-40") + made_heads.line_by(key: "lms-b", label: "bridge-20")
+    assert kept_of(made_heads.with_line(label: "head-9", line: twice, after: 2), ring: made_heads.ring_old()) == "note"
+
+test "a retired key's line is kept where it verifies, up to its until, and never where it does not (defect 3382, panel 274's R8 and R9)"
+    dead_lms = made_heads.line_by(key: "lms-a", label: "head-9")
+    dead_ml = made_heads.line_by(key: "ml-dsa", label: "head-9")
+    assert kept_of(made_heads.with_line(label: "after-40", line: dead_lms, after: 0), ring: made_heads.ring_new()) == made_heads.note_of("after-40")
+    assert kept_of(made_heads.with_line(label: "both-new-20", line: dead_lms, after: 0), ring: made_heads.ring_both()) == made_heads.note_of("both-new-20")
+    assert kept_of(made_heads.with_line(label: "both-new-20", line: dead_lms + dead_ml, after: 2), ring: made_heads.ring_both()) == made_heads.note_of("both-new-20")
+    assert kept_of(made_heads.with_line(label: "ml-after-40", line: dead_ml, after: 1), ring: made_heads.ring_ml()) == made_heads.note_of("ml-after-40")
+
+    # A line the old key did sign past its until is no line of a kept head.
+    past = made_heads.line_by(key: "lms-a", label: "retired-only-40")
+    assert kept_of(made_heads.with_line(label: "after-40", line: past, after: 0), ring: made_heads.ring_new()) == made_heads.note_of("after-40")
+
+    # The bridge: the release after it keeps the old key's line beside the
+    # new one's, so the release before it reads the same file, and back.
+    for label in ["bridge-20", "both-bridge-20"]
+        new: keyring.Keyring @= made_heads.ring_new()
+
+        if label == "both-bridge-20"
+            new @ made_heads.ring_both()
+        by_new = kept_of(made_heads.note_of(label), ring: new)
+        by_old = kept_of(made_heads.note_of(label), ring: made_heads.ring_old())
+        assert by_new == made_heads.note_of(label) && by_old != by_new
+        assert kept_head.floor_of(program: "app/", text: by_new, ring: made_heads.ring_old()).must().size == 20
+        assert kept_head.floor_of(program: "app/", text: by_old, ring: new).must().size == 20
+
+# A head kept by a build before the repair, the host's line in it.
+test "a head already kept with a line its host wrote is read by the release that holds that line's key, and one changed on disk is refused still (defect 3382, panel 274's R8)"
+    lms = made_heads.line_by(key: "lms-b", label: "both-after-40")
+    ml = made_heads.line_by(key: "ml-dsa-b", label: "both-after-40")
+
+    for line in [lms, ml, lms + ml]
+        for after in range(from: 0, to: 3)
+            already = made_heads.with_line(label: "head-9", line: line, after: after)
+            assert step(Before(text: already, fork: false, whole: true), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "advanced 40"
+            assert step(Before(text: already, fork: false, whole: true), text: made_heads.note_of("head-9"), fork: false, ring: made_heads.ring_old()) == "same 9"
+
+            # The size changed on disk, the host's line beside it or not.
+            changed = made_heads.with_line(label: "tampered-size-9", line: line, after: after)
+            assert step(Before(text: changed, fork: false, whole: true), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "kept_unverified"
+
+    # The same release's: a dead line under the name of a key it retired.
+    retired = made_heads.with_line(
+        label: "both-new-20",
+        line: made_heads.line_by(key: "lms-a", label: "head-9") + made_heads.line_by(key: "ml-dsa", label: "head-9"),
+        after: 0
+    )
+    assert step(Before(text: retired, fork: false, whole: true), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "advanced 40"
+
+    # A signature changed, or taken out, is a family with no line that
+    # verifies, whatever the host's line beside it.
+    text = note.parse(made_heads.note_of("head-9")).must().text + "\n"
+    of_lms = made_heads.line_by(key: "lms-a", label: "head-9")
+    of_ml = made_heads.line_by(key: "ml-dsa", label: "head-9")
+    other_lms = made_heads.line_by(key: "lms-a", label: "head-20")
+    other_ml = made_heads.line_by(key: "ml-dsa", label: "head-20")
+
+    for lines in [other_lms + of_ml, of_lms + other_ml, of_ml, of_lms, of_lms + of_ml + of_lms]
+        for beside in ["", lms, ml, lms + ml]
+            assert step(Before(text: text + lines + beside, fork: false, whole: true), text: made_heads.note_of("both-after-40"), fork: false, ring: made_heads.ring_both()) == "kept_unverified"
+
+    # The words are the failing line's, as they were.
+    match kept_head.floor_of(program: "app/", text: made_heads.with_line(label: "tampered-size-9", line: lms, after: 2), ring: made_heads.ring_old())
+        .ok _  => assert false
+        .err e => assert e.msg == kept_head.unverified(path: "app/heroes.packages/_log-head", said: "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify")
+
+# A release that carries a spare of each family, beside the keys that sign.
+test "a program of a release that holds the spares keeps its head across a loss, and a spare's line that fails refuses a head as its key's does (panel 274's R8 and R9 as amended 2026-12-22)"
+    ring = keyring.ring_of(
+        "current " + made_heads.vkey("lms-a") + "\ncurrent " + made_heads.vkey("ml-dsa") + "\nspare " + made_heads.vkey("lms-b") + "\nspare " + made_heads.vkey("ml-dsa-b") + "\n"
+    ).must()
+
+    # One key lost, the other, both: the head kept before the loss stands, the
+    # one a spare signed is kept after it, and the memory never drops.
+    for label in ["after-40", "ml-after-40", "both-after-40"]
+        assert step(holding("head-9"), text: made_heads.note_of(label), fork: false, ring: ring) == "advanced 40"
+        assert kept_of(made_heads.note_of(label), ring: ring) == made_heads.note_of(label)
+        assert step(Before(text: kept_of(made_heads.note_of(label), ring: ring), fork: false, whole: true), text: made_heads.note_of("head-40"), fork: false, ring: ring) == "same 40"
+        assert step(Before(text: kept_of(made_heads.note_of(label), ring: ring), fork: false, whole: true), text: made_heads.note_of("head-9"), fork: false, ring: ring) == "older_head"
+
+    # A spare's line beside its key's: kept where it verifies, and refusing
+    # the head served where it does not, first or last, in either family.
+    assert kept_of(made_heads.note_of("both-bridge-20"), ring: ring) == made_heads.note_of("both-bridge-20")
+
+    for after in [0, 2]
+        assert kept_of(made_heads.with_line(label: "head-9", line: made_heads.line_by(key: "lms-b", label: "after-40"), after: after), ring: ring) == "bad_signature"
+        assert kept_of(made_heads.with_line(label: "head-9", line: made_heads.line_by(key: "ml-dsa-b", label: "ml-after-40"), after: after), ring: ring) == "bad_signature"

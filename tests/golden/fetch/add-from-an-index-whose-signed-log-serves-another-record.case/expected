@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-serves-another-record.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[unlogged]: the records the index at `file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-serves-another-record.case/idx` serves are not those its signed head of 2 records counts, one of them missing, added or changed: nothing was placed
+heroes.toml:
+(none)
+heroes.packages:
+(none)

@@ -1,0 +1,104 @@
+# The heads and the records the tests of an index's log are held to, read
+# from the fixture `tests/golden/surface-fixtures/vectors274/kept-heads.txt`
+# (panel 274's R8 and R9): a log of 40 records and a fork of it after its
+# first 9, their heads signed by the test keys and by the keys a rotation
+# brings, and the rings a release holds before and after one. Nothing here is
+# reached by a command; only the `test` blocks of `fetch/` call it.
+
+use fetch/keyring
+use fetch/made_log
+use module/fingerprint
+use verify/note
+use verify/vectors
+
+function rows() -> [[str]]
+    return vectors.rows("kept-heads.txt")
+
+function vkey(label: str) -> str
+    for row in rows()
+        if row[0] == "vkey" && row[1] == label
+            return row[2]
+
+    assert false
+    return ""
+
+function note_of(label: str) -> str
+    for row in rows()
+        if row[0] == "head" && row[1] == label
+            return vectors.bytes(row[2]).validated_bytes().must()
+
+    assert false
+    return ""
+
+function ring_old() -> keyring.Keyring
+    return keyring.ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
+
+function ring_new() -> keyring.Keyring
+    return keyring.ring_of(
+        "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
+    ).must()
+
+# The ring after ML-DSA-87's rotation at 20, and after both families' at
+# once.
+function ring_ml() -> keyring.Keyring
+    return keyring.ring_of(
+        "current " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
+    ).must()
+
+function ring_both() -> keyring.Keyring
+    return keyring.ring_of(
+        "until 20 " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("lms-b") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
+    ).must()
+
+# The first `size` records of the log, or of the `fork` of it, whose records
+# after the ninth are of other packages.
+function records(size: i64, fork: bool) -> [str]
+    out: [str] @= []
+
+    for row in rows()
+        if row[0] == "record" && out.len() < size
+            if fork && out.len() >= 9
+                name: str @= "f" + out.len().to_str()
+
+                if out.len() == 9
+                    name @ "f09"
+                out @ out.push(
+                    made_log.record_of(name: name, version: "2.0.0", sum: fingerprint.sum_of(name + "2.0.0"))
+                )
+            else
+                out @ out.push(vectors.bytes(row[2]).validated_bytes().must())
+
+    assert out.len() == size
+    return out
+
+# The signature line of the key `key` in the head `label`, its line end
+# included.
+function line_by(key: str, label: str) -> str
+    written = note_of(label)
+    parsed = note.parse(written).must()
+    id = vectors.bytes(vectors.split(vkey(key), at: '+')[1])
+    lines = vectors.split(written.slice(from: parsed.text.len() + 1, to: written.len() - 1), at: '\n')
+
+    for at in range(from: 0, to: lines.len())
+        if parsed.lines[at].id == id
+            return lines[at] + "\n"
+
+    assert false
+    return ""
+
+# The head `label` with `line` put among its signatures, `after` of them
+# before it.
+function with_line(label: str, line: str, after: i64) -> str
+    written = note_of(label)
+    opening = note.parse(written).must().text + "\n"
+    lines = vectors.split(written.slice(from: opening.len(), to: written.len() - 1), at: '\n')
+    out: [str] @= [opening]
+
+    for at in range(from: 0, to: lines.len())
+        if at == after
+            out @ out.push(line)
+        out @ out.push(lines[at] + "\n")
+
+    if after == lines.len()
+        out @ out.push(line)
+    return out.join("")

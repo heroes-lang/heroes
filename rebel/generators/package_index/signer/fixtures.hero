@@ -11,14 +11,14 @@
 # suite's `tests/golden/surface-fixtures/`, holding a package's folder with a
 # `versions` file, `<index>/<name>/versions`, a log's own folder never
 # walked; its log is `<index>/_log/`. Each crafted case's index is its `idx/`
-# in the first folder, and its log and kept head are `fixture_logs.crafted`'s;
-# every other index's log is `fixture_logs.records_of`'s records, signed by
+# in the first folder, and its log and kept one are `fixture_logs.crafted`'s;
+# every other index's log is `fixture_files.records_of`'s records, signed by
 # the compiler's test keys (`test_keys.hero`), none where it has no record.
 # Its packages' streams are `fixture_streams.kept_of`'s, made of the files in
 # the case's `tree/`, each package's in `<index>/<name>/_streams/`.
 #
 # `write` replaces each index's log and each package's streams, and each
-# crafted case's kept head, by what it makes. `check` exits 0 where every file
+# crafted case's kept log, by what it makes. `check` exits 0 where every file
 # is what `write` would write and no file stands in one of those folders that
 # `write` would not write, and 1 naming each that differs. Either exits 2 where its words are not these, and 1 where it
 # refused, saying why.
@@ -26,6 +26,7 @@
 use <rebel>/fs
 use <rebel>/strings
 
+use fixture_files
 use fixture_logs
 use fixture_streams
 use owed
@@ -41,9 +42,9 @@ constant FETCH: str
 constant SURFACE: str
     "tests/golden/surface-fixtures"
 
-# Where a crafted case keeps its head, under its folder.
+# Where the program of a crafted case keeps its log, under the case's folder.
 constant KEPT: str
-    "app/heroes.packages/_log-head"
+    "app/heroes.packages"
 
 # One folder of an index as `write` leaves it, its log or a package's streams.
 record Made
@@ -51,9 +52,9 @@ record Made
     folder: str
     # Every file of it, none where the index serves no such folder.
     files: [tiles.Served]
-    # The kept head's path and bytes, empty where the case keeps none.
-    kept_at: str
-    kept: [u8]
+    # The files of the log its program kept, each at its path from the
+    # repository's root, none where it kept none.
+    kept: [tiles.Served]
 
 # The indexes under `under`, in order: each folder that holds a package's
 # folder with a `versions` file.
@@ -103,26 +104,27 @@ function made_of(fetch: str, surface: str) -> [Made]?
     for index in indexes
         match crafted[index]
             .ok c =>
-                kept_at = if c.kept.len() == 0
-                    ""
-                else
-                    f"{fetch}/{c.name}.case/{KEPT}"
-                out @ out.push(Made(folder: f"{index}/{owed.LOG}", files: c.log, kept_at: kept_at, kept: c.kept))
+                kept: [tiles.Served] @= []
+
+                for one in c.kept
+                    kept @ kept.push(tiles.Served(path: f"{fetch}/{c.name}.case/{KEPT}/{one.path}", data: one.data))
+
+                out @ out.push(Made(folder: f"{index}/{owed.LOG}", files: c.log, kept: kept))
             .err _ =>
-                found = fixture_logs.records_of(index)?
+                found = fixture_files.records_of(index)?
 
                 files: [tiles.Served] @= []
 
                 if found.len() > 0
-                    files @ fixture_logs.files_of(found, signers: signers)
-                out @ out.push(Made(folder: f"{index}/{owed.LOG}", files: files, kept_at: "", kept: []))
+                    files @ fixture_files.files_of(found, signers: signers)
+                out @ out.push(Made(folder: f"{index}/{owed.LOG}", files: files, kept: []))
 
         for one in fixture_streams.kept_of(index)?
-            out @ out.push(Made(folder: one.folder, files: one.files, kept_at: "", kept: []))
+            out @ out.push(Made(folder: one.folder, files: one.files, kept: []))
 
     return ok(out)
 
-# Each folder replaced by its files, and each kept head written.
+# Each folder replaced by its files, and each kept log written.
 #
 # - `made`: the folders.
 #
@@ -136,9 +138,9 @@ function write(made: [Made]) -> ()?
             fs.make_dir_all(parent_of(at))?
             fs.write_bytes(path: at, data: f.data)?
 
-        if l.kept_at != ""
-            fs.make_dir_all(parent_of(l.kept_at))?
-            fs.write_bytes(path: l.kept_at, data: l.kept)?
+        for one in l.kept
+            fs.make_dir_all(parent_of(one.path))?
+            fs.write_bytes(path: one.path, data: one.data)?
 
     return ok()
 
@@ -166,8 +168,9 @@ function differing(made: [Made]) -> [str]?
                 if e.kind != .directory && wanted[name].is_err()
                     out @ out.push(f"not written: {l.folder}/{name}")
 
-        if l.kept_at != "" && !same(l.kept_at, data: l.kept)?
-            out @ out.push(f"differs: {l.kept_at}")
+        for one in l.kept
+            if !same(one.path, data: one.data)?
+                out @ out.push(f"differs: {one.path}")
 
     return ok(out)
 
@@ -239,9 +242,13 @@ test "an index is the folder above a package's versions file, never inside a log
     write_file(path: f"{SCRATCH}/one.case/idx/_log/kit/versions", text: "").must()
     assert indexes_of(SCRATCH).must() == [f"{SCRATCH}/one.case/idx"]
     signers = test_keys.held().must()
-    files = fixture_logs.files_of(fixture_logs.records_of(f"{SCRATCH}/one.case/idx").must(), signers: signers)
+    files = fixture_files.files_of(fixture_files.records_of(f"{SCRATCH}/one.case/idx").must(), signers: signers)
     made = [
-        Made(folder: f"{SCRATCH}/one.case/idx/_log", files: files, kept_at: f"{SCRATCH}/one.case/{KEPT}", kept: [7])
+        Made(
+            folder: f"{SCRATCH}/one.case/idx/_log",
+            files: files,
+            kept: [tiles.Served(path: f"{SCRATCH}/one.case/{KEPT}/_log-head", data: [7])]
+        )
     ]
     write(made).must()
     assert differing(made).must().len() == 0

@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:5: error[sum_mismatch]: the listing of json 1.4.2 at the index `file://../../../../../tests/golden/fetch/fetch-a-sum-that-does-not-match.case/idx` sums to `sha384-22efb6d123c29bfe78b15dd7d135592d4bbfed0b94dd94c6751b5de3eba11d507fd1dd3f6ce56c92cd30644ee40af6cf sha3-384-fd0326992265aecfd2d3726636f1a4de7070c8e4854232dc38ff0669db9d2660e35075b7e1aac67b04b0f92864b2f88d`, and the catalogue's `sum` for it is `sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`: the package is not the one its entry was written for, and nothing was fetched
+<work>/app/heroes.toml:5: error[sum_mismatch]: the index `file://../../../../../tests/golden/fetch/fetch-a-sum-that-does-not-match.case/idx`'s log, of 1 record, holds json 1.4.2 with the sum `sha384-22efb6d123c29bfe78b15dd7d135592d4bbfed0b94dd94c6751b5de3eba11d507fd1dd3f6ce56c92cd30644ee40af6cf sha3-384-fd0326992265aecfd2d3726636f1a4de7070c8e4854232dc38ff0669db9d2660e35075b7e1aac67b04b0f92864b2f88d`, and the catalogue's `sum` for it is `sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`: the package is not the one its entry was written for, and nothing was fetched
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fetch-a-sum-that-does-not-match.case/idx"
 

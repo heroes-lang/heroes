@@ -39,8 +39,8 @@ use module/catalogue
 # an index whose fresh head is a second view of its log or does not extend
 # the head kept, the index's file being the input as for `index_refused`;
 # and of the log itself (R5, `index_log.hero`), an index that serves no
-# head, a head the keys held do not verify, and a version whose record the
-# head's tree does not hold.
+# head, a head the keys held do not verify, and a version the log does not
+# hold.
 constant INPUT_CODES: [str]
     [
         "source_refused"

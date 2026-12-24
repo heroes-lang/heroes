@@ -37,8 +37,8 @@ use cli/process
 use cli/strings
 use fetch/address
 use fetch/checked_by
-use fetch/index_source
 use fetch/made_repo
+use fetch/places
 use fetch/reach
 use fetch/staging
 use fetch/transport
@@ -145,8 +145,8 @@ record Source
 # of it: an address refused, a folder that is not there, a proxy or a store of
 # roots that cannot be used.
 function index_at(@ledger: staging.Ledger, root: address.Root, index: str) -> Source?
-    where = address.judged(index_source.written_index(index), root: root)?
-    nowhere = index_source.folder_said(where)
+    where = address.judged(places.written_index(index), root: root)?
+    nowhere = places.folder_said(where)
 
     if nowhere.len() > 0
         transport.too_long(where)?

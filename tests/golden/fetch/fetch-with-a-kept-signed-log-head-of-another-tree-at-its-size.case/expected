@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:1: error[split_view]: the index served a head of its log at 1 record whose root is not the one this program kept at that size in `<work>/app/heroes.packages/_log-head`: two versions of one log, each signed by the index's keys
+<work>/app/heroes.toml:1: error[split_view]: the index at `file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-head-of-another-tree-at-its-size.case/idx` served a head of its log at 1 record whose root is not the one this program kept at that size in `<work>/app/heroes.packages/_log-head`: two versions of one log, each signed by the index's keys
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-head-of-another-tree-at-its-size.case/idx"
 
