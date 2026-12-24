@@ -1,0 +1,50 @@
+Thu Dec 24 17:23:15 UTC 2026
+Debian clang version 22.1.8 (1~deb13u5)
+compiler exit 0
+heroes 0.7.0
+sources 405ccdaa77590617
+first | build 0 | run 0 | 5~
+values | build 0 | run 0 | 5 5 5 2.5~-4 8 5 5 1.5 4 4~
+own | build 0 | run 0 | 5 8~
+reads | build 0 | run 0 | 6 3~
+callback | build 0 | run 0 | two~116~
+cb_exact | build 0 | run 0 | 4~
+tags_ok | build 0 | run 0 | 3 4 1~
+val_long_i64 | build 0 | run 0 | -4~
+val_ulong_u64 | build 0 | run 0 | 8~
+at_u32 | build 1 error[ffi_parameter_type] | run - | 
+at_u64 | build 0 | run 0 | 5~
+arr_u32 | build 1 error[ffi_parameter_type] | run - | 
+arr_u64 | build 0 | run 0 | 10 11 12~
+fld_u32 | build 1 error[ffi_field_type] | run - | 
+fld_u64 | build 0 | run 0 | 1 2 3~
+cbp_u32 | build 1 error[ffi_callback_type] | run - | 
+cbp_u64 | build 0 | run 0 | 8~
+cbr_i32 | build 1 error[ffi_callback_type] | run - | 
+cbr_i64 | build 0 | run 0 | 3~
+no_int_u64 | build 1 error[ffi_return_type] | run - | 
+no_int_f64 | build 1 error[ffi_return_type] | run - | 
+no_ulong_i64 | build 1 error[ffi_return_type] | run - | 
+no_const_u64 | build 1 error[ffi_constant_type] | run - | 
+no_wchar_i32p | build 1 error[ffi_parameter_type] | run - | 
+no_wchar_i32r | build 1 error[ffi_return_type] | run - | 
+no_wchar_u32r | build 0 | run 0 | 5~
+no_reads_bare | build 1 error[ffi_type] error[lent_shape] | run - | 
+no_cb_ptr | build 1 error[ffi_callback_type] | run - | 
+no_cb_i16 | build 1 error[ffi_callback_type] | run - | 
+no_cb_i64 | build 1 error[ffi_callback_type] | run - | 
+no_cb_r64 | build 1 error[ffi_callback_type] | run - | 
+no_cb_r16 | build 1 error[ffi_callback_type] | run - | 
+no_two_handles | build 1 error[duplicate_tag] | run - | 
+no_two_records | build 1 error[duplicate_tag] | run - | 
+no_two_modules | build 1 error[duplicate_tag] | run - | 
+heroes run first.hero | exit 0 
+heroes check badkit.hero | exit 0 
+heroes test badkit.hero | exit 1 error[ffi_return_type] 
+heroes check badlone.hero | exit 0 
+heroes test badlone.hero | exit 1 error[ffi_return_type] 
+heroes check badmain.hero | exit 0 
+heroes test badmain.hero | exit 1 error[ffi_return_type] 
+heroes build badmain.hero | exit 1 error[ffi_return_type] 
+heroes run badmain.hero | exit 1 error[ffi_return_type] 
+Thu Dec 24 17:24:58 UTC 2026
