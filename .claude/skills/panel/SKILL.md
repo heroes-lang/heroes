@@ -158,12 +158,38 @@ is a full panel.
      per task when the tasks must not see each other:
 
      ```
-     claude -p "Read brief.md in this directory and follow it exactly. Your inputs are the files in this directory only. Write report.md here. Answer in English." \
-       --restricted --safe-mode --strict-mcp-config \
-       --tools "Read,Write" --allowedTools "Read,Write" \
-       --disallowedTools "Bash,WebFetch,WebSearch,Glob,Grep,Edit,Task,Agent,ListAgents,SendMessage" \
-       --max-budget-usd 3 --output-format json > run.json 2> run.err
+     claude -p "Read brief.md in this directory and follow it exactly. Your inputs are the files in this directory only. Give your whole report as your final message. Answer in English." \
+       --bare --restricted --safe-mode --strict-mcp-config \
+       --tools "Read" --allowedTools "Read" \
+       --disallowedTools "Bash,WebFetch,WebSearch,Glob,Grep,Edit,Write,Task,Agent,ListAgents,SendMessage" \
+       --max-budget-usd 3 --output-format json < /dev/null > run.json 2> run.err
      ```
+
+     **Corrected 2026-12-23** (task 3350, on the author's yes of that day): the
+     session has `Read` alone, and its report is `run.json`'s `result`. Until
+     then the command asked `--tools "Read,Write"` and a `report.md`, and every
+     runner kept in the tree since panel 215's added `--bare`, which this page
+     never said: `report.md=no` stands 11 times in panel 266's `run.log`, 25 in
+     270's, 33 in 274's and 97 in 275's, and `report.md=yes` in none. The cause
+     supposed was `Edit` on the deny list, and it is not. Measured that day from
+     23:10 to 23:12, `claude` 2.1.352, by thirteen free preflights (a key the
+     API refuses, cost 0 each), the tools read in each transcript's
+     `api-request-shape` entry, `shape.tools[].name`:
+
+     | the flags | the tools sent |
+     |---|---|
+     | `--bare`, `Read,Write` asked; `Edit` denied, not denied, denied alone, or no deny list | `Read` |
+     | `--bare`, `Read,Write,Edit` or `default` asked, `Edit` not denied | `Edit`, `Read` |
+     | no `--bare`, `Read,Write` asked; `Edit` denied, not denied, `advisor` denied too, or no deny list | `Read`, `Write`, `DeferredToolPlaceholder`, `advisor` |
+     | the command above | `Read` |
+     | the command above without `--bare` | `Read`, `DeferredToolPlaceholder`, `advisor` |
+
+     So under `--bare` no `Write` is ever sent, whatever the lists say. `--bare`
+     stays, for two reasons: it reads no stored login (`claude --help`), so a
+     session spends the key it is given or nothing; and without it a session is
+     sent `advisor`, a tool of the API's that names a model of its own, which
+     denying does not take away. The prompt's sentence on the final message is
+     unrun in a paid session.
 
      **This command replaced panel 183's on 2026-10-01** (author instruction,
      on what panel 184's blind seat cost to learn, three attempts,
@@ -184,8 +210,8 @@ is a full panel.
      stopped by the API's safeguards as a request for the model's own
      reasoning. The `claude` command must support the sitting's model, or the
      seat runs on another (2.1.274 refused `claude-opus-5-5`).
-     The coordinator copies the report into the sitting's reports directory
-     with a header saying how it was run; panel 183's
+     The coordinator copies the report, `run.json`'s `result`, into the
+     sitting's reports directory with a header saying how it was run; panel 183's
      `llm-ergonomist-clean.md` and `-clean-task2.md` are the first two, and
      their briefs are in `docs/panel/183-briefs/blind/`.
 
@@ -215,7 +241,16 @@ is a full panel.
        flag, its key a string the API refuses and not shaped like a real key,
        which must cost 0, leave no file naming its id and read clean by the
        scan (panel 253's, 2026-11-19 15:51: cost 0, the prompt alone, a git
-       status naming `reader` and no commit, no `CLAUDE.md` and no memory);
+       status naming `reader` and no commit, no `CLAUDE.md` and no memory), and
+       whose transcript must list the tools `--tools` asks and no other, in
+       `api-request-shape` (2026-12-23, the correction above: a refused key
+       still sends the list, so a wrong one is seen before anything is paid);
+     - with **the order of the arms in the runner's `key.txt` and nowhere
+       else**: which label is which arm, and the seed or the command that draws
+       it, stand in no `README`, brief, log or script the scorer reads, and the
+       scorer opens `key.txt` once its rows are written (task 3350,
+       2026-12-23: panel 274's order was printed in `README-coordinator.md`,
+       which its scorer read first; no score moved);
      - with **a scan** of each transcript that reads only the entries the
        session did not write and fails on silence, a scan that read nothing
        being no clean reading;
@@ -232,7 +267,10 @@ is a full panel.
 
      The runner that does all of it is panel 253's, `run.sh` with
      `tools/scan.py` and `tools/check_area.py` in
-     `docs/panel/253-reports/evidence.tar.xz`. The 694 folders the blind and
+     `docs/panel/253-reports/evidence.tar.xz`; **a runner ported from it or
+     from a later sitting's carries the flags and the prompt of its day, and
+     takes both from the command above** (2026-12-23), its `scan.py`'s `PROMPT`
+     with them. The 694 folders the blind and
      paid sessions of sittings 227 to 250 had written under
      `~/.claude/projects/` were moved inside the root that day, uncommitted;
      whether those sessions were handed the git status too is unread.

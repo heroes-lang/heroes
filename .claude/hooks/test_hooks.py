@@ -2505,6 +2505,157 @@ class PlacedTrees(unittest.TestCase):
             self.assertFalse(trees.placed(self.tree, self.AV))
 
 
+class Renamed(unittest.TestCase):
+    """Defect 3367: `git diff` pairs a file staged under a new name with the
+    one it left and lists it as `R`, or as `C` where `diff.renames` is
+    `copies`, so a filter of added and changed files left it out and the file
+    rode into the commit unjudged. What the index adds is asked with no
+    pairing, `named_hero_files`' own `--no-renames`; each shape witnessed
+    against what git calls the entry, or against what it then commits."""
+
+    # Long enough that git reads a file moved with one line added as the same.
+    BODY = "".join("line %d\n" % n for n in range(40))
+
+    def setUp(self):
+        self.top = fresh("hooks-3367-")
+        self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
+        staged(self.tree, "examples/a.hero", self.BODY)
+        staged(self.tree, "examples/other.hero", "fine\n")
+        git(self.tree, "commit", "-q", "-m", "a", "--", "examples/a.hero", "examples/other.hero")
+
+    def said(self, command):
+        return guard_bash.verdict(command, self.tree)
+
+    def refused(self, command):
+        said = self.said(command)
+        self.assertIsNotNone(said, command)
+        return said
+
+    def moved(self, old, new, added=None):
+        """`old` moved to `new` in the index, with `added` at its end where
+        one is given, staged too."""
+        os.makedirs(os.path.dirname(os.path.join(self.tree, new)), exist_ok=True)
+        git(self.tree, "mv", "--", old, new)
+        if added is not None:
+            with open(os.path.join(self.tree, new), "a", encoding="utf-8") as handle:
+                handle.write(added)
+            git(self.tree, "add", "--", new)
+
+    def called(self):
+        """What git calls each staged entry, its letter and its paths."""
+        out = git(self.tree, "diff", "--cached", "--name-status").stdout
+        return [(row.split("\t")[0][:1], *row.split("\t")[1:]) for row in out.splitlines()]
+
+    def test_the_issue_s_reproducer_a_file_moved_and_edited_beside_the_path_named(self):
+        self.moved("examples/a.hero", "examples/b.hero", "UNCANONICAL\n")
+        self.assertEqual(self.called(), [("R", "examples/a.hero", "examples/b.hero")])
+        said = self.refused("git commit -F m -- examples/other.hero")
+        self.assertIn("examples/b.hero is not canonical", said)
+        self.assertNotIn("examples/a.hero", said)
+
+    def test_a_file_moved_and_not_edited_is_judged_and_a_canonical_one_passes(self):
+        self.moved("examples/a.hero", "examples/b.hero")
+        self.assertIsNone(self.said("git commit -F m -- examples/other.hero"))
+        self.assertIn(self.tree + "|fmt examples/b.hero", calls(self.tree))
+        staged(self.tree, "examples/c.hero", self.BODY + "BROKEN\n")
+        git(self.tree, "commit", "-q", "-m", "c", "--", "examples/c.hero")
+        self.moved("examples/c.hero", "examples/d.hero")
+        self.assertIn("examples/d.hero does not parse", self.refused("git commit -F m -- examples/other.hero"))
+
+    def test_the_index_s_version_of_a_moved_file_is_the_one_judged(self):
+        self.moved("examples/a.hero", "examples/b.hero", "BROKEN\n")
+        write(os.path.join(self.tree, "examples", "b.hero"), "fine\n")
+        self.assertIn("examples/b.hero does not parse as the index holds it", self.refused("git commit -F m -- examples/other.hero"))
+
+    def test_a_copy_where_git_is_told_to_find_copies(self):
+        git(self.tree, "config", "diff.renames", "copies")
+        staged(self.tree, "examples/copy.hero", self.BODY + "BROKEN\n")
+        staged(self.tree, "examples/a.hero", self.BODY + "edited\n")
+        self.assertIn(("C", "examples/a.hero", "examples/copy.hero"), self.called())
+        self.assertIn("examples/copy.hero does not parse", self.refused("git commit -F m -- examples/other.hero"))
+
+    def test_a_link_made_a_file_is_judged_staged_or_named(self):
+        os.symlink("a.hero", os.path.join(self.tree, "examples", "link.hero"))
+        git(self.tree, "add", "--", "examples/link.hero")
+        git(self.tree, "commit", "-q", "-m", "l", "--", "examples/link.hero")
+        os.remove(os.path.join(self.tree, "examples", "link.hero"))
+        staged(self.tree, "examples/link.hero", "BROKEN\n")
+        self.assertEqual(self.called(), [("T", "examples/link.hero")])
+        for command in ("git commit -F m -- examples/other.hero", "git commit -F m -- examples/link.hero"):
+            self.assertIn("examples/link.hero does not parse", self.refused(command))
+
+    def test_a_file_made_a_link_is_read_through_it_and_never_as_the_path_it_holds(self):
+        staged(self.tree, "examples/UNCANONICAL.hero", "fine\n")
+        os.remove(os.path.join(self.tree, "examples", "other.hero"))
+        os.symlink("UNCANONICAL.hero", os.path.join(self.tree, "examples", "other.hero"))
+        git(self.tree, "add", "--", "examples/other.hero")
+        self.assertIn(("T", "examples/other.hero"), self.called())
+        self.assertIsNone(self.said("git commit -F m -- examples/a.hero"))
+        os.remove(os.path.join(self.tree, "examples", "other.hero"))
+        write(os.path.join(self.tree, "examples", "other.hero"), "fine, a file again\n")
+        self.assertIsNone(self.said("git commit -F m -- examples/a.hero"))
+
+    def test_a_file_moved_into_and_out_of_a_folder_with_a_rule_of_its_own(self):
+        staged(self.tree, "examples/big.hero", "x\n" * 301)
+        staged(self.tree, "compiler/large.hero", "y\n" * 301)
+        git(self.tree, "commit", "-q", "-m", "b", "--", "examples/big.hero", "compiler/large.hero")
+        self.moved("compiler/large.hero", "examples/large.hero")
+        self.assertIsNone(self.said("git commit -F m -- examples/other.hero"))
+        self.moved("examples/big.hero", "compiler/big.hero")
+        said = self.refused("git commit -F m -- examples/other.hero")
+        self.assertIn("compiler/big.hero: 301 lines of code", said)
+        self.assertNotIn("large.hero", said)
+
+    def test_a_file_moved_into_and_out_of_a_placed_tree(self):
+        write(os.path.join(self.tree, "tests", "harness", "placed_trees.hero"), PLACED_TREES)
+        module = "examples/ini/heroes.packages/k@1.0.0-0123456789abcdef/k.hero"
+        self.moved("examples/a.hero", module, "UNCANONICAL\n")
+        self.assertIsNone(self.said("git commit -F m -- examples/other.hero"))
+        git(self.tree, "commit", "-q", "-m", "p", "--", "examples/a.hero", module)
+        self.moved(module, "examples/k.hero")
+        self.assertIn("examples/k.hero is not canonical", self.refused("git commit -F m -- examples/other.hero"))
+
+    def test_a_move_named_by_both_its_names_by_the_new_or_by_the_old_alone(self):
+        self.moved("examples/a.hero", "examples/b.hero", "BROKEN\n")
+        for paths in ("examples/a.hero examples/b.hero", "examples/b.hero", "examples/a.hero", "examples"):
+            self.assertEqual(self.refused("git commit -F m -- " + paths).count("examples/b.hero does not parse"), 1, paths)
+        git(self.tree, "commit", "-q", "-m", "n", "--", "examples/b.hero")
+        self.assertIn("BROKEN", git(self.tree, "show", "HEAD:examples/b.hero").stdout)
+        self.assertEqual(self.called(), [("D", "examples/a.hero")])
+        self.assertIsNone(self.said("git commit -F m -- examples/a.hero"))
+
+    def test_a_move_named_and_repaired_in_the_working_tree_is_judged_as_git_takes_it(self):
+        self.moved("examples/a.hero", "examples/b.hero", "BROKEN\n")
+        write(os.path.join(self.tree, "examples", "b.hero"), self.BODY + "fine\n")
+        self.assertIsNone(self.said("git commit -F m -- examples/a.hero examples/b.hero"))
+        git(self.tree, "commit", "-q", "-m", "n", "--", "examples/a.hero", "examples/b.hero")
+        self.assertNotIn("BROKEN", git(self.tree, "show", "HEAD:examples/b.hero").stdout)
+
+    def test_a_move_a_merge_brings_is_judged_by_the_index_it_concludes(self):
+        staged(self.tree, "a.txt", "a\n")
+        git(self.tree, "commit", "-q", "-m", "t", "--", "a.txt")
+        git(self.tree, "checkout", "-q", "-b", "other")
+        self.moved("examples/a.hero", "examples/b.hero", "BROKEN\n")
+        staged(self.tree, "a.txt", "a other\n")
+        git(self.tree, "commit", "-q", "-m", "o", "--", "a.txt", "examples/a.hero", "examples/b.hero")
+        git(self.tree, "checkout", "-q", "main")
+        staged(self.tree, "a.txt", "a main\n")
+        git(self.tree, "commit", "-q", "-m", "m", "--", "a.txt")
+        self.assertNotEqual(git(self.tree, "merge", "other", check=False).returncode, 0)
+        staged(self.tree, "a.txt", "a resolved\n")
+        self.assertIn(("R", "examples/a.hero", "examples/b.hero"), self.called())
+        for command in ("git merge --continue", "git commit --no-edit"):
+            self.assertIn("examples/b.hero does not parse", self.refused(command))
+        git(self.tree, "commit", "-q", "--no-edit")
+        self.assertIn("BROKEN", git(self.tree, "show", "HEAD:examples/b.hero").stdout)
+
+    def test_a_name_git_prints_quoted_is_judged(self):
+        # Without `-z` git prints "examples/perch\303\251.hero", in quotes,
+        # which names no file, so the entry was passed over as a missing one.
+        staged(self.tree, "examples/perch\u00e9.hero", "BROKEN\n")
+        self.assertIn("examples/perch\u00e9.hero does not parse", self.refused("git commit -F m -- examples/other.hero"))
+
+
 class Growth(unittest.TestCase):
     """Defect 215: a written `compiler/` module that might grow a text by `+`
     is asked of `layout` narrowed to it; one that cannot asks nothing."""
@@ -4195,6 +4346,223 @@ class TheTop(unittest.TestCase):
         self.assertIn("foreign_words", top)
         self.assertNotIn("scan", top)
         self.assertEqual(parser, ["cursor", "ast", "parse", "grammar_expr", "parse/"])
+
+
+class TheTopCarried(unittest.TestCase):
+    """Defect 3425: a module `git mv` moves is written by no tool the write
+    hook watches, so where it may stand is asked of what the commit carries
+    (`carried_top.py`): of HEAD with the paths named, of the index where the
+    commit takes it, never of the disk; and nothing is said where a piece of
+    that tree cannot be read."""
+
+    LAID = {
+        "tests/harness/layout_top.hero": TheTop.TABLES,
+        "compiler/token.hero": "record Span\n    start: i64\n",
+        "compiler/cursor.hero": "use token\n\nrecord Cursor\n    pos: i64\n",
+        "compiler/lex/scan.hero": "use token\n\nfunction s()\n    return\n",
+        "compiler/parse/walk.hero": "use cursor\n\nfunction w()\n    return\n",
+        "examples/x.hero": "fine\n",
+    }
+    TOLD = "stands at the top of the compiler's tree"
+    ROW = '        "scan foundation"\n'
+
+    def setUp(self):
+        self.top = fresh("hooks-3425-")
+        self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
+        for rel, text in self.LAID.items():
+            staged(self.tree, rel, text)
+        self.commit("laid", *self.LAID)
+
+    def commit(self, message, *paths):
+        git(self.tree, "commit", "-q", "-m", message, "--", *paths)
+
+    def said(self, command):
+        return guard_bash.verdict(command, self.tree)
+
+    def moved(self, old, new):
+        os.makedirs(os.path.dirname(os.path.join(self.tree, new)), exist_ok=True)
+        git(self.tree, "mv", "--", old, new)
+
+    def with_row(self):
+        """The judge's text with a row for `scan`."""
+        return TheTop.TABLES.replace('        "token foundation"\n', self.ROW + '        "token foundation"\n')
+
+    def standing_merge(self, *staged_files):
+        """A merge stopped on a conflict, resolved, that brings what
+        `staged_files` hold, each a path and its text, "" for a removal."""
+        staged(self.tree, "a.txt", "a\n")
+        self.commit("a", "a.txt")
+        git(self.tree, "checkout", "-q", "-b", "other")
+        staged(self.tree, "a.txt", "a other\n")
+        for rel, text in staged_files:
+            if text:
+                staged(self.tree, rel, text)
+            else:
+                git(self.tree, "rm", "-q", "--", rel)
+        self.commit("o", "a.txt", *[rel for rel, _text in staged_files])
+        git(self.tree, "checkout", "-q", "main")
+        staged(self.tree, "a.txt", "a main\n")
+        self.commit("m", "a.txt")
+        self.assertNotEqual(git(self.tree, "merge", "other", check=False).returncode, 0)
+        staged(self.tree, "a.txt", "a resolved\n")
+
+    def test_the_issue_s_move_is_refused_by_whichever_name_it_is_committed(self):
+        self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
+        for paths in ("compiler/lex/scan.hero compiler/scan.hero", "compiler/scan.hero", "compiler", "examples/x.hero"):
+            said = self.said("git commit -F m -- " + paths)
+            self.assertIsNotNone(said, paths)
+            self.assertEqual(said.count("compiler/scan.hero " + self.TOLD), 1, paths)
+            self.assertNotIn("The working tree's", said)
+
+    def test_the_same_move_with_its_row_in_the_commit_passes(self):
+        self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
+        staged(self.tree, "tests/harness/layout_top.hero", self.with_row())
+        for paths in ("compiler tests/harness/layout_top.hero", "compiler/scan.hero tests/harness", "examples/x.hero"):
+            self.assertIsNone(self.said("git commit -F m -- " + paths), paths)
+        # The row in the working tree alone is what a pathspec takes too.
+        git(self.tree, "reset", "-q", "--", "tests/harness/layout_top.hero")
+        self.assertIsNone(self.said("git commit -F m -- compiler tests/harness/layout_top.hero"))
+
+    def test_a_row_the_commit_leaves_behind_is_told_with_what_to_do(self):
+        self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
+        staged(self.tree, "tests/harness/layout_top.hero", self.with_row())
+        said = self.said("git commit -F m -- compiler/lex/scan.hero compiler/scan.hero")
+        self.assertIn("compiler/scan.hero " + self.TOLD, said)
+        self.assertIn("name that file after `--` too", said)
+        self.commit("s", "compiler/lex/scan.hero", "compiler/scan.hero")
+        self.assertNotIn("scan foundation", git(self.tree, "show", "HEAD:tests/harness/layout_top.hero").stdout)
+
+    def test_paths_added_to_the_index_are_asked_of_it(self):
+        self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
+        staged(self.tree, "tests/harness/layout_top.hero", self.with_row())
+        for options in ("-i -F m", "--include -F m", "-qi -F m", "--inc -F m"):
+            self.assertIsNone(self.said("git commit " + options + " -- compiler/scan.hero"), options)
+        for options in ("-F m", "-mi", "-m -i", "-F i", "--amend -F m", "-o -F m"):
+            self.assertIn(self.TOLD, self.said("git commit " + options + " -- compiler/scan.hero") or "", options)
+
+    def test_a_module_moved_into_the_lexical_layer_is_told_its_chain(self):
+        staged(self.tree, "compiler/parse/deep.hero", "use parse/walk\n\nfunction d()\n    return\n")
+        self.commit("d", "compiler/parse/deep.hero")
+        for old, new, chain in (
+            ("compiler/parse/walk.hero", "compiler/lex/walk.hero", "lex/walk uses cursor"),
+            ("compiler/parse/deep.hero", "compiler/lex/deep.hero", "lex/deep uses parse/walk"),
+        ):
+            self.moved(old, new)
+            for paths in (old + " " + new, "examples/x.hero"):
+                said = self.said("git commit -F m -- " + paths)
+                self.assertIsNotNone(said, paths)
+                self.assertIn(new + " reaches the parser's", said)
+                self.assertIn(chain, said)
+            self.moved(new, old)
+
+    def test_a_chain_is_walked_in_what_the_commit_holds_and_never_on_the_disk(self):
+        staged(self.tree, "compiler/words.hero", "function w()\n    return\n")
+        git(self.tree, "mv", "--", "compiler/words.hero", "compiler/lex/words.hero")
+        staged(self.tree, "compiler/lex/scan.hero", "use token\nuse lex/words\n\nfunction s()\n    return\n")
+        paths = "compiler/lex/words.hero compiler/lex/scan.hero"
+        write(os.path.join(self.tree, "compiler", "token.hero"), "use cursor\n\nrecord Span\n    start: i64\n")
+        self.assertIsNone(self.said("git commit -F m -- " + paths))
+        said = self.said("git commit -F m -- compiler/token.hero " + paths)
+        self.assertIn("compiler/token.hero lets the lexical layer reach the parser's cursor: lex/scan uses token uses cursor", said)
+        # Named, the edit is judged; staged beside, by what the index holds.
+        git(self.tree, "add", "--", "compiler/token.hero")
+        write(os.path.join(self.tree, "compiler", "token.hero"), "record Span\n    first: i64\n")
+        self.assertIsNone(self.said("git commit -F m -- compiler/token.hero " + paths))
+        self.assertIn("compiler/token.hero lets the lexical layer", self.said("git commit -F m -- " + paths))
+
+    def test_a_removal_is_no_module_s_place_and_leaves_no_link_in_a_chain(self):
+        staged(self.tree, "compiler/stray.hero", "function f()\n    return\n")
+        staged(self.tree, "compiler/lex/mid.hero", "use cursor\n\nfunction m()\n    return\n")
+        staged(self.tree, "compiler/lex/scan.hero", "use lex/mid\n\nfunction s()\n    return\n")
+        self.commit("s", "compiler/stray.hero", "compiler/lex/mid.hero", "compiler/lex/scan.hero")
+        git(self.tree, "rm", "-q", "--", "compiler/stray.hero", "compiler/lex/mid.hero")
+        self.assertIsNone(self.said("git commit -F m -- compiler/stray.hero compiler/lex/mid.hero"))
+        staged(self.tree, "compiler/lex/scan.hero", "use token\nuse lex/mid\n\nfunction s()\n    return\n")
+        self.assertIsNone(self.said("git commit -F m -- compiler"))
+        self.assertIn("lex/scan uses lex/mid uses cursor", self.said("git commit -F m -- compiler/lex/scan.hero"))
+
+    def test_a_commit_that_carries_no_module_asks_nothing(self):
+        import carried_top
+
+        write(os.path.join(self.tree, "examples", "x.hero"), "fine, edited\n")
+        write(os.path.join(self.tree, "compiler", "stray.hero"), "function f()\n    return\n")
+        with mock.patch.object(carried_top, "offences", side_effect=AssertionError("asked")):
+            self.assertIsNone(self.said("git commit -F m -- examples/x.hero"))
+            git(self.tree, "add", "--", "compiler/stray.hero")
+            self.assertRaises(AssertionError, self.said, "git commit -F m -- examples/x.hero")
+
+    def test_a_merge_concluded_is_asked_of_the_index_it_concludes(self):
+        self.standing_merge(("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]))
+        for command in ("git merge --continue", "git commit --no-edit"):
+            self.assertIn("compiler/scan.hero " + self.TOLD, self.said(command) or "", command)
+
+    def test_a_merge_that_brings_the_row_with_the_module_passes(self):
+        self.standing_merge(
+            ("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]),
+            ("tests/harness/layout_top.hero", self.with_row()),
+        )
+        for command in ("git merge --continue", "git commit --no-edit"):
+            self.assertIsNone(self.said(command), command)
+
+    def test_a_module_of_a_placed_tree_is_the_package_s_wherever_it_stands(self):
+        staged(self.tree, "tests/harness/placed_trees.hero", PLACED_TREES)
+        module = "compiler/lex/heroes.packages/k@1.0.0-0123456789abcdef/k.hero"
+        staged(self.tree, module, "use cursor\n")
+        self.assertIsNone(self.said("git commit -F m -- " + module))
+        self.assertIsNone(self.said("git commit -F m -- examples/x.hero"))
+
+    def test_what_cannot_be_read_gives_no_opinion(self):
+        import carried_top
+
+        self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
+        both = "git commit -F m -- compiler/lex/scan.hero compiler/scan.hero"
+        self.assertIn(self.TOLD, self.said(both))
+        # A path the shell has still to expand may be the row's.
+        self.assertIsNone(self.said(both + " $more"))
+        # An object git does not hold, an answer git does not give.
+        real = carried_top.answer
+        for verb in ("ls-tree", "cat-file", "diff"):
+            with mock.patch.object(carried_top, "answer", lambda top, *a, verb=verb, **k: None if a[0] == verb else real(top, *a, **k)):
+                self.assertIsNone(self.said(both), verb)
+        gone = lambda top, *a, **k: real(top, *a, **dict(k, given=b"0" * 40 + b"\n")) if a[0] == "cat-file" else real(top, *a, **k)
+        with mock.patch.object(carried_top, "answer", gone):
+            self.assertIsNone(self.said(both))
+        # A judge with no tables, then no judge at all.
+        staged(self.tree, "tests/harness/layout_top.hero", "use strings\n")
+        self.assertIsNone(self.said(both + " tests/harness/layout_top.hero"))
+        self.assertIn(self.TOLD, self.said(both))
+        git(self.tree, "rm", "-q", "-f", "--", "tests/harness/layout_top.hero")
+        self.assertIsNone(self.said(both + " tests/harness/layout_top.hero"))
+        self.assertIsNone(self.said("git commit --include -F m -- compiler/scan.hero"))
+
+    def test_a_first_commit_and_a_conflict_give_no_opinion(self):
+        import carried_top
+
+        first = os.path.join(self.top, "first")
+        git(self.top, "init", "-q", "-b", "main", first)
+        for rel, text in self.LAID.items():
+            staged(first, rel, text)
+        self.assertIsNone(carried_top.tree_of(first, "HEAD", set()))
+        self.assertIn("compiler/token.hero", carried_top.tree_of(first, "index", set()))
+        git(self.tree, "checkout", "-q", "-b", "other")
+        staged(self.tree, "compiler/token.hero", "record Span\n    other: i64\n")
+        self.commit("o", "compiler/token.hero")
+        git(self.tree, "checkout", "-q", "main")
+        staged(self.tree, "compiler/token.hero", "record Span\n    main: i64\n")
+        self.commit("m", "compiler/token.hero")
+        self.assertNotEqual(git(self.tree, "merge", "other", check=False).returncode, 0)
+        self.assertIsNone(carried_top.tree_of(self.tree, "index", set()))
+
+    def test_this_repository_s_own_modules_stand_where_the_mirror_lets_them(self):
+        import carried_top
+
+        root = os.path.dirname(os.path.dirname(HOOKS))
+        tree = carried_top.tree_of(root, "HEAD", set())
+        if tree is None:
+            self.skipTest("this tree is no repository git reads")
+        modules = [rel for rel in tree if rel != carried_top.JUDGE]
+        self.assertGreater(len(modules), 1000)
+        self.assertEqual(carried_top.asked(root, modules, tree), [])
 
 
 class TheCompilerDirectory(unittest.TestCase):

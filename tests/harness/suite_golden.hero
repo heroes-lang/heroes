@@ -248,7 +248,9 @@ constant NO_FLAGS: [str]
 # 2026-10-04): `check` with no `--brief`, so what is compared is every part
 # design.md §4.17 asks a message to carry, its place, the line quoted under its
 # gutter and caret, its notes and its fixes. Every `check/` case asks
-# `--brief`, which prints a message's first line alone, so a note, an excerpt
+# `--brief`, which prints a message's first line alone (and since 2026-12-23,
+# by the author's decision, one note, the releases a placed package needs:
+# `check/package-the-brief-form-*`), so a note, an excerpt
 # or a fix that changed moved no golden: 0 of 466 `check/` expectations held an
 # `at` line, counted at `fd76fc45`, and defect 244's excerpt was pinned in its
 # message alone. **5 cases on 2026-10-04**, the count, and so the floor.

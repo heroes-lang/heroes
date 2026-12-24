@@ -1,0 +1,8 @@
+# Defect 3424: `heroes` leaves this program's repository to git, a ceiling
+# being set (the case's `environment`), on a machine with no git. The refusal
+# told to install git and dropped why git is asked, so whoever installed it
+# met the reason next. It says both.
+use <yaml>/load  #~ no_git
+
+function main()
+    print(load.size())

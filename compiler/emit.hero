@@ -139,15 +139,17 @@ function emit_maybe(target: emit_decls.BuildTarget, p: containers.Program, c: st
         struct_tags: struct_tags,
         lend_units: none,
         kept: no_kept,
-        headers: emit_externs.headers(p, s, decls)
+        headers: emit_externs.headers(p, s, decls),
+        first: []
     )
 
 # The same with what a round's pointee check read of each counted parameter
 # (panel 194's R7), the names a bound macro reaches the guard keeps (defect
 # 2059), and the one file's headers in `headers`' order: `emit_externs.headers`,
 # or the order under which every group record reads as its own module reads it
-# (panel 239, `cli/agreed.fused`).
-function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl], version: str, sources: str, text: bool, struct_tags: {str: bool}, lend_units: {str: str}, kept: {str: bool}, headers: [str]) -> Emitted
+# (panel 239, `cli/agreed.fused`); and `first`, the lines it reads before them
+# (`cli/layer_first.hero`, defect 3418).
+function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl], version: str, sources: str, text: bool, struct_tags: {str: bool}, lend_units: {str: str}, kept: {str: bool}, headers: [str], first: [str]) -> Emitted
     refused = gate.refuse(target: target, p: p, c: c, s: s, decls: decls)
 
     if refused.len() > 0
@@ -212,7 +214,8 @@ function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: sta
         tu_local: "",
         records: every,
         headers: headers,
-        kept: kept
+        kept: kept,
+        first: first
     )
 
     # Types before anything that can mention one: every typedef in one

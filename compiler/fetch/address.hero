@@ -50,24 +50,73 @@ record Address
 
 # The program's place in its repository, both paths absolute as git answers
 # them: the repository's root and the program's own folder. Both are "" for a
-# program outside every repository, which has no `file://` source, and `why`
-# is then git's own words for it.
+# program whose repository is not known, which has no `file://` source: one
+# is then refused with the code `code`, `why` told after the address. What
+# `why` claims is what is known, a function each: that there is no repository
+# (`outside_every`), what git answered (`unnamed`), or that git could not be
+# asked (`no_git`). Until defect 3424 the first was told for the second.
 record Root
     top: str
     here: str
+    code: str
     why: str
 
 # The code every refusal here carries.
 constant REFUSED: str
     "source_refused"
 
-# What a root that could not be asked says, `git` not being on the machine:
-# an index over `https://` needs no program, `heroes` reading it itself
-# since feature 3227 (R10; curl until then), so the verbs go on
-# without a root, and a `file://` source, which only the root admits, is
-# refused as the tool's, exit 2.
-constant NO_GIT: str
-    "git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH"
+# What each refusal of a program with no root opens with, but `no_git`'s.
+constant INSIDE: str
+    "is read only from inside the program's own repository, and "
+
+# The program at `here` in the repository at `top`.
+function placed(top: str, here: str) -> Root
+    return Root(top: top, here: here, code: "", why: "")
+
+function unplaced(code: str, why: str) -> Root
+    return Root(top: "", here: "", code: code, why: why)
+
+# A program in no repository, which `fetch/repo_root.hero`'s walk alone says:
+# it asked every folder from the program's up, `why` saying so.
+function outside_every(why: str) -> Root
+    return unplaced(code: REFUSED, why: INSIDE + "the program's folder is in none: " + why)
+
+# A program git was asked about and named no repository for: `asked` why the
+# walk left the question to git, `git_said` how git answered it. **It is not
+# told that it is in none** (defect 3424): git also stops at a repository
+# whose configuration it cannot read, at one with no work tree, at a `.git`
+# file naming nothing, and where a variable says to look no further, each
+# with a repository above the program.
+function unnamed(asked: str, git_said: str) -> Root
+    if mistrusted(git_said)
+        return unplaced(
+            code: REFUSED,
+            why: INSIDE + "git refuses the one the program's folder is in, as not certainly this user's: run `heroes` as the user who owns it, or have git trust it with the command git names: " + git_said
+        )
+    return unplaced(
+        code: REFUSED,
+        why: INSIDE + "git names none for the program's folder: " + asked + ", and " + git_said
+    )
+
+# Whether git refused a repository for who owns it: its refusal gives the
+# command that has git trust one, whatever git's language, each of the twelve
+# translations git 2.47.3 holds of it keeping the command. The words before it
+# have moved, *unsafe repository* in git 2.37.0 and *detected dubious
+# ownership* in 2.37.7.
+function mistrusted(git_said: str) -> bool
+    return strings.holds(text: git_said, needle: "git config --global --add safe.directory ")
+
+# A program only git can place, on a machine where `git` could not be
+# started, `asked` why the walk left the question to git, so whoever installs
+# git knows what it will be asked: an index over `https://` needs no program,
+# `heroes` reading it itself since feature 3227 (R10; curl until then), so
+# the verbs go on without a root, and a `file://` source, which only the root
+# admits, is refused as the tool's, exit 2.
+function no_git(asked: str) -> Root
+    return unplaced(
+        code: "no_git",
+        why: "cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH. Only git can say here which repository that is: " + asked
+    )
 
 # `written` judged for a program standing at `root`: its shape first, which
 # its text alone answers (`shaped`), then a `file://` path's place in the
@@ -207,13 +256,8 @@ function absolute_of(path: str) -> str?
 function on_machine(written: str, root: Root) -> Address?
     read = machine_path(written)?
 
-    if root.top.len() == 0 && root.why == NO_GIT
-        return fail(code: "no_git", msg: "`" + written + "` cannot be read: " + NO_GIT)
-
     if root.top.len() == 0
-        return refused(
-            "`" + written + "` is read only from inside the program's own repository, and the program's folder is in none: " + root.why
-        )
+        return fail(code: root.code, msg: "`" + written + "` " + root.why)
     made: str? @= fail(code: REFUSED, msg: "no path yet")
 
     if read.relative
@@ -274,7 +318,7 @@ function unit_reason(failed: ()?) -> str
 # A program at `/nowhere/repo/app`: no folder there exists, so no part of a
 # path under it is a link, and the judge's answers are asked of the text.
 function nowhere() -> Root
-    return Root(top: "/nowhere/repo", here: "/nowhere/repo/app", why: "")
+    return placed(top: "/nowhere/repo", here: "/nowhere/repo/app")
 
 test "an https address is handed on as written, and an address with an account, a query or a byte no address holds is refused"
     for good in ["https://github.com/acme/json", "https://github.com/acme/json.git", "https://index.heroes-lang.org/", "https://h:8443/a/b", "https://[::1]/x", "https://h/a%20b"]
@@ -337,11 +381,51 @@ test "a file address is a path from the program's folder or an absolute one insi
         .ok _  => assert false
         .err e => assert e.msg == "`file:///nowhere/repo/%0A` writes a control character, `%0A`, which no folder's name holds"
 
-    outside = Root(top: "", here: "", why: "git said: not a git repository")
+    outside = outside_every("no folder from `/x` up holds a git repository")
 
-    match judged("file://./x", root: outside)
-        .ok _  => assert false
-        .err e => assert e.msg == "`file://./x` is read only from inside the program's own repository, and the program's folder is in none: git said: not a git repository"
+    for one in ["file://./x", "file:///x/y"]
+        match judged(one, root: outside)
+            .ok _ => assert false
+            .err e =>
+                assert e.code == REFUSED
+                assert e.msg == "`" + one + "` is read only from inside the program's own repository, and the program's folder is in none: no folder from `/x` up holds a git repository"
+
+    assert judged("https://h/x", root: outside).must().url == "https://h/x"
+
+# Defect 3424: every answer of git but a root was told as *the program's
+# folder is in none*, of a program in a repository git would not read. What
+# git printed is each version's own words, git 2.47.3's and then 2.35.2's.
+test "a program in a repository git refuses for its owner is told so and what to do, and never that it is in none (defect 3424)"
+    asked = "`/r` is not certainly this user's, so git's `safe.directory` decides"
+    command = "\n\n\tgit config --global --add safe.directory /r"
+
+    for words in ["detected dubious ownership in repository at '/r'\nTo add an exception for this directory, call:", "unsafe repository ('/r' is owned by someone else)\nTo add an exception for this directory, call:"]
+        git_said = "`git rev-parse` exited 128: fatal: " + words + command
+        assert mistrusted(git_said)
+
+        for one in ["file://../git/yaml", "file:///r/git/yaml"]
+            match judged(one, root: unnamed(asked: asked, git_said: git_said))
+                .ok _ => assert false
+                .err e =>
+                    assert e.code == REFUSED
+                    assert e.msg == "`" + one + "` is read only from inside the program's own repository, and git refuses the one the program's folder is in, as not certainly this user's: run `heroes` as the user who owns it, or have git trust it with the command git names: " + git_said
+
+test "a program git names no repository for is told why git was asked and what it said, with git and with none (defect 3424)"
+    asked = "`GIT_CEILING_DIRECTORIES` is set, which moves where git looks for a repository or what it trusts"
+    git_said = "`git rev-parse` exited 128: fatal: not a git repository (or any of the parent directories): .git"
+    assert !mistrusted(git_said)
+
+    match judged("file://./x", root: unnamed(asked: asked, git_said: git_said))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == REFUSED
+            assert e.msg == "`file://./x` is read only from inside the program's own repository, and git names none for the program's folder: " + asked + ", and " + git_said
+
+    match judged("file://./x", root: no_git(asked))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "no_git"
+            assert e.msg == "`file://./x` cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH. Only git can say here which repository that is: " + asked
 
 # M-package-manager step 3b: the shape is the text's alone, so a catalogue's
 # reader asks it with no repository, and its refusal is `judged`'s word for

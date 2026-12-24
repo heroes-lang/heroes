@@ -63,12 +63,14 @@ use cli/compiling
 use cli/io
 use cli/layer_beside
 use cli/layer_carried
+use cli/layer_first
 use cli/one_file
 use cli/pointee_ask
 use cli/probe_checks
 use cli/probing
 use cli/settled
 use cli/toolchain
+use diag
 use emit
 use emit/externs as emit_externs
 use emit/lend_type
@@ -135,7 +137,7 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
     units = lend_type.lend_units(answered)
 
     if struct_tags.len() > 0 || units.len() > 0 || kept.len() > 0 || headers != emit_externs.headers(art.program, s, art.decls)
-        text @ emit.emit_told(target: options.target, p: art.program, c: art.checked, s: s, decls: art.decls, version: site.version, sources: site.sources, text: true, struct_tags: struct_tags, lend_units: units, kept: kept, headers: headers).c
+        text @ emit.emit_told(target: options.target, p: art.program, c: art.checked, s: s, decls: art.decls, version: site.version, sources: site.sources, text: true, struct_tags: struct_tags, lend_units: units, kept: kept, headers: headers, first: []).c
 
     # **The one file is written only where it means the program the units
     # build** (defect 453, panel 202's R3; `cli/one_file.hero`): where a
@@ -152,18 +154,38 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
     # **And it carries the platform layer's members the program reaches**, so
     # the one line builds it (panel 270's condition 9; `cli/layer_carried.hero`):
     # nothing where it reaches none, and refused as above where a header of the
-    # program's own would change one (`cli/layer_beside.hero`).
+    # program's own would change one (`cli/layer_beside.hero`). What a member
+    # asks of the system's headers stands before the program's, so the text is
+    # emitted again where one asks (`cli/layer_first.hero`, defect 3418), and
+    # refused where those headers would then mean something else.
     carried = layer_carried.carried(t, under: under, art.program, s, art.decls, headers: headers)?
     saves = macro_guard.saves(s, art.decls, kept: kept)
-    changed = layer_beside.refused(
+    first = layer_first.lines(t, carried, headers: headers)?
+
+    if first.len() > 0
+        text @ emit.emit_told(target: options.target, p: art.program, c: art.checked, s: s, decls: art.decls, version: site.version, sources: site.sources, text: true, struct_tags: struct_tags, lend_units: units, kept: kept, headers: headers, first: first).c
+    changed: [diag.Diagnostic] @= layer_first.refused(
         t,
         under: under,
         s,
         art.decls,
         headers: headers,
         saves: saves,
-        carried: layer_carried.text(carried, back: [])
+        first: first,
+        text: text
     )
+
+    if changed.len() == 0
+        changed @ layer_beside.refused(
+            t,
+            under: under,
+            s,
+            art.decls,
+            headers: headers,
+            saves: saves,
+            first: first,
+            carried: layer_carried.text(carried, back: [])
+        )
 
     if changed.len() > 0
         _ = compile.stage(changed, s, permissive: false).is_err()

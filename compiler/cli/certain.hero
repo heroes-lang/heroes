@@ -303,6 +303,7 @@ function fixing(start: i64, end: i64, text: str) -> diag.Diagnostic
         span: token.Span(start: start, end: end),
         fixes: [fix],
         notes: none,
+        brief_notes: none,
         carries: carried,
         stands_for: nothing
     )

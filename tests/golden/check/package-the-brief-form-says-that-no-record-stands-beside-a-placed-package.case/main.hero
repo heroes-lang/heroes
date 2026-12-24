@@ -1,0 +1,8 @@
+# The author's decision of 2026-12-23, where no record of the releases that
+# check the package stands beside its tree, as an older `heroes` placed it:
+# the brief form carries the note all the same, which says so and names what
+# places the record.
+use <json>/parse
+
+function main()
+    print(parse.word())

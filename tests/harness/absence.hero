@@ -100,8 +100,9 @@ record Absence
 # *the compiler's words for a missing library are spelled in this module
 # alone* reads every module of the net for the pieces below.
 #
-# The renderer writes a headline `error[<code>]: <message>` and a note
-# `  note: <note>` (`compiler/diag_render.hero`).
+# The renderer writes a headline `error[<code>]: <message>`
+# (`compiler/diag_render.hero`) and a note `  note: <note>`, the row
+# `compiler/diag.hero` spells for the full form and the brief one alike.
 constant HEADER_CODE: str
     "ffi_missing_header"
 
@@ -220,7 +221,7 @@ function spellings() -> [Spelling]
         Spelling(file: answer, heard: "\"\\n  " + NOT_INSTALLED_WAY + "\"")
         Spelling(file: answer, heard: "way: str @= \"" + INSTALLED_WAY + "\"")
         Spelling(file: answer, heard: "way @ \"" + SILENT_WAY + "\"")
-        Spelling(file: "compiler/diag_render.hero", heard: "\"" + NOTE + "\"")
+        Spelling(file: "compiler/diag.hero", heard: "\"" + NOTE + "\"")
         Spelling(file: "compiler/diag_render.hero", heard: "\"[\" + d.code + \"]: \"")
     ]
 

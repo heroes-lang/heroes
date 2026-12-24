@@ -45,7 +45,7 @@ function written(tools: transport.Tools, bare: str, oids: [str], paths: [str], s
     answer = scratch + "/batch-answer.bin"
     split = scratch + "/batch"
     placing(write_file(path: asked, text: join(oids, "\n") + "\n"))?
-    transport.git_fed(tools, words: ["--git-dir=" + bare, "cat-file", "--batch"], input: asked, out: answer, scratch: scratch, failed_as: "git_failed")?
+    transport.git_fed(tools, words: ["--git-dir=" + bare, "cat-file", "--batch"], set: [], input: asked, out: answer, scratch: scratch, failed_as: "git_failed")?
     placing(process.mkdir_all(split))?
     status: i64 @= 0
     heads = hero_file_split_batch(batch: answer.cstr(), dir: split.cstr(), count: oids.len(), status: @status)

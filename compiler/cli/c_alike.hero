@@ -1,0 +1,412 @@
+# Whether two lines of preprocessed C say one thing (design.md §4.19; defect
+# 3418): the same tokens, or tokens that differ only in how the C library
+# spells one value or one field.
+#
+# **Why two spellings of one line are not two lines.** What a member of the
+# platform layer reads after a header of the program's is held to what it
+# reads without it (`cli/layer_beside.hero`), and the C library is no one text:
+# read in another order, or under `_GNU_SOURCE`, it gives the same number
+# another spelling. Measured 2026-12-23 over every public header of three
+# systems standing alone before the 44 members (391 of the macOS SDK's, 768 of
+# glibc's, 798 of musl's): `INT64_C(1)` is `(1LL)` and then `1LL`,
+# `O_NONBLOCK` `04000` and `00004000`, `IPPROTO_ICMPV6` its name and then
+# `58`, `INT64_MIN` `(-9223372036854775807L-1)` and `(-1-0x7fffffffffffffff)`,
+# and a field of `struct in6_addr` `__in6_u` and `in6_u`.
+#
+# **CLANG IS THE JUDGE OF A VALUE, never this file**: where two lines differ,
+# each pair of operands that stands in one place of both is a question, and so
+# is each parenthesised group around them, since `(a - b)` may be written
+# from two others; the questions of every line are asked in one run
+# (`cli/layer_reads.hero`), `_Static_assert` of the two values and of their
+# types, and the lines are read again with the answers (`Known`). A pair clang
+# does not call equal, or cannot read as a constant, is two things.
+#
+# **What is never asked, so never equal**: a name for another where a value
+# stands no more than a name does (a function called, a field with another
+# name), an operand after something that ends one, where `f (-5)` calls and
+# `f - 5` subtracts, a group holding a comma, which may be what a function is
+# called with, and a token one line has and the other has not. A field alone
+# is the same by its name but for the underscores before it, which is how the C
+# library keeps a name out of a program's way: a struct declares it once, so a
+# line reading it by the wrong one does not compile.
+#
+# **And a name the file holds elsewhere is no spelling of a value**: clang is
+# asked at the text's end, where `limit` is the header's `enum { limit = 6 }`,
+# and the line may stand under a `limit` of the function's own. So a name that
+# one line of a pair has, and not the other, is asked of only where the other
+# text of the file has it nowhere (`Known.first`, `Known.second`).
+
+use bytes
+
+# What is known of the pairs asked: each question clang was asked and its
+# answer; the questions met with no answer yet, in the order met; and the names
+# each text of the file at hand holds, the first's and the second's.
+record Known
+    answers: {str: bool}
+    asked: [str]
+    first: {str: bool}
+    second: {str: bool}
+
+function nothing_known() -> Known
+    none: {str: bool} = {}
+    no_questions: [str] = []
+    return Known(
+        answers: none,
+        asked: no_questions,
+        first: none,
+        second: none
+    )
+
+# The names `lines` hold.
+function names_of(lines: [str]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for line in lines
+        for token in tokens(line)
+            if is_name(token)
+                out[token] @ true
+
+    return out
+
+# Whether `one` has a name that `two` has not and `held`, the other text of the
+# file, has.
+function elsewhere(one: str, two: str, held: {str: bool}) -> bool
+    here = names_of([two])
+
+    # ORDER: none, any one such name answers yes.
+    for name in keys(names_of([one]))
+        if here[name].is_err() && !held[name].is_err()
+            return true
+
+    return false
+
+# Whether the lines `one` and `two` say one thing, by what is known; a question
+# not answered is a no, and joins those to ask.
+function alike(@k: Known, one: str, two: str) -> bool
+    if one == two
+        return true
+    a = tokens(one)
+    b = tokens(two)
+    return same(@k, a: a, from_a: 0, to_a: a.len(), b: b, from_b: 0, to_b: b.len())
+
+# The two runs of tokens, walked side by side. Every question of the run is
+# met before it answers, so one asking of clang serves the whole.
+function same(@k: Known, a: [str], from_a: i64, to_a: i64, b: [str], from_b: i64, to_b: i64) -> bool
+    every: bool @= true
+    i: i64 @= from_a
+    j: i64 @= from_b
+
+    while i < to_a && j < to_b
+        if a[i] == b[j] && !opens(a[i])
+            i @ i + 1
+            j @ j + 1
+            continue
+
+        if a[i] == b[j]
+            end_a = closed_at(a, open: i, to: to_a)
+            end_b = closed_at(b, open: j, to: to_b)
+
+            # One that closes on a later line of both is a token as any other.
+            if end_a < 0 && end_b < 0
+                i @ i + 1
+                j @ j + 1
+                continue
+
+            if end_a < 0 || end_b < 0
+                return false
+
+            if !same(@k, a: a, from_a: i + 1, to_a: end_a, b: b, from_b: j + 1, to_b: end_b) && !group_equal(@k, a: a, i: i, end_a: end_a, b: b, j: j, end_b: end_b)
+                every @ false
+            i @ end_a + 1
+            j @ end_b + 1
+            continue
+
+        if field(a, at: i) && is_name(a[i]) && is_name(b[j]) && bare(a[i]) == bare(b[j])
+            i @ i + 1
+            j @ j + 1
+            continue
+        end_a = operand(a, at: i, to: to_a)
+        end_b = operand(b, at: j, to: to_b)
+
+        if end_a < 0 || end_b < 0 || !begins_value(a, at: i, signed: a[i] == "-" || a[i] == "+" || b[j] == "-" || b[j] == "+")
+            return false
+
+        if !equal(@k, one: spelled(a, from: i, to: end_a), two: spelled(b, from: j, to: end_b))
+            every @ false
+        i @ end_a
+        j @ end_b
+
+    return every && i == to_a && j == to_b
+
+# Whether two parenthesised groups that hold different tokens are one value.
+function group_equal(@k: Known, a: [str], i: i64, end_a: i64, b: [str], j: i64, end_b: i64) -> bool
+    if a[i] != "(" || !begins_value(a, at: i, signed: false) || comma(a, from: i + 1, to: end_a) || comma(b, from: j + 1, to: end_b)
+        return false
+    return equal(@k, one: spelled(a, from: i, to: end_a + 1), two: spelled(b, from: j, to: end_b + 1))
+
+function equal(@k: Known, one: str, two: str) -> bool
+    if elsewhere(one: one, two: two, held: k.second) || elsewhere(one: two, two: one, held: k.first)
+        return false
+    question = "(" + one + ") == (" + two + ") && __builtin_types_compatible_p(__typeof__(" + one + "), __typeof__(" + two + "))"
+
+    if !k.answers[question].is_err()
+        return k.answers[question].must()
+    k.answers[question] @ false
+    k.asked @ k.asked.push(question)
+    return false
+
+# Past the operand that begins at `at`: the signs before it, then a name or a
+# number, or a parenthesised group with no comma of its own; -1 where none
+# does, or where what follows makes it the name of something else, a call, a
+# field's holder or an element's.
+function operand(list: [str], at: i64, to: i64) -> i64
+    i: i64 @= at
+
+    while i < to && (list[i] == "-" || list[i] == "+" || list[i] == "~" || list[i] == "!")
+        i @ i + 1
+
+    if i >= to
+        return -1
+    end: i64 @= i + 1
+
+    if list[i] == "("
+        close = closed_at(list, open: i, to: to)
+
+        if close < 0 || comma(list, from: i + 1, to: close)
+            return -1
+        end @ close + 1
+    else if !is_name(list[i]) && !is_number(list[i])
+        return -1
+
+    if end < list.len() && (list[end] == "(" || list[end] == "[" || list[end] == "." || list[end] == "->")
+        return -1
+    return end
+
+# Whether a value may begin at `at`: nothing that ends one stands before it,
+# and nothing that makes what follows a field's name.
+# After a `)`, which ends a cast and a value alike, one does where neither line
+# has a sign there, since `(T) -5` is a cast and `(f) - 5` a difference.
+function begins_value(list: [str], at: i64, signed: bool) -> bool
+    if at == 0
+        return true
+    before = list[at - 1]
+
+    if before == ")"
+        return !signed
+
+    if before == "return" || before == "case" || before == "else"
+        return true
+    return before != "]" && !field(list, at: at) && !is_name(before) && !is_number(before) && before[0] != '"' && before[0] != '\''
+
+function field(list: [str], at: i64) -> bool
+    return at > 0 && (list[at - 1] == "." || list[at - 1] == "->")
+
+# A name without the underscores before it.
+function bare(name: str) -> str
+    at: i64 @= 0
+
+    while at < name.len() && name[at] == '_'
+        at @ at + 1
+
+    return name.slice(from: at, to: name.len())
+
+function opens(token: str) -> bool
+    return token == "(" || token == "[" || token == "{"
+
+# Where the bracket at `open` closes, -1 where it does not before `to`.
+function closed_at(list: [str], open: i64, to: i64) -> i64
+    deep: i64 @= 0
+
+    for at in range(from: open, to: to)
+        if opens(list[at])
+            deep @ deep + 1
+        else if list[at] == ")" || list[at] == "]" || list[at] == "}"
+            deep @ deep - 1
+
+            if deep == 0
+                return at
+
+    return -1
+
+# Whether a comma stands between the two places outside every bracket.
+function comma(list: [str], from: i64, to: i64) -> bool
+    deep: i64 @= 0
+
+    for at in range(from: from, to: to)
+        if opens(list[at])
+            deep @ deep + 1
+        else if list[at] == ")" || list[at] == "]" || list[at] == "}"
+            deep @ deep - 1
+        else if deep == 0 && list[at] == ","
+            return true
+
+    return false
+
+function spelled(list: [str], from: i64, to: i64) -> str
+    out: [str] @= []
+
+    for at in range(from: from, to: to)
+        out @ out.push(list[at])
+
+    return out.join(" ")
+
+# The tokens of a line of preprocessed C: a name, a number as the preprocessor
+# reads one, a literal whole, and an operator, the longest C has there.
+function tokens(line: str) -> [str]
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < line.len()
+        end: i64 @= at + 1
+
+        if blank(line[at])
+            at @ end
+            continue
+
+        if line[at] == '"' || line[at] == '\''
+            end @ past_literal(line, at: at)
+        else if bytes.is_digit(line[at]) || line[at] == '.' && end < line.len() && bytes.is_digit(line[end])
+            while end < line.len() && (in_name(line[end]) || line[end] == '.' || (line[end] == '+' || line[end] == '-') && exponent(line[end - 1]))
+                end @ end + 1
+        else if in_name(line[at])
+            while end < line.len() && in_name(line[end])
+                end @ end + 1
+        else
+            end @ at + operator(line, at: at)
+        out @ out.push(line.slice(from: at, to: end))
+        at @ end
+
+    return out
+
+function past_literal(line: str, at: i64) -> i64
+    end: i64 @= at + 1
+
+    while end < line.len() && line[end] != line[at]
+        if line[end] == '\\'
+            end @ end + 1
+        end @ end + 1
+
+    if end >= line.len()
+        return line.len()
+    return end + 1
+
+# C's operators of more than one character, the longest first.
+constant OPERATORS: [str]
+    [
+        "<<="
+        ">>="
+        "..."
+        "->"
+        "++"
+        "--"
+        "<<"
+        ">>"
+        "<="
+        ">="
+        "=="
+        "!="
+        "&&"
+        "||"
+        "+="
+        "-="
+        "*="
+        "/="
+        "%="
+        "&="
+        "|="
+        "^="
+    ]
+
+function operator(line: str, at: i64) -> i64
+    for one in OPERATORS
+        if bytes.bytes_at(text: line, at: at, needle: one)
+            return one.len()
+
+    return 1
+
+function is_name(token: str) -> bool
+    return in_name(token[0]) && !bytes.is_digit(token[0])
+
+function is_number(token: str) -> bool
+    return bytes.is_digit(token[0]) || token.len() > 1 && token[0] == '.' && bytes.is_digit(token[1])
+
+function in_name(b: u8) -> bool
+    return bytes.is_alnum(b) || b == '_' || b == '$' || b >= 128
+
+function exponent(b: u8) -> bool
+    return b == 'e' || b == 'E' || b == 'p' || b == 'P'
+
+function blank(b: u8) -> bool
+    return b == ' ' || b == '\t' || b == '\r'
+
+## Tests
+
+test "a line of C is cut into its names, its numbers, its literals and the longest operators (defect 3418)"
+    assert tokens("x->y[1.5e-3] <<= 'a'+\"b\\\"c\" - -5;") == ["x", "->", "y", "[", "1.5e-3", "]", "<<=", "'a'", "+", "\"b\\\"c\"", "-", "-", "5", ";"]
+    assert tokens("a--5") == ["a", "--", "5"]
+    assert tokens(".5 .f 0x1p-2") == [".5", ".", "f", "0x1p-2"]
+    assert tokens("") == []
+
+# The questions two lines leave, none where they are one by their tokens or
+# two whatever a value is.
+function left(one: str, two: str) -> [str]
+    k: Known @= nothing_known()
+    _ = alike(@k, one: one, two: two)
+    return k.asked
+
+# What two lines are where clang answers every question `answer`.
+function told(one: str, two: str, answer: bool) -> bool
+    k: Known @= nothing_known()
+    _ = alike(@k, one: one, two: two)
+
+    for question in k.asked
+        k.answers[question] @ answer
+
+    return alike(@k, one: one, two: two)
+
+test "two spellings of one line are one where clang says each pair of values is (defect 3418)"
+    # Each is a line of a member's as one of the three C libraries spelled it.
+    assert told(one: "x = (1LL);", two: "x = 1LL;", answer: true)
+    assert told(one: "f(fd, 4, flags | 04000)", two: "f(fd, 4, flags | 00004000)", answer: true)
+    assert told(one: "socket(2, 1, 6);", two: "socket(2, SOCK_STREAM, IPPROTO_TCP);", answer: true)
+    assert told(one: "{ 1, ((-1-0x7f)+1) },", two: "{ 1, ((-127-1)+1) },", answer: true)
+    assert told(one: "return (-5);", two: "return -5;", answer: true)
+    assert told(one: "a.__in6_u.__u6_addr8[0]", two: "a.in6_u.u6_addr8[0]", answer: false)
+    assert !told(one: "x = (1LL);", two: "x = 1LL;", answer: false)
+
+    # A table's line, whose bracket closes on a later one, or on none here.
+    assert told(one: "{55, (-5), f(1,", two: "{55, -5, f(1,", answer: true)
+    assert !told(one: "{55, (-5), f(1,", two: "{55, -5, f(1,", answer: false)
+    assert !told(one: "{55, (-5),", two: "{55}, -5,", answer: true)
+    assert told(one: "(-5)}, {7", two: "-5}, {7", answer: true)
+
+    # The group is asked and what it holds, and one yes of either serves.
+    assert left(one: "y = (6);", two: "y = (IPPROTO_TCP);").len() == 2
+
+    # A name the other text of the file holds may be the function's own there.
+    k: Known @= nothing_known()
+    k.first @ names_of(["int limit = 0;", "y = 6;"])
+    k.second @ names_of(["int limit = 0;", "y = limit;"])
+    assert !alike(@k, one: "y = 6;", two: "y = limit;") && k.asked.len() == 0
+    assert !alike(@k, one: "y = 6;", two: "y = other;") && k.asked.len() == 1
+
+test "two lines that differ in more than a value's spelling are two, whatever clang says of a value (defect 3418)"
+    # A call for a difference, and a call by another list.
+    assert !told(one: "f (-5);", two: "f - 5;", answer: true)
+    assert !told(one: "(f) (-5);", two: "(f) - 5;", answer: true)
+    assert !told(one: "(f)(1, 2);", two: "(f)((1, 2));", answer: true)
+
+    # Another function, another field, a holder, an element.
+    assert !told(one: "close(fd);", two: "keep(fd);", answer: true)
+    assert !told(one: "a.x = 1;", two: "a.y = 1;", answer: true)
+    assert !told(one: "a.x = 1;", two: "b.x = 1;", answer: true)
+    assert !told(one: "a[1] = 1;", two: "b[1] = 1;", answer: true)
+
+    # A token more, and a name of its own for a statement's.
+    assert !told(one: "x = 1;", two: "x = 1 | 2;", answer: true)
+    assert !told(one: "x = 1;", two: "", answer: true)
+    assert !told(one: "(void)0;", two: "0;", answer: true)
+
+    # A value written without its parentheses where they change it: the pair
+    # asked is `1` and `(1 | 2)`, and the rest of the line has no other.
+    assert !told(one: "x * (1 | 2)", two: "x * 1 | 2", answer: true)

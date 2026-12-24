@@ -1327,6 +1327,9 @@ function verb_probes() -> [probe.Probe]
         row(name: "apply refuses --brief, which it dropped in silence (defect 371)", argv: "check tests/golden/check/certain-labels.hero --apply --brief", code: 2).err_is(
             "error: `--brief` prints the diagnostics one to a line, and `--apply` prints the program instead of them: ask for one\n"
         ).out_empty()
+        row(name: "and over a placed package's refusal, whose note on the releases is the one --brief carries, the pair is refused the same, with no note", argv: "check tests/golden/check/package-the-brief-form-names-the-release-a-placed-package-needs.case/main.hero --apply --brief", code: 2).err_is(
+            "error: `--brief` prints the diagnostics one to a line, and `--apply` prints the program instead of them: ask for one\n"
+        ).out_empty()
         row(name: "and --dump-scopes, which it dropped the same way", argv: "check tests/golden/check/certain-labels.hero --apply --dump-scopes", code: 2).err_is(
             "error: `--dump-scopes` prints the program's scopes, and `--apply` prints the program with its fixes written: ask for one artifact at a time\n"
         ).out_empty()
@@ -2354,7 +2357,10 @@ test "the tables are what this module is, so they are counted"
     # whose one file joined two headers' names of internal linkage, each
     # built by `run` and refused by `--emit-c`, `onefile3249/`, `init` and
     # `extern`.
-    assert ffi_probes().len() == 49
+    # 49 -> 51 on 2026-12-23, defect 3415 (lane dt-exe-link): the folder of
+    # `--include` and of `--library` told as it was given, `./` and all, by
+    # the pairing's two refusals.
+    assert ffi_probes().len() == 51
 
     # 33 -> 35 on 2026-09-03, M-robustness-guards step 2: `qualifyptr`'s two
     # rows — the program whose `certain` fix reproduced itself, now a guess,
@@ -2609,7 +2615,12 @@ test "the tables are what this module is, so they are counted"
     # 233 -> 235 on 2026-12-21, feature 2460 (lane dt-cli): a `path` package
     # told what a fetched build of it refuses, a header climbing out of its
     # folder, `would2460out/`, and one it does not ship, `would2460unshipped/`.
-    assert verb_probes().len() == 235
+    # 235 -> 236 on 2026-12-23, defect 3415 (lane dt-exe-link): and by the
+    # header standing in for a package's.
+    # 236 -> 237 on 2026-12-23, the author's decision of that day (lane
+    # dt-brief-note): `--apply --brief` over a placed package's refusal, whose
+    # note `--brief` carries now, is refused as over any other program.
+    assert verb_probes().len() == 237
 
     # 117 on 2026-09-27, panel 180 R5: the compiler-engineer's break map, one
     # row per shape, its exit the adopted sentence's; a shape added to the map

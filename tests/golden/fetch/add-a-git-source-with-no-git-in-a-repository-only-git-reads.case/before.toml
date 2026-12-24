@@ -1,0 +1,7 @@
+# Defect 3420: the program's `.git` is a link (the case's `links`), which
+# `heroes` leaves to git as it leaves every repository not certainly the
+# user's, on a machine whose `PATH` holds no git. So the program's
+# repository is not known, and a `file://` source, read only inside it, is
+# refused for that, exit 2, before git is wanted to fetch it: the other
+# `no_git` than `add-and-fetch-with-no-curl-or-git`'s, whose repository is
+# found with no git. The catalogue is left as it was.

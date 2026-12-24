@@ -272,10 +272,10 @@ first dispatch of `only: alpine`. **What runs when**, written
 with its minutes in ci.yml's `net-plan`: on each push arm64's `run`, `probe`,
 `unsupported`, `generated`, `surface`, `runtime`, `control`, `fetch`,
 `special`, `cache`, `lldb` and `emission`, 341 minutes of arm64's by glibc's
-reading and between 418 and 470 with their eight builds, and x86-64's
-`runtime`; on a `v*` tag and by that dispatch the whole net on both. They are
+reading and 482 with their eight builds, the longest of the eight jobs 68 (run
+51363053491, the first), and x86-64's `runtime`; on a `v*` tag and by that dispatch the whole net on both. They are
 the suites that build a program against the C library's headers or run one, and
-`emission`, since twelve of its files are Alpine's own and nothing else reads
+`emission`, since thirteen of its files are Alpine's own and nothing else reads
 them. `lines` is not among them: its one red there was a header `run` judges on
 every push (defect 3401). A milestone's tag starts no run (the author,
 2026-09-10). So a red of another suite on musl reaches the next tag or dispatch
@@ -295,15 +295,16 @@ and its words are in `tests/harness/musl_skips.hero`:
   every run, and no other case is ever given it. It is preloaded because a
   link drops it (`--as-needed`), and `libucontext.so.1` alone does not keep
   the signal mask (defect 3368);
-- twelve programs' emitted C is each platform's own and is blessed for
+- thirteen programs' emitted C is each platform's own and is blessed for
   `linux-aarch64-alpine3.25.0`. Read against Ubuntu arm64's, five are the same
-  bytes and seven differ, by musl's own field names in `regex_t` and
+  bytes and eight differ, by musl's own field names in `regex_t` and
   `pthread_mutex_t`, by seventeen names of glibc's maths library and its macro
-  `__INT64_C`, none of which musl's headers hold, and by SDL 3.4.20's event
-  members where Ubuntu has 3.2.10. **That last one moves with Alpine's
+  `__INT64_C`, none of which musl's headers hold, by the two lines that keep
+  `_FORTIFY_SOURCE` (defect 3401), and by SDL 3.4.20's event members where
+  Ubuntu has 3.2.10. **That last one moves with Alpine's
   package**: `emission/run/ffi-a-construction-polls-an-sdl3-event` red alone,
   in Alpine alone, its difference among the event's members, is a newer
-  `sdl3-dev` and is blessed from the file the leg hands back. x86-64's twelve
+  `sdl3-dev` and is blessed from the file the leg hands back. x86-64's thirteen
   are unread, red at the first dispatch, whose artifact
   `emission-alpine-ubuntu-26.04-part-7` hands them back;
 - a freed block goes back to the system at once at most sizes, so a second
@@ -326,12 +327,28 @@ and its words are in `tests/harness/musl_skips.hero`:
 - lldb needs `py3-lldb` beside `lldb`, and a container started with
   `--security-opt seccomp=unconfined`, or *personality set failed*.
 
-Two open defects of the cases' own headers are skipped with their numbers:
-3369, under `--sanitize`, and 3370, on x86-64. **What is of a newer clang's
-and not of musl's**, 23.1.6 there: `-O2` defines `_FORTIFY_SOURCE`, and a
-header that defined it again was refused (defect 3401); an `#embed` clang does
-not find is passed over by `-M` (3406); and lldb 23 hands a formatter's
-children the header and not the pointer to it (3404).
+Two defects of the cases' own headers were skipped with their numbers until
+2026-12-24, 3369, under `--sanitize`, and 3370, on x86-64; both were the
+cases' premises and not the runtime's:
+
+- **AddressSanitizer begins every report with `dl_iterate_phdr`, which on musl
+  waits for the lock a `dlopen` holds while it reads its file**, so a report
+  made beside a stuck `dlopen` never comes, in plain C too, and a program's
+  `exit` waits for the same lock. The two sanitized runs of 2622's case are left out there by
+  a question asked in C (`tests/harness/musl_skips.hero`), never by the number;
+- **`libucontext`'s x86-64 load reads the saved R12 before the stack pointer**,
+  the other way round from glibc's, so 3370's case stops it at its push;
+- **under Rosetta a `--sanitize` program that asks for its stack's bounds spins
+  at its start on x86-64 musl**, one in C alone included: musl's
+  `pthread_getattr_np` walks down from the stack until a page is missing, and
+  Rosetta places the stack right above other mappings. On a real x86-64 kernel,
+  7.3.11 under QEMU, such programs start. It is the likely reason of the `exit
+  124` read above on 2026-12-21, whose case was not run again.
+
+**What is of a newer clang's and not of musl's**, 23.1.6 there: `-O2` defines
+`_FORTIFY_SOURCE`, and a header that defined it again was refused (defect
+3401); an `#embed` clang does not find is passed over by `-M` (3406); and lldb
+23 hands a formatter's children the header and not the pointer to it (3404).
 
 ## Measuring in a copy
 

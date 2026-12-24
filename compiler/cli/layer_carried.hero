@@ -37,7 +37,9 @@
 # **AFTER THE PROGRAM, NEVER BEFORE IT**: a unit reads its groups' headers
 # before any header of the C library (panel 205's R3), and `windows.h` before
 # them would rewrite names of theirs. What a header of the program's own does
-# to a member it stands before is `cli/layer_beside.hero`'s to ask.
+# to a member it stands before is `cli/layer_beside.hero`'s to ask; and what
+# the members need said before those headers, words and no header of the
+# system's, stands at the file's top (`cli/layer_first.hero`).
 #
 # **A MEMBER WRITTEN IN SWIFT IS NO `#include`.** Two families have one, the
 # ciphers and the windows, and on macOS alone. The file names each in words,

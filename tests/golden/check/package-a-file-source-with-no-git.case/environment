@@ -1,2 +1,4 @@
-# The case runs where no folder of its PATH holds git.
+# The case runs where no folder of its PATH holds git, in a copy that is a
+# repository of its own, so who owns the checkout chooses none of its words
+# (defect 3420).
 PATH=<root>/build/no-tools

@@ -33,7 +33,8 @@
 # compiler takes tomorrow is asked tomorrow, on every platform, for one
 # emission and one clang. Until 2026-12-22 the one file named no member of the
 # layer, and this program's link left `hero_tls_available` undefined.
-# Nine programs with a header of their own stand beside it (`shapes`).
+# Programs with a header of their own stand beside it (`shapes`,
+# `systems_shapes`).
 # **The compiler's own emission whole** is the CI's, which writes it already
 # to hold the seed to it (`.github/workflows/ci.yml`, *The seed is what
 # today's source emits, or the judge is its own fixpoint*), and builds it
@@ -103,7 +104,12 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     else
         report.keep_failure(@r, label: "seed/line", detail: built)
 
-    for one in shapes()
+    every: [Shape] @= shapes()
+
+    for one in systems_shapes()
+        every @ every.push(one)
+
+    for one in every
         told = one_line(
             scratch: scratch,
             compiler: compiler,
@@ -125,7 +131,9 @@ function run_all(scratch: str, compiler: str) -> report.Report?
 # first compiler that carried the layer's members (205c676bf, 2026-12-22); the
 # last five, of the compiler after it (3c7bcbe0f), were two files clang refuses
 # and three it builds into another program; the two between were asked beside
-# them. `other` is `other.h`, "" where the program names none.
+# them. **The shapes of `systems_shapes` are defect 3418's**: a header of the
+# program's own that reads the system's before the members do. `other` is
+# `other.h`, "" where the program names none.
 record Shape
     name: str
     program: str
@@ -208,6 +216,54 @@ function shapes() -> [Shape]
             name: "a-saved-name-of-the-c-librarys-the-program-binds",
             program: "extern \"hero_net.h\" layer\n    constant HERO_NET_AT_BIND: i64\n    constant HERO_NET_WHY_BIND_IN_USE: i64\n    function hero_net_why_of(stage: i64, number: i64) -> i64\n\n" + bare + "    constant INT64_MIN: i64\n\nfunction main()\n    assert hero_net_why_of(stage: HERO_NET_AT_BIND, number: INT64_MIN) == HERO_NET_WHY_BIND_IN_USE\n" + ends,
             header: "#include <errno.h>\n#include <stdint.h>\n" + answers + "#undef INT64_MIN\n#if defined(_WIN32)\n#define INT64_MIN 10048\n#else\n#define INT64_MIN EADDRINUSE\n#endif\n",
+            other: ""
+        )
+    ]
+
+# A header of the program's own that reads what a member of the layer reads
+# too, before it. On Windows the first three were refused their one file and
+# on macOS the first two's had sockets with no hop limit; the fourth has no
+# socket of the layer's beside the older ones its header asks for; the last
+# was refused on Alpine, whose `limits.h` was read without its word.
+function systems_shapes() -> [Shape]
+    bare = "extern \"own.h\"\n    function own_one() -> i32\n\n"
+    sockets = "extern \"hero_net.h\" layer\n    constant HERO_NET_AT_BIND: i64\n    function hero_net_why_of(stage: i64, number: i64) -> i64\n\n"
+    asks = "    _ = hero_net_why_of(stage: HERO_NET_AT_BIND, number: 0)\n"
+    ends = "    assert own_one() == 1\n    print(\"" + LINKED + "\")\n"
+    systems = "#if defined(_WIN32)\n#include <windows.h>\n#else\n#include <netinet/in.h>\n#endif\n#include <stdint.h>\n"
+    answers = "static inline int32_t own_one(void) { return 1; }\n"
+    closes = "static inline int32_t own_one(void) {\n#if defined(_WIN32)\n    SOCKET none = INVALID_SOCKET;\n    return none == INVALID_SOCKET;\n#else\n    return 1;\n#endif\n}\n"
+    return [
+        Shape(
+            name: "a-header-that-reads-the-systems-own-first",
+            program: sockets + bare + "function main()\n" + asks + ends,
+            header: systems + answers,
+            other: ""
+        )
+        # What the members ask of those headers, asked another way.
+        Shape(
+            name: "a-header-that-makes-the-members-choices-its-own-way",
+            program: "extern \"hero_tls.h\" layer\n    function hero_tls_available() -> i64\n\n" + bare + "function main()\n    assert hero_tls_available() >= 0\n" + ends,
+            header: "#define WIN32_LEAN_AND_MEAN 1\n#define SECURITY_WIN32 1\n#define __APPLE_USE_RFC_3542\n" + systems + answers,
+            other: ""
+        )
+        Shape(
+            name: "a-header-with-the-layers-own-sockets",
+            program: sockets + bare + "function main()\n" + asks + ends,
+            header: "#if defined(_WIN32)\n#include <winsock2.h>\n#endif\n" + systems + closes,
+            other: ""
+        )
+        Shape(
+            name: "a-header-with-the-older-sockets-and-none-of-the-layers",
+            program: "extern \"hero_time.h\" layer\n    function hero_time_monotonic_ns() -> i64\n\n" + bare + "function main()\n    assert hero_time_monotonic_ns() >= 0\n" + ends,
+            header: "#if defined(_WIN32)\n#include <winsock.h>\n#endif\n" + systems + closes,
+            other: ""
+        )
+        # A word musl's headers read when they are read, taken back too soon.
+        Shape(
+            name: "a-header-that-asks-the-c-library-for-more",
+            program: "extern \"hero_sys.h\" layer\n    function hero_sys_system() -> i64\n\n" + bare + "function main()\n    assert hero_sys_system() >= 0\n" + ends,
+            header: "#define _GNU_SOURCE 1\n#include <stdint.h>\n" + answers,
             other: ""
         )
     ]

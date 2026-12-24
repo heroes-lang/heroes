@@ -103,6 +103,8 @@ in `parse/`, under its budget.
 
 The judge is the `layout` suite (`layout/top` and `layout/lex`); the write
 hook asks the written file the same two questions (`.claude/hooks/ceiling.py`,
-`top_verdict`), reading the tables from the judge's file. `PARSER` is a premise
-about the world, so a name in it the tree no longer holds is red too: a
-refusal of a name nobody has watches nothing.
+`top_verdict`), reading the tables from the judge's file, and since 2026-12-24
+the commit guard asks them of every module a commit carries, a moved one among
+them, in the tree the commit leaves (`.claude/hooks/carried_top.py`, defect
+3425). `PARSER` is a premise about the world, so a name in it the tree no
+longer holds is red too: a refusal of a name nobody has watches nothing.

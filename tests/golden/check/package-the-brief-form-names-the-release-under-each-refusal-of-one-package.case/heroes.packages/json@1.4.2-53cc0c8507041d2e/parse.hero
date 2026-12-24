@@ -1,0 +1,6 @@
+# Two refusals of this release's, standing for forms a later release reads.
+use csv  #~ unused_binding
+
+function word() -> str
+    kept = "a"  #~ unused_binding
+    return "b"

@@ -1,0 +1,80 @@
+# The refusal of the one file `--emit-c` would write of a program that names
+# the platform layer (design.md §4.17, §4.19; feature 3227; defect 3418), its
+# words shared by the two askers: `cli/layer_beside.hero`, of what a header
+# does to the members after it, and `cli/layer_first.hero`, of what those
+# members' choices at the top of the file do to a header. Always
+# `ffi_one_file`, on the group whose header alone does it. Split from the
+# first on 2026-12-23, when the second came.
+
+use ast
+use check/layer_header
+use cli/clang_first
+use cli/order_trial
+use diag
+use emit/ffi_lookup
+use source
+use token
+
+# The refusal, on the group naming `header`, or on the program's first group
+# where no one header does it alone.
+function told(s: source.Source, decls: [ast.Decl], header: str, said: str) -> diag.Diagnostic
+    at: token.Span @= token.Span(start: 0, end: 0)
+    first: token.Span? @= fail(code: "none", msg: "no group")
+
+    for decl in decls
+        named = layer_header.head_of(decl).header
+
+        if !named.is_err() && first.is_err()
+            first @ named
+
+    if !first.is_err()
+        at @ first.must()
+
+    if header != ""
+        for decl in decls
+            named = layer_header.head_of(decl).header
+
+            if !named.is_err() && layer_header.bare(source.span_text(s, named.must())) == header
+                at @ named.must()
+                break
+
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_one_file",
+        message: "`--emit-c` writes this program as one file, " + said,
+        span: at
+    )
+    d.notes @ d.notes.push(
+        "a build compiles each member of the platform layer alone, no header of the program's before it, so `build`, `run` and `test` build this program as it is written; the one file has one text for both, and is not written where it cannot mean that program"
+    )
+    return d
+
+# Who does it, as the message names it, and the ending of its verb.
+function subject(header: str) -> str
+    if header == ""
+        return "the program's own headers together,"
+    return "`" + header + "`, the header this group names,"
+
+function verb(header: str) -> str
+    if header == ""
+        return ""
+    return "s"
+
+# What clang said, as the message ends: of a member where the text holds them,
+# else of whichever file it refused.
+function uncompiled(ran: order_trial.Ran, member: bool) -> str
+    first = clang_first.first_error(ffi_lookup.lines(text: ran.said))
+
+    if first.is_err() && member
+        return "clang refuses the member after it: " + ran.refusal
+
+    if first.is_err()
+        return "clang refuses it: " + ran.refusal
+    return "clang refuses `" + last_part(first.must().place.path) + "` line " + first.must().place.row.to_str() + " after it: " + first.must().message
+
+function last_part(path: str) -> str
+    cut: i64 @= path.len()
+
+    while cut > 0 && path[cut - 1] != '/' && path[cut - 1] != '\\'
+        cut @ cut - 1
+
+    return path.slice(from: cut, to: path.len())

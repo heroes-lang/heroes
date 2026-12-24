@@ -119,7 +119,7 @@ which pins a diagnostic's notes and excerpts (defect 289).
 | `compiler/foreign_words.hero` (the foreign words, `declared_word`, out of `keywords.hero` since 2026-10-14) | **`spec`** (its `rejected`, `colouring` and `registry` checks read the arms), plus everything `compiler/**` already gets |
 | `compiler/cli/flags.hero` (the words a compile and a link take, `debug_words`, `level_words`) | **`run`** whole and **`cache` alone** (every unit's and the runtime's key moves, so every build directory goes cold once; lane land197, panel 197), **`lldb`** for `debug_words` (the debug info it reads is that word's, and its falsifier is that word taken out; 2026-10-12), plus everything `compiler/**` already gets, and `emission` where emitted C moved |
 | `compiler/inventory.hero`, `compiler/escape.hero` | **`spec`** (its built-ins' and escapes' tables), plus everything `compiler/**` already gets |
-| `compiler/diag.hero` | **`annotations`** (every thesis rule it lists has a witness), plus everything `compiler/**` already gets |
+| `compiler/diag.hero` | **`annotations`** (every thesis rule it lists has a witness), **the net's own tests** (`absence.hero`'s `spellings()` reads the row of a note there, since 2026-12-23), plus everything `compiler/**` already gets |
 | `compiler/emit/ffi_build.hero`, `ffi_lookup.hero`, `header_reach.hero`, `compiler/cli/pkgconfig_answer.hero`, `compiler/diag_render.hero` | **the net's own tests** (`absence.hero`'s `spellings()`), plus everything `compiler/**` already gets |
 | `runtime/**` | **`runtime`**, **`emission`** (it asks clang `-fsyntax-only -I runtime` of every emission, so a header of the runtime moves its verdict; read 2026-11-19), plus the form that holds the change's cases (`run` for a program that runs) and the platforms (`.claude/rules/platforms.md`) |
 | `rebel/library/**`, Rebel's library (`packages/rebel/` until 2026-11-24) | **`rebel`** (its instruments read the newest version of the library through `package_rules.LIBRARY`, which `rebel_tree.hero` reads too), `canonical` and `probe` (each walks `package_rules.LIBRARY`: the canonical form, and the probe's `rebel/library, multi` family), `records` `unseen`; and Rebel's own pipeline, which a push touching `rebel/` starts (the author's decision 7 of 2026-11-15) |
@@ -1215,7 +1215,10 @@ layers, each with an executor, cheapest first:
   `--hard`, a forced checkout or switch of the whole tree), and so is an
   autostash that would take one (defect 514); and a commit is judged on what it
   carries, a path named after `--` as the working tree holds it, staged or not
-  (defect 515). **Since 2026-11-10 only on a line that leaves it what the
+  (defect 515), and since 2026-12-24 on where each module of `compiler/` it
+  carries may stand, in the tree it leaves (defect 3425,
+  `.claude/hooks/carried_top.py`; `.claude/rules/module-shape.md` § The top of
+  the compiler's tree). **Since 2026-11-10 only on a line that leaves it what the
   guard read** (defect 2380: `git add -- <dir> && git commit -F m -- <dir>`
   committed a file that does not parse, the files and the index having been
   read before the line ran): a commit, or a `--continue` that concludes with

@@ -1,0 +1,8 @@
+# The author's decision of 2026-12-23, two refusals in one placed package: the
+# note on the releases it needs stands under each, as the full form tells it,
+# and it is the one note the brief form carries. The first refusal has a note
+# of its own in the full form, *delete the line*, which stays out.
+use <json>/parse
+
+function main()
+    print(parse.word())

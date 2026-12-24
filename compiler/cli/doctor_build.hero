@@ -54,7 +54,7 @@ function rows(runtime_hint: str?, scratch: str?) -> [doctor_fetch.Asked]
 
 function runtime_at(runtime_hint: str?) -> str?
     hint = runtime_hint?
-    return runtime_places.located(hint)
+    return ok(runtime_places.handed(runtime_places.located(hint)?))
 
 # What clang answers a build over the runtime at `runtime`, asked in a folder
 # of its own in `scratch`, taken away after: a build keeps the words it hands

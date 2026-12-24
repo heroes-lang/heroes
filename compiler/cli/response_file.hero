@@ -39,8 +39,11 @@
 # Homebrew clang 22.1.8 and Debian clang 19.1.7): one word this compiler
 # writes opens so, on purpose, the response file of the runtime's frozen copy
 # (`frozen.words`, defect 3124), which `cli/frozen.hero` writes by this
-# file's rule (the test below).
+# file's rule (the test below). **Every other is a path, and none is written
+# so**: `text_of` hands each word by `cli/at_word.hero`'s rule, whoever wrote
+# the line (defect 3399).
 
+use cli/at_word
 use cli/digest
 use cli/frozen
 use cli/process
@@ -97,9 +100,9 @@ constant LINK_WORDS: str
 # bytes), so a file a power cut zeroed is written again, never read as words.
 # Measured on this Mac: a unit compiled from such a file and from the line
 # gave one object, byte for byte, and one dependency listing, which names no
-# `.rsp`. **Where the file cannot be written the line is run as it stands**:
-# the same words, so no answer can differ, and the build's own writes into
-# the same `build/` say why it refuses.
+# `.rsp`. **Where the file cannot be written the line is run as it stands**
+# (`handed`): the same words, so no answer can differ, and the build's own
+# writes into the same `build/` say why it refuses.
 function carried(line: [str], dir: str) -> [str]
     text = text_of(line)
     at = dir + "/words-" + digest.digest(text) + ".rsp"
@@ -109,20 +112,38 @@ function carried(line: [str], dir: str) -> [str]
         return ["clang", QUOTING, "@" + at]
 
     if process.mkdir_all(dir).is_err()
-        return line
+        return handed(line)
     written = through(line: line, at: at, keyed: true)
 
     if written.is_err()
-        return line
+        return handed(line)
     return written.must()
 
-# The words of `line` but its first, one a line, each by `quoted`.
+# `line` as clang is handed it: no word but the frozen copy's opens with `@`.
+function handed(line: [str]) -> [str]
+    return at_word.line(line, own: opened_in(line))
+
+# The word of `line` that `frozen.words` gave, the one clang is meant to open
+# for others; "" where it holds none.
+function opened_in(line: [str]) -> str
+    for word in line
+        folder = frozen.folder_part(word)
+        name = word.slice(from: folder.len(), to: word.len())
+
+        if strings.starts_with(text: word, prefix: "@") && strings.holds(text: folder, needle: "/runtime-frozen-") && strings.starts_with(text: name, prefix: "clang-") && strings.ends_with(text: name, suffix: ".rsp")
+            return word
+
+    return ""
+
+# The words of `line` but its first, one a line, each by `quoted`, as clang
+# is handed them.
 function text_of(line: [str]) -> str
+    words = handed(line)
     out: [str] @= []
     at: i64 @= 1
 
-    while at < line.len()
-        out @ out.push(quoted(line[at]))
+    while at < words.len()
+        out @ out.push(quoted(words[at]))
         at @ at + 1
 
     return out.join("\n") + "\n"
@@ -205,6 +226,20 @@ test "the line names the file and the one rule it is read by (defect 583)"
     at = dir + "/words.rsp"
     assert through(line: ["clang", "-g", "a b.o"], at: at, keyed: false).must() == ["clang", "--rsp-quoting=posix", "@" + at]
     assert read_file(at).must() == "\"-g\"\n\"a b.o\"\n"
+    assert !process.remove_tree(dir).is_err()
+
+# No word a caller hands this file is opened for others, but the frozen
+# copy's own, in the file and on a line run without one (defect 3399).
+test "no path is written opening with `@`, which clang reads as a file of words, but the runtime's own file of them (defect 3399)"
+    own = "@build/runtime-frozen-0123/clang-4567.rsp"
+    line = ["clang", "-I", "rt", own, "-I", "@x", "-L", "@x", "@c.o"]
+    assert text_of(line) == "\"-I\"\n\"rt\"\n\"" + own + "\"\n\"-I\"\n\"././@x\"\n\"-L@x\"\n\"././@c.o\"\n\"-ffile-prefix-map=././@=@\"\n\"-fno-file-reproducible\"\n"
+    dir = "build/selftest-response-at"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    blocked = dir + "/blocked"
+    assert !write_file(path: blocked, text: "a file, not a directory\n").is_err()
+    assert carried(line: line, dir: blocked + "/inner") == handed(line)
     assert !process.remove_tree(dir).is_err()
 
 # Every name a platform lets a file have that a rule could misread. Both are

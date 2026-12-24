@@ -1,0 +1,364 @@
+# What the one file `--emit-c` writes reads before the program's own headers,
+# for the platform layer's members it carries at its end (design.md §4.19;
+# panel 270's condition 9; defect 3418).
+#
+# **A MEMBER COMPILED ALONE SETS WHAT A SYSTEM HEADER READS ONCE**, before the
+# first it includes: which of Windows' two sockets `windows.h` brings, whether
+# COM's tables are constant, which IPv6 options Darwin declares.
+# `platform/hero_layer_one_file.h` makes those choices before the first member,
+# and that was too late wherever a header of the program's own had read the
+# system's by then: on Windows a program naming a header that includes
+# `<windows.h>`, and reaching the layer's sockets, was refused its one file
+# (22 of the net's programs on the CI's leg of 2026-12-23), and on macOS one
+# whose header reads `<netinet/in.h>` had a file whose sockets set no hop
+# limit, which nothing told.
+#
+# **SO THE CHOICES STAND AT THE TOP**, in `platform/hero_layer_first.h`, read
+# after `heroes_unit.h` and before every other header, by a file that carries a
+# member making one and names a header of the program's own: `lines`. Each
+# choice only where a carried member makes it, read from that member's text, so
+# the bytes are one on every platform and a program that reaches no socket of
+# the layer's keeps the `winsock.h` its header reads. A file with the layer's
+# headers alone needs none, as nothing stands before the members that reads the
+# system's, and is the bytes it was; the compiler's own is one.
+#
+# **AND THE PROGRAM'S HEADER MUST MEAN WHAT A BUILD COMPILES** (`refused`), as
+# `cli/layer_beside.hero` asks it of the members. A build reads it with no such
+# choice made. So clang is asked of the whole text, with those lines and with
+# blank ones in their place: does it compile, and does every line of the
+# program's own, its headers' and its C's, read the same
+# (`cli/layer_reads.hero`). A header that takes `SOCKET` from `windows.h`, or
+# from `winsock.h` itself, finds none here: its program and the layer's sockets
+# are two readings of one system, and no one file holds both. That is told, and
+# `#include <winsock2.h>` before `<windows.h>` in the header is what mends it.
+
+use ast
+use bytes
+use check/layer_header
+use cli/compiling
+use cli/frozen
+use cli/layer_carried
+use cli/layer_closure
+use cli/layer_reads
+use cli/layer_told
+use cli/order_trial
+use cli/package_units
+use cli/process
+use cli/runtime_key
+use cli/strings
+use cli/toolchain
+use diag
+use emit/ffi_lookup
+use emit/macro_guard
+use module/reading
+use parse
+use source
+
+# A choice a member makes for a system header: the line it writes to make it,
+# and the word that asks `platform/hero_layer_first.h` for it.
+record Choice
+    written: str
+    asks: str
+
+function choices() -> [Choice]
+    return [
+        Choice(written: "#include <winsock2.h>", asks: SOCKETS)
+        Choice(written: "#define CONST_VTABLE", asks: "HERO_FIRST_CONST_VTABLE")
+        Choice(written: "#define COBJMACROS", asks: "HERO_FIRST_COBJMACROS")
+        Choice(written: "#define SECURITY_WIN32", asks: "HERO_FIRST_SECURITY_WIN32")
+        Choice(written: "#define SCHANNEL_USE_BLACKLISTS", asks: "HERO_FIRST_SCHANNEL_USE_BLACKLISTS")
+        Choice(written: "#define __APPLE_USE_RFC_3542 1", asks: "HERO_FIRST_APPLE_USE_RFC_3542")
+    ]
+
+constant SOCKETS: str
+    "HERO_FIRST_SOCKETS"
+
+constant FIRST: str
+    "platform/hero_layer_first.h"
+
+# The lines a file reading `headers` and carrying `c` opens with, after
+# `heroes_unit.h`; none where every header is the layer's, or where no member
+# makes a choice.
+function lines(t: toolchain.Toolchain, c: layer_carried.Carried, headers: [str]) -> [str]?
+    none: [str] = []
+
+    if c.members.len() == 0 || own_of(t, headers: headers).len() == 0
+        return ok(none)
+    home = frozen.read_from(overlay: t.frozen, runtime: t.runtime)
+    made: {str: bool} @= {}
+
+    for member in c.members
+        for line in ffi_lookup.lines(text: reading.text_of(home + "/" + member)?)
+            made[strings.trimmed(line)] @ true
+
+    out: [str] @= []
+
+    for choice in choices()
+        if !made[choice.written].is_err()
+            out @ out.push("#define " + choice.asks)
+
+    if out.len() == 0
+        return ok(none)
+    return ok(out.push("#include \"" + FIRST + "\""))
+
+# The headers of `headers` that are neither the compiler's nor the layer's.
+function own_of(t: toolchain.Toolchain, headers: [str]) -> [str]
+    files = runtime_key.layer_files(t.runtime).default([])
+    out: [str] @= []
+
+    for header in order_trial.theirs(headers)
+        if !layer_header.names_layer(header, files: files)
+            out @ out.push(header)
+
+    return out
+
+# `opening`, a text that begins as every unit does, with `first` read where the
+# one file reads it.
+function placed(opening: str, first: [str]) -> str
+    if first.len() == 0
+        return opening
+    head = macro_guard.FIRST_LINE + "\n"
+    return head + first.join("\n") + "\n" + opening.slice(from: head.len(), to: opening.len())
+
+# The refusal of `text`, the one file without its members, which reads `first`
+# before `headers`, or none where the program means in it what a build
+# compiles.
+function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], saves: macro_guard.Saves, first: [str], text: str) -> [diag.Diagnostic]
+    none: [diag.Diagnostic] = []
+
+    if first.len() == 0
+        return none
+    words = compiling.probe_words(package_units.with_roots(under, s))
+    whole = asked(t, words: words, text: text, first: first)
+
+    if whole == ""
+        return none
+
+    # The header that does it alone, by its opening; a name the program binds
+    # from one and no line of any reads is the headers' together.
+    own = own_of(t, headers: headers)
+    who: str @= ""
+
+    if own.len() == 1
+        who @ own[0]
+    else
+        for header in own
+            opening = order_trial.opening_saving([header], question: "", saves: saves)
+
+            if who == "" && asked(t, words: words, text: placed(opening, first: first), first: first) != ""
+                who @ header
+
+    d: diag.Diagnostic @= layer_told.told(
+        s,
+        decls,
+        header: who,
+        said: "which opens with what the platform layer's C this program reaches asks of the system's headers, and " + layer_told.subject(who) + " read" + layer_told.verb(who) + " otherwise after that: " + whole
+    )
+
+    if sockets_first(t, first: first) && asked(t, words: words, text: placed(order_trial.opening_saving(strings.with_all(list: [NEWER], more: headers), question: "", saves: saves), first: first), first: first) == ""
+        d.notes @ d.notes.push(MENDED)
+    return [d]
+
+# Whether the file is Windows' and opens for the layer's sockets, where a
+# header of the program's own may have read the older ones: what its refusal
+# then says mends it is asked of clang first, by its askers.
+function sockets_first(t: toolchain.Toolchain, first: [str]) -> bool
+    return first.len() > 0 && first[0] == "#define " + SOCKETS && strings.holds(text: t.target, needle: "windows")
+
+constant NEWER: str
+    "winsock2.h"
+
+constant MENDED: str
+    "on Windows the layer's sockets are `winsock2.h`'s, where `windows.h` alone brings the older `winsock.h`: with `#include <winsock2.h>` before the header's own includes, both read the one, and clang takes them together"
+
+# What clang says of `text`, which reads `first`, that it does not say of it
+# with those lines blank: "" for nothing.
+function asked(t: toolchain.Toolchain, words: [str], text: str, first: [str]) -> str
+    built = without(text, first: first)
+    ran = order_trial.compiled_once(t, words: words, text: text)
+
+    if !ran.asked
+        return ""
+
+    if !ran.compiles
+        if !order_trial.compiled_once(t, words: words, text: built).compiles
+            return ""
+        return layer_told.uncompiled(ran, member: false)
+    mode = ["-E"]
+    alone = order_trial.output(t, words: words, text: built, mode: mode)
+    beside = order_trial.output(t, words: words, text: text, mode: mode)
+
+    if alone.is_err() || beside.is_err()
+        return ""
+    moved = layer_reads.moved(
+        t,
+        words: words,
+        alone: layer_reads.rows_of(text: alone.must(), runtime: t.runtime, whose: .programs),
+        beside: beside.must(),
+        whose: .programs
+    )
+
+    if moved.is_err()
+        return ""
+    return layer_reads.rewritten(moved.must())
+
+# `text` with each line of `first` blank, so every other stands on its row.
+function without(text: str, first: [str]) -> str
+    block = "\n" + first.join("\n") + "\n"
+    at = bytes.locate(text: text, needle: block, from: 0)
+
+    if at.is_err()
+        return text
+    blank: [str] @= [""]
+
+    for _ in first
+        blank @ blank.push("")
+
+    return text.slice(from: 0, to: at.must()) + blank.join("\n") + "\n" + text.slice(from: at.must() + block.len(), to: text.len())
+
+## Tests
+
+# One premise, held where it can die: a member that stops writing a choice's
+# line, or writes it another way, leaves its word asked by nobody.
+test "each choice at the top of the one file is one a member of the layer writes, and one its header there makes (defect 3418)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    made: {str: bool} @= {}
+
+    for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime).must()
+        for line in ffi_lookup.lines(text: read_file(t.runtime + "/" + runtime_key.LAYER + layer_closure.base_of(member)).must())
+            made[strings.trimmed(line)] @ true
+
+    answered: {str: bool} @= {}
+
+    for line in ffi_lookup.lines(text: read_file(t.runtime + "/" + FIRST).must())
+        answered[strings.trimmed(line)] @ true
+
+    asks: i64 @= 0
+
+    for choice in choices()
+        assert !made[choice.written].is_err()
+        assert !answered["#if defined(" + choice.asks + ")"].is_err()
+
+    for line in keys(answered)
+        if strings.starts_with(text: line, prefix: "#if defined(HERO_FIRST_")
+            asks @ asks + 1
+
+    assert asks == choices().len()
+
+test "the one file opens with a choice only where a member it carries makes it and a header of the program's own is read, the same for every target (defect 3418)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    net = layer_carried.of_named(t, named: ["hero_net.h"]).must()
+    clock = layer_carried.of_named(t, named: ["hero_time.h"]).must()
+    wanted = [
+        "#define HERO_FIRST_SOCKETS"
+        "#define HERO_FIRST_APPLE_USE_RFC_3542"
+        "#include \"platform/hero_layer_first.h\""
+    ]
+
+    for target in ["x86_64-pc-windows-msvc", "aarch64-unknown-linux-gnu", "arm64-apple-darwin27.2.0"]
+        t.target @ target
+        assert lines(t, net, headers: ["hero_net.h", "own.h"]).must() == wanted
+        assert lines(t, net, headers: ["hero_net.h"]).must() == []
+        assert lines(t, clock, headers: ["hero_time.h", "own.h"]).must() == []
+
+    # Read after the first include and before every other.
+    opening = placed(order_trial.opening(["own.h"], question: ""), first: wanted)
+    assert strings.starts_with(
+        text: opening,
+        prefix: "#include \"heroes_unit.h\"\n#define HERO_FIRST_SOCKETS\n#define HERO_FIRST_APPLE_USE_RFC_3542\n#include \"platform/hero_layer_first.h\"\n#include <heroes_unit.h>\n"
+    )
+    assert without(opening, first: wanted) == "#include \"heroes_unit.h\"\n\n\n\n" + order_trial.opening(["own.h"], question: "").slice(from: 25, to: order_trial.opening(["own.h"], question: "").len())
+
+# What `refused` says of a program whose `own.h` holds `text` and whose own C
+# is `body`.
+function asked_of(t: toolchain.Toolchain, text: str, body: str) -> [diag.Diagnostic]
+    assert !process.mkdir_all(t.build).is_err()
+    assert !write_file(path: t.build + "/own.h", text: text).is_err()
+    program = "extern \"own.h\"\n    function own_one() -> i32\n"
+    none: [str] = []
+    no_names: {str: bool} = {}
+    s = source.new_source(name: "main.hero", text: program)
+    decls = parse.parse(program).decls
+    saves = macro_guard.saves(s, decls, kept: no_names)
+    first = ["#define " + SOCKETS, "#include \"" + FIRST + "\""]
+    return refused(
+        t,
+        under: compiling.of_toolchain(
+            t,
+            level: "-O0",
+            sanitize: false,
+            search_include: [t.build],
+            pkgconfig_flags: none,
+            source_dir: ""
+        ),
+        s: s,
+        decls: decls,
+        headers: ["own.h"],
+        saves: saves,
+        first: first,
+        text: placed(order_trial.opening_saving(["own.h"], question: "", saves: saves), first: first) + body
+    )
+
+# A header that asks for the very word the file opens with reads otherwise on
+# every platform, as one taking `SOCKET` from `windows.h` does on one.
+test "a header of the program's that reads otherwise after what the one file opens with is refused, on its group, and any other is not (defect 3418)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layer-first"
+    assert !process.remove_tree(t.build).is_err()
+    clean = "#include <stdint.h>\nstatic inline int32_t own_one(void) { return 1; }\n"
+    calls = "int32_t own_two(void);\nint32_t own_two(void) { return own_one(); }\n"
+    assert asked_of(t, text: clean, body: calls).len() == 0
+
+    # A choice the header makes too, by the same text or by another.
+    assert asked_of(t, text: "#undef WIN32_LEAN_AND_MEAN\n#define WIN32_LEAN_AND_MEAN 1\n#define _WINSOCKAPI_\n" + clean, body: calls).len() == 0
+
+    # Clang refuses it there.
+    refuses = asked_of(t, text: clean + "#if defined(HERO_FIRST_SOCKETS)\n#error no socket here\n#endif\n", body: calls)
+    assert refuses.len() == 1 && refuses[0].code == "ffi_one_file"
+    assert strings.holds(
+        text: refuses[0].message,
+        needle: "which opens with what the platform layer's C this program reaches asks of the system's headers, and `own.h`, the header this group names, reads otherwise after that: clang refuses `own.h` line 4 after it: no socket here"
+    )
+
+    # It reads another line, and the program's own C does.
+    reads = asked_of(
+        t,
+        text: "#include <stdint.h>\n#if defined(HERO_FIRST_SOCKETS)\nstatic inline int32_t own_one(void) { return 2; }\n#else\nstatic inline int32_t own_one(void) { return 1; }\n#endif\n",
+        body: calls
+    )
+    assert reads.len() == 1 && strings.holds(text: reads[0].message, needle: "own.h` reads ")
+    means = asked_of(
+        t,
+        text: clean + "#if defined(HERO_FIRST_SOCKETS)\n#define OWN 2\n#else\n#define OWN 1\n#endif\n",
+        body: calls + "int32_t own_three = OWN;\n"
+    )
+    assert means.len() == 1 && strings.holds(text: means[0].message, needle: "`the program's C` reads `int32_t own_three = 2;` after it, where alone it reads `int32_t own_three = 1;`")
+    assert means[0].span == refuses[0].span
+    assert !process.remove_tree(t.build).is_err()
+
+# The one true conflict: a header that takes its sockets from `windows.h`, the
+# older ones, before a member that takes its own from `winsock2.h`. The build
+# holds both, each in a file of its own.
+test "on Windows a header with the older sockets is refused beside the layer's, told what mends it, and the mended one is not (defect 3418)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layer-first-sockets"
+    assert !process.remove_tree(t.build).is_err()
+    closes = "#include <stdint.h>\nstatic inline int32_t own_one(void) {\n#if defined(_WIN32)\n    SOCKET none = INVALID_SOCKET;\n    return none == INVALID_SOCKET;\n#else\n    return 1;\n#endif\n}\n"
+    older: i64 @= 0
+
+    if strings.holds(text: t.target, needle: "windows")
+        older @ 1
+
+    for reads in ["windows.h", "winsock.h"]
+        told = asked_of(t, text: "#if defined(_WIN32)\n#include <" + reads + ">\n#endif\n" + closes, body: "")
+        assert told.len() == older
+
+        for one in told
+            assert one.code == "ffi_one_file" && strings.holds(text: one.message, needle: "clang refuses `own.h` line ")
+            assert one.notes.len() == 2 && strings.holds(text: one.notes[1], needle: "with `#include <winsock2.h>` before the header's own includes")
+
+    assert asked_of(t, text: "#if defined(_WIN32)\n#include <winsock2.h>\n#include <windows.h>\n#endif\n" + closes, body: "").len() == 0
+
+    # Read and never used, the older header leaves nothing to mean otherwise.
+    assert asked_of(t, text: "#if defined(_WIN32)\n#include <winsock.h>\n#endif\n#include <stdint.h>\nstatic inline int32_t own_one(void) { return 1; }\n", body: "").len() == 0
+    assert !process.remove_tree(t.build).is_err()

@@ -1,0 +1,39 @@
+$ heroes add file://../git/yaml --tag v0.3.1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `file://../git/yaml` is read only from inside the program's own repository, and git refuses the one the program's folder is in, as not certainly this user's: run `heroes` as the user who owns it, or have git trust it with the command git names: `git rev-parse` exited 128: fatal: detected dubious ownership in repository at '<work>'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory <work>
+$ heroes add json@1.4.2 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `file://../idx` is read only from inside the program's own repository, and git refuses the one the program's folder is in, as not certainly this user's: run `heroes` as the user who owns it, or have git trust it with the command git names: `git rev-parse` exited 128: fatal: detected dubious ownership in repository at '<work>'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory <work>
+$ heroes fetch -C <work>/app
+exit 1
+stdout:
+stderr:
+<work>/app/heroes.toml:9: error[source_refused]: `file://../git/text` is read only from inside the program's own repository, and git refuses the one the program's folder is in, as not certainly this user's: run `heroes` as the user who owns it, or have git trust it with the command git names: `git rev-parse` exited 128: fatal: detected dubious ownership in repository at '<work>'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory <work>
+heroes.toml:
+# Defect 3424: git takes this program's repository for another user's (the
+# case's `environment`, git's own variable for its tests, with no
+# configuration of the machine's that trusts one), as root's git takes a
+# checkout its user owns. The program is in a repository, so it is not told
+# that it is in none: git's refusal is told as that, with what to do.
+index = "file://../idx"
+
+[dependencies.text]
+git = "file://../git/text"
+tag = "v0.3.1"
+commit = "9fceb02d0ae598e95dc970b74767f19372d61af8"
+sum = "sha384-492d7cd219efb0fc6b5633277b8755b137b93ea4edbacf8cd3cf5d156d91562c57e76531a27b75fba620144ac726db50 sha3-384-c70cb9882d07db4317c92178ece61c39f050f969782483548056aa163773ee046ca53c58de730cf4f8c57fbda0c5f98d"
+heroes.packages:
+(none)

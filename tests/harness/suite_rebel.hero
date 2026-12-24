@@ -18,7 +18,8 @@
 #   layers     a `use` that breaks README § A1's layers, a private module's included
 #              (`rebel_layers.hero`)
 #   unlisted   a subpackage with no row in README § A1 or no ledger, a floor not
-#              named `hero_<x>` (`rebel_layers.hero`)
+#              named `hero_<x>`, a private module no face and no floor reaches
+#              (`rebel_layers.hero`; the last since defect 3348)
 #   bodies     one body in two packages, by its normalised text
 #              (`rebel_bodies.hero`)
 #   one-layer  two packages of one layer that hold a body or a binding of C
@@ -233,6 +234,9 @@ function findings(tree: Read) -> [Finding]
         out @ out.push(Finding(check: "layers", key: one.key, said: rebel_layers.told(one)))
 
     for one in rebel_layers.unlisted(rows: tree.rows, modules: tree.modules, ledgers: tree.ledgers)
+        out @ out.push(Finding(check: "unlisted", key: one.key, said: rebel_layers.told(one)))
+
+    for one in rebel_layers.unreached(tree.modules)
         out @ out.push(Finding(check: "unlisted", key: one.key, said: rebel_layers.told(one)))
 
     by = rebel_tree.by_package(tree.rows)
