@@ -1,0 +1,24 @@
+# The plain binding, for the judge's own check: `u64` at every `unsigned long` and a handle for the block. It
+# builds and runs on macOS; on Windows, by the type-check, its parameters, out-parameters and callback are refused.
+extern "zlib.h" link "z"
+    function compressBound(source_size: u64) -> u64
+    function compress2(@dest: [u8] counted_by 64 lent, @dest_size: u64, @source: [u8] counted_by source_size lent, source_size: u64, level: i32) -> i32
+    function uncompress(@dest: [u8] counted_by 64 lent, @dest_size: u64, @source: [u8] counted_by source_size lent, source_size: u64) -> i32
+
+extern "blocks.h" link "blocks"
+    record Block tag uint8_t
+    function each_block(f: (function(block: Block, size: u64, ctx: ptr) -> i32), ctx: ptr) -> i32
+
+function seen(block: Block, size: u64, ctx: ptr) -> i32
+    _ = block
+    _ = ctx
+    print(size)
+    return 0
+
+# Prints the size of each block, and answers what C did.
+function sizes() -> i32
+    return each_block(f: seen, ctx: nullptr)
+
+# The bound zlib gives for that many bytes.
+function bound(bytes: u64) -> u64
+    return compressBound(source_size: bytes)

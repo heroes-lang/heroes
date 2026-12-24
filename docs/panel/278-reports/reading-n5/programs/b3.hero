@@ -1,0 +1,17 @@
+extern "stdint.h"
+    record Block tag uint8_t
+
+extern "string.h"
+    function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+
+extern "blocks.h" link "blocks"
+    function each_block(f: (function(Block, u64, ptr) -> i32), ctx: ptr) -> i32
+
+function starts_with_t(block: Block, size: u64, _: ptr) -> i32
+    wanted: [u8] = ['t']
+    if size > 0 && memcmp(block, wanted, 1) == 0
+        return 1
+    return 0
+
+function main()
+    print(each_block(starts_with_t, nullptr))
