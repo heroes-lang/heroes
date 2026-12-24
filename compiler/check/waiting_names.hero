@@ -122,7 +122,7 @@ function through(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.
             return fail(code: "unbound", msg: "a letter of the value is still unbound")
         bound @ bound.push(b.must())
 
-    if markers.refused_as_value(@c, s, decls, decl: decl, span: span)
+    if markers.refused_as_value(@c, a, r, s, decls, decl: decl, span: span)
         return ok(state.error_ty_of(c))
     function_value.recorded(@c, span: span, decl: decl, bound: bound)
     return ok(function_value.instance_type(@c, s, decls, decl: decl, signature: signature, bindings: own))

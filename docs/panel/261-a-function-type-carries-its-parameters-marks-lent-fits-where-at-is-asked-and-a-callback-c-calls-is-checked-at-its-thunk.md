@@ -656,3 +656,40 @@ type stays refused by the checker until the thunk carries the ffi-pragmatist's f
 reading, authorised up to 20.00 USD, runs on the landed route and is scored beneath with its date. The landing is
 lane land261, then the router and the middleware chain (R11, R12) and the rewrite of the examples; the author asked
 for web middleware before the milestone's tag, which is where R11 and R12 stand.
+
+## Amendment of 2026-12-24: R5's reason, asked of the words it names (defect 3421)
+
+**Status: provisional, author ratification pending.** The decision issue: https://github.com/heroes-lang/heroes/issues/3435.
+
+R5 refuses as a value a function of an `extern` group with an `@` parameter or a group record `lent`, and gives the reason: a parameter
+*"may carry `counted_by`, `owned`, `acquires`, `consumes`, `transfers`, `retains` or `borrows` (...), none of which a function type carries, so a
+call through such a value would skip what the call by name does"*. What landed asked the first two marks alone. Defect 3421, found on
+2026-12-23 while a page of the site was written, ran the others: a handle ended through a value of `consumes` was read again and gave another handle's value at exit 0; `transfers` through a value
+freed a handle twice, exit 0 without the sanitizer; a right program stopped at 134 for `consumes`, `acquires`, `retains` and `borrows`; and `owned` was
+clang's refusal, exit 2.
+
+**What this adds to R5.** A function of an `extern` group is no value either where a parameter says `consumes`, `transfers` or `retains`, or its result
+`owned`, `acquires`, `retains` or `borrows`: `error[life_word_as_value]`, a code of its own, whose notes give the wrapper that is a value.
+So is the function an `owned` names: by name it is `owned_freer_called`, and through a value it freed the string twice with `check` at 0.
+**One exception**: the name written directly as an argument of a C function's call stands, since C calls it there and the program never does; not
+for a function whose result is `owned`, whose `str?` fits no type C calls. `counted_by` alone stays no refusal: the seat looked for a program that runs
+wrong for it, in seven, and found none. Spec § 9 says it in one sentence, +71 tokens on the reader's tokeniser, 15,012 to 15,083.
+
+**Why it is an amendment and not a repair alone**: the reason was the sitting's and the refusal is new, a diagnostic's code, and a program that ran before
+is refused. In the tree none is: over 10,984 `.hero` files read by a script on 2026-12-23, 1,072 of 7,750 `extern` functions say one of the
+six words and none is written as a value; and on 2026-12-24 `check` was asked of 5,601 files, 2,824 whole programs among them, the 216 that reach Rebel's
+library included: none is newly refused.
+
+**The seat's reading** (`261-reports/ffi-pragmatist-life-words.md`, 2026-12-24, GLib, SQLite, libuv and pthread by their real headers, on this Mac
+alone): **approve, on conditions**. The exception is needed, since a closer written in Heroes cannot be handed to C. Its three conditions on this lane are met: the
+function an `owned` names is refused; the message advises a wrapper without `consumes` where the call may leave the handle alive, `consumes ... when 0` and a
+transfer into the result, where the word is refused as `consumes_not_ended`; and `owned` left the exception, in the sentence and in the message. Its fourth is
+a defect older than this repair, filed apart as defect 3436: C calls the closer it was handed and the run never hears of it, so over a GLib list a right program stops at 134
+and a wrong one writes into freed memory. Two right shapes are refused, each with a short rewrite it ran: a closer that one module exports and another
+hands to C, declared in the second too; and one of two closers chosen first, the C call written in each branch instead. **Its prediction**:
+`sqlite3_bind_pointer`, `sqlite3_create_function_v2` and `uv_close` need no change to a true binding.
+
+**The conservative alternative**, for the author: refuse `consumes`, `transfers` and `owned` alone, the three where a wrong program ran at exit 0 or a right one did not
+build, and leave the three whose value stops at 134. It was not taken because a right program that stops is the same defect told later.
+
+**Verdict on the amendment.** Pending.

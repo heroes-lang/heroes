@@ -1,0 +1,8 @@
+extern "box.h"
+    record Box tag box
+        p: cstr
+        n: i64
+    function box_first(b: Box lent) -> i64
+
+function first(b: Box) -> i64
+    return box_first(b)
