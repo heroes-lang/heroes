@@ -156,6 +156,7 @@ function differing(@k: c_alike.Known, alone: {str: [Row]}, beside: {str: [Row]})
         one = alone[file].default([])
         two = beside[file].default([])
         at: i64 @= 0
+        named: bool @= false
 
         while at < one.len() || at < two.len()
             if at >= two.len() || at < one.len() && one[at].at < two[at].at
@@ -164,6 +165,10 @@ function differing(@k: c_alike.Known, alone: {str: [Row]}, beside: {str: [Row]})
             if at >= one.len() || two[at].at < one[at].at
                 return ok(first.default(Moved(file: file, alone: "", beside: two[at].text)))
 
+            if !named && one[at].text != two[at].text
+                k.first @ c_alike.names_of(texts(one))
+                k.second @ c_alike.names_of(texts(two))
+                named @ true
             same = c_alike.alike(@k, one: one[at].text, two: two[at].text)
 
             if !same && first.is_err()
@@ -171,6 +176,14 @@ function differing(@k: c_alike.Known, alone: {str: [Row]}, beside: {str: [Row]})
             at @ at + 1
 
     return first
+
+function texts(rows: [Row]) -> [str]
+    out: [str] @= []
+
+    for row in rows
+        out @ out.push(row.text)
+
+    return out
 
 # Clang's answer to each question, asserted at the end of `text`, a
 # preprocessed one: yes where it says nothing of it. The last asserts what is
@@ -258,6 +271,10 @@ test "a line is held to what it reads alone, two spellings of one value clang's 
     assert held_to(t, alone: alone, before: names, beside: "int a = SEVEN;\nlong long b = (1LL) + 04;\nint c = 1;\n") == "`platform/hero_x.c` reads `int a = SEVEN;` after it, where alone it reads `int a = 6;`"
     assert held_to(t, alone: alone, before: names, beside: "int a = 6;\nlong long b = 1 + 04;\nint c = 1;\n") == "`platform/hero_x.c` reads `long long b = 1 + 04;` after it, where alone it reads `long long b = (1LL) + 04;`"
     assert held_to(t, alone: alone, before: names, beside: "int a = EIGHT;\nlong long b = (1LL) + 04;\nint c = 1;\n") != ""
+
+    # A name the member's own function gives something, over the header's.
+    shadows = "int limit = 0;\n"
+    assert held_to(t, alone: shadows + "int c = 6;\n", before: "enum { limit = 6 };\n", beside: shadows + "int c = limit;\n") == "`platform/hero_x.c` reads `int c = limit;` after it, where alone it reads `int c = 6;`"
 
     # A file one text alone reads.
     more = alone + "# 1 \"" + t.runtime + "/vendor/x/y.h\" 1\nint y;\n"

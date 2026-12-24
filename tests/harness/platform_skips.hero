@@ -2044,6 +2044,14 @@ constant LIMIT_WORDS_ARE_THE_PLATFORMS: str
 constant MARKED_MACROS_ARE_THE_CLANGS: str
     "its header defines `_FORTIFY_SOURCE` with no `#undef`, and its emission marks a macro clang itself defines before the unit, `#pragma push_macro` and `#pragma pop_macro` of it just above the region the headers are read in, only where clang refuses the header for it (defect 3401): Alpine's clang defines `_FORTIFY_SOURCE` as 2 where it optimises (Alpine 3.25.0, clang 23.1.6), so its emission holds the two lines and each `#line` naming the C file is two further on, where the clang of this Mac (Apple 21), Debian 13 (22.1.8) and Ubuntu 26.04 (21.1.8) defines none at `-O2` and the emission holds neither (2026-12-23); each platform's bytes blessed and compared on that platform (defect 2925)"
 
+# **And an emission one platform writes where the others refuse the program its
+# one file** (defect 3418, 2026-12-23): a case whose header is a member of the
+# platform layer with its calls altered, compiled into the program, holds each
+# of the member's names, so no one file holds both; and it answers for the
+# arm Windows has no such call in, so there it holds none of them and has one.
+constant ONE_FILE_ON_WINDOWS_ALONE: str
+    "its header is a member of the platform layer compiled again with its calls altered, so beside the member itself the one file `--emit-c` writes would define each of its names twice, and it is refused there (`ffi_one_file`) on macOS and Linux with nothing blessed for either; on Windows, which has none of the calls it alters, the header answers with no member in it, and the one file is written (the CI's Windows leg, clang 20.1.8, 2026-12-23, defect 3418); its bytes blessed and compared on that platform (defect 2925)"
+
 # **The seven programs binding the SDK's `sqlite3.h` are one text since
 # defect d-lane-ci14-triage-1** (2026-11-30): a name a group's header defines
 # is no longer saved around the C library where the library writes the same
@@ -2092,6 +2100,14 @@ function platform_emissions() -> [Skip]
             why: LIMIT_WORDS_ARE_THE_PLATFORMS
         )
         Skip(name: "run/fixedbugs-3401-a-header-turns-fortification-off", why: MARKED_MACROS_ARE_THE_CLANGS)
+        Skip(
+            name: "run/fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts",
+            why: ONE_FILE_ON_WINDOWS_ALONE
+        )
+        Skip(
+            name: "run/the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made",
+            why: ONE_FILE_ON_WINDOWS_ALONE
+        )
     ]
 
 # Why the emission labelled `label` is each platform's own, on every machine
@@ -2605,8 +2621,9 @@ test "every emission a platform blesses as its own names a case that exists and 
     # defect d-lane-ci14-triage-1 (lane winemit): the seven binding the SDK's
     # `sqlite3.h`, one text again once the library's own names are not saved.
     # 12 -> 13 on 2026-12-23, defect 3401: a header over a macro Alpine's clang
-    # defines and the others do not.
-    assert platform_emissions().len() == 13
+    # defines and the others do not. 13 -> 15 the same day, defect 3418: two
+    # programs with a one file on Windows alone.
+    assert platform_emissions().len() == 15
 
     # No case is the platform's for where a bit-field lies (defect 2383): the
     # emission of panel 223's case names no byte of one.
