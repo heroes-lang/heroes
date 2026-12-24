@@ -1007,7 +1007,7 @@ test "a case gives its commands the variables it admits, and refuses any other (
 
         match given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r")
             .ok _  => assert false
-            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, GIT_TEST_ASSUME_DIFFERENT_OWNER, GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
+            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, GIT_TEST_ASSUME_DIFFERENT_OWNER, GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL, GIT_DEFAULT_HASH, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
 
     assert !shell.remove_tree(dir).is_err()
 
