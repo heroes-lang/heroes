@@ -9,15 +9,20 @@
 # control character, a newline among them; a name holding `..`, `\` or `:`, or
 # opening with `/`; an empty part or a `.` part; a part `.git` in any case,
 # which would make the package's folder a repository inside the program's;
-# and two names equal under case folding, or a file and a folder so equal,
-# which a volume that ignores case holds as one (APFS, NTFS by default).
+# and a name one system cannot hold, on every system, since a package's sum
+# is one everywhere: `<`, `>`, `"`, `|`, `?` or `*`, a part that
+# ends in a dot or a space or is a Windows device's name, and a part longer
+# than 255 bytes (defect NNNS). `NUL.txt` written on Windows writes nothing
+# anywhere, and until that defect the sum of a tree so damaged was the one
+# `heroes add` wrote. They are the index's rules too, one list for the two
+# (`rebel/generators/package_index/FORMAT.md`).
 #
-# **Folding is ASCII's here**, and that is a floor and no ceiling: APFS also
-# folds the letters above ASCII and holds `é` and `e` + U+0301 as one name. A
-# pair this file passes and a volume merges is caught after the write, where
-# the staged tree's fingerprint is read from the disk and no longer equals the
-# entry's sum (`fetch/staging.hero`), so the tree is never placed; told then
-# as a sum that does not match, not as the two names.
+# **And two names one disk holds as one are refused together**, a file and a
+# folder of one name among them: names equal but for case, and, above ASCII,
+# for case and for how a letter and its marks are written, in the one form
+# `fetch/name_forms.hero` makes of the three file systems. What a disk folds
+# by a rule of its own is asked once the tree is written
+# (`fetch/tree_written.hero`).
 #
 # **And one name at the root is refused, `heroes.list`**: it is where a tree
 # placed by an entry's `packages` line keeps its version's listing (panel
@@ -27,7 +32,13 @@
 # Every refusal is the input's, exit 1 (`fetch/told.hero`), and names the
 # first name refused.
 
+use escape
+use fetch/name_forms
 use module/fingerprint
+
+# The most bytes one part of a name holds on every system, Linux' `NAME_MAX`.
+constant LONGEST: i64
+    255
 
 # What is wrong with one name of a package's tree, or "" where nothing is.
 function name_said(path: str) -> str
@@ -49,6 +60,9 @@ function name_said(path: str) -> str
         if b == '\\' || b == ':'
             return "`" + path + "` holds `" + path.slice(from: at, to: at + 1) + "`, which one system reads as a separator or a drive"
 
+        if b == '<' || b == '>' || b == '"' || b == '|' || b == '?' || b == '*'
+            return "`" + path + "` holds `" + path.slice(from: at, to: at + 1) + "`, which no name on Windows holds"
+
     if holds_dots(path)
         return "`" + path + "` holds `..`, which names a place above the package"
     from: i64 @= 0
@@ -65,9 +79,49 @@ function name_said(path: str) -> str
 
             if folded(part) == ".git"
                 return "`" + path + "` has a part `.git`, which would make the package's folder a repository inside the program's"
+            held = unheld(part)
+
+            if held.len() > 0
+                return "`" + path + "` has a part " + held
             from @ at + 1
 
     return ""
+
+# Why one system holds no file or folder named `part`, or "".
+function unheld(part: str) -> str
+    if part.len() > LONGEST
+        return "of " + part.len().to_str() + " bytes, longer than the " + LONGEST.to_str() + " a name may be on Linux"
+
+    if part[part.len() - 1] == '.' || part[part.len() - 1] == ' '
+        return "ending with a dot or a space, which Windows takes off a name, so it would be another's"
+
+    if is_device(folded(part))
+        return "that is the name of a device on Windows, whatever follows its first dot, and no file there"
+    return ""
+
+# Whether `part`, in lowercase, names a device on Windows (*Naming Files,
+# Paths, and Namespaces* in Microsoft's documentation, read 2026-12-24): the
+# text before its first dot, the spaces at its end dropped, is a device's;
+# and the two of the console, which the same rule takes.
+function is_device(part: str) -> bool
+    end: i64 @= 0
+
+    while end < part.len() && part[end] != '.'
+        end @ end + 1
+
+    while end > 0 && part[end - 1] == ' '
+        end @ end - 1
+
+    name = part.slice(from: 0, to: end)
+
+    for one in ["con", "prn", "aux", "nul", "conin$", "conout$"]
+        if name == one
+            return true
+
+    if name.len() < 4 || name.slice(from: 0, to: 3) != "com" && name.slice(from: 0, to: 3) != "lpt"
+        return false
+    port = name.slice(from: 3, to: name.len())
+    return port.len() == 1 && port[0] >= '0' && port[0] <= '9' || port == "¹" || port == "²" || port == "³"
 
 function holds_dots(path: str) -> bool
     for at in range(from: 0, to: path.len() - 1)
@@ -88,15 +142,25 @@ function mode_said(mode: str, path: str) -> str
         return "`" + path + "` is a submodule, another repository the package does not hold"
     return "`" + path + "` has git's mode " + mode + ", which is no file"
 
-# The first pair of `paths` one volume that ignores case would hold as one,
-# or "" where none is: two names, a file's or a folder's above it, that fold
-# to one spelling; a name that is a file and a folder at once; or a file named
-# twice. Each name and each folder above it is kept, folded, with its kind and
-# its spelling, and a second meeting with another of either is the pair.
+# The first pair of `paths` one disk would hold as one, or "" where none is:
+# two names, a file's or a folder's above it, that have one form; a name that
+# is a file and a folder at once; or a file named twice. Each name and each
+# folder above it is kept in its form, with its kind and its spelling, and a
+# second meeting with another of either is the pair.
 function collision(paths: [str]) -> str
     seen: {str: str} @= {}
+    forms: name_forms.Forms @= name_forms.Forms(become: {}, classes: {}, ignored: [])
+    letters: bool @= false
 
     for path in paths
+        plain = is_plain(path)
+
+        # The table is read once, and only for a name above ASCII.
+        if !plain && !letters
+            forms @ name_forms.read()
+            letters @ true
+        form = folded(path)
+
         for at in range(from: 0, to: path.len() + 1)
             if at == path.len() || path[at] == '/'
                 spelt = path.slice(from: 0, to: at)
@@ -104,10 +168,16 @@ function collision(paths: [str]) -> str
 
                 if at == path.len()
                     kind @ "f"
-                held = seen[folded(spelt)]
+                key: str @= ""
+
+                if plain
+                    key @ form.slice(from: 0, to: at)
+                else
+                    key @ name_forms.folded(forms, text: spelt)
+                held = seen[key]
 
                 if held.is_err()
-                    seen[folded(spelt)] @ kind + spelt
+                    seen[key] @ kind + spelt
                 else
                     said = pair_said(held: held.must(), kind: kind, spelt: spelt)
 
@@ -116,13 +186,25 @@ function collision(paths: [str]) -> str
 
     return ""
 
-# What a second meeting of one folded name is, `held` the first's kind and
-# spelling: "" for a folder met again under its own spelling.
+# Whether every byte of `text` is ASCII's.
+function is_plain(text: str) -> bool
+    for at in range(from: 0, to: text.len())
+        if text[at] >= 128
+            return false
+
+    return true
+
+# What a second meeting of one form is, `held` the first's kind and spelling:
+# "" for a folder met again under its own spelling. Two names above ASCII can
+# look alike on a page, so they are written by their characters' numbers too.
 function pair_said(held: str, kind: str, spelt: str) -> str
     first = held.slice(from: 1, to: held.len())
 
-    if first != spelt
+    if first != spelt && folded(first) == folded(spelt)
         return "`" + first + "` and `" + spelt + "` are one name where case is ignored, as it is on macOS and Windows by default"
+
+    if first != spelt
+        return "`" + first + "` and `" + spelt + "`, `" + name_forms.numbered(first) + "` and `" + name_forms.numbered(spelt) + "` by their characters, are one name on a disk that reads a letter whatever its case and however its marks are written, as macOS does by default"
 
     if held.slice(from: 0, to: 1) != kind
         return "`" + spelt + "` is a file and a folder at once"
@@ -189,3 +271,29 @@ test "two names one where case is ignored are refused, a file and a folder among
     assert collision(["doc", "doc/x"]) == "`doc` is a file and a folder at once"
     assert collision(["x", "x"]) == "`x` is named twice"
     assert folded("ReadMe.MD") == "readme.md"
+
+test "a name one system cannot hold is refused on every one: a character, an ending, a device's name in any case and behind any dot, a part too long (defect NNNS)"
+    for one in [["a<b", "<"], ["a>b", ">"], ["a\"b", "\""], ["a|b", "|"], ["what?.txt", "?"], ["sub/*.txt", "*"]]
+        assert name_said(one[0]) == "`" + one[0] + "` holds `" + one[1] + "`, which no name on Windows holds"
+
+    for one in ["a.", "a ", "sub /x", "sub./x"]
+        assert name_said(one) == "`" + one + "` has a part ending with a dot or a space, which Windows takes off a name, so it would be another's"
+
+    for one in ["CON", "nul.txt", "NUL.tar.gz", "sub/COM1.hero", "lpt9/x", "com0", "aux .txt", "conin$", "CONOUT$.x", "COM¹", "lpt³.txt"]
+        assert name_said(one) == "`" + one + "` has a part that is the name of a device on Windows, whatever follows its first dot, and no file there"
+
+    for one in ["console.txt", "com10", "com", "nul-a", "a.nul", ".con", "com1a.txt", "comx", "lpt⁴", "a b.txt", ".hidden"]
+        assert name_said(one) == ""
+
+    assert name_said("n".repeat(255)) == ""
+    assert name_said("sub/" + "n".repeat(256)) == "`sub/" + "n".repeat(256) + "` has a part of 256 bytes, longer than the 255 a name may be on Linux"
+
+test "two names one but for case or a letter's form above ASCII are refused, each written by its characters, a folder's among them (defect NNNS)"
+    whole = "données/x"
+    apart = "donne" + escape.encoded(769) + "es/y"
+    tail = " by their characters, are one name on a disk that reads a letter whatever its case and however its marks are written, as macOS does by default"
+    assert collision([whole, apart]) == "`données` and `" + apart.slice(from: 0, to: apart.len() - 2) + "`, `donn<U+00E9>es` and `donne<U+0301>es`" + tail
+    assert collision(["É.txt", "é.txt"]) == "`É.txt` and `é.txt`, `<U+00C9>.txt` and `<U+00E9>.txt`" + tail
+    assert collision(["STRASSE", "straße"]) == "`STRASSE` and `straße`, `STRASSE` and `stra<U+00DF>e`" + tail
+    assert collision(["é/a", "é/b", "è", "e", "日/本", "日/木"]) == ""
+    assert collision(["é", "é/x"]) == "`é` is a file and a folder at once"

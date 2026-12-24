@@ -1,0 +1,39 @@
+$ heroes add file://../git/accents --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `Été.txt` and `Été.txt`, `E<U+0301>te<U+0301>.txt` and `<U+00C9>t<U+00E9>.txt` by their characters, are one name on a disk that reads a letter whatever its case and however its marks are written, as macOS does by default
+$ heroes add file://../git/sharp --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `STRASSE.txt` and `straße.txt`, `STRASSE.txt` and `stra<U+00DF>e.txt` by their characters, are one name on a disk that reads a letter whatever its case and however its marks are written, as macOS does by default
+$ heroes add file://../git/folder --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `Kit` and `kit` are one name where case is ignored, as it is on macOS and Windows by default
+$ heroes add file://../git/device --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `doc/nul.txt` has a part that is the name of a device on Windows, whatever follows its first dot, and no file there
+$ heroes add file://../git/dot --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `notes.` has a part ending with a dot or a space, which Windows takes off a name, so it would be another's
+$ heroes add file://../git/space --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `notes /a.txt` has a part ending with a dot or a space, which Windows takes off a name, so it would be another's
+$ heroes add file://../git/mark --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[name_refused]: `what?.txt` holds `?`, which no name on Windows holds
+heroes.toml:
+(none)
+heroes.packages:
+(none)

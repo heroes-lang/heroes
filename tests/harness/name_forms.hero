@@ -1,0 +1,384 @@
+# The generator of `compiler/fetch/name_forms_table.hero`, the letters two
+# names of a package's tree are compared through (defect NNNS,
+# `compiler/fetch/name_forms.hero`, which says what each of the three file
+# systems does with them). Run from the repository's root, on a folder that
+# holds the three files of the Unicode Character Database its `SOURCES` name:
+#
+#     heroes run tests/harness/name_forms.hero -- write <folder>
+#     heroes run tests/harness/name_forms.hero -- check <folder>
+#
+# `write` writes the module, and `check` says whether the one that stands is
+# the one it would write, exit 1 where it is not. **The files are held to
+# their sums**, so a table is never made from another version by mistake: a
+# new Unicode moves `VERSION`, the sums and the table in one commit.
+#
+# **What holds the two together with no file of Unicode's at hand** is a test
+# here, which the net's own tests run: the table that stands carries the key
+# of its own rows as this program wrote them, so a row changed by hand is
+# red, and the rows this program writes for a few lines of each file are
+# pinned beside it.
+#
+# UAX #44 describes the files: `UnicodeData.txt`, a code point's combining
+# class its fourth field and its decomposition the sixth, canonical where no
+# `<` opens it; `CaseFolding.txt`, status `C` and `F` the full folding;
+# `DerivedCoreProperties.txt`, the ranges of each property.
+
+use strings
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+
+extern "hero_compiler.h"
+    function hero_file_sums(path: cstr lent, @status: i64) -> str
+    function hero_text_key(text: str) -> str
+
+constant VERSION: str
+    "17.0.0"
+
+# The files read, each with its SHA-384 and its SHA3-384, from
+# https://www.unicode.org/Public/17.0.0/ucd/ on 2026-12-24.
+constant SOURCES: [str]
+    [
+        "UnicodeData.txt 009f37774acda8509d7886569283bd3561d97533d89ad8f065c93dbcf0367e82b746eb604e927db5ca90002ee956b79b 265e1cac43bf76ade5c156cde2e1d1a1deb0eaa9c91f354cc77a0e8b5197ad5212fc62a0b946afe5cc1121c043a1576a"
+        "CaseFolding.txt 373023e96eab8b706f0d3f6d21e5df086c67167086ccf8a29a8f8a6a4b3338b18cbc71e139543de05c57b35536deb60e 1f24e46b59a6d39911516180eac7bb1570f219e3f455e5fa12ddb4f797fae3c5c6b431b31a65e2f4ddbc3e3d254190f6"
+        "DerivedCoreProperties.txt 3339abd158fcd8635de5945ca1a54025e58c5b2e47b91b2e09dba0250bf0367c68ee52aea1b6946e73a9c7902f855742 c87fbeb56b9e6cbcf07e466feefaf7d8ce1ef060b1a2421e7b7fc54cc147950fb0f12cbcf84b77f5d1594d505fb59b4f"
+    ]
+
+# The module this program writes.
+constant TABLE: str
+    "compiler/fetch/name_forms_table.hero"
+
+# The Greek mark written under a vowel, U+0345, which folds to the letter
+# iota: a mark is put in its place among the others before it is folded, so
+# the table leaves it as it is and the reader folds it after.
+constant UNDER: i64
+    837
+
+# The most characters of a row of the table.
+constant WIDE: i64
+    150
+
+# What the three files say.
+record Data
+    classes: {i64: i64}
+    decompositions: {i64: [i64]}
+    folds: {i64: [i64]}
+    ignored: [str]
+
+function main()
+    given = args()
+
+    if given.len() != 2 || given[0] != "write" && given[0] != "check"
+        print("name_forms: write <folder> or check <folder>, the folder holding Unicode's three files")
+        exit(code: 2)
+    exit(code: run(word: given[0], folder: given[1]))
+
+function run(word: str, folder: str) -> i64
+    texts: [str] @= []
+
+    for one in SOURCES
+        match source(folder: folder, line: one)
+            .ok text => texts @ texts.push(text)
+            .err e =>
+                print("name_forms: " + e.msg)
+                return 2
+
+    data = read(points: texts[0], cases: texts[1], properties: texts[2])
+
+    if data.is_err()
+        print("name_forms: a line of the files does not read")
+        return 2
+    made = module_text(data.must())
+
+    if word == "check"
+        if read_file(TABLE).default("") == made
+            print("name_forms: " + TABLE + " is what Unicode " + VERSION + " gives")
+            return 0
+        print("name_forms: " + TABLE + " is not what Unicode " + VERSION + " gives: run `write`")
+        return 1
+
+    if write_file(path: TABLE, text: made).is_err()
+        print("name_forms: " + TABLE + " cannot be written")
+        return 2
+    print("name_forms: wrote " + TABLE)
+    return 0
+
+# The text of the file a line of `SOURCES` names, held to its sums.
+function source(folder: str, line: str) -> str?
+    name = strings.split_on(text: line, byte: ' ')[0]
+    path = folder + "/" + name
+    status: i64 @= 0
+    sums = hero_file_sums(path: path.cstr(), status: @status)
+
+    if status != HERO_OS_OK
+        return fail(code: "unread", msg: path + " cannot be read")
+
+    if name + " " + sums != line
+        return fail(code: "other", msg: path + " is not Unicode " + VERSION + "'s: it sums to " + sums)
+    return read_file(path)
+
+function read(points: str, cases: str, properties: str) -> Data?
+    data: Data @= Data(classes: {}, decompositions: {}, folds: {}, ignored: [])
+
+    for line in strings.lines(points)
+        fields = strings.split_on(text: line, byte: ';')
+
+        if fields.len() >= 6
+            at = hex_of(fields[0])?
+
+            if fields[3] != "0"
+                data.classes[at] @ strings.to_number(fields[3])?
+
+            if fields[5] != "" && fields[5][0] != '<'
+                data.decompositions[at] @ points_of(fields[5])?
+
+    for line in strings.lines(cases)
+        fields = strings.split_on(text: bare(line), byte: ';')
+
+        if fields.len() >= 3 && (strings.trimmed(fields[1]) == "C" || strings.trimmed(fields[1]) == "F")
+            data.folds[hex_of(fields[0])?] @ points_of(strings.trimmed(fields[2]))?
+
+    for line in strings.lines(properties)
+        fields = strings.split_on(text: bare(line), byte: ';')
+
+        if fields.len() == 2 && strings.trimmed(fields[1]) == "Default_Ignorable_Code_Point"
+            ends = strings.split_text(text: strings.trimmed(fields[0]), separator: "..")
+            data.ignored @ data.ignored.push(span(first: hex_of(ends[0])?, last: hex_of(ends[ends.len() - 1])?))
+
+    return ok(data)
+
+# A line of a data file without its comment.
+function bare(line: str) -> str
+    return strings.split_on(text: line, byte: '#')[0]
+
+function points_of(text: str) -> [i64]?
+    out: [i64] @= []
+
+    for one in strings.split_on(text: text, byte: ' ')
+        out @ out.push(hex_of(one)?)
+
+    return ok(out)
+
+## What each code point is compared as
+
+# `at` decomposed whole, a part that decomposes again among them.
+function decomposed(data: Data lent, at: i64) -> [i64]
+    held = data.decompositions[at]
+
+    if held.is_err()
+        return [at]
+    out: [i64] @= []
+
+    for part in held.must()
+        for one in decomposed(data, at: part)
+            out @ out.push(one)
+
+    return out
+
+# `at` decomposed, each part folded, and decomposed again; `UNDER` kept.
+function compared(data: Data lent, at: i64) -> [i64]
+    out: [i64] @= []
+
+    for part in decomposed(data, at: at)
+        if part == UNDER
+            out @ out.push(part)
+        else
+            for one in data.folds[part].default([part])
+                for piece in decomposed(data, at: one)
+                    out @ out.push(piece)
+
+    return out
+
+## The rows
+
+# One word a run of code points: `C0=61,300` for one, `41-5A=61` for a run
+# that each stands as far from its own as the first does, `100-12E/2=101` for
+# one in two of them.
+function map_words(data: Data lent) -> [str]
+    out: [str] @= []
+    first: i64 @= -1
+    last: i64 @= -1
+    step: i64 @= 0
+    far: i64 @= 0
+
+    for at in range(from: 0, to: 1114112)
+        if data.decompositions[at].is_err() && data.folds[at].is_err()
+            continue
+        as = compared(data, at: at)
+
+        if as.len() == 1 && first >= 0 && as[0] - at == far && (at - last == step || step == 0 && at - last <= 2)
+            step @ at - last
+            last @ at
+            continue
+
+        if first >= 0
+            out @ out.push(run_word(first: first, last: last, step: step, to: first + far))
+            first @ -1
+
+        if as.len() == 1
+            if as[0] != at
+                first @ at
+                last @ at
+                step @ 0
+                far @ as[0] - at
+        else
+            words: [str] @= []
+
+            for one in as
+                words @ words.push(hex(one))
+
+            out @ out.push(hex(at) + "=" + words.join(","))
+
+    if first >= 0
+        out @ out.push(run_word(first: first, last: last, step: step, to: first + far))
+    return out
+
+function run_word(first: i64, last: i64, step: i64, to: i64) -> str
+    if step == 2
+        return span(first: first, last: last) + "/2=" + hex(to)
+    return span(first: first, last: last) + "=" + hex(to)
+
+function span(first: i64, last: i64) -> str
+    if first == last
+        return hex(first)
+    return hex(first) + "-" + hex(last)
+
+# The combining class of each run of marks, `300-314=E6`.
+function class_words(data: Data lent) -> [str]
+    out: [str] @= []
+    first: i64 @= -1
+    held: i64 @= 0
+
+    for at in range(from: 0, to: 1114113)
+        now = data.classes[at].default(0)
+
+        if now != held
+            if held != 0
+                out @ out.push(span(first: first, last: at - 1) + "=" + hex(held))
+            first @ at
+            held @ now
+
+    return out
+
+# `words` in rows of at most `WIDE` characters, a space between two.
+function in_rows(words: [str]) -> [str]
+    out: [str] @= []
+    row: str @= ""
+
+    for word in words
+        if row != "" && row.len() + 1 + word.len() > WIDE
+            out @ out.push(row)
+            row @ ""
+
+        if row != ""
+            row @ row + " "
+        row @ row + word
+
+    if row != ""
+        out @ out.push(row)
+    return out
+
+## The module
+
+function module_text(data: Data lent) -> str
+    held = in_rows(map_words(data))
+    marks = in_rows(class_words(data))
+    gone = in_rows(data.ignored)
+    head = [
+        "# What each letter of a file's name is compared as, from Unicode " + VERSION + ":"
+        "# generated by `tests/harness/name_forms.hero`, which says how it is made and"
+        "# is the one hand that writes it. `fetch/name_forms.hero` reads it."
+        "#"
+        "# `MAPS`: a code point, or a run of them, and what it decomposes and folds"
+        "# to; `CLASSES`: the combining class of each mark; `IGNORED`: the code points"
+        "# a reader of names may leave out. Every number is hexadecimal."
+        ""
+        "constant VERSION: str"
+        "    \"" + VERSION + "\""
+        ""
+        "# The key of the rows below, which that program's own test asks."
+        "constant KEY: str"
+        "    \"" + key_of(maps: held, classes: marks, ignored: gone) + "\""
+        ""
+    ]
+    return head.join("\n") + "\n" + listed(name: "MAPS", rows: held) + "\n" + listed(name: "CLASSES", rows: marks) + "\n" + listed(name: "IGNORED", rows: gone)
+
+function key_of(maps: [str], classes: [str], ignored: [str]) -> str
+    return hero_text_key(text: maps.join("\n") + "\n\n" + classes.join("\n") + "\n\n" + ignored.join("\n") + "\n")
+
+function listed(name: str, rows: [str]) -> str
+    out: [str] @= ["constant " + name + ": [str]", "    ["]
+
+    for row in rows
+        out @ out.push("        \"" + row + "\"")
+
+    return out.join("\n") + "\n    ]\n"
+
+## Hexadecimal
+
+function hex(value: i64) -> str
+    digits = "0123456789ABCDEF"
+    out: str @= ""
+    rest: i64 @= value
+
+    while rest > 0
+        out @ digits.slice(from: rest % 16, to: rest % 16 + 1) + out
+        rest @ rest / 16
+
+    if out == ""
+        return "0"
+    return out
+
+function hex_of(text: str) -> i64?
+    out: i64 @= 0
+
+    if text == ""
+        return fail(code: "invalid", msg: "no number")
+
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+
+        if b >= '0' && b <= '9'
+            out @ out * 16 + to_i64(b - '0').must()
+        else if b >= 'A' && b <= 'F'
+            out @ out * 16 + to_i64(b - 'A').must() + 10
+        else
+            return fail(code: "invalid", msg: text)
+
+    return ok(out)
+
+## Tests
+
+test "the rows of a few of Unicode's lines: a run, one in two, a letter with marks, one whose part decomposes, and one that folds to two"
+    points = "00C5;LATIN CAPITAL LETTER A WITH RING ABOVE;Lu;0;L;0041 030A;;;;N;;;;00E5;\n0300;COMBINING GRAVE ACCENT;Mn;230;NSM;;;;;N;;;;;\n0301;COMBINING ACUTE ACCENT;Mn;230;NSM;;;;;N;;;;;\n0345;COMBINING GREEK YPOGEGRAMMENI;Mn;240;NSM;;;;;N;;;0399;;0399\n1FB3;GREEK SMALL LETTER ALPHA WITH YPOGEGRAMMENI;Ll;0;L;03B1 0345;;;;N;;;1FBC;;1FBC\n212B;ANGSTROM SIGN;Lu;0;L;00C5;;;;N;;;;00E5;\nFB01;LATIN SMALL LIGATURE FI;Ll;0;L;<compat> 0066 0069;;;;N;;;;;\n"
+    cases = "# a comment\n0041; C; 0061; # A\n0042; C; 0062; # B\n0100; C; 0101; # x\n0102; C; 0103; # x\n0104; C; 0105; # x\n0049; T; 0131; # x\n0345; C; 03B9; # x\n1E9E; F; 0073 0073; # x\n1E9E; S; 00DF; # x\n1FB3; F; 03B1 03B9; # x\n"
+    data = read(
+        points: points,
+        cases: cases,
+        properties: "00AD          ; Default_Ignorable_Code_Point # Cf  SOFT HYPHEN\n200B..200F    ; Default_Ignorable_Code_Point # Cf\n0041..005A    ; Alphabetic # L&\n"
+    ).must()
+    assert map_words(data) == ["41-42=61", "C5=61,30A", "100-104/2=101", "1E9E=73,73", "1FB3=3B1,345", "212B=61,30A"]
+    assert class_words(data) == ["300-301=E6", "345=F0"]
+    assert data.ignored == ["AD", "200B-200F"]
+    assert in_rows(["a".repeat(100), "b".repeat(49), "c"]) == ["a".repeat(100) + " " + "b".repeat(49), "c"]
+
+test "the table that stands is the one this program wrote, row for row by its key (defect NNNS)"
+    text = read_file(TABLE).must()
+    held: [[str]] @= [[], [], []]
+    at: i64 @= -1
+    key: str @= ""
+
+    for line in strings.lines(text)
+        if strings.has_prefix(s: line, prefix: "constant ")
+            at @ -1
+
+            for k in range(from: 0, to: 3)
+                if line == "constant " + ["MAPS", "CLASSES", "IGNORED"][k] + ": [str]"
+                    at @ k
+        else if strings.has_prefix(s: line, prefix: "        \"")
+            held[at] @ held[at].push(line.slice(from: 9, to: line.len() - 1))
+        else if key == "" && strings.has_prefix(s: line, prefix: "    \"") && line.len() == 22
+            key @ line.slice(from: 5, to: 21)
+
+    assert held[0].len() > 0 && held[1].len() > 0 && held[2].len() > 0
+    assert key == key_of(maps: held[0], classes: held[1], ignored: held[2])
