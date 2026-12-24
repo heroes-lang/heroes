@@ -2374,7 +2374,7 @@ class NotCanonicalOnPurpose(unittest.TestCase):
         self.case("tests/golden/check/w.hero")
         write(os.path.join(self.tree, "tests", "golden", "check", "w.hero"), "x: i8 @ -(-128) UNCANONICAL  #~ int_out_of_range, edited\n")
         staged(self.tree, "examples/x.hero", "fine\n")
-        self.assertIsNone(guard_bash.verdict("git commit -i -F m -- examples/x.hero", self.tree))
+        self.assertIsNone(guard_bash.verdict("git commit -F m -- examples/x.hero", self.tree))
         self.assertEqual(runs(self.tree), [])
 
     def test_a_merge_carrying_marked_cases_not_canonical_is_concluded(self):
@@ -2662,7 +2662,7 @@ class PlacedTrees(unittest.TestCase):
             staged(self.tree, rel, text)
             self.assertIsNone(self.commit(rel), rel)
         staged(self.tree, "examples/x.hero", "fine\n")
-        self.assertIsNone(guard_bash.verdict("git commit -i -F m -- examples/x.hero", self.tree))
+        self.assertIsNone(guard_bash.verdict("git commit -F m -- examples/x.hero", self.tree))
 
     def test_a_folder_only_holding_the_word_is_still_refused(self):
         for rel in (
