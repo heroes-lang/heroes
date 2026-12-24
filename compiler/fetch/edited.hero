@@ -85,7 +85,8 @@ function version_listing(was: [str], fetched: str) -> str
 # where `kept`, the one the part keeps, is another text. **Never against
 # `kept`**: it is a file of the program's folder too, so a line a hand cut
 # short there told the file it named as added, and the cut itself aborted the
-# fetch until a line was asked where its name opens (`fingerprint.name_at`).
+# fetch (defect NNNL) until a line was asked where its name opens
+# (`fingerprint.name_at`).
 function part_differences(now: [str], kept: str, version: str) -> [str]
     sums: {str: str} @= {}
 
@@ -179,7 +180,7 @@ test "a placed tree is told against the fetched one file by file: changed, added
 # short by hand, inside a hash, before its name or inside a character, is the
 # listing changed and nothing else; until 2026-12-24 it aborted the fetch,
 # `string slice out of range`.
-test "a part's listing cut short by hand is told as the one file changed, wherever the cut is"
+test "a part's listing cut short by hand is told as the one file changed, wherever the cut is (defect NNNL)"
     assert !process.remove_tree(SCRATCH).is_err()
 
     for side in ["placed", "fetched"]

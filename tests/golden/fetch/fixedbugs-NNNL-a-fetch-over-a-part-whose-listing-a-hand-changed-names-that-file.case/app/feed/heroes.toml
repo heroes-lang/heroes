@@ -1,4 +1,4 @@
-index = "file://../../../../../tests/golden/fetch/fetch-over-a-part-whose-listing-a-hand-cut-short-names-the-file.case/idx"
+index = "file://../../../../../../tests/golden/fetch/fetch-a-packages-line-places-what-it-lists-and-the-modules-those-use.case/idx"
 
 [dependencies.kit]
 version = "1.0.0"
