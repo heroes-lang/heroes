@@ -128,7 +128,8 @@ function taken(@w: closure.Walk) -> [str]
 
 # A job for each of `groups`, in their order: its stream landed in the run's
 # staging folder and written out under `tree`, a stream longer than any coding
-# of its files makes one never read to its end.
+# of its files makes one, coded once more on the way or not, never read to its
+# end.
 function jobs_of(v: Version, groups: [folder_stream.Group], tree: str) -> [fetch_pool.Job]
     out: [fetch_pool.Job] @= []
 
@@ -138,7 +139,7 @@ function jobs_of(v: Version, groups: [folder_stream.Group], tree: str) -> [fetch
                 index: out.len(),
                 at: address.under(v.index, inside: v.name + "/" + g.address),
                 into: v.s.folder + "/stream-" + out.len().to_str(),
-                cap: inflate.coded_most(g.bytes),
+                cap: inflate.coded_most(inflate.coded_most(g.bytes)),
                 group: g,
                 tree: tree,
                 what: v.what

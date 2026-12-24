@@ -31,9 +31,11 @@ use cli/process
 use fetch/address
 use fetch/folder_stream
 use fetch/https_get
+use fetch/inflate
 use fetch/listing_read
 use fetch/made_streams
 use fetch/reach
+use fetch/stream_coding
 use fetch/tls_conn
 use fetch/transport
 use module/fingerprint
@@ -217,15 +219,27 @@ function one(@s: https_get.Session, job: Job) -> ()?
                 )
             return fail(code: e.code, msg: e.msg)
 
-    done = folder_stream.unpacked(
-        stream: job.into,
+    done: ()? @= unpacked(job, stream: job.into)
+
+    # Its host may have coded it once more on the way.
+    if done.is_err()
+        once = job.into + "-once"
+
+        if stream_coding.taken_off(landed: job.into, into: once, cap: inflate.coded_most(job.group.bytes)) && !unpacked(job, stream: once).is_err()
+            done @ ok()
+        _ = process.remove_file(once).is_err()
+    _ = process.remove_file(job.into).is_err()
+    return done
+
+# The files of `job` written out of the file `stream`.
+function unpacked(job: Job, stream: str) -> ()?
+    return folder_stream.unpacked(
+        stream: stream,
         g: job.group,
         tree: job.tree,
         what: job.what,
         shown: job.at.shown
     )
-    _ = process.remove_file(job.into).is_err()
-    return done
 
 ## Tests
 
