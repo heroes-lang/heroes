@@ -1,0 +1,10 @@
+# Defect NNNR: the folder a child may fill only so far is refused where it is
+# empty, as the folder it starts in is (defect 2490): an empty path names no
+# folder, and a bound on none would hold nothing.
+extern "hero_os.h"
+    function hero_run_limit_folder(folder: str, bytes: i64)
+
+function main()
+    print("before")
+    hero_run_limit_folder(folder: "", bytes: 1)
+    print("unreachable")

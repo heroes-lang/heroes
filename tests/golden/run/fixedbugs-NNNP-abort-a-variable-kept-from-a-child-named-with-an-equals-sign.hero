@@ -1,0 +1,10 @@
+# Defect NNNP: a variable kept from a child whose name holds `=` is refused,
+# as one given to it is: no variable has such a name, so the child would hold
+# the one that was meant.
+extern "hero_os.h"
+    function hero_run_unset(name: str)
+
+function main()
+    print("before")
+    hero_run_unset(name: "A=B")
+    print("unreachable")

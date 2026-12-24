@@ -1,0 +1,2 @@
+before
+!panic: a variable's name kept from a child holds `=`, which ends a name in an environment
