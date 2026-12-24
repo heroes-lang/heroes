@@ -2,7 +2,7 @@
 # R9 and R10, panel 242's R6): its settings before its own words, and the
 # environment that keeps it from asking a person anything. Out of
 # `transport.hero` since 2026-12-03, when defect 2881's formatter took that
-# file past §11's 300 lines; `transport.git_ran` is its one caller, and an
+# file past §11's 300 lines; `transport.git_fed` gives them, and an
 # index is read by `fetch/https_get.hero`, with no program, since feature 3227.
 #
 # The settings: `protocol.allow=never` with `https` and `file` allowed, so
@@ -15,7 +15,9 @@
 # to git at its start (panel 242's R6), so a source asking for a password
 # fails at once instead of waiting for one; each only where the user's
 # environment does not hold it, since a value the user set is theirs
-# (`unprompted`), and this process's own environment is never written.
+# (`unprompted`), and this process's own environment is never written. And
+# for the one repository a fetch makes, `GIT_DEFAULT_HASH`, which is the
+# source's and never the user's (`format_of`, defect 3431).
 
 use cli/environment
 use cli/process
@@ -54,7 +56,27 @@ function unprompted() -> [process.Variable]
         ]
     )
 
+# The format of the repository git makes for a fetch of the commit `commit`:
+# the one the source names its objects in, told by the commit's own name,
+# forty digits in SHA-1 and sixty-four in SHA-256 (`git_words.commit_said`).
+# git fetches between two repositories of one format alone, and one made
+# with nothing said takes the machine's: `GIT_DEFAULT_HASH`, then
+# `init.defaultObjectFormat`, then git's own, SHA-1 today and announced as
+# SHA-256 from git 3.0 in git's `BreakingChanges`. Until defect 3431 a source
+# of the other format was refused as `absent`, *mismatched algorithms*. So it
+# is given over a value the user set. **The variable, never `git init
+# --object-format`**: a git that knows no SHA-256 refuses the word and reads
+# past the variable, making the SHA-1 repository it knows how to make.
+function format_of(commit: str) -> process.Variable
+    if commit.len() == 64
+        return process.Variable(name: "GIT_DEFAULT_HASH", value: "sha256")
+    return process.Variable(name: "GIT_DEFAULT_HASH", value: "sha1")
+
 ## Tests
+
+test "the repository a fetch makes is in the format of the commit it is made for (defect 3431)"
+    assert format_of("702d504597a407345915dd4447bdeba86c79a9fc") == process.Variable(name: "GIT_DEFAULT_HASH", value: "sha1")
+    assert format_of("a".repeat(64)) == process.Variable(name: "GIT_DEFAULT_HASH", value: "sha256")
 
 test "git is given its two quiet words, each only where the user's environment does not hold it (feature 2424)"
     wanted: [process.Variable] @= []
