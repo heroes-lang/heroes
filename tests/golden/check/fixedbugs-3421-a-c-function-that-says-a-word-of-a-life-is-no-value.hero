@@ -1,0 +1,78 @@
+# Defect 3421 (2026-12-23). A C function whose signature says what the call does
+# to a life, used as a value: no function type carries the word, so a call
+# through the value skipped it. `consumes` and `transfers` left the handle
+# readable after its end (the other handle's value at exit 0, and a double free
+# under `--sanitize`); a value of one that `acquires`, `retains` or `borrows`
+# gave handles the run had never seen, so right programs stopped at 134; and
+# `owned` was clang's refusal at exit 2.
+#
+# Cause: panel 261's R5 gave this reason and asked it of an `@` and of a record
+# `lent` alone (`check/markers.hero`).
+#
+# MUST BE REFUSED at each name, bound, in a list, in a record, given to a
+# function of the program and to `map`, and bound first and then handed to C.
+# A C function with none of the words stays a value, and so does one written
+# as an argument of a C function's call: C calls it there.
+#
+# And three the panel's seat found on 2026-12-24: the function an `owned`
+# names, `free` here, freed the string twice through a value; one whose result
+# is `owned` is no value handed to C either, whose type it never fits; and a
+# call that may leave the handle alive is advised a wrapper without `consumes`,
+# which the word refuses.
+extern "fixedbugs-3421-words.h"
+    record Cell tag cell
+    record Box tag box
+    record Ref tag ref
+    function cell_open(n: i64) -> Cell acquires cell_close | cell_try_close
+    function cell_close(c: Cell consumes)
+    function cell_try_close(c: Cell consumes) -> i64 when 0
+    function cell_read(c: Cell) -> i64
+    function box_open() -> Box acquires box_close
+    function box_put(b: Box, c: Cell transfers cell_close)
+    function box_set(b: Box, c: Cell transfers cell_close, destroy: (function(Cell) -> ()))
+    function box_of(c: Cell transfers cell_close) -> Box acquires box_close
+    function box_held(b: Box) -> Cell borrows
+    function box_close(b: Box consumes)
+    function ref_new() -> Ref acquires ref_down
+    function ref_up(r: Ref) -> Ref retains ref_down
+    function ref_down(r: Ref consumes)
+    function word_made(n: i64) -> cstr owned free
+    function word_length(with: (function(i64) -> cstr)) -> i64
+
+extern "stdlib.h"
+    function free(p: ptr)
+
+record Ender
+    end: (function(Cell) -> ())
+
+function applied(c: Cell, end: (function(Cell) -> ()))
+    end(c)
+
+function made(n: i64, with: (function(i64) -> Cell)) -> Cell
+    return with(n)
+
+function main()
+    c = cell_open(n: 1)
+    d = cell_open(n: 2)
+    b = box_open()
+    ends = cell_close  #~ life_word_as_value
+    _ = [cell_close]  #~ life_word_as_value
+    _ = Ender(end: cell_close)  #~ life_word_as_value
+    applied(c: c, end: cell_close)  #~ life_word_as_value
+    _ = box_put  #~ life_word_as_value
+    _ = cell_open  #~ life_word_as_value
+    _ = made(n: 3, with: cell_open)  #~ life_word_as_value
+    _ = [4, 5].map(cell_open)  #~ life_word_as_value
+    _ = ref_up  #~ life_word_as_value
+    _ = box_held  #~ life_word_as_value
+    _ = word_made  #~ life_word_as_value
+    _ = word_length(with: word_made)  #~ life_word_as_value
+    _ = cell_try_close  #~ life_word_as_value
+    _ = box_of  #~ life_word_as_value
+    _ = free  #~ life_word_as_value
+    box_set(b: b, c: c, destroy: ends)
+    other = box_open()
+    box_set(b: other, c: d, destroy: cell_close)
+    reads = cell_read
+    e = cell_open(n: 5)
+    print(reads(e))

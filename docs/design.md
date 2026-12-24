@@ -2189,7 +2189,13 @@ writers with its signature true, which Rust, Swift and Nim refuse (measured by t
 critic) and need not, since there a writer that only reads is legal and here `never_rebound`
 refuses it. A literal's elements, an `if`'s branches and a `match`'s arms take the type each of
 them fits, in any order. A function of an `extern` group whose parameter is `@`, or a record
-`lent`, stays no value (R5): those marks are C's, beside words no function type carries. A thread
+`lent`, stays no value (R5): those marks are C's, beside words no function type carries. **Nor is one
+that says such a word** (defect 3421, 2026-12-24, R5's reason asked of the words it names):
+`consumes`, `transfers` or `retains` on a parameter, `acquires`, `retains` or `borrows` on the
+result, or the function an `owned` names, since a call through the value skipped what the call by
+name does, a double free at exit 0 among what was run; but as an argument of a C function's call
+the name stands, C calling it there. One whose result is `owned` is no value even there, its
+`str?` fitting no type C calls. A thread
 body takes neither mark (R6), and a callback C calls carries none (R4) until its thunk carries
 the duties the sitting named. Measured the day it landed: `fs = [bump, peek]` with `function
 bump(@a: App, x: i64) -> i64` and `function peek(a: App lent, x: i64) -> i64` checks in either

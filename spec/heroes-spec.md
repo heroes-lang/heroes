@@ -329,7 +329,9 @@ Loops: `while cond` and `for x in xs`, over an array or a `range` (section 11).
   elements of a list or a map, the branches of an `if` or the arms of a `match`
   are such values, they take the type each of them fits, in any order. A
   function of an `extern` group is no value where a parameter is `@`, or a
-  record `lent`: those marks are C's (section 13).
+  record `lent`: those marks are C's (section 13). Nor is one that says
+  `owned`; nor, but as an argument of a C function's call, one an `owned` names
+  or one that says `consumes`, `transfers`, `acquires`, `retains` or `borrows`.
 - Generics: on functions only, no constraints, always inferred, never written
   at the call site: `function map<A, B>(xs: [A], f: (function(A) -> B)) -> [B]`.
   A type parameter takes its type from the arguments that have one of their
