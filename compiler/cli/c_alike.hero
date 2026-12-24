@@ -73,6 +73,7 @@ function names_of(lines: [str]) -> {str: bool}
 function elsewhere(one: str, two: str, held: {str: bool}) -> bool
     here = names_of([two])
 
+    # ORDER: none, any one such name answers yes.
     for name in keys(names_of([one]))
         if here[name].is_err() && !held[name].is_err()
             return true
