@@ -1,0 +1,19 @@
+# Defect 3422 (2026-12-23), the right program beside its refusal
+# (`tests/golden/check/fixedbugs-3422-…`): the message's advice, run. The
+# entry goes to a cell, the cell to the call, and what comes back is stored.
+function touch(@n: i64?)
+    if n.is_err()
+        n @ ok(1)
+    else
+        n @ ok(n.must() + 1)
+
+function main()
+    seen: {str: i64} @= {"a": 5}
+
+    for key in ["a", "b"]
+        entry @= seen[key]
+        touch(@entry)
+        seen[key] @ entry.must()
+
+    print(seen["a"].must())
+    print(seen["b"].must())

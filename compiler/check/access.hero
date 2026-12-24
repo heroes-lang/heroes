@@ -247,6 +247,22 @@ function refuse_str_element(@c: state.Checker, a: ast.Ast, place: i64)
         .name | .hole | .unary | .binary | .field | .field_name | .call | .method      => return
         .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error    => return
 
+# The two places an `@` argument can name and no call can write through, asked
+# once the argument is typed: a string's byte (above), and a map's entry
+# (defect 3422), the one place whose two types differ (`write_target`, below).
+# `m[k]` read is a `V?`, so where the parameter is a `V?` the types agreed and
+# `check` was 0, and `emit/places.hero` spells an entry as no C place at all:
+# the build's exit 2. Where the parameter is a `V` the argument is a
+# `type_mismatch` told already, there, and one mistake is told once.
+function refuse_marked_argument(@c: state.Checker, a: ast.Ast, s: source.Source, place: i64)
+    refuse_str_element(@c, a, place: place)
+    span = a.exprs[place].span
+    read = c.out.expr_types[place]
+    told = c.out.diagnostics.len() > 0 && c.out.diagnostics[c.out.diagnostics.len() - 1].span.start == span.start
+
+    if write_target(c, a, place: place, read: read) != read && !told
+        state.push_diagnostic(@c, flow_errors.map_entry_as_place(shown: source.span_text(s, span), span: span))
+
 # The type a mutation target ACCEPTS, which differs from the type it
 # reads in exactly one case: an index into a map. Moved here from
 # `check/walk.hero` on 2026-10-02, unchanged, beside the other rule a
