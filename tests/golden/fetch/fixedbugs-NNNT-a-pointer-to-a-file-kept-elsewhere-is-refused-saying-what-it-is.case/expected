@@ -1,0 +1,9 @@
+$ heroes add file://../git/art --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `file://../git/art` at `v1` keeps `logo.png` with Git LFS: the repository holds a pointer to the file, and the file is on a server `heroes` does not ask, so the package would be placed without it. A package is fetched from a source that holds its files itself
+heroes.toml:
+(none)
+heroes.packages:
+(none)

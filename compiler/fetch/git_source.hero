@@ -33,6 +33,7 @@ use fetch/git_listing
 use fetch/git_run
 use fetch/git_sizes
 use fetch/git_words
+use fetch/lfs_pointer
 use fetch/made_repo
 use fetch/staged_room
 use fetch/staging
@@ -132,7 +133,7 @@ function written(tools: transport.Tools, e: catalogue.Entry, h: git_handed.Hande
         return fail(code: "tag_moved", msg: moved(e, now: got, program: program))
     what = "`" + e.git + "` at `" + e.tag + "`"
     listed = git_listing.files(git: tools.git, bare: bare, commit: e.commit, scratch: work, what: what)?
-    _ = git_sizes.held(git: tools.git, bare: bare, oids: listed.oids, scratch: work, what: what)?
+    sizes = git_sizes.held(git: tools.git, bare: bare, oids: listed.oids, scratch: work, what: what)?
     paths: [str] @= []
 
     for one in listed.paths
@@ -141,6 +142,7 @@ function written(tools: transport.Tools, e: catalogue.Entry, h: git_handed.Hande
         paths @ paths.push(path)
 
     git_batch.written(git: tools.git, bare: bare, oids: listed.oids, paths: paths, scratch: work)?
+    lfs_pointer.none(tree: s.tree, paths: listed.paths, sizes: sizes, what: what)?
     return tree_written.whole(tree: s.tree, paths: listed.paths, what: what)
 
 # What a moved tag is told, its `heroes add` naming the program in `program`.
