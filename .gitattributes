@@ -60,3 +60,8 @@ tests/golden/surface-fixtures/notext3069/** binary
 # The logs a suite serves beside an index are hashes and signed text, held byte
 # for byte by their signatures: git never converts a line end in one.
 tests/golden/**/_log/** -text
+
+# The package index's example (`rebel/generators/package_index/FORMAT.md`,
+# panel 277): each file is held to its listing, its stream or its log byte
+# for byte by `format_example.hero`, on every leg.
+rebel/generators/package_index/example/** -text
