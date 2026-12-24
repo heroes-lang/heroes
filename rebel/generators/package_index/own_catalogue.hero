@@ -37,17 +37,35 @@ constant FILE: str
 # Fails `invalid` naming the entry and what to write instead, and as reading
 # fails.
 function held(index: str, root: str, what: str) -> ()?
+    tops: [str] @= []
+
     for e in fs.read_dir(root)?
-        if e.name != FILE && strings.to_lower_ascii(e.name) == FILE
+        tops @ tops.push(e.name)
+
+    text = if fs.exists(root + "/" + FILE)?
+        read_file(root + "/" + FILE)?
+    else
+        ""
+    return judged(index: index, tops: tops, text: text, what: what)
+
+# `held`, of a version in hand: the signer asks it of the files the index
+# serves, with nothing on a disk (`signer/whole.hero`).
+#
+# - `index`: the index's folder.
+# - `tops`: the names at the version's root.
+# - `text`: its catalogue's text, "" where it has none.
+# - `what`: the package and version, which a refusal names.
+#
+# Fails as `held` fails.
+function judged(index: str, tops: [str], text: str, what: str) -> ()?
+    for name in tops
+        if name != FILE && strings.to_lower_ascii(name) == FILE
             return fail(
                 code: "invalid",
-                msg: f"{what} holds `{e.name}`, which one system reads as `{FILE}` and another does not: name it `{FILE}`, or something else"
+                msg: f"{what} holds `{name}`, which one system reads as `{FILE}` and another does not: name it `{FILE}`, or something else"
             )
 
-    if !fs.exists(root + "/" + FILE)?
-        return ok()
-
-    top = match toml.parse(read_file(root + "/" + FILE)?)
+    top = match toml.parse(text)
         .ok v  => v
         .err e => return fail(code: "invalid", msg: f"the {FILE} of {what} is no catalogue: {e.msg}")
 
