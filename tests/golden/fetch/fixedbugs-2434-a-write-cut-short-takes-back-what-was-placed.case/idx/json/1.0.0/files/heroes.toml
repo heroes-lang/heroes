@@ -1,6 +1,0 @@
-# Needs a `cut` whose second file the index lists and does not hold.
-index = "file://../../../../../tests/golden/fetch/fixedbugs-2434-a-write-cut-short-takes-back-what-was-placed.case/idx"
-
-[dependencies.cut]
-version = "1.0.0"
-sum = "sha384-86e3236b260383d1a6af132b9d5a4f0b4fb286893ac75f3bacca1ce6c85de25179b8fe5e45ef31fdfad32a36765c91dd sha3-384-88398a46963e7668ac31fccf0501bb8e3318f81ac50ca36508db970c99ef446e960a7f26f01e89f465a5d548a8b9a23c"

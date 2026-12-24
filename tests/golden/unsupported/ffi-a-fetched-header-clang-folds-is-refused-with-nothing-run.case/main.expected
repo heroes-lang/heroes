@@ -1,5 +1,5 @@
 error[ffi_constant_type]: `E_SHIFT` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `E_SHIFT`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:8:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:8:5
     |
   8 |     constant E_SHIFT: i32  #~ ffi_constant_type
     |     ^^^^^^^^^^^^^^^^^^^^^
@@ -7,7 +7,7 @@ error[ffi_constant_type]: `E_SHIFT` in `folded.h` has no value clang's front end
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `S_DIV` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `S_DIV`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:9:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:9:5
     |
   9 |     constant S_DIV: i32  #~ ffi_constant_type
     |     ^^^^^^^^^^^^^^^^^^^
@@ -15,7 +15,7 @@ error[ffi_constant_type]: `S_DIV` in `folded.h` has no value clang's front end c
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `R_BRACE` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:10:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:10:5
      |
   10 |     constant R_BRACE: Pair  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^
@@ -23,7 +23,7 @@ error[ffi_constant_type]: `R_BRACE` in `folded.h` has no value clang's front end
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `EB` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `EA`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:11:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:11:5
      |
   11 |     constant EB: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^
@@ -31,7 +31,7 @@ error[ffi_constant_type]: `EB` in `folded.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `TB` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `TB`, which its value reads: overflow in expression; result is -2'147'483'648 with type 'int' [-Werror,-Winteger-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:12:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:12:5
      |
   12 |     constant TB: i64  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^
@@ -39,7 +39,7 @@ error[ffi_constant_type]: `TB` in `folded.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `IC` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `IA`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:13:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:13:5
      |
   13 |     constant IC: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^
@@ -47,7 +47,7 @@ error[ffi_constant_type]: `IC` in `folded.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `M_OBJ` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `folded_k`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:14:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:14:5
      |
   14 |     constant M_OBJ: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^
@@ -55,7 +55,7 @@ error[ffi_constant_type]: `M_OBJ` in `folded.h` has no value clang's front end c
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `M_ROBJ` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `R_OBJ`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:15:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:15:5
      |
   15 |     constant M_ROBJ: Pair  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^
@@ -63,7 +63,7 @@ error[ffi_constant_type]: `M_ROBJ` in `folded.h` has no value clang's front end 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `K_QCH` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `EA`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:22:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:22:5
      |
   22 |     constant K_QCH: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^
@@ -71,7 +71,7 @@ error[ffi_constant_type]: `K_QCH` in `folded.h` has no value clang's front end c
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `R_FILL` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:23:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:23:5
      |
   23 |     constant R_FILL: Holder  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^
@@ -79,7 +79,7 @@ error[ffi_constant_type]: `R_FILL` in `folded.h` has no value clang's front end 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `R_AE` in `folded.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-e1bea024cdf40cc8/pk.hero:24:5
+  at tests/golden/unsupported/ffi-a-fetched-header-clang-folds-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ff4babc5afe37fba/pk.hero:24:5
      |
   24 |     constant R_AE: Ae  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^

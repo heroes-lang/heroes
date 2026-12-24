@@ -1,81 +1,75 @@
 # The signed log a test's index serves (panel 274's R5), written beside the
 # index `fetch/made_index.hero` makes on the fly: each version it publishes
-# appended as its record (`index_log.record_of`), then the log's files
-# written again at the new size, in the layout `fetch/log_tiles.hero`
-# reads: the head, signed by the test keys this compiler ships
-# (`fetch/index_keys.hero`) with the test signers `fetch/made_lms.hero` and
-# `fetch/made_mldsa.hero`; each level's tiles; and a pointer a leaf. The
-# entry bundles the signer writes beside them are left out, since no client
-# reads them. Nothing here is reached by a command; only the `test` blocks
-# of `fetch/` call it.
+# appended as its record (`record_of`), then the log's files written again at
+# the new size, in the layout `fetch/log_read.hero` reads: the head, signed by
+# the test keys this compiler ships (`fetch/index_keys.hero`) with the test
+# signers `fetch/made_lms.hero` and `fetch/made_mldsa.hero`, and the bundles
+# of the records it counts. The tiles of hashes the signer writes beside them
+# are left out, since no client reads them. Nothing here is reached by a
+# command; only the `test` blocks of `fetch/` call it.
 
 use cli/process
-use fetch/byte_stream
 use fetch/index_keys
-use fetch/index_log
-use fetch/log_tiles
+use fetch/log_read
 use fetch/made_lms
 use fetch/made_mldsa
+use fetch/made_streams
 use module/reading
 use verify/head
-use verify/tree
 
 # The records the log holds, a line each, where the test's index keeps them.
 constant RECORDS: str
     "_log/records.made"
 
+# The record of `name` at `version` with `sum` in an index's log.
+function record_of(name: str, version: str, sum: str) -> str
+    return "version " + name + " " + version + " " + sum + "\n"
+
+# The record that marks `name` at `version` withdrawn (panel 270's R3).
+function withdrawal_of(name: str, version: str) -> str
+    return "withdrawn " + name + " " + version + "\n"
+
 # The log of the index folder `idx` with `entry`, a record, appended, its
 # files written again.
 function appended(idx: str, entry: str) -> ()?
-    text = reading.text_of(idx + "/" + RECORDS).default("") + entry
-    process.mkdir_all(idx + "/_log/leaf")?
-    write_file(path: idx + "/" + RECORDS, text: text)?
-    leaves: [[u8]] @= []
-    at: i64 @= 0
+    return logged(idx: idx, lines: log_read.lines_of(reading.text_of(idx + "/" + RECORDS).default("") + entry))
 
-    for one in lines_of(text)
-        leaf = tree.leaf_hash(index_log.bytes_of(one))
-        leaves @ leaves.push(leaf)
-        write_file(path: idx + "/_log/" + index_log.pointer_path(leaf), text: at.to_str() + "\n")?
-        at @ at + 1
+# The log of the index folder `idx` made of `lines`, each a record with its
+# line end: its head and every bundle, what stood there written over.
+function logged(idx: str, lines: [str]) -> ()?
+    process.mkdir_all(idx + "/" + log_read.LOG)?
+    write_file(path: idx + "/" + RECORDS, text: lines.join(""))?
+    n: i64 @= 0
 
-    level: [[u8]] @= leaves
-    height: i64 @= 0
+    while n * log_read.WIDTH < lines.len()
+        last: i64 @= (n + 1) * log_read.WIDTH
 
-    while level.len() > 0
-        n: i64 @= 0
+        if last > lines.len()
+            last @ lines.len()
+        first = n * log_read.WIDTH
+        made_streams.written(path: idx + "/" + log_read.LOG + "/" + log_read.bundle_path(n: n, width: last - first), data: bundle_of(lines.slice(from: first, to: last)))?
+        n @ n + 1
 
-        while n * log_tiles.WIDTH < level.len()
-            last: i64 @= (n + 1) * log_tiles.WIDTH
+    root = log_read.roots_of(lines, at: [lines.len()])[0]
+    return write_file(path: idx + "/" + log_read.LOG + "/checkpoint", text: signed(size: lines.len(), root: root))
 
-            if last > level.len()
-                last @ level.len()
-            data: [u8] @= []
+# A bundle of `lines`: each after its length in two bytes, the higher first.
+function bundle_of(lines: [str]) -> [u8]
+    out: [u8] @= []
 
-            for one in level.slice(from: n * log_tiles.WIDTH, to: last)
-                for b in one
-                    data @ data.push(b)
+    for one in lines
+        out @ out.push((one.len() / 256).to_u8().must()).push((one.len() % 256).to_u8().must())
 
-            written(path: idx + "/_log/" + log_tiles.tile_path(level: height, n: n, width: last - n * log_tiles.WIDTH), data: data)?
-            n @ n + 1
+        for b in log_read.bytes_of(one)
+            out @ out.push(b)
 
-        above: [[u8]] @= []
-
-        for k in range(from: 0, to: level.len() / log_tiles.WIDTH)
-            above @ above.push(log_tiles.root_of(level.slice(from: k * log_tiles.WIDTH, to: (k + 1) * log_tiles.WIDTH)))
-
-        level @ above
-        height @ height + 1
-
-    root = log_root(leaves)
-    write_file(path: idx + "/_log/checkpoint", text: signed(size: leaves.len(), root: root))?
-    return ok()
+    return out
 
 # The head of a log of `size` records whose root is `root`, signed by the
 # two test keys, the LMS key's line first.
 function signed(size: i64, root: [u8]) -> str
     body = index_keys.TEST_ORIGIN + "\n" + size.to_str() + "\n" + base64(root) + "\n"
-    message = index_log.bytes_of(body)
+    message = log_read.bytes_of(body)
     lms = made_lms.key_of("heroes-index-test-keys lms")
     ml = made_mldsa.key_of("heroes-index-test-keys ml-dsa-87")
     lms_key = head.Key(name: index_keys.TEST_ORIGIN, family: .lms, public: lms.public)
@@ -92,26 +86,6 @@ function line(key: head.Key, signature: [u8]) -> str
         framed @ framed.push(b)
 
     return dash.validated_bytes().must() + " " + key.name + " " + base64(framed) + "\n"
-
-# RFC 9162's root of `leaves`, the empty tree's where there are none.
-function log_root(leaves: [[u8]]) -> [u8]
-    if leaves.len() == 0
-        return tree.empty_root()
-
-    if leaves.len() == 1
-        return leaves[0]
-    k = log_tiles.split_of(leaves.len())
-    return tree.node_hash(
-        left: log_root(leaves.slice(from: 0, to: k)),
-        right: log_root(leaves.slice(from: k, to: leaves.len()))
-    )
-
-# `data` written whole at `path`, its folder made.
-function written(path: str, data: [u8]) -> ()?
-    process.mkdir_all(log_tiles.folder_of(path))?
-    k: byte_stream.Sink @= byte_stream.opened(path)?
-    byte_stream.wrote(@k, data: data, from: 0, to: data.len())?
-    return byte_stream.shut(@k)
 
 # `xs` in base64, padded (RFC 4648 § 4).
 function base64(xs: [u8]) -> str
@@ -145,23 +119,11 @@ function base64(xs: [u8]) -> str
 
     return out.validated_bytes().must()
 
-# `text`'s lines, each with its line end.
-function lines_of(text: str) -> [str]
-    out: [str] @= []
-    from: i64 @= 0
-
-    for at in range(from: 0, to: text.len())
-        if text[at] == '\n'
-            out @ out.push(text.slice(from: from, to: at + 1))
-            from @ at + 1
-
-    return out
-
 ## Tests
 
 test "base64 is RFC 4648's, padded (panel 274's R5)"
     assert base64([]) == ""
-    assert base64(index_log.bytes_of("f")) == "Zg=="
-    assert base64(index_log.bytes_of("fo")) == "Zm8="
-    assert base64(index_log.bytes_of("foo")) == "Zm9v"
-    assert base64(index_log.bytes_of("foobar")) == "Zm9vYmFy"
+    assert base64(log_read.bytes_of("f")) == "Zg=="
+    assert base64(log_read.bytes_of("fo")) == "Zm8="
+    assert base64(log_read.bytes_of("foo")) == "Zm9v"
+    assert base64(log_read.bytes_of("foobar")) == "Zm9vYmFy"

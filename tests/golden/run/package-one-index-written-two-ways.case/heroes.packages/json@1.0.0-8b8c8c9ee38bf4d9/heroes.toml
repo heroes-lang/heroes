@@ -1,0 +1,6 @@
+# The catalogue of the package `json`: the program's index, written another way.
+index = "file://./../idx"
+
+[dependencies.text]
+version = "2.0.0"
+sum = "sha384-0d977f20be8473ae054b0028db94e41635fbf0b5827b62a7550ed542df2e2c918dd6d6864af31d91a6d3cc2237cdb9d8 sha3-384-437c3e9f6bddafa41c893632eda2b6cf1e504bba688a3136fc8c9ec8fa7c4e7c8cf2b704bbc8556d0f670e190f4d135e"

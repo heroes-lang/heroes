@@ -1,0 +1,236 @@
+# What one record of the index's log says (panel 277's R9;
+# `rebel/generators/package_index/FORMAT.md` § The log): the same grammar the
+# signer writes by, `signer/records.hero`, read here so that a record written
+# after this release shipped is understood as far as it can be.
+#
+# **It is written for a `heroes` nobody can teach afterwards.** A log is read
+# by every release from this one on, and each keeps the reading it shipped
+# with, so what a later record may say is settled now:
+#
+# - a kind this release does not know is counted in the log's root and passed
+#   over;
+# - a kind's own words come first and never change, and words after them are
+#   passed over; a line of a known kind whose own words are missing, or of
+#   another shape, is passed over whole;
+# - a kind ending in `!` is one a reader may not pass over, and its first word
+#   says what it stops: a package, one version of it, or `*`, the whole
+#   index. A word of none of those shapes, or none, stops the whole index.
+#   This release knows no such kind, so it obeys every one.
+#
+# **The first record holds**: a second `name` of one name, or a second
+# `version` of one name and version, says nothing, so no later record changes
+# what a catalogue was written for; `index_log`'s questions read them in order.
+
+use fetch/versions as version_order
+use module/sums
+use verify/note
+
+# The most bytes a `name` record's publisher holds.
+constant PUBLISHER_MOST: i64
+    128
+
+# What a record that stops the whole index names.
+constant EVERY: str
+    "*"
+
+# What one record says.
+variant Record
+    # Who published the name first.
+    name
+        package: str
+        publisher: str
+
+    # A version and the sum of its listing, for ever.
+    version
+        package: str
+        version: str
+        sum: str
+
+    # A version `heroes add` skips.
+    withdrawn
+        package: str
+        version: str
+
+    # The day the head that first counts it was signed, `YYYY-MM-DD`.
+    state
+        day: str
+
+    # A record this release may not pass over: what it stops, a package's
+    # name, `<name>@<version>`, or `EVERY`.
+    stops
+        reach: str
+
+    # Nothing this release reads.
+    passed
+
+# What the record `line` says, its line end left out.
+function read(line: str) -> Record
+    words = note.split(line, at: ' ')
+    kind = words[0]
+
+    if kind.len() > 0 && kind[kind.len() - 1] == '!'
+        if words.len() > 1 && reach_shape(words[1])
+            return .stops(reach: words[1])
+        return .stops(reach: EVERY)
+
+    if kind == "name" && words.len() > 2 && name_shape(words[1]) && words[2].len() > 0 && words[2].len() <= PUBLISHER_MOST
+        return .name(package: words[1], publisher: words[2])
+
+    if kind == "version" && words.len() > 4 && name_shape(words[1]) && version_shape(words[2]) && sums.sum_shape(words[3] + " " + words[4])
+        return .version(package: words[1], version: words[2], sum: words[3] + " " + words[4])
+
+    if kind == "withdrawn" && words.len() > 2 && name_shape(words[1]) && version_shape(words[2])
+        return .withdrawn(package: words[1], version: words[2])
+
+    if kind == "state" && words.len() > 1 && day_shape(words[1])
+        return .state(day: words[1])
+    return .passed
+
+# Whether `line`, its line end included, is a record at all: one line of
+# printable ASCII, the bytes 32 to 126, ended by one line feed. That much
+# holds of every kind there will ever be.
+function is_record(line: [u8] lent) -> bool
+    if line.len() < 2 || line[line.len() - 1] != '\n'
+        return false
+
+    for at in range(from: 0, to: line.len() - 1)
+        if line[at] < 32 || line[at] > 126
+            return false
+
+    return true
+
+# Whether `word` names what a marked record may stop.
+function reach_shape(word: str) -> bool
+    if word == EVERY || name_shape(word)
+        return true
+
+    for at in range(from: 0, to: word.len())
+        if word[at] == '@'
+            return name_shape(word.slice(from: 0, to: at)) && version_shape(word.slice(from: at + 1, to: word.len()))
+
+    return false
+
+# Lowercase letters, digits and `_`, opening with a letter.
+function name_shape(name: str) -> bool
+    for at in range(from: 0, to: name.len())
+        b = name[at]
+        letter = b >= 'a' && b <= 'z'
+
+        if !letter && (at == 0 || !(b >= '0' && b <= '9' || b == '_'))
+            return false
+
+    return name.len() > 0
+
+# Three numbers joined by dots, none with a leading zero, of at most nine
+# digits each, what two versions are compared by (`fetch/versions.hero`).
+function version_shape(version: str) -> bool
+    return sums.version_shape(version) && !version_order.numbers(version).is_err()
+
+# A day of the calendar, `YYYY-MM-DD`.
+function day_shape(day: str) -> bool
+    if day.len() != 10
+        return false
+
+    for at in range(from: 0, to: 10)
+        if at == 4 || at == 7
+            if day[at] != '-'
+                return false
+        else if day[at] < '0' || day[at] > '9'
+            return false
+
+    year = number_of(day.slice(from: 0, to: 4))
+    month = number_of(day.slice(from: 5, to: 7))
+    of_month = number_of(day.slice(from: 8, to: 10))
+
+    if month < 1 || month > 12
+        return false
+    longest: i64 @= [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+
+    if month == 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+        longest @ 29
+    return of_month >= 1 && of_month <= longest
+
+function number_of(digits: str) -> i64
+    n: i64 @= 0
+
+    for at in range(from: 0, to: digits.len())
+        n @ n * 10 + (digits[at] - '0').to_i64().must()
+
+    return n
+
+## Tests
+
+# The page of format, whose table of records this reader is held to.
+constant PAGE: str
+    "rebel/generators/package_index/FORMAT.md"
+
+# What `read` makes of `line`, in the words of the page's table.
+function told(line: str) -> str
+    match read(line)
+        .name n      => return "name " + n.package + " " + n.publisher
+        .version v   => return "version " + v.package + " " + v.version + " " + v.sum
+        .withdrawn w => return "withdrawn " + w.package + " " + w.version
+        .state s     => return "state " + s.day
+        .stops s     => return "stops " + s.reach
+        .passed      => return "passed over"
+
+test "a record is read as the page of format's table says, every row of it (panel 277's R9)"
+    page = read_file(PAGE).must()
+    opening = "\n```records read\n"
+    sum = "sha384-" + "ab".repeat(48.to_u64().must()) + " sha3-384-" + "cd".repeat(48.to_u64().must())
+    from: i64 @= 0
+
+    while page.slice(from: from, to: from + opening.len()) != opening
+        from @ from + 1
+
+    rows: i64 @= 0
+
+    for row in note.split(page.slice(from: from + opening.len(), to: page.len()), at: '\n')
+        if row == "```"
+            break
+        arrow: i64 @= 0
+
+        while row.slice(from: arrow, to: arrow + 4) != " => "
+            arrow @ arrow + 1
+
+        end: i64 @= arrow
+
+        while row[end - 1] == ' '
+            end @ end - 1
+
+        assert told(summed(line: row.slice(from: 0, to: end), sum: sum)) == summed(line: row.slice(from: arrow + 4, to: row.len()), sum: sum)
+        rows @ rows + 1
+
+    assert rows == 22
+
+# `line` with the table's word `S`, a sum, written out.
+function summed(line: str, sum: str) -> str
+    out: [str] @= []
+
+    for word in note.split(line, at: ' ')
+        if word == "S"
+            out @ out.push(sum)
+        else
+            out @ out.push(word)
+
+    return out.join(" ")
+
+test "the shapes beside: a day that is none, a reach that is none, two spaces, a publisher too long (panel 277's R9)"
+    assert told("state 2024-02-29") == "state 2024-02-29" && told("state 2000-02-29") == "state 2000-02-29"
+
+    for day in ["2023-02-29", "1900-02-29", "2026-00-01", "2026-01-00", "2026-04-31", "2026-1-1", "20261224xx", "2026-12-24T"]
+        assert told("state " + day) == "passed over"
+
+    for reach in ["*x", "kit@", "@1.0.0", "Kit", "kit@1.0.0@2", "kit@1.0", "1kit", ""]
+        assert told("closed! " + reach) == "stops *"
+
+    assert told("!") == "stops *" && told("closed!  kit") == "stops *"
+    assert told("version kit  1.0.0") == "passed over" && told("") == "passed over"
+    assert told("version kit 1.0.1234567890 sha384-") == "passed over"
+    long = "p".repeat(PUBLISHER_MOST.to_u64().must())
+    assert told("name kit " + long) == "name kit " + long && told("name kit " + long + "p") == "passed over"
+
+test "a record is one line of printable ASCII with its end (panel 277's R9)"
+    assert is_record(['a', '\n']) && is_record([' ', '~', '\n'])
+    assert !is_record([]) && !is_record(['\n']) && !is_record(['a']) && !is_record(['a', '\n', 'b', '\n'])
+    assert !is_record(['a', 9, '\n']) && !is_record(['a', 127, '\n']) && !is_record([195, 169, '\n']) && !is_record(['a', '\r', '\n'])

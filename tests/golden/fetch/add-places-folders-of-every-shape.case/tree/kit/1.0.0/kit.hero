@@ -1,0 +1,4 @@
+# The kit's answer.
+
+function answer() -> i64
+    return 1

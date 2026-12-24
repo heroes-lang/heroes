@@ -66,7 +66,7 @@ function path_tools() -> Tools
 # - `route`: how an `https://` host is reached (`reach_of`).
 function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()?
     s @= https_get.begun(route, bounds: tls_conn.curls())
-    done = got_in(@s, at: at, into: into, cap: cap)
+    done = got_in(@s, at: at, into: into, cap: cap, kind: .text)
     https_get.ended(@s)
     return done
 
@@ -77,7 +77,9 @@ function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()
 # - `at`: the file's address.
 # - `into`: where it is written.
 # - `cap`: the most bytes it may hold.
-function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64) -> ()?
+# - `kind`: what an `https://` host is asked for it as; a local one is copied
+#   as it stands whichever it is.
+function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64, kind: https_get.Kind) -> ()?
     if at.local.len() > 0
         here = local_file.asked(path: at.local, shown: at.shown)
 
@@ -85,7 +87,7 @@ function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64)
             too_long(at)?
             return here
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
-    return https_get.got(@s, url: at.url, into: into, cap: cap)
+    return https_get.got(@s, url: at.url, into: into, cap: cap, kind: kind)
 
 # A `file://` address this system will not open for its path's length,
 # refused `source_refused` with the whole path, its length and the limit

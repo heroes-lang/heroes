@@ -4,7 +4,8 @@
 # (`runtime/parts/sha384.c`, `parts/sha3.c`) behind two doors the compiler
 # binds (`hero_compiler.h`, `parts/sums.c`). Each door answers both hashes,
 # the SHA-384 first, one space between, 96 lower-case hexadecimal digits
-# each.
+# each; a file's door answers its bytes' count after them, in decimal, since
+# panel 277's R7 (2026-12-24), which a listing's line signs with the hashes.
 #
 # WHAT HOLDS THEM. Every expected line was computed apart by Python's
 # `hashlib.sha384` and `hashlib.sha3_384` over the same bytes (2026-12-21),

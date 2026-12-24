@@ -1,6 +1,6 @@
 # The package `heroes add` is asked for, made an entry (panel 235's R11 and
 # R6, ratified 2026-11-07): a name from the index at the version written or
-# the highest it lists, its sum the index's; a git address at a tag, its
+# the highest its log holds, its sum the log's; a git address at a tag, its
 # commit asked and its tree's sum trusted on first use; or a folder of the
 # author's own, read where it stands. The first two are fetched and placed
 # here, so `fetch/build_list.hero` reads the package's own catalogue from a
@@ -16,7 +16,10 @@ use fetch/address
 use fetch/checked_by
 use fetch/closure
 use fetch/git_source
+use fetch/index_log
 use fetch/index_source
+use fetch/logged
+use fetch/places
 use fetch/staging
 use fetch/tag_absent
 use fetch/transport
@@ -288,15 +291,15 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
                 index_package: true
             )
         )
-    index = address.judged(index_source.written_index(c.index), root: root)?
-    how = transport.reach_of(@ledger, index: index)?
-    listed = index_source.versions(index: index, name: name, scratch: ledger.folder, route: how)?
-    pick: index_source.Listed @= verb_place.version_picked(listed, asked: asked, at: at_sign, index: index.written)?
+    index = address.judged(places.written_index(c.index), root: root)?
+    log = index_log.news(@ledger, index: index)?
+    pick: logged.Listed @= verb_place.version_picked(log, name: name, asked: asked, at: at_sign, index: index.written)?
 
     if at_sign == asked.len()
-        pick @ checked_by.taken(index: index, name: name, listed: listed, release: release, scratch: ledger.folder, route: how, program: program)?
+        how = transport.reach_of(@ledger, index: index)?
+        pick @ checked_by.taken(index: index, name: name, log: log, release: release, scratch: ledger.folder, route: how, program: program)?
     else
-        checked_by.offered(index: index, name: name, version: pick.version, listed: listed, scratch: ledger.folder, route: how, program: program)?
+        checked_by.offered(index: index, name: name, version: pick.version, log: log, program: program)?
     e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)
     _ = index_source.fetched(@ledger, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?
     return ok(e)

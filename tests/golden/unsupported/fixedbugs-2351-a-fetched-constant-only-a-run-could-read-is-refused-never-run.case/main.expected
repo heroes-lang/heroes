@@ -1,5 +1,5 @@
 error[ffi_constant_type]: `PK_MINDIV` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/fixedbugs-2351-a-fetched-constant-only-a-run-could-read-is-refused-never-run.case/heroes.packages/pk@1.0.0-23e0a9e8e6c9cbeb/pk.hero:6:5
+  at tests/golden/unsupported/fixedbugs-2351-a-fetched-constant-only-a-run-could-read-is-refused-never-run.case/heroes.packages/pk@1.0.0-101da8ef5e2aefd4/pk.hero:6:5
     |
   6 |     constant PK_MINDIV: i64  #~ ffi_constant_type
     |     ^^^^^^^^^^^^^^^^^^^^^^^

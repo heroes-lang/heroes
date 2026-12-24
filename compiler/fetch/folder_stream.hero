@@ -1,0 +1,421 @@
+# A version's files as an index serves them (panel 277's R2;
+# `rebel/generators/package_index/FORMAT.md` § A stream): the files standing
+# in one folder are one gzip stream, their bytes one after another in the
+# listing's order, and each file at the version's root is a stream of its own.
+# There is no container: the names, the sizes and the hashes are the
+# listing's, which the catalogue's `sum` and the signed log vouch for, so
+# nothing is read from a stream but bytes, and nothing it holds can name a
+# place, write past a size or put a link.
+#
+# **A stream's address is made of its files' own lines of the listing**
+# (`address_of`), under the package and not the version, so a folder that did
+# not change from one version to the next is the same address, published once,
+# and nothing the index serves says where a stream stands.
+#
+# **What does not match is the host's fault, and is told so** (R13): the
+# listing is held to its sum before a stream is asked for, so a stream that is
+# not the files it names is other bytes than the ones that were published, and
+# the package is not to blame. A failure of this machine's, a file that cannot
+# be written or read back, is `cannot_place` and blames no host: the next
+# place a run asks would meet it too.
+
+use cli/process
+use cli/strings
+use fetch/byte_stream
+use fetch/inflate
+use fetch/listing_read
+use fetch/made_streams
+use fetch/staged_room
+
+extern "hero_compiler.h"
+    function hero_file_sums(path: cstr lent, @status: i64) -> str
+    function hero_text_sums(text: str) -> str
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+
+# The folder of a package's streams, beside its versions.
+constant STREAMS: str
+    "_streams"
+
+# What a refusal of the bytes a host served ends with.
+constant BLAME: str
+    ": the fault is the host's and not the package's"
+
+# One stream: where it stands under the package's folder, the lines of the
+# listing it holds, in their order, and how many bytes they are together.
+record Group
+    address: str
+    lines: [listing_read.Line]
+    bytes: i64
+
+# The streams of the version whose listing holds `files`, in the order each
+# is first met.
+function groups_of(files: [listing_read.Line]) -> [Group]
+    at: {str: i64} @= {}
+    held: [[listing_read.Line]] @= []
+
+    for one in files
+        key = key_of(one.path)
+
+        match at[key]
+            .ok n => held[n] @ held[n].push(one)
+            .err _ =>
+                at[key] @ held.len()
+                held @ held.push([one])
+
+    out: [Group] @= []
+
+    for lines in held
+        bytes: i64 @= 0
+
+        for one in lines
+            bytes @ bytes + one.size
+
+        out @ out.push(Group(address: address_of(lines), lines: lines, bytes: bytes))
+
+    return out
+
+# What names `path`'s stream among its version's: its folder with a `/` at
+# its end, or at the root the file itself, which no folder's key is.
+function key_of(path: str) -> str
+    at: i64 @= path.len() - 1
+
+    while at >= 0 && path[at] != '/'
+        at @ at - 1
+
+    if at < 0
+        return path
+    return path.slice(from: 0, to: at + 1)
+
+# Where the stream of `lines` stands under its package's folder: the first 64
+# hexadecimal digits of the SHA-384 of those lines as the listing holds them,
+# cut after two, so no folder holds more than 256 names of one kind.
+function address_of(lines: [listing_read.Line]) -> str
+    text: [str] @= []
+
+    for one in lines
+        text @ text.push(one.sum + "  " + one.path + "\n")
+
+    digits = hero_text_sums(text: text.join("")).slice(from: 0, to: 64)
+    return STREAMS + "/" + digits.slice(from: 0, to: 2) + "/" + digits.slice(from: 2, to: 64)
+
+# The files of a stream as they are written: the folder they go under, the
+# version and the address served, for messages, which line is being written,
+# how many bytes of it are still to come, and its file while it is open.
+record Writer
+    tree: str
+    what: str
+    shown: str
+    at: i64
+    left: i64
+    open: [byte_stream.Sink]
+
+# The stream in the file `stream` written out as the files of `g` under the
+# folder `tree`, each held to its line as it ends, before the next is opened.
+# A stream that ends before the last file does, holds a byte more, or is no
+# gzip is refused, and so is the first file whose hashes are not its line's;
+# never a byte past a size the listing gives is written.
+#
+# - `what`: the version, for messages, `json 1.4.2`.
+# - `shown`: the address the stream was read from, for messages.
+function unpacked(stream: str, g: Group, tree: str, what: str, shown: str) -> ()?
+    source: byte_stream.Sink @= byte_stream.reading(stream)?
+    w: Writer @= Writer(tree: tree, what: what, shown: shown, at: 0, left: 0, open: [])
+    done: ()? @= next_file(@w, g: g)
+
+    if !done.is_err()
+        done @ poured(source.handle, @w, g: g)
+    _ = byte_stream.shut(@source).is_err()
+
+    for k in w.open
+        still: byte_stream.Sink @= k
+        _ = byte_stream.shut(@still).is_err()
+
+    return done
+
+# The files of `g`, a stream of no byte, written empty under `tree`: what
+# they hold is known, so nothing is asked of a host.
+function emptied(g: Group, tree: str, what: str) -> ()?
+    w: Writer @= Writer(tree: tree, what: what, shown: "", at: 0, left: 0, open: [])
+    return next_file(@w, g: g)
+
+# Every byte of `source` inflated into `w`'s files, and the stream's end held
+# to theirs.
+function poured(source: byte_stream.Stream, @w: Writer, g: Group) -> ()?
+    unzip: inflate.Gunzip @= inflate.gunzip(g.bytes)
+    piece: [u8] @= []
+
+    while true
+        n = byte_stream.read_some(source, into: @piece)
+
+        if n < 0
+            return fail(
+                code: "cannot_place",
+                msg: "a stream of " + w.what + " could not be read back: " + byte_stream.said()
+            )
+
+        if n == 0
+            break
+        inflate.fed(@unzip, data: piece)
+        drained(@unzip, @w, g: g)?
+
+    drained(@unzip, @w, g: g)?
+
+    match inflate.ended(@unzip)
+        .err e => return refused(w, said: e.msg)
+        .ok _ =>
+            if w.at < g.lines.len()
+                return refused(
+                    w,
+                    said: "it ends " + counted(w.left) + " before the end of `" + g.lines[w.at].path + "`"
+                )
+            return ok()
+
+# Every byte the inflate can give from what it was fed, written into the
+# files of `g`, each held to its line as its last byte lands.
+function drained(@unzip: inflate.Gunzip, @w: Writer, g: Group) -> ()?
+    while true
+        match inflate.out(@unzip, most: byte_stream.CHUNK)
+            .err e =>
+                if e.code == inflate.LIMIT
+                    return refused(w, said: longer(g))
+                return refused(w, said: e.msg)
+            .ok data =>
+                if data.len() == 0
+                    return ok()
+                from: i64 @= 0
+
+                while from < data.len()
+                    if w.open.len() == 0
+                        return refused(w, said: longer(g))
+                    take: i64 @= data.len() - from
+
+                    if take > w.left
+                        take @ w.left
+                    byte_stream.wrote(@w.open[0], data: data, from: from, to: from + take)?
+                    from @ from + take
+                    w.left @ w.left - take
+
+                    if w.left == 0
+                        ended_file(@w, g: g)?
+                        next_file(@w, g: g)?
+
+# The file `w` is writing closed and held to its line of the listing, read
+# back from the disk, so what is held is what stands there.
+function ended_file(@w: Writer, g: Group) -> ()?
+    k: byte_stream.Sink @= w.open[0]
+    w.open @ []
+    byte_stream.shut(@k)?
+    one = g.lines[w.at]
+    status: i64 @= 0
+    sum = hero_file_sums(path: k.path.cstr(), status: @status)
+
+    if status != HERO_OS_OK
+        return fail(code: "cannot_place", msg: "`" + k.path + "` was written and could not be read back")
+
+    if sum != one.sum
+        return fail(
+            code: "sum_mismatch",
+            msg: "`" + w.shown + "` serves another `" + one.path + "` of " + w.what + " than the one its listing names, " + one.sum + BLAME
+        )
+    w.at @ w.at + 1
+    return ok()
+
+# The next file that holds a byte opened, each empty one before it written and
+# held to its line.
+function next_file(@w: Writer, g: Group) -> ()?
+    while w.at < g.lines.len()
+        path = w.tree + "/" + g.lines[w.at].path
+        staged_room.made(folder_of(path))?
+        w.open @ [byte_stream.opened(path)?]
+        w.left @ g.lines[w.at].size
+
+        if w.left > 0
+            return ok()
+        ended_file(@w, g: g)?
+
+    return ok()
+
+# A stream that is not the files `g` holds, told as the host's.
+function refused(w: Writer lent, said: str) -> ()?
+    return fail(
+        code: "sum_mismatch",
+        msg: "`" + w.shown + "` is not the files of " + w.what + " its listing names: " + said + BLAME
+    )
+
+function longer(g: Group) -> str
+    return "it holds more than the " + counted(g.bytes) + " the listing gives them"
+
+function counted(bytes: i64) -> str
+    if bytes == 1
+        return "1 byte"
+    return bytes.to_str() + " bytes"
+
+# The files `g` holds, for a message: its one file, or the first and how many
+# stand beside it.
+function named(g: Group) -> str
+    first = "`" + g.lines[0].path + "`"
+
+    if g.lines.len() == 1
+        return first
+
+    if g.lines.len() == 2
+        return first + " and one more file"
+    return first + " and " + (g.lines.len() - 1).to_str() + " more files"
+
+# The folder `path` stands in, Go's `path.Dir` for a path with no trailing
+# `/`: the part before its last `/`, `/` where that slash is its first byte,
+# and `.` where it holds none. Every byte is asked, the first included: until
+# defect 2406 the loop stopped at index 0, so `a` answered a slash there as
+# `/a` does, and `""` sliced to -1 and aborted. Moved here from
+# `fetch/fetch_pool.hero` with panel 277's streams, whose files each need
+# their folder.
+#
+# - `path`: a path.
+function folder_of(path: str) -> str
+    at: i64 @= path.len() - 1
+
+    while at >= 0 && path[at] != '/'
+        at @ at - 1
+
+    if at < 0
+        return "."
+
+    if at == 0
+        return "/"
+    return path.slice(from: 0, to: at)
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-folder-stream"
+
+# A line of a listing for a file at `path` holding `text`, its hashes and its
+# size what the runtime says of those bytes.
+function line_of(path: str, text: str) -> listing_read.Line
+    assert !write_file(path: SCRATCH + "/one", text: text).is_err()
+    status: i64 @= 0
+    sum = hero_file_sums(path: (SCRATCH + "/one").cstr(), status: @status)
+    assert status == HERO_OS_OK
+    return listing_read.Line(sum: sum, path: path, size: text.len())
+
+# The bytes of a gzip member holding `text` in one stored block (RFC 1951 §
+# 3.2.4), which `made_streams.member` makes for an index a test serves.
+function stored(text: str) -> [u8]
+    data: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        data @ data.push(text[at])
+
+    return made_streams.member(data)
+
+function landed(data: [u8]) -> str
+    path = SCRATCH + "/stream"
+    k: byte_stream.Sink @= byte_stream.opened(path).must()
+    byte_stream.wrote(@k, data: data, from: 0, to: data.len()).must()
+    byte_stream.shut(@k).must()
+    return path
+
+function said_of(done: ()?) -> str
+    match done
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+test "a folder is one stream, a file at the root one of its own, and an address moves with any line of its folder"
+    line = listing_read.Line(sum: "s", path: "a.hero", size: 1)
+    b = listing_read.Line(sum: "s", path: "b.hero", size: 2)
+    c = listing_read.Line(sum: "s", path: "b/c.hero", size: 3)
+    d = listing_read.Line(sum: "s", path: "b/e/f.hero", size: 5)
+    e = listing_read.Line(sum: "s", path: "b/g.hero", size: 4)
+    got = groups_of([line, b, c, d, e])
+    assert got.len() == 4 && got[0].lines == [line] && got[1].lines == [b]
+    assert got[2].lines == [c, e] && got[2].bytes == 7 && got[3].lines == [d]
+    assert got[2].address != groups_of([c])[0].address
+    assert groups_of([]).len() == 0
+
+test "a stream's address is the one the page of format gives its example's folders"
+    none = "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004 0"
+    one = listing_read.Line(sum: none, path: "empty/none.txt", size: 0)
+    assert address_of([one]) == "_streams/54/48f9f36ccf569b1f537e0668722345d576c2a7c1aae2642747704d6e230b7c"
+
+test "a stream lands its files, empty ones first, last and between, each held to its line, and is refused where it ends early, goes on, is cut, is no gzip or holds another file"
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert !process.mkdir_all(SCRATCH).is_err()
+    lines = [
+        line_of(path: "d/a", text: "")
+        line_of(path: "d/b", text: "one\n")
+        line_of(path: "d/c", text: "")
+        line_of(path: "d/d", text: "two")
+        line_of(path: "d/e", text: "")
+    ]
+    g = groups_of(lines)[0]
+    tree = SCRATCH + "/tree"
+    good = stored("one\ntwo")
+    assert said_of(unpacked(stream: landed(good), g: g, tree: tree, what: "kit 1.0.0", shown: "u")) == ""
+    assert read_file(tree + "/d/b").must() == "one\n" && read_file(tree + "/d/d").must() == "two"
+
+    for name in ["a", "c", "e"]
+        assert read_file(tree + "/d/" + name).must() == ""
+
+    head = "sum_mismatch: `u` is not the files of kit 1.0.0 its listing names: "
+    assert said_of(unpacked(stream: landed(stored("one\ntw")), g: g, tree: tree, what: "kit 1.0.0", shown: "u")) == head + "it ends 1 byte before the end of `d/d`" + BLAME
+    assert said_of(unpacked(stream: landed(stored("")), g: g, tree: tree, what: "kit 1.0.0", shown: "u")) == head + "it ends 4 bytes before the end of `d/b`" + BLAME
+    assert said_of(unpacked(stream: landed(stored("one\ntwo!")), g: g, tree: tree, what: "kit 1.0.0", shown: "u")) == head + "it holds more than the 7 bytes the listing gives them" + BLAME
+    assert said_of(unpacked(stream: landed(stored("one\ntwO")), g: g, tree: tree, what: "kit 1.0.0", shown: "u")) == "sum_mismatch: `u` serves another `d/d` of kit 1.0.0 than the one its listing names, " + lines[3].sum + BLAME
+
+    # Every cut of the served bytes is refused, and so is a byte that is not
+    # the last member's after it; zeros and an empty member hold nothing.
+    for end in range(from: 0, to: good.len())
+        assert unpacked(stream: landed(good.slice(from: 0, to: end)), g: g, tree: tree, what: "", shown: "").is_err()
+
+    assert unpacked(stream: landed(good.push(7)), g: g, tree: tree, what: "", shown: "").is_err()
+    assert !unpacked(stream: landed(good.push(0).push(0)), g: g, tree: tree, what: "", shown: "").is_err()
+    twice: [u8] @= good
+
+    for b in stored("")
+        twice @ twice.push(b)
+
+    assert !unpacked(stream: landed(twice), g: g, tree: tree, what: "", shown: "").is_err()
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# A part of a name of 255 bytes is the longest a listing may give: a machine
+# that writes a file under it by itself gets it from its stream, and one that
+# does not, where a whole path has a limit of its own, blames no host.
+test "a name whose part is as long as a part may be lands, or is this machine's to refuse"
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert !process.mkdir_all(SCRATCH + "/tree/d").is_err()
+    part = "n".repeat(250.to_u64().must()) + ".hero"
+    g = groups_of([line_of(path: "d/" + part, text: "one\n")])[0]
+    writes = !write_file(path: SCRATCH + "/tree/d/" + part, text: "").is_err()
+    said = said_of(
+        unpacked(stream: landed(stored("one\n")), g: g, tree: SCRATCH + "/tree", what: "kit 1.0.0", shown: "u")
+    )
+
+    if writes
+        assert said == "" && read_file(SCRATCH + "/tree/d/" + part).must() == "one\n"
+    else
+        assert strings.starts_with(text: said, prefix: "cannot_place: ")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a stream of no byte is written with nothing read, and one whose files hold no byte refuses the first that comes"
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert !process.mkdir_all(SCRATCH).is_err()
+    g = groups_of([line_of(path: "e/a", text: ""), line_of(path: "e/b", text: "")])[0]
+    tree = SCRATCH + "/tree"
+    assert !emptied(g, tree: tree, what: "kit 1.0.0").is_err()
+    assert read_file(tree + "/e/a").must() == "" && read_file(tree + "/e/b").must() == ""
+    assert !unpacked(stream: landed(stored("")), g: g, tree: tree, what: "", shown: "").is_err()
+    assert unpacked(stream: landed(stored("x")), g: g, tree: tree, what: "", shown: "").is_err()
+    assert named(g) == "`e/a` and one more file"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a path's folder is asked of every byte, the first included (defect 2406)"
+    assert folder_of("") == "."
+    assert folder_of("a") == "."
+    assert folder_of("/") == "/"
+    assert folder_of("/a") == "/"
+    assert folder_of(".bashrc") == "."
+    assert folder_of("..") == "."
+    assert folder_of("file.tar.gz") == "."
+    assert folder_of("staging/tree/file.tar.gz") == "staging/tree"

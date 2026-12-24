@@ -2693,7 +2693,7 @@ class PlacedTrees(unittest.TestCase):
     read nothing is placed, the loud direction."""
 
     # The issue's own path, as lane dt-fetch's commit carried it.
-    AV = "tests/golden/run/fixedbugs-2351-two-fetched-packages-each-read-their-own-header-of-one-name.case/heroes.packages/a@1.0.0-4549c2b95c39a7b1/av.hero"
+    AV = "tests/golden/run/fixedbugs-2351-two-fetched-packages-each-read-their-own-header-of-one-name.case/heroes.packages/a@1.0.0-5c35d0ef71b942f9/av.hero"
 
     def setUp(self):
         self.top = fresh("hooks-3366-")

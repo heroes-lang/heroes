@@ -1,5 +1,6 @@
-# A version's files fetched over several connections at once (feature 3227;
-# panel 270's R1, its second condition): at most `WORKERS` threads, each with
+# A version's streams fetched over several connections at once (feature 3227;
+# panel 270's R1, its second condition; panel 277's R2): at most `WORKERS`
+# threads, each with
 # a session of its own (`fetch/https_get.hero`), so each holds one
 # connection per host, kept from one file to the next. A TLS session has no
 # descriptor `hero_poll` can wait on (`runtime/hero_stream.h`, its table's
@@ -8,51 +9,51 @@
 #
 # **Why several**: a request to the site's host costs 49 to 104 ms even on a
 # kept connection (panel 270, measured before the sitting), so a version of
-# 2,139 files asked one at a time would take minutes. `WORKERS` is 8, under
+# 2,139 files asked one at a time would take minutes, and one of 199 folders
+# as many requests still. `WORKERS` is 8, under
 # the ffi-pragmatist's 30 connections a host; the sitting asked that the
 # bound be read against the host that serves the index, and on 2026-12-21
 # `index.heroes-lang.org` had no address (`host` answered NXDOMAIN): the
 # number is to be read again once the index is served (task 3225's step).
 #
-# **The failure told is the same however the threads ran**: a wave's files
+# **The failure told is the same however the threads ran**: a wave's streams
 # are handed out in its order, one more each time one lands, and none after
 # the first failure; the failure told is the earliest in that order. Every
 # file before the first failure seen was handed out before it, and waited
-# for, so the earliest failure is the one a fetch of one file at a time
+# for, so the earliest failure is the one a fetch of one stream at a time
 # would have met first, on every run.
 #
-# Each file is written where its job says and held to its sum there, on its
-# worker, so the hash is taken beside the transfer.
+# Each stream is landed where its job says, then written out as its files,
+# each held to its line, on the same worker (`fetch/folder_stream.hero`), so
+# the hashes are taken beside the transfers; the landed stream is removed.
 
 use cli/process
 use fetch/address
+use fetch/folder_stream
 use fetch/https_get
+use fetch/listing_read
+use fetch/made_streams
 use fetch/reach
-use fetch/staged_room
 use fetch/tls_conn
 use fetch/transport
+use module/fingerprint
 
-extern "hero_compiler.h"
-    function hero_file_sums(path: cstr lent, @status: i64) -> str
-
-extern "hero_os.h"
-    constant HERO_OS_OK: i64
-
-# The most threads, so connections a host, a version's files are fetched
+# The most threads, so connections a host, a version's streams are fetched
 # over.
 constant WORKERS: i64
     8
 
-# One file to fetch: its place in its wave, where it is read and written,
-# the most bytes it may hold, and the sum it is held to with the words a
-# mismatch says ("" asks no sum).
+# One stream to fetch: its place in its wave, where it is read and landed,
+# the most bytes it may take on the wire, and the files it holds, written
+# under `tree` and each held to its line of the listing of `what`.
 record Job
     index: i64
     at: address.Address
     into: str
     cap: i64
-    sum: str
-    mismatch: str
+    group: folder_stream.Group
+    tree: str
+    what: str
 
 # What a job ended with: its place, and a failure's code and words, "" for
 # none.
@@ -150,7 +151,7 @@ function ran(p: Pool lent, jobs: [Job]) -> ()?
 function handed(crew: Crew, job: Job) -> ()?
     match crew.jobs.send(job)
         .ok _  => return ok()
-        .err e => return fail(code: "unreachable", msg: "the fetch's threads took no more files: " + e.msg)
+        .err e => return fail(code: "unreachable", msg: "the fetch's threads took no more streams: " + e.msg)
 
 # The wave run on the calling thread, one file at a time, where the system
 # gave no thread.
@@ -196,87 +197,81 @@ function worker(crew: Crew) -> i64
     https_get.ended(@s)
     return s.dialled
 
-# One job: its folder made, its file fetched into it and held to its sum.
+# One job: its stream landed, and written out as its files. A stream of no
+# byte is asked of nobody, what its files hold being known; one the host does
+# not serve is the host's to answer for, never an absence of the package's.
 #
 # - `s`: the worker's session.
 # - `job`: the job.
 function one(@s: https_get.Session, job: Job) -> ()?
-    staged_room.made(folder_of(job.into))?
-    transport.got_in(@s, at: job.at, into: job.into, cap: job.cap)?
+    if job.group.bytes == 0
+        return folder_stream.emptied(job.group, tree: job.tree, what: job.what)
 
-    if job.sum.len() == 0
-        return ok()
-    status: i64 @= 0
-    sum = hero_file_sums(path: job.into.cstr(), status: @status)
+    match transport.got_in(@s, at: job.at, into: job.into, cap: job.cap, kind: .stream)
+        .ok _ => _ = 0
+        .err e =>
+            if e.code == "absent"
+                return fail(
+                    code: "index_refused",
+                    msg: e.msg + ", and it holds " + folder_stream.named(job.group) + " of " + job.what + folder_stream.BLAME
+                )
+            return fail(code: e.code, msg: e.msg)
 
-    if status != HERO_OS_OK || sum != job.sum
-        return fail(code: "sum_mismatch", msg: job.mismatch)
-    return ok()
-
-# The folder `path` stands in, Go's `path.Dir` for a path with no trailing
-# `/`: the part before its last `/`, `/` where that slash is its first byte,
-# and `.` where it holds none. Every byte is asked, the first included: until
-# defect 2406 the loop stopped at index 0, so `a` answered a slash there as
-# `/a` does, and `""` sliced to -1 and aborted. Moved here from
-# `fetch/index_files.hero` with feature 3227, the worker now making each
-# file's folder.
-#
-# - `path`: a path.
-function folder_of(path: str) -> str
-    at: i64 @= path.len() - 1
-
-    while at >= 0 && path[at] != '/'
-        at @ at - 1
-
-    if at < 0
-        return "."
-
-    if at == 0
-        return "/"
-    return path.slice(from: 0, to: at)
+    done = folder_stream.unpacked(
+        stream: job.into,
+        g: job.group,
+        tree: job.tree,
+        what: job.what,
+        shown: job.at.shown
+    )
+    _ = process.remove_file(job.into).is_err()
+    return done
 
 ## Tests
 
 constant SCRATCH: str
     "build/selftest-fetch-pool"
 
-# A job copying the file `name` of the test's sources into its `out`
-# folder, held to `sum`, its mismatch told as `told`.
-function copy_job(index: i64, name: str, sum: str, told: str) -> Job
-    path = SCRATCH + "/src/" + name
-    at = address.Address(written: path, url: "file://" + path, local: path, shown: path)
-    return Job(index: index, at: at, into: SCRATCH + "/out/" + name, cap: 1000, sum: sum, mismatch: told)
+# A stream of the test's folder `n`, two files and an empty one, served from
+# `SCRATCH`'s `src` as an index serves it, and the job that asks for it.
+function made_job(n: i64) -> Job
+    folder = "f" + n.to_str()
+    tree = SCRATCH + "/tree-" + folder
+    process.mkdir_all(tree + "/" + folder).must()
+    write_file(path: tree + "/" + folder + "/a", text: "file " + n.to_str() + "\n").must()
+    write_file(path: tree + "/" + folder + "/b", text: "").must()
+    listing = fingerprint.listing(tree).must()
+    made_streams.published(folder: SCRATCH + "/src", tree: tree, listing: listing).must()
+    g = folder_stream.groups_of(listing_read.lines_of_listing(listing).must())[0]
+    path = SCRATCH + "/src/" + g.address
+    return Job(
+        index: n,
+        at: address.Address(written: path, url: "file://" + path, local: path, shown: folder),
+        into: SCRATCH + "/landed-" + n.to_str(),
+        cap: 1000,
+        group: g,
+        tree: SCRATCH + "/out",
+        what: "kit 1.0.0"
+    )
 
-# The sum of the file at `path`, as a job is held to it.
-function sum_of(path: str) -> str
-    status: i64 @= 0
-    sum = hero_file_sums(path: path.cstr(), status: @status)
-    assert status == HERO_OS_OK
-    return sum
-
-test "ran: a wave on eight threads lands every file held to its sum, and the failure told is the earliest in the wave's order, on every run"
+test "ran: a wave on eight threads lands every stream's files held to their lines, and the failure told is the earliest in the wave's order, on every run"
     assert !process.remove_tree(SCRATCH).is_err()
-    assert !process.mkdir_all(SCRATCH + "/src/sub").is_err()
-    names: [str] @= []
-
-    for n in range(from: 0, to: 40)
-        name = "sub/f" + n.to_str()
-        assert !write_file(path: SCRATCH + "/src/" + name, text: "file " + n.to_str() + "\n").is_err()
-        names @ names.push(name)
-
+    assert !process.mkdir_all(SCRATCH + "/out").is_err()
     whole: [Job] @= []
 
     for n in range(from: 0, to: 40)
-        whole @ whole.push(copy_job(index: n, name: names[n], sum: sum_of(SCRATCH + "/src/" + names[n]), told: ""))
+        whole @ whole.push(made_job(n))
 
     p: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: WORKERS)
     assert p.threads.len() == WORKERS
     assert !ran(p, jobs: whole).is_err()
 
     for n in range(from: 0, to: 40)
-        assert read_file(SCRATCH + "/out/" + names[n]).must() == "file " + n.to_str() + "\n"
+        assert read_file(SCRATCH + "/out/f" + n.to_str() + "/a").must() == "file " + n.to_str() + "\n"
+        assert read_file(SCRATCH + "/out/f" + n.to_str() + "/b").must() == ""
+        assert !process.path_exists(SCRATCH + "/landed-" + n.to_str())
 
-    # Two files held to a sum not theirs and one the source lacks: the
+    # Two streams that are other folders' and one the source lacks: the
     # earliest of the three is told, whichever thread met which first.
     wrong: [Job] @= []
 
@@ -284,8 +279,12 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
         job: Job @= whole[n]
 
         if n == 7 || n == 23
-            job.sum @ "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
-            job.mismatch @ "the file of index " + n.to_str() + " does not match"
+            job.at @ address.Address(
+                written: "",
+                url: "",
+                local: whole[n + 1].at.local,
+                shown: "other"
+            )
 
         if n == 30
             job.at @ address.Address(
@@ -296,10 +295,16 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
             )
         wrong @ wrong.push(job)
 
+    said = "`other` serves another `f7/a` of kit 1.0.0 than the one its listing names, " + whole[7].group.lines[0].sum + folder_stream.BLAME
+
     for _ in range(from: 0, to: 5)
         match ran(p, jobs: wrong)
             .ok _  => assert false
-            .err e => assert e.code == "sum_mismatch" && e.msg == "the file of index 7 does not match"
+            .err e => assert e.code == "sum_mismatch" && e.msg == said
+
+    match ran(p, jobs: [wrong[30]])
+        .ok _  => assert false
+        .err e => assert e.code == "index_refused" && e.msg == "there is no file `nowhere`, and it holds `f30/a` and one more file of kit 1.0.0" + folder_stream.BLAME
 
     assert closed(@p) == 0
 
@@ -309,17 +314,29 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
 
     match ran(alone, jobs: wrong)
         .ok _  => assert false
-        .err e => assert e.msg == "the file of index 7 does not match"
+        .err e => assert e.msg == said
 
     assert closed(@alone) == 0
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a path's folder is asked of every byte, the first included (defect 2406)"
-    assert folder_of("") == "."
-    assert folder_of("a") == "."
-    assert folder_of("/") == "/"
-    assert folder_of("/a") == "/"
-    assert folder_of(".bashrc") == "."
-    assert folder_of("..") == "."
-    assert folder_of("file.tar.gz") == "."
-    assert folder_of("staging/tree/file.tar.gz") == "staging/tree"
+test "ran: a stream of no byte is written with nothing asked of its host"
+    assert !process.remove_tree(SCRATCH).is_err()
+    none = listing_read.Line(
+        sum: "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004 0",
+        path: "e/none",
+        size: 0
+    )
+    job = Job(
+        index: 0,
+        at: address.Address(written: "", url: "", local: SCRATCH + "/nowhere", shown: "nowhere"),
+        into: SCRATCH + "/landed",
+        cap: 0,
+        group: folder_stream.groups_of([none])[0],
+        tree: SCRATCH + "/out",
+        what: "kit 1.0.0"
+    )
+    p: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: 0)
+    assert !ran(p, jobs: [job]).is_err()
+    assert read_file(SCRATCH + "/out/e/none").must() == ""
+    assert closed(@p) == 0
+    assert !process.remove_tree(SCRATCH).is_err()

@@ -1,0 +1,2 @@
+function answer() -> i64
+    return 43

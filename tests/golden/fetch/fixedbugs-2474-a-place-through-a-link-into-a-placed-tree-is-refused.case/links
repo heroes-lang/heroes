@@ -1,4 +1,4 @@
 lnk app/heroes.packages
 lnk2 lnk
-treelnk app/heroes.packages/json@1.4.2-55fe8f191b7f9f32
-dang app/heroes.packages/json@1.4.2-55fe8f191b7f9f32/new.c
+treelnk app/heroes.packages/json@1.4.2-1d241cce88510719
+dang app/heroes.packages/json@1.4.2-1d241cce88510719/new.c

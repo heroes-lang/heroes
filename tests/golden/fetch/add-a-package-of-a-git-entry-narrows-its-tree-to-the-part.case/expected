@@ -8,13 +8,13 @@ $ heroes add kit/csv -C <work>/app
 exit 0
 stdout:
 added kit/csv
-placed kit v1.0.0 <work>/app/heroes.packages/kit@v1.0.0-9b95eb83fb960127, 3 of 5 files: what its `packages` line names and the modules those use
+placed kit v1.0.0 <work>/app/heroes.packages/kit@v1.0.0-2194719f576a437b, 3 of 5 files: what its `packages` line names and the modules those use
 wrote <work>/app/heroes.toml
 stderr:
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept kit v1.0.0 <work>/app/heroes.packages/kit@v1.0.0-9b95eb83fb960127, 3 of 5 files: what its `packages` line names and the modules those use
+kept kit v1.0.0 <work>/app/heroes.packages/kit@v1.0.0-2194719f576a437b, 3 of 5 files: what its `packages` line names and the modules those use
 stderr:
 $ heroes run <work>/app/main.hero
 exit 0
@@ -26,7 +26,7 @@ heroes.toml:
 git = "file://../git/kit"
 tag = "v1.0.0"
 commit = "264bd16778a099080c8cbf5f5eaba4f9ad0e8711"
-sum = "sha384-2211aac3ca25f8a28a4e9f27539ca2540cad973402daae394b699b758ae79ed597cf277446a5c426aa7dd51987d9d3bd sha3-384-0856a2e4b254a8db7bc4eae25806d852209fe74e27751d99af967f6dcfebbe5537b71e1527f878aa000eb09f9dd73c52"
+sum = "sha384-b652b7e81f303d4ed6734004e7e847e8d97d42e0090e12ad6455c92cd3bd4e18b63db4643c37ef80eaa35f2768a70bfe sha3-384-ba073e5049b3367fa2ad386014844798f72e47fede797183b0980f4564c81d75fc1b06ce188236ff5e620cc0d078ce67"
 packages = ["csv"]
 heroes.packages:
-kit@v1.0.0-9b95eb83fb960127
+kit@v1.0.0-2194719f576a437b

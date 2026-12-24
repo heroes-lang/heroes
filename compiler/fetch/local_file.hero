@@ -4,10 +4,11 @@
 #
 # **`absent` says the file is not there, and nothing else says it.** Every
 # reader takes it as what the index serves, and two of them go on from it: no
-# mark that a version is withdrawn (`index_log.withdrawn`) and no record of
-# the releases that check one (`checked_by.record_of`). Until 2026-12-22 a
-# withdrawal mark's pointer that was a link, a folder or a file this user may
-# not read was *no mark*, and `heroes add` added the withdrawn version. The
+# head of a log, where the one a program kept may do (`heard_head.at`), and no
+# record of the releases that check a version (`checked_by.record_of`). Until
+# 2026-12-22 a withdrawal mark's pointer, a file of its own until panel 277,
+# that was a link, a folder or a file this user may not read was *no mark*,
+# and `heroes add` added the withdrawn version. The
 # file that is there and does not open is `byte_stream.copied`'s to refuse,
 # with the same code, and over `https://` a `404` alone is `absent`
 # (`fetch/https_get.hero`).

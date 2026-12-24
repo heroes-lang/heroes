@@ -1,5 +1,5 @@
 error[unused_binding]: `use text/strs` is never used — nothing in this file names anything from `text/strs`
-  at tests/golden/full/fixedbugs-2373-a-fetched-packages-unused-and-shadowed-use-is-quoted-as-written.case/heroes.packages/rebel@0.1.0-1f811e2a469b00f9/strings.hero:3:5
+  at tests/golden/full/fixedbugs-2373-a-fetched-packages-unused-and-shadowed-use-is-quoted-as-written.case/heroes.packages/rebel@0.1.0-1a1b3edfa179736e/strings.hero:3:5
     |
   3 | use text/strs  #~ unused_binding
     |     ^^^^^^^^^
@@ -7,7 +7,7 @@ error[unused_binding]: `use text/strs` is never used — nothing in this file na
   note: this is heroes {\version}, and no record of the releases that check `rebel` 0.1.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/full/fixedbugs-2373-a-fetched-packages-unused-and-shadowed-use-is-quoted-as-written.case` places that record where the index keeps one, and `heroes add rebel -C tests/golden/full/fixedbugs-2373-a-fetched-packages-unused-and-shadowed-use-is-quoted-as-written.case` asks for the newest version the index says heroes {\version} checks
 
 error[shadowed_binding]: `strs` is what this file calls the module `text/strs`, so a local may not take it — shadowing is an error here
-  at tests/golden/full/fixedbugs-2373-a-fetched-packages-unused-and-shadowed-use-is-quoted-as-written.case/heroes.packages/rebel@0.1.0-1f811e2a469b00f9/strings.hero:7:5
+  at tests/golden/full/fixedbugs-2373-a-fetched-packages-unused-and-shadowed-use-is-quoted-as-written.case/heroes.packages/rebel@0.1.0-1a1b3edfa179736e/strings.hero:7:5
     |
   7 |     strs = "x"  #~ shadowed_binding
     |     ^^^^

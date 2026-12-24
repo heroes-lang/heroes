@@ -3,7 +3,7 @@
 # program's folder, with every package of the build that minimal version
 # selection reaches, each placed and with its sum (`fetch/build_list.hero`):
 #
-#     heroes add json                     the newest version the index lists
+#     heroes add json                     the newest version the index's log holds
 #                                         that this compiler checks, never one
 #                                         its log marks withdrawn
 #     heroes add json@1.4.2               that version, refused if withdrawn
@@ -47,6 +47,7 @@ use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/made_index
+use fetch/made_log
 use fetch/made_repo
 use fetch/package_operand
 use fetch/placing
@@ -564,6 +565,21 @@ test "a refused add puts back the head of the index's log the program kept, and 
     assert !process.remove_file(app + "also.toml").is_err()
     assert said(["add", "yaml@1.0.0", "-C", app], tools: transport.path_tools()) == ["added yaml 1.0.0", "wrote " + app + "heroes.toml"]
     assert reading.text_of(app + "heroes.packages/_log-head").must() == after
+    assert reading.text_of(app + "heroes.packages/_log-records").must() == reading.text_of(SCRATCH + "/idx/" + made_log.RECORDS).must()
+
+    # Both files, where both were kept: a refused add puts each back.
+    ours = reading.text_of(app + "heroes.packages/_log-records").must()
+    _ = made_index.published(
+        idx: SCRATCH + "/idx",
+        name: "yaml",
+        version: "1.1.0",
+        files: ["y.hero", "function y() -> i64\n    return 2\n"],
+        raw: []
+    ).must()
+    assert !files.second_name(existing: app + "heroes.toml", name: app + "also.toml").is_err()
+    assert refused_code(["add", "yaml@1.1.0", "-C", app], tools: transport.path_tools()) == "cannot_place"
+    assert reading.text_of(app + "heroes.packages/_log-head").must() == after
+    assert reading.text_of(app + "heroes.packages/_log-records").must() == ours
     assert !process.remove_tree(SCRATCH).is_err()
 
 # Defect 2620: a name `--as` gives a package an entry of the catalogue holds

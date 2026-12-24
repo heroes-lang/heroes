@@ -96,16 +96,17 @@ HeroStr hero_file_sha256(const char *path, int64_t *status);
 HeroStr hero_text_sha256(HeroStr text);
 
 /* The SHA-384 (FIPS 180-4) and the SHA3-384 (FIPS 202) of the bytes of the
- * file at `path`, whatever they are, both over one read: 96 lower-case
- * hexadecimal digits each, the SHA-384 first, one space between, 193
- * characters (panel 274's R1 and R2, `parts/sums.c`, bound by
+ * file at `path`, whatever they are, and how many they are, all over one
+ * read: 96 lower-case hexadecimal digits each, the SHA-384 first, and the
+ * count in decimal, one space between, 195 to 213 characters (panel 274's R1
+ * and R2, the count panel 277's R7; `parts/sums.c`, bound by
  * `compiler/module/fingerprint.hero`). That is the head of the file's line
- * in a package's listing, `<sha384> <sha3-384>  <name>`. `*status` is
+ * in a package's listing, `<sha384> <sha3-384> <size>  <name>`. `*status` is
  * HERO_OS_OK, or the read's HERO_OS_NOT_FOUND or HERO_OS_FAILED with "". */
 HeroStr hero_file_sums(const char *path, int64_t *status);
 
-/* The same over a text in hand: a package's listing, whose two hashes spell
- * its sum, `sha384-<hex> sha3-384-<hex>`. */
+/* The two hashes alone, 193 characters, over a text in hand: a package's
+ * listing, whose two hashes spell its sum, `sha384-<hex> sha3-384-<hex>`. */
 HeroStr hero_text_sums(HeroStr text);
 
 /* SHAKE128 and SHAKE256 (FIPS 202 section 6.2) of the `n` bytes at `in`, the

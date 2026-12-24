@@ -315,12 +315,12 @@ test "level_words: the compiler's own words at a level, read from its link line"
 test "package_roots: each package placed beside the program, in the order of their names, and none where none is placed"
     scratch = shell.own_scratch()
     dir = scratch + "/p.case"
-    assert !shell.mkdir_all(dir + "/heroes.packages/pt@1.0.0-f7484ed3eb51e71d").is_err()
-    assert !shell.mkdir_all(dir + "/heroes.packages/pk@1.0.0-f1989d1186c154ab").is_err()
+    assert !shell.mkdir_all(dir + "/heroes.packages/pt@1.0.0-a767e5cfd1a473d7").is_err()
+    assert !shell.mkdir_all(dir + "/heroes.packages/pk@1.0.0-7a8484404f6d7b69").is_err()
     got = package_roots(scratch: scratch, dir: dir).must()
     assert got.len() == 2
-    assert strings.has_suffix(s: got[0], suffix: "/heroes.packages/pk@1.0.0-f1989d1186c154ab")
-    assert strings.has_suffix(s: got[1], suffix: "/heroes.packages/pt@1.0.0-f7484ed3eb51e71d")
+    assert strings.has_suffix(s: got[0], suffix: "/heroes.packages/pk@1.0.0-7a8484404f6d7b69")
+    assert strings.has_suffix(s: got[1], suffix: "/heroes.packages/pt@1.0.0-a767e5cfd1a473d7")
     assert !shell.mkdir_all(scratch + "/alone").is_err()
     assert package_roots(scratch: scratch, dir: scratch + "/alone").must().len() == 0
     assert !shell.remove_tree(scratch).is_err()
@@ -331,13 +331,13 @@ test "package_roots: each package placed beside the program, in the order of the
 test "package_roots: a path package's folder after the placed ones, in the catalogue's order"
     scratch = shell.own_scratch()
     dir = scratch + "/s.case"
-    assert !shell.mkdir_all(dir + "/heroes.packages/pk@1.0.0-f1989d1186c154ab").is_err()
+    assert !shell.mkdir_all(dir + "/heroes.packages/pk@1.0.0-7a8484404f6d7b69").is_err()
     assert !shell.mkdir_all(dir + "/slots").is_err()
     toml = "[dependencies.slots]\npath = \"slots\"\n\n[dependencies.far]\nversion = \"1.0.0\"\n\n[dependencies.kit]\npath = \"vendor/kit\"\n"
     assert !write_file(path: dir + "/heroes.toml", text: toml).is_err()
     got = package_roots(scratch: scratch, dir: dir).must()
     assert got.len() == 3
-    assert strings.has_suffix(s: got[0], suffix: "/heroes.packages/pk@1.0.0-f1989d1186c154ab")
+    assert strings.has_suffix(s: got[0], suffix: "/heroes.packages/pk@1.0.0-7a8484404f6d7b69")
     assert got[1] == dir + "/slots"
     assert got[2] == dir + "/vendor/kit"
     assert !shell.remove_tree(scratch).is_err()
