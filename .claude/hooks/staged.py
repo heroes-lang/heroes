@@ -22,6 +22,14 @@ tree alone was judged by the repair and committed broken (measured 2026-10-09).
 So the files a pathspec names that differ from HEAD are judged as the working
 tree holds them, and every other staged file as the index holds it.
 
+**What a pathspec names is judged as the working tree holds it and in no other
+version, since 2026-12-24.** A named file whose working tree equals HEAD, or
+that the working tree no longer holds, is no change against HEAD, so it was
+not among the named files; the index held a broken version of it, so it was
+judged as one staged beside them, and `git commit -- x.hero y.txt` was refused
+for a text git was about to drop. What the paths match is asked of git
+(`named_in_index`), and left out of the files staged beside them.
+
 **A file staged under a new name is one the commit adds, since 2026-12-23**
 (defect 3367). `git diff` pairs a file added with one deleted beside it and
 lists the two as `R`, or as `C` where the repository's `diff.renames` is
@@ -95,6 +103,14 @@ def named_hero_files(where, paths):
     if out is None:
         out = git(where, "ls-files", "-z", "--full-name", "--", *paths)
     return programs(out)
+
+
+def named_in_index(where, paths):
+    """Every path the index changes against HEAD that a commit's pathspec
+    `paths`, read in `where`, matches: git takes what the working tree holds
+    of each, so the index's version goes nowhere."""
+    out = git(where, "diff", "-z", "--cached", "--name-only", "--no-renames", "--no-relative", "--", *paths)
+    return {rel for rel in (out or "").split("\0") if rel}
 
 
 def unlike_their_index(top):
@@ -176,6 +192,9 @@ def offences(where, paths=(), base="index"):
     marked = []
     named = named_hero_files(where, list(paths))
     others = [rel for rel in staged_hero_files(top) if rel not in named]
+    if others and paths:
+        dropped = named_in_index(where, list(paths))
+        others = [rel for rel in others if rel not in dropped]
     moved = unlike_their_index(top) if others else set()
     for rel in named + others:
         path = os.path.join(top, rel)

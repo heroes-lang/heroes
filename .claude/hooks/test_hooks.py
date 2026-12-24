@@ -637,6 +637,39 @@ class Carried(unittest.TestCase):
         git(self.tree, "commit", "-q", "-m", "x", "--", "examples/x.hero")
         self.assertEqual(git(self.tree, "show", "HEAD:examples/x.hero").stdout, "fine again\n")
 
+    def test_a_version_the_index_alone_holds_of_a_named_path_is_not_judged(self):
+        """The path is named, so git takes the working tree's: HEAD's own
+        text, or the file's removal, and drops what the index held."""
+        x = os.path.join(self.tree, "examples", "x.hero")
+        staged(self.tree, "examples/x.hero", "BROKEN\n")
+        staged(self.tree, "compiler/big.hero", "x\n" * 301)
+        write(x, "fine\n")
+        write(os.path.join(self.tree, "compiler", "big.hero"), "x\n" * 10)
+        staged(self.tree, "a.txt", "a\n")
+        both = "examples/x.hero compiler/big.hero a.txt"
+        for command in ("git commit -F m -- " + both, "git commit -F m -- examples compiler a.txt", "git commit --amend -F m -- " + both,
+                        "git commit -F m -- 'examples/*.hero' 'compiler/*.hero' a.txt",
+                        "cd examples && git commit -F m -- x.hero ../compiler/big.hero ../a.txt"):
+            self.assertIsNone(self.said(command), command)
+        # Not named, or named by what the shell has still to say, the
+        # index's version is judged as before.
+        for command in ("git commit -F m -- a.txt compiler", "git commit -F m -- a.txt compiler $more"):
+            self.assertIn("examples/x.hero does not parse as the index holds it", self.said(command) or "", command)
+        self.assertIn("compiler/big.hero: 301 lines of code", self.said("git commit -F m -- a.txt examples") or "")
+        os.remove(x)
+        self.assertIsNone(self.said("git commit -F m -- " + both))
+        git(self.tree, "commit", "-q", "-m", "x", "--", *both.split())
+        self.assertEqual(git(self.tree, "diff", "--name-status", "HEAD^", "HEAD").stdout.split(), ["A", "a.txt", "D", "examples/x.hero"])
+        self.assertEqual(git(self.tree, "diff", "--cached", "--name-only").stdout, "")
+
+    def test_a_file_the_index_alone_adds_is_not_judged_where_its_path_is_named(self):
+        staged(self.tree, "examples/new.hero", "BROKEN\n")
+        os.remove(os.path.join(self.tree, "examples", "new.hero"))
+        write(os.path.join(self.tree, "examples", "x.hero"), "fine, edited\n")
+        self.assertIsNone(self.said("git commit -F m -- examples"))
+        git(self.tree, "commit", "-q", "-m", "x", "--", "examples")
+        self.assertEqual(git(self.tree, "diff", "--name-only", "HEAD^", "HEAD").stdout.split(), ["examples/x.hero"])
+
     def test_a_staged_file_beside_the_paths_is_judged_as_the_index_holds_it(self):
         merging(self.tree, ("examples/y.hero", "other\n"), ("compiler/big.hero", "x\n" * 9))
         staged(self.tree, "examples/y.hero", "UNCANONICAL\n")
