@@ -29,19 +29,55 @@
 # is the same by its name but for the underscores before it, which is how the C
 # library keeps a name out of a program's way: a struct declares it once, so a
 # line reading it by the wrong one does not compile.
+#
+# **And a name the file holds elsewhere is no spelling of a value**: clang is
+# asked at the text's end, where `limit` is the header's `enum { limit = 6 }`,
+# and the line may stand under a `limit` of the function's own. So a name that
+# one line of a pair has, and not the other, is asked of only where the other
+# text of the file has it nowhere (`Known.first`, `Known.second`).
 
 use bytes
 
 # What is known of the pairs asked: each question clang was asked and its
-# answer; and the questions met with no answer yet, in the order met.
+# answer; the questions met with no answer yet, in the order met; and the names
+# each text of the file at hand holds, the first's and the second's.
 record Known
     answers: {str: bool}
     asked: [str]
+    first: {str: bool}
+    second: {str: bool}
 
 function nothing_known() -> Known
     none: {str: bool} = {}
     no_questions: [str] = []
-    return Known(answers: none, asked: no_questions)
+    return Known(
+        answers: none,
+        asked: no_questions,
+        first: none,
+        second: none
+    )
+
+# The names `lines` hold.
+function names_of(lines: [str]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for line in lines
+        for token in tokens(line)
+            if is_name(token)
+                out[token] @ true
+
+    return out
+
+# Whether `one` has a name that `two` has not and `held`, the other text of the
+# file, has.
+function elsewhere(one: str, two: str, held: {str: bool}) -> bool
+    here = names_of([two])
+
+    for name in keys(names_of([one]))
+        if here[name].is_err() && !held[name].is_err()
+            return true
+
+    return false
 
 # Whether the lines `one` and `two` say one thing, by what is known; a question
 # not answered is a no, and joins those to ask.
@@ -68,6 +104,12 @@ function same(@k: Known, a: [str], from_a: i64, to_a: i64, b: [str], from_b: i64
         if a[i] == b[j]
             end_a = closed_at(a, open: i, to: to_a)
             end_b = closed_at(b, open: j, to: to_b)
+
+            # One that closes on a later line of both is a token as any other.
+            if end_a < 0 && end_b < 0
+                i @ i + 1
+                j @ j + 1
+                continue
 
             if end_a < 0 || end_b < 0
                 return false
@@ -102,6 +144,8 @@ function group_equal(@k: Known, a: [str], i: i64, end_a: i64, b: [str], j: i64, 
     return equal(@k, one: spelled(a, from: i, to: end_a + 1), two: spelled(b, from: j, to: end_b + 1))
 
 function equal(@k: Known, one: str, two: str) -> bool
+    if elsewhere(one: one, two: two, held: k.second) || elsewhere(one: two, two: one, held: k.first)
+        return false
     question = "(" + one + ") == (" + two + ") && __builtin_types_compatible_p(__typeof__(" + one + "), __typeof__(" + two + "))"
 
     if !k.answers[question].is_err()
@@ -329,8 +373,21 @@ test "two spellings of one line are one where clang says each pair of values is 
     assert told(one: "a.__in6_u.__u6_addr8[0]", two: "a.in6_u.u6_addr8[0]", answer: false)
     assert !told(one: "x = (1LL);", two: "x = 1LL;", answer: false)
 
+    # A table's line, whose bracket closes on a later one, or on none here.
+    assert told(one: "{55, (-5), f(1,", two: "{55, -5, f(1,", answer: true)
+    assert !told(one: "{55, (-5), f(1,", two: "{55, -5, f(1,", answer: false)
+    assert !told(one: "{55, (-5),", two: "{55}, -5,", answer: true)
+    assert told(one: "(-5)}, {7", two: "-5}, {7", answer: true)
+
     # The group is asked and what it holds, and one yes of either serves.
     assert left(one: "y = (6);", two: "y = (IPPROTO_TCP);").len() == 2
+
+    # A name the other text of the file holds may be the function's own there.
+    k: Known @= nothing_known()
+    k.first @ names_of(["int limit = 0;", "y = 6;"])
+    k.second @ names_of(["int limit = 0;", "y = limit;"])
+    assert !alike(@k, one: "y = 6;", two: "y = limit;") && k.asked.len() == 0
+    assert !alike(@k, one: "y = 6;", two: "y = other;") && k.asked.len() == 1
 
 test "two lines that differ in more than a value's spelling are two, whatever clang says of a value (defect 3418)"
     # A call for a difference, and a call by another list.

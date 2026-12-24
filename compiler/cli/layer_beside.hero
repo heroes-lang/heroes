@@ -15,21 +15,32 @@
 # header made them, and are given back before the members (`opening`):
 #
 # - **do they compile together**, `-fsyntax-only`;
-# - **does a macro of theirs rewrite a member**, `-E -dD`: each macro they
-#   leave otherwise than the layer's own headers and the C library's do is put
-#   back before the members (`resets`), and the lines clang writes of every
-#   file under the runtime's `platform/` and `vendor/` are held to the same
-#   lines with nothing put back.
+# - **does each line of a member say what it says without them**, `-E`: the
+#   lines clang's preprocessor writes of every file under the runtime's
+#   `platform/` and `vendor/`, held row by row to the same with the layer's
+#   headers alone before them (`cli/layer_reads.hero`).
 #
-# **ONLY A MACRO OF THE PROGRAM'S IS HELD AGAINST IT, NEVER THE ORDER THE C
-# LIBRARY IS READ IN.** The first form of this, of 2026-12-22, held a member to
-# its lines with none of the program's headers before it, and refused a header
+# **WHAT A MEMBER READS ALONE IS THE ONE MEASURE, since 2026-12-23** (defect
+# 3418). The first form of this asked it by the letter, and refused a header
 # that only includes `hero_time.h`: it moved the first reading of `stdint.h`,
-# after which `INT64_C(1)` is `1LL` where it had been `(1LL)`. A file the
-# members read without the program's headers is theirs, whatever it defines;
-# so is every macro whose text is the one they leave it. Everything else a
-# header brings is the program's, a library's header installed among the
-# system's included: ncurses' `move` and `timeout` are macros there too.
+# after which `INT64_C(1)` is `1LL` where it had been `(1LL)`. The second, of
+# the next day, put back each macro the program's files had touched and held
+# the members to that text instead, and was wrong both ways:
+#
+# - **it refused what changes nothing.** `#define _GNU_SOURCE 1` was put back
+#   by `#undef _GNU_SOURCE`, and musl's `limits.h` and `time.h`, read after
+#   that, define neither `PATH_MAX` nor `CLOCK_MONOTONIC`: a member was told to
+#   read `PATH_MAX` alone, which no build of it does, where it reads `4096`
+#   alone and after the header;
+# - **it let what changes a member.** What the system's headers read once stays
+#   read whatever is put back after them: on macOS a program's header that
+#   includes `<netinet/in.h>` took from `hero_net.c` the lines that set and
+#   read a datagram's hop limit, in the text put back as in the file, and the
+#   file was written (its top makes that choice since, `cli/layer_first.hero`).
+#
+# So the lines are one measure again, and what the first form lacked is that
+# **two spellings of one value are one line**, which clang says
+# (`cli/c_alike.hero`).
 #
 # **THE OPENING IS THE FILE'S OWN**, not the one of a program that binds
 # nothing, as it was until 2026-12-23: a name the guard saves
@@ -54,7 +65,7 @@ use cli/compiling
 use cli/layer_bound
 use cli/layer_carried
 use cli/layer_first
-use cli/layer_macros
+use cli/layer_reads
 use cli/layer_told
 use cli/order_trial
 use cli/package_units
@@ -83,7 +94,6 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
 
     if carried == "" || layers.len() == asked.len()
         return none
-    none_put: [str] = []
 
     # Under the words the one file is asked under (`cli/one_file.hero`),
     # without the ones that make a warning an error: the line a reader
@@ -113,12 +123,12 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
         if layer_first.sockets_first(t, first: first) && compiled(a, headers: strings.with_all(list: [layer_first.NEWER], more: asked)).compiles
             d.notes @ d.notes.push(layer_first.MENDED)
         return [d]
-    alone = read(a, headers: layers, put_back: none_put)
+    alone = read(a, headers: layers)
 
     if alone.is_err()
         return none
-    known = layer_macros.files_of(alone.must())
-    changed = moved(a, headers: asked, known: known)
+    rows = layer_reads.rows_of(text: alone.must(), runtime: t.runtime, whose: .members)
+    changed = moved(a, headers: asked, alone: rows)
 
     if changed.is_err()
         return none
@@ -126,8 +136,8 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
         before(
             s,
             decls,
-            header: rewriting(a, headers: asked, layers: layers, known: known),
-            said: layer_macros.rewritten(changed.must())
+            header: rewriting(a, headers: asked, layers: layers, alone: rows),
+            said: layer_reads.rewritten(changed.must())
         )
     ]
 
@@ -152,36 +162,18 @@ function opening(a: Asking, headers: [str]) -> str
 function compiled(a: Asking, headers: [str]) -> order_trial.Ran
     return order_trial.compiled_once(a.t, words: a.words, text: opening(a, headers: headers) + a.carried)
 
-# What clang preprocesses of `headers`, the lines `put_back` and the members,
-# each `#define` and `#undef` in its place.
-function read(a: Asking, headers: [str], put_back: [str]) -> str?
-    between: str @= ""
+# What clang preprocesses of `headers` and the members after them.
+function read(a: Asking, headers: [str]) -> str?
+    return order_trial.output(a.t, words: a.words, text: opening(a, headers: headers) + a.carried, mode: ["-E"])
 
-    if put_back.len() > 0
-        between @ put_back.join("\n") + "\n"
-    return order_trial.output(
+# The first line of a member that says another thing after `headers`.
+function moved(a: Asking, headers: [str], alone: {str: [layer_reads.Row]}) -> layer_reads.Moved?
+    return layer_reads.moved(
         a.t,
         words: a.words,
-        text: opening(a, headers: headers) + between + a.carried,
-        mode: ["-E", "-dD"]
-    )
-
-# The first line of a member that a macro of `headers` rewrites.
-function moved(a: Asking, headers: [str], known: {str: bool}) -> layer_macros.Moved?
-    nothing: [str] = []
-    beside = read(a, headers: headers, put_back: nothing)?
-    touched = layer_macros.left(text: beside, runtime: a.t.runtime, known: known)
-
-    if touched.len() == 0
-        return fail(code: "none", msg: "no macro is the program's")
-    live = order_trial.output(a.t, words: a.words, text: opening(a, headers: headers), mode: ["-E", "-dM"])?
-    back = layer_macros.resets(touched, live: live)
-
-    if back.len() == 0
-        return fail(code: "none", msg: "no macro is the program's")
-    return layer_macros.differing(
-        alone: layer_macros.by_file(text: read(a, headers: headers, put_back: back)?, runtime: a.t.runtime),
-        beside: layer_macros.by_file(text: beside, runtime: a.t.runtime)
+        alone: alone,
+        beside: read(a, headers: headers)?,
+        whose: .members
     )
 
 # The first header of the program's own that does it with the layer's alone
@@ -193,9 +185,9 @@ function refusing(a: Asking, headers: [str], layers: [str]) -> str
 
     return ""
 
-function rewriting(a: Asking, headers: [str], layers: [str], known: {str: bool}) -> str
+function rewriting(a: Asking, headers: [str], layers: [str], alone: {str: [layer_reads.Row]}) -> str
     for header in headers
-        if !layer_bound.has(layers, name: header) && !moved(a, headers: with_one(headers: headers, layers: layers, one: header), known: known).is_err()
+        if !layer_bound.has(layers, name: header) && !moved(a, headers: with_one(headers: headers, layers: layers, one: header), alone: alone).is_err()
             return header
 
     return ""
@@ -219,7 +211,7 @@ function before(s: source.Source, decls: [ast.Decl], header: str, said: str) -> 
         said: "and in it " + layer_told.subject(header) + " stand" + layer_told.verb(header) + " before the platform layer's C this program reaches: " + said
     )
     d.notes @ d.notes.push(
-        "a name in the header that is no member's, or an `#undef` of the macro at the header's end, gives the one file what a build compiles"
+        "a name in the header that is no member's, or an `#undef` at the header's end of a macro a member reads, gives the one file what a build compiles; a word the system's own headers read, `_POSIX_C_SOURCE` or `_WIN32_WINNT`, they read once, and no `#undef` after them takes it back"
     )
     return d
 
@@ -286,6 +278,14 @@ test "a header of the program's that a member of the layer collides with or is r
     # One of a member's own name and text, or of the C library's, is that one.
     same = "#define HERO_TIME_NS_PER_S INT64_C(1000000000)\n#undef INT32_MAX\n#define INT32_MAX 2147483647\n"
     assert asked_beside(t, text: clean + same, named: true).len() == 0
+
+    # A word the C library reads, which adds names and changes none; and a
+    # number of the member's spelled another way, and as another type's.
+    assert asked_beside(t, text: "#define _GNU_SOURCE 1\n" + clean, named: true).len() == 0
+    spells = clean + "#undef HERO_TIME_INVALID\n#define HERO_TIME_INVALID "
+    assert asked_beside(t, text: spells + "(1)\n", named: true).len() == 0
+    wider = asked_beside(t, text: spells + "1LL\n", named: true)
+    assert wider.len() == 1 && strings.holds(text: wider[0].message, needle: "`platform/hero_time.c` reads `")
 
     # One the program binds keeps its header's meaning in the unit: a name the
     # guard saves is taken back before the members, and a member that reads

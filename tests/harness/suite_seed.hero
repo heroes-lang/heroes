@@ -222,8 +222,9 @@ function shapes() -> [Shape]
 
 # A header of the program's own that reads what a member of the layer reads
 # too, before it. On Windows the first three were refused their one file and
-# on macOS the first two's had sockets with no hop limit; the last has no
-# socket of the layer's beside the older ones its header asks for.
+# on macOS the first two's had sockets with no hop limit; the fourth has no
+# socket of the layer's beside the older ones its header asks for; the last
+# was refused on Alpine, whose `limits.h` was read without its word.
 function systems_shapes() -> [Shape]
     bare = "extern \"own.h\"\n    function own_one() -> i32\n\n"
     sockets = "extern \"hero_net.h\" layer\n    constant HERO_NET_AT_BIND: i64\n    function hero_net_why_of(stage: i64, number: i64) -> i64\n\n"
@@ -256,6 +257,13 @@ function systems_shapes() -> [Shape]
             name: "a-header-with-the-older-sockets-and-none-of-the-layers",
             program: "extern \"hero_time.h\" layer\n    function hero_time_monotonic_ns() -> i64\n\n" + bare + "function main()\n    assert hero_time_monotonic_ns() >= 0\n" + ends,
             header: "#if defined(_WIN32)\n#include <winsock.h>\n#endif\n" + systems + closes,
+            other: ""
+        )
+        # A word musl's headers read when they are read, taken back too soon.
+        Shape(
+            name: "a-header-that-asks-the-c-library-for-more",
+            program: "extern \"hero_sys.h\" layer\n    function hero_sys_system() -> i64\n\n" + bare + "function main()\n    assert hero_sys_system() >= 0\n" + ends,
+            header: "#define _GNU_SOURCE 1\n#include <stdint.h>\n" + answers,
             other: ""
         )
     ]
