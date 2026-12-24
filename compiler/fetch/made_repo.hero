@@ -114,11 +114,15 @@ function git(dir: str, words: [str]) -> ()?
         )
     return ok()
 
-# A new repository at `dir`, whatever stood there removed first.
+# A new repository at `dir`, whatever stood there removed first, its branch
+# `main`: named by a command every git knows as well as by
+# `init.defaultBranch`, which a git before 2.28 reads past, making `master`
+# (2.25.1, 2026-12-24).
 function made(dir: str) -> ()?
     process.remove_tree(dir)?
     process.mkdir_all(dir)?
     git(dir, words: ["init", "-q", "--template="])?
+    git(dir, words: ["symbolic-ref", "HEAD", "refs/heads/main"])?
     return ok()
 
 # `files`, each a path and its text in turn, written and committed in `dir`
