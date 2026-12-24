@@ -1,0 +1,3 @@
+an address with its interface connects over a certificate that holds the address: true
+an address the certificate does not hold is refused for its host: true
+the peer is told neither the address nor the interface: true

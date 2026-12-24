@@ -374,6 +374,34 @@ static bool hero_tls_host_given(const char *host) {
     return true;
 }
 
+/* THE HOST AS TLS NAMES IT, in `peer`: what the server's name and the
+ * certificate's check are made of. The connection is still dialled at the
+ * host as it was given, one `hero_tls_host_given` passed.
+ *
+ * **AN ADDRESS WITHOUT ITS SCOPE** (defect 3427, 2026-12-24): the `%en0` of
+ * `fe80::1%en0` says which of this machine's interfaces the address is
+ * reached by, so no certificate holds it, and a peer has no use for its
+ * name. Until then the whole text was taken for a name: sent to the peer as
+ * the server's name on Linux, and a certificate that held the address
+ * refused for it on every platform. The text before the `%` holds a `:`, as
+ * no host name does, so what is left is never empty, which OpenSSL's check
+ * would read as no host to check. */
+static void hero_tls_peer_of(const char *host, char peer[HERO_TLS_HOST_MOST + 1]) {
+    size_t length = strnlen(host, HERO_TLS_HOST_MOST);
+    const char *colon;
+
+    memcpy(peer, host, length);
+    peer[length] = '\0';
+    colon = strchr(peer, ':');
+    if (colon != NULL) {
+        char *scope = strchr(colon, '%');
+
+        if (scope != NULL) {
+            *scope = '\0';
+        }
+    }
+}
+
 static bool hero_tls_port_given(int64_t port, bool zero) {
     if (port < (zero ? 0 : 1) || port > 65535) {
         hero_tls_said(HERO_TLS_INVALID, 0, zero ? "the port is outside 0 to 65535" : "the port is outside 1 to 65535");
@@ -2406,12 +2434,15 @@ static hero_tls_engine *hero_tls_engine_new(hero_tls_config *c, const char *host
     e->server = c->server;
     e->version = -1;
     if (!c->server) {
-        e->host = hero_tls_win_wide(host);
+        char peer[HERO_TLS_HOST_MOST + 1];
+
+        hero_tls_peer_of(host, peer);
+        e->host = hero_tls_win_wide(peer);
         if (e->host == NULL) {
             hero_layer_free(e);
             return NULL;
         }
-        if (!hero_tls_win_is_address(host)) {
+        if (!hero_tls_win_is_address(peer)) {
             e->sni = e->host;
         }
     }
@@ -3480,18 +3511,21 @@ static hero_tls_engine *hero_tls_engine_new(hero_tls_config *c, const char *host
     if (c->server) {
         hero_tls_ssl.SSL_set_accept_state(e->ssl);
     } else {
-        bool address = hero_tls_is_address(host);
+        char peer[HERO_TLS_HOST_MOST + 1];
+        bool address;
 
+        hero_tls_peer_of(host, peer);
+        address = hero_tls_is_address(peer);
         hero_tls_ssl.SSL_set_connect_state(e->ssl);
         /* SNI names a host, never an address (RFC 6066 § 3). */
-        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_host_name, (void *)(uintptr_t)host) != 1) {
+        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_host_name, peer) != 1) {
             hero_tls_ssl_said(HERO_TLS_INVALID, "OpenSSL refused the host name");
             hero_tls_ssl.SSL_free(e->ssl);
             hero_layer_free(e);
             return NULL;
         }
         if (c->checks == HERO_TLS_CHECK_ALL) {
-            int set = address ? hero_tls_ssl.X509_VERIFY_PARAM_set1_ip_asc(hero_tls_ssl.SSL_get0_param(e->ssl), host) : hero_tls_ssl.SSL_set1_host(e->ssl, host);
+            int set = address ? hero_tls_ssl.X509_VERIFY_PARAM_set1_ip_asc(hero_tls_ssl.SSL_get0_param(e->ssl), peer) : hero_tls_ssl.SSL_set1_host(e->ssl, peer);
 
             if (set != 1) {
                 hero_tls_ssl_said(HERO_TLS_INVALID, "OpenSSL refused the host to check");
@@ -5780,6 +5814,7 @@ static int64_t hero_tls_until(int64_t ms) {
 static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, int64_t port, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     nw_protocol_options_t below = NULL;
     hero_tls_apple *a;
+    char peer[HERO_TLS_HOST_MOST + 1];
     char port_text[8];
     nw_endpoint_t endpoint;
     nw_parameters_t parameters;
@@ -5789,7 +5824,8 @@ static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, i
         return NULL;
     }
     a->checks = checks;
-    a->host = hero_tls_fw.CFStringCreateWithCString(NULL, host, kCFStringEncodingUTF8);
+    hero_tls_peer_of(host, peer);
+    a->host = hero_tls_fw.CFStringCreateWithCString(NULL, peer, kCFStringEncodingUTF8);
     if (a->host == NULL) {
         hero_tls_apple_drop(a);
         hero_tls_said(HERO_TLS_INVALID, 0, "the host name is not UTF-8");
@@ -5829,7 +5865,7 @@ static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, i
             return NULL;
         }
     }
-    parameters = hero_tls_apple_parameters(a, protocols, NULL, true, hero_tls_is_address(host), below);
+    parameters = hero_tls_apple_parameters(a, protocols, NULL, true, hero_tls_is_address(peer), below);
     if (below != NULL) {
         hero_tls_fw.nw_release(below);
     }
