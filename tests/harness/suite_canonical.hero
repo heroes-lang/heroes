@@ -277,7 +277,7 @@ test "the exempt directories are named nowhere in the walk"
         assert dir != "tests/golden/doc_refused"
 
 test "a module a package fetch placed is no source, at any depth, and a folder only holding the word is (batch 26)"
-    assert !is_source("tests/golden/run/fixedbugs-2351-x.case/heroes.packages/a@1.0.0-4549c2b95c39a7b1/av.hero")
+    assert !is_source("tests/golden/run/fixedbugs-2351-x.case/heroes.packages/a@1.0.0-5c35d0ef71b942f9/av.hero")
     assert !is_source("examples/ini/heroes.packages/rebel@0.1.0-0123456789abcdef/strings.hero")
     assert is_source("examples/ini/main.hero")
     assert is_source("examples/ini/heroes.packagesx/strings.hero")

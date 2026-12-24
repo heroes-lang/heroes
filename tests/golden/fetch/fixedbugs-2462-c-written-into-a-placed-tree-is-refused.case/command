@@ -1,4 +1,4 @@
 add json --index file://../../../../../tests/golden/fetch/fixedbugs-2462-c-written-into-a-placed-tree-is-refused.case/idx -C <work>/app
-build <work>/app/main.hero --emit-c -o <work>/app/heroes.packages/json@1.4.2-9f5b4326427038a9/out.c
-build <work>/app/main.hero --emit-c -o <work>/app/heroes.packages/json@1.4.2-9f5b4326427038a9/parse.hero
+build <work>/app/main.hero --emit-c -o <work>/app/heroes.packages/json@1.4.2-066344a84600813e/out.c
+build <work>/app/main.hero --emit-c -o <work>/app/heroes.packages/json@1.4.2-066344a84600813e/parse.hero
 check <work>/app/main.hero

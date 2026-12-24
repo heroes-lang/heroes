@@ -22,6 +22,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-3105-a-build-from-an
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-8bfe61f846c1907b5a855289ce0b0369bcfda0cbcdfe4ec0b2ff09cc205a769ba8b8788a5dd856452da6e512dfb5960c sha3-384-b73e13220c1d8fee65288fdbaf8a6581dd8c39e7fe154dc17f5af3aedd92c908b35a6eeb223681440e41ea343979aec6"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
 heroes.packages:
-json@1.4.2-d9d9f82c783fc8fb
+json@1.4.2-d32d63879993ed5a

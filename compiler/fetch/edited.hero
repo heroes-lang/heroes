@@ -39,15 +39,15 @@ function differences(placed: str, fetched: str) -> [str]
     sums: {str: str} @= {}
 
     for line in was.must()
-        sums[fingerprint.name_of(line)] @ line.slice(from: 0, to: fingerprint.NAME_AT)
+        sums[fingerprint.name_of(line)] @ line.slice(from: 0, to: fingerprint.name_at(line))
 
-    # A part placed by a `packages` line (panel 253's R6) is held to the
-    # version's listing it keeps, which names every file the version holds:
-    # a file it left out is no change, and one it keeps is told against that.
+    # A part placed by a `packages` line (panel 253's R6) is told against the
+    # version's listing, which names every file the version holds: a file it
+    # left out is no change, and one it holds is told against that.
     kept = fingerprint.kept_listing(placed).default("")
 
     if kept.len() > 0
-        return part_differences(now.must(), kept: kept)
+        return part_differences(now.must(), kept: kept, version: version_listing(was.must(), fetched: fetched))
 
     present: {str: bool} @= {}
     out: [str] @= []
@@ -59,7 +59,7 @@ function differences(placed: str, fetched: str) -> [str]
         match sums[name]
             .err _ => out @ out.push("`" + name + "` added")
             .ok sum =>
-                if sum != line.slice(from: 0, to: fingerprint.NAME_AT)
+                if sum != line.slice(from: 0, to: fingerprint.name_at(line))
                     out @ out.push("`" + name + "` changed")
 
     for line in was.must()
@@ -70,17 +70,33 @@ function differences(placed: str, fetched: str) -> [str]
 
     return sort(out)
 
-# What happened to each file of a part, its lines `now`, against the listing
-# `kept` it keeps: "`a.hero` changed", "`b.hero` added", in the order of their
-# names; the listing itself changed where its own text moved.
-function part_differences(now: [str], kept: str) -> [str]
+# The listing of the version whose tree is at `fetched`, its lines `was`: the
+# one it keeps where it is a part, else its own.
+function version_listing(was: [str], fetched: str) -> str
+    kept = fingerprint.kept_listing(fetched).default("")
+
+    if kept.len() > 0
+        return kept
+    return was.join("")
+
+# What happened to each file of a part, its lines `now`, against `version`, the
+# version's listing as the entry's `sum` names it: "`a.hero` changed",
+# "`b.hero` added", in the order of their names, the listing itself changed
+# where `kept`, the one the part keeps, is another text. **Never against
+# `kept`**: it is a file of the program's folder too, so a line a hand cut
+# short there told the file it named as added, and the cut itself aborted the
+# fetch until a line was asked where its name opens (`fingerprint.name_at`).
+function part_differences(now: [str], kept: str, version: str) -> [str]
     sums: {str: str} @= {}
 
     # ORDER: none — a table keyed by name; the changes are sorted below.
-    for line in keys(fingerprint.kept_lines(kept))
-        sums[fingerprint.name_of(line)] @ line.slice(from: 0, to: fingerprint.NAME_AT)
+    for line in keys(fingerprint.kept_lines(version))
+        sums[fingerprint.name_of(line)] @ line.slice(from: 0, to: fingerprint.name_at(line))
 
     out: [str] @= []
+
+    if kept != version
+        out @ out.push("`" + fingerprint.LISTING + "` changed")
 
     for line in now
         name = fingerprint.name_of(line)
@@ -89,11 +105,9 @@ function part_differences(now: [str], kept: str) -> [str]
             match sums[name]
                 .err _ => out @ out.push("`" + name + "` added")
                 .ok sum =>
-                    if sum != line.slice(from: 0, to: fingerprint.NAME_AT)
+                    if sum != line.slice(from: 0, to: fingerprint.name_at(line))
                         out @ out.push("`" + name + "` changed")
 
-    if out.len() == 0
-        return ["`" + fingerprint.LISTING + "` changed"]
     return sort(out)
 
 # The refusal of a run that would place `what` (`"`json` 1.4.2 from the index
@@ -159,4 +173,33 @@ test "a placed tree is told against the fetched one file by file: changed, added
         many @ many.push("`m" + n.to_str() + "` added")
 
     assert listed(many) == "`m0` added, `m1` added, `m2` added, `m3` added, `m4` added, `m5` added, `m6` added, `m7` added, `m8` added, `m9` added and 2 more"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# A part's kept listing is a file of the program's folder: a line of it cut
+# short by hand, inside a hash, before its name or inside a character, is the
+# listing changed and nothing else; until 2026-12-24 it aborted the fetch,
+# `string slice out of range`.
+test "a part's listing cut short by hand is told as the one file changed, wherever the cut is"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+    for side in ["placed", "fetched"]
+        assert !process.mkdir_all(SCRATCH + "/" + side + "/sub").is_err()
+        assert !write_file(path: SCRATCH + "/" + side + "/a.hero", text: "one\n").is_err()
+        assert !write_file(path: SCRATCH + "/" + side + "/sub/b.hero", text: "two\n").is_err()
+
+    whole = fingerprint.listing(SCRATCH + "/fetched").must()
+    assert !write_file(path: SCRATCH + "/fetched/" + fingerprint.LISTING, text: whole).is_err()
+    kept_at = SCRATCH + "/placed/" + fingerprint.LISTING
+    line = whole.slice(from: 0, to: 203)
+    assert line == whole.slice(from: 0, to: 193) + " 4  a.hero"
+
+    for cut in ["", "x", line.slice(from: 0, to: 50), line.slice(from: 0, to: 194), line.slice(from: 0, to: 195), line.slice(from: 0, to: 197), "é".repeat(97.to_u64().must()) + "é"]
+        assert !write_file(path: kept_at, text: cut + "\n" + whole).is_err()
+        assert differences(placed: SCRATCH + "/placed", fetched: SCRATCH + "/fetched") == ["`heroes.list` changed"]
+
+    # A file of the part changed beside the cut is told too, and one the
+    # version does not hold.
+    assert !write_file(path: SCRATCH + "/placed/a.hero", text: "mine\n").is_err()
+    assert !write_file(path: SCRATCH + "/placed/mine.hero", text: "").is_err()
+    assert differences(placed: SCRATCH + "/placed", fetched: SCRATCH + "/fetched") == ["`a.hero` changed", "`heroes.list` changed", "`mine.hero` added"]
     assert !process.remove_tree(SCRATCH).is_err()

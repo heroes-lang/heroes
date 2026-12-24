@@ -27,6 +27,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-
 
 [dependencies.json]  #~ absent
 version = "2.0.0"
-sum = "sha384-2a6b00ca1ed86291e8d069e5047fe6923041e77bd52b1f2a1ee21e412da67724473b085f1d22d05a76068c0bb7f895a9 sha3-384-0b6fdd8ad254815cb251e9891180a644236d1a7a920eeda200de96fbee7cb1b9ff3bc5af24a4fb7d6b6f025dc477cb41"
+sum = "sha384-aef3d821e199b927442207490978454d696c44ec25f91086e20c9b0a65103ee99ef17536d9563f178b306e1be77c778c sha3-384-27fb951c412d5f14a38ab584aab9a5ca4f0e5472c3f794e8961deaf5a2195fdd19b4017820b20c7bd4a7e2ed3e5c0077"
 heroes.packages:
-json@2.0.0-6ecb2181d47759ca
+json@2.0.0-648182ed6af59041

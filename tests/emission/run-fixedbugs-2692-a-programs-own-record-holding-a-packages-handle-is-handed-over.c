@@ -247,7 +247,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 7 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-05d2c327a9bd1414/store.hero"
+#line 7 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-7da31a0d7bcaf9e2/store.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1vaultstore_counter_new(int64_t hero_a0) { (void)(counter_new)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1vaultstore_counter_free(counter * hero_a0) { (void)(counter_free)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1vaultstore_counter_add(counter * hero_a0, int64_t hero_a1) { (void)(counter_add)(hero_a0, hero_a1); }
@@ -389,7 +389,7 @@ hero_bb6:
     return t24;
 }
 
-#line 15 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-05d2c327a9bd1414/store.hero"
+#line 15 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-7da31a0d7bcaf9e2/store.hero"
 h_1vaultstore_Store h_1vaultstore_open(int64_t h0_n) { HERO_NODEBUG h_1vaultstore_Store h1_own1 = {0}, t4, t5; HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG counter *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4f29d10e); t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<vault>/store.hero", "store.open", 16, 46}; t3 = counter_new(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_new"); hero_handle_acquired_at(t3, "counter_free", &hero_here); } hero_str_incref(t1); t4 = (h_1vaultstore_Store){.f_path = t1, .f_counter = t3}; t5 = h1_own1; h1_own1 = t4; h_1vaultstore_0Store_release(&t5);
 #line 396 "main.c"
@@ -398,7 +398,7 @@ h_1vaultstore_Store h_1vaultstore_open(int64_t h0_n) { HERO_NODEBUG h_1vaultstor
     return t4;
 }
 
-#line 20 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-05d2c327a9bd1414/store.hero"
+#line 20 "tests/golden/run/fixedbugs-2692-a-programs-own-record-holding-a-packages-handle-is-handed-over.case/heroes.packages/vault@1.0.0-7da31a0d7bcaf9e2/store.hero"
 int64_t h_1vaultstore_close(h_1vaultstore_Store *ph0_s, int64_t h1_by) { int64_t h2_n; HERO_NODEBUG counter *t1, *t4; HERO_NODEBUG int64_t t2, t3, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_s).f_counter; t2 = h1_by; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<vault>/store.hero", "store.close", 21, 9}; hero_handle_alive_at(t1, "the argument `c` of `counter_add`", &hero_here); t3 = counter_add(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } h2_n = t3;
     t4 = (*ph0_s).f_counter; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<vault>/store.hero", "store.close", 22, 5}; { hero_handle_alive_at(t4, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "counter_free", ((void *)0), &hero_here); (void)counter_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_free"); if (hero_handle_ended(t4, hero_life_0_0) && (*ph0_s).f_counter == t4) (*ph0_s).f_counter = hero_handle_dead(); } }

@@ -1,4 +1,4 @@
 add json --index file://../../../../../tests/golden/fetch/fixedbugs-2462-a-binary-written-into-a-placed-tree-is-refused.case/idx -C <work>/app
-build <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-cf957f08dec132d9/app
-run <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-cf957f08dec132d9/app
+build <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-3781d4ce65699aa5/app
+run <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-3781d4ce65699aa5/app
 check <work>/app/main.hero

@@ -1,5 +1,5 @@
 error[ffi_constant_type]: `PK_MINDIV` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:14:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:14:5
      |
   14 |     constant PK_MINDIV: i64  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^
@@ -7,7 +7,7 @@ error[ffi_constant_type]: `PK_MINDIV` in `pk.h` has no value clang's front end c
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_INTDIV` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:15:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:15:5
      |
   15 |     constant PK_INTDIV: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^
@@ -15,7 +15,7 @@ error[ffi_constant_type]: `PK_INTDIV` in `pk.h` has no value clang's front end c
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_AFTER` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `PK_SHIFT`, which its value reads: signed shift result (0x80000000) sets the sign bit of the shift expression's type ('int') and becomes negative [-Werror,-Wshift-sign-overflow]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:16:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:16:5
      |
   16 |     constant PK_AFTER: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^
@@ -23,7 +23,7 @@ error[ffi_constant_type]: `PK_AFTER` in `pk.h` has no value clang's front end ca
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_FOLDED` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `pk_folded`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:17:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:17:5
      |
   17 |     constant PK_FOLDED: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^
@@ -31,7 +31,7 @@ error[ffi_constant_type]: `PK_FOLDED` in `pk.h` has no value clang's front end c
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_CAST` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:18:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:18:5
      |
   18 |     constant PK_CAST: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^
@@ -39,7 +39,7 @@ error[ffi_constant_type]: `PK_CAST` in `pk.h` has no value clang's front end can
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_CAST_PRODUCT` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:19:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:19:5
      |
   19 |     constant PK_CAST_PRODUCT: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -47,7 +47,7 @@ error[ffi_constant_type]: `PK_CAST_PRODUCT` in `pk.h` has no value clang's front
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_NAN` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:20:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:20:5
      |
   20 |     constant PK_NAN: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -55,7 +55,7 @@ error[ffi_constant_type]: `PK_NAN` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_INF` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:21:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:21:5
      |
   21 |     constant PK_INF: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -63,7 +63,7 @@ error[ffi_constant_type]: `PK_INF` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_I8` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:22:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:22:5
      |
   22 |     constant PK_I8: i8  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^
@@ -71,7 +71,7 @@ error[ffi_constant_type]: `PK_I8` in `pk.h` has no value clang's front end can j
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_I16` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:23:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:23:5
      |
   23 |     constant PK_I16: i16  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -79,7 +79,7 @@ error[ffi_constant_type]: `PK_I16` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_I32` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:24:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:24:5
      |
   24 |     constant PK_I32: i32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -87,7 +87,7 @@ error[ffi_constant_type]: `PK_I32` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_I64` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:25:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:25:5
      |
   25 |     constant PK_I64: i64  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -95,7 +95,7 @@ error[ffi_constant_type]: `PK_I64` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_U8` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:26:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:26:5
      |
   26 |     constant PK_U8: u8  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^
@@ -103,7 +103,7 @@ error[ffi_constant_type]: `PK_U8` in `pk.h` has no value clang's front end can j
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_U16` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:27:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:27:5
      |
   27 |     constant PK_U16: u16  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -111,7 +111,7 @@ error[ffi_constant_type]: `PK_U16` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_U32` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:28:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:28:5
      |
   28 |     constant PK_U32: u32  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -119,7 +119,7 @@ error[ffi_constant_type]: `PK_U32` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_U64` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:29:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:29:5
      |
   29 |     constant PK_U64: u64  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^
@@ -127,7 +127,7 @@ error[ffi_constant_type]: `PK_U64` in `pk.h` has no value clang's front end can 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_FLOAT_DIV` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:30:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:30:5
      |
   30 |     constant PK_FLOAT_DIV: f64  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -135,7 +135,7 @@ error[ffi_constant_type]: `PK_FLOAT_DIV` in `pk.h` has no value clang's front en
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_BRACE` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:31:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:31:5
      |
   31 |     constant PK_BRACE: Pair  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^
@@ -143,7 +143,7 @@ error[ffi_constant_type]: `PK_BRACE` in `pk.h` has no value clang's front end ca
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_LITERAL` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:32:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:32:5
      |
   32 |     constant PK_LITERAL: Pair  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -151,7 +151,7 @@ error[ffi_constant_type]: `PK_LITERAL` in `pk.h` has no value clang's front end 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_PAIR_OBJECT` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: the initialiser of `pk_pair_object`, which its value reads: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:33:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:33:5
      |
   33 |     constant PK_PAIR_OBJECT: Pair  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -159,7 +159,7 @@ error[ffi_constant_type]: `PK_PAIR_OBJECT` in `pk.h` has no value clang's front 
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_AE` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: expression is not an integer constant expression; folding it to a constant is a GNU extension [-Werror,-Wgnu-folding-constant]
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:34:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:34:5
      |
   34 |     constant PK_AE: Ae  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^
@@ -167,7 +167,7 @@ error[ffi_constant_type]: `PK_AE` in `pk.h` has no value clang's front end can j
   note: this is heroes {\version}, and no record of the releases that check `pk` 1.0.0 stands beside its tree, so the one it needs is not known here: `heroes fetch -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` places that record where the index keeps one, and `heroes add pk -C tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case` asks for the newest version the index says heroes {\version} checks
 
 error[ffi_constant_type]: `PK_MIXED` in `pk.h` has no value clang's front end can judge, and a fetched package's constants are judged with nothing of the package run: a field of its value: it converts a float to an integer outside that integer's range, which C leaves undefined (C 6.3.1.4), or that float is no constant
-  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-8770ecd99659ab20/pk.hero:35:5
+  at tests/golden/unsupported/ffi-a-fetched-constant-c-leaves-undefined-is-refused-with-nothing-run.case/heroes.packages/pk@1.0.0-ccb831d37cba9076/pk.hero:35:5
      |
   35 |     constant PK_MIXED: Mixed  #~ ffi_constant_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^

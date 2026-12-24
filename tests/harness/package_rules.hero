@@ -182,9 +182,10 @@ function versions_read(text: str) -> [Listed]?
 
 # The canonical listing a package's sum is taken over (the compiler's
 # `fingerprint.listing`, Go's `h1` with two hashes): one line per file, its
-# SHA-384, a space, its SHA3-384, two spaces, its path under the package's
-# root, the lines sorted by the paths' bytes (panel 274's R2). `files` holds
-# each path and its two digests, in any order.
+# SHA-384, a space, its SHA3-384, a space, its size in decimal, two spaces,
+# its path under the package's root, the lines sorted by the paths' bytes
+# (panel 274's R2, the size panel 277's R7). `files` holds each path with its
+# two digests and its size as its line writes them, in any order.
 function listing_of(files: [[str]]) -> str
     sums: {str: str} @= {}
     names: [str] @= []
@@ -226,14 +227,20 @@ function moved(listed: str, files: str) -> [str]
         )
     return out
 
-# A listing's lines as name and digest; a line of another shape is kept under
-# its own text, so `moved` names it.
+# A listing's lines as name and what its line says of the file, its digests
+# and its size; a line of another shape is kept under its own text, so `moved`
+# names it.
 function listing_map(text: str) -> {str: str}
     out: {str: str} @= {}
 
     for line in strings.lines(text)
-        if line.len() > 195 && line[96] == ' ' && line[193] == ' ' && line[194] == ' '
-            out[line.slice(from: 195, to: line.len())] @ line.slice(from: 0, to: 193)
+        size_end: i64 @= 194
+
+        while size_end < line.len() && line[size_end] >= '0' && line[size_end] <= '9'
+            size_end @ size_end + 1
+
+        if size_end > 194 && size_end + 2 < line.len() && line[96] == ' ' && line[193] == ' ' && line[size_end] == ' ' && line[size_end + 1] == ' '
+            out[line.slice(from: size_end + 2, to: line.len())] @ line.slice(from: 0, to: size_end)
         else
             out[line] @ ""
 
@@ -600,8 +607,8 @@ test "a versions file is one `<version> <sum>` a line, each ended, no version tw
     assert !sum_shape("sha384é" + "a".repeat(201.to_u64().must()))
 
 test "a listing is sorted by the paths' bytes, and what moved is named once each"
-    a = "a".repeat(96.to_u64().must()) + " " + "c".repeat(96.to_u64().must())
-    b = "b".repeat(96.to_u64().must()) + " " + "d".repeat(96.to_u64().must())
+    a = "a".repeat(96.to_u64().must()) + " " + "c".repeat(96.to_u64().must()) + " 7"
+    b = "b".repeat(96.to_u64().must()) + " " + "d".repeat(96.to_u64().must()) + " 0"
     listed = listing_of([["strings.hero", a], ["strconv.hero", b], ["strings/internal/scan.hero", a]])
     assert listed == b + "  strconv.hero\n" + a + "  strings.hero\n" + a + "  strings/internal/scan.hero\n"
     assert moved(listed: listed, files: listed).len() == 0
@@ -613,6 +620,10 @@ test "a listing is sorted by the paths' bytes, and what moved is named once each
     # The same lines in another order are the same files, written wrong.
     unsorted = a + "  strings.hero\n" + b + "  strconv.hero\n" + a + "  strings/internal/scan.hero\n"
     assert moved(listed: unsorted, files: listed).len() == 1
+
+    # A size moved alone is a file changed, its digests standing.
+    resized = listing_of([["strings.hero", a + "0"], ["strconv.hero", b], ["strings/internal/scan.hero", a]])
+    assert moved(listed: listed, files: resized) == ["`strings.hero` is not the file its listing names"]
 
 test "a catalogue of the examples is the verb's: an index line, then each entry's version and sum"
     hex = "0123456789abcdef".repeat(6.to_u64().must())
