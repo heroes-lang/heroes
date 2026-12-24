@@ -385,7 +385,13 @@ static bool hero_tls_host_given(const char *host) {
  * the server's name on Linux, and a certificate that held the address
  * refused for it on every platform. The text before the `%` holds a `:`, as
  * no host name does, so what is left is never empty, which OpenSSL's check
- * would read as no host to check. */
+ * would read as no host to check.
+ *
+ * **A NAME WITHOUT ITS FINAL DOT** (defect 3428, 2026-12-24): `localhost.`
+ * is `localhost` said to be whole, which is the resolver's to read. The
+ * server's name is sent without the dot (RFC 6066 § 3) and a certificate
+ * holds the name without it (RFC 5280 § 4.2.1.6). Until then OpenSSL sent it
+ * and refused a right certificate, and macOS, handed it, sent no name. */
 static void hero_tls_peer_of(const char *host, char peer[HERO_TLS_HOST_MOST + 1]) {
     size_t length = strnlen(host, HERO_TLS_HOST_MOST);
     const char *colon;
@@ -399,6 +405,8 @@ static void hero_tls_peer_of(const char *host, char peer[HERO_TLS_HOST_MOST + 1]
         if (scope != NULL) {
             *scope = '\0';
         }
+    } else if (length > 1 && peer[length - 1] == '.' && peer[length - 2] != '.') {
+        peer[length - 1] = '\0';
     }
 }
 

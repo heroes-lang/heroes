@@ -215,11 +215,11 @@ int64_t hero_tls_available(void);
  * and a handshake always waits for the peer, so it answers
  * `HERO_TLS_TIMED_OUT` at once. `host` is a name or an address: the
  * name is looked up, sent to the peer (SNI, not for an address) and checked
- * against the peer's certificate, an address with its interface,
- * `fe80::1%en0`, without the interface. `roots`, `roots_count` bytes of PEM,
- * are the only authorities trusted where `roots_count` is not 0; with 0 the
- * system's own store is. `protocols` is the ALPN list offered. `checks` is
- * one of `HERO_TLS_CHECK_*`.
+ * against the peer's certificate, a name without its final dot and an
+ * address with its interface, `fe80::1%en0`, without the interface. `roots`,
+ * `roots_count` bytes of PEM, are the only authorities trusted where
+ * `roots_count` is not 0; with 0 the system's own store is. `protocols` is
+ * the ALPN list offered. `checks` is one of `HERO_TLS_CHECK_*`.
  *
  * Fails `HERO_TLS_NOT_FOUND`, `HERO_TLS_REFUSED`, `HERO_TLS_UNREACHABLE` and
  * `HERO_TLS_TIMED_OUT` as a connection does, and the kinds of a certificate
