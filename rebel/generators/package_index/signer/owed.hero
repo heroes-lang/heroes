@@ -472,7 +472,9 @@ test "owed: a version whose files hold a group a face reaches is logged only whe
     published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
 
     # No record, then a record no leg of which built it: refused, nothing owed.
-    for text in ["", "linux-x86-64 header-absent ffi_missing_header\nwindows-x86-64 binding-refused ffi_parameter_type\n"]
+    c = sum_made("c")
+
+    for text in ["", f"linux-x86-64 {c} header-absent ffi_missing_header\nwindows-x86-64 {c} binding-refused ffi_parameter_type\n"]
         if text.len() > 0
             write_file(path: folder + "/" + builds.RECORD, text: text).must()
 
@@ -486,7 +488,7 @@ test "owed: a version whose files hold a group a face reaches is logged only whe
     # One leg built it: owed.
     write_file(
         path: folder + "/" + builds.RECORD,
-        text: "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\n"
+        text: f"linux-x86-64 {c} header-absent ffi_missing_header\ndarwin-arm64 {c} built\n"
     ).must()
     assert owed(index: SCRATCH, entries: []).must().len() == 2
 

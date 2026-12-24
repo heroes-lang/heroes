@@ -7,8 +7,9 @@
 # The order for one version: git asked that the last commit holds its files,
 # where they are this repository's; its files listed (`listing.hero`); its
 # own catalogue held to what the index publishes (`own_catalogue.hero`); the
-# legs' lines asked where it binds C (`builds.hero`); its files copied, or
-# held to the ones published (`served.hero`); then the records beside it.
+# legs of the CI asked that each read the same files, and that one built it
+# where it binds C (`builds.hero`); its files copied, or held to the ones
+# published (`served.hero`); then the records beside it.
 # Before a name's versions, the word of who publishes it is asked, and one
 # the index says another holds is refused (`publisher.hero`).
 
@@ -126,9 +127,10 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
 # One version of `name` written into the index at `index` or held to it,
 # as `served.settled` does. One the index does not publish yet is judged
 # before any of its bytes are written: its own catalogue
-# (`own_catalogue.held`), and, where `gated`, the legs' lines, a version
-# holding a group a face reaches being refused unless a leg built it. The
-# legs' lines are written beside it, published or held.
+# (`own_catalogue.held`), and, where `gated`, the legs' lines: each leg the
+# version waits for must have read these files, and where a face of it
+# reaches C one must have built it. The legs' lines are written beside it,
+# published or held, none of them of a leg that read other files.
 #
 # - `index`: the index's folder.
 # - `name`: the package.
@@ -140,21 +142,26 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
 #   given.
 # - `legs`: the legs' lines for the version.
 #
-# Fails `unbuilt` as `builds.refused_unless_built` does, and as
-# `own_catalogue.held`, `served.settled`, `consumer.planned` and writing the
+# Fails as `builds.refused_where_apart`, `builds.refused_unless_agreed`,
+# `builds.refused_unless_built`, `own_catalogue.held`, `served.settled`, `consumer.planned` and writing the
 # record fail.
 function version_settled(index: str, name: str, version: str, root: str, l: listing.Listed, lines: [served.Line], gated: bool, legs: [builds.Line]) -> served.Outcome?
     what = f"{name} {version}"
-    reaching = gated && consumer.planned(root)?.named.len() > 0
+
+    if gated
+        builds.refused_where_apart(what: what, sum: l.sum, lines: legs)?
 
     if !published_in(lines, version: version)
         own_catalogue.held(index: index, root: root, what: what)?
 
-        if reaching
-            builds.refused_unless_built(what: what, lines: legs)?
+        if gated
+            builds.refused_unless_agreed(what: what, sum: l.sum, lines: legs)?
+
+            if consumer.planned(root)?.named.len() > 0
+                builds.refused_unless_built(what: what, lines: legs)?
     outcome = served.settled(index: index, name: name, version: version, root: root, l: l, lines: lines)?
 
-    if reaching
+    if gated
         builds_recorded(folder: served.package_folder(index: index, name: name) + "/" + version, what: what, legs: legs)?
     return ok(outcome)
 
@@ -243,9 +250,14 @@ test "held_by and names_of: a word held, one not, and each name once in the orde
     two = packages.Asked(name: "yam", publisher: "ana", version: "1.0.0", root: "y", here: true)
     assert names_of([one, two, one]) == ["kit", "yam"] && names_of([]) == []
 
-# The scratch of the test below.
+# The scratch of the tests below.
 constant TEST_SCRATCH: str
     "build/package_index/selftest-publishing"
+
+# Legs' lines a version is refused for, and what the refusal says.
+record Refusal
+    legs: [builds.Line]
+    said: str
 
 # A version of the test's own under `TEST_SCRATCH`, its one face binding a
 # C function where `binds`; its listing.
@@ -265,20 +277,39 @@ function test_version(root: str, binds: bool) -> listing.Listed
     ).must()
     return listing.listed(root).must()
 
-test "version_settled: a version holding a group no leg built is refused and nothing of it written, one a leg built is written with its record, and a published record grows and never changes"
+# The lines of the four legs a version waits for, each of `sum`, none
+# built: what a version holding no group gets.
+#
+# - `sum`: the sum each read.
+function test_legs(sum: str) -> [builds.Line]
+    out: [builds.Line] @= []
+
+    for leg in builds.WAITED_FOR
+        out @ out.push(builds.Line(leg: leg, sum: sum, kind: builds.NO_GROUP, code: ""))
+
+    return out
+
+test "version_settled: a version the legs did not all read the same, or holding a group none built, is refused and nothing of it written, one a leg built is written with its record, and a published record grows and never changes"
     _ = fs.remove_all(TEST_SCRATCH).is_err()
     root = TEST_SCRATCH + "/tree"
     index = TEST_SCRATCH + "/index"
     l = test_version(root: root, binds: true)
-    absent = builds.Line(leg: "linux-x86-64", kind: builds.HEADER_ABSENT, code: builds.MISSING_HEADER)
-    refused = builds.Line(leg: "windows-x86-64", kind: builds.BINDING_REFUSED, code: "ffi_parameter_type")
-    built = builds.Line(leg: "darwin-arm64", kind: builds.BUILT, code: "")
+    absent = builds.refused_line(leg: "linux-x86-64", sum: l.sum, code: builds.MISSING_HEADER)
+    arm = builds.refused_line(leg: "linux-arm64", sum: l.sum, code: builds.MISSING_HEADER)
+    refused = builds.refused_line(leg: "windows-x86-64", sum: l.sum, code: "ffi_parameter_type")
+    wrong = builds.refused_line(leg: "darwin-arm64", sum: l.sum, code: "ffi_return_type")
+    built = builds.Line(leg: "darwin-arm64", sum: l.sum, kind: builds.BUILT, code: "")
+    apart = test_version(root: TEST_SCRATCH + "/apart", binds: false)
+    turned = builds.Line(leg: "windows-x86-64", sum: apart.sum, kind: builds.BUILT, code: "")
 
-    # No leg built it: refused, naming each leg and its class, nothing written.
-    for legs in [[], [absent, refused]]
-        match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: true, legs: legs)
+    # No line, a leg missing, one that read other files, or none that built
+    # it: refused, naming the legs, nothing written.
+    waits = "waits for linux-x86-64"
+
+    for one in [Refusal(legs: [], said: waits), Refusal(legs: [arm, built, refused], said: waits), Refusal(legs: [absent, arm, built, turned], said: "windows-x86-64 read files of the sum"), Refusal(legs: [absent, arm, wrong, refused], said: "kit 1.0.0 holds an `extern` group")]
+        match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: true, legs: one.legs)
             .ok _  => assert false
-            .err e => assert e.code == "unbuilt" && strings.contains(s: e.msg, substr: "kit 1.0.0 holds an `extern` group")
+            .err e => assert strings.contains(s: e.msg, substr: one.said)
 
     assert !fs.exists(index + "/kit/1.0.0").must()
 
@@ -289,7 +320,7 @@ test "version_settled: a version holding a group no leg built is refused and not
     fs.remove_all(index).must()
 
     # One leg built it: written, its record beside it.
-    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: true, legs: [absent, built])
+    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: [], gated: true, legs: [absent, arm, built, refused])
         .ok outcome =>
             match outcome
                 .written _ => _ = 0
@@ -297,28 +328,52 @@ test "version_settled: a version holding a group no leg built is refused and not
         .err _ => assert false
 
     kept_at = index + "/kit/1.0.0/" + builds.RECORD
-    assert read_file(kept_at).must() == "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\n"
+    first = builds.lines_text([absent, arm, built, refused])
+    assert read_file(kept_at).must() == first
 
-    # Published: a new leg's line added, a line that moved kept as it was.
+    # Published: a new leg's line added, a line that moved kept as it was, and
+    # a leg that read other files refused.
     published = [served.Line(version: "1.0.0", sum: l.sum)]
-    moved = builds.Line(leg: "darwin-arm64", kind: builds.BINDING_REFUSED, code: "ffi_return_type")
+    alpine = builds.Line(leg: "alpine-arm64", sum: l.sum, kind: builds.BUILT, code: "")
 
-    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: published, gated: true, legs: [refused, moved])
+    match version_settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: published, gated: true, legs: [wrong, alpine])
         .ok outcome =>
             match outcome
                 .written _ => assert false
                 .held      => _ = 0
         .err _ => assert false
 
-    assert read_file(kept_at).must() == "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\nwindows-x86-64 binding-refused ffi_parameter_type\n"
+    assert read_file(kept_at).must() == first + builds.lines_text([alpine])
+    assert version_settled(
+        index: index,
+        name: "kit",
+        version: "1.0.0",
+        root: root,
+        l: l,
+        lines: published,
+        gated: true,
+        legs: [turned]
+    ).is_err()
+    assert read_file(kept_at).must() == first + builds.lines_text([alpine])
 
-    # A version holding no group needs no leg and gets no record.
+    # A version holding no group waits for the legs' sums alone.
     plain = TEST_SCRATCH + "/plain"
     lp = test_version(root: plain, binds: false)
 
-    match version_settled(index: index, name: "kit", version: "2.0.0", root: plain, l: lp, lines: published, gated: true, legs: [])
-        .ok _  => assert !fs.exists(index + "/kit/2.0.0/" + builds.RECORD).must()
+    match version_settled(index: index, name: "kit", version: "2.0.0", root: plain, l: lp, lines: published, gated: true, legs: test_legs(lp.sum))
+        .ok _  => assert read_file(index + "/kit/2.0.0/" + builds.RECORD).must() == builds.lines_text(test_legs(lp.sum))
         .err _ => assert false
+
+    assert version_settled(
+        index: index,
+        name: "kit",
+        version: "3.0.0",
+        root: plain,
+        l: lp,
+        lines: published,
+        gated: true,
+        legs: []
+    ).is_err()
 
     fs.remove_all(TEST_SCRATCH).must()
 

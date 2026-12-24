@@ -44,12 +44,15 @@
 # of `rebel/examples/` is a program somebody uses, held to a demo, and no
 # capability of `heroes` is asked for (CLAUDE.md § 10: nothing a user types).
 #
-# **A version holding an `extern` group is published only where a leg of
-# the CI built it** (panel 274's R10, feature 974): each leg builds it as a
-# fetched package inside its consumer program, nothing run (`leg.hero`,
-# `consumer.hero`), and writes its line with its class; `write` gathers the
-# legs' lines and refuses a version none of them built, before any of its
-# bytes enter the folder, and writes the record beside each version
+# **A version is published only where the four legs of the CI's `test` job
+# read the same files, and one holding an `extern` group only where a leg
+# built it** (panel 277's critic, item 10; panel 274's R10, feature 974):
+# each leg reads every version's files on its own disk, builds one that
+# reaches C as a fetched package inside its consumer program, nothing run
+# (`leg.hero`, `consumer.hero`), and writes its line, the sum and the class;
+# `write` gathers the legs' lines and refuses a version they do not agree on
+# or none of them built, before any of its bytes enter the folder, and
+# writes the record beside each version
 # (`builds.hero`, `<index>/<name>/<version>/_builds`, an address no released
 # compiler asks for).
 #
@@ -65,9 +68,10 @@
 # holds every version the folder publishes already to the ones asked for,
 # byte for byte; it refuses a version whose folder in the tree git does
 # not see as committed, untracked and ignored files included, so what is
-# published is what the repository holds; it refuses a version holding a
-# group a face reaches that no leg's line in `<builds>` says `built`, the
-# folder each leg's artifact was downloaded into (`gh run download <run>
+# published is what the repository holds; it refuses a version whose files
+# the legs' lines in `<builds>` do not all give one sum, or that holds a
+# group a face reaches no line says `built`, `<builds>` being the folder
+# each leg's artifact was downloaded into (`gh run download <run>
 # --pattern 'builds-*' --dir <builds>`), and writes the legs' lines beside
 # each version it publishes or holds; and it writes each version's
 # record, every release tag of this repository asked that the record does
@@ -78,9 +82,9 @@
 # repository, every version placed whole and one face as a part, each placed
 # file held to the tree's (`client.hero`); it writes no record, which no
 # compiler reads yet, so it needs no release built. `build` writes the same
-# index into `build/` and builds each version holding a group a face
-# reaches on `<leg>`, one of `builds.LEGS`, by `<compiler>`, writing its
-# line under `build/package_index/builds/`, the leg's artifact (`leg.hero`).
+# index into `build/`, reads every version's files on `<leg>`, one of
+# `builds.LEGS`, and builds each version holding a group a face reaches there
+# by `<compiler>`, writing its line under `build/package_index/builds/`, the leg's artifact (`leg.hero`).
 # `withdraw` marks a version `<folder>` publishes as withdrawn
 # (`withdrawals.hero`), deleting nothing: the signer's next run logs the mark
 # and signs the head that holds it, and from that head on `heroes add` skips
@@ -91,8 +95,8 @@
 # index's signed log holds it (panel 274's R5); the copy `write` hands a host
 # is signed by the signer, by the index's own keys, never these.
 # Each exits 0 where it did what it
-# was asked, 1 where the folder publishes other bytes than the tree's or a
-# version no leg built (for `write`), the client's reading does not give back
+# was asked, 1 where the folder publishes other bytes than the tree's or the
+# legs refuse a version (for `write`), the client's reading does not give back
 # the tree's files (for `check`), a version gave no verdict (for `build`) or
 # the folder does not publish the version (for `withdraw`),
 # and 2 where its words are not these, a request or a version's own
