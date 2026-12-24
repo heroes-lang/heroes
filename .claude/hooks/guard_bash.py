@@ -954,7 +954,8 @@ def judged(raw, w, here, segment, command, cwd, seen=frozenset()):
                 return said
             rest = more
     if rest is not None:
-        offences = staged.offences(where, commits.paths_of(git_args(w, "commit")))
+        committed = git_args(w, "commit")
+        offences = staged.offences(where, commits.paths_of(committed), commits.built_on(committed))
         if offences:
             return (
                 "refused: a `.hero` file this commit carries would reach the suites with "

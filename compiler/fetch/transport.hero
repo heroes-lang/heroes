@@ -134,12 +134,19 @@ function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reac
 # has no network to fail, and `git_failed` for the staging folder's own
 # repository, where a failure is git's or the machine's.
 function git_ran(tools: Tools, words: [str], out: str, scratch: str, failed_as: str) -> ()?
-    return git_fed(tools, words: words, input: "", out: out, scratch: scratch, failed_as: failed_as)
+    return git_fed(tools, words: words, set: [], input: "", out: out, scratch: scratch, failed_as: failed_as)
 
 # `git_ran`, git reading its standard input from the file at `input`: the
-# objects one `git cat-file --batch` is asked for (feature 3222).
-function git_fed(tools: Tools, words: [str], input: str, out: str, scratch: str, failed_as: str) -> ()?
+# objects one `git cat-file --batch` is asked for (feature 3222); and given
+# the variables `set` over the environment's own, the format of the one
+# repository a fetch makes (defect 3431).
+function git_fed(tools: Tools, words: [str], set: [process.Variable], input: str, out: str, scratch: str, failed_as: str) -> ()?
     said_path = scratch + "/git-said.txt"
+    given: [process.Variable] @= git_given.unprompted()
+
+    for one in set
+        given @ given.push(one)
+
     ran = process.run_fed(
         folder: "",
         program: tools.git,
@@ -147,7 +154,7 @@ function git_fed(tools: Tools, words: [str], input: str, out: str, scratch: str,
         input: input,
         out: out,
         err: said_path,
-        given: git_given.unprompted()
+        given: given
     )
 
     if !ran.started

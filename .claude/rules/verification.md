@@ -1215,7 +1215,10 @@ layers, each with an executor, cheapest first:
   `--hard`, a forced checkout or switch of the whole tree), and so is an
   autostash that would take one (defect 514); and a commit is judged on what it
   carries, a path named after `--` as the working tree holds it, staged or not
-  (defect 515). **Since 2026-11-10 only on a line that leaves it what the
+  (defect 515), and since 2026-12-24 on where each module of `compiler/` it
+  carries may stand, in the tree it leaves (defect 3425,
+  `.claude/hooks/carried_top.py`; `.claude/rules/module-shape.md` § The top of
+  the compiler's tree). **Since 2026-11-10 only on a line that leaves it what the
   guard read** (defect 2380: `git add -- <dir> && git commit -F m -- <dir>`
   committed a file that does not parse, the files and the index having been
   read before the line ran): a commit, or a `--continue` that concludes with

@@ -34,6 +34,7 @@
 # through them, and is refused `unreachable`. Skipped on Windows, where no
 # POSIX shell reads a line.
 
+use case_setting
 use report
 use shell
 use strings
@@ -303,7 +304,8 @@ constant DECOY: str
 constant INDEX: str
     "tests/golden/surface-fixtures/hints3121/idx"
 
-# The git source `yaml` tagged `v1.0.0`, made once under `dir`, beside
+# The git source `yaml` tagged `v1.0.0`, in the format every repository of
+# the harness is made in (defect 3430), made once under `dir`, beside
 # `INDEX`; the reader's folder is made anew by `reset` before each line.
 function fixture(scratch: str, compiler: str, dir: str) -> Place?
     git = dir + "/git/yaml"
@@ -314,7 +316,18 @@ function fixture(scratch: str, compiler: str, dir: str) -> Place?
     for pair in IDENTITY
         identity @ identity.push(shell.Variable(name: pair[0], value: pair[1]))
 
-    for words in [["git", "init", "-q"], ["git", "add", "yaml.hero"], ["git", "commit", "-q", "-m", "one"], ["git", "tag", "v1.0.0"]]
+    for one in case_setting.repository_format()
+        identity @ identity.push(one)
+
+    for asked in [["init", "-q", "--template="], ["add", "yaml.hero"], ["commit", "-q", "-m", "one"], ["tag", "v1.0.0"]]
+        words: [str] @= ["git"]
+
+        for one in case_setting.REPOSITORY
+            words @ words.push(one)
+
+        for one in asked
+            words @ words.push(one)
+
         made = shell.attempted_in(scratch: scratch, program: "git", words: words, given: identity, folder: git)?
 
         if made.code != 0

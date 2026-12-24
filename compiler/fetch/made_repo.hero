@@ -8,10 +8,23 @@
 # its own identity, signs nothing and runs no hook, whatever the user's
 # configuration says (`commit.gpgsign`, a global `core.hooksPath`), since a
 # case that fails on one machine's settings tests the machine. The dates are
-# fixed too, given to every git command here at its start (`DATED`, panel
+# fixed too, given to every git command here at its start (`given`, panel
 # 242's R6), so a commit's name is the same on every run, and this process's
 # environment, which the fetches under test run their own git beside, is
 # never written.
+#
+# **And the repository is git's plain one, whatever the machine's git makes by
+# default** (defect 3430): `sha1` objects and `files` references, the format
+# `heroes` reads itself. It leaves any other to git (`fetch/git_config.hero`),
+# so a test that hides git from a repository it made is red in another. The
+# two are given as variables and not by `-c`, since git asks
+# `GIT_DEFAULT_REF_FORMAT` and `GIT_DEFAULT_HASH` before any configuration,
+# and `-c init.defaultRefFormat=files` loses to a machine that sets the
+# first; a git that knows neither ignores both, and makes that format alone.
+# Beside them: no file of a template (`init --template=`), nothing ignored
+# and no attribute by a file outside the repository, a commit's encoding,
+# which is part of its name, and no hook a configuration names
+# (`HOOK_EVENTS`).
 
 use cli/process
 use cli/read_back
@@ -21,17 +34,37 @@ use cli/strings
 constant DATE: str
     "2026-11-08T00:00:00Z"
 
+# The events of git's hooks the commands here reach, each turned off whole,
+# `hook.<event>.enabled=false`: git runs a hook a configuration names
+# (`hook.<name>.command`) whatever `core.hooksPath` says. git 2.98.0 knows the
+# word, git 2.54.0 runs such hooks and does not know it, and an older git has
+# neither, so on the second alone a machine's named hook still runs.
+constant HOOK_EVENTS: [str]
+    [
+        "pre-commit"
+        "prepare-commit-msg"
+        "commit-msg"
+        "post-commit"
+        "post-checkout"
+        "post-index-change"
+        "reference-transaction"
+    ]
+
 # What every git command here is given: the date as the author's and the
-# committer's, the second also a tag's.
-function dated() -> [process.Variable]
+# committer's, the second also a tag's; the format of a repository it makes;
+# and no attributes from the system's own file.
+function given() -> [process.Variable]
     return [
         process.Variable(name: "GIT_AUTHOR_DATE", value: DATE)
         process.Variable(name: "GIT_COMMITTER_DATE", value: DATE)
+        process.Variable(name: "GIT_DEFAULT_HASH", value: "sha1")
+        process.Variable(name: "GIT_DEFAULT_REF_FORMAT", value: "files")
+        process.Variable(name: "GIT_ATTR_NOSYSTEM", value: "1")
     ]
 
 # The settings every test's git command carries, before its own words.
 function settings(dir: str) -> [str]
-    return [
+    out: [str] @= [
         "git"
         "-C"
         dir
@@ -49,7 +82,19 @@ function settings(dir: str) -> [str]
         "core.autocrlf=false"
         "-c"
         "init.defaultBranch=main"
+        "-c"
+        "core.excludesFile="
+        "-c"
+        "core.attributesFile="
+        "-c"
+        "i18n.commitEncoding=UTF-8"
     ]
+
+    for event in HOOK_EVENTS
+        out @ out.push("-c")
+        out @ out.push("hook." + event + ".enabled=false")
+
+    return out
 
 # git run in `dir` with `words`, at exit 0 or the failure saying what it said.
 function git(dir: str, words: [str]) -> ()?
@@ -59,7 +104,7 @@ function git(dir: str, words: [str]) -> ()?
         words: strings.with_all(list: settings(dir), more: words),
         out: process.discard(),
         err: said,
-        given: dated()
+        given: given()
     )
 
     if !ran.started || ran.code != 0
@@ -73,7 +118,7 @@ function git(dir: str, words: [str]) -> ()?
 function made(dir: str) -> ()?
     process.remove_tree(dir)?
     process.mkdir_all(dir)?
-    git(dir, words: ["init", "-q"])?
+    git(dir, words: ["init", "-q", "--template="])?
     return ok()
 
 # `files`, each a path and its text in turn, written and committed in `dir`
@@ -110,7 +155,7 @@ function head(dir: str) -> str?
         words: strings.with_all(list: settings(dir), more: ["rev-parse", "HEAD"]),
         out: out,
         err: process.discard(),
-        given: dated()
+        given: given()
     )
 
     if !ran.started || ran.code != 0
@@ -219,7 +264,7 @@ function answered(dir: str, words: [str]) -> str?
         words: strings.with_all(list: settings(dir), more: words),
         out: out,
         err: process.discard(),
-        given: dated()
+        given: given()
     )
 
     if !ran.started || ran.code != 0
@@ -255,6 +300,17 @@ function folder_of(path: str) -> str
     return path.slice(from: 0, to: at)
 
 ## Tests
+
+# Under the machine's own settings, so it is red on a machine whose git makes
+# another format where the pins above do not hold; the name is the commit's
+# on every machine.
+test "a repository a test makes is git's plain one, and its commit has one name, whatever the machine's git makes (defect 3430)"
+    dir = "build/selftest-fetch-made"
+    made(dir).must()
+    assert !strings.holds(text: read_file(dir + "/.git/config").must(), needle: "extensions")
+    assert read_file(dir + "/.git/HEAD").must() == "ref: refs/heads/main\n"
+    assert committed(dir: dir, files: ["a.txt", "one\n"], message: "one").must() == "5a6056188f4917b84d032569abf6176bd141f071"
+    assert !process.remove_tree(dir).is_err()
 
 test "a path's last part and folder are asked of every byte, the first included (defect 2406)"
     assert last_part("") == ""

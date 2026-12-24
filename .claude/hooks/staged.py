@@ -120,7 +120,7 @@ def link_in_index(top, rel):
     return out is not None and out.startswith("120000 ")
 
 
-def offences(where, paths=()):
+def offences(where, paths=(), base="index"):
     """The `.hero` files a commit run in `where` carries that are not
     canonical or are over their ceiling, one line each: the staged ones, and
     with a pathspec `paths` the ones it names. A file a pathspec names is
@@ -161,6 +161,11 @@ def offences(where, paths=()):
     commit moving defect 2351's placed folder to its new sum was refused *not
     canonical* over `av.hero`, which `fmt --in-place` would have made a wrong
     case. Its marks stay asked, and the ceiling leaves it out as `layout` does.
+
+    **Where a module of `compiler/` stands is asked too, since 2026-12-24**
+    (defect 3425, `carried_top.py`), of the tree the commit leaves: `base` is
+    what git builds it on, "index" or "HEAD", or None where its words do not
+    say (`commits.built_on`).
     """
     top = toplevel(where)
     if top is None:
@@ -234,6 +239,11 @@ def offences(where, paths=()):
             over = ceiling.verdict(top, rel, text=held.decode("utf-8", errors="replace"), counted="the version the index holds")
         if over is not None:
             found.append(over.split("\n")[0])
+    if any(rel.startswith("compiler/") for rel in named + others):
+        # Imported by the commits that carry a module, the few that ask it.
+        import carried_top
+
+        found += carried_top.offences(top, where, list(paths), named, others, base)
     if marked:
         # Each by the name its case runs under, the folder's less `.case` for
         # a file of a folder case (defect 2370), and told by its source.
