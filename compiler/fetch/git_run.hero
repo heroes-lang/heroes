@@ -1,0 +1,167 @@
+# One run of git, on what this machine holds and on what a source sends: its
+# settings and its environment (`fetch/git_given.hero`) before the caller's
+# words, how much it may write (`fetch/git_bounds.hero`), and a run that
+# failed told with git's own words (panel 235's R10). A run on a source goes
+# through `fetch/git_asked.hero`, which knows how a source fails.
+#
+# **git's words are another machine's in part**: a server's `remote:` lines
+# reach git's error stream byte for byte, and a refusal quotes the names a
+# server chose. So the end of what git wrote is quoted and never all of it
+# (`fetch/git_quoted.hero`).
+#
+# **A missing git is told by name, exit 2** (R10's note for row 83): a
+# `heroes` that cannot start `git` says `git` and what it is needed for.
+
+use cli/bounded_run
+use cli/process
+use cli/strings
+use fetch/git_bounds
+use fetch/git_given
+use fetch/git_quoted
+
+# A run asked for.
+record Run
+    # The program, `git` as the PATH finds it or a test's own name, and its
+    # words after the settings every run is given.
+    git: str
+    words: [str]
+
+    # What it is given over what every run is, and the variables of this
+    # process's it does not hold beside those no run does.
+    given: [process.Variable]
+    kept: [str]
+
+    # The files its input is read from and its answer goes to.
+    input: str
+    out: str
+
+    # The folder everything it writes stands in, its answer, its error stream
+    # and the repository it works on among them; and how many bytes more the
+    # folder may come to hold.
+    scratch: str
+    most: i64
+
+    # The code of a run that failed: `unreachable` for a source on the
+    # network, `absent` for a local one, which has no network to fail, and
+    # `git_failed` for the staging folder's own repository, where a failure
+    # is git's or the machine's.
+    failed_as: str
+
+# git with `words` on a repository of the staging folder `scratch`, or on this
+# machine alone, its answer in the file `out`.
+function own(git: str, words: [str], out: str, scratch: str) -> Run
+    return Run(
+        git: git,
+        words: words,
+        given: [],
+        kept: [],
+        input: "",
+        out: out,
+        scratch: scratch,
+        most: git_bounds.VERSION,
+        failed_as: "git_failed"
+    )
+
+# The file under `scratch` git's error stream goes to.
+function said_path(scratch: str) -> str
+    return scratch + "/git-said.txt"
+
+# `r` run to its end or its bound.
+function ended(r: Run) -> bounded_run.Ended
+    given: [process.Variable] @= git_given.always()
+
+    for one in r.given
+        given @ given.push(one)
+
+    return bounded_run.run(
+        bounded_run.Asked(
+            program: r.git,
+            words: strings.with_all(list: git_given.settings(r.git), more: r.words),
+            given: given,
+            kept: strings.with_all(list: git_given.KEPT, more: r.kept),
+            input: r.input,
+            out: r.out,
+            err: said_path(r.scratch),
+            folder: r.scratch,
+            most: r.most
+        )
+    )
+
+# `r` run, and told where it did not end well.
+function ran(r: Run) -> ()?
+    e = ended(r)
+
+    if !e.ran.started
+        return no_git(r.git)
+
+    if e.outgrew
+        return fail(
+            code: r.failed_as,
+            msg: "`git " + verb_of(r.words) + "` wrote more than " + git_bounds.said(r.most) + ", and was stopped"
+        )
+
+    if e.ran.code == 0
+        return ok()
+    return fail(code: r.failed_as, msg: exited(r, code: e.ran.code, hidden: []))
+
+# A git that could not be started, told by name.
+function no_git(git: str) -> ()?
+    return fail(code: "no_git", msg: no_git_said(git))
+
+function no_git_said(git: str) -> str
+    return "`" + git + "` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH"
+
+# How `r` ended and what git said of it, no text of `hidden` in the words.
+function exited(r: Run, code: i64, hidden: [str]) -> str
+    return "`git " + verb_of(r.words) + "` exited " + code.to_str() + ": " + git_quoted.words(said_path(r.scratch), hidden: hidden)
+
+# The command a run of git's `words` names: the first word after git's own
+# options, `-C <folder>`, `-c <setting>` and `--git-dir=<folder>`.
+function verb_of(words: [str]) -> str
+    at: i64 @= 0
+
+    while at < words.len() && strings.starts_with(text: words[at], prefix: "-")
+        if words[at] == "-C" || words[at] == "-c"
+            at @ at + 1
+        at @ at + 1
+
+    if at < words.len()
+        return words[at]
+    return "?"
+
+## Tests
+
+test "the command a run names is the first word after git's own options, each with the word it takes"
+    assert verb_of(["--git-dir=x", "ls-tree", "-r"]) == "ls-tree"
+    assert verb_of(["-C", "app", "rev-parse"]) == "rev-parse"
+    assert verb_of(["-c", "url.a.insteadOf=b", "--git-dir=x", "fetch"]) == "fetch"
+    assert verb_of(["--version"]) == "?"
+
+test "a run that writes past its bound is told so, and one that fails is told with git's words"
+    scratch = "build/selftest-fetch-git-run"
+    _ = process.remove_tree(scratch).is_err()
+    process.mkdir_all(scratch).must()
+    r: Run @= own(
+        git: "git",
+        words: ["check-ref-format", "--branch", "main"],
+        out: scratch + "/out.txt",
+        scratch: scratch
+    )
+    assert !ran(r).is_err()
+    process.remove_file(scratch + "/out.txt").must()
+    r.most @ 2
+
+    match ran(r)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "git_failed"
+            assert e.msg == "`git check-ref-format` wrote more than 0 MiB, and was stopped"
+
+    r.most @ 1000
+    r.words @ ["check-ref-format", "--branch", "a..b"]
+
+    match ran(r)
+        .ok _  => assert false
+        .err e => assert strings.starts_with(text: e.msg, prefix: "`git check-ref-format` exited 128: fatal: ")
+
+    assert !process.remove_tree(scratch).is_err()

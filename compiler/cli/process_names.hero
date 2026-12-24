@@ -154,6 +154,9 @@ function given_back(made: str) -> ()?
 #   (`own_id`);
 # - `cli/stub placed`: the folder `heroes new` stages, refused where one stands
 #   (`own_id`);
+# - `fetch/git_handed spoken`: no file's name, the word git reads in a source's
+#   address's place, held by the one git it is handed to, so another process's
+#   same number meets nothing of this one's; and its test;
 # - `fetch/staging opened`: a staging folder made only under a lock made by a
 #   create that fails, the next name taken where one stands (defect 2453), its
 #   test, and `fetch/staged_room no_room`, which asks the room of such a name
@@ -173,6 +176,8 @@ constant PID_NAMERS: [str]
         "cli/publish a private name keeps to the system's limit on a path, cutting the name's end, never a character (d-lane-ci-compiler-3)"
         "cli/publish private_name"
         "cli/stub placed"
+        "fetch/git_handed a source is handed to git by a word, the address in a setting that ends at its own first equals sign"
+        "fetch/git_handed spoken"
         "fetch/staged_room no_room"
         "fetch/staging a staging name that stands is passed over and never removed (defect 2453)"
         "fetch/staging opened"

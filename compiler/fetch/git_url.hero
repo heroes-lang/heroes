@@ -1,0 +1,38 @@
+# The address git would read for one a catalogue or a command names, asked of
+# git itself, `git ls-remote --get-url`, with no network (defects NNNN and
+# NNNQ): a user's configuration may rewrite an address (`url.<base>.
+# insteadOf`, `[remote "<address>"]`), to another place or to the same one
+# with the user's account in it. `fetch/git_handed.hero` says what each means.
+#
+# **The answer never stands on a disk and in no message**, since it may hold
+# a token (`fetch/git_piped.hero`).
+
+use fetch/git_piped
+
+# The address the program `git` would read for `address`, a repository's own
+# configuration left unread by `none`, a folder that is not there; a failure
+# where git does not start, refuses or answers none, its words never git's.
+function read_as(git: str, address: str, none: str) -> str?
+    answer = git_piped.answer(git: git, words: ["--git-dir=" + none, "ls-remote", "--get-url", "--", address])?
+
+    if answer.len() < 2 || answer[answer.len() - 1] != '\n'
+        return unanswered()
+    text = answer.slice(from: 0, to: answer.len() - 1).validated_bytes()
+
+    if text.is_err()
+        return unanswered()
+    return ok(text.must())
+
+function unanswered() -> str?
+    return fail(code: "unanswered", msg: "git does not say which address it reads")
+
+## Tests
+
+test "git says which address it reads, and where it does not start or refuses, nothing is known"
+    none = "build/selftest-fetch-git-url-none"
+
+    # Its own address, whatever this machine's configuration holds: no line of
+    # it can name one written here for the first time.
+    own = "https://heroes-lang.example.invalid/selftest/kit.git"
+    assert read_as(git: "git", address: own, none: none).must() == own
+    assert read_as(git: "heroes-no-such-git", address: own, none: none).is_err()

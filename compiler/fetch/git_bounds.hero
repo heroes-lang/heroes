@@ -1,0 +1,47 @@
+# How much a git source may send, write and list, every number of it here
+# (defect NNNR; design.md §1.12). A server chooses when its answer ends, so
+# each run of git that reads one is held to a number of bytes and, past it,
+# stopped and told (`cli/bounded_run.hero` watches, `fetch/git_asked.hero`
+# says).
+#
+# **They are the index's numbers**, so a package is held to one size whichever
+# way it comes: `VERSION` is the most one file of an index's version may hold
+# (`fetch/index_files.hero`'s `FILE_CAP`) and, summed, the most a version may
+# (panel 277's R7); `NAMES` the most an index's listing may
+# (`fetch/index_source.hero`'s `TEXT_CAP`). A test of `fetch/placing.hero`,
+# which places from either, holds the two places together.
+
+# 512 MiB: what a fetch may receive, and what a version's files may hold
+# together.
+constant VERSION: i64
+    536870912
+
+# 16 MiB: the listing of the names of a commit's tree, and the tags read of a
+# source.
+constant NAMES: i64
+    16777216
+
+# 128 MiB: everything one question about a source's tags may write, the
+# answer and git's own record of the conversation (`fetch/git_run.hero`): a
+# git before 2.26 is handed every name the source has, 170 bytes of the two
+# for each, so three quarters of a million of them.
+constant TAGS: i64
+    134217728
+
+# 512 MiB and one more: the most memory git may ask for at once
+# (`GIT_ALLOC_LIMIT`), room for a file of the bound itself and what git puts
+# around it. A pack of 16 KB that holds one file as a change to another can
+# say the file is 3 GB long, and git asks for them all before it reads the
+# change (measured 2026-12-24 with git 2.25.1, 2.47.3 and 2.98.0).
+constant MEMORY: i64
+    537919488
+
+# A number of bytes that is a whole number of MiB, as a message says it.
+function said(bytes: i64) -> str
+    return (bytes / 1048576).to_str() + " MiB"
+
+## Tests
+
+test "a bound is said in MiB, and git may ask for the memory a file of the bound takes"
+    assert said(VERSION) == "512 MiB" && said(NAMES) == "16 MiB" && said(TAGS) == "128 MiB"
+    assert MEMORY > VERSION

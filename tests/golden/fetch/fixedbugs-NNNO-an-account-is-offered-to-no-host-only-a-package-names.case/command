@@ -1,0 +1,2 @@
+add --path ../local/outer -C <work>/app
+add <other>/git/yaml --tag v0.3.1 -C <work>/app

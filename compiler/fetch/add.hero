@@ -42,7 +42,7 @@ use fetch/add_package
 use fetch/add_wanted
 use fetch/build_list
 use fetch/catalogue_edit
-use fetch/git_source
+use fetch/git_run
 use fetch/index_given
 use fetch/index_log
 use fetch/leftover
@@ -149,8 +149,13 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
         said: ""
     )
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
-    wanted = add_wanted.entry_of(@ledger, inv, tools: tools, program: program, root: root, c: held, release: release)?
-    built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted, release: release)?
+    named = transport.naming_all(tools, entries: c.entries, program: program)
+    wanted = add_wanted.entry_of(@ledger, inv, tools: named, program: program, root: root, c: held, release: release)?
+
+    # The hosts an account may go to are the program's own (defect NNNO): its
+    # catalogue's as it stood, and the one this command names, never one the
+    # walk finds in a package's catalogue.
+    built = build_list.chosen(@ledger, transport.naming(named, addresses: [wanted.git], program: program), program: program, root: root, c: held, wanted: wanted, release: release)?
 
     # The head of the index's log the run trusted, kept once its trees are
     # placed and before the catalogue names them, and taken back with them
@@ -432,7 +437,7 @@ test "a refusal the machine causes is the tool's at exit 2, and the catalogue is
 
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-    match git_source.own(transport.path_tools(), words: ["--git-dir=" + s.folder + "/git", "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: process.discard(), s: s)
+    match git_run.ran(git_run.own(git: transport.path_tools().git, words: ["--git-dir=" + s.folder + "/git", "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: process.discard(), scratch: s.folder))
         .ok _ => assert false
         .err e =>
             assert e.code == "git_failed"

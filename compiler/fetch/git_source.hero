@@ -24,28 +24,25 @@ use cli/read_back
 use cli/strings
 use fetch/address
 use fetch/closure
+use fetch/git_asked
 use fetch/git_batch
+use fetch/git_bounds
 use fetch/git_given
+use fetch/git_handed
+use fetch/git_listing
+use fetch/git_run
+use fetch/git_sizes
 use fetch/git_words
 use fetch/made_repo
 use fetch/staged_room
 use fetch/staging
 use fetch/tag_absent
 use fetch/transport
-use fetch/tree_names
+use fetch/tree_written
 use module/catalogue
 use module/fingerprint
 use module/placed
 use module/program_verbs
-use module/reading
-use not_text
-use source
-
-# One file of the commit's tree as git lists it.
-record Blob
-    mode: str
-    oid: str
-    path: str
 
 # The git entry `e` of the program whose folder is `program` ("" or a path
 # ending with `/`) fetched and placed under its key, and written into the
@@ -56,7 +53,18 @@ record Blob
 # moves into place (`fetch/closure.hero`), the whole tree's listing kept.
 function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.Entry, program: str, root: address.Root, index: str, listed: [str]) -> str?
     s: staging.Staging @= staging.opened(program)?
-    done: ()? @= written(tools, e: e, root: root, s: s, program: program)
+    done: ()? @= ok()
+
+    match address.judged(e.git, root: root)
+        .err refused => done @ fail(code: refused.code, msg: refused.msg)
+        .ok at =>
+            done @ written(
+                tools,
+                e: e,
+                h: git_handed.of(tools, at: at, scratch: s.folder),
+                s: s,
+                program: program
+            )
 
     if !done.is_err() && listed.len() > 0
         done @ closure.narrowed(
@@ -77,134 +85,67 @@ function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.E
         what: "the tree of `" + e.name + "`, `" + e.git + "` at `" + e.tag + "`,"
     )
 
-# The tree of the git entry `e` written into `s`, every file from its blob,
-# once the tag, the commit and every name passed. `program` is the program's
+# The tree of the git entry `e`, whose source git is handed as `h`, written
+# into `s`, every file from its blob, once the tag, the commit, every name
+# and what the files weigh together passed. `program` is the program's
 # folder, which a refusal's `heroes add` names (defect 3118).
-function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root, s: staging.Staging, program: str) -> ()?
-    at = address.judged(e.git, root: root)?
+#
+# git's own things, the repository it fetches into, its questions and their
+# answers, stand in a folder of the staging apart from the tree, which is the
+# one each run's bound is watched over (`cli/bounded_run.hero`).
+function written(tools: transport.Tools, e: catalogue.Entry, h: git_handed.Handed, s: staging.Staging, program: str) -> ()?
     wrong = git_words.commit_said(e.commit)
 
     if wrong.len() > 0
         return fail(code: "commit_refused", msg: wrong)
-    asked = transport.tag_commit(tools, source: at, tag: e.tag, scratch: s.folder)
-    now = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: e.git, program: program)?
+    work = s.folder + "/work"
+    staged_room.made(work)?
+    asked = git_asked.tag_commit(tools, h: h, tag: e.tag, scratch: work)
+    now = tag_absent.checked(tools, h: h, commit: asked, scratch: work, entry: e.git, program: program)?
 
     if now != e.commit
         return fail(code: "tag_moved", msg: moved(e, now: now, program: program))
-    bare = s.folder + "/git"
-    away: str @= "unreachable"
-
-    if at.local.len() > 0
-        away @ "absent"
-    transport.git_fed(tools, words: ["init", "-q", "--bare", "--template=", "--", bare], set: [git_given.format_of(e.commit)], input: "", out: process.discard(), scratch: s.folder, failed_as: "git_failed")?
-    transport.git_ran(tools, words: ["--git-dir=" + bare, "fetch", "-q", "--depth", "1", "--no-tags", "--", at.url, "refs/tags/" + e.tag + ":refs/heroes/fetched"], out: process.discard(), scratch: s.folder, failed_as: away)?
-    peeled = s.folder + "/fetched.txt"
-    own(tools, words: ["--git-dir=" + bare, "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: peeled, s: s)?
+    bare = work + "/git"
+    made: git_run.Run @= git_run.own(
+        git: tools.git,
+        words: ["init", "-q", "--bare", "--template=", "--", bare],
+        out: process.discard(),
+        scratch: work
+    )
+    made.given @ [git_given.format_of(e.commit)]
+    git_run.ran(made)?
+    fetch = git_asked.Question(
+        verb: strings.with_all(list: git_given.ONE_HOST, more: ["fetch", "-q", "--depth", "1", "--no-tags"]),
+        refs: ["refs/tags/" + e.tag + ":refs/heroes/fetched"],
+        repository: bare,
+        tag: e.tag,
+        what: "the tag `" + e.tag + "`",
+        out: process.discard(),
+        most: git_bounds.VERSION
+    )
+    git_asked.answered(tools, h: h, q: fetch, scratch: work)?
+    peeled = work + "/fetched.txt"
+    git_run.ran(git_run.own(git: tools.git, words: ["--git-dir=" + bare, "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: peeled, scratch: work))?
     got = strings.trimmed(read_back.words(peeled).default(""))
 
     if got != e.commit
         return fail(code: "tag_moved", msg: moved(e, now: got, program: program))
-    listed = s.folder + "/listing.txt"
-    own(tools, words: ["--git-dir=" + bare, "ls-tree", "-r", "-z", "--full-tree", "--", e.commit], out: listed, s: s)?
-
-    oids: [str] @= []
+    what = "`" + e.git + "` at `" + e.tag + "`"
+    listed = git_listing.files(git: tools.git, bare: bare, commit: e.commit, scratch: work, what: what)?
+    _ = git_sizes.held(git: tools.git, bare: bare, oids: listed.oids, scratch: work, what: what)?
     paths: [str] @= []
 
-    for one in blobs(listed)?
-        path = s.tree + "/" + one.path
+    for one in listed.paths
+        path = s.tree + "/" + one
         staged_room.made(folder_of(path))?
-        oids @ oids.push(one.oid)
         paths @ paths.push(path)
 
-    return git_batch.written(tools, bare: bare, oids: oids, paths: paths, scratch: s.folder)
-
-# git run on the staging folder's own repository: a failure there is git's or
-# the machine's, never the source's.
-function own(tools: transport.Tools, words: [str], out: str, s: staging.Staging) -> ()?
-    return transport.git_ran(tools, words: words, out: out, scratch: s.folder, failed_as: "git_failed")
+    git_batch.written(git: tools.git, bare: bare, oids: listed.oids, paths: paths, scratch: work)?
+    return tree_written.whole(tree: s.tree, paths: listed.paths, what: what)
 
 # What a moved tag is told, its `heroes add` naming the program in `program`.
 function moved(e: catalogue.Entry, now: str, program: str) -> str
     return "the tag `" + e.tag + "` of `" + e.git + "` names the commit " + now + ", and the entry `" + e.name + "` was written when it named " + e.commit + ": a tag that moved is refused, never followed, and " + program_verbs.add_git(git: e.git, tag: e.tag, name: e.name, folder: program) + " writes the entry again once the new commit is the one meant"
-
-# The files git's listing of the commit names, every one judged before any is
-# written: its mode a file's, its name UTF-8 and one a package may hold, and
-# no two names one where case is ignored.
-function blobs(listed: str) -> [Blob]?
-    read = reading.source_text(listed)
-
-    if read.is_err()
-        return fail(code: "git_failed", msg: "git's listing of the commit cannot be read back from `" + listed + "`")
-    text = read.must().text
-    faults = read.must().faults
-    out: [Blob] @= []
-    paths: [str] @= []
-    from: i64 @= 0
-
-    for at in range(from: 0, to: text.len())
-        if text[at] == 0
-            one = record_of(text.slice(from: from, to: at))?
-            start = at - one.path.len()
-
-            if faults.len() > 0 && faults[0].at >= start && faults[0].at < at
-                return fail(
-                    code: "name_refused",
-                    msg: "`" + not_text.bytes_written(one.path, faults: shifted(faults, by: start, before: at)) + "` is a name that is not UTF-8, which no file of a package's may be"
-                )
-            said = tree_names.mode_said(mode: one.mode, path: one.path) + tree_names.name_said(one.path)
-
-            if said.len() > 0
-                return fail(code: "name_refused", msg: said)
-            out @ out.push(one)
-            paths @ paths.push(one.path)
-            from @ at + 1
-
-    twice = tree_names.collision(paths)
-
-    if twice.len() > 0
-        return fail(code: "name_refused", msg: twice)
-    return ok(out)
-
-# One line of `git ls-tree -z`: `<mode> <type> <object>`, a tab, the path.
-function record_of(line: str) -> Blob?
-    tab: i64 @= 0
-
-    while tab < line.len() && line[tab] != '\t'
-        tab @ tab + 1
-
-    head = line.slice(from: 0, to: tab)
-    first = space_at(head, from: 0)
-    second = space_at(head, from: first + 1)
-
-    if tab == line.len() || first < 0 || second < 0
-        return fail(
-            code: "git_failed",
-            msg: "git listed the commit in a shape this compiler does not read: `" + head + "`"
-        )
-    return ok(
-        Blob(
-            mode: head.slice(from: 0, to: first),
-            oid: head.slice(from: second + 1, to: head.len()),
-            path: line.slice(from: tab + 1, to: line.len())
-        )
-    )
-
-function space_at(text: str, from: i64) -> i64
-    for at in range(from: from, to: text.len())
-        if text[at] == ' '
-            return at
-
-    return -1
-
-# The faults that stand between `by` and `before`, moved to count from `by`.
-function shifted(faults: [source.Fault], by: i64, before: i64) -> [source.Fault]
-    out: [source.Fault] @= []
-
-    for one in faults
-        if one.at >= by && one.at < before
-            out @ out.push(source.Fault(at: one.at - by, byte: one.byte))
-
-    return out
 
 # The folder `path` stands in, Go's `path.Dir` for a path with no trailing
 # `/`: the part before its last `/`, `/` where that slash is its first byte,
@@ -248,6 +189,7 @@ constant PNG: str
 
 record Made
     root: address.Root
+    source: git_handed.Handed
     commit: str
     sum: str
 
@@ -273,6 +215,11 @@ function source_made() -> Made
     root = transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
     return Made(
         root: root,
+        source: git_handed.of(
+            transport.path_tools(),
+            at: address.judged("file://../src", root: root).must(),
+            scratch: SCRATCH
+        ),
         commit: made_repo.head(SCRATCH + "/src").must(),
         sum: fingerprint.of(SCRATCH + "/pub").must()
     )
@@ -378,7 +325,7 @@ test "a tree holding a link, a submodule, a name one where case is ignored or a 
         commit = made_repo.tree_commit(dir: SCRATCH + "/src", listed: shape, tag: tag).must()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-        match written(transport.path_tools(), e: entry(tag: tag, commit: commit, sum: m.sum), root: m.root, s: s, program: "")
+        match written(transport.path_tools(), e: entry(tag: tag, commit: commit, sum: m.sum), h: m.source, s: s, program: "")
             .ok _  => assert false
             .err e => assert e.code == "name_refused"
 
@@ -405,7 +352,7 @@ test "a name that is not UTF-8 is refused, named by its bytes"
     made_repo.git(SCRATCH + "/src", words: ["tag", "-f", "--", "raw", commit]).must()
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-    match written(transport.path_tools(), e: entry(tag: "raw", commit: commit, sum: m.sum), root: m.root, s: s, program: "")
+    match written(transport.path_tools(), e: entry(tag: "raw", commit: commit, sum: m.sum), h: m.source, s: s, program: "")
         .ok _ => assert false
         .err e =>
             assert e.code == "name_refused"

@@ -15,6 +15,8 @@ use cli/stands
 use fetch/address
 use fetch/checked_by
 use fetch/closure
+use fetch/git_asked
+use fetch/git_handed
 use fetch/git_source
 use fetch/index_source
 use fetch/staging
@@ -199,8 +201,12 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     held_under_another(inv, e: asked_entry, program: program, c: c)?
     name_held(inv, e: asked_entry, program: program, c: c)?
     s: staging.Staging @= staging.opened(program)?
-    asked = transport.tag_commit(tools, source: at, tag: tag.must(), scratch: s.folder)
-    commit = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: "", program: program)
+
+    # The address was typed, so an account may be offered to its host.
+    typed = transport.naming(tools, addresses: [address_text], program: program)
+    h = git_handed.of(typed, at: at, scratch: s.folder)
+    asked = git_asked.tag_commit(typed, h: h, tag: tag.must(), scratch: s.folder)
+    commit = tag_absent.checked(typed, h: h, commit: asked, scratch: s.folder, entry: "", program: program)
     first = catalogue.Entry(
         name: name,
         version: "",
@@ -213,7 +219,7 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     done: ()? @= verb_place.unit_of(commit)
 
     if !done.is_err()
-        done @ git_source.written(tools, e: first, root: root, s: s, program: program)
+        done @ git_source.written(typed, e: first, h: h, s: s, program: program)
 
     if done.is_err()
         staging.dropped(@s)

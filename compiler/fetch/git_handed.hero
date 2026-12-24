@@ -1,0 +1,236 @@
+# What git is handed for one source: the word that stands for its address,
+# the settings that speak of it and no other, and whether an account may be
+# offered to it (defects NNNN to NNNQ; design.md §1.12).
+#
+# **The address written is the address read.** A user's configuration may
+# send an address elsewhere (`url.<base>.insteadOf`, `[remote "<address>"]
+# url`), and a line for the very address wins over ours; so git is handed a
+# word nobody's configuration names, this process's number in it, and one
+# line of ours that says which address the word is. Of a rewriting of the
+# user's the account alone is taken (`fetch/git_account.hero`), which is how
+# a build server reaches a private source and sends nothing to a host the
+# program did not name; any other is not followed, and said so once. A
+# `file://` address has no account, so of one git is asked nothing.
+#
+# **The account is handed on in a variable, `GIT_CONFIG_PARAMETERS`**, never
+# among the words of a run started here and never in a file. What git does
+# with it is git's: it starts its own `remote-https` with the address, the
+# account in it, among that program's words, as it does with no `heroes` in
+# the way (read 2026-12-24 with git 2.98.0).
+#
+# **What a user's configuration says of one address is said again for that
+# address, last**: `http.https://<host>/.sslVerify=false` wins over a plain
+# `http.sslVerify=true`, since git takes the closest address, and of two as
+# close the later. An address with an account in it is closer than the same
+# address without, so it has the two lines of its own. An `=` is written
+# `%3D`, since git ends a setting's name at the first.
+#
+# **An account goes to the hosts the program names** (`transport.Tools`'s
+# `named`): an address the person typed or wrote in the program's catalogue.
+# A host only a package's catalogue names is offered none: a package chooses
+# that address, and a credential helper asked for it would be asked by the
+# package. The refusal says so and how to name the source (`refused_for`).
+# There git reads nothing of the user's configuration but the way out and the
+# authorities (`fetch/git_unnamed.hero`), and tries no sign-in of the
+# machine's own (`http.emptyAuth`), which on Windows is the account of
+# whoever is at it.
+
+use cli/environment
+use cli/io
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/address_form
+use fetch/git_account
+use fetch/git_unnamed
+use fetch/git_url
+use fetch/transport
+use module/program_verbs
+use module_text
+
+# One source, as git is handed it.
+record Handed
+    # The address, as `fetch/address.hero` judged it.
+    source: address.Address
+
+    # What git reads in the address's place, in its own words.
+    word: str
+
+    # git's settings for this source, before its own words, the variables it
+    # is given, and those of this process's it does not hold beside the ones
+    # no run does.
+    words: [str]
+    given: [process.Variable]
+    kept: [str]
+
+    # The texts of an account no message may quote.
+    hidden: [str]
+
+    # Whether an account may be offered to the source.
+    accounts: bool
+
+# The source `at` as git is handed it. `scratch` is the run's staging folder.
+# A rewriting of the user's that is not followed is said on stderr.
+function of(tools: transport.Tools, at: address.Address, scratch: str) -> Handed
+    if at.local.len() > 0
+        return plain(at)
+    read = git_url.read_as(git: tools.git, address: at.url, none: nowhere(scratch)).default(at.url)
+    account = git_account.added(written: at.url, read: read)
+
+    if read != at.url && account.len() == 0
+        io.eprint(
+            text: "note: `" + at.shown + "` is read at " + address_form.host_of(at.url) + ", as it is written: this machine's git configuration rewrites that address, and a package is fetched from no other than the one written"
+        )
+
+    if !transport.is_named(tools, host: address_form.host_of(at.url))
+        return unnamed(git: tools.git, at: at, scratch: scratch)
+    already = environment.env("GIT_CONFIG_PARAMETERS")
+
+    # A variable this compiler cannot read back whole is left as the user
+    # set it, and the source asked without the account.
+    if account.len() == 0 || already.is_err()
+        return plain(at)
+    return with_account(at, account: account, held: already.must())
+
+# The folder under `scratch` that is not there, handed to git as its
+# repository where it asks a source from nowhere: so no repository's own
+# configuration is read, the program's among them. And as the home of a git
+# that reads no user's (`fetch/git_unnamed.hero`).
+function nowhere(scratch: str) -> str
+    return scratch + "/nowhere"
+
+# `at` with no account of the user's in its address.
+function plain(at: address.Address) -> Handed
+    word = spoken()
+    url = set_name(at.url)
+    settings: [str] @= ["url." + url + ".insteadOf=" + word]
+
+    if at.local.len() == 0
+        settings @ strings.with_all(list: settings, more: own(url))
+
+    return Handed(source: at, word: word, words: as_words(settings), given: [], kept: [], hidden: [], accounts: true)
+
+# `at` with no account of anybody's. The settings said here are the ones a
+# configuration read from a place nobody here knows of would need taken back:
+# Apple's git reads a file no other git does, a credential helper in it.
+function unnamed(git: str, at: address.Address, scratch: str) -> Handed
+    first = plain(at)
+    return Handed(
+        source: at,
+        word: first.word,
+        words: strings.with_all(
+            list: first.words,
+            more: as_words(["credential.helper=", "http.extraHeader=", "http.cookieFile=", "http.emptyAuth=false"])
+        ),
+        given: git_unnamed.given(git: git, address: at.url, nowhere: nowhere(scratch)),
+        kept: git_unnamed.KEPT,
+        hidden: [],
+        accounts: false
+    )
+
+# Each of `settings` as git takes one among its words.
+function as_words(settings: [str]) -> [str]
+    out: [str] @= []
+
+    for one in settings
+        out @ out.push("-c")
+        out @ out.push(one)
+
+    return out
+
+# `at` with the user's `account` in its address, handed over in the variable
+# git reads settings from, after `held`, what the variable holds already.
+function with_account(at: address.Address, account: str, held: str) -> Handed
+    first = plain(at)
+    url = set_name(git_account.with(written: at.url, account: account))
+    word = first.word + ":account"
+    settings: [str] @= []
+
+    if held.len() > 0
+        settings @ settings.push(held)
+
+    for one in strings.with_all(list: ["url." + url + ".insteadOf=" + word], more: own(url))
+        settings @ settings.push("'" + one + "'")
+
+    return Handed(
+        source: at,
+        word: word,
+        words: first.words,
+        given: [process.Variable(name: "GIT_CONFIG_PARAMETERS", value: settings.join(" "))],
+        kept: [],
+        hidden: git_account.hidden(account),
+        accounts: true
+    )
+
+# The settings every address on the network is held to, said of `url`.
+function own(url: str) -> [str]
+    return ["http." + url + ".sslVerify=true", "http." + url + ".followRedirects=false"]
+
+# A word no configuration names, since it holds this process's number.
+function spoken() -> str
+    return "heroes-source:" + process.pid().to_str()
+
+# `url` as the name of a setting holds it.
+function set_name(url: str) -> str
+    out: [str] @= []
+
+    for one in url.chars()
+        if one == "="
+            out @ out.push("%3D")
+        else if one == "'"
+            out @ out.push("%27")
+        else
+            out @ out.push(one)
+
+    return out.join("")
+
+# What a source that was offered no account is told beside git's own words;
+# "" for one that was. `tag` is the tag asked of it, and `program` the
+# program's folder.
+function refused_for(h: Handed, tag: str, program: str) -> str
+    if h.accounts
+        return ""
+    written = h.source.written
+    named = program_verbs.add_git(git: written, tag: tag, name: module_text.address_entry(written), folder: program)
+    return "; git was offered no account for `" + address_form.host_of(h.source.url) + "`, since a package's catalogue names that host and the program's does not: where the source is one you have an account for, " + named + " names it in the program's own"
+
+## Tests
+
+function on(url: str) -> address.Address
+    return address.Address(written: url, url: url, local: "", shown: url)
+
+test "a source is handed to git by a word, the address in a setting that ends at its own first equals sign"
+    h = plain(on("https://host/a=b/k'it.git"))
+    assert h.word == "heroes-source:" + process.pid().to_str()
+    assert h.words == ["-c", "url.https://host/a%3Db/k%27it.git.insteadOf=" + h.word, "-c", "http.https://host/a%3Db/k%27it.git.sslVerify=true", "-c", "http.https://host/a%3Db/k%27it.git.followRedirects=false"]
+    assert h.given.len() == 0 && h.hidden.len() == 0
+    here = address.Address(written: "file://../src", url: "file:///w/src", local: "/w/src", shown: "file://../src")
+    assert plain(here).words == ["-c", "url.file:///w/src.insteadOf=" + h.word]
+
+test "a source no account may be offered to is asked by a git with no home, no helper, no header and no sign-in of the machine's, and says so (defect NNNO)"
+    h = unnamed(git: "heroes-no-such-git", at: on("https://host/kit.git"), scratch: "build")
+    off = ["credential.helper=", "http.extraHeader=", "http.cookieFile=", "http.emptyAuth=false"]
+
+    for one in off
+        found: bool @= false
+
+        for word in h.words
+            found @ found || word == one
+
+        assert found
+
+    assert h.given[0].name == "HOME" && strings.ends_with(text: h.given[0].value, suffix: "/build/nowhere")
+    assert h.kept == git_unnamed.KEPT
+    assert refused_for(h, tag: "v1", program: "app/") == "; git was offered no account for `host`, since a package's catalogue names that host and the program's does not: where the source is one you have an account for, `heroes add https://host/kit.git --tag v1 -C app` names it in the program's own"
+    assert refused_for(plain(on("https://host/kit.git")), tag: "v1", program: "") == ""
+
+test "an account of the user's is handed on in the variable, after what the user's holds, with its address's own two settings, and is in none of the words handed beside it (defect NNNQ)"
+    h = with_account(on("https://host/kit.git"), account: "ci:t0ken's", held: "'core.x=y'")
+
+    for word in h.words
+        assert !strings.holds(text: word, needle: "t0ken")
+
+    assert !strings.holds(text: h.word, needle: "t0ken")
+    named = "https://ci:t0ken%27s@host/kit.git"
+    assert h.given == [process.Variable(name: "GIT_CONFIG_PARAMETERS", value: "'core.x=y' 'url." + named + ".insteadOf=" + h.word + "' 'http." + named + ".sslVerify=true' 'http." + named + ".followRedirects=false'")]
+    assert h.hidden.len() > 0

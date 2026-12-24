@@ -1,0 +1,151 @@
+# Where a source that answers with a redirect points, and how that is told
+# (defect NNNN). A redirect is not followed (`fetch/git_given.hero`): the
+# host it names would be read, and offered an account, on the word of the
+# host that was asked. An honest one is a repository that was renamed, so the
+# refusal names the address it points to, for the person to write where it is
+# the one they mean.
+#
+# **git does not say where it was pointed**, *The requested URL returned
+# error: 301* being all of it, so the question is put again with git's own
+# record of the headers it receives (`fetch/git_asked.hero`), and the last
+# `Location:` in it is the one the answer held. What a server wrote there is
+# judged as every address is before a message calls it one.
+
+use cli/strings
+use fetch/address
+use fetch/address_form
+use fetch/url_bytes
+
+# What git writes before the status of an answer it did not take.
+constant STATUS: str
+    "The requested URL returned error: 30"
+
+# The most bytes of an address that is none are quoted.
+constant MOST: i64
+    200
+
+# The status of the redirect git's words `said` end on, `301`; "" where they
+# tell of none.
+function status_in(said: str) -> str
+    out: str @= ""
+
+    for at in range(from: 0, to: said.len() - STATUS.len())
+        if stands(text: said, at: at, needle: STATUS)
+            digit = said[at + STATUS.len()]
+
+            if digit >= '0' && digit <= '9'
+                out @ "30" + said.slice(from: at + STATUS.len(), to: at + STATUS.len() + 1)
+
+    return out
+
+# The refusal of a source at `at` that answered `status`, `trace` being git's
+# record of the headers it received, "" where there is none.
+function refusal(at: address.Address, status: str, trace: str) -> str
+    opening = "`" + at.shown + "` answers with a redirect (HTTP " + status + ") "
+    target = target_of(location: location_in(trace), url: at.url)
+
+    if target.len() == 0
+        return opening + "and does not say where to: a redirect is not followed, so write the address the package is at"
+
+    if address.shaped(target).is_err()
+        return opening + "to `" + quoted(target) + "`, which is no address a package is fetched from, and a redirect is not followed"
+    return opening + "to `" + target + "`, and a redirect is not followed: write that address where it is the one you mean"
+
+# The value of the last `Location:` header in git's record `trace`: a line of
+# it is `<time> <place> <= Recv header: location: <value>`, the header's name
+# as the server spells it.
+function location_in(trace: str) -> str
+    named = "recv header: location:"
+    out: str @= ""
+    from: i64 @= 0
+
+    for at in range(from: 0, to: trace.len() + 1)
+        if at == trace.len() || trace[at] == '\n'
+            line = trace.slice(from: from, to: at)
+            small = address_form.lowered(line)
+            from @ at + 1
+
+            for k in range(from: 0, to: small.len() - named.len() + 1)
+                if stands(text: small, at: k, needle: named)
+                    out @ strings.trimmed(line.slice(from: k + named.len(), to: line.len()))
+                    break
+
+    return out
+
+# The address of the repository a `Location:` names for the source at `url`:
+# git asks a repository for `<url>/info/refs` and `<url>/git-upload-pack`, so
+# what the server adds of either is taken off; a location with no scheme or
+# no host is read from the source's own.
+function target_of(location: str, url: str) -> str
+    whole: str @= location
+
+    if strings.starts_with(text: location, prefix: "//")
+        whole @ "https:" + location
+    else if strings.starts_with(text: location, prefix: "/")
+        whole @ "https://" + address_form.host_of(url) + location
+
+    for ending in ["/info/refs?service=git-upload-pack", "/info/refs", "/git-upload-pack"]
+        if whole.len() > ending.len() && strings.ends_with(text: whole, suffix: ending)
+            return whole.slice(from: 0, to: whole.len() - ending.len())
+
+    return whole
+
+# An address that is none as a message quotes it: its first bytes, no account
+# among them.
+function quoted(target: str) -> str
+    if strings.holds(text: target, needle: "@")
+        return "an address with an account in it"
+    text = url_bytes.shown(target)
+
+    if text.len() <= MOST
+        return text
+    end: i64 @= MOST
+
+    while end > 0 && text[end] >= 128 && text[end] < 192
+        end @ end - 1
+
+    return text.slice(from: 0, to: end) + "..."
+
+function stands(text: str, at: i64, needle: str) -> bool
+    for k in range(from: 0, to: needle.len())
+        if text[at + k] != needle[k]
+            return false
+
+    return true
+
+## Tests
+
+function on(url: str) -> address.Address
+    return address.Address(written: url, url: url, local: "", shown: url)
+
+test "the status of a redirect is read out of git's words, and any other status is none"
+    assert status_in("fatal: unable to access 'https://h/k/': The requested URL returned error: 301") == "301"
+    assert status_in("The requested URL returned error: 308\nx") == "308"
+
+    for other in ["The requested URL returned error: 403", "The requested URL returned error: 30", "The requested URL returned error: 30x", "", "x"]
+        assert status_in(other) == ""
+
+test "a redirect is told with the address it points to, as the server wrote it whole, from its own host, or from its own path (defect NNNN)"
+    kit = on("https://host/old/kit.git")
+    opening = "`https://host/old/kit.git` answers with a redirect (HTTP 301) "
+    told = "`, and a redirect is not followed: write that address where it is the one you mean"
+    head = "18:00:00.1 http.c:1 <= Recv header: "
+    refs = "/info/refs?service=git-upload-pack"
+    assert refusal(kit, status: "301", trace: head + "HTTP/1.1 301 Moved\n" + head + "Location: https://host/new/kit.git" + refs + "\n") == opening + "to `https://host/new/kit.git" + told
+    assert refusal(kit, status: "301", trace: head + "location: /new/kit.git" + refs) == opening + "to `https://host/new/kit.git" + told
+    assert refusal(kit, status: "301", trace: head + "location: //other/kit.git/git-upload-pack") == opening + "to `https://other/kit.git" + told
+    assert refusal(kit, status: "301", trace: head + "location: https://one/a\n" + head + "location: https://two/b\n") == opening + "to `https://two/b" + told
+
+test "a redirect to what is no address, to one with an account in it or to nowhere is told so, and no byte of it is handed to a terminal"
+    kit = on("https://host/kit.git")
+    opening = "`https://host/kit.git` answers with a redirect (HTTP 302) "
+    head = "<= Recv header: location: "
+    none = "`, which is no address a package is fetched from, and a redirect is not followed"
+    assert refusal(kit, status: "302", trace: "") == opening + "and does not say where to: a redirect is not followed, so write the address the package is at"
+    assert refusal(kit, status: "302", trace: head + "http://host/kit.git") == opening + "to `http://host/kit.git" + none
+    assert refusal(kit, status: "302", trace: head + "https://me:pw@other/kit.git") == opening + "to `an address with an account in it" + none
+    assert strings.holds(
+        text: refusal(kit, status: "302", trace: head + "ftp://" + "a".repeat(5000)),
+        needle: "a..." + none
+    )
+    assert !strings.holds(text: refusal(kit, status: "302", trace: head + "x\u{1b}[31m"), needle: "\u{1b}")

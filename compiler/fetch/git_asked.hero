@@ -1,0 +1,291 @@
+# git run on a source: what it is asked, how much the source may send, and
+# what each way it fails is told as (panel 235's R10; defects NNNN to NNNR).
+# A run on the staging folder's own repository is `fetch/git_run.hero`'s.
+#
+# **Four things end such a run, and each has its own words**: git that does
+# not start; a source that sends more than it may, or asks git for more
+# memory than it may have; a redirect, told with where it points
+# (`fetch/git_pointed.hero`); and anything else, told with git's own words,
+# and with why no account was offered where none was
+# (`fetch/git_handed.hero`).
+#
+# **The bound is on what stands on the disk**, and the names a source lists
+# are held by git in memory until the last one: so git writes its record of
+# the conversation beside its answer (`GIT_TRACE_PACKET`), which grows with
+# each name and holds nothing of a pack (3 to 6 KB for one of 3 MB, measured
+# 2026-12-24 with git 2.25.1, 2.47.3 and 2.98.0).
+
+use cli/files
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/byte_stream
+use fetch/git_bounds
+use fetch/git_handed
+use fetch/git_pointed
+use fetch/git_quoted
+use fetch/git_run
+use fetch/git_words
+use fetch/made_repo
+use fetch/told
+use fetch/transport
+
+# What git is asked of a source.
+record Question
+    # git's verb and its options, before the source; and the refs after it.
+    verb: [str]
+    refs: [str]
+
+    # The repository the verb works on, "" for none.
+    repository: str
+
+    # The tag it is about, and what a source that sends too much was asked
+    # for, `its tags`.
+    tag: str
+    what: str
+
+    # The file its answer goes to, and how many bytes the run may write.
+    out: str
+    most: i64
+
+# `q` asked of the source `h`, `scratch` being the staging folder.
+function answered(tools: transport.Tools, h: git_handed.Handed, q: Question, scratch: str) -> ()?
+    place = files.resolved(scratch)
+
+    if place.is_err()
+        return fail(code: "cannot_place", msg: "the staging folder `" + scratch + "` cannot be read back")
+    record_at = place.must() + "/git-packets.txt"
+    r = run_of(
+        tools,
+        h: h,
+        q: q,
+        scratch: scratch,
+        more: [process.Variable(name: "GIT_TRACE_PACKET", value: record_at)]
+    )
+    e = git_run.ended(r)
+    _ = process.remove_file(scratch + "/git-packets.txt").is_err()
+
+    if !e.ran.started
+        return git_run.no_git(tools.git)
+
+    if e.outgrew
+        return fail(
+            code: "too_large",
+            msg: "`" + h.source.shown + "` sends more than " + git_bounds.said(q.most) + " for " + q.what + ", and was stopped there: nothing of it is kept"
+        )
+
+    if e.ran.code == 0
+        return ok()
+    said = git_quoted.words(git_run.said_path(scratch), hidden: h.hidden)
+
+    if strings.holds(text: said, needle: "attempting to allocate")
+        return fail(
+            code: "too_large",
+            msg: "`" + h.source.shown + "` sends what git needs more than " + git_bounds.said(git_bounds.VERSION) + " of memory at once to read, and was stopped there: nothing of it is kept"
+        )
+    status = git_pointed.status_in(said)
+
+    if h.source.local.len() == 0 && status.len() > 0
+        return fail(
+            code: "source_refused",
+            msg: git_pointed.refusal(
+                h.source,
+                status: status,
+                trace: headers(tools, h: h, q: q, scratch: scratch, place: place.must())
+            )
+        )
+    return fail(
+        code: r.failed_as,
+        msg: "`git " + git_run.verb_of(q.verb) + "` exited " + e.ran.code.to_str() + ": " + said + git_handed.refused_for(h, tag: q.tag, program: tools.program)
+    )
+
+# git's run for the question `q` of the source `h`, given `more` beside what
+# the source is handed with.
+function run_of(tools: transport.Tools, h: git_handed.Handed, q: Question, scratch: str, more: [process.Variable]) -> git_run.Run
+    repository: str @= q.repository
+
+    if repository.len() == 0
+        repository @ git_handed.nowhere(scratch)
+    words: [str] @= strings.with_all(list: h.words, more: ["--git-dir=" + repository])
+    words @ strings.with_all(list: words, more: q.verb)
+    words @ strings.with_all(list: words, more: ["--", h.word])
+    words @ strings.with_all(list: words, more: q.refs)
+    given: [process.Variable] @= h.given
+
+    for one in more
+        given @ given.push(one)
+
+    failed_as: str @= "unreachable"
+
+    if h.source.local.len() > 0
+        failed_as @ "absent"
+    return git_run.Run(
+        git: tools.git,
+        words: words,
+        given: given,
+        kept: h.kept,
+        input: "",
+        out: q.out,
+        scratch: scratch,
+        most: q.most,
+        failed_as: failed_as
+    )
+
+# git's record of the headers the source answers `q` with, the question put
+# again with no account of anybody's, since the record is a file; "" where
+# git keeps none.
+function headers(tools: transport.Tools, h: git_handed.Handed, q: Question, scratch: str, place: str) -> str
+    record_at = scratch + "/git-headers.txt"
+    r = run_of(
+        tools,
+        h: git_handed.unnamed(git: tools.git, at: h.source, scratch: scratch),
+        q: q,
+        scratch: scratch,
+        more: [
+            process.Variable(name: "GIT_TRACE_CURL", value: place + "/git-headers.txt")
+            process.Variable(name: "GIT_TRACE_CURL_NO_DATA", value: "1")
+        ]
+    )
+    _ = git_run.ended(r)
+    text = git_quoted.plain(byte_stream.ending(record_at, most: 65536).default([]))
+    _ = process.remove_file(record_at).is_err()
+    return text
+
+# The commit `tag` names at the source `h`, peeled through an annotated tag,
+# asked with `git ls-remote` before anything is fetched: `absent` where the
+# source has no such tag. The tag is judged here first: the catalogue's
+# reader asks only that it be written, and nothing else stands between a
+# catalogue and git's arguments. A source's other refs that end as the tag's
+# does, `refs/heads/x/refs/tags/v1`, are listed by git too, so a line is read
+# by its whole name.
+function tag_commit(tools: transport.Tools, h: git_handed.Handed, tag: str, scratch: str) -> str?
+    wrong = git_words.tag_said(tag)
+
+    if wrong.len() > 0
+        return fail(code: "tag_refused", msg: wrong)
+    ref = "refs/tags/" + tag
+    plain: str @= ""
+    peeled: str @= ""
+
+    for one in listed(tools, h: h, verb: ["ls-remote"], refs: [ref, ref + "^{}"], tag: tag, scratch: scratch)?
+        tab = transport.tab_at(one)
+
+        if tab > 0
+            if one.slice(from: tab + 1, to: one.len()) == ref
+                plain @ one.slice(from: 0, to: tab)
+            else if one.slice(from: tab + 1, to: one.len()) == ref + "^{}"
+                peeled @ one.slice(from: 0, to: tab)
+
+    if peeled.len() > 0
+        return ok(peeled)
+
+    if plain.len() > 0
+        return ok(plain)
+    return fail(code: "absent", msg: "`" + h.source.written + "` has no tag `" + tag + "`")
+
+# The lines `git ls-remote` answers for `refs` of the source `h`: a name that
+# is not text has each odd byte written by its value, so it is no tag's.
+function listed(tools: transport.Tools, h: git_handed.Handed, verb: [str], refs: [str], tag: str, scratch: str) -> [str]?
+    out = scratch + "/git-tags.txt"
+    q = Question(verb: verb, refs: refs, repository: "", tag: tag, what: "its tags", out: out, most: git_bounds.TAGS)
+    answered(tools, h: h, q: q, scratch: scratch)?
+    bytes = byte_stream.ending(out, most: git_bounds.NAMES + 1)?
+
+    if bytes.len() > git_bounds.NAMES
+        return fail(
+            code: "too_large",
+            msg: "`" + h.source.shown + "` lists more than " + git_bounds.said(git_bounds.NAMES) + " of tags, which is past what is read of a source"
+        )
+    return ok(transport.parts(git_quoted.plain(bytes)))
+
+## Tests
+
+# The scratch these cases share: a repository standing for the program's
+# own, `app/` its folder, and `src/` beside it a git source made on the fly
+# (panel 235's R19: no case reaches the network).
+constant SCRATCH: str
+    "build/selftest-fetch-git-asked"
+
+# The program's root, the source's `v1` and `v2` naming one commit.
+function stage_made() -> address.Root
+    made_repo.made(SCRATCH).must()
+    process.mkdir_all(SCRATCH + "/app").must()
+    made_repo.made(SCRATCH + "/src").must()
+    _ = made_repo.committed(dir: SCRATCH + "/src", files: ["a.txt", "one\n"], message: "one").must()
+    made_repo.tagged(dir: SCRATCH + "/src", tag: "v1", annotated: false).must()
+    made_repo.tagged(dir: SCRATCH + "/src", tag: "v2", annotated: true).must()
+    return transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
+
+function source_at(written: str, root: address.Root) -> git_handed.Handed
+    return git_handed.of(transport.path_tools(), at: address.judged(written, root: root).must(), scratch: SCRATCH)
+
+test "a tag's commit is asked of a local source through git, an annotated tag peeled, and a missing tag or source told absent"
+    root = stage_made()
+    git = transport.path_tools()
+    commit = made_repo.head(SCRATCH + "/src").must()
+    source = source_at("file://../src", root: root)
+    assert source.source.local == root.top + "/src"
+    assert tag_commit(git, h: source, tag: "v1", scratch: SCRATCH).must() == commit
+    assert tag_commit(git, h: source, tag: "v2", scratch: SCRATCH).must() == commit
+
+    match tag_commit(git, h: source, tag: "v3", scratch: SCRATCH)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "absent"
+            assert e.msg == "`file://../src` has no tag `v3`"
+
+    match tag_commit(git, h: source_at("file://../no-repository", root: root), tag: "v1", scratch: SCRATCH)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "absent"
+            assert strings.starts_with(text: e.msg, prefix: "`git ls-remote` exited 128: ")
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a branch whose name ends as the tag's does is no tag, and a ref that is not text hides none beside it (defect NNNR)"
+    root = stage_made()
+    commit = made_repo.head(SCRATCH + "/src").must()
+    made_repo.git(SCRATCH + "/src", words: ["update-ref", "refs/heads/x/refs/tags/v7", commit]).must()
+
+    match tag_commit(transport.path_tools(), h: source_at("file://../src", root: root), tag: "v7", scratch: SCRATCH)
+        .ok _  => assert false
+        .err e => assert e.msg == "`file://../src` has no tag `v7`"
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a source that sends more than it may is stopped and told by its address, its bound and what was asked of it (defect NNNR)"
+    root = stage_made()
+    h = source_at("file://../src", root: root)
+    q: Question @= Question(
+        verb: ["ls-remote"],
+        refs: [],
+        repository: "",
+        tag: "v1",
+        what: "its tags",
+        out: SCRATCH + "/git-tags.txt",
+        most: 100
+    )
+
+    match answered(transport.path_tools(), h: h, q: q, scratch: SCRATCH)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "too_large"
+            assert e.msg == "`file://../src` sends more than 0 MiB for its tags, and was stopped there: nothing of it is kept"
+
+    q.most @ git_bounds.TAGS
+    assert !answered(transport.path_tools(), h: h, q: q, scratch: SCRATCH).is_err()
+    assert !process.path_exists(SCRATCH + "/git-packets.txt")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a git that cannot be started is told by name, the exit the tool's"
+    root = stage_made()
+    missing = transport.Tools(git: "heroes-no-such-git", named: [], program: "")
+
+    match tag_commit(missing, h: source_at("file://../src", root: root), tag: "v1", scratch: SCRATCH)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "no_git"
+            assert e.msg == "`heroes-no-such-git` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH"
+            assert told.exit_of(e.code) == 2
+
+    assert !process.remove_tree(SCRATCH).is_err()

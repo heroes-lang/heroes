@@ -189,6 +189,36 @@ function bytes_of(path: str) -> [u8]?
 
     return ok(out)
 
+# The last bytes of the file at `path`, at most `most`: read to its end a
+# chunk at a time and no more of it kept than that and a chunk, since what
+# git wrote there may be as long as a server made it (defect NNNR). Fails as
+# `bytes_of` does.
+#
+# - `path`: the file read.
+# - `most`: how many of its last bytes are kept.
+function ending(path: str, most: i64) -> [u8]?
+    source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if source == nullptr
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be read: " + unopened(path))
+    kept: [u8] @= []
+    buffer: [u8] @= []
+    n: i64 @= read_some(source, into: @buffer)
+
+    while n > 0
+        for b in buffer
+            kept @ kept.push(b)
+
+        if kept.len() > most
+            kept @ kept.slice(from: kept.len() - most, to: kept.len())
+        n @ read_some(source, into: @buffer)
+
+    _ = hero_stream_close(source)
+
+    if n < 0
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be read: " + said())
+    return ok(kept)
+
 # Up to `CHUNK` bytes read off `s` into `into`, which then holds exactly
 # them: how many, 0 at its end, -1 where the read failed, `timed_out` then
 # saying whether a deadline ended it.
@@ -236,6 +266,16 @@ function said() -> str
 
 constant SCRATCH: str
     "build/selftest-fetch-byte-stream"
+
+test "ending: a file's last bytes, all of it where it is short, and a file that is not there fails"
+    k: Sink @= opened(SCRATCH + "-end.bin").must()
+    bytes: [u8] = [1, 2, 3, 4, 5]
+    assert !wrote(@k, data: bytes, from: 0, to: bytes.len()).is_err()
+    assert !shut(@k).is_err()
+    assert ending(SCRATCH + "-end.bin", most: 3).must() == [3, 4, 5]
+    assert ending(SCRATCH + "-end.bin", most: 5).must() == bytes
+    assert ending(SCRATCH + "-end.bin", most: 9).must() == bytes
+    assert ending(SCRATCH + "-end-none.bin", most: 9).is_err()
 
 test "copied: a file of any bytes is copied byte for byte, refused past its cap, and a source it cannot read is never an absence"
     made = opened(SCRATCH + "-src.bin")

@@ -78,12 +78,13 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
         staging.ended(@ledger)
         return [told.refused(failure: verb_place.unit_of(root), at: "")]
     text = reading.text_of(c.file).default("")
+    named = transport.naming_all(tools, entries: c.entries, program: folder)
     out: [told.Said] @= []
 
     for e in c.entries
         tree = placing.placed_tree(
             @ledger,
-            tools,
+            named,
             e: e,
             program: folder,
             root: root.must(),

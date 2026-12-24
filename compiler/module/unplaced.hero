@@ -35,6 +35,7 @@ use cli/placed_files
 use cli/process
 use cli/strings
 use fetch/address
+use fetch/git_run
 use fetch/index_source
 use fetch/stage_home
 use fetch/staging
@@ -94,12 +95,8 @@ function refusal(package: reached.Package, e: catalogue.Entry, index: str, progr
 function started(e: catalogue.Entry, scratch: str) -> ()?
     if e.version.len() > 0
         return ok()
-    asked = transport.git_ran(
-        transport.path_tools(),
-        words: ["--version"],
-        out: process.discard(),
-        scratch: scratch,
-        failed_as: "git_failed"
+    asked = git_run.ran(
+        git_run.own(git: transport.path_tools().git, words: ["--version"], out: process.discard(), scratch: scratch)
     )
 
     if transport.code_of(asked) == "no_git"

@@ -1,6 +1,6 @@
 # What a git source that has no tag an entry or a command names is told
 # (defect 2525): the tags it has, asked with `git ls-remote --tags` only once
-# `transport.tag_commit` found the one named absent, and, for an entry of the
+# `git_asked.tag_commit` found the one named absent, and, for an entry of the
 # catalogue, the verb that writes the entry anew. Until then the refusal said
 # `` `file://../greet` has no tag `v1` `` and named no way out, while a tag
 # is a name a source may move or delete (panel 235's R9 holds the commit
@@ -9,12 +9,13 @@
 # The second question is asked only on the refusal's path, so a fetch that
 # finds its tag runs git as it did. Where the source itself cannot be listed,
 # the first refusal stands as it was: then the source is what is wrong, and
-# `transport.tag_commit` already said so.
+# `git_asked.tag_commit` already said so.
 
-use cli/read_back
 use cli/shell_quote
 use cli/strings
-use fetch/address
+use fetch/git_asked
+use fetch/git_handed
+use fetch/git_words
 use fetch/transport
 use module/program_verbs
 
@@ -23,13 +24,13 @@ use module/program_verbs
 constant SHOWN: i64
     10
 
-# `commit`, `transport.tag_commit`'s answer for `source`, with an absence told
-# with the tags the source has. `entry` is the catalogue's address for a tag an
-# entry holds, whose repair is `heroes add` again; "" for a tag the command
-# line named, where the tags it has are the whole answer. `program` is the
-# program's folder, which that `heroes add` names with `-C` where it is not
+# `commit`, `git_asked.tag_commit`'s answer for the source `h`, with an absence
+# told with the tags the source has. `entry` is the catalogue's address for a
+# tag an entry holds, whose repair is `heroes add` again; "" for a tag the
+# command line named, where the tags it has are the whole answer. `program` is
+# the program's folder, which that `heroes add` names with `-C` where it is not
 # the current one (defect 3118).
-function checked(tools: transport.Tools, source: address.Address, commit: str?, scratch: str, entry: str, program: str) -> str?
+function checked(tools: transport.Tools, h: git_handed.Handed, commit: str?, scratch: str, entry: str, program: str) -> str?
     match commit
         .ok one => return ok(one)
         .err e =>
@@ -37,28 +38,17 @@ function checked(tools: transport.Tools, source: address.Address, commit: str?, 
                 return fail(code: e.code, msg: e.msg)
             return fail(
                 code: e.code,
-                msg: told(tools, source: source, was: e.msg, scratch: scratch, entry: entry, program: program)
+                msg: told(tools, h: h, was: e.msg, scratch: scratch, entry: entry, program: program)
             )
 
-# `was`, the absence, followed by the tags `source` has and the repair; `was`
-# alone where git cannot list them.
-function told(tools: transport.Tools, source: address.Address, was: str, scratch: str, entry: str, program: str) -> str
-    out = scratch + "/git-all-tags.txt"
-    away: str @= "unreachable"
+# `was`, the absence, followed by the tags the source `h` has and the repair;
+# `was` alone where git cannot list them.
+function told(tools: transport.Tools, h: git_handed.Handed, was: str, scratch: str, entry: str, program: str) -> str
+    lines = git_asked.listed(tools, h: h, verb: ["ls-remote", "--tags"], refs: [], tag: "", scratch: scratch)
 
-    if source.local.len() > 0
-        away @ "absent"
-    listed = transport.git_ran(
-        tools,
-        words: ["ls-remote", "--tags", "--", source.url],
-        out: out,
-        scratch: scratch,
-        failed_as: away
-    )
-
-    if listed.is_err()
+    if lines.is_err()
         return was
-    return said(was: was, tags: tags_in(read_back.words(out).default("")), entry: entry, program: program)
+    return said(was: was, tags: tags_in(lines.must()), entry: entry, program: program)
 
 # The refusal's words: `was`, the tags, at most `SHOWN` of them, and for an
 # entry the verb that writes it at one of them, for the program in `program`.
@@ -67,14 +57,18 @@ function said(was: str, tags: [str], entry: str, program: str) -> str
         return was + ", and it has no tag at all"
     named: [str] @= []
 
+    # A name no tag here may have, one of any length among them, is counted
+    # and not quoted: no command could be typed with it.
     for tag in tags
-        if named.len() < SHOWN
+        if named.len() < SHOWN && git_words.tag_said(tag).len() == 0
             named @ named.push("`" + tag + "`")
 
+    if named.len() == 0
+        return was + ": it has " + tags.len().to_str() + ", none of them with a name a tag here may have"
     more: str @= ""
 
-    if tags.len() > SHOWN
-        more @ " and " + (tags.len() - SHOWN).to_str() + " more"
+    if tags.len() > named.len()
+        more @ " and " + (tags.len() - named.len()).to_str() + " more"
     out = was + ": its tags are " + named.join(", ") + more
 
     if entry.len() == 0
@@ -83,10 +77,10 @@ function said(was: str, tags: [str], entry: str, program: str) -> str
 
 # The tags `git ls-remote --tags` lists, each once: a line is `<oid>\t<ref>`,
 # an annotated tag listed twice, its peeled line ending `^{}`.
-function tags_in(text: str) -> [str]
+function tags_in(lines: [str]) -> [str]
     out: [str] @= []
 
-    for line in transport.parts(text)
+    for line in lines
         tab = transport.tab_at(line)
 
         if tab > 0
@@ -103,8 +97,8 @@ function tags_in(text: str) -> [str]
 test "the tags git lists are read once each, an annotated tag's peeled line left out"
     oid = "a".repeat(40.to_u64().must())
     text = oid + "\trefs/tags/v1\n" + oid + "\trefs/tags/v2\n" + oid + "\trefs/tags/v2^{}\n" + oid + "\trefs/heads/main\n"
-    assert tags_in(text) == ["v1", "v2"]
-    assert tags_in("").len() == 0
+    assert tags_in(transport.parts(text)) == ["v1", "v2"]
+    assert tags_in([]).len() == 0
 
 test "a tag that is gone is told with the tags the source has, and an entry's with the verb that writes it anew (defect 2525)"
     was = "`file://../greet` has no tag `v1`"
@@ -118,6 +112,8 @@ test "a tag that is gone is told with the tags the source has, and an entry's wi
         many @ many.push("t" + n.to_str())
 
     assert strings.ends_with(text: said(was: was, tags: many, entry: "", program: ""), suffix: " and 2 more")
+    assert said(was: was, tags: ["v2", "v".repeat(256)], entry: "", program: "") == was + ": its tags are `v2` and 1 more"
+    assert said(was: was, tags: ["v~2"], entry: "file://../greet", program: "") == was + ": it has 1, none of them with a name a tag here may have"
 
 # Defect 3118: `heroes fetch -C app` handed back `heroes add <source> --tag
 # <one of them>`, which typed where it ran wrote that folder's catalogue.

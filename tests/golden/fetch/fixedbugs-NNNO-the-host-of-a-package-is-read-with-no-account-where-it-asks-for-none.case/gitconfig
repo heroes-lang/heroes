@@ -1,0 +1,6 @@
+# Defect NNNO, the shape beside: the host only `outer` names asks for no
+# account, so its source is fetched, and is sent none of what the
+# configuration sends to every host.
+[http]
+	sslCAInfo = <work>/authority.pem
+	extraHeader = X-Token: made-up
