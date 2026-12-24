@@ -66,6 +66,7 @@
 # Exits 0 where it did what it was asked, 1 where it refused, saying why,
 # and 2 where its words are not these.
 
+use <package_index>/publisher
 use <rebel>/fs
 use <rebel>/numbers
 use <rebel>/process
@@ -181,6 +182,7 @@ function step(words: [str]) -> str?
 # - `text`: the file.
 function published(name: str, text: str) -> ()?
     fs.make_dir_all(f"{CHECK}/index/{name}")?
+    write_file(path: f"{CHECK}/index/{name}/{publisher.RECORD}", text: "heroes-lang\n")?
     write_file(path: f"{CHECK}/index/{name}/versions", text: text)?
     return ok()
 

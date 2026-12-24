@@ -17,7 +17,11 @@
 # log does not hold, oldest first. A version the log holds is held to the
 # index: the same sum, or the run is refused, since a published version's
 # bytes never change; and a version the log holds that the index no longer
-# publishes is refused too, since the index deletes nothing. After a name's
+# publishes is refused too, since the index deletes nothing. **The `name`
+# record's publisher is the word the index's `publisher` says** (panel 277's
+# R15), written by the generator from the request: a name with no word is
+# never recorded, and a word that is no longer the one the log recorded
+# refuses the run, since the first holds the name for ever. After a name's
 # versions, a `withdrawn` record for each version its `_withdrawn` marks
 # (`../withdrawals.hero`) and the log does not, oldest first: the record is
 # the mark `heroes add` reads (panel 270's R3). A mark on a version the
@@ -38,6 +42,7 @@
 use <package_index>/builds
 use <package_index>/consumer
 use <package_index>/packages
+use <package_index>/publisher
 use <package_index>/served
 use <package_index>/withdrawals
 use <rebel>/fs
@@ -116,7 +121,7 @@ function names_in(index: str) -> [str]?
         if e.name == LOG && e.kind == .directory
             continue
 
-        if e.kind != .directory || !records.name_shape(e.name)
+        if e.kind != .directory || !packages.name_shape(e.name)
             return fail(
                 code: "invalid",
                 msg: f"{index}/{e.name} is neither a package's folder nor the log's `{LOG}`, and the signer logs only what it reads"
@@ -132,7 +137,9 @@ function names_in(index: str) -> [str]?
 # - `entries`: the log's records, in order.
 #
 # Fails `differs` where a version the log holds has another sum in the
-# index or is no longer in it, or one it withdraws is no longer marked,
+# index or is no longer in it, one it withdraws is no longer marked, or a
+# name's publisher is another than the log's, `unnamed` where a name to
+# record has none,
 # `unbuilt` where a version owed holds a group a face reaches and no leg's
 # line says `built`, and `invalid` as `logged`, `names_in`, `withdrawn_by`,
 # `served.lines_of` and the records' reading fail.
@@ -159,6 +166,12 @@ function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.
         for one in lines
             versions @ versions.push(one.version)
 
+        if lines.len() > 0
+            named = named_by(index: index, name: name, had: had)?
+
+            if named.len() > 0
+                out @ out.push(.named(name: name, publisher: named))
+
         for version in packages.oldest_first(versions)
             sum = sum_of(lines, version: version)
             key = f"{name} {version}"
@@ -175,8 +188,6 @@ function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.
                     if gated
                         built_or_refused(index: index, name: name, version: version)?
 
-                    if had.names[name].is_err() && !named_in(out, name: name)
-                        out @ out.push(.named(name: name, publisher: records.PUBLISHER))
                     out @ out.push(.published(name: name, version: version, sum: sum))
 
         for version in withdrawn_by(index: index, name: name, versions: versions, had: had)?
@@ -190,6 +201,34 @@ function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.
             )
 
     return ok(out)
+
+# The publisher to record for `name`, whose versions the index at `index`
+# publishes; "" where the log records it already, the same.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `had`: what the log records.
+#
+# Fails `unnamed` where the index says no publisher, `differs` where it says
+# another than the log, and as `publisher.word_of` fails.
+function named_by(index: str, name: str, had: Logged) -> str?
+    word = publisher.word_of(index: index, name: name)?
+
+    if word == ""
+        return fail(
+            code: "unnamed",
+            msg: f"{index}/{name}/{publisher.RECORD} is not there, and it says who publishes `{name}`, which the log keeps for ever: write the index again with the generator, from the request that names the publisher"
+        )
+
+    match had.names[name]
+        .err _ => return ok(word)
+        .ok first =>
+            if first != word
+                return fail(
+                    code: "differs",
+                    msg: f"the log says `{name}` is published by `{first}`, and {index}/{name}/{publisher.RECORD} says `{word}`: the first publisher holds the name, and the log never changes it"
+                )
+            return ok("")
 
 # The versions of `name` the index at `index` marks withdrawn and the log
 # does not yet, oldest first.
@@ -268,21 +307,6 @@ function sum_of(lines: [served.Line], version: str) -> str
 
     return ""
 
-# Whether `out` names `name` already.
-#
-# - `out`: the records owed so far.
-# - `name`: the name asked.
-function named_in(out: [records.Entry], name: str) -> bool
-    for e in out
-        match e
-            .named n =>
-                if n.name == name
-                    return true
-            .published _ => _ = 0
-            .withdrawn _ => _ = 0
-
-    return false
-
 ## Tests
 
 # The scratch these cases share.
@@ -293,9 +317,11 @@ constant SCRATCH: str
 function sum_made(digit: str) -> str
     return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
 
-# Writes `name`'s `versions` under `SCRATCH`, each version with its sum.
+# Writes `name`'s `versions` under `SCRATCH`, each version with its sum, and
+# its publisher.
 function published_made(name: str, lines: [served.Line])
     fs.make_dir_all(f"{SCRATCH}/{name}").must()
+    write_file(path: f"{SCRATCH}/{name}/{publisher.RECORD}", text: "heroes-lang\n").must()
     write_file(path: f"{SCRATCH}/{name}/versions", text: served.lines_text(lines)).must()
 
 test "owed: a name's record before its first version, versions oldest first, names in the order of their bytes, and nothing owed twice"
@@ -342,6 +368,34 @@ test "owed: a logged version with another sum, or gone from the index, refuses t
     published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
     write_file(path: f"{SCRATCH}/robots.txt", text: "").must()
     assert owed(index: SCRATCH, entries: first).is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "owed: each name recorded with the publisher the index says, one with none never recorded, and one that says another than the log's refused"
+    _ = fs.remove_all(SCRATCH).is_err()
+    one = [served.Line(version: "1.0.0", sum: sum_made("c"))]
+    published_made(name: "kit", lines: one)
+    published_made(name: "yam", lines: one)
+    at = f"{SCRATCH}/yam/{publisher.RECORD}"
+    write_file(path: at, text: "bo-2\n").must()
+    first = owed(index: SCRATCH, entries: []).must()
+    texts: [str] = first.map(records.text_of)
+    assert texts.len() == 4 && texts[0] == "name kit heroes-lang\n" && texts[2] == "name yam bo-2\n"
+
+    for word in ["heroes-lang\n", "Bo\n", ""]
+        write_file(path: at, text: word).must()
+        assert owed(index: SCRATCH, entries: first).is_err()
+
+    fs.remove(at).must()
+
+    for had in [first, first.slice(from: 0, to: 2)]
+        match owed(index: SCRATCH, entries: had)
+            .ok _  => assert false
+            .err e => assert e.code == "unnamed" && strings.contains(s: e.msg, substr: "who publishes `yam`")
+
+    # A folder that publishes no version yet names nobody.
+    published_made(name: "yam", lines: [])
+    fs.remove(at).must()
+    assert owed(index: SCRATCH, entries: first.slice(from: 0, to: 2)).must().len() == 0
     fs.remove_all(SCRATCH).must()
 
 test "logged: a version before its name, a name twice or a withdrawal of nothing is refused"

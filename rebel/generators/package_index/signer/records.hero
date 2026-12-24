@@ -16,9 +16,10 @@
 # (`packages.version_shape`); **a sum** R2's shape A, 209 characters with one
 # space of its own, which is why it is the last word of its record
 # (`served.sum_shape`); **a publisher** 1 to 128 bytes of printable ASCII but
-# the space. Who a publisher IS, the credential a package's author holds, is
-# feature 3349's question, open: this index publishes from this tree alone,
-# and its one publisher is `PUBLISHER`.
+# the space: the word the request for the name gave, which the generator
+# writes beside its versions (`publisher.hero` says what kind of word it is)
+# and `owed.hero` reads there. Until panel 277 it was one word of this file's
+# own, written for every name.
 #
 # A record is at most `MOST_BYTES`, so it fits the 16-bit length C2SP's
 # entry bundle gives each entry (`tiles.hero`). Read strictly: a record that
@@ -29,12 +30,6 @@ use <package_index>/packages
 use <package_index>/served
 use <rebel>/bytes
 use <rebel>/strings
-
-# The publisher of every name this index publishes until feature 3349 says
-# how a package's author is named: the project whose repository holds the
-# packages, its GitHub organisation.
-constant PUBLISHER: str
-    "heroes-lang"
 
 # The most bytes a record holds: what a 16-bit length counts.
 constant MOST_BYTES: i64
@@ -102,37 +97,21 @@ function read(data: [u8]) -> Entry?
 # - `words`: the line's words, split at each space.
 # - `line`: the line, which a refusal names.
 function entry_of(words: [str], line: str) -> Entry?
-    if words.len() == 3 && words[0] == "name" && name_shape(words[1]) && publisher_shape(words[2])
+    if words.len() == 3 && words[0] == "name" && packages.name_shape(words[1]) && publisher_shape(words[2])
         return ok(.named(name: words[1], publisher: words[2]))
 
-    if words.len() == 5 && words[0] == "version" && name_shape(words[1]) && packages.version_shape(words[2])
+    if words.len() == 5 && words[0] == "version" && packages.name_shape(words[1]) && packages.version_shape(words[2])
         sum = words[3] + " " + words[4]
 
         if served.sum_shape(sum)
             return ok(.published(name: words[1], version: words[2], sum: sum))
 
-    if words.len() == 3 && words[0] == "withdrawn" && name_shape(words[1]) && packages.version_shape(words[2])
+    if words.len() == 3 && words[0] == "withdrawn" && packages.name_shape(words[1]) && packages.version_shape(words[2])
         return ok(.withdrawn(name: words[1], version: words[2]))
     return fail(
         code: "invalid",
         msg: f"`{line}` is no record this log writes: `name`, `version` or `withdrawn` with its words"
     )
-
-# Whether `name` is an entry's name: lowercase letters, digits and `_`,
-# opening with a letter.
-#
-# - `name`: the text asked.
-function name_shape(name: str) -> bool
-    if name.len() == 0 || !(name[0] >= 'a' && name[0] <= 'z')
-        return false
-
-    for at in range(from: 1, to: name.len())
-        b = name[at]
-
-        if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '_')
-            return false
-
-    return true
 
 # Whether `publisher` is a publisher's word: 1 to `MOST_PUBLISHER` bytes of
 # printable ASCII but the space.
@@ -152,7 +131,7 @@ function publisher_shape(publisher: str) -> bool
 
 test "text_of: each kind as one line, its words apart by one space, the sum its last two"
     s = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must())
-    assert text_of(.named(name: "rebel", publisher: PUBLISHER)) == "name rebel heroes-lang\n"
+    assert text_of(.named(name: "rebel", publisher: "heroes-lang")) == "name rebel heroes-lang\n"
     assert text_of(.published(name: "rebel", version: "0.1.0", sum: s)) == f"version rebel 0.1.0 {s}\n"
     assert text_of(.withdrawn(name: "rebel", version: "0.1.0")) == "withdrawn rebel 0.1.0\n"
 

@@ -24,6 +24,7 @@
 # Exits 0 where it signed, 1 where it refused, saying why, and 2 where its
 # words are not these.
 
+use <package_index>/publisher
 use <rebel>/fs
 
 use log
@@ -82,6 +83,7 @@ test "a trial index's log holds its versions, and its head is signed by the comp
     _ = fs.remove_all(SCRATCH).is_err()
     fs.make_dir_all(f"{SCRATCH}/kit").must()
     sum = "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+    write_file(path: f"{SCRATCH}/kit/{publisher.RECORD}", text: "heroes-lang\n").must()
     write_file(path: f"{SCRATCH}/kit/versions", text: f"1.0.0 {sum}\n").must()
     first = signed(SCRATCH).must()
     assert first.size == 2 && first.added == 2

@@ -39,6 +39,7 @@ use <tablekit>/tablekit
 
 use listing
 use packages
+use publisher
 use ran
 use served
 
@@ -348,6 +349,7 @@ function kit_published() -> served.Line
     index = TEST_SCRATCH + "/" + INDEX
     _ = served.settled(index: index, name: "kit", version: "1.0.0", root: root, l: l, lines: []).must()
     one = served.Line(version: "1.0.0", sum: l.sum)
+    write_file(path: index + "/kit/" + publisher.RECORD, text: "ana\n").must()
     write_file(path: index + "/kit/versions", text: served.lines_text([one])).must()
     return one
 

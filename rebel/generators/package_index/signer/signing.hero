@@ -43,6 +43,7 @@
 # the log, signed by the index's own keys, which every `heroes` that saw the
 # first refuses for good (`split_view`).
 
+use <package_index>/publisher
 use <rebel>/errors
 use <rebel>/fs
 use <rebel>/io
@@ -487,6 +488,7 @@ function sum_made(digit: str) -> str
 # `name`'s `versions` in the test's index, each `<version> <sum>`.
 function published_made(name: str, text: str)
     fs.make_dir_all(f"{SCRATCH}/index/{name}").must()
+    write_file(path: f"{SCRATCH}/index/{name}/{publisher.RECORD}", text: "heroes-lang\n").must()
     write_file(path: f"{SCRATCH}/index/{name}/versions", text: text).must()
 
 # The head in the test's log, read.

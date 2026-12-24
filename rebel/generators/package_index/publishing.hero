@@ -8,6 +8,8 @@
 # where they are this repository's; its files listed (`listing.hero`); the
 # legs' lines asked where it binds C (`builds.hero`); its files copied, or
 # held to the ones published (`served.hero`); then the records beside it.
+# Before a name's versions, the word of who publishes it is asked, and one
+# the index says another holds is refused (`publisher.hero`).
 
 use <rebel>/fs
 use <rebel>/process
@@ -19,6 +21,7 @@ use compilers
 use consumer
 use listing
 use packages
+use publisher
 use releases
 use served
 
@@ -34,15 +37,14 @@ record Terms
     builds: {str: [builds.Line]}
 
 # Every version of `asked` written into the index at `index` or held to it,
-# then each name's `versions`.
+# then each name's `publisher` and its `versions`.
 #
 # - `index`: the index's folder.
 # - `asked`: the versions asked for.
 # - `terms`: what the folder is written under.
 #
-# Fails as `served.lines_of`, `served.settled`, `compilers.recorded` and
-# `builds.refused_unless_built` fail but for `differs` and `unbuilt`, which
-# are answered as `tablekit.DIFFERS` with their message printed.
+# Fails as `name_written` fails but for the codes `differs` answers, which
+# give `tablekit.DIFFERS` with their message printed.
 function written(index: str, asked: [packages.Asked], terms: Terms) -> i64?
     for name in names_of(asked)
         match name_written(index: index, name: name, asked: asked, terms: terms)
@@ -63,18 +65,24 @@ function names_of(asked: [packages.Asked]) -> [str]
 
     return out
 
-# The versions of `name` among `asked` written or held, then its `versions`.
+# The versions of `name` among `asked` written or held, then who publishes
+# it, then its `versions`.
 #
 # - `index`: the index's folder.
 # - `name`: the package.
 # - `asked`: the versions asked for, every name's.
 # - `terms`: what the folder is written under.
 #
-# Fails `differs` or `unbuilt` where one is refused, and as reading and
-# writing fail.
+# Fails `refused` where a request gives `name` to another publisher than the
+# index does, `differs` or `unbuilt` where a version is refused, and as
+# reading and writing fail.
 function name_written(index: str, name: str, asked: [packages.Asked], terms: Terms) -> ()?
     lines @= served.lines_of(index: index, name: name)?
     wanted: [str] @= []
+
+    for one in asked
+        if one.name == name
+            publisher.held(index: index, name: name, word: one.publisher)?
 
     for one in asked
         if one.name != name
@@ -105,6 +113,11 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
             )
 
     fs.make_dir_all(served.package_folder(index: index, name: name))?
+
+    for one in asked
+        if one.name == name
+            publisher.kept(index: index, name: name, word: one.publisher)?
+
     write_file(path: served.package_folder(index: index, name: name) + "/versions", text: served.lines_text(lines))?
     return ok()
 
@@ -138,13 +151,13 @@ function version_settled(index: str, name: str, version: str, root: str, l: list
         builds_recorded(folder: served.package_folder(index: index, name: name) + "/" + version, what: what, legs: legs)?
     return ok(outcome)
 
-# A failure answered: `differs`, `unbuilt` and `unpublished` as
+# A failure answered: `differs`, `refused`, `unbuilt` and `unpublished` as
 # `tablekit.DIFFERS` with its message printed, any other code handed on.
 #
 # - `code`: the failure's code.
 # - `msg`: its message.
 function differs(code: str, msg: str) -> i64?
-    if code != "differs" && code != "unbuilt" && code != "unpublished"
+    if !held_by(["differs", "refused", "unbuilt", "unpublished"], wanted: code)
         return fail(code: code, msg: msg)
     print(msg)
     return ok(tablekit.DIFFERS)
@@ -328,4 +341,17 @@ test "written: two names asked in one text, a second run no change, a later vers
     bare = packages.Asked(name: "bare", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/bare", here: true)
     fs.make_dir_all(bare.root).must()
     assert written(index: index, asked: [bare], terms: terms).is_err() && !fs.exists(index + "/bare").must()
+    fs.remove_all(TEST_SCRATCH).must()
+
+test "written: the publisher's word written with a name's first versions, and a request giving the name to another refused before a byte of its version is written"
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    index = TEST_SCRATCH + "/index"
+    terms = Terms(guarded: false, releases: [], builds: {})
+    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: TEST_SCRATCH + "/kit", here: true)
+    _ = test_version(root: kit.root, binds: false)
+    assert written(index: index, asked: [kit], terms: terms).must() == tablekit.DONE
+    assert read_file(index + "/kit/" + publisher.RECORD).must() == "ana\n"
+    theirs = packages.Asked(name: "kit", publisher: "bo", version: "2.0.0", root: kit.root, here: true)
+    assert written(index: index, asked: [theirs], terms: terms).must() == tablekit.DIFFERS
+    assert !fs.exists(index + "/kit/2.0.0").must() && read_file(index + "/kit/" + publisher.RECORD).must() == "ana\n"
     fs.remove_all(TEST_SCRATCH).must()

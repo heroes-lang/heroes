@@ -26,6 +26,7 @@ use client
 use consumer
 use listing
 use packages
+use publisher
 use ran
 use served
 
@@ -224,6 +225,7 @@ function package_published(name: str, header: str, signature: str) -> consumer.P
     l = listing.listed(root).must()
     index = TEST_SCRATCH + "/" + client.INDEX
     _ = served.settled(index: index, name: name, version: "1.0.0", root: root, l: l, lines: []).must()
+    write_file(path: index + "/" + name + "/" + publisher.RECORD, text: "ana\n").must()
     write_file(
         path: index + "/" + name + "/versions",
         text: served.lines_text([served.Line(version: "1.0.0", sum: l.sum)])
