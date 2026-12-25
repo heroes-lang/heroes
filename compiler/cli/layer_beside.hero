@@ -357,16 +357,18 @@ test "every C member of the layer says after a header that makes the library's s
 
     # As glibc 2.43 writes them where C23 is asked for, on every machine; and as
     # this machine's library does, whichever word asks it.
-    generic: str @= clean
+    generic: [str] @= [clean]
 
     # A function of the program's own under each name, which no member calls.
-    others: str @= clean + "void *own_search();\n"
+    others: [str] @= [clean, "void *own_search();\n"]
 
     for name in SEARCHES
-        generic @ generic + "#undef " + name + "\n#define " + name + "(S, ...) _Generic(0 ? (S) : (void *)1, const void *: (const void *)(" + name + "(S, __VA_ARGS__)), default: " + name + "(S, __VA_ARGS__))\n"
-        others @ others + "#undef " + name + "\n#define " + name + "(...) own_search(__VA_ARGS__)\n"
+        generic @ generic.push(
+            "#undef " + name + "\n#define " + name + "(S, ...) _Generic(0 ? (S) : (void *)1, const void *: (const void *)(" + name + "(S, __VA_ARGS__)), default: " + name + "(S, __VA_ARGS__))\n"
+        )
+        others @ others.push("#undef " + name + "\n#define " + name + "(...) own_search(__VA_ARGS__)\n")
 
-    for text in [generic, others, "#define _GNU_SOURCE 1\n" + clean, "#define _DEFAULT_SOURCE 1\n#define _ISOC23_SOURCE 1\n" + clean]
+    for text in [generic.join(""), others.join(""), "#define _GNU_SOURCE 1\n" + clean, "#define _DEFAULT_SOURCE 1\n#define _ISOC23_SOURCE 1\n" + clean]
         told = asked_carrying(t, text: text, named: true, binds: "", c: every)
 
         for one in told
