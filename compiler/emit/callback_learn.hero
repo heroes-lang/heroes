@@ -88,7 +88,7 @@ function site_of(s: source.Source, decls: [ast.Decl], p: containers.Program, c: 
     found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)?
     f = found.f
     name = found.name
-    parameters = extern_probe.parameter_list(names, c, decls, f, frees: !freer_marks.marked_as_freer(c.freers, name: name).is_err())?
+    parameters = extern_probe.parameter_list(names, c, decls, f, frees: !freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name).is_err())?
     module = source.component_at(s, decls[f.decl].span.start)
     columns = probe_reply.argument_columns(
         probe: extern_probe.probe_name(module: module, name: name),

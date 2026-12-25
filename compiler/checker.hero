@@ -95,7 +95,7 @@ function check(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.D
 
     # One C function, one contract: two modules declaring one C name must say
     # the same thing at every position they share (M-agreed-retention's
-    # second item, panel 171's completeness critic). Program-wide like
+    # second item, panel 171's completeness critic). One package's like
     # `one_tag_one_type`, and after the rules above so a declaration's own
     # marks are judged before two declarations are compared.
     contracts.agree(@c, s, decls)

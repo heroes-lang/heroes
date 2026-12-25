@@ -160,7 +160,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
         c,
         decls,
         f,
-        frees: !freer_marks.marked_as_freer(c.freers, name: name).is_err()
+        frees: !freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name).is_err()
     )
 
     if parameters.is_err()
@@ -239,7 +239,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
     # declaration and pointing at it sends the reader to fix what is already
     # right. The line the author must change is the mark, so the caret goes
     # there and the message says which question is being asked.
-    mark = freer_marks.marked_as_freer(c.freers, name: name)
+    mark = freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name)
 
     if !mark.is_err()
         bad: diag.Diagnostic @= diag.new_diagnostic(

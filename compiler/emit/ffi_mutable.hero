@@ -74,7 +74,7 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
         c,
         decls,
         f,
-        frees: !freer_marks.marked_as_freer(c.freers, name: name).is_err()
+        frees: !freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name).is_err()
     )
 
     if parameters.is_err()
