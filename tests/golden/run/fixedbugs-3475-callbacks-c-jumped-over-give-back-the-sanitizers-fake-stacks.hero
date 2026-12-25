@@ -1,0 +1,49 @@
+# fixedbugs, defect 3475, 2026-12-25, lane dt-win-room: C jumps over a callback
+# nested in another by a few instructions of its own, 8,000 times, and then over
+# three nested in one another, 2,000 times. Correct C, by spec section 13, and
+# the program answered right.
+# Symptom: under `--sanitize` each such jump lost the fake stack the sanitizer
+# keeps a callback's locals in, 42 KiB in Linux arm64 at -O0 and 18 at -O2, so
+# a program that makes 400,000 of them passed 5 GB and was killed.
+# Cause: the callback's open calls were closed as C returned below it, and the
+# fake stack its entry owned was left (`hero_cb_abandon_under`,
+# `runtime/parts/cbstack.c`).
+# Fix: destroyed there, once every record that may lie in it has been read.
+# MUST RUN, the peak of memory rising by less than 32 MiB: a count of bytes
+# held, where 8,000 lost were 140 MiB at the least.
+extern "fixedbugs-3475-callbacks-c-jumped-over-give-back-the-sanitizers-fake-stacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_mark_low(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_leap()
+    function fks_rose() -> i64
+
+function down(n: i64) -> i64
+    if n > 0
+        return f3419_through(cb: down, n: n - 1) + 1
+
+    f3419_leap()
+    return 1
+
+function jumps_over_one(n: i64) -> i64
+    total: i64 @= 0
+
+    for _ in range(from: 0, to: n)
+        total @ total + f3419_mark_low(cb: down, n: 0)
+
+    return total / 1000
+
+function jumps_over_three(n: i64) -> i64
+    total: i64 @= 0
+
+    for _ in range(from: 0, to: n)
+        total @ total + f3419_mark_low(cb: down, n: 2)
+
+    return total / 1000
+
+function main()
+    print("warmed by ", f3419_through(cb: jumps_over_one, n: 200) + f3419_through(cb: jumps_over_three, n: 200) - 400)
+    print("the peak read ", fks_rose() >= 0)
+    print("jumped over one ", f3419_through(cb: jumps_over_one, n: 8000) - 8000)
+    print("rose by less than 32 MiB ", fks_rose() < 32768)
+    print("jumped over three ", f3419_through(cb: jumps_over_three, n: 2000) - 2000)
+    print("rose by less than 32 MiB ", fks_rose() < 32768)

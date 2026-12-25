@@ -704,7 +704,7 @@ static wchar_t *hero_xattr_wide(const char *path, const char *name, wchar_t **st
     wchar_t *out;
     size_t put = 0;
 
-    if (name != NULL && strpbrk(name, ":\\/") != NULL) {
+    if (name != NULL && (strpbrk)(name, ":\\/") != NULL) {
         (void)hero_xattr_refused(HERO_XATTR_WHY_BAD_STREAM_NAME);
         return NULL;
     }

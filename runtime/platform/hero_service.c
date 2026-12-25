@@ -686,7 +686,7 @@ int64_t hero_service_start(const char *name, int64_t limit_ms) {
     }
     size_t length = strlen(name);
 
-    if (length == 0 || length > HERO_SERVICE_NAME_MOST || strchr(name, '/') != NULL || strchr(name, '\\') != NULL) {
+    if (length == 0 || length > HERO_SERVICE_NAME_MOST || (strchr)(name, '/') != NULL || (strchr)(name, '\\') != NULL) {
         hero_service_fail(HERO_SERVICE_INVALID, 0);
         return -1;
     }

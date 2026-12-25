@@ -81,6 +81,14 @@ constant LISTING: str
 constant OPEN_LISTING: str
     "/repos/heroes-lang/heroes/issues?state=open&sort=created&direction=asc&per_page=100&page="
 
+# The numbers GitHub gave to no issue. 3484: on 2026-12-25 it answered 500 to
+# an issue being filed, the number went with the answer, and the same issue
+# filed again is 3490. Every listing was then refused as a short one, seven
+# checks of `records` skipping with it, until this line. A number is added
+# here only once GitHub answers 404 for it and its neighbours stand.
+constant BURNT: [i64]
+    [3484]
+
 # The newest issue alone, whose number says how many a whole `LISTING` holds,
 # and the repository, whose `open_issues_count` says it of `OPEN_LISTING`
 # (`whole`).
@@ -208,7 +216,7 @@ function listed_from(@s: issue_pace.Session, dir: str, listing: str) -> Listing
 # issue of this repository was ever deleted or moved (measured that day: the
 # newest is 2188 and GitHub's search counts 2,188 issues and no pull request),
 # which a deletion would falsify loudly, every listing then refused until this
-# function learns the gap; and the repository's `open_issues_count` for
+# function learns the gap, as it learned the one of 2026-12-25 (`BURNT`); and the repository's `open_issues_count` for
 # `OPEN_LISTING`. A count that does not agree is a listing GitHub did not give
 # whole, `unasked` and so a skip, never a fraction read as the list.
 function whole(@s: issue_pace.Session, listing: str, issues: [Listed]) -> str
@@ -241,16 +249,28 @@ function whole(@s: issue_pace.Session, listing: str, issues: [Listed]) -> str
     if newest.is_err() || newest.must().len() != 1
         return "GET " + NEWEST + " gave no newest issue to hold the pages to"
     last = newest.must()[0].number
+    n = first_missing(issues, last)
+
+    if n > 0
+        return "the pages hold no issue " + n.to_str() + " of the " + last.to_str() + " GitHub numbers: a page came back short, as a degraded GitHub answers, and part of a list is not read as the list"
+    return ""
+
+# The first number from 1 to `last` that `issues` does not hold and GitHub did
+# not burn, 0 where there is none.
+function first_missing(issues: [Listed], last: i64) -> i64
     seen: {i64: bool} @= {}
 
     for one in issues
         seen[one.number] @ true
 
+    for n in BURNT
+        seen[n] @ true
+
     for n in range(from: 1, to: last + 1)
         if seen[n].is_err()
-            return "the pages hold no issue " + n.to_str() + " of the " + last.to_str() + " GitHub numbers: a page came back short, as a degraded GitHub answers, and part of a list is not read as the list"
+            return n
 
-    return ""
+    return 0
 
 # A status other than 200: GitHub saying it cannot answer this run (a refused
 # credential, a token without the scope, a server failing), which is a skip;
@@ -708,6 +728,20 @@ test "a listing GitHub gives in part is a skip, never part of a list read as the
     )
     assert listed_from(@agreed, dir: "", listing: OPEN_LISTING).asked
     _ = shell.remove_tree(scratch).is_err()
+
+test "a number GitHub burnt is no issue missing, and the ones beside it are"
+    held: [Listed] @= []
+
+    for n in range(from: 1, to: 3491)
+        if n != 3484
+            held @ held.push(written(number: n, association: "MEMBER", body: ""))
+
+    assert first_missing(issues: held, last: 3490) == 0
+    assert first_missing(issues: held, last: 3491) == 3491
+    assert first_missing(issues: held.slice(from: 1, to: held.len()), last: 3490) == 1
+    assert first_missing(issues: held.slice(from: 0, to: 3482), last: 3490) == 3483
+    assert first_missing(issues: held.slice(from: 0, to: 3483), last: 3490) == 3485
+    assert first_missing(issues: [], last: 0) == 0
 
 test "a GitHub that cannot be asked is a skip with its reason, and an answer this reader cannot read is a failure"
     nobody: issue_pace.Session @= issue_pace.scripted([])

@@ -1,0 +1,16 @@
+# Defect 3465, the repair's own regression, 2026-12-25: a cell that disagrees
+# with a header whose types are named above ASCII is told with the header's
+# words whole; the compiler stopped instead, `panic: string slice splits a
+# character`. The right program over such names is
+# `run/fixedbugs-3465-a-header-s-names-above-ascii-are-read-whole`.
+
+extern "fixedbugs-3465-names-above-ascii.h"
+    function lib_fill(@n: i64, @day: i8)  #~ ffi_parameter_type ffi_parameter_type
+    function lib_sum(@xs: [i16] counted_by n lent, n: i32) -> i32  #~ ffi_parameter_type
+
+function main()
+    n: i64 @= 0
+    day: i8 @= 0
+    lib_fill(@n, @day)
+    xs: [i16] @= [1, 2]
+    print(n, " ", day, " ", lib_sum(@xs, n: 2))

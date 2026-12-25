@@ -22,4 +22,5 @@ error[ffi_field_type]: `Ev.next` is `struct ev *` in `fixedbugs-517-a-field-is-t
   16 |         next: i64  #~ ffi_field_type
      |         ^^^^
   note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `next`, or name the header that spells `Ev` this way
-  fix (guess): declare `next` with `ptr`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: `next` is `EvHandle` here, a handle: `record EvHandle tag ev`, with no fields, in this group

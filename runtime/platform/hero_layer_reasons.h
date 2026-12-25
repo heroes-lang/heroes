@@ -177,7 +177,7 @@ static inline int64_t hero_reason_words(const hero_reason *row, int64_t number, 
         const char *at = row->words;
 
         while (*at != '\0') {
-            const char *open = strstr(at, slot);
+            const char *open = (strstr)(at, slot);
             size_t plain = open == NULL ? strlen(at) : (size_t)(open - at);
 
             hero_reason_put(&pen, at, plain);

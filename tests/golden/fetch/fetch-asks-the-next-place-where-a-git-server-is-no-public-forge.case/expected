@@ -1,0 +1,26 @@
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+placed json 1.4.2 <work>/app/heroes.packages/json@1.4.2-<key>
+stderr:
+note: an `https://` index's host is checked against the authorities of the file `<work>/authority.pem` alone, which `SSL_CERT_FILE` names, and not against this machine's store
+note: `<https>/git/silent` did not give the files of json 1.4.2 its listing names: its answer is cut short, or is not in version 2 of git's protocol: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/files` instead
+note: `<https>/git/files/git-upload-pack` answered `HTTP/1.1 501 Not Implemented`; it and one more file are asked of `<https>/git/private` instead
+note: `<https>/git/private/git-upload-pack` answered `HTTP/1.1 401 Unauthorized`; it and one more file are asked of `<https>/git/nowhere` instead
+note: `<https>/git/nowhere` did not give the files of json 1.4.2 its listing names: it answered 404, so no public repository stands there: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/json` instead
+note: `<https>/git/json` did not give the files of json 1.4.2 its listing names: it says `upload-pack: not our ref 8882c8402105d87193beb5811bcbf4a392f636eb`: the fault is the host's and not the package's; it and one more file are asked of `<https>/idx` instead
+heroes.toml:
+# Panel 277's R3: any public forge is a place of a version's bytes, and not
+# any git server. One that does not pass the protocol's version on answers
+# `200` and nothing, a repository standing on a host of files `501`, a private
+# one `401`, one that is not there `404`, and one that does not hold the tree
+# says so; each is told once and the next is asked, the index's own copy last.
+index = "<https>/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
+heroes.packages:
+json@1.4.2-<key>
+heard:
+<https> no account

@@ -1,0 +1,123 @@
+# A wave of a version's streams taken from a public git (panel 277's R3): what
+# `fetch/index_files.hero` does at a place `fetch/stream_places.hero` read off
+# a `git` line, where another place is asked for each stream.
+#
+# **The forge is asked once, for every file of the version**, whatever part of
+# it is wanted: a pack has no address a folder, and asking for the names first
+# and then the files needs of a server what several do not give. Its files
+# stand in a folder of their own beside the tree, each there only once it was
+# held to its line: a later wave takes its own from there, and so is taken
+# what came before a failure, the rest being the next place's to give.
+
+use cli/process
+use cli/strings
+use fetch/clock
+use fetch/fetch_pool
+use fetch/folder_stream
+use fetch/made_packs
+use fetch/pace
+use fetch/reach
+use fetch/stream_job
+use fetch/wave
+
+# The streams `groups` of a version moved under `tree` out of the public git
+# `job` asks for the version whole; those not whole are left.
+#
+# - `p`: the pool the forge is asked through.
+# - `way`: the pace of the version.
+# - `job`: the version whole, written under a folder of its own.
+# - `groups`: the streams wanted.
+# - `tree`: the folder they are moved under.
+function ran(p: fetch_pool.Pool lent, @way: pace.Pace, job: stream_job.Job, groups: [folder_stream.Group], tree: str) -> wave.Ran
+    here = moved(groups, from: job.tree, to: tree)
+
+    if here.left.len() == 0 || here.code.len() > 0
+        return here
+
+    # What is still to come is the whole version while it is asked for here,
+    # and the streams wanted again where another place is asked for them.
+    before = way.total
+    way.total @ way.whole + job.group.bytes
+    got = fetch_pool.ran(p, @way, place: job.at.shown, jobs: [job], on: false)
+    out: wave.Ran @= moved(groups, from: job.tree, to: tree)
+
+    if out.left.len() > 0 && out.code.len() == 0
+        way.total @ before
+        out.code @ got.code
+        out.msg @ got.msg
+    return out
+
+# The streams of `groups` whose every file stands under `from` moved under
+# `to`, the others left; or what this machine failed with.
+function moved(groups: [folder_stream.Group], from: str, to: str) -> wave.Ran
+    out: wave.Ran @= wave.Ran(left: [], code: "", msg: "")
+
+    for n in range(from: 0, to: groups.len())
+        whole: bool @= true
+
+        for one in groups[n].lines
+            whole @ whole && process.path_exists(from + "/" + one.path)
+
+        if !whole
+            out.left @ out.left.push(n)
+        else
+            for one in groups[n].lines
+                match folder_stream.renamed(from: from + "/" + one.path, to: to + "/" + one.path)
+                    .ok _  => _ = 0
+                    .err e => return wave.Ran(left: [n], code: e.code, msg: e.msg)
+
+    return out
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-forge-wave"
+
+# Two folders of a version, `a` and `d`, one file each: their waves, and the
+# version whole.
+function fixture() -> [folder_stream.Group]
+    lines = made_packs.lines_of(SCRATCH + "/made", files: ["a/one", "one\n", "d/two", "two\n"])
+    return folder_stream.groups_of(lines).push(folder_stream.Group(address: "", lines: lines, bytes: 8))
+
+# The version whole, asked of a forge that answers a pack of the files `texts`.
+function asking(whole: folder_stream.Group, texts: [str]) -> stream_job.Job
+    objects: [[u8]] @= []
+
+    for text in texts
+        objects @ objects.push(made_packs.blob(text))
+
+    pack = made_packs.pack(count: objects.len(), objects: objects)
+    at = made_packs.forge(SCRATCH, data: made_packs.answer(pack, piece: 500))
+    return made_packs.job_of(SCRATCH, at: at, lines: whole.lines)
+
+test "a version's waves come out of one answer of a public git, asked for no more once its files are here"
+    assert !process.remove_tree(SCRATCH).is_err()
+    g = fixture()
+    p: fetch_pool.Pool @= fetch_pool.opened(reach.direct(), workers: 0)
+    way: pace.Pace @= pace.begun("kit 1.0.0", now: clock.now_ms())
+    way.total @ g[0].bytes
+    job = asking(g[2], texts: ["one\n", "two\n"])
+    first = ran(p, @way, job: job, groups: [g[0]], tree: SCRATCH + "/tree")
+    assert first == wave.Ran(left: [], code: "", msg: "") && way.total == 8 && way.whole == 8
+    assert read_file(SCRATCH + "/tree/a/one").must() == "one\n" && !process.path_exists(SCRATCH + "/tree/d/two")
+
+    # The forge is gone, and the second wave is here.
+    assert !process.remove_tree(SCRATCH + "/forge").is_err()
+    second = ran(p, @way, job: job, groups: [g[1]], tree: SCRATCH + "/tree")
+    assert second.left.len() == 0 && read_file(SCRATCH + "/tree/d/two").must() == "two\n"
+    _ = fetch_pool.closed(@p)
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "what came of a pack before it went wrong is taken, the rest is left for the next place, and what is still to come is what it was"
+    assert !process.remove_tree(SCRATCH).is_err()
+    g = fixture()
+    p: fetch_pool.Pool @= fetch_pool.opened(reach.direct(), workers: 0)
+    way: pace.Pace @= pace.begun("kit 1.0.0", now: clock.now_ms())
+    way.total @ 8
+    job = asking(g[2], texts: ["one\n", "TWO\n"])
+    got = ran(p, @way, job: job, groups: [g[1], g[0]], tree: SCRATCH + "/tree")
+    assert got.left == [0] && got.code == "sum_mismatch" && way.total == 8 && way.whole == 0
+    assert strings.starts_with(text: got.msg, prefix: "`u` did not give the files of kit 1.0.0 its listing names: ")
+    assert read_file(SCRATCH + "/tree/a/one").must() == "one\n" && !process.path_exists(SCRATCH + "/tree/d/two")
+    _ = fetch_pool.closed(@p)
+    assert !process.remove_tree(SCRATCH).is_err()

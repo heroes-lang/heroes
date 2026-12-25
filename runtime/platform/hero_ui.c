@@ -868,7 +868,7 @@ static void hero_ui_push(int64_t kind, int64_t id, int64_t value, int64_t second
         return;
     }
     slot = &hero_ui_slots[hero_ui_native_slot - 1];
-    if (kind == HERO_UI_EVENT_MESSAGE && (count < 0 || count > HERO_UI_WEB_MESSAGE_MOST || (count > 0 && (text == NULL || memchr(text, 0, (size_t)count) != NULL || !hero_ui_is_utf8(text, (uint64_t)count))))) {
+    if (kind == HERO_UI_EVENT_MESSAGE && (count < 0 || count > HERO_UI_WEB_MESSAGE_MOST || (count > 0 && (text == NULL || (memchr)(text, 0, (size_t)count) != NULL || !hero_ui_is_utf8(text, (uint64_t)count))))) {
         slot->lost += 1;
         return;
     }
@@ -1009,7 +1009,7 @@ static bool hero_ui_text_given(const void *text, uint64_t count, const char *wha
         }
         return true;
     }
-    if (count > 0 && memchr(bytes, 0, (size_t)count) != NULL) {
+    if (count > 0 && (memchr)(bytes, 0, (size_t)count) != NULL) {
         (void)snprintf(words, sizeof words, "%s holds a zero byte, which no widget shows", what);
         (void)hero_ui_said(HERO_UI_INVALID, words);
         return false;
@@ -1399,7 +1399,7 @@ static bool hero_ui_web_path_ok(const uint8_t *path, size_t count, bool folder) 
 
 /* Whether `c` belongs to a token of a content type (RFC 9110 § 5.6.2). */
 static bool hero_ui_web_token_byte(uint8_t c) {
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c != 0 && strchr("!#$%&'*+-.^_`|~", c) != NULL);
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c != 0 && (strchr)("!#$%&'*+-.^_`|~", c) != NULL);
 }
 
 /* Whether the `count` bytes at `type` are a content type: a token, `/`, a
@@ -2773,7 +2773,7 @@ int64_t hero_ui_web_navigate(hero_ui_app *app, int64_t id, const void *path, uin
     for (size_t at = end; at < count; at += 1) {
         uint8_t c = bytes[at];
 
-        if (!hero_ui_web_path_byte(c) && (c == 0 || strchr("!$&'()*+,;=:@/?%#", c) == NULL)) {
+        if (!hero_ui_web_path_byte(c) && (c == 0 || (strchr)("!$&'()*+,;=:@/?%#", c) == NULL)) {
             end = 0;
             break;
         }
@@ -4781,7 +4781,7 @@ int64_t hero_ui_notify(hero_ui_app *app, const void *title, uint64_t title_count
     if (hero_ui_enter_native(app) == NULL || !hero_ui_text_given(title, title_count, "the title", false) || !hero_ui_text_given(text, text_count, "the text", false)) {
         return -1;
     }
-    if (title_count == 0 || memchr(heading, '\n', (size_t)title_count) != NULL) {
+    if (title_count == 0 || (memchr)(heading, '\n', (size_t)title_count) != NULL) {
         return hero_ui_said(HERO_UI_INVALID, "a notification's title is one line, not empty");
     }
     return hero_ui_system_answered(hero_ui_arm_notify(title, (int64_t)title_count, text, (int64_t)text_count), "showing a notification", 0);
@@ -4803,7 +4803,7 @@ int64_t hero_ui_set_accessible_name(hero_ui_app *app, int64_t id, const void *na
     if (hero_ui_enter_native(app) == NULL || !hero_ui_id_given(id) || !hero_ui_text_given(name, count, "the accessible name", false)) {
         return -1;
     }
-    if (count > 0 && memchr(name, '\n', (size_t)count) != NULL) {
+    if (count > 0 && (memchr)(name, '\n', (size_t)count) != NULL) {
         return hero_ui_said(HERO_UI_INVALID, "an accessible name is one line");
     }
     return hero_ui_system_answered(hero_ui_arm_set_accessible_name(id, name, (int64_t)count), "naming a widget for a screen reader", id);
@@ -5021,7 +5021,7 @@ int64_t hero_ui_set_identity(hero_ui_app *app, const void *identifier, uint64_t 
     if (!hero_ui_identity_ok(identifier, identifier_count)) {
         return hero_ui_said(HERO_UI_INVALID, "an app's identifier is a reverse domain name: two or more parts joined by dots, each ASCII letters, digits and hyphens, the first a letter, at most 128 bytes");
     }
-    if (name_count == 0 || memchr(name, '\n', (size_t)name_count) != NULL) {
+    if (name_count == 0 || (memchr)(name, '\n', (size_t)name_count) != NULL) {
         return hero_ui_said(HERO_UI_INVALID, "an app's name is one line, not empty");
     }
     if (hero_ui_identity_count > 0 || hero_ui_windowed) {
@@ -5354,7 +5354,7 @@ static bool hero_ui_double_at(const uint8_t *list, uint64_t at, double *real) {
 /* Whether the `count` bytes at `text` are UTF-8 of one line, no line break
  * and no zero in it. */
 static bool hero_ui_part_line(const uint8_t *text, uint64_t count) {
-    return memchr(text, '\n', (size_t)count) == NULL && memchr(text, '\r', (size_t)count) == NULL && memchr(text, 0, (size_t)count) == NULL && hero_ui_is_utf8(text, count);
+    return (memchr)(text, '\n', (size_t)count) == NULL && (memchr)(text, '\r', (size_t)count) == NULL && (memchr)(text, 0, (size_t)count) == NULL && hero_ui_is_utf8(text, count);
 }
 
 /* Whether the `count` bytes of `list` are parts (the records of A DRAWING

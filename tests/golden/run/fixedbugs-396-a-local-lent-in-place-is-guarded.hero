@@ -15,8 +15,9 @@
 # lent through two Heroes wrappers, whose `@` parameters are the caller's
 # place (R1), so the caller's local is the one guarded and kept.
 extern "fixedbugs-396-buffers.h"
+    record KeeperHandle tag keeper
     record Keeper tag keeper
-        self: ptr
+        self: KeeperHandle
         count: i64
     function put_one(@x: i32 lent, v: i32)
     function count_up(@x: i32 lent)

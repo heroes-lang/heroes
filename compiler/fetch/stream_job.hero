@@ -15,10 +15,13 @@ use fetch/transport
 # One stream to fetch: its place in its wave, where it is read, how long a
 # connection there may take, where it is landed, the most bytes it may take
 # on the wire, and the files it holds, written under `tree` and each held to
-# its line of the listing of `what`.
+# its line of the listing of `what`. Where `want` is not "" it is no stream but
+# the tree of that hash at the public git `at`, every file of the version
+# (`fetch/forge_ask.hero`).
 record Job
     index: i64
     at: address.Address
+    want: str
     connect_ms: i64
     into: str
     cap: i64

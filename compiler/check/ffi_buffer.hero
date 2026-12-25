@@ -24,7 +24,7 @@
 #
 # An array by value, `md: [u8]`, is not a buffer and stays the boundary's
 # refusal (`check/ffi.hero`), told here what to write in its place: an array C
-# only reads is lent with `@` too (panel 278's R7, defect NNN2, 2026-12-24).
+# only reads is lent with `@` too (panel 278's R7, defect 3455, 2026-12-24).
 
 use ast
 use check/state
@@ -85,7 +85,7 @@ function is_handle(decls: [ast.Decl], element: table.Ty) -> bool
 
 # An array written with no `@`, whose elements a buffer holds, told: the one
 # line that lends it, and the copy a call needs where the program's own array
-# may not change. Until defect NNN2 the message said that a `[u8]` cannot
+# may not change. Until defect 3455 the message said that a `[u8]` cannot
 # cross and that nothing reads its `lent`, and neither said that an array
 # crosses, so whoever bound `write(const void *, size_t)` was left with a
 # `ptr` and no bytes to hand it.

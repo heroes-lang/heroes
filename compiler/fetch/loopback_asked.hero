@@ -1,0 +1,62 @@
+# What the loopback server of the tests reads of a request
+# (`fetch/loopback.hero`): its head to the blank line, its first line kept,
+# and the body a `POST` to a public git says the length of (panel 277's R3),
+# which the server passes over, since what stands there is the client's own to
+# be held to (`fetch/https_request.hero`'s tests). Moved out of that file with
+# the `POST`.
+
+use cli/strings
+use fetch/byte_stream
+use fetch/http_head
+use verify/note
+
+# The first line of the next request's head, read whole into `pending`
+# and taken out of it, with the body a `POST` says the length of; "" where
+# the client closed or sent nothing in time.
+#
+# - `s`: the connection.
+# - `pending`: the bytes read and not yet taken.
+function request_line(s: byte_stream.Stream, @pending: [u8]) -> str
+    while true
+        end = head_end(pending)
+        whole = end + body_length(pending.slice(from: 0, to: end))
+
+        if end > 0 && pending.len() >= whole
+            head = pending.slice(from: 0, to: end)
+            pending @ pending.slice(from: whole, to: pending.len())
+            first: i64 @= 0
+
+            while first < head.len() && head[first] != '\r'
+                first @ first + 1
+
+            return head.slice(from: 0, to: first).validated_bytes().default("?")
+        more: [u8] @= []
+
+        if byte_stream.read_some(s, into: @more) <= 0
+            return ""
+
+        for b in more
+            pending @ pending.push(b)
+
+    return ""
+
+# How many bytes of body the head in `bytes` says follow it, 0 where it says
+# none.
+#
+# - `bytes`: the head.
+function body_length(bytes: [u8]) -> i64
+    for line in note.split(bytes.validated_bytes().default(""), at: '\n')
+        if strings.starts_with(text: line, prefix: "Content-Length: ")
+            return http_head.digits(line.slice(from: 16, to: line.len() - 1))
+
+    return 0
+
+# Where the head in `bytes` ends, after its blank line; 0 where it has not.
+#
+# - `bytes`: the bytes read.
+function head_end(bytes: [u8]) -> i64
+    for at in range(from: 3, to: bytes.len())
+        if bytes[at - 3] == '\r' && bytes[at - 2] == '\n' && bytes[at - 1] == '\r' && bytes[at] == '\n'
+            return at + 1
+
+    return 0

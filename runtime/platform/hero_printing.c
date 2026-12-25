@@ -833,14 +833,14 @@ static void hero_printing_printer_state(DWORD status, DWORD attributes, DWORD jo
     const char *word;
 
     for (size_t i = 0; i < sizeof reasons / sizeof reasons[0]; i++) {
-        if ((status & reasons[i].bit) != 0 && strstr(joined, reasons[i].reason) == NULL) {
+        if ((status & reasons[i].bit) != 0 && (strstr)(joined, reasons[i].reason) == NULL) {
             int n = snprintf(joined + used, sizeof joined - used, "%s%s", used == 0 ? "" : ",", reasons[i].reason);
 
             used += n > 0 ? (size_t)n : 0;
             stopped = stopped || reasons[i].stops;
         }
     }
-    if ((attributes & PRINTER_ATTRIBUTE_WORK_OFFLINE) != 0 && strstr(joined, "offline-report") == NULL) {
+    if ((attributes & PRINTER_ATTRIBUTE_WORK_OFFLINE) != 0 && (strstr)(joined, "offline-report") == NULL) {
         int n = snprintf(joined + used, sizeof joined - used, "%soffline-report", used == 0 ? "" : ",");
 
         used += n > 0 ? (size_t)n : 0;
@@ -2900,7 +2900,7 @@ static int hero_printing_lower(int byte) {
  * so a job asked with its printer's name in another case is that printer's
  * (lane b41-errno-sys, which found it told no job). */
 static bool hero_printing_uri_names(const char *uri, const char *name) {
-    const char *last = strrchr(uri, '/');
+    const char *last = (strrchr)(uri, '/');
     size_t k = 0;
 
     if (last == NULL) {

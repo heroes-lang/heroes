@@ -4,4 +4,6 @@ error[ffi_return_type]: `open_one` returns `opaque_t *` (`struct opaque *`) in `
   8 |     function open_one() -> i64  #~ ffi_return_type
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
   note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `open_one`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: its result is `H` here, the handle this program has over it
   fix (guess): declare the result `H`

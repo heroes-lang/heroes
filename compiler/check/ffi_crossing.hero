@@ -157,6 +157,6 @@ function callback_mark(callback: str, what: str, span: token.Span) -> diag.Diagn
         span: span
     )
     d.notes @ d.notes.push(
-        "write the callback's type with no mark, `@` or `lent`, and hand C a function of the program that takes each value by copy; where C hands a place to fill or to read, a group's record or a `ptr` names it"
+        "write the callback's type with no mark, `@` or `lent`, and hand C a function of the program that takes each value by copy; where C hands a place to fill or to read, a handle names it, `record <Name> tag <its C type>`, or a `ptr` where the header says `void *`"
     )
     return d

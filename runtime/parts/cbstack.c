@@ -2478,7 +2478,7 @@ static void hero_cb_unpoison(uintptr_t lo, uintptr_t hi) {
  * the callback until the last is closed, so a callback a handler's C calls
  * meanwhile takes a stack of its own rather than their place.
  *
- * AND THE FAKE STACKS THOSE CALLBACKS OWNED DESTROYED (defect WR2,
+ * AND THE FAKE STACKS THOSE CALLBACKS OWNED DESTROYED (defect 3475,
  * 2026-12-25), where the frames in them certainly ended (`sure`): the C call
  * returned, or the jump that passes it is one `hero_cb_jump_sure` knows. Left,
  * each such jump lost one for good: 40,000 of them peaked at 1,672,244 KiB in
@@ -5750,7 +5750,7 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target, bo
     if (above) hero_cb_land_on(t, e->fake_c, lo, hi);
 #endif
     /* AND C'S FRAMES IT LEFT, BETWEEN THE CALLBACK AND THE LANDING, CLEARED
-     * OF THE SANITIZER'S MARKS (defect WR3, 2026-12-25). At a jump
+     * OF THE SANITIZER'S MARKS (defect 3476, 2026-12-25). At a jump
      * the sanitizer clears the stack it was told of, which a handler that
      * interrupted the callback's own code leaves from: the callback's. C's
      * frames above kept theirs, all but the 64 KiB the leap clears below its

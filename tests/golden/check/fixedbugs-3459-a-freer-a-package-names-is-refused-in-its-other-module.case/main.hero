@@ -1,0 +1,7 @@
+# Fixed defect 3459, 2026-12-24, lane dt-ffi-names, the half that stays: a
+# package that gives the compiler `free` for a string and calls its own `free`
+# in another of its modules may free that string twice, and is refused.
+use <pa>/more
+
+function main()
+    print(more.room())

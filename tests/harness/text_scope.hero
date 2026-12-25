@@ -200,16 +200,18 @@ constant NOT_WALKS: [str]
         "compiler/mutate/plan.hero site 1"
         "compiler/mutate/planted.hero site 1"
         "compiler/mutate/run_records.hero site 1"
+        "rebel/generators/package_index/requests.hero README.md 2"
     ]
 
 # The modules of the harness a heavy suite runs, 99 of 182, and the
 # compiler's, 951, counted 2026-12-02 by this check and by a second reading of
-# the `use` lines. Fewer is a walk that stopped reaching the tree.
+# the `use` lines; 125 and 1,232 on 2026-12-25, told by this check as `FLOOR`
+# at round r-dt-third's gate. Fewer is a walk that stopped reaching the tree.
 constant LEAST_HEAVY: i64
-    99
+    125
 
 constant LEAST_COMPILER: i64
-    951
+    1232
 
 # The modules the programs ci.yml runs by their paths reach past the compiler
 # and the heavy suites, 252 read 2026-12-22 by this check: the index's

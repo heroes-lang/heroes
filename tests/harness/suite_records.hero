@@ -3135,22 +3135,44 @@ function c_files(@r: report.Report, living: [str])
         report.keep_pass(@r)
 
 # Whether a `.hero` in the same directory as this C file names it in an
-# `extern`. Only programs BESIDE the file count: the compiler resolves a quoted
+# `extern`. Only modules BESIDE the file count: the compiler resolves a quoted
 # header next to the program that names it, so a claim from another directory
-# would be a claim the build itself does not honour.
+# would be a claim the build itself does not honour. **A module below its
+# program's root names the header by its folders from there** (2026-12-25):
+# `examples/ledger/db/sqlite.hero` says `extern "db/ledger_sqlite.h"`, and the
+# four headers panel 278 put beside four such modules read as strays while the
+# name asked for was the file's alone (`spellings`).
 function claimed(path: str, living: [str]) -> bool
     header = strings.base_name(path)
     dir = path.slice(from: 0, to: path.len() - header.len())
+    names = spellings(path)
 
     for other in living
         if !strings.has_suffix(s: other, suffix: ".hero") || !beside(other: other, dir: dir)
             continue
         text = read_file(other)
 
-        if !text.is_err() && names_header(text: text.must(), header: header)
-            return true
+        if !text.is_err()
+            for name in names
+                if names_header(text: text.must(), header: name)
+                    return true
 
     return false
+
+# How an `extern` may name the file at `path`: by its name alone, and by its
+# name under each folder above it, `db/x.h` and `ledger/db/x.h` of
+# `ledger/db/x.h`. Whole folders only, so `b/x.h` is no name of `db/x.h`.
+function spellings(path: str) -> [str]
+    out: [str] @= []
+    at: i64 @= path.len()
+
+    while at > 0
+        at @ at - 1
+
+        if path[at] == '/'
+            out @ out.push(path.slice(from: at + 1, to: path.len()))
+
+    return out.push(path)
 
 # Every path the net names whole in a string literal of its code: each module
 # of `tests/harness/`, its plain literals read by `code_literals`. The
@@ -3217,6 +3239,13 @@ test "a C file is claimed by an `extern` at column zero in a program beside it, 
     assert !beside(other: "examples/13-lease.hero", dir: "examples/gallery/")
     assert !beside(other: "examples/gallery/deeper/13-lease.hero", dir: "examples/gallery/")
     assert !beside(other: "tests/golden/run/13-lease.hero", dir: "examples/gallery/")
+
+test "a header below its program's root is claimed by its folders from there, and by whole folders alone"
+    names = spellings("examples/ledger/db/x.h")
+    assert names == ["x.h", "db/x.h", "ledger/db/x.h", "examples/ledger/db/x.h"]
+    assert spellings("x.h") == ["x.h"]
+    assert names_header(text: "extern \"db/x.h\" link \"sqlite3\"\n", header: names[1])
+    assert !names_header(text: "extern \"b/x.h\"\n", header: names[0]) && !names_header(text: "extern \"b/x.h\"\n", header: names[1])
 
 test "a path the net's code names whole is a claim, and a comment's, a test's or a longer literal's is none"
     rows = [

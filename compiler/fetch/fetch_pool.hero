@@ -33,6 +33,7 @@ use cli/process
 use fetch/address
 use fetch/clock
 use fetch/folder_stream
+use fetch/forge_ask
 use fetch/https_get
 use fetch/listing_read
 use fetch/made_streams
@@ -215,7 +216,11 @@ function answered(@s: https_get.Session, job: stream_job.Job) -> news.News
     code: str @= ""
     msg: str @= ""
 
-    match stream_job.done(@s, job: job)
+    done = match job.want.len()
+        0 => stream_job.done(@s, job: job)
+        _ => forge_ask.landed(@s, job: job)
+
+    match done
         .ok _ => _ = 0
         .err e =>
             code @ e.code
@@ -264,6 +269,7 @@ function made_job(n: i64) -> stream_job.Job
     return stream_job.Job(
         index: n,
         at: address.Address(written: path, url: "file://" + path, local: path, shown: folder),
+        want: "",
         connect_ms: reach.LAST_MS,
         into: SCRATCH + "/landed-" + n.to_str(),
         cap: 1000,
@@ -352,6 +358,7 @@ test "ran: a stream of no byte is written with nothing asked of its host"
     job = stream_job.Job(
         index: 0,
         at: address.Address(written: "", url: "", local: SCRATCH + "/nowhere", shown: "nowhere"),
+        want: "",
         connect_ms: reach.LAST_MS,
         into: SCRATCH + "/landed",
         cap: 0,

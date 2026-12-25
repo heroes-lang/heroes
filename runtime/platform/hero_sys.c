@@ -1338,7 +1338,7 @@ int64_t hero_sys_reveal(const char *path) {
  * `runtime/parts/run.c`'s `hero_run_win_name_length` reads one, or the whole
  * entry where it holds no `=` there. */
 static size_t hero_sys_name_units(const WCHAR *entry) {
-    const WCHAR *eq = entry[0] != L'\0' ? wcschr(entry + 1, L'=') : NULL;
+    const WCHAR *eq = entry[0] != L'\0' ? (wcschr)(entry + 1, L'=') : NULL;
 
     return eq != NULL ? (size_t)(eq - entry) : wcslen(entry);
 }
@@ -2207,7 +2207,7 @@ static int64_t hero_sys_launch(char *const arguments[], bool quiet, int *code, i
         }
     }
     if (refused == 0) {
-        if (strchr(arguments[0], '/') != NULL) {
+        if ((strchr)(arguments[0], '/') != NULL) {
             refused = posix_spawn(&child, arguments[0], &actions, &attributes, arguments, environment);
         } else {
             refused = posix_spawnp(&child, arguments[0], &actions, &attributes, arguments, environment);
@@ -2355,7 +2355,7 @@ int64_t hero_sys_reveal(const char *path) {
             length -= 1;
             trimmed[length] = '\0';
         }
-        cut = strrchr(trimmed, '/');
+        cut = (strrchr)(trimmed, '/');
         if (cut == NULL) {
             memcpy(folder, ".", 2);
             name = trimmed;
@@ -2430,7 +2430,7 @@ int64_t hero_sys_reveal(const char *path) {
         hero_layer_free(uri);
         /* No file manager took it: the folder holding the item, opened. */
         if (name[0] == '\0') {
-            char *slash = strrchr(real, '/');
+            char *slash = (strrchr)(real, '/');
 
             if (slash != NULL && slash != real) {
                 *slash = '\0';
@@ -2545,7 +2545,7 @@ int64_t hero_sys_system_version(void *buffer, uint64_t count) {
     }
     /* POSIX ends the field with a zero byte; it is read no further than the
      * field either way. */
-    end = memchr(names.release, '\0', sizeof names.release);
+    end = (memchr)(names.release, '\0', sizeof names.release);
     length = end != NULL ? (size_t)(end - names.release) : sizeof names.release;
     if (length == 0) {
         return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);

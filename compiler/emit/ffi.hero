@@ -68,7 +68,7 @@ use source
 # first wins.
 #
 # **`decls` are the refused unit's**, every index kept (`cli/unit_decls.hero`,
-# defect NNN7), so a C name finds a binding that unit read and never another
+# defect 3460), so a C name finds a binding that unit read and never another
 # module's; `whole` are the program's, which the type table is built from as
 # the emitter built it.
 #

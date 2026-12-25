@@ -20,7 +20,8 @@ so a long expression, a condition included, breaks inside parentheses.
 
 ## 1. Files and layout
 - One file is one module; the file you compile holds `function main()`, which
-  takes nothing and produces nothing.
+  takes nothing and produces nothing. `heroes build f.hero` writes its binary,
+  and `heroes run f.hero` builds and runs it.
 - `use geom` binds `geom` to `geom.hero`'s declarations, written
   qualified: `geom.dist2(a: p, b: q)`, `p: geom.Point`. Every
   module you name needs its own `use`. No wildcard.
@@ -41,7 +42,9 @@ so a long expression, a condition included, breaks inside parentheses.
   the modules under it.
   Inside a package a `use` starts at the package's own root, and its
   brackets name entries of the package's own catalogue; a program holds one
-  version of each package, every one listed in its catalogue:
+  version of each package, every one listed in its catalogue, a git one that a
+  package and not you asked for ending in `needed_by = "<entry>"`, its host
+  offered no account:
 ```
 [dependencies.json]
 version = "1.4.2"
@@ -412,17 +415,23 @@ with holes type-checks everything else but produces no binary.
 ## 13. FFI
 Anything beyond this document comes from packages or C libraries; processes and files from the language's `hero_os.h`, and sockets, clocks and the rest from its platform layer: `hero_net.h`, `hero_time.h` and every other `hero_` header the language provides but `hero_os.h` and the compiler's `hero_compiler.h`, the runtime's own interfaces and none of the layer's. A group whose header is one of the layer's or includes a file of the layer at any depth, or whose library calls the layer, must say `layer` after its header, and no other group may, so a group over `hero_os.h` or `hero_compiler.h` says no `layer` unless its library calls the layer; a name a header of the layer declares is bound only by a group whose header is or includes it, and a build links the layer only where a module it compiles holds a group saying `layer`. A member of the layer that does not compile where a program is built stops only a build whose link needs it, which is told the member and why. A group names its header, and `link` a library when the symbols need one; C
 reads a module's headers in the order its groups are written: one that needs
-another's names comes after it, and one defining `_GNU_SOURCE` first. clang
-checks every result type, constant and record field against that header, and a result may be
-wider than C's. A **parameter** and a **field** are declared at the header's own
+another's names comes after it, and one defining `_GNU_SOURCE` first. When
+`heroes test`, `build` or `run` compiles a module, clang checks every result type,
+constant and record field against that header, and a result or a
+constant may be any integer type that holds every value of C's type. A **parameter** and a **field** are declared at the header's own
 width and sign — `i32` where C says int, `i8` where it says char, `u64` where it
 says `size_t` — and one that
 disagrees is refused, except a parameter C converts exactly (`i16` against int)
-and what a `ptr` points at. A C out-parameter is an `@` parameter, and C receives
+and what a `ptr` parameter points at. Anywhere else, a callback included, `ptr` is
+`void *` alone, another pointer a `cstr` or a handle. Where platforms differ on a C type
+(`long`, `wchar_t`), all accept a parameter whose type fits in each one's, and a result or
+a constant whose type holds each one's: `i32` and `i64` for `long`, `u32` and `u64` for
+`unsigned long`; elsewhere, an `@` or a callback included, a header of your own converts
+it. A C out-parameter is an `@` parameter, and C receives
 the place itself, which it may keep only while the place does not move: a copy,
 a return and an array's growth move it, and a `lent` parameter reading it sees
 C's later writes. What it points at is ONE element, held
-to the same width and sign — `@n: u64` where it says `size_t *`:
+to the same width and sign:
 ```
 extern "sqlite3.h" link "sqlite3"
     constant SQLITE_OK: i64
@@ -430,14 +439,15 @@ extern "sqlite3.h" link "sqlite3"
     function sqlite3_open(path: cstr lent, @out: Db acquires sqlite3_close) -> i64
     function sqlite3_close(db: Db consumes) -> i64 when 0
 ```
-Where C writes several, `@md: [u8] counted_by N lent` hands C `N` elements, the
+Where C writes several, or only reads them, `@md: [u8] counted_by N lent`, `@` either
+way, hands C `N` elements, the
 array's own then zeros, and leaves the array exactly those `N`: numbers, the
 group's records, or bytes where the header says `void *`, `N` the sibling that
 tells C how many, a constant of the group or a number. C reaching past them
 aborts, or fails the call where the kernel writes, and so past a local lent with
 `@`, which C receives itself; past a field or an element it is the binding's word.
-A callback is a **parameter**, never a result or a signal handler, nor called by one; its parameters follow the same rule,
-with neither mark, and `()` is `void`: `atexit(f: (function() -> ())) -> i32`. A callback's frames run on a stack this runtime gives it, as large as the room left on the stack C called it on (the thread's own, a Windows fibre's, or one given to `makecontext`) but never under 64 KiB, and 8 MiB where that room is not known; running out of it aborts. Where C leaves a callback's frames without their returning (by a jump, an exception or a coroutine it never resumes, say), a value they held of more than 4,096 bytes, or holding a `partial` record, a buffer they lent to C and a stack this runtime gave them stay held until the program ends, counted with the live ones against 1 GiB for the whole program, past which it aborts, saying how many callbacks have not returned. A signal handler of C's ends, for the callbacks of its thread, when it returns, or when C jumps out of it by `longjmp`, `siglongjmp` or `_longjmp` back into a call the signal interrupted, not one a switch of C's had left, unless this runtime cannot tell that the jump landed there (on a coroutine's stack `makecontext` was never given, or a system whose C library it cannot read, say), and C jumping back into its frames starts it again, and where C does so by a save this runtime cannot see after a `longjmp`, `siglongjmp`, `_longjmp` or `setcontext` left them, the program may abort when the handler returns, saying so; a callback called on that thread before it ends, from inside it or after C left it any other way (by a jump no function of the C library makes, a `setcontext`, a `swapcontext`, or a jump into a coroutine the signal did not interrupt, say), may abort, saying the handler was not seen to end, or that C called it from inside one, and so may a call of C's returning into the program on that thread before the handler ends, as it returns. Where C jumps out of a signal handler whose signal interrupted this runtime's allocator, or its record of what is lent to C, the program aborts: at the jump, saying so, where this runtime saw the handler begin and the jump, and else where the program next uses that code; where it interrupted a function of the C library that is not async-signal-safe (`malloc`, say), POSIX leaves every later call of such a function undefined (`longjmp`'s page), the program's own allocations among them, and once the handler has ended nothing here stops the program, which may abort in the C library's words or corrupt memory; on a thread where no signal handler of C's has run (counting a signal with `hero_signal_watch` runs none), no coroutine switch or jump of C's makes a callback or such a return abort in these words; and a callback C calls on a thread of its own aborts, saying it ran on a thread this program did not start, and one C suspends inside a call it made and resumes on another thread aborts there, saying so. Where a signal handler of C's interrupted a `swapcontext` or `setcontext` before it loaded its target, a switch the handler makes naming either context of that one may abort the program before it switches, saying so, where this runtime saw both. No function of the program is a signal handler: after `hero_net_catch_stop() -> i64` (`hero_net.h`), Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; `hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and `hero_signal_take(sig: i32) -> i64` gives the count since its last call.
+A callback is a **parameter**, never a result or a signal handler, nor called by one; its parameters and result
+have exactly the header's width and sign and neither mark, and `()` is `void`: `atexit(f: (function() -> ())) -> i32`. A callback's frames run on a stack this runtime gives it, as large as the room left on the stack C called it on (the thread's own, a Windows fibre's, or one given to `makecontext`) but never under 64 KiB, and 8 MiB where that room is not known; running out of it aborts. Where C leaves a callback's frames without their returning (by a jump, an exception or a coroutine it never resumes, say), a value they held of more than 4,096 bytes, or holding a `partial` record, a buffer they lent to C and a stack this runtime gave them stay held until the program ends, counted with the live ones against 1 GiB for the whole program, past which it aborts, saying how many callbacks have not returned. A signal handler of C's ends, for the callbacks of its thread, when it returns, or when C jumps out of it by `longjmp`, `siglongjmp` or `_longjmp` back into a call the signal interrupted, not one a switch of C's had left, unless this runtime cannot tell that the jump landed there (on a coroutine's stack `makecontext` was never given, or a system whose C library it cannot read, say), and C jumping back into its frames starts it again, and where C does so by a save this runtime cannot see after a `longjmp`, `siglongjmp`, `_longjmp` or `setcontext` left them, the program may abort when the handler returns, saying so; a callback called on that thread before it ends, from inside it or after C left it any other way (by a jump no function of the C library makes, a `setcontext`, a `swapcontext`, or a jump into a coroutine the signal did not interrupt, say), may abort, saying the handler was not seen to end, or that C called it from inside one, and so may a call of C's returning into the program on that thread before the handler ends, as it returns. Where C jumps out of a signal handler whose signal interrupted this runtime's allocator, or its record of what is lent to C, the program aborts: at the jump, saying so, where this runtime saw the handler begin and the jump, and else where the program next uses that code; where it interrupted a function of the C library that is not async-signal-safe (`malloc`, say), POSIX leaves every later call of such a function undefined (`longjmp`'s page), the program's own allocations among them, and once the handler has ended nothing here stops the program, which may abort in the C library's words or corrupt memory; on a thread where no signal handler of C's has run (counting a signal with `hero_signal_watch` runs none), no coroutine switch or jump of C's makes a callback or such a return abort in these words; and a callback C calls on a thread of its own aborts, saying it ran on a thread this program did not start, and one C suspends inside a call it made and resumes on another thread aborts there, saying so. Where a signal handler of C's interrupted a `swapcontext` or `setcontext` before it loaded its target, a switch the handler makes naming either context of that one may abort the program before it switches, saying so, where this runtime saw both. No function of the program is a signal handler: after `hero_net_catch_stop() -> i64` (`hero_net.h`), Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; `hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and `hero_signal_take(sig: i32) -> i64` gives the count since its last call.
 
 A group's `record` is the header's struct: all its fields, and the same name
 unless the header writes it after the word struct, which `tag` gives:
@@ -458,15 +468,15 @@ Comparing a `partial` record, or one holding a union's field that is not an
 integer, pointer or array of them as wide as the union, and using it as a map
 key are compile errors, for it and for any value holding it. One
 with a `tag` and no fields is a **handle**, C's
-pointer to that type: `record Db tag sqlite3` is `sqlite3 *`, and `tag void` is
-`void *`: a `void *` C hands out for the program to give back is declared as one.
+pointer to that type: `record Db tag sqlite3` is `sqlite3 *`, `tag uint8_t` is
+`unsigned char *`, and `tag void` is `void *`: a `void *` C hands out for the program to give back is declared as one.
 `nullptr` is its null and `==` compares the address; a map key is an error. A
-parameter declared with it takes no other handle, and two records may not name
-one tag but `void`.
+parameter declared with it takes no other handle, and no two handles of your
+own modules may name one tag but `void`, nor two records with fields.
 A group's `constant` has no body: the header holds the value.
 
 `s.cstr()` lends a `str` to C and, like `s.lease()`, aborts on one holding a
-zero byte; outside a group nothing answers `cstr` and no record holds one, and a parameter or field C takes NULL at is a `ptr`. `c.validated()` copies one back as a `str?`, and a
+zero byte; outside a group nothing answers `cstr` and no record holds one, and a parameter C takes NULL at is a `ptr`, a field a `ptr` or a handle. `c.validated()` copies one back as a `str?`, and a
 null one fails `null_cstr`; `f.validated_bytes()` does the same for a field of
 bytes, reading to its first zero or the whole field, and for a `[u8]` every
 byte, and either fails `not_text`.

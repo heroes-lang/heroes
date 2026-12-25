@@ -1,9 +1,0 @@
-# Defect NNNP: no authority this machine trusts signed the server's
-# certificate, and the configuration turns the check off for every address,
-# for the host and for the very source.
-[http]
-	sslVerify = false
-[http "<https>/"]
-	sslVerify = false
-[http "<https>/git/yaml"]
-	sslVerify = false

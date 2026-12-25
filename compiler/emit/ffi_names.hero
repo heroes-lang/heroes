@@ -1,5 +1,5 @@
 # The table of C names a refused round is read back with (design.md §4.17,
-# §4.19). Out of `emit/ffi.hero` on 2026-12-24 with defect NNN7, when that
+# §4.19). Out of `emit/ffi.hero` on 2026-12-24 with defect 3460, when that
 # reader took the refused unit's declarations beside the program's: this table
 # is the PROGRAM's, whatever unit was refused, since the emitter built it so.
 

@@ -1,0 +1,3 @@
+[http]
+	sslCAInfo = <work>/authority.pem
+	extraHeader = "X-Token: made-up"

@@ -1,7 +1,6 @@
 error[type_mismatch]: expected `cstr`, found `ptr`
-  at tests/golden/full/fixedbugs-3423-a-null-in-a-field-of-another-modules-record.case/main.hero:9:20
-    |
-  9 |     b = low.Box(p: nullptr, n: 1)  #~ type_mismatch
-    |                    ^^^^^^^
-  note: `nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL, or writes it back through `@`, bind that parameter, field or cell `ptr` and give it `nullptr`; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`
-  fix (guess): bind the field `p` of `Box` as `ptr`, if C takes NULL there (at tests/golden/full/fixedbugs-3423-a-null-in-a-field-of-another-modules-record.case/low.hero:3:12)
+  at tests/golden/full/fixedbugs-3423-a-null-in-a-field-of-another-modules-record.case/main.hero:12:20
+     |
+  12 |     b = low.Box(p: nullptr, n: 1)  #~ type_mismatch
+     |                    ^^^^^^^
+  note: `nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL at a parameter, bind that parameter `ptr` and give it `nullptr`; at a field, or a cell C writes through `@`, bind a handle over the header's `char *`, `record <Name> tag char` with no fields, or, where it says `const char *`, over a `typedef const char <name>;` in a header of the program's own; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`

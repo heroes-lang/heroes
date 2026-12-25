@@ -1,0 +1,24 @@
+# Defect 3458 (panel 278's R8, 2026-12-24): a comment that speaks of a whole
+# group was held to its first function's parameters, and nothing said why the
+# comment was that function's. The note says where it stands and how it is
+# made the group's: an empty line under it, or the function's own inside.
+
+# What the C library gives over a text.
+extern "string.h"
+    function strlen(s: cstr lent) -> u64  #~ doc_missing_parameter
+    function strcmp(a: cstr lent, b: cstr lent) -> i32
+
+# Spoken of the group, and an empty line under it: it documents nothing.
+
+extern "ctype.h"
+    function toupper(c: i32) -> i32
+
+# Spoken of the group, whose first function has its own.
+extern "stdlib.h"
+    # How far from zero.
+    #
+    # - `n`: the number
+    function abs(n: i32) -> i32
+
+function main()
+    print(1)
