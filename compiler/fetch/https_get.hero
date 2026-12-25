@@ -179,7 +179,12 @@ function asked(@s: Session, p: https_place.Place, into: str, cap: i64, kind: htt
                 return fail(code: e.code, msg: e.msg)
 
     again = dialled_for(held_to(@s, p: p), who: who)?
-    return once(@s, at: again, p: p, into: into, cap: cap, kind: kind, who: who)
+    second = once(@s, at: again, p: p, into: into, cap: cap, kind: kind, who: who)
+
+    # Kept, it would be asked the next file in the middle of this answer.
+    if second.is_err()
+        dropped(@s, at: again)
+    return second
 
 # A connection `held_to` could not make, told with the address it was dialled
 # for: the dial's words name the host and its port alone, and two indexes on
@@ -559,6 +564,41 @@ test "got: a host that sends nothing for a window, or trickles under the rate it
     assert strings.ends_with(text: trickle[1], suffix: " bytes in 2 seconds, under the 30 a second a fetch needs")
     assert trickle[1] != silent[1]
     assert served.accepted == 2
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# The first connection closes while it is kept, so the second file is asked for
+# again on another, which fails in the middle of its answer.
+test "got: a connection dialled again whose answer is cut is asked nothing more, and the next file is asked on a new one"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    conns = [
+        [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("one\n"), then: loopback.CLOSE)]
+        [loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 90\r\n\r\nabc", then: loopback.KEEP)]
+        [loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("three\n"), then: loopback.KEEP)]
+    ]
+    r = loopback.started(loopback.Script(conns: conns)).must()
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
+    said: [[str]] @= []
+
+    for name in ["one", "two", "three"]
+        said @ said.push(
+            failed(
+                got(
+                    @s,
+                    url: on(r, host: "127.0.0.1", path: "/" + name),
+                    into: SCRATCH + "/" + name,
+                    cap: 50,
+                    kind: .text
+                )
+            )
+        )
+
+    ended(@s)
+    served = loopback.ended(r)
+    assert said[0] == ["ok", ""] && said[1][0] == "too_large" && said[2] == ["ok", ""]
+    assert read_file(SCRATCH + "/three").must() == "three\n"
+    assert served.requests == ["0 GET /one HTTP/1.1", "1 GET /two HTTP/1.1", "2 GET /three HTTP/1.1"]
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "got: a file of 4.5 MB arrives whole, and its connection serves the next"
