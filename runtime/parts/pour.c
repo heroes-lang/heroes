@@ -19,24 +19,29 @@
 
 #if defined(_WIN32)
 typedef FILE *HeroPourInto;
+#define HERO_POUR_WHY_OPEN ERROR_OPEN_FAILED
+#define HERO_POUR_WHY_READ ERROR_READ_FAULT
+
+/* The system's own number, `hero_fs_own_why`'s (parts/fs.c). */
+static void hero_pour_ask(void) { hero_fs_own_ask(); }
+
+static int hero_pour_why(int otherwise) { return hero_fs_own_why(otherwise); }
 
 static int hero_pour_open(HeroPourInto *to, const char *into, int64_t wait_ms) {
     (void)wait_ms;
-    errno = 0;
+    hero_pour_ask();
     *to = fopen(into, "wb");
-    return *to == NULL ? errno : 0;
+    return *to == NULL ? hero_pour_why(HERO_POUR_WHY_OPEN) : 0;
 }
 
 static int hero_pour_put(HeroPourInto to, const char *bytes, size_t left) {
-    errno = 0;
-    if (fwrite(bytes, 1, left, to) == left) return 0;
-    return errno != 0 ? errno : EIO;
+    hero_pour_ask();
+    return fwrite(bytes, 1, left, to) == left ? 0 : hero_pour_why(ERROR_WRITE_FAULT);
 }
 
 static int hero_pour_close(HeroPourInto to) {
-    errno = 0;
-    if (fclose(to) == 0) return 0;
-    return errno != 0 ? errno : EIO;
+    hero_pour_ask();
+    return fclose(to) == 0 ? 0 : hero_pour_why(ERROR_WRITE_FAULT);
 }
 #else
 #include <poll.h>
@@ -124,9 +129,17 @@ static int hero_pour_put(HeroPourInto to, const char *bytes, size_t left) {
 static int hero_pour_close(HeroPourInto to) {
     return close(to) == 0 || errno == EINTR ? 0 : errno;
 }
+
+/* The system's number is `errno` itself. */
+#define HERO_POUR_WHY_OPEN EIO
+#define HERO_POUR_WHY_READ EIO
+
+static void hero_pour_ask(void) { errno = 0; }
+
+static int hero_pour_why(int otherwise) { return errno != 0 ? errno : otherwise; }
 #endif
 
-/* What a pour that ended with `why`, an `errno` or 0, answers. */
+/* What a pour that ended with `why`, the system's number or 0, answers. */
 static int64_t hero_pour_answer(int why) {
     if (why == 0) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)why;
@@ -151,9 +164,9 @@ int64_t hero_fs_pour_text(HeroStr text, const char *into, int64_t wait_ms) {
 #define HERO_POUR_CHUNK 65536
 int64_t hero_fs_pour(const char *from, const char *into, int64_t wait_ms) {
     hero_fs_why_code = 0;
-    errno = 0;
+    hero_pour_ask();
     FILE *in = fopen(from, "rb");
-    if (in == NULL) return hero_pour_answer(errno != 0 ? errno : EIO);
+    if (in == NULL) return hero_pour_answer(hero_pour_why(HERO_POUR_WHY_OPEN));
     HeroPourInto to;
     int why = hero_pour_open(&to, into, wait_ms);
     if (why != 0) {
@@ -162,12 +175,12 @@ int64_t hero_fs_pour(const char *from, const char *into, int64_t wait_ms) {
     }
     char *chunk = hero_alloc(HERO_POUR_CHUNK);
     size_t got = 0;
-    errno = 0;
+    hero_pour_ask();
     while (why == 0 && (got = fread(chunk, 1, HERO_POUR_CHUNK, in)) > 0) {
         why = hero_pour_put(to, chunk, got);
-        errno = 0;
+        hero_pour_ask();
     }
-    if (why == 0 && ferror(in)) why = errno != 0 ? errno : EIO;
+    if (why == 0 && ferror(in)) why = hero_pour_why(HERO_POUR_WHY_READ);
     hero_release(chunk);
     fclose(in);
     int closed = hero_pour_close(to);
