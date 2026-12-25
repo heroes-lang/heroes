@@ -91,18 +91,15 @@ function one_heard(@ledger: staging.Ledger, index: address.Address, n: i64, rout
 
 # Why none of `heard` is gone by, each said once.
 function whys(heard: [log_view.Heard]) -> str
-    out: str @= ""
+    each: [str] @= []
     said: {str: bool} @= {}
 
     for one in heard
         if one.code.len() > 0 && said[one.why].is_err()
             said[one.why] @ true
+            each @ each.push(one.why)
 
-            if out.len() > 0
-                out @ out + "; and "
-            out @ out + one.why
-
-    return out
+    return join(each, "; and ")
 
 # What a refusal of all of `heard` ends with: what the first head refused by
 # its keys asks of the reader, since a newer `heroes` may read it, else the
