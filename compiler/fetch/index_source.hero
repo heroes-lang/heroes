@@ -46,6 +46,7 @@ use fetch/places
 use fetch/staging
 use fetch/transport
 use fetch/version_listing
+use fetch/withdrawn_told
 use module/catalogue
 use module/fingerprint
 use module/placed
@@ -78,6 +79,7 @@ function fetched(@ledger: staging.Ledger, e: catalogue.Entry, program: str, root
 
     folder = staging.placed(@ledger, @s, key: placed.key(e, index: index), sum: e.sum, what: "`" + e.name + "` " + e.version + " from the index `" + at.written + "`")?
     index_log.proved(@ledger, index: at)
+    withdrawn_told.told(index_log.gone_by(ledger, index: index), e: e, program: program)
     return ok(folder)
 
 # The tree of `name` at `version` written into `s`: its listing first, held to

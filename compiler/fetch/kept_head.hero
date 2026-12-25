@@ -98,7 +98,7 @@ function floor_of(program: str, text: str, ring: keyring.Keyring) -> head.Head?
 function log_of(program: str, text: str, ring: keyring.Keyring) -> Kept?
     floor = floor_of(program: program, text: text, ring: ring)?
     kept: Kept @= Kept(size: floor.size, root: floor.root, lines: [], whole: false)
-    lines = log_read.lines_of(reading.text_of(records_of(program)).default(""))
+    lines = lines_at(program)
 
     if lines.len() < floor.size
         return ok(kept)
@@ -108,6 +108,11 @@ function log_of(program: str, text: str, ring: keyring.Keyring) -> Kept?
         kept.lines @ own
         kept.whole @ true
     return ok(kept)
+
+# The records as they stand beside the head the program at `program` kept,
+# none where no file does, held to nothing.
+function lines_at(program: str) -> [str]
+    return log_read.lines_of(reading.text_of(records_of(program)).default(""))
 
 # What a program that kept no head holds.
 function nothing() -> Kept

@@ -40,6 +40,7 @@ use fetch/transport
 use fetch/verdicts
 use fetch/version_listing
 use fetch/versions as version_order
+use fetch/withdrawn_told
 use module/program_verbs
 use module/reading
 
@@ -142,7 +143,8 @@ function chosen(@ledger: staging.Ledger, index: address.Address, name: str, log:
 # the index's log marks it withdrawn (panel 270's R3, feature 3223): `absent`,
 # as a version the index does not list is, naming the newest version it lists
 # that is not, which `heroes add <name>` takes. An entry already naming a
-# withdrawn version is `heroes fetch`'s, which never asks the mark.
+# withdrawn version is `heroes fetch`'s, which places it and says so
+# (`fetch/withdrawn_told.hero`).
 #
 # The arguments are `taken`'s, `version` one the log holds.
 function offered(index: address.Address, name: str, version: str, log: logged.Log lent, program: str) -> ()?
@@ -152,14 +154,14 @@ function offered(index: address.Address, name: str, version: str, log: logged.Lo
         return ok()
     head = "the index `" + index.written + "`'s log marks `" + name + "` " + version + " withdrawn, and `heroes add` takes no withdrawn version: "
 
-    for one in newest_first(logged.published(log, name: name))
-        if !logged.is_withdrawn(log, name: name, version: one.version) && stopped.of(log, name: name, version: one.version).line.len() == 0
-            return fail(
-                code: "absent",
-                msg: head + program_verbs.add([name], folder: program) + " writes the entry at the newest version it lists not withdrawn, " + one.version + ", and places it"
-            )
+    left = withdrawn_told.newest(log, name: name)
 
-    return fail(code: "absent", msg: head + "it lists no version of `" + name + "` that is not")
+    if left.len() == 0
+        return fail(code: "absent", msg: head + "it lists no version of `" + name + "` that is not")
+    return fail(
+        code: "absent",
+        msg: head + program_verbs.add([name], folder: program) + " writes the entry at the newest version it lists not withdrawn, " + left + ", and places it"
+    )
 
 # What `heroes add` says where it takes `pick`, the newest version it may,
 # past the versions `skipped`: "" where none was.

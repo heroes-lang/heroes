@@ -34,7 +34,7 @@ use fetch/places
 use fetch/staged_room
 use fetch/staging
 use fetch/stopped
-use fetch/versions as version_order
+use fetch/withdrawn_told
 use module/catalogue
 use module/fingerprint
 use module/program_verbs
@@ -134,15 +134,12 @@ function same_files(log: logged.Log lent, e: catalogue.Entry) -> str
 function unlogged(log: logged.Log lent, e: catalogue.Entry, program: str) -> str
     late = "; a version just published may be some minutes away"
     names: [str] @= []
-    newest: str @= ""
+    newest = withdrawn_told.newest(log, name: e.name)
 
     for one in logged.published(log, name: e.name)
         if one.sum == e.sum
             return ", and it holds the catalogue's `sum`, the same files, as " + one.version + ": write `version = \"" + one.version + "\"` in the entry, and " + program_verbs.fetch(folder: program) + " places them"
         names @ names.push(one.version)
-
-        if !logged.is_withdrawn(log, name: e.name, version: one.version) && stopped.of(log, name: e.name, version: one.version).line.len() == 0 && (newest.len() == 0 || version_order.newer(a: one.version, than: newest).default(false))
-            newest @ one.version
 
     if names.len() == 0
         return ", nor any version of `" + e.name + "`: nothing was fetched" + late

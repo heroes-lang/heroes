@@ -160,6 +160,16 @@ function crafted(fetch: str, signers: test_keys.Keys) -> [Crafted]?
             Crafted(name: name, log: withdrawn(fetch: fetch, name: name, version: "1.4.2", signers: signers)?, kept: [])
         )
 
+    named = "add-and-fetch-tell-a-version-the-signed-log-marks-withdrawn"
+    marked: [[u8]] @= fixture_files.records_of(f"{fetch}/{named}.case/idx")?
+
+    for package in ["json", "strings"]
+        marked @ marked.push(records.bytes_of(.withdrawn(name: package, version: "1.0.0")))
+
+    out @ out.push(
+        Crafted(name: named, log: fixture_files.read_of(fixture_files.files_of(marked, signers: signers)), kept: [])
+    )
+
     past = "add-reads-no-withdrawal-mark-past-the-signed-log-head"
     own = fixture_files.records_of(f"{fetch}/{past}.case/idx")?
     mark = records.bytes_of(.withdrawn(name: "json", version: "2.0.0"))
