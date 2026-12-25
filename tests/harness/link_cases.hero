@@ -3062,3 +3062,63 @@ test "a link refused in the output's folder alone is made elsewhere and written 
     assert shell.list_entries(scratch: scratch, dir: dir + "/inside").must() == [dir + "/inside/alone"]
     assert shell.list_directories(scratch: scratch, dir: dir + "/inside").must().len() == 0
     assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT DEN4: a link on Windows leaves the binary and its PDB, and the binary
+# was replaced first with nothing asked of the PDB: one that was read-only, or
+# a folder in its place, ended the build at exit 2 naming the PDB, with the new
+# program already beside the old one's names and no word of it.
+test "a PDB that cannot be replaced leaves the binary beside it as it was, under each linker clang can start there (defect DEN4)"
+    if shell.exe_suffix() != ".exe"
+        skip_test(reason: "a link leaves a second file beside its binary on Windows alone")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/besideDEN4")
+    out = dir + "/out"
+    pdb = out + "/t.exe.pdb"
+    assert !shell.mkdir_all(dir).is_err()
+
+    for one in ["5", "6"]
+        assert !write_file(path: dir + "/p" + one + ".hero", text: "function main()\n    print(" + one + ")\n").is_err()
+
+    linkers = linkers_here(scratch: scratch, dir: dir)
+    assert linkers.len() > 0
+
+    for linker in linkers
+        for way in ["read-only", "a folder"]
+            asked = linker + ", " + way + ": "
+            assert !shell.remove_tree(out).is_err()
+            assert !shell.mkdir_all(out).is_err()
+            assert asked + beside_built(scratch: scratch, compiler: compiler, dir: dir, program: "p5", linker: linker) == asked + "0wrote out/t.exe\n5\n"
+            what: str @= "a directory is there"
+
+            if way == "read-only"
+                what @ "it cannot be opened for writing: the operating system's own reason is 5"
+                assert shell.run_in(scratch: scratch, program: "attrib", words: ["attrib", "+R", "t.exe.pdb"], given: [], folder: out).must().code == 0
+            else
+                assert !shell.remove_tree(pdb).is_err()
+                assert !shell.mkdir_all(pdb).is_err()
+            assert asked + beside_built(scratch: scratch, compiler: compiler, dir: dir, program: "p6", linker: linker) == asked + "2error: cannot write out/t.exe.pdb: " + what + "; out/t.exe.pdb is untouched, and out/t.exe is untouched\n5\n"
+
+            if way == "read-only"
+                assert shell.run_in(scratch: scratch, program: "attrib", words: ["attrib", "-R", "t.exe.pdb"], given: [], folder: out).must().code == 0
+            else
+                assert !shell.remove_tree(pdb).is_err()
+            assert asked + beside_built(scratch: scratch, compiler: compiler, dir: dir, program: "p6", linker: linker) == asked + "0wrote out/t.exe\n6\n"
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# `<program>.hero` built in `dir` as `out/t.exe` by `linker`, its status and
+# what it said without the note a linker named by the variable of `asked_by`
+# adds, and what the binary standing there then prints.
+function beside_built(scratch: str, compiler: str, dir: str, program: str, linker: str) -> str
+    got = asked_by(
+        scratch: scratch,
+        compiler: compiler,
+        dir: dir,
+        words: ["build", program + ".hero", "-o", "out/t.exe"],
+        linker: linker
+    )
+    said = strings.split_text(text: got.err, separator: "\n  note: `CCC_OVERRIDE_OPTIONS` is set")[0]
+    binary = dir + "/out/t.exe"
+    ran = shell.run(scratch: scratch, program: binary, words: [binary]).must()
+    return got.code.to_str() + got.out + strings.without_suffix(text: said, suffix: "\n") + "\n" + ran.out

@@ -6,12 +6,15 @@
 # passed that file over §11's 300 lines: `link` runs the link, and this
 # answers what its outputs are called.
 
+use cli/author_file
 use cli/digest
+use cli/files
 use cli/link_room
 use cli/pour
 use cli/process
 use cli/publish
 use cli/served
+use cli/stands
 use cli/strings
 use cli/toolchain
 use cli/unit_names
@@ -118,6 +121,102 @@ function published_as(binary: str, inner: str, module: str, relative: str) -> st
         return binary + relative.slice(from: module.len(), to: relative.len())
     return binary + "." + relative
 
+# **What the link wrote in `stage` put in its place at `at`: every name asked
+# before one is replaced, and the binary last** (defect DEN4, 2026-12-25). A
+# link leaves more than its binary, a PDB on Windows and a `.dSYM` on macOS,
+# and each was renamed over what stood there as the folder listed them, the
+# binary first and none but the binary ever asked: a PDB that was read-only,
+# or a folder in its place, ended the build at exit 2 naming the PDB, with the
+# binary already the new program beside the old one's PDB, and no word of it.
+#
+# The author's names are asked, never those under `build/`, which are this
+# compiler's own. What answered can still change before it is replaced, so a
+# refusal after the first names what is already new.
+function laid(stage: str, inner: str, module: str, at: str, keyed: bool) -> ()?
+    wrote = process.files_under(stage)
+
+    if wrote.is_err()
+        return fail(code: "not_written", msg: "cannot read what the linker wrote in " + stage)
+    made: [str] @= []
+
+    for file in wrote.must()
+        target = target_of(file: file, stage: stage, inner: inner, module: module, at: at)
+
+        if target != at
+            if !keyed
+                asked(target: target, binary: at)?
+            made @ made.push(file)
+
+    made @ made.push(stage + "/" + inner)
+    done: [str] @= []
+
+    for file in made
+        target = target_of(file: file, stage: stage, inner: inner, module: module, at: at)
+        placed = placed_at(
+            staged: file,
+            target: target,
+            tree: file.len() > stage.len() + 1 + publish.base_of(file).len(),
+            keyed: keyed
+        )
+
+        if placed.is_err()
+            if done.len() == 0
+                return placed
+            return fail(
+                code: "not_written",
+                msg: publish.message_of(placed) + "; already replaced by this build's: " + done.join(", ")
+            )
+        done @ done.push(target)
+
+    return ok()
+
+# Where the file the linker wrote as `file` in `stage` goes, `published_as`'s.
+function target_of(file: str, stage: str, inner: str, module: str, at: str) -> str
+    return published_as(
+        binary: at,
+        inner: inner,
+        module: module,
+        relative: file.slice(from: stage.len() + 1, to: file.len())
+    )
+
+# One file put in its place, and where the linker made a directory, a `.dSYM`
+# being a tree, the directory made beside the binary as well.
+function placed_at(staged: str, target: str, tree: bool, keyed: bool) -> ()?
+    if tree
+        process.mkdir_all(publish.beside(path: target, name: "."))?
+    return publish.publish(staged: staged, path: target, keyed: keyed)
+
+# Whether the link of the author's `binary` may put a file at `target`: a
+# folder there, a file that cannot be opened for writing and a name in the way
+# of a folder are refused as an `-o` is (`author_file.landing_for`), each with
+# nothing replaced.
+function asked(target: str, binary: str) -> ()?
+    what: str @= ""
+    blocked = stands.blocker(publish.beside(path: target, name: "."))
+
+    match files.entry(target)
+        .file =>
+            open = files.writable(target)
+
+            if open.is_err()
+                what @ "it cannot be opened for writing" + publish.message_of(open)
+        .directory                          => what @ "a directory is there"
+        .absent | .link | .other | .unknown => what @ ""
+
+    if blocked.len() > 0
+        what @ stands.said(blocked) + " stands at `" + blocked + "`, where a folder is made"
+
+    if what.len() == 0
+        return ok()
+    ending: str @= binary + " is untouched"
+
+    if author_file.nothing_at(binary)
+        ending @ binary + " was not created"
+    return fail(
+        code: "not_written",
+        msg: publish.message_of(author_file.untouched(path: target, what: what)) + ", and " + ending
+    )
+
 # The program linked as `inner` in `stage` written into `into`, the device or
 # the FIFO the author's `-o` names, and `stage` removed. Answers the author's
 # own spelling, as a link published under `build/` does (`link.link_objects`).
@@ -204,3 +303,83 @@ test "what a linker wrote is handed to a device, and its folder goes whether or 
         .err e => assert e.code == "not_written" && strings.starts_with(text: e.msg, prefix: "cannot write said: ")
 
     assert !process.remove_tree(dir).is_err()
+
+# DEFECT DEN4, every platform's: what a link wrote, planted by hand, and in the
+# way of the file beside the binary a folder, a file that may not be written
+# and a file where a folder is made. The binary is the old one each time, and
+# what stood there is as it was.
+test "a binary is replaced only where every file its link leaves beside it can be, and after them (defect DEN4)"
+    dir = "build/selftest-laid"
+    at = dir + "/t.exe"
+    assert !process.remove_tree(dir).is_err()
+
+    # A folder where the PDB goes.
+    planted(dir, tree: false)
+    assert !process.mkdir_all(at + ".pdb").is_err()
+    told = "cannot write " + at + ".pdb: a directory is there; " + at + ".pdb is untouched, and " + at + " is untouched"
+    assert reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false)) == told
+    assert read_file(at).must() == "old"
+    assert !process.remove_tree(at + ".pdb").is_err()
+
+    # A PDB nobody may write, which Windows refused after the binary was new
+    # and a rename elsewhere replaced.
+    assert !write_file(path: at + ".pdb", text: "old names").is_err()
+    assert !files.set_mode(path: at + ".pdb", mode: 292).is_err()
+    refused = files.writable(at + ".pdb").is_err()
+    locked = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false))
+    assert !files.set_mode(path: at + ".pdb", mode: 420).is_err()
+
+    # Root writes it all the same.
+    if refused
+        assert strings.starts_with(
+            text: locked,
+            prefix: "cannot write " + at + ".pdb: it cannot be opened for writing: "
+        )
+        assert strings.ends_with(text: locked, suffix: "; " + at + ".pdb is untouched, and " + at + " is untouched")
+        assert read_file(at).must() == "old"
+        assert read_file(at + ".pdb").must() == "old names"
+
+    # A place that changed once it was asked, a folder where the binary goes: the
+    # refusal names what is already new.
+    planted(dir, tree: false)
+    assert !process.remove_file(at).is_err()
+    assert !process.mkdir_all(at).is_err()
+    late = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false))
+    assert strings.starts_with(text: late, prefix: "cannot publish " + at + ": ")
+    assert strings.ends_with(text: late, suffix: "; already replaced by this build's: " + at + ".pdb")
+    assert read_file(at + ".pdb").must() == "new names"
+    assert !process.remove_tree(at).is_err()
+
+    # And where nothing is in the way, both are the new program's.
+    planted(dir, tree: true)
+    assert reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false)) == "ok"
+    assert read_file(at).must() == "new"
+    assert read_file(at + ".pdb").must() == "new names"
+    assert read_file(at + ".dSYM/Contents/one").must() == "new tree"
+
+    # A file where the folder of a `.dSYM` is made, and no binary there yet.
+    planted(dir, tree: true)
+    assert !process.remove_tree(at + ".dSYM").is_err()
+    assert !process.remove_file(at).is_err()
+    assert !write_file(path: at + ".dSYM", text: "mine").is_err()
+    told_tree = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false))
+    assert strings.holds(text: told_tree, needle: "a file stands at `" + at + ".dSYM`, where a folder is made")
+    assert strings.ends_with(text: told_tree, suffix: ", and " + at + " was not created")
+    assert !process.path_exists(at)
+    assert !process.remove_tree(dir).is_err()
+
+# The stage a link would leave in `dir`, its binary `m.exe`, its PDB and, where
+# `tree`, a file of a `.dSYM`, and an old binary where it lands.
+function planted(dir: str, tree: bool)
+    assert !process.mkdir_all(dir + "/stage/m.dSYM/Contents").is_err()
+    assert !write_file(path: dir + "/stage/m.exe", text: "new").is_err()
+    assert !write_file(path: dir + "/stage/m.pdb", text: "new names").is_err()
+
+    if tree
+        assert !write_file(path: dir + "/stage/m.dSYM/Contents/one", text: "new tree").is_err()
+    assert !write_file(path: dir + "/t.exe", text: "old").is_err()
+
+function reason(done: ()?) -> str
+    match done
+        .ok    => return "ok"
+        .err e => return e.msg
