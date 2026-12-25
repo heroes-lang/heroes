@@ -19,7 +19,7 @@
 # string was meant (lend it with `s.cstr()`), or a `cstr` C handed back was
 # being asked whether it is NULL (`c.validated()`, failing `null_cstr`).
 #
-# WHAT TAKES NULL IS NOT ONE TYPE (panel 278's R1, defect NNN3): a parameter
+# WHAT TAKES NULL IS NOT ONE TYPE (panel 278's R1, defect 3456): a parameter
 # C converts is a `ptr`; a field, or a cell C writes, holds the header's own
 # pointer, `char *`, which a `ptr` no longer is, so a handle holds it.
 #

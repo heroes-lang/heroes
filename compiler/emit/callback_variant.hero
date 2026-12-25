@@ -230,9 +230,9 @@ function is_own_integer(word: str) -> bool
 # typedef's name, an attribute after the list, a function returned, is none.
 # **A pointer's `R` stands against the bracket**, `void *(*)(unsigned long)`,
 # and a `const` of the pointer itself inside it, which is none of the type's
-# identity (defect NNN9: an allocator's callback was refused at the header's
+# identity (defect 3462: an allocator's callback was refused at the header's
 # own widths). A header's words on whether a pointer may be null stand there
-# too, `long (* _Nonnull)(long)`, and are read past (defect NNN14).
+# too, `long (* _Nonnull)(long)`, and are read past (defect 3467).
 function split(header: str) -> [str]?
     text = unmarked(header)
     opens = found(text: text, needle: "(*")
@@ -406,7 +406,7 @@ test "a callback that differs any other way learns nothing"
     assert split("int (*)[4]").is_err() && split("").is_err()
     assert split("void (*)(int (*)(int, int), long)").must() == ["void", "int (*)(int, int)", "long"]
 
-# An allocator's callback, whose result is a pointer (defect NNN9).
+# An allocator's callback, whose result is a pointer (defect 3462).
 test "a pointer returned is read, and the integer moves"
     alloc = split("void *(*)(void *, unsigned long)").must()
     assert alloc == ["void *", "void *", "unsigned long"]
@@ -415,14 +415,14 @@ test "a pointer returned is read, and the integer moves"
     assert split("struct s *(*)(void)").must() == ["struct s *"]
 
 # A header's marks on a null pointer, as clang prints them on this Mac
-# (defect NNN14).
+# (defect 3467).
 test "a header's marks on a null pointer are read past"
     assert split("long (* _Nonnull)(long)").must() == ["long", "long"]
     assert split("void * _Nullable (* _Nonnull const)(const void * _Nullable, long)").must() == ["void *", "const void *", "long"]
     assert split("struct s *(* _Null_unspecified)(void)").must() == ["struct s *"]
 
 # C names a type above ASCII, and a cut at an offset counted in bytes fell
-# inside its `é` (defect NNN12): first, last, twice, and in a name's place.
+# inside its `é` (defect 3465): first, last, twice, and in a name's place.
 test "a type named above ASCII is read and cut whole"
     split_at = split("struct é *(*)(numéro, struct aébbbbbbb * _Nullable, void (*)(été), où)").must()
     assert split_at == ["struct é *", "numéro", "struct aébbbbbbb *", "void (*)(été)", "où"]

@@ -216,8 +216,8 @@ function zero_of(names: ctype.Names, c: state.Checked, ty: i64, mutable: bool) -
             return "(" + widths.float_c_type(fk.kind) + ")0"
         .bool =>
             # What a `bool`'s cell points at is the compiler's own check
-            # too since defect NNN11 (`emit/width_line.hero`), and a cast
-            # to `_Bool *` was no `_Atomic(bool) *` to clang (NNN13).
+            # too since defect 3464 (`emit/width_line.hero`), and a cast
+            # to `_Bool *` was no `_Atomic(bool) *` to clang (3466).
             if mutable
                 return "0"
             return "(_Bool)0"

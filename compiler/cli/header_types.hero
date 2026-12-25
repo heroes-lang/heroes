@@ -126,7 +126,7 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
 
         # What an `@` cell's pointer points at, as C reads it and never as a
         # text cut out of the parameter's: `int (*)[4]` and `void (**)(int)`
-        # hold their `*` inside (defect NNN12).
+        # hold their `*` inside (defect 3465).
         pointee = pointee_ask.alias(asked)
         lines @ lines.push(
             "typedef " + pointee_type(whole: pointee_text.unmarked(one.whole), declared: asked.declared) + " " + pointee + ";"
@@ -219,7 +219,7 @@ function answered(wanted: [pointee_ask.Pointee], types: {str: [str]}, sugar: {st
         # Only where the parameter is a pointer as clang reads it through
         # every typedef: one the header takes by value is the call's own
         # refusal, at the call. An `@` cell was asked of the header's own text
-        # until defect NNN12, so `typedef float *samples;` had no `*` to cut at
+        # until defect 3465, so `typedef float *samples;` had no `*` to cut at
         # and `@s: i32` was asked nothing.
         through: str @= desugared_at(sugar, name: one.name, index: one.index)
 
@@ -414,7 +414,7 @@ test "the check unit asserts width and sign at the author's line, with the marke
     dumped = dump_unit(headers, wanted)
     assert bytes.locate(text: dumped, needle: "extern __typeof__(*getline) hero_ty_getline;", from: 0).must() > 0
 
-# Defect NNN12: a pointer the header names is read through its name, and its
+# Defect 3465: a pointer the header names is read through its name, and its
 # pointee asked of C, whatever stands inside the parentheses.
 test "an @ cell is asked what its parameter points at, a pointer the header names among them"
     wanted: [pointee_ask.Pointee] = [

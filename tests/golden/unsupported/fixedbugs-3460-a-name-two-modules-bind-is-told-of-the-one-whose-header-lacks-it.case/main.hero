@@ -1,0 +1,17 @@
+# Fixed defect 3460, 2026-12-24, lane dt-ffi-names, found beside defect 3434:
+# two modules bind one C name, `right` from the header that declares it and
+# `wrong` from one that does not.
+#
+# SYMPTOM: `error[ffi_unknown_name]` at `right.hero`'s line, *`string.h` declares
+# no `strlen`*, false, and nothing said of `wrong.hero`.
+#
+# CAUSE: clang refuses the unit of `wrong` and names the C word, and the readers
+# that find a declaration by its name read the whole program's, the first.
+#
+# FIX: a refused unit is read with the declarations its own headers were read
+# for (`cli/unit_decls.hero`).
+use right
+use wrong
+
+function main()
+    print(right.length("four") + wrong.length("three"))

@@ -1,8 +1,8 @@
 # A number lent with `@` to a header pointer whose pointee is no number: a
 # struct, a union, an array, a complex number, a pointer or a function, which
 # no Heroes number's width and sign describe (design.md §4.19, §1.12; defect
-# 2518, 2026-11-13; a pointer since defect NNN10 and a function since defect
-# NNN12, 2026-12-24).
+# 2518, 2026-11-13; a pointer since defect 3463 and a function since defect
+# 3465, 2026-12-24).
 #
 # **The width question was C11 arithmetic that C refuses here.** The pointee
 # check asks the sign of the header's own type as `(T)-1 > 0`
@@ -25,7 +25,7 @@
 # does, so it is told by the comma's decay, `__typeof__((0, *(T *)0))`, which
 # differs from `T` for an array, and an array fails that one before the
 # pointer's. The comma drops `_Atomic` too, so it is asked only of what reads
-# 5: C11's `atomic_int`, a number, was told *an array* until defect NNN13. A function decays too, to `T *`, the one pointee whose own
+# 5: C11's `atomic_int`, a number, was told *an array* until defect 3466. A function decays too, to `T *`, the one pointee whose own
 # pointer's type a `_Generic` of it answers to, so it is asked before the
 # array. Measured on this Mac's clang 21 under `-Wall -Wextra -Werror`, silent:
 # every integer, `bool`, enumeration and float passes all six, and a struct, a
@@ -134,7 +134,7 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
     return ok(d)
 
 # An `@p: ptr` whose header writes a typed pointer there, `sqlite3 **`, told
-# with the handle that holds it (panel 278's R1, defect NNN3).
+# with the handle that holds it (panel 278's R1, defect 3456).
 function told_typed(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> diag.Diagnostic?
     rest = ffi_lookup.after(text: line, marker: ffi_pointee.TYPED_MARKER)?
     parts = ffi_lookup.words(text: rest)

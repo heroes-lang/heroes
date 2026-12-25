@@ -1,0 +1,51 @@
+error[ffi_type]: `[u8]` crosses the FFI boundary lent with `@` and never by value, and `source` has no `@`: `@source: [u8] counted_by n lent`, whether C writes the elements or only reads them (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:14:37
+     |
+  14 |     function write(fd: i32, source: [u8] counted_by n lent, n: u64) -> i64  #~ ffi_type
+     |                                     ^^^^
+  note: C is handed a buffer of the elements for the length of the call, and the caller's array takes the buffer's back after it, so the caller lends a cell it may change: where its array is a value, `held: [u8] @= source` is the copy, and `@held` the argument
+  fix (guess): declare it `@source: [u8] counted_by n lent`
+
+error[ffi_type]: `[u8]` crosses the FFI boundary lent with `@` and never by value, and `source` has no `@`: `@source: [u8] counted_by n lent`, whether C writes the elements or only reads them (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:15:38
+     |
+  15 |     function pwrite(fd: i32, source: [u8] counted_by n, n: u64, at: i64) -> i64  #~ ffi_type
+     |                                      ^^^^
+  note: C is handed a buffer of the elements for the length of the call, and the caller's array takes the buffer's back after it, so the caller lends a cell it may change: where its array is a value, `held: [u8] @= source` is the copy, and `@held` the argument
+  fix (guess): declare it `@source: [u8] counted_by n lent`
+
+error[ffi_type]: `[i32]` crosses the FFI boundary lent with `@` and never by value, and `source` has no `@`: `@source: [i32] counted_by <n> lent`, whether C writes the elements or only reads them (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:16:27
+     |
+  16 |     function send(source: [i32] lent, n: u64) -> i64  #~ ffi_type
+     |                           ^^^^^
+  note: C is handed a buffer of the elements for the length of the call, and the caller's array takes the buffer's back after it, so the caller lends a cell it may change: where its array is a value, `held: [i32] @= source` is the copy, and `@held` the argument
+  note: `<n>` is how many elements C reaches: a number, a constant of the group, or the parameter that tells C how many
+
+error[ffi_type]: `[u8]` crosses the FFI boundary lent with `@` and never by value, and `source` has no `@`: `@source: [u8] counted_by <n> lent`, whether C writes the elements or only reads them (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:17:29
+     |
+  17 |     function digest(source: [u8]) -> i64  #~ ffi_type
+     |                             ^^^^
+  note: C is handed a buffer of the elements for the length of the call, and the caller's array takes the buffer's back after it, so the caller lends a cell it may change: where its array is a value, `held: [u8] @= source` is the copy, and `@held` the argument
+  note: `<n>` is how many elements C reaches: a number, a constant of the group, or the parameter that tells C how many
+
+error[ffi_type]: `[Point]` crosses the FFI boundary lent with `@` and never by value, and `points` has no `@`: `@points: [Point] counted_by 4 lent`, whether C writes the elements or only reads them (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:18:27
+     |
+  18 |     function plot(points: [Point] counted_by 4 lent) -> i32  #~ ffi_type
+     |                           ^^^^^^^
+  note: C is handed a buffer of the elements for the length of the call, and the caller's array takes the buffer's back after it, so the caller lends a cell it may change: where its array is a value, `held: [Point] @= points` is the copy, and `@held` the argument
+  fix (guess): declare it `@points: [Point] counted_by 4 lent`
+
+error[ffi_type]: `[str]` cannot cross the FFI boundary, and it is an `extern`'s parameter — a C header can declare a number, `bool`, `str`, `ptr`, `cstr`, a function type as a parameter, and a `record` declared in this same group (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:19:27
+     |
+  19 |     function named(names: [str] counted_by n lent, n: u64) -> i32  #~ ffi_type
+     |                           ^^^^^
+
+error[ffi_type]: `[Db]` cannot cross the FFI boundary, and it is an `extern`'s parameter — a C header can declare a number, `bool`, `str`, `ptr`, `cstr`, a function type as a parameter, and a `record` declared in this same group (spec § 13)
+  at tests/golden/full/fixedbugs-3455-an-array-c-only-reads-is-told-how-it-crosses.hero:20:26
+     |
+  20 |     function opened(all: [Db] lent, n: u64) -> i32  #~ ffi_type
+     |                          ^^^^

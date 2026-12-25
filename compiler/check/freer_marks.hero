@@ -5,7 +5,7 @@
 # took that file past design.md §11's ~300 lines; the refusal it feeds stays
 # there.
 #
-# **A mark speaks for its own package** (`module/owner.hero`, defect NNN6,
+# **A mark speaks for its own package** (`module/owner.hero`, defect 3459,
 # 2026-12-24). It named its freer for the whole program until then, so a
 # package whose `strdup` is `owned free` refused every other package's own
 # `free(p: ptr)`, and the program's function named `free`, a Heroes function no

@@ -1,0 +1,61 @@
+# fixedbugs, defect 3476, 2026-12-25, lane dt-win-room: a C handler
+# jumps out of a callback to C's frames above it, and C goes on over the frames
+# the jump left. Correct C, by spec section 13: nothing allocates, and each
+# jump lands in the function that armed it.
+# Symptom: at `--sanitize` the program was stopped by a report of a fault it
+# does not have, in the first C it called that was built without the sanitizer,
+# or, where a signal's frames met the marks, by AddressSanitizer's own `CHECK
+# failed: asan_thread.cpp`.
+# Cause: the jump leaves two stacks, the callback's and C's, and the sanitizer
+# clears its marks from the one it is told of, the callback's. Those beside C's
+# locals, between the callback and the landing, stayed.
+# Fix: the jump's hook clears them, from C's stack pointer at the callback to
+# the landing (`hero_cb_leaves`, `runtime/parts/cbstack.c`).
+# The jumps made from inside a C call the callback makes, `in_c` and `throws`,
+# are here because they need no clearing: the stack told is C's there.
+# MUST RUN, the count printed.
+extern "fixedbugs-3476-a-handlers-jump-out-of-a-callback-leaves-no-marks-of-the-sanitizers-on-cs-stack.h"
+    function mks_watch(cb: (function(i64) -> i64), alternate: i64) -> i64
+    function mks_deep(cb: (function(i64) -> i64), n: i64) -> i64
+    function mks_arm()
+    function mks_spin(n: i64) -> i64
+    function mks_throw(n: i64) -> i64
+
+function spins(n: i64) -> i64
+    total: i64 @= n
+    mks_arm()
+
+    while total >= 0
+        total @ (total + 1) % 1000003
+
+    return total
+
+function in_c(n: i64) -> i64
+    return mks_spin(3) + n
+
+function throws(n: i64) -> i64
+    return mks_throw(3) + n
+
+function nests(n: i64) -> i64
+    return mks_deep(cb: spins, n: 3) + n
+
+function nests_in_c(n: i64) -> i64
+    return mks_deep(cb: in_c, n: 3) + n
+
+function nests_throws(n: i64) -> i64
+    return mks_deep(cb: throws, n: 3) + n
+
+function main()
+    for alternate in range(from: 0, to: 2)
+        print("out of a callback ", mks_watch(cb: spins, alternate: alternate))
+        print("out of a callback nested in another ", mks_watch(cb: nests, alternate: alternate))
+        print(
+            "out of C it called ",
+            mks_watch(cb: in_c, alternate: alternate),
+            mks_watch(cb: throws, alternate: alternate)
+        )
+        print(
+            "out of C a nested one called ",
+            mks_watch(cb: nests_in_c, alternate: alternate),
+            mks_watch(cb: nests_throws, alternate: alternate)
+        )

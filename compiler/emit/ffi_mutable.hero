@@ -148,7 +148,7 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
 # A cell, `@out: cstr` over the header's `char **`: what C writes there is a
 # `char *`, no lend of this program's, so the pointer has a handle or, where
 # the library gives the string away, a freer. Until panel 278's R1 (defect
-# NNN3) it was told as a lend and offered `ptr`, which is `void *` alone.
+# 3456) it was told as a lend and offered `ptr`, which is `void *` alone.
 function written_cell(s: source.Source, decls: [ast.Decl], found: ffi_lookup.Declared, name: str, param: str, c_type: str, cell: str, spans: ffi_pointee.ParamSpans?) -> diag.Diagnostic
     span: token.Span @= found.span
 

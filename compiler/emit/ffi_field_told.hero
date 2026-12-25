@@ -16,7 +16,7 @@
 # is a guess, as every offer of a type is: the header may be the wrong one.
 #
 # **A typed pointer is offered a handle and never `ptr`**, which is `void *`
-# alone where C hands the program a pointer (panel 278's R1, defect NNN3):
+# alone where C hands the program a pointer (panel 278's R1, defect 3456):
 # `emit/pointer_told.hero` says it, as of a result.
 
 use ast

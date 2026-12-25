@@ -1,0 +1,2 @@
+note: the package `pa` is read from the folder `tests/golden/check/fixedbugs-3459-a-freer-a-package-names-is-refused-in-its-other-module.case/vendor/pa/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
+tests/golden/check/fixedbugs-3459-a-freer-a-package-names-is-refused-in-its-other-module.case/vendor/pa/more.hero:10:5: error[owned_freer_called]: `free` is what frees an `owned` string in this package, so the compiler already calls it — calling it here frees the string twice

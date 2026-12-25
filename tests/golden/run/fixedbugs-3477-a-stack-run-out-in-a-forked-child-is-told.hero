@@ -1,0 +1,37 @@
+# fixedbugs, defect 3477, 2026-12-25: C forks, and the child, still this
+# program, runs out of its stack in the program's own recursion. On macOS it
+# ended by SIGILL with nothing said, 3 runs of 3 on `main`'s thread and on a
+# spawned one, at -O0, at -O2 and under `--sanitize`: the guard's handler
+# stands on an alternate signal stack, which macOS takes away across `fork`.
+# Linux copies it, and told the same child `panic: stack exhausted in
+# fixedbugs-3477-a-stack-run-out-in-a-forked-child-is-told.down`. Since then the
+# runtime gives the child the stack the thread had, C's own where C set one
+# (`runtime/parts/stack.c`, `hero_stack_fork_keep`), so each line says 1. What
+# the child said is read by its parent (the header's `heroes_told`, whose
+# negative numbers say what it did instead).
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+extern "fixedbugs-3477-a-forked-child.h"
+    function heroes_split() -> i64
+    function heroes_told(child: i64) -> i64
+    function heroes_own_kept() -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    return 1 + down(n: n + 1)
+
+function forked(n: i64) -> i64
+    child = heroes_split()
+
+    if child == 0
+        return down(n: n)
+    return heroes_told(child: child)
+
+function main()
+    print(f"told in a child forked on main's thread: {forked(n: 1)}")
+    thread = hero_thread_spawn(body: forked, arg: 1)
+    print(f"told in a child forked on a spawned thread: {hero_thread_join(handle: thread)}")
+    print(f"C's own alternate stack kept in a child: {heroes_own_kept()}")

@@ -126,7 +126,7 @@ constant PAD: str
 # is the name clang gives an incomplete one, and empty for every other ask.
 #
 # `whole` is the parameter's type, read through a typedef that names a
-# pointer, which the check unit asks C of (defect NNN12).
+# pointer, which the check unit asks C of (defect 3465).
 record Answered
     asked: Pointee
     header_type: str
@@ -141,6 +141,6 @@ function alias(asked: Pointee) -> str
     return "hero_at_" + asked.index.to_str() + "_" + asked.name
 
 # And the name of the value read through it, which `_Atomic` and `const` are
-# no part of: `(atomic_int)-1` is no operand of `>` to clang (defect NNN13).
+# no part of: `(atomic_int)-1` is no operand of `>` to clang (defect 3466).
 function value(asked: Pointee) -> str
     return "hero_of_" + asked.index.to_str() + "_" + asked.name

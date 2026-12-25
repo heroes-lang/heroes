@@ -29,7 +29,7 @@
 #
 # This file must NOT compile. It is built by the CLI surface test
 # `a_c_object_is_not_a_constant`. It bound `stdout` as a `ptr` until defect
-# NNN3 (2026-12-25), which refuses that by its type, a `FILE *`; `errno` is the
+# 3456 (2026-12-25), which refuses that by its type, a `FILE *`; `errno` is the
 # other object named above, a number.
 
 extern "errno.h"

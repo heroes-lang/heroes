@@ -14,14 +14,14 @@
  * and the next one gets them whole, so the bound goes on being spent on that
  * one: on macOS whatever opens a new file to watch it is counted as a FIFO's
  * reader, and one that came and went was told as the author's own reader
- * leaving (defect DEN1). A FIFO nothing reads by then answers
+ * leaving (defect 3470). A FIFO nothing reads by then answers
  * HERO_POUR_UNREAD, and one whose reader left after its first byte
  * HERO_POUR_LEFT.
  *
  * **A reader that holds it and reads nothing is never told gone**, since the
  * system tells no slow reader from one that will never read: the pour answers
  * HERO_POUR_WAITS once nothing was taken for as long as the bound, so its
- * caller can say so, and `hero_fs_pour_on` goes on with it. Until defect DEN1
+ * caller can say so, and `hero_fs_pour_on` goes on with it. Until defect 3470
  * the wait said nothing, and a file watcher that stayed held a build for
  * minutes.
  *

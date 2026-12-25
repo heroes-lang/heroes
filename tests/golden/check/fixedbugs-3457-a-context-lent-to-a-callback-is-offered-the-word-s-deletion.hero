@@ -1,0 +1,12 @@
+# Defect 3457 (panel 278's R8, 2026-12-24): a callback's context, `ctx: ptr
+# lent`, was told to write a `counted_by`, which a context has none of: C hands
+# the pointer on and reads nothing behind it. The deletion stands first now,
+# and the extent for the pointer C does reach through.
+
+extern "each.h"
+    function each(f: (function(ctx: ptr) -> ()), ctx: ptr lent)  #~ lent_shape
+    function fill(into: ptr lent, n: u64)  #~ lent_shape
+    function kept(ctx: ptr)
+
+function main()
+    print(1)

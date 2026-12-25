@@ -1,5 +1,5 @@
 # A typed pointer the header hands the program, told (design.md §4.17, §4.19;
-# spec § 13; panel 278's R1, defect NNN3, 2026-12-24): what a result, a
+# spec § 13; panel 278's R1, defect 3456, 2026-12-24): what a result, a
 # constant, a field or a cell C writes through `@` is declared as, with the
 # lines to write (`emit/handle_offer.hero`).
 #

@@ -301,7 +301,7 @@ function stands_above(d: ast.Decl, fd: ast.FunctionDecl) -> bool
     return !fd.header.is_err() && d.doc.len() > 0 && d.doc[d.doc.len() - 1].end < fd.header.must().start
 
 # A parameter no line names, told where the signature writes it. **Of a
-# comment above a group it says so** (panel 278's R8, defect NNN5): one that
+# comment above a group it says so** (panel 278's R8, defect 3458): one that
 # speaks of the library was held to the first function's parameters, and
 # nothing said why.
 function missing(owed: Owed, function_name: str, above_a_group: bool) -> diag.Diagnostic

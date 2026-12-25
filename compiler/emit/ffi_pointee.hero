@@ -50,7 +50,7 @@ constant DEPTH_MARKER: str
     "heroes-ffi-pointee-depth "
 
 # The marker of the question a `ptr`'s cell is asked after its depth: whether
-# what C writes there is a `void *` (panel 278's R1, defect NNN3).
+# what C writes there is a `void *` (panel 278's R1, defect 3456).
 constant TYPED_MARKER: str
     "heroes-ffi-pointee-typed "
 
@@ -301,7 +301,7 @@ test "the marker's tail is read into the parameter's own diagnostic, with the he
     assert ffi_lookup.has(text: named.must().notes[1], needle: "`uLongf` is C's `unsigned long` on this machine")
 
     # A typedef the table lacks has the word clang gave it, and a float where
-    # the program declares an integer is told as one (defect NNN10).
+    # the program declares an integer is told as one (defect 3463).
     alias = pointee_width(
         s,
         parsed.decls,

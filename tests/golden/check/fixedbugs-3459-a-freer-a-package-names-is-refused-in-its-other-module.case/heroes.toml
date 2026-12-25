@@ -1,0 +1,4 @@
+# The catalogue of defect 3459's case beside it: one package whose second
+# module calls the freer its first gave the compiler.
+[dependencies.pa]
+path = "vendor/pa"

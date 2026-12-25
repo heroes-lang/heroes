@@ -1,0 +1,21 @@
+# Defect 3465 (lane dt-ffi-names, 2026-12-24): the pointee check cut what an
+# `@` points at out of the parameter's text, before its last `*`, and a
+# pointer the header names, `typedef float *samples;`, holds none, so nothing
+# was asked of it. `@s: i32` built and C's `0.5` was read as 1056964608 at
+# exit 0; `@at: i32` against an `int64_t *` stopped only at the guard page
+# past the cell; and `@p: ptr` handed `drop` the address of the program's own
+# cell as the pointer itself.
+
+extern "fixedbugs-3465-a-cell-behind-a-pointer-s-own-name-is-held-to-the-header.h"
+    function mix(@s: i32)  #~ ffi_parameter_type
+    function mark(@at: i32)  #~ ffi_parameter_type
+    function drop(@p: ptr)  #~ ffi_parameter_type
+
+function main()
+    s: i32 @= 0
+    mix(@s)
+    at: i32 @= 0
+    mark(@at)
+    p: ptr @= nullptr
+    drop(@p)
+    print(s + at)

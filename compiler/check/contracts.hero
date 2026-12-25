@@ -14,7 +14,7 @@
 # header's `...` and `twoarity` came to bind doors; the rule compares only the
 # positions two declarations give one type.
 #
-# **Until defect NNN1 (2026-12-24) it was the program's**, a C symbol being one
+# **Until defect 3454 (2026-12-24) it was the program's**, a C symbol being one
 # identity across every module that names it, and so two packages that bind one
 # library, `keep(s: cstr lent)` in one and `keep(s: cstr)` in the other, were
 # refused in a program that can edit neither, each being right alone: `lent`
@@ -375,7 +375,7 @@ test "two declarations of the program's own still name the later one, by its fil
     assert source.file_of(s, found[0].span.start) == 1
     assert found[0].message == "`keep` is declared here and at main.hero:4, and the two disagree about the marks on `p`: here no mark, there `lent` — one C function has one contract"
 
-test "two packages may each say what C does with one function, and one package may not say it twice (defect NNN1)"
+test "two packages may each say what C does with one function, and one package may not say it twice (defect 3454)"
     lent = "extern \"m.h\"\n    function keep(p: cstr lent)\n"
     unmarked = "extern \"m.h\"\n    function keep(p: cstr)\n"
     files: [source.InputFile] = [

@@ -198,7 +198,7 @@ function written_as(c: state.Checked, value: str, ty: i64, foreign: bool, holder
         return value
     return "(__typeof__(((" + holder + " *)0)->" + member + "))" + value
 
-# What a field of a group's record is read through (defect NNN8): `void *` for
+# What a field of a group's record is read through (defect 3461): `void *` for
 # a `ptr` (panel 083) and `const char *` for a `cstr`, whose member the header
 # may write `char *`, `const unsigned char *` or `signed char *`, one of the
 # six spellings the field's own assertion takes. A `cstr` was read bare, so a
