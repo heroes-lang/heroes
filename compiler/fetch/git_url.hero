@@ -1,6 +1,6 @@
 # The address git would read for one a catalogue or a command names, asked of
-# git itself, `git ls-remote --get-url`, with no network (defects NNNN and
-# NNNQ): a user's configuration may rewrite an address (`url.<base>.
+# git itself, `git ls-remote --get-url`, with no network (defects GIV1 and
+# GIV4): a user's configuration may rewrite an address (`url.<base>.
 # insteadOf`, `[remote "<address>"]`), to another place or to the same one
 # with the user's account in it. `fetch/git_handed.hero` says what each means.
 #

@@ -1,5 +1,5 @@
 # Where a source that answers with a redirect points, and how that is told
-# (defect NNNN). A redirect is not followed (`fetch/git_given.hero`): the
+# (defect GIV1). A redirect is not followed (`fetch/git_given.hero`): the
 # host it names would be read, and offered an account, on the word of the
 # host that was asked. An honest one is a repository that was renamed, so the
 # refusal names the address it points to, for the person to write where it is
@@ -125,7 +125,7 @@ test "the status of a redirect is read out of git's words, and any other status 
     for other in ["The requested URL returned error: 403", "The requested URL returned error: 30", "The requested URL returned error: 30x", "", "x"]
         assert status_in(other) == ""
 
-test "a redirect is told with the address it points to, as the server wrote it whole, from its own host, or from its own path (defect NNNN)"
+test "a redirect is told with the address it points to, as the server wrote it whole, from its own host, or from its own path (defect GIV1)"
     kit = on("https://host/old/kit.git")
     opening = "`https://host/old/kit.git` answers with a redirect (HTTP 301) "
     told = "`, and a redirect is not followed: write that address where it is the one you mean"

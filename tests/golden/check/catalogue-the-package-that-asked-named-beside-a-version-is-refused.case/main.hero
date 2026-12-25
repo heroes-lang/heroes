@@ -1,4 +1,4 @@
-# Defect NNNO, 2026-12-25: `needed_by` names the package that asked for a git
+# Defect GIV2, 2026-12-25: `needed_by` names the package that asked for a git
 # source, and says whose word its address is. An index package has no address
 # of its own, so the key beside a `version` says nothing and is refused.
 use <json>/parse  #~ catalogue_refused

@@ -200,7 +200,7 @@ static void hero_run_drop_folder(void) {
     atomic_fetch_sub(&hero_run_folders_held, 1);
 }
 
-/* **A FOLDER THE NEXT CHILD MAY FILL ONLY SO FAR** (defect NNNR), staged as
+/* **A FOLDER THE NEXT CHILD MAY FILL ONLY SO FAR** (defect GIV5), staged as
  * the folder it starts in is and counted with it at exit: `most` more bytes
  * than the files under it hold when the child starts, 0 for no such bound.
  * What it is for is a child that writes what another machine sends, whose end
@@ -381,7 +381,7 @@ void hero_run_env(HeroStr name, HeroStr value) {
 }
 
 /* One variable the next child alone does not hold, whatever this process's
- * environment says (defect NNNP), staged among the variables as its name with
+ * environment says (defect GIV3), staged among the variables as its name with
  * no `=`, which no variable set is spelled as, so the later of the two for one
  * name is the child's as ever.
  *

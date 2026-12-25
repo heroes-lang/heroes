@@ -1,5 +1,5 @@
 # What git answers of a user's configuration, which may hold a token, read
-# into memory and never written anywhere (defects NNNO and NNNQ): an address
+# into memory and never written anywhere (defects GIV2 and GIV4): an address
 # with an account in it (`fetch/git_url.hero`), a setting (`fetch/
 # git_unnamed.hero`).
 #

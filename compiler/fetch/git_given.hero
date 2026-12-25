@@ -5,7 +5,7 @@
 # configuration may speak of, is `fetch/git_handed.hero`'s.
 #
 # **A user's configuration is read, and does not decide what is run, what is
-# trusted or where an answer comes from** (defects NNNN to NNNQ). It is read
+# trusted or where an answer comes from** (defects GIV1 to GIV4). It is read
 # because it holds what a fetch needs and a catalogue may not: a credential
 # helper, a proxy, a private authority. Git takes the last value of a setting
 # and `-c` is last, so a line here wins over a line there; where git asks the

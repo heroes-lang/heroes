@@ -1,6 +1,6 @@
 # A program run on what another machine sends it: `cli/process.hero`'s run
 # with two things more, the variables the program does not hold and how much
-# it may write (defects NNNP and NNNR; design.md §1.12). Apart from that
+# it may write (defects GIV3 and GIV5; design.md §1.12). Apart from that
 # module, which is at §11's ceiling, and used by `fetch/git_run.hero` alone.
 #
 # **A variable is kept from the program, never given it empty**: git reads
@@ -107,7 +107,7 @@ function git(words: [str], given: [process.Variable], kept: [str], most: i64) ->
 
 # git prints a variable it was given through an alias's shell, on every
 # system git runs on, Windows' own `sh` among them.
-test "a variable is given to a program, kept from it, and the later of the two is never the one kept (defect NNNP)"
+test "a variable is given to a program, kept from it, and the later of the two is never the one kept (defect GIV3)"
     _ = process.remove_tree(SCRATCH).is_err()
     process.mkdir_all(SCRATCH).must()
     shown = ["-c", "alias.shown=!echo \"[${HEROES_KEPT-none}]\"", "shown"]
@@ -120,7 +120,7 @@ test "a variable is given to a program, kept from it, and the later of the two i
     assert read_back.words(SCRATCH + "/out.txt").must() == "[]\n"
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a program that writes past its bound is ended and said to have, one within it is not, and what stood there before is not counted (defect NNNR)"
+test "a program that writes past its bound is ended and said to have, one within it is not, and what stood there before is not counted (defect GIV5)"
     _ = process.remove_tree(SCRATCH).is_err()
     process.mkdir_all(SCRATCH + "/deeper").must()
     write_file(path: SCRATCH + "/deeper/before.txt", text: "x".repeat(5000)).must()

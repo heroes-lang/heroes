@@ -1,4 +1,4 @@
-# A file of a git source kept with Git LFS, told and refused (defect NNNT).
+# A file of a git source kept with Git LFS, told and refused (defect GIV7).
 # The repository then holds a pointer in the file's place, three lines of
 # text that name it by its sum, and the file stands on another server, which
 # only a `git` with the LFS filters in its configuration asks. Files here are
@@ -69,7 +69,7 @@ function opens(line: str) -> bool
 constant SCRATCH: str
     "build/selftest-fetch-lfs"
 
-test "a pointer is told by its three lines, and a file that names Git LFS or lacks one of them is a file (defect NNNT)"
+test "a pointer is told by its three lines, and a file that names Git LFS or lacks one of them is a file (defect GIV7)"
     _ = process.remove_tree(SCRATCH).is_err()
     process.mkdir_all(SCRATCH).must()
     rest = "oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n"

@@ -1,7 +1,7 @@
 # The names of a commit's tree as git lists them, read and judged whole
 # before anything is written (panel 235's R9, its C3; `fetch/tree_names.hero`
 # is the judge). Out of `fetch/git_source.hero` when the listing took a bound
-# (defect NNNR).
+# (defect GIV5).
 #
 # **The folders are asked for too** (`-t`) and passed over: a tree can name
 # ten thousand million folders and not one file, and a listing of its files
@@ -171,7 +171,7 @@ function said_of(lines: [str]) -> str
             assert e.code == "name_refused"
             return e.msg
 
-test "a listing's files are read, its folders passed over, and a name that is not UTF-8 is told behind a folder of such a name (defect NNNR)"
+test "a listing's files are read, its folders passed over, and a name that is not UTF-8 is told behind a folder of such a name (defect GIV5)"
     file = made_repo.hex_of("100644 blob a1\ta.txt")
     folder = made_repo.hex_of("040000 tree b2\tcaf") + "e9"
     got = read_of([folder, file, made_repo.hex_of("100755 blob c3\tsub/run.sh")]).must()

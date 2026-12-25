@@ -1,5 +1,5 @@
 # How long each file of a git source's tree is, asked of git before one byte
-# of any is written (`git cat-file --batch-check`; defect NNNR): a pack of
+# of any is written (`git cat-file --batch-check`; defect GIV5): a pack of
 # one MiB can hold a file of a GiB of zeros, and a tree can name one file a
 # million times, so what a fetch would put on the disk is told by neither
 # what was received nor how many objects it holds. The sum is the paths', a
@@ -110,7 +110,7 @@ test "the lengths of a tree's files are git's, and an object it does not hold is
 
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "files are summed by the paths that name them, and one past the bound together is refused, whatever number git writes (defect NNNR)"
+test "files are summed by the paths that name them, and one past the bound together is refused, whatever number git writes (defect GIV5)"
     half = "a blob 268435456"
     assert summed(lines: [half, half], oids: ["a", "a"], what: "`kit`").must() == [268435456, 268435456]
 
