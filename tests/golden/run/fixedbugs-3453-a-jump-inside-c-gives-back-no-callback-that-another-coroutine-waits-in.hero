@@ -1,0 +1,26 @@
+# fixedbugs, defect 3453, 2026-12-25, lane dt-win-room: C keeps coroutines by
+# copying their stacks, each waiting inside a callback of the program's, and
+# makes a `longjmp` that leaves none of them: the scheduler's own, under no
+# callback at all; one within the C of the first of twenty; and one 5,000
+# frames deep in the first's C. Correct C, by spec section 13.
+# Symptom: the callback of another coroutine was given back while it waited,
+# the next callback ran on its stack, and the program stopped on an access to
+# memory refused; each of the three alone does, at every level of optimization.
+# Cause: the jump's hook asked the newest 16 open calls into C, and 4,096
+# frames, for the one the jump was made under, and where none was found took
+# the newest for it (`hero_cb_from` and `hero_cb_jumped`,
+# `runtime/parts/cbstack.c`).
+# Fix: every open call is asked, C is climbed to the end of its stack, and a
+# jump made under none gives nothing back.
+# MUST RUN, no answer wrong in any of the three.
+extern "fixedbugs-3453-a-jump-inside-c-gives-back-no-callback-that-another-coroutine-waits-in.h"
+    function hc_run(f: (function(i64) -> i64), shape: i64, n: i64) -> i64
+    function hc_wait(k: i64) -> i64
+
+function waits(k: i64) -> i64
+    return hc_wait(k) * 1000 + k
+
+function main()
+    print("the scheduler's own jump, wrong answers ", hc_run(f: waits, shape: 1, n: 1))
+    print("one within the first of twenty, wrong answers ", hc_run(f: waits, shape: 2, n: 20))
+    print("one 5,000 frames deep, wrong answers ", hc_run(f: waits, shape: 3, n: 2))

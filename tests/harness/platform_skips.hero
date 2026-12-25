@@ -197,6 +197,9 @@ constant FLOCKFILE_ON_WINDOWS: str
 constant SYSV_SWITCH_ON_WINDOWS: str
     "the case's header switches stacks by AArch64 and x86-64 System V assembly of its own, and Windows x64 keeps other registers across a call (`rdi`, `rsi` and `xmm6` to `xmm15` besides), so the header stops itself there with `#error` rather than build a switch that loses them; refused so by `zig cc` 0.15.2 for both Windows targets on 2026-11-25, unrun on the box (lane coroutine-room)"
 
+constant NO_RECORDS_ON_WINDOWS: str
+    "the case's header writes a C function that keeps no frame record in AArch64 and x86-64 System V assembly with its unwind table, and leaves a callback by `sigaction`, `sigsetjmp` and `siglongjmp`, which are POSIX's, so it stops itself on Windows with `#error`, and it is built nowhere there; Windows finds the call a jump is made under by its own unwind tables (`hero_cb_door_unwound`, `runtime/parts/cbstack.c`), and no hook of a jump runs there (read; unrun on the box) (defect 3453)"
+
 constant DOORS_BY_NAME_ON_WINDOWS: str
     "`dlfcn.h`, `dlsym` and the context functions are POSIX's, and the Windows target's C library has no `dlfcn.h`, so the case's header, which asks the names the runtime defines or rewrites of every door by name, is refused at its `#include <dlfcn.h>` (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-11-25, each case's unit as the compiler emits it, under `-I runtime` and the case's folder; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there; Windows's door by name is `GetProcAddress`, and the runtime defines none of the C runtime's names there, so the `longjmp` or `setjmp` it hands out is the one a call by name reaches (read, unrun; defect d-p259-clerk-1)"
 
@@ -952,6 +955,14 @@ function unbuildable_on_windows() -> [Skip]
         Skip(
             name: "tests/golden/run/fixedbugs-coroutines-switched-by-a-librarys-own-switch-each-give-their-own-room-back.hero",
             why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3453-a-jump-inside-c-gives-back-no-callback-that-another-coroutine-waits-in.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3453-a-jump-through-c-that-keeps-no-frame-records-gives-its-callbacks-back.hero",
+            why: NO_RECORDS_ON_WINDOWS
         )
         Skip(
             name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-default-found-leave-its-large-value-alone.hero",
@@ -2613,7 +2624,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # Then the one of defect WR3, a handler's jump out of a callback, by an
     # alarm Windows has not (`ALARM_ON_WINDOWS`); the lane left this count as
     # it was, which the round read on 2026-12-25.
-    assert unbuildable_on_windows().len() == 353
+    # Then the two of defect 3453, a jump inside C beside a waiting coroutine
+    # and one through C without frame records, whose headers stop themselves
+    # there (`SYSV_SWITCH_ON_WINDOWS` and `NO_RECORDS_ON_WINDOWS`), read on
+    # 2026-12-25 and unrun on the box.
+    assert unbuildable_on_windows().len() == 355
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
