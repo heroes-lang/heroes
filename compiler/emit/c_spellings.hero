@@ -238,17 +238,18 @@ function says_its_width(word: str) -> bool
     row = spelling(c_type: word, word_bits: 64)
     return word == "_Bool" || word == "bool" || !row.is_err() && row.must().caveat.is_err()
 
-# `_Atomic(int32_t)` and `const int32_t` are one number with `int32_t`, as
-# clang prints them.
+# The number itself, every qualifier clang prints before it taken off: a
+# `const volatile _Atomic(long)` is held as `long` is.
 function unqualified(word: str) -> str
     atomic = "_Atomic("
-    qualified = "const "
 
     if strings.starts_with(text: word, prefix: atomic)
-        return word.slice(from: atomic.len(), to: word.len() - 1)
+        return unqualified(word.slice(from: atomic.len(), to: word.len() - 1))
 
-    if strings.starts_with(text: word, prefix: qualified)
-        return word.slice(from: qualified.len(), to: word.len())
+    for qualifier in ["const ", "volatile "]
+        if strings.starts_with(text: word, prefix: qualifier)
+            return unqualified(word.slice(from: qualifier.len(), to: word.len()))
+
     return word
 
 ## Tests
@@ -299,19 +300,19 @@ test "a platform's width is told by its position, and by the type under the head
 
     # A width C fixes is said by its name, whatever the platform makes it of:
     # `long` on 64-bit Linux, `long long` on Darwin and Windows.
-    for word in ["int64_t", "uint64_t", "const int64_t", "_Atomic(uint64_t)"]
+    for word in ["int64_t", "uint64_t", "const int64_t", "volatile int64_t", "const _Atomic(uint64_t)", "const volatile _Atomic(int64_t)"]
         assert at_a_place(word: word, behind: "long", heroes: "x") == "" && at_a_call(word: word, behind: "unsigned long", heroes: "x") == ""
 
     # A qualifier is no part of the question: `const long` is `long`, on no
     # condition, and `const size_t` the pointer's width.
-    for word in ["const unsigned long", "_Atomic(long)"]
+    for word in ["const unsigned long", "_Atomic(long)", "const volatile long", "volatile _Atomic(long)"]
         assert at_a_place(word: word, behind: word, heroes: "x") == at_a_place(word: "long", behind: "long", heroes: "x")
 
     assert at_a_place(word: "const size_t", behind: "const unsigned long", heroes: "u64") == pointer_wide("size_t")
 
     # A name above ASCII, whose `é` a cut at a qualifier's length fell inside.
     for word in ["été", "aaaaéé", "aaaaaaaé", "aaaaaaaaé"]
-        assert unqualified(word) == word && unqualified("const " + word) == word
+        assert unqualified(word) == word && unqualified("const volatile _Atomic(" + word + ")") == word
 
     assert at_a_call(word: "const uLongf", behind: "const unsigned long", heroes: "u64") == at_a_call(word: "uLongf", behind: "unsigned long", heroes: "u64")
 

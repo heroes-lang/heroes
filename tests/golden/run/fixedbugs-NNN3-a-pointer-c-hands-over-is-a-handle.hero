@@ -1,0 +1,72 @@
+# Defect NNN3 (panel 278's R1, 2026-12-25): the program its two messages
+# write, line for line, over the library that
+# `tests/golden/unsupported/fixedbugs-NNN3-a-pointer-c-hands-over-is-told-its-handle.hero`
+# and its neighbour over `@` cells are refused at. Each pointer C hands over is
+# a handle, one for each tag; `ptr` stays for C's `void *`, and a `cstr` for its
+# text. Where C's text may be null, a field is a handle over `char`.
+
+extern "fixedbugs-NNN3-a-pointer-c-hands-over-is-a-handle-library.h"
+    record Node tag node
+    record Int32T tag int32_t
+    record Char tag char
+    record Entry tag entry
+        head: Node
+        counts: Int32T
+        done: EntryDone
+        two: Node[2]
+        user: ptr
+    record Item tag item
+        kind: i32
+        item_node: Node
+    record Note tag note
+        text: Char
+        label: NoteLabel
+    constant LIB_DONE: LibDoneType
+    function lib_node() -> Node
+    function lib_blob() -> LibBlobResult
+    function lib_numbers() -> Int32T
+    function lib_handler() -> LibHandlerResult
+    function lib_memory() -> ptr
+    function lib_value(n: Node) -> i32
+    function lib_first(blob: LibBlobResult) -> i32
+    function lib_handled(f: LibDoneType) -> i32
+    function lib_entry() -> Entry
+    function lib_item() -> Item
+    function lib_open(@out: Node)
+    function lib_peek(@out: LibPeekOut)
+    function lib_swap(@out: LibSwapOut)
+    function lib_no_text() -> cstr
+    function lib_text(@out: cstr)
+    function lib_room(@out: ptr)
+    function lib_noted(n: Note) -> i32
+
+extern "fixedbugs-NNN3-a-pointer-c-hands-over-is-a-handle.h"
+    record EntryDone tag Entry_done
+    record LibDoneType tag lib_done_type
+    record LibBlobResult tag lib_blob_result
+    record LibHandlerResult tag lib_handler_result
+    record LibPeekOut tag lib_peek_out
+    record LibSwapOut tag lib_swap_out
+    record NoteLabel tag note_label
+
+function main()
+    e = lib_entry()
+    print(lib_value(lib_node()))
+    print(e.head == lib_node() && e.two[0] == e.head && e.two[1] == nullptr)
+    print(e.user == lib_memory() && e.counts == lib_numbers())
+    print(lib_first(lib_blob()))
+    print(lib_handled(LIB_DONE))
+    print(lib_item().item_node == e.head && e.done != nullptr && lib_handler() != nullptr)
+    node: Node @= nullptr
+    lib_open(@node)
+    blob: LibPeekOut @= nullptr
+    lib_peek(@blob)
+    handler: LibSwapOut @= nullptr
+    lib_swap(@handler)
+    room: ptr @= nullptr
+    lib_room(@room)
+    print(node == e.head && blob != nullptr && handler != nullptr && room == lib_memory())
+    text: cstr @= lib_no_text()
+    lib_text(@text)
+    print(text.validated().must())
+    print(lib_noted(Note(text: nullptr, label: nullptr)))

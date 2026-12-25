@@ -7,5 +7,6 @@ static inline int32_t calls_next(void) { static int32_t n; return ++n; }
 static inline pt calls_make(void) { pt p = { 5, 6 }; return p; }
 #define R_CNT { calls_next(), 2 }
 #define R_MADE calls_make()
+typedef const int32_t held_p;
 typedef struct { const char *s; const int32_t *p; } held;
 #define R_DEAD { "a", (int32_t[]){ 5 } }

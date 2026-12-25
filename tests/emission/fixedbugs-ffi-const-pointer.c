@@ -108,10 +108,18 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("GetBlobResult")
+#undef GetBlobResult
 #pragma push_macro("Handle")
 #undef Handle
+#pragma push_macro("HandlePMethods")
+#undef HandlePMethods
+#pragma push_macro("Handle_pMethods")
+#undef Handle_pMethods
 #pragma push_macro("get_blob")
 #undef get_blob
+#pragma push_macro("get_blob_result")
+#undef get_blob_result
 #pragma push_macro("get_handle")
 #undef get_handle
 #pragma push_macro("get_name")
@@ -123,8 +131,12 @@
 #pragma push_macro("pMethods")
 #undef pMethods
 #include "heroes_standard.h"
+#pragma pop_macro("GetBlobResult")
 #pragma pop_macro("Handle")
+#pragma pop_macro("HandlePMethods")
+#pragma pop_macro("Handle_pMethods")
 #pragma pop_macro("get_blob")
+#pragma pop_macro("get_blob_result")
 #pragma pop_macro("get_handle")
 #pragma pop_macro("get_name")
 #pragma pop_macro("get_utext")
@@ -141,10 +153,10 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 30 "tests/golden/fixedbugs/ffi-const-pointer.hero"
-_Static_assert(__builtin_classify_type(((Handle *)0)->pMethods) == 5 && _Generic(((Handle *)0)->pMethods, __typeof__(((Handle *)0)->pMethods): 1, default: 0) && sizeof(((Handle *)0)->pMethods) == sizeof(void *), "heroes-ffi-field Handle pMethods");
+#line 37 "tests/golden/fixedbugs/ffi-const-pointer.hero"
+_Static_assert(_Generic(&((Handle *)0)->pMethods, Handle_pMethods * *: 1, default: 0) && sizeof(((Handle *)0)->pMethods) == sizeof(Handle_pMethods *), "heroes-ffi-field Handle pMethods");
 _Static_assert(__builtin_classify_type(((Handle *)0)->id) == 1 && sizeof(((Handle *)0)->id) == sizeof(int32_t) && (_Generic(((Handle *)0)->id, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Handle id");
-#line 148 "fficonstpointer.c"
+#line 160 "fficonstpointer.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -161,11 +173,11 @@ _Static_assert(__builtin_classify_type(((Handle *)0)->id) == 1 && sizeof(((Handl
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_RECORD(get_handle(), Handle), "heroes-ffi-return get_handle Handle");
-_Static_assert(HERO_RET_PTR(get_blob()), "heroes-ffi-return get_blob ptr");
+_Static_assert(HERO_RET_RECORD(get_blob(), get_blob_result *), "heroes-ffi-return get_blob GetBlobResult");
 _Static_assert(HERO_RET_CSTR(get_name()), "heroes-ffi-return get_name cstr");
 _Static_assert(HERO_RET_CSTR(get_utext()), "heroes-ffi-return get_utext cstr");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
@@ -243,9 +255,13 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 247 "fficonstpointer.c"
+#line 259 "fficonstpointer.c"
 #pragma clang diagnostic pop
 
+HERO_TU_LOCAL _Bool h_fficonstpointer_0HandlePMethods_eq(Handle_pMethods * const *hero_a, Handle_pMethods * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fficonstpointer_0HandlePMethods_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fficonstpointer_0GetBlobResult_eq(get_blob_result * const *hero_a, get_blob_result * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fficonstpointer_0GetBlobResult_hash(const void *hero_elem);
 HERO_TU_LOCAL _Bool h_fficonstpointer_0Handle_eq(const Handle *hero_a, const Handle *hero_b);
 HERO_TU_LOCAL uint64_t h_fficonstpointer_0Handle_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
@@ -267,40 +283,40 @@ int64_t h_library_HERO_STR_NULL(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 void *hero_pad_nowhere(void);
-__attribute__((__unused__)) static const size_t hero_pad_t_0[] = {0, (__builtin_classify_type(*(Handle *)hero_pad_nowhere()) == 13 ? sizeof(Handle) : 0), __builtin_offsetof(Handle, pMethods), sizeof(((Handle *)0)->pMethods), __builtin_offsetof(Handle, id), sizeof(((Handle *)0)->id)};
-__attribute__((__unused__)) static size_t hero_pad_g_0[sizeof hero_pad_t_0 / sizeof(size_t) + 2];
-__attribute__((__unused__)) static size_t hero_pad_n_0;
+__attribute__((__unused__)) static const size_t hero_pad_t_2[] = {0, (__builtin_classify_type(*(Handle *)hero_pad_nowhere()) == 13 ? sizeof(Handle) : 0), __builtin_offsetof(Handle, pMethods), sizeof(((Handle *)0)->pMethods), __builtin_offsetof(Handle, id), sizeof(((Handle *)0)->id)};
+__attribute__((__unused__)) static size_t hero_pad_g_2[sizeof hero_pad_t_2 / sizeof(size_t) + 2];
+__attribute__((__unused__)) static size_t hero_pad_n_2;
 __attribute__((__constructor__)) static void hero_pad_init(void) {
-    hero_pad_n_0 = hero_pad_gaps(sizeof(Handle), hero_pad_t_0, sizeof hero_pad_t_0 / (2 * sizeof(size_t)), hero_pad_g_0);
+    hero_pad_n_2 = hero_pad_gaps(sizeof(Handle), hero_pad_t_2, sizeof hero_pad_t_2 / (2 * sizeof(size_t)), hero_pad_g_2);
 }
 
 
-#line 37 "tests/golden/fixedbugs/ffi-const-pointer.hero"
-void h_fficonstpointer_main(void) { Handle h0_h; void * h1_p; HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h6_own6 = {0}, t8, t9, t13, t15, t41, t42; void * h3_b; HERO_NODEBUG h_0opt_f87774a h4_f1 = {0}, h5_f2 = {0}, h7_own7 = {0}, h8_own8 = {0}, t22, t23, t27, t29, t32, t33, t37, t39, t43, t44, t45, t46; HERO_NODEBUG Handle t1; HERO_NODEBUG void *t2, *t3, *t4, *t17, *t18, *t19; HERO_NODEBUG _Bool t5, t12, t20, t26, t36; HERO_NODEBUG HeroStr t6, t30, t40; HERO_NODEBUG int32_t t7; HERO_NODEBUG int64_t t10, t11, t16, t24, t25, t34, t35; HERO_NODEBUG HeroFailure t14, t28, t38; HERO_NODEBUG const char *t21, *t31; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 38, 9}; t1 = get_handle(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_handle"); } h0_h = t1; hero_pad_fill(&h0_h, sizeof(Handle), 1, hero_pad_g_0, hero_pad_n_0);
-    t2 = (void *)h0_h.pMethods; h1_p = t2;
-    t3 = h1_p; t4 = ((void *)0); t5 = t3 == t4; t6 = HERO_STR_LIT(hero_str_20); t7 = h0_h.id; t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t7}; t41 = h6_own6; h6_own6 = t8; h_0opt_e201354_release(&t41); t42 = h2_f0; h_0opt_e201354_retain(&t8); h2_f0 = t8; h_0opt_e201354_release(&t42); t9 = h2_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h2_f0; t16 = t15.hero_as.hero_ok; hero_print_bool(t5); hero_print_str(t6); hero_print_int(t16); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 41, 9}; t17 = (void *)get_blob(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_blob"); } h3_b = t17;
-    t18 = h3_b; t19 = ((void *)0); t20 = t18 == t19; hero_print_bool(t20); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 43, 11}; t21 = (const char *)get_name(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_name"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 43, 11}; t22 = h_library_validated(t21, &hero_here); } t43 = h7_own7; h7_own7 = t22; h_0opt_f87774a_release(&t43); t44 = h4_f1; h_0opt_f87774a_retain(&t22); h4_f1 = t22; h_0opt_f87774a_release(&t44); t23 = h4_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb3; else goto hero_bb4; hero_bb2:
-#line 40
+#line 44 "tests/golden/fixedbugs/ffi-const-pointer.hero"
+void h_fficonstpointer_main(void) { Handle h0_h; Handle_pMethods * h1_p; HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h6_own6 = {0}, t8, t9, t13, t15, t41, t42; get_blob_result * h3_b; HERO_NODEBUG h_0opt_f87774a h4_f1 = {0}, h5_f2 = {0}, h7_own7 = {0}, h8_own8 = {0}, t22, t23, t27, t29, t32, t33, t37, t39, t43, t44, t45, t46; HERO_NODEBUG Handle t1; HERO_NODEBUG Handle_pMethods *t2, *t3, *t4; HERO_NODEBUG _Bool t5, t12, t20, t26, t36; HERO_NODEBUG HeroStr t6, t30, t40; HERO_NODEBUG int32_t t7; HERO_NODEBUG int64_t t10, t11, t16, t24, t25, t34, t35; HERO_NODEBUG HeroFailure t14, t28, t38; HERO_NODEBUG get_blob_result *t17, *t18, *t19; HERO_NODEBUG const char *t21, *t31; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 45, 9}; t1 = get_handle(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_handle"); hero_handle_lent(t1.pMethods); } h0_h = t1; hero_pad_fill(&h0_h, sizeof(Handle), 1, hero_pad_g_2, hero_pad_n_2);
+    t2 = h0_h.pMethods; h1_p = t2;
+    t3 = h1_p; t4 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 47, 11}; t5 = hero_handle_eq_at(t3, t4, &hero_here); } t6 = HERO_STR_LIT(hero_str_20); t7 = h0_h.id; t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t7}; t41 = h6_own6; h6_own6 = t8; h_0opt_e201354_release(&t41); t42 = h2_f0; h_0opt_e201354_retain(&t8); h2_f0 = t8; h_0opt_e201354_release(&t42); t9 = h2_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h2_f0; t16 = t15.hero_as.hero_ok; hero_print_bool(t5); hero_print_str(t6); hero_print_int(t16); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 48, 9}; t17 = get_blob(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_blob"); hero_handle_lent(t17); } h3_b = t17;
+    t18 = h3_b; t19 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 49, 11}; t20 = hero_handle_eq_at(t18, t19, &hero_here); } hero_print_bool(t20); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 50, 11}; t21 = (const char *)get_name(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_name"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 50, 11}; t22 = h_library_validated(t21, &hero_here); } t43 = h7_own7; h7_own7 = t22; h_0opt_f87774a_release(&t43); t44 = h4_f1; h_0opt_f87774a_retain(&t22); h4_f1 = t22; h_0opt_f87774a_release(&t44); t23 = h4_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb3; else goto hero_bb4; hero_bb2:
+#line 47
     t13 = h2_f0; t14 = t13.hero_as.hero_err;
-#line 289 "fficonstpointer.c"
-    hero_panic_must_at(t14, "ffi-const-pointer.hero", "ffi-const-pointer.main", 40, 30);
+#line 305 "fficonstpointer.c"
+    hero_panic_must_at(t14, "ffi-const-pointer.hero", "ffi-const-pointer.main", 47, 30);
     hero_unreachable();
 hero_bb3:
-#line 43 "tests/golden/fixedbugs/ffi-const-pointer.hero"
+#line 50 "tests/golden/fixedbugs/ffi-const-pointer.hero"
     t29 = h4_f1; t30 = t29.hero_as.hero_ok; hero_print_str(t30); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 44, 11}; t31 = (const char *)get_utext(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_utext"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 44, 11}; t32 = h_library_validated(t31, &hero_here); } t45 = h8_own8; h8_own8 = t32; h_0opt_f87774a_release(&t45); t46 = h5_f2; h_0opt_f87774a_retain(&t32); h5_f2 = t32; h_0opt_f87774a_release(&t46); t33 = h5_f2; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb5; else goto hero_bb6; hero_bb4:
-#line 43
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 51, 11}; t31 = (const char *)get_utext(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get_utext"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-const-pointer.hero", "ffi-const-pointer.main", 51, 11}; t32 = h_library_validated(t31, &hero_here); } t45 = h8_own8; h8_own8 = t32; h_0opt_f87774a_release(&t45); t46 = h5_f2; h_0opt_f87774a_retain(&t32); h5_f2 = t32; h_0opt_f87774a_release(&t46); t33 = h5_f2; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb5; else goto hero_bb6; hero_bb4:
+#line 50
     t27 = h4_f1; t28 = t27.hero_as.hero_err;
-#line 298 "fficonstpointer.c"
-    hero_panic_must_at(t28, "ffi-const-pointer.hero", "ffi-const-pointer.main", 43, 11);
+#line 314 "fficonstpointer.c"
+    hero_panic_must_at(t28, "ffi-const-pointer.hero", "ffi-const-pointer.main", 50, 11);
     hero_unreachable();
 hero_bb5:
-#line 44 "tests/golden/fixedbugs/ffi-const-pointer.hero"
+#line 51 "tests/golden/fixedbugs/ffi-const-pointer.hero"
     t39 = h5_f2; t40 = t39.hero_as.hero_ok; hero_print_str(t40); hero_print_end();
-#line 304 "fficonstpointer.c"
+#line 320 "fficonstpointer.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h4_f1));
     h_0opt_f87774a_release(hero_slot_escape(&h5_f2));
@@ -309,21 +325,21 @@ hero_bb5:
     h_0opt_f87774a_release(hero_slot_escape(&h8_own8));
     return;
 hero_bb6:
-#line 44 "tests/golden/fixedbugs/ffi-const-pointer.hero"
+#line 51 "tests/golden/fixedbugs/ffi-const-pointer.hero"
     t37 = h5_f2; t38 = t37.hero_as.hero_err;
-#line 315 "fficonstpointer.c"
-    hero_panic_must_at(t38, "ffi-const-pointer.hero", "ffi-const-pointer.main", 44, 11);
+#line 331 "fficonstpointer.c"
+    hero_panic_must_at(t38, "ffi-const-pointer.hero", "ffi-const-pointer.main", 51, 11);
     hero_unreachable();
 }
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 322 "fficonstpointer.c"
+#line 338 "fficonstpointer.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 327 "fficonstpointer.c"
+#line 343 "fficonstpointer.c"
 }
 
 #line 154 "<heroes library>"
@@ -346,7 +362,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 350 "fficonstpointer.c"
+#line 366 "fficonstpointer.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);
@@ -364,8 +380,30 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const 
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
+HERO_TU_LOCAL _Bool h_fficonstpointer_0HandlePMethods_eq(Handle_pMethods * const *hero_a, Handle_pMethods * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fficonstpointer_0HandlePMethods_hash(const void *hero_elem) {
+    Handle_pMethods * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
+HERO_TU_LOCAL _Bool h_fficonstpointer_0GetBlobResult_eq(get_blob_result * const *hero_a, get_blob_result * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fficonstpointer_0GetBlobResult_hash(const void *hero_elem) {
+    get_blob_result * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL _Bool h_fficonstpointer_0Handle_eq(const Handle *hero_a, const Handle *hero_b) {
-    if (!(hero_a->pMethods == hero_b->pMethods)) return false;
+    if (!(h_fficonstpointer_0HandlePMethods_eq(&hero_a->pMethods, &hero_b->pMethods))) return false;
     if (!(hero_a->id == hero_b->id)) return false;
     return true;
 }
@@ -373,7 +411,7 @@ HERO_TU_LOCAL _Bool h_fficonstpointer_0Handle_eq(const Handle *hero_a, const Han
 HERO_TU_LOCAL uint64_t h_fficonstpointer_0Handle_hash(const void *hero_elem) {
     const Handle *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
-    hero_h = (hero_h ^ (hero_unreachable(), ((__UINT64_TYPE__)0))) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fficonstpointer_0HandlePMethods_hash(&hero_v->pMethods)) * ((__UINT64_TYPE__)0x100000001b3);
     hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->id)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }

@@ -161,7 +161,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #endif
 
 #line 21 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
-_Static_assert(__builtin_classify_type(((struct uv_timer_s *)0)->data) == 5 && _Generic(((struct uv_timer_s *)0)->data, __typeof__(((struct uv_timer_s *)0)->data): 1, default: 0) && sizeof(((struct uv_timer_s *)0)->data) == sizeof(void *), "heroes-ffi-field UvTimer data");
+_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((struct uv_timer_s *)0)->data)), void *), "heroes-ffi-field UvTimer data");
 #line 166 "fixedbugs413libuvkeepseveryhandlesaddress.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
@@ -179,7 +179,7 @@ _Static_assert(__builtin_classify_type(((struct uv_timer_s *)0)->data) == 5 && _
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_RECORD(uv_default_loop(), uv_loop_t *), "heroes-ffi-return uv_default_loop Loop");

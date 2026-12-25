@@ -49,6 +49,11 @@ constant VOID_MARKER: str
 constant DEPTH_MARKER: str
     "heroes-ffi-pointee-depth "
 
+# The marker of the question a `ptr`'s cell is asked after its depth: whether
+# what C writes there is a `void *` (panel 278's R1, defect NNN3).
+constant TYPED_MARKER: str
+    "heroes-ffi-pointee-typed "
+
 # The parameter's two spans in the author's declaration: its name, and
 # the type written after the colon — the fix replaces the type.
 record ParamSpans

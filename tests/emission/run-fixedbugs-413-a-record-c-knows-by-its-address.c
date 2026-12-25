@@ -160,7 +160,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #endif
 
 #line 23 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
-_Static_assert(__builtin_classify_type(((struct keeper *)0)->self) == 5 && _Generic(((struct keeper *)0)->self, __typeof__(((struct keeper *)0)->self): 1, default: 0) && sizeof(((struct keeper *)0)->self) == sizeof(void *), "heroes-ffi-field Keeper self");
+_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((struct keeper *)0)->self)), void *), "heroes-ffi-field Keeper self");
 _Static_assert(__builtin_classify_type(((struct keeper *)0)->uses) == 1 && sizeof(((struct keeper *)0)->uses) == sizeof(int64_t) && (_Generic(((struct keeper *)0)->uses, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Keeper uses");
 #line 26
 _Static_assert(__builtin_classify_type(((struct wrap *)0)->before) == 1 && sizeof(((struct wrap *)0)->before) == sizeof(int64_t) && (_Generic(((struct wrap *)0)->before, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Wrap before");
@@ -191,7 +191,7 @@ _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_I32(keep_init((struct keeper *)0)), "heroes-ffi-return keep_init i32");
 _Static_assert(HERO_RET_I32(keep_use((struct keeper *)0)), "heroes-ffi-return keep_use i32");

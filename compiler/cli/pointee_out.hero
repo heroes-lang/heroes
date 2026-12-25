@@ -14,6 +14,11 @@ use handles
 use ir/containers
 use widths
 
+# The word an `@p: ptr`'s marker carries, whose cell is asked for a `void *`
+# too (`cli/header_types.hero`).
+constant PTR: str
+    "ptr"
+
 # The C spelling of a numeric or `bool` `@` parameter's declared type, or
 # absent for any other kind of slot. A `bool` crosses cast to `(void *)` as a
 # number does (`extern_probe.is_cast_out`) and was asked nothing until defect
@@ -100,7 +105,7 @@ function opaque_out(c: state.Checked, slot: containers.Slot, decls: [ast.Decl]) 
         return fail(code: "none", msg: "not an @ parameter")
 
     match table.get(c.types, slot.ty)
-        .ptr => return ok("ptr")
+        .ptr => return ok(PTR)
         .named n =>
             if handles.is_handle(decls[n.decl])
                 return ok("handle")

@@ -24,13 +24,20 @@
 # Heroes cannot dereference a `ptr` at all, so nothing the cast permits was
 # unreachable before it. The third door was already open and measured: an
 # `@out: ptr` over `const struct ops **` builds at exit 0 today and SIGBUSes.
+#
+# Since defect NNN3 (2026-12-25) all three doors are closed: a `ptr` is C's
+# `void *` alone where C hands the program a pointer. The field and the result
+# are the handles `build` asks for, whose type keeps the header's `const`, over
+# the two names `ffi-const-pointer.h` gives them.
 
 extern "ffi-const-pointer.h"
+    record HandlePMethods tag Handle_pMethods
+    record GetBlobResult tag get_blob_result
     record Handle
-        pMethods: ptr
+        pMethods: HandlePMethods
         id: i32
     function get_handle() -> Handle
-    function get_blob() -> ptr
+    function get_blob() -> GetBlobResult
     function get_name() -> cstr
     function get_utext() -> cstr
 

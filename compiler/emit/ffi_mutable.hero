@@ -35,7 +35,9 @@ use emit/ctype
 use emit/extern_probe
 use emit/ffi_lookup
 use emit/ffi_pointee
+use emit/ffi_pointee_kind
 use emit/ffi_site
+use emit/handle_offer
 use emit/probe_reply as probe_reply
 use ir/containers
 use ir/lower
@@ -117,6 +119,21 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
         index @ index + 1
 
     spans = spans_of(s, decls, tree, decl: f.decl, param: param)
+    cell = handle_offer.pointee_of(c_type.must()).default("")
+
+    if handle_offer.is_pointer(cell)
+        return ok(
+            written_cell(
+                s,
+                decls,
+                found: ffi_lookup.declared_at(s, decls, index: f.decl)?,
+                name: name,
+                param: param,
+                c_type: c_type.must(),
+                cell: cell,
+                spans: spans
+            )
+        )
     return ok(
         refusal(
             name: name,
@@ -127,6 +144,34 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
             whole: decls[f.decl].span
         )
     )
+
+# A cell, `@out: cstr` over the header's `char **`: what C writes there is a
+# `char *`, no lend of this program's, so the pointer has a handle or, where
+# the library gives the string away, a freer. Until panel 278's R1 (defect
+# NNN3) it was told as a lend and offered `ptr`, which is `void *` alone.
+function written_cell(s: source.Source, decls: [ast.Decl], found: ffi_lookup.Declared, name: str, param: str, c_type: str, cell: str, spans: ffi_pointee.ParamSpans?) -> diag.Diagnostic
+    span: token.Span @= found.span
+
+    if !spans.is_err()
+        span @ spans.must().name
+    d: diag.Diagnostic @= ffi_pointee_kind.cell_of_a_pointer(
+        diag.new_diagnostic(
+            code: "ffi_writable_parameter",
+            message: "`" + param + "` of `" + name + "` is declared `cstr`, and the header's `" + c_type + "` has C write a `" + cell + "` there — a `cstr` is a text C asks nobody to change, `const char *`, and this one C does not promise to leave alone",
+            span: span
+        ),
+        s,
+        decls,
+        spans,
+        found,
+        name: name,
+        param: param,
+        header_type: cell
+    )
+    d.notes @ d.notes.push(
+        "if the library gives the program the string to free, the cell stays a `cstr` and says who frees it: `@" + param + ": cstr owned <the function that frees it>`"
+    )
+    return d
 
 # The one diagnostic both routes give, so the header's answer and clang's
 # phrase tell the author the same thing. **It lands on the parameter** (defect
@@ -259,3 +304,23 @@ test "a writable char * names the lent parameter and the owning repair"
     k = writable_parameter(s, parsed.decls, parsed.tree, low.program, c, names, line: off)
     assert k.must().message == "a parameter of `strtok` is declared `cstr`, and the header says `char *` — C does not promise to leave it alone"
     assert k.must().fixes.len() == 0
+
+test "a `cstr` cell C writes a `char *` in is told the handle, never a `ptr`"
+    text = "extern \"own.h\"\n    function get(@out: cstr) -> i32\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    d = written_cell(
+        s,
+        parsed.decls,
+        found: ffi_lookup.declaration(s, parsed.decls, name: "get").must(),
+        name: "get",
+        param: "out",
+        c_type: "char **",
+        cell: "char *",
+        spans: spans_of(s, parsed.decls, parsed.tree, decl: 0, param: "out")
+    )
+    assert d.code == "ffi_writable_parameter" && source.span_text(s, d.span) == "out"
+    assert d.message == "`out` of `get` is declared `cstr`, and the header's `char **` has C write a `char *` there — a `cstr` is a text C asks nobody to change, `const char *`, and this one C does not promise to leave alone"
+    assert d.fixes.len() == 0 && d.notes.len() == 3
+    assert d.notes[1] == "`out` is `Char` here, a handle: `record Char tag char`, with no fields, in this group"
+    assert d.notes[2] == "if the library gives the program the string to free, the cell stays a `cstr` and says who frees it: `@out: cstr owned <the function that frees it>`"

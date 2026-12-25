@@ -108,8 +108,8 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
-#pragma push_macro("Out")
-#undef Out
+#pragma push_macro("Part")
+#undef Part
 #pragma push_macro("give_any")
 #undef give_any
 #pragma push_macro("give_double")
@@ -135,7 +135,7 @@
 #pragma push_macro("part")
 #undef part
 #include "heroes_standard.h"
-#pragma pop_macro("Out")
+#pragma pop_macro("Part")
 #pragma pop_macro("give_any")
 #pragma pop_macro("give_double")
 #pragma pop_macro("give_flag")
@@ -174,7 +174,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_UNIT(give_float(0)), "heroes-ffi-return give_float ()");
 _Static_assert(HERO_RET_UNIT(give_reading(0)), "heroes-ffi-return give_reading ()");
@@ -278,8 +278,8 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 279 "fixedbugsNNN10eachcelltakesthetypeitsmessagenames.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL _Bool h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Out_eq(struct part * const *hero_a, struct part * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Out_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Part_eq(struct part * const *hero_a, struct part * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Part_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -440,11 +440,11 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const 
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
-HERO_TU_LOCAL _Bool h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Out_eq(struct part * const *hero_a, struct part * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Part_eq(struct part * const *hero_a, struct part * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Out_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugsNNN10eachcelltakesthetypeitsmessagenames_0Part_hash(const void *hero_elem) {
     struct part * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);

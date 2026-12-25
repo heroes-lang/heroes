@@ -60,17 +60,13 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
     member = mangle.field_of(foreign: true, name: source.span_text(s, field.name))
     place = "((" + c_type + " *)0)->" + member
 
-    # A ptr field asks IS THIS A POINTER, not "is it spelled void *"
-    # (139 fields of all 35 raylib structs swept): the exact-identity
-    # form refused Rectangle * for a ptr field, and there is no other
-    # spelling the author could write — 28 typed-pointer fields across
-    # ten structs unbindable for that alone. Nothing checkable is lost:
-    # Heroes' ptr is opaque, so the pointee carries no obligation. The
-    # _Generic conjunct is what still refuses an array (its controlling
-    # expression decays, so an array type can never match); the sizeof
-    # conjunct decides the one case left — a function pointer, where
-    # void * round-tripping is POSIX's promise and this makes it a
-    # CHECKED assumption.
+    # A ptr field asks IS THIS `void *` (panel 278's R1, defect NNN3).
+    # Until that sitting it asked whether the member was a pointer at all,
+    # for 28 typed-pointer fields of raylib's no other spelling reached;
+    # a handle reaches each since, and a typed pointer read as a `ptr` went
+    # on to any function that takes one. The comma is C's own reading of
+    # the member, so a qualifier of the member's own, `void *const`, is no
+    # part of the question, and an array decays to what is no `void *`.
     is_ptr: bool @= false
 
     match table.get(c.types, ty)
@@ -83,7 +79,7 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
     if is_ptr
         return ok(
             [
-                "_Static_assert(__builtin_classify_type(" + place + ") == 5 && _Generic(" + place + ", __typeof__(" + place + "): 1, default: 0) && sizeof(" + place + ") == sizeof(void *), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+                "_Static_assert(__builtin_types_compatible_p(__typeof__((0, " + place + ")), void *), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
             ]
         )
 
@@ -330,7 +326,7 @@ test "the four branches: pointer, char array, integer by width+sign, float by id
         .constant_decl | .function_decl | .variant_decl | .test_decl => assert false
 
     p_line = assertions(c, names, s, c_type: "Probe", hero_name: "Probe", field: fields[0])
-    assert p_line.must() == ["_Static_assert(__builtin_classify_type(((Probe *)0)->p) == 5 && _Generic(((Probe *)0)->p, __typeof__(((Probe *)0)->p): 1, default: 0) && sizeof(((Probe *)0)->p) == sizeof(void *), \"heroes-ffi-field Probe p\");"]
+    assert p_line.must() == ["_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((Probe *)0)->p)), void *), \"heroes-ffi-field Probe p\");"]
     count_line = assertions(c, names, s, c_type: "Probe", hero_name: "Probe", field: fields[2])
     assert count_line.must() == ["_Static_assert(__builtin_classify_type(((Probe *)0)->count) == 1 && sizeof(((Probe *)0)->count) == sizeof(int64_t) && (_Generic(((Probe *)0)->count, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), \"heroes-ffi-field Probe count\");"]
     ratio_line = assertions(c, names, s, c_type: "Probe", hero_name: "Probe", field: fields[3])

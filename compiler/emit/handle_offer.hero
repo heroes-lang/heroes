@@ -10,6 +10,11 @@
 # an array or an enumeration, it is a `typedef` in a header of the program's
 # own, which C reads as the same type and the program as one of its own.
 #
+# **A handle is named by its tag**, `record Node tag node` wherever a `struct
+# node *` stands and `record LibPeekOut tag lib_peek_out` over a `typedef`: one
+# build tells every place at once, a tag names one handle in a package, and two
+# parameters called `out` are two handles (defect NNN3).
+#
 # **Two pointers of one C type, one message, two typedefs**: handles over one
 # word are one type, so a callback's body that swaps its two buffers builds
 # (the sitting's critic, run), and one typedef for each role refuses it.
@@ -37,7 +42,8 @@ record Offer
 
 # Who asks: the declaration's place, whose package's handles are the ones it
 # may name; the C name bound there; and the pointer's own name in it, the
-# parameter's or the field's, or `result`.
+# parameter's or the field's, `result`, or none where the C name is the
+# pointer's own, a constant's.
 record Role
     at: i64
     of: str
@@ -45,22 +51,30 @@ record Role
 
 # The handle for the header's pointer `c_type`, as clang printed it: none
 # where it is no pointer, `void *`, or one whose pointee has no word a line of
-# C can hold, a struct with no name. `alone` is false where the same message
-# offers another pointer of the same type.
-function of(s: source.Source, decls: [ast.Decl], c_type: str, role: Role, alone: bool) -> Offer?
+# C can hold, a struct with no name. `behind` is the type under the header's
+# word, `struct opaque *` under `opaque_t *`, or "" where the caller has none:
+# a handle the program holds over either is this pointer's. `alone` is false
+# where the same message offers another pointer of the same type.
+function of(s: source.Source, decls: [ast.Decl], c_type: str, behind: str, role: Role, alone: bool) -> Offer?
     text = callback_variant.unmarked(c_type)
     word = tag_word(text)
 
-    if !word.is_err() && alone
-        held = held_by(s, decls, word: word.must(), at: role.at)
+    if alone
+        for one in [text, callback_variant.unmarked(behind)]
+            held = held_by(s, decls, word: tag_word(one).default(""), at: role.at)
 
-        if !held.is_err()
-            return ok(Offer(typedef: "", group: "", name: held.must()))
-        name = record_name(s, decls, role)
+            if !held.is_err()
+                return ok(Offer(typedef: "", group: "", name: held.must()))
+
+    if !word.is_err() && alone
+        name = tag_name(s, decls, word: word.must(), at: role.at)
         return ok(Offer(typedef: "", group: "record " + name + " tag " + word.must(), name: name))
-    alias = role.of + "_" + role.name
+    alias: str @= role.of + "_" + role.name
+
+    if role.name == ""
+        alias @ lowered(role.of) + "_type"
     line = typedef_line(c_type: text, name: alias)?
-    name = record_name(s, decls, role)
+    name = tag_name(s, decls, word: alias, at: role.at)
     return ok(Offer(typedef: line, group: "record " + name + " tag " + alias, name: name))
 
 # What to write for `o`, the pointer's place named by the sentence's own
@@ -100,6 +114,15 @@ function pointee_of(c_type: str) -> str?
     if past == 0 || !callback_variant.only_qualifiers(c_type.slice(from: past, to: c_type.len()))
         return fail(code: "none", msg: "not a pointer")
     return ok(callback_variant.trimmed(c_type.slice(from: 0, to: past - 1)))
+
+# Whether `c_type` is written as a pointer, to a function or an array too,
+# and not as a struct with no name, whose place in a header clang writes in
+# parentheses.
+function is_pointer(c_type: str) -> bool
+    if !callback_variant.found(text: c_type, needle: "(*").is_err()
+        return true
+    past = after_star(c_type)
+    return past > 0 && callback_variant.only_qualifiers(callback_variant.unmarked(c_type.slice(from: past, to: c_type.len())))
 
 # Whether `c_type` is a pointer a handle names: typed, so neither `void *`,
 # a `ptr`, nor `const char *`, a `cstr`.
@@ -170,6 +193,31 @@ function typedef_line(c_type: str, name: str) -> str?
         return ok("typedef " + joined(c_type: before, name: name) + after + ";")
     return ok("typedef " + joined(c_type: before, name: "(" + joined(c_type: held, name: name) + ")") + after + ";")
 
+# A pointer to `c_type` as C writes it: `struct node **` for `struct node *`,
+# and inside the parentheses of what C declares around a name, `void (**)(int)`
+# for `void (*)(int)`, `void (*)(int)` for the function `void (int)` and
+# `int (*)[4]` for `int[4]`.
+function pointer_to(c_type: str) -> str
+    opens = callback_variant.found(text: c_type, needle: "(").default(c_type.len())
+    rest = c_type.slice(from: opens, to: c_type.len())
+
+    # An array of functions' addresses, `void (*[2])(int)`, takes its own
+    # parentheses inside those.
+    if strings.starts_with(text: rest, prefix: "(*[")
+        return c_type.slice(from: 0, to: opens) + "(*(*)" + rest.slice(from: 2, to: rest.len())
+
+    if strings.starts_with(text: rest, prefix: "(*")
+        return c_type.slice(from: 0, to: opens) + "(**" + rest.slice(from: 2, to: rest.len())
+
+    if rest != "" && opens > 0 && c_type[opens - 1] == ' '
+        return c_type.slice(from: 0, to: opens) + "(*)" + rest
+    rows = callback_variant.found(text: c_type, needle: "[")
+
+    if rows.is_err()
+        return joined(c_type: c_type, name: "*")
+    held = joined(c_type: callback_variant.trimmed(c_type.slice(from: 0, to: rows.must())), name: "(*)")
+    return held + c_type.slice(from: rows.must(), to: c_type.len())
+
 # A type and the name it declares, a space between them but after a `*`.
 function joined(c_type: str, name: str) -> str
     if c_type.len() > 0 && c_type[c_type.len() - 1] == '*'
@@ -204,14 +252,16 @@ function last_part(module: str) -> str
 
     return module.slice(from: out, to: module.len())
 
-# A name for the record: the pointer's own, `Bytes` for `bytes`, or, where
-# the module has it or it is only `result`, with the C name in front.
-function record_name(s: source.Source, decls: [ast.Decl], role: Role) -> str
-    short = pascal(role.name)
+# The record's name over the tag `word`: `Node` for `node`, or `NodeHandle`
+# where the module has a `Node`, as it does beside a record that holds the
+# struct's fields.
+function tag_name(s: source.Source, decls: [ast.Decl], word: str, at: i64) -> str
+    return untaken(s, decls, name: pascal(word), at: at)
 
-    if role.name == "result" || role.name.len() < 2 || taken(s, decls, name: short, at: role.at)
-        return pascal(role.of + "_" + role.name)
-    return short
+function untaken(s: source.Source, decls: [ast.Decl], name: str, at: i64) -> str
+    if name.len() < 2 || taken(s, decls, name: name, at: at)
+        return untaken(s, decls, name: name + "Handle", at: at)
+    return name
 
 function taken(s: source.Source, decls: [ast.Decl], name: str, at: i64) -> bool
     if refused(name)
@@ -223,20 +273,15 @@ function taken(s: source.Source, decls: [ast.Decl], name: str, at: i64) -> bool
 
     return false
 
-# `sum_bytes` as `SumBytes`, and a name all in capitals, `SQLITE_TRANSIENT`,
-# as `SqliteTransient`.
+# `sum_bytes` as `SumBytes`, and a name all in capitals, `EVP_MD_CTX`, as
+# `EvpMdCtx`.
 function pascal(text: str) -> str
-    shouted: bool @= true
-
-    for i in range(from: 0, to: text.len())
-        if text[i] >= 'a' && text[i] <= 'z'
-            shouted @ false
-
+    words = lowered(text)
     out: [u8] @= []
     starts: bool @= true
 
-    for i in range(from: 0, to: text.len())
-        b = text[i]
+    for i in range(from: 0, to: words.len())
+        b = words[i]
 
         if b == '_'
             starts @ true
@@ -244,13 +289,28 @@ function pascal(text: str) -> str
 
         if starts && b >= 'a' && b <= 'z'
             out @ out.push(b - 32)
-        else if !starts && shouted && b >= 'A' && b <= 'Z'
-            out @ out.push(b + 32)
         else
             out @ out.push(b)
         starts @ false
 
     return validated_bytes(out).default("Handle")
+
+# A name all in capitals, `LIB_DONE`, in small letters; any other as it is.
+function lowered(text: str) -> str
+    out: [u8] @= []
+
+    for i in range(from: 0, to: text.len())
+        b = text[i]
+
+        if b >= 'a' && b <= 'z'
+            return text
+
+        if b >= 'A' && b <= 'Z'
+            out @ out.push(b + 32)
+        else
+            out @ out.push(b)
+
+    return validated_bytes(out).default(text)
 
 ## Tests
 
@@ -261,6 +321,7 @@ function asked(text: str, c_type: str, name: str, alone: bool) -> Offer?
         s,
         parsed.decls,
         c_type: c_type,
+        behind: "",
         role: Role(at: parsed.decls[0].name.start, of: "each_part", name: name),
         alone: alone
     )
@@ -268,12 +329,17 @@ function asked(text: str, c_type: str, name: str, alone: bool) -> Offer?
 test "a pointer is named by the header's own word where a tag holds it, and by a typedef where none does"
     text = "extern \"b.h\"\n    function each_part(f: ptr)\n\nrecord Named\n    x: i64\n"
     bytes = asked(text: text, c_type: "unsigned char *", name: "bytes", alone: true).must()
-    assert bytes == Offer(typedef: "", group: "record Bytes tag uint8_t", name: "Bytes")
-    assert written(bytes, header: "b.h") == "`Bytes` here, a handle: `record Bytes tag uint8_t`, with no fields, in this group"
-    assert asked(text: text, c_type: "struct sqlite3 *", name: "db", alone: true).must().group == "record Db tag sqlite3"
-    assert asked(text: text, c_type: "cJSON * _Nullable", name: "item", alone: true).must().group == "record Item tag cJSON"
-    assert asked(text: text, c_type: "int *", name: "n", alone: true).must().group == "record EachPartN tag int32_t"
-    assert asked(text: text, c_type: "_Bool *", name: "result", alone: true).must().group == "record EachPartResult tag bool"
+    assert bytes == Offer(typedef: "", group: "record Uint8T tag uint8_t", name: "Uint8T")
+    assert written(bytes, header: "b.h") == "`Uint8T` here, a handle: `record Uint8T tag uint8_t`, with no fields, in this group"
+    assert asked(text: text, c_type: "cJSON * _Nullable", name: "item", alone: true).must().group == "record CJSON tag cJSON"
+    assert asked(text: text, c_type: "int *", name: "n", alone: true).must().group == "record Int32T tag int32_t"
+    assert asked(text: text, c_type: "FILE *", name: "result", alone: true).must().group == "record File tag FILE"
+
+    # One tag, one name, whoever asks; and the word's own name taken.
+    for name in ["db", "result", "out"]
+        assert asked(text: text, c_type: "struct sqlite3 *", name: name, alone: true).must().group == "record Sqlite3 tag sqlite3"
+
+    assert asked(text: text, c_type: "struct named *", name: "db", alone: true).must().group == "record NamedHandle tag named"
 
     # What a tag cannot hold, and the record's own name taken by the program.
     lines = [
@@ -305,12 +371,35 @@ test "two pointers of one type take a typedef each, and a handle the package has
     held = asked(text: text, c_type: "unsigned char *", name: "body", alone: true).must()
     assert held == Offer(typedef: "", group: "", name: "Bytes")
     assert written(held, header: "b.h") == "`Bytes` here, the handle this program has over it"
+
+    # The struct under the header's typedef is the same pointer (defect 186).
+    own = "extern \"o.h\"\n    record H tag opaque\n"
+    parsed = parse.parse(own)
+    s = source.new_source(name: "t.hero", text: own)
+    role = Role(at: parsed.decls[0].name.start, of: "open_one", name: "result")
+    under = of(
+        s,
+        parsed.decls,
+        c_type: "opaque_t *",
+        behind: "struct opaque *",
+        role: role,
+        alone: true
+    )
+    assert under.must() == Offer(typedef: "", group: "", name: "H")
+    blind = of(s, parsed.decls, c_type: "opaque_t *", behind: "", role: role, alone: true)
+    assert blind.must().group == "record OpaqueT tag opaque_t"
     key = asked(text: text, c_type: "unsigned char *", name: "key", alone: false).must()
-    assert key.typedef == "typedef unsigned char each_part_key;" && key.group == "record Key tag each_part_key"
-    assert written(key, header: "b.h") == "`Key` here, a handle: `typedef unsigned char each_part_key;` in a header of the program's own that includes `b.h`, and `record Key tag each_part_key`, with no fields, in a group over that header"
+    assert key.typedef == "typedef unsigned char each_part_key;" && key.group == "record EachPartKey tag each_part_key"
+    assert written(key, header: "b.h") == "`EachPartKey` here, a handle: `typedef unsigned char each_part_key;` in a header of the program's own that includes `b.h`, and `record EachPartKey tag each_part_key`, with no fields, in a group over that header"
 
     # A struct named above ASCII, which no `tag` can spell.
     for word in ["struct aébb", "struct été", "aébbbbbbb", "où"]
         assert asked(text: text, c_type: word + " *", name: "key", alone: true).must().typedef == "typedef " + word + " each_part_key;"
 
+    for row in [["struct node *", "struct node **"], ["struct s", "struct s *"], ["_Atomic(int)", "_Atomic(int) *"], ["void (*)(int)", "void (**)(int)"], ["void (*[2])(int)", "void (*(*)[2])(int)"], ["void (int (*)(int))", "void (*)(int (*)(int))"], ["int[4]", "int (*)[4]"], ["struct node *[2]", "struct node *(*)[2]"]]
+        assert pointer_to(row[0]) == row[1]
+
     assert pascal("SQLITE_TRANSIENT") == "SqliteTransient" && pascal("sum_bytes") == "SumBytes" && pascal("cJSON") == "CJSON"
+    done = Role(at: parsed.decls[0].name.start, of: "LIB_DONE", name: "")
+    constant_of = of(s, parsed.decls, c_type: "void (*)(int)", behind: "", role: done, alone: true)
+    assert constant_of.must() == Offer(typedef: "typedef void lib_done_type(int);", group: "record LibDoneType tag lib_done_type", name: "LibDoneType")

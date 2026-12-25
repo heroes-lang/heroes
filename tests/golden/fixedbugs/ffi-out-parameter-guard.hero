@@ -34,20 +34,23 @@
 # `cstr` C hands back, where it was `nullptr` (panel 269, defect 3182:
 # `nullptr` is `ptr`'s null and no `cstr`'s). The subject is the `@cstr` slot,
 # so the cell stays a `cstr`; what it held before C writes it is never read.
+# The two pointers beside it are handles since defect NNN3 (2026-12-25).
 
 extern "sqlite3.h" link "sqlite3"
+    record Db tag sqlite3
+    record Stmt tag sqlite3_stmt
     constant SQLITE_OK: i64
     function sqlite3_libversion() -> cstr
-    function sqlite3_open(path: cstr lent, @db: ptr) -> i64
-    function sqlite3_prepare_v2(db: ptr, sql: cstr lent, n: i32, @stmt: ptr, @tail: cstr) -> i64
+    function sqlite3_open(path: cstr lent, @db: Db) -> i64
+    function sqlite3_prepare_v2(db: Db, sql: cstr lent, n: i32, @stmt: Stmt, @tail: cstr) -> i64
 
 function main()
-    db: ptr @= nullptr
+    db: Db @= nullptr
 
     if sqlite3_open(path: ":memory:".cstr(), db: @db) != SQLITE_OK
         print("no database")
         return
-    stmt: ptr @= nullptr
+    stmt: Stmt @= nullptr
     tail: cstr @= sqlite3_libversion()
     rc = sqlite3_prepare_v2(db: db, sql: "select 1".cstr(), n: -1, stmt: @stmt, tail: @tail)
     print(rc == SQLITE_OK)

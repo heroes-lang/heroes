@@ -14,13 +14,19 @@
 # platform's choice (C11 6.7.2.2), and its name says neither, so the table
 # of C's spellings (`emit/c_spellings.hero`) cannot answer for it. The offer
 # is a guess, as every offer of a type is: the header may be the wrong one.
+#
+# **A typed pointer is offered a handle and never `ptr`**, which is `void *`
+# alone where C hands the program a pointer (panel 278's R1, defect NNN3):
+# `emit/pointer_told.hero` says it, as of a result.
 
 use ast
-use cli/strings
 use diag
 use emit/c_spellings
 use emit/ffi_asked
 use emit/ffi_result
+use emit/handle_offer
+use emit/pointer_told
+use parse
 use source
 use token
 
@@ -47,10 +53,10 @@ function measured(code: i64) -> str
 
 # The type that declares a field of `typed`: a number at the asked width and
 # sign, C's `bool`, an array of a number by the table's word for its element,
-# a record of the program's own groups by value, a handle by its pointer,
-# `cstr` or `ptr` for any other pointer; absent for a type the language has
-# no word for. A field is held to the header's own width, so a platform's
-# word keeps its caveat (spec § 13).
+# a record of the program's own groups by value, `cstr` for a text's pointer
+# and `ptr` for `void *`; absent for a type the language has no word for, and
+# for a typed pointer, whose handle `offered` tells. A field is held to the
+# header's own width, so a platform's word keeps its caveat (spec § 13).
 function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, code: i64, word_bits: i64) -> c_spellings.Spelling?
     none: str? = fail(code: "none", msg: "no caveat")
     bits = code / 8 * 8
@@ -73,11 +79,6 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
         return ok(c_spellings.Spelling(heroes: "bool", caveat: none))
     c_type = typed.canonical
 
-    # A pointer to a function or to an array, before an array's brackets,
-    # asked of the bytes: the header's `struct café` is no text to cut at
-    # every offset (defect 2409).
-    if strings.holds(text: c_type, needle: "(*)")
-        return ok(c_spellings.Spelling(heroes: "ptr", caveat: none))
     open = last_bracket(c_type)
 
     if open > 0 && c_type[c_type.len() - 1] == ']'
@@ -94,26 +95,25 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
 
     if c_type == "char *" || c_type == "const char *"
         return ok(c_spellings.Spelling(heroes: "cstr", caveat: none))
-    pointer = c_type.len() > 0 && c_type[c_type.len() - 1] == '*'
+
+    if c_type == "void *"
+        return ok(c_spellings.Spelling(heroes: "ptr", caveat: none))
 
     for word in [typed.spelled, typed.canonical]
-        found = group_record(s, decls, tag: ffi_result.tag_of(word), handle: pointer)
+        found = group_record(s, decls, tag: ffi_result.tag_of(word))
 
         if !found.is_err()
             return ok(c_spellings.Spelling(heroes: found.must(), caveat: none))
 
-    if pointer
-        return ok(c_spellings.Spelling(heroes: "ptr", caveat: none))
     return fail(code: "none", msg: "no word for this C type")
 
-# A record of the program's own groups named or tagged `tag`: one with fields
-# where the field holds the struct, a handle, a tag and no fields, where it
-# holds a pointer to it.
-function group_record(s: source.Source, decls: [ast.Decl], tag: str, handle: bool) -> str?
+# A record of the program's own groups, with fields, named or tagged `tag`:
+# what holds the struct by value.
+function group_record(s: source.Source, decls: [ast.Decl], tag: str) -> str?
     for decl in decls
         match decl.kind
             .record_decl rec =>
-                if !rec.header.is_err() && (rec.fields.len() == 0 && !rec.tag.is_err()) == handle
+                if !rec.header.is_err() && (rec.fields.len() > 0 || rec.tag.is_err())
                     named = source.span_text(s, decl.name) == tag
                     tagged = !rec.tag.is_err() && source.span_text(s, rec.tag.must()) == tag
 
@@ -129,14 +129,34 @@ constant SIGNED_CHAR: str
 # The field's diagnostic with what the header's type owes: why `char` is
 # `i8`, a platform's width, and the guess that declares the field at the
 # header's own width and sign over the whole type `written`, where there is
-# one and it is not the one `declared`.
-function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, code: i64, word_bits: i64, member: str, declared: str, written: token.Span) -> diag.Diagnostic
+# one and it is not the one `declared`; and the handle a typed pointer is,
+# `of` the record in `header`.
+function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, code: i64, word_bits: i64, of: str, header: str, member: str, declared: str, written: token.Span) -> diag.Diagnostic
     d: diag.Diagnostic @= given
-    open = last_bracket(typed.canonical)
-    element: str @= typed.canonical
+    element = element_of(typed.canonical)
+    one = ffi_asked.Typed(spelled: element_of(typed.spelled), canonical: element)
 
-    if open > 0
-        element @ typed.canonical.slice(from: 0, to: open)
+    if pointer_told.is_typed(one)
+        brackets = typed.canonical.slice(from: element.len(), to: typed.canonical.len())
+        place: str @= "`" + member + "`"
+
+        if brackets != ""
+            place @ "each element of " + place
+        return pointer_told.told(
+            given,
+            s,
+            decls,
+            typed: one,
+            place: place,
+            where: pointer_told.Place(
+                role: handle_offer.Role(at: written.start, of: of, name: member),
+                header: header,
+                brackets: brackets,
+                declared: declared,
+                at: ok(written),
+                title: "declare `" + member + "` with `"
+            )
+        )
 
     if element == "char"
         d.notes @ d.notes.push(SIGNED_CHAR)
@@ -222,7 +242,21 @@ test "a field is offered the type at the header's width and sign, an enumeration
     assert declaring(s, no_decls, typed: as_typed(spelled: "char[8]", canonical: "char[8]"), code: 64, word_bits: 64).must().heroes == "i8[8]"
     assert declaring(s, no_decls, typed: as_typed(spelled: "bool", canonical: "_Bool"), code: 12, word_bits: 64).must().heroes == "bool"
     assert declaring(s, no_decls, typed: as_typed(spelled: "const char *", canonical: "const char *"), code: 64, word_bits: 64).must().heroes == "cstr"
-    assert declaring(s, no_decls, typed: as_typed(spelled: "void (*)(int)", canonical: "void (*)(int)"), code: 64, word_bits: 64).must().heroes == "ptr"
+    assert declaring(s, no_decls, typed: as_typed(spelled: "void *", canonical: "void *"), code: 64, word_bits: 64).must().heroes == "ptr"
+    assert declaring(
+        s,
+        no_decls,
+        typed: as_typed(spelled: "void (*)(int)", canonical: "void (*)(int)"),
+        code: 64,
+        word_bits: 64
+    ).is_err()
+    assert declaring(
+        s,
+        no_decls,
+        typed: as_typed(spelled: "int *", canonical: "int *"),
+        code: 64,
+        word_bits: 64
+    ).is_err()
     assert declaring(
         s,
         no_decls,
@@ -230,3 +264,38 @@ test "a field is offered the type at the header's width and sign, an enumeration
         code: 131,
         word_bits: 64
     ).is_err()
+
+# What `offered` says of a field of `typed`, declared `declared` in a program
+# that holds `struct node *` in `Node`.
+function said_of(typed: ffi_asked.Typed, declared: str) -> diag.Diagnostic
+    text = "extern \"own.h\"\n    record Node tag node\n    record Pair tag pair\n        two: " + declared + "\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    written = token.Span(start: text.len() - 1 - declared.len(), end: text.len() - 1)
+    return offered(
+        diag.new_diagnostic(code: "ffi_field_type", message: "m", span: written),
+        s,
+        parsed.decls,
+        typed: typed,
+        code: 64,
+        word_bits: 64,
+        of: "pair",
+        header: "own.h",
+        member: "two",
+        declared: declared,
+        written: written
+    )
+
+test "a field over a typed pointer is offered its handle, and no fix where the program has none"
+    d = said_of(typed: as_typed(spelled: "int *", canonical: "int *"), declared: "ptr")
+    assert d.fixes.len() == 0
+    assert d.notes == [pointer_told.RULE, "`two` is `Int32T` here, a handle: `record Int32T tag int32_t`, with no fields, in this group"]
+    held = said_of(typed: as_typed(spelled: "struct node *", canonical: "struct node *"), declared: "ptr")
+    assert held.notes[1] == "`two` is `Node` here, the handle this program has over it"
+    assert held.fixes[0].replacement == "Node"
+
+test "an array of typed pointers is told what each element is, and offered with its count"
+    held = said_of(typed: as_typed(spelled: "node_pair", canonical: "struct node *[2]"), declared: "ptr[2]")
+    assert held.notes[1] == "each element of `two` is `Node` here, the handle this program has over it"
+    assert held.fixes[0].replacement == "Node[2]" && held.fixes[0].title == "declare `two` with `Node[2]`"
+    assert said_of(typed: as_typed(spelled: "char *[2]", canonical: "char *[2]"), declared: "ptr[2]").fixes[0].replacement == "cstr[2]"

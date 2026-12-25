@@ -1,4 +1,4 @@
-error[ffi_parameter_type]: `grid` of `fill_grid` is declared `i32`, and the header's `int32_t[4] *` points at `int32_t[4]`, an array, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
+error[ffi_parameter_type]: `grid` of `fill_grid` is declared `i32`, and the header's `int32_t (*)[4]` points at `int32_t[4]`, an array, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
   at tests/golden/unsupported/fixedbugs-NNN12-a-cell-against-a-pointer-to-an-array-or-a-function-is-told.hero:6:25
     |
   6 |     function fill_grid(@grid: i32)  #~ ffi_parameter_type
@@ -6,15 +6,15 @@ error[ffi_parameter_type]: `grid` of `fill_grid` is declared `i32`, and the head
   note: spec § 13: an array no Heroes number holds is handed to C as `grid: ptr`, the address of memory the program allocates as large as C's `sizeof(int32_t[4])` and frees itself
   fix (guess): declare `grid` as `grid: ptr`
 
-error[ffi_parameter_type]: `out` of `give_step` is declared `i64`, and the header's `void (*)(int32_t) *` points at `void (*)(int32_t)`, a pointer, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
+error[ffi_parameter_type]: `out` of `give_step` is declared `i64`, and the header's `void (**)(int32_t)` points at `void (*)(int32_t)`, a pointer, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
   at tests/golden/unsupported/fixedbugs-NNN12-a-cell-against-a-pointer-to-an-array-or-a-function-is-told.hero:7:25
     |
   7 |     function give_step(@out: i64)  #~ ffi_parameter_type
     |                         ^^^
   note: spec § 13: a cell C writes a pointer into is an `@` parameter whose type is that pointer's: `cstr` for `const char *`, `ptr` for `void *`, and a handle for any other
-  note: `out` is `Out` here, a handle: `typedef void give_step_out(int32_t);` in a header of the program's own that includes `fixedbugs-NNN12-a-cell-against-a-pointer-to-an-array-or-a-function-is-told.h`, and `record Out tag give_step_out`, with no fields, in a group over that header
+  note: `out` is `GiveStepOut` here, a handle: `typedef void give_step_out(int32_t);` in a header of the program's own that includes `fixedbugs-NNN12-a-cell-against-a-pointer-to-an-array-or-a-function-is-told.h`, and `record GiveStepOut tag give_step_out`, with no fields, in a group over that header
 
-error[ffi_parameter_type]: `step` of `take_step` is declared `i32`, and the header's `void (int32_t) *` points at `void (int32_t)`, a function, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
+error[ffi_parameter_type]: `step` of `take_step` is declared `i32`, and the header's `void (*)(int32_t)` points at `void (int32_t)`, a function, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
   at tests/golden/unsupported/fixedbugs-NNN12-a-cell-against-a-pointer-to-an-array-or-a-function-is-told.hero:8:25
     |
   8 |     function take_step(@step: i32)  #~ ffi_parameter_type

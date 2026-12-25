@@ -3,6 +3,9 @@
 # which the same construction in the record's own module has.
 #
 # Cause: `check/null_cstr.hero` said that a dotted call constructs nothing.
+#
+# Since defect NNN3 (2026-12-25) a field has no guess in either module: what
+# takes NULL there is a handle, whose line no fix writes, and the note says it.
 use low
 
 function main()

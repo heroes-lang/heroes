@@ -5,4 +5,4 @@ error[ffi_tag_is_a_union]: `pb.h` declares `node` as a `union`, not a struct —
     |
   5 |     record Node tag node  #~ ffi_tag_is_a_union
     |                     ^^^^
-  note: a `tag` names a struct (spec § 13), and a handle reaches a union by a typedef's name. If `pb.h` gives `node` a typedef, write that name after `tag`; if not, give it one in a header of the program's own, `typedef union node Node_t;`, and write `record Node tag Node_t`, or pass it to C as a `ptr`
+  note: a `tag` names a struct (spec § 13), and a handle reaches a union by a typedef's name. If `pb.h` gives `node` a typedef, write that name after `tag`; if not, give it one in a header of the program's own, `typedef union node Node_t;`, and write `record Node tag Node_t`

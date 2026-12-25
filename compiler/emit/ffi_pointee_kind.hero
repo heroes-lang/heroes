@@ -82,7 +82,7 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
     rest = ffi_lookup.after(text: line, marker: MARKER)
 
     if rest.is_err()
-        return fail(code: "none", msg: "not a pointee-kind assertion")
+        return told_typed(s, decls, tree, line: line)
     parts = ffi_lookup.words(text: rest.must())
 
     if parts.len() < 5
@@ -104,7 +104,7 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
         written @ "`" + source.span_text(s, spans.must().ty) + "`"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
-        message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + handle_offer.joined(c_type: header_type, name: "*") + "` points at `" + header_type + "`, " + article(kind) + ", which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type",
+        message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + handle_offer.pointer_to(header_type) + "` points at `" + header_type + "`, " + article(kind) + ", which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type",
         span: at
     )
 
@@ -133,6 +133,40 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
     )
     return ok(d)
 
+# An `@p: ptr` whose header writes a typed pointer there, `sqlite3 **`, told
+# with the handle that holds it (panel 278's R1, defect NNN3).
+function told_typed(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> diag.Diagnostic?
+    rest = ffi_lookup.after(text: line, marker: ffi_pointee.TYPED_MARKER)?
+    parts = ffi_lookup.words(text: rest)
+
+    if parts.len() < 4
+        return fail(code: "none", msg: "the marker's tail is not ours")
+    name = parts[0]
+    param = parts[1]
+    header_type = ffi_pointee.trim_quote(parts.slice(from: 3, to: parts.len()).join(" "))
+    found = ffi_lookup.declaration(s, decls, name: name)?
+    spans = ffi_pointee.parameter_spans(s, decls, tree, name: name, param: param)
+    at: token.Span @= found.span
+
+    if !spans.is_err()
+        at @ spans.must().name
+    return ok(
+        cell_of_a_pointer(
+            diag.new_diagnostic(
+                code: "ffi_parameter_type",
+                message: "`" + param + "` of `" + name + "` is declared `ptr`, and the header's `" + handle_offer.pointer_to(header_type) + "` has C write a `" + header_type + "` there — `ptr` is `void *` alone, and the program would hold what C gave it with no word of what it points at",
+                span: at
+            ),
+            s,
+            decls,
+            spans,
+            found,
+            name: name,
+            param: param,
+            header_type: header_type
+        )
+    )
+
 # A cell the header has C write a pointer into: `cstr` for `const char *`,
 # `ptr` for `void *`, and for any other a handle over what it points at, whose
 # lines are written out (`emit/handle_offer.hero`).
@@ -149,7 +183,7 @@ function cell_of_a_pointer(given: diag.Diagnostic, s: source.Source, decls: [ast
         word @ "ptr"
     else
         role = handle_offer.Role(at: found.span.start, of: name, name: param)
-        offer = handle_offer.of(s, decls, c_type: header_type, role: role, alone: true)
+        offer = handle_offer.of(s, decls, c_type: header_type, behind: "", role: role, alone: true)
 
         if offer.is_err()
             return d

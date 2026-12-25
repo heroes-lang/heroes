@@ -4,7 +4,7 @@
 # values a byte holds.
 
 extern "fixedbugs-NNN10-each-cell-takes-the-type-its-message-names.h"
-    record Out tag part
+    record Part tag part
     function give_float(@out: f32)
     function give_reading(@out: f32)
     function give_double(@out: f64)
@@ -13,9 +13,9 @@ extern "fixedbugs-NNN10-each-cell-takes-the-type-its-message-names.h"
     function give_flag(@out: u8)
     function no_name() -> cstr
     function give_name(@out: cstr)
-    function give_part(@out: Out)
+    function give_part(@out: Part)
     function give_any(@out: ptr)
-    function held(p: Out) -> i32
+    function held(p: Part) -> i32
 
 function main()
     f: f32 @= 0.0
@@ -34,7 +34,7 @@ function main()
     print(f"{n} {w} {b}")
     name: cstr @= no_name()
     give_name(out: @name)
-    p: Out @= nullptr
+    p: Part @= nullptr
     give_part(out: @p)
     a: ptr @= nullptr
     give_any(out: @a)

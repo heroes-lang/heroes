@@ -3,9 +3,12 @@
 # show. The note names the three routes, for the three mistakes one literal
 # can be (C takes NULL there, a string was meant, a `cstr` C handed back was
 # being asked whether it is NULL); the fix is a `guess` and only where a
-# declaration wrote the `cstr`: an `extern` parameter, rebound `ptr` with its
-# `lent` (on a `ptr` that counts nothing `lent` is `lent_shape`), and a group
-# record's field. A binding offers none.
+# declaration wrote the `cstr` of an `extern` parameter, rebound `ptr` with its
+# `lent` (on a `ptr` that counts nothing `lent` is `lent_shape`). A group
+# record's field had one too until 2026-12-25: a `ptr` there is C's `void *`
+# alone (panel 278's R1, defect NNN3), so the note says the handle instead,
+# `tests/golden/run/fixedbugs-NNN3-a-pointer-c-hands-over-is-a-handle.hero`
+# writes it, and no one edit can. A binding offers none.
 
 extern "string.h"
     function strlen(s: cstr lent) -> u64
