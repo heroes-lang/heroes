@@ -6,7 +6,7 @@
 # defect a package was placed with the pointer where its picture or its table
 # should be, and its sum held it so.
 #
-# The shape is Git LFS's own specification's, `docs/spec.md` of the project
+# The shape is Git LFS's own specification's, `spec.md` of the project
 # git-lfs, read 2026-12-24: *Pointer files must be less than 1024 bytes in
 # size*, lines of a key and a value, *The first key is always `version`*, and
 # `oid` and `size` among the rest. The three addresses a version may have are
