@@ -11,7 +11,9 @@
 # **It is asked of a public forge, not of any git server.** A server that does
 # not pass the protocol's version on answers `200` and nothing, and a
 # repository standing as files on a static host refuses the `POST` (`501`,
-# `405`); each is told and the next place asked.
+# `405`); each is told and the next place asked. What is known of a forge here
+# comes from the protocol's pages, git's own `upload-pack` and a server of the
+# tests: no real one had been asked by 2026-12-25.
 #
 # **What comes is bounded by the listing alone** (`most_of`), which the signed
 # log vouches for: the answer is landed under a cap made of it, as a stream
