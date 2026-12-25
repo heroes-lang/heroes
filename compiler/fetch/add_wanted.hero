@@ -21,6 +21,7 @@ use fetch/index_source
 use fetch/logged
 use fetch/places
 use fetch/staging
+use fetch/stopped
 use fetch/tag_absent
 use fetch/transport
 use fetch/verb_place
@@ -293,6 +294,7 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
         )
     index = address.judged(places.written_index(c.index), root: root)?
     log = index_log.news(@ledger, index: index)?
+    stopped.refused(index.written, s: stopped.of(log, name: name, version: ""))?
     pick: logged.Listed @= verb_place.version_picked(log, name: name, asked: asked, at: at_sign, index: index.written)?
 
     if at_sign == asked.len()
