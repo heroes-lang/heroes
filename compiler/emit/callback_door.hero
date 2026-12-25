@@ -29,7 +29,7 @@
 use ast
 use check/freer_marks
 use check/state
-use check/table
+use emit/aggregate
 use emit/call_spelling
 use emit/callback_thunk
 use emit/ctype
@@ -87,13 +87,7 @@ function prototype(names: ctype.Names, c: state.Checked, s: source.Source, decls
     )
 
 function result_cast(c: state.Checked, f: containers.Function) -> str
-    return match table.get(c.types, f.result)
-        .ptr                                                       => "(void *)"
-        .cstr                                                      => "(const char *)"
-        .int_ty | .float_ty | .bool | .str | .unit                 => ""
-        .thread_ty | .mailbox_ty                                   => ""
-        .array | .fixed | .map | .fallible | .function_ty | .named => ""
-        .case_ty | .failure | .generic | .error                    => ""
+    return aggregate.read_through(c, ty: f.result)
 
 # Every door the unit's bodies call (`at`, the functions this unit
 # defines), after the probes and the callback table and before any body: a

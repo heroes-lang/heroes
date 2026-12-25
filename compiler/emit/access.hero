@@ -165,12 +165,7 @@ function field_read(@w: writer.Writer, c: state.Checked, s: source.Source, decls
     owned = !found.is_err() && byte_copy.own_struct(c, decls, ty: found.must().ty)
 
     if !found.is_err()
-        match table.get(c.types, found.must().ty)
-            .ptr                                                       => cast @ "(void *)"
-            .int_ty | .float_ty | .bool | .str | .cstr | .unit         => cast @ cast
-            .thread_ty | .mailbox_ty                                   => cast @ cast
-            .array | .fixed | .map | .fallible | .function_ty | .named => cast @ cast
-            .case_ty | .failure | .generic | .error                    => cast @ cast
+        cast @ aggregate.read_through(c, ty: found.must().ty)
     writer.line(
         @w,
         text: "    " + byte_copy.copied(w, owned: owned, held: !found.is_err() && layout.is_refcounted(c, found.must().ty), target: target.must(), value: cast + text.must())
