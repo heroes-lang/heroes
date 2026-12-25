@@ -1,4 +1,4 @@
-# fixedbugs, defect WR1, 2026-12-25, lane dt-win-room: C calls the program
+# fixedbugs, defect 3474, 2026-12-25, lane dt-win-room: C calls the program
 # back and jumps out of the callback by a few instructions of its own, more
 # than 128 times. Correct C, by spec section 13: from `main`'s own call, and
 # inside one call a callback of the program's makes, each callback there 200
@@ -11,7 +11,7 @@
 # Fix: when the room is full, a stack whose callbacks wait in C gives back the
 # pages below the deepest of them and is counted without those.
 # MUST RUN, and the callbacks after it answer.
-extern "fixedbugs-WR1-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold.h"
+extern "fixedbugs-3474-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold.h"
     function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
     function f3419_mark(cb: (function(i64) -> i64), n: i64) -> i64
     function f3419_leap()

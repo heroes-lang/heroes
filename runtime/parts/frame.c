@@ -175,7 +175,7 @@ static void hero_frame_room_parts(char *out, size_t size, int asker, size_t aske
  * room, and how many there are. */
 static size_t hero_cb_room_held(void);
 static int64_t hero_cb_room_stacks(void);
-/* And whether counting the stacks whose callbacks wait in C by what they hold gained any of the room (defect WR1). */
+/* And whether counting the stacks whose callbacks wait in C by what they hold gained any of the room (defect 3474). */
 static bool hero_cb_make_room(void);
 
 /* THE ROOM'S WORDS NAME WHAT HOLDS IT (panel 263's R13 item 5, the spec-warden's

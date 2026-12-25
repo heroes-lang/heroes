@@ -15,7 +15,7 @@
 # both (each run here at `-O2` on 2026-11-29). POSIX's contexts alone, so skipped by name on Windows
 # (`tests/harness/platform_skips.hero`).
 #
-# Changed 2026-12-25, defect WR1, lane dt-win-room: a stack whose callback waits in C is counted by the pages it holds
+# Changed 2026-12-25, defect 3474, lane dt-win-room: a stack whose callback waits in C is counted by the pages it holds
 # where the room is full, so the 300 coroutines run, `held 300`, where the 256th was refused. The bound is still
 # there and still names the stacks: `main` then lends C 1,030,000,000 bytes, as `fixedbugs-3056-a-callbacks-stack-...`
 # does, and 6,000 coroutines more cannot all fit beside them. The words no longer say *stack exhausted*, which no

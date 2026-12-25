@@ -1631,7 +1631,7 @@ static _Noreturn void hero_cb_refuse(const char *why) {
  * not 0 (`parts/frame.c`, `hero_frame_exhausted`).
  *
  * AND WHILE A CALLBACK WAITS IN C, WHAT IT HOLDS, NOT WHAT IT COULD (defect
- * WR1, 2026-12-25). C may leave a callback inside a call it made for good, by
+ * 3474, 2026-12-25). C may leave a callback inside a call it made for good, by
  * a jump this runtime cannot place, and until then each held 8 MiB of the room
  * on a thread's own stack, so the 128th was refused, where it held two or
  * three pages of memory: 400 such jumps, which v0.6.0 ran, stopped, and so did
@@ -1663,7 +1663,7 @@ static int64_t hero_cb_room_stacks(void) { return atomic_load_explicit(&hero_cb_
  * called have not returned, 0 stacks this runtime gave callbacks holding 0
  * bytes of it* where none did, which `hero_frame_exhausted` never says.
  *
- * AND WHERE CALLBACKS HOLD IT, NO STACK IS SAID TO BE EXHAUSTED (defect WR1):
+ * AND WHERE CALLBACKS HOLD IT, NO STACK IS SAID TO BE EXHAUSTED (defect 3474):
  * none is. The words were *stack exhausted* of a program whose stacks stood
  * almost empty, C having left thousands of callbacks by a jump of its own
  * instructions, and a reader went looking for a recursion. They say how many
@@ -1780,7 +1780,7 @@ static _Noreturn void hero_cb_walked_past(const char *what, int kind, uint64_t m
         if (++(steps) > (most)) hero_cb_walked_past((what), (kind), (most));                                      \
     } while (0)
 
-/* EVERY STACK HAS A SLOT (defect WR1). There were 8,192, and a stack mapped
+/* EVERY STACK HAS A SLOT (defect 3474). There were 8,192, and a stack mapped
  * past them stood in none, so a callback that ran out of it was not told so.
  * That took stacks of 64 KiB (13,107 of them on this Mac, `held.hero`'s
  * coroutines) until a waiting stack was counted by what it holds; now any
@@ -2086,7 +2086,7 @@ static bool hero_cb_pages_away(const HeroCbStack *s, uintptr_t low) {
 }
 
 /* EVERY STACK OF THIS THREAD WHOSE CALLBACKS ALL WAIT IN C COUNTED BY WHAT IT
- * HOLDS (defect WR1, the block above `hero_cb_room_bytes`): from the lowest
+ * HOLDS (defect 3474, the block above `hero_cb_room_bytes`): from the lowest
  * byte its deepest open door keeps, rounded down to a page, to its top. True
  * where the room gained by it. Called with every signal but a fault's held.
  *
@@ -3291,7 +3291,7 @@ static void hero_cb_decide_gone(void *top) {
      * since this runtime cannot tell that C keeps no way back into them; none
      * can run again, a callback resumed on another thread being refused, and no
      * other thread may count them anew, so they are counted by what they hold
-     * here (defect WR1): whole, the 129th thread to leave one was refused. */
+     * here (defect 3474): whole, the 129th thread to leave one was refused. */
     (void)hero_cb_make_room();
     /* And the table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
     if (hero_cb_thread.parked != NULL) {
@@ -5215,7 +5215,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
     if (d->occupant != NULL) hero_cb_abandon_under(d, true);
     hero_cb_unlink(d);
     /* The callback runs on from here: its stack counted whole again where the
-     * room was full while it waited (defect WR1). */
+     * room was full while it waited (defect 3474). */
     if (__builtin_expect(d->owner->stack->given != 0, 0)) hero_cb_whole_again(d->thread, d->owner->stack);
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* The signals held since the switch's stack pointer left C's stack given
@@ -6529,7 +6529,7 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
              * was alive. What is left here of C that is under a door is C that
              * neither keeps frame records nor is described by a table, or runs
              * on a stack of its own begun by such C: what its jump abandons is
-             * held, counted, as what a jump nobody hears leaves (defect WR1),
+             * held, counted, as what a jump nobody hears leaves (defect 3474),
              * until C returns through an older door over it
              * (`hero_cb_abandon_under`). A stop in words at worst, and never a
              * live callback's frames written over. A fibre C parks above a

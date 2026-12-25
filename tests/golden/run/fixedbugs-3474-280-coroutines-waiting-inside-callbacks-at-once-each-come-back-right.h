@@ -1,4 +1,4 @@
-/* fixedbugs-WR1-280-coroutines-waiting-inside-callbacks-at-once-each-come-back-right.h: the coroutines of the header
+/* fixedbugs-3474-280-coroutines-waiting-inside-callbacks-at-once-each-come-back-right.h: the coroutines of the header
  * it includes, a library's that copies their stacks, 280 of them waiting inside a callback of the program's at once.
  * Each is entered 16 bytes further down C's stack than the last, so what its callback keeps ends at every 16 bytes a
  * page can end by: the runtime gives back the pages below, and on x86-64 what the door's switch keeps stands just

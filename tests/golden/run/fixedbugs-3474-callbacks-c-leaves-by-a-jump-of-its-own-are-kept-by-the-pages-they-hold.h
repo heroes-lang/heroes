@@ -1,4 +1,4 @@
-/* fixedbugs-WR1-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold.h: C that leaves callbacks of
+/* fixedbugs-3474-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold.h: C that leaves callbacks of
  * the program's for good, by the jump of the header it includes, a few instructions no hook of the runtime's hears:
  * many times inside one call of C's own. */
 #include "fixedbugs-3419-callbacks.h"
