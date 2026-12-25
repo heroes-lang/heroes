@@ -225,9 +225,10 @@ function is_own_integer(word: str) -> bool
 # **A pointer's `R` stands against the bracket**, `void *(*)(unsigned long)`,
 # and a `const` of the pointer itself inside it, which is none of the type's
 # identity (defect NNN9: an allocator's callback was refused at the header's
-# own widths).
+# own widths). A header's words on whether a pointer may be null stand there
+# too, `long (* _Nonnull)(long)`, and are read past (defect NNN14).
 function split(header: str) -> [str]?
-    text = header
+    text = unmarked(header)
     opens = found(text: text, needle: "(*")
 
     if opens.is_err() || text[text.len() - 1] != ')'
@@ -263,6 +264,20 @@ function split(header: str) -> [str]?
 
     out @ out.push(trimmed(inside.slice(from: start, to: inside.len())))
     return ok(out)
+
+# `header` without clang's words on a null pointer, each with the space it
+# prints before it, the longest first so none is cut inside another.
+function unmarked(header: str) -> str
+    out: str @= header
+
+    for word in [" _Null_unspecified", " _Nullable_result", " _Nullable", " _Nonnull"]
+        at: i64? @= found(text: out, needle: word)
+
+        while !at.is_err()
+            out @ out.slice(from: 0, to: at.must()) + out.slice(from: at.must() + word.len(), to: out.len())
+            at @ found(text: out, needle: word)
+
+    return out
 
 # Whether `text` holds nothing but C's qualifiers.
 function only_qualifiers(text: str) -> bool
@@ -396,3 +411,10 @@ test "a pointer returned is read, and the integer moves"
     assert moved(base: ["void *", "void *", "uint64_t"], header: alloc).must() == alloc
     assert split("long (*const)(long)").must() == ["long", "long"]
     assert split("struct s *(*)(void)").must() == ["struct s *"]
+
+# A header's marks on a null pointer, as clang prints them on this Mac
+# (defect NNN14).
+test "a header's marks on a null pointer are read past"
+    assert split("long (* _Nonnull)(long)").must() == ["long", "long"]
+    assert split("void * _Nullable (* _Nonnull const)(const void * _Nullable, long)").must() == ["void *", "const void *", "long"]
+    assert split("struct s *(* _Null_unspecified)(void)").must() == ["struct s *"]
