@@ -12,11 +12,9 @@
 # by git; and each was judged before it got here (`fetch/address.hero`,
 # `fetch/git_words.hero`).
 #
-# **What an index's file is read with**: `fetch/https_get.hero` keeps what
-# curl was told until feature 3227 (`-fsS`, `--proto =https,file`,
-# `--proto-redir =https` with five redirects, `--connect-timeout 30`,
-# `--speed-limit 1 --speed-time 60`, `--max-filesize`), and says how; a
-# `file://` file is copied by `fetch/byte_stream.hero` under the same cap.
+# **What an index's file is read with**: `fetch/https_get.hero`, asked again
+# where a host may answer another time (`fetch/asked_again.hero`), within the
+# bounds `fetch/tls_conn.hero` holds and says; a `file://` file is copied by `fetch/byte_stream.hero` under the same cap.
 # How an `https://` host is reached, the authorities its certificate is
 # checked against and the proxy it is reached through, is read once a run
 # and said on stderr where it says what a reader would not guess
@@ -35,10 +33,12 @@ use cli/process
 use cli/read_back
 use cli/strings
 use fetch/address
+use fetch/asked_again
 use fetch/byte_stream
 use fetch/git_given
 use fetch/git_words
 use fetch/https_get
+use fetch/https_request
 use fetch/local_file
 use fetch/made_repo
 use fetch/reach
@@ -65,7 +65,7 @@ function path_tools() -> Tools
 # - `cap`: the most bytes it may hold.
 # - `route`: how an `https://` host is reached (`reach_of`).
 function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()?
-    s @= https_get.begun(route, bounds: tls_conn.curls())
+    s @= https_get.begun(route, bounds: tls_conn.alone())
     done = got_in(@s, at: at, into: into, cap: cap, kind: .text)
     https_get.ended(@s)
     return done
@@ -79,7 +79,7 @@ function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()
 # - `cap`: the most bytes it may hold.
 # - `kind`: what an `https://` host is asked for it as; a local one is copied
 #   as it stands whichever it is.
-function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64, kind: https_get.Kind) -> ()?
+function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64, kind: https_request.Kind) -> ()?
     if at.local.len() > 0
         here = local_file.asked(path: at.local, shown: at.shown)
 
@@ -87,7 +87,7 @@ function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64,
             too_long(at)?
             return here
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
-    return https_get.got(@s, url: at.url, into: into, cap: cap, kind: kind)
+    return asked_again.got(@s, url: at.url, into: into, cap: cap, kind: kind)
 
 # A `file://` address this system will not open for its path's length,
 # refused `source_refused` with the whole path, its length and the limit
@@ -121,14 +121,14 @@ function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reac
     if index.local.len() > 0
         return ok(reach.direct())
 
-    if !ledger.reach_read
-        ledger.reach @ reach.read(reach.given_now()?)?
-        ledger.reach_read @ true
+    if !ledger.sources.reach_read
+        ledger.sources.reach @ reach.read(reach.given_now()?)?
+        ledger.sources.reach_read @ true
 
-        for note in reach.said(ledger.reach)
+        for note in reach.said(ledger.sources.reach)
             io.eprint(text: "note: " + note)
 
-    return ok(ledger.reach)
+    return ok(ledger.sources.reach)
 
 # git run with `words` after its settings, what it prints written into `out`;
 # a run that fails is told with git's own words under the code `failed_as`:

@@ -1,0 +1,5 @@
+index = "file://../../../../../tests/golden/fetch/add-says-the-day-the-signed-log-was-signed-and-who-published-each-package.case/idx"
+
+[dependencies.strings]
+version = "1.0.0"
+sum = "sha384-58129f7f7fe66b1e012cf0ea2f311bd5f4eda867491a426bc8dddab7b3c2f8efb7ce35e1452e07ae7db0e97f27db879f sha3-384-8de97e50419e55a78b5b19a5e71955b737aad8a72487ebfaec21657bb1f9b06914b0f9417aec87edf16e97463e6ddfb6"

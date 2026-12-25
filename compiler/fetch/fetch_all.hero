@@ -19,6 +19,7 @@ use cli/strings
 use cli/table as cli_table
 use fetch/catalogue_edit
 use fetch/closure
+use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/made_index
@@ -30,6 +31,7 @@ use fetch/told
 use fetch/transport
 use fetch/unnamed
 use fetch/verb_place
+use fetch/withdrawn_told
 use module/catalogue
 use module/fingerprint
 use module/listing
@@ -78,8 +80,15 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
     if root.is_err()
         staging.ended(@ledger)
         return [told.refused(failure: verb_place.unit_of(root), at: "")]
+    own = index_given.mirror(inv, root: root.must())
+
+    if own.is_err()
+        staging.ended(@ledger)
+        return [told.refused(failure: verb_place.unit_of(own), at: "")]
+    ledger.sources.mirror @ own.must()
     text = reading.text_of(c.file).default("")
     out: [told.Said] @= []
+    kept_ones: [catalogue.Entry] @= []
 
     for e in c.entries
         tree = placing.placed_tree(
@@ -125,6 +134,8 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
                 )
             )
         else
+            if e.git.len() == 0
+                kept_ones @ kept_ones.push(e)
             out @ out.push(
                 told.Said(
                     code: "",
@@ -132,6 +143,8 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
                     said: "kept " + e.name + " " + placing.at_said(e) + " " + tree.must().folder + closure.counted(tree.must().folder)
                 )
             )
+
+    withdrawn_told.kept(ledger, entries: kept_ones, program: folder, index: c.index)
 
     # The head of the index's log the run trusted, kept once its trees are
     # placed (panel 274's R8); one that cannot be kept is told.

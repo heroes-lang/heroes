@@ -1,0 +1,204 @@
+# How a version's streams come, all the connections together (panel 277's
+# R11): the line a person is told while they do, how much has come of how
+# much there is, and the lowest rate a source may keep. A bound on the whole
+# is none: at that rate a package of 52 MB takes hours, and who is told may
+# stop it, where a bound would stop a slow line that gets there.
+#
+# **The clock is asked by the caller and given here** (`fetch/clock.hero`), so
+# what a line says and when a source is too slow are this file's and a
+# test's, with no time passing.
+#
+# **A window in which nothing came at all is no slow source**: every
+# connection has bounds of its own (`tls_conn.shared`), which say which host
+# did not answer and how, so the fetch waits for those words.
+
+# A wait and the lines told in it: the next at `next`, each gap twice the one
+# before up to `GAP_MOST`, so hours of it are a few hundred lines.
+record Ticker
+    next: i64
+    gap: i64
+
+constant GAP_FIRST: i64
+    10000
+
+constant GAP_MOST: i64
+    60000
+
+# The lowest rate over all the connections, and the span it is judged over:
+# 1,024 bytes a second over 30 seconds.
+constant WINDOW_MS: i64
+    30000
+
+constant LEAST: i64
+    30720
+
+# The streams of one version as they come.
+#
+# - `what`: the version, `json 1.4.2`; `place`, where they are asked now.
+# - `total`: the bytes of the files they hold, those asked for so far.
+# - `whole`: the bytes of the files of the streams that ended well.
+# - `most`: the bytes of each stream's files, by its place in the wave.
+# - `part`: what came of each stream under way, by the same place.
+# - `opened`, `came`: when the rate's window opened, and what came in it.
+record Pace
+    what: str
+    place: str
+    total: i64
+    whole: i64
+    most: {i64: i64}
+    part: {i64: i64}
+    opened: i64
+    came: i64
+    ticker: Ticker
+
+function ticking(now: i64) -> Ticker
+    return Ticker(next: now + GAP_FIRST, gap: GAP_FIRST)
+
+# Whether a line is due at `now`; the next is then a longer gap away.
+function due(@t: Ticker, now: i64) -> bool
+    if now < t.next
+        return false
+
+    if t.gap < GAP_MOST
+        t.gap @ t.gap * 2
+
+    if t.gap > GAP_MOST
+        t.gap @ GAP_MOST
+    t.next @ now + t.gap
+    return true
+
+# A fetch of the streams of `what`, begun at `now`.
+function begun(what: str, now: i64) -> Pace
+    return Pace(
+        what: what,
+        place: "",
+        total: 0,
+        whole: 0,
+        most: {},
+        part: {},
+        opened: now,
+        came: 0,
+        ticker: ticking(now)
+    )
+
+# A wave asked of `place` from `now` on, its streams' files holding `most`
+# bytes each, by their place in it.
+function asking(@p: Pace, place: str, most: [i64], now: i64)
+    p.place @ place
+    p.most @ {}
+    p.part @ {}
+    p.opened @ now
+    p.came @ 0
+
+    for at in range(from: 0, to: most.len())
+        p.most[at] @ most[at]
+
+# `read` bytes of the answer to the stream `index` have come; fewer than
+# before where it is asked again.
+function came(@p: Pace, index: i64, read: i64)
+    before = p.part[index].default(0)
+
+    if read > before
+        p.came @ p.came + read - before
+    else
+        p.came @ p.came + read
+    p.part[index] @ read
+
+# The stream `index` ended, its files written where `well`.
+function ended(@p: Pace, index: i64, well: bool)
+    p.part[index] @ 0
+
+    if well
+        p.whole @ p.whole + p.most[index].default(0)
+
+# The line due at `now`, "" where none is.
+function line(@p: Pace, now: i64) -> str
+    if !due(@p.ticker, now: now)
+        return ""
+    done: i64 @= p.whole
+
+    # A stream is compressed and its files are not, so what came of one is
+    # counted up to what its files hold and never past it.
+    for index in p.part.keys()
+        read = p.part[index].must()
+        most = p.most[index].default(0)
+
+        if read < most
+            done @ done + read
+        else
+            done @ done + most
+
+    return p.what + ": " + sizes(done: done, of: p.total) + " fetched"
+
+# `done` bytes of `of`, in megabytes with a tenth, or in bytes where the whole
+# is under one.
+function sizes(done: i64, of: i64) -> str
+    if of < 1000000
+        return done.to_str() + " of " + of.to_str() + " bytes"
+    return tenths(done) + " of " + tenths(of) + " MB"
+
+function tenths(bytes: i64) -> str
+    n = (bytes + 50000) / 100000
+    return (n / 10).to_str() + "." + (n % 10).to_str()
+
+# What a source too slow is given up with at `now`, "" where it is not: a
+# window that passed with something in it and less than the rate asks.
+function slow(@p: Pace, now: i64) -> str
+    if now - p.opened < WINDOW_MS
+        return ""
+    got = p.came
+    span = now - p.opened
+    p.opened @ now
+    p.came @ 0
+
+    if got == 0 || got >= LEAST * span / WINDOW_MS
+        return ""
+    return "`" + p.place + "` sent " + got.to_str() + " bytes of the streams of " + p.what + " in " + (span / 1000).to_str() + " seconds, every connection together, under the " + (LEAST * 1000 / WINDOW_MS).to_str() + " a second a fetch needs"
+
+## Tests
+
+test "a line is due after 10 seconds and then after gaps that double up to a minute (panel 277's R11)"
+    t: Ticker @= ticking(1000)
+    told: [i64] @= []
+
+    for second in range(from: 1, to: 300)
+        if due(@t, now: second * 1000)
+            told @ told.push(second)
+
+    assert told == [11, 31, 71, 131, 191, 251]
+
+test "the line says what came of what there is, a stream under way counted up to its files, one asked again from its start (panel 277's R11)"
+    p: Pace @= begun("rebel 0.2.0", now: 0)
+    p.total @ 52100000
+    asking(@p, place: "https://i", most: [50000000, 2000000, 100000], now: 0)
+    came(@p, index: 0, read: 12000000)
+    came(@p, index: 1, read: 3000000)
+    ended(@p, index: 2, well: true)
+    assert line(@p, now: 9999) == ""
+    assert line(@p, now: 10000) == "rebel 0.2.0: 14.1 of 52.1 MB fetched" && line(@p, now: 10001) == ""
+    came(@p, index: 0, read: 16384)
+    ended(@p, index: 1, well: false)
+    assert line(@p, now: 30000) == "rebel 0.2.0: 0.1 of 52.1 MB fetched"
+    small: Pace @= begun("json 1.4.2", now: 0)
+    small.total @ 44
+    asking(@small, place: "https://i", most: [44], now: 0)
+    assert line(@small, now: 10000) == "json 1.4.2: 0 of 44 bytes fetched"
+
+test "a source is given up where 30 seconds bring something and under 1,024 bytes a second, every connection together, and never where nothing came, which each connection's own bound tells (panel 277's R11)"
+    p: Pace @= begun("json 1.4.2", now: 0)
+    asking(@p, place: "https://i", most: [9000000, 9000000], now: 0)
+
+    # Two connections, neither at the rate alone.
+    came(@p, index: 0, read: 15360)
+    came(@p, index: 1, read: 15360)
+    assert slow(@p, now: 29999) == "" && slow(@p, now: 30000) == ""
+    came(@p, index: 0, read: 30720)
+    came(@p, index: 1, read: 30719)
+    assert slow(@p, now: 60000) == "`https://i` sent 30719 bytes of the streams of json 1.4.2 in 30 seconds, every connection together, under the 1024 a second a fetch needs"
+    assert slow(@p, now: 90000) == ""
+
+    # One asked again counts from its start.
+    came(@p, index: 0, read: 40000)
+    assert slow(@p, now: 120000) != ""
+    came(@p, index: 0, read: 31000)
+    assert slow(@p, now: 150000) == ""

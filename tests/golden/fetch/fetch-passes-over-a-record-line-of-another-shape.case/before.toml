@@ -1,0 +1,5 @@
+index = "file://../../../../../tests/golden/fetch/fetch-passes-over-a-record-line-of-another-shape.case/idx"
+
+[dependencies.json]
+version = "1.0.0"
+sum = "sha384-2544519cc06acd0a324130afc023b8b1350f6e5f214b8326c4a95734c3a3923ba455630b559ff48e7fec3b2883d0a09b sha3-384-6cfdd2cfeccd148cfb924f3a5e85e60f151953787489b83f61c541fde3a5b23a761fba039343d79cb5c7fe1e798c249c"

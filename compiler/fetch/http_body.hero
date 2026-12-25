@@ -301,7 +301,8 @@ function landed(body: [u8], gzip: bool, chunked: bool, cap: i64) -> str
         window: 0,
         answered: 0,
         served: 0,
-        bounds: tls_conn.curls()
+        bounds: tls_conn.alone(),
+        meter: []
     )
 
     match written(@c, h: h, into: SCRATCH, cap: cap, who: "u")

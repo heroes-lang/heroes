@@ -1,0 +1,1 @@
+add kit --index file://../../../../../tests/golden/fetch/add-refuses-a-mirror-whose-signed-log-head-is-not-the-index-s-and-serves-no-records.case/idx --mirror file://../../../../../tests/golden/fetch/add-refuses-a-mirror-whose-signed-log-head-is-not-the-index-s-and-serves-no-records.case/own -C <work>/app

@@ -1,0 +1,8 @@
+# Panel 277's R13: the index's log marks `json` 1.0.0 and `strings` 1.0.0
+# withdrawn. The entry is placed and said so, said again by the log the
+# program kept once the tree stands, and a dependency is said as it is placed.
+index = "file://../../../../../tests/golden/fetch/add-and-fetch-tell-a-version-the-signed-log-marks-withdrawn.case/idx"
+
+[dependencies.json]
+version = "1.0.0"
+sum = "sha384-dfafa163464e85ec8203a65d1ccceb3352c218f0925ef1c1afc2ec0a21600cd350ac111d3c8ba93271dd649cee0addc1 sha3-384-c91f27f6a82b0962cb4f92b2ebe4f98ed9e4484de61ffc06c7e1bd56013b25a870e029f467cdfb43399e6bf6e6882b82"

@@ -146,9 +146,9 @@ function roots() -> [u8]
     return bytes_of(ROOT)
 
 # Bounds for a test: five seconds to connect, and a window of two seconds a
-# source must send 60 bytes in.
+# source must send 60 bytes in, a file asked for once.
 function quick() -> tls_conn.Bounds
-    return tls_conn.Bounds(connect_ms: 5000, window_ms: 2000, least: 60)
+    return tls_conn.Bounds(connect_ms: 5000, window_ms: 2000, least: 60, tries: 1, pause_ms: 0, tell_ms: 5000)
 
 # An act answering `status` with `head` lines and `body`, framed by its
 # length, then `then`.

@@ -5,12 +5,14 @@
 # handshake per host and never one per file (run E's 4,282 handshakes were
 # curl's two per file).
 #
-# **What curl was told is what this file does** (`fetch/transport.hero`
-# said it, R1's first condition): a refused answer is a failure, `404` alone
-# told apart as a file the index does not serve; a redirect followed to
-# `https://` alone, five at the most, to the same host or another; the bytes
-# bounded by the caller's cap (`fetch/http_body.hero`); and the connection's
-# own bounds. The host is asked for `gzip` (R3 as the author's 4c amended
+# **What this file does with an answer**: a refused one is a failure, `404`
+# alone told apart as a file the index does not serve; a redirect is followed
+# for a stream alone, to `https://` alone, five at the most, to the same host
+# or another, and never for a text of the index's (panel 277's R11), since
+# whoever holds an address says there what the index is; the bytes are
+# bounded by the caller's cap (`fetch/http_body.hero`), and the connection has
+# bounds of its own. **A failure says whether to ask again** (`final`;
+# `fetch/asked_again.hero`). The host is asked for `gzip` (R3 as the author's 4c amended
 # it), and a plain body is taken as it comes; for a version's stream, a gzip
 # itself (panel 277's R2), it is asked for no coding, and what it sends is the
 # file whatever it says of it.
@@ -36,7 +38,9 @@ use fetch/byte_stream
 use fetch/http_body
 use fetch/http_head
 use fetch/https_place
+use fetch/https_request
 use fetch/loopback
+use fetch/news
 use fetch/proxy_value
 use fetch/reach
 use fetch/tls_conn
@@ -49,24 +53,17 @@ record Answer
     location: str
     keep: bool
 
-# What a file is asked as, which says what its host may do on the way.
-variant Kind
-    # A text of the index's: its log, a listing. The host is asked to code it
-    # `gzip`, and the body is inflated as it lands.
-    text
-
-    # A version's stream (panel 277's R2), a gzip of its own: asked for with no
-    # coding, and the body is the file as it comes.
-    stream
-
 # One run's connections, at most one per host, how each host is reached,
 # the authorities its peer is checked against and the proxy, and their
-# bounds; and how many connections it made and requests it wrote, which the
-# tests read.
+# bounds; who hears of the bytes as they come, none where nobody waits on
+# them; whether its last failure is one no other try would change; and how
+# many connections it made and requests it wrote, which the tests read.
 record Session
     conns: [tls_conn.Conn]
     reach: reach.Reach
     bounds: tls_conn.Bounds
+    meter: [news.Meter]
+    final: bool
     dialled: i64
     requests: i64
 
@@ -84,7 +81,7 @@ constant HOSTS_MOST: i64
 # - `route`: how each host is reached (`fetch/reach.hero`).
 # - `bounds`: the bounds of each connection it makes.
 function begun(route: reach.Reach, bounds: tls_conn.Bounds) -> Session
-    return Session(conns: [], reach: route, bounds: bounds, dialled: 0, requests: 0)
+    return Session(conns: [], reach: route, bounds: bounds, meter: [], final: false, dialled: 0, requests: 0)
 
 # Every connection of `s` closed.
 #
@@ -95,7 +92,7 @@ function ended(@s: Session)
 
     s.conns @ []
 
-# The file `url` names written into `into`, at most `cap` bytes, its
+# The file `url` names written into `into`, at most `cap` bytes, a stream's
 # redirects followed.
 #
 # - `s`: the session, whose connections are kept for the next file.
@@ -103,13 +100,15 @@ function ended(@s: Session)
 # - `into`: the file written.
 # - `cap`: the most bytes it may hold.
 # - `kind`: what it is asked as.
-function got(@s: Session, url: str, into: str, cap: i64, kind: Kind) -> ()?
+function got(@s: Session, url: str, into: str, cap: i64, kind: https_request.Kind) -> ()?
     at: str @= url
     hops: i64 @= 0
+    s.final @ true
 
     while true
         p = https_place.placed(at)?
-        answer = public(asked(@s, p: p, into: into, cap: cap, kind: kind, who: at))?
+        answer = public(@s, answered: asked(@s, p: p, into: into, cap: cap, kind: kind, who: at))?
+        s.final @ !https_request.passing(answer.status)
 
         if answer.status == 200
             return ok()
@@ -124,31 +123,37 @@ function got(@s: Session, url: str, into: str, cap: i64, kind: Kind) -> ()?
                 msg: "`" + at + "` answered " + answer.status.to_str() + ": the index serves no such file"
             )
 
-        if !redirect(answer.status)
+        if !https_request.redirect(answer.status)
             return fail(code: "unreachable", msg: "`" + at + "` answered `" + answer.line + "`")
+
+        to = https_place.followed(from: p, location: answer.location, who: at)?
+
+        if kind == .text
+            return fail(
+                code: "unreachable",
+                msg: "`" + at + "` redirects to `" + to + "`, and an index's log and its listings are read at its own address alone"
+            )
 
         if hops == REDIRECTS
             return fail(code: "unreachable", msg: "`" + url + "` redirected more than " + REDIRECTS.to_str() + " times")
         hops @ hops + 1
-        at @ https_place.followed(from: p, location: answer.location, who: at)?
+        at @ to
 
 # A failure told in a code the verbs know: a connection's own words for a
-# host that closed it are the host not answering.
+# host that closed it, or whose certificate was refused, are the host not
+# answering. A host that did not answer may another time; a certificate, a
+# file past its cap or a disk that takes none is met again.
 #
 # - `answered`: what a request answered.
-function public(answered: Answer?) -> Answer?
+function public(@s: Session, answered: Answer?) -> Answer?
     match answered
         .ok a => return ok(a)
         .err e =>
-            if e.code == "stale" || e.code == "closed"
+            s.final @ e.code != "stale" && e.code != "closed" && e.code != "unreachable"
+
+            if e.code == "stale" || e.code == "closed" || e.code == tls_conn.REFUSED
                 return fail(code: "unreachable", msg: e.msg)
             return fail(code: e.code, msg: e.msg)
-
-# Whether `status` is a redirect a GET follows.
-#
-# - `status`: the answer's status.
-function redirect(status: i64) -> bool
-    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308
 
 # One request on `s`'s connection to `p`'s host, written again on a new one
 # where a kept connection failed before any byte of its answer.
@@ -159,7 +164,7 @@ function redirect(status: i64) -> bool
 # - `cap`: the most bytes it may hold.
 # - `kind`: what it is asked as.
 # - `who`: the address asked, for messages.
-function asked(@s: Session, p: https_place.Place, into: str, cap: i64, kind: Kind, who: str) -> Answer?
+function asked(@s: Session, p: https_place.Place, into: str, cap: i64, kind: https_request.Kind, who: str) -> Answer?
     at = dialled_for(held_to(@s, p: p), who: who)?
     reused = s.conns[at].served > 0
     first = once(@s, at: at, p: p, into: into, cap: cap, kind: kind, who: who)
@@ -201,10 +206,11 @@ function dialled_for(held: i64?, who: str) -> i64?
 # - `cap`: the most bytes it may hold.
 # - `kind`: what it is asked as.
 # - `who`: the address asked, for messages.
-function once(@s: Session, at: i64, p: https_place.Place, into: str, cap: i64, kind: Kind, who: str) -> Answer?
+function once(@s: Session, at: i64, p: https_place.Place, into: str, cap: i64, kind: https_request.Kind, who: str) -> Answer?
     s.requests @ s.requests + 1
+    s.conns[at].meter @ s.meter
     tls_conn.asking(@s.conns[at])
-    tls_conn.sent(s.conns[at], data: request(p, kind: kind))?
+    tls_conn.sent(s.conns[at], data: https_request.written(p, kind: kind))?
     h: http_head.Head @= http_head.head(@s.conns[at], who: who)?
 
     # A stream is labelled `Content-Encoding: gzip` by a host that takes the
@@ -244,7 +250,11 @@ function held_to(@s: Session, p: https_place.Place) -> i64?
 
     if s.conns.len() >= HOSTS_MOST
         dropped(@s, at: 0)
-    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, roots_named: s.reach.roots_named, via: reach.via(s.reach, host: p.host), bounds: s.bounds)?
+    bounds: tls_conn.Bounds @= s.bounds
+
+    if s.reach.connect_ms < bounds.connect_ms
+        bounds.connect_ms @ s.reach.connect_ms
+    c = tls_conn.dialled(host: p.host, port: p.port, roots: s.reach.roots, roots_named: s.reach.roots_named, via: reach.via(s.reach, host: p.host), bounds: bounds)?
     s.dialled @ s.dialled + 1
     grown: [tls_conn.Conn] @= s.conns
     grown @ grown.push(c)
@@ -265,30 +275,7 @@ function dropped(@s: Session, at: i64)
 
     s.conns @ left
 
-# The bytes of a GET of `p`.
-#
-# - `p`: the place asked.
-# - `kind`: what it is asked as.
-function request(p: https_place.Place, kind: Kind) -> [u8]
-    coding: str @= "gzip"
-
-    if kind == .stream
-        coding @ "identity"
-    text = "GET " + p.path + " HTTP/1.1\r\nHost: " + p.authority + "\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: " + coding + "\r\n\r\n"
-    out: [u8] @= []
-
-    for at in range(from: 0, to: text.len())
-        out @ out.push(text[at])
-
-    return out
-
 ## Tests
-
-test "request: a GET of the target naming its host, a text asked for coded and a stream as it stands"
-    p = https_place.placed("https://h:8443/a/b").must()
-    head = "GET /a/b HTTP/1.1\r\nHost: h:8443\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: "
-    assert request(p, kind: .text).validated_bytes().must() == head + "gzip\r\n\r\n"
-    assert request(p, kind: .stream).validated_bytes().must() == head + "identity\r\n\r\n"
 
 constant SCRATCH: str
     "build/selftest-fetch-https-get"
@@ -459,7 +446,7 @@ test "got: a 404 alone is an absence: a 403, a 410, a 500, a redirect to no plac
     assert served.accepted == 1
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "got: redirects are followed to another host by name, five at the most, and never to http"
+test "got: a stream's redirects are followed to another host by name, five at the most, and never to http, and a text's none (panel 277's R11)"
     if !loopback.available()
         return
     assert !process.mkdir_all(SCRATCH).is_err()
@@ -488,23 +475,34 @@ test "got: redirects are followed to another host by name, five at the most, and
             then: loopback.KEEP
         )
     )
-    r = loopback.started(loopback.Script(conns: [hops, landed, endless])).must()
+    moved_text = loopback.raw(
+        "HTTP/1.1 301 Moved Permanently\r\nLocation: /elsewhere\r\nContent-Length: 0\r\n\r\n",
+        then: loopback.KEEP
+    )
+    r = loopback.started(loopback.Script(conns: [hops, landed, endless.push(moved_text)])).must()
     s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
-    moved = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/r0"), into: SCRATCH + "/moved", cap: 100, kind: .text))
+    moved = failed(
+        got(@s, url: on(r, host: "127.0.0.1", path: "/r0"), into: SCRATCH + "/moved", cap: 100, kind: .stream)
+    )
     dialled = s.dialled
     ended(@s)
     s @ begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
-    six = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n"), into: SCRATCH + "/six", cap: 100, kind: .text))
-    plain = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n5"), into: SCRATCH + "/plain", cap: 100, kind: .text))
+    six = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/n"), into: SCRATCH + "/six", cap: 100, kind: .stream))
+    plain = failed(
+        got(@s, url: on(r, host: "127.0.0.1", path: "/n5"), into: SCRATCH + "/plain", cap: 100, kind: .stream)
+    )
+    text = failed(got(@s, url: on(r, host: "127.0.0.1", path: "/log"), into: SCRATCH + "/text", cap: 100, kind: .text))
+    assert s.final
     ended(@s)
     served = loopback.ended(r)
     assert moved == ["ok", ""] && read_file(SCRATCH + "/moved").must() == "moved\n" && dialled == 2
     at = on(r, host: "127.0.0.1", path: "")
     assert six == ["unreachable", "`" + at + "/n` redirected more than 5 times"]
     assert plain == ["unreachable", "`" + at + "/n5` redirects to `http://127.0.0.1:" + r.port.to_str() + "/plain`, and an index is read over `https://` alone"]
+    assert text == ["unreachable", "`" + at + "/log` redirects to `" + at + "/elsewhere`, and an index's log and its listings are read at its own address alone"]
     seen = served.requests
     assert seen.slice(from: 0, to: 4) == ["0 GET /r0 HTTP/1.1", "0 GET /r1 HTTP/1.1", "0 GET /r2 HTTP/1.1", "1 GET /r3 HTTP/1.1"]
-    assert seen.slice(from: 4, to: seen.len()) == ["2 GET /n HTTP/1.1", "2 GET /n0 HTTP/1.1", "2 GET /n1 HTTP/1.1", "2 GET /n2 HTTP/1.1", "2 GET /n3 HTTP/1.1", "2 GET /n4 HTTP/1.1", "2 GET /n5 HTTP/1.1"]
+    assert seen.slice(from: 4, to: seen.len()) == ["2 GET /n HTTP/1.1", "2 GET /n0 HTTP/1.1", "2 GET /n1 HTTP/1.1", "2 GET /n2 HTTP/1.1", "2 GET /n3 HTTP/1.1", "2 GET /n4 HTTP/1.1", "2 GET /n5 HTTP/1.1", "2 GET /log HTTP/1.1"]
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "got: a kept connection the host closed is dialled again once, and a new one closed before its answer is refused"
@@ -531,7 +529,7 @@ test "got: a kept connection the host closed is dialled again once, and a new on
     assert served.requests == ["0 GET /a HTTP/1.1", "1 GET /b HTTP/1.1", "2 GET /c HTTP/1.1"]
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "got: a host that sends nothing for a window, or trickles under a byte a second, ends the fetch"
+test "got: a host that sends nothing for a window, or trickles under the rate its bounds ask, ends the fetch"
     if !loopback.available()
         return
     assert !process.mkdir_all(SCRATCH).is_err()
@@ -558,7 +556,7 @@ test "got: a host that sends nothing for a window, or trickles under a byte a se
     # A trickle's count is the bytes of one window, ten pieces of five where
     # the pauses kept their time, so the words are held around it.
     assert trickle[0] == "unreachable" && strings.starts_with(text: trickle[1], prefix: "`127.0.0.1` sent ")
-    assert strings.ends_with(text: trickle[1], suffix: " bytes in 2 seconds, under the one a second a fetch needs")
+    assert strings.ends_with(text: trickle[1], suffix: " bytes in 2 seconds, under the 30 a second a fetch needs")
     assert trickle[1] != silent[1]
     assert served.accepted == 2
     assert !process.remove_tree(SCRATCH).is_err()
@@ -664,7 +662,13 @@ function proxied(value: str, around: str) -> reach.Reach
     p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: value).must()
     p.around @ around
     p.around_named @ "NO_PROXY"
-    return reach.Reach(roots: loopback.roots(), roots_file: "", roots_named: reach.ROOTS, proxy: p)
+    return reach.Reach(
+        roots: loopback.roots(),
+        roots_file: "",
+        roots_named: reach.ROOTS,
+        proxy: p,
+        connect_ms: reach.LAST_MS
+    )
 
 test "got: a file read through a proxy's tunnel, its credentials sent and its certificate checked against the host, and a host the proxy's list names reached around it"
     if !loopback.available()

@@ -1,0 +1,33 @@
+$ heroes add json@1.0.0 --index file://../../../../../tests/golden/fetch/add-says-the-day-the-signed-log-was-signed-and-who-published-each-package.case/idx -C <work>/app
+exit 0
+stdout:
+added json 1.0.0, published by acme, the index's log signed 2026-12-24
+added strings 1.0.0 for json, published by starman
+wrote <work>/app/heroes.toml
+stderr:
+$ heroes add json -C <work>/app
+exit 0
+stdout:
+changed json 1.0.0 -> 1.1.0, published by acme, the index's log signed 2026-12-24
+wrote <work>/app/heroes.toml
+removed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-1db64d9e87e31639, which no entry names now
+stderr:
+$ heroes add json -C <work>/app
+exit 0
+stdout:
+kept json 1.1.0, published by acme, the index's log signed 2026-12-24
+wrote <work>/app/heroes.toml
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-says-the-day-the-signed-log-was-signed-and-who-published-each-package.case/idx"
+
+[dependencies.json]
+version = "1.1.0"
+sum = "sha384-ca178978fc9cf0271cd9e3322c0fbf7ac6eb27a1cd726ed2dc91dc2766114b4d44d1e92aae8bb740e973244b0b80be15 sha3-384-0513a0a16f63a1575bce2421a9b5b547a42a3ba5f1faef25019662b3b1ee099e4d4ed19b7dd5bb7131faaab29fe7381c"
+
+[dependencies.strings]
+version = "1.0.0"
+sum = "sha384-58129f7f7fe66b1e012cf0ea2f311bd5f4eda867491a426bc8dddab7b3c2f8efb7ce35e1452e07ae7db0e97f27db879f sha3-384-8de97e50419e55a78b5b19a5e71955b737aad8a72487ebfaec21657bb1f9b06914b0f9417aec87edf16e97463e6ddfb6"
+heroes.packages:
+json@1.1.0-a5e7a6de7937eb9f
+strings@1.0.0-a839558fb9d46a8c

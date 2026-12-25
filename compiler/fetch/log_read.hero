@@ -23,14 +23,17 @@
 # grown. Where it is not, the log is read whole before anything is said of it,
 # so the refusal names what is wrong rather than what was assumed.
 
+use cli/io
 use cli/process
 use cli/strings
 use fetch/address
 use fetch/byte_stream
+use fetch/clock
 use fetch/https_get
 use fetch/log_records
 use fetch/logged
 use fetch/made_streams
+use fetch/pace
 use fetch/reach
 use fetch/tls_conn
 use fetch/transport
@@ -79,7 +82,7 @@ record Peaks
 # - `have`: records the program holds, the log's first ones where it is the
 #   log they came from; their full bundles are not asked for.
 function whole(index: address.Address, route: reach.Reach, into: str, size: i64, root: [u8], have: [str], at: [i64]) -> Whole?
-    s: https_get.Session @= https_get.begun(route, bounds: tls_conn.curls())
+    s: https_get.Session @= https_get.begun(route, bounds: tls_conn.alone())
     full: i64 @= have.len() / WIDTH
 
     if full > size / WIDTH
@@ -121,6 +124,7 @@ function counted(@s: https_get.Session, index: address.Address, into: str, size:
 # bundles that follow, up to `size`.
 function read_on(@s: https_get.Session, index: address.Address, into: str, size: i64, lines: [str]) -> [str]?
     out: [str] @= lines
+    ticker: pace.Ticker @= pace.ticking(clock.now_ms())
 
     while out.len() < size
         width: i64 @= size - out.len()
@@ -141,6 +145,13 @@ function read_on(@s: https_get.Session, index: address.Address, into: str, size:
 
         if from != data.len()
             return not_records(index, path: path, width: width)
+
+        # A log of a hundred thousand records is some hundred files, one asked
+        # after the other (panel 277's R11).
+        if pace.due(@ticker, now: clock.now_ms())
+            io.eprint(
+                text: "note: the log of the index at `" + index.shown + "`: " + out.len().to_str() + " of " + logged.records(size) + " read"
+            )
 
     return ok(out)
 

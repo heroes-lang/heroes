@@ -298,8 +298,7 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
     pick: logged.Listed @= verb_place.version_picked(log, name: name, asked: asked, at: at_sign, index: index.written)?
 
     if at_sign == asked.len()
-        how = transport.reach_of(@ledger, index: index)?
-        pick @ checked_by.taken(index: index, name: name, log: log, release: release, scratch: ledger.folder, route: how, program: program)?
+        pick @ checked_by.taken(@ledger, index: index, name: name, log: log, release: release, program: program)?
     else
         checked_by.offered(index: index, name: name, version: pick.version, log: log, program: program)?
     e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)

@@ -11,31 +11,43 @@ use fetch/head_judges
 use fetch/index_keys
 use fetch/keyring
 use fetch/log_view
+use fetch/place_order
+use fetch/places
 use fetch/reach
 use fetch/transport
 use module/reading
 use verify/note
 use verify/vectors
 
-# What the place `place` of the index at `index` serves as the head of its
-# log, landed in `into` and verified by the keys that judge that index, `own`
-# or the test ones.
-function at(index: address.Address, place: address.Address, route: reach.Reach, own: keyring.Keyring, into: str) -> log_view.Heard?
-    out: log_view.Heard @= log_view.Heard(
+# The answer of a place at `place` that could not be asked, `code` and `why`
+# what stopped it.
+function unread(place: address.Address, own: keyring.Keyring, code: str, why: str) -> log_view.Heard
+    return log_view.Heard(
         place: place,
+        route: reach.direct(),
         written: "",
         ring: own,
         size: -1,
         root: [],
-        code: "",
-        why: "",
-        ending: ": nothing was placed"
+        code: code,
+        why: why,
+        ending: ""
     )
+
+# What the place `r` of the index at `index` serves as the head of its log,
+# landed in `into` and verified by the keys that judge that index, `own` or
+# the test ones. **Which keys is the index's identity and never the place's**
+# (panel 277's R5): `route` is how the index's own address is reached.
+function at(index: address.Address, r: place_order.Reached, route: reach.Reach, own: keyring.Keyring, into: str) -> log_view.Heard?
+    place = r.at
+    out: log_view.Heard @= unread(place, own: own, code: "", why: "")
+    out.route @ r.route
+    out.ending @ ": nothing was placed"
     asked = transport.got(
         at: address.under(place, inside: "_log/checkpoint"),
         into: into,
         cap: note.MOST_BYTES,
-        route: route
+        route: r.route
     )
 
     match asked
@@ -135,7 +147,7 @@ test "a head no key held signs, in either family, says to update heroes, and a h
                 write_file(path: SCRATCH + "/idx/_log/checkpoint", text: lines.join("\n") + "\n").must()
                 h = at(
                     index: index,
-                    place: index,
+                    r: place_order.Reached(at: index, route: reach.direct()),
                     route: reach.direct(),
                     own: index_keys.shipped().must(),
                     into: SCRATCH + "/log-head"
@@ -149,4 +161,38 @@ test "a head no key held signs, in either family, says to update heroes, and a h
                 judged @ judged + 1
 
     assert judged == cases.len()
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# A mirror of the Heroes index is a folder on this machine, where a test's
+# index is judged by the test keys; this one is not, since what it copies
+# stands on the network, and a release holds the index's own keys.
+test "a place of the user's own is judged by the keys of the index it copies: a folder signed by the test keys is an index of this machine and no copy of the Heroes index (panel 277's R5)"
+    assert !process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/own/_log").must()
+    own = address.Address(
+        written: "file://../own",
+        url: "file:///own",
+        local: SCRATCH + "/own",
+        shown: "file://../own"
+    )
+    heroes = address.Address(
+        written: places.HEROES_INDEX,
+        url: places.HEROES_INDEX,
+        local: "",
+        shown: places.HEROES_INDEX
+    )
+    write_file(path: SCRATCH + "/own/_log/checkpoint", text: head_judges.note_of("head-9")).must()
+    said: [str] @= []
+
+    for index in [own, heroes]
+        h = at(
+            index: index,
+            r: place_order.Reached(at: own, route: reach.direct()),
+            route: reach.direct(),
+            own: head_judges.ring_released(),
+            into: SCRATCH + "/log-head"
+        ).must()
+        said @ said.push(h.code + ": " + h.why)
+
+    assert said == [": ", "head_refused: the index `file://../own`'s head of its log does not verify by the keys this `heroes` holds (the head is the log `heroes-index-test-keys.invalid/_log`'s, where this index's is `index.heroes-lang.org/_log`)"]
     assert !process.remove_tree(SCRATCH).is_err()

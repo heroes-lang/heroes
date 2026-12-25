@@ -1,0 +1,37 @@
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+placed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-b0a73b313b00f3c2
+stderr:
+note: the index's log marks `json` 1.0.0 withdrawn: it is placed where a catalogue names it, and `heroes add` writes it in none; `heroes add json -C <work>/app` writes 1.1.0, the newest version it lists not withdrawn
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+kept json 1.0.0 <work>/app/heroes.packages/json@1.0.0-b0a73b313b00f3c2
+stderr:
+note: the index's log marks `json` 1.0.0 withdrawn: it is placed where a catalogue names it, and `heroes add` writes it in none; `heroes add json -C <work>/app` writes 1.1.0, the newest version it lists not withdrawn
+$ heroes add json -C <work>/app
+exit 0
+stdout:
+changed json 1.0.0 -> 1.1.0
+added strings 1.0.0 for json
+wrote <work>/app/heroes.toml
+removed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-b0a73b313b00f3c2, which no entry names now
+stderr:
+note: the index's log marks `strings` 1.0.0 withdrawn: it is placed where a catalogue names it, and `heroes add` writes it in none
+heroes.toml:
+# Panel 277's R13: the index's log marks `json` 1.0.0 and `strings` 1.0.0
+# withdrawn. The entry is placed and said so, said again by the log the
+# program kept once the tree stands, and a dependency is said as it is placed.
+index = "file://../../../../../tests/golden/fetch/add-and-fetch-tell-a-version-the-signed-log-marks-withdrawn.case/idx"
+
+[dependencies.json]
+version = "1.1.0"
+sum = "sha384-6776d1db6a46cb2560ccfdc2c6dd91c99df45c0b7abe26802c6a27388430531e733125dd3356f07681317257c3022bc3 sha3-384-4c317a117d9ca22805fde671fe2a1d6a4ebb75867766ecd6493a949860d087d483dde8153974049c3fb924c96bbcf7e1"
+
+[dependencies.strings]
+version = "1.0.0"
+sum = "sha384-58129f7f7fe66b1e012cf0ea2f311bd5f4eda867491a426bc8dddab7b3c2f8efb7ce35e1452e07ae7db0e97f27db879f sha3-384-8de97e50419e55a78b5b19a5e71955b737aad8a72487ebfaec21657bb1f9b06914b0f9417aec87edf16e97463e6ddfb6"
+heroes.packages:
+json@1.1.0-4fa0d0aa6cea7a21
+strings@1.0.0-fa5c8d57856d1e2d

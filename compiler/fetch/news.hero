@@ -1,0 +1,51 @@
+# What the threads of a fetch say to the one that waits on them (panel 277's
+# R11): how far each stream has come as it comes, since the lowest rate a
+# source may keep is counted over all the connections together, and what each
+# ended with. **The way back is one word, the mailbox `stop` closed**, which a
+# thread asks after every piece it reads, so a source given up is left in the
+# middle of a file.
+
+# What a thread says of the stream `index` of its wave: that `read` bytes of
+# its answer have come, or, where `over`, that it ended, and a failure's code
+# and words, "" for none.
+record News
+    index: i64
+    over: bool
+    read: i64
+    code: str
+    msg: str
+
+# Who hears of a stream as it comes, and where the word to stop is asked.
+record Meter
+    index: i64
+    news: (mailbox News)
+    stop: (mailbox i64)
+
+# The code of a stream left in its middle because it was told to stop, which
+# is no failure of its source.
+constant CALLED_OFF: str
+    "called_off"
+
+# Says that `read` bytes of the answer to `m`'s stream have come.
+function came(m: Meter, read: i64)
+    _ = m.news.send(News(index: m.index, over: false, read: read, code: "", msg: "")).is_err()
+
+# Whether the fetch of `m`'s stream was told to stop, waited for `ms`
+# milliseconds at most: with 0, asked and gone on from.
+function called_off(m: Meter, ms: i64) -> bool
+    match m.stop.receive(within_ms: ms)
+        .ok _  => return true
+        .err e => return e.code != "timeout"
+
+## Tests
+
+test "a meter's word is heard once the mailbox closes, and every piece before it"
+    news: (mailbox News) = mailbox()
+    stop: (mailbox i64) = mailbox()
+    m = Meter(index: 3, news: news, stop: stop)
+    came(m, read: 10)
+    assert !called_off(m, ms: 0)
+    stop.close()
+    assert called_off(m, ms: 0) && called_off(m, ms: 60000)
+    one = news.receive(within_ms: 0).must()
+    assert one.index == 3 && one.read == 10 && !one.over && news.receive(within_ms: 0).is_err()

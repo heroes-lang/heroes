@@ -1,0 +1,107 @@
+# A version's listing as an index's places serve it (panel 277's R3 and R13):
+# asked of each in turn until one gives the text the version's sum names, so
+# nothing past it rests on which place answered. **What the signed log holds
+# and a host does not serve, or serves as another, is that host's fault**, and
+# is told so: the package is what its publisher logged.
+#
+# Beside the listing stands `places`, where else the version's bytes are, read
+# on the same connection (`fetch/stream_places.hero`).
+
+use fetch/address
+use fetch/folder_stream
+use fetch/https_get
+use fetch/listing_read
+use fetch/place_order
+use fetch/staging
+use fetch/stream_places
+use fetch/tls_conn
+use fetch/transport
+use module/fingerprint
+use module/reading
+
+# The most bytes a listing may hold: Go's bound on a
+# `go.mod` (`modfetch`, 16 MiB), past which no honest index's text goes.
+constant TEXT_CAP: i64
+    16777216
+
+# A listing held to its version's sum, and what its place says of where the
+# version's streams are, in the order they are asked.
+record Served
+    text: str
+    streams: [stream_places.Source]
+
+# The listing of `name` at `version` of the index at `index`, whose text sums
+# to `sum`; what the last place asked failed with where none serves it, each
+# failure before it told as the next place is asked. A failure of this
+# machine's ends the search: the next place would meet it too.
+function asked(@ledger: staging.Ledger, index: address.Address, name: str, version: str, sum: str) -> Served?
+    turns = place_order.turns(@ledger, index: index)
+
+    for at in range(from: 0, to: turns.len())
+        got = served(@ledger, index: index, turns: turns, at: at, name: name, version: version, sum: sum)
+
+        match got
+            .ok _ => return got
+            .err e =>
+                place_order.failed(@ledger, index: index, n: turns[at], code: e.code, why: e.msg)
+
+                if e.code == "cannot_place" || at + 1 == turns.len()
+                    return got
+                place_order.told_on(
+                    why: e.msg,
+                    more: 0,
+                    next: place_order.listed(@ledger, index: index)[turns[at + 1]].at.shown
+                )
+
+    return fail(code: "absent", msg: "the index `" + index.written + "` stands at no place")
+
+# The listing as place `turns[at]` serves it, those before it asked already.
+function served(@ledger: staging.Ledger, index: address.Address, turns: [i64], at: i64, name: str, version: str, sum: str) -> Served?
+    r = place_order.reached(@ledger, index: index, n: turns[at])?
+    s: https_get.Session @= https_get.begun(r.route, bounds: tls_conn.alone())
+    text = held(@s, r: r, name: name, version: version, sum: sum, into: ledger.folder + "/listing")
+    lines: [str] @= []
+
+    if !text.is_err()
+        lines @ stream_places.read(@s, r: r, base: name + "/" + version, into: ledger.folder + "/places")
+    https_get.ended(@s)
+    streams = stream_places.of(@ledger, index: index, n: turns[at], past: turns.slice(from: 0, to: at), lines: lines)
+    return ok(Served(text: text?, streams: streams))
+
+# The listing's text, asked on `s` of the place `r` and held to `sum`.
+function held(@s: https_get.Session, r: place_order.Reached, name: str, version: str, sum: str, into: str) -> str?
+    at = address.under(r.at, inside: name + "/" + version + "/list")
+
+    match transport.got_in(@s, at: at, into: into, cap: TEXT_CAP, kind: .text)
+        .ok _ => _ = 0
+        .err e =>
+            if e.code == "absent"
+                return fail(
+                    code: "index_refused",
+                    msg: e.msg + ", and the index's signed log holds " + name + " " + version + folder_stream.BLAME
+                )
+            return fail(code: e.code, msg: e.msg)
+
+    text = reading.text_of(into)
+
+    if text.is_err()
+        return fail(
+            code: "name_refused",
+            msg: "the listing of " + name + " " + version + " is not text, so a name in it is not UTF-8, which no file of a package's may be"
+        )
+
+    # Its form first (defect 3343): a listing in a form this `heroes` does
+    # not read is told as that, where its sum, taken over other bytes than
+    # the ones the entry's was, would call it another package.
+    form = listing_read.form_said(text.must())
+
+    if form.len() > 0
+        return fail(code: "index_refused", msg: form)
+    got = fingerprint.sum_of(text.must())
+
+    if got != sum
+        return fail(
+            code: "sum_mismatch",
+            msg: "the listing of " + name + " " + version + " at the index `" + r.at.shown + "` sums to `" + got + "`, and the index's signed log and the catalogue's `sum` say `" + sum + "`, so nothing was fetched" + folder_stream.BLAME
+        )
+    return ok(text.must())

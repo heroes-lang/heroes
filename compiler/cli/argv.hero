@@ -759,7 +759,7 @@ test "a long flag takes its value after =, every check of the next word's form a
                     short_rows @ short_rows + 1
                 assert told(given.push(f.spelling + "=x"), probe: yes_dir) == argv_told.attached_refused(argv_told.Told(command: c, folder: ""), flag: f, given: f.spelling + "=x")
 
-    assert long_rows == 18 && short_rows == 6
+    assert long_rows == 20 && short_rows == 6
 
     # The defect's own words: a title that opens with `-` is reached after `=`.
     only = parse(["test", "t.hero", "--only=--help is the help"], dir_probe: yes_dir).must()
@@ -785,7 +785,7 @@ test "a long flag takes its value after =, every check of the next word's form a
     assert told(["build", "t.hero", "-o=x"], probe: yes_dir) == "`-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"
     assert told(["fetch", "-C=x"], probe: yes_dir) == "`-C` takes its folder as the next word, never after `=`, which getopt reads as part of it: `heroes fetch -C <folder>`"
     assert told(["build", "t.hero", "-ox"], probe: yes_dir) == "`build` does not accept `-ox` — it accepts " + flag_list(name: "build") + "; `-o` takes its path as the next word: `heroes build <file.hero> -o <path>`"
-    assert told(["fetch", "-Cx"], probe: yes_dir) == "`fetch` does not accept `-Cx` — it accepts -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
+    assert told(["fetch", "-Cx"], probe: yes_dir) == "`fetch` does not accept `-Cx` — it accepts --mirror, -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
 
     # A flag that takes no value refuses one after `=`, and a retired flag is
     # named by its spelling.

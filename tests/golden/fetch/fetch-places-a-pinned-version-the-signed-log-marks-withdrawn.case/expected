@@ -3,6 +3,7 @@ exit 0
 stdout:
 placed json 1.4.2 <work>/app/heroes.packages/json@1.4.2-5cb2c8586591299a
 stderr:
+note: the index's log marks `json` 1.4.2 withdrawn: it is placed where a catalogue names it, and `heroes add` writes it in none
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fetch-places-a-pinned-version-the-signed-log-marks-withdrawn.case/idx"
 

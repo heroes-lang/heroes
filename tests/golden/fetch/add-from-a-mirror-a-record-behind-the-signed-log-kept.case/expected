@@ -1,0 +1,22 @@
+$ heroes add kit@1.0.0 --index file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/idx -C <work>/app
+exit 0
+stdout:
+added kit 1.0.0
+wrote <work>/app/heroes.toml
+stderr:
+$ heroes add kit --mirror file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/own -C <work>/app
+exit 0
+stdout:
+changed kit 1.0.0 -> 1.1.0
+wrote <work>/app/heroes.toml
+removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-c6a446e30cf68c5f, which no entry names now
+stderr:
+note: there is no file `file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/own/kit/1.1.0/list`, and the index's signed log holds kit 1.1.0: the fault is the host's and not the package's; asked of `file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/idx` instead
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/idx"
+
+[dependencies.kit]
+version = "1.1.0"
+sum = "sha384-63ebc5f08915258002a2e88bbd5119796330222a63f909420e78d67aed5d23c8e20e8161dff00563d8f9e4777dac2f65 sha3-384-2e98dbe6e14d351d29de6bb52db37c9adc70a3ca34c15b66e20b8dc3c807c6912c226aed974a948f5169b0eb605102bd"
+heroes.packages:
+kit@1.1.0-a33951f0f6b541a0

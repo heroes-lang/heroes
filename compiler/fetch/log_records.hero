@@ -175,17 +175,16 @@ function told(line: str) -> str
         .passed      => return "passed over"
 
 test "a record is read as the page of format's table says, every row of it (panel 277's R9)"
-    page = read_file(PAGE).must()
-    opening = "\n```records read\n"
+    page = note.split(read_file(PAGE).must(), at: '\n')
     sum = "sha384-" + "ab".repeat(48.to_u64().must()) + " sha3-384-" + "cd".repeat(48.to_u64().must())
     from: i64 @= 0
 
-    while page.slice(from: from, to: from + opening.len()) != opening
+    while page[from] != "```records read"
         from @ from + 1
 
     rows: i64 @= 0
 
-    for row in note.split(page.slice(from: from + opening.len(), to: page.len()), at: '\n')
+    for row in page.slice(from: from + 1, to: page.len())
         if row == "```"
             break
         arrow: i64 @= 0

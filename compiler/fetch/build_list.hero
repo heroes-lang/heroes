@@ -45,12 +45,13 @@ use module/program_verbs
 use module/sums
 
 # One package of the build: its entry as the program's catalogue will hold
-# it, its identity, and the package whose catalogue first required it, ""
-# for one the program names itself.
+# it, its identity, the package whose catalogue first required it, "" for
+# one the program names itself, and whether it is the one added.
 record Pick
     entry: catalogue.Entry
     identity: str
     for_whom: str
+    asked: bool
 
 # The build list for the program whose folder is `program`, its catalogue
 # `c`, once `wanted` is added to it; each tree fetched is written into the
@@ -65,7 +66,7 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
         id = catalogue.source_of(e, index: c.index, folder: program)
 
         if id == wanted_id
-            picks @ picks.push(Pick(entry: renamed(wanted, name: e.name), identity: id, for_whom: ""))
+            picks @ picks.push(Pick(entry: renamed(wanted, name: e.name), identity: id, for_whom: "", asked: true))
             placed_wanted @ true
         else if e.name == wanted.name
             # `fetch/add_wanted.hero` (`name_held`) refuses every shape of
@@ -78,10 +79,10 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
                 msg: "the catalogue's entry `" + e.name + "` already names " + catalogue.said_source(e) + ", another package than " + catalogue.said_source(wanted) + ", and an entry names one package: for the new one to take its place, take `[dependencies." + e.name + "]` out of `" + program + catalogue.FILE + "` by hand and run this add again"
             )
         else
-            picks @ picks.push(Pick(entry: e, identity: id, for_whom: ""))
+            picks @ picks.push(Pick(entry: e, identity: id, for_whom: "", asked: false))
 
     if !placed_wanted
-        picks @ picks.push(Pick(entry: wanted, identity: wanted_id, for_whom: ""))
+        picks @ picks.push(Pick(entry: wanted, identity: wanted_id, for_whom: "", asked: true))
     pending: [i64] @= range(from: 0, to: picks.len())
 
     while pending.len() > 0
@@ -105,7 +106,8 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
                     Pick(
                         entry: renamed(from_program(r: r, of: e), name: free_name(picks, wanted: r.name)),
                         identity: id,
-                        for_whom: e.name
+                        for_whom: e.name,
+                        asked: false
                     )
                 )
                 pending @ pending.push(picks.len() - 1)

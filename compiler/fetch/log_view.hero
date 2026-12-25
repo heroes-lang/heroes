@@ -38,6 +38,7 @@ use verify/vectors
 # What one place of an index answered when it was asked for its head.
 record Heard
     place: address.Address
+    route: reach.Reach
 
     # The head as served, and the keys that judged it.
     written: str
@@ -53,6 +54,9 @@ record Heard
 
 # The log a run goes by.
 record View
+    # Whether there is one: false where nothing was kept whole and no head of
+    # `heard` is gone by, each then marked with why.
+    found: bool
     lines: [str]
 
     # Which head served it is, `KEPT` for the program's own.
@@ -65,16 +69,23 @@ record View
     # kept is gone by and nothing new is known.
     news: bool
 
+    # Whether every place that did is behind what the program kept, so the
+    # next may know of more.
+    late: bool
+
 constant KEPT: i64
     -1
 
+# No log to go by.
+function nowhere() -> View
+    return View(found: false, lines: [], chosen: KEPT, notes: [], news: false, late: false)
+
 # The log to go by, of `kept`, the one the program at `program` kept, and
 # `heard`, what the places answered, in their order, at least one; those not
-# gone by are marked in `heard`. Fails as the first place did where there is
-# none, and where two of them disagree.
+# gone by are marked in `heard`. Fails where two of them disagree.
 #
-# - `route`: how the places are reached; `into` the file a bundle lands in.
-function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, route: reach.Reach, into: str) -> View?
+# - `into`: the file a bundle lands in.
+function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, into: str) -> View?
     sizes: [i64] @= []
 
     for one in heard
@@ -92,7 +103,7 @@ function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, route: reac
     best: i64 @= longest(heard, past: held)
 
     while best != KEPT && chosen == KEPT
-        match log_read.whole(index: heard[best].place, route: route, into: into, size: heard[best].size, root: heard[best].root, have: kept.lines, at: sizes)
+        match log_read.whole(index: heard[best].place, route: heard[best].route, into: into, size: heard[best].size, root: heard[best].root, have: kept.lines, at: sizes)
             .err e =>
                 heard[best].code @ e.code
                 heard[best].why @ e.msg
@@ -104,7 +115,7 @@ function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, route: reac
                 roots @ w.roots
 
     if held < 0
-        return fail(code: heard[0].code, msg: heard[0].why + heard[0].ending)
+        return ok(nowhere())
     by: str @= heard[0].place.shown
 
     if chosen != KEPT
@@ -123,17 +134,25 @@ function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, route: reac
             if newest == KEPT || heard[at].size > heard[newest].size
                 newest @ at
 
-            if roots[at] != heard[at].root
-                return two_logs(heard[at], chosen: chosen, heard: heard, size: held, program: program)
+        # Signed is signed: a head whose records could not be read is held to
+        # the log gone by like the others.
+        if heard[at].size <= held && heard[at].size >= 0 && roots[at] != heard[at].root
+            return two_logs(heard[at], chosen: chosen, heard: heard, size: held, program: program)
 
-    if news && heard[newest].size < held
+    late = news && heard[newest].size < held
+
+    if late
         notes @ notes.push(
             "the index at `" + heard[newest].place.shown + "` served a head of its log at " + logged.records(heard[newest].size) + ", older than the " + held.to_str() + " this program kept: a cache in front of it most likely served an old copy"
         )
 
-    if chosen == KEPT && notes.len() > 0
-        notes[notes.len() - 1] @ notes[notes.len() - 1] + "; this run goes by the log this program kept, of " + logged.records(held)
-    return ok(View(lines: lines, chosen: chosen, notes: notes, news: news))
+    if notes.len() > 0
+        by @ "the log this program kept, of " + logged.records(held)
+
+        if chosen != KEPT
+            by @ "the log the index at `" + heard[chosen].place.shown + "` serves, of " + logged.records(held)
+        notes[notes.len() - 1] @ notes[notes.len() - 1] + "; this run goes by " + by
+    return ok(View(found: true, lines: lines, chosen: chosen, notes: notes, news: news, late: late))
 
 # The first of `heard` whose head verified and counts more records than any
 # other and than `past`, `KEPT` where there is none.
@@ -225,6 +244,7 @@ function served(at: str, text: str, fork: bool, ring: keyring.Keyring) -> Heard?
     return ok(
         Heard(
             place: place(at: at, lines: made_heads.records(size: h.size, fork: fork)),
+            route: reach.direct(),
             written: text,
             ring: ring,
             size: h.size,
@@ -244,6 +264,7 @@ function silent(at: str) -> Heard
             local: SCRATCH + "/" + at,
             shown: "file://../" + at
         ),
+        route: reach.direct(),
         written: "",
         ring: made_heads.ring_old(),
         size: -1,
@@ -301,10 +322,15 @@ function went(b: Before, heard: [Heard], ring: keyring.Keyring) -> str
                 return "kept " + size
             return "same " + size
 
+# The log gone by, or, where there is none, why the first head is not.
 function view_of(b: Before, heard: [Heard], ring: keyring.Keyring) -> View?
     asked: [Heard] @= heard
     kept = kept_as(b, ring: ring)?
-    return agreed(@asked, kept: kept, program: "app/", route: reach.direct(), into: SCRATCH + "/bundle")
+    view = agreed(@asked, kept: kept, program: "app/", into: SCRATCH + "/bundle")?
+
+    if !view.found
+        return fail(code: asked[0].code, msg: asked[0].why + asked[0].ending)
+    return ok(view)
 
 function code_of(one: Heard?) -> str
     return match one
@@ -345,7 +371,7 @@ test "a head older than the kept one is told and the kept log gone by, and refus
     assert step(holding("head-20"), text: made_heads.note_of("head-9"), fork: false, ring: made_heads.ring_old()) == "kept 20"
     older = [served(at: "idx", text: made_heads.note_of("head-5"), fork: false, ring: made_heads.ring_old()).must()]
     view = view_of(holding("head-40"), heard: older, ring: made_heads.ring_old())
-    assert view.must().news && view.must().lines == made_heads.records(size: 40, fork: false)
+    assert view.must().news && view.must().late && view.must().lines == made_heads.records(size: 40, fork: false)
     assert said_of(view) == "the index at `file://../idx` served a head of its log at 5 records, older than the 40 this program kept: a cache in front of it most likely served an old copy; this run goes by the log this program kept, of 40 records"
     alone = Before(text: made_heads.note_of("head-40"), fork: false, whole: false)
     assert went(alone, heard: older, ring: made_heads.ring_old()) == "older_head"
@@ -406,15 +432,25 @@ test "of two places the longer log is gone by, a second a record behind or the s
     for pair in [[long, other], [other, long], [long, at_40]]
         assert went(none(), heard: pair, ring: ring) == "split_view"
 
+    # So is one whose records are not served.
+    process.remove_file(SCRATCH + "/two/_log/" + log_read.bundle_path(n: 0, width: 20)).must()
+    unread: Heard @= other
+    unread.code @ "index_refused"
+    unread.why @ "there is no file"
+    assert went(none(), heard: [unread, long], ring: ring) == "split_view"
+    assert went(holding("head-20"), heard: [unread], ring: ring) == "split_view"
     assert said_of(view_of(none(), heard: [long, other], ring: ring)) == "the index at `file://../two` served a head of its log at 20 records, which is not the beginning of the 40 served at `file://../one`: two versions of one log, each signed by the index's keys"
 
 test "a place that says nothing leaves the other's log, and where both do the kept one, or the first one's refusal (panel 277's R3 and R8)"
     ring = made_heads.ring_old()
     good = served(at: "two", text: made_heads.note_of("head-20"), fork: false, ring: ring).must()
     one = view_of(holding("head-9"), heard: [silent("one"), good], ring: ring).must()
-    assert one.chosen == 1 && one.news && one.notes == ["`file://../one` did not answer"]
+    assert one.chosen == 1 && one.news && !one.late && one.notes == ["`file://../one` did not answer; this run goes by the log the index at `file://../two` serves, of 20 records"]
+    old = served(at: "one", text: made_heads.note_of("head-5"), fork: false, ring: ring).must()
+    past = view_of(holding("head-9"), heard: [old, good], ring: ring).must()
+    assert past.chosen == 1 && !past.late && past.notes.len() == 0
     both = view_of(holding("head-9"), heard: [silent("one"), silent("two")], ring: ring).must()
-    assert both.chosen == KEPT && !both.news && both.lines.len() == 9
+    assert both.chosen == KEPT && !both.news && !both.late && both.lines.len() == 9
     assert both.notes == ["`file://../one` did not answer", "`file://../two` did not answer; this run goes by the log this program kept, of 9 records"]
     assert went(none(), heard: [silent("one"), silent("two")], ring: ring) == "unreachable"
     assert said_of(view_of(none(), heard: [silent("one"), silent("two")], ring: ring)) == "`file://../one` did not answer: nothing was placed"
@@ -567,7 +603,7 @@ test "a program of a release that holds the spares keeps its head across a loss,
         assert step(holding("head-9"), text: made_heads.note_of(label), fork: false, ring: ring) == "advanced 40"
         assert kept_of(made_heads.note_of(label), ring: ring) == made_heads.note_of(label)
         assert step(Before(text: kept_of(made_heads.note_of(label), ring: ring), fork: false, whole: true), text: made_heads.note_of("head-40"), fork: false, ring: ring) == "same 40"
-        assert step(Before(text: kept_of(made_heads.note_of(label), ring: ring), fork: false, whole: true), text: made_heads.note_of("head-9"), fork: false, ring: ring) == "older_head"
+        assert step(Before(text: kept_of(made_heads.note_of(label), ring: ring), fork: false, whole: true), text: made_heads.note_of("head-9"), fork: false, ring: ring) == "kept 40"
 
     # A spare's line beside its key's: kept where it verifies, and refusing
     # the head served where it does not, first or last, in either family.
