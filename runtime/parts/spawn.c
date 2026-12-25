@@ -432,6 +432,8 @@ static void hero_spawn_ended_unanswered(void *p) {
  * made for its thread, never switched (panel 263's critic, `sum600.hero`;
  * `parts/cbstack.c`, included later). */
 static void hero_cb_in_place_next(void);
+/* What a thread's callbacks hold, as it ends (the same file). */
+static void hero_cb_thread_leave(void);
 
 static void hero_spawn_enter(HeroSpawnSlot *slot) {
     /* The slot's own count of callbacks, which the thread before it in this
@@ -531,6 +533,9 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
      * meanwhile goes to one that does not. */
     hero_spawn_hold(NULL);
 #endif
+    /* Here, and not where the thread's keys are given back: Darwin has taken
+     * its thread-locals away by then (defect 3474). */
+    hero_cb_thread_leave();
     /* FINISHED, AND NOT YET JOINED (panel 251's R2): the program's function
      * has returned, so the end of `main` tells this thread as finished rather
      * than running. Under the table's lock, as every write of `state` is, and

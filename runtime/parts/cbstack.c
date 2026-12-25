@@ -2182,10 +2182,48 @@ __attribute__((noinline)) static bool hero_cb_count_anew(HeroCbThread *t, uintpt
     return gained;
 }
 
-/* `bytes` of the room for a stack of this thread's, its waiting stacks counted
- * anew where there is not that much, signals held; `at` as above. */
+/* THE STACKS A THREAD KEEPS FOR CALLBACKS TO COME, GIVEN BACK (defect 3474):
+ * the spares and the retired ones, no callback on any of them, each counted
+ * whole as long as it is mapped. An entry unmaps the retired alone, and only an
+ * entry did: 280 coroutines waiting inside callbacks, each run to its end in
+ * turn, enter none, and the ended ones held the room the waiting ones needed to
+ * run on. Asked with signals held.
+ *
+ * NONE THE THREAD STANDS ON: a stack is given at its entry's end, on that very
+ * stack (`hero_cb_give`), and a handler may have come between that and the way
+ * off it. So nothing is done while a handler stands, nor on the signals' own
+ * stack, nor where `at`, or this frame, lies on one of them. */
+static void hero_cb_unmap_retired(HeroCbThread *t);
+static bool hero_cb_idle_away(HeroCbThread *t, uintptr_t at) {
+    if (t->spares == NULL && t->retired == NULL) return false;
+#if !defined(_WIN32)
+    if (hero_cb_in_handler() || hero_cb_on_alt(at)) return false;
+#endif
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
+    for (int kept = 0; kept < 2; kept += 1) {
+        for (const HeroCbStack *k = kept == 0 ? t->spares : t->retired; k != NULL; k = k->next_spare) {
+            HERO_CB_STEP(steps, most, "this thread's idle stacks", HERO_CB_WALK_STACKS);
+            if ((at >= k->lo && at < k->hi) || (here >= k->lo && here < k->hi)) return false;
+        }
+    }
+    while (t->spares != NULL) {
+        HeroCbStack *s = t->spares;
+        t->spares = s->next_spare;
+        t->spare_count -= 1;
+        s->next_spare = t->retired;
+        t->retired = s;
+    }
+    hero_cb_unmap_retired(t);
+    return true;
+}
+
+/* `bytes` of the room for a stack of this thread's: where there is not that
+ * much, its idle stacks given back, then its waiting ones counted anew, signals
+ * held; `at` as above. */
 static bool hero_cb_room_for(HeroCbThread *t, size_t bytes, uintptr_t at) {
-    return hero_cb_room_try(bytes) || (hero_cb_count_anew(t, at) && hero_cb_room_try(bytes));
+    return hero_cb_room_try(bytes) || (hero_cb_idle_away(t, at) && hero_cb_room_try(bytes)) ||
+           (hero_cb_count_anew(t, at) && hero_cb_room_try(bytes));
 }
 
 /* A STACK COUNTED BY WHAT IT HOLDS COUNTED WHOLE AGAIN, before a callback runs
@@ -3137,7 +3175,7 @@ static void WINAPI hero_cb_decide_gone(void *top) {
     uintptr_t base = (uintptr_t)top - HERO_CB_DECIDE_SIZE - HERO_CB_WIN_LOW;
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     if (here >= base && here < (uintptr_t)top) return;
-    (void)hero_cb_make_room(); /* the stacks C left callbacks waiting on, as POSIX's below */
+    (void)hero_cb_make_room(); /* for a thread C ended by `ExitThread`, past `hero_cb_thread_leave` */
     VirtualFree((void *)base, 0, MEM_RELEASE);
 }
 
@@ -3287,12 +3325,7 @@ static size_t hero_cb_decide_size(void) {
  * key's value is its top, in Linux the key holds it for this alone; its size
  * is the ending thread's own record's. */
 static void hero_cb_decide_gone(void *top) {
-    /* The stacks of callbacks C left waiting stay held when their thread ends,
-     * since this runtime cannot tell that C keeps no way back into them; none
-     * can run again, a callback resumed on another thread being refused, and no
-     * other thread may count them anew, so they are counted by what they hold
-     * here (defect 3474): whole, the 129th thread to leave one was refused. */
-    (void)hero_cb_make_room();
+    (void)hero_cb_make_room(); /* for a thread that ended past `hero_cb_thread_leave`; nothing on Darwin (there) */
     /* And the table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
     if (hero_cb_thread.parked != NULL) {
         size_t bytes = ((size_t)hero_cb_thread.parked_cap * sizeof(HeroCbParked) + hero_page_size() - 1) &
@@ -6627,6 +6660,21 @@ __attribute__((unused)) static void hero_cb_saving(uintptr_t at) { (void)at; }
  * is. */
 static void hero_cb_in_place_next(void) { hero_cb_thread.in_place = true; }
 
+/* `parts/spawn.c`: A THREAD THE RUNTIME STARTED ENDS, its record still its own
+ * (defect 3474). The stacks of callbacks C left waiting stay held, since this
+ * runtime cannot tell that C keeps no way back into them; none can run again, a
+ * callback resumed on another thread being refused, and no other thread may
+ * count them anew, so they are counted by what they hold here: whole, the 129th
+ * thread to leave one was refused.
+ *
+ * NOT IN THE KEY'S DESTRUCTOR ALONE (`hero_cb_decide_gone`): Darwin has given
+ * the thread-locals back before it runs, so the record reads as a thread's that
+ * never called back, and nothing was counted (the case of 300 threads, this Mac,
+ * refused; Linux arm64, right). The destructor asks again for the threads that
+ * end without coming here, C's `ExitThread` and `main` ended by `pthread_exit`;
+ * on Darwin the second goes on counted whole. */
+static void hero_cb_thread_leave(void) { (void)hero_cb_make_room(); }
+
 /* How many runtime stacks the process mapped, for a run's own counts. */
 int64_t hero_cb_stacks_count(void) { return atomic_load(&hero_cb_stacks_made); }
 
@@ -6744,6 +6792,7 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
 }
 
 static void hero_cb_in_place_next(void) {}
+static void hero_cb_thread_leave(void) {}
 
 int64_t hero_cb_stacks_count(void) { return 0; }
 
