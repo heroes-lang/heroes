@@ -22,7 +22,6 @@ use cli/pointee_ask
 use diag
 use emit/callback_learn
 use emit/carried_library
-use emit/ctype
 use emit/ffi_asked
 use emit/ffi_build
 use emit/ffi_built
@@ -37,6 +36,7 @@ use emit/ffi_layout
 use emit/ffi_lend
 use emit/ffi_lookup
 use emit/ffi_mutable
+use emit/ffi_names
 use emit/ffi_narrowed
 use emit/ffi_no_prototype
 use emit/ffi_no_width
@@ -49,7 +49,6 @@ use emit/ffi_tag
 use emit/ffi_unavailable
 use emit/ffi_unit
 use emit/ffi_value
-use emit/lend_type
 use ir/containers
 use ir/lower
 use parse
@@ -68,35 +67,17 @@ use source
 # repair). add_once keeps one diagnostic per span, so whichever runs
 # first wins.
 #
+# **`decls` are the refused unit's**, every index kept (`cli/unit_decls.hero`,
+# defect NNN7), so a C name finds a binding that unit read and never another
+# module's; `whole` are the program's, which the type table is built from as
+# the emitter built it.
+#
 # `asked` is what a refused round asked the header after it (defect 152,
 # `emit/ffi_asked.hero`): its lines are clang's, at the program's own
 # declarations, and they are read AFTER the round's own, so a diagnostic the
 # round's words already make is the one kept.
-function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl], c: state.Checked, p: containers.Program, word_bits: i64, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked) -> [diag.Diagnostic]
-    # `with_functions`, and it is not decoration: this table is used to
-    # REBUILD the probe line clang complained about, so it has to be the
-    # same table the emitter wrote it with or the column arithmetic
-    # points at the wrong parameter. A bare new_names has no typedef for
-    # a function type, and `ctype.func_of` asserts rather than guesses —
-    # so a callback whose signature the header refutes stopped the
-    # compiler with `assert failed: !found.is_err()` and no line, which
-    # is the compiler blaming itself for a mistake in a .hero file
-    # (measured on `atexit(f: (function(i64) -> ()))`, panel 111 R4).
-    # The gap was latent before the permission: every other boundary
-    # type spells itself without a table. `struct_tags` is the same
-    # reason one level up: the round that failed spelled its handles with
-    # it, so the table rebuilt here has to (defect 037).
-    names: ctype.Names @= ctype.with_functions(
-        ctype.new_names_qualified(s, decls, struct_tags: struct_tags),
-        c: c,
-        s: s,
-        decls: decls,
-        p: p
-    )
-
-    # And the casts the round wrote its lends with, read from the same answers
-    # (defect 427), so a probe line rebuilt here is the one clang read.
-    names.lend_units @ lend_type.with_read_casts(names.lend_units, answered)
+function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl], c: state.Checked, p: containers.Program, whole: [ast.Decl], word_bits: i64, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked) -> [diag.Diagnostic]
+    names = ffi_names.of_round(s, whole, c, p, answered: answered, struct_tags: struct_tags)
     found: [diag.Diagnostic] @= []
     text: str @= stderr
 
@@ -380,9 +361,10 @@ test "one mistake, several lines, one diagnostic — and the order is the messag
         two_lines,
         s,
         parsed.tree,
-        parsed.decls,
+        decls: parsed.decls,
         c,
         low.program,
+        whole: parsed.decls,
         word_bits: 64,
         answered: none,
         struct_tags: no_tags,
@@ -399,9 +381,10 @@ test "one mistake, several lines, one diagnostic — and the order is the messag
         both,
         s,
         parsed.tree,
-        parsed.decls,
+        decls: parsed.decls,
         c,
         low.program,
+        whole: parsed.decls,
         word_bits: 64,
         answered: none,
         struct_tags: no_tags,
@@ -412,4 +395,4 @@ test "one mistake, several lines, one diagnostic — and the order is the messag
 
     # Any other clang failure explains nothing: still the compiler's.
     other = "m.c:1:1: error: expected ';' after top level declarator\n"
-    assert explain(other, s, parsed.tree, parsed.decls, c, low.program, word_bits: 64, answered: none, struct_tags: no_tags, asked: ffi_asked.nothing()).len() == 0
+    assert explain(other, s, parsed.tree, decls: parsed.decls, c, low.program, whole: parsed.decls, word_bits: 64, answered: none, struct_tags: no_tags, asked: ffi_asked.nothing()).len() == 0

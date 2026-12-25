@@ -1,0 +1,138 @@
+# What a refused unit is read with: the words it compiled under, and its own modules' groups, and
+# the group records of others its headers are read for (design.md §4.17,
+# §4.19; defect NNN7, 2026-12-24).
+#
+# **A C name is not a declaration's alone.** Two modules may each bind
+# `strlen`, one from the header that has it and one from a header that does
+# not, and two packages may each bind one library whole. Clang refuses the unit
+# of the module that is wrong and names the C word, and every reader that finds
+# a declaration by its name (`emit/ffi_lookup.hero`'s `declaration`,
+# `emit/ffi_tag.hero`'s `record_by_tag`, `emit/ffi_held.hero`) took the first
+# of the program: the message named the right module's file, its line and its
+# header, so the author was sent to correct the binding that was correct. A
+# unit reads its own modules' groups' headers and those of the group records
+# it spells (`emit/unit_plan.hero`), so no line of it is about any other
+# group, and no reader is handed one.
+#
+# **The list keeps every index**, since a function of the program and a type
+# name a declaration by its place in it: a declaration that is not the unit's
+# is replaced by one that binds nothing. A declaration outside a group is kept
+# whosever it is, no reader finding one by a C name.
+
+use ast
+use cli/compiling
+use cli/probing
+use emit/ffi_lookup
+use parse
+use source
+use token
+
+# `decls` as the units `asking` read them, all of them where `asking` is none
+# or holds every module, a link's refusal being no one unit's.
+function of(s: source.Source, decls: [ast.Decl], asking: [probing.Probing]) -> [ast.Decl]
+    if asking.len() == 0
+        return decls
+    modules: {str: bool} @= {}
+    records: {i64: bool} @= {}
+
+    for one in asking
+        for module in one.modules
+            modules[module] @ true
+
+        # ORDER: none, the walk fills a table.
+        for index in keys(one.records)
+            records[index] @ true
+
+    return held(s, decls, modules: modules, records: records)
+
+# `decls` with every group's declaration of another module but `records`
+# replaced in its place.
+function held(s: source.Source, decls: [ast.Decl], modules: {str: bool}, records: {i64: bool}) -> [ast.Decl]
+    out: [ast.Decl] @= []
+    index: i64 @= 0
+
+    for decl in decls
+        if grouped(decl) && modules[source.component_at(s, decl.name.start)].is_err() && records[index].is_err()
+            out @ out.push(nothing_at(decl))
+        else
+            out @ out.push(decl)
+        index @ index + 1
+
+    return out
+
+# Whether a declaration stands in an `extern` group.
+function grouped(decl: ast.Decl) -> bool
+    match decl.kind
+        .function_decl fd          => return !fd.value.header.is_err()
+        .constant_decl k           => return !k.header.is_err()
+        .record_decl rec           => return !rec.header.is_err()
+        .variant_decl | .test_decl => return false
+
+    return false
+
+# A declaration in `decl`'s place that binds nothing: an empty test's.
+function nothing_at(decl: ast.Decl) -> ast.Decl
+    out: ast.Decl @= decl
+    at = token.Span(start: decl.span.start, end: decl.span.start)
+    out.kind @ .test_decl(body: ast.Block(span: at, stmts: []))
+    return out
+
+# The words the refused unit compiled under: the probing's whose headers are
+# the unit's, its packages those of the groups naming its headers (defect
+# 572), else the build's.
+function words(under: compiling.Compiling, asking: [probing.Probing], unit_headers: [str]) -> compiling.Compiling
+    for one in asking
+        if one.headers == unit_headers
+            return one.under
+
+    return under
+
+## Tests
+
+test "a unit's reader finds its own module's binding of a C name, at its place in the program (defect NNN7)"
+    s = source.from_files(
+        [
+            source.InputFile(
+                name: "a.hero",
+                module: "a",
+                text: "extern \"string.h\"\n    function strlen(s: cstr lent) -> u64\n    record Seen tag seen\n    record Tm tag tm\n",
+                is_library: false
+            )
+            source.InputFile(
+                name: "b.hero",
+                module: "b",
+                text: "extern \"math.h\"\n    function strlen(s: cstr lent) -> u64\n    constant BIG: i64\n\nconstant HERE: i64\n    1\n",
+                is_library: false
+            )
+            source.InputFile(name: "c.hero", module: "c", text: "constant THERE: i64\n    1\n", is_library: false)
+        ]
+    )
+    decls = parse.parse_source(s).decls
+    reached: {i64: bool} @= {}
+    reached[2] @ true
+    in_b: {str: bool} @= {}
+    in_b["b"] @ true
+    mine = held(s, decls, modules: in_b, records: reached)
+    assert mine.len() == decls.len()
+    kept: [bool] @= []
+
+    for decl in mine
+        kept @ kept.push(!is_nothing(decl))
+
+    # `a`'s function and its other record go; the record `b` spells stays, and
+    # so does every declaration outside a group.
+    assert kept == [false, false, true, true, true, true, true]
+    found = ffi_lookup.declaration(s, mine, name: "strlen").must()
+    assert found.header == "math.h"
+    assert source.locate(s, found.span.start).file == "b.hero"
+    assert ffi_lookup.declaration(s, decls, name: "strlen").must().header == "string.h"
+
+    # No unit, or a link's, whose refusal is no one unit's, reads them all.
+    assert of(s, decls, asking: []).len() == decls.len()
+
+function is_nothing(decl: ast.Decl) -> bool
+    match decl.kind
+        .test_decl                                                     => return true
+        .function_decl | .constant_decl | .record_decl | .variant_decl => return false
+
+    return false

@@ -1,0 +1,14 @@
+# Fixed defect NNN7, 2026-12-24, lane dt-ffi-names, the shape beside its two
+# modules: two packages write one tag, `pa` over a struct, right, and `pb` over
+# a union, wrong.
+#
+# SYMPTOM: the refusal of `pb`'s unit looked for the record by its tag in the
+# whole program, and told `pa`'s, whose header declares a struct.
+#
+# FIX: a refused unit is read with the declarations its own headers were read
+# for (`cli/unit_decls.hero`), so `pb`'s is told in its own file.
+use <pa>/a
+use <pb>/b
+
+function main()
+    print(a.one() + b.two())

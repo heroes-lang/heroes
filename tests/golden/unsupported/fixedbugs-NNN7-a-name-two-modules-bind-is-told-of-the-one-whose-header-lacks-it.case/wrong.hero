@@ -1,0 +1,7 @@
+# The module whose header does not: `math.h` holds no string's length.
+
+extern "math.h"
+    function strlen(s: cstr lent) -> u64  #~ ffi_unknown_name
+
+function length(text: str) -> u64
+    return strlen(text.cstr())
