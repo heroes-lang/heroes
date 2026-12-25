@@ -1,0 +1,37 @@
+# DEFECT AMX1 (2026-12-25, the CI over 4d602494d): defect 3319's case at `-O0`
+# ended 0xC0000005 with nothing on stderr on one runner of the CI's Windows. The
+# system writes its record of an exception on the stack that ran out before any
+# handler runs, a record as large as the processor's state: 11,648 bytes with
+# AMX, which with the walk to the first handler is more than the 12,288 a fibre
+# nobody asked a guarantee for is left.
+#
+# A stack C made, once a callback has been entered on it, keeps the room this
+# machine needs, and the header asks the system how much it keeps. Each line is
+# how many bytes are lacking: inside a callback on a fibre; inside one nested
+# in it; on a fibre a callback's C made and ran, a fibre under a fibre; back on
+# the first; and on the thread, which kept its own. Before the repair every one
+# on a fibre lacked all of it, on every Windows machine.
+extern "fixedbugs-AMX1-a-fibre-c-made.h"
+    function fm_lacks() -> i64
+    function fm_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function fm_on(cb: (function(i64) -> i64), n: i64, left: i64) -> i64
+
+function innermost(n: i64) -> i64
+    print("on a fibre under it ", fm_lacks())
+    return n + 1
+
+function nested(n: i64) -> i64
+    print("in a callback under it ", fm_lacks())
+    return n * 2
+
+function outer(n: i64) -> i64
+    print("in a callback on a fibre ", fm_lacks())
+    twice = fm_through(cb: nested, n: n)
+    under = fm_on(cb: innermost, n: twice, left: 0)
+    print("on the first again ", fm_lacks())
+    return under * 10
+
+function main()
+    print("on the thread ", fm_lacks())
+    print("answered ", fm_on(cb: outer, n: 4, left: 0))
+    print("on the thread again ", fm_lacks())

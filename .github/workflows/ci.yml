@@ -708,6 +708,22 @@ jobs:
           where llvm-pdbutil 2>NUL || echo "llvm-pdbutil: not on PATH (DECIDE.md, the third CI leg)"
           where lldb 2>NUL || echo "lldb: not on PATH"
 
+      # Which processor this runner has, and which of its states the system
+      # saves: an exception's record is as large as they are, 11,648 bytes with
+      # AMX and 3,440 at the most without it, and two cases died in silence on
+      # some runners and passed on others (defects AMX1 and AMX2). It reports
+      # and gates nothing.
+      - name: The processor, and the states the system saves of it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $kernel = Add-Type -PassThru -Namespace Heroes -Name Kernel -MemberDefinition '[DllImport("kernel32.dll")] public static extern ulong GetEnabledXStateFeatures();'
+          $states = $kernel::GetEnabledXStateFeatures()
+          $amx = if (($states -band 0x60000) -eq 0x60000) { 'on' } else { 'off' }
+          $processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+          '{0}, states enabled 0x{1:x}, AMX {2}' -f $processor.Name.Trim(), $states, $amx
+
       # ─────────── Nothing here needs cargo, and nothing here is Rust ──────────
       #
       # These four steps need a **C compiler and nothing else**, which is what
@@ -1889,6 +1905,17 @@ jobs:
             || { echo '::error::pkg-config does not answer sdl3 after the vcpkg install, so the SDL3 case would skip'; exit 1; }
           echo "::notice::SDL3 $(PATH="$bin:$root/bin:$PATH" PKG_CONFIG_PATH="$(cygpath -m "$root/lib/pkgconfig")" pkg-config --modversion sdl3) from vcpkg, pkgconf $(PATH="$bin:$PATH" pkg-config --version)"
 
+      # The `test` job's step of this name, its script line for line, and its reason.
+      - name: The processor, and the states the system saves of it
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $kernel = Add-Type -PassThru -Namespace Heroes -Name Kernel -MemberDefinition '[DllImport("kernel32.dll")] public static extern ulong GetEnabledXStateFeatures();'
+          $states = $kernel::GetEnabledXStateFeatures()
+          $amx = if (($states -band 0x60000) -eq 0x60000) { 'on' } else { 'off' }
+          $processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+          '{0}, states enabled 0x{1:x}, AMX {2}' -f $processor.Name.Trim(), $states, $amx
+
       # `seed/README.md`'s line for Windows, with its stack flag. The clang
       # each part has is printed, since two parts may land on two images.
       - name: Build the compiler from the seed
@@ -2655,6 +2682,17 @@ jobs:
       version: ${{ steps.pack.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # The `test` job's step of this name, its script line for line, and its reason.
+      - name: The processor, and the states the system saves of it
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $kernel = Add-Type -PassThru -Namespace Heroes -Name Kernel -MemberDefinition '[DllImport("kernel32.dll")] public static extern ulong GetEnabledXStateFeatures();'
+          $states = $kernel::GetEnabledXStateFeatures()
+          $amx = if (($states -band 0x60000) -eq 0x60000) { 'on' } else { 'off' }
+          $processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+          '{0}, states enabled 0x{1:x}, AMX {2}' -f $processor.Name.Trim(), $states, $amx
 
       # `seed/README.md`'s line for Windows at `-O2`, the level `heroes build`
       # gives stages 2 and 3, since this binary is the one people run.

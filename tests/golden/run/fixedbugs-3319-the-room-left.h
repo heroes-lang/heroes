@@ -10,9 +10,17 @@
  * handler, first in line, takes the stack overflow on a fibre it made and
  * hands it on from deeper, by
  * `RaiseException`, so that the next handler is entered FR_ROOM bytes above
- * the stack's lowest committed byte. Where it is entered is measured first by
+ * the stack's lowest committed byte. What a raise takes is measured first by
  * an exception of C's own raised the same way (FR_CALIBRATE), which the same
- * handler continues. Where the fibre leaves C's handler too little room to
+ * handler continues, on the thread's own stack before the fibre runs:
+ * measured on the stack that had run out, as it was until 2026-12-25, it took
+ * 4,880 bytes there before the header knew what was left, and with the first
+ * record made 3,500 to 7,000 bytes larger on the box it ended the program
+ * 0xC0000005 with nothing said, where the runtime's own way was still told
+ * (defect AMX1). Before it runs out the fibre says on stderr which processor
+ * this is, the states the system enabled, the size of a context that holds
+ * them and the guarantee the fibre has, so a red names its machine.
+ * Where the fibre leaves C's handler too little room to
  * hand it on, it passes the overflow on where it stands, defect 3252's shape.
  * Neither that handler nor the function it raises from is instrumented by
  * ASan: instrumented, the handler, first in line, ended the program
@@ -37,6 +45,7 @@
 #if defined(_WIN32)
 #include <windows.h>
 #include <intrin.h>
+#include <stdio.h>
 #else
 #include <sys/mman.h>
 #include <ucontext.h>
@@ -55,20 +64,25 @@ __attribute__((noinline)) static int64_t fr_down_(int64_t n) {
     return fr_down_(n - 1) + room[n & 63];
 }
 
-static inline int64_t fr_down(int64_t n) { return fr_down_(n); }
-
 #if defined(_WIN32)
 #define FR_ROOM ((uintptr_t)1024)
 #define FR_CALIBRATE ((DWORD)0xE3319001UL)
 static void *fr_home, *fr_fibre;
 static volatile uintptr_t fr_entered; /* the stack pointer a vectored handler was entered on, the calibration's */
 static volatile uintptr_t fr_pad;     /* the lowest byte `fr_raise_from` took, its last call */
+static uintptr_t fr_cost;             /* from that byte down to where a handler is entered */
 static volatile LONG fr_handed;       /* 1 once the overflow is handed on */
 
-/* Takes `down` bytes more of the stack, then raises `code` from there. */
-__attribute__((no_sanitize("address"))) __attribute__((noinline)) static void fr_raise_from(uintptr_t down, DWORD code) {
-    volatile char *pad = __builtin_alloca(down + 16);
+/* Raises `code` with the stack taken down to `at`, or where it stands for an
+ * `at` of 0; nothing raised where the stack stands below `at` already. */
+__attribute__((no_sanitize("address"))) __attribute__((noinline)) static void fr_raise_from(uintptr_t at, DWORD code) {
+    volatile char *pad = __builtin_alloca(16);
     pad[0] = 0;
+    if (at != 0) {
+        if ((uintptr_t)pad <= at + 64) return;
+        pad = __builtin_alloca((uintptr_t)pad - at);
+        pad[0] = 0;
+    }
     fr_pad = (uintptr_t)pad;
     RaiseException(code, 0, 0, NULL);
 }
@@ -81,12 +95,35 @@ __attribute__((no_sanitize("address"))) static LONG CALLBACK fr_first(EXCEPTION_
     }
     if (code != EXCEPTION_STACK_OVERFLOW || InterlockedExchange(&fr_handed, 1) != 0) return EXCEPTION_CONTINUE_SEARCH;
     uintptr_t lowest = (uintptr_t)((NT_TIB *)NtCurrentTeb())->StackLimit;
-    fr_raise_from(0, FR_CALIBRATE);
-    uintptr_t cost = fr_pad - fr_entered;
-    uintptr_t want = lowest + FR_ROOM + cost;
-    if (fr_pad <= want + 64) return EXCEPTION_CONTINUE_SEARCH;
-    fr_raise_from(fr_pad - want, EXCEPTION_STACK_OVERFLOW);
+    fr_raise_from(lowest + FR_ROOM + fr_cost, EXCEPTION_STACK_OVERFLOW);
     return EXCEPTION_CONTINUE_SEARCH;
+}
+
+/* The machine, on stderr, in one line. */
+static __attribute__((noinline)) void fr_say(void) {
+    char name[49] = "a processor this header reads no name of";
+#if defined(__x86_64__)
+    int r[4];
+    memset(name, 0, sizeof name);
+    for (int i = 0; i < 3; i += 1) {
+        __cpuid(r, (int)(0x80000002U + (unsigned)i));
+        memcpy(name + 16 * i, r, 16);
+    }
+    for (int i = 47; i > 0 && (name[i] == ' ' || name[i] == 0); i -= 1) name[i] = 0;
+#endif
+    PCONTEXT none = NULL;
+    DWORD length = 0;
+    ULONG kept = 0;
+    (void)InitializeContext(NULL, CONTEXT_ALL | CONTEXT_XSTATE, &none, &length);
+    (void)SetThreadStackGuarantee(&kept);
+    fprintf(stderr, "running out a fibre of C's on %s, states 0x%llx, a context of %lu bytes, a guarantee of %lu\n", name,
+            (unsigned long long)GetEnabledXStateFeatures(), length, kept);
+    fflush(stderr);
+}
+
+static inline int64_t fr_down(int64_t n) {
+    fr_say();
+    return fr_down_(n);
 }
 
 static VOID CALLBACK fr_entry(PVOID unused) {
@@ -99,6 +136,8 @@ static inline int64_t fr_run(fr_cb cb, int64_t n) {
     fr_fn = cb;
     fr_arg = n;
     if (AddVectoredExceptionHandler(1, fr_first) == NULL) return -3;
+    fr_raise_from(0, FR_CALIBRATE);
+    fr_cost = fr_pad - fr_entered;
     fr_home = ConvertThreadToFiber(NULL);
     if (fr_home == NULL) return -1;
     fr_fibre = CreateFiberEx((SIZE_T)64 << 10, FR_STACK, 0, fr_entry, NULL);
@@ -109,6 +148,8 @@ static inline int64_t fr_run(fr_cb cb, int64_t n) {
     return fr_out;
 }
 #else
+static inline int64_t fr_down(int64_t n) { return fr_down_(n); }
+
 static ucontext_t fr_home, fr_co;
 
 static void fr_entry(void) { fr_out = fr_fn(fr_arg); }

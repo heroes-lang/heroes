@@ -1218,7 +1218,11 @@ static void hero_stack_fork_keep(void) {}
  * filter of last resort keeping quiet once a stop is being told, though no
  * such fault is known on the handler's way.
  *
- * So the handler needs of that stack only its first frame: it takes a stack
+ * So the handler needs of that stack its first frame, below the system's record
+ * and dispatch, which come first and whose room is asked beside this
+ * (`hero_stack_need`, defect AMX1; until 2026-12-25 this said its first frame
+ * alone, and the handler was never entered where the record left no room): it
+ * takes a stack
  * the runtime mapped at start (`hero_stack_rescue_make`), points the thread's
  * block at it as a fibre's switch does (`parts/cbstack.c`'s stacks the same
  * way, its offsets read there on the box), and sends the thread on to the
@@ -1241,6 +1245,70 @@ static void hero_stack_fork_keep(void) {}
  * code spent there is the sanitizer's and unrun. */
 #define HERO_STACK_RESCUE_ROOM ((SIZE_T)64 << 10)
 #define HERO_STACK_TEB_DEALLOC 0x1478
+
+/* THE GUARANTEE EVERY THREAD OF THE RUNTIME'S ASKS (`hero_stack_guard_enter`),
+ * and with a page more the guard the system then keeps under such a stack:
+ * read on the box, 69,632 bytes, and 12,288 where none was asked. The runtime
+ * arms the same under the stacks it maps itself (`parts/cbstack.c`,
+ * `hero_cb_guard_arm`). */
+#define HERO_STACK_GUARANTEE ((ULONG)64 << 10)
+
+/* THE GUARANTEE A STACK NEEDS FOR ITS END TO BE TOLD ON THIS MACHINE (defect
+ * AMX1, 2026-12-25). The system writes its record of an exception on the stack
+ * that raised it and walks to the first handler below that record, before any
+ * code of the runtime's runs; where the two do not fit the process ends
+ * 0xC0000005 with nothing said. The record holds every register state the
+ * system enabled, so its size is the processor's: 3,392 to 3,440 bytes on the
+ * box (AVX-512), of the 12,288 the system leaves a stack nobody asked a
+ * guarantee for; 11,648 where others measured it with AMX, on GitHub's own
+ * runners (zeronsh/odinlibs, pull request 9), and with the box's dispatch that is
+ * 12,392. No machine this project holds has AMX, so there it is unrun.
+ *
+ * So the need is asked of the machine: the size of a context that holds every
+ * state enabled (`InitializeContext2`; `InitializeContext`, where the system
+ * is older than it), HERO_STACK_BESIDE for what stands beside it, and
+ * HERO_STACK_HANDLERS for the handlers, C's own first in line among them. Read
+ * on the box, the context 3,263 bytes, the record at most 177 more and the
+ * dispatch 744. In whole pages: 8 KiB there, 16 KiB where the context is
+ * 11,567. The system keeps a page beyond what it is asked, so a handler finds
+ * on either what it found on the box with none asked, about 8,000 bytes; and
+ * 8 KiB asked takes nothing of a stack, which ran out at the same byte with it
+ * and without (the box, 2026-12-25), where 16 KiB takes 8 KiB.
+ *
+ * 0, and nothing asked of any stack, until `hero_stack_need_read` has run, and
+ * where the thread's block does not hold the guarantee where this file reads
+ * it, HERO_STACK_TEB_GUARANTEE, held there to what the system answers. */
+#define HERO_STACK_TEB_GUARANTEE 0x1748
+#define HERO_STACK_BESIDE ((DWORD)1024)
+#define HERO_STACK_HANDLERS ((DWORD)3072)
+static _Atomic uint32_t hero_stack_need = 0;
+
+/* The guarantee the running stack has, the thread's or its fibre's: a read,
+ * where the system's own answer is a call. */
+__attribute__((unused)) static inline uint32_t hero_stack_guaranteed(void) {
+    return *(volatile ULONG *)((volatile char *)NtCurrentTeb() + HERO_STACK_TEB_GUARANTEE);
+}
+
+/* Once, as the handler is registered; on x86-64 alone, the one Windows whose
+ * callbacks leave C's stack. */
+static void hero_stack_need_read(void) {
+#if defined(__x86_64__) || defined(_M_X64)
+    typedef BOOL(WINAPI *Sized)(PVOID, DWORD, PCONTEXT *, PDWORD, ULONG64);
+    ULONG said = 0;
+    if (!SetThreadStackGuarantee(&said) || said != hero_stack_guaranteed()) return;
+    HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
+    Sized sized = kernel != NULL ? (Sized)(void *)GetProcAddress(kernel, "InitializeContext2") : NULL;
+    PCONTEXT none = NULL;
+    DWORD length = 0;
+    /* Handed no room, each answers false and the length it wants. */
+    if (sized != NULL) (void)sized(NULL, CONTEXT_ALL | CONTEXT_XSTATE, &none, &length, GetEnabledXStateFeatures());
+    if (length == 0) (void)InitializeContext(NULL, CONTEXT_ALL | CONTEXT_XSTATE, &none, &length);
+    if (length < sizeof(CONTEXT)) length = sizeof(CONTEXT);
+    DWORD page = (DWORD)hero_page_size();
+    DWORD need = (length + HERO_STACK_BESIDE + HERO_STACK_HANDLERS + page - 1) & ~(page - 1);
+    atomic_store_explicit(&hero_stack_need, need, memory_order_release);
+#endif
+}
 
 /* The rescue stack's base is the process's and crosses threads, so it is
  * `_Atomic` (defect 3351, 2026-12-21): written once, by
@@ -1395,7 +1463,7 @@ __attribute__((no_sanitize("address"))) static LONG WINAPI hero_stack_asan_veh(E
 }
 
 static void hero_stack_guard_enter(void) {
-    ULONG guarantee = 64 * 1024;
+    ULONG guarantee = HERO_STACK_GUARANTEE;
     SetThreadStackGuarantee(&guarantee);
 }
 
@@ -1404,6 +1472,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_need_read();
     hero_stack_rescue_make();
     AddVectoredExceptionHandler(0, hero_stack_asan_veh);
 }
@@ -2720,7 +2789,7 @@ static LONG WINAPI hero_stack_last_chance(EXCEPTION_POINTERS *ep) {
  * page to run the handler in, which was enough for this message today and is
  * not a promise the OS makes. */
 static void hero_stack_guard_enter(void) {
-    ULONG guarantee = 64 * 1024;
+    ULONG guarantee = HERO_STACK_GUARANTEE;
     SetThreadStackGuarantee(&guarantee);
 }
 
@@ -2731,6 +2800,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_need_read();
     hero_stack_rescue_make();
     AddVectoredExceptionHandler(0, hero_stack_veh);
     hero_stack_prev_filter = SetUnhandledExceptionFilter(hero_stack_last_chance);
