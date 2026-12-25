@@ -1,0 +1,8 @@
+# The package `pa`'s one module: `drop` ends the string `pa_copy` makes.
+
+extern "pa.h"
+    function pa_copy() -> cstr owned drop
+    function drop(p: ptr)
+
+function copied() -> str
+    return pa_copy().must()
