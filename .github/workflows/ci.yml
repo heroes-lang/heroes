@@ -2728,7 +2728,18 @@ jobs:
             echo "the push names no earlier commit this history holds (${BEFORE}), so it has no range to read"
             exit 0
           fi
-          refreshes=$(git rev-list --reverse "$BEFORE..HEAD" -- seed/heroes.c)
+          # A REFRESH IS A COMMIT WHOSE SEED IS NONE OF ITS PARENTS' (defect 3503,
+          # 2026-12-25). `rev-list` names a merge too where its seed is the one
+          # already pushed and the branch it merged held an older one: the job
+          # rebuilt that seed over the merge's newer sources, went red, and never
+          # read the refresh further on. One of a merged branch is named itself.
+          refreshes=$(for c in $(git rev-list --reverse "$BEFORE..HEAD" -- seed/heroes.c); do
+            own=$(git rev-parse "$c:seed/heroes.c"); kept=no
+            for q in $(git rev-parse "$c^@"); do
+              if [ "$(git rev-parse "$q:seed/heroes.c")" = "$own" ]; then kept=yes; fi
+            done
+            if [ "$kept" = no ]; then echo "$c"; fi
+          done)
           if [ -z "$refreshes" ]; then echo "this push brings no refresh of the seed"; exit 0; fi
           # Ubuntu's own sources alone: the `test` job's step "Install clang,
           # pkg-config, and the C libraries the FFI examples bind" says why
