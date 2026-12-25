@@ -246,7 +246,13 @@ __attribute__((unused)) static void hero_lease_say_live(void) {
     if (hero_live_held > 0) hero_lease_say_leases_win(HERO_LEASE_AND);
 }
 
-static LONG WINAPI hero_lease_veh(EXCEPTION_POINTERS *ep) {
+/* NOT INSTRUMENTED (defect 3419, 2026-12-23): it is asked of every exception
+ * nothing before it took, on the stack that raised it, and under `--sanitize`
+ * its first read asked the shadow of that stack. Where the system had no
+ * memory to commit that shadow the read was the same fault again, one handler
+ * inside another, and the first was never told: 0xC0000005 with nothing said
+ * (the box, runs bounded in memory, a debugger's reading). */
+__attribute__((no_sanitize("address"))) static LONG WINAPI hero_lease_veh(EXCEPTION_POINTERS *ep) {
     /* 0xC0000374 is `STATUS_HEAP_CORRUPTION`; `winnt.h` does not name it, so
      * the number is written with what it is beside it, as the file's other
      * arms write theirs. */
