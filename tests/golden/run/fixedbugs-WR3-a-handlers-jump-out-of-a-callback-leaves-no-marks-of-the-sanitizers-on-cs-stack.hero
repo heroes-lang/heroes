@@ -1,4 +1,4 @@
-# fixedbugs, M-delivered-toolchain, 2026-12-25, lane dt-win-room: a C handler
+# fixedbugs, defect WR3, 2026-12-25, lane dt-win-room: a C handler
 # jumps out of a callback to C's frames above it, and C goes on over the frames
 # the jump left. Correct C, by spec section 13: nothing allocates, and each
 # jump lands in the function that armed it.
@@ -14,7 +14,7 @@
 # The jumps made from inside a C call the callback makes, `in_c` and `throws`,
 # are here because they need no clearing: the stack told is C's there.
 # MUST RUN, the count printed.
-extern "fixedbugs-a-handlers-jump-out-of-a-callback-leaves-no-marks-of-the-sanitizers-on-cs-stack.h"
+extern "fixedbugs-WR3-a-handlers-jump-out-of-a-callback-leaves-no-marks-of-the-sanitizers-on-cs-stack.h"
     function mks_watch(cb: (function(i64) -> i64), alternate: i64) -> i64
     function mks_deep(cb: (function(i64) -> i64), n: i64) -> i64
     function mks_arm()

@@ -1261,7 +1261,7 @@ function unbuildable_on_windows() -> [Skip]
             why: RAW_SYSCALL_ON_WINDOWS
         )
         Skip(
-            name: "tests/golden/run/fixedbugs-a-handlers-jump-out-of-a-callback-leaves-no-marks-of-the-sanitizers-on-cs-stack.hero",
+            name: "tests/golden/run/fixedbugs-WR3-a-handlers-jump-out-of-a-callback-leaves-no-marks-of-the-sanitizers-on-cs-stack.hero",
             why: ALARM_ON_WINDOWS
         )
         Skip(
