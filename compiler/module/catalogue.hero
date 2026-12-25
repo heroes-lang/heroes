@@ -21,15 +21,13 @@
 # A program with no bracketed `use` reads no catalogue (R12): `modules.hero`
 # reads this file only where a `use` holds the mark.
 #
-# **An address is refused here exactly as `heroes fetch` refuses it**
-# (M-package-manager step 3b): the `index` line's and each `git` value are
-# asked `fetch/address.hero`'s `shaped`, the one rule of an address's text,
-# and a refusal is told at its line with that rule's code, `source_refused`,
-# and its words. Until then this reader admitted any text after `file://`, so
-# a build told `git = "file://packages/yaml"` *not placed, run `heroes
-# fetch`*, and `heroes fetch` refused it (lane pm-fetch's finding of
-# 2026-11-08). What only the repository answers, a path outside it or
-# through a link, is the verb's alone: the build reads no repository.
+# **An address is refused here exactly as `heroes fetch` refuses it**: the
+# `index` line's and each `git` value are asked `fetch/address.hero`'s
+# `shaped`, the one rule of an address's text, and a refusal is told at its
+# line with that rule's code, `source_refused`, and its words. Until then a
+# build told an address this reader let through *not placed, run `heroes
+# fetch`*, and `heroes fetch` refused it. What only the repository answers, a
+# path outside it or through a link, is the verb's: the build reads none.
 
 use cli/given_path
 use fetch/address
@@ -184,13 +182,15 @@ function older(c: Catalogue, file: str) -> str
     folder = entry_held.folder_of(file: file, leaf: FILE)
     names: [str] @= []
     again: [str] @= []
+    from_git: bool @= false
 
     for e in c.entries
         if wrong_of(e) == entry_held.OLDER
             names @ names.push(e.name)
+            from_git @ from_git || e.git.len() > 0
             again @ again.push(again_of(e, parts: listing.of(c.listings, entry: e.name), folder: folder))
 
-    return entry_held.older_said(names: names, again: again, file: file, owned: !entry_held.fetched_at(file))
+    return entry_held.older_said(names: names, again: again, from_git: from_git, file: file)
 
 function again_of(e: Entry, parts: [str], folder: str) -> str
     if e.version.len() > 0
