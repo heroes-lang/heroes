@@ -394,7 +394,7 @@ void hero_run_arg(HeroStr word);
 void hero_run_env(HeroStr name, HeroStr value);
 
 /* ONE VARIABLE THE NEXT CHILD ALONE DOES NOT HOLD, whatever this process's
- * environment says (defect GIV3), staged and given back as one it is given is;
+ * environment says (defect 3482), staged and given back as one it is given is;
  * of the two for one name the later staged is the child's. An empty value is
  * no stand-in for it: a program may ask whether a variable is there and never
  * what it holds, as git asks `GIT_SSL_NO_VERIFY`. The name's panics are
@@ -441,7 +441,7 @@ void hero_run_limit(int64_t seconds);
  * (Windows); 0 bytes clears it. `parts/run.c` carries why. */
 int64_t hero_run_limit_writes(int64_t bytes);
 
-/* A FOLDER THE NEXT CHILD MAY FILL ONLY SO FAR (defect GIV5), on every system:
+/* A FOLDER THE NEXT CHILD MAY FILL ONLY SO FAR (defect 3487), on every system:
  * once the files under `folder` hold `bytes` more than when the child started,
  * whichever process wrote them, the child and what it started are ended as the
  * watchdog of `hero_run_limit` ends them, `hero_run_go` answers 124 and

@@ -1,4 +1,0 @@
-# Defect GIV2: `GIT_ASKPASS`, the case's `environment`, names a program that
-# answers whatever git asks, here with the question itself.
-[http]
-	sslCAInfo = <work>/authority.pem

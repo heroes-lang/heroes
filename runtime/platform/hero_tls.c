@@ -4718,7 +4718,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
  * 86 framework names `nm -u` read of this member's object before the table
  * stood (the critic's § 9b read the same 86 of the prototype's binary, with
  * the one newer function asked by hand here). 75 functions since defect 3326,
- * which asks a path's status, and 79 since defect NNNN, which gives a
+ * which asks a path's status, and 79 since defect 3483, which gives a
  * listener the address to stand on. 81 since defect 3446, which hands TLS the
  * bytes a framer holds past its last step. */
 #define HERO_TLS_SYMBOLS(X)                                                    \
@@ -6657,7 +6657,7 @@ static sec_identity_t hero_tls_apple_identity(const hero_tls_certs *chain, const
  * order, each at `port_text`, for `freeaddrinfo`; NULL said where the resolver
  * has none, by `hero_net.c`'s row for its answer.
  *
- * **NETWORK.FRAMEWORK IS NEVER HANDED A NAME TO STAND ON** (defect NNNN,
+ * **NETWORK.FRAMEWORK IS NEVER HANDED A NAME TO STAND ON** (defect 3483,
  * 2026-12-24). Given one, `nw_parameters_set_local_endpoint` passes over it
  * with no error and the listener stands on every address of the machine:
  * until then `localhost` was reachable from the network, and so was a

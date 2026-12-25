@@ -1,6 +1,0 @@
-# Defect GIV4: a repository's own configuration, which travels with a copy of
-# its folder, sends the address to another host with a header beside it.
-[url "<other>/"]
-	insteadOf = <https>/
-[http]
-	extraHeader = X-Token: made-up

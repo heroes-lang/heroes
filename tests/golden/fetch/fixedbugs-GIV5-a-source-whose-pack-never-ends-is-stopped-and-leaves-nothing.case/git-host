@@ -1,3 +1,0 @@
-# Defect GIV5: the pack of a commit that holds one file of 2^40 bytes, sent
-# until the client goes away.
-yaml endless

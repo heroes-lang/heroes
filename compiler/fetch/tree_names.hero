@@ -12,7 +12,7 @@
 # and a name one system cannot hold, on every system, since a package's sum
 # is one everywhere: `<`, `>`, `"`, `|`, `?` or `*`, a part that
 # ends in a dot or a space or is a Windows device's name, and a part longer
-# than 255 bytes (defect GIV6). `NUL.txt` written on Windows writes nothing
+# than 255 bytes (defect 3488). `NUL.txt` written on Windows writes nothing
 # anywhere, and until that defect the sum of a tree so damaged was the one
 # `heroes add` wrote. They are the index's rules too, one list for the two
 # (`rebel/generators/package_index/FORMAT.md`).
@@ -272,7 +272,7 @@ test "two names one where case is ignored are refused, a file and a folder among
     assert collision(["x", "x"]) == "`x` is named twice"
     assert folded("ReadMe.MD") == "readme.md"
 
-test "a name one system cannot hold is refused on every one: a character, an ending, a device's name in any case and behind any dot, a part too long (defect GIV6)"
+test "a name one system cannot hold is refused on every one: a character, an ending, a device's name in any case and behind any dot, a part too long (defect 3488)"
     for one in [["a<b", "<"], ["a>b", ">"], ["a\"b", "\""], ["a|b", "|"], ["what?.txt", "?"], ["sub/*.txt", "*"]]
         assert name_said(one[0]) == "`" + one[0] + "` holds `" + one[1] + "`, which no name on Windows holds"
 
@@ -288,7 +288,7 @@ test "a name one system cannot hold is refused on every one: a character, an end
     assert name_said("n".repeat(255)) == ""
     assert name_said("sub/" + "n".repeat(256)) == "`sub/" + "n".repeat(256) + "` has a part of 256 bytes, longer than the 255 a name may be on Linux"
 
-test "two names one but for case or a letter's form above ASCII are refused, each written by its characters, a folder's among them (defect GIV6)"
+test "two names one but for case or a letter's form above ASCII are refused, each written by its characters, a folder's among them (defect 3488)"
     whole = "données/x"
     apart = "donne" + escape.encoded(769) + "es/y"
     tail = " by their characters, are one name on a disk that reads a letter whatever its case and however its marks are written, as macOS does by default"

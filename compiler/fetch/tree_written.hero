@@ -1,5 +1,5 @@
 # A tree as the disk holds it, asked against the names it was written from
-# before its sum is taken (defect GIV6). `fetch/tree_names.hero` refuses the
+# before its sum is taken (defect 3488). `fetch/tree_names.hero` refuses the
 # names it knows one volume or another holds as one; a volume may fold by a
 # rule of its own (Windows' short names, `LONGNA~1.TXT`, are such names), and
 # then one file has written over another. The sum of such a tree is of files
@@ -35,7 +35,7 @@ function whole(tree: str, paths: [str], what: str) -> ()?
 constant SCRATCH: str
     "build/selftest-fetch-tree-written"
 
-test "a tree the disk holds name for name is whole, and a name it holds another way is told (defect GIV6)"
+test "a tree the disk holds name for name is whole, and a name it holds another way is told (defect 3488)"
     _ = process.remove_tree(SCRATCH).is_err()
     process.mkdir_all(SCRATCH + "/tree/sub").must()
     write_file(path: SCRATCH + "/tree/a.txt", text: "a\n").must()

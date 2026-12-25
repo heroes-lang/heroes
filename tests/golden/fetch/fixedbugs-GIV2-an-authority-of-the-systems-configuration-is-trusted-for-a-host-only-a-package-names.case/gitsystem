@@ -1,7 +1,0 @@
-# Defect GIV2, the shape beside: the authority that vouches for the host
-# stands in the configuration of the whole machine, where Git for Windows'
-# installer writes one, and in no other. It counts for a host only a package
-# names. The header beside it, for every host, does not reach that one.
-[http]
-	sslCAInfo = <work>/authority.pem
-	extraHeader = X-Token: made-up

@@ -1,5 +1,5 @@
-# What git wrote on its error stream, as a message quotes it (defects GIV1
-# and GIV5; design.md §1.12, §4.17).
+# What git wrote on its error stream, as a message quotes it (defects 3490
+# and 3487; design.md §1.12, §4.17).
 #
 # **Its end alone**: git's own last words are its reason, and before them may
 # stand whatever a server sent for the person to read (`remote:` lines), of

@@ -155,7 +155,7 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
     named = transport.naming_all(tools, entries: c.entries, program: program)
     wanted = add_wanted.entry_of(@ledger, inv, tools: named, program: program, root: root, c: held, release: release)?
 
-    # The hosts an account may go to are a person's word (defect GIV2): those
+    # The hosts an account may go to are a person's word (defect 3481): those
     # of the catalogue's entries as it stood that no package asked for, and
     # the one this command names, never one the walk finds in a package's
     # catalogue.

@@ -1,0 +1,10 @@
+# Defect 3486: the configuration sends every address of the host to another,
+# which the catalogue would not name. The address written is the one read, and
+# a note says so. A folder of the same repository is
+# read where it stands too.
+[http]
+	sslCAInfo = <work>/authority.pem
+[url "<other>/"]
+	insteadOf = <https>/
+[url "file://<work>/elsewhere/"]
+	insteadOf = file://

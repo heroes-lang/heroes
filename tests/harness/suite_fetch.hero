@@ -113,19 +113,20 @@
 # machine has no TLS library the case is skipped by name.
 #
 # **A case with a `git-host` file is served git sources too**, by a server
-# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects GIV1
-# to GIV5). `<other>` stands wherever `<https>` does, in the case's `local/`
-# catalogues also, and after the transcript stands `heard:`, what each host was
-# told of the person's own. Such a case's commands read a git configuration
-# of its own and no other of the machine's, `<work>/home/.gitconfig`, given as
-# `HOME` and as `GIT_CONFIG_GLOBAL`, which git before 2.32 does not know: its
-# first lines name no credential helper, taking back any a machine's git was
-# built with, so that no case asks a real one, and on Windows the library that
-# judges a certificate (`library_lines`); the rest are the case's `gitconfig`.
-# A case with a `gitsystem` file has a system's configuration too, which git
-# is told of by `GIT_CONFIG_SYSTEM`; where there is none, that no machine's
-# is to be read. Beside them stands the case's `netrc`, where curl reads the
-# accounts of whoever runs it.
+# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects 3481,
+# 3482, 3486, 3487 and 3490). `<other>` stands wherever `<https>` does, in
+# the case's `local/` catalogues also, and after the transcript stands
+# `heard:`, what each host was told of the person's own. Such a case's
+# commands read a git configuration of its own and no other of the machine's,
+# `<work>/home/.gitconfig`, given as `HOME` and as `GIT_CONFIG_GLOBAL`, which
+# git before 2.32 does not know: its first lines name no credential helper,
+# taking back any a machine's git was built with, so that no case asks a real
+# one, and on Windows the library that judges a certificate
+# (`library_lines`); the rest are the case's `gitconfig`. A case with a
+# `gitsystem` file has a system's configuration too, which git is told of by
+# `GIT_CONFIG_SYSTEM`; where there is none, that no machine's is to be read.
+# Beside them stands the case's `netrc`, where curl reads the accounts of
+# whoever runs it.
 #
 # **git's own words are the transcript's but where they are its library's**:
 # what a TLS library says of a certificate is written `<the TLS library's
@@ -216,7 +217,7 @@ constant LEAST: i64
 # `GIT_DEFAULT_HASH`, the format a machine's git makes a repository in, so a
 # case reads that a source of the other format is fetched all the same (defect
 # 3431); and two by which a person hands git an account or has it check no
-# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects GIV2 and GIV3).
+# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects 3481 and 3482).
 # They reach the case's commands alone, never the git that makes its
 # sources. Any other name is refused with the case's file named, never given.
 constant SETTABLE: [str]

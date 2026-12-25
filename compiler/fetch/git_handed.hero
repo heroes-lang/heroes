@@ -1,6 +1,6 @@
 # What git is handed for one source: the word that stands for its address,
 # the settings that speak of it and no other, and whether an account may be
-# offered to it (defects GIV1 to GIV4; design.md §1.12).
+# offered to it (defects 3481, 3482, 3486 and 3490; design.md §1.12).
 #
 # **The address written is the address read.** A user's configuration may
 # send an address elsewhere (`url.<base>.insteadOf`, `[remote "<address>"]
@@ -245,7 +245,7 @@ test "a source is handed to git by a word, the address in a setting that ends at
     here = address.Address(written: "file://../src", url: "file:///w/src", local: "/w/src", shown: "file://../src")
     assert plain(here).words == ["-c", "url.file:///w/src.insteadOf=" + h.word]
 
-test "a source no account may be offered to is asked by a git with no home, no helper, no header and no sign-in of the machine's, and says so (defect GIV2)"
+test "a source no account may be offered to is asked by a git with no home, no helper, no header and no sign-in of the machine's, and says so (defect 3481)"
     h = unnamed(git: "heroes-no-such-git", at: on("https://host/kit.git"), scratch: "build")
     off = ["credential.helper=", "http.extraHeader=", "http.cookieFile=", "http.emptyAuth=false"]
 
@@ -273,7 +273,7 @@ test "a source no account may be offered to is asked by a git with no home, no h
     )
     assert refused_for(plain(on("https://host/kit.git")), tag: "v1", program: "") == ""
 
-test "an account of the user's is handed on in the variable, after what the user's holds, with its address's own two settings, and is in none of the words handed beside it (defect GIV4)"
+test "an account of the user's is handed on in the variable, after what the user's holds, with its address's own two settings, and is in none of the words handed beside it (defect 3486)"
     h = with_account(on("https://host/kit.git"), account: "ci:t0ken's", held: "'core.x=y'")
 
     for word in h.words

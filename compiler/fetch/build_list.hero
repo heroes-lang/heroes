@@ -28,7 +28,7 @@
 # of one git source that are not both versions.
 #
 # **A git source a package asked for is written so, `needed_by`** (defect
-# GIV2, `module/catalogue.hero`): the package chose the address, and no
+# 3481, `module/catalogue.hero`): the package chose the address, and no
 # person did. One the program holds keeps what it says of itself, whichever
 # requirement raises it; the one `add` names is the person's from then on.
 #
@@ -324,7 +324,7 @@ test "two tags no order reads hand back the add that writes the one meant"
         .ok _  => assert false
         .err e => assert e.msg == "the build names `file://../git/yaml` at the tag `stable` and, for `lib`, at `edge`, two tags that are not both versions, so no order chooses one: add the one meant with `heroes add file://../git/yaml --tag <the one meant> --as parse`"
 
-test "a git source a package asked for names the package, whatever that package's own catalogue says of it, and no other source does (defect GIV2)"
+test "a git source a package asked for names the package, whatever that package's own catalogue says of it, and no other source does (defect 3481)"
     r = catalogue.Entry(
         name: "yaml",
         version: "",

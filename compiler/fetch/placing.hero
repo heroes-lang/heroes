@@ -133,7 +133,7 @@ function at_said(e: catalogue.Entry) -> str
 constant SCRATCH: str
     "build/selftest-fetch-placing"
 
-test "a git source may be as much as a package's index may serve, a version and the names of its files both (defect GIV5)"
+test "a git source may be as much as a package's index may serve, a version and the names of its files both (defect 3487)"
     assert git_bounds.VERSION == listing_read.CAP
     assert git_bounds.NAMES == version_listing.TEXT_CAP
 

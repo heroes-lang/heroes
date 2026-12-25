@@ -1,4 +1,4 @@
-# Which names a disk holds as one, for the letters above ASCII (defect GIV6;
+# Which names a disk holds as one, for the letters above ASCII (defect 3488;
 # `fetch/tree_names.hero` asks; design.md §1.12). A package's names are
 # compared in one form, the coarsest of the three file systems a program is
 # unpacked on, so a tree is refused alike on every machine:
@@ -209,7 +209,7 @@ function of_codes(codes: str) -> str
 
     return out.join("")
 
-test "names one disk or another holds as one have one form (defect GIV6)"
+test "names one disk or another holds as one have one form (defect 3488)"
     forms = read()
     pairs = [
         # A capital, and a letter with its mark in one character or in two.

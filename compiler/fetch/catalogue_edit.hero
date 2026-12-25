@@ -395,7 +395,7 @@ test "a line holding a character above ASCII where a head ends is read by its by
     assert key_line(lines: ["versio€ = \"1.4.2\""], from: 0, to: 1, key: "version") == -1
     assert key_line(lines: ["version = \"1.4.2\"  # é"], from: 0, to: 1, key: "version") == 0
 
-test "a git entry a package asked for says so after its sum, and the line alone goes once a person names the source (defect GIV2)"
+test "a git entry a package asked for says so after its sum, and the line alone goes once a person names the source (defect 3481)"
     asked = catalogue.Entry(
         name: "yaml",
         version: "",

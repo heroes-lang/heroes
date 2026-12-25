@@ -5,14 +5,14 @@
 # configuration may speak of, is `fetch/git_handed.hero`'s.
 #
 # **A user's configuration is read, and does not decide what is run, what is
-# trusted or where an answer comes from** (defects GIV1 to GIV4). It is read
-# because it holds what a fetch needs and a catalogue may not: a credential
-# helper, a proxy, a private authority. Git takes the last value of a setting
-# and `-c` is last, so a line here wins over a line there; where git asks the
-# environment first, the environment is what is given. Until these defects
-# this file said `http.sslVerify=true` held *whatever a user's configuration
-# says*, and a line of that configuration for one address, or the variable
-# `GIT_SSL_NO_VERIFY`, turned it off.
+# trusted or where an answer comes from** (defects 3481, 3482, 3486 and
+# 3490). It is read because it holds what a fetch needs and a catalogue may
+# not: a credential helper, a proxy, a private authority. Git takes the last
+# value of a setting and `-c` is last, so a line here wins over a line there;
+# where git asks the environment first, the environment is what is given.
+# Until these defects this file said `http.sslVerify=true` held *whatever a
+# user's configuration says*, and a line of that configuration for one
+# address, or the variable `GIT_SSL_NO_VERIFY`, turned it off.
 #
 # The settings: `protocol.allow=never` with `https` and `file` allowed;
 # `http.sslVerify=true`; `http.followRedirects=false`, since a server that

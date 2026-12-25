@@ -1,5 +1,5 @@
 # The generator of `compiler/fetch/name_forms_table.hero`, the letters two
-# names of a package's tree are compared through (defect GIV6,
+# names of a package's tree are compared through (defect 3488,
 # `compiler/fetch/name_forms.hero`, which says what each of the three file
 # systems does with them). Run from the repository's root, on a folder that
 # holds the three files of the Unicode Character Database its `SOURCES` name:
@@ -362,7 +362,7 @@ test "the rows of a few of Unicode's lines: a run, one in two, a letter with mar
     assert data.ignored == ["AD", "200B-200F"]
     assert in_rows(["a".repeat(100), "b".repeat(49), "c"]) == ["a".repeat(100) + " " + "b".repeat(49), "c"]
 
-test "the table that stands is the one this program wrote, row for row by its key (defect GIV6)"
+test "the table that stands is the one this program wrote, row for row by its key (defect 3488)"
     text = read_file(TABLE).must()
     held: [[str]] @= [[], [], []]
     at: i64 @= -1

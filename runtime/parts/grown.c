@@ -3,7 +3,7 @@
  *
  * WHAT IT IS FOR. A program this process starts may write what another
  * machine sends it: `git fetch` keeps a pack as it receives it, and a server
- * that never ends its answer fills the disk (defect GIV5). No system this
+ * that never ends its answer fills the disk (defect 3487). No system this
  * runs on bounds what a process and its children write together:
  * RLIMIT_FSIZE is each file's, on POSIX alone, and Windows has none. So the
  * folder is watched from here, on every system the same, and `parts/run.c`

@@ -1,0 +1,13 @@
+# Defect 3488: a letter whose capital is two.
+blob
+mark :1
+data 2
+a
+
+commit refs/tags/v1
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+M 100644 :1 "stra\303\237e.txt"
+M 100644 :1 STRASSE.txt
+
