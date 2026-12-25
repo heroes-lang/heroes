@@ -122,7 +122,7 @@ function published_as(binary: str, inner: str, module: str, relative: str) -> st
     return binary + "." + relative
 
 # **What the link wrote in `stage` put in its place at `at`: every name asked
-# before one is replaced, and the binary last** (defect DEN4, 2026-12-25). A
+# before one is replaced, and the binary last** (defect 3473, 2026-12-25). A
 # link leaves more than its binary, a PDB on Windows and a `.dSYM` on macOS,
 # and each was renamed over what stood there as the folder listed them, the
 # binary first and none but the binary ever asked: a PDB that was read-only,
@@ -304,11 +304,11 @@ test "what a linker wrote is handed to a device, and its folder goes whether or 
 
     assert !process.remove_tree(dir).is_err()
 
-# DEFECT DEN4, every platform's: what a link wrote, planted by hand, and in the
+# DEFECT 3473, every platform's: what a link wrote, planted by hand, and in the
 # way of the file beside the binary a folder, a file that may not be written
 # and a file where a folder is made. The binary is the old one each time, and
 # what stood there is as it was.
-test "a binary is replaced only where every file its link leaves beside it can be, and after them (defect DEN4)"
+test "a binary is replaced only where every file its link leaves beside it can be, and after them (defect 3473)"
     dir = "build/selftest-laid"
     at = dir + "/t.exe"
     assert !process.remove_tree(dir).is_err()

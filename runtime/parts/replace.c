@@ -1392,7 +1392,7 @@ int64_t hero_fs_replace(const char *staged, const char *path) {
  * GENERIC_WRITE; the call under it refuses a handle with neither right alone
  * (`ZwFlushBuffersFileEx`, STATUS_ACCESS_DENIED). GENERIC_WRITE asks both and
  * four rights more, and a list that denied one of the six refused a flush that
- * had no use for it (defect DEN3). */
+ * had no use for it (defect 3472). */
 static HANDLE hero_fs_flushing(const char *path) {
     HANDLE h = CreateFileA(path, FILE_WRITE_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                            NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);

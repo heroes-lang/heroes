@@ -276,7 +276,7 @@ int64_t hero_fs_pour_on(void);
  * private name of its own, clang's object or the linker's binary: HERO_OS_OK,
  * or HERO_OS_FAILED and `hero_fs_why` saying why. On Windows, where the
  * folder's rule lets nobody open its new files to write, the file is made again
- * by this process, whole, and flushed as it is made (defect DEN3,
+ * by this process, whole, and flushed as it is made (defect 3472,
  * `parts/flush.c`, bound by `compiler/cli/files.hero`). */
 int64_t hero_fs_flush_made(const char *path);
 

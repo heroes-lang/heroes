@@ -2851,7 +2851,7 @@ test "a pipe held open and not read is said to be waited for, and one let go unr
         skip_test(reason: "a FIFO is POSIX's, and Windows has none")
     scratch = shell.own_scratch()
     compiler = shell.whole_path(shell.some_compiler().must())
-    dir = shell.whole_path(scratch + "/heldDEN1")
+    dir = shell.whole_path(scratch + "/held3470")
     assert !shell.mkdir_all(dir).is_err()
     assert !wrote(dir: dir, files: [Written(name: "five.hero", text: "function main()\n    print(5)\n")]).is_err()
     build = "\"$2\" build five.hero -o pipe"
@@ -3063,16 +3063,16 @@ test "a link refused in the output's folder alone is made elsewhere and written 
     assert shell.list_directories(scratch: scratch, dir: dir + "/inside").must().len() == 0
     assert !shell.remove_tree(scratch).is_err()
 
-# DEFECT DEN4: a link on Windows leaves the binary and its PDB, and the binary
+# DEFECT 3473: a link on Windows leaves the binary and its PDB, and the binary
 # was replaced first with nothing asked of the PDB: one that was read-only, or
 # a folder in its place, ended the build at exit 2 naming the PDB, with the new
 # program already beside the old one's names and no word of it.
-test "a PDB that cannot be replaced leaves the binary beside it as it was, under each linker clang can start there (defect DEN4)"
+test "a PDB that cannot be replaced leaves the binary beside it as it was, under each linker clang can start there (defect 3473)"
     if shell.exe_suffix() != ".exe"
         skip_test(reason: "a link leaves a second file beside its binary on Windows alone")
     scratch = shell.own_scratch()
     compiler = shell.whole_path(shell.some_compiler().must())
-    dir = shell.whole_path(scratch + "/besideDEN4")
+    dir = shell.whole_path(scratch + "/beside3473")
     out = dir + "/out"
     pdb = out + "/t.exe.pdb"
     assert !shell.mkdir_all(dir).is_err()
@@ -3123,13 +3123,13 @@ function beside_built(scratch: str, compiler: str, dir: str, program: str, linke
     ran = shell.run(scratch: scratch, program: binary, words: [binary]).must()
     return got.code.to_str() + got.out + strings.without_suffix(text: said, suffix: "\n") + "\n" + ran.out
 
-# DEFECT DEN3: a folder whose new files nobody may open again to write takes a
+# DEFECT 3472: a folder whose new files nobody may open again to write takes a
 # program all the same, since the linker writes it by the handle that makes it.
 # Windows puts a file on the disk through a handle that may write it, and the
 # compiler asked the finished program for one, so each of these folders, which
 # took the C of `--emit-c`, refused a program at exit 2 with the number 5 and
 # no word of the file or of what was asked of it.
-test "a program is written into a folder whose new files nobody may open again to write, under each linker clang can start there (defect DEN3)"
+test "a program is written into a folder whose new files nobody may open again to write, under each linker clang can start there (defect 3472)"
     scratch = shell.own_scratch()
     rules: [str] @= []
 
@@ -3141,7 +3141,7 @@ test "a program is written into a folder whose new files nobody may open again t
     if rules.len() == 0
         skip_test(reason: "Linux has no list that denies a new file its writers and lets it be made")
     compiler = shell.whole_path(shell.some_compiler().must())
-    dir = shell.whole_path(scratch + "/closedDEN3")
+    dir = shell.whole_path(scratch + "/closed3472")
     exe = shell.exe_suffix()
     assert !shell.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/five.hero", text: "function main()\n    print(5)\n").is_err()

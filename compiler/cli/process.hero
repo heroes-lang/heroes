@@ -521,7 +521,7 @@ test "a refusal the runtime makes itself is told as its own, never as the operat
 # (found beside defect d-lane-blocking-small2-1: `clang could not be started
 # ...; the operating system's own reason is 0`). A thing asked wrongly is 22 to
 # Linux and macOS and 87 to Windows, whose 22 is a device that does not know the
-# command (defect DEN2).
+# command (defect 3471).
 test "a run the runtime refuses itself carries its reason, never 0"
     ran = run(program: "clang", words: [], out: discard(), err: discard())
     asked: i64 @= 22
@@ -531,13 +531,13 @@ test "a run the runtime refuses itself carries its reason, never 0"
     assert !ran.started && ran.why == 0 - asked
     assert os_reason.told(ran.why) == "the runtime refused it before the system was asked, for the reason the system numbers " + asked.to_str()
 
-# DEFECT DEN2: on Windows a read, a write in place and a folder made kept C's
+# DEFECT 3471: on Windows a read, a write in place and a folder made kept C's
 # number and called it the system's, and the runtime's own refusals were
 # numbered as C numbers them. A path through a folder that is not there is 3 to
 # Windows and 2 to C, a folder opened as a file 5 and 13, a file where a folder
 # is made 183 and 17, and a name past what the runtime holds 206 and 38, which
 # is Windows' end of a file.
-test "a read, a write and a folder made keep the system's own number, and the runtime's own refusals are numbered as this system numbers them (defect DEN2)"
+test "a read, a write and a folder made keep the system's own number, and the runtime's own refusals are numbered as this system numbers them (defect 3471)"
     dir = "build/selftest-own-number"
     assert !remove_tree(dir).is_err()
     assert !mkdir_all(dir + "/folder").is_err()

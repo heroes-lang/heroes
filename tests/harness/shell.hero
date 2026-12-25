@@ -1664,7 +1664,7 @@ test "fixedbugs: a stream's file that cannot be opened is named, never told as a
 # told it as the system's number. A start with no word is refused so on every
 # system, before any process is asked, so no script is needed: 22 to Linux and
 # macOS and 87 to Windows, each system's own name for a thing asked wrongly
-# (defect DEN2).
+# (defect 3471).
 test "fixedbugs: a run the runtime refused itself is told as the runtime's, never as the system's number (defect 2860)"
     scratch = own_scratch()
     assert !mkdir_all(scratch).is_err()

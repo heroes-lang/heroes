@@ -464,7 +464,7 @@
  * whose `hero_fs_why_code` it sets. */
 #include "parts/replace.c"
 /* A file another process made for this one, on the device before its name is
- * (defect DEN3): after `replace.c`, whose `hero_fs_flush` it asks first. */
+ * (defect 3472): after `replace.c`, whose `hero_fs_flush` it asks first. */
 #include "parts/flush.c"
 
 /* A program or a text handed to what an `-o` names and is no file, a device

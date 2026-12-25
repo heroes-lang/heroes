@@ -10,7 +10,7 @@
 /* parts/flush.c: a file another process made for this one, clang's object or
  * the linker's binary under a private name of this compiler's, put on the
  * device before it takes its name (defect 357's object row), in a folder whose
- * rule lets a file be made and nobody open it again to write (defect DEN3;
+ * rule lets a file be made and nobody open it again to write (defect 3472;
  * `hero_compiler.h` declares it and `compiler/cli/files.hero` binds it). After
  * `replace.c`, whose `hero_fs_flush` it asks first.
  *

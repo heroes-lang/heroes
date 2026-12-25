@@ -222,7 +222,7 @@ int64_t hero_fs_rename(const char *from, const char *to);
  * `hero_fs_mkdir_all`, `hero_fs_remove`, `hero_file_read` or `hero_file_write`
  * on this thread failed: `errno` on POSIX, and on Windows `GetLastError()`'s,
  * for a failed call of the C library's too, whose `errno` is another set of
- * numbers (defects 3439 and DEN2); and 0 after one that succeeded.
+ * numbers (defects 3439 and 3471); and 0 after one that succeeded.
  * `hero_run_why`'s counterpart for the files a build writes (defect 134): a
  * publish that failed said *cannot publish* and nothing else, where the number
  * separates a full disk, a read-only directory and a file another process holds

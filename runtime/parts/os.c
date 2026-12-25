@@ -897,7 +897,7 @@ const char *hero_args_raw(int64_t index) {
  *
  * The number is the system's own and never another library's name for it:
  * `errno` on POSIX, and on Windows `GetLastError()`'s, a failed call of the C
- * library's included (`hero_fs_own_why`, below; defects 3439 and DEN2). 0
+ * library's included (`hero_fs_own_why`, below; defects 3439 and 3471). 0
  * after a call that succeeded, because each call below clears it on the way
  * in. Defined here rather than in `parts/fs.c` because this part is included
  * first and every file call after it sets it, `hero_file_write` among them
@@ -941,7 +941,7 @@ static int hero_fs_own_why(int otherwise) { return errno != 0 ? errno : otherwis
 
 /* What a reason is called by this system, for the runtime's own refusals, kept
  * negated, and for a call that kept none: C's name on POSIX and Windows' on
- * Windows, whose number for the same thing is another's (defect DEN2: a path
+ * Windows, whose number for the same thing is another's (defect 3471: a path
  * past what the runtime holds was told as the reason *the system numbers* 38,
  * Windows' end of a file). */
 #if defined(_WIN32)
