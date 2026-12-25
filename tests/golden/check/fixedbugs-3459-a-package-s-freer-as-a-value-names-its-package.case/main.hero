@@ -1,0 +1,19 @@
+# Defect 3459's sibling, 2026-12-25: a mark speaks for its own package, so a
+# package's freer handed on as a value is told as that package's, where it was
+# told as the program's; and the program's own mark is told as the program's.
+use <pa>/more
+
+extern "string.h"
+    function strdup(s: cstr lent) -> cstr owned free
+
+extern "stdlib.h"
+    function calloc(count: u64, size: u64) -> ptr
+    function free(p: ptr)
+
+function hand(done: (function(ptr) -> ()), block: ptr)
+    done(block)
+
+function main()
+    print(strdup("abc".cstr()).must())
+    hand(free, calloc(count: 1, size: 8))  #~ life_word_as_value
+    print(more.room())
