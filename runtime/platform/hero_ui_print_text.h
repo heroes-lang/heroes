@@ -101,11 +101,11 @@ static bool hero_ui_print_read(const uint8_t *text, int64_t count, hero_ui_print
         }
         memcpy(line, text + at, length);
         line[length] = '\0';
-        if (memchr(line, '\0', length) != NULL) {
+        if ((memchr)(line, '\0', length) != NULL) {
             return false;
         }
         at = end + 1;
-        equals = strchr(line, '=');
+        equals = (strchr)(line, '=');
         if (equals == NULL) {
             return false;
         }
@@ -145,8 +145,8 @@ static bool hero_ui_print_read(const uint8_t *text, int64_t count, hero_ui_print
 
             out->range_count = 0;
             while (*cursor != '\0') {
-                char *dash = strchr(cursor, '-');
-                char *comma = strchr(cursor, ',');
+                char *dash = (strchr)(cursor, '-');
+                char *comma = (strchr)(cursor, ',');
                 char *stop = comma != NULL ? comma : cursor + strlen(cursor);
                 int64_t first, last;
 

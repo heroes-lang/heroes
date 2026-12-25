@@ -529,7 +529,7 @@ static void hero_procs_owned(hero_procs_owners *owners, uid_t uid, hero_procs_ro
 
 /* The last component of `path`, which is all of it where it holds no slash. */
 static const char *hero_procs_base(const char *path) {
-    const char *slash = strrchr(path, '/');
+    const char *slash = (strrchr)(path, '/');
 
     return slash == NULL ? path : slash + 1;
 }
@@ -1174,7 +1174,7 @@ static int64_t hero_procs_boot(int64_t *seconds) {
                 }
                 break;
             }
-            line = strchr(line, '\n');
+            line = (strchr)(line, '\n');
             if (line != NULL) {
                 line += 1;
             }
@@ -1195,7 +1195,7 @@ static bool hero_procs_stat_field(const char *from, int n, uint64_t *out) {
     const char *at = from;
 
     for (int field = 3; field < n; field += 1) {
-        at = strchr(at, ' ');
+        at = (strchr)(at, ' ');
         if (at == NULL) {
             return false;
         }
@@ -1232,7 +1232,7 @@ static bool hero_procs_effective(const char *status, uint64_t *uid) {
             *uid = strtoull(end, &end, 10);
             return errno == 0;
         }
-        line = strchr(line, '\n');
+        line = (strchr)(line, '\n');
         if (line != NULL) {
             line += 1;
         }
@@ -1272,7 +1272,7 @@ static int hero_procs_resident(int32_t pid, uint64_t page, uint64_t *bytes) {
                 }
                 break;
             }
-            line = strchr(line, '\n');
+            line = (strchr)(line, '\n');
             if (line != NULL) {
                 line += 1;
             }
@@ -1330,8 +1330,8 @@ static int hero_procs_read(int32_t pid, int64_t boot_seconds, uint64_t ticks_per
     if (read <= 0) {
         return read;
     }
-    open_paren = strchr(text, '(');
-    close_paren = strrchr(text, ')');
+    open_paren = (strchr)(text, '(');
+    close_paren = (strrchr)(text, ')');
     if (open_paren == NULL || close_paren == NULL || close_paren < open_paren || close_paren[1] != ' ') {
         return 0;
     }
@@ -1383,7 +1383,7 @@ static int hero_procs_read(int32_t pid, int64_t boot_seconds, uint64_t ticks_per
             }
             /* Its first argument, where it ends inside what was read: one
              * read in part and running past it names no program. */
-            if (read > 0 && length > 0 && (read == HERO_PROCS_WHOLE || memchr(text, '\0', length) != NULL)) {
+            if (read > 0 && length > 0 && (read == HERO_PROCS_WHOLE || (memchr)(text, '\0', length) != NULL)) {
                 text[length] = '\0';
                 hero_procs_longer(row->name, hero_procs_base(text));
             }

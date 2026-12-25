@@ -42,6 +42,14 @@
 # **two spellings of one value are one line**, which clang says
 # (`cli/c_alike.hero`).
 #
+# **And a function the library writes as a macro of its own name is no spelling
+# to compare** (defect 3451, 2026-12-25). glibc 2.43 makes `strstr` one under
+# `_GNU_SOURCE`, a `_Generic` of two calls and a cast, whose answer is a pointer
+# to const where the function's is not: a member that kept it in a `char *`
+# would be told by clang, so the two are not one text whatever is asked of
+# them. The members call those functions by `(strstr)(at, slot)`, which no
+# macro reaches, and the comparison finds one line.
+#
 # **THE OPENING IS THE FILE'S OWN**, not the one of a program that binds
 # nothing, as it was until 2026-12-23: a name the guard saves
 # (`emit/guarded_names.hero`) keeps its header's meaning where the program
@@ -62,8 +70,10 @@
 use ast
 use check/layer_header
 use cli/compiling
+use cli/frozen
 use cli/layer_bound
 use cli/layer_carried
+use cli/layer_closure
 use cli/layer_first
 use cli/layer_reads
 use cli/layer_told
@@ -224,6 +234,16 @@ function asked_beside(t: toolchain.Toolchain, text: str, named: bool) -> [diag.D
 
 # The same of a program whose group of `own.h` holds the lines `binds` too.
 function asked_binding(t: toolchain.Toolchain, text: str, named: bool, binds: str) -> [diag.Diagnostic]
+    return asked_carrying(
+        t,
+        text: text,
+        named: named,
+        binds: binds,
+        c: layer_carried.of_named(t, named: ["hero_time.h"]).must()
+    )
+
+# The same of a program whose one file carries `c`.
+function asked_carrying(t: toolchain.Toolchain, text: str, named: bool, binds: str, c: layer_carried.Carried) -> [diag.Diagnostic]
     assert !process.mkdir_all(t.build).is_err()
     assert !write_file(path: t.build + "/own.h", text: text).is_err()
     program: str @= "extern \"own.h\"\n    function own_one() -> i32\n" + binds
@@ -251,7 +271,7 @@ function asked_binding(t: toolchain.Toolchain, text: str, named: bool, binds: st
         headers: headers,
         saves: macro_guard.saves(s, decls, kept: no_names),
         first: none,
-        carried: layer_carried.text(layer_carried.of_named(t, named: ["hero_time.h"]).must(), back: [])
+        carried: layer_carried.text(c, back: [])
     )
 
 # Each header is the program's and builds with it, since a build compiles the
@@ -310,4 +330,57 @@ test "a header of the program's that a member of the layer collides with or is r
     assert rewrites.len() == 1 && rewrites[0].code == "ffi_one_file"
     assert strings.holds(text: rewrites[0].message, needle: "`platform/hero_time.c` reads `")
     assert rewrites[0].span == collides[0].span
+    assert !process.remove_tree(t.build).is_err()
+
+# The C library's searches, whose answer C23 makes as const as what they are
+# handed: the functions a library may write as macros of their names.
+constant SEARCHES: [str]
+    ["bsearch", "memchr", "strchr", "strpbrk", "strrchr", "strstr", "wcschr", "wcspbrk", "wcsrchr", "wcsstr", "wmemchr"]
+
+# **Every member, on the machine this runs on**, after a header under which the
+# library's names say another thing. A member that calls one by its bare name is
+# red here on any C library (the net's `runtime` suite reads the text, the arms
+# of the other platforms with it), and one that calls a function the machine's
+# own library makes a macro of under `_GNU_SOURCE` is red on that machine.
+test "every C member of the layer says after a header that makes the library's searches macros what it says alone (defect 3451)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layer-beside-searches"
+    assert !process.remove_tree(t.build).is_err()
+    none: [str] = []
+    members: [str] @= []
+
+    for member in frozen.layer_members(overlay: t.frozen, runtime: t.runtime).must()
+        members @ members.push(runtime_key.LAYER + layer_closure.base_of(member))
+
+    every = layer_carried.Carried(members: members, swift: none)
+    clean = "#include <stdint.h>\n#include <stdlib.h>\n#include <string.h>\n#include <wchar.h>\nstatic inline int32_t own_one(void) { return 1; }\n"
+
+    # As glibc 2.43 writes them where C23 is asked for, on every machine; and as
+    # this machine's library does, whichever word asks it.
+    generic: str @= clean
+
+    # A function of the program's own under each name, which no member calls.
+    others: str @= clean + "void *own_search();\n"
+
+    for name in SEARCHES
+        generic @ generic + "#undef " + name + "\n#define " + name + "(S, ...) _Generic(0 ? (S) : (void *)1, const void *: (const void *)(" + name + "(S, __VA_ARGS__)), default: " + name + "(S, __VA_ARGS__))\n"
+        others @ others + "#undef " + name + "\n#define " + name + "(...) own_search(__VA_ARGS__)\n"
+
+    for text in [generic, others, "#define _GNU_SOURCE 1\n" + clean, "#define _DEFAULT_SOURCE 1\n#define _ISOC23_SOURCE 1\n" + clean]
+        told = asked_carrying(t, text: text, named: true, binds: "", c: every)
+
+        for one in told
+            assert one.message == ""
+
+    # A macro with no parameters stands wherever its name does, and the members
+    # that read it would call another function: refused, by the line it changes.
+    renamed = asked_carrying(
+        t,
+        text: clean + "void *own_search();\n#define strstr own_search\n",
+        named: true,
+        binds: "",
+        c: every
+    )
+    assert renamed.len() == 1 && renamed[0].code == "ffi_one_file"
+    assert strings.holds(text: renamed[0].message, needle: "(own_search)(")
     assert !process.remove_tree(t.build).is_err()

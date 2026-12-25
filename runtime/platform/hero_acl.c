@@ -433,7 +433,7 @@ static bool hero_acl_next(const unsigned char *bytes, uint64_t size, uint64_t *a
     if (*at >= size) {
         return false;
     }
-    end = (const unsigned char *)memchr(bytes + *at, 0, (size_t)(size - *at));
+    end = (const unsigned char *)(memchr)(bytes + *at, 0, (size_t)(size - *at));
     if (end == NULL) {
         return false;
     }

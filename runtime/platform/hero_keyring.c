@@ -297,7 +297,7 @@ static bool hero_keyring_list_one(void *buffer, uint64_t count, uint64_t *used, 
 /* Whether an account the store gave can be listed: a name this layer could
  * be handed, so no zero byte, UTF-8, within the bound. */
 static bool hero_keyring_listable(const unsigned char *account, size_t length) {
-    if (length > HERO_KEYRING_NAME_MOST || memchr(account, 0, length) != NULL) {
+    if (length > HERO_KEYRING_NAME_MOST || (memchr)(account, 0, length) != NULL) {
         return false;
     }
     return hero_keyring_is_utf8(account, length);
@@ -1292,7 +1292,7 @@ int64_t hero_keyring_store(const char *service, const char *account, const void 
     if (!hero_keyring_name(service, false, "service", &service_length) || !hero_keyring_name(account, true, "account", &account_length) || !hero_keyring_secret(secret, count)) {
         return -1;
     }
-    text = count == 0 || (memchr(secret, 0, (size_t)count) == NULL && hero_keyring_is_utf8((const unsigned char *)secret, (size_t)count));
+    text = count == 0 || ((memchr)(secret, 0, (size_t)count) == NULL && hero_keyring_is_utf8((const unsigned char *)secret, (size_t)count));
     if (account_length > 0) {
         (void)snprintf(label, sizeof label, "%s: %s", service, account);
     } else {

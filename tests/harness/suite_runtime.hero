@@ -90,6 +90,10 @@
 #    member of the platform layer needs, whatever machine builds (feature
 #    1080); and a value of it that names no macOS is refused before anything
 #    is compiled (defect 3390). `tests/harness/program_floor.hero` carries it.
+# 12. The platform layer's C calls the C library's searches by their
+#    functions, `(strchr)(text, ':')`, since a C library may write the bare
+#    name as a macro, and one that does had a right program refused its one
+#    file (defect 3451). `tests/harness/search_calls.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -105,6 +109,7 @@ use layer_compiles
 use layer_slots
 use program_floor
 use report
+use search_calls
 use shell
 use strings
 use swift_floor
@@ -617,6 +622,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     keep_shared_state(@r, sources: sources)
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
+    search_calls.keep_functions(@r, sources: sources, runtime: RUNTIME, code: code_lines)
     keep_cups(@r, scratch: scratch)
     swift_floor.keep_floors(@r, scratch: scratch, files: files, runtime: RUNTIME, layer: LAYER)
     layer_compiles.keep_compiles(

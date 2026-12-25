@@ -1209,7 +1209,7 @@ static void hero_proc_put_slot(hero_proc_pen *pen, const hero_proc_reason *row, 
             hero_proc_put_text(pen, "\",");
         }
     } else if (length == 7 && memcmp(slot, "nothing", 7) == 0) {
-        bool path = strchr(told->program, '/') != NULL || strchr(told->program, '\\') != NULL;
+        bool path = (strchr)(told->program, '/') != NULL || (strchr)(told->program, '\\') != NULL;
 
         hero_proc_put_text(pen, path ? "nothing that runs is at \"" : "no program \"");
         hero_proc_put_text(pen, told->program);
@@ -1243,8 +1243,8 @@ static void hero_proc_put_words(hero_proc_pen *pen, const hero_proc_reason *row,
     const char *at = row->words;
 
     while (*at != '\0') {
-        const char *open = strchr(at, '{');
-        const char *close = open != NULL ? strchr(open, '}') : NULL;
+        const char *open = (strchr)(at, '{');
+        const char *close = open != NULL ? (strchr)(open, '}') : NULL;
 
         if (open == NULL || close == NULL) {
             hero_proc_put_text(pen, at);
@@ -1852,7 +1852,7 @@ static bool hero_proc_asked(const char *program, const unsigned char *arguments,
     const char *entry = (const char *)environment;
 
     for (uint64_t at = 0; at < *variables; at += 1) {
-        if (entry[0] == '\0' || strchr(entry + 1, '=') == NULL) {
+        if (entry[0] == '\0' || (strchr)(entry + 1, '=') == NULL) {
             hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
             return false;
         }
@@ -2062,7 +2062,7 @@ static void hero_proc_fail_text(int64_t short_why) {
 
 /* How long a variable's name is: up to the first `=` after its first unit. */
 static size_t hero_proc_name_units(const wchar_t *entry) {
-    const wchar_t *equals = wcschr(entry + 1, L'=');
+    const wchar_t *equals = (wcschr)(entry + 1, L'=');
 
     return equals != NULL ? (size_t)(equals - entry) : wcslen(entry);
 }
@@ -2151,7 +2151,7 @@ static bool hero_proc_block(const unsigned char *environment, uint64_t count, ui
 static bool hero_proc_names_folder(const char *program) {
     wchar_t path[HERO_PROC_FOLDER_UNITS];
 
-    if (strchr(program, '\\') == NULL && strchr(program, '/') == NULL) {
+    if ((strchr)(program, '\\') == NULL && (strchr)(program, '/') == NULL) {
         return false;
     }
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, program, -1, path, HERO_PROC_FOLDER_UNITS) <= 0) {
@@ -2472,7 +2472,7 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
     int64_t refused_why = 0;
     size_t name = strlen(program);
 
-    if (strchr(program, '/') != NULL) {
+    if ((strchr)(program, '/') != NULL) {
         if (name >= sizeof found) {
             hero_proc_fail_why(HERO_PROC_WHY_PATH_ROOM, (int64_t)ENAMETOOLONG);
             hero_proc_facts[HERO_PROC_FACT_LENGTH] = (int64_t)name;
@@ -2509,7 +2509,7 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
             list = "/usr/bin:/bin";
         }
         for (const char *entry = list; !have;) {
-            const char *end = strchr(entry, ':');
+            const char *end = (strchr)(entry, ':');
             size_t length = end != NULL ? (size_t)(end - entry) : strlen(entry);
             const char *folder = length > 0 ? entry : ".";
             size_t folder_length = length > 0 ? length : 1;
@@ -2674,7 +2674,7 @@ static void hero_proc_bang_of(const char *path, hero_proc_bang *bang) {
         return;
     }
     bang->script = true;
-    const char *end = memchr(bytes, '\n', got);
+    const char *end = (memchr)(bytes, '\n', got);
 
     bang->ended = end != NULL || got < sizeof bytes;
     bang->line = end != NULL ? (size_t)(end - bytes) : got;

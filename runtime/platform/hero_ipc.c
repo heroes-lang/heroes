@@ -2403,7 +2403,7 @@ hero_ipc_listener *hero_ipc_adopt_listener(int64_t descriptor) {
     if (count > 0 && address.sun_path[0] == '\0') {
         space = HERO_IPC_SPACE_ABSTRACT;
         count -= 1;
-        if (count == 0 || count >= sizeof name || memchr(address.sun_path + 1, '\0', count) != NULL) {
+        if (count == 0 || count >= sizeof name || (memchr)(address.sun_path + 1, '\0', count) != NULL) {
             hero_ipc_fail(HERO_IPC_UNSUPPORTED, 0);
             return NULL;
         }
