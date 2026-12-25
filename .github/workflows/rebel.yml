@@ -1173,7 +1173,7 @@ jobs:
   # ─────────── The macOS jobs GitHub never started, asked for again ───────────
   #
   # `ci.yml`'s jobs of these names, and its comment on them says why (defect
-  # CIM): once its turn comes a job is given 15 minutes to be taken by a Mac and
+  # 3493): once its turn comes a job is given 15 minutes to be taken by a Mac and
   # is then cancelled with no step run, as 10 of the 20 macOS jobs of runs
   # 51206762489 and 51363053137 were. Each asking waits for every job of the one
   # before, the Linux legs' first, and asks for the unread alone.

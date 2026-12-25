@@ -2066,7 +2066,7 @@ jobs:
           retention-days: 7
           overwrite: true
 
-  # THE MACOS JOBS GITHUB NEVER STARTED, ASKED FOR AGAIN (defect CIM,
+  # THE MACOS JOBS GITHUB NEVER STARTED, ASKED FOR AGAIN (defect 3493,
   # 2026-12-25). Six runs over four pushes, read from GitHub's API that day
   # (50982642926, 51206762587 and 51206762489, 51363053491 and 51363053137,
   # 51765449911): 26 of their 60 macOS jobs ended *cancelled* with no step run,
