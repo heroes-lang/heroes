@@ -1,16 +1,13 @@
 # Which released compilers check a version of an index package (feature
-# 3225; panel 270's R5, its compiler half): the record an index keeps beside
-# each version's `list` and `files/`, `<index>/<name>/<version>/compilers`,
-# its shape fixed by lane dt-index on 2026-12-21 (`724119be5`, the
-# generator's `rebel/generators/package_index/compilers.hero`): a line for
-# each release asked, `<release> checks` or `<release> refuses`, the release
-# three numbers as `heroes --version` prints them, oldest first, none twice
-# and nothing else, every line ended; empty where no release was asked. A
-# verdict is that release's compiler documenting every public module of the
-# version. The record stands outside the version's `sum`, so TLS alone
-# vouches for it: a hostile record can make `heroes add` take another version
-# the index's signed log holds and does not mark withdrawn (panel 277's R10),
-# and never place other bytes than that version's sum names.
+# 3225; panel 270's R5, its compiler half), and so which version `heroes add`
+# takes: the record an index keeps beside each version's listing,
+# `<index>/<name>/<version>/compilers` (`fetch/compilers_served.hero`), a line
+# for each release asked. A verdict is that release's compiler documenting
+# every public module of the version. The record stands outside the version's
+# `sum`, so TLS alone vouches for it: a hostile record can make `heroes add`
+# take another version the index's signed log holds and does not mark
+# withdrawn (panel 277's R10), and never place other bytes than that version's
+# sum names.
 #
 # **What `heroes add <name>` takes** where no version is written after `@`:
 # the newest version whose record says this compiler's release checks it,
@@ -22,15 +19,15 @@
 # number and may check what that release refused (lane dt-index's reading on
 # issue 3225), and a form the compiler does not read is told when the
 # program is built. Where an older version is taken, the newest is named with
-# the command that adds it as written. A record in another shape is refused,
-# exit 1 (R3: an index's lines are read strictly).
+# the command that adds it as written. A line of a record in a shape this
+# release does not read is passed over (panel 277's R9; refused until then).
 
 use cli/io
 use cli/path_room
 use cli/process
 use cli/strings
 use fetch/address
-use fetch/index_source
+use fetch/compilers_served
 use fetch/log_read
 use fetch/logged
 use fetch/made_index
@@ -41,16 +38,10 @@ use fetch/staging
 use fetch/stopped
 use fetch/transport
 use fetch/verdicts
+use fetch/version_listing
 use fetch/versions as version_order
 use module/program_verbs
 use module/reading
-
-# A version's record as the index serves it: whether it serves one, its text
-# and its lines.
-record Record
-    served: bool
-    text: str
-    verdicts: [verdicts.Verdict]
 
 # The version `heroes add` takes, and what the choice says on stderr, ""
 # for nothing.
@@ -69,15 +60,14 @@ record Passed
 # The version of `name` `heroes add` takes of those the index's log holds,
 # what the choice says written on stderr.
 #
+# - `ledger`: the run, which asks the index's places.
 # - `index`: the index.
 # - `name`: the package.
 # - `log`: the index's log, which holds one version of `name` at least.
 # - `release`: this compiler's release, as `heroes --version` prints it.
-# - `scratch`: the run's folder, where each record is written as it is read.
-# - `route`: how the index's host is reached.
 # - `program`: the program's folder, which a command the note gives names.
-function taken(index: address.Address, name: str, log: logged.Log lent, release: str, scratch: str, route: reach.Reach, program: str) -> logged.Listed?
-    c = chosen(index: index, name: name, log: log, release: release, scratch: scratch, route: route, program: program)?
+function taken(@ledger: staging.Ledger, index: address.Address, name: str, log: logged.Log lent, release: str, program: str) -> logged.Listed?
+    c = chosen(@ledger, index: index, name: name, log: log, release: release, program: program)?
 
     if c.said.len() > 0
         io.eprint(text: "note: " + c.said)
@@ -91,7 +81,7 @@ function taken(index: address.Address, name: str, log: logged.Log lent, release:
 # `absent`, as a version the index does not list is. **And so is a version a
 # record made after this release stops** (panel 277's R9;
 # `fetch/stopped.hero`), its record shown.
-function chosen(index: address.Address, name: str, log: logged.Log lent, release: str, scratch: str, route: reach.Reach, program: str) -> Choice?
+function chosen(@ledger: staging.Ledger, index: address.Address, name: str, log: logged.Log lent, release: str, program: str) -> Choice?
     skipped: Passed @= Passed(withdrawn: [], stopped: [], said: [])
     found: [logged.Listed] @= []
 
@@ -108,7 +98,7 @@ function chosen(index: address.Address, name: str, log: logged.Log lent, release
             if found.len() == 0
                 skipped.withdrawn @ skipped.withdrawn.push(one.version)
             continue
-        r = record_of(index: index, name: name, version: one.version, scratch: scratch, route: route)?
+        r = compilers_served.asked(@ledger, index: index, name: name, version: one.version)?
 
         if found.len() == 0
             found @ found.push(one)
@@ -218,7 +208,7 @@ function and_joined(words: [str]) -> str
     return words.slice(from: 0, to: words.len() - 1).join(", ") + " and " + words[words.len() - 1]
 
 # Whether `r` says the release `release` checks its version.
-function checked(r: Record, release: str) -> bool
+function checked(r: compilers_served.Record, release: str) -> bool
     return verdicts.said_of(r.verdicts, release: release) == .checks
 
 # `listed`, the newest version first, two of one version kept in their
@@ -241,34 +231,6 @@ function newest_first(listed: [logged.Listed]) -> [logged.Listed]
         out @ grown
 
     return out
-
-# The record of `name` at `version` at the index `index`: not served where
-# the index answers it holds none, else its lines, read strictly.
-function record_of(index: address.Address, name: str, version: str, scratch: str, route: reach.Reach) -> Record?
-    into = scratch + "/compilers.txt"
-    at = name + "/" + version + "/compilers"
-    asked = transport.got(at: address.under(index, inside: at), into: into, cap: index_source.TEXT_CAP, route: route)
-
-    if asked.is_err()
-        if code_of(asked) == "absent"
-            return ok(Record(served: false, text: "", verdicts: []))
-        return fail(code: code_of(asked), msg: why(asked))
-
-    match reading.text_of(into)
-        .err _ => return fail(code: "index_refused", msg: "the index's `" + at + "` is not text")
-        .ok text => return ok(
-            Record(served: true, text: text, verdicts: verdicts.read(text: text, what: "the index's `" + at + "`")?)
-        )
-
-function code_of(failed: ()?) -> str
-    match failed
-        .ok _  => return ""
-        .err e => return e.code
-
-function why(failed: ()?) -> str
-    match failed
-        .ok _  => return ""
-        .err e => return e.msg
 
 ## Tests
 
@@ -313,15 +275,10 @@ function log_of(index: address.Address) -> logged.Log
 
 # What `chosen` takes for `release`, and what it says.
 function choice(index: address.Address, release: str) -> [str]
-    c = chosen(
-        index: index,
-        name: "json",
-        log: log_of(index),
-        release: release,
-        scratch: SCRATCH,
-        route: reach.direct(),
-        program: ""
-    )
+    log = log_of(index)
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+    c = chosen(@ledger, index: index, name: "json", log: log, release: release, program: "")
+    staging.ended(@ledger)
 
     match c
         .ok one => return [one.pick.version, one.said]
@@ -340,8 +297,11 @@ test "chosen: the newest version whose record says this release checks it, the n
     none = choice(index, release: "9.9.8")
     assert none == ["2.0.0", "no version of `json` the index lists has a record saying heroes 9.9.8 checks it, so the newest, 2.0.0, is added: a form in it this compiler does not read is told when the program is built"]
     write_file(path: SCRATCH + "/idx/json/1.1.0/compilers", text: "9.9.9 checks").must()
-    refused = choice(index, release: "9.9.9")
-    assert refused[0] == "index_refused" && strings.holds(text: refused[1], needle: "`json/1.1.0/compilers` ends inside a line")
+    assert choice(index, release: "9.9.9") == older
+
+    # A line of a shape no release here reads says nothing of the version.
+    write_file(path: SCRATCH + "/idx/json/1.1.0/compilers", text: "all of them\n9.9.9 checks, mostly\n").must()
+    assert choice(index, release: "9.9.9")[0] == "2.0.0"
     _ = process.remove_file(SCRATCH + "/idx/json/2.0.0/compilers").is_err()
     assert choice(index, release: "9.9.9") == ["2.0.0", ""]
     assert !process.remove_tree(SCRATCH).is_err()
@@ -391,23 +351,22 @@ test "a record of the compilers that is a folder refuses the add (feature 3223)"
 test "a `file://` index whose files stand past what this system opens is told so by every reader, and never judged (feature 3223)"
     index = index_made()
     deep = address.under(index, inside: "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x")
-    route = reach.direct()
-    s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
     said: [str] @= []
 
-    match index_source.written(index: deep, name: "json", version: "1.0.0", sum: "", s: s, packages: [], route: route)
+    match version_listing.asked(@ledger, index: deep, name: "json", version: "1.0.0", sum: "")
         .ok _  => assert false
         .err e => said @ said.push(e.code + ": " + e.msg)
 
-    match record_of(index: deep, name: "json", version: "1.0.0", scratch: SCRATCH, route: route)
+    match compilers_served.asked(@ledger, index: deep, name: "json", version: "1.0.0")
         .ok _  => assert false
         .err e => said @ said.push(e.code + ": " + e.msg)
 
-    match log_read.whole(index: deep, route: route, into: SCRATCH + "/bundle", size: 1, root: [], have: [], at: [])
+    match log_read.whole(index: deep, route: reach.direct(), into: SCRATCH + "/bundle", size: 1, root: [], have: [], at: [])
         .ok _  => assert false
         .err e => said @ said.push(e.code + ": " + e.msg)
 
-    staging.dropped(@s)
+    staging.ended(@ledger)
     assert said.len() == 3
 
     for one in said

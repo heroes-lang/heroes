@@ -4,11 +4,9 @@
 # name, its version and the sum of its listing, asked before a byte of the
 # package is.
 #
-# **The log is read once a run, whole** (`opened`): the head each place of
-# the index serves, verified by the keys this compiler holds
-# (`fetch/index_keys.hero`, and `fetch/head_judges.hero` for which of them);
-# the log the program kept (`fetch/kept_head.hero`); and of those the one to
-# go by, its records making the root its head names (`fetch/log_view.hero`).
+# **The log is read once a run, whole** (`opened`), from the index's places
+# and from what the program kept (`fetch/log_asked.hero`): a head verified by
+# the keys this compiler holds, its records making the root it names.
 # What was found is every later question's answer, a failure too
 # (`staging.Ledger.logs`), so a run asks a host for its log once however many
 # packages it places, and says once what it had to say.
@@ -28,35 +26,19 @@ use cli/io
 use cli/process
 use cli/strings
 use fetch/address
-use fetch/head_judges
-use fetch/heard_head
-use fetch/index_keys
 use fetch/kept_head
-use fetch/keyring
-use fetch/log_view
+use fetch/log_asked
 use fetch/logged
 use fetch/made_log
-use fetch/places
-use fetch/reach
 use fetch/staged_room
 use fetch/staging
 use fetch/stopped
-use fetch/transport
 use fetch/versions as version_order
 use module/catalogue
 use module/fingerprint
 use module/program_verbs
 use module/reading
 use verify/vectors
-
-# The files a run reads the log through, in its own folder, their names
-# short: what stands there adds to the length of the program's own path,
-# which Windows bounds (feature 3223).
-constant HEAD: str
-    "log-head"
-
-constant BUNDLE: str
-    "log-bundle"
 
 # The log of the index at `index`, read where the run `ledger` has not.
 function opened(@ledger: staging.Ledger, index: address.Address) -> logged.Log?
@@ -174,7 +156,7 @@ function held_of(@ledger: staging.Ledger, index: address.Address) -> logged.Held
 
     held: logged.Held @= logged.unread(index.written)
 
-    match read(@ledger, index: index)
+    match log_asked.read(@ledger, index: index)
         .ok h => held @ h
         .err e =>
             held.code @ e.code
@@ -182,58 +164,6 @@ function held_of(@ledger: staging.Ledger, index: address.Address) -> logged.Held
 
     ledger.logs @ ledger.logs.push(held)
     return held
-
-# The log of the index at `index`, read from its places and from what the
-# program of the run `ledger` kept.
-function read(@ledger: staging.Ledger, index: address.Address) -> logged.Held?
-    nowhere = places.folder_said(index)
-
-    if nowhere.len() > 0
-        transport.too_long(index)?
-        return fail(code: "absent", msg: nowhere)
-    route = transport.reach_of(@ledger, index: index)?
-    own = index_keys.shipped()?
-    heard: [log_view.Heard] @= [
-        heard_head.at(index: index, place: index, route: route, own: own, into: ledger.folder + "/" + HEAD)?
-    ]
-    ours = kept_log(index: index, route: route, own: own, program: ledger.program, heard: heard)?
-    first = heard[0]
-    view = log_view.agreed(@heard, kept: ours, program: ledger.program, route: route, into: ledger.folder + "/" + BUNDLE)?
-
-    held: logged.Held @= logged.unread(index.written)
-    held.log @ logged.of(view.lines)
-    held.notes @ view.notes
-
-    # A record that stops the whole index stops every question of it.
-    stopped.refused(index.written, s: stopped.of(held.log, name: "", version: ""))?
-
-    if !view.news
-        held.silent_code @ first.code
-        held.silent @ first.why
-
-    if view.chosen != log_view.KEPT
-        chosen = heard[view.chosen]
-        held.head @ index_keys.to_keep(chosen.written, ring: chosen.ring)?
-        held.lines @ view.lines
-    return ok(held)
-
-# The log the program at `program` kept, held to the keys that verified the
-# first head served, or, where none did, to those that judge its own: a
-# program whose catalogue now names another index is told the head it kept is
-# not that index's.
-function kept_log(index: address.Address, route: reach.Reach, own: keyring.Keyring, program: str, heard: [log_view.Heard]) -> kept_head.Kept?
-    match kept_head.read(program)?
-        .none => return ok(kept_head.nothing())
-        .note n =>
-            for one in heard
-                if one.code.len() == 0
-                    return kept_head.log_of(program: program, text: n.text, ring: one.ring)
-
-            return kept_head.log_of(
-                program: program,
-                text: n.text,
-                ring: head_judges.judging(index: index, route: route, written: n.text, own: own)?
-            )
 
 # The log the run `ledger` went by, kept for the program at `program` where it
 # is another than the one kept and a version the run placed is in it; called

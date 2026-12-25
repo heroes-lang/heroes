@@ -392,7 +392,7 @@ test "every placeholder is one whose value may open with - or one whose reader r
                 assert held(DASH_TAKEN, one: f.placeholder) != held(DASH_REFUSED, one: f.placeholder)
                 asked @ asked + 1
 
-    assert asked == 24
+    assert asked == 26
 
     for one in DASH_TAKEN
         assert !held(DASH_REFUSED, one: one) && held(READ_PLACEHOLDERS, one: one)
@@ -432,7 +432,7 @@ test "a dashed word after a value flag is told by what it is to the command, the
                 asked @ asked + 1
 
             if c.name == "fetch" && f.spelling == "-C"
-                assert unknown_flag(Told(command: c, folder: ""), arg: "-Capp") == "`fetch` does not accept `-Capp` — it accepts -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
+                assert unknown_flag(Told(command: c, folder: ""), arg: "-Capp") == "`fetch` does not accept `-Capp` — it accepts --mirror, -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
                 asked @ asked + 1
 
     assert asked == 4

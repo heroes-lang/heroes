@@ -1,0 +1,2 @@
+add kit@1.0.0 --index file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/idx -C <work>/app
+add kit --mirror file://../../../../../tests/golden/fetch/add-from-a-mirror-a-record-behind-the-signed-log-kept.case/own -C <work>/app

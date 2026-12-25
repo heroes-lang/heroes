@@ -1,0 +1,3 @@
+add json --index file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/idx --mirror file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/own -C <work>/app
+fetch --mirror file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/own -C <work>/app
+add json -C <work>/app

@@ -1,20 +1,137 @@
-# Where an index is read from (panel 235's R9, its C4; panel 277's R4): the
-# address its catalogue names, or the Heroes index's own, and what a local one
-# that is not there is told as.
+# Where an index is read from (panel 235's R9, its C4; panel 277's R4 and
+# R5): the address its catalogue names, or the Heroes index's own; the other
+# places the same index stands at, asked in turn when one fails; and what a
+# local one that is not there is told as.
+#
+# **Which index is one question and where it is read is another.** The
+# catalogue's `index` line, or its absence, says which: it is what a package's
+# key holds and what its keys go by (`fetch/head_judges.hero`). A place says
+# where alone. A lie in a place costs time and never a byte: the head is
+# verified by the index's keys and every listing and file by its sum,
+# whichever place served it.
+#
+# **The Heroes index has a second address in the code**, at another company
+# and in another DNS zone, holding the same folder, since a release already
+# out is never taught one: a public git repository, its branch's commit asked
+# and then the files of that commit, so what is read is one state of the index
+# and never two. **Its name never moves**: no redirect carries a head.
 
 use cli/process
 use fetch/address
+use fetch/address_form
+use fetch/reach
 
 # The index a catalogue with no `index` line reads (panel 235's R5, R9's C4):
 # the Heroes index, its address held here alone.
 constant HEROES_INDEX: str
     "https://index.heroes-lang.org"
 
+# The Heroes index's second address: a repository of github.com whose branch
+# `main` holds the index's folder at its root. The name is provisional, the
+# author's to choose before the first head is signed, and final from then on.
+constant MIRROR: str
+    "heroes-lang/index"
+
+# One place an index stands at, as a run finds it.
+record Place
+    # The address its files stand under; for a branch whose commit is not
+    # asked yet, the repository, for messages.
+    at: address.Address
+
+    # Where a branch's commit is asked, "" for an address that is one already
+    # (`fetch/branch_commit.hero`).
+    refs: str
+
+    # What a branch's files stand under, before the commit.
+    files: str
+
+    # Whether it is the user's own, `--mirror`.
+    own: bool
+
+    # How many times it did not answer in this run, and its last words.
+    silent: i64
+    said: str
+
+# An index, as its catalogue writes it, and its places.
+record Index
+    written: str
+    list: [Place]
+
+# What a run knows of where it reads: the user's own place, how an `https://`
+# host is reached, once read (`transport.reach_of`), and each index's places,
+# once asked (`fetch/place_order.hero`).
+record Sources
+    mirror: [address.Address]
+    reach: reach.Reach
+    reach_read: bool
+    indexes: [Index]
+
+function unread() -> Sources
+    return Sources(mirror: [], reach: reach.direct(), reach_read: false, indexes: [])
+
 # The address the catalogue's `index` line gives, or the Heroes index's.
 function written_index(line: str) -> str
     if line.len() == 0
         return HEROES_INDEX
     return line
+
+# Every place of the index at `index`, in the order they are asked: the
+# user's own, `mirror`, empty where none was given; the index's address; and
+# the Heroes index's second one.
+function of(index: address.Address, mirror: [address.Address]) -> [Place]
+    out: [Place] @= []
+
+    for one in mirror
+        out @ added(out, one: place(one, own: true))
+
+    out @ added(out, one: place(index, own: false))
+
+    if address_form.canonical(index.written) == address_form.canonical(HEROES_INDEX)
+        out @ out.push(
+            branch(
+                repository: "https://github.com/" + MIRROR,
+                files: "https://raw.githubusercontent.com/" + MIRROR + "/"
+            )
+        )
+    return out
+
+# A place whose files stand under `at`.
+function place(at: address.Address, own: bool) -> Place
+    return Place(at: at, refs: "", files: "", own: own, silent: 0, said: "")
+
+# `p`, a branch, at the commit its repository names: an address like another.
+function at_commit(p: Place, commit: str) -> Place
+    out: Place @= p
+    url = p.files + commit
+    out.at @ address.Address(written: url, url: url, local: "", shown: url)
+    out.refs @ ""
+    return out
+
+# The branch `main` of the public git repository at `repository`, whose
+# commits' files stand under `files`.
+function branch(repository: str, files: str) -> Place
+    return Place(
+        at: address.Address(written: repository, url: repository, local: "", shown: repository),
+        refs: repository + ".git/info/refs?service=git-upload-pack",
+        files: files,
+        own: false,
+        silent: 0,
+        said: ""
+    )
+
+# `list` with `one` at its end, where it does not hold that place already.
+function added(list: [Place], one: Place) -> [Place]
+    for held in list
+        if same(a: held.at, b: one.at)
+            return list
+
+    return list.push(one)
+
+# Whether two addresses are one, however each is written.
+function same(a: address.Address, b: address.Address) -> bool
+    if a.local.len() > 0 || b.local.len() > 0
+        return a.local == b.local
+    return address_form.canonical(a.url) == address_form.canonical(b.url)
 
 # Why a local index serves nothing, "" where its folder stands or the index
 # is on the network (defect 2525): with no folder there, every file of it is
@@ -27,6 +144,9 @@ function folder_said(index: address.Address) -> str
 
 ## Tests
 
+function far(written: str) -> address.Address
+    return address.Address(written: written, url: written, local: "", shown: written)
+
 test "an index line names the index, and none the Heroes index; a folder that is not there is told so (defect 2525)"
     assert written_index("") == HEROES_INDEX && written_index("file://../idx") == "file://../idx"
     here = address.Address(written: "file://../idx", url: "file:///idx", local: "compiler", shown: "file://../idx")
@@ -36,6 +156,20 @@ test "an index line names the index, and none the Heroes index; a folder that is
         local: "build/no-such-index",
         shown: "file://../idx"
     )
-    far = address.Address(written: "https://h", url: "https://h", local: "", shown: "https://h")
-    assert folder_said(here) == "" && folder_said(far) == ""
+    assert folder_said(here) == "" && folder_said(far("https://h")) == ""
     assert folder_said(gone) == "the index `file://../idx` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package"
+
+test "the Heroes index stands at its address and at its branch, however it is written, another index at its own alone, and the user's own place is asked first and once (panel 277's R4 and R5)"
+    for written in [HEROES_INDEX, "https://INDEX.heroes-lang.org:443"]
+        two = of(far(written), mirror: [])
+        assert two.len() == 2 && two[0].at.url == written && two[0].refs == ""
+        assert two[1].at.shown == "https://github.com/heroes-lang/index"
+        assert two[1].refs == "https://github.com/heroes-lang/index.git/info/refs?service=git-upload-pack"
+        fixed = at_commit(two[1], commit: "0123")
+        assert fixed.at.url == "https://raw.githubusercontent.com/heroes-lang/index/0123" && fixed.refs == ""
+
+    assert of(far("https://example.org/idx"), mirror: []).len() == 1
+    three = of(far(HEROES_INDEX), mirror: [far("https://example.org/copy")])
+    assert three.len() == 3 && three[0].own && !three[1].own && three[0].at.url == "https://example.org/copy"
+    once = of(far("https://example.org/idx"), mirror: [far("https://example.org/idx")])
+    assert once.len() == 1 && once[0].own

@@ -1,0 +1,199 @@
+# Where a version's bytes stand (panel 277's R3;
+# `rebel/generators/package_index/FORMAT.md` § The places of a version's
+# bytes): the file `places` beside a listing names them, one a line in the
+# order they are asked, so an index can move what it serves, or name where
+# else it stands, for a `heroes` that already shipped. It is unsigned, and
+# need not be: every stream is held to the signed listing, so a lie in it
+# costs time and never a byte.
+#
+# **A line this release does not read is passed over**, its kind unknown or
+# its words of another shape, and so are words after a kind's own. `git` is
+# one of those today: the tree it names is read by a later release.
+#
+# **The user's own place is asked before any of them** (R5), and the index's
+# other places after them all.
+
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/https_get
+use fetch/place_order
+use fetch/places
+use fetch/staging
+use fetch/transport
+use module/reading
+use verify/note
+
+# The most bytes of a `places` file, or a `compilers` one, that are read.
+constant LINES_CAP: i64
+    65536
+
+# The most places of one file that are used.
+constant USED_MOST: i64
+    8
+
+# One place a version's streams are asked at: place `n` of its index, or
+# where `n` is `ELSEWHERE` the address `at`.
+record Source
+    n: i64
+    at: address.Address
+
+constant ELSEWHERE: i64
+    -1
+
+# The lines of the file `places` under `base` at the place `r`, asked on `s`;
+# none where it serves no such file, or one that is not read, since the
+# version's streams are then looked for where its listing was.
+function read(@s: https_get.Session, r: place_order.Reached, base: str, into: str) -> [str]
+    at = address.under(r.at, inside: base + "/places")
+
+    if transport.got_in(@s, at: at, into: into, cap: LINES_CAP, kind: .text).is_err()
+        return []
+    return lines_of(reading.text_of(into).default(""))
+
+# The lines of `text`, the last one's end asked of nobody.
+function lines_of(text: str) -> [str]
+    out: [str] @= []
+
+    for line in note.split(text, at: '\n')
+        if line.len() > 0
+            out @ out.push(line)
+
+    return out
+
+# Where the streams of a version are asked, in their order, `lines` being the
+# `places` file its listing's place `n` serves: the user's own place, then
+# what the lines name, then every other place of the index at `index`, those
+# of `past`, which gave no listing of the version, after them all.
+function of(@ledger: staging.Ledger, index: address.Address, n: i64, past: [i64], lines: [str]) -> [Source]
+    list = place_order.listed(@ledger, index: index)
+    out: [Source] @= []
+    without: {i64: bool} @= {}
+
+    for at in past
+        without[at] @ true
+
+    for at in range(from: 0, to: list.len())
+        if list[at].own && list[at].silent == 0 && without[at].is_err()
+            out @ added(out, one: Source(n: at, at: list[at].at))
+
+    named = named_by(lines, here: Source(n: n, at: list[n].at))
+
+    for one in named
+        out @ added(out, one: one)
+
+    for at in place_order.turns(@ledger, index: index)
+        if without[at].is_err()
+            out @ added(out, one: Source(n: at, at: list[at].at))
+
+    for at in past
+        out @ added(out, one: Source(n: at, at: list[at].at))
+
+    return out
+
+# What `lines` name, `here` where they name nothing this release reads.
+function named_by(lines: [str], here: Source) -> [Source]
+    out: [Source] @= []
+
+    for line in lines
+        words = note.split(line, at: ' ')
+
+        if out.len() < USED_MOST
+            if words[0] == "here"
+                out @ out.push(here)
+            else if words[0] == "streams" && words.len() > 1 && far(words[1])
+                out @ out.push(
+                    Source(
+                        n: ELSEWHERE,
+                        at: address.Address(written: words[1], url: words[1], local: "", shown: words[1])
+                    )
+                )
+
+    if out.len() == 0
+        return [here]
+    return out
+
+# Whether `word` is an address a stream may be asked at: on the network, and
+# of the shape a catalogue's is.
+function far(word: str) -> bool
+    return strings.starts_with(text: word, prefix: "https://") && !address.shaped(word).is_err()
+
+# `list` with `one` after it, where no place of it stands there already.
+function added(list: [Source], one: Source) -> [Source]
+    for held in list
+        if held.n == one.n && one.n != ELSEWHERE || places.same(a: held.at, b: one.at)
+            return list
+
+    return list.push(one)
+
+# Where `source` is asked: an address of its own, or a place of the index at
+# `index` as the run finds it.
+function reached(@ledger: staging.Ledger, index: address.Address, source: Source) -> place_order.Reached?
+    if source.n != ELSEWHERE
+        return place_order.reached(@ledger, index: index, n: source.n)
+    return ok(place_order.Reached(at: source.at, route: transport.reach_of(@ledger, index: source.at)?))
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-stream-places"
+
+function there(written: str) -> address.Address
+    return address.Address(written: written, url: written, local: "", shown: written)
+
+function shown(list: [Source]) -> [str]
+    out: [str] @= []
+
+    for one in list
+        out @ out.push(one.at.shown)
+
+    return out
+
+test "the places a file names are asked in its order, a line of no shape this release reads passed over, and a file that names none reads as here (panel 277's R3)"
+    here = Source(n: 0, at: there("https://i"))
+    hex = "8882c8402105d87193beb5811bcbf4a392f636eb"
+    cases = [
+        [""]
+        ["https://i"]
+        ["here"]
+        ["https://i"]
+        ["here|git https://example.org/kit.git " + hex + " " + hex]
+        ["https://i"]
+        ["streams https://a/idx|here"]
+        ["https://a/idx", "https://i"]
+        ["streams https://a/idx since 2027|streams http://b|streams|streams https://c d e"]
+        ["https://a/idx", "https://c"]
+        ["ipfs bafy|HERE|streams file:///etc|streams https://a/b c"]
+        ["https://a/b"]
+        ["streams https://a b|streams https://me@a/x|streams https://a/x?y|streams https://a/x#y"]
+        ["https://a"]
+    ]
+
+    for at in range(from: 0, to: cases.len() / 2)
+        lines = lines_of(note.split(cases[at * 2][0], at: '|').join("\n") + "\n")
+        assert shown(named_by(lines, here: here)) == cases[at * 2 + 1]
+
+    many: [str] @= []
+
+    for n in range(from: 0, to: 20)
+        many @ many.push("streams https://h" + n.to_str())
+
+    assert named_by(many, here: here).len() == USED_MOST
+    assert lines_of("here") == ["here"] && lines_of("\n\n").len() == 0
+
+test "a version's streams are asked of the user's own place, then where its places file says, then of the index's others, each once"
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/").must()
+    index = there(places.HEROES_INDEX)
+    ledger.sources.mirror @ [there("https://own")]
+    two = "https://github.com/heroes-lang/index"
+    assert shown(of(@ledger, index: index, n: 1, past: [], lines: ["streams https://a", "here"])) == ["https://own", "https://a", places.HEROES_INDEX, two]
+    assert shown(of(@ledger, index: index, n: 0, past: [], lines: [])) == ["https://own", places.HEROES_INDEX, two]
+    assert shown(of(@ledger, index: index, n: 1, past: [], lines: ["streams https://own", "streams " + places.HEROES_INDEX + "/"])) == ["https://own", places.HEROES_INDEX + "/", two]
+
+    # One that gave no listing of the version is asked last, and so is one
+    # that did not answer.
+    assert shown(of(@ledger, index: index, n: 1, past: [0], lines: [])) == [places.HEROES_INDEX, two, "https://own"]
+    place_order.failed(@ledger, index: index, n: 0, code: "unreachable", why: "no")
+    assert shown(of(@ledger, index: index, n: 1, past: [], lines: [])) == [places.HEROES_INDEX, two, "https://own"]
+    staging.ended(@ledger)
+    _ = process.remove_tree(SCRATCH).is_err()

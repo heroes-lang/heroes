@@ -19,6 +19,7 @@ use cli/strings
 use cli/table as cli_table
 use fetch/catalogue_edit
 use fetch/closure
+use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/made_index
@@ -78,6 +79,12 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
     if root.is_err()
         staging.ended(@ledger)
         return [told.refused(failure: verb_place.unit_of(root), at: "")]
+    own = index_given.mirror(inv, root: root.must())
+
+    if own.is_err()
+        staging.ended(@ledger)
+        return [told.refused(failure: verb_place.unit_of(own), at: "")]
+    ledger.sources.mirror @ own.must()
     text = reading.text_of(c.file).default("")
     out: [told.Said] @= []
 

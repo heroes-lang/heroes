@@ -1,0 +1,163 @@
+# The commit the branch `main` of a public git repository stands at, asked
+# over `https://` by `heroes` itself with no git started (panel 277's R4): the
+# first request of git's own protocol, which every host of a public
+# repository answers with a line for each ref. The files of that commit are
+# then read by its name, so an index read from a branch is one state of it,
+# whatever is pushed while the run goes on.
+#
+# The answer is pkt-lines (git's `gitprotocol-common`): four hexadecimal
+# digits giving the line's length, themselves among it, and the line; a length
+# under 4 is a mark and holds nothing. A line is `<commit> <ref>`, the first
+# with the server's capabilities after a zero byte.
+
+use fetch/address
+use fetch/byte_stream
+use fetch/loopback
+use fetch/places
+use fetch/reach
+use fetch/transport
+
+# The branch an index is read from.
+constant BRANCH: str
+    "refs/heads/main"
+
+# The most bytes of an answer read: 70,000 refs of a repository that keeps
+# one branch.
+constant REFS_MOST: i64
+    4194304
+
+# The commit the branch of the place `p` stands at.
+#
+# - `route`: how its host is reached.
+# - `into`: the file the answer lands in.
+function asked(p: places.Place, route: reach.Reach, into: str) -> str?
+    at = address.Address(written: p.refs, url: p.refs, local: "", shown: p.refs)
+
+    match transport.got(at: at, into: into, cap: REFS_MOST, route: route)
+        .err e => return fail(code: e.code, msg: e.msg)
+        .ok _  => _ = 0
+
+    commit = commit_of(byte_stream.bytes_of(into)?)
+
+    if commit.len() == 0
+        return fail(
+            code: "index_refused",
+            msg: "`" + p.refs + "` names no commit of the branch `main`, where the index `" + p.at.shown + "` stands"
+        )
+    return ok(commit)
+
+# The commit the answer `data` gives the branch, "" where it gives none.
+function commit_of(data: [u8] lent) -> str
+    at: i64 @= 0
+
+    while at + 4 <= data.len()
+        size = length_at(data, at: at)
+
+        if size < 0 || at + size > data.len()
+            return ""
+
+        if size < 4
+            at @ at + 4
+        else
+            commit = named(data.slice(from: at + 4, to: at + size))
+
+            if commit.len() > 0
+                return commit
+            at @ at + size
+
+    return ""
+
+# The length the pkt-line at `at` gives, -1 where its four bytes are no
+# number.
+function length_at(data: [u8] lent, at: i64) -> i64
+    size: i64 @= 0
+
+    for b in data.slice(from: at, to: at + 4)
+        digit = digit_of(b)
+
+        if digit < 0
+            return -1
+        size @ size * 16 + digit
+
+    return size
+
+# What the hexadecimal digit `b` counts, -1 where it is none git writes.
+function digit_of(b: u8) -> i64
+    if b >= '0' && b <= '9'
+        return (b - '0').to_i64().must()
+
+    if b >= 'a' && b <= 'f'
+        return (b - 'a').to_i64().must() + 10
+    return -1
+
+# The commit `entry` gives the branch, "" where it names another ref or no
+# commit: 40 lowercase hexadecimal digits, or a SHA-256 repository's 64.
+function named(entry: [u8]) -> str
+    end: i64 @= 0
+
+    while end < entry.len() && entry[end] != 0 && entry[end] != '\n'
+        end @ end + 1
+
+    match entry.slice(from: 0, to: end).validated_bytes()
+        .err _ => return ""
+        .ok text =>
+            for size in [40, 64]
+                if text.len() == size + 1 + BRANCH.len() && text.slice(from: size, to: text.len()) == " " + BRANCH
+                    for b in entry.slice(from: 0, to: size)
+                        if digit_of(b) < 0
+                            return ""
+
+                    return text.slice(from: 0, to: size)
+
+            return ""
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-branch-commit"
+
+constant ONE: str
+    "0123456789abcdef0123456789abcdef01234567"
+
+constant TWO: str
+    "89abcdef0123456789abcdef0123456789abcdef"
+
+# `text` as a pkt-line.
+function line(text: str) -> str
+    digits = "0123456789abcdef"
+    size = text.len() + 4
+    return "0" + digits.slice(from: size / 256, to: size / 256 + 1) + digits.slice(from: size / 16 % 16, to: size / 16 % 16 + 1) + digits.slice(from: size % 16, to: size % 16 + 1) + text
+
+# The commit `text` gives, a `|` in it standing for the zero byte.
+function read(text: str) -> str
+    data: [u8] @= []
+
+    for b in loopback.bytes_of(text)
+        if b == '|'
+            data @ data.push(0)
+        else
+            data @ data.push(b)
+
+    return commit_of(data)
+
+constant OPENS: str
+    "# service=git-upload-pack\n"
+
+test "a branch's commit is its own line's, the first line's capabilities left out, and an answer cut, of no shape or with no such branch gives none"
+    head = line(OPENS) + "0000"
+    first = line(TWO + " HEAD|multi_ack symref=HEAD:refs/heads/main\n")
+    whole = head + first + line(TWO + " refs/heads/dev\n") + line(ONE + " refs/heads/main\n") + "0000"
+    assert read(whole) == ONE
+
+    # The one branch of a repository whose first line it is, and a SHA-256 one.
+    assert read(head + line(ONE + " refs/heads/main|agent=git/2.47\n") + "0000") == ONE
+    assert read(head + line(ONE + ONE.slice(from: 0, to: 24) + " refs/heads/main\n") + "0000") == ONE + ONE.slice(from: 0, to: 24)
+
+    for wrong in ["", "0000", "00", head, head + first, head + line(ONE + " refs/heads/main2\n"), head + line(ONE + " refs/heads/mai\n"), head + line("0123 refs/heads/main\n"), head + line(ONE.slice(from: 0, to: 39) + "G refs/heads/main\n"), "zzzz" + whole, "<!DOCTYPE html>"]
+        assert read(wrong) == ""
+
+    # Cut anywhere before its line ends, it names no commit.
+    until = head.len() + first.len() + line(TWO + " refs/heads/dev\n").len() + line(ONE + " refs/heads/main\n").len()
+
+    for end in range(from: 0, to: until)
+        assert read(whole.slice(from: 0, to: end)) == ""

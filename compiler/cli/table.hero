@@ -119,11 +119,14 @@ function commands() -> [Command]
             what: "with --apply, rewrite the file instead of printing it; with --json as well, the document is printed all the same; given a directory, rewrite each file every program under it agrees on, so name the trees a migration means, never one holding records or cases wrong on purpose"
         )
     ]
+
+    # Of the three verbs that build.
+    permissive = plain(
+        spelling: "--permissive",
+        what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
+    )
     build_flags: [Flag] = [
-        plain(
-            spelling: "--permissive",
-            what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
-        )
+        permissive
         plain(spelling: "--dump-ir", what: "print the lowered three-address IR and stop")
         plain(spelling: "--emit-c", what: "print the generated C11 and stop, instead of compiling it")
         valued(spelling: "-o", what: "write the artifact here instead of under build/")
@@ -134,10 +137,7 @@ function commands() -> [Command]
         plain(spelling: "-O2", what: "compile at -O2 (the default here)")
     ]
     run_flags: [Flag] = [
-        plain(
-            spelling: "--permissive",
-            what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
-        )
+        permissive
         valued(spelling: "-o", what: "keep the binary here as well as running it")
         search_path(spelling: "--include", what: "search this directory for an `extern` group's header; may repeat")
         search_path(spelling: "--library", what: "search this directory for a `link` library; may repeat")
@@ -146,10 +146,7 @@ function commands() -> [Command]
         plain(spelling: "-O2", what: "compile at -O2 (the default here)")
     ]
     test_flags: [Flag] = [
-        plain(
-            spelling: "--permissive",
-            what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
-        )
+        permissive
         search_path(spelling: "--include", what: "search this directory for an `extern` group's header; may repeat")
         search_path(spelling: "--library", what: "search this directory for a `link` library; may repeat")
         plain(spelling: "--sanitize", what: "compile with -fsanitize=address,undefined -fno-sanitize=function")
@@ -168,6 +165,15 @@ function commands() -> [Command]
         )
     ]
     no_flags: [Flag] = []
+
+    # Of the two verbs that place packages: the program's folder, and a copy of
+    # the index, judged by the index's own keys (panel 277's R5).
+    program_folder = named(
+        spelling: "-C",
+        what: "the program's folder, where its heroes.toml is (default: the current folder)",
+        placeholder: "folder"
+    )
+    mirror = named(spelling: "--mirror", what: "a copy of the index, asked before the index", placeholder: "address")
 
     # The verbs that write a program's catalogue and place its packages
     # (panel 235's R11): the program's folder each acts in, and `add`'s ways
@@ -193,18 +199,12 @@ function commands() -> [Command]
             what: "the index a name is read from, written as the catalogue's `index` line where it has none",
             placeholder: "address"
         )
-        named(
-            spelling: "-C",
-            what: "the program's folder, where its heroes.toml is (default: the current folder)",
-            placeholder: "folder"
-        )
+        mirror
+        program_folder
     ]
     fetch_flags: [Flag] = [
-        named(
-            spelling: "-C",
-            what: "the program's folder, where its heroes.toml is (default: the current folder)",
-            placeholder: "folder"
-        )
+        mirror
+        program_folder
     ]
 
     # The verb that writes a new program or package (panel 244's R2): the kind

@@ -47,7 +47,7 @@ use cli/process_names
 use cli/strings
 use fetch/edited
 use fetch/logged
-use fetch/reach
+use fetch/places
 use fetch/run_lock
 use fetch/stage_home
 use fetch/staged_room
@@ -252,10 +252,9 @@ record Ledger
     # a tree placed, its key and its sum between a tab.
     text: str
 
-    # How an `https://` host is reached, once read (`transport.reach_of`); and
-    # each index's signed log, once asked (`index_log.opened`).
-    reach: reach.Reach
-    reach_read: bool
+    # Where the run reads the indexes it asks (`fetch/place_order.hero`), and
+    # each one's signed log, once asked (`index_log.opened`).
+    sources: places.Sources
     logs: [logged.Held]
 
 # A tree a run moved into place, or a file it wrote beside the trees, its sum
@@ -287,8 +286,7 @@ function begun(program: str) -> Ledger?
             landed: none,
             lock: s.lock,
             text: text,
-            reach: reach.direct(),
-            reach_read: false,
+            sources: places.unread(),
             logs: []
         )
     )

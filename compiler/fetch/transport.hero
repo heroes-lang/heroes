@@ -121,14 +121,14 @@ function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reac
     if index.local.len() > 0
         return ok(reach.direct())
 
-    if !ledger.reach_read
-        ledger.reach @ reach.read(reach.given_now()?)?
-        ledger.reach_read @ true
+    if !ledger.sources.reach_read
+        ledger.sources.reach @ reach.read(reach.given_now()?)?
+        ledger.sources.reach_read @ true
 
-        for note in reach.said(ledger.reach)
+        for note in reach.said(ledger.sources.reach)
             io.eprint(text: "note: " + note)
 
-    return ok(ledger.reach)
+    return ok(ledger.sources.reach)
 
 # git run with `words` after its settings, what it prints written into `out`;
 # a run that fails is told with git's own words under the code `failed_as`:

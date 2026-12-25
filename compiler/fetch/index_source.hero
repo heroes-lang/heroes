@@ -43,18 +43,12 @@ use fetch/made_log
 use fetch/made_repo
 use fetch/made_streams
 use fetch/places
-use fetch/reach
 use fetch/staging
 use fetch/transport
+use fetch/version_listing
 use module/catalogue
 use module/fingerprint
 use module/placed
-use module/reading
-
-# The most bytes a listing may hold: Go's bound on a
-# `go.mod` (`modfetch`, 16 MiB), past which no honest index's text goes.
-constant TEXT_CAP: i64
-    16777216
 
 # The index entry `e` of the program whose folder is `program` fetched and
 # placed under its key, and written into the run's `ledger`: the folder it now
@@ -67,16 +61,15 @@ function fetched(@ledger: staging.Ledger, e: catalogue.Entry, program: str, root
     # Placed only where the index's signed log holds the version with the
     # entry's sum (panel 274's R5), asked before a byte of it is.
     index_log.included(@ledger, index: at, e: e, program: program)?
-    how = transport.reach_of(@ledger, index: at)?
     s: staging.Staging @= staging.opened(program)?
     done = written(
+        @ledger,
         index: at,
         name: e.name,
         version: e.version,
         sum: e.sum,
         s: s,
-        packages: listed,
-        route: how
+        packages: listed
     )
 
     if done.is_err()
@@ -88,58 +81,25 @@ function fetched(@ledger: staging.Ledger, e: catalogue.Entry, program: str, root
     return ok(folder)
 
 # The tree of `name` at `version` written into `s`: its listing first, held to
-# `sum` before any file is asked for and its names judged whole
-# (`fetch/tree_names.hero`); then each file, held to its line as it lands:
-# every file of the version, or where `packages` names some, the module of
-# each and every module those reach, the listing kept beside them
-# (`fetch/closure.hero`), so no other file is asked of the index. `route`
-# is how the index's host is reached.
-function written(index: address.Address, name: str, version: str, sum: str, s: staging.Staging, packages: [str], route: reach.Reach) -> ()?
-    base = name + "/" + version
-    listed = s.folder + "/list.txt"
-    asked = transport.got(at: address.under(index, inside: base + "/list"), into: listed, cap: TEXT_CAP, route: route)
-
-    if asked.is_err()
-        if code_of(asked) == "absent"
-            return fail(
-                code: "index_refused",
-                msg: why(asked) + ", and the index's signed log holds " + name + " " + version + folder_stream.BLAME
-            )
-        return fail(code: code_of(asked), msg: why(asked))
-    text = reading.text_of(listed)
-
-    if text.is_err()
-        return fail(
-            code: "name_refused",
-            msg: "the listing of " + name + " " + version + " is not text, so a name in it is not UTF-8, which no file of a package's may be"
-        )
-    listing = text.must()
-
-    # Its form first (defect 3343): a listing in a form this `heroes` does
-    # not read is told as that, where its sum, taken over other bytes than
-    # the ones the entry's was, would call it another package.
-    form = listing_read.form_said(listing)
-
-    if form.len() > 0
-        return fail(code: "index_refused", msg: form)
-    got = fingerprint.sum_of(listing)
-
-    if got != sum
-        return fail(
-            code: "sum_mismatch",
-            msg: "the listing of " + name + " " + version + " at the index `" + index.written + "` sums to `" + got + "`, and the index's signed log and the catalogue's `sum` say `" + sum + "`, so nothing was fetched" + folder_stream.BLAME
-        )
-    files = listing_read.lines_of_listing(listing)?
+# `sum` before any file is asked for (`fetch/version_listing.hero`) and its
+# names judged whole (`fetch/tree_names.hero`); then each file, held to its
+# line as it lands: every file of the version, or where `packages` names some,
+# the module of each and every module those reach, the listing kept beside them
+# (`fetch/closure.hero`), so no other file is asked of the index.
+function written(@ledger: staging.Ledger, index: address.Address, name: str, version: str, sum: str, s: staging.Staging, packages: [str]) -> ()?
+    listed = version_listing.asked(@ledger, index: index, name: name, version: version, sum: sum)?
+    files = listing_read.lines_of_listing(listed.text)?
 
     return index_files.written(
+        @ledger,
         index: index,
+        streams: listed.streams,
         s: s,
-        listing: listing,
+        listing: listed.text,
         files: files,
         packages: packages,
         name: name,
-        version: version,
-        route: route
+        version: version
     )
 
 function code_of(failed: ()?) -> str
@@ -312,12 +272,15 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
     index = address.judged("file://../idx", root: m.root).must()
 
-    match written(index: index, name: "json", version: "1.4.2", sum: wrong, s: s, packages: [], route: reach.direct())
+    before: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+
+    match written(@before, index: index, name: "json", version: "1.4.2", sum: wrong, s: s, packages: [])
         .ok _  => assert false
         .err e => assert e.code == "sum_mismatch"
 
     assert !process.path_exists(s.tree + "/parse.hero")
     staging.dropped(@s)
+    staging.ended(@before)
 
     # One byte of a file changed on the index, as the ffi-pragmatist's
     # tampered site did: the listing still sums to the entry's, the file its
@@ -358,18 +321,21 @@ test "a listing naming a place above the package, out of order or twice is refus
     ]
     index = address.judged("file://../idx", root: m.root).must()
 
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+
     for listing in hostile
         assert !process.mkdir_all(SCRATCH + "/idx/evil/1.0.0").is_err()
         assert !write_file(path: SCRATCH + "/idx/evil/1.0.0/list", text: listing).is_err()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-        match written(index: index, name: "evil", version: "1.0.0", sum: fingerprint.sum_of(listing), s: s, packages: [], route: reach.direct())
+        match written(@ledger, index: index, name: "evil", version: "1.0.0", sum: fingerprint.sum_of(listing), s: s, packages: [])
             .ok _  => assert false
             .err e => assert e.code == "name_refused" || e.code == "index_refused"
 
         assert process.walk(s.tree).must().files.len() == 0
         staging.dropped(@s)
 
+    staging.ended(@ledger)
     assert !process.path_exists(SCRATCH + "/app/escaped.txt")
     assert !process.path_exists(SCRATCH + "/escaped.txt")
     assert !process.remove_tree(SCRATCH).is_err()

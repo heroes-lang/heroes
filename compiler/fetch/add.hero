@@ -17,7 +17,8 @@
 # `--index <address>` names the index a name is read from, written as the
 # catalogue's `index` line where it has none and refused where it names
 # another (R9's C4, the coordinator's ruling: the command line gives the
-# index to `add` alone). `-C <folder>` is the program's folder, the current
+# index to `add` alone). `--mirror <address>` names a copy of that index to ask
+# before its own addresses (panel 277's R5). `-C <folder>` is the program's folder, the current
 # one by default.
 #
 # **Whom it trusts, written as such** (R6, the ffi-pragmatist's § 5): a first
@@ -150,6 +151,7 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
         said: ""
     )
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
+    ledger.sources.mirror @ index_given.mirror(inv, root: root)?
     wanted = add_wanted.entry_of(@ledger, inv, tools: tools, program: program, root: root, c: held, release: release)?
     built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted, release: release)?
 

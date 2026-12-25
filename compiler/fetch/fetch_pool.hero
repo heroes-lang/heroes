@@ -18,10 +18,12 @@
 #
 # **The failure told is the same however the threads ran**: a wave's streams
 # are handed out in its order, one more each time one lands, and none after
-# the first failure; the failure told is the earliest in that order. Every
-# file before the first failure seen was handed out before it, and waited
-# for, so the earliest failure is the one a fetch of one stream at a time
-# would have met first, on every run.
+# the first failure that ends it; the failure told is the earliest in that
+# order. Every stream before the first failure seen was handed out before it,
+# and waited for, so the earliest failure is the one a fetch of one stream at
+# a time would have met first, on every run. **Where another place is asked
+# next**, a stream that fails there is the next place's to give, and the rest
+# go on (panel 277's R3).
 #
 # Each stream is landed where its job says, then written out as its files,
 # each held to its line, on the same worker (`fetch/folder_stream.hero`), so
@@ -111,67 +113,141 @@ function closed(@p: Pool) -> i64
     p.threads @ []
     return dialled
 
-# Every job of the wave `jobs` done, or the failure of the earliest that
-# failed, none handed out after the first failure seen.
+# What a wave ended with: the jobs not done, by their place in it and in its
+# order, and what the earliest that failed did with, "" where every one is
+# done.
+record Ran
+    left: [i64]
+    code: str
+    msg: str
+
+# A wave under way: which of its jobs are done, the earliest failure met,
+# `at` its job and -1 for none, and whether no more are handed out.
+record Wave
+    done: [bool]
+    at: i64
+    code: str
+    msg: str
+    stopped: bool
+
+function begun(jobs: i64) -> Wave
+    done: [bool] @= []
+
+    for _ in range(from: 0, to: jobs)
+        done @ done.push(false)
+
+    return Wave(done: done, at: -1, code: "", msg: "", stopped: false)
+
+# Every job of the wave `jobs` done, or which are not and the failure of the
+# earliest that failed.
 #
 # - `p`: the pool.
 # - `jobs`: the wave, each job's `index` its place in it.
-function ran(p: Pool lent, jobs: [Job]) -> ()?
+# - `on`: whether to go on past a stream that fails, since another place is
+#   asked for those that do; none is handed out after the first failure where
+#   it is not so, and none after one that is no stream's own, a host that does
+#   not answer or a disk that does not take a file.
+function ran(p: Pool lent, jobs: [Job], on: bool) -> Ran
     if p.threads.len() == 0
-        return inline(p.crew, jobs: jobs)
+        return inline(p.crew, jobs: jobs, on: on)
     next: i64 @= 0
     flying: i64 @= 0
-    first: Done @= Done(index: -1, code: "", msg: "")
+    w: Wave @= begun(jobs.len())
 
-    while next < jobs.len() && flying < p.threads.len()
-        handed(p.crew, job: jobs[next])?
+    while !w.stopped && next < jobs.len() && flying < p.threads.len()
+        flying @ flying + sent_on(p.crew, @w, job: jobs[next], on: on)
         next @ next + 1
-        flying @ flying + 1
 
     while flying > 0
         match p.crew.done.receive(within_ms: -1)
-            .err e => return fail(code: "unreachable", msg: "the fetch's threads stopped answering: " + e.msg)
+            .err e =>
+                met(
+                    @w,
+                    d: Done(index: 0, code: "cannot_place", msg: "the fetch's threads stopped answering: " + e.msg),
+                    on: false
+                )
+                break
             .ok d =>
                 flying @ flying - 1
 
-                if d.code.len() > 0 && (first.index < 0 || d.index < first.index)
-                    first @ d
+                if d.code.len() == 0
+                    w.done[d.index] @ true
+                met(@w, d: d, on: on)
 
-                if first.index < 0 && next < jobs.len()
-                    handed(p.crew, job: jobs[next])?
+                if !w.stopped && next < jobs.len()
+                    flying @ flying + sent_on(p.crew, @w, job: jobs[next], on: on)
                     next @ next + 1
-                    flying @ flying + 1
 
-    if first.index >= 0
-        return fail(code: first.code, msg: first.msg)
-    return ok()
+    return ended(w)
 
-# A job handed to the workers.
+# `d` counted in the wave `w`: nothing where it is no failure.
+function met(@w: Wave, d: Done, on: bool)
+    if d.code.len() == 0
+        return
+
+    if w.at < 0 || d.index < w.at
+        w.at @ d.index
+        w.code @ d.code
+        w.msg @ d.msg
+
+    if !on || d.code == "unreachable" || d.code == "cannot_place"
+        w.stopped @ true
+
+function ended(w: Wave) -> Ran
+    left: [i64] @= []
+
+    for at in range(from: 0, to: w.done.len())
+        if !w.done[at]
+            left @ left.push(at)
+
+    return Ran(left: left, code: w.code, msg: w.msg)
+
+# The job `job` of the wave `w` handed to the workers: how many more are in
+# their hands, 0 where they took it no more, which ends the wave.
 #
 # - `crew`: what the workers share.
-# - `job`: the job.
-function handed(crew: Crew, job: Job) -> ()?
+function sent_on(crew: Crew, @w: Wave, job: Job, on: bool) -> i64
     match crew.jobs.send(job)
-        .ok _  => return ok()
-        .err e => return fail(code: "unreachable", msg: "the fetch's threads took no more streams: " + e.msg)
+        .ok _ => return 1
+        .err e =>
+            met(
+                @w,
+                d: Done(
+                    index: job.index,
+                    code: "cannot_place",
+                    msg: "the fetch's threads took no more streams: " + e.msg
+                ),
+                on: on
+            )
+            return 0
 
-# The wave run on the calling thread, one file at a time, where the system
-# gave no thread.
+# The wave run on the calling thread, one stream at a time: a local index's,
+# and one where the system gave no thread.
 #
 # - `crew`: what its connections are made with.
 # - `jobs`: the wave.
-function inline(crew: Crew, jobs: [Job]) -> ()?
+# - `on`: `ran`'s.
+function inline(crew: Crew, jobs: [Job], on: bool) -> Ran
     s @= https_get.begun(crew.reach, bounds: crew.bounds)
+    w: Wave @= begun(jobs.len())
 
     for job in jobs
-        done = one(@s, job: job)
+        if w.stopped
+            break
+        d = answered(@s, job: job)
 
-        if done.is_err()
-            https_get.ended(@s)
-            return done
+        if d.code.len() == 0
+            w.done[d.index] @ true
+        met(@w, d: d, on: on)
 
     https_get.ended(@s)
-    return ok()
+    return ended(w)
+
+# One job done on the session `s`, and what it ended with.
+function answered(@s: https_get.Session, job: Job) -> Done
+    match one(@s, job: job)
+        .ok _  => return Done(index: job.index, code: "", msg: "")
+        .err e => return Done(index: job.index, code: e.code, msg: e.msg)
 
 # A worker: each job it is handed done on its own session, its answer sent
 # back, until the jobs are closed. Answers how many connections it made.
@@ -184,15 +260,7 @@ function worker(crew: Crew) -> i64
         match crew.jobs.receive(within_ms: -1)
             .err _ => break
             .ok job =>
-                d: Done @= Done(index: job.index, code: "", msg: "")
-
-                match one(@s, job: job)
-                    .ok _ => _ = 0
-                    .err e =>
-                        d.code @ e.code
-                        d.msg @ e.msg
-
-                match crew.done.send(d)
+                match crew.done.send(answered(@s, job: job))
                     .ok _  => _ = 0
                     .err _ => break
 
@@ -278,7 +346,7 @@ test "ran: a wave on eight threads lands every stream's files held to their line
 
     p: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: WORKERS)
     assert p.threads.len() == WORKERS
-    assert !ran(p, jobs: whole).is_err()
+    assert ran(p, jobs: whole, on: false).left.len() == 0
 
     for n in range(from: 0, to: 40)
         assert read_file(SCRATCH + "/out/f" + n.to_str() + "/a").must() == "file " + n.to_str() + "\n"
@@ -312,13 +380,18 @@ test "ran: a wave on eight threads lands every stream's files held to their line
     said = "`other` serves another `f7/a` of kit 1.0.0 than the one its listing names, " + whole[7].group.lines[0].sum + folder_stream.BLAME
 
     for _ in range(from: 0, to: 5)
-        match ran(p, jobs: wrong)
-            .ok _  => assert false
-            .err e => assert e.code == "sum_mismatch" && e.msg == said
+        got = ran(p, jobs: wrong, on: false)
+        assert got.code == "sum_mismatch" && got.msg == said && got.left[0] == 7
 
-    match ran(p, jobs: [wrong[30]])
-        .ok _  => assert false
-        .err e => assert e.code == "index_refused" && e.msg == "there is no file `nowhere`, and it holds `f30/a` and one more file of kit 1.0.0" + folder_stream.BLAME
+        # Gone on past, every other stream lands, and those three are left.
+        past = ran(p, jobs: wrong, on: true)
+        assert past.code == "sum_mismatch" && past.msg == said && past.left == [7, 23, 30]
+
+    lone: Job @= wrong[30]
+    lone.index @ 0
+    none = ran(p, jobs: [lone], on: false)
+    assert none.code == "index_refused" && none.left == [0]
+    assert none.msg == "there is no file `nowhere`, and it holds `f30/a` and one more file of kit 1.0.0" + folder_stream.BLAME
 
     assert closed(@p) == 0
 
@@ -326,10 +399,9 @@ test "ran: a wave on eight threads lands every stream's files held to their line
     alone: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: 0)
     assert alone.threads.len() == 0
 
-    match ran(alone, jobs: wrong)
-        .ok _  => assert false
-        .err e => assert e.msg == said
-
+    first = ran(alone, jobs: wrong, on: false)
+    assert first.msg == said && first.left.len() == 33
+    assert ran(alone, jobs: wrong, on: true).left == [7, 23, 30]
     assert closed(@alone) == 0
     assert !process.remove_tree(SCRATCH).is_err()
 
@@ -350,7 +422,7 @@ test "ran: a stream of no byte is written with nothing asked of its host"
         what: "kit 1.0.0"
     )
     p: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: 0)
-    assert !ran(p, jobs: [job]).is_err()
+    assert ran(p, jobs: [job], on: false).left.len() == 0
     assert read_file(SCRATCH + "/out/e/none").must() == ""
     assert closed(@p) == 0
     assert !process.remove_tree(SCRATCH).is_err()
