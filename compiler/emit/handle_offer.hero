@@ -1,0 +1,302 @@
+# The handle a C pointer is declared as, written out as the lines a program
+# adds (design.md §4.17, §4.19; spec § 13; panel 278's R1 and R2, defect 3345,
+# 2026-12-24).
+#
+# **`ptr` is `void *` and nothing else** wherever C hands the program a
+# pointer, so every other pointer needs a name for what it points at, and a
+# message that says only *not a `ptr`* leaves a reader looking for one. The
+# name is the header's own word where a `tag` can hold it, `record Bytes tag
+# uint8_t`; elsewhere, a `const` pointee, `const void`, a function, a pointer,
+# an array or an enumeration, it is a `typedef` in a header of the program's
+# own, which C reads as the same type and the program as one of its own.
+#
+# **Two pointers of one C type, one message, two typedefs**: handles over one
+# word are one type, so a callback's body that swaps its two buffers builds
+# (the sitting's critic, run), and one typedef for each role refuses it.
+#
+# Every line given here is one a case writes and runs as it is printed
+# (`tests/golden/run/fixedbugs-3345-*`, `fixedbugs-NNN3-*`).
+
+use ast
+use emit/callback_variant
+use foreign_words
+use handles
+use keywords
+use module/owner
+use parse
+use source
+
+# What the program writes for one pointer: the C `typedef` line, empty where
+# the header's own word is the tag; the group's `record` line, empty where a
+# group of the program holds the handle already; and the handle's name.
+record Offer
+    typedef: str
+    group: str
+    name: str
+
+# Who asks: the declaration's place, whose package's handles are the ones it
+# may name; the C name bound there; and the pointer's own name in it, the
+# parameter's or the field's, or `result`.
+record Role
+    at: i64
+    of: str
+    name: str
+
+# The handle for the header's pointer `c_type`, as clang printed it: none
+# where it is no pointer, `void *`, or one whose pointee has no word a line of
+# C can hold, a struct with no name. `alone` is false where the same message
+# offers another pointer of the same type.
+function of(s: source.Source, decls: [ast.Decl], c_type: str, role: Role, alone: bool) -> Offer?
+    text = callback_variant.unmarked(c_type)
+    word = tag_word(text)
+
+    if !word.is_err() && alone
+        held = held_by(s, decls, word: word.must(), at: role.at)
+
+        if !held.is_err()
+            return ok(Offer(typedef: "", group: "", name: held.must()))
+        name = record_name(s, decls, role)
+        return ok(Offer(typedef: "", group: "record " + name + " tag " + word.must(), name: name))
+    alias = role.of + "_" + role.name
+    line = typedef_line(c_type: text, name: alias)?
+    name = record_name(s, decls, role)
+    return ok(Offer(typedef: line, group: "record " + name + " tag " + alias, name: name))
+
+# What to write for `o`, the pointer's place named by the sentence's own
+# opening: `header` is the group's.
+function written(o: Offer, header: str) -> str
+    if o.group.len() == 0
+        return "`" + o.name + "` here, the handle this program has over it"
+
+    if o.typedef.len() == 0
+        return "`" + o.name + "` here, a handle: `" + o.group + "`, with no fields, in this group"
+    return "`" + o.name + "` here, a handle: `" + o.typedef + "` in a header of the program's own that includes `" + header + "`, and `" + o.group + "`, with no fields, in a group over that header"
+
+# The header's pointee as a word a `tag` holds: a struct's, a typedef's, or
+# a number's one word on every platform, `unsigned char` being `uint8_t` and
+# `int`, a word the lexer refuses, `int32_t`.
+function tag_word(c_type: str) -> str?
+    if !callback_variant.found(text: c_type, needle: "(").is_err()
+        return fail(code: "none", msg: "a pointee no word names")
+    pointee = pointee_of(c_type)?
+    number = fixed_word(pointee)
+
+    if number != ""
+        return ok(number)
+    word: str @= pointee
+
+    if pointee.len() > 7 && pointee.slice(from: 0, to: 7) == "struct "
+        word @ pointee.slice(from: 7, to: pointee.len())
+
+    if word == "void" || word == "const" || !is_name(word) || refused(word)
+        return fail(code: "none", msg: "a pointee no tag holds")
+    return ok(word)
+
+# What `c_type`, a pointer with no parenthesis in it, points at.
+function pointee_of(c_type: str) -> str?
+    past = after_star(c_type)
+
+    if past == 0 || !callback_variant.only_qualifiers(c_type.slice(from: past, to: c_type.len()))
+        return fail(code: "none", msg: "not a pointer")
+    return ok(callback_variant.trimmed(c_type.slice(from: 0, to: past - 1)))
+
+# The place past the last `*` of `c_type`, 0 where it holds none.
+function after_star(c_type: str) -> i64
+    at: i64 @= 0
+
+    for i in range(from: 0, to: c_type.len())
+        if c_type[i] == '*'
+            at @ i + 1
+
+    return at
+
+# The `<stdint.h>` word, or C's one-word name, that is this number on every
+# platform built for; "" for one of several words with none (`unsigned long`,
+# whose fixed name is each platform's) and for no number.
+function fixed_word(pointee: str) -> str
+    return match pointee
+        "unsigned char"  => "uint8_t"
+        "signed char"    => "int8_t"
+        "unsigned short" => "uint16_t"
+        "int"            => "int32_t"
+        "unsigned int"   => "uint32_t"
+        "_Bool"          => "bool"
+        _                => ""
+
+function is_name(word: str) -> bool
+    if word.len() == 0 || word[0] >= '0' && word[0] <= '9'
+        return false
+
+    for i in range(from: 0, to: word.len())
+        b = word[i]
+
+        if !(b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_')
+            return false
+
+    return true
+
+# Whether Heroes reads `word` as its own, or refuses it, where a tag stands.
+function refused(word: str) -> bool
+    return !keywords.keyword(word).is_err() || !foreign_words.declared_word(word).is_err()
+
+# The C line that names what `c_type` points at `name`: `typedef const void
+# name;`, `typedef char *name;`, and for a function's pointer or an array's
+# the name where the pointer's `*` stood, `typedef void name(int);`.
+function typedef_line(c_type: str, name: str) -> str?
+    opens = callback_variant.found(text: c_type, needle: "(*")
+
+    if opens.is_err()
+        pointee = pointee_of(c_type)?
+
+        if pointee == "void" || !callback_variant.found(text: pointee, needle: "(unnamed").is_err()
+            return fail(code: "none", msg: "nothing a line of C can name")
+        return ok("typedef " + joined(c_type: pointee, name: name) + ";")
+    closes = callback_variant.found(text: c_type.slice(from: opens.must(), to: c_type.len()), needle: ")")?
+    inside = c_type.slice(from: opens.must() + 1, to: opens.must() + closes)
+    held = pointee_of(inside)?
+    before = callback_variant.trimmed(c_type.slice(from: 0, to: opens.must()))
+    after = c_type.slice(from: opens.must() + closes + 1, to: c_type.len())
+
+    if held == ""
+        return ok("typedef " + joined(c_type: before, name: name) + after + ";")
+    return ok("typedef " + joined(c_type: before, name: "(" + joined(c_type: held, name: name) + ")") + after + ";")
+
+# A type and the name it declares, a space between them but after a `*`.
+function joined(c_type: str, name: str) -> str
+    if c_type.len() > 0 && c_type[c_type.len() - 1] == '*'
+        return c_type + name
+    return c_type + " " + name
+
+# The handle the package of the declaration at `at` holds over `word`
+# already, as a line of that declaration's module names it: a tag names one
+# handle in a package (`check/tag_kinds.hero`), so a second would be refused.
+function held_by(s: source.Source, decls: [ast.Decl], word: str, at: i64) -> str?
+    for decl in decls
+        match decl.kind
+            .record_decl rec =>
+                if handles.is_handle(decl) && !rec.tag.is_err() && source.span_text(s, rec.tag.must()) == word && owner.of(s, decl.name.start) == owner.of(s, at)
+                    name = source.span_text(s, decl.name)
+                    module = source.module_at(s, decl.name.start)
+
+                    if module == source.module_at(s, at)
+                        return ok(name)
+                    return ok(last_part(module) + "." + name)
+            .constant_decl | .function_decl | .variant_decl | .test_decl => continue
+
+    return fail(code: "none", msg: "no handle over it yet")
+
+# What a file that `use`s `module` calls it: its last part.
+function last_part(module: str) -> str
+    out: i64 @= 0
+
+    for i in range(from: 0, to: module.len())
+        if module[i] == '/'
+            out @ i + 1
+
+    return module.slice(from: out, to: module.len())
+
+# A name for the record: the pointer's own, `Bytes` for `bytes`, or, where
+# the module has it or it is only `result`, with the C name in front.
+function record_name(s: source.Source, decls: [ast.Decl], role: Role) -> str
+    short = pascal(role.name)
+
+    if role.name == "result" || role.name.len() < 2 || taken(s, decls, name: short, at: role.at)
+        return pascal(role.of + "_" + role.name)
+    return short
+
+function taken(s: source.Source, decls: [ast.Decl], name: str, at: i64) -> bool
+    if refused(name)
+        return true
+
+    for decl in decls
+        if source.span_text(s, decl.name) == name && source.module_at(s, decl.name.start) == source.module_at(s, at)
+            return true
+
+    return false
+
+# `sum_bytes` as `SumBytes`, and a name all in capitals, `SQLITE_TRANSIENT`,
+# as `SqliteTransient`.
+function pascal(text: str) -> str
+    shouted: bool @= true
+
+    for i in range(from: 0, to: text.len())
+        if text[i] >= 'a' && text[i] <= 'z'
+            shouted @ false
+
+    out: [u8] @= []
+    starts: bool @= true
+
+    for i in range(from: 0, to: text.len())
+        b = text[i]
+
+        if b == '_'
+            starts @ true
+            continue
+
+        if starts && b >= 'a' && b <= 'z'
+            out @ out.push(b - 32)
+        else if !starts && shouted && b >= 'A' && b <= 'Z'
+            out @ out.push(b + 32)
+        else
+            out @ out.push(b)
+        starts @ false
+
+    return validated_bytes(out).default("Handle")
+
+## Tests
+
+function asked(text: str, c_type: str, name: str, alone: bool) -> Offer?
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    return of(
+        s,
+        parsed.decls,
+        c_type: c_type,
+        role: Role(at: parsed.decls[0].name.start, of: "each_part", name: name),
+        alone: alone
+    )
+
+test "a pointer is named by the header's own word where a tag holds it, and by a typedef where none does"
+    text = "extern \"b.h\"\n    function each_part(f: ptr)\n\nrecord Named\n    x: i64\n"
+    bytes = asked(text: text, c_type: "unsigned char *", name: "bytes", alone: true).must()
+    assert bytes == Offer(typedef: "", group: "record Bytes tag uint8_t", name: "Bytes")
+    assert written(bytes, header: "b.h") == "`Bytes` here, a handle: `record Bytes tag uint8_t`, with no fields, in this group"
+    assert asked(text: text, c_type: "struct sqlite3 *", name: "db", alone: true).must().group == "record Db tag sqlite3"
+    assert asked(text: text, c_type: "cJSON * _Nullable", name: "item", alone: true).must().group == "record Item tag cJSON"
+    assert asked(text: text, c_type: "int *", name: "n", alone: true).must().group == "record EachPartN tag int32_t"
+    assert asked(text: text, c_type: "_Bool *", name: "result", alone: true).must().group == "record EachPartResult tag bool"
+
+    # What a tag cannot hold, and the record's own name taken by the program.
+    lines = [
+        ["const unsigned char *", "typedef const unsigned char each_part_named;"]
+        ["const void *", "typedef const void each_part_named;"]
+        ["unsigned long *", "typedef unsigned long each_part_named;"]
+        ["char **", "typedef char *each_part_named;"]
+        ["char *const *", "typedef char *const each_part_named;"]
+        ["enum color *", "typedef enum color each_part_named;"]
+        ["void (*)(int, void *)", "typedef void each_part_named(int, void *);"]
+        ["void *(*)(void)", "typedef void *each_part_named(void);"]
+        ["void (**)(int)", "typedef void (*each_part_named)(int);"]
+        ["int (*)[4]", "typedef int each_part_named[4];"]
+    ]
+
+    for line in lines
+        got = asked(text: text, c_type: line[0], name: "named", alone: true).must()
+        assert got.typedef == line[1]
+        assert got.group == "record EachPartNamed tag each_part_named"
+
+    assert asked(text: text, c_type: "void *", name: "p", alone: true).is_err()
+    assert asked(text: text, c_type: "int", name: "p", alone: true).is_err()
+    assert asked(text: text, c_type: "struct (unnamed struct at b.h:3:9) *", name: "p", alone: true).is_err()
+
+# Two pointers of one C type in one message: a typedef for each (panel 278's
+# R2), and a handle the program holds already is named, never written again.
+test "two pointers of one type take a typedef each, and a handle the package has is the one named"
+    text = "extern \"b.h\"\n    record Bytes tag uint8_t\n    function each_part(f: ptr)\n"
+    held = asked(text: text, c_type: "unsigned char *", name: "body", alone: true).must()
+    assert held == Offer(typedef: "", group: "", name: "Bytes")
+    assert written(held, header: "b.h") == "`Bytes` here, the handle this program has over it"
+    key = asked(text: text, c_type: "unsigned char *", name: "key", alone: false).must()
+    assert key.typedef == "typedef unsigned char each_part_key;" && key.group == "record Key tag each_part_key"
+    assert written(key, header: "b.h") == "`Key` here, a handle: `typedef unsigned char each_part_key;` in a header of the program's own that includes `b.h`, and `record Key tag each_part_key`, with no fields, in a group over that header"
+    assert pascal("SQLITE_TRANSIENT") == "SqliteTransient" && pascal("sum_bytes") == "SumBytes" && pascal("cJSON") == "CJSON"

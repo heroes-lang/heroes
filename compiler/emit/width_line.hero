@@ -8,17 +8,24 @@ use cli/pointee_ask
 use emit/ffi_lookup
 use emit/ffi_pointee
 
-# The check unit's width question for one `@` parameter, as ONE line, so every
-# assertion on it stands at the author's `#line`. **The header's own width
-# rides the refusal** (2026-10-07): the guess for a platform type named
-# `long`'s width as `size_t`'s, and `long` is 32 bits on Windows where
-# `size_t` is 64, so `fp_count(@n: i32)` against `size_t *` was told `u32`
-# there, a false message. So the width question is five assertions that fail
-# where the widths or signs disagree and `sizeof` of the header's type is 1,
-# 2, 4, 8 or 16 bytes, each naming that width, C11 arithmetic on the target's
-# own type, and a plain one for any other width.
+# The check unit's question for one `@` number, as ONE line, so every
+# assertion on it stands at the author's `#line`. **The header's own type
+# rides the refusal, as the Heroes word for it** (2026-10-07; the kind since
+# defect NNN10, 2026-12-24): the guess for a platform type named `long`'s
+# width as `size_t`'s, and `long` is 32 bits on Windows where `size_t` is 64,
+# so `fp_count(@n: i32)` against `size_t *` was told `u32` there, a false
+# message; and a typedef the table lacks, zlib's `uLongf`, was told no width
+# at all. So the question is one assertion for each width, sign and kind a
+# number has, each failing where the declared type is not the header's and
+# the header's is that one, and a plain one for any other width. Every
+# condition is C11 arithmetic on the target's own type.
+#
+# **The width and the sign are not the whole of a number** (defect NNN10):
+# `(float)-1` is below zero as `(int32_t)-1` is, and both are 32 bits, so
+# `@f: i32` against `float *` built, and C's `0.5` was read as 1056964608 at
+# exit 0. `__builtin_classify_type` reads 8 for a float of any width.
 function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
-    same = "sizeof(" + header_type + ") == sizeof(" + asked.declared + ") && (((" + header_type + ")-1 > 0) == ((" + asked.declared + ")-1 > 0))"
+    same = "sizeof(" + header_type + ") == sizeof(" + asked.declared + ") && " + unsigned(header_type) + " == " + unsigned(asked.declared) + " && " + floating(header_type) + " == " + floating(asked.declared)
     named = asked.name + " " + asked.param + " " + asked.declared + " "
     out: [str] @= []
     sized: [str] @= []
@@ -26,9 +33,17 @@ function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
     for bits in [8, 16, 32, 64, 128]
         is_bits = "sizeof(" + header_type + ") * 8 == " + bits.to_str()
         sized @ sized.push(is_bits)
-        out @ out.push(
-            "_Static_assert(!(!(" + same + ") && " + is_bits + "), \"" + ffi_pointee.BITS_MARKER + named + bits.to_str() + " " + header_type + "\");"
-        )
+        whole = "!" + floating(header_type) + " && "
+        kinds = [
+            ["i", whole + "!" + unsigned(header_type)]
+            ["u", whole + unsigned(header_type)]
+            ["f", floating(header_type)]
+        ]
+
+        for kind in kinds
+            out @ out.push(
+                "_Static_assert(!(!(" + same + ") && " + is_bits + " && " + kind[1] + "), \"" + ffi_pointee.NAMED_MARKER + named + kind[0] + bits.to_str() + " " + header_type + "\");"
+            )
 
     # The plain one fails only at a width none of the five names, so a wrong
     # parameter is one refusal and clang's error limit counts it once.
@@ -37,9 +52,15 @@ function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
     )
     return out.join(" ")
 
+function unsigned(c_type: str) -> str
+    return "((" + c_type + ")-1 > 0)"
+
+function floating(c_type: str) -> str
+    return "(__builtin_classify_type(*(" + c_type + " *)0) == 8)"
+
 ## Tests
 
-test "the width question names the header's width on the line that fails, and a plain line fails only at a width none names"
+test "the question names the header's number on the line that fails, and a plain line fails only at a width none names"
     asked = pointee_ask.Pointee(
         name: "getline",
         param: "n",
@@ -52,9 +73,13 @@ test "the width question names the header's width on the line that fails, and a 
     written = width_assertions(asked, header_type: "size_t")
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(size_t) * 8 == 16), \"heroes-ffi-pointee-bits getline n int32_t 16 size_t\");"
+        needle: "sizeof(size_t) * 8 == 16 && !(__builtin_classify_type(*(size_t *)0) == 8) && ((size_t)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u16 size_t\");"
     )
     assert ffi_lookup.has(
         text: written,
         needle: "sizeof(size_t) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");"
+    )
+    assert ffi_lookup.has(
+        text: written,
+        needle: "sizeof(size_t) * 8 == 32 && (__builtin_classify_type(*(size_t *)0) == 8)), \"heroes-ffi-pointee-named getline n int32_t f32 size_t\");"
     )

@@ -73,8 +73,8 @@ function dump_unit(headers: [str], wanted: [pointee_ask.Pointee]) -> str
 
 # The check unit: the same headers, then two assertions per parameter at
 # the author's own line. `(T)-1 > 0` is the sign of an integer type in
-# C11 arithmetic; for a float pointee the two sides agree and only
-# `sizeof` decides, which is the right question for a float.
+# C11 arithmetic, and a float's pointee is told from an integer's of its size
+# by its class (`emit/width_line.hero`).
 function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: [str]}, sugar: {str: [str]}, open: {str: i64}) -> str
     lines: [str] @= guarded_names.reserved_around(c_text.includes(headers))
 
@@ -412,7 +412,7 @@ test "the check unit asserts width and sign at the author's line, with the marke
     unit = check_unit(headers, wanted, types: types, sugar: none, open: {})
     assert unit.slice(from: 0, to: 106) == "#include \"heroes_reserved_open.h\"\n#include <stdio.h>\n#include <math.h>\n#include \"heroes_reserved_close.h\"\n"
     assert bytes.locate(text: unit, needle: "#line 2 \"t.hero\"", from: 0).must() > 0
-    assert bytes.locate(text: unit, needle: "_Static_assert(!(!(sizeof(size_t) == sizeof(int32_t) && (((size_t)-1 > 0) == ((int32_t)-1 > 0))) && sizeof(size_t) * 8 == 64), \"heroes-ffi-pointee-bits getline n int32_t 64 size_t\");", from: 0).must() > 0
+    assert bytes.locate(text: unit, needle: "_Static_assert(!(!(sizeof(size_t) == sizeof(int32_t) && ((size_t)-1 > 0) == ((int32_t)-1 > 0) && (__builtin_classify_type(*(size_t *)0) == 8) == (__builtin_classify_type(*(int32_t *)0) == 8)) && sizeof(size_t) * 8 == 64 && !(__builtin_classify_type(*(size_t *)0) == 8) && ((size_t)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u64 size_t\");", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "sizeof(size_t) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "heroes-ffi-pointee frexp e int32_t int\"", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "_Static_assert(!__builtin_types_compatible_p(void, void) && __builtin_classify_type(*(void *)0) == 5, \"heroes-ffi-pointee-depth eat p handle void\");", from: 0).must() > 0

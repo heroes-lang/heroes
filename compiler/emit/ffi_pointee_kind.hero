@@ -1,6 +1,7 @@
 # A number lent with `@` to a header pointer whose pointee is no number: a
-# struct, a union, an array or a complex number, which no Heroes number's
-# width and sign describe (design.md §4.19, §1.12; defect 2518, 2026-11-13).
+# struct, a union, an array, a complex number or a pointer, which no Heroes
+# number's width and sign describe (design.md §4.19, §1.12; defect 2518,
+# 2026-11-13; a pointer since defect NNN10, 2026-12-24).
 #
 # **The width question was C11 arithmetic that C refuses here.** The pointee
 # check asks the sign of the header's own type as `(T)-1 > 0`
@@ -10,17 +11,21 @@
 # against glibc's struct `sigset_t` was `internal error`, exit 2 (Linux arm64),
 # and so was a header of the lane's own on this Mac.
 #
-# **So four assertions stand before the width question**, each failing as a
+# **A pointer passed the width question**: on a 64-bit target its size is a
+# `u64`'s and C reads its `-1` as no less than zero, so `@out: u64` against
+# `const char **` built, and the program read an address as a number.
+#
+# **So five assertions stand before the width question**, each failing as a
 # static assertion carrying `MARKER` and the kind it names, as the `void`
 # guard does (defect 010): the width line still errs after it on the same
 # `#line`, and the reader takes the first diagnostic per span. Clang's
 # `__builtin_classify_type` of the pointee reads 12 for a struct, 13 for a
 # union and 9 for a complex number; an array decays and reads 5 as a pointer
 # does, so it is told by the comma's decay, `__typeof__((0, *(T *)0))`, which
-# differs from `T` for an array alone. Measured on this Mac's clang 21 under
-# `-Wall -Wextra -Werror`, silent: every integer, `bool`, enumeration, float
-# and pointer passes all four, and a struct, a union, an array and a complex
-# fail one each.
+# differs from `T` for an array alone, and an array fails that one first.
+# Measured on this Mac's clang 21 under `-Wall -Wextra -Werror`, silent: every
+# integer, `bool`, enumeration and float passes all five, and a struct, a
+# union, a complex and a pointer fail one each.
 
 use ast
 use cli/pointee_ask
@@ -28,6 +33,7 @@ use cli/strings
 use diag
 use emit/ffi_lookup
 use emit/ffi_pointee
+use emit/handle_offer
 use source
 use token
 
@@ -45,6 +51,7 @@ function assertions(asked: pointee_ask.Pointee, header_type: str) -> str
         ["union", classified + " != 13"]
         ["complex", classified + " != 9"]
         ["array", "__builtin_types_compatible_p(" + header_type + ", __typeof__((0, " + pointee + ")))"]
+        ["pointer", classified + " != 5"]
     ]
     out: [str] @= []
 
@@ -83,9 +90,14 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
         written @ "`" + source.span_text(s, spans.must().ty) + "`"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
-        message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + header_type + " *` points at `" + header_type + "`, " + article(kind) + ", which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type",
+        message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + handle_offer.joined(c_type: header_type, name: "*") + "` points at `" + header_type + "`, " + article(kind) + ", which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type",
         span: at
     )
+
+    if kind == "pointer"
+        return ok(
+            cell_of_a_pointer(d, s, decls, spans, found.must(), name: name, param: param, header_type: header_type)
+        )
     d.notes @ d.notes.push(route(kind: kind, param: param, header_type: header_type))
 
     if spans.is_err()
@@ -106,6 +118,42 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
         )
     )
     return ok(d)
+
+# A cell the header has C write a pointer into: `cstr` for `const char *`,
+# `ptr` for `void *`, and for any other a handle over what it points at, whose
+# lines are written out (`emit/handle_offer.hero`).
+function cell_of_a_pointer(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], spans: ffi_pointee.ParamSpans?, found: ffi_lookup.Declared, name: str, param: str, header_type: str) -> diag.Diagnostic
+    d: diag.Diagnostic @= given
+    d.notes @ d.notes.push(
+        "spec § 13: a cell C writes a pointer into is an `@` parameter whose type is that pointer's: `cstr` for `const char *`, `ptr` for `void *`, and a handle for any other"
+    )
+    word: str @= ""
+
+    if header_type == "const char *"
+        word @ "cstr"
+    else if header_type == "void *"
+        word @ "ptr"
+    else
+        role = handle_offer.Role(at: found.span.start, of: name, name: param)
+        offer = handle_offer.of(s, decls, c_type: header_type, role: role, alone: true)
+
+        if offer.is_err()
+            return d
+        d.notes @ d.notes.push("`" + param + "` is " + handle_offer.written(offer.must(), header: found.header))
+
+        if offer.must().group.len() == 0
+            word @ offer.must().name
+
+    if word.len() > 0 && !spans.is_err()
+        d.fixes @ d.fixes.push(
+            diag.Fix(
+                title: "declare `" + param + "` as `@" + param + ": " + word + "`",
+                replacement: word,
+                span: spans.must().ty,
+                certainty: .guess
+            )
+        )
+    return d
 
 function article(kind: str) -> str
     if kind == "array"

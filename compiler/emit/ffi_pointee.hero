@@ -74,23 +74,23 @@ function parameter_spans(s: source.Source, decls: [ast.Decl], tree: ast.Ast, nam
 # The width line's companions' marker (2026-10-07, found on the Windows box
 # by batch 13's pre-leg; `emit/width_line.hero` writes them): no prefix of
 # `MARKER`'s, nor it of theirs.
-constant BITS_MARKER: str
-    "heroes-ffi-pointee-bits "
+constant NAMED_MARKER: str
+    "heroes-ffi-pointee-named "
 
 # `heroes-ffi-pointee <name> <param> <declared C type> <header type…>`
 # failed: the header's parameter points at something of another width or
 # sign than the `@` parameter declares. The header type may be several
 # words (`unsigned long`), so it is everything after the third. Its
-# companion `heroes-ffi-pointee-bits`, read the same way, carries the
-# header's width in bits before the type, and that width is the one a
-# platform type is told at, never `long`'s.
+# companion `heroes-ffi-pointee-named`, read the same way, carries before the
+# type the Heroes word for the header's number on this target, which clang
+# gave (`emit/width_line.hero`), and that word is the one told and offered,
+# never a table's for `long`.
 function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str, word_bits: i64) -> diag.Diagnostic?
     if !ffi_lookup.has(text: line, needle: ffi_lookup.FAILED)
         return fail(code: "none", msg: "not an assertion failure")
-    measured = ffi_lookup.after(text: line, marker: BITS_MARKER)
+    measured = ffi_lookup.after(text: line, marker: NAMED_MARKER)
     rest: str? @= ffi_lookup.after(text: line, marker: MARKER)
     first: i64 @= 3
-    width: i64 @= word_bits
 
     if !measured.is_err()
         rest @ measured
@@ -103,12 +103,6 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
     if parts.len() < first + 1
         return fail(code: "none", msg: "the marker's tail is not ours")
 
-    if first == 4
-        bits = ffi_lookup.number(parts[3])
-
-        if bits.is_err()
-            return fail(code: "none", msg: "the marker's width is not a number")
-        width @ bits.must()
     name = parts[0]
     param = parts[1]
     tail: [str] @= []
@@ -130,24 +124,31 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
     if !spans.is_err()
         at @ spans.must().name
         written @ "`" + source.span_text(s, spans.must().ty) + "`"
+    heroes_type: str @= c_spellings.spelling(c_type: header_type, word_bits: word_bits).default(no_word()).heroes
+
+    if first == 4
+        heroes_type @ parts[3]
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
-        message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + header_type + " *` points at a different width or sign — clang read the header, and C writes back exactly the bytes the header expects",
+        message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + header_type + " *` points at " + differs(declared: parts[2], heroes_type: heroes_type) + " — clang read the header, and C writes back exactly the bytes the header expects",
         span: at
     )
     d.notes @ d.notes.push(
         "spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`"
     )
-    spelled = c_spellings.spelling(c_type: header_type, word_bits: width)
+    spelled = c_spellings.spelling(c_type: header_type, word_bits: bits_of(heroes_type).default(word_bits))
+
+    if !is_number(heroes_type)
+        d.notes @ d.notes.push(
+            "`" + header_type + "` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place"
+        )
+        return ok(d)
 
     if spelled.is_err()
         d.notes @ d.notes.push(
-            "`" + header_type + "` has no name in this language yet — declare the parameter at its width and sign, and say which in a comment beside the declaration"
+            "`" + header_type + "` is `" + heroes_type + "` on this machine, as clang read the header"
         )
-        return ok(d)
-    heroes_type = spelled.must().heroes
-
-    if !spelled.must().caveat.is_err()
+    else if !spelled.must().caveat.is_err()
         d.notes @ d.notes.push(spelled.must().caveat.must())
 
     if !spans.is_err()
@@ -160,6 +161,33 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
             )
         )
     return ok(d)
+
+# What the header's number is that the declared C type is not: a float where
+# it is an integer, or the reverse, else another width or sign.
+function differs(declared: str, heroes_type: str) -> str
+    declares_float = declared == "float" || declared == "double"
+    is_float = heroes_type.len() > 0 && heroes_type[0] == 'f'
+
+    if declares_float && !is_float
+        return "an integer"
+
+    if is_float && !declares_float
+        return "a float"
+    return "a different width or sign"
+
+function no_word() -> c_spellings.Spelling
+    return c_spellings.Spelling(heroes: "", caveat: fail(code: "none", msg: "no word"))
+
+# Whether `word` is a number this language has: clang's `long double` where it
+# is 128 bits, and an `__int128`, are none.
+function is_number(word: str) -> bool
+    bits = bits_of(word)
+    return !bits.is_err() && (bits.must() == 32 || bits.must() == 64 || word[0] != 'f' && bits.must() < 32)
+
+function bits_of(word: str) -> i64?
+    if word.len() < 2
+        return fail(code: "none", msg: "no number's word")
+    return ffi_lookup.number(word.slice(from: 1, to: word.len()))
 
 # clang ends the line with the message's closing quote on some
 # platforms and not on others; the header type never ends in one.
@@ -225,11 +253,32 @@ test "the marker's tail is read into the parameter's own diagnostic, with the he
         s,
         parsed.decls,
         parsed.tree,
-        line: "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-bits getline n int32_t 64 size_t",
+        line: "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-named getline n int32_t u64 size_t",
         word_bits: 32
     )
     assert measured.must().fixes[0].replacement == "u64"
     assert ffi_lookup.has(text: measured.must().notes[1], needle: "64 bits on this machine")
+
+    # A typedef the table lacks has the word clang gave it, and a float where
+    # the program declares an integer is told as one (defect NNN10).
+    alias = pointee_width(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-named getline n int32_t f32 GLfloat",
+        word_bits: 64
+    )
+    assert alias.must().message == "`n` of `getline` is declared `i32`, and the header's `GLfloat *` points at a float — clang read the header, and C writes back exactly the bytes the header expects"
+    assert alias.must().fixes[0].replacement == "f32"
+    wide = pointee_width(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-named getline n double f128 long double",
+        word_bits: 64
+    )
+    assert wide.must().fixes.len() == 0
+    assert ffi_lookup.has(text: wide.must().notes[1], needle: "no type of this language holds")
 
 test "the @ is found backwards over the spaces the grammar allows, and its absence means no fix"
     text = "extern \"h.h\"\n    function f(@   a: i32, b: i32) -> i32\n\nfunction main()\n    print(1)\n"
