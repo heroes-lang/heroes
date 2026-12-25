@@ -531,7 +531,7 @@ function corpus() -> [Row]
         corpus_row(state: "index", folder: "it's", line: "heroes add json@1.4.2/csv -C \"it's\"", ends: 2)
         corpus_row(state: "index", folder: "$HOME x", line: "heroes add json@1.4.2/csv -C '$HOME x'", ends: 2)
         corpus_row(state: "index", folder: "-x", line: "heroes add json@1.4.2/csv -C ./-x", ends: 2)
-        corpus_row(state: "index", folder: "app", line: "heroes add json@9.9.9/csv -C app", ends: 2).allow(code: "absent", words: "lists no json@9.9.9", reason: "the line's version, which the corpus's index does not list").allow(
+        corpus_row(state: "index", folder: "app", line: "heroes add json@9.9.9/csv -C app", ends: 2).allow(code: "absent", words: "holds no json@9.9.9", reason: "the line's version, which the corpus's index does not list").allow(
             code: "unknown_entry",
             words: "holds no entry `json`",
             reason: "the entry the first step writes, which the index cannot serve at the line's version"
