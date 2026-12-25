@@ -1,0 +1,202 @@
+# A typed pointer the header hands the program, told (design.md §4.17, §4.19;
+# spec § 13; panel 278's R1, defect NNN3, 2026-12-24): what a result, a
+# constant, a field or a cell C writes through `@` is declared as, with the
+# lines to write (`emit/handle_offer.hero`).
+#
+# **`ptr` is `void *` and nothing else.** Until that sitting any pointer was
+# one, so a header's `const int *` came back with no word of what it points
+# at and went on to a function of the header's that writes: the program built,
+# exited 0, and the library's constant had changed, or the write stopped it
+# with SIGBUS (the sitting's critic, run). A parameter the program hands C may
+# still be `ptr`: C converts it there, and the program holds what it held.
+
+use ast
+use diag
+use emit/c_spellings
+use emit/callback_variant
+use emit/ffi_asked
+use emit/ffi_lookup
+use emit/ffi_mutable
+use emit/ffi_pointee
+use emit/ffi_pointee_kind
+use emit/handle_offer
+use parse
+use source
+use token
+
+# The rule, one sentence for every place that is told it.
+constant RULE: str
+    "spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at"
+
+# Where the pointer is declared: who asks, for its handle; the group's header;
+# the brackets of an array of them, `[2]`, or none; the type written there and
+# that type's span, where the declaration has one; and how a fix's title
+# begins, *declare the result `*.
+record Place
+    role: handle_offer.Role
+    header: str
+    brackets: str
+    declared: str
+    at: token.Span?
+    title: str
+
+# The diagnostic of a typed pointer: the rule, what it is here, the lines that
+# say so, and the type to write where no line comes first. `place` is the
+# pointer's name in the sentence, *its result*.
+function told(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, place: str, where: Place) -> diag.Diagnostic
+    d: diag.Diagnostic @= given
+    d.notes @ d.notes.push(RULE)
+    pointer = of(s, decls, typed: typed, role: where.role, place: place, header: where.header)
+
+    if pointer.is_err()
+        return d
+    heroes = pointer.must().heroes + where.brackets
+
+    if heroes == where.declared
+        return d
+    d.notes @ d.notes.push(pointer.must().note)
+
+    if pointer.must().adds || where.at.is_err()
+        return d
+    d.fixes @ d.fixes.push(
+        diag.Fix(title: where.title + heroes + "`", replacement: heroes, span: where.at.must(), certainty: .guess)
+    )
+    return d
+
+# A parameter the header takes a typed pointer at, declared as what converts
+# to none: a cell C writes a pointer into, told as every cell is, or the
+# pointer itself, a handle, or a `ptr`, which C converts at a call.
+function parameter(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tree: ast.Ast, decl: i64, param: str, typed: ffi_asked.Typed) -> diag.Diagnostic
+    d: diag.Diagnostic @= given
+    declared = ffi_lookup.declared_at(s, decls, index: decl)
+    spans = ffi_mutable.spans_of(s, decls, tree, decl: decl, param: param)
+
+    if declared.is_err()
+        return d
+    name = source.span_text(s, decls[decl].name)
+    cell = handle_offer.pointee_of(typed.canonical).default("")
+
+    if handle_offer.is_pointer(cell) && !spans.is_err() && !ffi_pointee.at_marker_before(s, spans.must().name).is_err()
+        return ffi_pointee_kind.cell_of_a_pointer(
+            d,
+            s,
+            decls,
+            spans,
+            declared.must(),
+            name: name,
+            param: param,
+            header_type: cell
+        )
+    role = handle_offer.Role(at: decls[decl].name.start, of: name, name: param)
+    offer = handle_offer.of(s, decls, c_type: own_word(typed), behind: typed.canonical, role: role, alone: true)
+
+    if offer.is_err()
+        return d
+    d.notes @ d.notes.push(
+        "spec § 13: a parameter is declared as what the header says, and a pointer is a handle, whose type says what it points at, or a `ptr`, which C converts: `" + param + "` is " + handle_offer.written(offer.must(), header: declared.must().header) + "; or `ptr`"
+    )
+    return d
+
+# What such a place is told: the note, the type to declare it with, and
+# whether the program has a line to write before that type exists.
+record Pointer
+    note: str
+    heroes: str
+    adds: bool
+
+# Whether clang's `typed` is a pointer no word of this language's table holds:
+# neither `void *` nor a text's.
+function is_typed(typed: ffi_asked.Typed) -> bool
+    text = callback_variant.unmarked(typed.canonical)
+
+    if handle_offer.after_star(text) == 0 || !c_spellings.spelling(c_type: text, word_bits: 64).is_err()
+        return false
+    return handle_offer.is_pointer(text)
+
+# The header's own word where the pointer shows in it: `FILE *` and not the
+# `struct __sFILE *` behind it, which another platform spells.
+function own_word(typed: ffi_asked.Typed) -> str
+    if handle_offer.is_pointer(typed.spelled)
+        return typed.spelled
+    return typed.canonical
+
+# The place told, `place` naming it in the sentence, *its result*; `role` who
+# asks, and `header` the group's. None where nothing a line of C can write
+# names what the pointer reaches.
+function of(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, role: handle_offer.Role, place: str, header: str) -> Pointer?
+    offer = handle_offer.of(s, decls, c_type: own_word(typed), behind: typed.canonical, role: role, alone: true)?
+    return ok(
+        Pointer(
+            note: place + " is " + handle_offer.written(offer, header: header),
+            heroes: offer.name,
+            adds: offer.group.len() > 0
+        )
+    )
+
+## Tests
+
+test "a typed pointer is one no word of the language holds, whatever the header calls it"
+    rows = [
+        ["void *", "void *", "false"]
+        ["LPVOID", "void *", "false"]
+        ["const char *", "const char *", "false"]
+        ["char *", "char *", "false"]
+        ["int", "int", "false"]
+        ["struct (unnamed struct at b.h:3:9)", "struct (unnamed struct at b.h:3:9)", "false"]
+        ["const void *", "const void *", "true"]
+        ["const int *", "const int *", "true"]
+        ["samples", "float *", "true"]
+        ["FILE *", "struct __sFILE *", "true"]
+        ["handler", "void (*)(int)", "true"]
+        ["char **", "char **", "true"]
+        ["void **", "void **", "true"]
+    ]
+
+    for row in rows
+        assert is_typed(ffi_asked.Typed(spelled: row[0], canonical: row[1])) == (row[2] == "true")
+
+test "a typed pointer's place is told its lines, and a handle the program has is offered as the type"
+    text = "extern \"b.h\"\n    record Stream tag FILE\n    function opened() -> ptr\n    function table() -> ptr\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    none: token.Span? = fail(code: "none", msg: "no span")
+    blank = diag.new_diagnostic(code: "ffi_return_type", message: "m", span: token.Span(start: 0, end: 0))
+    at = parsed.decls[1].span
+    held = told(
+        blank,
+        s,
+        parsed.decls,
+        typed: ffi_asked.Typed(spelled: "FILE *", canonical: "struct __sFILE *"),
+        place: "its result",
+        where: Place(
+            role: handle_offer.Role(at: at.start, of: "opened", name: "result"),
+            header: "b.h",
+            brackets: "",
+            declared: "ptr",
+            at: ok(at),
+            title: "declare the result `"
+        )
+    )
+    assert held.notes == [RULE, "its result is `Stream` here, the handle this program has over it"]
+    assert held.fixes.len() == 1 && held.fixes[0].replacement == "Stream"
+    assert held.fixes[0].title == "declare the result `Stream`" && held.fixes[0].certainty == .guess
+
+    # A pointee no tag holds: two lines, and no fix that would name a type
+    # the program has not.
+    made = told(
+        blank,
+        s,
+        parsed.decls,
+        typed: ffi_asked.Typed(spelled: "const int *", canonical: "const int *"),
+        place: "its result",
+        where: Place(
+            role: handle_offer.Role(at: at.start, of: "table", name: "result"),
+            header: "b.h",
+            brackets: "",
+            declared: "ptr",
+            at: none,
+            title: "declare the result `"
+        )
+    )
+    assert made.notes[1] == "its result is `TableResult` here, a handle: `typedef const int table_result;` in a header of the program's own that includes `b.h`, and `record TableResult tag table_result`, with no fields, in a group over that header"
+    assert made.fixes.len() == 0

@@ -21,8 +21,10 @@ use emit/c_spellings
 use emit/callback_told
 use emit/ctype
 use emit/extern_probe
+use emit/ffi_asked
 use emit/ffi_lookup
 use emit/ffi_site
+use emit/pointer_told
 use emit/probe_reply as probe_reply
 use ir/containers
 use ir/lower
@@ -175,6 +177,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
         arguments: arguments
     )
     which: str @= "a parameter"
+    param: str @= ""
 
     # Whether the parameter clang pointed at is a CALLBACK, tracked here
     # rather than re-derived below, because the column walk is the only
@@ -184,7 +187,8 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
 
     for column in columns
         if column == at.must().col && index < f.params.len()
-            which @ "`" + f.slots[f.params[index]].name + "`"
+            param @ f.slots[f.params[index]].name
+            which @ "`" + param + "`"
 
             if table.is_function_ty(c.types, f.slots[f.params[index]].ty)
                 callback @ index
@@ -286,6 +290,13 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     )
 
     if spelled.is_err()
+        # A pointer no word of this language's holds is a handle, or, C's
+        # to write through a cell, one in it (panel 278's R1).
+        typed = ffi_asked.Typed(spelled: own, canonical: c_type.must())
+
+        if param != "" && pointer_told.is_typed(typed)
+            return ok(pointer_told.parameter(d, s, decls, tree, decl: f.decl, param: param, typed: typed))
+
         # No Heroes spelling, and the diagnostic still lands: the note
         # says what the reader must do instead of naming a type that
         # does not exist.

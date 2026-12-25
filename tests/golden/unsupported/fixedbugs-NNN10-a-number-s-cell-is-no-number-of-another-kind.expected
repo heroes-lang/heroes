@@ -53,7 +53,7 @@ error[ffi_parameter_type]: `out` of `give_part` is declared `u64`, and the heade
   22 |     function give_part(@out: u64)  #~ ffi_parameter_type
      |                         ^^^
   note: spec § 13: a cell C writes a pointer into is an `@` parameter whose type is that pointer's: `cstr` for `const char *`, `ptr` for `void *`, and a handle for any other
-  note: `out` is `Out` here, a handle: `record Out tag part`, with no fields, in this group
+  note: `out` is `Part` here, a handle: `record Part tag part`, with no fields, in this group
 
 error[ffi_parameter_type]: `out` of `give_any` is declared `u64`, and the header's `void **` points at `void *`, a pointer, which no number's width and sign describe — a number lent with `@` is ONE element of the header's own number type
   at tests/golden/unsupported/fixedbugs-NNN10-a-number-s-cell-is-no-number-of-another-kind.hero:23:24

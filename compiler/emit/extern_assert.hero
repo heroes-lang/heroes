@@ -122,11 +122,12 @@ function extern_assertions(@w: writer.Writer, p: containers.Program, c: state.Ch
     # __builtin_types_compatible_p takes void and stays unevaluated.
     writer.line(@w, text: "#define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)")
 
-    # A pointer asked DIRECTLY: the negative _Generic list could not
-    # see a struct, which fell to default:1 and passed — 356 of 1159
-    # entry points across three real headers return one by value, the
-    # ordinary case and not a corner (panel 052).
-    writer.line(@w, text: "#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)")
+    # `ptr` is `void *` and nothing else (panel 278's R1, defect NNN3): a
+    # typed pointer held as one forgets what it points at, and any pointer
+    # answered here until that sitting. Asked of the two TYPES, so a struct
+    # is refused as panel 052 asked, and `const void *`, whose write C
+    # forbids, with it.
+    writer.line(@w, text: "#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)")
 
     # Conditional, both of them, for panel 063's golden-churn reason.
     any_record: bool @= false

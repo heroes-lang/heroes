@@ -1,5 +1,5 @@
 # fixedbugs, defect 2333, lane pm-cbound, 2026-11-08: the header a group names
-# defines `__builtin_constant_p` as `1`, and a constant bound to `stdout`, an
+# defines `__builtin_constant_p` as `1`, and a constant bound to a variable, an
 # object rather than a value. Before the repair the program built at exit 0,
 # reading a mutable global through a constant; the reserved pair now gives
 # the builtin back after the group, and the constant is refused as it is

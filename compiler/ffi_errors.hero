@@ -46,9 +46,15 @@ function ffi_callback_carries(callback: str, carried: str, what: str, span: toke
         "a callback's parameters and result follow the same rule as any other extern type (spec, § FFI), so `" + carried + "` is refused inside one for the reason it is refused outside one: a C header cannot declare it, and a value C holds is a value this compiler stopped tracking"
     )
     d.notes @ d.notes.push(
-        "where C has to see the elements, hand it what C already understands — a `ptr` and a length, or one scalar at a time — and keep the container on the Heroes side of the call"
+        "where C has to see the elements, hand it what C already understands — a pointer and a length, the pointer a handle, `record <Name> tag <the element's C word>`, or a `ptr` where the header says `void *`, or one scalar at a time — and keep the container on the Heroes side of the call"
     )
     return d
+
+# How a program holds an address of C's own code, which it can only hand back:
+# a result, a constant or a field, where a `ptr` is `void *` alone (panel
+# 278's R1). A `tag` names a type, so the function's is given a name in C.
+constant FUNCTION_HANDLE: str
+    "if the program only stores the address and hands it back to C, declare a handle: `typedef void on_done(int);`, the function's type as the header writes it, in a header of the program's own, and `record OnDone tag on_done`, with no fields, in a group over that header"
 
 # A function type written as an extern's RESULT (§4.19, panel 111 R4).
 # It reuses `ffi_type` for the same reason ffi_parameter_position reuses
@@ -66,9 +72,7 @@ function ffi_result_position(function_name: str, name: str, span: token.Span) ->
     d.notes @ d.notes.push(
         "the address a Heroes program passes OUT is one this compiler emitted, so C calls a body this compiler type-checked. An address C hands BACK is a body nothing here has seen, and calling it through a Heroes call site would convert the arguments and hold the result the way this language does, against a signature no probe compared to the header"
     )
-    d.notes @ d.notes.push(
-        "declare the result `ptr` if the program only stores it and hands it back to C"
-    )
+    d.notes @ d.notes.push(FUNCTION_HANDLE)
     return d
 
 # A type that CAN cross the boundary but cannot be a value a header holds

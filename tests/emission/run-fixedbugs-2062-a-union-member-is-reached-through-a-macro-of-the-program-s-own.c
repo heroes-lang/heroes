@@ -142,7 +142,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #line 10 "tests/golden/run/fixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own.hero"
 _Static_assert(__builtin_classify_type(((struct tagged *)0)->kind) == 1 && sizeof(((struct tagged *)0)->kind) == sizeof(int32_t) && (_Generic(((struct tagged *)0)->kind, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Tagged kind");
 _Static_assert(__builtin_classify_type(((struct tagged *)0)->fd) == 1 && sizeof(((struct tagged *)0)->fd) == sizeof(int32_t) && (_Generic(((struct tagged *)0)->fd, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Tagged fd");
-_Static_assert(__builtin_classify_type(((struct tagged *)0)->handle) == 5 && _Generic(((struct tagged *)0)->handle, __typeof__(((struct tagged *)0)->handle): 1, default: 0) && sizeof(((struct tagged *)0)->handle) == sizeof(void *), "heroes-ffi-field Tagged handle");
+_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((struct tagged *)0)->handle)), void *), "heroes-ffi-field Tagged handle");
 #line 147 "fixedbugs2062aunionmemberisreachedthroughamacrooftheprogramsown.c"
 
 #line 9 "tests/golden/run/fixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own.hero"
@@ -166,7 +166,7 @@ _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_I32(tg_kind((struct tagged *)0)), "heroes-ffi-return tg_kind i32");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");

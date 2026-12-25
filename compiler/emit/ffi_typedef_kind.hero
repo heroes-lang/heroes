@@ -35,6 +35,7 @@ use emit/ffi_asked
 use emit/ffi_lookup
 use emit/ffi_tag
 use emit/field_asked
+use emit/handle_offer
 use token
 
 # What clang says of a member read through a type with no members.
@@ -45,10 +46,10 @@ constant NOT_A_STRUCT: str
     "is not a structure or union"
 
 # What the header's type is, as far as clang showed it: its spelling, empty
-# where clang gave none; `number`, `pointer`, `other` (an array or a
-# function's pointer) or `""` where nothing said; the Heroes type of a number
-# or a pointer; the struct a pointer points at, where it names one; and the
-# note on a width that is the platform's.
+# where clang gave none; `number`, `pointer`, `other` (an array) or `""` where nothing said; the Heroes type of a number
+# or of a pointer the language has a word for; what a pointer points at, as a
+# word a `tag` holds, where it has one; and the note on a width that is the
+# platform's.
 record Kind
     spelled: str
     kind: str
@@ -116,11 +117,15 @@ function holding(k: Kind, word: str) -> str
         return "a program holds a `" + word + "` as the number it is, `" + k.heroes + "`, at the header's own width and sign: drop the record, and where the header takes a `" + word + " *` the parameter is `@<name>: " + k.heroes + "`, lent a cell the program owns, and where it takes or gives back a `" + word + "`, `" + k.heroes + "`"
 
     if k.kind == "pointer"
-        out: str @= "a program holds the pointer itself: drop the record, and bind a `" + word + "` as `" + k.heroes + "`, and a `" + word + " *` as `@<name>: " + k.heroes + "`"
+        # `void *` and a text are words of the language; any other pointer is
+        # a handle, over what it points at where a `tag` holds that word
+        # (panel 278's R1).
+        if k.heroes != ""
+            return "a program holds the pointer itself: drop the record, and bind a `" + word + "` as `" + k.heroes + "`, and a `" + word + " *` as `@<name>: " + k.heroes + "`"
 
         if k.pointee != ""
-            out @ out + "; or, keeping its type, as a HANDLE of the struct it points at, `record " + word + " tag " + k.pointee + "`, which is C's `struct " + k.pointee + " *`"
-        return out
+            return "a program holds the pointer itself, as a HANDLE of what it points at: `record " + word + " tag " + k.pointee + "`, with no fields, is C's `" + k.spelled + "`; a `" + word + " *` is `@<name>: " + word + "`"
+        return "a program holds the pointer itself, as a HANDLE of what it points at: `typedef __typeof__(*(" + word + ")0) " + word + "_target;` in a header of the program's own, and `record " + word + " tag " + word + "_target`, with no fields, in a group over that header; a `" + word + " *` is `@<name>: " + word + "`"
 
     if k.spelled != ""
         return "drop the record, and bind each parameter and result the header gives as `" + word + "` by the type it stands for, `" + k.spelled + "`"
@@ -152,12 +157,18 @@ function of(asked: ffi_asked.Asked, word: str, spelled: str, word_bits: i64) -> 
     if !tabled.is_err() && tabled.must().heroes != "ptr" && tabled.must().heroes != "cstr"
         return number(word: word, shown: shown, heroes: tabled.must().heroes)
 
-    if strings.ends_with(text: shown, suffix: "*") && !ffi_lookup.has(text: shown, needle: "(")
-        heroes: str @= "ptr"
+    if handle_offer.is_pointer(shown)
+        heroes: str @= ""
 
         if !tabled.is_err()
             heroes @ tabled.must().heroes
-        return Kind(spelled: shown, kind: "pointer", heroes: heroes, pointee: pointee_tag(shown), caveat: none)
+        return Kind(
+            spelled: shown,
+            kind: "pointer",
+            heroes: heroes,
+            pointee: handle_offer.tag_word(shown).default(""),
+            caveat: none
+        )
 
     aggregate = strings.starts_with(text: shown, prefix: "struct ") || strings.starts_with(text: shown, prefix: "union ")
 
@@ -196,16 +207,6 @@ function number_of(width: i64) -> str?
     if kind == 4 && bits == 8
         return ok("bool")
     return fail(code: "none", msg: "no Heroes number of this width and kind")
-
-# The tag of the one struct a pointer `struct X *` points at, or "".
-function pointee_tag(shown: str) -> str
-    if !strings.starts_with(text: shown, prefix: "struct ") || !strings.ends_with(text: shown, suffix: " *")
-        return ""
-    inner = shown.slice(from: 7, to: shown.len() - 2)
-
-    if ffi_lookup.has(text: inner, needle: " ") || ffi_lookup.has(text: inner, needle: "*")
-        return ""
-    return inner
 
 ## Tests
 
@@ -286,7 +287,7 @@ test "a typedef of a number is told as the number, at clang's width and sign, wi
     )
     assert e.message == "`k_enum` is a number in `signal.h`, not a struct — a `record` holds the fields of a C struct, and a number has none"
 
-test "a pointer is held as itself, a struct's pointer as its HANDLE too; the rest as what it stands for"
+test "a pointer is held as the HANDLE of what it points at, by a word of its own where no tag holds one; the rest as what it stands for"
     found = ffi_tag.TaggedRecord(
         span: token.Span(start: 0, end: 0),
         header: "k.h",
@@ -302,8 +303,9 @@ test "a pointer is held as itself, a struct's pointer as its HANDLE too; the res
         word_bits: 64
     )
     assert ffi_lookup.has(text: p.message, needle: "a pointer, not a struct")
-    assert ffi_lookup.has(text: p.notes[0], needle: "`@<name>: ptr`")
+    assert ffi_lookup.has(text: p.notes[0], needle: "`@<name>: k_ptr`")
     assert ffi_lookup.has(text: p.notes[0], needle: "`record k_ptr tag k_hidden`")
+    assert !ffi_lookup.has(text: p.notes[0], needle: "`ptr`")
     v = told(
         found,
         word: "k_ptr",
@@ -328,7 +330,11 @@ test "a pointer is held as itself, a struct's pointer as its HANDLE too; the res
         asked: ffi_asked.nothing(),
         word_bits: 64
     )
-    assert !ffi_lookup.has(text: f.message, needle: "a pointer, not")
+    assert ffi_lookup.has(text: f.message, needle: "a pointer, not")
+    assert ffi_lookup.has(
+        text: f.notes[0],
+        needle: "`typedef __typeof__(*(k_ptr)0) k_ptr_target;` in a header of the program's own, and `record k_ptr tag k_ptr_target`"
+    )
 
 test "a tag naming a typedef of a number is told so; one of a struct, or unanswered, is not"
     assert ffi_lookup.has(

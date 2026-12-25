@@ -20,7 +20,10 @@ use cli/strings
 use diag
 use emit/c_spellings
 use emit/ffi_asked
+use emit/ffi_field_told
 use emit/ffi_lookup
+use emit/handle_offer
+use emit/pointer_told
 use parse
 use source
 use token
@@ -46,6 +49,7 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, dec
             decls,
             tree,
             name: name,
+            found: found,
             declared: declared,
             typed: typed,
             word_bits: word_bits,
@@ -72,6 +76,7 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, dec
         decls,
         tree,
         name: name,
+        found: found,
         declared: declared,
         typed: typed,
         word_bits: word_bits,
@@ -93,11 +98,34 @@ function also(typed: ffi_asked.Typed, word_bits: i64) -> str
 # the language has no word for it, and where its word is the one declared,
 # a record whose tag is the mistake, which that record's own diagnostic
 # tells (`fixedbugs-145-a-result-spells-the-typedef`).
-function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, declared: str, typed: ffi_asked.Typed, word_bits: i64, title: str) -> diag.Diagnostic
+function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, found: ffi_lookup.Declared, declared: str, typed: ffi_asked.Typed, word_bits: i64, title: str) -> diag.Diagnostic
     word = declaring(s, decls, typed: typed, word_bits: word_bits)
     at = type_span(s, decls, tree, name: name)
 
     d: diag.Diagnostic @= given
+
+    if pointer_told.is_typed(typed)
+        place: str @= "its result"
+        asked: str @= "result"
+
+        if found.is_constant
+            place @ "the constant"
+            asked @ ""
+        return pointer_told.told(
+            given,
+            s,
+            decls,
+            typed: typed,
+            place: place,
+            where: pointer_told.Place(
+                role: handle_offer.Role(at: found.span.start, of: name, name: asked),
+                header: found.header,
+                brackets: "",
+                declared: declared,
+                at: at,
+                title: title
+            )
+        )
 
     if word.is_err() && is_a_name(typed.canonical)
         d.notes @ d.notes.push(
@@ -121,10 +149,10 @@ function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tr
     return d
 
 # The type that declares a value of `typed`: the spelling table's row for
-# the header's word or for the canonical type; `bool` for C's; a record of
-# the program's own groups named or tagged as the struct, or the struct a
-# pointer reaches; and `ptr` for any other pointer. Absent for a type the
-# language has no word for.
+# the header's word or for the canonical type; `bool` for C's; and a record of
+# the program's own groups, with fields, named or tagged as the struct. Absent
+# for a type the language has no word for, and for a typed pointer, which
+# `pointed` tells.
 #
 # **A platform's width is answered for every platform**: the table answers
 # `long` and `size_t` with this machine's word and a caveat naming it, which
@@ -150,16 +178,13 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
 
     if typed.canonical == "_Bool" || typed.canonical == "bool"
         return ok(c_spellings.Spelling(heroes: "bool", caveat: none))
-    pointed = typed.canonical.len() > 0 && typed.canonical[typed.canonical.len() - 1] == '*'
 
     for word in [typed.spelled, typed.canonical]
-        record_word = group_record(s, decls, tag: tag_of(word))
+        record_word = ffi_field_told.group_record(s, decls, tag: tag_of(word))
 
         if !record_word.is_err()
             return ok(c_spellings.Spelling(heroes: record_word.must(), caveat: none))
 
-    if pointed
-        return ok(c_spellings.Spelling(heroes: "ptr", caveat: none))
     return fail(code: "none", msg: "no word for this C type")
 
 # Whether `c_type` may be an enumeration's: its word, `enum color`, or a
@@ -190,25 +215,6 @@ function trim_star(word: str) -> str
     if word.len() > 0 && word[word.len() - 1] == '*'
         return word.slice(from: 0, to: word.len() - 1)
     return word
-
-# The name of a record of the program's own groups whose name or tag is
-# `tag`.
-function group_record(s: source.Source, decls: [ast.Decl], tag: str) -> str?
-    if tag.len() == 0
-        return fail(code: "none", msg: "no tag")
-
-    for decl in decls
-        match decl.kind
-            .record_decl rec =>
-                if !rec.header.is_err()
-                    named = source.span_text(s, decl.name) == tag
-                    tagged = !rec.tag.is_err() && source.span_text(s, rec.tag.must()) == tag
-
-                    if named || tagged
-                        return ok(source.span_text(s, decl.name))
-            .constant_decl | .function_decl | .variant_decl | .test_decl => continue
-
-    return fail(code: "none", msg: "no group record names it")
 
 # The span of the type a group's `name` is declared with: a constant's, or a
 # function's result where it writes one.
@@ -271,6 +277,8 @@ test "a result is told by the header's own type, and offered the type that decla
         word_bits: 64
     )
     assert made.fixes[0].replacement == "Json"
+    assert made.fixes.len() == 1
+    assert made.notes.slice(from: 1, to: made.notes.len()) == [pointer_told.RULE, "its result is `Json` here, the handle this program has over it"]
     assert made.message == "`made` returns `cJSON *` (`struct cJSON *`) in `cj.h`, not `i32` — clang read the header"
 
     # `void`: told as nothing, and nothing offered.

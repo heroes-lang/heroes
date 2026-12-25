@@ -3,4 +3,4 @@ error[ffi_tag_is_a_union]: `fixedbugs-157-unions.h` declares `utag` as a `union`
     |
   7 |     record utag  #~ ffi_tag_is_a_union
     |            ^^^^
-  note: C reads `utag` as a type's name, and `fixedbugs-157-unions.h` has it only as a union's tag, so a `record` binds it by a typedef. If `fixedbugs-157-unions.h` gives `utag` a typedef, bind that name; if not, give it one in a header of the program's own, `typedef union utag utag;`, and keep `record utag`, or reach it as a `ptr` through C functions
+  note: C reads `utag` as a type's name, and `fixedbugs-157-unions.h` has it only as a union's tag, so a `record` binds it by a typedef. If `fixedbugs-157-unions.h` gives `utag` a typedef, bind that name; if not, give it one in a header of the program's own, `typedef union utag utag;`, and keep `record utag`
