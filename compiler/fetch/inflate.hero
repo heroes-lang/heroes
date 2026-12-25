@@ -84,6 +84,23 @@ record Gunzip
 function gunzip(limit: i64) -> Gunzip
     return Gunzip(state: inflater.start(wrap: wrapping.GZIP, limit: limit, multi: true))
 
+# A reader of one zlib stream (RFC 1950) that may inflate to at most `limit`
+# bytes, which is how a git pack holds each of its objects: fed and drained as
+# a gzip body is, but one stream alone, the bytes fed after it being the
+# pack's own (`left_over`).
+#
+# - `limit`: the most bytes it may inflate to, 0 or more.
+function zlib_one(limit: i64) -> Gunzip
+    return Gunzip(state: inflater.start(wrap: wrapping.ZLIB, limit: limit, multi: false))
+
+# Whether the one stream `g` reads has ended and `out` handed out all of it.
+function whole(g: Gunzip lent) -> bool
+    return inflater.is_done(g.state)
+
+# How many of the bytes `g` was fed stand after the end of its one stream.
+function left_over(g: Gunzip lent) -> i64
+    return inflater.unused(g.state).len()
+
 # The most bytes a gzip body may be where it may inflate to `limit`: what a
 # client reads of one before it gives up, so a small file coded in more bytes
 # than it holds is read whole and a body that never ends is not (defect 3402).

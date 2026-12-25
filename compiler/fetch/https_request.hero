@@ -1,6 +1,11 @@
 # What the package verbs ask of an `https://` host, and what an answer's
 # status says of asking (feature 3227; panel 277's R2 and R11). Moved out of
 # `fetch/https_get.hero`, which holds the connections, with R11.
+#
+# **A public forge is asked with one `POST`** (R3; `fetch/forge_ask.hero`), and
+# told nothing it is not told of any request here: no account, no cookie, no
+# name but the client's own, and nothing of what the user's git is set to. It
+# reads, as a GET does, so it is asked again, and follows a redirect, as one.
 
 use fetch/https_place
 
@@ -14,16 +19,26 @@ variant Kind
     # coding, and the body is the file as it comes.
     stream
 
-# The bytes of a GET of `p`.
+    # What a public forge sends for `body`, a request in git's protocol.
+    pack
+        body: str
+
+# The bytes of a request of `p`.
 #
 # - `p`: the place asked.
 # - `kind`: what it is asked as.
 function written(p: https_place.Place, kind: Kind) -> [u8]
-    coding: str @= "gzip"
+    verb: str @= "GET "
+    more: str @= "Accept: */*\r\nAccept-Encoding: gzip\r\n\r\n"
 
-    if kind == .stream
-        coding @ "identity"
-    text = "GET " + p.path + " HTTP/1.1\r\nHost: " + p.authority + "\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: " + coding + "\r\n\r\n"
+    match kind
+        .text   => _ = 0
+        .stream => more @ "Accept: */*\r\nAccept-Encoding: identity\r\n\r\n"
+        .pack one =>
+            verb @ "POST "
+            more @ "Accept: application/x-git-upload-pack-result\r\nAccept-Encoding: identity\r\nContent-Type: application/x-git-upload-pack-request\r\nGit-Protocol: version=2\r\nContent-Length: " + one.body.len().to_str() + "\r\n\r\n" + one.body
+
+    text = verb + p.path + " HTTP/1.1\r\nHost: " + p.authority + "\r\nUser-Agent: heroes\r\n" + more
     out: [u8] @= []
 
     for at in range(from: 0, to: text.len())
@@ -31,7 +46,7 @@ function written(p: https_place.Place, kind: Kind) -> [u8]
 
     return out
 
-# Whether `status` is a redirect a GET follows.
+# Whether `status` is a redirect a request follows.
 #
 # - `status`: the answer's status.
 function redirect(status: i64) -> bool
@@ -51,3 +66,8 @@ test "written: a GET of the target naming its host, a text asked for coded and a
     head = "GET /a/b HTTP/1.1\r\nHost: h:8443\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: "
     assert written(p, kind: .text).validated_bytes().must() == head + "gzip\r\n\r\n"
     assert written(p, kind: .stream).validated_bytes().must() == head + "identity\r\n\r\n"
+
+# Everything a public forge is told, whole: nothing in it is the user's.
+test "written: a pack is asked for by a POST that names the protocol and the client, and holds no more"
+    p = https_place.placed("https://h/kit.git/git-upload-pack").must()
+    assert written(p, kind: .pack(body: "0000")).validated_bytes().must() == "POST /kit.git/git-upload-pack HTTP/1.1\r\nHost: h\r\nUser-Agent: heroes\r\nAccept: application/x-git-upload-pack-result\r\nAccept-Encoding: identity\r\nContent-Type: application/x-git-upload-pack-request\r\nGit-Protocol: version=2\r\nContent-Length: 4\r\n\r\n0000"

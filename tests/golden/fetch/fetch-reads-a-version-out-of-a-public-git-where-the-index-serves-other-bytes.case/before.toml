@@ -1,0 +1,8 @@
+# Panel 277's R3: one of the version's two streams holds another file than
+# its listing names, which is told, and the public git the `places` file names
+# after the index gives that file.
+index = "<https>/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
