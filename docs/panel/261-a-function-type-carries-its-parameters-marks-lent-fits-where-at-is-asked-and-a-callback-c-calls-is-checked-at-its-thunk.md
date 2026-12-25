@@ -693,3 +693,7 @@ hands to C, declared in the second too; and one of two closers chosen first, the
 build, and leave the three whose value stops at 134. It was not taken because a right program that stops is the same defect told later.
 
 **Verdict on the amendment.** Pending.
+
+**Ratified by the author's reading, 2026-12-25** (the coordinator's `date` read 10:15:41 as the answer was applied), on decision 3435, in the
+author's words, meant as: *I ratify panels 276 and 261*, given to the recommendation *2a*: refuse as a value for all six words of a life. So the
+amendment stands as written above, its one exception with it, and nothing of the conservative alternative is taken.
