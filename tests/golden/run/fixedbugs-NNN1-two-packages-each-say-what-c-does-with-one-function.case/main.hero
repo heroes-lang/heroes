@@ -1,0 +1,22 @@
+# Fixed defect NNN1, 2026-12-24, panel 278, lane dt-ffi-names, beside defect
+# 3434: a program that depends on two packages whose declarations of one C
+# function carry different marks was refused, each being right.
+#
+# SYMPTOM: `error[contract_differs]`, *`keep` is declared here and at ..., and
+# the two disagree about the marks on `s`*, at a line of a package the program
+# cannot change.
+#
+# CAUSE: one C function, one contract, was asked of the whole program. A mark
+# asks more of a call than its absence does and neither package is wrong about
+# C; a call is held to the declaration it names, so one package's marks say
+# nothing of the other's calls.
+#
+# FIX: it is asked of a package, the program's own modules being one.
+use <pa>/a
+use <pb>/b
+
+extern "keep.h"
+    function keep(s: cstr lent) -> i32
+
+function main()
+    print(f"{a.kept()} {b.kept()} {keep("".cstr())}")

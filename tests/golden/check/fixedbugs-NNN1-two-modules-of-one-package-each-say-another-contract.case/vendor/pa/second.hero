@@ -1,0 +1,7 @@
+# The package's second module, which leaves the mark unsaid.
+
+extern "keep.h"
+    function keep(s: cstr) -> i32  #~ contract_differs
+
+function two() -> i64
+    return 2

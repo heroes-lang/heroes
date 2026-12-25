@@ -3,9 +3,9 @@
 # beside `keep(s: cstr)` was `check` 0 while the two disagreed about what C
 # does with the bytes (M-agreed-retention's second item, panel 171's
 # completeness critic; the shape that broke upstream Clang's `noescape` on its
-# first day). The rule is program-wide like `one_tag_one_type`, because a C
-# symbol is one identity across every module that names it: a position two
-# declarations share AT ONE TYPE says the same thing about it, in one spelling
+# first day). The rule is one package's, like `one_tag_one_type`
+# (`module/owner.hero`): a position two declarations of it
+# share AT ONE TYPE says the same thing about it, in one spelling
 # of the marks, and a result of one type likewise. A position declared at two
 # types is two C parameters, which clang judges each against the header:
 # `twoarity`'s two arities of `printf` (panel 094) put an `i64` and a `cstr` in
@@ -13,6 +13,16 @@
 # panel 243's R1 (2026-11-10) refused every argument passed by value past a
 # header's `...` and `twoarity` came to bind doors; the rule compares only the
 # positions two declarations give one type.
+#
+# **Until defect NNN1 (2026-12-24) it was the program's**, a C symbol being one
+# identity across every module that names it, and so two packages that bind one
+# library, `keep(s: cstr lent)` in one and `keep(s: cstr)` in the other, were
+# refused in a program that can edit neither, each being right alone: `lent`
+# asks of C more than nothing does, and neither author wrote a falsehood. What
+# a contract is worth stands at its own declaration: a call is checked against
+# the declaration it names (`check/walk.hero`), so one package's says nothing
+# of the other's calls.
+#
 # Inside one module the resolver's `declared_twice` speaks first, so this rule
 # reads only pairs from two files, and it reports the first disagreement of a
 # pair, once.
@@ -26,8 +36,9 @@
 # the pipeline rightly refuses to print (panel 028 R5), so `check` said
 # `internal error` at exit 2 for a mistake on the author's own line 2. The
 # library's declaration cannot change and the author's can, so the reference
-# for a C symbol is the library's where the library declares it and the first
-# declaration met everywhere else; every other declaration is compared with
+# for a C symbol is the library's where the library declares it, in every
+# package, and the first declaration its package makes everywhere else; every
+# other declaration is compared with
 # it, and the caret is always on that other one. Two declarations of the
 # author's that both disagree with the library are each named in one turn,
 # rather than one per run.
@@ -36,6 +47,7 @@ use check/decls as declared
 use check/state
 use diag
 use handles
+use module/owner
 use parse
 use resolve
 use source
@@ -43,16 +55,19 @@ use token
 
 function agree(@c: state.Checker, s: source.Source, decls: [ast.Decl])
     reference: {str: i64} @= {}
+    library: {str: i64} @= {}
     index: i64 @= 0
 
     for decl in decls
         match decl.kind
             .function_decl fd =>
                 if fd.value.is_extern
-                    name = source.span_text(s, decl.name)
+                    key = owner.key(s, decl.name)
 
-                    if reference[name].is_err() || source.is_library(s, decl.name.start)
-                        reference[name] @ index
+                    if source.is_library(s, decl.name.start)
+                        library[source.span_text(s, decl.name)] @ index
+                    else if reference[key].is_err()
+                        reference[key] @ index
             .constant_decl | .record_decl | .variant_decl | .test_decl => reference @ reference
 
         index @ index + 1
@@ -63,7 +78,8 @@ function agree(@c: state.Checker, s: source.Source, decls: [ast.Decl])
         match decl.kind
             .function_decl fd =>
                 if fd.value.is_extern
-                    held = reference[source.span_text(s, decl.name)].must()
+                    own = reference[owner.key(s, decl.name)].default(index)
+                    held = library[source.span_text(s, decl.name)].default(own)
 
                     if source.file_of(s, decl.name.start) != source.file_of(s, decls[held].name.start)
                         compare(@c, s, decls, earlier: held, later: index)
@@ -358,6 +374,40 @@ test "two declarations of the program's own still name the later one, by its fil
     assert found.len() == 1
     assert source.file_of(s, found[0].span.start) == 1
     assert found[0].message == "`keep` is declared here and at main.hero:4, and the two disagree about the marks on `p`: here no mark, there `lent` — one C function has one contract"
+
+test "two packages may each say what C does with one function, and one package may not say it twice (defect NNN1)"
+    lent = "extern \"m.h\"\n    function keep(p: cstr lent)\n"
+    unmarked = "extern \"m.h\"\n    function keep(p: cstr)\n"
+    files: [source.InputFile] = [
+        source.InputFile(name: "main.hero", module: "main", text: unmarked, is_library: false)
+        source.InputFile(name: "a/a.hero", module: "<pa>/a", text: lent, is_library: false)
+        source.InputFile(name: "b/b.hero", module: "<pb>/b", text: unmarked, is_library: false)
+        library_file()
+    ]
+    assert agreed(files).len() == 0
+
+    # A second module of the package `pa` is held to its first, and one of the
+    # program's own to the program's.
+    more = files.push(source.InputFile(name: "a/c.hero", module: "<pa>/c", text: unmarked, is_library: false))
+    found = agreed(more.push(source.InputFile(name: "d.hero", module: "d", text: lent, is_library: false)))
+    s = source.from_files(more.push(source.InputFile(name: "d.hero", module: "d", text: lent, is_library: false)))
+    assert found.len() == 2
+    assert source.locate(s, found[0].span.start).file == "a/c.hero"
+    assert found[0].message == "`keep` is declared here and at a/a.hero:2, and the two disagree about the marks on `p`: here no mark, there `lent` — one C function has one contract"
+    assert source.locate(s, found[1].span.start).file == "d.hero"
+    assert found[1].message == "`keep` is declared here and at main.hero:2, and the two disagree about the marks on `p`: here `lent`, there no mark — one C function has one contract"
+
+    # The Heroes library is in every package's program, and its declaration is
+    # what each is held to.
+    against = "extern \"hero_os.h\"\n    function hero_file_read(path: cstr, @status: i64) -> str\n"
+    held = agreed(
+        [
+            source.InputFile(name: "a/a.hero", module: "<pa>/a", text: against, is_library: false)
+            source.InputFile(name: "b/b.hero", module: "<pb>/b", text: against, is_library: false)
+            library_file()
+        ]
+    )
+    assert held.len() == 2
 
 test "a declaration that says what the library says is not a disagreement"
     files: [source.InputFile] = [

@@ -1,0 +1,7 @@
+# A module of the program's own beside `main`.
+
+extern "keep.h"
+    function keep(s: cstr lent) -> i32  #~ contract_differs
+
+function three() -> i64
+    return 3
