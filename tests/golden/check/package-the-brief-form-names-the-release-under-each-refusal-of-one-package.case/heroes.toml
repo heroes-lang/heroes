@@ -2,4 +2,4 @@
 # its sum. The index is not here: `check` opens no network.
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-2fadd51ddab9665c91ade67c1342d742d773fd24e42d18d581a0a7a7aa13c752c96a4b262e77dfb197aec4adf63074f0 sha3-384-8b3a2d78328c91ac0eb8bbddb9a05f6e2a50ab562fca450698fde90710762241fe5f1d21778b13da1a7f6f165fc70bbd"
+sum = "sha384-6fff7af222bd7ec85ec6369afef1bc116341bffb407283db8edbec0899fef4a35b646560bdcc10cbc7f0cb705a0ccff0 sha3-384-7af53899aa36c2e7448080c3fb89f57d3041498104d28561aadc1bf0eac7f8db57ee1b70084a3f4ef9cae7f9a6300dc8"

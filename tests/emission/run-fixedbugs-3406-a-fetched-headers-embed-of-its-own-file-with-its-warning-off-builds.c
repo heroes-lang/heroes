@@ -236,7 +236,7 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0
 #line 237 "main.c"
 }
 
-#line 7 "tests/golden/run/fixedbugs-3406-a-fetched-headers-embed-of-its-own-file-with-its-warning-off-builds.case/heroes.packages/pk@1.0.0-3f2fafbdc278c935/pk.hero"
+#line 7 "tests/golden/run/fixedbugs-3406-a-fetched-headers-embed-of-its-own-file-with-its-warning-off-builds.case/heroes.packages/pk@1.0.0-8ec7fa20ddd19e5c/pk.hero"
 int64_t h_1pkpk_first(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.first", 8, 12}; t1 = pk_first(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_first"); } return t1;
 #line 243 "main.c"

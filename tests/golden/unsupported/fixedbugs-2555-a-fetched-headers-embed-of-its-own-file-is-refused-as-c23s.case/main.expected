@@ -1,5 +1,5 @@
 error[ffi_header_refused]: `pk.h`, the header this group names, does not compile: clang refuses it at line 5: #embed is a C23 extension [-Werror,-Wc23-extensions]
-  at tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-4f2e95538ff1a816/pk.hero:4:8
+  at tests/golden/unsupported/fixedbugs-2555-a-fetched-headers-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-e77b7c372c4bcbe5/pk.hero:4:8
     |
   4 | extern "pk.h"  #~ ffi_header_refused
     |        ^^^^^^

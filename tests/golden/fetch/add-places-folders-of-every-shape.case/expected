@@ -1,0 +1,26 @@
+$ heroes add kit@1.0.0 --index file://../../../../../tests/golden/fetch/add-places-folders-of-every-shape.case/idx -C <work>/app
+exit 0
+stdout:
+added kit 1.0.0
+wrote <work>/app/heroes.toml
+stderr:
+$ heroes add kit -C <work>/app
+exit 0
+stdout:
+changed kit 1.0.0 -> 1.1.0
+wrote <work>/app/heroes.toml
+removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-2885b338e656ad79, which no entry names now
+stderr:
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+kept kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-f920b43757160898
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-places-folders-of-every-shape.case/idx"
+
+[dependencies.kit]
+version = "1.1.0"
+sum = "sha384-8d3a2434818ae49c4f3a1fe758020e99c8fdba10f38b7080d1bde85c62e6afb798713d00d2fca8a5dbaaf07c19d7416b sha3-384-f000a2dac8829c40ee9798d30d8bc88c09cc06a5a89800f5dadac51b58b6f4fb0487a5508c0fabecf053718880f354eb"
+heroes.packages:
+kit@1.1.0-f920b43757160898

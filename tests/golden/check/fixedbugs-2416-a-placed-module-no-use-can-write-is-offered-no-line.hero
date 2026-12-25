@@ -21,8 +21,8 @@ use "heroes.packages/json@1-k/let"  #~ package_unmarked
 use "heroes.packages/json@1-k/2d"  #~ package_unmarked
 use "heroes.packages/json@1-k/y//z"  #~ package_unmarked
 use "heroes.packages/json@1-k/y/"  #~ package_unmarked
-use heroes.packages/json@1.4.2-230995c9a436086f/a-b  #~ package_unmarked
-use <heroes.packages/json@1.4.2-230995c9a436086f/a-b>/parse  #~ package_unmarked
+use heroes.packages/json@1.4.2-55fbd695493d7890/a-b  #~ package_unmarked
+use <heroes.packages/json@1.4.2-55fbd695493d7890/a-b>/parse  #~ package_unmarked
 
 function main()
     print(1)

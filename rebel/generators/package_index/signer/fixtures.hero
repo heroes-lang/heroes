@@ -1,7 +1,8 @@
 # The signed logs beside the indexes the suites serve (panel 274's R5 and R8,
-# panel 270's R3; features 3223 and 3237), written byte for byte or checked
-# against the tree, so they are never made again by hand or by a script
-# (CLAUDE.md § 10). From the repository's root:
+# panel 270's R3; features 3223 and 3237) and the streams of the versions they
+# list (panel 277's R2), written byte for byte or checked against the tree, so
+# they are never made again by hand or by a script (CLAUDE.md § 10). From the
+# repository's root:
 #
 #     heroes run rebel/generators/package_index/signer/fixtures.hero -- write
 #     heroes run rebel/generators/package_index/signer/fixtures.hero -- check
@@ -13,17 +14,20 @@
 # in the first folder, and its log and kept head are `fixture_logs.crafted`'s;
 # every other index's log is `fixture_logs.records_of`'s records, signed by
 # the compiler's test keys (`test_keys.hero`), none where it has no record.
+# Its packages' streams are `fixture_streams.kept_of`'s, made of the files in
+# the case's `tree/`, each package's in `<index>/<name>/_streams/`.
 #
-# `write` replaces each index's log, and each crafted case's kept head, by
-# what it makes. `check` exits 0 where every file is what `write` would write
-# and no file stands in a log that `write` would not write, and 1 naming each
-# that differs. Either exits 2 where its words are not these, and 1 where it
+# `write` replaces each index's log and each package's streams, and each
+# crafted case's kept head, by what it makes. `check` exits 0 where every file
+# is what `write` would write and no file stands in one of those folders that
+# `write` would not write, and 1 naming each that differs. Either exits 2 where its words are not these, and 1 where it
 # refused, saying why.
 
 use <rebel>/fs
 use <rebel>/strings
 
 use fixture_logs
+use fixture_streams
 use owed
 use test_keys
 use tiles
@@ -41,11 +45,11 @@ constant SURFACE: str
 constant KEPT: str
     "app/heroes.packages/_log-head"
 
-# One index's log as `write` leaves it.
-record Log
-    # The index's folder.
-    index: str
-    # Every file of its log, none where it serves no log.
+# One folder of an index as `write` leaves it, its log or a package's streams.
+record Made
+    # The folder.
+    folder: str
+    # Every file of it, none where the index serves no such folder.
     files: [tiles.Served]
     # The kept head's path and bytes, empty where the case keeps none.
     kept_at: str
@@ -75,22 +79,22 @@ function indexes_of(under: str) -> [str]?
 
     return ok(sort(out))
 
-# Every index's log under `fetch`, the crafted cases' as `crafted` makes
-# them, then every index's under `surface`.
+# Every index's log and streams under `fetch`, the crafted cases' logs as
+# `crafted` makes them, then every index's under `surface`.
 #
 # - `fetch`: the fetch suite's folder.
 # - `surface`: the `surface` suite's fixtures.
 #
 # Fails `drifted` where a test key is not the compiler's, and as reading
 # fails.
-function logs_of(fetch: str, surface: str) -> [Log]?
+function made_of(fetch: str, surface: str) -> [Made]?
     signers = test_keys.held()?
     crafted: {str: fixture_logs.Crafted} @= {}
 
     for c in fixture_logs.crafted(fetch, signers: signers)?
         crafted[f"{fetch}/{c.name}.case/idx"] @ c
 
-    out: [Log] @= []
+    out: [Made] @= []
     indexes: [str] @= indexes_of(fetch)?
 
     for index in indexes_of(surface)?
@@ -103,7 +107,7 @@ function logs_of(fetch: str, surface: str) -> [Log]?
                     ""
                 else
                     f"{fetch}/{c.name}.case/{KEPT}"
-                out @ out.push(Log(index: index, files: c.log, kept_at: kept_at, kept: c.kept))
+                out @ out.push(Made(folder: f"{index}/{owed.LOG}", files: c.log, kept_at: kept_at, kept: c.kept))
             .err _ =>
                 found = fixture_logs.records_of(index)?
 
@@ -111,22 +115,24 @@ function logs_of(fetch: str, surface: str) -> [Log]?
 
                 if found.len() > 0
                     files @ fixture_logs.files_of(found, signers: signers)
-                out @ out.push(Log(index: index, files: files, kept_at: "", kept: []))
+                out @ out.push(Made(folder: f"{index}/{owed.LOG}", files: files, kept_at: "", kept: []))
+
+        for one in fixture_streams.kept_of(index)?
+            out @ out.push(Made(folder: one.folder, files: one.files, kept_at: "", kept: []))
 
     return ok(out)
 
-# Each index's log replaced by its files, and each kept head written.
+# Each folder replaced by its files, and each kept head written.
 #
-# - `logs`: the logs.
+# - `made`: the folders.
 #
 # Fails as writing fails.
-function write(logs: [Log]) -> ()?
-    for l in logs
-        folder = f"{l.index}/{owed.LOG}"
-        _ = fs.remove_all(folder).is_err()
+function write(made: [Made]) -> ()?
+    for l in made
+        _ = fs.remove_all(l.folder).is_err()
 
         for f in l.files
-            at = f"{folder}/{f.path}"
+            at = f"{l.folder}/{f.path}"
             fs.make_dir_all(parent_of(at))?
             fs.write_bytes(path: at, data: f.data)?
 
@@ -136,30 +142,29 @@ function write(logs: [Log]) -> ()?
 
     return ok()
 
-# What differs between `logs` and the tree, one line a file.
+# What differs between `made` and the tree, one line a file.
 #
-# - `logs`: the logs.
+# - `made`: the folders.
 #
 # Fails as reading fails.
-function differing(logs: [Log]) -> [str]?
+function differing(made: [Made]) -> [str]?
     out: [str] @= []
 
-    for l in logs
-        folder = f"{l.index}/{owed.LOG}"
+    for l in made
         wanted: {str: bool} @= {}
 
         for f in l.files
             wanted[f.path] @ true
 
-            if !same(f"{folder}/{f.path}", data: f.data)?
-                out @ out.push(f"differs: {folder}/{f.path}")
+            if !same(f"{l.folder}/{f.path}", data: f.data)?
+                out @ out.push(f"differs: {l.folder}/{f.path}")
 
-        if fs.exists(folder)?
-            for e in fs.walk(folder)?
+        if fs.exists(l.folder)?
+            for e in fs.walk(l.folder)?
                 name = strings.replace_all(s: e.name, old: "\\", new: "/")
 
                 if e.kind != .directory && wanted[name].is_err()
-                    out @ out.push(f"not written: {folder}/{name}")
+                    out @ out.push(f"not written: {l.folder}/{name}")
 
         if l.kept_at != "" && !same(l.kept_at, data: l.kept)?
             out @ out.push(f"differs: {l.kept_at}")
@@ -191,23 +196,23 @@ function main()
         )
         exit(code: 2)
 
-    match logs_of(fetch: FETCH, surface: SURFACE)
-        .ok logs =>
+    match made_of(fetch: FETCH, surface: SURFACE)
+        .ok made =>
             if words[0] == "write"
-                match write(logs)
+                match write(made)
                     .ok _ =>
-                        print(f"wrote the logs of {logs.len()} indexes")
+                        print(f"wrote {made.len()} folders of logs and streams")
                         exit(code: 0)
                     .err e =>
                         print(f"refused: {e.code}: {e.msg}")
                         exit(code: 1)
 
-            match differing(logs)
+            match differing(made)
                 .ok found =>
                     for line in found
                         print(line)
 
-                    print(f"indexes: {logs.len()}, files differing or not written: {found.len()}")
+                    print(f"folders: {made.len()}, files differing or not written: {found.len()}")
 
                     if found.len() == 0
                         exit(code: 0)
@@ -235,9 +240,11 @@ test "an index is the folder above a package's versions file, never inside a log
     assert indexes_of(SCRATCH).must() == [f"{SCRATCH}/one.case/idx"]
     signers = test_keys.held().must()
     files = fixture_logs.files_of(fixture_logs.records_of(f"{SCRATCH}/one.case/idx").must(), signers: signers)
-    logs = [Log(index: f"{SCRATCH}/one.case/idx", files: files, kept_at: f"{SCRATCH}/one.case/{KEPT}", kept: [7])]
-    write(logs).must()
-    assert differing(logs).must().len() == 0
+    made = [
+        Made(folder: f"{SCRATCH}/one.case/idx/_log", files: files, kept_at: f"{SCRATCH}/one.case/{KEPT}", kept: [7])
+    ]
+    write(made).must()
+    assert differing(made).must().len() == 0
     write_file(path: f"{SCRATCH}/one.case/idx/_log/stray", text: "x").must()
-    assert differing(logs).must() == [f"not written: {SCRATCH}/one.case/idx/_log/stray"]
+    assert differing(made).must() == [f"not written: {SCRATCH}/one.case/idx/_log/stray"]
     fs.remove_all(SCRATCH).must()

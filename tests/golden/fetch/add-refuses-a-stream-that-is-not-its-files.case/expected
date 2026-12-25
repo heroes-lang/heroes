@@ -1,0 +1,54 @@
+$ heroes add early --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/early/_streams/f1/a551942ec6c81f427b7c07cfbdd284ada69f1c89dad7c87813669d2eede289` is not the files of early 1.0.0 its listing names: it ends 1 byte before the end of `early.hero`: the fault is the host's and not the package's
+$ heroes add longer --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/longer/_streams/3d/6822baf9a063b520c20a876b09ed65169978be36f0f6196e334579b7553933` is not the files of longer 1.0.0 its listing names: it holds more than the 78 bytes the listing gives them: the fault is the host's and not the package's
+$ heroes add second --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/second/_streams/59/59b171a15bf7fe82657cb7401c6610c1d7fd451ee3fdc4f2ebec4a73301de2` is not the files of second 1.0.0 its listing names: it holds more than the 78 bytes the listing gives them: the fault is the host's and not the package's
+$ heroes add cut --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/cut/_streams/98/7ebd24f457b41bb0fb284012f839f340597b2e8226c038c356f4c507ac976f` is not the files of cut 1.0.0 its listing names: not a valid compressed stream at byte 43: the input ends inside a coded block: the fault is the host's and not the package's
+$ heroes add checksum --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/checksum/_streams/84/191871654ee3ab8592ddde14661ee6b1d4874f56ca9d8effe355cb6d8e3008` is not the files of checksum 1.0.0 its listing names: not a valid compressed stream at byte 87: a CRC-32 of 2935975955 where the data gives 2935975954: the fault is the host's and not the package's
+$ heroes add length --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/length/_streams/dd/6266415edbb54e03eef9a8a3f961278688202a11f0e2e49f09a63a1486a0bc` is not the files of length 1.0.0 its listing names: not a valid compressed stream at byte 89: a size of 79 bytes where the data is 78 (modulo 2^32): the fault is the host's and not the package's
+$ heroes add plain --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/plain/_streams/23/f08cf925dd684aa9ff806222ea4cb0ad253c5389c38458140b569eb9a996cf` is not the files of plain 1.0.0 its listing names: not a valid compressed stream at byte 0: gzip begins with 1f 8b, and this begins with 23 20: the fault is the host's and not the package's
+$ heroes add less --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/less/_streams/ce/cb1fa296cdfbe45a1e587091749e7ac89023047f10ff3553d074987d53b6eb` is not the files of less 1.0.0 its listing names: it holds more than the 75 bytes the listing gives them: the fault is the host's and not the package's
+$ heroes add more --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/more/_streams/32/87d5d8e8b3aa764a7d824f8c4fe773b7643e0a2fa93f0c55533ce88ded4db2` is not the files of more 1.0.0 its listing names: it ends 1 byte before the end of `more.hero`: the fault is the host's and not the package's
+$ heroes add absent --index file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: there is no file `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/absent/_streams/33/482a357f9444b827edee94919096c407a717d5bb8845dcf0b5f0808155a930`, and it holds `absent.hero` of absent 1.0.0: the fault is the host's and not the package's
+heroes.toml:
+(none)
+heroes.packages:
+(none)

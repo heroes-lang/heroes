@@ -1,5 +1,5 @@
 error[ffi_missing_library]: this machine has no library called `pkl` — the group names it, and the linker looked
-  at tests/golden/unsupported/fixedbugs-2557-a-package-link-naming-an-archive-it-carries-is-told-rule-5.case/heroes.packages/lnk@1.0.0-5269a3f36501bf53/pkl.hero:4:21
+  at tests/golden/unsupported/fixedbugs-2557-a-package-link-naming-an-archive-it-carries-is-told-rule-5.case/heroes.packages/lnk@1.0.0-826232cfbc47a006/pkl.hero:4:21
     |
   4 | extern "pkl.h" link "pkl"  #~ ffi_missing_library
     |                     ^^^^^

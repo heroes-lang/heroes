@@ -1,5 +1,0 @@
-# The catalogue of the package `a`: the package `b`, as the program lists it.
-
-[dependencies.b]
-version = "1.0.0"
-sum = "sha384-4c500a4fc276c6a844ef1722c54a878ac8b6203041483691bc141f8880ec2058f8dcba147c47dd77c0a6f84ff70c2514 sha3-384-f7830c3e0a8920660264edab2e16c08b230f1ecca3fc80e2c40b088291011d9fb70f23c7aa347dc1eefb5c09909daca0"

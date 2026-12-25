@@ -1,0 +1,6 @@
+# The program's index, written another way: `./` before the path.
+index = "file://./../../../../../tests/golden/fetch/add-one-index-written-two-ways.case/idx"
+
+[dependencies.text]
+version = "2.0.0"
+sum = "sha384-a6d9157abaa53e94590a05cc053e11496445f79a0e06aa307fccf7d0d6db59f3dce1c8b4f7c5449118ac33ed729d5238 sha3-384-3ac2c181b1360f2ac6ef401bec950597806317c47c3173d005148d36f53c8773cc25d7f234be10633e2d92ae2dbd44ea"

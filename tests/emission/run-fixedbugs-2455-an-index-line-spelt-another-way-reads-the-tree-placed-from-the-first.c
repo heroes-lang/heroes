@@ -114,7 +114,7 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0
 #line 115 "main.c"
 }
 
-#line 2 "tests/golden/run/fixedbugs-2455-an-index-line-spelt-another-way-reads-the-tree-placed-from-the-first.case/heroes.packages/json@1.4.2-8220325b8293f0fa/parse.hero"
+#line 2 "tests/golden/run/fixedbugs-2455-an-index-line-spelt-another-way-reads-the-tree-placed-from-the-first.case/heroes.packages/json@1.4.2-0c468dcc8a462baa/parse.hero"
 int64_t h_1jsonparse_value(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); return t1;
 #line 121 "main.c"

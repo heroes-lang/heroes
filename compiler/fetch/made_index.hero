@@ -5,27 +5,36 @@
 # `test` blocks of `fetch/` call it.
 
 use cli/process
+use fetch/folder_stream
 use fetch/index_log
 use fetch/made_log
 use fetch/made_repo
+use fetch/made_streams
 use module/fingerprint
 use module/reading
 
+# Where the files of a version published into `idx` stand as a tree, beside
+# the index and never in it: what its streams are made of.
+function tree_of(idx: str, name: str, version: str) -> str
+    return idx + ".tree/" + name + "/" + version
+
 # `name` at `version` published into the index folder `idx`: `files`, a path
 # and its text in turn, and `raw`, a path and its bytes in hexadecimal in
-# turn, written under the version's `files/`; its listing beside them, read
-# by the compiler's own fingerprint; its line added to the package's
-# `versions`; and its record appended to the index's signed log
-# (`fetch/made_log.hero`, panel 274's R5). The sum an honest entry holds.
+# turn, written as a tree beside the index (`tree_of`); the version's listing,
+# read by the compiler's own fingerprint, and the streams of its folders
+# (`fetch/made_streams.hero`); its line added to the package's `versions`; and
+# its record appended to the index's signed log (`fetch/made_log.hero`, panel
+# 274's R5). The sum an honest entry holds.
 function published(idx: str, name: str, version: str, files: [str], raw: [str]) -> str?
     base = idx + "/" + name + "/" + version
-    tree = base + "/files"
+    tree = tree_of(idx: idx, name: name, version: version)
     process.mkdir_all(tree)?
+    process.mkdir_all(base)?
     at: i64 @= 0
 
     while at + 1 < files.len()
         path = tree + "/" + files[at]
-        process.mkdir_all(folder_of(path))?
+        process.mkdir_all(folder_stream.folder_of(path))?
         write_file(path: path, text: files[at + 1])?
         at @ at + 2
 
@@ -35,39 +44,11 @@ function published(idx: str, name: str, version: str, files: [str], raw: [str]) 
         made_repo.raw_file(path: tree + "/" + raw[at], hex: raw[at + 1])?
         at @ at + 2
 
-    write_file(path: base + "/list", text: fingerprint.listing(tree)?)?
-    sum = fingerprint.of(tree)?
+    listing = fingerprint.listing(tree)?
+    write_file(path: base + "/list", text: listing)?
+    made_streams.published(folder: idx + "/" + name, tree: tree, listing: listing)?
+    sum = fingerprint.sum_of(listing)
     listed = reading.text_of(idx + "/" + name + "/versions").default("")
     write_file(path: idx + "/" + name + "/versions", text: listed + version + " " + sum + "\n")?
     made_log.appended(idx: idx, entry: index_log.record_of(name: name, version: version, sum: sum))?
     return ok(sum)
-
-# The folder `path` stands in, Go's `path.Dir` for a path with no trailing
-# `/`: the part before its last `/`, `/` where that slash is its first byte,
-# and `.` where it holds none. Every byte is asked, the first included: until
-# defect 2406 the loop stopped at index 0, so `a` answered a slash there as
-# `/a` does, and `""` sliced to -1 and aborted.
-function folder_of(path: str) -> str
-    at: i64 @= path.len() - 1
-
-    while at >= 0 && path[at] != '/'
-        at @ at - 1
-
-    if at < 0
-        return "."
-
-    if at == 0
-        return "/"
-    return path.slice(from: 0, to: at)
-
-## Tests
-
-test "a path's folder is asked of every byte, the first included (defect 2406)"
-    assert folder_of("") == "."
-    assert folder_of("a") == "."
-    assert folder_of("/") == "/"
-    assert folder_of("/a") == "/"
-    assert folder_of(".bashrc") == "."
-    assert folder_of("..") == "."
-    assert folder_of("file.tar.gz") == "."
-    assert folder_of("staging/tree/file.tar.gz") == "staging/tree"

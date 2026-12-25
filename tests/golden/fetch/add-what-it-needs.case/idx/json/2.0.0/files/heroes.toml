@@ -1,5 +1,0 @@
-index = "file://../../../../../tests/golden/fetch/add-what-it-needs.case/idx"
-
-[dependencies.strings]
-version = "1.1.0"
-sum = "sha384-7e6298dd67a2a0c666bdfb586f6435473b1700ec548d3951809d2f71aaf167049aedca906dbb5ae0e368566ac2f85969 sha3-384-ceb280ba37582b891d078ee0052470b938e3b23032774443791ffaad068412d192aca7b94489de8a86a3386a3d640709"
