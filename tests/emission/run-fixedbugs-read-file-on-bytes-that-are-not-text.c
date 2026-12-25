@@ -108,6 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("FILE")
+#undef FILE
+#pragma push_macro("File")
+#undef File
 #pragma push_macro("fclose")
 #undef fclose
 #pragma push_macro("fopen")
@@ -115,6 +119,8 @@
 #pragma push_macro("fputc")
 #undef fputc
 #include "heroes_standard.h"
+#pragma pop_macro("FILE")
+#pragma pop_macro("File")
 #pragma pop_macro("fclose")
 #pragma pop_macro("fopen")
 #pragma pop_macro("fputc")
@@ -145,10 +151,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
-_Static_assert(HERO_RET_PTR(fopen(0, 0)), "heroes-ffi-return fopen ptr");
-_Static_assert(HERO_RET_I32(fputc((int32_t)0, (void *)0)), "heroes-ffi-return fputc i32");
-_Static_assert(HERO_RET_I32(fclose((void *)0)), "heroes-ffi-return fclose i32");
+_Static_assert(HERO_RET_RECORD(fopen(0, 0), FILE *), "heroes-ffi-return fopen File");
+_Static_assert(HERO_RET_I32(fputc((int32_t)0, (FILE *){0})), "heroes-ffi-return fputc i32");
+_Static_assert(HERO_RET_I32(fclose((FILE *){0})), "heroes-ffi-return fclose i32");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -196,7 +203,7 @@ HERO_STR_STATIC(hero_str_7e662f9e, "write_failed");
 HERO_STR_STATIC(hero_str_1755ec20, "could not write a path holding a NUL byte, which names no file");
 HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 
-#line 200 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 207 "fixedbugsreadfileonbytesthatarenottext.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -237,10 +244,10 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 32 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
+#line 33 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsreadfileonbytesthatarenottext_fopen(const char * hero_a0, const char * hero_a1) { (void)(fopen)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsreadfileonbytesthatarenottext_fputc(int32_t hero_a0, void * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsreadfileonbytesthatarenottext_fclose(void * hero_a0) { (void)(fclose)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsreadfileonbytesthatarenottext_fputc(int32_t hero_a0, FILE * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsreadfileonbytesthatarenottext_fclose(FILE * hero_a0) { (void)(fclose)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
@@ -250,9 +257,11 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 254 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 261 "fixedbugsreadfileonbytesthatarenottext.c"
 #pragma clang diagnostic pop
 
+HERO_TU_LOCAL _Bool h_fixedbugsreadfileonbytesthatarenottext_0File_eq(FILE * const *hero_a, FILE * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugsreadfileonbytesthatarenottext_0File_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -279,65 +288,65 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_read_file(HeroSt
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr h0_path, HeroStr h1_text);
 
-#line 36 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
+#line 37 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
 HeroStr h_fixedbugsreadfileonbytesthatarenottext_NOT_TEXT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_22f1d61);
-#line 286 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 295 "fixedbugsreadfileonbytesthatarenottext.c"
     hero_str_incref(t1);
     return t1;
 }
 
-#line 39 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
+#line 40 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
 HeroStr h_fixedbugsreadfileonbytesthatarenottext_IS_TEXT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_788341e7);
-#line 294 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 303 "fixedbugsreadfileonbytesthatarenottext.c"
     hero_str_incref(t1);
     return t1;
 }
 
-#line 44 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
-_Bool h_fixedbugsreadfileonbytesthatarenottext_put_two_bad_bytes(HeroStr h0_path) { void * h1_handle; HERO_NODEBUG _Bool h2_ret0, t8, t9, t18, t19; HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG void *t5, *t6, *t7, *t11, *t14, *t16; HERO_NODEBUG int32_t t10, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 45, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 45, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 45, 14}; t5 = (void *)fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); } h1_handle = t5;
-#line 47
-    t6 = h1_handle; t7 = ((void *)0); t8 = t6 == t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 49
-    t10 = ((__INT64_TYPE__)255); t11 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 49, 9}; (void)fputc(t10, t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); }
-    t13 = ((__INT64_TYPE__)254); t14 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 50, 9}; (void)fputc(t13, t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); }
-    t16 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 51, 9}; (void)fclose(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
-    t18 = true; h2_ret0 = t18; goto hero_bb4; hero_bb2:
+#line 45 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
+_Bool h_fixedbugsreadfileonbytesthatarenottext_put_two_bad_bytes(HeroStr h0_path) { FILE * h1_handle; HERO_NODEBUG _Bool h2_ret0, t8, t9, t18, t19; HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG FILE *t5, *t6, *t7, *t11, *t14, *t16; HERO_NODEBUG int32_t t10, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 46, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 46, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 46, 14}; t5 = fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); hero_handle_lent(t5); } h1_handle = t5;
 #line 48
+    t6 = h1_handle; t7 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 48, 8}; t8 = hero_handle_eq_at(t6, t7, &hero_here); } if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 50
+    t10 = ((__INT64_TYPE__)255); t11 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 50, 9}; hero_handle_alive_at(t11, "the argument `stream` of `fputc`", &hero_here); (void)fputc(t10, t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); }
+    t13 = ((__INT64_TYPE__)254); t14 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 51, 9}; hero_handle_alive_at(t14, "the argument `stream` of `fputc`", &hero_here); (void)fputc(t13, t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); }
+    t16 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.put_two_bad_bytes", 52, 9}; hero_handle_alive_at(t16, "the argument `stream` of `fclose`", &hero_here); (void)fclose(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
+    t18 = true; h2_ret0 = t18; goto hero_bb4; hero_bb2:
+#line 49
     t9 = false; h2_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 311 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 320 "fixedbugsreadfileonbytesthatarenottext.c"
     t19 = h2_ret0;
     return t19;
 }
 
-#line 54 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
+#line 55 "tests/golden/run/fixedbugs-read-file-on-bytes-that-are-not-text.hero"
 void h_fixedbugsreadfileonbytesthatarenottext_main(void) { HERO_NODEBUG h_0opt_f87774a h0_s0 = {0}, h5_s2 = {0}, h8_s3 = {0}, h12_own12 = {0}, h16_own16 = {0}, h17_own17 = {0}, t6, t7, t9, t15, t30, t31, t33, t39, t44, t45, t48, t54, t55, t62, t63, t65, t66; HeroStr h1_text = {0}; HeroFailure h2_e = {0}; HERO_NODEBUG h_0opt_a8ea2 h3_s1 = {0}, h14_own14 = {0}, t21, t22, t25, t57, t58; HeroFailure h4_e = {0}; HeroStr h6_text = {0}; HeroFailure h7_e = {0}; HeroFailure h9_e = {0}; HERO_NODEBUG HeroStr h10_own10 = {0}, h11_own11 = {0}, h13_own13 = {0}, h15_own15 = {0}, t1, t4, t5, t10, t11, t12, t14, t17, t18, t19, t20, t24, t27, t28, t29, t34, t35, t36, t38, t41, t42, t43, t47, t50, t51, t52, t53, t56, t59, t61, t67; HERO_NODEBUG _Bool t2, t3; HERO_NODEBUG int64_t t8, t13, t23, t32, t37, t46; HERO_NODEBUG HeroFailure t16, t26, t40, t49, t60, t64, t68, t69; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsreadfileonbytesthatarenottext_NOT_TEXT(); t52 = h10_own10; h10_own10 = t1; hero_str_decref(t52); t2 = h_fixedbugsreadfileonbytesthatarenottext_put_two_bad_bytes(t1); t3 = !t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 65
-    t5 = h_fixedbugsreadfileonbytesthatarenottext_NOT_TEXT(); t53 = h11_own11; h11_own11 = t5; hero_str_decref(t53); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 65, 11}; t6 = h_library_read_file(t5, &hero_here); } t54 = h12_own12; h12_own12 = t6; h_0opt_f87774a_release(&t54); t55 = h0_s0; h_0opt_f87774a_retain(&t6); h0_s0 = t6; h_0opt_f87774a_release(&t55); t7 = h0_s0; t8 = t7.hero_tag; switch (t8) { case 0: goto hero_bb5; case 1: goto hero_bb6; default: hero_unreachable(); } hero_bb2:
-#line 56
-    t4 = HERO_STR_LIT(hero_str_2fccf3e5); hero_print_str(t4); hero_print_end(); goto hero_bb16; hero_bb3: goto hero_bb1; hero_bb4:
-#line 71
-    t19 = h_fixedbugsreadfileonbytesthatarenottext_IS_TEXT(); t56 = h13_own13; h13_own13 = t19; hero_str_decref(t56); t20 = HERO_STR_LIT(hero_str_3a8b665b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 71, 11}; t21 = h_library_write_file(t19, t20, &hero_here); } t57 = h14_own14; h14_own14 = t21; h_0opt_a8ea2_release(&t57); t58 = h3_s1; h_0opt_a8ea2_retain(&t21); h3_s1 = t21; h_0opt_a8ea2_release(&t58); t22 = h3_s1; t23 = t22.hero_tag; switch (t23) { case 0: goto hero_bb8; case 1: goto hero_bb9; default: hero_unreachable(); } hero_bb5:
 #line 66
+    t5 = h_fixedbugsreadfileonbytesthatarenottext_NOT_TEXT(); t53 = h11_own11; h11_own11 = t5; hero_str_decref(t53); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 66, 11}; t6 = h_library_read_file(t5, &hero_here); } t54 = h12_own12; h12_own12 = t6; h_0opt_f87774a_release(&t54); t55 = h0_s0; h_0opt_f87774a_retain(&t6); h0_s0 = t6; h_0opt_f87774a_release(&t55); t7 = h0_s0; t8 = t7.hero_tag; switch (t8) { case 0: goto hero_bb5; case 1: goto hero_bb6; default: hero_unreachable(); } hero_bb2:
+#line 57
+    t4 = HERO_STR_LIT(hero_str_2fccf3e5); hero_print_str(t4); hero_print_end(); goto hero_bb16; hero_bb3: goto hero_bb1; hero_bb4:
+#line 72
+    t19 = h_fixedbugsreadfileonbytesthatarenottext_IS_TEXT(); t56 = h13_own13; h13_own13 = t19; hero_str_decref(t56); t20 = HERO_STR_LIT(hero_str_3a8b665b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 72, 11}; t21 = h_library_write_file(t19, t20, &hero_here); } t57 = h14_own14; h14_own14 = t21; h_0opt_a8ea2_release(&t57); t58 = h3_s1; h_0opt_a8ea2_retain(&t21); h3_s1 = t21; h_0opt_a8ea2_release(&t58); t22 = h3_s1; t23 = t22.hero_tag; switch (t23) { case 0: goto hero_bb8; case 1: goto hero_bb9; default: hero_unreachable(); } hero_bb5:
+#line 67
     t9 = h0_s0; t10 = t9.hero_as.hero_ok; t59 = h1_text; hero_str_incref(t10); h1_text = t10; hero_str_decref(t59); t11 = HERO_STR_LIT(hero_str_186b4612); t12 = h1_text; t13 = hero_str_len(t12); t14 = HERO_STR_LIT(hero_str_391e7e27); hero_print_str(t11); hero_print_int(t13); hero_print_str(t14); hero_print_end(); goto hero_bb4; hero_bb6:
     t15 = h0_s0; t16 = t15.hero_as.hero_err; t60 = h2_e; hero_failure_retain(&t16); h2_e = t16; hero_failure_release(&t60); t17 = HERO_STR_LIT(hero_str_17f715ea); t18 = h2_e.hero_code; hero_print_str(t17); hero_print_str(t18); hero_print_end(); goto hero_bb4; hero_bb7:
-#line 75
-    t29 = h_fixedbugsreadfileonbytesthatarenottext_IS_TEXT(); t61 = h15_own15; h15_own15 = t29; hero_str_decref(t61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 75, 11}; t30 = h_library_read_file(t29, &hero_here); } t62 = h16_own16; h16_own16 = t30; h_0opt_f87774a_release(&t62); t63 = h5_s2; h_0opt_f87774a_retain(&t30); h5_s2 = t30; h_0opt_f87774a_release(&t63); t31 = h5_s2; t32 = t31.hero_tag; switch (t32) { case 0: goto hero_bb11; case 1: goto hero_bb12; default: hero_unreachable(); } hero_bb8:
-#line 72
+#line 76
+    t29 = h_fixedbugsreadfileonbytesthatarenottext_IS_TEXT(); t61 = h15_own15; h15_own15 = t29; hero_str_decref(t61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 76, 11}; t30 = h_library_read_file(t29, &hero_here); } t62 = h16_own16; h16_own16 = t30; h_0opt_f87774a_release(&t62); t63 = h5_s2; h_0opt_f87774a_retain(&t30); h5_s2 = t30; h_0opt_f87774a_release(&t63); t31 = h5_s2; t32 = t31.hero_tag; switch (t32) { case 0: goto hero_bb11; case 1: goto hero_bb12; default: hero_unreachable(); } hero_bb8:
+#line 73
     t24 = HERO_STR_LIT(hero_str_5ee00df1); hero_print_str(t24); hero_print_end(); goto hero_bb7; hero_bb9:
     t25 = h3_s1; t26 = t25.hero_as.hero_err; t64 = h4_e; hero_failure_retain(&t26); h4_e = t26; hero_failure_release(&t64); t27 = HERO_STR_LIT(hero_str_6d2630b3); t28 = h4_e.hero_code; hero_print_str(t27); hero_print_str(t28); hero_print_end(); goto hero_bb7; hero_bb10:
-#line 80
-    t43 = HERO_STR_LIT(hero_str_4e0bb37c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 80, 11}; t44 = h_library_read_file(t43, &hero_here); } t65 = h17_own17; h17_own17 = t44; h_0opt_f87774a_release(&t65); t66 = h8_s3; h_0opt_f87774a_retain(&t44); h8_s3 = t44; h_0opt_f87774a_release(&t66); t45 = h8_s3; t46 = t45.hero_tag; switch (t46) { case 0: goto hero_bb14; case 1: goto hero_bb15; default: hero_unreachable(); } hero_bb11:
-#line 76
+#line 81
+    t43 = HERO_STR_LIT(hero_str_4e0bb37c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-read-file-on-bytes-that-are-not-text.hero", "fixedbugs-read-file-on-bytes-that-are-not-text.main", 81, 11}; t44 = h_library_read_file(t43, &hero_here); } t65 = h17_own17; h17_own17 = t44; h_0opt_f87774a_release(&t65); t66 = h8_s3; h_0opt_f87774a_retain(&t44); h8_s3 = t44; h_0opt_f87774a_release(&t66); t45 = h8_s3; t46 = t45.hero_tag; switch (t46) { case 0: goto hero_bb14; case 1: goto hero_bb15; default: hero_unreachable(); } hero_bb11:
+#line 77
     t33 = h5_s2; t34 = t33.hero_as.hero_ok; t67 = h6_text; hero_str_incref(t34); h6_text = t34; hero_str_decref(t67); t35 = HERO_STR_LIT(hero_str_750e04cc); t36 = h6_text; t37 = hero_str_len(t36); t38 = HERO_STR_LIT(hero_str_391e7e27); hero_print_str(t35); hero_print_int(t37); hero_print_str(t38); hero_print_end(); goto hero_bb10; hero_bb12:
     t39 = h5_s2; t40 = t39.hero_as.hero_err; t68 = h7_e; hero_failure_retain(&t40); h7_e = t40; hero_failure_release(&t68); t41 = HERO_STR_LIT(hero_str_7e87d305); t42 = h7_e.hero_code; hero_print_str(t41); hero_print_str(t42); hero_print_end(); goto hero_bb10; hero_bb13: goto hero_bb16; hero_bb14:
-#line 81
+#line 82
     t47 = HERO_STR_LIT(hero_str_1418694e); hero_print_str(t47); hero_print_end(); goto hero_bb13; hero_bb15:
     t48 = h8_s3; t49 = t48.hero_as.hero_err; t69 = h9_e; hero_failure_retain(&t49); h9_e = t49; hero_failure_release(&t69); t50 = HERO_STR_LIT(hero_str_180e72b2); t51 = h9_e.hero_code; hero_print_str(t50); hero_print_str(t51); hero_print_end(); goto hero_bb13; hero_bb16:
-#line 341 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 350 "fixedbugsreadfileonbytesthatarenottext.c"
     h_0opt_f87774a_release(hero_slot_escape(&h0_s0));
     hero_str_release_at(&h1_text);
     hero_failure_release(&h2_e);
@@ -361,22 +370,22 @@ void h_fixedbugsreadfileonbytesthatarenottext_main(void) { HERO_NODEBUG h_0opt_f
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 365 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 374 "fixedbugsreadfileonbytesthatarenottext.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 370 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 379 "fixedbugsreadfileonbytesthatarenottext.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 375 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 384 "fixedbugsreadfileonbytesthatarenottext.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 380 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 389 "fixedbugsreadfileonbytesthatarenottext.c"
 }
 
 #line 169 "<heroes library>"
@@ -404,7 +413,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
 #line 184
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 408 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 417 "fixedbugsreadfileonbytesthatarenottext.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -439,7 +448,7 @@ h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPl
     t14 = HERO_STR_LIT(hero_str_7e662f9e); t15 = HERO_STR_LIT(hero_str_39d7c22a); t16 = h0_path; t17 = hero_str_concat(t15, t16); t21 = h5_own5; h5_own5 = t17; hero_str_decref(t21); hero_str_incref(t14); hero_str_incref(t17); t18 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t14, .hero_msg = t17}}; t22 = h6_own6; h6_own6 = t18; h_0opt_a8ea2_release(&t22); h3_ret0 = t18; goto hero_bb7; hero_bb5:
 #line 193
     t11 = HERO_STR_LIT(hero_str_7e662f9e); t12 = HERO_STR_LIT(hero_str_1755ec20); hero_str_incref(t11); hero_str_incref(t12); t13 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t12}}; t23 = h7_own7; h7_own7 = t13; h_0opt_a8ea2_release(&t23); h3_ret0 = t13; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 443 "fixedbugsreadfileonbytesthatarenottext.c"
+#line 452 "fixedbugsreadfileonbytesthatarenottext.c"
     t19 = h3_ret0;
     h_0opt_a8ea2_retain(&t19);
     h_0opt_a8ea2_release(hero_slot_escape(&h4_own4));
@@ -452,6 +461,17 @@ __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.write_file", 188, 1};
     return h_library_write_file(h0_path, h1_text, &hero_here);
 }
+HERO_TU_LOCAL _Bool h_fixedbugsreadfileonbytesthatarenottext_0File_eq(FILE * const *hero_a, FILE * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugsreadfileonbytesthatarenottext_0File_hash(const void *hero_elem) {
+    FILE * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);

@@ -23,6 +23,7 @@
 # signal held off and let through once claimed, as its starter's was.
 
 extern "fixedbugs-2496-a-signal-sent-as-a-thread-starts.h"
+    record Handler tag handler_of_signal
     function fresh_hold() -> i64
     function fresh_free() -> i64
     function fresh_send() -> i64
@@ -33,7 +34,7 @@ extern "fixedbugs-2496-a-signal-sent-as-a-thread-starts.h"
 
 extern "signal.h"
     constant SIGUSR1: i32
-    function signal(sig: i32, handler: (function(sig: i32) -> ())) -> ptr
+    function signal(sig: i32, handler: (function(sig: i32) -> ())) -> Handler
 
 extern "hero_os.h"
     function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64

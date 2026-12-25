@@ -22,8 +22,9 @@ extern "fixedbugs-396-openssl.h" pkgconfig "libcrypto"
     function SHA256_Final(@md: [u8] counted_by SHA256_DIGEST_LENGTH lent, @c: Sha256Ctx) -> i32
     function EVP_MD_CTX_new() -> MdCtx acquires EVP_MD_CTX_free
     function EVP_MD_CTX_free(ctx: MdCtx consumes)
-    function EVP_sha512() -> ptr
-    function EVP_DigestInit_ex(ctx: MdCtx, md: ptr, engine: ptr) -> i32
+    record Md tag hero_const_md
+    function EVP_sha512() -> Md
+    function EVP_DigestInit_ex(ctx: MdCtx, md: Md, engine: ptr) -> i32
     function EVP_DigestUpdate(ctx: MdCtx, data: cstr lent, len: u64) -> i32
     function EVP_DigestFinal_ex(ctx: MdCtx, @md: [u8] counted_by EVP_MAX_MD_SIZE lent, @s: u32) -> i32
 

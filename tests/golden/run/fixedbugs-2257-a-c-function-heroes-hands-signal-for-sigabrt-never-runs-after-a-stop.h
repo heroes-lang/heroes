@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/* What `signal` answers with: the handler it replaces. */
+typedef void handler_of_signal(int);
+
 static void leave_on_abort(int sig) {
     (void)sig;
     fputs("C code ran inside the stop: the stop did not stop\n", stderr);

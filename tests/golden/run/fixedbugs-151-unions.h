@@ -35,6 +35,7 @@ static inline SPTR make_sptr(int64_t n) { SPTR s; memset(&s, 0, sizeof s); s.kin
 typedef struct { union { uint8_t a8[16]; uint32_t a32[4]; } addr_u; } ADDR;
 #define addr_bytes addr_u.a8
 static inline ADDR make_addr(uint8_t last) { ADDR a; memset(&a, 0, sizeof a); a.addr_u.a8[15] = last; return a; }
+typedef void act_handler(int); /* what `act_one` points at */
 typedef struct { union { void (*one)(int); void (*two)(int, void *); } on_u; int32_t flags; } ACT;
 #define act_one on_u.one
 static inline ACT make_act(int32_t flags) { ACT a; memset(&a, 0, sizeof a); a.flags = flags; return a; }

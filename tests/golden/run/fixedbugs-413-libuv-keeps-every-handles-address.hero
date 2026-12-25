@@ -20,25 +20,32 @@ extern "uv.h" pkgconfig "libuv"
     record UvTimer tag uv_timer_s partial
         data: ptr
     record UvHandle tag uv_handle_s
-    function uv_default_loop() -> ptr
-    function uv_timer_init(loop: ptr, @h: UvTimer) -> i32
-    function uv_walk(loop: ptr, walk_cb: (function(h: UvHandle, arg: ptr) -> ()), arg: ptr)
+    record Loop tag uv_loop_t
+    function uv_default_loop() -> Loop
+    function uv_timer_init(loop: Loop, @h: UvTimer) -> i32
+    function uv_walk(loop: Loop, walk_cb: (function(h: UvHandle, arg: ptr) -> ()), arg: ptr)
     function uv_handle_get_data(h: UvHandle) -> ptr
+
+extern "stdlib.h"
+    function malloc(size: u64) -> ptr
+    function free(p: ptr)
 
 function seen(h: UvHandle, arg: ptr)
     print(uv_handle_get_data(h) == arg)
 
-function start(loop: ptr, @t: UvTimer) -> i32
+function start(loop: Loop, @t: UvTimer) -> i32
     return uv_timer_init(loop, @t)
 
 function main()
     loop = uv_default_loop()
+    mark = malloc(1)
     a: UvTimer @= UvTimer(rest: zero)
     print(start(loop, @a))
-    a.data @ loop
+    a.data @ mark
     ts: [UvTimer] @= [UvTimer(rest: zero), UvTimer(rest: zero)]
     print(uv_timer_init(loop, @ts[0]))
     print(start(loop, @ts[1]))
-    ts[0].data @ loop
-    ts[1].data @ loop
-    uv_walk(loop: loop, walk_cb: seen, arg: loop)
+    ts[0].data @ mark
+    ts[1].data @ mark
+    uv_walk(loop: loop, walk_cb: seen, arg: mark)
+    free(mark)

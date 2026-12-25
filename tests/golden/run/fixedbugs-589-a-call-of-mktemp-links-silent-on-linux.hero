@@ -16,13 +16,13 @@ extern "sys/prctl.h"
     constant PR_GET_PDEATHSIG: i32
 
 extern "stdlib.h"
-    function mktemp(template: ptr) -> ptr
+    function mktemp(template: ptr) -> cstr
     function malloc(n: u64) -> ptr
     function free(p: ptr)
 
 extern "string.h"
-    function strcpy(dst: ptr, src: cstr lent) -> ptr
-    function strlen(s: ptr) -> u64
+    function strcpy(dst: ptr, src: cstr lent) -> cstr
+    function strlen(s: cstr) -> u64
 
 function main()
     p = malloc(32.to_u64().must())

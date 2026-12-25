@@ -512,12 +512,15 @@ function why_words(why: i64, number: i64, program: str, found: str, folder: str,
 # For the test of the handle tag alone (2026-11-16): a socket made and
 # closed through `ptr`, and a stream's door bound with `ptr`, so a test can
 # hand one table's handle to another's, which no typed binding lets a
-# program do.
+# program do. The socket comes from a header beside this file, since a `ptr`
+# C hands a program is C's `void *`.
 #
 # - `address`: a number to bind to, or "" for every address of the machine.
 # - `port`: 0 to 65535, 0 asking the system for a free one.
+extern "process/rebel_untyped_socket.h" layer
+    function rebel_untyped_socket(address: cstr lent, port: i64) -> ptr
+
 extern "hero_net.h" layer
-    function hero_net_udp(address: cstr lent, port: i64) -> ptr
     function hero_net_close(s: ptr) -> i64
 
 extern "hero_stream.h" layer
@@ -979,7 +982,7 @@ test "a process released while it runs is given back at once, and its pipe never
 
 test "a socket handed to a stream's door is one the streams never issued, not open, never a slot of theirs"
     here = "127.0.0.1"
-    socket = hero_net_udp(address: here.cstr(), port: 0)
+    socket = rebel_untyped_socket(address: here.cstr(), port: 0)
     assert socket != nullptr
     assert hero_stream_kind(socket) == -1
     assert hero_stream_last_error() == HERO_STREAM_NOT_OPEN

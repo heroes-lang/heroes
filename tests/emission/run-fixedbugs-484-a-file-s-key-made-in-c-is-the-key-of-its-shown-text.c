@@ -109,6 +109,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("FILE")
+#undef FILE
+#pragma push_macro("File")
+#undef File
 #pragma push_macro("fclose")
 #undef fclose
 #pragma push_macro("fopen")
@@ -118,6 +122,8 @@
 #pragma push_macro("hero_file_key")
 #undef hero_file_key
 #include "heroes_standard.h"
+#pragma pop_macro("FILE")
+#pragma pop_macro("File")
 #pragma pop_macro("fclose")
 #pragma pop_macro("fopen")
 #pragma pop_macro("fputc")
@@ -149,10 +155,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
-_Static_assert(HERO_RET_PTR(fopen(0, 0)), "heroes-ffi-return fopen ptr");
-_Static_assert(HERO_RET_I32(fputc((int32_t)0, (void *)0)), "heroes-ffi-return fputc i32");
-_Static_assert(HERO_RET_I32(fclose((void *)0)), "heroes-ffi-return fclose i32");
+_Static_assert(HERO_RET_RECORD(fopen(0, 0), FILE *), "heroes-ffi-return fopen File");
+_Static_assert(HERO_RET_I32(fputc((int32_t)0, (FILE *){0})), "heroes-ffi-return fputc i32");
+_Static_assert(HERO_RET_I32(fclose((FILE *){0})), "heroes-ffi-return fclose i32");
 _Static_assert(HERO_RET_STR(hero_file_read_shown(0, 0, 0)), "heroes-ffi-return hero_file_read_shown str");
 _Static_assert(HERO_RET_STR(hero_file_key(0, 0)), "heroes-ffi-return hero_file_key str");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
@@ -193,7 +200,7 @@ HERO_STR_STATIC(hero_str_182a0b44, "build/heroes-golden-key-484-not-there.bin");
 HERO_STR_STATIC(hero_str_180e659f, "missing [");
 HERO_STR_STATIC(hero_str_2fb7, "] ");
 
-#line 197 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 204 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
 typedef struct h_0opt_e1f4933 {
     int64_t hero_tag;
     union {
@@ -242,13 +249,13 @@ typedef struct h_0opt_a8ea2 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 19 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 20 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_fopen(const char * hero_a0, const char * hero_a1) { (void)(fopen)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_fputc(int32_t hero_a0, void * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_fclose(void * hero_a0) { (void)(fclose)(hero_a0); }
-#line 24
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_fputc(int32_t hero_a0, FILE * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_fclose(FILE * hero_a0) { (void)(fclose)(hero_a0); }
+#line 25
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_hero_file_read_shown(const char * hero_a0, int64_t * hero_a1, int64_t * hero_a2) { (void)(hero_file_read_shown)(hero_a0, (void *)hero_a1, (void *)hero_a2); }
-#line 30
+#line 31
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_hero_file_key(const char * hero_a0, int64_t * hero_a1) { (void)(hero_file_key)(hero_a0, (void *)hero_a1); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -259,9 +266,11 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 263 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 270 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
 #pragma clang diagnostic pop
 
+HERO_TU_LOCAL _Bool h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_0File_eq(FILE * const *hero_a, FILE * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_0File_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e1f4933_retain(const h_0opt_e1f4933 *hero_v);
 HERO_TU_LOCAL void h_0opt_e1f4933_release(h_0opt_e1f4933 *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e1f4933_eq(const h_0opt_e1f4933 *hero_a, const h_0opt_e1f4933 *hero_b);
@@ -290,9 +299,9 @@ HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_keyed(HeroStr h0_pa
 void h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(HeroStr h0_name, HeroArrayHeader * h1_bytes);
 void h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_main(void);
 
-#line 25 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 26 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 int64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_OK(void) {
-#line 296 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 305 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
     _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 #pragma clang diagnostic push
@@ -302,15 +311,15 @@ int64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_OK(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 25 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 26 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
     return HERO_OS_OK;
-#line 308 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 317 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
 #pragma clang diagnostic pop
 }
 
-#line 26 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 27 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 int64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_NOT_FOUND(void) {
-#line 314 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 323 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_FOUND), "heroes-ffi-const HERO_OS_NOT_FOUND");
 #pragma clang diagnostic push
@@ -320,15 +329,15 @@ int64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_NOT_FOUND(v
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 26 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 27 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
     return HERO_OS_NOT_FOUND;
-#line 326 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 335 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
 #pragma clang diagnostic pop
 }
 
-#line 27 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 28 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 int64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_NOT_TEXT(void) {
-#line 332 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 341 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_TEXT), "heroes-ffi-return HERO_OS_NOT_TEXT i64");
     _Static_assert(__builtin_constant_p(HERO_OS_NOT_TEXT), "heroes-ffi-const HERO_OS_NOT_TEXT");
 #pragma clang diagnostic push
@@ -338,41 +347,41 @@ int64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_NOT_TEXT(vo
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 27 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 28 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
     return HERO_OS_NOT_TEXT;
-#line 344 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 353 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
 #pragma clang diagnostic pop
 }
 
-#line 32 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 33 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_AT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5de84570);
-#line 351 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 360 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     hero_str_incref(t1);
     return t1;
 }
 
-#line 35 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
-_Bool h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_put(HeroStr h0_path, HeroArrayHeader * h1_bytes) { void * h2_handle; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *t10, *t13, *t16, *t38; HERO_NODEBUG int64_t h4_i0, t11, t12, t14, t17, t18, t19, t22, t23, t31, t32, t33; int64_t h5_b; HERO_NODEBUG h_0opt_e1f4933 h6_f0 = {0}, h8_own8 = {0}, t20, t21, t25, t27, t39, t40; HERO_NODEBUG _Bool h7_ret0, t8, t9, t15, t24, t36, t37; HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG void *t5, *t6, *t7, *t29, *t34; HERO_NODEBUG HeroFailure t26; HERO_NODEBUG int32_t t28; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 36, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 36, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 36, 14}; t5 = (void *)fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); } h2_handle = t5;
-#line 38
-    t6 = h2_handle; t7 = ((void *)0); t8 = t6 == t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 41
-    t10 = h1_bytes; t38 = h3_xs0; hero_array_incref(t10); h3_xs0 = t10; hero_array_decref(t38); t11 = ((__INT64_TYPE__)0); h4_i0 = t11; goto hero_bb4; hero_bb2:
+#line 36 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+_Bool h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_put(HeroStr h0_path, HeroArrayHeader * h1_bytes) { FILE * h2_handle; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *t10, *t13, *t16, *t38; HERO_NODEBUG int64_t h4_i0, t11, t12, t14, t17, t18, t19, t22, t23, t31, t32, t33; int64_t h5_b; HERO_NODEBUG h_0opt_e1f4933 h6_f0 = {0}, h8_own8 = {0}, t20, t21, t25, t27, t39, t40; HERO_NODEBUG _Bool h7_ret0, t8, t9, t15, t24, t36, t37; HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG FILE *t5, *t6, *t7, *t29, *t34; HERO_NODEBUG HeroFailure t26; HERO_NODEBUG int32_t t28; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 37, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 37, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 37, 14}; t5 = fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); hero_handle_lent(t5); } h2_handle = t5;
 #line 39
-    t9 = false; h7_ret0 = t9; goto hero_bb10; hero_bb3: goto hero_bb1; hero_bb4:
-#line 41
-    t12 = h4_i0; t13 = h3_xs0; t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); t15 = t12 < t14; if (t15) goto hero_bb5; else goto hero_bb7; hero_bb5: t16 = h3_xs0; t17 = h4_i0; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 41, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); h5_b = t18;
-    t19 = h5_b; if (t19 >= -2147483648LL && t19 <= 2147483647LL) { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t19}; } else { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t39 = h8_own8; h8_own8 = t20; h_0opt_e1f4933_release(&t39); t40 = h6_f0; h_0opt_e1f4933_retain(&t20); h6_f0 = t20; h_0opt_e1f4933_release(&t40); t21 = h6_f0; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)0); t24 = t22 == t23; if (t24) goto hero_bb8; else goto hero_bb9; hero_bb6:
-#line 41
-    t31 = h4_i0; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 41, 9); h4_i0 = t33; goto hero_bb4; hero_bb7:
-#line 44
-    t34 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 44, 9}; (void)fclose(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
-    t36 = true; h7_ret0 = t36; goto hero_bb10; hero_bb8:
+    t6 = h2_handle; t7 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 39, 8}; t8 = hero_handle_eq_at(t6, t7, &hero_here); } if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 42
-    t27 = h6_f0; t28 = t27.hero_as.hero_ok; t29 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 42, 13}; (void)fputc(t28, t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); } goto hero_bb6; hero_bb9: t25 = h6_f0; t26 = t25.hero_as.hero_err;
-#line 375 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
-    hero_panic_must_at(t26, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 42, 22);
+    t10 = h1_bytes; t38 = h3_xs0; hero_array_incref(t10); h3_xs0 = t10; hero_array_decref(t38); t11 = ((__INT64_TYPE__)0); h4_i0 = t11; goto hero_bb4; hero_bb2:
+#line 40
+    t9 = false; h7_ret0 = t9; goto hero_bb10; hero_bb3: goto hero_bb1; hero_bb4:
+#line 42
+    t12 = h4_i0; t13 = h3_xs0; t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); t15 = t12 < t14; if (t15) goto hero_bb5; else goto hero_bb7; hero_bb5: t16 = h3_xs0; t17 = h4_i0; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 42, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); h5_b = t18;
+    t19 = h5_b; if (t19 >= -2147483648LL && t19 <= 2147483647LL) { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t19}; } else { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t39 = h8_own8; h8_own8 = t20; h_0opt_e1f4933_release(&t39); t40 = h6_f0; h_0opt_e1f4933_retain(&t20); h6_f0 = t20; h_0opt_e1f4933_release(&t40); t21 = h6_f0; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)0); t24 = t22 == t23; if (t24) goto hero_bb8; else goto hero_bb9; hero_bb6:
+#line 42
+    t31 = h4_i0; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 42, 9); h4_i0 = t33; goto hero_bb4; hero_bb7:
+#line 45
+    t34 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 45, 9}; hero_handle_alive_at(t34, "the argument `stream` of `fclose`", &hero_here); (void)fclose(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
+    t36 = true; h7_ret0 = t36; goto hero_bb10; hero_bb8:
+#line 43
+    t27 = h6_f0; t28 = t27.hero_as.hero_ok; t29 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 43, 13}; hero_handle_alive_at(t29, "the argument `stream` of `fputc`", &hero_here); (void)fputc(t28, t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); } goto hero_bb6; hero_bb9: t25 = h6_f0; t26 = t25.hero_as.hero_err;
+#line 384 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+    hero_panic_must_at(t26, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.put", 43, 22);
     hero_unreachable();
 hero_bb10:
     t37 = h7_ret0;
@@ -382,19 +391,19 @@ hero_bb10:
     return t37;
 }
 
-#line 50 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 51 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_digest(HeroStr h0_text) { int64_t h1_m; int64_t h2_a; int64_t h3_b; HERO_NODEBUG int64_t h4_to0, h5_i0, t1, t2, t3, t4, t6, t7, t8, t10, t12, t16, t17, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t42; int64_t h6_k; HERO_NODEBUG h_0opt_e201354 h7_f0 = {0}, h9_own9 = {0}, t14, t15, t19, t21, t45, t46; int64_t h8_v; HERO_NODEBUG HeroStr h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, t5, t11, t41, t43, t44, t47, t48, t49; HERO_NODEBUG _Bool t9, t18; HERO_NODEBUG uint8_t t13; HERO_NODEBUG HeroFailure t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2147483647); h1_m = t1;
     t2 = ((__INT64_TYPE__)0); h2_a = t2;
     t3 = ((__INT64_TYPE__)0); h3_b = t3;
-#line 55
+#line 56
     t4 = ((__INT64_TYPE__)0); t5 = h0_text; t6 = hero_str_len(t5); h4_to0 = t6; h5_i0 = t4; goto hero_bb1; hero_bb1: t7 = h5_i0; t8 = h4_to0; t9 = t7 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h5_i0; h6_k = t10;
-    t11 = h0_text; t12 = h6_k; t13 = ((void)((t11.ptr == ((void *)0) || t12 < 0 || t12 >= t11.len) ? hero_panic_byte_at(t11, t12, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 56, 13) : (void)0), (int64_t)(unsigned char)t11.ptr[t12]); t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t13}; t45 = h9_own9; h9_own9 = t14; h_0opt_e201354_release(&t45); t46 = h7_f0; h_0opt_e201354_retain(&t14); h7_f0 = t14; h_0opt_e201354_release(&t46); t15 = h7_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb5; else goto hero_bb6; hero_bb3:
-#line 55
-    t37 = h5_i0; t38 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t37, t38, &t39)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 55, 9); h5_i0 = t39; goto hero_bb1; hero_bb4:
-#line 60
+    t11 = h0_text; t12 = h6_k; t13 = ((void)((t11.ptr == ((void *)0) || t12 < 0 || t12 >= t11.len) ? hero_panic_byte_at(t11, t12, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 57, 13) : (void)0), (int64_t)(unsigned char)t11.ptr[t12]); t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t13}; t45 = h9_own9; h9_own9 = t14; h_0opt_e201354_release(&t45); t46 = h7_f0; h_0opt_e201354_retain(&t14); h7_f0 = t14; h_0opt_e201354_release(&t46); t15 = h7_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb5; else goto hero_bb6; hero_bb3:
+#line 56
+    t37 = h5_i0; t38 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t37, t38, &t39)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 56, 9); h5_i0 = t39; goto hero_bb1; hero_bb4:
+#line 61
     t40 = h2_a; t41 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_hex8(t40); t47 = h10_own10; h10_own10 = t41; hero_str_decref(t47); t42 = h3_b; t43 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_hex8(t42); t48 = h11_own11; h11_own11 = t43; hero_str_decref(t48); t44 = hero_str_concat(t41, t43); t49 = h12_own12; h12_own12 = t44; hero_str_decref(t49);
-#line 398 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 407 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     hero_str_incref(t44);
     h_0opt_e201354_release(hero_slot_escape(&h7_f0));
     h_0opt_e201354_release(hero_slot_escape(&h9_own9));
@@ -403,32 +412,32 @@ HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_digest(HeroStr h0_t
     hero_str_release_at(&h12_own12);
     return t44;
 hero_bb5:
-#line 56 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 57 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
     t21 = h7_f0; t22 = t21.hero_as.hero_ok; h8_v = t22;
-    t23 = h2_a; t24 = ((__INT64_TYPE__)131); if (__builtin_mul_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 57, 14); t26 = h8_v; if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 57, 14); t28 = h1_m; if (t28 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 57, 13); if (t27 == (-__INT64_MAX__ - 1) && t28 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 57, 13); t29 = t27 % t28; h2_a = t29;
-    t30 = h3_b; t31 = ((__INT64_TYPE__)137); if (__builtin_mul_overflow(t30, t31, &t32)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 14); t33 = h8_v; if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 14); t35 = h1_m; if (t35 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 13); if (t34 == (-__INT64_MAX__ - 1) && t35 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 13); t36 = t34 % t35; h3_b = t36; goto hero_bb3; hero_bb6:
-#line 56
+    t23 = h2_a; t24 = ((__INT64_TYPE__)131); if (__builtin_mul_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 14); t26 = h8_v; if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 14); t28 = h1_m; if (t28 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 13); if (t27 == (-__INT64_MAX__ - 1) && t28 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 58, 13); t29 = t27 % t28; h2_a = t29;
+    t30 = h3_b; t31 = ((__INT64_TYPE__)137); if (__builtin_mul_overflow(t30, t31, &t32)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 59, 14); t33 = h8_v; if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 59, 14); t35 = h1_m; if (t35 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 59, 13); if (t34 == (-__INT64_MAX__ - 1) && t35 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 59, 13); t36 = t34 % t35; h3_b = t36; goto hero_bb3; hero_bb6:
+#line 57
     t19 = h7_f0; t20 = t19.hero_as.hero_err;
-#line 413 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
-    hero_panic_must_at(t20, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 56, 13);
+#line 422 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+    hero_panic_must_at(t20, "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.digest", 57, 13);
     hero_unreachable();
 }
 
-#line 62 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 63 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_hex8(int64_t h0_number) { HeroStr h1_ds = {0}; HeroStr h2_out = {0}; int64_t h3_value; HERO_NODEBUG int64_t h4_to0, h5_i0, t3, t4, t5, t6, t7, t9, t10, t11, t13, t14, t15, t16, t20, t21, t22, t23, t24, t25; int64_t h6_d; HERO_NODEBUG HeroStr h7_own7 = {0}, h8_own8 = {0}, t1, t2, t12, t17, t18, t19, t26, t27, t28, t29, t30, t31; HERO_NODEBUG _Bool t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_35b2f7b2); t27 = h1_ds; hero_str_incref(t1); h1_ds = t1; hero_str_decref(t27);
     t2 = HERO_STR_LIT(hero_str_0); t28 = h2_out; hero_str_incref(t2); h2_out = t2; hero_str_decref(t28);
     t3 = h0_number; h3_value = t3;
-#line 67
+#line 68
     t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)8); h4_to0 = t5; h5_i0 = t4; goto hero_bb1; hero_bb1: t6 = h5_i0; t7 = h4_to0; t8 = t6 < t7; if (t8) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t9 = h3_value; t10 = ((__INT64_TYPE__)16); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 68, 13); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 68, 13); t11 = t9 % t10; h6_d = t11;
-    t12 = h1_ds; t13 = h6_d; t14 = h6_d; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 69, 37); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 69, 15}; t17 = hero_str_slice_at(t12, t13, t16, &hero_here); } t29 = h7_own7; h7_own7 = t17; hero_str_decref(t29); t18 = h2_out; t19 = hero_str_concat(t17, t18); t30 = h8_own8; h8_own8 = t19; hero_str_decref(t30); t31 = h2_out; hero_str_incref(t19); h2_out = t19; hero_str_decref(t31);
-    t20 = h3_value; t21 = ((__INT64_TYPE__)16); if (t21 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 70, 17); if (t20 == (-__INT64_MAX__ - 1) && t21 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 70, 17); t22 = t20 / t21; h3_value = t22; goto hero_bb3; hero_bb3:
-#line 67
-    t23 = h5_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 67, 9); h5_i0 = t25; goto hero_bb1; hero_bb4:
-#line 72
+    t9 = h3_value; t10 = ((__INT64_TYPE__)16); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 69, 13); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 69, 13); t11 = t9 % t10; h6_d = t11;
+    t12 = h1_ds; t13 = h6_d; t14 = h6_d; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 70, 37); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 70, 15}; t17 = hero_str_slice_at(t12, t13, t16, &hero_here); } t29 = h7_own7; h7_own7 = t17; hero_str_decref(t29); t18 = h2_out; t19 = hero_str_concat(t17, t18); t30 = h8_own8; h8_own8 = t19; hero_str_decref(t30); t31 = h2_out; hero_str_incref(t19); h2_out = t19; hero_str_decref(t31);
+    t20 = h3_value; t21 = ((__INT64_TYPE__)16); if (t21 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 71, 17); if (t20 == (-__INT64_MAX__ - 1) && t21 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 71, 17); t22 = t20 / t21; h3_value = t22; goto hero_bb3; hero_bb3:
+#line 68
+    t23 = h5_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hex8", 68, 9); h5_i0 = t25; goto hero_bb1; hero_bb4:
+#line 73
     t26 = h2_out;
-#line 432 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 441 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     hero_str_incref(t26);
     hero_str_release_at(&h1_ds);
     hero_str_release_at(&h2_out);
@@ -437,24 +446,24 @@ HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_hex8(int64_t h0_num
     return t26;
 }
 
-#line 75 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 76 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_keyed(HeroStr h0_path) {
-#line 75
+#line 76
 #define h1_status (*hero_lend_h1_status)
-#line 75
+#line 76
 #define h2_marks (*hero_lend_h2_marks)
-#line 75
+#line 76
     int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs484afileskeymadeincisthekeyofitsshowntext.keyed", "status"); int64_t *const hero_lend_h2_marks = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs484afileskeymadeincisthekeyofitsshowntext.keyed", "marks"); HeroStr h3_got = {0}; HERO_NODEBUG HeroStr h4_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, t3, t5, t9, t10, t11, t12, t13, t16, t17, t18, t19, t20, t21, t22, t23, t24; HERO_NODEBUG int64_t t1, t2, t6, t7, t14, t15; HERO_NODEBUG const char *t4; HERO_NODEBUG _Bool t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h1_status = t1;
     t2 = ((__INT64_TYPE__)0); h2_marks = t2;
-    t3 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.keyed", 78, 38}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.keyed", 78, 11}; hero_lend_local_name(hero_lend_h1_status, "hero_file_read_shown", "status"); hero_lend_local_name(hero_lend_h2_marks, "hero_file_read_shown", "marks"); t5 = hero_file_read_shown(hero_cstr_nonnull_at(t4, &hero_here), (void *)&h1_status, (void *)&h2_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_read_shown"); } t19 = h5_own5; h5_own5 = t5; hero_str_decref(t19); t20 = h3_got; hero_str_incref(t5); h3_got = t5; hero_str_decref(t20);
-#line 80
-    t6 = h1_status; t7 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_OK(); t8 = t6 == t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 82
-    t11 = HERO_STR_LIT(hero_str_6e); t12 = h3_got; t13 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_digest(t12); t21 = h6_own6; h6_own6 = t13; hero_str_decref(t21); t14 = ((__INT64_TYPE__)1); t15 = ((__INT64_TYPE__)16); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.keyed", 82, 18}; t16 = hero_str_slice_at(t13, t14, t15, &hero_here); } t22 = h7_own7; h7_own7 = t16; hero_str_decref(t22); t17 = hero_str_concat(t11, t16); t23 = h8_own8; h8_own8 = t17; hero_str_decref(t23); h4_ret0 = t17; goto hero_bb4; hero_bb2:
+    t3 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.keyed", 79, 38}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.keyed", 79, 11}; hero_lend_local_name(hero_lend_h1_status, "hero_file_read_shown", "status"); hero_lend_local_name(hero_lend_h2_marks, "hero_file_read_shown", "marks"); t5 = hero_file_read_shown(hero_cstr_nonnull_at(t4, &hero_here), (void *)&h1_status, (void *)&h2_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_read_shown"); } t19 = h5_own5; h5_own5 = t5; hero_str_decref(t19); t20 = h3_got; hero_str_incref(t5); h3_got = t5; hero_str_decref(t20);
 #line 81
+    t6 = h1_status; t7 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_OK(); t8 = t6 == t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 83
+    t11 = HERO_STR_LIT(hero_str_6e); t12 = h3_got; t13 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_digest(t12); t21 = h6_own6; h6_own6 = t13; hero_str_decref(t21); t14 = ((__INT64_TYPE__)1); t15 = ((__INT64_TYPE__)16); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.keyed", 83, 18}; t16 = hero_str_slice_at(t13, t14, t15, &hero_here); } t22 = h7_own7; h7_own7 = t16; hero_str_decref(t22); t17 = hero_str_concat(t11, t16); t23 = h8_own8; h8_own8 = t17; hero_str_decref(t23); h4_ret0 = t17; goto hero_bb4; hero_bb2:
+#line 82
     t9 = h3_got; t10 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_digest(t9); t24 = h9_own9; h9_own9 = t10; hero_str_decref(t24); h4_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 458 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 467 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     t18 = h4_ret0;
     hero_str_incref(t18);
     hero_str_release_at(&h3_got);
@@ -470,20 +479,20 @@ HeroStr h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_keyed(HeroStr h0_pa
 #undef h1_status
 #undef h2_marks
 
-#line 84 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 85 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 void h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(HeroStr h0_name, HeroArrayHeader * h1_bytes) {
-#line 84
+#line 85
 #define h2_status (*hero_lend_h2_status)
-#line 84
+#line 85
     int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs484afileskeymadeincisthekeyofitsshowntext.said", "status"); HeroStr h3_key = {0}; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t1, t5, t7, t9, t10, t11, t12, t13, t14, t15, t16, t18, t22, t23, t24, t25, t26, t27; HERO_NODEBUG HeroArrayHeader *t2; HERO_NODEBUG _Bool t3, t4, t17, t21; HERO_NODEBUG int64_t t6, t19, t20; HERO_NODEBUG const char *t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_AT(); t22 = h4_own4; h4_own4 = t1; hero_str_decref(t22); t2 = h1_bytes; t3 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_put(t1, t2); t4 = !t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 88
+#line 89
     t6 = ((__INT64_TYPE__)0); h2_status = t6;
-    t7 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_AT(); t23 = h5_own5; h5_own5 = t7; hero_str_decref(t23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.said", 89, 31}; t8 = hero_str_lend_at(t7, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.said", 89, 11}; hero_lend_local_name(hero_lend_h2_status, "hero_file_key", "status"); t9 = hero_file_key(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_key"); } t24 = h6_own6; h6_own6 = t9; hero_str_decref(t24); t25 = h3_key; hero_str_incref(t9); h3_key = t9; hero_str_decref(t25);
+    t7 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_AT(); t23 = h5_own5; h5_own5 = t7; hero_str_decref(t23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.said", 90, 31}; t8 = hero_str_lend_at(t7, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.said", 90, 11}; hero_lend_local_name(hero_lend_h2_status, "hero_file_key", "status"); t9 = hero_file_key(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_key"); } t24 = h6_own6; h6_own6 = t9; hero_str_decref(t24); t25 = h3_key; hero_str_incref(t9); h3_key = t9; hero_str_decref(t25);
     t10 = h0_name; t11 = HERO_STR_LIT(hero_str_20); t12 = h3_key; t13 = HERO_STR_LIT(hero_str_20); t14 = h3_key; t15 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_AT(); t26 = h7_own7; h7_own7 = t15; hero_str_decref(t26); t16 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_keyed(t15); t27 = h8_own8; h8_own8 = t16; hero_str_decref(t27); t17 = hero_str_eq(t14, t16); t18 = HERO_STR_LIT(hero_str_20); t19 = h2_status; t20 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_NOT_TEXT(); t21 = t19 == t20; hero_print_str(t10); hero_print_str(t11); hero_print_str(t12); hero_print_str(t13); hero_print_bool(t17); hero_print_str(t18); hero_print_bool(t21); hero_print_end(); goto hero_bb4; hero_bb2:
-#line 86
+#line 87
     t5 = HERO_STR_LIT(hero_str_2fccf3e5); hero_print_str(t5); hero_print_end(); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 487 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 496 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     hero_str_release_at(&h3_key);
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
@@ -495,31 +504,31 @@ void h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(HeroStr h0_name, 
 }
 #undef h2_status
 
-#line 92 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
+#line 93 "tests/golden/run/fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero"
 void h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_main(void) {
-#line 92
+#line 93
 #define h4_status (*hero_lend_h4_status)
-#line 92
+#line 93
     HeroArrayHeader * h0_every = {0}; HERO_NODEBUG int64_t h1_to0, h2_i0, t4, t5, t6, t7, t8, t9, t10, t13, t14, t15, t18, t19, t20, t23, t24, t25, t26, t27, t28, t29, t30, t33, t34, t35, t36, t37, t38, t39, t40, t41, t44, t45, t46, t47, t49, t51, t52, t53, t55, t56, t57, t60, t67, t68; int64_t h3_k; int64_t *const hero_lend_h4_status = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs484afileskeymadeincisthekeyofitsshowntext.main", "status"); HeroStr h5_missing = {0}; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *h10_own10 = {0}, *h11_own11 = {0}, *h12_own12 = {0}, *t2, *t11, *t16, *t21, *t31, *t42, *t43, *t59, *t70, *t71, *t72, *t73, *t74, *t75, *t76, *t77; HERO_NODEBUG HeroStr h13_own13 = {0}, t1, t3, t12, t17, t22, t32, t58, t61, t63, t64, t65, t66, t78, t79; HERO_NODEBUG _Bool t48, t69; HERO_NODEBUG const char *t62; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7ba188c6); t2 = hero_array_new(&hero_desc_int, 1); t70 = h6_own6; h6_own6 = t2; hero_array_decref(t70); h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t1, t2);
     t3 = HERO_STR_LIT(hero_str_fa5daa5); t4 = ((__INT64_TYPE__)105); t5 = ((__INT64_TYPE__)110); t6 = ((__INT64_TYPE__)116); t7 = ((__INT64_TYPE__)32); t8 = ((__INT64_TYPE__)120); t9 = ((__INT64_TYPE__)59); t10 = ((__INT64_TYPE__)10); t11 = hero_array_new(&hero_desc_int, 7); hero_array_push_owned(&t11, &t4); hero_array_push_owned(&t11, &t5); hero_array_push_owned(&t11, &t6); hero_array_push_owned(&t11, &t7); hero_array_push_owned(&t11, &t8); hero_array_push_owned(&t11, &t9); hero_array_push_owned(&t11, &t10); t71 = h7_own7; h7_own7 = t11; hero_array_decref(t71); h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t3, t11);
     t12 = HERO_STR_LIT(hero_str_ae39433); t13 = ((__INT64_TYPE__)97); t14 = ((__INT64_TYPE__)233); t15 = ((__INT64_TYPE__)98); t16 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t16, &t13); hero_array_push_owned(&t16, &t14); hero_array_push_owned(&t16, &t15); t72 = h8_own8; h8_own8 = t16; hero_array_decref(t72); h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t12, t16);
     t17 = HERO_STR_LIT(hero_str_76fb1588); t18 = ((__INT64_TYPE__)239); t19 = ((__INT64_TYPE__)191); t20 = ((__INT64_TYPE__)189); t21 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t21, &t18); hero_array_push_owned(&t21, &t19); hero_array_push_owned(&t21, &t20); t73 = h9_own9; h9_own9 = t21; hero_array_decref(t73); h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t17, t21);
-#line 100
+#line 101
     t22 = HERO_STR_LIT(hero_str_788156a); t23 = ((__INT64_TYPE__)97); t24 = ((__INT64_TYPE__)233); t25 = ((__INT64_TYPE__)98); t26 = ((__INT64_TYPE__)239); t27 = ((__INT64_TYPE__)191); t28 = ((__INT64_TYPE__)189); t29 = ((__INT64_TYPE__)10); t30 = ((__INT64_TYPE__)195); t31 = hero_array_new(&hero_desc_int, 8); hero_array_push_owned(&t31, &t23); hero_array_push_owned(&t31, &t24); hero_array_push_owned(&t31, &t25); hero_array_push_owned(&t31, &t26); hero_array_push_owned(&t31, &t27); hero_array_push_owned(&t31, &t28); hero_array_push_owned(&t31, &t29); hero_array_push_owned(&t31, &t30); t74 = h10_own10; h10_own10 = t31; hero_array_decref(t74); h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t22, t31);
     t32 = HERO_STR_LIT(hero_str_7153415); t33 = ((__INT64_TYPE__)0); t34 = ((__INT64_TYPE__)1); t35 = ((__INT64_TYPE__)2); t36 = ((__INT64_TYPE__)255); t37 = ((__INT64_TYPE__)254); t38 = ((__INT64_TYPE__)128); t39 = ((__INT64_TYPE__)191); t40 = ((__INT64_TYPE__)192); t41 = ((__INT64_TYPE__)245); t42 = hero_array_new(&hero_desc_int, 9); hero_array_push_owned(&t42, &t33); hero_array_push_owned(&t42, &t34); hero_array_push_owned(&t42, &t35); hero_array_push_owned(&t42, &t36); hero_array_push_owned(&t42, &t37); hero_array_push_owned(&t42, &t38); hero_array_push_owned(&t42, &t39); hero_array_push_owned(&t42, &t40); hero_array_push_owned(&t42, &t41); t75 = h11_own11; h11_own11 = t42; hero_array_decref(t75); h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t32, t42);
     t43 = hero_array_new(&hero_desc_int, 1); t76 = h12_own12; h12_own12 = t43; hero_array_decref(t76); t77 = h0_every; hero_array_incref(t43); h0_every = t43; hero_array_decref(t77);
-#line 104
+#line 105
     t44 = ((__INT64_TYPE__)0); t45 = ((__INT64_TYPE__)300); h1_to0 = t45; h2_i0 = t44; goto hero_bb1; hero_bb1: t46 = h2_i0; t47 = h1_to0; t48 = t46 < t47; if (t48) goto hero_bb2; else goto hero_bb4; hero_bb2: t49 = h2_i0; h3_k = t49;
-    t51 = h3_k; t52 = ((__INT64_TYPE__)256); if (t52 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 105, 28); if (t51 == (-__INT64_MAX__ - 1) && t52 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 105, 28); t53 = t51 % t52; hero_array_push_owned(&h0_every, &t53); goto hero_bb3; hero_bb3:
-#line 104
-    t55 = h2_i0; t56 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t55, t56, &t57)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 104, 9); h2_i0 = t57; goto hero_bb1; hero_bb4:
-#line 107
+    t51 = h3_k; t52 = ((__INT64_TYPE__)256); if (t52 == 0) hero_panic_at("division by zero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 106, 28); if (t51 == (-__INT64_MAX__ - 1) && t52 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 106, 28); t53 = t51 % t52; hero_array_push_owned(&h0_every, &t53); goto hero_bb3; hero_bb3:
+#line 105
+    t55 = h2_i0; t56 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t55, t56, &t57)) hero_panic_overflow_at("fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 105, 9); h2_i0 = t57; goto hero_bb1; hero_bb4:
+#line 108
     t58 = HERO_STR_LIT(hero_str_5d076865); t59 = h0_every; h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_said(t58, t59);
     t60 = ((__INT64_TYPE__)0); h4_status = t60;
-    t61 = HERO_STR_LIT(hero_str_182a0b44); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 109, 35}; t62 = hero_str_lend_at(t61, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 109, 15}; hero_lend_local_name(hero_lend_h4_status, "hero_file_key", "status"); t63 = hero_file_key(hero_cstr_nonnull_at(t62, &hero_here), (void *)&h4_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_key"); } t78 = h13_own13; h13_own13 = t63; hero_str_decref(t78); t79 = h5_missing; hero_str_incref(t63); h5_missing = t63; hero_str_decref(t79);
+    t61 = HERO_STR_LIT(hero_str_182a0b44); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 110, 35}; t62 = hero_str_lend_at(t61, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.hero", "fixedbugs-484-a-file-s-key-made-in-c-is-the-key-of-its-shown-text.main", 110, 15}; hero_lend_local_name(hero_lend_h4_status, "hero_file_key", "status"); t63 = hero_file_key(hero_cstr_nonnull_at(t62, &hero_here), (void *)&h4_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_key"); } t78 = h13_own13; h13_own13 = t63; hero_str_decref(t78); t79 = h5_missing; hero_str_incref(t63); h5_missing = t63; hero_str_decref(t79);
     t64 = HERO_STR_LIT(hero_str_180e659f); t65 = h5_missing; t66 = HERO_STR_LIT(hero_str_2fb7); t67 = h4_status; t68 = h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_HERO_OS_NOT_FOUND(); t69 = t67 == t68; hero_print_str(t64); hero_print_str(t65); hero_print_str(t66); hero_print_bool(t69); hero_print_end();
-#line 523 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
+#line 532 "fixedbugs484afileskeymadeincisthekeyofitsshowntext.c"
     hero_array_release_at(&h0_every);
     hero_str_release_at(&h5_missing);
     hero_array_release_at(&h6_own6);
@@ -534,6 +543,17 @@ void h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_main(void) {
     return;
 }
 #undef h4_status
+HERO_TU_LOCAL _Bool h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_0File_eq(FILE * const *hero_a, FILE * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs484afileskeymadeincisthekeyofitsshowntext_0File_hash(const void *hero_elem) {
+    FILE * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL void h_0opt_e1f4933_retain(const h_0opt_e1f4933 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;

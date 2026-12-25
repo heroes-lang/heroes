@@ -109,6 +109,8 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Held")
+#undef Held
 #pragma push_macro("UI")
 #undef UI
 #pragma push_macro("i")
@@ -120,6 +122,7 @@
 #pragma push_macro("read_u")
 #undef read_u
 #include "heroes_standard.h"
+#pragma pop_macro("Held")
 #pragma pop_macro("UI")
 #pragma pop_macro("i")
 #pragma pop_macro("make_u")
@@ -136,9 +139,9 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 9 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
+#line 10 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
 _Static_assert(__builtin_classify_type(((UI *)0)->i) == 1 && sizeof(((UI *)0)->i) == sizeof(int32_t) && (_Generic(((UI *)0)->i, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field UI i");
-#line 142 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
+#line 145 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -159,8 +162,8 @@ _Static_assert(__builtin_classify_type(((UI *)0)->i) == 1 && sizeof(((UI *)0)->i
 #define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_RECORD(make_u(), UI), "heroes-ffi-return make_u UI");
-_Static_assert(HERO_RET_PTR(one_u()), "heroes-ffi-return one_u ptr");
-_Static_assert(HERO_RET_I32(read_u((void *)0)), "heroes-ffi-return read_u i32");
+_Static_assert(HERO_RET_RECORD(one_u(), UI *), "heroes-ffi-return one_u Held");
+_Static_assert(HERO_RET_I32(read_u((UI *){0})), "heroes-ffi-return read_u i32");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -221,8 +224,8 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 12 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_read_u(void * hero_a0) { (void)(read_u)(hero_a0); }
+#line 14 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_read_u(UI * hero_a0) { (void)(read_u)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
@@ -232,11 +235,13 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 236 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
+#line 239 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0UI_eq(const UI *hero_a, const UI *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0UI_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0Held_eq(UI * const *hero_a, UI * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0Held_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -252,11 +257,11 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_main(void);
 
-#line 14 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
-void h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_main(void) { HERO_NODEBUG UI t1; HERO_NODEBUG int32_t t2, t4; HERO_NODEBUG void *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 15, 11}; t1 = make_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_u"); } t2 = t1.i; hero_print_int(t2); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 16, 21}; t3 = (void *)one_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "one_u"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 16, 11}; t4 = read_u(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "read_u"); } hero_print_int(t4); hero_print_end(); return;
-#line 260 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
+#line 16 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
+void h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_main(void) { HERO_NODEBUG UI t1, *t3; HERO_NODEBUG int32_t t2, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 17, 11}; t1 = make_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_u"); } t2 = t1.i; hero_print_int(t2); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 18, 21}; t3 = one_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "one_u"); hero_handle_lent(t3); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 18, 11}; hero_handle_alive_at(t3, "the argument `p` of `read_u`", &hero_here); t4 = read_u(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "read_u"); } hero_print_int(t4); hero_print_end(); return;
+#line 265 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0UI_eq(const UI *hero_a, const UI *hero_b) {
     if (!(hero_a->i == hero_b->i)) return false;
@@ -267,6 +272,17 @@ HERO_TU_LOCAL uint64_t h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_
     const UI *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->i)) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
+HERO_TU_LOCAL _Bool h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0Held_eq(UI * const *hero_a, UI * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0Held_hash(const void *hero_elem) {
+    UI * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 

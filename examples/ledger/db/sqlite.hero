@@ -49,11 +49,12 @@ extern "sqlite3.h" link "sqlite3"
     constant SQLITE_FLOAT: i64
     constant SQLITE_TEXT: i64
     constant SQLITE_NULL: i64
-    # `((sqlite3_destructor_type)-1)` in the header, which is a cast of -1 to
-    # a function pointer, so it is a `ptr` here and the group's own two
-    # assertions check it: `HERO_RET_PTR` on the type and
-    # `__builtin_constant_p` on it being a value rather than an object.
-    constant SQLITE_TRANSIENT: ptr
+    # `((sqlite3_destructor_type)-1)` in the header, a cast of -1 to a
+    # function pointer. It was a `ptr` until 2026-12-25; a `ptr` is C's
+    # `void *` and nothing else where C hands the program a pointer (panel
+    # 278's R1), so it is a handle, over the name `ledger_sqlite.h` gives the
+    # destructor's type because SQLite's header gives it none.
+    constant SQLITE_TRANSIENT: Destructor
     # The two HANDLES, since 2026-09-13 (panel 145, defect 029). A `record`
     # inside a group with a `tag` and NO fields is a pointer to a type the
     # header names and leaves opaque: `CDb` is C's `sqlite3 *` and `CStmt` is
@@ -119,18 +120,25 @@ extern "sqlite3.h" link "sqlite3"
     function sqlite3_free(p: ptr)
     function sqlite3_errmsg(db: CDb) -> cstr
     function sqlite3_changes(db: CDb) -> i32
-    function sqlite3_prepare_v2(db: CDb, sql: cstr lent, length: i32, @statement: CStmt acquires sqlite3_finalize, @tail: ptr) -> i64
+    # `tail` is `const char **pzTail`, where SQLite writes the text it left
+    # unread, and writes nothing where it is NULL. This program prepares one
+    # statement at a time and reads no rest, so it passes `nullptr`.
+    function sqlite3_prepare_v2(db: CDb, sql: cstr lent, length: i32, @statement: CStmt acquires sqlite3_finalize, tail: ptr) -> i64
     function sqlite3_step(statement: CStmt) -> i64
     function sqlite3_reset(statement: CStmt) -> i64
     function sqlite3_finalize(statement: CStmt consumes) -> i64
     function sqlite3_bind_int64(statement: CStmt, column: i32, value: i64) -> i64
     function sqlite3_bind_double(statement: CStmt, column: i32, value: f64) -> i64
-    function sqlite3_bind_text(statement: CStmt, column: i32, text: cstr, length: i32, destructor: ptr) -> i64
+    function sqlite3_bind_text(statement: CStmt, column: i32, text: cstr, length: i32, destructor: Destructor) -> i64
     function sqlite3_column_count(statement: CStmt) -> i32
     function sqlite3_column_type(statement: CStmt, column: i32) -> i32
     function sqlite3_column_int64(statement: CStmt, column: i32) -> i64
     function sqlite3_column_double(statement: CStmt, column: i32) -> f64
     function sqlite3_column_text(statement: CStmt, column: i32) -> cstr
+
+# What `SQLITE_TRANSIENT` points at, named in the header beside this file.
+extern "db/ledger_sqlite.h" link "sqlite3"
+    record Destructor tag ledger_destructor
 
 # Eighteen functions and seven constants. The count is here because the
 # milestone's plan asked for **at least fifteen bound functions** — the
@@ -313,9 +321,8 @@ function changed(db: Db) -> i64
 # from `examples/sqlite/`: prepared once, bound and stepped many times.
 function prepared(db: Db, sql: str) -> Statement?
     statement: CStmt @= nullptr
-    tail: ptr @= nullptr
 
-    if sqlite3_prepare_v2(db: db.handle, sql: sql.cstr(), length: -1, statement: @statement, tail: @tail) != SQLITE_OK
+    if sqlite3_prepare_v2(db: db.handle, sql: sql.cstr(), length: -1, statement: @statement, tail: nullptr) != SQLITE_OK
         return fail(code: "cannot_prepare", msg: sql + ": " + why(db))
     return ok(Statement(handle: statement))
 

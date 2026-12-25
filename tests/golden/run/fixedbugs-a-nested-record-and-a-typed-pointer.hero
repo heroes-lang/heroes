@@ -17,7 +17,9 @@
 # correct it to. Twenty-eight typed-pointer fields across ten structs were
 # unreachable. `ptr` is opaque in this language: nothing dereferences it, indexes
 # it or knows its pointee, so the pointee type carries no obligation a check could
-# enforce. The question is now *is this a pointer at all*.
+# enforce. The question became *is this a pointer at all*, and since 2026-12-25 a
+# typed pointer has a type to be corrected to: a handle over the header's own
+# word (panel 278's R1), as `recs` and `glyphs` are here, and `ptr` is `void *`.
 #
 # WHAT THE WIDENING DOES NOT GIVE UP, and it is the reason for the exact form:
 # an array field is still refused, by `_Generic`'s own decay rather than by a size
@@ -38,13 +40,15 @@ extern "raylib.h" pkgconfig "raylib"
         height: i32
         mipmaps: i32
         format: i32
+    record Rectangles tag Rectangle
+    record Glyphs tag GlyphInfo
     record Font
         baseSize: i32
         glyphCount: i32
         glyphPadding: i32
         texture: Texture
-        recs: ptr
-        glyphs: ptr
+        recs: Rectangles
+        glyphs: Glyphs
     record Vector2
         x: f32
         y: f32

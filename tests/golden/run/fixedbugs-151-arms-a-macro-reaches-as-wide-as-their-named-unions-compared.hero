@@ -9,8 +9,9 @@
 extern "fixedbugs-151-unions.h"
     record ADDR
         addr_bytes: u8[16]
+    record Handler tag act_handler
     record ACT
-        act_one: ptr
+        act_one: Handler
         flags: i32
     function make_addr(last: u8) -> ADDR
     function make_act(flags: i32) -> ACT
