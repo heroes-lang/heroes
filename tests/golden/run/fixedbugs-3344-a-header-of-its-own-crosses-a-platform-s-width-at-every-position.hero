@@ -1,0 +1,32 @@
+# Defect 3344 (panel 278's R3, 2026-12-24): what an `@` points at, a counted
+# array's elements, a field, a callback's parameter and its result are held to
+# the header's own width and sign, and C's `long` has two, 32 bits on Windows
+# and 64 on Linux and macOS. The message told every one of them to *convert at
+# the call*, which only a value parameter has: C reads and writes the place
+# itself. This is the repair it names since, at each of the five, one header
+# and one program for every platform.
+
+extern "fixedbugs-3344-a-header-of-its-own-crosses-a-platform-s-width-at-every-position.h"
+    record Box tag lib_box
+    function own_unpack(@size: u64, holds: u64) -> i32
+    function own_fill(@out: [i64] counted_by n lent, n: i32)
+    function lib_new() -> Box
+    function own_size(box: Box) -> i64
+    function own_set_size(box: Box, size: i32)
+    function own_walk(step: (function(i64, ptr) -> i64), ctx: ptr, n: i32) -> i64
+
+function doubled(v: i64, ctx: ptr) -> i64
+    assert ctx == nullptr
+    return v * 2
+
+function main()
+    size: u64 @= 10
+    print(own_unpack(size: @size, holds: 4))
+    print(size)
+    out: [i64] @= [0, 0, 0]
+    own_fill(@out, n: 3)
+    print(f"{out[0]} {out[1]} {out[2]}")
+    box = lib_new()
+    own_set_size(box, size: 41)
+    print(own_size(box))
+    print(own_walk(step: doubled, ctx: nullptr, n: 4))

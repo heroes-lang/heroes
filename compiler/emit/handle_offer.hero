@@ -100,6 +100,14 @@ function pointee_of(c_type: str) -> str?
         return fail(code: "none", msg: "not a pointer")
     return ok(callback_variant.trimmed(c_type.slice(from: 0, to: past - 1)))
 
+# Whether `c_type` is a pointer a handle names: typed, so neither `void *`,
+# a `ptr`, nor `const char *`, a `cstr`.
+function is_typed(c_type: str) -> bool
+    if !callback_variant.found(text: c_type, needle: "(").is_err()
+        return true
+    pointee = pointee_of(c_type).default("void")
+    return pointee != "void" && pointee != "const char"
+
 # The place past the last `*` of `c_type`, 0 where it holds none.
 function after_star(c_type: str) -> i64
     at: i64 @= 0

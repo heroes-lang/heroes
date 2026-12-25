@@ -3,17 +3,29 @@
 # whatever is not told here is taken from every client or served to one: each
 # case breaks one file of an index the generator wrote and the signer signed,
 # and reads the refusal it is told by.
+#
+# The last case has a client read the folder (`trial_read.read`): the compiler
+# at the repository's root, which every gate and every leg builds from the
+# tree and which believes the test keys, so an index of the form no client
+# reads is told by the first run after either of them moved.
 
 use <package_index>/format_example
+use <package_index>/withdrawals
+use <rebel>/bytes
 use <rebel>/fs
 use <rebel>/strings
 
 use fixture_index
 use folder
+use trial_read
 
 # The folder these cases work in.
 constant HOME: str
     fixture_index.HOME + "/folder"
+
+# The client.
+constant CLIENT: str
+    "./heroes"
 
 # The code and message `folder.whole` refuses the index at `index` with, ""
 # where it takes it.
@@ -105,3 +117,49 @@ test "the uploader, whole: an index as it is written and signed is whole, and ea
 test "the uploader, whole: the page's own example is a whole index"
     whole = folder.whole(format_example.HOME + "/example/index").must()
     assert whole.versions.len() > 0 && whole.left == []
+
+test "the uploader, read: a client takes each package's newest version not withdrawn, one pinned where all are, and no head with a signature damaged"
+    index = HOME + "/client"
+    fixture_index.first(index)
+    fixture_index.second(index)
+    trial_read.read(CLIENT, f: folder.whole(index).must()).must()
+    assert strings.contains(s: placed("kit"), substr: "\"1.2.0\"") && strings.contains(s: placed("tool"), substr: "\"1.0.0\"")
+
+    # Every version of `kit` withdrawn: no `add` offers one.
+    for version in ["1.0.0", "1.2.0"]
+        assert withdrawals.marked(index: index, name: "kit", version: version).must()
+
+    fixture_index.sign(index)
+    whole = folder.whole(index).must()
+    trial_read.read(CLIENT, f: whole).must()
+    assert strings.contains(s: placed("kit"), substr: "\"1.2.0\"")
+
+    # One letter of each signature changed: right by every sum, so whole to
+    # this program, and a client alone can tell.
+    at = index + "/_log/checkpoint"
+    text = read_file(at).must()
+    lines = strings.split_terminated(s: text, sep: "\n")
+
+    for n in range(from: lines.len() - 2, to: lines.len())
+        bad @= lines
+        middle = lines[n].len() / 2
+
+        letter = if lines[n][middle] == 'A'
+            "B"
+        else
+            "A"
+        bad[n] @ lines[n].slice(from: 0, to: middle) + letter + lines[n].slice(from: middle + 1, to: lines[n].len())
+        fs.write_bytes(at, data: bytes.from_text(bad.join("\n") + "\n")).must()
+
+        match trial_read.read(CLIENT, f: folder.whole(index).must())
+            .ok _  => assert false
+            .err e => assert e.code == "unread"
+
+    fs.write_bytes(at, data: bytes.from_text(text)).must()
+    trial_read.read(CLIENT, f: whole).must()
+
+# The catalogue of the program the client placed `name` for.
+#
+# - `name`: the package.
+function placed(name: str) -> str
+    return read_file(f"{trial_read.SCRATCH}/{name}/heroes.toml").must()

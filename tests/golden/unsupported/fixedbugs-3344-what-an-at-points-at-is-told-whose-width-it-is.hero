@@ -1,0 +1,12 @@
+# Defect 3344 (panel 278's R3, 2026-12-24): of a name the compiler reads no
+# width in, what an `@` points at was told *has no name in this language yet*,
+# with no type offered. It is told whose width it is, this machine's answer,
+# and the repair that builds on every platform.
+
+extern "fixedbugs-3344-what-an-at-points-at-is-told-whose-width-it-is.h"
+    function lib_ask(@n: u64)  #~ ffi_parameter_type
+
+function main()
+    n: u64 @= 0
+    lib_ask(@n)
+    print(n)

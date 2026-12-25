@@ -18,15 +18,16 @@
 # this file's own lesson applied to itself). So the width arrives as
 # a PARAMETER the driver owns, still derived and never tabled, and
 # the caveat names each platform's width and this target's, from the
-# parameter, without naming the host (defect 2067).
+# parameter, without naming the host (defect 2067). What it says since panel
+# 278, by position, is § What another platform makes of it.
 
 ## The answer
 
 record Spelling
     heroes: str
     # Present when the C type's width is the PLATFORM'S rather than a
-    # width the header chose, so the note must say which target this
-    # answer is for.
+    # width the header chose: what a place held to the header's own width
+    # is told of it (`at_a_place`).
     caveat: str?
 
 # The Heroes type a C type of this width and signedness is declared
@@ -79,10 +80,10 @@ function spelling(c_type: str, word_bits: i64) -> Spelling?
         return ok(Spelling(heroes: "u64", caveat: no_caveat))
 
     if c_type == "long" || c_type == "long int"
-        return ok(word_width(sign: "i", word_bits: word_bits))
+        return ok(by_platform(c_type: c_type, sign: "i", word_bits: word_bits))
 
     if c_type == "unsigned long" || c_type == "unsigned long int"
-        return ok(word_width(sign: "u", word_bits: word_bits))
+        return ok(by_platform(c_type: c_type, sign: "u", word_bits: word_bits))
 
     # The two float rows arrived with the probe block's float family
     # (panel 092's queued half): until a conversion against them could
@@ -98,10 +99,10 @@ function spelling(c_type: str, word_bits: i64) -> Spelling?
     # in its message): the fixed-width ones are exactly what they say,
     # and the object-size family is the word, with the word's caveat.
     if c_type == "size_t" || c_type == "uintptr_t"
-        return ok(object_width(sign: "u", word_bits: word_bits, c_type: c_type))
+        return ok(by_platform(c_type: c_type, sign: "u", word_bits: word_bits))
 
     if c_type == "ssize_t" || c_type == "ptrdiff_t" || c_type == "intptr_t"
-        return ok(object_width(sign: "i", word_bits: word_bits, c_type: c_type))
+        return ok(by_platform(c_type: c_type, sign: "i", word_bits: word_bits))
 
     if c_type == "int8_t"
         return ok(Spelling(heroes: "i8", caveat: no_caveat))
@@ -132,33 +133,98 @@ function spelling(c_type: str, word_bits: i64) -> Spelling?
     # to know the repair. `long double` is the live example.
     return fail(code: "none", msg: "no Heroes spelling for this C type")
 
-# The spelling for a C type whose width is the machine's word, with the
-# note that says so: which platform is which, each a fact of its target's
-# ABI (LLP64 on Windows, LP64 on 64-bit Linux and Darwin), and this target's
-# width from the parameter. Until defect 2067 it was built from the two
-# numbers alone, *Windows is 64 where the Unixes are 32, or the reverse* on
-# the Windows box, its first half false there and the rest a hedge.
-function word_width(sign: str, word_bits: i64) -> Spelling
+# The spelling for a C type whose width is the platform's, with what a place
+# the header holds to its own width is told of it.
+function by_platform(c_type: str, sign: str, word_bits: i64) -> Spelling
     heroes = sign + word_bits.to_str()
-    caveat: str? = ok(
-        "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and " + word_bits.to_str() + " on this target. `" + heroes + "` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
-    )
-    return Spelling(heroes: heroes, caveat: caveat)
+    return Spelling(heroes: heroes, caveat: ok(at_a_place(word: c_type, behind: c_type, heroes: heroes)))
 
-# The object-size typedefs are the platform's word too, but NOT `long`'s
-# word: `size_t` is 64 bits on every 64-bit target, Windows included,
-# where `long` stays 32 there. So the caveat is their own, or the note
-# would say something false on the one platform it exists to warn about.
-function object_width(sign: str, word_bits: i64, c_type: str) -> Spelling
-    other: i64 @= 32
+## What another platform makes of it
 
-    if word_bits == 32
-        other @ 64
-    heroes = sign + word_bits.to_str()
-    caveat: str? = ok(
-        "`" + c_type + "` is the platform's pointer width: " + word_bits.to_str() + " bits on this machine, and " + other.to_str() + " on a " + other.to_str() + "-bit target. `" + heroes + "` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
-    )
-    return Spelling(heroes: heroes, caveat: caveat)
+# What a program is told of the header's `word` where the position is held to
+# the header's own width and sign: what an `@` points at, a counted array's
+# elements, a field, a callback's parameter and its result (panel 278's R3,
+# defect 3344). `behind` is the type clang reads under the word, and `heroes`
+# this machine's answer; "" where the word is one width on every platform.
+#
+# Until that sitting every position was told to *convert at the call*, which
+# only a value parameter has: C reads and writes the place itself at these
+# five, so the conversion is C's to make, in a header of the program's own.
+# And only `long` and `size_t` by name were told anything, so zlib's `uLongf`,
+# an `unsigned long`, built on Darwin and Linux and not on Windows with
+# nothing said.
+function at_a_place(word: str, behind: str, heroes: str) -> str
+    if is_pointer_wide(word)
+        return pointer_wide(word)
+
+    if is_long(word) || is_long(behind)
+        return long(word: word, behind: behind, heroes: heroes) + ", and no one width is every platform's here. " + OWN_HEADER
+
+    if says_its_width(word)
+        return ""
+    return unsaid(word: word, heroes: heroes) + ". " + OWN_HEADER
+
+# The same at a value parameter, which C converts: a type that holds its
+# values and fits in each platform's is every platform's (R4), so one width
+# is named, this machine's, and never a second against it.
+function at_a_call(word: str, behind: str, heroes: str) -> str
+    if is_pointer_wide(word)
+        return pointer_wide(word)
+
+    if is_long(word) || is_long(behind)
+        return long(word: word, behind: behind, heroes: heroes) + ". " + FITS
+
+    if says_its_width(word)
+        return ""
+    return unsaid(word: word, heroes: heroes) + ". " + FITS
+
+constant OWN_HEADER: str
+    "A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts"
+
+constant FITS: str
+    "A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them"
+
+# `long` is 32 bits on Windows and 64 on 64-bit Linux and Darwin (LLP64 and
+# LP64, each a fact of its target's ABI), the target's own said by the Heroes
+# word alone (defect 2067).
+function long(word: str, behind: str, heroes: str) -> str
+    subject: str @= "C's `long` is the platform's to size"
+
+    if !is_long(word)
+        subject @ "`" + word + "` is C's `" + behind + "` on this machine, and C's `long` is the platform's to size"
+    return subject + ", 32 bits on Windows and 64 on 64-bit Linux and Darwin: `" + heroes + "` is this machine's"
+
+# The object-size typedefs are the platform's too, but NOT as `long` is:
+# `size_t` is 64 bits on every 64-bit target, Windows among them, where
+# `long` stays 32. So their note is their own, or it would say something false
+# on the one platform it exists to warn about.
+function pointer_wide(word: str) -> str
+    return "`" + word + "` is the pointer's width: 64 bits on every 64-bit platform, Windows among them, and 32 on a 32-bit one"
+
+# A header's word this compiler reads no width in: the header may give it by
+# platform, as an enumeration's is each platform's choice (C11 6.7.2.2).
+function unsaid(word: str, heroes: str) -> str
+    return "`" + word + "` is `" + heroes + "` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign"
+
+function is_long(word: str) -> bool
+    return word == "long" || word == "long int" || word == "unsigned long" || word == "unsigned long int"
+
+function is_pointer_wide(word: str) -> bool
+    return word == "size_t" || word == "uintptr_t" || word == "ssize_t" || word == "ptrdiff_t" || word == "intptr_t"
+
+# Whether the table answers `word` with one width for every platform.
+function says_its_width(word: str) -> bool
+    held = without_atomic(word)
+    row = spelling(c_type: held, word_bits: 64)
+    return held == "_Bool" || held == "bool" || !row.is_err() && row.must().caveat.is_err()
+
+# `_Atomic(int32_t)` is one number with `int32_t`, as clang prints it.
+function without_atomic(word: str) -> str
+    opens = "_Atomic("
+
+    if word.len() > opens.len() && word.slice(from: 0, to: opens.len()) == opens
+        return word.slice(from: opens.len(), to: word.len() - 1)
+    return word
 
 ## Tests
 
@@ -181,8 +247,8 @@ test "the table: pointers, fixed widths, the derived word, the decline"
     # Both renderings, the target's width read from the parameter and each
     # platform's named, so the note is true on every leg (defect 2067): the
     # Unixes' build and the Windows box's.
-    assert l64.must().caveat.must() == "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and 64 on this target. `i64` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
-    assert spelling(c_type: "long", word_bits: 32).must().caveat.must() == "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and 32 on this target. `i32` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
+    assert l64.must().caveat.must() == "C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `i64` is this machine's, and no one width is every platform's here. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts"
+    assert spelling(c_type: "long", word_bits: 32).must().caveat.must() == "C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `i32` is this machine's, and no one width is every platform's here. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts"
 
     # The float rows are fixed-width everywhere: no caveat.
     assert spelling(c_type: "double", word_bits: 64).must().heroes == "f64"
@@ -192,3 +258,20 @@ test "the table: pointers, fixed widths, the derived word, the decline"
 
     # long double has no row on purpose: the class declines, clang speaks.
     assert spelling(c_type: "long double", word_bits: 64).is_err()
+
+# Defect 3344: the type under a typedef is asked, `size_t` is not told as
+# `long`, a word nothing says a width of is, and at a value parameter, which
+# C converts, no second width stands against the first.
+test "a platform's width is told by its position, and by the type under the header's word"
+    assert at_a_place(word: "_Atomic(int32_t)", behind: "_Atomic(int32_t)", heroes: "i32") == ""
+    named = at_a_place(word: "uLongf", behind: "unsigned long", heroes: "u64")
+    assert named == "`uLongf` is C's `unsigned long` on this machine, and C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `u64` is this machine's, and no one width is every platform's here. " + OWN_HEADER
+    assert at_a_call(word: "long", behind: "long", heroes: "i64") == "C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `i64` is this machine's. " + FITS
+    assert at_a_place(word: "size_t", behind: "unsigned long", heroes: "u64") == "`size_t` is the pointer's width: 64 bits on every 64-bit platform, Windows among them, and 32 on a 32-bit one"
+    assert at_a_call(word: "size_t", behind: "unsigned long", heroes: "u64") == pointer_wide("size_t")
+    assert at_a_place(word: "uint_fast32_t", behind: "unsigned int", heroes: "u32") == "`uint_fast32_t` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. " + OWN_HEADER
+    assert at_a_call(word: "wchar_t", behind: "int", heroes: "i32") == unsaid(word: "wchar_t", heroes: "i32") + ". " + FITS
+
+    # One width on every platform: nothing to say.
+    for word in ["int", "uint32_t", "long long", "double", "_Bool", "unsigned char"]
+        assert at_a_place(word: word, behind: word, heroes: "x") == "" && at_a_call(word: word, behind: word, heroes: "x") == ""

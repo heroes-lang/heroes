@@ -1,0 +1,7 @@
+error[doc_missing_parameter]: the comment of `strlen` has no line for its parameter `s`
+  at tests/golden/doc_refused/fixedbugs-NNN5-a-comment-above-a-group-is-told-whose-it-is-read-as.hero:8:21
+    |
+  8 |     function strlen(s: cstr lent) -> u64  #~ doc_missing_parameter
+    |                     ^
+  note: a documented function's comment has one line per parameter, in the signature's order, `s`'s written as: # - `s`: what it is
+  note: the comment stands above the `extern` line, and the group's first function, `strlen`, has none of its own, so it is read as that function's: where it speaks of the group, leave an empty line under it, or write `strlen`'s own inside the group

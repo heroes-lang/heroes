@@ -1,0 +1,18 @@
+# Defect 3344 (panel 278's R3, 2026-12-24): a field was told of a name with no
+# width that it is an enumeration's, and a value parameter to *declare the
+# width it means there and convert at the call*, against the width the line
+# above it had just named. A field is held to the header's own width; a value
+# parameter C converts, so a type that fits in each platform's is every
+# platform's; and `size_t`, no `long`, is one width on every 64-bit one.
+
+extern "fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.h"
+    record Row tag lib_row
+        used: i32  #~ ffi_field_type
+        cells: i64[2]  #~ ffi_field_type
+        room: i64  #~ ffi_field_type
+    function lib_keep(n: i64) -> i32  #~ ffi_parameter_type
+    function lib_room(n: i64) -> i32  #~ ffi_parameter_type
+
+function main()
+    row = Row(used: 1, cells: [1, 2], room: 3)
+    print(lib_keep(1) + lib_room(1) + row.used)

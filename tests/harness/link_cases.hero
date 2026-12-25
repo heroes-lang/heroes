@@ -2872,7 +2872,10 @@ test "a folder that refuses what is made in it is told as the folder's, never as
 
     for linker in linkers
         for way in ways
-            # `t` stands, `new` does not.
+            # `t` stands, `new` does not, in a folder with nothing of the
+            # build before: a PDB, on Windows.
+            assert !shell.remove_tree(dir + "/inside").is_err()
+            assert !shell.mkdir_all(dir + "/inside").is_err()
             assert !write_file(path: dir + "/inside/t" + exe, text: "kept").is_err()
             assert shell.run(scratch: scratch, program: way.set[0], words: way.set).must().code == 0
             told: [str] @= []

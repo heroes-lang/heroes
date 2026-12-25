@@ -144,17 +144,13 @@ function of(asked: ffi_asked.Asked, word: str, spelled: str, word_bits: i64) -> 
         shown @ ""
     none: str? = fail(code: "none", msg: "no caveat")
     tabled = c_spellings.spelling(c_type: shown, word_bits: word_bits)
-    caveat: str? @= none
-
-    if !tabled.is_err()
-        caveat @ tabled.must().caveat
     width = asked.widths[key]
 
     if !width.is_err() && !number_of(width.must()).is_err()
-        return Kind(spelled: shown, kind: "number", heroes: number_of(width.must()).must(), pointee: "", caveat: caveat)
+        return number(word: word, shown: shown, heroes: number_of(width.must()).must())
 
     if !tabled.is_err() && tabled.must().heroes != "ptr" && tabled.must().heroes != "cstr"
-        return Kind(spelled: shown, kind: "number", heroes: tabled.must().heroes, pointee: "", caveat: caveat)
+        return number(word: word, shown: shown, heroes: tabled.must().heroes)
 
     if strings.ends_with(text: shown, suffix: "*") && !ffi_lookup.has(text: shown, needle: "(")
         heroes: str @= "ptr"
@@ -168,6 +164,16 @@ function of(asked: ffi_asked.Asked, word: str, spelled: str, word_bits: i64) -> 
     if !aggregate && (ffi_lookup.has(text: shown, needle: "[") || ffi_lookup.has(text: shown, needle: "("))
         return Kind(spelled: shown, kind: "other", heroes: "", pointee: "", caveat: none)
     return Kind(spelled: shown, kind: "", heroes: "", pointee: "", caveat: none)
+
+# A number, and what is owed where its width is the platform's, asked of the
+# type under the typedef (panel 278's R3).
+function number(word: str, shown: str, heroes: str) -> Kind
+    said = c_spellings.at_a_place(word: word, behind: shown, heroes: heroes)
+    caveat: str? @= fail(code: "none", msg: "one width on every platform")
+
+    if said != ""
+        caveat @ ok(said)
+    return Kind(spelled: shown, kind: "number", heroes: heroes, pointee: "", caveat: caveat)
 
 # The Heroes number `field_asked.sizing`'s answer names: its bits times eight
 # plus its kind, 1 a signed integer, 2 an unsigned one, 3 a float, 4 C's

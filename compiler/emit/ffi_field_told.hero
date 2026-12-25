@@ -62,7 +62,9 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
 
         if kind == 2
             sign @ "u"
-        return ok(c_spellings.Spelling(heroes: sign + bits.to_str(), caveat: caveat(typed, word_bits: word_bits)))
+        return ok(
+            c_spellings.Spelling(heroes: sign + bits.to_str(), caveat: caveat(typed, heroes: sign + bits.to_str()))
+        )
 
     if kind == 3 && (bits == 32 || bits == 64)
         return ok(c_spellings.Spelling(heroes: "f" + bits.to_str(), caveat: none))
@@ -86,7 +88,7 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
         return ok(
             c_spellings.Spelling(
                 heroes: row.must().heroes + c_type.slice(from: open, to: c_type.len()),
-                caveat: row.must().caveat
+                caveat: caveat(typed, heroes: row.must().heroes)
             )
         )
 
@@ -155,19 +157,27 @@ function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], ty
     )
     return d
 
-# What the answer owes where the header's type names no width of its own: a
-# platform's word says so through the table, and a name the table lacks, an
-# enumeration's, is this machine's answer and another platform may differ.
-function caveat(typed: ffi_asked.Typed, word_bits: i64) -> str?
-    for word in [typed.spelled, typed.canonical]
-        row = c_spellings.spelling(c_type: word, word_bits: word_bits)
+# What the answer, `heroes`, owes where the width is the platform's: the
+# header's own word, or an array's element, with the type under it.
+function caveat(typed: ffi_asked.Typed, heroes: str) -> str?
+    behind = element_of(typed.canonical)
+    word: str @= element_of(typed.spelled)
 
-        if !row.is_err()
-            return row.must().caveat
+    # An array's own typedef names no element.
+    if last_bracket(typed.canonical) > 0 && last_bracket(typed.spelled) <= 0
+        word @ behind
+    said = c_spellings.at_a_place(word: word, behind: behind, heroes: heroes)
 
-    return ok(
-        "`" + typed.spelled + "` names no width of its own, as an enumeration's is each platform's choice: this is its width and sign on this machine, and a field is declared at the header's own on every platform the program builds for"
-    )
+    if said == ""
+        return fail(code: "none", msg: "one width on every platform")
+    return ok(said)
+
+function element_of(c_type: str) -> str
+    open = last_bracket(c_type)
+
+    if open > 0
+        return c_type.slice(from: 0, to: open)
+    return c_type
 
 # Where `[` last opens in `text`, -1 where it never does.
 function last_bracket(text: str) -> i64

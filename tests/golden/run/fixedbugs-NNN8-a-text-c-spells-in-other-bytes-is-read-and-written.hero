@@ -1,0 +1,54 @@
+# Defect NNN8 (2026-12-24): a `cstr` field over `const unsigned char *`,
+# `signed char *` or `char *`, and a `cstr` constant over the first, are
+# bindings the header check takes, as it takes a result of each; and the
+# read of one, a write into one and the constant's own value stopped the
+# build with an `internal error`, each being written with C's own type and no
+# cast. Read here in a value, a struct inside a struct, a list, a map and a
+# union, and written in place and through a list.
+extern "fixedbugs-NNN8-a-text-c-spells-in-other-bytes-is-read-and-written.h"
+    record Label tag label
+        name: cstr
+        unit: cstr
+        note: cstr
+        plain: cstr
+    record Shelf tag shelf
+        row: i32
+        tag: Label
+    record Cell
+        text: cstr
+        number: i64
+    function lib_label() -> Label
+    function lib_cell() -> Cell
+    function lib_shelf(row: i32) -> Shelf
+    function lib_word(n: i32) -> cstr
+    function lib_first(l: Label lent) -> i32
+    constant LIB_VERSION: cstr
+
+function text(c: cstr) -> str
+    return c.validated().must()
+
+function main()
+    print(text(LIB_VERSION))
+    one: Label @= lib_label()
+    print(f"{text(one.name)} {text(one.unit)} {text(one.note)} {text(one.plain)}")
+    one.name @ lib_word(0)
+    one.unit @ lib_word(1)
+    one.note @ lib_word(1)
+    one.plain @ lib_word(0)
+    print(f"{text(one.name)} {text(one.unit)} {text(one.note)} {text(one.plain)}")
+    print(lib_first(one))
+    shelves: [Shelf] @= [lib_shelf(1), lib_shelf(2)]
+    shelves[1].tag.name @ lib_word(1)
+    shelves[1].tag.note @ lib_word(0)
+
+    for shelf in shelves
+        print(f"{shelf.row} {text(shelf.tag.name)} {text(shelf.tag.note)}")
+
+    held: {str: Label} @= {}
+    held["a"] @ Label(name: lib_word(0), unit: lib_word(1), note: one.note, plain: one.name)
+    print(text(held["a"].must().unit))
+    print(one == held["a"].must())
+    cell: Cell @= lib_cell()
+    print(text(cell.text))
+    cell.text @ lib_word(1)
+    print(f"{text(cell.text)} {text(Cell(text: lib_word(0)).text)}")

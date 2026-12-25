@@ -4,3 +4,4 @@ error[ffi_unknown_tag]: `mask2514_t` is `unsigned int` in `fixedbugs-2514-kinds.
   17 |     record mask2514_t partial  #~ ffi_unknown_tag
      |            ^^^^^^^^^^
   note: a program holds a `mask2514_t` as the number it is, `u32`, at the header's own width and sign: drop the record, and where the header takes a `mask2514_t *` the parameter is `@<name>: u32`, lent a cell the program owns, and where it takes or gives back a `mask2514_t`, `u32` (§ 13)
+  note: `mask2514_t` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts

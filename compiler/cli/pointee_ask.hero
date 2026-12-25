@@ -27,6 +27,30 @@ record Pointee
 constant UNIT: str
     "unit"
 
+# Before the C type of a counted `@` array's elements, `[int32_t`: what the
+# header's pointer points at is held to it as a cell's is, where it is a
+# number at all; a pointee that is plainly none, a `void`, a struct or a
+# pointer, is told in the same round (`emit/ffi_extent.hero`), and any other is
+# the call's to judge (`emit/lend_buffer.hero`). Defect 3344.
+constant ELEMENT: str
+    "["
+
+# A counted `@` array of a group's records: asked only whether the header's
+# pointer plainly points at no struct, so it is told in the round that tells
+# an array of numbers, and never the round after (defect 3344).
+constant RECORDS: str
+    "{"
+
+# Whether the ask is for elements.
+function of_elements(declared: str) -> bool
+    return declared.len() > 0 && declared[0] == '['
+
+# The C type an ask declares, with no bracket.
+function c_type(declared: str) -> str
+    if of_elements(declared)
+        return declared.slice(from: 1, to: declared.len())
+    return declared
+
 # A group's record lent whole through `@` with no `counted_by`: refused where
 # the header takes it as `void *`, since nothing then bounds what C reaches.
 constant WHOLE: str

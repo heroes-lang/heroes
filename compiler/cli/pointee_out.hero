@@ -9,6 +9,7 @@
 use ast
 use check/state
 use check/table
+use cli/pointee_ask
 use handles
 use ir/containers
 use widths
@@ -39,6 +40,36 @@ function numeric_out(c: state.Checked, slot: containers.Slot) -> str?
         .case_ty | .failure | .generic | .error                    => return fail(code: "none", msg: "not numeric")
 
     return fail(code: "none", msg: "unreached")
+
+# A counted `@` array of numbers, `@out: [i32] counted_by n lent`: its
+# elements are the header's own, as one cell is (defect 3344), and the ask
+# says it stands for elements by the bracket before the C type. The call holds
+# them too (`emit/lend_buffer.hero`), and there no word of the header's number
+# is known, so the refusal said *points at something else* and named none.
+function element_out(c: state.Checked, slot: containers.Slot) -> str?
+    mutable = match slot.kind
+        .param_slot ps                               => ps.mutable
+        .local_slot | .synthetic_slot | .return_slot => false
+
+    if !mutable
+        return fail(code: "none", msg: "not an @ parameter")
+
+    element = match table.get(c.types, slot.ty)
+        .array a                                                           => a.element
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => slot.ty
+        .fixed | .map | .fallible | .function_ty | .named                  => slot.ty
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => slot.ty
+
+    if element == slot.ty
+        return fail(code: "none", msg: "not an array")
+
+    return match table.get(c.types, element)
+        .int_ty ik => ok(pointee_ask.ELEMENT + widths.int_c_type(ik.kind))
+        .float_ty fk => ok(pointee_ask.ELEMENT + widths.float_c_type(fk.kind))
+        .named => ok(pointee_ask.RECORDS)
+        .bool | .str | .ptr | .cstr | .unit => fail(code: "none", msg: "not numbers")
+        .array | .fixed | .map | .fallible | .function_ty => fail(code: "none", msg: "not numbers")
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => fail(code: "none", msg: "not numbers")
 
 # An OPAQUE `@` parameter — a `ptr`, or a handle, which is a pointer already —
 # asks a different question of the header: not the pointee's width but its

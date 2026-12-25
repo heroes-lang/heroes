@@ -96,9 +96,16 @@ function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tr
     word = declaring(s, decls, typed: typed, word_bits: word_bits)
     at = type_span(s, decls, tree, name: name)
 
+    d: diag.Diagnostic @= given
+
+    if word.is_err() && is_a_name(typed.canonical)
+        d.notes @ d.notes.push(
+            "where `" + typed.spelled + "` is an enumeration, C holds it as an `int` on Windows and as an `unsigned int` on Linux and Darwin, unless it names a value below zero: `i64` holds every value of it on each"
+        )
+        return d
+
     if word.is_err() || at.is_err() || word.must().heroes == declared
         return given
-    d: diag.Diagnostic @= given
 
     if !word.must().caveat.is_err()
         d.notes @ d.notes.push(word.must().caveat.must())
@@ -153,6 +160,19 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
     if pointed
         return ok(c_spellings.Spelling(heroes: "ptr", caveat: none))
     return fail(code: "none", msg: "no word for this C type")
+
+# Whether `c_type` may be an enumeration's: its word, `enum color`, or a
+# typedef's name alone, `CURLcode`, which clang gives an enumeration with no
+# tag, and a struct with none, as its canonical type.
+function is_a_name(c_type: str) -> bool
+    if c_type.len() > 5 && c_type.slice(from: 0, to: 5) == "enum "
+        return true
+
+    for i in range(from: 0, to: c_type.len())
+        if c_type[i] == ' ' || c_type[i] == '*' || c_type[i] == '('
+            return false
+
+    return c_type != "void" && c_type != "float" && c_type != "double"
 
 # The struct a C type names, by value or through one pointer: its words but
 # `const`, `struct` and the `*`.
