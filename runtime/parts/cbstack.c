@@ -2493,10 +2493,43 @@ static void hero_cb_unpoison(uintptr_t lo, uintptr_t hi) {
  * stands where nothing has been written over them: on C's stack
  * (`hero_cb_door_unwound`), or below them all (`hero_cb_door_over`). `d` names
  * the callback until the last is closed, so a callback a handler's C calls
- * meanwhile takes a stack of its own rather than their place. */
-static void hero_cb_abandon_under(HeroCbDoor *d) {
+ * meanwhile takes a stack of its own rather than their place.
+ *
+ * AND THE FAKE STACKS THOSE CALLBACKS OWNED DESTROYED (defect WR2,
+ * 2026-12-25), where the frames in them certainly ended (`sure`): the C call
+ * returned, or the jump that passes it is one `hero_cb_jump_sure` knows. Left,
+ * each such jump lost one for good: 40,000 of them peaked at 1,672,244 KiB in
+ * Linux arm64 at `--sanitize -O0` and 720,936 at `-O2`, at 16,084 and 11,836
+ * since. A door's record may lie in one of them, so they are kept by their
+ * entries, linked through a word the dead callback needs no more, until every
+ * record is read. The one current is left as it is, C's from here on
+ * (`hero_fiber_drop`), or doomed by the jump (`jump_dead`); so is one a
+ * callback still open took for C's (`hero_cb_d_landed`, after a jump out of a
+ * handler that nothing heard of). Of a callback that had opened no door
+ * nothing is read: its record lies below `deep`, where this runs. */
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+static void hero_cb_fake_gone(HeroCbThread *t, void *fake) {
+    if ((uintptr_t)fake <= 1) return;
+    if (fake == t->jump_cur) {
+        t->jump_dead = fake;
+        return;
+    }
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (const HeroCbDoor *o = t->newest; o != NULL; o = o->older) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        if (o->owner->fake_c == fake) return;
+    }
+    hero_fiber_drop_own(fake);
+}
+#endif
+static void hero_cb_abandon_under(HeroCbDoor *d, bool sure) {
     HeroCbEntry *gone = d->occupant;
     if (gone == NULL) return;
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    HeroCbEntry *lost = NULL;
+#else
+    (void)sure;
+#endif
 #if defined(_WIN32)
     hero_cb_unpoison(d->owner->stack->lo, d->r_back);
 #else
@@ -2512,6 +2545,15 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
         for (HeroCbEntry *e = at->owner; e != NULL; e = e->under != NULL ? e->under->owner : NULL) {
             HERO_CB_STEP(nested, most + 1, "the doors a callback is nested under", HERO_CB_WALK_DOORS);
             if (e == gone) {
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+                HeroCbEntry *o = at->owner;
+                if (sure && o->fake_own != NULL) {
+                    o->fake_c = o->fake_own;
+                    o->fake_own = NULL;
+                    o->prev_current = lost;
+                    lost = o;
+                }
+#endif
                 at->occupant = NULL;
                 hero_cb_unlink(at);
                 break;
@@ -2520,6 +2562,13 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
         }
         at = older;
     }
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    while (lost != NULL) {
+        void *fake = lost->fake_c;
+        lost = (HeroCbEntry *)lost->prev_current;
+        hero_cb_fake_gone(t, fake);
+    }
+#endif
     HERO_CB_ORDER();
     d->occupant = NULL;
 #if defined(_WIN32)
@@ -4711,7 +4760,7 @@ static _Noreturn void hero_cb_moved(const char *who) {
 #endif
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_door_over(HeroCbDoor *d) {
     if (d->thread != &hero_cb_thread) hero_cb_moved(d->owner->who);
-    hero_cb_abandon_under(d);
+    hero_cb_abandon_under(d, true);
 #if defined(_WIN32)
     /* and in the block, which names this stack already: the door's return
      * wrote there what stood before the callback C jumped over */
@@ -4750,7 +4799,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
     hero_cb_current = d->owner;
     /* None stands, the door's return having asked, but where a handler taken
      * since has left one. */
-    if (d->occupant != NULL) hero_cb_abandon_under(d);
+    if (d->occupant != NULL) hero_cb_abandon_under(d, true);
     hero_cb_unlink(d);
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* The signals held since the switch's stack pointer left C's stack given
@@ -4986,7 +5035,7 @@ __attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECOR
     HeroCbDoor *d = *(HeroCbDoor *const *)(top + HERO_CB_WIN_FRAME_DOOR);
     if (d == NULL || d->thread != t || *d->rec_at != top) return ExceptionContinueSearch;
     HeroCbEntry *e = d->owner;
-    if (d->occupant != NULL) hero_cb_abandon_under(d);
+    if (d->occupant != NULL) hero_cb_abandon_under(d, true);
     hero_cb_unlink(d);
     hero_cb_current = e->prev_current;
     hero_cb_limit_kept(e, e->r_tib.limit);
@@ -5150,11 +5199,7 @@ static void hero_cb_abandon_entry(HeroCbThread *t, HeroCbEntry *e) {
      * with it. */
     void *fake = t->jump_sure ? e->fake_own : NULL;
     if (t->jump_sure) e->fake_own = NULL;
-    if (fake != NULL && fake == t->jump_cur) {
-        t->jump_dead = fake;
-    } else if (fake != NULL) {
-        hero_fiber_drop_own(fake);
-    }
+    hero_cb_fake_gone(t, fake);
 #endif
     HeroCbStack *s = e->stack;
     uintptr_t lo = s->lo;
@@ -5396,7 +5441,11 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
          * `--sanitize`, a watchdog's jumps out of such callbacks, the
          * sanitizer's report in `hero_cb_keep_crossings` in 6 runs of 6, and
          * in none of 6 since). */
-        hero_cb_abandon_under(d);
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+        hero_cb_abandon_under(d, t->jump_sure);
+#else
+        hero_cb_abandon_under(d, true);
+#endif
         hero_cb_unlink(d);
         hero_cb_unpoison(e->stack->lo, *d->rec_at);
         if (target < e->top) return;
@@ -5718,7 +5767,7 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target, bo
     if (above) hero_cb_land_on(t, e->fake_c, lo, hi);
 #endif
     /* AND C'S FRAMES IT LEFT, BETWEEN THE CALLBACK AND THE LANDING, CLEARED
-     * OF THE SANITIZER'S MARKS (M-delivered-toolchain, 2026-12-25). At a jump
+     * OF THE SANITIZER'S MARKS (defect WR3, 2026-12-25). At a jump
      * the sanitizer clears the stack it was told of, which a handler that
      * interrupted the callback's own code leaves from: the callback's. C's
      * frames above kept theirs, all but the 64 KiB the leap clears below its
