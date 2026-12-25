@@ -2610,7 +2610,10 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # refused at `sys/wait.h` not found by `zig cc` 0.15.2 for
     # `x86_64-windows-gnu`, the header alone, on 2026-12-25
     # (`POSIX_FORK_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 352
+    # Then the one of defect WR3, a handler's jump out of a callback, by an
+    # alarm Windows has not (`ALARM_ON_WINDOWS`); the lane left this count as
+    # it was, which the round read on 2026-12-25.
+    assert unbuildable_on_windows().len() == 353
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
