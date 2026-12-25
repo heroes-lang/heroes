@@ -215,9 +215,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
 #line 19 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/main.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_keep(const char * hero_a0) { (void)(keep)(hero_a0); }
-#line 5 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pa@1.0.0-4f51baf5c8f292f4/a.hero"
+#line 5 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pa@1.0.0-324a8e219198da3a/a.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_keep(const char * hero_a0) { (void)(keep)(hero_a0); }
-#line 5 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pb@1.0.0-7d2572d18f91fe85/b.hero"
+#line 5 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pb@1.0.0-f63a21334bc1ef0d/b.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_keep(const char * hero_a0) { (void)(keep)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -262,13 +262,13 @@ void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_o
     return;
 }
 
-#line 7 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pa@1.0.0-4f51baf5c8f292f4/a.hero"
+#line 7 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pa@1.0.0-324a8e219198da3a/a.hero"
 int32_t h_1paa_kept(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2; HERO_NODEBUG int32_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_dc838fa); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.kept", 8, 17}; t2 = hero_str_lend_at(t1, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.kept", 8, 12}; t3 = keep(hero_cstr_nonnull_at(t2, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep"); } return t3;
 #line 269 "main.c"
 }
 
-#line 10 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pb@1.0.0-7d2572d18f91fe85/b.hero"
+#line 10 "tests/golden/run/fixedbugs-NNN1-two-packages-each-say-what-c-does-with-one-function.case/heroes.packages/pb@1.0.0-f63a21334bc1ef0d/b.hero"
 int32_t h_1pbb_kept(void) { HERO_NODEBUG const char *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.kept", 11, 17}; t1 = (const char *)own_text(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "own_text"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.kept", 11, 12}; t2 = keep(hero_cstr_nonnull_at(t1, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep"); } return t2;
 #line 275 "main.c"
