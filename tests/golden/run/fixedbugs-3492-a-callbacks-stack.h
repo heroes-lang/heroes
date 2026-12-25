@@ -1,5 +1,5 @@
-/* fixedbugs-AMX2-a-callbacks-stack.h: the guard under the stacks this runtime
- * maps for callbacks, read from the system (defect AMX2).
+/* fixedbugs-3492-a-callbacks-stack.h: the guard under the stacks this runtime
+ * maps for callbacks, read from the system (defect 3492).
  *
  * On Windows an exception's record is written below the stack pointer that
  * raised it, 3,440 bytes at the most without AMX and 11,648 with it, and one

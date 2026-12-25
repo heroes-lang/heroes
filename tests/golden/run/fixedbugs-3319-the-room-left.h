@@ -17,7 +17,7 @@
  * 4,880 bytes there before the header knew what was left, and with the first
  * record made 3,500 to 7,000 bytes larger on the box it ended the program
  * 0xC0000005 with nothing said, where the runtime's own way was still told
- * (defect AMX1). Before it runs out the fibre says on stderr which processor
+ * (defect 3491). Before it runs out the fibre says on stderr which processor
  * this is, the states the system enabled, the size of a context that holds
  * them and the guarantee the fibre has, so a red names its machine.
  * Where the fibre leaves C's handler too little room to

@@ -1,4 +1,4 @@
-# DEFECT AMX1 (2026-12-25, the CI over 4d602494d): defect 3319's case at `-O0`
+# DEFECT 3491 (2026-12-25, the CI over 4d602494d): defect 3319's case at `-O0`
 # ended 0xC0000005 with nothing on stderr on one runner of the CI's Windows. The
 # system writes its record of an exception on the stack that ran out before any
 # handler runs, a record as large as the processor's state: 11,648 bytes with
@@ -11,7 +11,7 @@
 # in it; on a fibre a callback's C made and ran, a fibre under a fibre; back on
 # the first; and on the thread, which kept its own. Before the repair every one
 # on a fibre lacked all of it, on every Windows machine.
-extern "fixedbugs-AMX1-a-fibre-c-made.h"
+extern "fixedbugs-3491-a-fibre-c-made.h"
     function fm_lacks() -> i64
     function fm_through(cb: (function(i64) -> i64), n: i64) -> i64
     function fm_on(cb: (function(i64) -> i64), n: i64, left: i64) -> i64

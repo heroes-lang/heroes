@@ -11,7 +11,7 @@
 # sends the thread on to a stack the runtime mapped at start and tells the
 # stop there (`runtime/parts/stack.c`, `hero_stack_rescue_to`): of the stack
 # that ran out it needs its first frame, below the system's record (defect
-# AMX1). The header leaves it a kibibyte of it on any machine (its comment
+# 3491). The header leaves it a kibibyte of it on any machine (its comment
 # says how); POSIX runs defect 3252's shape, the handler on the alternate one.
 
 extern "fixedbugs-3319-the-room-left.h"

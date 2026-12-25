@@ -711,7 +711,7 @@ jobs:
       # Which processor this runner has, and which of its states the system
       # saves: an exception's record is as large as they are, 11,648 bytes with
       # AMX and 3,440 at the most without it, and two cases died in silence on
-      # some runners and passed on others (defects AMX1 and AMX2). It reports
+      # some runners and passed on others (defects 3491 and 3492). It reports
       # and gates nothing.
       - name: The processor, and the states the system saves of it
         if: runner.os == 'Windows'

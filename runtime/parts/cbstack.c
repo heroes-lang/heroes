@@ -1300,7 +1300,7 @@ static void hero_cb_tib_set(HeroCbTib t) {
 #endif
 #if defined(_WIN32)
 /* THE GUARD UNDER A STACK OF THIS RUNTIME'S IS AS DEEP AS THE ONE THE SYSTEM
- * KEEPS UNDER A THREAD'S (defect AMX2, 2026-12-25): the guarantee this runtime
+ * KEEPS UNDER A THREAD'S (defect 3492, 2026-12-25): the guarantee this runtime
  * asks and a page, 69,632 bytes, which the system itself arms again below each
  * page such a stack grows by. Until this day it was one page. The system
  * writes an exception's record below the stack pointer that raised it, and a
@@ -3224,7 +3224,7 @@ static HeroCbTib hero_cb_decide_tib(const void *b) {
 }
 
 /* A STACK C MADE KEEPS ROOM FOR ITS END TO BE TOLD, ONCE A CALLBACK HAS BEEN
- * ENTERED FROM IT (defect AMX1, 2026-12-25). A fibre C made has no guarantee,
+ * ENTERED FROM IT (defect 3491, 2026-12-25). A fibre C made has no guarantee,
  * since nobody asked one on it, and on a processor with AMX what the system
  * leaves such a stack is less than its record of the overflow and its
  * dispatch: C recursing off the end of one, under a callback, ended 0xC0000005

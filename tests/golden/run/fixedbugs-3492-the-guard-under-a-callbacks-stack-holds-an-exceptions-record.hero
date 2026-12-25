@@ -1,4 +1,4 @@
-# DEFECT AMX2 (2026-12-25, the CI over 4d602494d): the case of a nested callback
+# DEFECT 3492 (2026-12-25, the CI over 4d602494d): the case of a nested callback
 # entered where its caller was, at `--sanitize -O0`, ended 0xC0000005 with nothing
 # on stderr on one runner of the CI's Windows. A callback's stack had one page of
 # guard over memory only reserved, and an exception's record, 11,648 bytes with
@@ -11,7 +11,7 @@
 # are decided on; under the callback's once its frames have gone deep and the
 # system has armed its guard again; and with a callback nested in it.
 # Before the repair a page was too little on every Windows machine.
-extern "fixedbugs-AMX2-a-callbacks-stack.h"
+extern "fixedbugs-3492-a-callbacks-stack.h"
     function gs_through(cb: (function(i64) -> i64), n: i64) -> i64
     function gs_lacks() -> i64
     function gs_decided_lacks() -> i64

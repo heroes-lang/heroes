@@ -1220,7 +1220,7 @@ static void hero_stack_fork_keep(void) {}
  *
  * So the handler needs of that stack its first frame, below the system's record
  * and dispatch, which come first and whose room is asked beside this
- * (`hero_stack_need`, defect AMX1; until 2026-12-25 this said its first frame
+ * (`hero_stack_need`, defect 3491; until 2026-12-25 this said its first frame
  * alone, and the handler was never entered where the record left no room): it
  * takes a stack
  * the runtime mapped at start (`hero_stack_rescue_make`), points the thread's
@@ -1254,7 +1254,7 @@ static void hero_stack_fork_keep(void) {}
 #define HERO_STACK_GUARANTEE ((ULONG)64 << 10)
 
 /* THE GUARANTEE A STACK NEEDS FOR ITS END TO BE TOLD ON THIS MACHINE (defect
- * AMX1, 2026-12-25). The system writes its record of an exception on the stack
+ * 3491, 2026-12-25). The system writes its record of an exception on the stack
  * that raised it and walks to the first handler below that record, before any
  * code of the runtime's runs; where the two do not fit the process ends
  * 0xC0000005 with nothing said. The record holds every register state the

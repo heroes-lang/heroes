@@ -1,5 +1,5 @@
-/* fixedbugs-AMX1-a-fibre-c-made.h: the room a stack C made keeps for its end to
- * be told, asked of the system itself (defect AMX1).
+/* fixedbugs-3491-a-fibre-c-made.h: the room a stack C made keeps for its end to
+ * be told, asked of the system itself (defect 3491).
  *
  * On Windows the system writes its record of an exception on the stack that
  * raised it, before any handler runs: 3,440 bytes at the most on a machine
