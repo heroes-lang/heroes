@@ -24,6 +24,10 @@
 # tile, whose cap is its own length, are longer coded than their caps, as
 # `gzip` makes them.
 #
+# **A version's `places` file** goes out with this server's own addresses in
+# the place of `<https>` and `<other>`, since its port is the system's choice
+# and a line of it names a whole address (panel 277's R3).
+#
 # **A git source** is a request under `/git/` for a name the case's `git-host`
 # holds: its host's answer is `fetch_git.hero`'s, and what each request under
 # `/git/` told of the person's own is kept for the transcript (`heard`).
@@ -353,6 +357,9 @@ function conversed(s: Stream, crew: Crew) -> i64
         sent: bool @= false
         head: str @= "HTTP/1.1 200 OK\r\n"
 
+        if strings.has_suffix(s: path, suffix: "/places")
+            body @ bytes_of(fetch_git.placed(text: body.validated_bytes().default(""), port: crew.port))
+
         if crew.gzip.len() > 0 && strings.contains(s: path, substr: crew.gzip)
             head @ head + "Content-Encoding: gzip\r\n"
             body @ coded(body)
@@ -393,7 +400,7 @@ function git_answered(s: Stream, crew: Crew, head: str, body: str) -> bool
             return false
 
         if answer.banded
-            pack @ fetch_git.banded(pack)
+            pack @ fetch_git.banded(pack, doing: answer.doing)
         _ = written(s, data: pack)
         return false
 

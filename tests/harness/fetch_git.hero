@@ -18,6 +18,26 @@
 #     <name> parts <address>     the source, and to a git that asks in the
 #                                protocol's second version its pack with an
 #                                address where a part of it would be, `<address>`
+#     <name> forges              the files of a tag's commit to a client that
+#                                asks for its tree in the second protocol, as
+#                                a public forge answers one, and nothing to
+#                                one that names no version
+#
+# **And a forge that lies** (panel 277's R3), one word a lie, each what
+# `forges` answers but for:
+#
+#     <name> empties             a `200` and nothing, whatever is asked
+#     <name> static              `501`, as a host of files answers a `POST`
+#     <name> cuts                the pack ends in its middle
+#     <name> damages             the byte that opens its first stream is another
+#     <name> swaps               it is the pack of another source of the case
+#     <name> miscounts           its packet says it is longer than it is
+#     <name> announces           it says it holds 16,777,215 objects
+#     <name> swells              it holds a file of 2^40 bytes
+#     <name> floats              it holds a delta on what it never sent
+#
+# A third word after a forge's names the source of the case it serves, where
+# that is not its own name's: seven lies are told of one repository.
 #
 # A line that opens with `#` says why, and is read by nobody.
 #
@@ -42,6 +62,7 @@
 # a thread of the harness starts no program.
 
 use fetch_sources
+use shell
 use strings
 
 # What a host does with a source.
@@ -52,6 +73,16 @@ variant Doing
     moved
     endless
     parts
+    forges
+    empties
+    static
+    cuts
+    damages
+    swaps
+    miscounts
+    announces
+    swells
+    floats
 
 # A source of a case, as its host serves it.
 record Source
@@ -69,13 +100,17 @@ record Source
     commits: {str: str}
     pack: str
 
+    # The file each tree of a tag's commit has its pack in, for a forge.
+    trees: {str: str}
+
 # What a host answers a request with: bytes, then the file `then` where it is
-# not "", as the second protocol sends a pack where `banded`, then blocks of a
-# pack without end where `endless`.
+# not "", as the second protocol sends a pack where `banded`, with the lie of
+# `doing` in it, then blocks of a pack without end where `endless`.
 record Answer
     bytes: [u8]
     then: str
     banded: bool
+    doing: Doing
     endless: bool
 
 # The sources the case in `dir` serves, made ready from the repositories of
@@ -91,15 +126,28 @@ function sources(scratch: str, dir: str, work: str) -> [Source]?
             if doing.is_err()
                 return fail(
                     code: "git-host",
-                    msg: dir + "/git-host holds `" + line + "`, and a line is `<name>` and `serves`, `asks`, `denies`, `endless`, `moved <address>` or `parts <address>`"
+                    msg: dir + "/git-host holds `" + line + "`, and a line is `<name>` and `serves`, `asks`, `denies`, `endless`, `moved <address>`, `parts <address>`, `forges` or a lie of a forge's (tests/harness/fetch_git.hero)"
                 )
 
             if doing.must() == .moved
                 out @ out.push(
-                    Source(name: words[0], doing: .moved, to: words[2], names: [], refs: [], commits: {}, pack: "")
+                    Source(
+                        name: words[0],
+                        doing: .moved,
+                        to: words[2],
+                        names: [],
+                        refs: [],
+                        commits: {},
+                        pack: "",
+                        trees: {}
+                    )
                 )
             else
-                one: Source @= readied(scratch: scratch, at: work + "/git/" + words[0], name: words[0], doing: doing.must())?
+                from: str @= words[0]
+
+                if words.len() == 3 && is_forge(doing.must())
+                    from @ words[2]
+                one: Source @= readied(scratch: scratch, at: work + "/git/" + from, name: words[0], doing: doing.must())?
 
                 if doing.must() == .parts
                     one.to @ words[2]
@@ -125,7 +173,25 @@ function doing_of(words: [str]) -> Doing?
 
     if words.len() == 2 && words[1] == "endless"
         return ok(.endless)
+
+    if words.len() == 2 || words.len() == 3
+        return forge_of(words[1])
     return fail(code: "git-host", msg: "no such answer")
+
+# What a forge does, by its word.
+function forge_of(word: str) -> Doing?
+    match word
+        "forges"    => return ok(.forges)
+        "empties"   => return ok(.empties)
+        "static"    => return ok(.static)
+        "cuts"      => return ok(.cuts)
+        "damages"   => return ok(.damages)
+        "swaps"     => return ok(.swaps)
+        "miscounts" => return ok(.miscounts)
+        "announces" => return ok(.announces)
+        "swells"    => return ok(.swells)
+        "floats"    => return ok(.floats)
+        _           => return fail(code: "git-host", msg: "no such answer")
 
 # The source `name`, the repository at `at`, its names listed and its pack
 # written: the objects of every commit a tag names, with nothing of what came
@@ -162,24 +228,51 @@ function readied(scratch: str, at: str, name: str, doing: Doing) -> Source?
             names @ joined(a: names, b: bytes_of(packet(refs[i] + "\n")))
 
     names @ joined(a: names, b: bytes_of("0000"))
-    objects = fetch_sources.git_said(scratch: scratch, at: at, words: ["rev-list", "--objects", "--no-walk", "--tags"])?
+    pack = packed(scratch: scratch, at: at, wanted: ["--no-walk", "--tags"])?
+    trees: {str: str} @= {}
+
+    if is_forge(doing)
+        for line in refs
+            tree = strings.trimmed(
+                fetch_sources.git_said(scratch: scratch, at: at, words: ["rev-parse", strings.words(line)[1] + "^{tree}"])?
+            )
+            trees[tree] @ packed(scratch: scratch, at: at, wanted: [tree])?
+
+    return ok(
+        Source(name: name, doing: doing, to: "", names: names, refs: refs, commits: commits, pack: pack, trees: trees)
+    )
+
+# The file of a pack git makes in `at` of the objects `git rev-list` finds by
+# the words `wanted`.
+function packed(scratch: str, at: str, wanted: [str]) -> str?
+    objects = fetch_sources.git_said(scratch: scratch, at: at, words: shell.both(first: ["rev-list", "--objects"], second: wanted))?
     list_at = scratch + "/fetch-objects"
     write_file(path: list_at, text: objects)?
-    made = fetch_sources.git_fed(scratch: scratch, at: at, words: ["pack-objects", "-q", "served"], fed: list_at)?
+    made = fetch_sources.git_fed(scratch: scratch, at: at, words: ["pack-objects", "-q", "--delta-base-offset", "served"], fed: list_at)?
 
     if made.code != 0
         return fail(code: "git", msg: "`git pack-objects` in " + at + " exited " + made.code.to_str() + ": " + made.err)
-    return ok(
-        Source(
-            name: name,
-            doing: doing,
-            to: "",
-            names: names,
-            refs: refs,
-            commits: commits,
-            pack: at + "/served-" + strings.trimmed(made.out) + ".pack"
-        )
-    )
+    return ok(at + "/served-" + strings.trimmed(made.out) + ".pack")
+
+# Whether `doing` is a forge's, honest or not.
+function is_forge(doing: Doing) -> bool
+    return match doing
+        .serves    => false
+        .asks      => false
+        .denies    => false
+        .moved     => false
+        .endless   => false
+        .parts     => false
+        .forges    => true
+        .empties   => true
+        .static    => true
+        .cuts      => true
+        .damages   => true
+        .swaps     => true
+        .miscounts => true
+        .announces => true
+        .swells    => true
+        .floats    => true
 
 # The answer to the request whose head is `head` and body `body`, for the
 # source of `held` its path names, `port` being the server's; a request for
@@ -204,6 +297,15 @@ function answered(held: [Source], head: str, body: str, port: i64) -> Answer
                     "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"packages\"\r\nContent-Length: 0\r\n\r\n"
                 )
 
+            if is_forge(one.doing)
+                return of_forge(
+                    held,
+                    one: one,
+                    post: asked[0] == "POST" && rest == "/git-upload-pack",
+                    head: head,
+                    body: body
+                )
+
             if one.doing == .parts && strings.contains(s: field(head: head, name: "git-protocol"), substr: "version=2")
                 return in_second(one, get: asked[0] == "GET", body: body, port: port)
 
@@ -217,6 +319,7 @@ function answered(held: [Source], head: str, body: str, port: i64) -> Answer
                     ),
                     then: "",
                     banded: false,
+                    doing: one.doing,
                     endless: false
                 )
 
@@ -242,13 +345,20 @@ function pack_of(one: Source, body: str) -> Answer
             bytes: bytes_of(opening + "Content-Length: " + cut.len().to_str() + "\r\n\r\n" + cut),
             then: "",
             banded: false,
+            doing: one.doing,
             endless: false
         )
     whole = bytes_of(opening + "Connection: close\r\n\r\n" + cut + packet("NAK\n"))
 
     if one.doing == .endless
-        return Answer(bytes: joined(a: whole, b: first_of_endless()), then: "", banded: false, endless: true)
-    return Answer(bytes: whole, then: one.pack, banded: false, endless: false)
+        return Answer(
+            bytes: joined(a: whole, b: first_of_endless()),
+            then: "",
+            banded: false,
+            doing: .serves,
+            endless: true
+        )
+    return Answer(bytes: whole, then: one.pack, banded: false, doing: one.doing, endless: false)
 
 # The answer to a request in git's second protocol (gitprotocol-v2): what the
 # host speaks, its names, or the commit wanted, cut to itself, an address for
@@ -282,14 +392,80 @@ function in_second(one: Source, get: bool, body: str, port: i64) -> Answer
         bytes: bytes_of("HTTP/1.1 " + result + cut + elsewhere + packet("packfile\n")),
         then: one.pack,
         banded: true,
+        doing: one.doing,
+        endless: false
+    )
+
+# What a forge answers a client that wants one tree with nothing of its
+# history, which is all it is asked here (gitprotocol-v2, `fetch`): the tree's
+# pack, as its line of `git-host` spoils it, or what it says where it holds no
+# such tree. Said with no version of the protocol, it answers `200` and
+# nothing, as a server that does not pass the version on does.
+function of_forge(held: [Source], one: Source, post: bool, head: str, body: str) -> Answer
+    if one.doing == .static || !post
+        return plain("501 Not Implemented\r\nContent-Length: 0\r\n\r\n")
+
+    if one.doing == .empties || field(head: head, name: "git-protocol") != "version=2"
+        return plain("200 OK\r\nContent-Length: 0\r\n\r\n")
+    wanted = strings.split_text(text: body + "want ", separator: "want ")[1]
+    tree = strings.split_text(text: wanted, separator: "0008done")[0]
+    opening = "HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-result\r\nConnection: close\r\n\r\n"
+    pack: str @= one.trees[tree].default("")
+
+    if pack.len() == 0
+        said = packet("ERR upload-pack: not our ref " + tree)
+        return plain("200 OK\r\nContent-Length: " + said.len().to_str() + "\r\n\r\n" + said)
+
+    if one.doing == .swaps
+        for other in held
+            for key in other.trees.keys()
+                if key != tree
+                    pack @ other.trees[key].must()
+
+    return Answer(
+        bytes: bytes_of(opening + packet("packfile\n")),
+        then: pack,
+        banded: true,
+        doing: one.doing,
         endless: false
     )
 
 # A pack as the second protocol sends one: a packet of its first band, which
-# holds 65515 bytes at most, and a case's pack hundreds.
-function banded(pack: [u8]) -> [u8]
-    opening = bytes_of(counted(pack.len() + 1)).push(1)
-    return joined(a: joined(a: opening, b: pack), b: bytes_of("0000"))
+# holds 65515 bytes at most, and a case's pack hundreds; and the end.
+function banded(pack: [u8], doing: Doing) -> [u8]
+    sent = spoiled(pack, doing: doing)
+    length: i64 @= sent.len() + 1
+
+    if doing == .miscounts
+        length @ length + 100
+    return joined(a: joined(a: bytes_of(counted(length)).push(1), b: sent), b: bytes_of("0000"))
+
+# The pack a forge that lies sends in the place of `pack`.
+#
+# The tree wanted is a pack's first object, and one of 16 bytes to 2 KB has a
+# head of two, so byte 14 opens its zlib stream on every version of git, whose
+# compressed bytes are its library's own and no transcript's to hold.
+function spoiled(pack: [u8], doing: Doing) -> [u8]
+    return match doing
+        .cuts    => pack.slice(from: 0, to: pack.len() / 2)
+        .damages => joined(a: pack.slice(from: 0, to: 14).push(0x79), b: pack.slice(from: 15, to: pack.len()))
+        .announces => joined(
+            a: pack.slice(from: 0, to: 8),
+            b: joined(a: [0, 0xff, 0xff, 0xff], b: pack.slice(from: 12, to: pack.len()))
+        )
+        .swells    => first_of_endless()
+        .floats    => joined(a: joined(a: bytes_of("PACK"), b: [0, 0, 0, 2, 0, 0, 0, 1]), b: [0x65, 100, 0x78, 1])
+        .serves    => pack
+        .asks      => pack
+        .denies    => pack
+        .moved     => pack
+        .endless   => pack
+        .parts     => pack
+        .forges    => pack
+        .empties   => pack
+        .static    => pack
+        .swaps     => pack
+        .miscounts => pack
 
 # The first bytes of a pack of one file of 2^40 bytes (gitformat-pack): its
 # head, the file's kind and length seven bits at a time, the lowest first
@@ -428,7 +604,7 @@ function names_of(port: i64) -> [[str]]
     ]
 
 function plain(answer: str) -> Answer
-    return Answer(bytes: bytes_of("HTTP/1.1 " + answer), then: "", banded: false, endless: false)
+    return Answer(bytes: bytes_of("HTTP/1.1 " + answer), then: "", banded: false, doing: .serves, endless: false)
 
 # A line of git's protocol: its length, itself included, in four hexadecimal
 # digits, and its text.
@@ -485,7 +661,8 @@ function served(doing: Doing, to: str) -> Source
         names: bytes_of("0000"),
         refs: ["t".repeat(40) + " refs/tags/v1"],
         commits: {"t".repeat(40): commit},
-        pack: "p.pack"
+        pack: "p.pack",
+        trees: {"e".repeat(40): "e.pack"}
     )
 
 test "a source served, asking for an account or moved answers each request as its line of git-host says, and one that is not there 404"
@@ -549,7 +726,7 @@ test "a host that sends a client elsewhere for a part of a pack does so in the s
         substr: "0012packfile-uris\n004a" + "0".repeat(40) + " https://localhost:9/git/part\n0001000dpackfile\n"
     )
     assert sent.then == "p.pack" && sent.banded
-    assert shown(banded(bytes_of("PACK"))) == "0009\u{1}PACK0000"
+    assert shown(banded(bytes_of("PACK"), doing: .parts)) == "0009\u{1}PACK0000"
 
 test "what a host heard is the account or the header it was sent, and which of the two hosts it was"
     opening = "GET /git/kit/info/refs HTTP/1.1\r\nHOST: localhost:9\r\n"
@@ -560,3 +737,38 @@ test "what a host heard is the account or the header it was sent, and which of t
     assert heard_of("GET /idx/kit HTTP/1.1\r\nHost: 127.0.0.1:9\r\n") == ""
     assert placed(text: "<https>/a <other>/b https://x@<host>/", port: 9) == "https://127.0.0.1:9/a https://localhost:9/b https://x@127.0.0.1:9/"
     assert unplaced(text: "https://127.0.0.1:9/a https://localhost:9/b `127.0.0.1:9` `localhost:9`", port: 9) == "<https>/a <other>/b `<host>` `<other-host>`"
+
+test "a forge answers the one request for a tree with its pack, one that names no version with nothing, and a tree it has not with its words"
+    post = "POST /git/kit/git-upload-pack HTTP/1.1\r\nGit-Protocol: version=2\r\n"
+    want = "0011command=fetch0016object-format=sha10001000fno-progress000dofs-delta0031want "
+    kit = served(.forges, to: "")
+    sent = answered([kit], head: post, body: want + "e".repeat(40) + "0008done0000", port: 9)
+    assert strings.has_suffix(s: shown(sent.bytes), suffix: "\r\n\r\n000dpackfile\n") && sent.then == "e.pack" && sent.banded
+    none = answered([kit], head: post, body: want + "t".repeat(40) + "0008done0000", port: 9)
+    assert strings.has_suffix(s: shown(none.bytes), suffix: "0049ERR upload-pack: not our ref " + "t".repeat(40))
+    plain_post = "POST /git/kit/git-upload-pack HTTP/1.1\r\n"
+    assert strings.has_suffix(
+        s: shown(answered([kit], head: plain_post, body: want, port: 9).bytes),
+        suffix: "\r\nContent-Length: 0\r\n\r\n"
+    )
+    beside: Source @= kit
+    beside.name @ "beside"
+    beside.trees @ {"f".repeat(40): "f.pack"}
+    assert answered([served(.swaps, to: ""), beside], head: post, body: want + "e".repeat(40) + "0008done0000", port: 9).then == "f.pack"
+    assert strings.has_suffix(
+        s: shown(answered([kit], head: post, body: "0014command=ls-refs\n0000", port: 9).bytes),
+        suffix: "not our ref "
+    )
+    assert strings.contains(
+        s: shown(answered([served(.static, to: "")], head: post, body: want, port: 9).bytes),
+        substr: " 501 "
+    )
+
+test "a forge that lies spoils its pack as its word says, and one that does not sends it as it is"
+    pack = bytes_of("PACK0000NNNNabcdefgh")
+    assert shown(banded(pack, doing: .forges)) == "0019\u{1}PACK0000NNNNabcdefgh0000"
+    assert shown(banded(pack, doing: .cuts)) == "000f\u{1}PACK0000NN0000"
+    assert shown(banded(pack, doing: .miscounts)) == "007d\u{1}PACK0000NNNNabcdefgh0000"
+    assert spoiled(pack, doing: .damages).len() == pack.len() && spoiled(pack, doing: .damages) != pack
+    assert spoiled(pack, doing: .announces).slice(from: 8, to: 12) == [0, 0xff, 0xff, 0xff]
+    assert spoiled(pack, doing: .swells) == first_of_endless() && spoiled(pack, doing: .floats)[12] == 0x65

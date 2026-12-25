@@ -173,7 +173,10 @@ known, or known with words of another shape, is skipped, and words after a kind'
 - `streams <address>`: the streams under another `https://` address laid out as this page says.
 - `git <address> <tree> <commit>`: a public git's `https://` address; the hash of the **tree** of the folder holding the
   version's files, 40 or 64 lowercase hexadecimal digits; and the commit it was published from, for a person to read. The
-  0.8.0 client may skip it.
+  0.8.0 client asks for that tree whole, whatever part of the version it needs, in one `POST` of git's protocol version 2 to
+  `<address>/git-upload-pack`, with no `git` and nothing of the person's, and holds every file to the listing. **Any public
+  forge, not any git server**: one that does not pass the protocol's version on answers `200` and nothing, and a repository
+  standing on a static host refuses the `POST` (`501`); each is told, and the next place asked.
 
 ```example/index/kit/1.0.0/places
 here

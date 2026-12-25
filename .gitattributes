@@ -68,6 +68,9 @@ tests/golden/**/_log/** -text
 tests/golden/**/_streams/** -text
 tests/golden/fetch/*/tree/** -text
 tests/golden/surface-fixtures/*/tree/** -text
+# The same version as a public git's repository (panel 277's R3), a stream of
+# `git fast-import` that says how many bytes each file is.
+tests/golden/fetch/*/git/json.import -text
 
 # The package index's example (`rebel/generators/package_index/FORMAT.md`,
 # panel 277): each file is held to its listing, its stream or its log byte
