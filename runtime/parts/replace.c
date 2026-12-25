@@ -1386,6 +1386,22 @@ int64_t hero_fs_replace(const char *staged, const char *path) {
 #endif
 }
 
+#if defined(_WIN32)
+/* `path` opened to be flushed: to write its bytes or, where the file's access
+ * list denies that, to add to them. Its own page asks `FlushFileBuffers` for
+ * GENERIC_WRITE; the call under it refuses a handle with neither right alone
+ * (`ZwFlushBuffersFileEx`, STATUS_ACCESS_DENIED). GENERIC_WRITE asks both and
+ * four rights more, and a list that denied one of the six refused a flush that
+ * had no use for it (defect DEN3). */
+static HANDLE hero_fs_flushing(const char *path) {
+    HANDLE h = CreateFileA(path, FILE_WRITE_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h != INVALID_HANDLE_VALUE || GetLastError() != ERROR_ACCESS_DENIED) return h;
+    return CreateFileA(path, FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                       NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+}
+#endif
+
 /* A file ANOTHER process wrote, flushed to the device before the publisher
  * renames it into place (defect 357, its object row, 2026-10-06). clang writes
  * an object, and the linker a binary, under a private name and exit with no
@@ -1398,14 +1414,13 @@ int64_t hero_fs_replace(const char *staged, const char *path) {
  *
  * POSIX opens the file read-only, which is all `fsync` and Darwin's
  * F_BARRIERFSYNC need (measured 2026-10-06 on this Mac, on a file of mode
- * 444: both answered 0); Windows opens it for writing, which
- * `FlushFileBuffers` needs, sharing it with any reader. NOT RUN: a power cut,
- * on any machine here. */
+ * 444: both answered 0); Windows opens it with one right to write, which
+ * `FlushFileBuffers` needs, sharing it with any reader (`hero_fs_flushing`).
+ * NOT RUN: a power cut, on any machine here. */
 int64_t hero_fs_flush(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    HANDLE h = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE h = hero_fs_flushing(path);
     if (h == INVALID_HANDLE_VALUE) {
         hero_fs_why_code = (int64_t)GetLastError();
         return HERO_OS_FAILED;

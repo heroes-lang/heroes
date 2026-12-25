@@ -3122,3 +3122,58 @@ function beside_built(scratch: str, compiler: str, dir: str, program: str, linke
     binary = dir + "/out/t.exe"
     ran = shell.run(scratch: scratch, program: binary, words: [binary]).must()
     return got.code.to_str() + got.out + strings.without_suffix(text: said, suffix: "\n") + "\n" + ran.out
+
+# DEFECT DEN3: a folder whose new files nobody may open again to write takes a
+# program all the same, since the linker writes it by the handle that makes it.
+# Windows puts a file on the disk through a handle that may write it, and the
+# compiler asked the finished program for one, so each of these folders, which
+# took the C of `--emit-c`, refused a program at exit 2 with the number 5 and
+# no word of the file or of what was asked of it.
+test "a program is written into a folder whose new files nobody may open again to write, under each linker clang can start there (defect DEN3)"
+    scratch = shell.own_scratch()
+    rules: [str] @= []
+
+    if shell.exe_suffix() == ".exe"
+        rules @ ["(OI)(IO)(WD)", "(OI)(IO)(AD)", "(OI)(IO)(WD,AD)", "(OI)(IO)(WA)", "(OI)(CI)(IO)(AD)"]
+    else if darwin(scratch)
+        rules @ ["append,file_inherit,directory_inherit,only_inherit"]
+
+    if rules.len() == 0
+        skip_test(reason: "Linux has no list that denies a new file its writers and lets it be made")
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/closedDEN3")
+    exe = shell.exe_suffix()
+    assert !shell.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/five.hero", text: "function main()\n    print(5)\n").is_err()
+    linkers = linkers_here(scratch: scratch, dir: dir)
+    assert linkers.len() > 0
+
+    for linker in linkers
+        for rule in rules
+            assert !shell.remove_tree(dir + "/inside").is_err()
+            assert !shell.mkdir_all(dir + "/inside").is_err()
+            set: [str] @= ["chmod", "+a", "everyone deny " + rule, dir + "/inside"]
+            unset: [str] @= ["chmod", "-N", dir + "/inside"]
+
+            if exe == ".exe"
+                set @ ["icacls", dir + "/inside", "/deny", "*S-1-1-0:" + rule]
+                unset @ ["icacls", dir + "/inside", "/remove:d", "*S-1-1-0"]
+            assert shell.run(scratch: scratch, program: set[0], words: set).must().code == 0
+            got = asked_by(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                words: ["build", "five.hero", "-o", "inside/t" + exe],
+                linker: linker
+            )
+            assert linker + rule + got.code.to_str() + got.out + got.err == linker + rule + "0wrote inside/t" + exe + "\n"
+            binary = dir + "/inside/t" + exe
+            assert shell.run(scratch: scratch, program: binary, words: [binary]).must().out == "5\n"
+            assert shell.list_directories(scratch: scratch, dir: dir + "/inside").must().len() == 0
+
+            for file in shell.list_entries(scratch: scratch, dir: dir + "/inside").must()
+                assert file == binary || file == binary + ".pdb"
+
+            assert shell.run(scratch: scratch, program: unset[0], words: unset).must().code == 0
+
+    assert !shell.remove_tree(scratch).is_err()
