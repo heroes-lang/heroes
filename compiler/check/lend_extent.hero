@@ -230,7 +230,7 @@ function declared_lends(@c: state.Checker, s: source.Source, decls: [ast.Decl], 
         else if !is_ptr(c, param.ty) && !is_cstr(c, param.ty)
             why @ "`" + param_name + "` is not a `cstr`, a `ptr` or a group's record, and only those are lent without `@`"
         else if is_ptr(c, param.ty) && param.counted_by.is_err()
-            why @ "`" + param_name + "` is a `ptr` that declares no extent, and a `ptr` lend reaches only a parameter declared `counted_by` — nothing is ever lent here, so the word is dead text; write `counted_by <n> lent`"
+            why @ "`" + param_name + "` is a `ptr` that declares no extent, and a `ptr` lend reaches only a parameter declared `counted_by` — nothing is ever lent here, so the word is dead text: delete it where C only hands the pointer on, a callback's context among them, or write `counted_by <n> lent` where C reaches the `<n>` elements behind it"
 
         if why != ""
             state.push_diagnostic(
