@@ -144,7 +144,7 @@ function return_argument(names: ctype.Names, c: state.Checked, ty: i64) -> str
 # CLITERAL(Color) macros that bind and run (panel 063 condition 1), and 0
 # for `&object`, a constant address. Both are asked by the initialiser of
 # the static object their accessor builds (`emit/record_constant.hero`;
-# panel 221 for a struct, defect NNN18 for a pointer).
+# panel 221 for a struct, defect 3469 for a pointer).
 function asks_for_a_value(c: state.Checked, ty: i64) -> bool
     return match table.get(c.types, ty)
         .named                                                             => false

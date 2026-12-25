@@ -52,7 +52,7 @@
 # (C11 6.7.9p4): `__builtin_constant_p` answers 0 of `&object`, a constant
 # address, so a `ptr` over one was refused, and a handle, asked nothing, took
 # a header's variable for a constant that changed while the program ran
-# (defect NNN18). Clang takes `(T *)0`, `(T *)-1`, `&object`, `table + 1` and a
+# (defect 3469). Clang takes `(T *)0`, `(T *)-1`, `&object`, `table + 1` and a
 # function; it refuses a variable, a call and `stdout`, told
 # `ffi_not_constant` by `emit/ffi_value.hero`.
 

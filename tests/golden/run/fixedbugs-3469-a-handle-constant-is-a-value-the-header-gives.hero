@@ -1,0 +1,38 @@
+# Defect 3469 (2026-12-25): what a header may give a constant of a handle's
+# type or of a `ptr`, each one value for ever: a null, a sentinel, an object's
+# address, a row of a table, a function, and a pointer that never changes,
+# alone, under a typedef, in a table and in a struct. What its neighbour under
+# `unsupported/` is refused at is read through a function of the header, as
+# the message says: the variable, one node before `lib_turn` and another
+# after, and the two literals, kept `static`.
+
+extern "fixedbugs-3469-a-handle-constant-is-a-value-the-header-gives.h"
+    record Node tag node
+    record Done tag lib_done
+    constant LIB_NONE: Node
+    constant LIB_ALL: Node
+    constant LIB_FIRST: Node
+    constant LIB_ROW: Node
+    constant LIB_DONE: Done
+    constant LIB_KEY: ptr
+    constant lib_fixed: Node
+    constant lib_reference: Node
+    constant LIB_CHOSEN: Node
+    constant LIB_BOXED: Node
+    function lib_key() -> ptr
+    function lib_turn()
+    function lib_value(n: Node) -> i32
+    function lib_current() -> Node
+    function lib_spare() -> Node
+    function lib_rows() -> Node
+
+function values()
+    print(lib_value(LIB_FIRST), " ", lib_value(LIB_ROW), " ", lib_value(lib_fixed), " ", lib_value(lib_reference))
+    print(lib_value(LIB_CHOSEN), " ", lib_value(LIB_BOXED), " ", lib_value(lib_current()))
+
+function main()
+    print(LIB_NONE == nullptr, " ", LIB_ALL == nullptr, " ", LIB_DONE == nullptr, " ", LIB_KEY == lib_key())
+    values()
+    lib_turn()
+    values()
+    print(lib_value(lib_spare()), " ", lib_value(lib_rows()))

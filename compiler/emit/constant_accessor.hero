@@ -81,7 +81,7 @@ function accessor(@w: writer.Writer, f: containers.Function, c: state.Checked, n
         value = callback_door.result_cast(c, f) + source.span_text(s, decls[f.decl].name)
 
         # A pointer's through a static object, whose initialiser C holds to a
-        # constant (`emit/record_constant.hero`, defect NNN18).
+        # constant (`emit/record_constant.hero`, defect 3469).
         if record_constant.is_pointer_value(c, decls, f)
             spelled = ctype.c_type(names, c: c, ty: f.result).must()
             writer.line(@w, text: "    static " + spelled + " " + record_constant.VALUE + " = " + value + ";")
@@ -101,7 +101,7 @@ function accessor(@w: writer.Writer, f: containers.Function, c: state.Checked, n
 
 # A header's constant names its value on its own `constant` line and closes on
 # the generated file (defect 2068), a number's in its `return` and a pointer's
-# in the static object it returns (defect NNN18); a record's keeps
+# in the static object it returns (defect 3469); a record's keeps
 # `emit/record_constant.hero`'s accessor.
 test "a header's constant returns on its own line, and closes on the generated file"
     text = "extern \"cinit.h\"\n    record Db tag sqlite3\n    constant NO_DB: Db\n    constant LIMIT: i64\n\nfunction main()\n    print(NO_DB == NO_DB)\n    print(LIMIT)\n"
