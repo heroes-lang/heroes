@@ -9,7 +9,13 @@
 # failed* and Apple's `ld` put a file in its place. The C is
 # `runtime/parts/pour.c`, which carries how a reader that leaves early ends
 # nothing by its signal.
+#
+# **And one that is held open and not read is waited for in words** (defect
+# DEN1): a slow reader, a stopped one and a program that only watches the file,
+# which macOS counts as a reader, are one thing to the system, so the build
+# neither ends nor stands there silent.
 
+use cli/io
 use cli/os_reason
 use cli/process
 use cli/stands
@@ -22,31 +28,48 @@ extern "hero_os.h"
 extern "hero_compiler.h"
     function hero_fs_pour(from: cstr lent, into: cstr lent, wait_ms: i64) -> i64
     function hero_fs_pour_text(text: str, into: cstr lent, wait_ms: i64) -> i64
+    function hero_fs_pour_on() -> i64
     constant HERO_POUR_UNREAD: i64
     constant HERO_POUR_LEFT: i64
+    constant HERO_POUR_WAITS: i64
 
-# How many seconds a FIFO is given for something to open it for reading, once
-# the bytes are ready to be written: a build whose reader is started just
-# after it finds that reader, and one nothing reads ends.
+# How many seconds a FIFO is given for something to read it, once the bytes
+# are ready to be written: a build whose reader is started just after it finds
+# that reader, and one nothing reads ends. And how long what holds it open
+# reads nothing before the build says that it waits.
 constant READER_WAIT: i64
     5
 
 # The bytes of the file at `from`, or `text`'s, written into the device or FIFO
-# at `into`, which nothing is renamed over. The failure's message is the reason
-# alone, in words where what stands there is a FIFO nothing reads to its end.
-function a_file(from: str, into: str) -> ()?
+# at `into`, which nothing is renamed over and the author wrote as `named`. The
+# failure's message is the reason alone, in words where what stands there is a
+# FIFO nothing reads to its end.
+function a_file(from: str, into: str, named: str) -> ()?
     return handed(
-        answer: hero_fs_pour(from: from.cstr(), into: into.cstr(), wait_ms: READER_WAIT * 1000),
-        into: into
+        began: hero_fs_pour(from: from.cstr(), into: into.cstr(), wait_ms: READER_WAIT * 1000),
+        into: into,
+        named: named
     )
 
-function a_text(text: str, into: str) -> ()?
+function a_text(text: str, into: str, named: str) -> ()?
     return handed(
-        answer: hero_fs_pour_text(text: text, into: into.cstr(), wait_ms: READER_WAIT * 1000),
-        into: into
+        began: hero_fs_pour_text(text: text, into: into.cstr(), wait_ms: READER_WAIT * 1000),
+        into: into,
+        named: named
     )
 
-function handed(answer: i64, into: str) -> ()?
+function handed(began: i64, into: str, named: str) -> ()?
+    answer: i64 @= began
+
+    # Said once, however long the wait: only a FIFO with a name answers so.
+    if answer == HERO_POUR_WAITS
+        io.eprint(
+            text: "note: still writing " + named + ": it is a FIFO, and what holds it open has read nothing for " + READER_WAIT.to_str() + " seconds; the build goes on once it is read, and ends once nothing holds it open"
+        )
+
+    while answer == HERO_POUR_WAITS
+        answer @ hero_fs_pour_on()
+
     why = os_reason.because()
 
     if answer == HERO_OS_OK
@@ -56,7 +79,7 @@ function handed(answer: i64, into: str) -> ()?
         if answer == HERO_POUR_UNREAD
             return fail(
                 code: "not_written",
-                msg: ": it is a FIFO, and nothing opened it to read in " + READER_WAIT.to_str() + " seconds: start what reads it first, then ask again"
+                msg: ": it is a FIFO, and nothing read it in " + READER_WAIT.to_str() + " seconds: start what reads it first, then ask again"
             )
 
         if answer == HERO_POUR_LEFT
@@ -89,11 +112,11 @@ test "a file or a text that cannot be poured is told with the system's own numbe
         absent @ "3"
         folder @ "5"
     told = ": the operating system's own reason is "
-    assert reason(a_file(from: dir + "/nowhere/one", into: dir + "/two")) == told + absent
-    assert reason(a_file(from: dir + "/one", into: dir + "/nowhere/two")) == told + absent
-    assert reason(a_text(text: "x", into: dir + "/nowhere/two")) == told + absent
-    assert reason(a_text(text: "x", into: dir + "/folder")) == told + folder
+    assert reason(a_file(from: dir + "/nowhere/one", into: dir + "/two", named: "two")) == told + absent
+    assert reason(a_file(from: dir + "/one", into: dir + "/nowhere/two", named: "two")) == told + absent
+    assert reason(a_text(text: "x", into: dir + "/nowhere/two", named: "two")) == told + absent
+    assert reason(a_text(text: "x", into: dir + "/folder", named: "folder")) == told + folder
     assert !write_file(path: dir + "/two", text: "").is_err()
-    assert reason(a_file(from: dir + "/one", into: dir + "/two")) == "ok"
+    assert reason(a_file(from: dir + "/one", into: dir + "/two", named: "two")) == "ok"
     assert read_file(dir + "/two").must() == "x"
     assert !process.remove_tree(dir).is_err()

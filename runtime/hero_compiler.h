@@ -257,14 +257,20 @@ int64_t hero_fs_special(const char *path);
 /* The bytes of the file at `from`, and `text`'s, written into what stands at
  * `into`, a device or a FIFO, nothing renamed over it and nothing made beside
  * it (defect 3414, `parts/pour.c`, bound by `compiler/cli/pour.hero`).
- * HERO_OS_OK; HERO_POUR_UNREAD where it is a FIFO no reader opened within
- * `wait_ms` milliseconds; HERO_POUR_LEFT where its reader left before the end;
- * and HERO_OS_FAILED where a read or a write failed, `hero_fs_why` saying why
- * in all three. */
+ * HERO_OS_OK; HERO_POUR_UNREAD where it is a FIFO nothing read, `wait_ms`
+ * milliseconds having gone by with no reader; HERO_POUR_LEFT where its reader
+ * left with a part of it; and HERO_OS_FAILED where a read or a write failed,
+ * `hero_fs_why` saying why in all three. And HERO_POUR_WAITS where something
+ * holds it open and nothing was taken for `wait_ms` milliseconds, a slow
+ * reader's or a file watcher's doing, which nothing tells apart (defect
+ * DEN1): the pour is not over, and `hero_fs_pour_on` goes on with this
+ * thread's, answering as they do. */
 #define HERO_POUR_UNREAD 9
 #define HERO_POUR_LEFT 10
+#define HERO_POUR_WAITS 11
 int64_t hero_fs_pour(const char *from, const char *into, int64_t wait_ms);
 int64_t hero_fs_pour_text(HeroStr text, const char *into, int64_t wait_ms);
+int64_t hero_fs_pour_on(void);
 
 /* The path the system holds to its limit when `path` is handed to it, and in
  * `*units` how much of that limit it takes (M-rebel-library step 212a,

@@ -2745,48 +2745,140 @@ test "a program built at a device is judged as any other and written into it, un
 
     # A pipe nothing reads is refused after a bounded wait, its reader's own
     # start given the time, a program's, its C's and a run's alike.
-    unread = "2error: cannot write pipe: it is a FIFO, and nothing opened it to read in 5 seconds: start what reads it first, then ask again\n"
+    held: bool @= false
 
     for words in ["build five.hero", "build five.hero --emit-c", "run five.hero"]
-        alone = shell.run(
-            scratch: scratch,
-            program: "sh",
-            words: ["sh", "-c", "cd \"$1\" && \"$2\" " + words + " -o pipe", "sh", dir, compiler]
-        ).must()
-        assert words + alone.code.to_str() + alone.err == words + unread
+        alone = piped_as(scratch: scratch, compiler: compiler, dir: dir, script: "\"$2\" " + words + " -o pipe")
+        held @ held || alone == HELD
+        assert words + alone == words + one_of(answer: alone, truths: truths_of(scratch: scratch, first: UNREAD))
 
     # The usual order, the build in the background and its reader after it, and
     # one that comes when the bytes have been ready for a while.
     for wait in ["0", "3"]
-        later = shell.run(
+        later = piped_as(
             scratch: scratch,
-            program: "sh",
-            words: [
-                "sh"
-                "-c"
-                "cd \"$1\" && { \"$2\" build five.hero -o pipe & } && sleep " + wait + " && cat pipe > late && wait && chmod 755 late && ./late"
-                "sh"
-                dir
-                compiler
-            ]
-        ).must()
-        assert wait + later.code.to_str() + later.out + later.err == wait + "05\nwrote pipe\n"
+            compiler: compiler,
+            dir: dir,
+            script: "{ \"$2\" build five.hero -o pipe & } && sleep " + wait + " && rm -f late && cat pipe > late && wait && chmod 755 late && ./late"
+        )
+        assert wait + later == wait + "05\nwrote pipe\n"
 
     # One whose reader leaves early is told in words, and no signal ends it.
-    left = shell.run(
+    left = piped_as(
+        scratch: scratch,
+        compiler: compiler,
+        dir: dir,
+        script: "{ head -c 10 pipe > some & } && \"$2\" build five.hero -o pipe; code=$?; wait; test -p pipe && exit $code"
+    )
+    held @ held || left == HELD
+    assert left == one_of(answer: left, truths: [LEFT, HELD])
+
+    # A build ended by its bound leaves its folder.
+    if !held
+        assert strings.split_text(text: shell.run(scratch: scratch, program: "ls", words: ["ls", dir + "/build"]).must().out, separator: "link.").len() == 1
+    assert !shell.remove_tree(scratch).is_err()
+
+# What a build into `pipe`, a FIFO, says where nothing reads it, where what
+# read it left, and while something holds it and reads nothing.
+constant UNREAD: str
+    "2error: cannot write pipe: it is a FIFO, and nothing read it in 5 seconds: start what reads it first, then ask again\n"
+
+constant LEFT: str
+    "2error: cannot write pipe: it is a FIFO, and what read it left before all of it was written\n"
+
+constant WAITING: str
+    "note: still writing pipe: it is a FIFO, and what holds it open has read nothing for 5 seconds; the build goes on once it is read, and ends once nothing holds it open\n"
+
+constant HELD: str
+    "held, and said so"
+
+# `script` run in `dir`, where `pipe` is a FIFO and `$2` the compiler: its
+# status and its two streams, one after the other.
+#
+# **On macOS the machine is a reader too** (defect DEN1, 2026-12-25): a
+# program that opens a new file to watch it is counted as one, and some
+# process of the system's opened 3 new FIFOs of 4 that day, within 0.07 s, and
+# held one for minutes. The build then truly says that it waits, so its words
+# for that are taken out, and one held for the whole bound, which has nothing
+# else to say, is HELD. A build that stands there silent is neither.
+function piped_as(scratch: str, compiler: str, dir: str, script: str) -> str
+    got = beside_a_pipe(scratch: scratch, compiler: compiler, dir: dir, script: script, seconds: 90)
+
+    if !darwin(scratch) || !strings.has_prefix(s: got.err, prefix: WAITING)
+        return got.code.to_str() + got.out + got.err
+
+    if got.code == 124 && got.err == WAITING
+        return HELD
+    return got.code.to_str() + got.out + got.err.slice(from: WAITING.len(), to: got.err.len())
+
+# `script` run for at most `seconds` in `dir`, `$2` the compiler and `pipe` a
+# FIFO made for it: one the system still holds keeps the bytes of a build that
+# ended there, and hands them to the next one's reader.
+function beside_a_pipe(scratch: str, compiler: str, dir: str, script: str, seconds: i64) -> shell.Run
+    return shell.run_bounded(
         scratch: scratch,
         program: "sh",
-        words: [
-            "sh"
-            "-c"
-            "cd \"$1\" && { head -c 10 pipe > some & } && \"$2\" build five.hero -o pipe; code=$?; wait; test -p pipe && exit $code"
-            "sh"
-            dir
-            compiler
-        ]
+        words: ["sh", "-c", "cd \"$1\" && rm -f pipe && mkfifo pipe && " + script, "sh", dir, compiler],
+        seconds: seconds,
+        bytes: 0,
+        stdin_path: ""
     ).must()
-    assert left.code.to_str() + left.err == "2error: cannot write pipe: it is a FIFO, and what read it left before all of it was written\n"
-    assert strings.split_text(text: shell.run(scratch: scratch, program: "ls", words: ["ls", dir + "/build"]).must().out, separator: "link.").len() == 1
+
+# `first`, and what a build into a FIFO of ours may truly say beside it on
+# macOS alone, where a process of the system's opened it: that it is held, or
+# that what read of it left.
+function truths_of(scratch: str, first: str) -> [str]
+    if darwin(scratch)
+        return [first, HELD, LEFT]
+    return [first]
+
+# `answer` where it is one of `truths`, and the first of them where it is not,
+# for an `assert` to say both.
+function one_of(answer: str, truths: [str]) -> str
+    for truth in truths
+        if answer == truth
+            return truth
+
+    return truths[0]
+
+# DEFECT DEN1: what holds a FIFO open and reads nothing. macOS counts a program
+# that only watches the file as its reader, so one that came and went was told
+# as the author's reader leaving, and one that stayed held the build without a
+# word, whatever became of the reader. `sleep` holds it here as such a program
+# does.
+test "a pipe held open and not read is said to be waited for, and one let go unread is the next reader's whole (defect DEN1)"
+    if !shell.can_run_scripts()
+        skip_test(reason: "a FIFO is POSIX's, and Windows has none")
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/heldDEN1")
+    assert !shell.mkdir_all(dir).is_err()
+    assert !wrote(dir: dir, files: [Written(name: "five.hero", text: "function main()\n    print(5)\n")]).is_err()
+    build = "\"$2\" build five.hero -o pipe"
+
+    # A file macOS ran is not written over and run again: it is killed.
+    read = "rm -f got; cat pipe > got; chmod 755 got; ./got > five; }"
+
+    # Let go with nothing read of it, and nobody after: nothing read it.
+    none = piped_as(scratch: scratch, compiler: compiler, dir: dir, script: "{ sleep 1 < pipe & } && " + build)
+    assert none == one_of(answer: none, truths: truths_of(scratch: scratch, first: UNREAD))
+
+    # And the next reader has the whole program, a second after, whether the
+    # build had said that it waits or not: once, however long it waited.
+    for held in ["1", "12"]
+        next = beside_a_pipe(
+            scratch: scratch,
+            compiler: compiler,
+            dir: dir,
+            script: "{ { sleep " + held + " < pipe; sleep 1; " + read + " & } && " + build + " && wait && cat five",
+            seconds: 90
+        )
+        said: str @= "wrote pipe\n"
+
+        if held == "12"
+            said @ WAITING + said
+        assert held + " " + next.code.to_str() + next.out + next.err == held + " 05\n" + said
+
     assert !shell.remove_tree(scratch).is_err()
 
 # A way a folder refuses what is made inside it: the command that sets it on
