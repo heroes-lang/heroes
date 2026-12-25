@@ -1,0 +1,15 @@
+# DEFECT 3419, beside it: C faulting under a callback that called it. On
+# Windows the walk of the fault's frames left C's call by the frame the door
+# writes on C's stack, whose stack pointer was read from the wrong word of the
+# callback's record, so a C caller without a frame register was unwound from
+# no stack at all and nothing was said.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_read_refused() -> i64
+
+function reads(n: i64) -> i64
+    return f3419_read_refused() + n
+
+function main()
+    print("before")
+    print(f3419_through(cb: reads, n: 1))
