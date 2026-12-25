@@ -2571,8 +2571,8 @@ static int64_t hero_net_bind_code(const struct sockaddr *where, hero_net_len siz
 
 /* A descriptor listening on the address, or NO_FD with the platform's
  * number in `code`. A listener never blocks: its `accept` waits as every
- * call does. */
-static hero_net_fd hero_net_try_listen(const struct addrinfo *at, int64_t *code) {
+ * call does. `both`: a socket of IPv6 takes IPv4's connections too. */
+static hero_net_fd hero_net_try_listen(const struct addrinfo *at, bool both, int64_t *code) {
     hero_net_fd fd = hero_net_made(at, code);
 
     if (fd == HERO_NET_NO_FD) {
@@ -2588,6 +2588,11 @@ static hero_net_fd hero_net_try_listen(const struct addrinfo *at, int64_t *code)
     int failed = setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, (hero_net_len)sizeof one);
 #endif
 
+    if (failed == 0 && both) {
+        int zero = 0;
+
+        failed = setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, (const char *)&zero, (hero_net_len)sizeof zero);
+    }
     if (failed == 0) {
         failed = bind(fd, at->ai_addr, (hero_net_len)at->ai_addrlen);
         if (failed != 0) {
@@ -2605,6 +2610,45 @@ static hero_net_fd hero_net_try_listen(const struct addrinfo *at, int64_t *code)
         return HERO_NET_NO_FD;
     }
     return fd;
+}
+
+/* Whether `code`, a listener's on IPv6's every address, says this machine
+ * has no IPv6: no socket of the family, or no address of it. */
+static bool hero_net_no_ipv6(int64_t code) {
+#if defined(_WIN32)
+    return code == WSAEAFNOSUPPORT || code == WSAEADDRNOTAVAIL;
+#else
+    return code == EAFNOSUPPORT || code == EADDRNOTAVAIL;
+#endif
+}
+
+/* A listener on every address of the machine, of `found`, the system's list
+ * for no host; NO_FD with the platform's number in `code`.
+ *
+ * **ONE SOCKET OF IPv6 THAT TAKES IPv4 TOO** (defect 3429, 2026-12-24). The
+ * list opens with `0.0.0.0` on glibc and with `::` on macOS, and the first of
+ * it was taken: on Linux a listener on every address answered no client over
+ * IPv6. Whether a socket of IPv6 takes IPv4 is a setting of the machine's
+ * (Linux's `net.ipv6.bindv6only`) and is off on Windows until asked, so it is
+ * asked. IPv4's alone is stood on only where the machine has no IPv6: a port
+ * held on one of the two families is a refusal, never a listener on the
+ * other. */
+static hero_net_fd hero_net_try_every(const struct addrinfo *found, int64_t *code) {
+    for (const struct addrinfo *at = found; at != NULL; at = at->ai_next) {
+        if (at->ai_family == AF_INET6) {
+            hero_net_fd fd = hero_net_try_listen(at, true, code);
+
+            if (fd != HERO_NET_NO_FD || !hero_net_no_ipv6(*code)) {
+                return fd;
+            }
+        }
+    }
+    for (const struct addrinfo *at = found; at != NULL; at = at->ai_next) {
+        if (at->ai_family == AF_INET) {
+            return hero_net_try_listen(at, false, code);
+        }
+    }
+    return HERO_NET_NO_FD;
 }
 
 /* The most sockets one connect to one address makes: each try after the
@@ -3055,6 +3099,22 @@ static hero_net_socket *hero_net_race(const struct addrinfo *found, int64_t dead
 /* Defined with the names below: the kind a resolver's answer is. */
 static int64_t hero_net_name_kind(int said, int64_t *code);
 
+/* The resolver's own answer for a name it does not know. */
+#if defined(_WIN32)
+#define HERO_NET_NO_NAME WSAHOST_NOT_FOUND
+#else
+#define HERO_NET_NO_NAME EAI_NONAME
+#endif
+
+/* Whether `host` is `*`, a name nowhere (defect 3429): glibc's resolver reads
+ * it as no host at all, so a listener on it stood on every IPv4 address and a
+ * connection to it went to this machine, where macOS's resolver knows no such
+ * name. The resolver is not asked for it, on any platform, and "" is the one
+ * spelling of every address. */
+static bool hero_net_no_host(const char *host) {
+    return host != NULL && host[0] == '*' && host[1] == '\0';
+}
+
 /* A listener, or a connection made by `deadline` on the clock
  * `hero_net_now` reads, 0 for none. */
 static hero_net_socket *hero_net_open(const char *address, int64_t port, bool listening, int64_t deadline) {
@@ -3076,7 +3136,7 @@ static hero_net_socket *hero_net_open(const char *address, int64_t port, bool li
     hints.ai_flags = AI_NUMERICSERV | (listening ? AI_PASSIVE : 0);
 
     hero_net_at(HERO_NET_AT_NAME);
-    int said = getaddrinfo(address[0] == '\0' ? NULL : address, service, &hints, &found);
+    int said = hero_net_no_host(address) ? HERO_NET_NO_NAME : getaddrinfo(address[0] == '\0' ? NULL : address, service, &hints, &found);
 
     if (said != 0) {
         /* The resolver's answer told by its row, a listener's as a
@@ -3096,10 +3156,12 @@ static hero_net_socket *hero_net_open(const char *address, int64_t port, bool li
     int64_t code = 0;
 
     if (listening) {
-        /* The first address a listener can stand on, in the resolver's
-         * order. */
-        for (const struct addrinfo *at = found; at != NULL && handle == NULL; at = at->ai_next) {
-            hero_net_fd fd = hero_net_try_listen(at, &code);
+        /* Every address, or the first of the name's a listener can stand on,
+         * in the resolver's order. */
+        bool every = address[0] == '\0';
+
+        for (const struct addrinfo *at = found; at != NULL && handle == NULL; at = every ? NULL : at->ai_next) {
+            hero_net_fd fd = every ? hero_net_try_every(found, &code) : hero_net_try_listen(at, false, &code);
 
             kind = fd == HERO_NET_NO_FD ? hero_net_kind_of(code) : HERO_NET_OK;
             if (fd != HERO_NET_NO_FD) {
@@ -3606,6 +3668,9 @@ static bool hero_net_nameable(const char *name) {
  * number and no resolver is asked. On Windows a name that is no UTF-8, or
  * longer than the buffer, names no host. */
 static int hero_net_infos(const char *host, int family, int socktype, int flags, hero_net_info **found) {
+    if (hero_net_no_host(host)) {
+        return HERO_NET_NO_NAME;
+    }
 #if defined(_WIN32)
     wchar_t wide[HERO_NET_NAME_MOST + 1];
     ADDRINFOW hints;
@@ -4223,9 +4288,38 @@ int64_t hero_net_name_of(const char *address, void *buffer, uint64_t count) {
     return (int64_t)needed - 1;
 }
 
+/* An IPv4 address a socket of IPv6 holds, `::ffff:192.0.2.1`, as the IPv4
+ * address it is, with its port, in place; any other as it was. A listener on
+ * every address is one such socket (`hero_net_try_every`), and a program
+ * asks whether a client's address is one it lets in: written the other way
+ * no IPv4 network holds it. */
+static void hero_net_unmap(struct sockaddr_storage *where, hero_net_len *size) {
+    struct sockaddr_in6 six;
+    struct sockaddr_in four;
+
+    if (where->ss_family != AF_INET6 || (size_t)*size < sizeof six) {
+        return;
+    }
+    memcpy(&six, where, sizeof six);
+    if (!IN6_IS_ADDR_V4MAPPED(&six.sin6_addr)) {
+        return;
+    }
+    memset(&four, 0, sizeof four);
+    four.sin_family = AF_INET;
+#if defined(__APPLE__)
+    four.sin_len = sizeof four;
+#endif
+    four.sin_port = six.sin6_port;
+    memcpy(&four.sin_addr, (const unsigned char *)&six.sin6_addr + 12, sizeof four.sin_addr);
+    memset(where, 0, sizeof *where);
+    memcpy(where, &four, sizeof four);
+    *size = (hero_net_len)sizeof four;
+}
+
 /* The address a socket stands on, or its peer's (`peer` true), as the
  * system holds it now: `getsockname` or `getpeername`, neither of which
- * waits. */
+ * waits. A datagram socket's is left in its own family, the one
+ * `hero_net_send_to` takes. */
 static int64_t hero_net_end(hero_net_socket *s, void *address, uint64_t address_count, int64_t *port, bool peer) {
     hero_net_fd fd = HERO_NET_NO_FD;
     hero_net_slot *slot = hero_net_take(s, &fd);
@@ -4244,11 +4338,15 @@ static int64_t hero_net_end(hero_net_socket *s, void *address, uint64_t address_
     memset(&where, 0, sizeof where);
     int failed = peer ? getpeername(fd, (struct sockaddr *)&where, &size) : getsockname(fd, (struct sockaddr *)&where, &size);
     int64_t code = failed != 0 ? hero_net_os_code() : 0;
+    bool datagram = slot->datagram != 0;
 
     (void)hero_net_done(slot);
     if (failed != 0) {
         hero_net_failed_with(code);
         return -1;
+    }
+    if (!datagram) {
+        hero_net_unmap(&where, &size);
     }
     char text[HERO_NET_ADDRESS_MOST];
     int64_t at = 0;
