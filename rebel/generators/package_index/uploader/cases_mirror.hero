@@ -1,0 +1,211 @@
+# The mirror's cases (feature 3223; panel 277's R4), against bare
+# repositories on this disk, by the `git` this machine has, no network and
+# no account:
+#
+#     heroes test rebel/generators/package_index/uploader/cases_mirror.hero --only "the uploader, "
+#
+# What the mirror holds is read by `git` from the bare repository itself,
+# never from the uploader.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+
+use download
+use fixture_index
+use folder
+use mirror
+
+# The folder these cases work in.
+constant HOME: str
+    fixture_index.HOME + "/mirror"
+
+# A mirror nobody wrote yet, at `name` below `HOME`: its address, a path.
+#
+# - `name`: its name.
+function bare(name: str) -> str
+    at = fs.to_abs(f"{HOME}/{name}").must()
+    _ = fs.remove_all(at).is_err()
+    fs.make_dir_all(at).must()
+    _ = mirror.ran(work: "", words: ["init", "--quiet", "--bare", at], input: "").must()
+    return at
+
+# The index at `index` brought to the mirror at `url`, as an upload does; the
+# commit it is at, or the failure.
+#
+# - `index`: the folder.
+# - `url`: the mirror.
+function put(index: str, url: str) -> str?
+    whole = folder.whole(index)?
+    m = mirror.opened(url: url, index: index)?
+    return mirror.brought(m, change: mirror.compared(m, whole: whole)?, said: f"a head of {whole.head.size} records")
+
+# The code and message `put` refuses with, "" where it does not.
+function refused(index: str, url: str) -> str
+    match put(index: index, url: url)
+        .ok _  => return ""
+        .err e => return e.code + " " + e.msg
+
+# Holds the mirror at `url` to holding the files of `index`, each byte for
+# byte, and none beside them; how many commits it has.
+#
+# - `url`: the mirror.
+# - `index`: the folder.
+function held_as(url: str, index: str) -> i64
+    ours = fixture_index.files_of(index)
+    names = strings.split_terminated(
+        s: mirror.ran(work: url, words: ["ls-tree", "-r", "--name-only", mirror.BRANCH], input: "").must(),
+        sep: "\n"
+    )
+    assert names == sort(keys(ours))
+
+    for name in names
+        assert mirror.ran_bytes(work: url, words: ["cat-file", "blob", f"{mirror.BRANCH}:{name}"]).must() == ours[name].must()
+
+    return strings.split_terminated(
+        s: mirror.ran(work: url, words: ["rev-list", mirror.BRANCH], input: "").must(),
+        sep: "\n"
+    ).len()
+
+## Tests
+
+test "the uploader, brought: an empty mirror and then one a version behind hold the folder byte for byte, and a run again makes no commit"
+    index = HOME + "/first"
+    url = bare("first.git")
+    fixture_index.first(index)
+    at = put(index: index, url: url).must()
+    assert held_as(url: url, index: index) == 1 && mirror.tip_of(url).must() == at
+    assert put(index: index, url: url).must() == at && held_as(url: url, index: index) == 1
+    older = keys(fixture_index.files_of(index)).len()
+    fixture_index.second(index)
+    m = mirror.opened(url: url, index: index).must()
+    change = mirror.compared(m, whole: folder.whole(index).must()).must()
+
+    # What a second publication rewrites: the head, `kit`'s `versions`, and
+    # the `compilers` a release was added to.
+    assert keys(m.held).len() == older && change.changed == 3
+    assert change.new == keys(fixture_index.files_of(index)).len() - older
+    assert put(index: index, url: url).must() != at && held_as(url: url, index: index) == 2
+
+test "the uploader, compared: a path of the mirror this folder lacks, one with other bytes and an older copy are refused, and the mirror stays"
+    index = HOME + "/held"
+    url = bare("held.git")
+    fixture_index.first(index)
+    old = fixture_index.files_of(index)
+    _ = put(index: index, url: url).must()
+    fixture_index.second(index)
+    at = put(index: index, url: url).must()
+
+    # A tile of the head before, which no record names any more.
+    tile = index + "/_log/tile/entries/000.p/4"
+    kept = fs.read_bytes(tile).must()
+    fs.remove(tile).must()
+    assert strings.has_prefix(
+        s: refused(index: index, url: url),
+        prefix: "missing the mirror holds _log/tile/entries/000.p/4"
+    )
+    fs.write_bytes(tile, data: kept).must()
+
+    # What a version was published with, never read by the log.
+    fs.remove(index + "/kit/1.0.0/compilers").must()
+    assert strings.has_prefix(
+        s: refused(index: index, url: url),
+        prefix: "missing the mirror holds kit/1.0.0/compilers"
+    )
+    fixture_index.verdicts(index: index, name: "kit", version: "1.0.0", releases: ["0.8.0", "0.9.0"])
+    assert !mirror.compared(mirror.opened(url: url, index: index).must(), whole: folder.whole(index).must()).is_err()
+
+    # A stream of the same files by another compressor: right, and not the
+    # bytes published.
+    stream = first_of(index + "/kit/_streams")
+    kept_stream = fs.read_bytes(stream).must()
+    fs.write_bytes(stream, data: fixture_index.stored(kept_stream)).must()
+    assert strings.has_prefix(
+        s: refused(index: index, url: url),
+        prefix: "differs the mirror holds other bytes at kit/_streams/"
+    )
+    fs.write_bytes(stream, data: kept_stream).must()
+
+    # The folder before the last publication.
+    copy = HOME + "/held-old"
+    _ = fs.remove_all(copy).is_err()
+
+    for name in keys(old)
+        fixture_index.written(copy + "/" + name, data: old[name].must())
+
+    assert strings.has_prefix(s: refused(index: copy, url: url), prefix: "missing the mirror holds ")
+    assert mirror.tip_of(url).must() == at
+
+# The path of the first file under `at`.
+function first_of(at: str) -> str
+    for e in fs.walk(at).must()
+        if e.kind == .file
+            return at + "/" + e.name
+
+    return ""
+
+test "the uploader, compared: another index's head never goes over this one's"
+    url = bare("fork.git")
+    index = HOME + "/fork"
+    ours = HOME + "/fork-other"
+    logged_in(index, names: ["kit", "tool"])
+    _ = put(index: index, url: url).must()
+
+    # The same versions logged in another order: every path is the same, and
+    # the log is another.
+    logged_in(ours, names: ["tool", "kit"])
+    assert sort(keys(fixture_index.files_of(ours))) == sort(keys(fixture_index.files_of(index)))
+    said = refused(index: ours, url: url)
+    assert strings.has_prefix(s: said, prefix: "differs ") && strings.contains(s: said, substr: "the two logs forked")
+
+# An index at `index` whose log grew by one package a head.
+#
+# - `index`: the index's folder.
+# - `names`: the packages, in the log's order.
+function logged_in(index: str, names: [str])
+    _ = fs.remove_all(index).is_err()
+
+    for name in names
+        fixture_index.published(index: index, name: name, version: "1.0.0")
+        fixture_index.sign(index)
+
+test "the uploader, brought: a mirror another machine wrote meanwhile is never written over, and the next run sees what it holds"
+    url = bare("taken.git")
+    index = HOME + "/taken"
+    fixture_index.first(index)
+    _ = put(index: index, url: url).must()
+    other = HOME + "/taken-other"
+    _ = fs.remove_all(other).is_err()
+    download.from_mirror(url: url, part: other).must()
+    assert fixture_index.files_of(other) == fixture_index.files_of(index)
+    whole = folder.whole(index).must()
+    fixture_index.second(index)
+    grown = folder.whole(index).must()
+    m = mirror.opened(url: url, index: index).must()
+    change = mirror.compared(m, whole: grown).must()
+
+    # The other machine publishes between the reading and the writing.
+    fixture_index.published(index: other, name: "kit", version: "2.0.0")
+    fixture_index.sign(other)
+    theirs = put(index: other, url: url).must()
+
+    match mirror.brought(m, change: change, said: "a case")
+        .ok _  => assert false
+        .err e => assert e.code == "taken"
+
+    assert mirror.tip_of(url).must() == theirs && refused(index: index, url: url) != "" && whole.versions.len() == 2
+
+test "the uploader, opened: a mirror that is not there is told, and one with a file the page does not know is never written"
+    index = HOME + "/none"
+    fixture_index.first(index)
+    assert strings.has_prefix(
+        s: refused(index: index, url: fs.to_abs(HOME + "/none.git").must()),
+        prefix: "unanswered `git ls-remote`"
+    )
+    url = bare("readme.git")
+    readme = strings.trim(mirror.ran(work: url, words: ["hash-object", "-w", "--stdin"], input: "hello\n").must())
+    tree = strings.trim(mirror.ran(work: url, words: ["mktree"], input: f"100644 blob {readme}\tREADME.md\n").must())
+    commit = strings.trim(mirror.ran(work: url, words: ["commit-tree", tree, "-m", "by hand"], input: "").must())
+    _ = mirror.ran(work: url, words: ["update-ref", "refs/heads/" + mirror.BRANCH, commit], input: "").must()
+    assert strings.has_prefix(s: refused(index: index, url: url), prefix: "missing the mirror holds README.md")
+    assert bytes.to_text(mirror.ran_bytes(work: url, words: ["cat-file", "blob", "main:README.md"]).must()).must() == "hello\n"

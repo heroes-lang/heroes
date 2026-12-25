@@ -1,0 +1,60 @@
+# The mirror as a forge answers a client with no credential, for the
+# uploader's cases (feature 3223; panel 277's R4): the two addresses
+# `../FORMAT.md` § The mirror gives, answered from a bare repository on this
+# machine by the `git` that is here. What GitHub alone can say, above all how
+# soon it serves a commit it was just given, is the private trial's.
+
+use <rebel>/fs
+use <rebel>/http
+use <rebel>/process
+use <rebel>/strings
+
+use forge
+use mirror
+
+# Where the double answers as a forge.
+constant UNDER: str
+    "/forge/"
+
+# The forge a server at `address` is.
+#
+# - `address`: the server's address.
+function forge_of(address: str) -> forge.Forge
+    return forge.Forge(repository: address + UNDER + "index", plain: address + UNDER + "plain", waits: [1, 1])
+
+# What a client is answered for `path`.
+#
+# - `bare`: the repository.
+# - `path`: the path, below `UNDER`.
+function answered(bare: str, path: str) -> http.Response
+    if path == "index.git/info/refs"
+        match read_file(f"{bare}/refs/heads/{mirror.BRANCH}")
+            .err _ => return http.respond_text(200, text: "001e# service=git-upload-pack\n0000")
+            .ok commit => return http.respond_text(
+                200,
+                text: f"001e# service=git-upload-pack\n0000003d{strings.trim(commit)} refs/heads/{mirror.BRANCH}\n0000"
+            )
+
+    match strings.split_once(s: strings.trim_prefix(s: path, prefix: "plain/"), sep: "/")
+        .err _ => return http.respond_text(404, text: "404: Not Found")
+        .ok halves =>
+            out = file_at(bare: bare, commit: halves.before, path: halves.after)
+
+            # Another machine publishes here, where a case left its commit.
+            _ = fs.rename(from: bare + "/moved", to: f"{bare}/refs/heads/{mirror.BRANCH}").is_err()
+            return out
+
+# The file `path` of `commit`, or 404.
+#
+# - `bare`: the repository.
+# - `commit`: the commit.
+# - `path`: the path.
+function file_at(bare: str, commit: str, path: str) -> http.Response
+    c = process.command(program: "git", arguments: ["--git-dir", bare, "cat-file", "blob", f"{commit}:{path}"])
+
+    match process.run(process.with_error(process.with_output(c, to: .pipe), to: .pipe))
+        .err _ => return http.respond_text(500, text: "no git")
+        .ok done =>
+            if process.is_success(done.status)
+                return http.respond(200, content_type: "text/plain; charset=utf-8", body: done.output)
+            return http.respond_text(404, text: "404: Not Found")

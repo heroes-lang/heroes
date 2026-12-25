@@ -1,0 +1,360 @@
+# The mirror (feature 3223; panel 277's R4): the same folder, byte for byte,
+# at the root of the branch `main` of a public git repository, written before
+# the first address so that it is never behind it, and read back before
+# anything else is written. A client reads it when the first address fails.
+#
+# **It is written by the person's own `git`**, with the credentials that
+# `git` already has for them, so this program holds none and the token of the
+# host is taken out of its environment (`token.without`). What of the
+# person's settings could change a byte is turned off by name: line ends,
+# attributes, filters and hooks (`SETTINGS`). Every file goes in as a plain
+# file.
+#
+# **Nothing is checked out and nothing is guessed.** A repository of its own
+# beside the index, `<index>.mirror`, made again by each run, is given the
+# mirror's last commit alone, and a tree is made of this folder's files.
+# Between the two, git says which paths are gone and which are other bytes.
+#
+# **A push is never forced**: a commit whose parent is no longer the tip is
+# refused by the other side, so two machines never write over each other.
+#
+# **Run again, it goes on**: a mirror whose tree is this folder's already is
+# left as it is, no second commit made.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/lists
+use <rebel>/process
+use <rebel>/strings
+use <rebel>/time
+
+use files
+use folder
+use published
+use token
+
+# The branch a client reads.
+constant BRANCH: str
+    "main"
+
+# Who a commit of the mirror is by: the index, and nobody's own name and
+# address, which a public repository would show for good, and which GitHub may
+# refuse a push for (GH007). The address is of no mailbox.
+constant NAME: str
+    "The Heroes package index"
+
+# The address beside it.
+constant EMAIL: str
+    "uploader@index.heroes-lang.org"
+
+# What of a person's settings could change what is stored or run something,
+# off for every command.
+constant SETTINGS: [str]
+    [
+        "-c"
+        "core.autocrlf=false"
+        "-c"
+        "core.eol=lf"
+        "-c"
+        "core.safecrlf=false"
+        "-c"
+        "core.fileMode=false"
+        "-c"
+        "core.attributesFile="
+        "-c"
+        "core.hooksPath=/dev/null"
+        "-c"
+        "core.fsmonitor=false"
+        "-c"
+        "gc.auto=0"
+        "-c"
+        "maintenance.auto=false"
+    ]
+
+# The mirror as it was read.
+record Mirror
+    # Its address, as `git` takes one.
+    url: str
+    # The repository beside the index this run works in.
+    work: str
+    # The commit its branch is at, "" where it has none yet.
+    tip: str
+    # The paths it holds, each with the name git gives its bytes.
+    held: {str: str}
+
+# What this folder changes of the mirror.
+record Change
+    # The tree of this folder.
+    tree: str
+    # The paths the mirror does not hold yet.
+    new: i64
+    # The paths it holds with other bytes.
+    changed: i64
+
+# The mirror at `url` read: its branch's last commit and every path in it.
+#
+# - `url`: its address.
+# - `index`: the index's folder, whose `.mirror` beside it is made again.
+#
+# Fails `unanswered` with what `git` said.
+function opened(url: str, index: str) -> Mirror?
+    work = index + ".mirror"
+
+    if fs.exists(work)?
+        fs.remove_all(work)?
+    _ = ran(work: "", words: ["init", "--quiet", "--bare", work], input: "")?
+    tip = tip_of(url)?
+    held: {str: str} @= {}
+
+    if tip != ""
+        _ = ran(work: work, words: ["fetch", "--quiet", "--depth", "1", "--no-tags", url, "refs/heads/" + BRANCH], input: "")?
+
+        if strings.trim(ran(work: work, words: ["rev-parse", "FETCH_HEAD"], input: "")?) != tip
+            return fail(
+                code: "taken",
+                msg: f"the mirror {url} moved while it was read: another machine is publishing; nothing was sent"
+            )
+
+        held @ names_in(work: work, commit: tip)?
+
+    return ok(Mirror(url: url, work: work, tip: tip, held: held))
+
+# Every path of `commit` with the name git gives its bytes. A path the page
+# does not know may come quoted, and is then a path no folder holds.
+#
+# - `work`: the repository.
+# - `commit`: the commit, or a tree.
+#
+# Fails `unanswered` with what `git` said.
+function names_in(work: str, commit: str) -> {str: str}?
+    out: {str: str} @= {}
+
+    # `<mode> blob <name>\t<path>`, a line each.
+    for line in strings.split_terminated(s: ran(work: work, words: ["ls-tree", "-r", commit], input: "")?, sep: "\n")
+        halves = strings.split_once(s: line, sep: "\t")?
+        out[halves.after] @ strings.split(s: halves.before, sep: " ")[2]
+
+    return ok(out)
+
+# The commit the branch of `url` is at, "" where it has no such branch.
+#
+# - `url`: the mirror's address.
+#
+# Fails `unanswered` where it is not read.
+function tip_of(url: str) -> str?
+    said = ran(work: "", words: ["ls-remote", url, "refs/heads/" + BRANCH], input: "")?
+
+    if said == ""
+        return ok("")
+    return ok(strings.split(s: said, sep: "\t")[0])
+
+# What `whole` changes of the mirror, every path the mirror holds found in it
+# and every changed one judged.
+#
+# - `m`: the mirror.
+# - `whole`: the folder.
+#
+# Fails `missing` where a path of the mirror is not in the folder, and as
+# `published.judged` fails.
+function compared(m: Mirror, whole: folder.Folder) -> Change?
+    names: [str] @= []
+
+    for f in whole.files
+        names @ names.push(f.key)
+
+    # `git` reads each file below the index's folder, one path a line: the
+    # page's paths hold no quote and no line end, and none of them is a file
+    # of attributes, so each goes in with the bytes it has.
+    _ = ran_in(work: m.work, tree: whole.index, words: ["update-index", "--add", "--stdin"], input: join(names, "\n") + "\n")?
+    tree = strings.trim(ran(work: m.work, words: ["write-tree"], input: "")?)
+    ours = names_in(work: m.work, commit: tree)?
+
+    for key in keys(m.held)
+        if ours[key].is_err()
+            return fail(
+                code: "missing",
+                msg: f"the mirror holds {key}, which was published, and this folder does not send it: a deployment would take it from every client; nothing was sent; `download` takes the whole index back"
+            )
+
+    new @= 0
+    changed @= 0
+
+    for f in whole.files
+        match m.held[f.key]
+            .err _ => new @ new + 1
+            .ok theirs =>
+                if theirs != ours[f.key]?
+                    data = ran_bytes(work: m.work, words: ["cat-file", "blob", theirs])?
+                    published.judged(f, ours: files.bytes_of(f)?, theirs: data, whole: whole, where: "the mirror")?
+                    changed @ changed + 1
+
+    return ok(Change(tree: tree, new: new, changed: changed))
+
+# The mirror brought to `change`, and read back: the commit it is at.
+#
+# - `m`: the mirror.
+# - `change`: what the folder changes of it.
+# - `said`: the commit's message.
+#
+# Fails `taken` where another machine wrote it since it was read, and
+# `unanswered` where it was not written or does not give back this folder.
+function brought(m: Mirror, change: Change, said: str) -> str?
+    commit = if m.tip != "" && change.new == 0 && change.changed == 0
+        m.tip
+    else
+        pushed(m, change: change, said: said)?
+    given_back(m, commit: commit, tree: change.tree)?
+    return ok(commit)
+
+# A commit of `change` pushed: its name.
+#
+# - `m`: the mirror.
+# - `change`: what the folder changes of it.
+# - `said`: the commit's message.
+#
+# Fails as `brought` does.
+function pushed(m: Mirror, change: Change, said: str) -> str?
+    words @= ["commit-tree", change.tree, "-m", said]
+
+    if m.tip != ""
+        words @ lists.concat(xs: words, then: ["-p", m.tip])
+    commit = strings.trim(ran(work: m.work, words: words, input: "")?)
+
+    match ran(work: m.work, words: ["push", "--quiet", m.url, f"{commit}:refs/heads/{BRANCH}"], input: "")
+        .ok _ => return ok(commit)
+        .err e =>
+            now = tip_of(m.url)?
+
+            # Its answer was lost, and it was written.
+            if now == commit
+                return ok(commit)
+
+            if now != m.tip
+                return fail(
+                    code: "taken",
+                    msg: f"the mirror {m.url} was written by another machine since it was read; nothing else was written: run the same command again, and it is compared with what stands there now"
+                )
+            return fail(code: e.code, msg: e.msg)
+
+# Holds the mirror to giving back `tree` at `commit`, fetched whole into a
+# repository that never had it: `git` names every file by its bytes and
+# counts each again as it lands, so the same tree is the same folder.
+#
+# - `m`: the mirror.
+# - `commit`: the commit.
+# - `tree`: the folder's tree.
+#
+# Fails `unserved` where it gives another.
+function given_back(m: Mirror, commit: str, tree: str) -> ()?
+    back = m.work + ".back"
+
+    if fs.exists(back)?
+        fs.remove_all(back)?
+    _ = ran(work: "", words: ["init", "--quiet", "--bare", back], input: "")?
+    _ = ran(work: back, words: ["fetch", "--quiet", "--depth", "1", "--no-tags", m.url, "refs/heads/" + BRANCH], input: "")?
+    at = strings.trim(ran(work: back, words: ["rev-parse", "FETCH_HEAD"], input: "")?)
+    held = strings.trim(ran(work: back, words: ["rev-parse", f"FETCH_HEAD^{{tree}}"], input: "")?)
+    fs.remove_all(back)?
+
+    if at != commit || held != tree
+        return fail(
+            code: "unserved",
+            msg: f"the mirror {m.url} gives back the commit {at} of the tree {held}, and {commit} of {tree} was written: nothing else was written; run the same command again"
+        )
+    return ok()
+
+# The mirror's folder written at `index`, which is not there: what
+# `download` takes back.
+#
+# - `m`: the mirror, `opened`.
+# - `index`: the folder.
+#
+# Fails `missing` where it holds nothing yet, and as writing fails.
+function written(m: Mirror, index: str) -> ()?
+    if m.tip == ""
+        return fail(code: "missing", msg: f"the mirror {m.url} holds no index yet")
+    fs.make_dir_all(index)?
+
+    for key in keys(m.held)
+        # The page's paths alone, so none of them leaves the folder.
+        _ = files.kind_of(key)?
+        path = index + "/" + key
+        fs.make_dir_all(path.slice(from: 0, to: strings.index_of_last(s: path, substr: "/")?))?
+        fs.write_bytes(path, data: ran_bytes(work: m.work, words: ["cat-file", "blob", m.held[key]?])?)?
+
+    return ok()
+
+# What `git` prints for `words`, in the repository `work`.
+#
+# - `work`: the repository, "" for none.
+# - `words`: its words.
+# - `input`: what it reads.
+#
+# Fails `unanswered` with what it said.
+function ran(work: str, words: [str], input: str) -> str?
+    return ran_in(work: work, tree: "", words: words, input: input)
+
+# `ran`, with the files of the folder `tree` as the repository's.
+#
+# - `work`: the repository, "" for none.
+# - `tree`: the folder, "" for none.
+# - `words`: its words.
+# - `input`: what it reads.
+#
+# Fails as `ran` fails.
+function ran_in(work: str, tree: str, words: [str], input: str) -> str?
+    return bytes.to_text(started(work: work, tree: tree, words: words, input: input)?)
+
+# `ran`, for bytes.
+#
+# - `work`: the repository.
+# - `words`: its words.
+#
+# Fails as `ran` fails.
+function ran_bytes(work: str, words: [str]) -> [u8]?
+    return started(work: work, tree: "", words: words, input: "")
+
+# What `git` writes for `words`.
+#
+# - `work`: the repository, "" for none.
+# - `tree`: the folder whose files it reads, "" for none.
+# - `words`: its words.
+# - `input`: what it reads.
+#
+# Fails `unanswered` with what it said.
+function started(work: str, tree: str, words: [str], input: str) -> [u8]?
+    before @= SETTINGS
+
+    if work != ""
+        before @ lists.concat(xs: before, then: ["--git-dir", fs.to_abs(work)?])
+
+    if tree != ""
+        before @ lists.concat(xs: before, then: ["--work-tree", fs.to_abs(tree)?])
+    c @= process.command(program: "git", arguments: lists.concat(xs: before, then: words))
+
+    # What a hook or an outer `git` may have left set would name another
+    # repository.
+    for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE"]
+        c @ process.with_env_removed(c, name: name)
+
+    c @ process.with_env(c, name: "GIT_ATTR_NOSYSTEM", value: "1")
+
+    for who in ["AUTHOR", "COMMITTER"]
+        c @ process.with_env(
+            process.with_env(c, name: f"GIT_{who}_NAME", value: NAME),
+            name: f"GIT_{who}_EMAIL",
+            value: EMAIL
+        )
+
+    c @ token.without(c, variable: token.VARIABLE)
+    c @ process.with_input(process.with_error(process.with_output(c, to: .pipe), to: .pipe), from: .text(text: input))
+
+    # What `git` reads below the folder it reads by its path from there.
+    if tree != ""
+        c @ process.with_dir(c, dir: tree)
+    done = process.run(process.with_time_limit(c, limit: time.minutes(60)))?
+
+    if process.is_success(done.status)
+        return ok(done.output)
+    said = strings.trim(bytes.to_text(done.error).default("its words are not text"))
+    return fail(code: "unanswered", msg: f"`git {words[0]}` {process.format_status(done.status)}: {said}")

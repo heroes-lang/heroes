@@ -1,0 +1,304 @@
+# One call to the host's API and what it answers (feature 3223; panel 277's
+# R1): Cloudflare's, `https://api.cloudflare.com/client/v4`, whose every
+# answer is one JSON envelope, `success`, `errors` and `result`
+# (`developers.cloudflare.com/api/`, read 2026-12-24). What is asked of it, and
+# in which order, is `deploy.hero`'s.
+#
+# **A call is sent again where the failure may pass**: the connection lost, a
+# 5xx, and the 429 of the API's limit, 1,200 requests in five minutes, which
+# names its own wait in `Retry-After`
+# (`developers.cloudflare.com/fundamentals/api/reference/limits/`). Every call
+# the uploader makes may land twice and do what it does once, which
+# `deploy.hero` argues of each, so nobody asks here which are safe.
+#
+# **A redirect is never followed**, since the call carries the token, and no
+# failure told here holds it (`token.scrubbed`).
+
+use <rebel>/bytes
+use <rebel>/http
+use <rebel>/json
+use <rebel>/numbers
+use <rebel>/strings
+use <rebel>/time
+
+use token
+
+# The API's address.
+constant API: str
+    "https://api.cloudflare.com/client/v4"
+
+# The longest wait a `Retry-After` is obeyed for, in milliseconds: twice the
+# five minutes the API's limit holds.
+constant LONGEST_WAIT: i64
+    600_000
+
+# The host, as the one who deploys reaches it.
+record Host
+    # The API's address, `API`, or a test's own server.
+    api: str
+    # The account's id: 32 hex digits, no secret.
+    account: str
+    # The Worker's name.
+    worker: str
+    # What gives the token, asked at each call that carries it: `token.own`,
+    # or a test's.
+    secret: (function() -> str?)
+    # The milliseconds waited before each time a call is sent again.
+    waits: [i64]
+
+# One call.
+record Call
+    # The method.
+    method: str
+    # The path after the API's address, `/` first, its query with it.
+    path: str
+    # The word of an upload session the call carries in the token's place, ""
+    # for the token.
+    session: str
+    # The body's type, "" for no body.
+    content_type: str
+    # The body.
+    body: [u8]
+
+# What a call was answered.
+record Reply
+    # The status.
+    status: i64
+    # The envelope's `result`, `null` where it has none.
+    result: json.Value
+
+# What one sending of a call came to.
+variant Sent
+    # Its answer.
+    answered
+        reply: Reply
+    # A failure that may pass: what was said, and the milliseconds the host
+    # asks to wait, 0 where it asks none.
+    passing
+        said: str
+        wait: i64
+
+# The host of `account` and `worker`, at the API's own address.
+#
+# - `account`: the account's id.
+# - `worker`: the Worker's name.
+#
+# Fails `usage` where either is not of its shape.
+function made(account: str, worker: str) -> Host?
+    if account.len() != 32 || !holds_only(s: account, set: "0123456789abcdef")
+        return fail(
+            code: "usage",
+            msg: "the account's id is 32 hex digits, in the dashboard's address after `dash.cloudflare.com/`"
+        )
+
+    if worker == "" || !holds_only(s: worker, set: "abcdefghijklmnopqrstuvwxyz0123456789_-") || worker[0] == '-'
+        return fail(code: "usage", msg: f"`{worker}` is no Worker's name: lowercase letters, digits, `_` and `-`")
+    return ok(
+        Host(api: API, account: account, worker: worker, secret: token.own, waits: [1_000, 2_000, 4_000, 8_000, 16_000])
+    )
+
+# Whether every byte of `s` is one of `set`.
+#
+# - `s`: the text.
+# - `set`: the bytes.
+function holds_only(s: str, set: str) -> bool
+    for at in range(from: 0, to: s.len())
+        if !strings.contains(s: set, substr: s.slice(from: at, to: at + 1))
+            return false
+
+    return true
+
+# A call with no body.
+#
+# - `method`: its method.
+# - `path`: its path.
+function bare(method: str, path: str) -> Call
+    return Call(method: method, path: path, session: "", content_type: "", body: [])
+
+# A call whose body is `value`.
+#
+# - `method`: its method.
+# - `path`: its path.
+# - `value`: the body.
+#
+# Fails as `json.format` fails.
+function with_value(method: str, path: str, value: json.Value) -> Call?
+    text = json.format(value)?
+    return ok(
+        Call(method: method, path: path, session: "", content_type: "application/json", body: bytes.from_text(text))
+    )
+
+# What `c` is answered, sent again after each of `h.waits` where its failure
+# may pass.
+#
+# - `h`: the host.
+# - `c`: the call.
+#
+# Fails `credentials` where there is no token or the host refuses it,
+# `absent` where the host answers 404, `refused` where it answers another
+# refusal, its own words told, and `unanswered` where no try was answered.
+function called(h: Host, c: Call) -> Reply?
+    said @= ""
+
+    for at in range(from: 0, to: h.waits.len() + 1)
+        match once(h, c: c)?
+            .answered a => return ok(a.reply)
+            .passing p =>
+                said @ p.said
+
+                if at < h.waits.len()
+                    wait = longer(own: h.waits[at], or: p.wait)
+
+                    if wait >= 5_000
+                        print(f"{named(c)}: {p.said}; asked again in {wait / 1_000} s")
+                    time.sleep(time.milliseconds(wait))
+
+    return fail(
+        code: "unanswered",
+        msg: f"{named(c)} was not done after {h.waits.len() + 1} tries, the last: {said}; what was done before it stays, and the same command goes on from there"
+    )
+
+# The longer of two waits, the asked one held to `LONGEST_WAIT`.
+#
+# - `own`: this program's.
+# - `or`: the host's.
+function longer(own: i64, or: i64) -> i64
+    if or <= own
+        return own
+
+    if or > LONGEST_WAIT
+        return LONGEST_WAIT
+    return or
+
+# A call as a message names it, its account left out.
+#
+# - `c`: the call.
+function named(c: Call) -> str
+    tail = strings.split_once(s: c.path, sep: "/workers/")
+
+    if tail.is_err()
+        return f"{c.method} {c.path}"
+    return f"{c.method} .../workers/{tail.must().after}"
+
+# `c` sent once.
+#
+# - `h`: the host.
+# - `c`: the call.
+#
+# Fails as `called` does, but for `unanswered`.
+function once(h: Host, c: Call) -> Sent?
+    word = if c.session == ""
+        h.secret()?
+    else
+        c.session
+    r @= http.with_bearer_auth(http.request(method: c.method, target: h.api + c.path)?, token: word)
+
+    if c.content_type != ""
+        r @ http.with_body(r, content_type: c.content_type, body: c.body)
+    client @= http.default_client()
+    client.max_redirects @ 0
+    client.deadline @ time.seconds(900)
+    client.limits.body_bytes @ 67_108_864
+
+    match http.send(client, r: r)
+        .ok answer => return judged(c, answer: answer, word: word)
+        .err e =>
+            said = token.scrubbed(f"{e.code}: {e.msg}", secrets: [word])
+
+            # A certificate refused, or an answer that is not HTTP, does not
+            # pass by asking again.
+            if e.code == http.INVALID || e.code == http.UNSUPPORTED
+                return fail(code: "unanswered", msg: f"{named(c)}: {said}")
+            return ok(.passing(said: said, wait: 0))
+
+# What `answer` says of `c`.
+#
+# - `c`: the call.
+# - `answer`: what came.
+# - `word`: the token or the session's word it carried, never told.
+#
+# Fails as `called` does.
+function judged(c: Call, answer: http.Response, word: str) -> Sent?
+    read = envelope(answer)
+    said = f"the host answered {answer.status}{token.scrubbed(read.said, secrets: [word])}"
+
+    if answer.status == 429 || answer.status >= 500
+        asked = numbers.parse_int(http.value_of(answer.headers, name: "Retry-After").default("0")).default(0)
+
+        if asked < 0 || asked > LONGEST_WAIT / 1_000
+            return ok(.passing(said: said, wait: LONGEST_WAIT))
+        return ok(.passing(said: said, wait: asked * 1_000))
+
+    if answer.status == 401 || answer.status == 403
+        if c.session != ""
+            return fail(
+                code: "refused",
+                msg: f"{named(c)}: {said}; an upload's own word lasts an hour: the same command opens another, and sends what the host still lacks"
+            )
+        return fail(
+            code: "credentials",
+            msg: f"{named(c)}: {said}; the token needs `Workers Scripts Write` on this account and nothing else"
+        )
+
+    if answer.status == 404
+        return fail(code: "absent", msg: f"{named(c)}: {said}")
+
+    if answer.status < 200 || answer.status > 299 || !read.success
+        return fail(code: "refused", msg: f"{named(c)}: {said}")
+    return ok(.answered(reply: Reply(status: answer.status, result: read.result)))
+
+# An answer's envelope, read.
+record Envelope
+    # Whether it says `success`.
+    success: bool
+    # Its `result`.
+    result: json.Value
+    # Its errors as a message carries them, `: ` first; "" for none.
+    said: str
+
+# The envelope `answer` holds, one of no success where it holds none.
+#
+# - `answer`: the answer.
+function envelope(answer: http.Response) -> Envelope
+    match http.json_of(answer)
+        .err _ => return Envelope(success: false, result: .null_value, said: " with no JSON of the API's in it")
+        .ok v => return Envelope(
+            success: json.bool_at(v, key: "success").default(false),
+            result: json.member(v, key: "result").default(.null_value),
+            said: errors_of(v)
+        )
+
+# The errors of the envelope `v` as a message carries them.
+#
+# - `v`: the envelope.
+function errors_of(v: json.Value) -> str
+    out @= ""
+
+    for one in json.items_at(v, key: "errors").default([])
+        code = json.int_at(one, key: "code").default(0)
+        message = json.text_at(one, key: "message").default("")
+        out @ out + f": {code} {message}"
+
+    return out
+
+## Tests
+
+test "the uploader, made: an account's id and a Worker's name held to their shapes before a token is asked for"
+    id = "0123456789abcdef0123456789abcdef"
+    h = made(account: id, worker: "heroes-index").must()
+    assert h.api == API && h.worker == "heroes-index"
+
+    for account in ["", id + "0", id.slice(from: 0, to: 31), "0123456789ABCDEF0123456789abcdef", "0123456789abcdef0123456789abcde/"]
+        assert made(account: account, worker: "heroes-index").is_err()
+
+    for worker in ["", "Heroes", "-heroes", "heroes/index", "heroes index", "../x"]
+        assert made(account: id, worker: worker).is_err()
+
+test "the uploader, longer: the host's wait is obeyed where it is the longer, and never past ten minutes"
+    assert longer(own: 1_000, or: 0) == 1_000
+    assert longer(own: 1_000, or: 300_000) == 300_000
+    assert longer(own: 1_000, or: 86_400_000) == LONGEST_WAIT
+
+test "the uploader, named: a call is told without its account"
+    assert named(bare(method: "GET", path: "/accounts/0123/workers/workers/x")) == "GET .../workers/workers/x"
+    assert named(bare(method: "GET", path: "/user")) == "GET /user"
