@@ -1,0 +1,24 @@
+# Fixed 2026-12-25, defect 3327: C's own recursion running out of a second
+# coroutine's stack was told `stack exhausted in ...inner`, the callback the
+# first coroutine called, which had used 1 frame of its own stack: the guard
+# took the runtime's stack `inner` ran on for the one that had run out, since
+# it began less than a mebibyte above the fault, and the walk of the second
+# stack's frames went on into it (Linux x86-64, 5 runs of 5 at `-O0` and at
+# `-O2`). The stack that ran out is now the one whose memory begins at the
+# first byte that can be read at or above the stack pointer, and the walk ends
+# where that memory does (`runtime/parts/stack.c`, `hero_stack_ran_out_of`).
+# C alone ran on that stack, so the report names no function.
+extern "fixedbugs-3327-stacks-c-made.h"
+    function heroes_first(cb: (function(i64) -> i64)) -> i64
+    function heroes_second_co(n: i64) -> i64
+
+function quiet(n: i64) -> i64
+    return n + 1
+
+function inner(n: i64) -> i64
+    return heroes_second_co(n: n)
+
+function main()
+    print("before")
+    print(heroes_first(cb: quiet))
+    print(heroes_first(cb: inner))

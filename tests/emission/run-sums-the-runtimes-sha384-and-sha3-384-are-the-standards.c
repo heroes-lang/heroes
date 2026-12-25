@@ -260,11 +260,11 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 21 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 22 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_sumstheruntimessha384andsha3384arethestandards_fopen(const char * hero_a0, const char * hero_a1) { (void)(fopen)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_sumstheruntimessha384andsha3384arethestandards_fputc(int32_t hero_a0, void * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_sumstheruntimessha384andsha3384arethestandards_fclose(void * hero_a0) { (void)(fclose)(hero_a0); }
-#line 30
+#line 31
 __attribute__((__unused__)) static void hero_ffi_probe_h_sumstheruntimessha384andsha3384arethestandards_hero_file_sums(const char * hero_a0, int64_t * hero_a1) { (void)(hero_file_sums)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_sumstheruntimessha384andsha3384arethestandards_hero_text_sums(HeroStr hero_a0) { (void)(hero_text_sums)(hero_a0); }
 #line 113 "<heroes library>"
@@ -309,7 +309,7 @@ void h_sumstheruntimessha384andsha3384arethestandards_said_text(HeroStr h0_name,
 void h_sumstheruntimessha384andsha3384arethestandards_said_file(HeroStr h0_name, HeroArrayHeader * h1_bytes);
 void h_sumstheruntimessha384andsha3384arethestandards_main(void);
 
-#line 26 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 27 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 int64_t h_sumstheruntimessha384andsha3384arethestandards_HERO_OS_OK(void) {
 #line 315 "sumstheruntimessha384andsha3384arethestandards.c"
     _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
@@ -321,13 +321,13 @@ int64_t h_sumstheruntimessha384andsha3384arethestandards_HERO_OS_OK(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 26 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 27 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
     return HERO_OS_OK;
 #line 327 "sumstheruntimessha384andsha3384arethestandards.c"
 #pragma clang diagnostic pop
 }
 
-#line 27 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 28 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 int64_t h_sumstheruntimessha384andsha3384arethestandards_HERO_OS_NOT_FOUND(void) {
 #line 333 "sumstheruntimessha384andsha3384arethestandards.c"
     _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -339,13 +339,13 @@ int64_t h_sumstheruntimessha384andsha3384arethestandards_HERO_OS_NOT_FOUND(void)
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 27 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 28 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
     return HERO_OS_NOT_FOUND;
 #line 345 "sumstheruntimessha384andsha3384arethestandards.c"
 #pragma clang diagnostic pop
 }
 
-#line 33 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 34 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 HeroStr h_sumstheruntimessha384andsha3384arethestandards_AT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_6ce1ea35);
 #line 352 "sumstheruntimessha384andsha3384arethestandards.c"
@@ -353,27 +353,27 @@ HeroStr h_sumstheruntimessha384andsha3384arethestandards_AT(void) { HERO_NODEBUG
     return t1;
 }
 
-#line 36 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 37 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 _Bool h_sumstheruntimessha384andsha3384arethestandards_put(HeroStr h0_path, HeroArrayHeader * h1_bytes) { void * h2_handle; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *t10, *t13, *t16, *t38; HERO_NODEBUG int64_t h4_i0, t11, t12, t14, t17, t18, t19, t22, t23, t31, t32, t33; int64_t h5_b; HERO_NODEBUG h_0opt_e1f4933 h6_f0 = {0}, h8_own8 = {0}, t20, t21, t25, t27, t39, t40; HERO_NODEBUG _Bool h7_ret0, t8, t9, t15, t24, t36, t37; HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG void *t5, *t6, *t7, *t29, *t34; HERO_NODEBUG HeroFailure t26; HERO_NODEBUG int32_t t28; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 37, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 37, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 37, 14}; t5 = (void *)fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); } h2_handle = t5;
-#line 39
-    t6 = h2_handle; t7 = ((void *)0); t8 = t6 == t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 42
-    t10 = h1_bytes; t38 = h3_xs0; hero_array_incref(t10); h3_xs0 = t10; hero_array_decref(t38); t11 = ((__INT64_TYPE__)0); h4_i0 = t11; goto hero_bb4; hero_bb2:
+    t1 = h0_path; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 38, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 38, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 38, 14}; t5 = (void *)fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); } h2_handle = t5;
 #line 40
-    t9 = false; h7_ret0 = t9; goto hero_bb10; hero_bb3: goto hero_bb1; hero_bb4:
-#line 42
-    t12 = h4_i0; t13 = h3_xs0; t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); t15 = t12 < t14; if (t15) goto hero_bb5; else goto hero_bb7; hero_bb5: t16 = h3_xs0; t17 = h4_i0; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 42, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); h5_b = t18;
-    t19 = h5_b; if (t19 >= -2147483648LL && t19 <= 2147483647LL) { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t19}; } else { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t39 = h8_own8; h8_own8 = t20; h_0opt_e1f4933_release(&t39); t40 = h6_f0; h_0opt_e1f4933_retain(&t20); h6_f0 = t20; h_0opt_e1f4933_release(&t40); t21 = h6_f0; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)0); t24 = t22 == t23; if (t24) goto hero_bb8; else goto hero_bb9; hero_bb6:
-#line 42
-    t31 = h4_i0; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 42, 9); h4_i0 = t33; goto hero_bb4; hero_bb7:
-#line 45
-    t34 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 45, 9}; (void)fclose(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
-    t36 = true; h7_ret0 = t36; goto hero_bb10; hero_bb8:
+    t6 = h2_handle; t7 = ((void *)0); t8 = t6 == t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 43
-    t27 = h6_f0; t28 = t27.hero_as.hero_ok; t29 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 43, 13}; (void)fputc(t28, t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); } goto hero_bb6; hero_bb9: t25 = h6_f0; t26 = t25.hero_as.hero_err;
+    t10 = h1_bytes; t38 = h3_xs0; hero_array_incref(t10); h3_xs0 = t10; hero_array_decref(t38); t11 = ((__INT64_TYPE__)0); h4_i0 = t11; goto hero_bb4; hero_bb2:
+#line 41
+    t9 = false; h7_ret0 = t9; goto hero_bb10; hero_bb3: goto hero_bb1; hero_bb4:
+#line 43
+    t12 = h4_i0; t13 = h3_xs0; t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); t15 = t12 < t14; if (t15) goto hero_bb5; else goto hero_bb7; hero_bb5: t16 = h3_xs0; t17 = h4_i0; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 43, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); h5_b = t18;
+    t19 = h5_b; if (t19 >= -2147483648LL && t19 <= 2147483647LL) { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t19}; } else { t20 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t39 = h8_own8; h8_own8 = t20; h_0opt_e1f4933_release(&t39); t40 = h6_f0; h_0opt_e1f4933_retain(&t20); h6_f0 = t20; h_0opt_e1f4933_release(&t40); t21 = h6_f0; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)0); t24 = t22 == t23; if (t24) goto hero_bb8; else goto hero_bb9; hero_bb6:
+#line 43
+    t31 = h4_i0; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 43, 9); h4_i0 = t33; goto hero_bb4; hero_bb7:
+#line 46
+    t34 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 46, 9}; (void)fclose(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
+    t36 = true; h7_ret0 = t36; goto hero_bb10; hero_bb8:
+#line 44
+    t27 = h6_f0; t28 = t27.hero_as.hero_ok; t29 = h2_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 44, 13}; (void)fputc(t28, t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); } goto hero_bb6; hero_bb9: t25 = h6_f0; t26 = t25.hero_as.hero_err;
 #line 376 "sumstheruntimessha384andsha3384arethestandards.c"
-    hero_panic_must_at(t26, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 43, 22);
+    hero_panic_must_at(t26, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.put", 44, 22);
     hero_unreachable();
 hero_bb10:
     t37 = h7_ret0;
@@ -383,10 +383,10 @@ hero_bb10:
     return t37;
 }
 
-#line 49 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 50 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 HeroStr h_sumstheruntimessha384andsha3384arethestandards_digits(int64_t h0_n) { HERO_NODEBUG h_0opt_fbbb698 h1_f0 = {0}, h3_own3 = {0}, t7, t8, t12, t14, t21, t22; HeroStr h2_whole = {0}; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t1, t16, t17, t20, t23, t24, t25; HERO_NODEBUG int64_t t2, t3, t4, t5, t6, t9, t10, t18, t19; HERO_NODEBUG _Bool t11; HERO_NODEBUG HeroFailure t13; HERO_NODEBUG uint64_t t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_2e281c4b); t2 = h0_n; t3 = ((__INT64_TYPE__)10); if (t3 == 0) hero_panic_at("division by zero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 50, 34); if (t2 == (-__INT64_MAX__ - 1) && t3 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 50, 34); t4 = t2 / t3; t5 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 50, 34); if (t6 >= 0LL) { t7 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t6}; } else { t7 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h3_own3; h3_own3 = t7; h_0opt_fbbb698_release(&t21); t22 = h1_f0; h_0opt_fbbb698_retain(&t7); h1_f0 = t7; h_0opt_fbbb698_release(&t22); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h1_f0; t15 = t14.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 50, 13}; t16 = hero_str_repeat_at(t1, t15, &hero_here); } t23 = h4_own4; h4_own4 = t16; hero_str_decref(t23); t24 = h2_whole; hero_str_incref(t16); h2_whole = t16; hero_str_decref(t24);
-    t17 = h2_whole; t18 = ((__INT64_TYPE__)0); t19 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 51, 12}; t20 = hero_str_slice_at(t17, t18, t19, &hero_here); } t25 = h5_own5; h5_own5 = t20; hero_str_decref(t25);
+    t1 = HERO_STR_LIT(hero_str_2e281c4b); t2 = h0_n; t3 = ((__INT64_TYPE__)10); if (t3 == 0) hero_panic_at("division by zero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 51, 34); if (t2 == (-__INT64_MAX__ - 1) && t3 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 51, 34); t4 = t2 / t3; t5 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 51, 34); if (t6 >= 0LL) { t7 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t6}; } else { t7 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h3_own3; h3_own3 = t7; h_0opt_fbbb698_release(&t21); t22 = h1_f0; h_0opt_fbbb698_retain(&t7); h1_f0 = t7; h_0opt_fbbb698_release(&t22); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h1_f0; t15 = t14.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 51, 13}; t16 = hero_str_repeat_at(t1, t15, &hero_here); } t23 = h4_own4; h4_own4 = t16; hero_str_decref(t23); t24 = h2_whole; hero_str_incref(t16); h2_whole = t16; hero_str_decref(t24);
+    t17 = h2_whole; t18 = ((__INT64_TYPE__)0); t19 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 52, 12}; t20 = hero_str_slice_at(t17, t18, t19, &hero_here); } t25 = h5_own5; h5_own5 = t20; hero_str_decref(t25);
 #line 391 "sumstheruntimessha384andsha3384arethestandards.c"
     hero_str_incref(t20);
     h_0opt_fbbb698_release(hero_slot_escape(&h1_f0));
@@ -396,33 +396,33 @@ HeroStr h_sumstheruntimessha384andsha3384arethestandards_digits(int64_t h0_n) { 
     hero_str_release_at(&h5_own5);
     return t20;
 hero_bb2:
-#line 50 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 51 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
     t12 = h1_f0; t13 = t12.hero_as.hero_err;
 #line 402 "sumstheruntimessha384andsha3384arethestandards.c"
-    hero_panic_must_at(t13, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 50, 33);
+    hero_panic_must_at(t13, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.digits", 51, 33);
     hero_unreachable();
 }
 
-#line 53 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 54 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 void h_sumstheruntimessha384andsha3384arethestandards_said_text(HeroStr h0_name, HeroStr h1_text) { HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_name; t2 = HERO_STR_LIT(hero_str_20); t3 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.said_text", 54, 22}; t4 = hero_text_sums(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_text_sums"); } t5 = h2_own2; h2_own2 = t4; hero_str_decref(t5); hero_print_str(t1); hero_print_str(t2); hero_print_str(t4); hero_print_end();
+    t1 = h0_name; t2 = HERO_STR_LIT(hero_str_20); t3 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.said_text", 55, 22}; t4 = hero_text_sums(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_text_sums"); } t5 = h2_own2; h2_own2 = t4; hero_str_decref(t5); hero_print_str(t1); hero_print_str(t2); hero_print_str(t4); hero_print_end();
 #line 410 "sumstheruntimessha384andsha3384arethestandards.c"
     hero_str_release_at(&h2_own2);
     return;
 }
 
-#line 56 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 57 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 void h_sumstheruntimessha384andsha3384arethestandards_said_file(HeroStr h0_name, HeroArrayHeader * h1_bytes) {
-#line 56
+#line 57
 #define h2_status (*hero_lend_h2_status)
-#line 56
+#line 57
     int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "sumstheruntimessha384andsha3384arethestandards.said_file", "status"); HeroStr h3_sums = {0}; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t5, t7, t9, t10, t11, t12, t13, t17, t18, t19, t20; HERO_NODEBUG HeroArrayHeader *t2; HERO_NODEBUG _Bool t3, t4, t16; HERO_NODEBUG int64_t t6, t14, t15; HERO_NODEBUG const char *t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_sumstheruntimessha384andsha3384arethestandards_AT(); t17 = h4_own4; h4_own4 = t1; hero_str_decref(t17); t2 = h1_bytes; t3 = h_sumstheruntimessha384andsha3384arethestandards_put(t1, t2); t4 = !t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 60
+#line 61
     t6 = ((__INT64_TYPE__)0); h2_status = t6;
-    t7 = h_sumstheruntimessha384andsha3384arethestandards_AT(); t18 = h5_own5; h5_own5 = t7; hero_str_decref(t18); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.said_file", 61, 33}; t8 = hero_str_lend_at(t7, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.said_file", 61, 12}; hero_lend_local_name(hero_lend_h2_status, "hero_file_sums", "status"); t9 = hero_file_sums(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_sums"); } t19 = h6_own6; h6_own6 = t9; hero_str_decref(t19); t20 = h3_sums; hero_str_incref(t9); h3_sums = t9; hero_str_decref(t20);
+    t7 = h_sumstheruntimessha384andsha3384arethestandards_AT(); t18 = h5_own5; h5_own5 = t7; hero_str_decref(t18); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.said_file", 62, 33}; t8 = hero_str_lend_at(t7, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.said_file", 62, 12}; hero_lend_local_name(hero_lend_h2_status, "hero_file_sums", "status"); t9 = hero_file_sums(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_sums"); } t19 = h6_own6; h6_own6 = t9; hero_str_decref(t19); t20 = h3_sums; hero_str_incref(t9); h3_sums = t9; hero_str_decref(t20);
     t10 = h0_name; t11 = HERO_STR_LIT(hero_str_20); t12 = h3_sums; t13 = HERO_STR_LIT(hero_str_20); t14 = h2_status; t15 = h_sumstheruntimessha384andsha3384arethestandards_HERO_OS_OK(); t16 = t14 == t15; hero_print_str(t10); hero_print_str(t11); hero_print_str(t12); hero_print_str(t13); hero_print_bool(t16); hero_print_end(); goto hero_bb4; hero_bb2:
-#line 58
+#line 59
     t5 = HERO_STR_LIT(hero_str_2fccf3e5); hero_print_str(t5); hero_print_end(); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
 #line 428 "sumstheruntimessha384andsha3384arethestandards.c"
     hero_str_release_at(&h3_sums);
@@ -434,59 +434,59 @@ void h_sumstheruntimessha384andsha3384arethestandards_said_file(HeroStr h0_name,
 }
 #undef h2_status
 
-#line 64 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 65 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
 void h_sumstheruntimessha384andsha3384arethestandards_main(void) {
-#line 64
+#line 65
 #define h9_status (*hero_lend_h9_status)
-#line 64
+#line 65
     HERO_NODEBUG h_0opt_fbbb698 h0_f0 = {0}, h4_f1 = {0}, h11_own11 = {0}, h17_own17 = {0}, t12, t13, t17, t19, t62, t63, t67, t69, t115, t116, t123, t124; HERO_NODEBUG HeroArrayHeader *h1_xs0 = {0}, *h13_own13 = {0}, *h19_own19 = {0}, *h20_own20 = {0}, *h21_own21 = {0}, *h22_own22 = {0}, *t41, *t44, *t47, *t73, *t78, *t79, *t95, *t104, *t118, *t119, *t126, *t127, *t128, *t129, *t130; HERO_NODEBUG int64_t h2_i0, h6_to0, h7_i1, t11, t14, t15, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t42, t43, t45, t48, t49, t51, t54, t56, t57, t58, t61, t64, t65, t75, t76, t77, t80, t81, t82, t83, t85, t87, t88, t89, t91, t92, t93, t97, t98, t99, t100, t101, t102, t103, t105, t112, t113; int64_t h3_n; HeroArrayHeader * h5_every = {0}; int64_t h8_k; int64_t *const hero_lend_h9_status = (int64_t *)hero_lend_local(sizeof(int64_t), "sumstheruntimessha384andsha3384arethestandards.main", "status"); HeroStr h10_missing = {0}; HERO_NODEBUG HeroStr h12_own12 = {0}, h14_own14 = {0}, h15_own15 = {0}, h16_own16 = {0}, h18_own18 = {0}, h23_own23 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t21, t50, t52, t53, t55, t59, t60, t71, t72, t74, t94, t96, t106, t108, t109, t110, t111, t117, t120, t121, t122, t125, t131, t132; HERO_NODEBUG _Bool t16, t46, t66, t84, t114; HERO_NODEBUG HeroFailure t18, t68; HERO_NODEBUG uint64_t t20, t70; HERO_NODEBUG const char *t107; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7ba188c6); t2 = HERO_STR_LIT(hero_str_0); h_sumstheruntimessha384andsha3384arethestandards_said_text(t1, t2);
     t3 = HERO_STR_LIT(hero_str_1998f2); t4 = HERO_STR_LIT(hero_str_1998f2); h_sumstheruntimessha384andsha3384arethestandards_said_text(t3, t4);
-#line 68
+#line 69
     t5 = HERO_STR_LIT(hero_str_1197cd18);
     t6 = HERO_STR_LIT(hero_str_4e8038ae);
-#line 67
+#line 68
     h_sumstheruntimessha384andsha3384arethestandards_said_text(t5, t6);
-#line 71
-    t7 = HERO_STR_LIT(hero_str_4a922a1c); t8 = HERO_STR_LIT(hero_str_ae1a92d); h_sumstheruntimessha384andsha3384arethestandards_said_text(t7, t8);
-    t9 = HERO_STR_LIT(hero_str_46b1fb3a); t10 = HERO_STR_LIT(hero_str_61); t11 = ((__INT64_TYPE__)1000000); if (t11 >= 0LL) { t12 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t11}; } else { t12 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t115 = h11_own11; h11_own11 = t12; h_0opt_fbbb698_release(&t115); t116 = h0_f0; h_0opt_fbbb698_retain(&t12); h0_f0 = t12; h_0opt_fbbb698_release(&t116); t13 = h0_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb1; else goto hero_bb2; hero_bb1: t19 = h0_f0; t20 = t19.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 72, 40}; t21 = hero_str_repeat_at(t10, t20, &hero_here); } t117 = h12_own12; h12_own12 = t21; hero_str_decref(t117); h_sumstheruntimessha384andsha3384arethestandards_said_text(t9, t21);
-#line 74
-    t22 = ((__INT64_TYPE__)1); t23 = ((__INT64_TYPE__)55); t24 = ((__INT64_TYPE__)56); t25 = ((__INT64_TYPE__)64); t26 = ((__INT64_TYPE__)103); t27 = ((__INT64_TYPE__)104); t28 = ((__INT64_TYPE__)105); t29 = ((__INT64_TYPE__)111); t30 = ((__INT64_TYPE__)112); t31 = ((__INT64_TYPE__)127); t32 = ((__INT64_TYPE__)128); t33 = ((__INT64_TYPE__)129); t34 = ((__INT64_TYPE__)207); t35 = ((__INT64_TYPE__)208); t36 = ((__INT64_TYPE__)239); t37 = ((__INT64_TYPE__)240); t38 = ((__INT64_TYPE__)255); t39 = ((__INT64_TYPE__)256); t40 = ((__INT64_TYPE__)1000); t41 = hero_array_new(&hero_desc_int, 19); hero_array_push_owned(&t41, &t22); hero_array_push_owned(&t41, &t23); hero_array_push_owned(&t41, &t24); hero_array_push_owned(&t41, &t25); hero_array_push_owned(&t41, &t26); hero_array_push_owned(&t41, &t27); hero_array_push_owned(&t41, &t28); hero_array_push_owned(&t41, &t29); hero_array_push_owned(&t41, &t30); hero_array_push_owned(&t41, &t31); hero_array_push_owned(&t41, &t32); hero_array_push_owned(&t41, &t33); hero_array_push_owned(&t41, &t34); hero_array_push_owned(&t41, &t35); hero_array_push_owned(&t41, &t36); hero_array_push_owned(&t41, &t37); hero_array_push_owned(&t41, &t38); hero_array_push_owned(&t41, &t39); hero_array_push_owned(&t41, &t40); t118 = h13_own13; h13_own13 = t41; hero_array_decref(t118); t119 = h1_xs0; hero_array_incref(t41); h1_xs0 = t41; hero_array_decref(t119); t42 = ((__INT64_TYPE__)0); h2_i0 = t42; goto hero_bb3; hero_bb2:
 #line 72
+    t7 = HERO_STR_LIT(hero_str_4a922a1c); t8 = HERO_STR_LIT(hero_str_ae1a92d); h_sumstheruntimessha384andsha3384arethestandards_said_text(t7, t8);
+    t9 = HERO_STR_LIT(hero_str_46b1fb3a); t10 = HERO_STR_LIT(hero_str_61); t11 = ((__INT64_TYPE__)1000000); if (t11 >= 0LL) { t12 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t11}; } else { t12 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t115 = h11_own11; h11_own11 = t12; h_0opt_fbbb698_release(&t115); t116 = h0_f0; h_0opt_fbbb698_retain(&t12); h0_f0 = t12; h_0opt_fbbb698_release(&t116); t13 = h0_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb1; else goto hero_bb2; hero_bb1: t19 = h0_f0; t20 = t19.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 73, 40}; t21 = hero_str_repeat_at(t10, t20, &hero_here); } t117 = h12_own12; h12_own12 = t21; hero_str_decref(t117); h_sumstheruntimessha384andsha3384arethestandards_said_text(t9, t21);
+#line 75
+    t22 = ((__INT64_TYPE__)1); t23 = ((__INT64_TYPE__)55); t24 = ((__INT64_TYPE__)56); t25 = ((__INT64_TYPE__)64); t26 = ((__INT64_TYPE__)103); t27 = ((__INT64_TYPE__)104); t28 = ((__INT64_TYPE__)105); t29 = ((__INT64_TYPE__)111); t30 = ((__INT64_TYPE__)112); t31 = ((__INT64_TYPE__)127); t32 = ((__INT64_TYPE__)128); t33 = ((__INT64_TYPE__)129); t34 = ((__INT64_TYPE__)207); t35 = ((__INT64_TYPE__)208); t36 = ((__INT64_TYPE__)239); t37 = ((__INT64_TYPE__)240); t38 = ((__INT64_TYPE__)255); t39 = ((__INT64_TYPE__)256); t40 = ((__INT64_TYPE__)1000); t41 = hero_array_new(&hero_desc_int, 19); hero_array_push_owned(&t41, &t22); hero_array_push_owned(&t41, &t23); hero_array_push_owned(&t41, &t24); hero_array_push_owned(&t41, &t25); hero_array_push_owned(&t41, &t26); hero_array_push_owned(&t41, &t27); hero_array_push_owned(&t41, &t28); hero_array_push_owned(&t41, &t29); hero_array_push_owned(&t41, &t30); hero_array_push_owned(&t41, &t31); hero_array_push_owned(&t41, &t32); hero_array_push_owned(&t41, &t33); hero_array_push_owned(&t41, &t34); hero_array_push_owned(&t41, &t35); hero_array_push_owned(&t41, &t36); hero_array_push_owned(&t41, &t37); hero_array_push_owned(&t41, &t38); hero_array_push_owned(&t41, &t39); hero_array_push_owned(&t41, &t40); t118 = h13_own13; h13_own13 = t41; hero_array_decref(t118); t119 = h1_xs0; hero_array_incref(t41); h1_xs0 = t41; hero_array_decref(t119); t42 = ((__INT64_TYPE__)0); h2_i0 = t42; goto hero_bb3; hero_bb2:
+#line 73
     t17 = h0_f0; t18 = t17.hero_as.hero_err;
 #line 458 "sumstheruntimessha384andsha3384arethestandards.c"
-    hero_panic_must_at(t18, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 72, 51);
+    hero_panic_must_at(t18, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 73, 51);
     hero_unreachable();
 hero_bb3:
-#line 74 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
-    t43 = h2_i0; t44 = h1_xs0; t45 = ((void)(t44 == ((void *)0) ? ((void)hero_array_len(t44), hero_unreachable()) : (void)0), t44->len); t46 = t43 < t45; if (t46) goto hero_bb4; else goto hero_bb6; hero_bb4: t47 = h1_xs0; t48 = h2_i0; t49 = ((void)((t47 == ((void *)0) || t48 < 0 || t48 >= t47->len) ? hero_panic_index_at(t47, t48, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 74, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t47) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t47 + 1))[t48]); h3_n = t49;
+#line 75 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+    t43 = h2_i0; t44 = h1_xs0; t45 = ((void)(t44 == ((void *)0) ? ((void)hero_array_len(t44), hero_unreachable()) : (void)0), t44->len); t46 = t43 < t45; if (t46) goto hero_bb4; else goto hero_bb6; hero_bb4: t47 = h1_xs0; t48 = h2_i0; t49 = ((void)((t47 == ((void *)0) || t48 < 0 || t48 >= t47->len) ? hero_panic_index_at(t47, t48, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 75, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t47) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t47 + 1))[t48]); h3_n = t49;
     t50 = HERO_STR_LIT(hero_str_5d403bec); t51 = h3_n; t52 = hero_int_to_str(t51); t120 = h14_own14; h14_own14 = t52; hero_str_decref(t120); t53 = hero_str_concat(t50, t52); t121 = h15_own15; h15_own15 = t53; hero_str_decref(t121); t54 = h3_n; t55 = h_sumstheruntimessha384andsha3384arethestandards_digits(t54); t122 = h16_own16; h16_own16 = t55; hero_str_decref(t122); h_sumstheruntimessha384andsha3384arethestandards_said_text(t53, t55); goto hero_bb5; hero_bb5:
-#line 74
-    t56 = h2_i0; t57 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t56, t57, &t58)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 74, 9); h2_i0 = t58; goto hero_bb3; hero_bb6:
-#line 78
-    t59 = HERO_STR_LIT(hero_str_156a4a26); t60 = HERO_STR_LIT(hero_str_6472); t61 = ((__INT64_TYPE__)60); if (t61 >= 0LL) { t62 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t61}; } else { t62 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t123 = h17_own17; h17_own17 = t62; h_0opt_fbbb698_release(&t123); t124 = h4_f1; h_0opt_fbbb698_retain(&t62); h4_f1 = t62; h_0opt_fbbb698_release(&t124); t63 = h4_f1; t64 = t63.hero_tag; t65 = ((__INT64_TYPE__)0); t66 = t64 == t65; if (t66) goto hero_bb7; else goto hero_bb8; hero_bb7: t69 = h4_f1; t70 = t69.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 78, 36}; t71 = hero_str_repeat_at(t60, t70, &hero_here); } t125 = h18_own18; h18_own18 = t71; hero_str_decref(t125); h_sumstheruntimessha384andsha3384arethestandards_said_text(t59, t71);
-#line 80
+#line 75
+    t56 = h2_i0; t57 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t56, t57, &t58)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 75, 9); h2_i0 = t58; goto hero_bb3; hero_bb6:
+#line 79
+    t59 = HERO_STR_LIT(hero_str_156a4a26); t60 = HERO_STR_LIT(hero_str_6472); t61 = ((__INT64_TYPE__)60); if (t61 >= 0LL) { t62 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t61}; } else { t62 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t123 = h17_own17; h17_own17 = t62; h_0opt_fbbb698_release(&t123); t124 = h4_f1; h_0opt_fbbb698_retain(&t62); h4_f1 = t62; h_0opt_fbbb698_release(&t124); t63 = h4_f1; t64 = t63.hero_tag; t65 = ((__INT64_TYPE__)0); t66 = t64 == t65; if (t66) goto hero_bb7; else goto hero_bb8; hero_bb7: t69 = h4_f1; t70 = t69.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 79, 36}; t71 = hero_str_repeat_at(t60, t70, &hero_here); } t125 = h18_own18; h18_own18 = t71; hero_str_decref(t125); h_sumstheruntimessha384andsha3384arethestandards_said_text(t59, t71);
+#line 81
     t72 = HERO_STR_LIT(hero_str_2f451c16); t73 = hero_array_new(&hero_desc_int, 1); t126 = h19_own19; h19_own19 = t73; hero_array_decref(t126); h_sumstheruntimessha384andsha3384arethestandards_said_file(t72, t73);
     t74 = HERO_STR_LIT(hero_str_408a1202); t75 = ((__INT64_TYPE__)97); t76 = ((__INT64_TYPE__)98); t77 = ((__INT64_TYPE__)99); t78 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t78, &t75); hero_array_push_owned(&t78, &t76); hero_array_push_owned(&t78, &t77); t127 = h20_own20; h20_own20 = t78; hero_array_decref(t127); h_sumstheruntimessha384andsha3384arethestandards_said_file(t74, t78);
     t79 = hero_array_new(&hero_desc_int, 1); t128 = h21_own21; h21_own21 = t79; hero_array_decref(t128); t129 = h5_every; hero_array_incref(t79); h5_every = t79; hero_array_decref(t129);
-#line 84
+#line 85
     t80 = ((__INT64_TYPE__)0); t81 = ((__INT64_TYPE__)768); h6_to0 = t81; h7_i1 = t80; goto hero_bb9; hero_bb8:
-#line 78
+#line 79
     t67 = h4_f1; t68 = t67.hero_as.hero_err;
 #line 477 "sumstheruntimessha384andsha3384arethestandards.c"
-    hero_panic_must_at(t68, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 78, 47);
+    hero_panic_must_at(t68, "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 79, 47);
     hero_unreachable();
 hero_bb9:
-#line 84 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
+#line 85 "tests/golden/run/sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero"
     t82 = h7_i1; t83 = h6_to0; t84 = t82 < t83; if (t84) goto hero_bb10; else goto hero_bb12; hero_bb10: t85 = h7_i1; h8_k = t85;
-    t87 = h8_k; t88 = ((__INT64_TYPE__)256); if (t88 == 0) hero_panic_at("division by zero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 85, 28); if (t87 == (-__INT64_MAX__ - 1) && t88 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 85, 28); t89 = t87 % t88; hero_array_push_owned(&h5_every, &t89); goto hero_bb11; hero_bb11:
-#line 84
-    t91 = h7_i1; t92 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t91, t92, &t93)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 84, 9); h7_i1 = t93; goto hero_bb9; hero_bb12:
-#line 87
+    t87 = h8_k; t88 = ((__INT64_TYPE__)256); if (t88 == 0) hero_panic_at("division by zero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 86, 28); if (t87 == (-__INT64_MAX__ - 1) && t88 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 86, 28); t89 = t87 % t88; hero_array_push_owned(&h5_every, &t89); goto hero_bb11; hero_bb11:
+#line 85
+    t91 = h7_i1; t92 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t91, t92, &t93)) hero_panic_overflow_at("sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 85, 9); h7_i1 = t93; goto hero_bb9; hero_bb12:
+#line 88
     t94 = HERO_STR_LIT(hero_str_5baa209b); t95 = h5_every; h_sumstheruntimessha384andsha3384arethestandards_said_file(t94, t95);
     t96 = HERO_STR_LIT(hero_str_4c127170); t97 = ((__INT64_TYPE__)0); t98 = ((__INT64_TYPE__)255); t99 = ((__INT64_TYPE__)254); t100 = ((__INT64_TYPE__)128); t101 = ((__INT64_TYPE__)191); t102 = ((__INT64_TYPE__)192); t103 = ((__INT64_TYPE__)245); t104 = hero_array_new(&hero_desc_int, 7); hero_array_push_owned(&t104, &t97); hero_array_push_owned(&t104, &t98); hero_array_push_owned(&t104, &t99); hero_array_push_owned(&t104, &t100); hero_array_push_owned(&t104, &t101); hero_array_push_owned(&t104, &t102); hero_array_push_owned(&t104, &t103); t130 = h22_own22; h22_own22 = t104; hero_array_decref(t130); h_sumstheruntimessha384andsha3384arethestandards_said_file(t96, t104);
     t105 = ((__INT64_TYPE__)0); h9_status = t105;
-    t106 = HERO_STR_LIT(hero_str_539a3ca9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 90, 36}; t107 = hero_str_lend_at(t106, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 90, 15}; hero_lend_local_name(hero_lend_h9_status, "hero_file_sums", "status"); t108 = hero_file_sums(hero_cstr_nonnull_at(t107, &hero_here), (void *)&h9_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_sums"); } t131 = h23_own23; h23_own23 = t108; hero_str_decref(t131); t132 = h10_missing; hero_str_incref(t108); h10_missing = t108; hero_str_decref(t132);
+    t106 = HERO_STR_LIT(hero_str_539a3ca9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 91, 36}; t107 = hero_str_lend_at(t106, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sums-the-runtimes-sha384-and-sha3-384-are-the-standards.hero", "sums-the-runtimes-sha384-and-sha3-384-are-the-standards.main", 91, 15}; hero_lend_local_name(hero_lend_h9_status, "hero_file_sums", "status"); t108 = hero_file_sums(hero_cstr_nonnull_at(t107, &hero_here), (void *)&h9_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_sums"); } t131 = h23_own23; h23_own23 = t108; hero_str_decref(t131); t132 = h10_missing; hero_str_incref(t108); h10_missing = t108; hero_str_decref(t132);
     t109 = HERO_STR_LIT(hero_str_180e659f); t110 = h10_missing; t111 = HERO_STR_LIT(hero_str_2fb7); t112 = h9_status; t113 = h_sumstheruntimessha384andsha3384arethestandards_HERO_OS_NOT_FOUND(); t114 = t112 == t113; hero_print_str(t109); hero_print_str(t110); hero_print_str(t111); hero_print_bool(t114); hero_print_end();
 #line 492 "sumstheruntimessha384andsha3384arethestandards.c"
     h_0opt_fbbb698_release(hero_slot_escape(&h0_f0));

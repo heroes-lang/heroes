@@ -68,10 +68,8 @@
 /* `no_stack_protector`, so this function's own frame is never checked, and
  * `noinline` so its frame record is the walk's first. The walk's bounds are
  * the thread's stack, the sanitizer's own under `--sanitize`, where the guard
- * yields and measures none (`parts/stack.c`); `hero_stack_blame_in` reads a
- * window below its lowest bound, the guard page of a stack running out, which
- * here could only fault, so the bound it is handed is raised by that window
- * and the walk reads the stack alone. A thread nobody measured has bounds of
+ * yields and measures none (`parts/stack.c`), and `hero_stack_blame_in` reads
+ * nothing below the lowest. A thread nobody measured has bounds of
  * zero, and the walk then reads nothing. */
 __attribute__((visibility("hidden"), noreturn, noinline, no_stack_protector, used)) void __stack_chk_fail(void);
 
@@ -84,7 +82,7 @@ __attribute__((visibility("hidden"), noreturn, noinline, no_stack_protector, use
 #endif
     uintptr_t fp = (uintptr_t)__builtin_frame_address(0);
     uintptr_t lr = (uintptr_t)__builtin_return_address(0);
-    const char *who = hi == 0 ? NULL : hero_stack_blame_in(0, fp, 0, lr, lo + HERO_STACK_WINDOW, hi);
+    const char *who = hi == 0 ? NULL : hero_stack_blame_in(0, fp, 0, lr, lo, hi);
     hero_stack_say("panic: C's stack protector found a C function's stack overwritten");
     if (who != NULL) {
         hero_stack_say(", under ");

@@ -1,0 +1,26 @@
+# Fixed 2026-12-25, defect 3327: a stack C mapped and switched to with a few
+# instructions of its own, run out of under a callback, was told `stack
+# exhausted in ...inner`, whose own stack stood above it and had not run out
+# (Linux arm64, 5 runs of 5, and x86-64, 3 of 3). No call the runtime sees names such a
+# stack, so no stack it knows is taken for it: the report says what is known,
+# an access refused and where, and names no function. Read by a parent, since
+# a refused access ends the program by the system's own signal and its report
+# carries an address (`fixedbugs-3327-stacks-c-made.h`, `heroes_told`).
+extern "fixedbugs-3327-stacks-c-made.h"
+    function heroes_first(cb: (function(i64) -> i64)) -> i64
+    function heroes_second_on(n: i64) -> i64
+    function heroes_split() -> i64
+    function heroes_told() -> i64
+
+function quiet(n: i64) -> i64
+    return n + 1
+
+function inner(n: i64) -> i64
+    return heroes_second_on(n: n)
+
+function main()
+    if heroes_split() == 1
+        first = heroes_first(cb: quiet)
+        print(heroes_first(cb: inner) + first)
+        return
+    print(f"a function named: {heroes_told()}")

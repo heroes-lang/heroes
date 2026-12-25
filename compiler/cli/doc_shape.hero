@@ -132,7 +132,7 @@ function refused_lines(s: source.Source, d: ast.Decl, fd: ast.FunctionDecl) -> [
 
     for o in owed
         if o.needed && !taken[index] && !offered[index]
-            out @ out.push(missing(owed: o, function_name: function_name))
+            out @ out.push(missing(owed: o, function_name: function_name, above_a_group: stands_above(d, fd)))
         index @ index + 1
 
     return out
@@ -294,8 +294,17 @@ function twice(one: ParamLine, name: str, function_name: str) -> diag.Diagnostic
     d.notes @ d.notes.push("each parameter has one line, in the signature's order: join the two")
     return d
 
-# A parameter no line names, told where the signature writes it.
-function missing(owed: Owed, function_name: str) -> diag.Diagnostic
+# Whether the comment that documents `d` stands above the `extern` line of its
+# group, which the first member takes where it has none of its own
+# (`doc_comments.hero`'s `member_doc`): the header's name is written after it.
+function stands_above(d: ast.Decl, fd: ast.FunctionDecl) -> bool
+    return !fd.header.is_err() && d.doc.len() > 0 && d.doc[d.doc.len() - 1].end < fd.header.must().start
+
+# A parameter no line names, told where the signature writes it. **Of a
+# comment above a group it says so** (panel 278's R8, defect NNN5): one that
+# speaks of the library was held to the first function's parameters, and
+# nothing said why.
+function missing(owed: Owed, function_name: str, above_a_group: bool) -> diag.Diagnostic
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "doc_missing_parameter",
         message: "the comment of `" + function_name + "` has no line for its parameter `" + owed.name + "`",
@@ -304,6 +313,11 @@ function missing(owed: Owed, function_name: str) -> diag.Diagnostic
     d.notes @ d.notes.push(
         "a documented function's comment has one line per parameter, in the signature's order, `" + owed.name + "`'s written as: # - `" + owed.name + "`: what it is"
     )
+
+    if above_a_group
+        d.notes @ d.notes.push(
+            "the comment stands above the `extern` line, and the group's first function, `" + function_name + "`, has none of its own, so it is read as that function's: where it speaks of the group, leave an empty line under it, or write `" + function_name + "`'s own inside the group"
+        )
     return d
 
 ## Tests

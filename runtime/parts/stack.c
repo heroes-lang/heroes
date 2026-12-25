@@ -613,10 +613,17 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
 #include <pthread.h>
 #include <dlfcn.h>
 #include <sys/mman.h>
+#include <errno.h>
 #if defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
 #include <sys/ucontext.h>
 #else
 #include <ucontext.h>
+#endif
+#if defined(__linux__)
+#include <sys/syscall.h>
+#include <sys/uio.h>
 #endif
 
 /* THE CALLING THREAD'S stack: `lo` is its lowest address, and the guard region
@@ -664,6 +671,74 @@ static _Thread_local uintptr_t hero_stack_walk_hi = 0;
  * deep: within the window it is still read as the stack running out, and past
  * it, or inside another mapping, nothing here can see it. */
 #define HERO_STACK_WINDOW ((uintptr_t)1 << 20)
+
+/* WHERE THE STACK A FAULT STOPPED ON BEGINS, ASKED OF THE SYSTEM (defect 3327,
+ * 2026-12-25). A stack that ran out has its pointer in the memory of no access
+ * below it, and nothing in the pointer says whose memory that is: C maps a
+ * coroutine's stack where the system puts it, which is often a page of no
+ * access under a stack this runtime knows. Until this day the guard took any
+ * known stack whose lowest address lay within the window above the pointer, so
+ * a coroutine of C's that ran out 580 KiB under the stack `main.inner` stood
+ * on was told `stack exhausted in main.inner`, 5 runs of 5 at `-O0` and `-O2`
+ * on Linux x86-64 and arm64 (`run/fixedbugs-3327-*`): the walk of its frames
+ * left the stack that had run out by the record its first frame kept of who
+ * switched to it. What does say whose it is: the first byte that can be read
+ * at or above the pointer is the lowest byte of the stack that ran out,
+ * whether or not a range of this runtime's names it.
+ *
+ * So a word is asked of the kernel, which answers without a fault: on Linux
+ * `process_vm_readv` of this process, on Darwin `mach_vm_read_overwrite` of
+ * this task, as `parts/sigjump_record.c` and `parts/rebind_record.c` read a
+ * word inside a signal. Where a sandbox refuses the first, `rt_sigprocmask`
+ * with a `how` that exists nowhere, which copies the mask in (EFAULT where it
+ * cannot be read) and refuses the `how` after (EINVAL), the thread's own mask
+ * untouched; by its number, since the C library's function reads the mask
+ * itself, and never first, since the x86-64 emulator this Mac runs Linux
+ * images under does too and died of it (this day). None takes a lock or
+ * allocates, and `errno` is kept. A page at a time: what can be read is a
+ * page's. */
+static int hero_stack_readable(uintptr_t at) {
+    int can = 0;
+    int was = errno;
+    at &= ~(uintptr_t)7;
+#if defined(__APPLE__)
+    uintptr_t word = 0;
+    mach_vm_size_t got = 0;
+    can = mach_vm_read_overwrite(mach_task_self(), (mach_vm_address_t)at, sizeof word,
+                                 (mach_vm_address_t)(uintptr_t)&word, &got) == KERN_SUCCESS &&
+          got == sizeof word;
+#elif defined(__linux__)
+    uintptr_t word = 0;
+    struct iovec mine = {&word, sizeof word};
+    struct iovec there = {(void *)at, sizeof word};
+    can = process_vm_readv(getpid(), &mine, 1, &there, 1, 0) == (ssize_t)sizeof word;
+    if (!can && errno != EFAULT) can = syscall(SYS_rt_sigprocmask, -1, at, NULL, (size_t)8) == -1 && errno == EINVAL;
+#endif
+    errno = was;
+    return can;
+}
+
+static uintptr_t hero_stack_page(void) {
+    int64_t page = hero_memory_page();
+    return page > 0 ? (uintptr_t)page : 4096;
+}
+
+/* The first byte that can be read at or above `at`, no further up than
+ * `reach`; 0 where there is none. */
+static uintptr_t hero_stack_stands(uintptr_t at, uintptr_t reach) {
+    if (hero_stack_readable(at)) return at;
+    uintptr_t page = hero_stack_page();
+    for (uintptr_t p = (at & ~(page - 1)) + page; p > at && p - at <= reach; p += page) {
+        if (hero_stack_readable(p)) return p;
+    }
+    return 0;
+}
+
+/* The furthest a stack is looked for above a pointer that stands in no memory,
+ * and the furthest a stack is taken to have run past its lowest byte through
+ * memory that can be read (defect 2870's shape): 1 GiB, 262,144 questions of
+ * a 4 KiB page. */
+#define HERO_STACK_REACH ((uintptr_t)1 << 30)
 
 
 /* The faulting pc, fp and sp from the interrupted context — with
@@ -796,9 +871,8 @@ static const char *hero_stack_symbol(uintptr_t addr) {
 
 /* THE CEILING ON A WALK UP THE STACK, a guard and never the bound (defect
  * 3322, 2026-12-17). What ends a walk is the stack itself: each frame it
- * steps to lies strictly above the last, on a word, inside `[lo -
- * HERO_STACK_WINDOW, hi)`, so it ends within that span's words whatever the
- * stack holds. Until defect 3322 the walk up the frame records also gave up
+ * steps to lies strictly above the last, on a word, inside `[lo, hi)`, so it
+ * ends within that span's words whatever the stack holds. Until defect 3322 the walk up the frame records also gave up
  * after 64 of them, so a recursion of C keeping its records 100 deep under a
  * Heroes call was told in the C function's name, `stack exhausted in
  * heroes_c` where `main.down` ran out, on this Mac and both Linux containers.
@@ -837,11 +911,10 @@ static const char *hero_stack_symbol_asked(HeroStackAsked *asked, uintptr_t addr
 }
 
 /* A WORD OF THE STACK A STEP OUT OF C READS (defect 3321), into `*out`: only
- * where it lies whole in `[lo - HERO_STACK_WINDOW, hi)` and is aligned, as
- * every frame record the walks below read is. A stack nobody measured, `lo`
- * zero, reads nothing: its window wraps past every address. */
+ * where it lies whole in `[lo, hi)` and is aligned, as every frame record the
+ * walks below read is. A stack nobody measured, `hi` zero, reads nothing. */
 __attribute__((unused)) static int hero_stack_c_word(uintptr_t at, uintptr_t lo, uintptr_t hi, uintptr_t *out) {
-    if ((at & 7) != 0 || hi < 8 || at < lo - HERO_STACK_WINDOW || at > hi - 8) return 0;
+    if ((at & 7) != 0 || hi < 8 || at < lo || at > hi - 8) return 0;
     *out = hero_stack_word(at);
     return 1;
 }
@@ -879,7 +952,7 @@ static int hero_stack_c_step(const HeroCfiRow *row, uintptr_t *pc, uintptr_t *sp
                              int first, uintptr_t lo, uintptr_t hi) {
     uintptr_t base = row->cfa_reg == HERO_CFI_SP ? *sp : *fp;
     uintptr_t cfa = base + (uintptr_t)row->cfa_off;
-    if (base == 0 || (cfa & 7) != 0 || cfa < lo - HERO_STACK_WINDOW || cfa > hi) return 0;
+    if (base == 0 || (cfa & 7) != 0 || cfa > hi) return 0;
     if (cfa < *sp || (cfa == *sp && !(first && row->ra.how == HERO_CFI_SAME))) return 0;
     uintptr_t ra = 0;
     if (row->ra.how == HERO_CFI_AT) {
@@ -997,9 +1070,13 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
 /* The Heroes function on the interrupted stack nearest the fault: the pc's own
  * symbol if it is one, else the first frame up the chain that is. Every fp is
  * checked against the stack range before it is read, and the walk must go up.
- * The range is the stack the fault ran on, `[lo, hi)` with the window below
- * it: the thread's own (`hero_stack_blame`), or since defect 2870 a C
- * coroutine's the guard found it ran out of. `sp` is the fault's stack
+ * The range is the stack the fault ran on, `[lo, hi)`: the thread's own
+ * (`hero_stack_blame`), or the one the guard found it ran out of
+ * (`hero_stack_ran_out_of`, below). NOTHING IS READ BELOW IT OR BELOW `sp`
+ * (defect 3327): until that day the walk took a record in the window below
+ * `lo` as well, which on a stack that ran out is memory of no access, and in
+ * which a stack C had mapped there climbed into the one above and named its
+ * function. `sp` is the fault's stack
  * pointer, 0 for a walk made from no fault, and since defect 3321 a fault in
  * C steps out of C's frames by the executable's own table before the chain is
  * climbed (`hero_stack_up_through_c`).
@@ -1043,8 +1120,9 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp,
      * goes strictly up, on a word, inside the range, so the ceiling is a guard
      * and no count of frames ends the walk short of a Heroes caller. */
     HeroStackAsked asked = {{0}, {0}};
+    if (sp > lo) lo = sp;
     for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i++) {
-        if (fp < lo - HERO_STACK_WINDOW || fp + 16 > hi || (fp & 7) != 0) break;
+        if (fp < lo || fp + 16 > hi || (fp & 7) != 0) break;
         uintptr_t next_fp = hero_stack_word(fp);
         uintptr_t ret = hero_stack_word(fp + 8);
         if (ret == 0) break;
@@ -1056,8 +1134,20 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t sp,
     return NULL;
 }
 
+/* The same, on the thread's own stack, for the reports of a fault that is no
+ * stack running out. A STACK POINTER ON ANOTHER STACK CLIMBS NOTHING HERE
+ * (defect 3327): C that keeps no frame record leaves in the frame register
+ * the record of whoever kept one last, which on a stack C switched to is a
+ * frame of the stack it switched from, or of one long returned. A pointer
+ * below the thread's stack stands on it only where nothing between the two
+ * can be read, a frame of C's larger than the guard. */
 static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr) {
-    return hero_stack_blame_in(pc, fp, sp, lr, hero_stack_lo, hero_stack_hi);
+    uintptr_t lo = hero_stack_lo, hi = hero_stack_hi;
+    if (sp != 0 && hi != 0 && (sp < lo || sp >= hi)) {
+        uintptr_t at = sp < lo ? hero_stack_stands(sp, HERO_STACK_REACH) : 0;
+        if (at < lo || at >= hi) lo = hi = 0;
+    }
+    return hero_stack_blame_in(pc, fp, sp, lr, lo, hi);
 }
 
 #endif
@@ -1807,7 +1897,8 @@ static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t 
         through = hero_stack_up_through_c(pc, sp, &fp, lr, lo, hi, &ret);
         if (through == HERO_STACK_C_FOUND) out[n++] = hero_stack_symbol(ret - 1);
     }
-    if (through == HERO_STACK_C_NONE && fp >= lo - HERO_STACK_WINDOW && fp + 16 <= hi && (fp & 7) == 0) {
+    if (sp > lo) lo = sp;
+    if (through == HERO_STACK_C_NONE && fp >= lo && fp + 16 <= hi && (fp & 7) == 0) {
         first_ret = hero_stack_word(fp + 8);
     }
     if (lr != 0 && lr != first_ret && through == HERO_STACK_C_NONE) {
@@ -1818,7 +1909,7 @@ static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t 
      * frames of C between two of the program's cost a step and add no name. */
     HeroStackAsked asked = {{0}, {0}};
     for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING && n < HERO_STACK_SEEN; i++) {
-        if (fp < lo - HERO_STACK_WINDOW || fp + 16 > hi || (fp & 7) != 0) break;
+        if (fp < lo || fp + 16 > hi || (fp & 7) != 0) break;
         uintptr_t next_fp = hero_stack_word(fp);
         uintptr_t ret = hero_stack_word(fp + 8);
         if (ret == 0) break;
@@ -1923,8 +2014,7 @@ static int hero_stack_ran_out(uintptr_t addr, uintptr_t sp, uintptr_t pc, uintpt
 }
 
 /* `panic: stack exhausted in <function>`, the walk bounded by the stack that
- * ran out, `[lo, hi)` and the window below it, and begun from the fault's
- * registers, its stack pointer `sp` among them (defect 3321). */
+ * ran out, `[lo, hi)`, and begun from the fault's registers, its stack pointer `sp` among them (defect 3321). */
 static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo,
                                                 uintptr_t hi) {
     hero_stack_tell_first();
@@ -1943,7 +2033,7 @@ static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uint
  * 262's compiler-engineer, `so`). WHAT IT REACHES SINCE PANEL 263'S ROUTE
  * (b'') (defect 2913, 2026-11-28): a callback C calls on such a stack runs its
  * Heroes frames on a stack of the runtime's with a guard below it
- * (`parts/cbstack.c`, `hero_cb_guard_hit` above), so a recursion of the
+ * (`parts/cbstack.c`, `hero_cb_bounds_of` below), so a recursion of the
  * program's never reaches here from a coroutine's stack; what does is C's own
  * frames running past it (shape D, C's by spec § 9), a callback run in place
  * (a spawned thread's body, or one entered where no switch is written, any
@@ -1960,9 +2050,9 @@ static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uint
  * recursion on the thread's own stack says `panic: stack exhausted in
  * so.deep`. A coroutine's stack is one `makecontext` was handed,
  * which the runtime notes as it is (`parts/sigentries.c`, Darwin's
- * `parts/rebind_entries.c`): where the thread's own stack does not explain
- * the fault, the known range whose lowest address lies nearest above it is
- * asked the same two witnesses, and the walk is bounded by that range.
+ * `parts/rebind_entries.c`): the range that holds the stack the fault ran on
+ * (`hero_stack_ran_out_of` below, defect 3327) is asked the same two
+ * witnesses, and the walk is bounded by it.
  *
  * AND PAST THE WINDOW, WHERE THE FRAMES CLIMB INTO THE RANGE. A stack with no
  * page of no access below it, a `malloc`'d one, is run past its lowest
@@ -1974,9 +2064,10 @@ static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uint
  * records from the faulting frame's climbing, each above the one before by
  * less than the window, into the range, which a recursion run out of the range
  * leaves and a wild store or a stack pointer set wild does not. A record read
- * there lies in memory the recursion wrote; a chain that leads anywhere else
- * may fault inside this handler, and the program then dies by the signal as it
- * did before.
+ * there lies in memory the recursion wrote, and in none but the memory that
+ * can be read without a gap up to the range, which is asked first (defect
+ * 3327; until then a chain that led anywhere else could fault inside this
+ * handler).
  *
  * What it does not reach, said: what lay below a stack with no page of no
  * access is overwritten before the fault (a neighbour's bytes, or the
@@ -2000,13 +2091,13 @@ static bool hero_sig_range_above(uintptr_t addr, uintptr_t sp, uintptr_t *lo, ui
  * or more of a stack run past its range. */
 #define HERO_STACK_CLIMB ((long)1 << 22)
 
-/* Whether the frame records from `fp` climb into `[lo, hi)`: each aligned and
- * above the one before by less than the window, the first at or above `lo`
- * lying below `hi`. */
-static int hero_stack_climbs(uintptr_t fp, uintptr_t lo, uintptr_t hi) {
+/* Whether the frame records from `fp` climb into `[lo, hi)`: each at or above
+ * `from`, aligned and above the one before by less than the window, the first
+ * at or above `lo` lying below `hi`. What lies in `[from, lo)` can be read. */
+static int hero_stack_climbs(uintptr_t fp, uintptr_t from, uintptr_t lo, uintptr_t hi) {
     for (long i = 0; i < HERO_STACK_CLIMB; i++) {
         if (fp >= lo) return fp + 16 <= hi;
-        if ((fp & 7) != 0) return 0;
+        if (fp < from || fp + 16 > lo || (fp & 7) != 0) return 0;
         uintptr_t next = hero_stack_word(fp);
         if (next <= fp || next - fp >= HERO_STACK_WINDOW) return 0;
         fp = next;
@@ -2014,31 +2105,78 @@ static int hero_stack_climbs(uintptr_t fp, uintptr_t lo, uintptr_t hi) {
     return 0;
 }
 
-/* Whether the fault ran out of a coroutine's range: `lo` and `hi` the range,
- * `walk_lo` the lowest address the walk may read (the range's own, or `sp`
- * where the frames ran past the window). */
-static bool hero_stack_coroutine_ran_out(uintptr_t addr, uintptr_t sp, uintptr_t pc, uintptr_t fp, uintptr_t *lo,
-                                         uintptr_t *hi, uintptr_t *walk_lo) {
-#if defined(__APPLE__)
-    if (!hero_rebind_range_above(addr, sp, lo, hi)) return false;
-#else
-    if (!hero_sig_range_above(addr, sp, lo, hi)) return false;
-#endif
-    *walk_lo = *lo;
-    if (*lo - addr <= HERO_STACK_WINDOW && (sp >= *lo || *lo - sp <= HERO_STACK_WINDOW) &&
-        hero_stack_ran_out(addr, sp, pc, *lo)) {
-        return true;
+/* The end of the memory that can be read without a gap from `from`, no
+ * further up than `to`. */
+static uintptr_t hero_stack_unbroken(uintptr_t from, uintptr_t to) {
+    uintptr_t page = hero_stack_page();
+    for (uintptr_t p = (from & ~(page - 1)) + page; p < to && p > from; p += page) {
+        if (!hero_stack_readable(p)) return p;
     }
-    int near_sp = addr >= sp ? addr - sp < 4096 : sp - addr < HERO_STACK_WINDOW;
-    if (sp >= *lo || !near_sp || !hero_stack_climbs(fp, *lo, *hi)) return false;
-    *walk_lo = sp;
-    return true;
+    return to;
 }
 
 /* A STACK OF THIS RUNTIME'S OWN that a callback C called ran on (panel 263's
- * route (b''), `parts/cbstack.c`): its guard below it, its range for the
- * walk. */
-static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t sp, uintptr_t *lo, uintptr_t *hi);
+ * route (b''), `parts/cbstack.c`), where it holds `at`: its range. */
+static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+
+/* THE STACK THE FAULT RAN OUT OF, `[*lo, *hi)` what the walk may read of it;
+ * false where this runtime knows none (defect 3327, 2026-12-25). The three
+ * kinds it knows are asked together: the thread's own, those its callbacks
+ * run on, and those `makecontext` was handed. Until that day each was asked
+ * in turn whether its lowest address lay within the window above the fault,
+ * and the first that did was the answer, whoever's stack lay in between.
+ *
+ * The stack is the one holding `at`, the first byte that can be read at or
+ * above the stack pointer (`hero_stack_stands`), and the innermost first where
+ * a coroutine's range is carved from the thread's own. A range that begins
+ * inside a page, `malloc`'s, is held by the whole of that page. Then the
+ * witnesses are asked of it. Where `at` is in none, a coroutine's range may
+ * have been run past through memory that can be read (defect 2870): it is
+ * the nearest above, with no gap between, and either the witnesses hold of it
+ * or its frames climb into it.
+ *
+ * THE WALK READS NO FURTHER THAN THE STACK. A coroutine's range is what C
+ * said once, and its memory may since have been given back and hold another's
+ * stacks; what it reads ends at the first page that cannot be read, which the
+ * guard below every other stack is. And where the kernel answers nothing, a
+ * sandbox refusing the question on Darwin, the thread's own stack alone is
+ * judged, by its lowest address, and no frame is read. */
+static bool hero_stack_ran_out_of(uintptr_t addr, uintptr_t sp, uintptr_t pc, uintptr_t fp, uintptr_t *lo,
+                                  uintptr_t *hi) {
+    uintptr_t at = hero_stack_stands(sp, HERO_STACK_REACH);
+    *lo = *hi = 0;
+    if (at == 0) {
+        return !hero_stack_readable((uintptr_t)__builtin_frame_address(0)) &&
+               hero_stack_ran_out(addr, sp, pc, hero_stack_lo);
+    }
+    uintptr_t l = 0, h = 0, co_lo = 0, co_hi = 0;
+    if (at >= hero_stack_lo && at < hero_stack_hi) {
+        l = hero_stack_lo;
+        h = hero_stack_hi;
+    } else if (!hero_cb_bounds_of(at, &l, &h)) {
+        l = h = 0;
+    }
+#if defined(__APPLE__)
+    bool co = hero_rebind_range_above(addr, at, &co_lo, &co_hi);
+#else
+    bool co = hero_sig_range_above(addr, at, &co_lo, &co_hi);
+#endif
+    uintptr_t page = hero_stack_page();
+    uintptr_t top = 0;
+    if (co && ((co_lo & ~(page - 1)) <= at ||
+               (h == 0 && co_lo - at <= HERO_STACK_REACH && hero_stack_unbroken(at, co_lo) == co_lo))) {
+        int near_sp = addr >= sp ? addr - sp < 4096 : sp - addr < HERO_STACK_WINDOW;
+        if (hero_stack_ran_out(addr, sp, pc, co_lo) ||
+            (sp < co_lo && near_sp && hero_stack_climbs(fp, at, co_lo, co_hi))) {
+            top = co_hi;
+        }
+    }
+    if (top == 0 && h != 0 && hero_stack_ran_out(addr, sp, pc, l)) top = h;
+    if (top == 0) return false;
+    *lo = at & ~(page - 1);
+    *hi = hero_stack_unbroken(at, top);
+    return true;
+}
 
 static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
     uintptr_t addr = (uintptr_t)si->si_addr;
@@ -2053,15 +2191,8 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
         hero_stack_pass_on(signum, si, ctx, pc, fp, sp, lr, raised);
         return;
     }
-    if (hero_stack_ran_out(addr, sp, pc, hero_stack_lo)) {
-        hero_stack_tell_exhausted(pc, fp, sp, lr, hero_stack_lo, hero_stack_hi);
-    }
-    uintptr_t cb_lo = 0, cb_hi = 0;
-    if (hero_cb_guard_hit(addr, sp, &cb_lo, &cb_hi)) hero_stack_tell_exhausted(pc, fp, sp, lr, cb_lo, cb_hi);
-    uintptr_t co_lo = 0, co_hi = 0, walk_lo = 0;
-    if (hero_stack_coroutine_ran_out(addr, sp, pc, fp, &co_lo, &co_hi, &walk_lo)) {
-        hero_stack_tell_exhausted(pc, fp, sp, lr, walk_lo, co_hi);
-    }
+    uintptr_t lo = 0, hi = 0;
+    if (hero_stack_ran_out_of(addr, sp, pc, fp, &lo, &hi)) hero_stack_tell_exhausted(pc, fp, sp, lr, lo, hi);
 
     /* C past a buffer it was lent (the third witness, declared above). */
     HeroLendFault lend;
@@ -2498,9 +2629,11 @@ __attribute__((noinline)) static LONG hero_stack_veh_faults(EXCEPTION_POINTERS *
  * walk's reason at this arm's head. `parts/os.c` installs its filter after
  * this one and calls it first, so a trap's line and this one never meet.
  *
- * Unrun on the box: written from the POSIX arm and from `parts/os.c`'s
- * filter, which the box measured for a trap (2026-09-24); compiled for the
- * Windows target by `zig cc` on this Mac. */
+ * Written from the POSIX arm and from `parts/os.c`'s filter, which the box
+ * measured for a trap (2026-09-24). Read on the box in defect 3419's fault
+ * cases, `panic: an access to memory was refused` and status 0xC0000005 at
+ * `-O0` and `-O2` under clang 23.1.1 and 20.1.8, on 2026-12-24 and again on
+ * 2026-12-25; until then this said it was unrun there. */
 static LPTOP_LEVEL_EXCEPTION_FILTER hero_stack_prev_filter = NULL;
 
 static LONG WINAPI hero_stack_last_chance(EXCEPTION_POINTERS *ep) {

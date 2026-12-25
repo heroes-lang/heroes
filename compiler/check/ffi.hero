@@ -61,7 +61,9 @@ function ffi_signature(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [
                 continue
             .not_a_buffer => _ = 0
 
-        if !ffi_crossing.crosses_the_boundary(c.out.types, decls, written.must())
+        if ffi_buffer.told_by_value(@c, a, s, decls, param: param, written: written.must())
+            told[position] @ true
+        else if !ffi_crossing.crosses_the_boundary(c.out.types, decls, written.must())
             ffi_crossing.refused(
                 @c,
                 s,

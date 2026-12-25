@@ -1,0 +1,5 @@
+# The catalogue of defect NNN6's case beside it: a package that hands the
+# compiler its `drop`, beside a program with a `drop` of its own.
+[dependencies.pa]
+version = "1.0.0"
+sum = "sha384-eb3fda4e3462ee25f4bb0aea69bb8938f3e98bc54af241316cf540120ed0b5a1a525bf5f0689d9ef339f5a8571d89776 sha3-384-aa9b6d279ec7eb330f53d8a8bcf3d26f3b9d473b9726dc21c3f84262dcc28b44c1535359f87741ea7eaaf90c1a004d5a"

@@ -1,0 +1,15 @@
+# Defect 3344 (panel 278's R3), the shape beside it, 2026-12-25: the type under
+# the header's word was asked before the word, so on Linux, where `int64_t` is
+# C's `long`, a cell of it was told that no one width is every platform's:
+# false, and a reader sent to write a header they do not need. A name whose
+# width C fixes is told its width and nothing of the platform, everywhere.
+
+extern "fixedbugs-3344-a-width-c-fixes-by-name-is-told-no-platform-s.h"
+    function lib_now(@out: i32)  #~ ffi_parameter_type
+    function lib_sum(@xs: [i64] counted_by n lent, n: i32) -> u64  #~ ffi_parameter_type
+
+function main()
+    at: i32 @= 0
+    lib_now(out: @at)
+    xs: [i64] @= [1, 2]
+    print(lib_sum(xs: @xs, n: 2))

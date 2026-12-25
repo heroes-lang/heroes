@@ -237,11 +237,11 @@ typedef struct h_0opt_a8ea2 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 6 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-aac9dbc6acc3ed80/a.hero"
+#line 6 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-240a275e80c1f28c/a.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_wide_each(long (*hero_a0)(byte_a *, long), byte_a * hero_a1) { (void)(wide_each)(hero_a0, hero_a1); } _Static_assert(sizeof(long) == sizeof(int64_t) && ((long)-1 < (long)0) == ((int64_t)-1 < (int64_t)0), "heroes-callback-fit wide_each 0");
 #line 8
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_a_at(byte_a * hero_a0, int32_t hero_a1) { (void)(a_at)(hero_a0, hero_a1); }
-#line 6 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-533dc0131ad717a5/b.hero"
+#line 6 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-429646222998ea1b/b.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_wide_each(long (*hero_a0)(byte_b *, long), byte_b * hero_a1) { (void)(wide_each)(hero_a0, hero_a1); } _Static_assert(sizeof(long) == sizeof(int64_t) && ((long)-1 < (long)0) == ((int64_t)-1 < (int64_t)0), "heroes-callback-fit wide_each 0");
 #line 8
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_b_at(byte_b * hero_a0, int32_t hero_a1) { (void)(b_at)(hero_a0, hero_a1); }
@@ -427,7 +427,7 @@ void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_o
     return;
 }
 
-#line 10 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-aac9dbc6acc3ed80/a.hero"
+#line 10 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-240a275e80c1f28c/a.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_1paa_seen(byte_a * h0_b, int64_t h1_n) { hero_thread_guard("1paa.seen"); HERO_NODEBUG h_0opt_e201354 h2_f0 __attribute__((__cleanup__(h_0opt_e201354_unwound))) = {0}, h3_own3 __attribute__((__cleanup__(h_0opt_e201354_unwound))) = {0}, t5, t6, t10, t12, t15, t16; HERO_NODEBUG int64_t t1, t7, t8, t13, t14; HERO_NODEBUG byte_a *t2; HERO_NODEBUG int32_t t3, t4; HERO_NODEBUG _Bool t9; HERO_NODEBUG HeroFailure t11; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_n; t2 = h0_b; t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.seen", 11, 16}; hero_handle_alive_at(t2, "the argument `b` of `a_at`", &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t4 = hero_ccd_h_1paa_a_at(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "a_at"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t15 = h3_own3; h3_own3 = t5; h_0opt_e201354_release(&t15); t16 = h2_f0; h_0opt_e201354_retain(&t5); h2_f0 = t5; h_0opt_e201354_release(&t16); t6 = h2_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h2_f0; t13 = t12.hero_as.hero_ok; if (__builtin_add_overflow(t1, t13, &t14)) hero_panic_overflow_at("<pa>/a.hero", "a.seen", 11, 12);
 #line 434 "main.c"
@@ -435,7 +435,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_1paa_seen(byte_a * h0_b, i
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t14;
 hero_bb2:
-#line 11 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-aac9dbc6acc3ed80/a.hero"
+#line 11 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-240a275e80c1f28c/a.hero"
     t10 = h2_f0; t11 = t10.hero_as.hero_err;
 #line 441 "main.c"
     hero_panic_must_at(t11, "<pa>/a.hero", "a.seen", 11, 16);
@@ -478,13 +478,13 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) long h
     return ((long (*)(byte_a * h0_b, long h1_n))HERO_CB_IN(hero_cbt_h_0cv2dab2904_1paa_seen, h_0rcv2dab2904_1paa_seen))(h0_b, h1_n);
 }
 
-#line 13 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-aac9dbc6acc3ed80/a.hero"
+#line 13 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pa@1.0.0-240a275e80c1f28c/a.hero"
 int64_t h_1paa_run(void) { HERO_NODEBUG h_0fn_1e0f0125 t1; HERO_NODEBUG byte_a *t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1paa_seen; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.run", 14, 34}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t2 = hero_ccd_h_1paa_a_of(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "a_of"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); hero_handle_lent(t2); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.run", 14, 12}; hero_handle_alive_at(t2, "the argument `b` of `wide_each`", &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t3 = hero_ccd_h_1paa_wide_each((long (*)(byte_a *, long))hero_callback_of_v2dab2904((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wide_each"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 485 "main.c"
 }
 
-#line 10 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-533dc0131ad717a5/b.hero"
+#line 10 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-429646222998ea1b/b.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_1pbb_seen(byte_b * h0_b, int64_t h1_n) { hero_thread_guard("1pbb.seen"); HERO_NODEBUG h_0opt_e201354 h2_f0 __attribute__((__cleanup__(h_0opt_e201354_unwound))) = {0}, h3_own3 __attribute__((__cleanup__(h_0opt_e201354_unwound))) = {0}, t5, t6, t10, t12, t15, t16; HERO_NODEBUG int64_t t1, t7, t8, t13, t14; HERO_NODEBUG byte_b *t2; HERO_NODEBUG int32_t t3, t4; HERO_NODEBUG _Bool t9; HERO_NODEBUG HeroFailure t11; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_n; t2 = h0_b; t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.seen", 11, 16}; hero_handle_alive_at(t2, "the argument `b` of `b_at`", &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t4 = hero_ccd_h_1pbb_b_at(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "b_at"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t15 = h3_own3; h3_own3 = t5; h_0opt_e201354_release(&t15); t16 = h2_f0; h_0opt_e201354_retain(&t5); h2_f0 = t5; h_0opt_e201354_release(&t16); t6 = h2_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h2_f0; t13 = t12.hero_as.hero_ok; if (__builtin_add_overflow(t1, t13, &t14)) hero_panic_overflow_at("<pb>/b.hero", "b.seen", 11, 12);
 #line 491 "main.c"
@@ -492,7 +492,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_1pbb_seen(byte_b * h0_b, i
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t14;
 hero_bb2:
-#line 11 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-533dc0131ad717a5/b.hero"
+#line 11 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-429646222998ea1b/b.hero"
     t10 = h2_f0; t11 = t10.hero_as.hero_err;
 #line 498 "main.c"
     hero_panic_must_at(t11, "<pb>/b.hero", "b.seen", 11, 16);
@@ -535,7 +535,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) long h
     return ((long (*)(byte_b * h0_b, long h1_n))HERO_CB_IN(hero_cbt_h_0cv9e2b357_1pbb_seen, h_0rcv9e2b357_1pbb_seen))(h0_b, h1_n);
 }
 
-#line 13 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-533dc0131ad717a5/b.hero"
+#line 13 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-callback-over-one-function.case/heroes.packages/pb@1.0.0-429646222998ea1b/b.hero"
 int64_t h_1pbb_run(void) { HERO_NODEBUG h_0fn_4a2c1a83 t1; HERO_NODEBUG byte_b *t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pbb_seen; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.run", 14, 34}; HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t2 = hero_ccd_h_1pbb_b_of(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "b_of"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); hero_handle_lent(t2); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.run", 14, 12}; hero_handle_alive_at(t2, "the argument `b` of `wide_each`", &hero_here); HERO_NODEBUG const HeroPlace *hero_entered_was = hero_entered; t3 = hero_ccd_h_1pbb_wide_each((long (*)(byte_b *, long))hero_callback_of_v9e2b357((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wide_each"); hero_entered = hero_entered_was; hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 542 "main.c"

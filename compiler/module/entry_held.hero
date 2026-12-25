@@ -119,10 +119,13 @@ function with_packages(first: str, name: str, parts: [str], folder: str) -> str
 # a change that refuses a `0.x` program is told, never undone for it): what
 # this `heroes` reads in its place, and `again`, one an entry in its order,
 # the commands that write each entry again once its table is taken out.
-# `owned` is whether the catalogue is one its reader edits, the program's or
-# a local `path` package's, rather than a fetched package's, whose author
-# writes it again.
-function older_said(names: [str], again: [str], file: str, owned: bool) -> str
+# A fetched package's catalogue is written again by its author, and the
+# program's or a local `path` package's by its reader. `from_git` is whether
+# one of the entries is a git one, which a package may have asked for: written
+# before an entry could say so, it is left to `heroes add` of that package,
+# whose entry says it, where typing its address would make its host the
+# person's (defect NNNO).
+function older_said(names: [str], again: [str], from_git: bool, file: str) -> str
     them: str @= "the entry `" + names[0] + "` holds its"
     tables: [str] @= []
 
@@ -133,13 +136,17 @@ function older_said(names: [str], again: [str], file: str, owned: bool) -> str
         them @ "the entries " + listed(names) + " hold their"
     said = them + " `sum` in the form an older `heroes` wrote, `sha256-` then 64 hexadecimal digits, the SHA-256 alone, which this one does not read: a `sum` is `sha384-` and `sha3-384-` now, the two hashes of the tree's listing"
 
-    if !owned
+    if fetched_at(file)
         return said + "; a fetched package's catalogue is written again by its author, each entry with `heroes add`, and published as a new version"
     out = said + ". Take " + listed(tables) + " out of `" + file + "` by hand, then write "
+    left: str @= ""
+
+    if from_git
+        left @ ". Where a package and not you asked for a git address, leave it out: `heroes add` of that package writes its entry again"
 
     if names.len() == 1
-        return out + "it again: " + again[0]
-    return out + "each again: " + again.join("; ")
+        return out + "it again: " + again[0] + left
+    return out + "each again: " + again.join("; ") + left
 
 # `names` between backticks, `a`, `b` and `c`, as `module/diagnostics.hero`
 # writes a list; that module reaches this one, so this one cannot use it.
@@ -196,9 +203,9 @@ test "an entry names one source and what that source needs, each value in its sh
 # and the package's author named where it is a fetched package's.
 test "the entries an older heroes wrote are told at once with the way each is written again"
     head = "`sum` in the form an older `heroes` wrote, `sha256-` then 64 hexadecimal digits, the SHA-256 alone, which this one does not read: a `sum` is `sha384-` and `sha3-384-` now, the two hashes of the tree's listing"
-    assert older_said(names: ["json"], again: ["`heroes add json@1.4.2`"], file: "heroes.toml", owned: true) == "the entry `json` holds its " + head + ". Take `[dependencies.json]` out of `heroes.toml` by hand, then write it again: `heroes add json@1.4.2`"
-    assert older_said(names: ["json", "kit", "yaml"], again: ["a", "b", "c"], file: "app/heroes.toml", owned: true) == "the entries `json`, `kit` and `yaml` hold their " + head + ". Take `[dependencies.json]`, `[dependencies.kit]` and `[dependencies.yaml]` out of `app/heroes.toml` by hand, then write each again: a; b; c"
-    assert older_said(names: ["json"], again: ["a"], file: "<json>/heroes.toml", owned: false) == "the entry `json` holds its " + head + "; a fetched package's catalogue is written again by its author, each entry with `heroes add`, and published as a new version"
+    assert older_said(names: ["json"], again: ["`heroes add json@1.4.2`"], from_git: false, file: "heroes.toml") == "the entry `json` holds its " + head + ". Take `[dependencies.json]` out of `heroes.toml` by hand, then write it again: `heroes add json@1.4.2`"
+    assert older_said(names: ["json", "kit", "yaml"], again: ["a", "b", "c"], from_git: false, file: "app/heroes.toml") == "the entries `json`, `kit` and `yaml` hold their " + head + ". Take `[dependencies.json]`, `[dependencies.kit]` and `[dependencies.yaml]` out of `app/heroes.toml` by hand, then write each again: a; b; c"
+    assert older_said(names: ["json"], again: ["a"], from_git: false, file: "<json>/heroes.toml") == "the entry `json` holds its " + head + "; a fetched package's catalogue is written again by its author, each entry with `heroes add`, and published as a new version"
     assert listed(["a", "b"]) == "`a` and `b`"
 
 # The folder a handed-back command names, and whether a catalogue is a
@@ -215,3 +222,12 @@ test "a catalogue's folder and whether it is a fetched package's are read from i
 test "what a git entry says of the package that asked for it is an entry's name, and no other entry says it (defect NNNO)"
     assert asked_wrong(entry: "yaml", needed_by: "outer") == ""
     assert asked_wrong(entry: "yaml", needed_by: "Outer kit") == "`needed_by` names `Outer kit` in the entry `yaml`, and what it names is the entry of the package that asked for the source: a name is lowercase letters, digits and `_`, starting with a letter"
+
+test "an old git entry a package asked for is left to that package's own add, which says so in the entry (defect NNNO)"
+    left = ". Where a package and not you asked for a git address, leave it out: `heroes add` of that package writes its entry again"
+    mine = older_said(names: ["json"], again: ["a"], from_git: false, file: "heroes.toml")
+    assert older_said(names: ["json"], again: ["a"], from_git: true, file: "heroes.toml") == mine + left
+    both = older_said(names: ["json", "kit"], again: ["a", "b"], from_git: false, file: "heroes.toml")
+    assert older_said(names: ["json", "kit"], again: ["a", "b"], from_git: true, file: "heroes.toml") == both + left
+    fetched = older_said(names: ["json"], again: ["a"], from_git: false, file: "<json>/heroes.toml")
+    assert older_said(names: ["json"], again: ["a"], from_git: true, file: "<json>/heroes.toml") == fetched

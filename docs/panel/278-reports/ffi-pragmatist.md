@@ -277,3 +277,49 @@ and my first `hss` runs on Linux were refused `shadowed_header`, since hash-sigs
 when its
 whole folder is on `--include`. The rows above use a folder of its four public headers. The signer's own documented
 flags name the whole folder, so its `lms.hero` would meet that refusal on Linux: an inference, unrun.
+
+
+## Corrected underneath, 2026-12-24 21:36: the script has run on Windows
+
+`run-win.sh` ran on the box from 21:20 to 21:31, 644 seconds against the *six to ten minutes* estimated above: Windows
+x86-64, clang 23.1.1, the same compiler, `sources 3a9484ce711b0721`. Of its 69 programs eight say nothing of a binding:
+seven stopped at `ffi_missing_library` and `nftw` at `ffi_missing_header`. The two libraries were never made, because the
+box's shell took `llvm-lib /nologo` for a path; the script is at fault, and zlib and hash-sigs stay **unrun**.
+
+| binding | Windows x86-64, **run** |
+|---|---|
+| `@`, counted array, field, callback parameter `u64`; callback result `i64` | refused, all five |
+| the same at `u32`, `i32` | run: 5; 10 11 12; 1 2 3; 8; 4. The same under `--sanitize` |
+| `w_twice(n: u32) -> u64`, `w_neg(n: i32) -> i64` | run: 8, 4 |
+| `w_twice(n: u64)`, `w_neg(n: i64)` | refused, both |
+| constants, `i64` over `5L`, `u64` over `5UL` | run, and at `i32` and `u32` too |
+| `w_set(n: ptr)`, eight zeroed bytes | run: 5, so four bytes of eight read right there, for this header |
+| zlib, `@destLen: u64` | refused at both functions, before any library |
+| zlib, `@destLen: u32`; a header of its own; `destLen: ptr` | **unrun**, no library |
+| `curl_multi_timeout`, `@: i64` | refused; at `i32` it runs, `0 -1` |
+| `hss_generate_private_key`, handle, `@lm: u32`; `u64` | **unrun**, no library; refused |
+| `qsort`, `bsearch`, handle | run: `10 20 30`; `true true` |
+| `sqlite3_exec`, handle | run, both rows |
+| `nftw` | no `ftw.h`, as written above |
+| curl's write callback, door and handle | **refused**, and not for the callback: three results `-> u32` over `CURLcode` |
+| the trampolines of (d) | `qsort`'s and `sqlite3_exec`'s run; curl's refused at its result, hash-sigs' unrun |
+| (a)'s thunks by hand | not linked, `hss.lib` missing: **unrun** |
+
+| behind `@` (`p8/`) | Windows |
+|---|---|
+| `size_t`, `time_t`, `char` | `u64`, `i64`, `i8`, as elsewhere |
+| `wchar_t` | `u16`: `i32` and `u32` refused |
+| `uint_fast32_t` | `u32` |
+| `int_fast16_t` | `i32`: `i16` and `i64` refused, so three platforms have three widths |
+| `off_t` | `i32`: `i64` refused |
+
+- **What it adds.** An enumeration is one of the types a platform decides: C's `enum` with no negative value is an `int`
+  on Windows and an `unsigned int` on macOS and Linux (`(enum e)-1 < 0`, asked of the box's clang and this Mac's), so
+  `-> u32` over `CURLcode` builds on two platforms and is refused on the third. `i64` holds both.
+- **The predictions.** 3344's holds in every cell that ran. 3346's holds: `check` 0, `test` and `build` 1 on
+  `unreached_all.hero`. 3347's holds: 8 and 4, and `u64` in is refused. 3345's holds for `qsort`, `bsearch` and
+  `sqlite3_exec`; **curl's binding as this seat wrote it does not build there**, and hash-sigs' is unrun.
+- **The laundered `const`** (`p5/launder.hero`) dies there too, exit 139 as on Linux, where macOS reads 138, and prints
+  nothing, three runs of three: the sentence `runtime/parts/stack.c`'s filter of last resort holds for an access
+  violation (defect 3180, *unrun on the box* by its own comment) does not come. Why is not known.
+- `p9/past.hero` stops with the same words, `does_not_fit`, and the box's shell reads its exit as 127 where macOS reads 134.

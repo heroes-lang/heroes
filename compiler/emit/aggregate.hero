@@ -198,6 +198,29 @@ function written_as(c: state.Checked, value: str, ty: i64, foreign: bool, holder
         return value
     return "(__typeof__(((" + holder + " *)0)->" + member + "))" + value
 
+# What a field of a group's record is read through (defect NNN8): `void *` for
+# a `ptr` (panel 083) and `const char *` for a `cstr`, whose member the header
+# may write `char *`, `const unsigned char *` or `signed char *`, one of the
+# six spellings the field's own assertion takes. A `cstr` was read bare, so a
+# struct with `const unsigned char *name` passed `check` and stopped `build`
+# with an `internal error`. Only a group's record holds a `cstr`.
+function read_through(c: state.Checked, ty: i64) -> str
+    return match table.get(c.types, ty)
+        .ptr                                                       => "(void *)"
+        .cstr                                                      => "(const char *)"
+        .int_ty | .float_ty | .bool | .str | .unit                 => ""
+        .thread_ty | .mailbox_ty                                   => ""
+        .array | .fixed | .map | .fallible | .function_ty | .named => ""
+        .case_ty | .failure | .generic | .error                    => ""
+
+# And what a value is written into one through, `member` its C lvalue: the
+# member's own type for a `cstr`, as a construction writes it (`written_as`,
+# defect 027), and nothing for any other, whose type C checks.
+function write_through(c: state.Checked, ty: i64, member: str) -> str
+    if read_through(c, ty: ty) == "(const char *)"
+        return "(__typeof__(" + member + "))"
+    return ""
+
 # t3 = t2.tag; — what a switch reads.
 function tag(base: i64) -> str
     return mangle.value(base) + ".hero_tag"

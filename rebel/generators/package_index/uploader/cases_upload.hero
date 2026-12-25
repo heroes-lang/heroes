@@ -7,8 +7,8 @@
 #
 # What each place holds is read from the place, and what was asked from the
 # server's log, never from the uploader. The client's own reading of the
-# folder is a compiler's (`trial_read.hero`), stood in for here by programs
-# that take everything and nothing.
+# folder is a compiler's (`trial_read.hero`), stood in for here by a program
+# that takes nothing; `cases_folder.hero` asks a compiler.
 
 use <rebel>/fs
 use <rebel>/strings
@@ -21,7 +21,6 @@ use fixture_index
 use folder
 use forge_double
 use mirror
-use trial_read
 use upload
 
 # The folder these cases work in.
@@ -257,15 +256,17 @@ test "the uploader, read_back: a place still on the version before is asked agai
         .ok _  => assert false
         .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "other bytes")
 
-    # The last request is of a path nobody published.
-    cloud_double.again(
-        r,
-        faults: [cloud_double.Fault(kind: "READ", at: every.len() + 1, how: .refused(status: 200))]
-    ).must()
+    # The last two requests are of paths nobody published, the stamp the
+    # second.
+    for at in [1, 2]
+        cloud_double.again(
+            r,
+            faults: [cloud_double.Fault(kind: "READ", at: every.len() + at, how: .refused(status: 200))]
+        ).must()
 
-    match address.read_back(p.address, every: every)
-        .ok _  => assert false
-        .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "for a path nobody published")
+        match address.read_back(p.address, every: every)
+            .ok _  => assert false
+            .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "a path nobody published") && strings.contains(s: e.msg, substr: "for _origin,") == (at == 2)
 
     cloud_double.stopped(@r).must()
 
@@ -282,5 +283,4 @@ test "the uploader, planned: a folder the client refuses is told before any plac
         .err e => assert e.code == "unread"
 
     assert cloud_double.log_of(r).len() == 0
-    trial_read.read("/usr/bin/true", f: whole).must()
     cloud_double.stopped(@r).must()

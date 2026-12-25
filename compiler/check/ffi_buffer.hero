@@ -23,14 +23,17 @@
 #   sitting's completeness critic); with it the binding says what C does.
 #
 # An array by value, `md: [u8]`, is not a buffer and stays the boundary's
-# refusal (`check/ffi.hero`).
+# refusal (`check/ffi.hero`), told here what to write in its place: an array C
+# only reads is lent with `@` too (panel 278's R7, defect NNN2, 2026-12-24).
 
 use ast
 use check/state
 use check/table
+use diag
 use ffi_errors
 use handles
 use source
+use token
 
 # What the judgement found: not a buffer, a buffer, or a buffer refused.
 variant Verdict
@@ -79,6 +82,78 @@ function is_handle(decls: [ast.Decl], element: table.Ty) -> bool
         .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => return false
 
     return false
+
+# An array written with no `@`, whose elements a buffer holds, told: the one
+# line that lends it, and the copy a call needs where the program's own array
+# may not change. Until defect NNN2 the message said that a `[u8]` cannot
+# cross and that nothing reads its `lent`, and neither said that an array
+# crosses, so whoever bound `write(const void *, size_t)` was left with a
+# `ptr` and no bytes to hand it.
+function told_by_value(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], param: ast.Param, written: i64) -> bool
+    element: i64 @= written
+
+    match table.get(c.out.types, written)
+        .array x                                                           => element @ x.element
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => return false
+        .fixed | .map | .fallible | .function_ty | .named                  => return false
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => return false
+
+    if param.mutable || !element_fits(c, decls, element)
+        return false
+    name = source.span_text(s, param.name)
+    shown = state.show(c, s, decls, written)
+    extent: str @= "<n>"
+
+    if !param.counted_by.is_err()
+        extent @ source.span_text(s, param.counted_by.must())
+    lent = "@" + name + ": " + shown + " counted_by " + extent + " lent"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_type",
+        message: "`" + shown + "` crosses the FFI boundary lent with `@` and never by value, and `" + name + "` has no `@`: `" + lent + "`, whether C writes the elements or only reads them (spec § 13)",
+        span: a.types[param.ty].span
+    )
+    d.notes @ d.notes.push(
+        "C is handed a buffer of the elements for the length of the call, and the caller's array takes the buffer's back after it, so the caller lends a cell it may change: where its array is a value, `held: " + shown + " @= " + name + "` is the copy, and `@held` the argument"
+    )
+
+    if extent == "<n>"
+        d.notes @ d.notes.push(
+            "`<n>` is how many elements C reaches: a number, a constant of the group, or the parameter that tells C how many"
+        )
+    else
+        d.fixes @ d.fixes.push(
+            diag.Fix(
+                title: "declare it `" + lent + "`",
+                replacement: lent,
+                span: token.Span(start: param.name.start, end: ends_at(a, param)),
+                certainty: .guess
+            )
+        )
+    state.push_diagnostic(@c, d)
+    return true
+
+# Whether a parameter's type is an array.
+function an_array(c: state.Checker, param: ast.Param) -> bool
+    written = state.written_type(c.out, param.ty)
+
+    if written.is_err()
+        return false
+
+    return match table.get(c.out.types, written.must())
+        .array                                                             => true
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => false
+        .fixed | .map | .fallible | .function_ty | .named                  => false
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
+
+# Where the parameter ends, its marks read.
+function ends_at(a: ast.Ast, param: ast.Param) -> i64
+    end: i64 @= a.types[param.ty].span.end
+
+    for mark in [param.counted_by, param.lent_word]
+        if !mark.is_err() && mark.must().end > end
+            end @ mark.must().end
+
+    return end
 
 # The parameter judged, where it is an array lent through `@`.
 function judged(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], param: ast.Param, function_name: str) -> Verdict

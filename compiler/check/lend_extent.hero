@@ -203,9 +203,12 @@ function is_cstr(c: state.Checker, ty: i64) -> bool
 # compiler that built this one could parse the marks it writes on the
 # compiler's own bindings (`seed/README.md`'s chain; the one-commit landing was
 # run and broke at `compiler/cli/process.hero:42:40` with no binary).
+#
+# An array written by value is `ffi_type`'s to tell, and its repair keeps the
+# word: `@md: [u8] counted_by n lent` (defect NNN2).
 function declared_lends(@c: state.Checker, s: source.Source, decls: [ast.Decl], f: ast.FunctionDecl, declared_name: token.Span)
     for param in f.params
-        if !param.lent
+        if !param.lent || ffi_buffer.an_array(c, param)
             continue
         param_name = source.span_text(s, param.name)
         why: str @= ""
@@ -227,7 +230,7 @@ function declared_lends(@c: state.Checker, s: source.Source, decls: [ast.Decl], 
         else if !is_ptr(c, param.ty) && !is_cstr(c, param.ty)
             why @ "`" + param_name + "` is not a `cstr`, a `ptr` or a group's record, and only those are lent without `@`"
         else if is_ptr(c, param.ty) && param.counted_by.is_err()
-            why @ "`" + param_name + "` is a `ptr` that declares no extent, and a `ptr` lend reaches only a parameter declared `counted_by` — nothing is ever lent here, so the word is dead text; write `counted_by <n> lent`"
+            why @ "`" + param_name + "` is a `ptr` that declares no extent, and a `ptr` lend reaches only a parameter declared `counted_by` — nothing is ever lent here, so the word is dead text: delete it where C only hands the pointer on, a callback's context among them, or write `counted_by <n> lent` where C reaches the `<n>` elements behind it"
 
         if why != ""
             state.push_diagnostic(

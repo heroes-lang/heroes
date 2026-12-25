@@ -218,9 +218,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 7 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pa@1.0.0-e87f47fdd8e8b64b/a.hero"
+#line 7 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pa@1.0.0-17bd2f4a79cdae3f/a.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_free(char * hero_a0) { (void)(free)(hero_a0); }
-#line 4 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pb@1.0.0-03f0f4d89ef2efb2/b.hero"
+#line 4 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pb@1.0.0-7f53906a00074dae/b.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_calloc(uint64_t hero_a0, uint64_t hero_a1) { (void)(calloc)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_free(void * hero_a0) { (void)(free)(hero_a0); }
 #line 113 "<heroes library>"
@@ -277,7 +277,7 @@ void h_main_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_o
     return;
 }
 
-#line 9 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pa@1.0.0-e87f47fdd8e8b64b/a.hero"
+#line 9 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pa@1.0.0-17bd2f4a79cdae3f/a.hero"
 HeroStr h_1paa_copied(void) { HERO_NODEBUG const char *h0_owned0, *t1, *t2, *t4, *t5, *t7; HERO_NODEBUG h_0opt_f87774a h1_owned1 = {0}, h2_f0 = {0}, h3_own3 = {0}, t3, t9, t10, t14, t16, t18, t19, t20; HERO_NODEBUG _Bool t6, t13; HERO_NODEBUG void *t8; HERO_NODEBUG int64_t t11, t12; HERO_NODEBUG HeroFailure t15; HERO_NODEBUG HeroStr t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.copied", 10, 12}; t1 = (const char *)pa_copy(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_copy"); } h0_owned0 = t1; t2 = h0_owned0; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.copied", 10, 12}; t3 = h_library_validated(t2, &hero_here); } t18 = h3_own3; h3_own3 = t3; h_0opt_f87774a_release(&t18); t19 = h1_owned1; h_0opt_f87774a_retain(&t3); h1_owned1 = t3; h_0opt_f87774a_release(&t19); t4 = ((void *)0); t5 = h0_owned0; t6 = t5 != t4; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t7 = h0_owned0; t8 = (void *)(char *)t7; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.copied", 10, 12}; (void)free(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); } goto hero_bb2; hero_bb2: t9 = h1_owned1; t20 = h2_f0; h_0opt_f87774a_retain(&t9); h2_f0 = t9; h_0opt_f87774a_release(&t20); t10 = h2_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb3; else goto hero_bb4; hero_bb3: t16 = h2_f0; t17 = t16.hero_as.hero_ok;
 #line 284 "main.c"
@@ -287,14 +287,14 @@ HeroStr h_1paa_copied(void) { HERO_NODEBUG const char *h0_owned0, *t1, *t2, *t4,
     h_0opt_f87774a_release(hero_slot_escape(&h3_own3));
     return t17;
 hero_bb4:
-#line 10 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pa@1.0.0-e87f47fdd8e8b64b/a.hero"
+#line 10 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pa@1.0.0-17bd2f4a79cdae3f/a.hero"
     t14 = h2_f0; t15 = t14.hero_as.hero_err;
 #line 293 "main.c"
     hero_panic_must_at(t15, "<pa>/a.hero", "a.copied", 10, 12);
     hero_unreachable();
 }
 
-#line 7 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pb@1.0.0-03f0f4d89ef2efb2/b.hero"
+#line 7 "tests/golden/run/fixedbugs-NNN6-a-freer-one-package-names-is-called-by-another.case/heroes.packages/pb@1.0.0-7f53906a00074dae/b.hero"
 int64_t h_1pbb_room(void) { void * h0_block; HERO_NODEBUG uint64_t t1, t2; HERO_NODEBUG void *t3, *t4; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)1); t2 = ((__UINT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.room", 8, 13}; t3 = (void *)calloc(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "calloc"); } h0_block = t3;
     t4 = h0_block; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.room", 9, 5}; (void)free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); }

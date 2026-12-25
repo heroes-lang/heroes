@@ -50,13 +50,19 @@ function emit(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source
                 writer.line(@w, text: "    " + line)
     else
         if !ctype.is_unit(c, ty: containers.value_type(f, value))
+            ty = containers.value_type(f, value)
+            target = aggregate.place(c, s, decls, f, at: at, site: site)
+            cast: str @= ""
+
+            if at.path.length > 0
+                cast @ aggregate.write_through(c, ty: ty, member: target)
             writer.line(
                 @w,
-                text: "    " + byte_copy.assignment(w, c, decls, ty: containers.value_type(f, value), target: aggregate.place(c, s, decls, f, at: at, site: site), value: mangle.value(value))
+                text: "    " + byte_copy.assignment(w, c, decls, ty: ty, target: target, value: cast + mangle.value(value))
             )
 
             # A group record written whole is its padding written zero
             # again, as at a lend: C may read the place through an
             # address it kept (defect 2112, `emit/padding.hero`).
-            for line in padding.of_place(c, names, s, decls, ty: containers.value_type(f, value), address: "&" + aggregate.place(c, s, decls, f, at: at, site: site))
+            for line in padding.of_place(c, names, s, decls, ty: ty, address: "&" + target)
                 writer.line(@w, text: "    " + line)

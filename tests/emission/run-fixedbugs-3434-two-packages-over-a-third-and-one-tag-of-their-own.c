@@ -232,9 +232,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 7 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pa@1.0.0-aa5c12c325e51920/a.hero"
+#line 7 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pa@1.0.0-055315091aa68708/a.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_pa_read(node * hero_a0) { (void)(pa_read)(hero_a0); }
-#line 5 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-907886a371f6a4fb/c.hero"
+#line 5 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-0a3bf44b6efbef2f/c.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pcc_pc_new(int32_t hero_a0) { (void)(pc_new)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pcc_pc_read(node * hero_a0) { (void)(pc_read)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pcc_pc_drop(node * hero_a0) { (void)(pc_drop)(hero_a0); }
@@ -294,44 +294,44 @@ void h_main_main(void) { node * h0_held; HERO_NODEBUG HeroStr h1_own1 = {0}, h2_
     return;
 }
 
-#line 9 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pa@1.0.0-aa5c12c325e51920/a.hero"
+#line 9 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pa@1.0.0-055315091aa68708/a.hero"
 node * h_1paa_shared(int32_t h0_n) { HERO_NODEBUG int32_t t1; HERO_NODEBUG node *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_1pcc_open(t1); return t2;
 #line 301 "main.c"
 }
 
-#line 12 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pa@1.0.0-aa5c12c325e51920/a.hero"
+#line 12 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pa@1.0.0-055315091aa68708/a.hero"
 int32_t h_1paa_own(void) { HERO_NODEBUG node *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.own", 13, 20}; t1 = pa_node(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_node"); hero_handle_lent(t1); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.own", 13, 12}; hero_handle_alive_at(t1, "the argument `n` of `pa_read`", &hero_here); t2 = pa_read(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_read"); } return t2;
 #line 307 "main.c"
 }
 
-#line 7 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pb@1.0.0-a5c2e543fbaaf802/b.hero"
+#line 7 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pb@1.0.0-e9deea11f382da63/b.hero"
 int32_t h_1pbb_read(node * h0_n) { HERO_NODEBUG node *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_1pcc_read(t1); return t2;
 #line 313 "main.c"
 }
 
-#line 10 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pb@1.0.0-a5c2e543fbaaf802/b.hero"
+#line 10 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pb@1.0.0-e9deea11f382da63/b.hero"
 _Bool h_1pbb_none(void) { node * h0_mine; HERO_NODEBUG node *t1, *t2, *t3; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h0_mine = t1;
     t2 = h0_mine; t3 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.none", 12, 12}; t4 = hero_handle_eq_at(t2, t3, &hero_here); } return t4;
 #line 320 "main.c"
 }
 
-#line 9 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-907886a371f6a4fb/c.hero"
+#line 9 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-0a3bf44b6efbef2f/c.hero"
 node * h_1pcc_open(int32_t h0_n) { HERO_NODEBUG int32_t t1; HERO_NODEBUG node *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pc>/c.hero", "c.open", 10, 12}; t2 = pc_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pc_new"); hero_handle_acquired_at(t2, "pc_drop", &hero_here); } return t2;
 #line 326 "main.c"
 }
 
-#line 12 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-907886a371f6a4fb/c.hero"
+#line 12 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-0a3bf44b6efbef2f/c.hero"
 int32_t h_1pcc_read(node * h0_n) { HERO_NODEBUG node *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pc>/c.hero", "c.read", 13, 12}; hero_handle_alive_at(t1, "the argument `n` of `pc_read`", &hero_here); t2 = pc_read(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pc_read"); } return t2;
 #line 332 "main.c"
 }
 
-#line 15 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-907886a371f6a4fb/c.hero"
+#line 15 "tests/golden/run/fixedbugs-3434-two-packages-over-a-third-and-one-tag-of-their-own.case/heroes.packages/pc@1.0.0-0a3bf44b6efbef2f/c.hero"
 void h_1pcc_shut(node * *ph0_n) { HERO_NODEBUG node *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_n); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pc>/c.hero", "c.shut", 16, 5}; { hero_handle_alive_at(t1, "the argument `n` of `pc_drop`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "pc_drop", ((void *)0), &hero_here); (void)pc_drop(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pc_drop"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_n) == t1) (*ph0_n) = hero_handle_dead(); } } return;
 #line 338 "main.c"

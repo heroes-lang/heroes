@@ -340,9 +340,38 @@ static DWORD hero_fs_wide_writable(const wchar_t *wide) {
     return attrs;
 }
 
+/* Why the C library's call that just failed did, in the system's own number
+ * and never the `errno` the library translates it to (defect 3439): a file
+ * nobody may touch is Windows' 5 and C's 13, a full disk its 112 and C's 28,
+ * and Windows' 13 and 28 are data that is not valid and a printer out of
+ * paper. The library keeps the number it was given beside `errno`, and 0 where
+ * no call of the system's failed: a write that found no room for the last of
+ * its bytes is one it calls full by itself, and any other is `otherwise`,
+ * Windows' name for what was being done. `hero_fs_own_ask` before the call. */
+static void hero_fs_own_ask(void) {
+    errno = 0;
+    _set_doserrno(0);
+}
+
+static int hero_fs_own_why(int otherwise) {
+    int said = errno;
+    unsigned long own = 0;
+    if (_get_doserrno(&own) == 0 && own != 0) return (int)own;
+    return said == ENOSPC ? ERROR_DISK_FULL : otherwise;
+}
+
+/* The one name removed, a folder's or a file's, once: 0, or the system's own
+ * number for the refusal. */
+static int hero_fs_removed_once(const wchar_t *wide, int directory) {
+    if (directory) return RemoveDirectoryW(wide) ? 0 : (int)GetLastError();
+    hero_fs_own_ask();
+    return _wremove(wide) == 0 ? 0 : hero_fs_own_why(ERROR_ACCESS_DENIED);
+}
+
 static int64_t hero_fs_remove_wide(const wchar_t *wide) {
-    if (_wremove(wide) == 0) return HERO_OS_OK;
-    hero_fs_why_code = (int64_t)errno;
+    int why = hero_fs_removed_once(wide, 0);
+    if (why == 0) return HERO_OS_OK;
+    hero_fs_why_code = (int64_t)why;
     /* EACCES is also a sharing violation, which the retries below are for;
      * the attribute is asked before it is changed. */
     int refused_access = errno == EACCES;
@@ -359,33 +388,24 @@ static int64_t hero_fs_remove_wide(const wchar_t *wide) {
      * checks red as `cannot lay the program out`, all of them this line. */
     int directory = hero_fs_wide_is_directory(wide);
     if (directory) {
-        if (RemoveDirectoryW(wide)) {
-            hero_fs_why_code = 0;
-            return HERO_OS_OK;
-        }
-        DWORD why = GetLastError();
+        why = hero_fs_removed_once(wide, 1);
         hero_fs_why_code = (int64_t)why;
+        if (why == 0) return HERO_OS_OK;
         refused_access = why == ERROR_ACCESS_DENIED;
     }
     /* Refused for access and read-only: the attribute goes, once, and the
      * removal is asked again before any wait (`hero_fs_wide_writable`). */
     DWORD was = refused_access ? hero_fs_wide_writable(wide) : 0;
     if (was != 0) {
-        if (directory ? RemoveDirectoryW(wide) != 0 : _wremove(wide) == 0) {
-            hero_fs_why_code = 0;
-            return HERO_OS_OK;
-        }
-        hero_fs_why_code = directory ? (int64_t)GetLastError() : (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_removed_once(wide, directory);
+        if (hero_fs_why_code == 0) return HERO_OS_OK;
     }
     for (int wait_ms = 5; wait_ms <= 320; wait_ms *= 2) {
         Sleep((DWORD)wait_ms);
         directory = hero_fs_wide_is_directory(wide);
-        if (directory ? RemoveDirectoryW(wide) != 0 : _wremove(wide) == 0) {
-            hero_fs_why_code = 0;
-            return HERO_OS_OK;
-        }
         /* The last refusal is the one reported. */
-        hero_fs_why_code = directory ? (int64_t)GetLastError() : (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_removed_once(wide, directory);
+        if (hero_fs_why_code == 0) return HERO_OS_OK;
         if (!hero_fs_wide_exists(wide)) {
             hero_fs_why_code = 0;
             return HERO_OS_OK;
