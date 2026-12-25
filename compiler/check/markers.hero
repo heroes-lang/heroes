@@ -108,7 +108,7 @@ function refused_as_value(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s
                 decls,
                 freers: c.out.freers,
                 f: fd.value,
-                declared: source.span_text(s, decls[decl].name),
+                declared: decls[decl].name,
                 span: span
             )
 

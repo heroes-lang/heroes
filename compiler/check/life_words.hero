@@ -36,10 +36,11 @@ record LifeWord
 # or nothing. A name written as an argument of a C function's call stands,
 # since C calls it there, but for one whose result is `owned`: its type hands
 # back a `str?`, which is no type C calls a function by. `declared` is the
-# function's own name, as an `owned` spells it, and `span` the name in use.
-function refused(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], freers: {str: token.Span}, f: ast.FunctionDecl, declared: str, span: token.Span) -> diag.Diagnostic?
+# function's own name where it is declared, whose package's `owned` alone can
+# name it (`check/freer_marks.hero`), and `span` the name in use.
+function refused(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], freers: {str: token.Span}, f: ast.FunctionDecl, declared: token.Span, span: token.Span) -> diag.Diagnostic?
     word = life_word(a, s, f)
-    mark = freer_marks.marked_as_freer(freers, name: declared)
+    mark = freer_marks.marked_as_freer(freers, s, declared: declared)
     to_c = f.owned_result.is_err()
 
     if word.is_err() && mark.is_err() || to_c && stands_for_c(a, r, decls, span: span)
