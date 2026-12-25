@@ -145,9 +145,19 @@ test "a tree placed, a folder, or an address on the network asks no git"
         tag: "v1",
         commit: "b".repeat(40.to_u64().must()),
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
-    index = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    index = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
     missing = reached.Package(
         alias: "yaml",
         root: "x/",
@@ -181,7 +191,16 @@ test "a package not placed for a folder in a placed tree is told so, and nothing
     assert !process.mkdir_all(tree).is_err()
     assert !write_file(path: tree + "parse.hero", text: "function x() -> i64\n    return 1\n").is_err()
     sum = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
-    indexed = catalogue.Entry(name: "text", version: "2.0.0", git: "", tag: "", commit: "", path: "", sum: sum)
+    indexed = catalogue.Entry(
+        name: "text",
+        version: "2.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
     git = catalogue.Entry(
         name: "text",
         version: "",
@@ -189,7 +208,8 @@ test "a package not placed for a folder in a placed tree is told so, and nothing
         tag: "v1",
         commit: "b".repeat(40.to_u64().must()),
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     missing = reached.Package(
         alias: "text",

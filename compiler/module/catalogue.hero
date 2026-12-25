@@ -37,7 +37,6 @@ use fetch/address_form
 use module/entry_held
 use module/listing
 use module/package_folder
-use module/program_verbs
 use module/reached
 use module/standing
 use module/table_head
@@ -49,6 +48,7 @@ use module/toml_line
 # written, so a moved tag is refused rather than followed; or a local folder,
 # `path`, the author's own while a package is developed. `sum` is required of
 # the first two and refused on the third.
+# `needed_by` is the package that asked for a git entry (`entry_held.hero`).
 record Entry
     name: str
     version: str
@@ -57,6 +57,7 @@ record Entry
     commit: str
     path: str
     sum: str
+    needed_by: str
 
 record Catalogue
     # The file read, "" where there is none.
@@ -105,6 +106,10 @@ function read(opened: str, named: str) -> Catalogue
             if e.code == "file_not_found"
                 return empty()
             return refused(empty(), code: "catalogue_refused", at: "", said: e.msg)
+
+# The index's package `name`, or, with no `version`, an entry not read yet.
+function indexed(name: str, version: str, sum: str) -> Entry
+    return Entry(name: name, version: version, git: "", tag: "", commit: "", path: "", sum: sum, needed_by: "")
 
 # The entry named `name`, or a failure saying the catalogue holds none, or
 # that it does not read: a catalogue that did not read names nothing.
@@ -157,7 +162,7 @@ function parsed(file: str, text: str) -> Catalogue
             return refused(c, code: code_of(c), at: file + ":" + row.number.to_str(), said: said)
 
     for e in c.entries
-        wrong = entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum)
+        wrong = wrong_of(e)
 
         if wrong == entry_held.OLDER
             return refused(c, code: "catalogue_refused", at: file, said: older(c, file: file))
@@ -167,36 +172,30 @@ function parsed(file: str, text: str) -> Catalogue
 
     return c
 
+# What is wrong with the entry `e` read whole, "" where nothing is.
+function wrong_of(e: Entry) -> str
+    if e.git.len() == 0 && e.needed_by.len() > 0
+        return entry_held.ASKED_ELSEWHERE
+    return entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum)
+
 # Every entry of `c`, read from `file`, whose `sum` an older `heroes` wrote,
-# told at once with the `heroes add` that writes each again (panel 274's
-# R11): an index entry at its version; a git entry at its tag, with the
-# commit the tag named when the entry was written, since `add` writes the
-# one it names now; and each package of its `packages` line after it.
+# told at once with the `heroes add` that writes each again (panel 274's R11).
 function older(c: Catalogue, file: str) -> str
     folder = entry_held.folder_of(file: file, leaf: FILE)
     names: [str] @= []
     again: [str] @= []
 
     for e in c.entries
-        if entry_held.wrong(version: e.version, git: e.git, tag: e.tag, commit: e.commit, path: e.path, sum: e.sum) == entry_held.OLDER
-            steps: [str] @= []
-
-            if e.version.len() == 0
-                steps @ steps.push(
-                    program_verbs.add_git(git: e.git, tag: e.tag, name: e.name, folder: folder) + ", its tag having named `" + e.commit + "` when the entry was written"
-                )
-            else
-                steps @ steps.push(program_verbs.add([e.name + "@" + e.version], folder: folder))
-
-            for one in c.listings
-                if one.entry == e.name
-                    for p in one.packages
-                        steps @ steps.push(program_verbs.add([e.name + "/" + p], folder: folder))
-
+        if wrong_of(e) == entry_held.OLDER
             names @ names.push(e.name)
-            again @ again.push(steps.join(", then "))
+            again @ again.push(again_of(e, parts: listing.of(c.listings, entry: e.name), folder: folder))
 
     return entry_held.older_said(names: names, again: again, file: file, owned: !entry_held.fetched_at(file))
+
+function again_of(e: Entry, parts: [str], folder: str) -> str
+    if e.version.len() > 0
+        return entry_held.index_again(name: e.name, version: e.version, parts: parts, folder: folder)
+    return entry_held.git_again(name: e.name, git: e.git, tag: e.tag, commit: e.commit, parts: parts, folder: folder)
 
 # A catalogue that does not read: the problem, its code and place, and no
 # entry (R5).
@@ -300,14 +299,16 @@ function field(@c: Catalogue, key: str, value: str) -> str
     else if key == "sum"
         taken @ e.sum.len() > 0
         e.sum @ value
+    else if key == "needed_by"
+        taken @ e.needed_by.len() > 0
+        e.needed_by @ value
     else
-        return "`" + key + "` is not a key an entry has: an entry holds `version` and `sum` for the index, `git`, `tag`, `commit` and `sum` for git, or `path`, and the `packages` it places where it publishes several; " + HOLDS
+        return "`" + key + "` is not a key an entry has: an entry holds `version` and `sum` for the index, `git`, `tag`, `commit` and `sum` for git, with `needed_by` where a package asked for it, or `path`, and the `packages` it places where it publishes several; " + HOLDS
 
-    if taken
-        return "`" + key + "` is written twice in the entry `" + e.name + "`"
+    wrong = entry_held.value_wrong(entry: e.name, key: key, value: value, taken: taken)
 
-    if value.len() == 0
-        return "`" + key + "` is empty in the entry `" + e.name + "`"
+    if wrong.len() > 0
+        return wrong
 
     # A `git` address held to the rule `heroes fetch` reads it by, at its line.
     if key == "git"
@@ -331,7 +332,7 @@ function table(@c: Catalogue, row: str, at: i64) -> str
 
     if name.is_err()
         return toml_line.failure_of(name)
-    c.entries @ c.entries.push(Entry(name: name.must(), version: "", git: "", tag: "", commit: "", path: "", sum: ""))
+    c.entries @ c.entries.push(indexed(name: name.must(), version: "", sum: ""))
     return ""
 
 # A catalogue that read, refused where two entries name one package (R3),
@@ -418,7 +419,7 @@ test "every other TOML form is refused with its line, and a refused line names n
     assert parsed(file: "h", text: "index = \"file://../idx\"\n").problem == ""
 
     # One package written two ways is one (M-package-manager step 3b).
-    json = Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    json = Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum, needed_by: "")
     assert source_of(json, index: "file://../idx", folder: "") == source_of(json, index: "file://./../idx", folder: "")
     assert source_of(json, index: "file://../idx", folder: "") != source_of(json, index: "file://../other", folder: "")
 
@@ -483,3 +484,16 @@ test "the specification's catalogue reads"
     assert c.entries.len() == 3
     assert entry(c, name: "yaml").must().commit == "9fceb02d0ae598e95dc970b74767f19372d61af8"
     assert listing.of(c.listings, entry: "kit") == ["csv", "json"]
+
+test "a git entry says which package asked for it, and no other entry does (defect NNNO)"
+    git = "[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"" + "b".repeat(40.to_u64().must()) + "\"\nsum = \"" + sum_of("c") + "\"\n"
+    assert entry(parsed(file: "h", text: git), name: "yaml").must().needed_by == ""
+    assert entry(parsed(file: "h", text: git + "needed_by = \"outer\"\n"), name: "yaml").must().needed_by == "outer"
+    assert parsed(file: "h", text: git + "needed_by = \"o\"\nneeded_by = \"o\"\n").problem == "h:7: `needed_by` is written twice in the entry `yaml`"
+    assert parsed(file: "h", text: git + "needed_by = \"\"\n").problem == "h:6: `needed_by` is empty in the entry `yaml`"
+    assert parsed(file: "h", text: git + "needed_by = \"O k\"\n").problem == "h:6: " + entry_held.asked_wrong(entry: "yaml", needed_by: "O k")
+    beside = parsed(
+        file: "h",
+        text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"" + sum_of("a") + "\"\nneeded_by = \"o\"\n"
+    )
+    assert beside.problem == "h: the entry `json` " + entry_held.ASKED_ELSEWHERE && beside.entries.len() == 0

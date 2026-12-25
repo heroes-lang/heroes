@@ -259,7 +259,16 @@ function said(words: [told.Said]) -> [str]
 test "every entry is placed at its sum, kept the second time, and an edited one is never replaced (defect 2493)"
     m = program_made()
     app = SCRATCH + "/app/"
-    json = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: m.json)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json,
+        needed_by: ""
+    )
     lib = catalogue.Entry(
         name: "lib",
         version: "",
@@ -267,7 +276,8 @@ test "every entry is placed at its sum, kept the second time, and an edited one 
         tag: "v1.0.0",
         commit: m.commit,
         path: "",
-        sum: m.lib
+        sum: m.lib,
+        needed_by: ""
     )
     json_at = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
     lib_at = app + "heroes.packages/" + placed.key(lib, index: "file://../idx")
@@ -296,7 +306,16 @@ test "a fetch keeps the head of the index's log it verified, moves it as the log
     app = SCRATCH + "/app/"
     kept = app + "heroes.packages/_log-head"
     served = SCRATCH + "/idx/_log/checkpoint"
-    json = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: m.json)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json,
+        needed_by: ""
+    )
     json_at = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
     first = outcome(asked(["fetch", "-C", SCRATCH + "/app"]), tools: transport.path_tools())
     assert said(first)[0] == "||placed json 1.4.2 " + json_at
@@ -330,7 +349,16 @@ test "a fetch keeps of the index's head the lines it verified and no other (defe
     m = program_made()
     app = SCRATCH + "/app/"
     served = SCRATCH + "/idx/_log/checkpoint"
-    json = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: m.json)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json,
+        needed_by: ""
+    )
     json_at = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
     honest = reading.text_of(served).must()
     dash: [u8] = [226, 128, 148]

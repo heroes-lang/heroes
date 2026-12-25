@@ -25,11 +25,12 @@
 # address without, so it has the two lines of its own. An `=` is written
 # `%3D`, since git ends a setting's name at the first.
 #
-# **An account goes to the hosts the program names** (`transport.Tools`'s
-# `named`): an address the person typed or wrote in the program's catalogue.
-# A host only a package's catalogue names is offered none: a package chooses
-# that address, and a credential helper asked for it would be asked by the
-# package. The refusal says so and how to name the source (`refused_for`).
+# **An account goes to the hosts a person named** (`transport.Tools`'s
+# `named`): in an address typed, or in an entry of the program's catalogue
+# that does not say a package asked for it (`catalogue.Entry`'s `needed_by`).
+# Any other host is offered none: a package chose that address, and a
+# credential helper asked for it would be asked by the package. The refusal
+# says so and how a person names the source (`refused_for`).
 # There git reads nothing of the user's configuration but the way out and the
 # authorities (`fetch/git_unnamed.hero`), and tries no sign-in of the
 # machine's own (`http.emptyAuth`), which on Windows is the account of
@@ -45,8 +46,8 @@ use fetch/git_account
 use fetch/git_unnamed
 use fetch/git_url
 use fetch/transport
+use module/catalogue
 use module/program_verbs
-use module_text
 
 # One source, as git is handed it.
 record Handed
@@ -69,9 +70,24 @@ record Handed
     # Whether an account may be offered to the source.
     accounts: bool
 
-# The source `at` as git is handed it. `scratch` is the run's staging folder.
-# A rewriting of the user's that is not followed is said on stderr.
-function of(tools: transport.Tools, at: address.Address, scratch: str) -> Handed
+    # The entry the source is, the package that asked for it, "" for a
+    # person, and whether the program's catalogue is where it says so.
+    entry: str
+    needed_by: str
+    marked: bool
+
+# The source `at` of the entry `e` as git is handed it. `scratch` is the run's
+# staging folder. A rewriting of the user's that is not followed is said on
+# stderr.
+function of(tools: transport.Tools, at: address.Address, e: catalogue.Entry, scratch: str) -> Handed
+    out: Handed @= offered(tools, at: at, scratch: scratch)
+    out.entry @ e.name
+    out.needed_by @ e.needed_by
+    out.marked @ transport.is_marked(tools, entry: e.name)
+    return out
+
+# `at` with the account its host may be offered, or with none.
+function offered(tools: transport.Tools, at: address.Address, scratch: str) -> Handed
     if at.local.len() > 0
         return plain(at)
     read = git_url.read_as(git: tools.git, address: at.url, none: nowhere(scratch)).default(at.url)
@@ -108,7 +124,18 @@ function plain(at: address.Address) -> Handed
     if at.local.len() == 0
         settings @ strings.with_all(list: settings, more: own(url))
 
-    return Handed(source: at, word: word, words: as_words(settings), given: [], kept: [], hidden: [], accounts: true)
+    return Handed(
+        source: at,
+        word: word,
+        words: as_words(settings),
+        given: [],
+        kept: [],
+        hidden: [],
+        accounts: true,
+        entry: "",
+        needed_by: "",
+        marked: false
+    )
 
 # `at` with no account of anybody's. The settings said here are the ones a
 # configuration read from a place nobody here knows of would need taken back:
@@ -125,7 +152,10 @@ function unnamed(git: str, at: address.Address, scratch: str) -> Handed
         given: git_unnamed.given(git: git, address: at.url, nowhere: nowhere(scratch)),
         kept: git_unnamed.KEPT,
         hidden: [],
-        accounts: false
+        accounts: false,
+        entry: "",
+        needed_by: "",
+        marked: false
     )
 
 # Each of `settings` as git takes one among its words.
@@ -159,7 +189,10 @@ function with_account(at: address.Address, account: str, held: str) -> Handed
         given: [process.Variable(name: "GIT_CONFIG_PARAMETERS", value: settings.join(" "))],
         kept: [],
         hidden: git_account.hidden(account),
-        accounts: true
+        accounts: true,
+        entry: "",
+        needed_by: "",
+        marked: false
     )
 
 # The settings every address on the network is held to, said of `url`.
@@ -186,13 +219,17 @@ function set_name(url: str) -> str
 
 # What a source that was offered no account is told beside git's own words;
 # "" for one that was. `tag` is the tag asked of it, and `program` the
-# program's folder.
+# program's folder. Both ways a person names the source are said, the second
+# where the catalogue holds the line to take out.
 function refused_for(h: Handed, tag: str, program: str) -> str
     if h.accounts
         return ""
-    written = h.source.written
-    named = program_verbs.add_git(git: written, tag: tag, name: module_text.address_entry(written), folder: program)
-    return "; git was offered no account for `" + address_form.host_of(h.source.url) + "`, since a package's catalogue names that host and the program's does not: where the source is one you have an account for, " + named + " names it in the program's own"
+    typed = program_verbs.add_git(git: h.source.written, tag: tag, name: h.entry, folder: program)
+    by_hand: str @= ""
+
+    if h.marked
+        by_hand @ ", and so does taking `needed_by = \"" + h.needed_by + "\"` out of `[dependencies." + h.entry + "]` in `" + program + catalogue.FILE + "`"
+    return "; git was offered no account for `" + address_form.host_of(h.source.url) + "`: the package `" + h.needed_by + "` asked for this source, and no person named that host for the program. Where you have an account there and mean that host to be offered it, " + typed + " names the source as the program's own" + by_hand
 
 ## Tests
 
@@ -221,7 +258,17 @@ test "a source no account may be offered to is asked by a git with no home, no h
 
     assert h.given[0].name == "HOME" && strings.ends_with(text: h.given[0].value, suffix: "/build/nowhere")
     assert h.kept == git_unnamed.KEPT
-    assert refused_for(h, tag: "v1", program: "app/") == "; git was offered no account for `host`, since a package's catalogue names that host and the program's does not: where the source is one you have an account for, `heroes add https://host/kit.git --tag v1 -C app` names it in the program's own"
+    asked: Handed @= h
+    asked.entry @ "kit"
+    asked.needed_by @ "outer"
+    said = "; git was offered no account for `host`: the package `outer` asked for this source, and no person named that host for the program. Where you have an account there and mean that host to be offered it, `heroes add https://host/kit.git --tag v1 -C app` names the source as the program's own"
+    assert refused_for(asked, tag: "v1", program: "app/") == said
+    asked.entry @ "mine"
+    asked.marked @ true
+    assert strings.ends_with(
+        text: refused_for(asked, tag: "v1", program: "app/"),
+        suffix: "`heroes add https://host/kit.git --tag v1 --as mine -C app` names the source as the program's own, and so does taking `needed_by = \"outer\"` out of `[dependencies.mine]` in `app/heroes.toml`"
+    )
     assert refused_for(plain(on("https://host/kit.git")), tag: "v1", program: "") == ""
 
 test "an account of the user's is handed on in the variable, after what the user's holds, with its address's own two settings, and is in none of the words handed beside it (defect NNNQ)"

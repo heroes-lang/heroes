@@ -40,6 +40,7 @@ use cli/strings
 use cli/table as cli_table
 use fetch/add_package
 use fetch/add_wanted
+use fetch/address_form
 use fetch/build_list
 use fetch/catalogue_edit
 use fetch/git_run
@@ -152,9 +153,10 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
     named = transport.naming_all(tools, entries: c.entries, program: program)
     wanted = add_wanted.entry_of(@ledger, inv, tools: named, program: program, root: root, c: held, release: release)?
 
-    # The hosts an account may go to are the program's own (defect NNNO): its
-    # catalogue's as it stood, and the one this command names, never one the
-    # walk finds in a package's catalogue.
+    # The hosts an account may go to are a person's word (defect NNNO): those
+    # of the catalogue's entries as it stood that no package asked for, and
+    # the one this command names, never one the walk finds in a package's
+    # catalogue.
     built = build_list.chosen(@ledger, transport.naming(named, addresses: [wanted.git], program: program), program: program, root: root, c: held, wanted: wanted, release: release)?
 
     # The head of the index's log the run trusted, kept once its trees are
@@ -196,8 +198,8 @@ function entries_of(picks: [build_list.Pick]) -> [catalogue.Entry]
 
     return out
 
-# What moved, a line each in the order of the names: an entry added, or one
-# whose version moved.
+# What moved, a line each in the order of the names: an entry added, one
+# whose version moved, or one a package had asked for that a person now names.
 function changes(c: catalogue.Catalogue, picks: [build_list.Pick]) -> [str]
     out: [str] @= []
 
@@ -212,7 +214,20 @@ function changes(c: catalogue.Catalogue, picks: [build_list.Pick]) -> [str]
                 else if placing.at_said(was.must()) != now || was.must().sum != one.entry.sum
                     out @ out.push("changed " + name + " " + placing.at_said(was.must()) + " -> " + now + for_said(one))
 
+                if !was.is_err() && was.must().needed_by.len() > 0 && one.entry.needed_by.len() == 0
+                    out @ out.push(
+                        "named " + name + " " + now + " for the program: until now it was there for `" + was.must().needed_by + "` alone" + host_said(one.entry.git)
+                    )
+
     return out
+
+# What a person's word changes for the host of `git`, "" for a folder.
+function host_said(git: str) -> str
+    host = address_form.host_of(git)
+
+    if host.len() == 0
+        return ""
+    return ", and git was offered no account for `" + host + "`"
 
 function for_said(one: build_list.Pick) -> str
     if one.for_whom.len() == 0
@@ -318,7 +333,16 @@ test "a name from the index is added at its version with every package it needs,
     )
     assert lines == ["added json 1.0.0", "added strings 1.0.0 for json", "wrote " + SCRATCH + "/app/heroes.toml"]
     assert read_file(SCRATCH + "/app/heroes.toml").must() == "index = \"file://../idx\"\n\n[dependencies.json]\nversion = \"1.0.0\"\nsum = \"" + m.json_1 + "\"\n\n" + "[dependencies.strings]\nversion = \"1.0.0\"\nsum = \"" + m.strings_1 + "\"\n"
-    json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: m.json_1)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json_1,
+        needed_by: ""
+    )
     assert fingerprint.of(SCRATCH + "/app/heroes.packages/" + placed.key(json, index: "file://../idx")).must() == m.json_1
 
     # The highest version, and the `strings` it needs raised with it (MVS).
@@ -331,7 +355,8 @@ test "a name from the index is added at its version with every package it needs,
         tag: "",
         commit: "",
         path: "",
-        sum: m.strings_1
+        sum: m.strings_1,
+        needed_by: ""
     )
     json_at = SCRATCH + "/app/heroes.packages/" + placed.key(json, index: "file://../idx")
     strings_at = SCRATCH + "/app/heroes.packages/" + placed.key(strings_1, index: "file://../idx")
@@ -521,7 +546,16 @@ test "a refused add leaves the program's folder as it found it (defect 2434)"
     # it was.
     catalogue_text = "index = \"file://../idx\"\n\n[dependencies.strings]\nversion = \"1.0.0\"\nsum = \"" + wrong + "\"\n\n[dependencies.json]\nversion = \"1.0.0\"\nsum = \"" + m.json_1 + "\"\n"
     assert !write_file(path: app + "heroes.toml", text: catalogue_text).is_err()
-    json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: m.json_1)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json_1,
+        needed_by: ""
+    )
     edited = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
     assert !process.mkdir_all(edited).is_err()
     assert !write_file(path: edited + "/parse.hero", text: "edited by the author\n").is_err()

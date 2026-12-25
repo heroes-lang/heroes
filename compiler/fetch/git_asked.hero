@@ -217,7 +217,7 @@ function stage_made() -> address.Root
     return transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
 
 function source_at(written: str, root: address.Root) -> git_handed.Handed
-    return git_handed.of(transport.path_tools(), at: address.judged(written, root: root).must(), scratch: SCRATCH)
+    return git_handed.offered(transport.path_tools(), at: address.judged(written, root: root).must(), scratch: SCRATCH)
 
 test "a tag's commit is asked of a local source through git, an annotated tag peeled, and a missing tag or source told absent"
     root = stage_made()
@@ -279,7 +279,7 @@ test "a source that sends more than it may is stopped and told by its address, i
 
 test "a git that cannot be started is told by name, the exit the tool's"
     root = stage_made()
-    missing = transport.Tools(git: "heroes-no-such-git", named: [], program: "")
+    missing = transport.Tools(git: "heroes-no-such-git", named: [], marked: [], program: "")
 
     match tag_commit(missing, h: source_at("file://../src", root: root), tag: "v1", scratch: SCRATCH)
         .ok _ => assert false

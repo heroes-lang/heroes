@@ -1,2 +1,3 @@
 add --path ../local/outer -C <work>/app
 fetch -C <work>/app
+add yaml/load -C <work>/app

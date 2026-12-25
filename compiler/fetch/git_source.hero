@@ -62,7 +62,7 @@ function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.E
             done @ written(
                 tools,
                 e: e,
-                h: git_handed.of(tools, at: at, scratch: s.folder),
+                h: git_handed.of(tools, at: at, e: e, scratch: s.folder),
                 s: s,
                 program: program
             )
@@ -217,7 +217,7 @@ function source_made() -> Made
     root = transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
     return Made(
         root: root,
-        source: git_handed.of(
+        source: git_handed.offered(
             transport.path_tools(),
             at: address.judged("file://../src", root: root).must(),
             scratch: SCRATCH
@@ -227,7 +227,16 @@ function source_made() -> Made
     )
 
 function entry(tag: str, commit: str, sum: str) -> catalogue.Entry
-    return catalogue.Entry(name: "src", version: "", git: "file://../src", tag: tag, commit: commit, path: "", sum: sum)
+    return catalogue.Entry(
+        name: "src",
+        version: "",
+        git: "file://../src",
+        tag: tag,
+        commit: commit,
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
 
 test "a git entry is fetched from its blobs, held to its sum and placed under its key, a file that is not text among them"
     m = source_made()

@@ -1,0 +1,31 @@
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+path outer ../local/outer, read where it stands and unverified
+placed yaml v0.3.1 <work>/app/heroes.packages/yaml@v0.3.1-<key>
+placed mine v0.3.1 <work>/app/heroes.packages/mine@v0.3.1-<key>
+stderr:
+heroes.toml:
+# Defect NNNO, the shape beside: a person named one source on the host, the
+# entry `mine`, and a package asked for another there.
+[dependencies.outer]
+path = "../local/outer"
+
+[dependencies.yaml]
+git = "<other>/git/yaml"
+tag = "v0.3.1"
+commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
+sum = "sha384-99fe6c46d2f59fb878992361e1e22b0e2b5fd1b0c54f193b6546e69d2e610859d7bba61f59179ab3cee2b64470f03c6f sha3-384-403ac939bc1d29cebf757d25573e03c41b5859d565bdf301a2a889e6845ddfb2c157a9ad28b7147786f3c87dd2473a62"
+needed_by = "outer"
+
+[dependencies.mine]
+git = "<other>/git/mine"
+tag = "v0.3.1"
+commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
+sum = "sha384-99fe6c46d2f59fb878992361e1e22b0e2b5fd1b0c54f193b6546e69d2e610859d7bba61f59179ab3cee2b64470f03c6f sha3-384-403ac939bc1d29cebf757d25573e03c41b5859d565bdf301a2a889e6845ddfb2c157a9ad28b7147786f3c87dd2473a62"
+heroes.packages:
+mine@v0.3.1-<key>
+yaml@v0.3.1-<key>
+heard:
+<other> no account
+<other> the account made-up:secret

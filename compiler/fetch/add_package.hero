@@ -136,7 +136,7 @@ function placed_and_listed(tools: transport.Tools, program: str, c: catalogue.Ca
     else
         tree @ placing.placed_tree(
             @ledger,
-            transport.naming(tools, addresses: [e.git], program: program),
+            transport.naming_all(tools, entries: c.entries, program: program),
             e: e,
             program: program,
             root: root.must(),
