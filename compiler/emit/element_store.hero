@@ -65,7 +65,7 @@ function replaced(c: state.Checked, names: ctype.Names, lines: [str], lvalue: st
             .fixed | .function_ty | .generic | .error          => release @ release
 
         out @ out.push(release)
-    out @ out.push(lvalue + " = " + mangle.value(value) + ";")
+    out @ out.push(lvalue + " = " + aggregate.write_through(c, ty: ty, member: lvalue) + mangle.value(value) + ";")
     return ok(out)
 
 # xs[i] @ v, and every deeper spelling of it: one unshare per array
