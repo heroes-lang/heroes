@@ -1,4 +1,4 @@
-/* The header of defect 3452's three cases (2026-12-25): routines of C that no
+/* The header of defect 3452's cases (2026-12-25): routines of C that no
  * frame description covers and that keep in the FRAME REGISTER an address of
  * their own room, as C compiled with `-fomit-frame-pointer` and without
  * unwind tables may keep anything there. They never write that room, so what
@@ -24,11 +24,20 @@
  * table DOES describe, so the walk steps out of that one and stops at the
  * frame the table does not describe.
  *
+ * TWO MORE ARE DESCRIBED BY THE TABLE, and keep the same address in the same
+ * register, which their description says they saved: `heroes_guard_failed`
+ * calls the end C's stack protector calls, and `heroes_calls_back` calls a
+ * callback of the program's that stops. Both reports name what the table
+ * leads to, `leaf` and `main`, where they named `under`.
+ *
  * ON DARWIN the ABI reserves the frame register for a valid record, so C may
- * not do this and the routines zero it, as defect 3324's does: the report
- * names no function there before the repair and after. On Windows, whose
- * reports of these faults name no function, plain C. */
+ * not do this and the first three zero it, as defect 3324's does: the report
+ * names no function there before the repair and after; the other two are plain
+ * C. On Windows, whose reports of these faults name no function, plain C. */
 #include <stdint.h>
+#include <stdlib.h>
+
+typedef int64_t (*heroes_cb)(int64_t);
 
 /* How deep `under` goes: read from memory, so no level of optimisation
  * unfolds the descent. */
@@ -58,7 +67,14 @@ static __attribute__((noinline)) int64_t heroes_descends(int64_t n) {
     return room[0];
 }
 
+static __attribute__((noinline)) int64_t heroes_guard_failed(int64_t n) {
+    abort();
+    return n;
+}
+
 #else
+
+void __stack_chk_fail(void);
 
 /* Where `heroes_mark`'s frame record stood. */
 static uintptr_t heroes_left;
@@ -103,6 +119,33 @@ static __attribute__((noinline)) int64_t heroes_descends(int64_t n) {
     return heroes_runs_out((uintptr_t)n, heroes_left, room);
 }
 
+#if defined(__APPLE__)
+
+static __attribute__((noinline)) int64_t heroes_guard_failed(int64_t n) {
+    __stack_chk_fail();
+    return n;
+}
+
+#else
+
+int64_t heroes_end(uintptr_t n, uintptr_t kept);
+int64_t heroes_back(uintptr_t n, uintptr_t kept, heroes_cb f);
+
+/* The described two take a room of 128 KiB, so the record must stand in it. */
+static __attribute__((noinline)) int64_t heroes_guard_failed(int64_t n) {
+    uintptr_t room = heroes_room((uintptr_t)__builtin_frame_address(0), 64);
+    if (room == 0 || room > 131072) return 0;
+    return heroes_end((uintptr_t)n, heroes_left) + 1;
+}
+
+static __attribute__((noinline)) int64_t heroes_calls_back(heroes_cb f, int64_t n) {
+    uintptr_t room = heroes_room((uintptr_t)__builtin_frame_address(0), 64);
+    if (room == 0 || room > 131072) return 0;
+    return heroes_back((uintptr_t)n, heroes_left, f) + 1;
+}
+
+#endif
+
 /* The three routines, `at` (or `n`), `kept` and `room` in the first three
  * argument registers: the frame register saved, the room taken, the register
  * made `kept`, the body, all given back. */
@@ -130,6 +173,20 @@ HEROES_ROUTINE("heroes_scratch", "ldr x0, [x0]\n");
 HEROES_ROUTINE("heroes_between", "str x2, [sp, #-16]!\nbl heroes_inner\nldr x2, [sp], #16\n");
 HEROES_ROUTINE("heroes_runs_out", "str x0, [sp]\nldr x0, [sp]\n");
 
+#define HEROES_DESCRIBED(name, body)                                                 \
+    __asm__(".text\n.p2align 4\n.globl " name "\n.hidden " name "\n"                 \
+            ".type " name ",%function\n" name ":\n.cfi_startproc\n"                  \
+            "stp x29, x30, [sp, #-16]!\n.cfi_def_cfa_offset 16\n"                   \
+            ".cfi_offset w29, -16\n.cfi_offset w30, -8\n"                           \
+            "sub sp, sp, #32, lsl #12\n.cfi_def_cfa_offset 131088\nmov x29, x1\n"   \
+            body "add sp, sp, #32, lsl #12\n.cfi_def_cfa_offset 16\n"               \
+            "ldp x29, x30, [sp], #16\n.cfi_def_cfa_offset 0\n"                      \
+            ".cfi_restore w29\n.cfi_restore w30\nret\n.cfi_endproc\n"               \
+            ".size " name ", .-" name "\n")
+
+HEROES_DESCRIBED("heroes_end", "bl __stack_chk_fail\n");
+HEROES_DESCRIBED("heroes_back", "blr x2\n");
+
 #elif defined(__x86_64__) && !defined(__APPLE__)
 
 #define HEROES_ROUTINE(name, body)                                       \
@@ -143,8 +200,25 @@ HEROES_ROUTINE("heroes_scratch", "movq (%rdi), %rax\n");
 HEROES_ROUTINE("heroes_between", "pushq %rdx\nsubq $8, %rsp\ncallq heroes_inner\naddq $8, %rsp\npopq %rdx\n");
 HEROES_ROUTINE("heroes_runs_out", "movq %rdi, (%rsp)\nmovq (%rsp), %rax\n");
 
+#define HEROES_DESCRIBED(name, body)                                       \
+    __asm__(".text\n.p2align 4\n.globl " name "\n.hidden " name "\n"       \
+            ".type " name ",@function\n" name ":\n.cfi_startproc\n"        \
+            "pushq %rbp\n.cfi_def_cfa_offset 16\n.cfi_offset %rbp, -16\n"  \
+            "subq $131072, %rsp\n.cfi_def_cfa_offset 131088\n"             \
+            "movq %rsi, %rbp\n" body                                       \
+            "addq $131072, %rsp\n.cfi_def_cfa_offset 16\n"                 \
+            "popq %rbp\n.cfi_def_cfa_offset 8\n.cfi_restore %rbp\n"        \
+            "retq\n.cfi_endproc\n.size " name ", .-" name "\n")
+
+HEROES_DESCRIBED("heroes_end", "callq __stack_chk_fail\n");
+HEROES_DESCRIBED("heroes_back", "callq *%rdx\n");
+
 #else
 #error "defect 3452's cases write their routines of C for Linux on x86-64 and AArch64 and for Darwin on AArch64"
 #endif
 
+#endif
+
+#if defined(_WIN32) || defined(__APPLE__)
+static __attribute__((noinline)) int64_t heroes_calls_back(heroes_cb f, int64_t n) { return f(n) + 1; }
 #endif

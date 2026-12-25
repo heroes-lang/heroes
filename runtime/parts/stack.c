@@ -978,6 +978,40 @@ static int hero_stack_c_step(const HeroCfiRow *row, uintptr_t *pc, uintptr_t *sp
     *lr = 0;
     return 1;
 }
+
+/* A SIGNAL'S DELIVERY, WHICH NO ROW A STEP FOLLOWS DESCRIBES (defect 3452): a
+ * handler returns into the C library's or the kernel's few instructions that
+ * ask for `rt_sigreturn`, and what the signal interrupted stands in the
+ * context the kernel kept above the handler's frames. Those instructions are
+ * known by their bytes, as GCC's unwinder and debuggers know them, read only
+ * where the kernel says they can be: a return address that leads to them makes
+ * that call with the stack pointer the handler was entered with, so the
+ * context is where it must be, at that pointer on x86-64 and past the
+ * `siginfo_t` on AArch64. Its address, or 0. */
+static uintptr_t hero_stack_delivered(uintptr_t pc, uintptr_t sp, uintptr_t hi) {
+#if defined(__aarch64__)
+    static const unsigned char asks[] = {0x68, 0x11, 0x80, 0xd2, 0x01, 0x00, 0x00, 0xd4}; /* mov x8, #139; svc #0 */
+    uintptr_t kept = sp + sizeof(siginfo_t);
+#else
+    static const unsigned char asks[] = {0x48, 0xc7, 0xc0, 0x0f, 0x00, 0x00, 0x00, 0x0f, 0x05}; /* mov $15, %rax; syscall */
+    uintptr_t kept = sp;
+#endif
+    uintptr_t last = pc + sizeof asks - 1;
+    if (kept < sp || (kept & 7) != 0 || last < pc || !hero_stack_readable(pc) || !hero_stack_readable(last)) return 0;
+    for (size_t i = 0; i < sizeof asks; i++) {
+        if (*(const volatile unsigned char *)(pc + i) != asks[i]) return 0;
+    }
+    return kept <= hi && hi - kept >= offsetof(ucontext_t, uc_mcontext) + sizeof(mcontext_t) ? kept : 0;
+}
+
+/* Where the function that says this stands, for a climb by the tables that
+ * begins in this runtime and at no fault: an address of its own and its stack
+ * pointer there, both of one instant (defect 3452). */
+#if defined(__aarch64__)
+#define HERO_STACK_HERE(pc, sp) __asm__ volatile("adr %0, .\nmov %1, sp" : "=r"(pc), "=r"(sp))
+#else
+#define HERO_STACK_HERE(pc, sp) __asm__ volatile("leaq 0(%%rip), %0\nmovq %%rsp, %1" : "=r"(pc), "=r"(sp))
+#endif
 #endif
 
 /* THE ROWS ONE CLIMB HAS READ, by the return address each was read for
@@ -1016,7 +1050,8 @@ enum { HERO_STACK_C_NONE, HERO_STACK_C_BARE, HERO_STACK_C_PART, HERO_STACK_C_FOU
  * the interceptor where the program's function had run out
  * (`parts/cfi.c`). FOUND: a return address into a Heroes function, `*ret`, its
  * frame register as it called in `*fp`, from which its record is climbed as
- * before. NONE: there is no table to read (Darwin, whose ABI keeps a frame
+ * before; where a signal's handler had interrupted that function, one past the
+ * address it was stopped at. NONE: there is no table to read (Darwin, whose ABI keeps a frame
  * record in every function; Windows walks no frame), or no stack pointer was
  * given (a walk not made from a fault's registers); the walk is the frame
  * records' alone, as it was before.
@@ -1044,12 +1079,15 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
     for (int k = 0; k < HERO_STACK_ROWS; k++) read[k].at = 0;
     uintptr_t at_fp = *fp;
     /* As far as the stack goes: every step strictly up, on a word, inside it
-     * (`hero_stack_c_step`), the ceiling a guard. */
+     * (`hero_stack_c_step`), the ceiling a guard. `stopped` is a frame a
+     * fault or a signal stopped where it was, and no return address. */
+    int stopped = 1;
     for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i++) {
-        if (!hero_stack_c_step(&row, &pc, &sp, &at_fp, &lr, i == 0, lo, hi)) {
+        if (!hero_stack_c_step(&row, &pc, &sp, &at_fp, &lr, stopped, lo, hi)) {
             if (i == 0) return HERO_STACK_C_BARE;
             break;
         }
+        stopped = 0;
         HeroStackRowRead *r = &read[(pc ^ (pc >> 5)) & (HERO_STACK_ROWS - 1)];
         if (r->at != pc) {
             if (hero_stack_is_heroes(hero_stack_symbol(pc - 1))) {
@@ -1060,8 +1098,22 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
             r->at = pc;
             r->ok = hero_own_cfi_row(pc, 1, &r->row);
         }
-        if (!r->ok) break;
-        row = r->row;
+        if (r->ok) {
+            row = r->row;
+            continue;
+        }
+        /* A handler of C's on this same stack: on to what it interrupted. */
+        uintptr_t kept = hero_stack_delivered(pc, sp, hi), below = sp;
+        if (kept == 0) break;
+        hero_stack_regs((void *)kept, &pc, &at_fp, &sp, &lr);
+        if (sp <= below || sp >= hi) break;
+        if (hero_stack_is_heroes(hero_stack_symbol(pc))) {
+            *fp = at_fp;
+            *ret = pc + 1;
+            return HERO_STACK_C_FOUND;
+        }
+        if (!hero_own_cfi_row(pc, 0, &row)) break;
+        stopped = 1;
     }
     *fp = at_fp;
     return HERO_STACK_C_PART;
@@ -1948,7 +2000,14 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
  * holds twice: counted twice, a caller would read as a cycle of one. On
  * x86-64 the faulting function's caller is never on the chain, and a
  * recursion repeats all the same. Windows has no walk (below), so its line is
- * the first sentence alone. */
+ * the first sentence alone.
+ *
+ * Above a Heroes frame the climb is by the frame records on Linux too (defect
+ * 3452): every frame of the program's and of the runtime's keeps one, and no
+ * frame of C's stands between two of them on one stack. A callback C calls
+ * runs on a stack of the runtime's (`parts/cbstack.c`), whose lowest frame's
+ * record leads out of `[lo, hi)`, where the climb ends, and one called from a
+ * signal's handler is refused before it runs. */
 #define HERO_STACK_SEEN 64
 
 static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, uintptr_t lo, uintptr_t hi,

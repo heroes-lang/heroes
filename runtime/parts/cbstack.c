@@ -5168,6 +5168,52 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
     return false;
 }
 
+#if defined(HERO_CFI)
+/* ON LINUX THE SAME WALK CLIMBS C'S FRAMES BY THE TABLES (defect 3452,
+ * 2026-12-25; `parts/calls.c`), so it needs of C what a table's row starts
+ * from, and an entry kept it: the return address into C, C's stack pointer
+ * where it called, and C's frame register, which is C's to use as it likes and
+ * so is never read as a record's address; where C was handed the thunk the
+ * register is the first word of the thunk's record. The stack is the one that
+ * stack pointer stands on. */
+static bool hero_cb_walk_range(uintptr_t at, uintptr_t tlo, uintptr_t thi, uintptr_t *lo, uintptr_t *hi) {
+    if (thi > tlo && at >= tlo && at < thi) {
+        *lo = tlo;
+        *hi = thi;
+        return true;
+    }
+    return hero_cb_bounds_of(at, lo, hi) || hero_cb_c_range(at, lo, hi);
+}
+
+static bool hero_cb_walk_left(const HeroCbEntry *e, HeroCallsAt *at, uintptr_t tlo, uintptr_t thi) {
+    if (at->reg != (uintptr_t)e - HERO_CB_RECORD_BYTES) return false;
+    if (e->c_hi > e->c_lo && e->c_sp >= e->c_lo && e->c_sp < e->c_hi) {
+        at->lo = e->c_lo;
+        at->hi = e->c_hi;
+    } else if (!hero_cb_walk_range(e->c_sp, tlo, thi, &at->lo, &at->hi)) {
+        return false;
+    }
+    at->pc = (uintptr_t)e->ret;
+    at->sp = e->top;
+    at->reg = e->top == e->c_sp ? (uintptr_t)e->frame : hero_stack_word((uintptr_t)e->frame);
+    at->sp_known = true;
+    return true;
+}
+
+static bool hero_cb_walk_entered(HeroCallsAt *at, uintptr_t tlo, uintptr_t thi) {
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current; e != NULL && steps++ < most;
+         e = (const HeroCbEntry *)e->prev_current) {
+        if (hero_cb_walk_left(e, at, tlo, thi)) return true;
+    }
+    steps = 0;
+    for (const HeroCbDoor *d = hero_cb_thread.newest; d != NULL && steps++ < most; d = d->older) {
+        if (hero_cb_walk_left(d->owner, at, tlo, thi)) return true;
+    }
+    return false;
+}
+#endif
+
 /* WHAT A JUMP ABANDONS OF ONE CALLBACK (defect d-lane-sig5-1): the doors
  * whose records lie in its frames, closed, newest first; any door whose
  * nested callback stood there, emptied; the thread's current entry, where it

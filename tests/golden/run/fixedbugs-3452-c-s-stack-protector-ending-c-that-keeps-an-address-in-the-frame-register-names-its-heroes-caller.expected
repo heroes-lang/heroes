@@ -1,0 +1,2 @@
+before
+!panic line: C's stack protector found a C function's stack overwritten, under fixedbugs-3452-c-s-stack-protector-ending-c-that-keeps-an-address-in-the-frame-register-names-its-heroes-caller.leaf
