@@ -1,0 +1,66 @@
+# Defect 3345 (2026-12-24): a callback that is not the header's was told the
+# header's C type and no Heroes one, so whoever wrote `ptr` for a library's
+# `unsigned char *` was told it is wrong and nothing of what is right, and a
+# binding of `hash-sigs` came with 35 lines of C nobody needed.
+#
+# Each position that disagrees is told what it is here, a number by its name
+# and a typed pointer by the handle's lines, never `ptr`; two pointers of one
+# C type a `typedef` each, so a body that swaps them is refused; and the
+# callback whole. `run/fixedbugs-3345-a-callback-written-as-its-message-says`
+# holds every line as it is printed here.
+
+extern "fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h"
+    function saved(update: (function(bytes: ptr, size: u32, context: ptr) -> bool), context: ptr) -> bool  #~ ffi_callback_type
+    function paired(pair: (function(key: ptr, value: ptr) -> ()))  #~ ffi_callback_type
+    function compared(compare: (function(left: ptr, right: ptr) -> i32)) -> i32  #~ ffi_callback_type
+    function boxed(box: (function(ptr) -> i32)) -> i32  #~ ffi_callback_type
+    function rowed(row: (function(n: i32, values: ptr) -> i32)) -> i32  #~ ffi_callback_type
+    function made(make: (function(i32) -> ptr)) -> i32  #~ ffi_callback_type
+    function named(name: (function(i32) -> ptr)) -> i32  #~ ffi_callback_type
+    function counted(count: (function(n: i64, of: i64) -> i32)) -> i32  #~ ffi_callback_type
+    function held(hold: (function(it: ptr) -> i32)) -> i32  #~ ffi_callback_type
+    function rung(ring: (function(times: i32) -> ()))  #~ ffi_callback_type
+
+function on_bytes(bytes: ptr, size: u32, context: ptr) -> bool
+    return bytes != context && size == 3
+
+function on_pair(key: ptr, value: ptr)
+    print(key == value)
+
+function on_compare(left: ptr, right: ptr) -> i32
+    if left == right
+        return 0
+    return 1
+
+function on_box(it: ptr) -> i32
+    if it == nullptr
+        return 0
+    return 1
+
+function on_row(n: i32, values: ptr) -> i32
+    if values == nullptr
+        return 0
+    return n
+
+function on_make(n: i32) -> ptr
+    print(n)
+    return nullptr
+
+function on_count(n: i64, of: i64) -> i32
+    print(n + of)
+    return 0
+
+function on_ring(times: i32)
+    print(times)
+
+function main()
+    print(saved(update: on_bytes, context: nullptr))
+    paired(on_pair)
+    print(compared(on_compare))
+    print(boxed(on_box))
+    print(rowed(on_row))
+    print(made(on_make))
+    print(named(on_make))
+    print(counted(on_count))
+    print(held(on_box))
+    rung(on_ring)

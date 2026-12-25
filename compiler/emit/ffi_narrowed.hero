@@ -18,7 +18,7 @@ use check/table
 use checker
 use diag
 use emit/c_spellings
-use emit/callback_learn
+use emit/callback_told
 use emit/ctype
 use emit/extern_probe
 use emit/ffi_lookup
@@ -102,7 +102,7 @@ function family(line: str) -> str?
 # silence. The declaration is found by LINE, and the offending
 # parameter by COLUMN, rebuilt from probe_line — the same string the
 # emitter wrote, recomputed rather than read back out of clang's echo.
-function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Program, c: state.Checked, names: ctype.Names, line: str, word_bits: i64) -> diag.Diagnostic?
+function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: containers.Program, c: state.Checked, names: ctype.Names, line: str, word_bits: i64) -> diag.Diagnostic?
     # `discards qualifiers` belongs to ffi_mutable and this must not
     # take it (found by the golden corpus the hour this matcher
     # widened): clang's text for a cstr handed to a char * contains
@@ -179,13 +179,15 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
     # Whether the parameter clang pointed at is a CALLBACK, tracked here
     # rather than re-derived below, because the column walk is the only
     # place that knows which parameter it is (panel 111 R4).
-    is_callback: bool @= false
+    callback: i64 @= -1
     index: i64 @= 0
 
     for column in columns
         if column == at.must().col && index < f.params.len()
             which @ "`" + f.slots[f.params[index]].name + "`"
-            is_callback @ table.is_function_ty(c.types, f.slots[f.params[index]].ty)
+
+            if table.is_function_ty(c.types, f.slots[f.params[index]].ty)
+                callback @ index
         index @ index + 1
 
     span = decls[f.decl].span
@@ -208,8 +210,23 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
     # It returns before the width machinery below on purpose: `what` and
     # `consequence` are written for a value C converts, and a function
     # pointer is not one — C refuses it outright.
-    if is_callback
-        return ok(callback_learn.callback_told(which: which, name: name, c_type: c_type.must(), span: span))
+    if callback >= 0
+        return ok(
+            callback_told.told(
+                s,
+                decls,
+                tree,
+                c,
+                names,
+                refused: callback_told.Refused(
+                    at: found.must(),
+                    index: callback,
+                    c_type: c_type.must(),
+                    named: ffi_site.last_named(at.must().rest).default(c_type.must())
+                ),
+                word_bits: word_bits
+            )
+        )
 
     # A width is converted IN SILENCE; a class mismatch is not — clang
     # refuses it outright — so the sentence after the type has to
@@ -331,7 +348,7 @@ test "the width, the sign and the class, gated by the probe's own line"
         arguments: arguments
     )
     line = "t.hero:2:" + columns[0].to_str() + ": error: implicit conversion loses integer precision: 'int64_t' to 'int'"
-    d = parameter_width(s, parsed.decls, low.program, c, names, line: line, word_bits: 64)
+    d = parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: line, word_bits: 64)
     assert d.must().code == "ffi_parameter_type"
     assert d.must().message == "`x` of `narrow` is declared wider than the header's `int` — clang read the header, and C would convert the value in silence"
     assert d.must().fixes.len() == 1
@@ -341,16 +358,16 @@ test "the width, the sign and the class, gated by the probe's own line"
     # The class mismatch: no Heroes spelling for the quoted type, the
     # diagnostic lands anyway, no fix is invented.
     mism = "t.hero:2:" + columns[0].to_str() + ": error: passing 'HeroStr' to parameter of type 'Vector2'"
-    k = parameter_width(s, parsed.decls, low.program, c, names, line: mism, word_bits: 64)
+    k = parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: mism, word_bits: 64)
     assert k.must().message == "`x` of `narrow` is declared a different kind of thing from the header's `Vector2` — clang read the header, and the two do not convert"
     assert k.must().fixes.len() == 0
 
     # The mutable class owns qualifiers, and a line at no extern's own
     # line stays the compiler's.
     quals = "t.hero:2:9: warning: passing 'const char *' to parameter of type 'char *' discards qualifiers"
-    assert parameter_width(s, parsed.decls, low.program, c, names, line: quals, word_bits: 64).is_err()
+    assert parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: quals, word_bits: 64).is_err()
     stray = "t.hero:5:9: error: implicit conversion loses integer precision: 'int64_t' to 'int'"
-    assert parameter_width(s, parsed.decls, low.program, c, names, line: stray, word_bits: 64).is_err()
+    assert parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: stray, word_bits: 64).is_err()
 
 test "the float family: four directions, each with its own sentence"
     text = "extern \"m.h\"\n    function narrow(x: i64) -> i64\n\nfunction main()\n    print(narrow(x: 1))\n"
@@ -385,6 +402,7 @@ test "the float family: four directions, each with its own sentence"
     prom = parameter_width(
         s,
         parsed.decls,
+        parsed.tree,
         low.program,
         c,
         names,
@@ -399,6 +417,7 @@ test "the float family: four directions, each with its own sentence"
     demo = parameter_width(
         s,
         parsed.decls,
+        parsed.tree,
         low.program,
         c,
         names,
@@ -412,6 +431,7 @@ test "the float family: four directions, each with its own sentence"
     trun = parameter_width(
         s,
         parsed.decls,
+        parsed.tree,
         low.program,
         c,
         names,
@@ -426,6 +446,7 @@ test "the float family: four directions, each with its own sentence"
     lose = parameter_width(
         s,
         parsed.decls,
+        parsed.tree,
         low.program,
         c,
         names,

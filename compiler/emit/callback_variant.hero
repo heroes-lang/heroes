@@ -31,7 +31,8 @@
 # unit of a build is emitted with (`cli/tag_spelling.hero`), under keys of its
 # own: `KEY`, then the extern's C name, the parameter's position, the
 # callback's C words as its typedef spells them, the header's, and the
-# header's type as clang printed it, a tab between, which no C type holds.
+# header's type as clang printed it and as it spells it, a tab between, which
+# no C type holds.
 
 use emit/mangle
 
@@ -41,17 +42,19 @@ constant KEY: str
 # One learned callback parameter: the extern's C name and the parameter's
 # position; the callback's result and parameters as this compiler spells
 # them (`base`) and as the header does (`words`); and the header's type as
-# clang printed it, for a refusal to name.
+# clang printed it, for a refusal to name, with the header's own spelling of
+# it, `size_t` where C reads an `unsigned long`.
 record Variant
     name: str
     index: i64
     base: [str]
     words: [str]
     header: str
+    named: str
 
 # A variant's key in the build's table.
 function key(v: Variant) -> str
-    return KEY + v.name + "\t" + v.index.to_str() + "\t" + v.base.join("|") + "\t" + v.words.join("|") + "\t" + v.header
+    return KEY + v.name + "\t" + v.index.to_str() + "\t" + v.base.join("|") + "\t" + v.words.join("|") + "\t" + v.header + "\t" + v.named
 
 # The variants the rounds learned, by `site`, out of the table they learn in.
 function learned(struct_tags: {str: bool}) -> {str: Variant}
@@ -72,7 +75,7 @@ function learned(struct_tags: {str: bool}) -> {str: Variant}
 function parsed(text: str) -> Variant?
     fields = split_on(text: text, by: 9)
 
-    if fields.len() != 5
+    if fields.len() != 6
         return fail(code: "none", msg: "not a variant's key")
     index = number(fields[1])
 
@@ -84,7 +87,8 @@ function parsed(text: str) -> Variant?
             index: index.must(),
             base: split_on(text: fields[2], by: '|'),
             words: split_on(text: fields[3], by: '|'),
-            header: fields[4]
+            header: fields[4],
+            named: fields[5]
         )
     )
 
@@ -363,7 +367,7 @@ test "the header's integer word takes the place of the compiler's, and nothing e
     base = ["void", "void *", "int32_t", "const char *", "const char *", "int64_t"]
     moved_words = moved(base: base, header: words).must()
     assert moved_words == ["void", "void *", "int", "const char *", "const char *", "long long"]
-    v = Variant(name: "sqlite3_update_hook", index: 1, base: base, words: moved_words, header: header)
+    v = Variant(name: "sqlite3_update_hook", index: 1, base: base, words: moved_words, header: header, named: header)
     assert pointer_type(v) == "void (*)(void *, int, const char *, const char *, long long)"
     assert declared(v, name: "a1") == "void (*a1)(void *, int, const char *, const char *, long long)"
     assert crossed(v, argument: "t4") == "(void (*)(void *, int, const char *, const char *, long long))" + table_of(v) + "((void (*)(void))t4)"
@@ -377,7 +381,8 @@ test "a variant's key reads back as the variant"
         index: 0,
         base: ["uint64_t", "uint64_t"],
         words: ["unsigned long", "unsigned long"],
-        header: "unsigned long (*)(unsigned long)"
+        header: "unsigned long (*)(unsigned long)",
+        named: "size_t (*)(size_t)"
     )
     table: {str: bool} @= {}
     table[key(v)] @ true
@@ -386,7 +391,7 @@ test "a variant's key reads back as the variant"
     assert keys(got).len() == 1
     back = got[site(name: "call_size", index: 0, base: v.base)].must()
     assert got[site(name: "call_size", index: 0, base: ["uint64_t", "void *"])].is_err()
-    assert back.name == "call_size" && back.index == 0 && back.base == v.base && back.words == v.words && back.header == v.header
+    assert back.name == "call_size" && back.index == 0 && back.base == v.base && back.words == v.words && back.header == v.header && back.named == v.named
     assert thunk_of(v, thunk: "h_0cb_main_thrice") == "h_0cv" + tag(v) + "_main_thrice"
     assert header_of(v, thunk: "h_0cb_main_thrice", names: ["h1_x"]) == "unsigned long h_0cv" + tag(v) + "_main_thrice(unsigned long h1_x)"
 

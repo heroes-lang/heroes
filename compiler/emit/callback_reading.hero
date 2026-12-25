@@ -1,0 +1,179 @@
+# A callback's positions as the program declares them, read beside the
+# header's (design.md §4.19; spec § 13; defect 3345, 2026-12-24): which of
+# them disagree, for `emit/callback_told.hero` to tell.
+#
+# **A position nobody can read is never told wrong while another is**: a
+# handle over a typedef is `byte_a *` here and `unsigned char *` as clang
+# prints the header's, one type or two as the typedef says, which only the
+# header knows.
+
+use ast
+use emit/c_spellings
+use emit/ffi_lookup
+use emit/handle_offer
+use source
+
+# One position of the callback as the program wrote it: its C, empty where
+# that is not known here; its Heroes type; and its name, empty where it has
+# none.
+record Position
+    base: str
+    heroes: str
+    label: str
+
+# What the two words of one position say of each other.
+variant Reading
+    same
+    differs
+    unsaid
+
+# The callback's positions as the declaration writes them, the result first.
+function positions(s: source.Source, decls: [ast.Decl], tree: ast.Ast, decl: i64, index: i64, base: [str]) -> [Position]
+    out: [Position] @= []
+
+    match decls[decl].kind
+        .function_decl fd =>
+            match tree.types[fd.value.params[index].ty].kind
+                .function_type ft =>
+                    out @ out.push(
+                        Position(
+                            base: at(base, i: 0),
+                            heroes: source.span_text(s, tree.types[ft.result].span),
+                            label: ""
+                        )
+                    )
+
+                    for i in range(from: 0, to: ft.params.len())
+                        out @ out.push(
+                            Position(
+                                base: at(base, i: i + 1),
+                                heroes: source.span_text(s, tree.types[ft.params[i]].span),
+                                label: source.span_text(s, ft.labels[i])
+                            )
+                        )
+                .named | .unit | .array_of | .fixed | .map_of | .fallible | .thread_of | .mailbox_of | .error => return out
+        .constant_decl | .record_decl | .variant_decl | .test_decl => return out
+
+    return out
+
+function at(base: [str], i: i64) -> str
+    if i < base.len()
+        return base[i]
+    return ""
+
+function labels_of(held: [Position], count: i64) -> [str]
+    out: [str] @= []
+
+    for i in range(from: 0, to: count)
+        if held.len() == count
+            out @ out.push(held[i].label)
+        else
+            out @ out.push("")
+
+    return out
+
+# Whether each position is told: the ones that differ, or, where none does
+# and clang refused the callback, the ones nothing here can read.
+function wrong(held: [Position], words: [str], word_bits: i64) -> [bool]
+    out: [bool] @= []
+
+    if held.len() != words.len()
+        return out
+    any_differs: bool @= false
+
+    for i in range(from: 0, to: words.len())
+        any_differs @ any_differs || reading(base: held[i].base, word: words[i], word_bits: word_bits) == .differs
+
+    for i in range(from: 0, to: words.len())
+        one = reading(base: held[i].base, word: words[i], word_bits: word_bits)
+        out @ out.push(one == .differs || !any_differs && one == .unsaid)
+
+    return out
+
+# What the declared position's C, `base`, and the header's `word` say of each
+# other as far as their words go.
+function reading(base: str, word: str, word_bits: i64) -> Reading
+    if base == word
+        return .same
+
+    if base == ""
+        return .unsaid
+    ours = handle_offer.pointee_of(base).default("")
+    theirs = handle_offer.pointee_of(word).default("")
+
+    if ours == "" || ours == "void" || ours == "const char"
+        mine = by_value(base, word_bits: word_bits)
+
+        if mine == "" && by_value(word, word_bits: word_bits) == "" && theirs == ""
+            return .unsaid
+
+        if mine != "" && mine == by_value(word, word_bits: word_bits)
+            return .same
+        return .differs
+
+    if theirs == "" && !ffi_lookup.has(text: word, needle: "(")
+        return .differs
+
+    if handle_offer.fixed_word(theirs) == ours
+        return .same
+
+    # A handle's tag that says itself, against a header's word that does.
+    if theirs == "void" || says_itself(ours, word_bits: word_bits) && says_itself(theirs, word_bits: word_bits)
+        if by_value(ours, word_bits: word_bits) != "" && by_value(ours, word_bits: word_bits) == by_value(theirs, word_bits: word_bits)
+            return .unsaid
+        return .differs
+    return .unsaid
+
+# The Heroes type a value of the header's `word` crosses as; "" for a handle's
+# pointer, a struct and an enumeration, which need a line of the program's.
+function by_value(word: str, word_bits: i64) -> str
+    return match word
+        "void"           => "()"
+        "bool" | "_Bool" => "bool"
+        "void *"         => "ptr"
+        "const char *"   => "cstr"
+        _                => number(word, word_bits: word_bits)
+
+function number(word: str, word_bits: i64) -> str
+    if ffi_lookup.has(text: word, needle: "*")
+        return ""
+    row = c_spellings.spelling(c_type: word, word_bits: word_bits)
+
+    if row.is_err()
+        return ""
+    return row.must().heroes
+
+# Whether a pointee is what its word says, a struct, `void` or a number of
+# the table: any other name is a typedef's, and what is behind it only the
+# header says.
+function says_itself(pointee: str, word_bits: i64) -> bool
+    return pointee == "void" || ffi_lookup.has(text: pointee, needle: "struct ") || by_value(pointee, word_bits: word_bits) != ""
+
+## Tests
+
+test "two words of one position are the same, differ, or say nothing of each other"
+    assert reading(base: "int64_t", word: "long long", word_bits: 64) == .same
+    assert reading(base: "int64_t", word: "int", word_bits: 64) == .differs
+    assert reading(base: "void *", word: "unsigned char *", word_bits: 64) == .differs
+    assert reading(base: "void *", word: "const void *", word_bits: 64) == .differs
+    assert reading(base: "const char *", word: "const char *", word_bits: 64) == .same
+    assert reading(base: "const char *", word: "const unsigned char *", word_bits: 64) == .differs
+
+    # A handle: its tag is the header's number, a struct of the header's, or a
+    # typedef, which says nothing here.
+    assert reading(base: "uint8_t *", word: "unsigned char *", word_bits: 64) == .same
+    assert reading(base: "uint8_t *", word: "char *", word_bits: 64) == .differs
+    assert reading(base: "uint64_t *", word: "unsigned long *", word_bits: 64) == .unsaid
+    assert reading(base: "struct sqlite3 *", word: "struct cJSON *", word_bits: 64) == .differs
+    assert reading(base: "byte_a *", word: "unsigned char *", word_bits: 64) == .unsaid
+    assert reading(base: "byte_a *", word: "void *", word_bits: 64) == .differs
+    assert reading(base: "byte_a *", word: "int", word_bits: 64) == .differs
+
+test "a position nothing reads is told only where no other differs"
+    held = [
+        Position(base: "bool", heroes: "bool", label: "")
+        Position(base: "byte_a *", heroes: "Bytes", label: "b")
+        Position(base: "int64_t", heroes: "i64", label: "")
+    ]
+    assert wrong(held, words: ["_Bool", "unsigned char *", "int"], word_bits: 64) == [false, false, true]
+    assert wrong(held, words: ["_Bool", "struct s *", "long long"], word_bits: 64) == [false, true, false]
