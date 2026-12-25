@@ -1,0 +1,29 @@
+# fixedbugs, defect WR1, 2026-12-25, lane dt-win-room: 280 coroutines of C's,
+# each waiting inside a callback of the program's at once, all resumed in turn;
+# each then runs 300 calls deep, waits again, and answers. A correct program.
+# Symptom: *stack exhausted*, at the 129th callback, though nothing recursed
+# and each held a few pages.
+# Cause and fix: as in the case beside it,
+# `fixedbugs-WR1-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold`.
+# Here C returns into every stack whose pages were given back: what the
+# callback keeps there must stand, wherever in a page it ends, and the stack
+# must grow again below it.
+# MUST RUN, no answer wrong.
+extern "fixedbugs-WR1-280-coroutines-waiting-inside-callbacks-at-once-each-come-back-right.h"
+    function hc_many(f: (function(i64) -> i64), n: i64) -> i64
+    function hc_wait(k: i64) -> i64
+
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+function waits(k: i64) -> i64
+    first = hc_wait(k)
+    dug = sums(300)
+    second = hc_wait(k)
+    return first * 100000 + second * 100 + k + sums(300) - dug
+
+function main()
+    print("280 coroutines, wrong answers ", hc_many(f: waits, n: 280))

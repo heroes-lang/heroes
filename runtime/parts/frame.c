@@ -175,6 +175,8 @@ static void hero_frame_room_parts(char *out, size_t size, int asker, size_t aske
  * room, and how many there are. */
 static size_t hero_cb_room_held(void);
 static int64_t hero_cb_room_stacks(void);
+/* And whether counting the stacks whose callbacks wait in C by what they hold gained any of the room (defect WR1). */
+static bool hero_cb_make_room(void);
 
 /* THE ROOM'S WORDS NAME WHAT HOLDS IT (panel 263's R13 item 5, the spec-warden's
  * third finding): wherever a stack this runtime gives callbacks holds bytes of
@@ -248,10 +250,14 @@ static _Noreturn void hero_frame_exhausted(void *caller, int asker, size_t asked
 static void hero_frame_room_hold(size_t bytes, void *caller, int asker) {
     if (bytes > HERO_FRAME_ROOM) hero_frame_exhausted(caller, asker, bytes);
     size_t before = atomic_fetch_add(&hero_frame_held, bytes);
-    if (before > HERO_FRAME_ROOM - bytes) {
+    if (before <= HERO_FRAME_ROOM - bytes) return;
+    atomic_fetch_sub(&hero_frame_held, bytes);
+    if (hero_cb_make_room()) {
+        before = atomic_fetch_add(&hero_frame_held, bytes);
+        if (before <= HERO_FRAME_ROOM - bytes) return;
         atomic_fetch_sub(&hero_frame_held, bytes);
-        hero_frame_exhausted(caller, asker, bytes);
     }
+    hero_frame_exhausted(caller, asker, bytes);
 }
 
 static void hero_frame_room_free(size_t bytes) { atomic_fetch_sub(&hero_frame_held, bytes); }

@@ -38,3 +38,8 @@ static inline int64_t held_run(held_cb_t cb, int64_t n) {
     }
     return n;
 }
+/* The same while the program lends C `md`, which holds what the case leaves of the room (defect WR1). */
+static inline int64_t held_run_beside(unsigned char *md, held_cb_t cb, int64_t n) {
+    md[0] = 1;
+    return held_run(cb, n);
+}
