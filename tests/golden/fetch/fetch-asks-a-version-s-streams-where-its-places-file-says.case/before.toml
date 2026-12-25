@@ -1,6 +1,7 @@
 # Panel 277's R3: the version's `places` file names a kind no `heroes` reads,
-# a git repository, an address nothing listens at and the index itself; the
-# first two are passed over, the third is told, and the fourth gives them.
+# a public git by a branch and no tree, an address nothing listens at and the
+# index itself; the first two are passed over, the third is told, and the
+# fourth gives them.
 index = "file://../../../../../tests/golden/fetch/fetch-asks-a-version-s-streams-where-its-places-file-says.case/idx"
 
 [dependencies.json]

@@ -1,0 +1,256 @@
+# The files of a version read out of a git pack (panel 277's R3;
+# gitformat-pack), the answer of a public forge asked for the tree its folder
+# is: the objects come one after another, each a zlib stream, a file whole or
+# as a delta on a file sent before it, and the trees that name them.
+#
+# **The listing says which object is which file, and nothing of the pack
+# does.** Each file that comes is written, its two hashes and its size taken
+# as they stand on the disk, and it is the file of every line that holds
+# them. So the trees are read past, no name, no mode and no hash of git's is
+# looked at, and nothing a pack says can place a file, a link or a folder.
+# A file no line holds, or one that comes twice, ends the pack; once every
+# line has its file nothing after it is read, not even the pack's own
+# checksum, which vouches for less than the listing did.
+#
+# **Every bound is the listing's, asked before the bytes are** (`Most`): how
+# many objects the pack may announce; how long a file, or a delta, may be; what
+# all its trees may weigh. **A chain of deltas has no depth
+# here**: each file is written whole as it comes, on the disk, and the next
+# delta reads its runs from there, so a chain costs what its files weigh.
+#
+# **What came right stands**: a file is under `into` only once it was held to
+# its line, whatever the pack did after it.
+
+use fetch/byte_stream
+use fetch/folder_stream
+use fetch/forge_tap
+use fetch/listing_read
+use fetch/staged_room
+
+# What one version's pack may hold at most, by its listing: how many objects,
+# the bytes of all its trees, and the bytes of the answer it comes in.
+record Most
+    objects: i64
+    trees: i64
+    bytes: i64
+
+# A pack being read.
+#
+# - `into`: the folder its files are written under; a file is written beside
+#   it first, at `into` and `NEW`, and a delta's instructions at `DELTA`, both
+#   the staging folder's to remove.
+# - `left`: the paths still to come of each file, by the head of its line.
+# - `largest`: the greatest size the listing gives, which nothing is inflated
+#   past.
+# - `more`: how many of the listing's lines have no file yet.
+# - `trees`: how many bytes of trees may still come.
+# - `met`: the objects read, by where each begins in the pack: the file it is,
+#   or "" for a tree.
+record Pack
+    t: forge_tap.Tap
+    into: str
+    left: {str: [str]}
+    largest: i64
+    more: i64
+    trees: i64
+    met: {i64: str}
+
+constant NEW: str
+    "-new"
+
+constant DELTA: str
+    "-delta"
+
+# The files of `lines` read out of the answer in the file `answer`, written
+# under the folder `into`, within `most`.
+function unpacked(answer: str, lines: [listing_read.Line], into: str, most: Most) -> ()?
+    p: Pack @= Pack(
+        t: forge_tap.on(byte_stream.reading(answer)?, framed: true),
+        into: into,
+        left: {},
+        largest: 0,
+        more: lines.len(),
+        trees: most.trees,
+        met: {}
+    )
+
+    for one in lines
+        p.left[one.sum] @ p.left[one.sum].default([]).push(one.path)
+
+        if one.size > p.largest
+            p.largest @ one.size
+
+    done = objects(@p, most: most.objects)
+    _ = byte_stream.shut(@p.t.k).is_err()
+    return done
+
+# The pack's three opening words, then its objects until every file has come.
+function objects(@p: Pack, most: i64) -> ()?
+    forge_tap.begun(p.t.k)?
+    words: [i64] @= [0, 0, 0]
+
+    for at in range(from: 0, to: 12)
+        words[at / 4] @ words[at / 4] << 8 | forge_tap.byte(@p.t)?
+
+    if words[0] != 0x5041_434b || words[1] != 2
+        return odd("it holds no pack of version 2")
+
+    if words[2] > most
+        return odd(f"its pack announces {words[2]} objects, and those files and their folders are {most} at most")
+
+    for _ in range(from: 0, to: words[2])
+        object(@p)?
+
+        if p.more == 0
+            return ok()
+
+    return odd(f"its pack ends before {p.more} of the files its listing names")
+
+# The next object: its kind and its size, then what it holds.
+function object(@p: Pack) -> ()?
+    start = p.t.before + p.t.at
+    first = forge_tap.byte(@p.t)?
+    size: i64 @= first & 15
+
+    if first > 127
+        size @ forge_tap.number(@p.t, value: size, shift: 4)?
+
+    return match first >> 4 & 7
+        2 => tree(@p, start: start, size: size)
+        3 => blob(@p, start: start, size: size)
+        6 => delta(@p, start: start, size: size)
+        7 => odd("its pack holds a delta on an object it only names, which it was asked not to send")
+        _ => odd("its pack holds what is neither a file nor a folder")
+
+# A tree, or a delta on one, read past.
+function tree(@p: Pack, start: i64, size: i64) -> ()?
+    p.trees @ p.trees - size
+
+    if p.trees < 0
+        return odd("the folders in its pack are larger than the listing's names make them")
+    p.met[start] @ ""
+    nowhere: [byte_stream.Sink] @= []
+    return forge_tap.inflated(@p.t, size: size, into: @nowhere)
+
+# A file sent whole.
+function blob(@p: Pack, start: i64, size: i64) -> ()?
+    poured(@p, size: size, into: p.into + NEW)?
+    return settled(@p, start: start)
+
+# A file sent as a delta on an object before it, how far back in the bytes of
+# this kind's own number (gitformat-pack, *offset encoding*).
+function delta(@p: Pack, start: i64, size: i64) -> ()?
+    b: i64 @= forge_tap.byte(@p.t)?
+    back: i64 @= b & 127
+
+    while b > 127 && back < start
+        b @ forge_tap.byte(@p.t)?
+        back @ back + 1 << 7 | b & 127
+
+    match p.met[start - back]
+        .err _ => return odd("its pack holds a delta on an object it has not sent")
+        .ok base =>
+            if base.len() == 0
+                return tree(@p, start: start, size: size)
+
+            poured(@p, size: size, into: p.into + DELTA)?
+            open: [byte_stream.Sink] @= []
+            done = patched(@open, p, base: base)
+            closed(@open)
+            done?
+            return settled(@p, start: start)
+
+# The object the pack stands at, a file or a delta on one, inflated into the
+# file `into`.
+function poured(@p: Pack, size: i64, into: str) -> ()?
+    if size > p.largest
+        return odd(f"its pack holds a file of {size} bytes, and the longest of the listing is of {p.largest}")
+    open: [byte_stream.Sink] @= [byte_stream.opened(into)?]
+    done = forge_tap.inflated(@p.t, size: size, into: @open)
+    closed(@open)
+    return done
+
+# Every file of `open` closed. One not wholly written is met where it is read
+# back.
+function closed(@open: [byte_stream.Sink])
+    for at in range(from: 0, to: open.len())
+        _ = byte_stream.shut(@open[at]).is_err()
+
+# The file a delta makes of the file `base`: runs of it and bytes of the
+# delta's own, up to the size it says, within the listing's greatest.
+function patched(@open: [byte_stream.Sink], p: Pack lent, base: str) -> ()?
+    open @ open.push(byte_stream.reading(p.into + DELTA)?)
+    open @ open.push(byte_stream.reading(base)?)
+    open @ open.push(byte_stream.opened(p.into + NEW)?)
+    d: forge_tap.Tap @= forge_tap.on(open[0], framed: false)
+    _ = forge_tap.number(@d, value: 0, shift: 0)?
+    size = forge_tap.number(@d, value: 0, shift: 0)?
+
+    if size > p.largest
+        return odd(f"its pack makes a file of {size} bytes, and the longest of the listing is of {p.largest}")
+    left: i64 @= size
+    page: [u8] @= []
+
+    while left > 0
+        for b in step(@d, base: open[1], room: left)?
+            page @ page.push(b)
+            left @ left - 1
+
+        if left == 0 || page.len() >= byte_stream.CHUNK
+            byte_stream.wrote(@open[2], data: page, from: 0, to: page.len())?
+            page @ []
+
+    return ok()
+
+# What the next instruction of the delta `d` gives, `room` bytes at most: the
+# bytes after it, or a run of `base` whose place and length it writes, the
+# bytes of each that are not zero alone.
+function step(@d: forge_tap.Tap, base: byte_stream.Sink lent, room: i64) -> [u8]?
+    op = forge_tap.byte(@d)?
+    parts: [i64] @= [0, 0]
+
+    if op > 127
+        for bit in range(from: 0, to: 7)
+            if op >> bit & 1 == 1
+                parts[bit / 4] @ parts[bit / 4] | forge_tap.byte(@d)? << 8 * (bit % 4)
+
+        if parts[1] == 0
+            parts[1] @ 65536
+    else
+        parts[1] @ op
+    out: [u8] @= []
+
+    if parts[1] <= room && op > 127
+        out @ forge_tap.run_of(base, at: parts[0], count: parts[1])?
+    else if parts[1] <= room
+        for _ in range(from: 0, to: op)
+            out @ out.push(forge_tap.byte(@d)?.to_u8().must())
+
+    if out.len() == 0 || out.len() < parts[1]
+        return fail(code: forge_tap.ODD, msg: "its pack holds a delta that reaches outside its two files")
+    return ok(out)
+
+# The file just written held to the listing, and moved to every path whose
+# line holds its hashes and its size.
+function settled(@p: Pack, start: i64) -> ()?
+    made = p.into + NEW
+    sum = folder_stream.sums_at(made)?
+    paths = p.left[sum].default([])
+
+    if paths.len() == 0
+        return odd("its pack holds a file the listing does not, or one twice")
+    p.left[sum] @ []
+    p.more @ p.more - paths.len()
+    first = p.into + "/" + paths[0]
+    p.met[start] @ first
+    folder_stream.renamed(from: made, to: first)?
+
+    for path in paths.slice(from: 1, to: paths.len())
+        to = p.into + "/" + path
+        staged_room.made(folder_stream.folder_of(to))?
+        staged_room.written(byte_stream.copied(from: first, into: to, cap: listing_read.CAP, shown: to))?
+
+    return ok()
+
+function odd(said: str) -> ()?
+    return fail(code: forge_tap.ODD, msg: said)

@@ -1,0 +1,469 @@
+# A version's files asked of a public git, by its forge's own `https://`
+# address and with no `git` (panel 277's R3): the second place a version's
+# bytes stand, after the index's own copy.
+#
+# **One question, one answer**: the tree of the version's folder is wanted by
+# its hash (gitprotocol-v2, `fetch`: `want`, `done`), and the forge sends that
+# tree, the folders under it and their files, with nothing of the history
+# they came from. A tree's hash says nothing of when it was published, so a
+# history rewritten since is no matter.
+#
+# **It is asked of a public forge, not of any git server.** A server that does
+# not pass the protocol's version on answers `200` and nothing, and a
+# repository standing as files on a static host refuses the `POST` (`501`,
+# `405`); each is told and the next place asked.
+#
+# **What comes is bounded by the listing alone** (`most_of`), which the signed
+# log vouches for: the answer is landed under a cap made of it, as a stream
+# is, and read from the disk (`fetch/forge_pack.hero`).
+
+use cli/process
+use fetch/address
+use fetch/folder_stream
+use fetch/forge_pack
+use fetch/forge_tap
+use fetch/https_get
+use fetch/inflate
+use fetch/listing_read
+use fetch/loopback
+use fetch/made_packs
+use fetch/made_repo
+use fetch/made_streams
+use fetch/reach
+use fetch/stream_job
+use fetch/transport
+
+# What a forge serves a pack at, under a repository's address.
+constant SERVICE: str
+    "git-upload-pack"
+
+# What a line of a tree takes beside its name (gitformat-pack, a mode, a
+# space, a zero byte and a hash of 32 bytes at most), and what an object takes
+# in a pack beside its zlib stream, a kind, a size and an offset.
+constant BESIDE: i64
+    40
+
+# The request for the tree `tree`, whose hash's length says how its repository
+# names objects: every packet of it is text.
+function request(tree: str) -> str
+    format: str @= "sha1"
+
+    if tree.len() == 64
+        format @ "sha256"
+    return packet("command=fetch") + packet("object-format=" + format) + "0001" + packet("no-progress") + packet("ofs-delta") + packet("want " + tree) + packet("done") + "0000"
+
+# A packet of git's protocol: its length, the four digits it takes included.
+function packet(text: str) -> str
+    digits = "0123456789abcdef"
+    n = text.len() + 4
+    return "00" + digits.slice(from: n / 16, to: n / 16 + 1) + digits.slice(from: n % 16, to: n % 16 + 1) + text
+
+# The most a pack of the files `lines` name can hold: an object for each file
+# and each folder over them, the first folder their tree; and an answer no
+# longer than any coding of them makes one, in packets of a kind any server
+# sends.
+function most_of(lines: [listing_read.Line]) -> forge_pack.Most
+    named: {str: bool} @= {".": true}
+    trees: i64 @= 0
+    files: i64 @= 0
+
+    for one in lines
+        files @ files + one.size
+        at: str @= one.path
+
+        while named[at].is_err()
+            named[at] @ true
+            trees @ trees + at.len() + BESIDE
+            at @ folder_stream.folder_of(at)
+
+    objects = named.keys().len()
+    sent = inflate.coded_most(files + trees + objects * BESIDE)
+    return forge_pack.Most(objects: objects, trees: trees, bytes: inflate.coded_most(sent))
+
+# The files of the version `job` is for asked of the repository at its `at`,
+# whose tree `want` they are, and written under its `tree`; the forge's answer
+# lands at its `into`, and is removed. Every file under `tree` is held to its
+# line, those that came before a failure too.
+#
+# - `s`: the session it is asked on.
+# - `job`: the job.
+function landed(@s: https_get.Session, job: stream_job.Job) -> ()?
+    most = most_of(job.group.lines)
+    at = address.under(job.at, inside: SERVICE)
+    out: ()? @= transport.got_in(@s, at: at, into: job.into, cap: most.bytes, kind: .pack(body: request(job.want)))
+
+    if !out.is_err()
+        out @ forge_pack.unpacked(answer: job.into, lines: job.group.lines, into: job.tree, most: most)
+    _ = process.remove_file(job.into).is_err()
+
+    match out
+        .ok _ => return ok()
+        .err e =>
+            said: str @= e.msg
+
+            if e.code == "absent"
+                said @ "it answered 404, so no public repository stands there"
+            else if e.code != forge_tap.ODD
+                return out
+            return fail(
+                code: "sum_mismatch",
+                msg: "`" + job.at.shown + "` did not give the files of " + job.what + " its listing names: " + said + folder_stream.BLAME
+            )
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-forge-ask"
+
+# A text of `count` lines, line `odd` its own.
+function text_of(count: i64, odd: i64) -> str
+    out: [str] @= []
+
+    for n in range(from: 0, to: count)
+        if n == odd
+            out @ out.push("the line " + n.to_str() + " of its own")
+        else
+            out @ out.push("line " + n.to_str() + " of " + (n * 7919 % 1000).to_str())
+
+    return out.join("\n")
+
+test "the request is gitprotocol-v2's fetch of one tree, its repository's hash said, and a packet's length counts itself"
+    one = "8882c8402105d87193beb5811bcbf4a392f636eb"
+    assert request(one) == "0011command=fetch0016object-format=sha10001000fno-progress000dofs-delta0031want " + one + "0008done0000"
+    two = one + one.slice(from: 0, to: 24)
+    assert request(two) == "0011command=fetch0018object-format=sha2560001000fno-progress000dofs-delta0049want " + two + "0008done0000"
+
+# `a/b/c` and `a/d` stand in the version's own folder, `a` and `a/b`.
+test "what a pack may hold is its listing's: an object a file and a folder, their names, and their bytes"
+    lines = [
+        listing_read.Line(sum: "s", path: "a/b/c", size: 100)
+        listing_read.Line(sum: "t", path: "a/d", size: 7)
+    ]
+    most = most_of(lines)
+    trees = 5 + 3 + 3 + 1 + 4 * BESIDE
+    assert most.objects == 5 && most.trees == trees
+    assert most.bytes == inflate.coded_most(inflate.coded_most(107 + trees + 5 * BESIDE))
+
+# The machine's own git answers the client's own request: files whole and as
+# deltas, one on another, an empty file, one of two paths, folders in
+# folders, and a name git writes in quotes, by either hash.
+test "every file of a version is read out of what git answers to the client's request, from loose objects and from a pack of deltas, in a repository of either hash"
+    for format in ["sha1", "sha256"]
+        assert !process.remove_tree(SCRATCH).is_err()
+        dir = SCRATCH + "/work"
+        made_repo.made(dir).must()
+
+        if format == "sha256"
+            process.remove_tree(dir + "/.git").must()
+
+            # A git before 2.29 makes no such repository.
+            if made_repo.git(dir, words: ["init", "-q", "--template=", "--object-format=sha256"]).is_err()
+                return
+        files: [str] @= [
+            "kit/a.hero"
+            text_of(count: 400, odd: -1)
+            "kit/none.txt"
+            ""
+            "kit/d/e/f.hero"
+            "deep\n"
+            "kit/d/g h.txt"
+            "deep\n"
+            "beside.txt"
+            "no file of the version's\n"
+        ]
+
+        for n in range(from: 0, to: 12)
+            files @ files.push("kit/d/n" + n.to_str() + ".hero").push(text_of(count: 400 + n, odd: 30 * n))
+
+        _ = made_repo.committed(dir: dir, files: files, message: "one").must()
+        lines = made_packs.listed(dir + "/kit")
+        assert lines.len() == 16
+        tree = made_repo.answered(dir, words: ["rev-parse", "HEAD:kit"]).must()
+        assert made_packs.asked(dir: dir, tree: tree, into: SCRATCH + "/forge/" + SERVICE).must() > 0
+        assert made_packs.said_there(SCRATCH, lines: lines) == "" && made_packs.landed_whole(scratch: SCRATCH, lines: lines, from: "work/kit")
+        made_repo.git(dir, words: ["repack", "-q", "-adf", "--depth=20"]).must()
+
+        # Thirteen files of 6,000 bytes, in fewer than two would take: deltas.
+        assert made_packs.asked(dir: dir, tree: tree, into: SCRATCH + "/forge/" + SERVICE).must() < 6000
+
+        assert made_packs.said_there(SCRATCH, lines: lines) == "" && made_packs.landed_whole(scratch: SCRATCH, lines: lines, from: "work/kit")
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# The version the packs below are written for: two files alike, one of them
+# at two paths, an empty one, and one of 300 bytes. Its pack holds at most 7
+# objects, its trees 293 bytes.
+function texts() -> [str]
+    return [
+        "a"
+        "one one one\n"
+        "b"
+        "one two one\n"
+        "d/e"
+        "one one one\n"
+        "d/long"
+        "0123456789".repeat(30.to_u64().must())
+        "none"
+        ""
+    ]
+
+# `objects` with a delta of `steps` put after them, on the object at `on`,
+# that makes a file of 12 bytes: `b`, by the steps `TWO`.
+function with_delta(objects: [[u8]], on: i64, steps: [u8]) -> [[u8]]
+    by: i64 @= 0
+
+    for one in objects.slice(from: on, to: objects.len())
+        by @ by + one.len()
+
+    data = made_packs.delta(base: 12, size: 12, steps: steps)
+    return objects.push(
+        made_packs.object(kind: made_packs.BACK, size: data.len(), more: made_packs.back(by), data: data)
+    )
+
+# The first four bytes of the base, `two`, and its last five.
+constant TWO: [u8]
+    [0x90, 4, 3, 't', 'w', 'o', 0x91, 7, 5]
+
+# The objects of the version, whole: a folder, the files, and the delta.
+function objects_of() -> [[u8]]
+    folder = made_packs.object(
+        kind: made_packs.TREE,
+        size: 60,
+        more: [],
+        data: loopback.bytes_of("t".repeat(60.to_u64().must()))
+    )
+    return with_delta(
+        [folder, made_packs.blob(texts()[1]), made_packs.blob(""), made_packs.blob(texts()[7])],
+        on: 1,
+        steps: TWO
+    )
+
+# What the client says of a pack of `objects`, `piece` bytes a packet.
+function said_of_pack(objects: [[u8]], lines: [listing_read.Line], piece: i64) -> str
+    return made_packs.said_of(
+        SCRATCH,
+        data: made_packs.answer(made_packs.pack(count: objects.len(), objects: objects), piece: piece),
+        lines: lines
+    )
+
+test "a pack of files whole and as a delta, in packets of any size, its own hash wrong: every file is held to the listing and nothing after the last is read"
+    assert !process.remove_tree(SCRATCH).is_err()
+    lines = made_packs.lines_of(SCRATCH + "/made", files: texts())
+    good = objects_of()
+
+    for piece in [1, 2, 7, 4096]
+        assert said_of_pack(good, lines: lines, piece: piece) == "" && made_packs.landed_whole(scratch: SCRATCH, lines: lines, from: "made")
+
+    # What a host says beside its pack is passed over, and so is what it sends
+    # after the last file.
+    data = made_packs.pack(count: 5, objects: good)
+    told = made_packs.band(which: 2, data: loopback.bytes_of("Enumerating objects: 5\r"))
+    alive = made_packs.band(which: 1, data: [])
+    out: [u8] @= loopback.bytes_of(packet("shallow-info\n") + "0001" + packet("packfile\n"))
+
+    for part in [told, made_packs.band(which: 1, data: data.slice(from: 0, to: 40)), alive, told, made_packs.band(which: 1, data: data.slice(from: 40, to: data.len() - 20)), [1, 2, 3]]
+        out @ loopback.joined(a: out, b: part)
+
+    assert made_packs.said_of(SCRATCH, data: out, lines: lines) == "" && made_packs.landed_whole(scratch: SCRATCH, lines: lines, from: "made")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a forge that lies about its pack is told what it did, and nothing past the listing's bounds is taken from it"
+    assert !process.remove_tree(SCRATCH).is_err()
+    lines = made_packs.lines_of(SCRATCH + "/made", files: texts())
+    good = objects_of()
+    one = made_packs.blob(texts()[1])
+    folder = made_packs.object(
+        kind: made_packs.TREE,
+        size: 200,
+        more: [],
+        data: loopback.bytes_of("t".repeat(200.to_u64().must()))
+    )
+    long = made_packs.blob("1".repeat(301.to_u64().must()))
+    past = "an object of its pack does not inflate: "
+    outside = "its pack holds a delta that reaches outside its two files"
+    unlisted = "its pack holds a file the listing does not, or one twice"
+    unsent = "its pack holds a delta on an object it has not sent"
+    kinds = "its pack holds what is neither a file nor a folder"
+    cases = [
+        # More objects than the files and their folders are.
+        [made_packs.pack(count: 8, objects: good)]
+        [made_packs.pack(count: 0x7fff_ffff, objects: good)]
+        # Fewer than the listing has files.
+        [made_packs.pack(count: 4, objects: good)]
+        # A folder, then two, past what the names make them.
+        [made_packs.pack(count: 5, objects: [made_packs.object(kind: made_packs.TREE, size: 294, more: [], data: [])])]
+        [made_packs.pack(count: 5, objects: [folder, folder])]
+    ]
+    said = [
+        "its pack announces 8 objects, and those files and their folders are 7 at most"
+        "its pack announces 2147483647 objects, and those files and their folders are 7 at most"
+        "its pack ends before 1 of the files its listing names"
+        "the folders in its pack are larger than the listing's names make them"
+        "the folders in its pack are larger than the listing's names make them"
+    ]
+
+    for at in range(from: 0, to: cases.len())
+        assert made_packs.said_of(SCRATCH, data: made_packs.answer(cases[at][0], piece: 500), lines: lines) == said[at]
+
+    # A file past the longest, one of another size than it says, one no line
+    # holds, one twice, and what is no file and no folder.
+    assert said_of_pack([long], lines: lines, piece: 500) == "its pack holds a file of 301 bytes, and the longest of the listing is of 300"
+    short = made_packs.object(kind: made_packs.BLOB, size: 11, more: [], data: loopback.bytes_of(texts()[1]))
+    assert said_of_pack([short], lines: lines, piece: 500).slice(from: 0, to: past.len()) == past
+    assert said_of_pack([made_packs.object(kind: made_packs.BLOB, size: 13, more: [], data: loopback.bytes_of(texts()[1]))], lines: lines, piece: 500) == "its pack ends before 3 of the files its listing names"
+    assert said_of_pack([made_packs.blob("two two two\n")], lines: lines, piece: 500) == unlisted
+    assert said_of_pack([one, one], lines: lines, piece: 500) == unlisted
+
+    for kind in [0, 1, 4, 5]
+        assert said_of_pack([made_packs.object(kind: kind, size: 12, more: [], data: loopback.bytes_of(texts()[1]))], lines: lines, piece: 500) == kinds
+
+    # A delta named by its base's hash, one on itself, one on what stands
+    # before the pack, one on the middle of an object, and one past any file.
+    assert said_of_pack([one, made_packs.object(kind: made_packs.NAMED, size: 12, more: [], data: [])], lines: lines, piece: 500) == "its pack holds a delta on an object it only names, which it was asked not to send"
+
+    for back in [0, 1, one.len() - 1, one.len() + 1, 1 << 40]
+        assert said_of_pack([one, made_packs.object(kind: made_packs.BACK, size: 12, more: made_packs.back(back), data: [])], lines: lines, piece: 500) == unsent
+
+    assert said_of_pack([one, made_packs.object(kind: made_packs.BACK, size: 301, more: made_packs.back(one.len()), data: [])], lines: lines, piece: 500) == "its pack holds a file of 301 bytes, and the longest of the listing is of 300"
+    huge = made_packs.delta(base: 12, size: 1 << 40, steps: TWO)
+    assert said_of_pack([one, made_packs.object(kind: made_packs.BACK, size: huge.len(), more: made_packs.back(one.len()), data: huge)], lines: lines, piece: 500) == "its pack makes a file of 1099511627776 bytes, and the longest of the listing is of 300"
+
+    # Steps that run past the base, past the file, give nothing, and end early.
+    far: [[u8]] = [[0x91, 4, 12], [0x9f, 0, 0, 0, 0x7f, 12], [0x90, 13], [0x80], [13, 'x'], [0]]
+    early: [[u8]] = [[], [0x90, 4], [0x91, 4], [5, 'x'], [0xff]]
+
+    for steps in far
+        assert said_of_pack(with_delta([one], on: 0, steps: steps), lines: lines, piece: 500) == outside
+
+    for steps in early
+        assert said_of_pack(with_delta([one], on: 0, steps: steps), lines: lines, piece: 500) == "its pack, or a delta in it, ends early"
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# Every cut and every spoiled byte of an answer: what came right stands, and
+# nothing that did not.
+test "an answer cut at any byte or with any byte wrong ends this place, and what stands of it is the listing's"
+    assert !process.remove_tree(SCRATCH).is_err()
+    lines = made_packs.lines_of(SCRATCH + "/made", files: texts())
+    good = made_packs.answer(made_packs.pack(count: 5, objects: objects_of()), piece: 50)
+
+    # Past the last object, twenty bytes of hash, their packet and the end.
+    needed = good.len() - 29
+    wrong: i64 @= 0
+
+    for at in range(from: 0, to: good.len())
+        said = made_packs.said_of(SCRATCH, data: good.slice(from: 0, to: at), lines: lines)
+        assert said.len() > 0 || at >= needed - 5
+        spoiled = made_packs.said_of(
+            SCRATCH,
+            data: loopback.joined(
+                a: good.slice(from: 0, to: at).push((good[at].to_i64().must() ^ 0x55).to_u8().must()),
+                b: good.slice(from: at + 1, to: good.len())
+            ),
+            lines: lines
+        )
+
+        for one in lines
+            path = SCRATCH + "/git/" + one.path
+
+            if process.path_exists(path)
+                assert folder_stream.sums_at(path).must() == one.sum
+            else
+                assert spoiled.len() > 0
+
+        if spoiled.len() > 0
+            wrong @ wrong + 1
+
+    assert wrong > needed - 60
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a host that speaks no second protocol, refuses, or stops is told in its own words, no byte of them its to choose"
+    assert !process.remove_tree(SCRATCH).is_err()
+    lines = made_packs.lines_of(SCRATCH + "/made", files: texts())
+    cut = "its answer is cut short, or is not in version 2 of git's protocol"
+    begun = packet("packfile\n")
+
+    for text in ["", "0", "000", "<!DOCTYPE html>\n<p>Not here</p>\n", "001e# service=git-upload-pack\n", "zzzz", "-001", "0000", "0032want", begun, begun + "0005"]
+        assert made_packs.said_of(SCRATCH, data: loopback.bytes_of(text), lines: lines) == cut
+
+    assert made_packs.said_of(SCRATCH, data: loopback.bytes_of(begun + "0000"), lines: lines) == "its pack, or a delta in it, ends early"
+    assert made_packs.said_of(SCRATCH, data: loopback.bytes_of(packet("ERR upload-pack: not our ref\n")), lines: lines) == "it says `upload-pack: not our ref`"
+    stopped = loopback.joined(
+        a: loopback.bytes_of(begun),
+        b: made_packs.band(which: 3, data: loopback.bytes_of("no \u{1b}[31mmemory\n"))
+    )
+    assert made_packs.said_of(SCRATCH, data: stopped, lines: lines) == "it says `no <0x1B>[31mmemory`"
+    assert made_packs.said_of(SCRATCH, data: made_packs.answer(loopback.bytes_of("PACX" + "0".repeat(20.to_u64().must())), piece: 500), lines: lines) == "it holds no pack of version 2"
+    most = most_of(lines).bytes
+    endless = made_packs.answer(loopback.bytes_of("0".repeat(most.to_u64().must())), piece: 500)
+    assert made_packs.said_of(SCRATCH, data: endless, lines: lines) == "too_large: `u/git-upload-pack` is past the " + most.to_str() + " bytes a file read here may be"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# Over a real TLS connection, each request the client's one `POST`: an answer
+# framed and coded in every way a host may, and what a host may say instead of
+# one. A redirect is followed as a stream's is, to a `https://` place alone,
+# and asked there with the same `POST`, which names nobody.
+test "a forge is asked over TLS by a POST that follows a redirect as a stream does, and what it answers instead of a pack is told"
+    if !loopback.available()
+        return
+    assert !process.remove_tree(SCRATCH).is_err()
+    lines = made_packs.lines_of(SCRATCH + "/made", files: texts())
+    good = made_packs.answer(made_packs.pack(count: 5, objects: objects_of()), piece: 4096)
+    coded = made_streams.member(good)
+    gzip = "Content-Encoding: gzip\r\n"
+    none: [u8] = []
+    over = "Location: https://localhost:<port>/new.git/git-upload-pack\r\n"
+    acts = [
+        loopback.answer(status: "200 OK", head: "", body: good, then: loopback.KEEP)
+        loopback.answer(status: "200 OK", head: gzip, body: coded, then: loopback.KEEP)
+        made_packs.chunked("", body: good)
+        made_packs.chunked(gzip, body: coded)
+        loopback.answer(status: "200 OK", head: "", body: none, then: loopback.KEEP)
+        loopback.answer(status: "501 Not Implemented", head: "", body: none, then: loopback.KEEP)
+        loopback.answer(
+            status: "401 Unauthorized",
+            head: "WWW-Authenticate: Basic\r\n",
+            body: none,
+            then: loopback.KEEP
+        )
+        loopback.answer(status: "504 Gateway Time-out", head: "", body: none, then: loopback.KEEP)
+        loopback.answer(status: "404 Not Found", head: "", body: none, then: loopback.KEEP)
+        loopback.answer(
+            status: "302 Found",
+            head: "Location: http://localhost/kit.git/git-upload-pack\r\n",
+            body: none,
+            then: loopback.KEEP
+        )
+        loopback.answer(status: "301 Moved Permanently", head: over, body: none, then: loopback.CLOSE)
+    ]
+    conns = [
+        acts
+        [loopback.answer(status: "200 OK", head: "", body: good, then: loopback.CLOSE)]
+        [loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 90000000\r\n\r\n", then: loopback.CLOSE)]
+        [loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 900\r\n\r\n000d", then: loopback.CLOSE)]
+        [loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 900\r\n\r\n000d", then: loopback.HUSH)]
+    ]
+    r = loopback.started(loopback.Script(conns: conns)).must()
+    s: https_get.Session @= https_get.begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
+    url = "https://127.0.0.1:" + r.port.to_str() + "/kit.git"
+    at = address.Address(written: url, url: url, local: "", shown: url)
+    said: [str] @= []
+
+    for n in range(from: 0, to: 14)
+        said @ said.push(made_packs.said_by(@s, scratch: SCRATCH, at: at, lines: lines))
+        assert said[n].len() > 0 || made_packs.landed_whole(scratch: SCRATCH, lines: lines, from: "made")
+
+    https_get.ended(@s)
+    served = loopback.ended(r)
+    assert said.slice(from: 0, to: 4) == ["", "", "", ""] && said[10] == ""
+    assert said[4] == "its answer is cut short, or is not in version 2 of git's protocol"
+    there = "unreachable: `" + url + "/git-upload-pack` answered `HTTP/1.1 "
+    assert said[5] == there + "501 Not Implemented`" && said[6] == there + "401 Unauthorized`" && said[7] == there + "504 Gateway Time-out`"
+    assert said[8] == "it answered 404, so no public repository stands there"
+    assert said[9] == "unreachable: `" + url + "/git-upload-pack` redirects to `http://localhost/kit.git/git-upload-pack`, and an index is read over `https://` alone"
+    assert said[11] == "too_large: `" + url + "/git-upload-pack` is past the " + most_of(lines).bytes.to_str() + " bytes a file read here may be: it says 90000000"
+
+    assert said[12] == "unreachable: `127.0.0.1` closed the connection 896 bytes before the end of the body of `" + url + "/git-upload-pack`"
+    assert said[13].slice(from: 0, to: 30) == "unreachable: `127.0.0.1` sent "
+    assert served.requests[0] == "0 POST /kit.git/git-upload-pack HTTP/1.1" && served.requests[11] == "1 POST /new.git/git-upload-pack HTTP/1.1"
+    assert !process.remove_tree(SCRATCH).is_err()

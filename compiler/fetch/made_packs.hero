@@ -1,0 +1,292 @@
+# The answers of a public git a test makes on the fly (panel 277's R3;
+# `fetch/forge_ask.hero`): a pack written object by object, its zlib streams
+# in stored blocks alone (`fetch/made_streams.hero`), so its bytes are the
+# test's own to cut, lengthen and spoil, and what the machine's own git
+# answers to the very request the client sends. Nothing here is reached by a
+# command; only the `test` blocks of `fetch/` call it.
+
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/byte_stream
+use fetch/folder_stream
+use fetch/forge_ask
+use fetch/https_get
+use fetch/listing_read
+use fetch/loopback
+use fetch/made_repo
+use fetch/made_streams
+use fetch/reach
+use fetch/stream_job
+use fetch/tls_conn
+use module/reading
+
+# The kinds an object has in a pack (gitformat-pack).
+constant COMMIT: i64
+    1
+
+constant TREE: i64
+    2
+
+constant BLOB: i64
+    3
+
+constant BACK: i64
+    6
+
+constant NAMED: i64
+    7
+
+# One object: its kind and `size`, `more` between them and its stream, and
+# `data` deflated.
+function object(kind: i64, size: i64, more: [u8], data: [u8]) -> [u8]
+    out: [u8] @= []
+    left = size >> 4
+    first: i64 @= kind << 4 | size & 15
+
+    if left > 0
+        first @ first | 128
+    out @ out.push(first.to_u8().must())
+
+    if left > 0
+        out @ loopback.joined(a: out, b: number(left))
+    return loopback.joined(a: loopback.joined(a: out, b: more), b: zlib(data))
+
+function blob(text: str) -> [u8]
+    return object(kind: BLOB, size: text.len(), more: [], data: loopback.bytes_of(text))
+
+# `value` in groups of seven bits, the lowest first.
+function number(value: i64) -> [u8]
+    out: [u8] @= []
+    left: i64 @= value
+
+    while left > 127
+        out @ out.push((left & 127 | 128).to_u8().must())
+        left @ left >> 7
+
+    return out.push(left.to_u8().must())
+
+# How far back the base of a delta stands, in that kind's own number.
+function back(by: i64) -> [u8]
+    out: [u8] @= [(by & 127).to_u8().must()]
+    left: i64 @= by >> 7
+
+    while left > 0
+        left @ left - 1
+        out @ loopback.joined(a: [(left & 127 | 128).to_u8().must()], b: out)
+        left @ left >> 7
+
+    return out
+
+# A delta on a file of `base` bytes that makes one of `size`, by `steps`.
+function delta(base: i64, size: i64, steps: [u8]) -> [u8]
+    return loopback.joined(a: loopback.joined(a: number(base), b: number(size)), b: steps)
+
+# `data` as one zlib stream (RFC 1950), in stored blocks.
+function zlib(data: [u8]) -> [u8]
+    member = made_streams.member(data)
+    out: [u8] @= loopback.joined(a: [0x78, 1], b: member.slice(from: 10, to: member.len() - 8))
+    a: i64 @= 1
+    b: i64 @= 0
+
+    for one in data
+        a @ (a + one.to_i64().must()) % 65521
+        b @ (b + a) % 65521
+
+    for part in [b >> 8, b & 255, a >> 8, a & 255]
+        out @ out.push(part.to_u8().must())
+
+    return out
+
+# A pack that announces `count` objects and holds `objects`. The hash it ends
+# with is twenty zeros, no pack's own.
+function pack(count: i64, objects: [[u8]]) -> [u8]
+    out: [u8] @= loopback.bytes_of("PACK")
+
+    for part in [0, 0, 0, 2, count >> 24, count >> 16 & 255, count >> 8 & 255, count & 255]
+        out @ out.push(part.to_u8().must())
+
+    for one in objects
+        out @ loopback.joined(a: out, b: one)
+
+    for _ in range(from: 0, to: 20)
+        out @ out.push(0)
+
+    return out
+
+# The answer a forge gives with the pack `data`, `piece` bytes of it a packet.
+function answer(data: [u8], piece: i64) -> [u8]
+    out: [u8] @= loopback.bytes_of(forge_ask.packet("packfile\n"))
+    at: i64 @= 0
+
+    while at < data.len()
+        to: i64 @= at + piece
+
+        if to > data.len()
+            to @ data.len()
+        out @ loopback.joined(a: out, b: band(which: 1, data: data.slice(from: at, to: to)))
+        at @ to
+
+    return loopback.joined(a: out, b: loopback.bytes_of("0000"))
+
+# A packet of the band `which`.
+function band(which: u8, data: [u8]) -> [u8]
+    return loopback.joined(a: loopback.bytes_of(hex(data.len() + 5)).push(which), b: data)
+
+# `n` in four hexadecimal digits, as a packet's length is written and a
+# chunk's may be.
+function hex(n: i64) -> str
+    digits = "0123456789abcdef"
+    out: [str] @= []
+
+    for shift in [12, 8, 4, 0]
+        out @ out.push(digits.slice(from: n >> shift & 15, to: (n >> shift & 15) + 1))
+
+    return out.join("")
+
+# What the machine's own git answers, in protocol version 2, to the client's
+# request for the tree `tree` of the repository in `dir`, written at `into`:
+# how many bytes it is.
+function asked(dir: str, tree: str, into: str) -> i64?
+    made_streams.written(path: into, data: [])?
+    made_streams.written(path: into + "-asked", data: loopback.bytes_of(forge_ask.request(tree)))?
+    given: [process.Variable] @= made_repo.given()
+    given @ given.push(process.Variable(name: "GIT_PROTOCOL", value: "version=2"))
+    ran = process.run_fed(
+        folder: "",
+        program: "git",
+        words: ["git", "-c", "safe.directory=*", "upload-pack", "--stateless-rpc", dir],
+        input: into + "-asked",
+        out: into,
+        err: into + "-said",
+        given: given
+    )
+
+    if !ran.started || ran.code != 0
+        return fail(code: "git", msg: "git upload-pack said: " + reading.text_of(into + "-said").default(""))
+    return ok(byte_stream.bytes_of(into)?.len())
+
+# The listing of the files under `tree`, as an index would sign it.
+function listed(tree: str) -> [listing_read.Line]
+    out: [listing_read.Line] @= []
+
+    for full in process.files_under(tree).must()
+        path = full.slice(from: tree.len() + 1, to: full.len())
+
+        if !strings.starts_with(text: path, prefix: ".git/")
+            size = byte_stream.bytes_of(full).must().len()
+            out @ out.push(listing_read.Line(sum: folder_stream.sums_at(full).must(), path: path, size: size))
+
+    return out
+
+# A listing of files of these texts, each a path and its text in turn, made
+# under `scratch`, whose tree they then are.
+function lines_of(scratch: str, files: [str]) -> [listing_read.Line]
+    for at in range(from: 0, to: files.len() / 2)
+        path = scratch + "/" + files[2 * at]
+        assert !process.mkdir_all(folder_stream.folder_of(path)).is_err()
+        assert !write_file(path: path, text: files[2 * at + 1]).is_err()
+
+    return listed(scratch)
+
+# The version `kit` 1.0.0 whole, its files `lines`, asked of the forge at `at`
+# and written under `scratch` and `git`.
+function job_of(scratch: str, at: address.Address, lines: [listing_read.Line]) -> stream_job.Job
+    bytes: i64 @= 0
+
+    for one in lines
+        bytes @ bytes + one.size
+
+    return stream_job.Job(
+        index: 0,
+        at: at,
+        want: "8882c8402105d87193beb5811bcbf4a392f636eb",
+        connect_ms: reach.LAST_MS,
+        into: scratch + "/answer",
+        cap: 0,
+        group: folder_stream.Group(address: "", lines: lines, bytes: bytes),
+        tree: scratch + "/git",
+        what: "kit 1.0.0"
+    )
+
+# A forge that is a folder of this machine, asked as a network one is but for
+# the wire: `data` is what it answers.
+function forge(scratch: str, data: [u8]) -> address.Address
+    made_streams.written(path: scratch + "/forge/" + forge_ask.SERVICE, data: data).must()
+    return there(scratch)
+
+function there(scratch: str) -> address.Address
+    return address.Address(written: "u", url: "u", local: scratch + "/forge", shown: "u")
+
+# What the client says of a forge that answers `data` for the files `lines`,
+# "" where every one came.
+function said_of(scratch: str, data: [u8], lines: [listing_read.Line]) -> str
+    _ = forge(scratch, data: data)
+    return said_there(scratch, lines: lines)
+
+# The same of the answer that stands there.
+function said_there(scratch: str, lines: [listing_read.Line]) -> str
+    s: https_get.Session @= https_get.begun(reach.direct(), bounds: tls_conn.alone())
+    said = said_by(@s, scratch: scratch, at: there(scratch), lines: lines)
+    https_get.ended(@s)
+    return said
+
+# The same of the forge at `at`, asked on `s`: what it did instead, or the
+# whole failure where it is no answer that was not asked for.
+function said_by(@s: https_get.Session, scratch: str, at: address.Address, lines: [listing_read.Line]) -> str
+    assert !process.remove_tree(scratch + "/git").is_err()
+    done = forge_ask.landed(@s, job: job_of(scratch, at: at, lines: lines))
+    assert !process.path_exists(scratch + "/answer")
+
+    match done
+        .ok _ => return ""
+        .err e =>
+            head = "sum_mismatch: `" + at.shown + "` did not give the files of kit 1.0.0 its listing names: "
+            said = e.code + ": " + e.msg
+
+            if strings.starts_with(text: said, prefix: head) && strings.ends_with(text: said, suffix: folder_stream.BLAME)
+                return said.slice(from: head.len(), to: said.len() - folder_stream.BLAME.len())
+            return said
+
+# Whether every file of `lines` stands where a wave takes it from, and nothing
+# beside them, its bytes those the listing was made of, under `scratch` and
+# `from`.
+function landed_whole(scratch: str, lines: [listing_read.Line], from: str) -> bool
+    for one in lines
+        got = byte_stream.bytes_of(scratch + "/git/" + one.path)
+
+        if got.is_err() || got.must() != byte_stream.bytes_of(scratch + "/" + from + "/" + one.path).must()
+            return false
+
+    return process.files_under(scratch + "/git").must().len() == lines.len()
+
+# A `200` whose body goes out in chunks of 100 bytes.
+function chunked(head: str, body: [u8]) -> loopback.Act
+    out: [u8] @= loopback.bytes_of("HTTP/1.1 200 OK\r\n" + head + "Transfer-Encoding: chunked\r\n\r\n")
+    at: i64 @= 0
+
+    while at < body.len()
+        to: i64 @= at + 100
+
+        if to > body.len()
+            to @ body.len()
+        out @ loopback.joined(a: out, b: loopback.bytes_of(hex(to - at) + "\r\n"))
+        out @ loopback.joined(a: loopback.joined(a: out, b: body.slice(from: at, to: to)), b: loopback.bytes_of("\r\n"))
+        at @ to
+
+    return loopback.Act(
+        send: loopback.joined(a: out, b: loopback.bytes_of("0\r\n\r\n")),
+        piece: [],
+        times: 0,
+        then: loopback.KEEP
+    )
+
+## Tests
+
+# What `git index-pack` reads of a pack written here, its hash aside, is in
+# `fetch/forge_ask.hero`'s tests; these are the numbers of gitformat-pack.
+test "a number, an offset and an object are written as gitformat-pack says"
+    assert number(0) == [0] && number(127) == [127] && number(128) == [128, 1] && number(16384) == [128, 128, 1]
+    assert back(1) == [1] && back(127) == [127] && back(128) == [128, 0] && back(16511) == [255, 127] && back(16512) == [128, 128, 0]
+    assert object(kind: BLOB, size: 15, more: [], data: [])[0] == 0x3f && object(kind: TREE, size: 16, more: [], data: []).slice(from: 0, to: 2) == [0xa0, 1]
+    assert zlib([]) == [0x78, 1, 1, 0, 0, 255, 255, 0, 0, 0, 1]
