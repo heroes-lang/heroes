@@ -1,0 +1,195 @@
+# Rule 12 of the runtime suite (`suite_runtime.hero`): the platform layer's C
+# calls the C library's searches by their functions, `(strchr)(text, ':')`,
+# never by the bare name, which a macro may stand under (defect 3451).
+#
+# **WHY IT IS A CHECK.** C23 gives its searches the constness of what they
+# are handed (`strchr` over a `const char *` answers one), and a C library may
+# write each as a macro of its own name. glibc does since 2.43, where a
+# program's header asks for C23 or defines `_GNU_SOURCE`: `strstr(at, slot)`
+# reads `_Generic (0 ? (at) : (void *) 1, const void *: (const char *)
+# (strstr (at, slot)), default: strstr (at, slot))`. The one file `heroes
+# build --emit-c` writes holds the layer's members after the program's
+# headers, and each is held there to what it reads alone
+# (`compiler/cli/layer_beside.hero`), so on such a machine a program with a
+# right header was refused its one file, on the CI's leg of 2026-12-25.
+#
+# **WHAT THE PARENTHESES DO** is C's own: a function-like macro is expanded
+# only where a `(` follows its name, so `(strchr)(` is the function whatever
+# stands before it (C11, 7.1.4, paragraph 1). No C library's macro reaches a
+# member then, nor a program's own `#define strchr(s, c) mine(s, c)`, in the
+# one file or in a build. A macro with no parameters is still one, and a
+# header that defines it is still refused by the compiler.
+#
+# **THE NAMES ARE C23'S, AND NO MORE** (WG14's N3020 lists them, twelve): the
+# eleven of `<stdlib.h>`, `<string.h>` and `<wchar.h>`, each a macro in glibc
+# 2.43, and Annex K's `bsearch_s`, which glibc has not. Every other call a
+# member makes keeps the macro its C library has for it, as Darwin's `memcpy`
+# checks the room it writes into. What a library makes a macro of one day, the
+# compiler's own test finds on the machine that has it (`every C member of the
+# layer`, in `compiler/cli/layer_beside.hero`); this rule reads the text, so
+# it holds the arms the machine it runs on does not compile, too.
+#
+# **WHERE**: the text that stands after a program's headers, the members, what
+# they carry of others (`vendor/`) and the headers of the runtime.
+# `runtime.c` and its parts are compiled alone, always.
+
+use floors
+use report
+use strings
+
+# C23's functions whose answer is as const as what they are handed.
+constant SEARCHES: [str]
+    [
+        "bsearch"
+        "bsearch_s"
+        "memchr"
+        "strchr"
+        "strpbrk"
+        "strrchr"
+        "strstr"
+        "wcschr"
+        "wcspbrk"
+        "wcsrchr"
+        "wcsstr"
+        "wmemchr"
+    ]
+
+# Floor, measured 2026-12-25: the calls of the layer's members written so. A
+# run that counts fewer has stopped reading them.
+constant LEAST_SEARCH_CALLS: i64
+    61
+
+# The searches a text calls: the line of each call by the bare name, and how
+# many it calls by the function.
+record Searches
+    bare: [i64]
+    whole: i64
+
+# Every call of a search in `sources` that stands after a program's headers:
+# all of `runtime` but `runtime.c` and its parts. `code` blanks a file's
+# comments and its literals, and keeps its lines.
+function keep_functions(@r: report.Report, sources: [str], runtime: str, code: (function(str) -> [str]))
+    strays: [str] @= []
+    whole: i64 @= 0
+
+    for path in sources
+        if !after_a_header(path: path, runtime: runtime)
+            continue
+        text = read_file(path)
+
+        if text.is_err()
+            report.keep_failure(@r, label: "runtime/searches", detail: "  cannot read " + path)
+            continue
+
+        # Blanking a file is slow, and most hold no search at all.
+        raw = searches(text.must())
+
+        if raw.bare.len() == 0 && raw.whole == 0
+            continue
+        found = searches(code(text.must()).join("\n"))
+        rows = strings.lines(text.must())
+        whole @ whole + found.whole
+
+        for line in found.bare
+            strays @ strays.push("    " + path + ":" + line.to_str() + ": " + strings.trimmed(rows[line - 1]))
+
+    if strays.len() > 0
+        report.keep_failure(@r, label: "runtime/searches", detail: told(strays))
+    else
+        report.keep_pass(@r)
+    floors.check(
+        @r,
+        label: "runtime/searches",
+        found: whole,
+        floor: LEAST_SEARCH_CALLS,
+        what: "calls of the C library's searches by their functions"
+    )
+
+# Whether `path` may stand after a header of the program's in one file: every
+# text of the runtime but the unit compiled alone, `runtime.c` and its parts.
+# `vendor/` is held like the members that carry it, and calls none today.
+function after_a_header(path: str, runtime: str) -> bool
+    return path != runtime + "/runtime.c" && !strings.has_prefix(s: path, prefix: runtime + "/parts/")
+
+function told(strays: [str]) -> str
+    return "  a member of the platform layer calls a search of the C library by its bare name, which C23 lets the library write as a macro: glibc 2.43 does where a program's header defines `_GNU_SOURCE`, and that program is then refused its one file, `--emit-c` (defect 3451). These calls are written so:\n" + strays.join("\n") + "\n  Write the name in parentheses, `(strchr)(text, ':')`: a macro is expanded only where a `(` follows its name, so that is the function on every C library."
+
+# What `code`, C with no comment and no literal, calls of the searches. A name
+# with no `(` after it, a prototype's aside, is the function already.
+function searches(code: str) -> Searches
+    names: {str: bool} @= {}
+
+    for name in SEARCHES
+        names[name] @ true
+
+    bare: [i64] @= []
+    whole: i64 @= 0
+    line: i64 @= 1
+    at: i64 @= 0
+
+    while at < code.len()
+        if !in_word(code[at])
+            if code[at] == '\n'
+                line @ line + 1
+            at @ at + 1
+            continue
+        end: i64 @= at
+
+        while end < code.len() && in_word(code[end])
+            end @ end + 1
+
+        if !names[code.slice(from: at, to: end)].is_err()
+            after = past_blanks(code, at: end)
+
+            if byte_at(code, at: after) == '('
+                bare @ bare.push(line)
+            else if byte_at(code, at: after) == ')' && byte_at(code, at: past_blanks(code, at: after + 1)) == '('
+                whole @ whole + 1
+        at @ end
+
+    return Searches(bare: bare, whole: whole)
+
+function past_blanks(code: str, at: i64) -> i64
+    i: i64 @= at
+
+    while i < code.len() && (code[i] == ' ' || code[i] == '\t' || code[i] == '\n' || code[i] == '\r')
+        i @ i + 1
+
+    return i
+
+# The byte at `at`, 0 past the end.
+function byte_at(code: str, at: i64) -> u8
+    if at < code.len()
+        return code[at]
+    return 0
+
+function in_word(b: u8) -> bool
+    return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_' || b >= 128
+
+## Tests
+
+test "a search called by its bare name is found on its line, and one called by its function, a longer name or a mention is not (defect 3451)"
+    assert searches("a = strchr(s, c);\nb = (strchr)(s, c);\n").bare == [1]
+    assert searches("a = strchr(s, c);\nb = (strchr)(s, c);\n").whole == 1
+
+    # Blanks before the parenthesis, a line's end among them, and two on a line.
+    assert searches("int x;\nstrstr (a, b) || wcschr\n(c, d);").bare == [2, 2]
+    assert searches("( memchr ) (a, 0, 1)").whole == 1
+
+    # Another function, a value, and a macro's own text, which is a call.
+    none = searches("hero_strchr(s, c); strchrnul(s, c); find = strchr; f(strstr, 1); memcpy(a, b, 1);")
+    assert none.bare.len() == 0 && none.whole == 0
+    assert searches("#define HERO_CUT(s) strrchr(s, 47)").bare == [1]
+    assert searches("").bare.len() == 0
+
+test "the refusal of a bare search names its line and how it is written (defect 3451)"
+    said = told(["    runtime/platform/hero_x.c:7: at = strchr(at, c);"])
+    assert strings.contains(s: said, substr: "runtime/platform/hero_x.c:7: at = strchr(at, c);")
+    assert strings.contains(s: said, substr: "Write the name in parentheses, `(strchr)(text, ':')`")
+
+test "the text held to it is the members', what they carry of others and the runtime's headers, never the unit compiled alone (defect 3451)"
+    for path in ["rt/platform/hero_x.c", "rt/platform/hero_x.h", "rt/vendor/one/one.c", "rt/hero_x.h"]
+        assert after_a_header(path: path, runtime: "rt")
+
+    for path in ["rt/runtime.c", "rt/parts/str.c"]
+        assert !after_a_header(path: path, runtime: "rt")

@@ -394,13 +394,13 @@ static bool hero_tls_host_given(const char *host) {
  * and refused a right certificate, and macOS, handed it, sent no name. */
 static void hero_tls_peer_of(const char *host, char peer[HERO_TLS_HOST_MOST + 1]) {
     size_t length = strnlen(host, HERO_TLS_HOST_MOST);
-    const char *colon;
+    char *colon;
 
     memcpy(peer, host, length);
     peer[length] = '\0';
-    colon = strchr(peer, ':');
+    colon = (strchr)(peer, ':');
     if (colon != NULL) {
-        char *scope = strchr(colon, '%');
+        char *scope = (strchr)(colon, '%');
 
         if (scope != NULL) {
             *scope = '\0';
@@ -1921,7 +1921,7 @@ static wchar_t *hero_tls_win_wide(const char *text) {
 static bool hero_tls_win_is_address(const char *host) {
     int dots = 0;
 
-    if (strchr(host, ':') != NULL) {
+    if ((strchr)(host, ':') != NULL) {
         return true;
     }
     for (const char *c = host; *c != '\0'; c += 1) {
@@ -3235,7 +3235,7 @@ static int64_t hero_tls_store_probe(char *words, size_t most) {
     const char *from = dirs != NULL ? dirs : "";
 
     while (*from != '\0') {
-        const char *end = strchr(from, ':');
+        const char *end = (strchr)(from, ':');
         size_t length = end != NULL ? (size_t)(end - from) : strlen(from);
 
         entries += hero_tls_folder_entries(from, length);

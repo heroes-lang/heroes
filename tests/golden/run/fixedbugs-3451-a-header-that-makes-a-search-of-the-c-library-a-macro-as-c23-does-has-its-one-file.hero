@@ -1,0 +1,43 @@
+# Defect 3451 (2026-12-25, the CI's Linux arm64 leg): glibc 2.43 makes
+# `strstr` and ten more searches macros where a program's header defines
+# `_GNU_SOURCE`, C23's way of answering a pointer to const for a text that is
+# one. `--emit-c` writes the platform layer's members after that header, read
+# the macro where a member said `strstr(at, slot)`, and refused the program
+# its one file, `ffi_one_file`, though the member called what it calls in a
+# build. A member asks for the function itself since, `(strstr)(at, slot)`.
+#
+# The fixture writes the library's macros on every machine, so the `emission`
+# suite holds this program to its one file on each. What it prints is a
+# reason's words, which the member fills by that search, and where the
+# fixture's own search, through the macro, finds the number in them.
+extern "fixedbugs-3451-a-header-that-makes-a-search-of-the-c-library-a-macro-as-c23-does-has-its-one-file.h"
+    function own_place(text: cstr lent, what: cstr lent) -> i64
+
+extern "hero_users.h" layer
+    constant HERO_USERS_AT_USER: i64
+    constant HERO_USERS_AT_ACCOUNT: i64
+    function hero_users_why_of(stage: i64, number: i64) -> i64
+    function hero_users_why_words(why: i64, number: i64, @buffer: [u8] counted_by count lent, count: u64) -> i64
+
+# The words of the reason an unknown number has where a user is looked up, by
+# POSIX's lookup or by Windows', whose last row has the number at its end.
+function words_of(number: i64) -> str
+    why: i64 @= hero_users_why_of(stage: HERO_USERS_AT_USER, number: number)
+
+    if why == 0
+        why @ hero_users_why_of(stage: HERO_USERS_AT_ACCOUNT, number: number)
+    none: [u8] @= []
+    long = hero_users_why_words(why: why, number: number, buffer: @none, count: 0)
+    bytes: [u8] @= []
+
+    for _ in range(from: 0, to: long)
+        bytes @ bytes.push(0)
+
+    assert hero_users_why_words(why: why, number: number, buffer: @bytes, count: long.to_u64().must()) == long
+    return bytes.validated_bytes().must()
+
+function main()
+    told = words_of(424242)
+    number = "(system error 424242)"
+    print(own_place(text: told.cstr(), what: number.cstr()) == told.len() - number.len())
+    print(own_place(text: told.cstr(), what: f"{{number}}".cstr()))

@@ -314,7 +314,7 @@ int64_t hero_audio_arm_system(char *buffer, size_t count) {
     if (!asked) {
         return -1;
     }
-    const char *name = strstr(about.name, "PipeWire") != NULL ? "PipeWire" : "PulseAudio";
+    const char *name = (strstr)(about.name, "PipeWire") != NULL ? "PipeWire" : "PulseAudio";
     size_t n = strlen(name);
 
     if (n <= count) {

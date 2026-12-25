@@ -692,7 +692,7 @@ static bool hero_syslog_key(const char *source, wchar_t key[400]) {
     size_t used = sizeof prefix / sizeof prefix[0] - 1;
     wchar_t name[257];
 
-    if (source != NULL && strchr(source, '\\') != NULL) {
+    if (source != NULL && (strchr)(source, '\\') != NULL) {
         (void)hero_syslog_fail(HERO_SYSLOG_INVALID, 0, "a source is a name with no backslash");
         return false;
     }

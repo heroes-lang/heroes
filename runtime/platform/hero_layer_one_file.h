@@ -52,6 +52,12 @@
  * `compiler/cli/layer_first.hero` gives the file a member making that choice
  * stands in. The compiler's own test puts every C member in one file on each
  * platform the CI builds on (`compiler/cli/layer_carried.hero`).
+ * And it calls the C library's searches, `strchr`, `memchr` and the others C23
+ * makes as const as what they are handed, by their functions,
+ * `(strchr)(text, ':')`: glibc 2.43 writes the bare name as a macro where a
+ * header of the program's defines `_GNU_SOURCE`, and a member would read one
+ * line here and another compiled alone (defect 3451;
+ * `tests/harness/search_calls.hero` holds every member to it).
  *
  * Conditionals are its subject, so it is not a header a member includes. */
 #ifndef HERO_LAYER_ONE_FILE_H

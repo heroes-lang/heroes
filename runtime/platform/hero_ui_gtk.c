@@ -3015,7 +3015,7 @@ static int64_t hero_ui_gtk_font_check(void *widget, const char *text, hero_ui_gt
         return hero_ui_refused(HERO_UI_INVALID, "a font's style is `-`, `b` (bold), `i` (italic) or `bi`, between two `|`");
     }
     name = at;
-    if (name[0] == '\0' || strpbrk(name, "\r\n") != NULL) {
+    if (name[0] == '\0' || (strpbrk)(name, "\r\n") != NULL) {
         return hero_ui_refused(HERO_UI_INVALID, "a font's family is a name, any bytes but a zero or a line break, after the second `|`");
     }
     font->family = hero_ui_gtk_font_family(widget, name, &has_bold, &has_italic, &failed);
@@ -5192,7 +5192,7 @@ static void *hero_ui_gtk_filters(const uint8_t *filters, int64_t count, int64_t 
         for (char *each = spelled_list, *end; *each != '\0' || each == spelled_list; each = end + 1) {
             char pattern[256];
 
-            end = strchr(each, ';');
+            end = (strchr)(each, ';');
             if (end == NULL) {
                 end = each + strlen(each);
             }
@@ -6404,7 +6404,7 @@ int64_t hero_ui_arm_clipboard_set(int64_t kind, const uint8_t *bytes, int64_t co
 
         ok = hero_ui_gtk_read_add(&copied, "copy", 4);
         for (int64_t at = 0; ok && at < count;) {
-            const uint8_t *end = memchr(bytes + at, 0, (size_t)(count - at));
+            const uint8_t *end = (memchr)(bytes + at, 0, (size_t)(count - at));
             hero_ui_gerror *error = NULL;
             char *uri = hero_ui_gtk.filename_to_uri((const char *)(bytes + at), NULL, &error);
 
@@ -9687,7 +9687,7 @@ static void hero_ui_gtk_program_name(char *into, size_t room) {
         return;
     }
     path[length] = '\0';
-    (void)hero_ui_copy_text(into, room, strrchr(path, '/') != NULL ? strrchr(path, '/') + 1 : path);
+    (void)hero_ui_copy_text(into, room, (strrchr)(path, '/') != NULL ? (strrchr)(path, '/') + 1 : path);
 }
 
 int64_t hero_ui_arm_notify(const uint8_t *title, int64_t title_count, const uint8_t *text, int64_t text_count) {

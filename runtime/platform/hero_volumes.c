@@ -765,7 +765,7 @@ static int64_t hero_volumes_linux(hero_volumes_fill *f) {
     }
     line = text;
     while (line < text + length) {
-        char *end = memchr(line, '\n', (size_t)(text + length - line));
+        char *end = (memchr)(line, '\n', (size_t)(text + length - line));
         char *next = end == NULL ? text + length : end + 1;
         hero_volumes_line cut;
         unsigned major = 0;
