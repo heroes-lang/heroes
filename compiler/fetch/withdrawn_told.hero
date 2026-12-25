@@ -1,0 +1,94 @@
+# What the verbs say of a version its index marks withdrawn and that they
+# place, or keep, because a catalogue names it (panel 277's R13). `heroes add`
+# picks no such version (panel 270's R3, `fetch/checked_by.hero`), and one a
+# catalogue holds already is placed all the same, since a program that built
+# yesterday builds today; but a withdrawal is its publisher saying *not this
+# one*, and until R13 whoever had it already was the one never told.
+#
+# **A tree that is kept is judged by the log the program kept**, so a
+# `heroes fetch` that places nothing asks no host for what it says here, and
+# says what the last run that asked one learned. The records are read as they
+# stand on the disk, with no head verified: what follows is a line for a
+# person and decides nothing.
+
+use cli/io
+use fetch/kept_head
+use fetch/logged
+use fetch/places
+use fetch/staging
+use fetch/stopped
+use fetch/versions as version_order
+use module/catalogue
+use module/program_verbs
+
+# The newest version of `name` that `heroes add` may take of `log`, neither
+# withdrawn nor stopped, "" where it holds none.
+function newest(log: logged.Log lent, name: str) -> str
+    out: str @= ""
+
+    for one in logged.published(log, name: name)
+        if !logged.is_withdrawn(log, name: name, version: one.version) && stopped.of(log, name: name, version: one.version).line.len() == 0
+            if out.len() == 0 || version_order.newer(a: one.version, than: out).default(false)
+                out @ one.version
+
+    return out
+
+# What is said of the entry `e` of the program at `program`, "" where `log`
+# marks its version withdrawn nowhere.
+function said(log: logged.Log lent, e: catalogue.Entry, program: str) -> str
+    if !logged.is_withdrawn(log, name: e.name, version: e.version)
+        return ""
+    head = "the index's log marks `" + e.name + "` " + e.version + " withdrawn: it is placed where a catalogue names it, and `heroes add` writes it in none"
+    left = newest(log, name: e.name)
+
+    if left.len() == 0 || !version_order.newer(a: left, than: e.version).default(false)
+        return head
+    return head + "; " + program_verbs.add([e.name], folder: program) + " writes " + left + ", the newest version it lists not withdrawn"
+
+# Says it on stderr, where there is something to say.
+function told(log: logged.Log lent, e: catalogue.Entry, program: str)
+    line = said(log, e: e, program: program)
+
+    if line.len() > 0
+        io.eprint(text: "note: " + line)
+
+# Says it of each of `entries`, trees the run `ledger` found placed, for the
+# program at `program` whose catalogue's `index` line is `index`: by the log
+# this run read, or, where it read none, by the one the program kept.
+function kept(ledger: staging.Ledger, entries: [catalogue.Entry], program: str, index: str)
+    if entries.len() == 0
+        return
+    log: logged.Log @= logged.of([])
+    read: bool @= false
+
+    for one in ledger.logs
+        if one.index == places.written_index(index) && one.code.len() == 0
+            log @ one.log
+            read @ true
+
+    if !read
+        log @ logged.of(kept_head.lines_at(program))
+
+    for e in entries
+        told(log, e: e, program: program)
+
+## Tests
+
+function entry(name: str, version: str) -> catalogue.Entry
+    return catalogue.Entry(name: name, version: version, git: "", tag: "", commit: "", path: "", sum: "", needed_by: "")
+
+test "a withdrawn version a catalogue names is said, with the newest that is not where that one is newer, and every other says nothing (panel 277's R13)"
+    sum = "sha384-" + "ab".repeat(48.to_u64().must()) + " sha3-384-" + "cd".repeat(48.to_u64().must())
+    lines: [str] @= ["withdrawn kit 1.0.0\n", "withdrawn kit 1.2.0\n", "withdrawn lone 1.0.0\n"]
+
+    for one in ["kit 1.0.0", "kit 1.1.0", "kit 1.2.0", "lone 1.0.0"]
+        lines @ lines.push("version " + one + " " + sum + "\n")
+
+    log = logged.of(lines)
+    head = " withdrawn: it is placed where a catalogue names it, and `heroes add` writes it in none"
+    assert said(log, e: entry(name: "kit", version: "1.0.0"), program: "") == "the index's log marks `kit` 1.0.0" + head + "; `heroes add kit` writes 1.1.0, the newest version it lists not withdrawn"
+    assert said(log, e: entry(name: "kit", version: "1.1.0"), program: "") == ""
+    assert said(log, e: entry(name: "kit", version: "1.2.0"), program: "") == "the index's log marks `kit` 1.2.0" + head
+    assert said(log, e: entry(name: "lone", version: "1.0.0"), program: "") == "the index's log marks `lone` 1.0.0" + head
+    assert said(log, e: entry(name: "none", version: "1.0.0"), program: "") == ""
+    assert newest(log, name: "lone") == "" && newest(log, name: "kit") == "1.1.0"

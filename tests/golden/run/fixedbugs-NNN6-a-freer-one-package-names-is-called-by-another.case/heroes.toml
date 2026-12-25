@@ -1,0 +1,9 @@
+# The catalogue of defect NNN6's case beside it: a package that hands the
+# compiler `free`, and one that calls its own.
+[dependencies.pa]
+version = "1.0.0"
+sum = "sha384-86538fa81b25872c47ee042a53db6e60c4dbb675f1e7a37b1f699a0bec5742303f42eb4bbe4d10c121e71e11684033e8 sha3-384-184990abfb6b685121ae3ac06562308b0a836dae61deb717fa045e647db6e001aa33d6fce402934b0171aee7b1cc8a28"
+
+[dependencies.pb]
+version = "1.0.0"
+sum = "sha384-4b2e4338627a7f877eee36a5111ba72ec477daf229890708686f877bb7e146cd256d3320205bb69094d3c6c07c37a6e0 sha3-384-637d0d10b90bc83d0997a535805b85974a2965e343124e0149bd24f20af71bd1cba200a282e5aa01eaf7842fcf9db884"

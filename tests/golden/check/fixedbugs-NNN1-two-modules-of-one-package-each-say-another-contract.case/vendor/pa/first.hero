@@ -1,0 +1,7 @@
+# The package's first module, whose declaration is met first.
+
+extern "keep.h"
+    function keep(s: cstr lent) -> i32
+
+function one() -> i64
+    return 1

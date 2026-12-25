@@ -1,0 +1,24 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/idx --mirror file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/own -C <work>/app
+exit 0
+stdout:
+added json 1.4.2
+wrote <work>/app/heroes.toml
+stderr:
+$ heroes fetch --mirror file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/own -C <work>/app
+exit 0
+stdout:
+kept json 1.4.2 <work>/app/heroes.packages/json@1.4.2-88ee5bf18bf03b45
+stderr:
+$ heroes add json -C <work>/app
+exit 1
+stdout:
+stderr:
+error[absent]: the index `file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/idx` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package; the log this program kept, of 1 record, may be behind it, so `heroes add` picks no version from it
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-and-fetch-from-a-mirror-where-the-index-is-gone.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
+heroes.packages:
+json@1.4.2-88ee5bf18bf03b45

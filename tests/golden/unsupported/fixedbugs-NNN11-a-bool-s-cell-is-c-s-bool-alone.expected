@@ -1,0 +1,23 @@
+error[ffi_parameter_type]: `out` of `as_byte` is declared `bool`, and the header's `unsigned char *` points at a number, which holds more than `true` and `false` — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-NNN11-a-bool-s-cell-is-c-s-bool-alone.hero:13:23
+     |
+  13 |     function as_byte(@out: bool)  #~ ffi_parameter_type
+     |                       ^^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `out` as `@out: u8`
+
+error[ffi_parameter_type]: `out` of `as_int` is declared `bool`, and the header's `int *` points at a number, which holds more than `true` and `false` — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-NNN11-a-bool-s-cell-is-c-s-bool-alone.hero:14:22
+     |
+  14 |     function as_int(@out: bool)  #~ ffi_parameter_type
+     |                      ^^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `out` as `@out: i32`
+
+error[ffi_parameter_type]: `out` of `as_any` is declared `bool`, and the header's `void *` points at `void`, which has no width — nothing can be written back into a cell the header describes as sizeless
+  at tests/golden/unsupported/fixedbugs-NNN11-a-bool-s-cell-is-c-s-bool-alone.hero:15:22
+     |
+  15 |     function as_any(@out: bool)  #~ ffi_parameter_type
+     |                      ^^^
+  note: spec § 13: a pointer to something the header does not size is bound as `ptr` — declare `out: ptr`, hold the address C hands you (or the address of a `record` you declared with the layout the library documents), and pass it
+  fix (guess): declare `out` as `out: ptr`

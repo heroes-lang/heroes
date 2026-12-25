@@ -1,0 +1,3 @@
+a name with its final dot connects over a certificate that holds the name: true
+another name with its final dot is refused for its host: true
+the peer is told the name, without the dot: true

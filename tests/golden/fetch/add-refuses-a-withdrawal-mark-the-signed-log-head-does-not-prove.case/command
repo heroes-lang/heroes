@@ -1,1 +1,0 @@
-add json --index file://../../../../../tests/golden/fetch/add-refuses-a-withdrawal-mark-the-signed-log-head-does-not-prove.case/idx -C <work>/app

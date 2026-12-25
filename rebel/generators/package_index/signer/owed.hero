@@ -7,9 +7,10 @@
 # whose name is an entry's name is a package, its `versions` read by
 # `served.lines_of`, as strictly as the client reads it; a folder with no
 # `versions` publishes nothing yet, as `served.hero` writes `versions` last.
-# The log's own folder, `LOG`, is the one other name the root may hold;
-# anything else there is refused, so nothing the host serves beside the
-# packages goes unlogged without a word.
+# The log's own folder, `LOG`, and the stamp of the log the folder is for
+# (`../origin.hero`) are the two other names the root may hold; anything else
+# there is refused, so nothing the host serves beside the packages goes
+# unlogged without a word.
 #
 # **The records owed** are, name by name in the order of the names' bytes, a
 # `name` record before a name's first version where the log holds none for
@@ -17,33 +18,37 @@
 # log does not hold, oldest first. A version the log holds is held to the
 # index: the same sum, or the run is refused, since a published version's
 # bytes never change; and a version the log holds that the index no longer
-# publishes is refused too, since the index deletes nothing. After a name's
+# publishes is refused too, since the index deletes nothing. **The `name`
+# record's publisher is the word the index's `publisher` says** (panel 277's
+# R15), written by the generator from the request: a name with no word is
+# never recorded, and a word that is no longer the one the log recorded
+# refuses the run, since the first holds the name for ever. After a name's
 # versions, a `withdrawn` record for each version its `_withdrawn` marks
 # (`../withdrawals.hero`) and the log does not, oldest first: the record is
 # the mark `heroes add` reads (panel 270's R3). A mark on a version the
 # index does not publish is refused, and so is a version the log withdraws
 # that `_withdrawn` no longer names, since the log takes nothing back.
 #
-# **A version none of the CI's legs built is never logged** (panel 274's
-# R10, feature 974): the generator's `write` refuses to publish it, and the
-# signer holds the index it reads to the same rule, so a version a hand put
-# in the folder past `write` cannot enter a log that never forgets. A
-# version owed whose files hold an `extern` group a face reaches
-# (`consumer.planned`, from the index's own `files/`) must carry a record
-# (`builds.hero`, `<index>/<name>/<version>/_builds`) with a `built` line,
-# or the run is refused before anything is appended, naming each leg and
-# its class. A version with no `files/` folder serves no byte, so it reaches
-# no C and needs no record.
+# **A version the index does not hold whole is never logged** (`whole.hero`):
+# the generator's `write` judged it from the tree, and the signer judges it
+# again from the files a host will serve, its streams opened and its legs'
+# lines read, so a version a hand put in the folder past `write`, or one a
+# disk damaged since, cannot enter a log that never forgets. The run is
+# refused before anything is appended.
+#
+# **What is not owed here is the day**, the `state` record: it is the
+# head's, and `signing.hero` asks `day.hero` for it.
 
-use <package_index>/builds
-use <package_index>/consumer
+use <package_index>/origin
 use <package_index>/packages
+use <package_index>/publisher
 use <package_index>/served
 use <package_index>/withdrawals
 use <rebel>/fs
 use <rebel>/strings
 
 use records
+use whole
 
 # The folder of the log in the index's folder: no package's name, since a
 # name opens with a letter.
@@ -99,6 +104,7 @@ function logged(entries: [records.Entry]) -> Logged?
                         msg: f"record {at} of the log withdraws {key}, which it does not publish before, or a second time"
                     )
                 withdrawn @ withdrawn.push(key)
+            .state _ => _ = 0
 
     return ok(Logged(names: names, sums: sums, order: order, withdrawn: withdrawn))
 
@@ -107,19 +113,19 @@ function logged(entries: [records.Entry]) -> Logged?
 #
 # - `index`: the index's folder.
 #
-# Fails `invalid` where its root holds anything but packages' folders and
-# the log's, and as reading fails.
+# Fails `invalid` where its root holds anything but packages' folders, the
+# log's and the stamp, and as reading fails.
 function names_in(index: str) -> [str]?
     out: [str] @= []
 
     for e in fs.read_dir(index)?
-        if e.name == LOG && e.kind == .directory
+        if e.name == LOG && e.kind == .directory || e.name == origin.RECORD && e.kind == .file
             continue
 
-        if e.kind != .directory || !records.name_shape(e.name)
+        if e.kind != .directory || !packages.name_shape(e.name)
             return fail(
                 code: "invalid",
-                msg: f"{index}/{e.name} is neither a package's folder nor the log's `{LOG}`, and the signer logs only what it reads"
+                msg: f"{index}/{e.name} is neither a package's folder, nor the log's `{LOG}`, nor the stamp `{origin.RECORD}`, and the signer logs only what it reads"
             )
         out @ out.push(e.name)
 
@@ -132,21 +138,22 @@ function names_in(index: str) -> [str]?
 # - `entries`: the log's records, in order.
 #
 # Fails `differs` where a version the log holds has another sum in the
-# index or is no longer in it, or one it withdraws is no longer marked,
-# `unbuilt` where a version owed holds a group a face reaches and no leg's
-# line says `built`, and `invalid` as `logged`, `names_in`, `withdrawn_by`,
+# index or is no longer in it, one it withdraws is no longer marked, or a
+# name's publisher is another than the log's, `unnamed` where a name to
+# record has none, as `whole.held` where the index does not hold a version
+# owed whole, and `invalid` as `logged`, `names_in`, `withdrawn_by`,
 # `served.lines_of` and the records' reading fail.
 function owed(index: str, entries: [records.Entry]) -> [records.Entry]?
     return owed_by(index: index, entries: entries, gated: true)
 
-# `owed`, R10's gate asked where `gated`: a trial index (`trial.hero`) is
-# the one the generator's `check` and each CI leg's `build` read, the legs'
-# lines not made yet, so no version of it can carry them; the index a host
-# is given is always gated.
+# `owed`, each version owed read whole where `gated`: a trial index
+# (`trial.hero`) is the one the generator's `check` and each CI leg's `build`
+# read, the legs' lines not made yet, so no version of it can carry them; the
+# index a host is given is always gated.
 #
 # - `index`: the index's folder.
 # - `entries`: the log's records, in order.
-# - `gated`: whether a version owed must carry a leg's `built` line.
+# - `gated`: whether a version owed is read whole.
 function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.Entry]?
     had = logged(entries)?
     out: [records.Entry] @= []
@@ -158,6 +165,12 @@ function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.
 
         for one in lines
             versions @ versions.push(one.version)
+
+        if lines.len() > 0
+            named = named_by(index: index, name: name, had: had)?
+
+            if named.len() > 0
+                out @ out.push(.named(name: name, publisher: named))
 
         for version in packages.oldest_first(versions)
             sum = sum_of(lines, version: version)
@@ -173,10 +186,8 @@ function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.
                         )
                 .err _ =>
                     if gated
-                        built_or_refused(index: index, name: name, version: version)?
+                        whole.held(index: index, name: name, version: version, sum: sum)?
 
-                    if had.names[name].is_err() && !named_in(out, name: name)
-                        out @ out.push(.named(name: name, publisher: records.PUBLISHER))
                     out @ out.push(.published(name: name, version: version, sum: sum))
 
         for version in withdrawn_by(index: index, name: name, versions: versions, had: had)?
@@ -190,6 +201,34 @@ function owed_by(index: str, entries: [records.Entry], gated: bool) -> [records.
             )
 
     return ok(out)
+
+# The publisher to record for `name`, whose versions the index at `index`
+# publishes; "" where the log records it already, the same.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `had`: what the log records.
+#
+# Fails `unnamed` where the index says no publisher, `differs` where it says
+# another than the log, and as `publisher.word_of` fails.
+function named_by(index: str, name: str, had: Logged) -> str?
+    word = publisher.word_of(index: index, name: name)?
+
+    if word == ""
+        return fail(
+            code: "unnamed",
+            msg: f"{index}/{name}/{publisher.RECORD} is not there, and it says who publishes `{name}`, which the log keeps for ever: write the index again with the generator, from the request that names the publisher"
+        )
+
+    match had.names[name]
+        .err _ => return ok(word)
+        .ok first =>
+            if first != word
+                return fail(
+                    code: "differs",
+                    msg: f"the log says `{name}` is published by `{first}`, and {index}/{name}/{publisher.RECORD} says `{word}`: the first publisher holds the name, and the log never changes it"
+                )
+            return ok("")
 
 # The versions of `name` the index at `index` marks withdrawn and the log
 # does not yet, oldest first.
@@ -236,27 +275,6 @@ function held_in(texts: [str], key: str) -> bool
 
     return false
 
-# Refuses the version `version` of `name` in the index at `index` where its
-# files hold an `extern` group a face reaches and no leg of its record built
-# it.
-#
-# - `index`: the index's folder.
-# - `name`: the package.
-# - `version`: the version.
-#
-# Fails `unbuilt` as `builds.refused_unless_built` does, and as reading the
-# files or the record fails.
-function built_or_refused(index: str, name: str, version: str) -> ()?
-    folder = served.package_folder(index: index, name: name) + "/" + version
-    files = folder + "/" + packages.FILES
-
-    if !fs.is_dir(files)?
-        return ok()
-
-    if consumer.planned(files)?.named.len() == 0
-        return ok()
-    return builds.refused_unless_built(what: f"{name} {version}", lines: builds.record_of(folder)?)
-
 # The sum `lines` give `version`, which they hold.
 #
 # - `lines`: one package's lines.
@@ -268,21 +286,6 @@ function sum_of(lines: [served.Line], version: str) -> str
 
     return ""
 
-# Whether `out` names `name` already.
-#
-# - `out`: the records owed so far.
-# - `name`: the name asked.
-function named_in(out: [records.Entry], name: str) -> bool
-    for e in out
-        match e
-            .named n =>
-                if n.name == name
-                    return true
-            .published _ => _ = 0
-            .withdrawn _ => _ = 0
-
-    return false
-
 ## Tests
 
 # The scratch these cases share.
@@ -293,9 +296,11 @@ constant SCRATCH: str
 function sum_made(digit: str) -> str
     return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
 
-# Writes `name`'s `versions` under `SCRATCH`, each version with its sum.
+# Writes `name`'s `versions` under `SCRATCH`, each version with its sum, and
+# its publisher.
 function published_made(name: str, lines: [served.Line])
     fs.make_dir_all(f"{SCRATCH}/{name}").must()
+    write_file(path: f"{SCRATCH}/{name}/{publisher.RECORD}", text: "heroes-lang\n").must()
     write_file(path: f"{SCRATCH}/{name}/versions", text: served.lines_text(lines)).must()
 
 test "owed: a name's record before its first version, versions oldest first, names in the order of their bytes, and nothing owed twice"
@@ -307,10 +312,10 @@ test "owed: a name's record before its first version, versions oldest first, nam
     published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
     fs.make_dir_all(f"{SCRATCH}/half").must()
     fs.make_dir_all(f"{SCRATCH}/{LOG}").must()
-    first = owed(index: SCRATCH, entries: []).must()
+    first = owed_by(index: SCRATCH, entries: [], gated: false).must()
     texts: [str] = first.map(records.text_of)
     assert texts == ["name kit heroes-lang\n", f"version kit 1.0.0 {sum_made("c")}\n", "name rebel heroes-lang\n", f"version rebel 0.2.0 {sum_made("a")}\n", f"version rebel 0.10.0 {sum_made("b")}\n"]
-    assert owed(index: SCRATCH, entries: first).must().len() == 0
+    assert owed_by(index: SCRATCH, entries: first, gated: false).must().len() == 0
     published_made(
         name: "rebel",
         lines: [
@@ -319,29 +324,57 @@ test "owed: a name's record before its first version, versions oldest first, nam
             served.Line(version: "0.11.0", sum: sum_made("d"))
         ]
     )
-    second = owed(index: SCRATCH, entries: first).must()
+    second = owed_by(index: SCRATCH, entries: first, gated: false).must()
     assert second.map(records.text_of) == [f"version rebel 0.11.0 {sum_made("d")}\n"]
     fs.remove_all(SCRATCH).must()
 
 test "owed: a logged version with another sum, or gone from the index, refuses the run, and so does a stray at the index's root"
     _ = fs.remove_all(SCRATCH).is_err()
     published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
-    first = owed(index: SCRATCH, entries: []).must()
+    first = owed_by(index: SCRATCH, entries: [], gated: false).must()
     published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("e"))])
 
-    match owed(index: SCRATCH, entries: first)
+    match owed_by(index: SCRATCH, entries: first, gated: false)
         .ok _  => assert false
         .err e => assert e.code == "differs"
 
     published_made(name: "kit", lines: [])
 
-    match owed(index: SCRATCH, entries: first)
+    match owed_by(index: SCRATCH, entries: first, gated: false)
         .ok _  => assert false
         .err e => assert e.code == "differs"
 
     published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
     write_file(path: f"{SCRATCH}/robots.txt", text: "").must()
-    assert owed(index: SCRATCH, entries: first).is_err()
+    assert owed_by(index: SCRATCH, entries: first, gated: false).is_err()
+    fs.remove_all(SCRATCH).must()
+
+test "owed: each name recorded with the publisher the index says, one with none never recorded, and one that says another than the log's refused"
+    _ = fs.remove_all(SCRATCH).is_err()
+    one = [served.Line(version: "1.0.0", sum: sum_made("c"))]
+    published_made(name: "kit", lines: one)
+    published_made(name: "yam", lines: one)
+    at = f"{SCRATCH}/yam/{publisher.RECORD}"
+    write_file(path: at, text: "bo-2\n").must()
+    first = owed_by(index: SCRATCH, entries: [], gated: false).must()
+    texts: [str] = first.map(records.text_of)
+    assert texts.len() == 4 && texts[0] == "name kit heroes-lang\n" && texts[2] == "name yam bo-2\n"
+
+    for word in ["heroes-lang\n", "Bo\n", ""]
+        write_file(path: at, text: word).must()
+        assert owed_by(index: SCRATCH, entries: first, gated: false).is_err()
+
+    fs.remove(at).must()
+
+    for had in [first, first.slice(from: 0, to: 2)]
+        match owed_by(index: SCRATCH, entries: had, gated: false)
+            .ok _  => assert false
+            .err e => assert e.code == "unnamed" && strings.contains(s: e.msg, substr: "who publishes `yam`")
+
+    # A folder that publishes no version yet names nobody.
+    published_made(name: "yam", lines: [])
+    fs.remove(at).must()
+    assert owed_by(index: SCRATCH, entries: first.slice(from: 0, to: 2), gated: false).must().len() == 0
     fs.remove_all(SCRATCH).must()
 
 test "logged: a version before its name, a name twice or a withdrawal of nothing is refused"
@@ -376,71 +409,33 @@ test "owed: a version marked withdrawn is owed its record after its name's versi
 
     # Marked before its version is logged: published, then withdrawn.
     assert withdrawals.marked(index: SCRATCH, name: "kit", version: "1.1.0").must()
-    first = owed(index: SCRATCH, entries: []).must()
+    first = owed_by(index: SCRATCH, entries: [], gated: false).must()
     texts: [str] = first.map(records.text_of)
     assert texts.slice(from: 1, to: 4) == [f"version kit 1.0.0 {sum_made("a")}\n", f"version kit 1.1.0 {sum_made("b")}\n", "withdrawn kit 1.1.0\n"]
-    assert owed(index: SCRATCH, entries: first).must().len() == 0
+    assert owed_by(index: SCRATCH, entries: first, gated: false).must().len() == 0
 
     # Marked after: the one record more, and nothing owed twice.
     assert withdrawals.marked(index: SCRATCH, name: "kit", version: "1.0.0").must()
-    second = owed(index: SCRATCH, entries: first).must()
+    second = owed_by(index: SCRATCH, entries: first, gated: false).must()
     assert second.map(records.text_of) == ["withdrawn kit 1.0.0\n"]
     both = first.push(second[0])
-    assert owed(index: SCRATCH, entries: both).must().len() == 0
+    assert owed_by(index: SCRATCH, entries: both, gated: false).must().len() == 0
 
     # Taken back, the mark's line gone or the whole file: refused.
     write_file(path: f"{SCRATCH}/kit/{withdrawals.RECORD}", text: "1.1.0\n").must()
 
-    match owed(index: SCRATCH, entries: both)
+    match owed_by(index: SCRATCH, entries: both, gated: false)
         .ok _  => assert false
         .err e => assert e.code == "differs" && strings.contains(s: e.msg, substr: "the log withdraws kit 1.0.0")
 
     fs.remove(f"{SCRATCH}/kit/{withdrawals.RECORD}").must()
-    assert owed(index: SCRATCH, entries: both).is_err()
+    assert owed_by(index: SCRATCH, entries: both, gated: false).is_err()
 
     # A mark a hand wrote on a version the index does not publish: refused.
     write_file(path: f"{SCRATCH}/kit/{withdrawals.RECORD}", text: "1.0.0\n1.1.0\n3.0.0\n").must()
 
-    match owed(index: SCRATCH, entries: both)
+    match owed_by(index: SCRATCH, entries: both, gated: false)
         .ok _  => assert false
         .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "withdraws 3.0.0, which the index does not publish")
-
-    fs.remove_all(SCRATCH).must()
-
-test "owed: a version whose files hold a group a face reaches is logged only where a leg built it, its record naming each leg's class where none did"
-    _ = fs.remove_all(SCRATCH).is_err()
-    folder = f"{SCRATCH}/kit/1.0.0"
-    fs.make_dir_all(folder + "/files").must()
-    write_file(
-        path: folder + "/files/kit.hero",
-        text: "# The test's face.\n\nextern \"kit.h\"\n    function kit_one() -> i64\n\n# One.\nfunction one() -> i64\n    return 1\n"
-    ).must()
-    published_made(name: "kit", lines: [served.Line(version: "1.0.0", sum: sum_made("c"))])
-
-    # No record, then a record no leg of which built it: refused, nothing owed.
-    for text in ["", "linux-x86-64 header-absent ffi_missing_header\nwindows-x86-64 binding-refused ffi_parameter_type\n"]
-        if text.len() > 0
-            write_file(path: folder + "/" + builds.RECORD, text: text).must()
-
-        match owed(index: SCRATCH, entries: [])
-            .ok _  => assert false
-            .err e => assert e.code == "unbuilt" && strings.contains(s: e.msg, substr: "kit 1.0.0 holds an `extern` group")
-
-        # A trial index is not gated: its versions are the ones the legs build.
-        assert owed_by(index: SCRATCH, entries: [], gated: false).must().len() == 2
-
-    # One leg built it: owed.
-    write_file(
-        path: folder + "/" + builds.RECORD,
-        text: "linux-x86-64 header-absent ffi_missing_header\ndarwin-arm64 built\n"
-    ).must()
-    assert owed(index: SCRATCH, entries: []).must().len() == 2
-
-    # A record not of its shape is refused, never read as no record.
-    write_file(path: folder + "/" + builds.RECORD, text: "darwin-arm64 yes\n").must()
-
-    match owed(index: SCRATCH, entries: [])
-        .ok _  => assert false
-        .err e => assert e.code == "invalid"
 
     fs.remove_all(SCRATCH).must()

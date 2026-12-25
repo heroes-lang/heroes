@@ -1,0 +1,7 @@
+# The module whose header declares the name it binds.
+
+extern "string.h"
+    function strlen(s: cstr lent) -> u64
+
+function length(text: str) -> u64
+    return strlen(text.cstr())

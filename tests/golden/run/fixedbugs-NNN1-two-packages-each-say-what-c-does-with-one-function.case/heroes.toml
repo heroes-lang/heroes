@@ -1,0 +1,9 @@
+# The catalogue of defect NNN1's case beside it: two packages placed in
+# `heroes.packages/` that bind one C library with other marks, each of them true.
+[dependencies.pa]
+version = "1.0.0"
+sum = "sha384-058bb9f8b4016990cada58e76dd0c6313a316eeb32c12debbfc7c76b0b8e2858244d6a4e2006752af0d2cff4f1749a8a sha3-384-7a3a1eb8eb1adb72f15c48f21faf96ed0be1509d5f83d6341672083f851d885f0d3b4fe9c766aa8430012d92e8f842b6"
+
+[dependencies.pb]
+version = "1.0.0"
+sum = "sha384-b6684f6e3c6de303f8a45641bcdc0d1dc2e469b49d77ddf61cea11261df2d41a90b2aefe284b3b669798a532fac4be7f sha3-384-6acb6627a9aaf86a3a52ba9934a40f927978e339bed4fcc61d633b059e82ed93e33a4205c488b0d2d77a9b72e4139b86"

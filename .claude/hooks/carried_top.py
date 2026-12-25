@@ -25,19 +25,28 @@ because a commit with a pathspec is built on HEAD and one without on the index:
 path the shell has still to expand, a conflict left in `compiler/`, an object
 git does not hold, a tree with no judge or no tables in it.
 
+**And a row of `TOP` the commit leaves behind, since the same day**: a module
+that stood at the top moved into a directory or removed, or a row added, with
+no module of that name at the top of the tree the commit leaves (`left`). It
+is asked of that one tree, never of what is staged beside it, and a row HEAD
+already left is not this commit's: a commit that touches neither is not
+refused for it.
+
 What it costs: three git processes for one such tree and two more for a
 second, one of each handing over every module at once, and only where the
-commit carries a module of `compiler/`.
+commit carries a module of `compiler/`, removes one or carries the judge's
+file; two more where a row is left, to ask HEAD whether it already was.
 """
 
 import os
 import subprocess
 
 import ceiling
+import staged
 import trees
 
 HOME = "compiler/"
-JUDGE = ceiling.TOP_MODULE.replace(os.sep, "/")
+JUDGE = staged.TABLES
 LINK = b"120000"
 
 
@@ -178,27 +187,68 @@ def row_elsewhere(top, name):
     )
 
 
-def offences(top, where, paths, named, staged, base):
+def left(top, tree):
+    """The rows of `TOP` that `tree`, what the commit leaves, holds for no
+    module at the top, one line each, where HEAD did not already."""
+    if tree is None or JUDGE not in tree:
+        return []
+    names, _parser = ceiling.tables_in(tree[JUDGE])
+    modules = {module_of(rel) for rel in tree if rel != JUDGE}
+    stale = names - modules if names is not None else set()
+    if not stale:
+        return []
+    before = tree_of(top, "HEAD", set())
+    if before is not None and JUDGE in before:
+        stood, _parser = ceiling.tables_in(before[JUDGE])
+        stale -= (stood or set()) - {module_of(rel) for rel in before if rel != JUDGE}
+    return [said + row_taken_out(top, name) for name, said in zip(sorted(stale), ceiling.rows_left(stale, modules))]
+
+
+def row_taken_out(top, name):
+    """What to do where the working tree's tables no longer hold the row of
+    `name` and the commit's still do, or ""."""
+    names, _parser = ceiling.top_tables(top)
+    if names is None or name in names:
+        return ""
+    return (
+        " The working tree's " + JUDGE + " has it out and this commit does not carry that: "
+        "name that file after `--` too, or stage it for a commit that takes the index."
+    )
+
+
+def offences(top, where, paths, named, beside, gone, base):
     """What the modules of `compiler/` a commit carries are refused for by
-    where they stand, one line each. `named` are the files its pathspec
-    `paths`, read in `where`, takes from the working tree, and `staged` the
-    others the index holds; `base` is what git builds the commit on, "HEAD"
-    or "index", or None where its words do not say, and then the named ones
-    are not asked."""
+    where they stand, one line each, and the rows of `TOP` it leaves behind.
+    `named` are the files its pathspec `paths`, read in `where`, takes from
+    the working tree, `beside` the others the index holds and `gone` the ones
+    either removes; `base` is what git builds the commit on, "HEAD" or
+    "index", or None where its words do not say, and then the named ones are
+    not asked, nor the rows."""
     folder = trees.placed_folder(top)
 
     def modules(rows):
         return [rel for rel in rows if rel.startswith(HOME) and folder not in rel.split("/")[:-1]]
 
+    def moves_a_row(rows):
+        """Whether one of `rows` moves a row's answer: the judge's file, or a
+        module at the top."""
+        return any(rel == JUDGE or rel.startswith(HOME) and "/" not in rel[len(HOME):] for rel in rows)
+
     mine = modules(named) if base is not None else []
-    beside = modules(staged)
-    if not mine and not beside:
+    rows = base is not None and moves_a_row(named + beside + gone)
+    beside = modules(beside)
+    if not mine and not beside and not rows:
         return []
     over = taken(where, paths)
     if over is None:
         return []
     over = {rel for rel in over if read_by(rel)}
     if base == "index":
-        return asked(top, mine + beside, tree_of(top, "index", over))
-    found = asked(top, mine, tree_of(top, "HEAD", over)) if mine else []
+        tree = tree_of(top, "index", over)
+        return asked(top, mine + beside, tree) + (left(top, tree) if rows else [])
+    found = []
+    rows = rows and moves_a_row(over)
+    if mine or rows:
+        tree = tree_of(top, "HEAD", over)
+        found = asked(top, mine, tree) + (left(top, tree) if rows else [])
     return found + (asked(top, beside, tree_of(top, "index", over)) if beside else [])

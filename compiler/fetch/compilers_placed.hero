@@ -1,6 +1,6 @@
 # The record of the compilers that check a version, placed beside its tree
 # (feature 3225; panel 270's R5): the lines an index keeps for the version
-# (`fetch/checked_by.hero`), written by `heroes add` and `heroes fetch` as
+# (`fetch/compilers_served.hero`), written by `heroes add` and `heroes fetch` as
 # `heroes.packages/<key>.compilers` (`module/compilers_beside.hero`, its shape
 # and what holds it together), so that a build, which opens no network, can
 # name the release a package needs where it refuses a file of it
@@ -36,10 +36,9 @@ use cli/io
 use cli/process
 use cli/strings
 use fetch/address
-use fetch/checked_by
-use fetch/index_source
+use fetch/compilers_served
 use fetch/made_repo
-use fetch/reach
+use fetch/places
 use fetch/staging
 use fetch/transport
 use fetch/verdicts
@@ -79,26 +78,20 @@ function settling(@ledger: staging.Ledger, e: catalogue.Entry, at: str, root: ad
 
     if files.entry(ledger.folder + "/" + UNANSWERED) != .absent || already(folder: ledger.folder, what: given_path.last_part(at))
         return ""
-    source = index_at(@ledger, root: root, index: index)
+    source = address.judged(places.written_index(index), root: root)
 
+    # An address refused is one no record can be asked of.
     if source.is_err()
         marked(folder: ledger.folder, name: UNANSWERED)
         return unplaced(e, reason: why(source), program: ledger.program)
-    asked = source.must()
-    served = checked_by.record_of(
-        index: asked.where,
-        name: e.name,
-        version: e.version,
-        scratch: ledger.folder,
-        route: asked.route
-    )
 
-    match served
+    match compilers_served.asked(@ledger, index: source.must(), name: e.name, version: e.version)
         .err failed =>
-            # A host that does not answer would not answer for the next
-            # package either; any other failure is this record's alone, one in
-            # another shape or a file that does not read, and the next may.
-            if failed.code == "unreachable"
+            # A host that does not answer, or a folder that is not there
+            # (`place_order.reached`), would not answer for the next package
+            # either; any other failure is this record's alone, a file that
+            # does not read, and the next may.
+            if failed.code == "unreachable" || failed.code == "absent"
                 marked(folder: ledger.folder, name: UNANSWERED)
             return unplaced(e, reason: failed.msg, program: ledger.program)
         .ok r =>
@@ -136,25 +129,7 @@ function any_checks(lines: [verdicts.Verdict]) -> bool
 
     return false
 
-# Where the index's records are asked for, and how its host is reached.
-record Source
-    where: address.Address
-    route: reach.Reach
-
-# The index the catalogue's line `index` names, or why no record can be asked
-# of it: an address refused, a folder that is not there, a proxy or a store of
-# roots that cannot be used.
-function index_at(@ledger: staging.Ledger, root: address.Root, index: str) -> Source?
-    where = address.judged(index_source.written_index(index), root: root)?
-    nowhere = index_source.folder_said(where)
-
-    if nowhere.len() > 0
-        transport.too_long(where)?
-        return fail(code: "absent", msg: nowhere)
-    route = transport.reach_of(@ledger, index: where)?
-    return ok(Source(where: where, route: route))
-
-function why(failed: Source?) -> str
+function why(failed: address.Address?) -> str
     match failed
         .ok _  => return ""
         .err e => return e.msg
@@ -301,14 +276,14 @@ test "an index's record is placed beside its tree, kept while it names a release
     assert beside("json") == placed_as(name: "json", served: "0.7.0 refuses\n0.8.0 checks\n")
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a record that cannot be placed is said and refuses nothing: one in another shape and the next one read, an index that does not answer asked once, and one changed on disk never written over"
+test "a record that cannot be placed is said and refuses nothing, and one whose lines have another shape is placed with none (panel 277's R10): an index that does not answer asked once, and one changed on disk never written over"
     root = program_made(["json", "yaml"])
     idx = "file://../idx"
     index_keeps(name: "json", text: "0.8.0 maybe\n")
     index_keeps(name: "yaml", text: "0.8.0 checks\n")
     said = run_over(["json", "yaml", "json"], root: root, index: idx, refused: false)
-    assert said == ["the record of the releases that check `json` 1.0.0 is not placed beside its tree: line 1 of the index's `json/1.0.0/compilers` is not `<release> checks` or `<release> refuses`: `0.8.0 maybe`; the package itself is as its `sum` names it, and `heroes fetch -C " + SCRATCH + "/app` asks for the record again", "", ""]
-    assert beside("json") == "" && beside("yaml") == placed_as(name: "yaml", served: "0.8.0 checks\n")
+    assert said == ["", "", ""]
+    assert beside("json") == placed_as(name: "json", served: "") && beside("yaml") == placed_as(name: "yaml", served: "0.8.0 checks\n")
 
     # A record that is there and does not read is its package's alone, so each
     # is said (feature 3223's shape, a folder where the file goes).

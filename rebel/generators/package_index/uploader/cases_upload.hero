@@ -1,0 +1,286 @@
+# The publication's cases, from the folder to both places (feature 3223;
+# panel 277's R4 and R20): the host and the forge are a server of their own on
+# this machine (`cloud_double.hero`), the mirror a bare repository beside it,
+# so no network, no account and no token of anybody's:
+#
+#     heroes test rebel/generators/package_index/uploader/cases_upload.hero --only "the uploader, "
+#
+# What each place holds is read from the place, and what was asked from the
+# server's log, never from the uploader. The client's own reading of the
+# folder is a compiler's (`trial_read.hero`), stood in for here by programs
+# that take everything and nothing.
+
+use <rebel>/fs
+use <rebel>/strings
+
+use address
+use api
+use cloud_double
+use cloud_state
+use fixture_index
+use folder
+use forge_double
+use mirror
+use trial_read
+use upload
+
+# The folder these cases work in.
+constant HOME: str
+    fixture_index.HOME + "/upload"
+
+# The token the server takes: it opens nothing.
+constant TOKEN: str
+    "selftest-token-that-opens-nothing"
+
+# The token, as a host asks for it.
+function secret() -> str?
+    return ok(TOKEN)
+
+# A host and an empty mirror beside it.
+#
+# - `name`: its folder's name, below `HOME`.
+function host(name: str) -> cloud_double.Running
+    folder_of = f"{HOME}/{name}"
+    bare = fs.to_abs(folder_of + ".mirror").must()
+    _ = fs.remove_all(bare).is_err()
+    r = cloud_double.started(folder: folder_of, token: TOKEN).must()
+    fs.make_dir_all(bare).must()
+    _ = mirror.ran(work: "", words: ["init", "--quiet", "--bare", bare], input: "").must()
+    return r
+
+# The places a case sends to, every wait a test's.
+#
+# - `r`: the server.
+# - `name`: its folder's name.
+function places(r: cloud_double.Running lent, name: str) -> upload.Places
+    return upload.Places(
+        mirror: fs.to_abs(f"{HOME}/{name}.mirror").must(),
+        forge: forge_double.forge_of(r.address),
+        address: address.Address(at: r.address, waits: [1, 1]),
+        host: api.Host(
+            api: r.api,
+            account: cloud_state.ACCOUNT,
+            worker: "heroes-index-selftest",
+            secret: secret,
+            waits: [1, 1, 1]
+        )
+    )
+
+# The index at `index` sent to `p` whole.
+#
+# - `index`: the folder.
+# - `p`: the places.
+function send(index: str, p: upload.Places) -> ()?
+    return upload.sent(upload.planned(folder.whole(index)?, p: p, compiler: "")?)
+
+# The code `send` fails with, "" where it does not.
+function refused(index: str, p: upload.Places) -> str
+    match send(index, p: p)
+        .ok _  => return ""
+        .err e => return e.code
+
+# The commit the mirror of `p` is at, "" for none.
+#
+# - `p`: the places.
+function tip(p: upload.Places) -> str
+    return mirror.tip_of(p.mirror).must()
+
+# How many lines of `log` open with `kind`.
+#
+# - `log`: the server's log.
+# - `kind`: the kind.
+function asked(log: [str], kind: str) -> i64
+    out @= 0
+
+    for line in log
+        if strings.has_prefix(s: line, prefix: kind + " ")
+            out @ out + 1
+
+    return out
+
+## Tests
+
+test "the uploader, sent: a first publication and a second, each place holding the folder byte for byte, and nothing left to send after"
+    index = HOME + "/index"
+    r @= host("host")
+    p = places(r, name: "host")
+    fixture_index.first(index)
+    plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+    said = upload.told(plan)
+    assert said.len() == 4 && !upload.level(plan)
+    assert strings.has_prefix(s: said[1], prefix: f"1. the mirror {p.mirror} is empty: ")
+    assert strings.has_prefix(s: said[2], prefix: "2. the Worker `heroes-index-selftest` is not there")
+    assert strings.has_suffix(s: said[3], suffix: " and every file is read back") && strings.contains(s: said[3], substr: "serves a head of 0 records")
+
+    # Reading asked for nothing to be written.
+    for line in cloud_double.log_of(r)
+        assert strings.has_prefix(s: line, prefix: "READ ") || strings.has_prefix(s: line, prefix: "WORKER ")
+
+    assert tip(p) == ""
+    upload.sent(plan).must()
+    assert fixture_index.files_of(HOME + "/host") == fixture_index.files_of(index)
+    assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
+    fixture_index.second(index)
+    again = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+    assert upload.told(again).len() == 3 && again.there && !upload.level(again)
+    upload.sent(again).must()
+    assert fixture_index.files_of(HOME + "/host") == fixture_index.files_of(index)
+    assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
+    cloud_double.stopped(@r).must()
+
+test "the uploader, sent: stopped after each request in turn, a client is given one whole folder, the mirror is ahead, and the same command ends it"
+    index = HOME + "/stops"
+    held = HOME + "/stops-host"
+
+    # The requests of a second publication in their order, each stopped at
+    # from the first one's end: the first line of them that serves the new
+    # folder is the deployment's.
+    kinds = ["FORGE", "SESSION", "BUCKET", "VERSION", "BACK", "DEPLOY", "READ"]
+
+    for at in range(from: 0, to: kinds.len())
+        r @= host("stops-host")
+        p = places(r, name: "stops-host")
+        fixture_index.first(index)
+        before = fixture_index.files_of(index)
+        send(index, p: p).must()
+        fixture_index.second(index)
+        after = fixture_index.files_of(index)
+        plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+        cloud_double.again(r, faults: [cloud_double.Fault(kind: kinds[at], at: 1, how: .last)]).must()
+        assert upload.sent(plan).is_err()
+        log = cloud_double.log_of(r)
+        assert strings.has_prefix(s: log[log.len() - 1], prefix: kinds[at] + " ")
+
+        if at < 5
+            assert fixture_index.files_of(held) == before
+        else
+            assert fixture_index.files_of(held) == after
+        ahead = mirror.ran_bytes(work: p.mirror, words: ["cat-file", "blob", mirror.BRANCH + ":_log/checkpoint"]).must()
+        assert ahead == after["_log/checkpoint"].must()
+        cloud_double.again(r, faults: []).must()
+        commit = tip(p)
+        send(index, p: p).must()
+        assert fixture_index.files_of(held) == after && tip(p) == commit
+        cloud_double.stopped(@r).must()
+
+test "the uploader, sent: a mirror its owner left private stops everything before the host is written"
+    index = HOME + "/private"
+    r @= host("private-host")
+    p = places(r, name: "private-host")
+    fixture_index.first(index)
+    plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "FORGE", at: 0, how: .refused(status: 404))]).must()
+
+    match upload.sent(plan)
+        .ok _  => assert false
+        .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "public, in its settings on GitHub")
+
+    log = cloud_double.log_of(r)
+    assert asked(log, kind: "FORGE") == log.len() && log.len() == 3
+    cloud_double.stopped(@r).must()
+
+test "the uploader, sent: another machine that writes the mirror while this one deploys stops the deployment"
+    index = HOME + "/meanwhile"
+    r @= host("meanwhile-host")
+    p = places(r, name: "meanwhile-host")
+    fixture_index.first(index)
+    send(index, p: p).must()
+    theirs = tip(p)
+    fixture_index.second(index)
+    plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+
+    # The commit before stands in for another machine's: put there once the
+    # forge has answered for this one's.
+    write_file(path: p.mirror + "/moved", text: theirs + "\n").must()
+    _ = cloud_double.log_of(r)
+
+    match upload.sent(plan)
+        .ok _  => assert false
+        .err e => assert e.code == "taken"
+
+    assert asked(cloud_double.log_of(r), kind: "DEPLOY") == 0
+    cloud_double.stopped(@r).must()
+
+test "the uploader, planned: what was published is held to by each place alone, and nothing is sent where neither can say"
+    index = HOME + "/lost"
+    r @= host("lost-host")
+    p = places(r, name: "lost-host")
+    fixture_index.first(index)
+    send(index, p: p).must()
+    old = fixture_index.files_of(index)
+    fixture_index.second(index)
+    send(index, p: p).must()
+
+    # The mirror made again, empty: the address says what was published.
+    _ = fs.remove_all(p.mirror).is_err()
+    fs.make_dir_all(p.mirror).must()
+    _ = mirror.ran(work: "", words: ["init", "--quiet", "--bare", p.mirror], input: "").must()
+    copy = HOME + "/lost-old"
+    _ = fs.remove_all(copy).is_err()
+
+    for name in keys(old)
+        fixture_index.written(copy + "/" + name, data: old[name].must())
+
+    assert refused(copy, p: p) == "behind"
+    silent @= p
+    silent.address @ address.Address(at: "http://127.0.0.1:1", waits: [])
+    assert refused(index, p: silent) == "unknown" && tip(p) == ""
+    send(index, p: p).must()
+
+    # The address gone, the mirror whole: the mirror says it.
+    assert refused(copy, p: silent) == "missing"
+    plan = upload.planned(folder.whole(index).must(), p: silent, compiler: "").must()
+    assert upload.silent(plan.standing) && !upload.level(plan)
+    assert strings.contains(s: upload.told(plan)[2], substr: "held to the mirror alone")
+    cloud_double.stopped(@r).must()
+
+test "the uploader, read_back: a place still on the version before is asked again, and other bytes or a page for a missing path are never taken"
+    index = HOME + "/back"
+    r @= host("back-host")
+    p = places(r, name: "back-host")
+    fixture_index.first(index)
+    send(index, p: p).must()
+    fixture_index.second(index)
+    plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+    cloud_double.again(
+        r,
+        faults: [
+            cloud_double.Fault(kind: "READ", at: 1, how: .stale)
+            cloud_double.Fault(kind: "READ", at: 4, how: .stale)
+        ]
+    ).must()
+    upload.sent(plan).must()
+    every = folder.whole(index).must().files
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "READ", at: 0, how: .altered)]).must()
+
+    match address.read_back(p.address, every: every)
+        .ok _  => assert false
+        .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "other bytes")
+
+    # The last request is of a path nobody published.
+    cloud_double.again(
+        r,
+        faults: [cloud_double.Fault(kind: "READ", at: every.len() + 1, how: .refused(status: 200))]
+    ).must()
+
+    match address.read_back(p.address, every: every)
+        .ok _  => assert false
+        .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "for a path nobody published")
+
+    cloud_double.stopped(@r).must()
+
+test "the uploader, planned: a folder the client refuses is told before any place is asked"
+    index = HOME + "/client"
+    r @= host("client-host")
+    p = places(r, name: "client-host")
+    fixture_index.first(index)
+    whole = folder.whole(index).must()
+    _ = cloud_double.log_of(r)
+
+    match upload.planned(whole, p: p, compiler: "/usr/bin/false")
+        .ok _  => assert false
+        .err e => assert e.code == "unread"
+
+    assert cloud_double.log_of(r).len() == 0
+    trial_read.read("/usr/bin/true", f: whole).must()
+    cloud_double.stopped(@r).must()

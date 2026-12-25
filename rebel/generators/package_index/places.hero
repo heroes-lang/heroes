@@ -1,0 +1,217 @@
+# Where else a version's bytes stand (`FORMAT.md` § The places of a
+# version's bytes; panel 277's R3): `<index>/<name>/<version>/places`, one
+# place a line, asked in their order by whoever installs the version, the
+# next on any failure. It is signed by nobody, since the signed hashes judge
+# whatever comes, so a wrong line costs time and never a wrong byte.
+#
+# The generator writes two:
+#
+#     here
+#     git <address> <tree> <commit>
+#
+# the index's own streams first, then the public git the version was taken
+# from. **The git is named by the hash of the folder's TREE**, which says the
+# folder's content and stays the same when a repository's history is written
+# again, as this project's was once; the commit stands beside it for a person
+# to read, and a reader may not depend on it.
+#
+# **A file already there is left as it stands**: it is one of the few of an
+# index that may change, and the hand that changes it is a person's, who adds
+# a copy or takes away a git that is gone.
+
+use <rebel>/fs
+use <rebel>/process
+use <rebel>/strings
+
+# The file's name, beside a version's `list`.
+constant RECORD: str
+    "places"
+
+# The place every version has: its streams beside the file.
+constant HERE: str
+    "here\n"
+
+# This repository's public address, where a version of its own stands too.
+constant OURS: str
+    "https://github.com/heroes-lang/heroes"
+
+# Where a version's files stand in a public git.
+record Git
+    # Its `https://` address.
+    address: str
+    # The hash of the tree of the folder holding the files.
+    tree: str
+    # The commit they were published from.
+    commit: str
+
+# The text of a version's file, `git` being its second place.
+#
+# - `git`: the git it stands in too.
+function text_of(git: Git) -> str
+    return f"{HERE}git {git.address} {git.tree} {git.commit}\n"
+
+# Writes `text` as the places of the version whose folder is `folder`, unless
+# it has a file of them already.
+#
+# - `folder`: the version's folder in the index.
+# - `text`: the file's text.
+#
+# Fails as writing fails.
+function kept(folder: str, text: str) -> ()?
+    if !fs.exists(folder + "/" + RECORD)?
+        write_file(path: folder + "/" + RECORD, text: text)?
+    return ok()
+
+# Where the files under `root`, a folder of this repository its last commit
+# holds, stand in its public git: the last commit that changed them.
+#
+# - `root`: the folder, from the repository's root.
+#
+# Fails `invalid` where git answers no commit or no tree.
+function ours(root: str) -> Git?
+    commit = asked(["log", "-1", "--format=%H", "--", root])?
+    return ok(Git(address: OURS, tree: asked(["rev-parse", "--verify", f"{commit}:{root}"])?, commit: commit))
+
+# Where the folder `folder` of the git at `address` stands, its tag fetched
+# into `scratch` and held to `commit`: `heroes add` keeps the files and no
+# hash of their folder.
+#
+# - `address`: the git's address.
+# - `tag`: the version's tag.
+# - `commit`: the commit the request names.
+# - `folder`: the folder of the version's files, `.` for the git's root.
+# - `scratch`: a folder of this repository, made here and removed.
+#
+# Fails `invalid` where the tag stands at another commit, or git answers no
+# hash of one digest's length.
+function theirs(address: str, tag: str, commit: str, folder: str, scratch: str) -> Git?
+    if fs.exists(scratch)?
+        fs.remove_all(scratch)?
+    fs.make_dir_all(scratch)?
+
+    kind = if commit.len() == 64
+        "sha256"
+    else
+        "sha1"
+    _ = told(["init", "--quiet", "--bare", f"--object-format={kind}", scratch])?
+    _ = told(["-C", scratch, "fetch", "--quiet", "--depth", "1", "--no-tags", address, f"refs/tags/{tag}"])?
+    stands = asked(["-C", scratch, "rev-parse", "--verify", f"FETCH_HEAD^{{commit}}"])?
+
+    if stands != commit
+        return fail(
+            code: "invalid",
+            msg: f"the tag `{tag}` of {address} stands at {stands}, and the request names {commit}: it moved while the version was being taken"
+        )
+
+    named = if folder == "."
+        f"{commit}^{{tree}}"
+    else
+        commit + ":" + folder
+    tree = asked(["-C", scratch, "rev-parse", "--verify", named])?
+    fs.remove_all(scratch)?
+    return ok(Git(address: address, tree: tree, commit: commit))
+
+# What git answers to `words`, one line, its line end taken away.
+#
+# - `words`: git's words.
+#
+# Fails `invalid` where git refuses or answers nothing.
+function asked(words: [str]) -> str?
+    line = told(words)?
+
+    if line.len() == 0
+        return fail(code: "invalid", msg: f"git {words.join(" ")} answers nothing")
+    return ok(line)
+
+# What git run with `words` says, "" where it says nothing. No program a
+# repository or a person's settings name is started for it, and nobody is
+# asked for a password.
+#
+# - `words`: git's words.
+#
+# Fails `invalid` where git refuses, with what it said.
+function told(words: [str]) -> str?
+    whole @= [
+        "-c"
+        "core.hooksPath=/dev/null"
+        "-c"
+        "core.fsmonitor=false"
+        "-c"
+        "protocol.ext.allow=never"
+        "-c"
+        "credential.helper="
+    ]
+
+    for w in words
+        whole @ whole.push(w)
+
+    c = process.with_env(process.command(program: "git", arguments: whole), name: "GIT_TERMINAL_PROMPT", value: "0")
+
+    match process.capture(process.with_error(c, .pipe))
+        .ok said => return ok(strings.trim(said))
+        .err e   => return fail(code: "invalid", msg: f"git {words.join(" ")}: {e.msg}")
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-places"
+
+test "places: a git's folder named by its tree, one tree in two commits, the root and a folder in it, a tag at another commit refused, and a file a person changed left as it stands"
+    _ = fs.remove_all(SCRATCH).is_err()
+    src = SCRATCH + "/src"
+    fs.make_dir_all(src + "/kit").must()
+    _ = told(["init", "--quiet", src]).must()
+    write_file(path: src + "/kit/kit.hero", text: "# The face.\n").must()
+    first = committed_in(src: src, file: "kit/kit.hero", tag: "v1.0.0")
+    write_file(path: src + "/README", text: "beside it\n").must()
+    second = committed_in(src: src, file: "README", tag: "v1.0.1")
+    address = "file://" + fs.to_abs(src).must()
+    bare = SCRATCH + "/bare"
+    one = theirs(address: address, tag: "v1.0.0", commit: first, folder: "kit", scratch: bare).must()
+    two = theirs(address: address, tag: "v1.0.1", commit: second, folder: "kit", scratch: bare).must()
+    root = theirs(address: address, tag: "v1.0.1", commit: second, folder: ".", scratch: bare).must()
+    assert one.tree == two.tree && one.commit != two.commit && root.tree != two.tree && one.tree.len() == first.len()
+    assert theirs(address: address, tag: "v1.0.0", commit: second, folder: "kit", scratch: bare).is_err()
+    assert theirs(address: address, tag: "v1.0.0", commit: first, folder: "kits", scratch: bare).is_err()
+    assert text_of(one) == f"here\ngit {address} {one.tree} {first}\n"
+    kept(folder: SCRATCH, text: text_of(one)).must()
+    kept(folder: SCRATCH, text: HERE).must()
+    assert read_file(SCRATCH + "/" + RECORD).must() == text_of(one)
+    fs.remove_all(SCRATCH).must()
+
+test "places.ours: the last commit that changed a folder of this repository, and its tree there"
+    got = ours("rebel/library/0.1.0/files").must()
+    assert got.address == OURS && got.tree.len() == got.commit.len()
+    assert got.tree == asked(["rev-parse", "--verify", got.commit + ":rebel/library/0.1.0/files"]).must()
+    assert ours("rebel/library/9.9.9").is_err()
+
+# `file` of the repository `src` committed by a person of the test's own, and
+# `tag` put on the commit, which is answered.
+#
+# - `src`: the repository.
+# - `file`: the file.
+# - `tag`: the tag.
+function committed_in(src: str, file: str, tag: str) -> str
+    _ = told(["-C", src, "add", "--", file]).must()
+    _ = told(
+        [
+            "-C"
+            src
+            "-c"
+            "user.name=test"
+            "-c"
+            "user.email=test@example.invalid"
+            "-c"
+            "commit.gpgsign=false"
+            "commit"
+            "--quiet"
+            "-m"
+            "one"
+            "--"
+            file
+        ]
+    ).must()
+    commit = asked(["-C", src, "rev-parse", "HEAD"]).must()
+    _ = told(["-C", src, "update-ref", "refs/tags/" + tag, commit]).must()
+    return commit

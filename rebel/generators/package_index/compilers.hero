@@ -39,7 +39,7 @@ use listing
 use packages
 use releases
 
-# The record's file name, beside a version's `list` and `files/`.
+# The record's file name, beside a version's `list`.
 constant RECORD: str
     "compilers"
 
@@ -170,10 +170,11 @@ function names(lines: [Line], release: str) -> bool
     return false
 
 # The record of the version folder `folder` written: every release of
-# `asked` the record does not name yet asked of the version's files there,
-# its answer added, and the lines it holds kept.
+# `asked` the record does not name yet asked of the version's files, its
+# answer added, and the lines it holds kept.
 #
-# - `folder`: the version's folder in the index, its `files/` written.
+# - `folder`: the version's folder in the index.
+# - `root`: the version's files, those `l` lists.
 # - `name`: the package.
 # - `version`: the version.
 # - `l`: the version's listing.
@@ -181,7 +182,7 @@ function names(lines: [Line], release: str) -> bool
 #
 # Fails `differs` as `merged` does, and as asking a release, reading the
 # record or writing it fails.
-function recorded(folder: str, name: str, version: str, l: listing.Listed, asked: [releases.Release]) -> ()?
+function recorded(folder: str, root: str, name: str, version: str, l: listing.Listed, asked: [releases.Release]) -> ()?
     lines = record_of(folder)?
     added: [Line] @= []
     listed: [str] @= []
@@ -193,7 +194,7 @@ function recorded(folder: str, name: str, version: str, l: listing.Listed, asked
 
     for r in asked
         if !names(lines, release: r.number)
-            match releases.asked(r, name: name, files: folder + "/" + packages.FILES, faces: faces)?
+            match releases.asked(r, name: name, files: root, faces: faces)?
                 .checks =>
                     added @ added.push(Line(release: r.number, checks: true))
                     print(f"heroes {r.number} checks {name} {version}: every one of its {faces.len()} faces documented")
@@ -262,15 +263,15 @@ constant TEST_COMPILER: str
 constant TEST_SCRATCH: str
     "build/package_index/selftest-compilers"
 
-# A version folder of the test's own under `TEST_SCRATCH`, its one face
-# returning `body`; its listing.
+# A version's files of the test's own in `folder`, its one face returning
+# `body`; their listing.
 function version_made(folder: str, body: str) -> listing.Listed
-    fs.make_dir_all(folder + "/" + packages.FILES).must()
+    fs.make_dir_all(folder).must()
     write_file(
-        path: folder + "/" + packages.FILES + "/kit.hero",
+        path: folder + "/kit.hero",
         text: f"# The test's face.\n\n# The number one.\nfunction one() -> i64\n    return {body}\n"
     ).must()
-    return listing.listed(folder + "/" + packages.FILES).must()
+    return listing.listed(folder).must()
 
 test "recorded: a release that checks a version writes `checks`, one that refuses it `refuses`, a release the record names is not asked again, and an answer that moved is refused"
     if !fs.is_file(TEST_COMPILER).default(false)
@@ -278,19 +279,34 @@ test "recorded: a release that checks a version writes `checks`, one that refuse
     _ = fs.remove_all(TEST_SCRATCH).is_err()
     r = releases.Release(number: releases.said_number(TEST_COMPILER).must(), compiler: TEST_COMPILER)
     good = TEST_SCRATCH + "/good"
-    recorded(folder: good, name: "kit", version: "1.0.0", l: version_made(folder: good, body: "1"), asked: [r]).must()
+    recorded(
+        folder: good,
+        root: good + "/tree",
+        name: "kit",
+        version: "1.0.0",
+        l: version_made(folder: good + "/tree", body: "1"),
+        asked: [r]
+    ).must()
     assert read_file(good + "/" + RECORD).must() == r.number + " checks\n"
 
     # Named already: not asked again, the line left as it stands.
-    recorded(folder: good, name: "kit", version: "1.0.0", l: version_made(folder: good, body: "1"), asked: [r]).must()
+    recorded(
+        folder: good,
+        root: good + "/tree",
+        name: "kit",
+        version: "1.0.0",
+        l: version_made(folder: good + "/tree", body: "1"),
+        asked: [r]
+    ).must()
     assert read_file(good + "/" + RECORD).must() == r.number + " checks\n"
 
     bad = TEST_SCRATCH + "/bad"
     recorded(
         folder: bad,
+        root: bad + "/tree",
         name: "kit",
         version: "1.0.1",
-        l: version_made(folder: bad, body: "\"one\""),
+        l: version_made(folder: bad + "/tree", body: "\"one\""),
         asked: [r]
     ).must()
     assert read_file(bad + "/" + RECORD).must() == r.number + " refuses\n"
@@ -298,7 +314,14 @@ test "recorded: a release that checks a version writes `checks`, one that refuse
     # A record that says otherwise than the release answers, asked anew
     # once its line is gone and an older one stands: kept, and refused.
     write_file(path: good + "/" + RECORD, text: "0.0.1 refuses\n").must()
-    recorded(folder: good, name: "kit", version: "1.0.0", l: version_made(folder: good, body: "1"), asked: [r]).must()
+    recorded(
+        folder: good,
+        root: good + "/tree",
+        name: "kit",
+        version: "1.0.0",
+        l: version_made(folder: good + "/tree", body: "1"),
+        asked: [r]
+    ).must()
     assert read_file(good + "/" + RECORD).must() == "0.0.1 refuses\n" + r.number + " checks\n"
     write_file(path: good + "/" + RECORD, text: r.number + " refuses\n").must()
     assert merged(

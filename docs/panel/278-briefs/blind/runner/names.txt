@@ -1,0 +1,40 @@
+heroes-lang
+heroes-index
+codebase of the compiler
+BIG BANG
+Rebel
+design.md
+ROADMAP
+.claude/rules
+.claude/worktrees
+case-law
+spec-warden
+llm-ergonomist
+compiler-engineer
+ffi-pragmatist
+historian
+completeness critic
+panel 253
+panel 261
+panel 274
+panel 277
+panel 278
+feature 974
+feature 3349
+task 3350
+defect 3344
+defect 3345
+defect 3346
+defect 3347
+issue 3344
+issue 3345
+issue 3346
+issue 3347
+M-delivered-toolchain
+M-package-index
+hss_shim
+hss_generate_private_key
+variant X
+variant Y
+spec-Y
+key.txt

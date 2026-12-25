@@ -1,0 +1,15 @@
+error[ffi_parameter_type]: `n` of `bump` is declared `i64`, and the header's `_Atomic(int32_t) *` points at a different width or sign — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-NNN13-an-atomic-number-s-cell-of-another-width-is-refused.hero:5:20
+    |
+  5 |     function bump(@n: i64)  #~ ffi_parameter_type
+    |                    ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `n` as `@n: i32`
+
+error[ffi_parameter_type]: `by` of `scale` is declared `i32`, and the header's `_Atomic(float) *` points at a float — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-NNN13-an-atomic-number-s-cell-of-another-width-is-refused.hero:6:21
+    |
+  6 |     function scale(@by: i32)  #~ ffi_parameter_type
+    |                     ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `by` as `@by: f32`

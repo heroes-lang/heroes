@@ -1,0 +1,31 @@
+# DEFECT 3419, beside it: C jumps out of callbacks nested under their caller on
+# its own stack, one to five of them at a time, by a jump nothing hears of, and
+# returns. What names their open calls lies in the frames C left, so the
+# runtime reads it before anything of its own, or a signal's handler, stands on
+# those frames. It read what it had written over: the walk met itself or
+# wrote through a pointer that was none.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_mark_low(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_leap()
+    function f3419_alarms(every: i64)
+
+function down(n: i64) -> i64
+    if n > 0
+        return f3419_through(cb: down, n: n - 1) + 1
+
+    f3419_leap()
+    return 1
+
+function goes_on(n: i64) -> i64
+    f3419_alarms(every: 50)
+    total: i64 @= 0
+
+    for i in range(from: 0, to: n)
+        total @ total + f3419_mark_low(cb: down, n: i % 5)
+
+    f3419_alarms(every: 0)
+    return total
+
+function main()
+    print("jumped ", f3419_through(cb: goes_on, n: 20000))

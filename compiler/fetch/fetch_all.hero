@@ -19,9 +19,11 @@ use cli/strings
 use cli/table as cli_table
 use fetch/catalogue_edit
 use fetch/closure
+use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/made_index
+use fetch/made_log
 use fetch/made_repo
 use fetch/placing
 use fetch/staging
@@ -29,6 +31,7 @@ use fetch/told
 use fetch/transport
 use fetch/unnamed
 use fetch/verb_place
+use fetch/withdrawn_told
 use module/catalogue
 use module/fingerprint
 use module/listing
@@ -77,9 +80,16 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
     if root.is_err()
         staging.ended(@ledger)
         return [told.refused(failure: verb_place.unit_of(root), at: "")]
+    own = index_given.mirror(inv, root: root.must())
+
+    if own.is_err()
+        staging.ended(@ledger)
+        return [told.refused(failure: verb_place.unit_of(own), at: "")]
+    ledger.sources.mirror @ own.must()
     text = reading.text_of(c.file).default("")
     named = transport.naming_all(tools, entries: c.entries, program: folder)
     out: [told.Said] @= []
+    kept_ones: [catalogue.Entry] @= []
 
     for e in c.entries
         tree = placing.placed_tree(
@@ -125,6 +135,8 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
                 )
             )
         else
+            if e.git.len() == 0
+                kept_ones @ kept_ones.push(e)
             out @ out.push(
                 told.Said(
                     code: "",
@@ -132,6 +144,8 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
                     said: "kept " + e.name + " " + placing.at_said(e) + " " + tree.must().folder + closure.counted(tree.must().folder)
                 )
             )
+
+    withdrawn_told.kept(ledger, entries: kept_ones, program: folder, index: c.index)
 
     # The head of the index's log the run trusted, kept once its trees are
     # placed (panel 274's R8); one that cannot be kept is told.
@@ -298,13 +312,16 @@ test "every entry is placed at its sum, kept the second time, and an edited one 
     assert read_file(json_at + "/parse.hero").must() == "function x() -> i64\n    return 1\n"
     assert !process.remove_tree(SCRATCH).is_err()
 
-# The head of the index's log a fetch verified is the program's kept head
-# once its trees are placed; a fetch from the log grown since moves it, and a
-# head older than it is refused with nothing placed (panel 274's R5 and R8).
-test "a fetch keeps the head of the index's log it verified, moves it as the log grows, and refuses an older one (panel 274's R5 and R8)"
+# The head of the index's log a fetch verified, and the records it counts, are
+# what the program keeps once its trees are placed; a fetch from the log grown
+# since moves both. A head older than the kept one places what the kept log
+# holds, and is refused only where the records are not kept (panel 274's R5
+# and R8, panel 277's R8).
+test "a fetch keeps the index's log it verified, moves it as the log grows, and goes by it where the head served is older (panel 274's R5 and R8, panel 277's R8)"
     m = program_made()
     app = SCRATCH + "/app/"
     kept = app + "heroes.packages/_log-head"
+    lines = app + "heroes.packages/_log-records"
     served = SCRATCH + "/idx/_log/checkpoint"
     json = catalogue.Entry(
         name: "json",
@@ -321,6 +338,7 @@ test "a fetch keeps the head of the index's log it verified, moves it as the log
     assert said(first)[0] == "||placed json 1.4.2 " + json_at
     one = reading.text_of(served).must()
     assert reading.text_of(kept).must() == one
+    assert reading.text_of(lines).must() == reading.text_of(SCRATCH + "/idx/" + made_log.RECORDS).must()
     _ = made_index.published(
         idx: SCRATCH + "/idx",
         name: "json",
@@ -334,7 +352,14 @@ test "a fetch keeps the head of the index's log it verified, moves it as the log
     grown = outcome(asked(["fetch", "-C", SCRATCH + "/app"]), tools: transport.path_tools())
     assert said(grown)[0] == "||placed json 1.4.2 " + json_at
     assert reading.text_of(kept).must() == two
+    grown_lines = reading.text_of(SCRATCH + "/idx/" + made_log.RECORDS).must()
+    assert reading.text_of(lines).must() == grown_lines
     assert !write_file(path: served, text: one).is_err()
+    assert !process.remove_tree(json_at).is_err()
+    behind = outcome(asked(["fetch", "-C", SCRATCH + "/app"]), tools: transport.path_tools())
+    assert said(behind)[0] == "||placed json 1.4.2 " + json_at
+    assert reading.text_of(kept).must() == two && reading.text_of(lines).must() == grown_lines
+    process.remove_file(lines).must()
     assert !process.remove_tree(json_at).is_err()
     older = outcome(asked(["fetch", "-C", SCRATCH + "/app"]), tools: transport.path_tools())
     assert older[0].code == "older_head" && told.exit_of(older[0].code) == 2

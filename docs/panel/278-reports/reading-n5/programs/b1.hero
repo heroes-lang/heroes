@@ -1,0 +1,16 @@
+extern "stdint.h"
+    record Byte tag uint8_t
+
+extern "string.h"
+    function memchr(s: Byte lent, c: i32, n: u64) -> ptr
+
+extern "blocks.h" link "blocks"
+    function each_block(f: (function(Byte, u64, ptr) -> i32), ctx: ptr) -> i32
+
+function starts_with_t(block: Byte, size: u64, _: ptr) -> i32
+    if size > 0 && memchr(block, 't', 1) != nullptr
+        return 1
+    return 0
+
+function main()
+    print(each_block(starts_with_t, nullptr))

@@ -3,7 +3,7 @@ exit 1
 stdout:
 stderr:
 error[type_mismatch]: expected `str`, found `i64`
-  at <work>/app/heroes.packages/json@1.1.0-1662592f0fd21057/parse.hero:4:12
+  at <work>/app/heroes.packages/json@1.1.0-c29ed9bc0c1dad51/parse.hero:4:12
     |
   4 |     return 1
     |            ^
@@ -11,7 +11,7 @@ error[type_mismatch]: expected `str`, found `i64`
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept json 1.1.0 <work>/app/heroes.packages/json@1.1.0-1662592f0fd21057
+kept json 1.1.0 <work>/app/heroes.packages/json@1.1.0-c29ed9bc0c1dad51
 kept <work>/app/heroes.packages/json@0.8.0-0123456789abcdef.compilers, the record of a package whose tree is not there: it is not as a verb wrote it, so it may be yours; move it out of `heroes.packages/` to keep it, or remove it
 removed <work>/app/heroes.packages/json@0.9.0-0123456789abcdef.compilers, the record of a package whose tree is not there
 stderr:
@@ -20,7 +20,7 @@ exit 1
 stdout:
 stderr:
 error[type_mismatch]: expected `str`, found `i64`
-  at <work>/app/heroes.packages/json@1.1.0-1662592f0fd21057/parse.hero:4:12
+  at <work>/app/heroes.packages/json@1.1.0-c29ed9bc0c1dad51/parse.hero:4:12
     |
   4 |     return 1
     |            ^
@@ -30,8 +30,8 @@ index = "file://../../../../../tests/golden/fetch/fetch-places-the-record-beside
 
 [dependencies.json]
 version = "1.1.0"
-sum = "sha384-5b2879e7bce0dca9e6ae0180c87cf8bc8c14fba740b7272c6e728c266ee601c5f19e695290469786b80c116c864551a9 sha3-384-52eded91beb8e3585379b3abedea752e93077860b5c5cc9705f56b3985f87f6c687f153ec04b645af56704cd0cbfbe1c"
+sum = "sha384-575c09eccc91a4295c0bfe75869d382377dee3160422e88305d849de02a1957da4b1099beafb65f2c821aee79e75b491 sha3-384-bb6a669f7052418071adf5dbeb226400190579e360d54e93ce420094b1b31387dbf7052c88e8755122aae6eb38e2a2a1"
 heroes.packages:
-json@1.1.0-1662592f0fd21057
+json@1.1.0-c29ed9bc0c1dad51
 json@0.8.0-0123456789abcdef.compilers
-json@1.1.0-1662592f0fd21057.compilers
+json@1.1.0-c29ed9bc0c1dad51.compilers

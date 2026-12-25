@@ -266,7 +266,7 @@ function lend_answers(out: [pointee_ask.Answered], wanted: [pointee_ask.Pointee]
             bare = types[one.name]
 
             if !bare.is_err() && bare.must().len() == 0 && one.index > 0
-                kept @ kept.push(pointee_ask.Answered(asked: one, header_type: "", pointee: ""))
+                kept @ kept.push(pointee_ask.Answered(asked: one, header_type: "", pointee: "", whole: ""))
             continue
 
         if one.declared != pointee_ask.READ && one.declared != pointee_ask.PLACE
@@ -287,7 +287,9 @@ function lend_answers(out: [pointee_ask.Answered], wanted: [pointee_ask.Pointee]
         pointer = lend_type.asked_type(written: params.must()[one.index], through: through)
 
         if !pointer.is_err()
-            kept @ kept.push(pointee_ask.Answered(asked: one, header_type: pointer.must(), pointee: ""))
+            kept @ kept.push(
+                pointee_ask.Answered(asked: one, header_type: pointer.must(), pointee: "", whole: pointer.must())
+            )
 
     return kept
 

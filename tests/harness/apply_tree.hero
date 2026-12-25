@@ -70,7 +70,7 @@ function cases(root: str) -> [Case]
     holes = root + "/holes"
     holes_json = root + "/holes-json"
     placed = root + "/placed"
-    tree = placed + "/heroes.packages/json@1.0.0-43fadd27b7d02e16"
+    tree = placed + "/heroes.packages/json@1.0.0-21335bd10050c15b"
     none: [str] = []
     return [
         Case(

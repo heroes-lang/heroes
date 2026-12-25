@@ -115,13 +115,13 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero
 #line 116 "main.c"
 }
 
-#line 6 "tests/golden/run/fixedbugs-3244-a-packages-call-of-another-package-names-both.case/heroes.packages/relay@1.0.0-1199414812ae1802/relay.hero"
+#line 6 "tests/golden/run/fixedbugs-3244-a-packages-call-of-another-package-names-both.case/heroes.packages/relay@1.0.0-e953fc97621b21cc/relay.hero"
 int64_t h_1relayrelay_into_inner(int64_t h0_at) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_at; t2 = h_1innerdeep_pick_one(t1); return t2;
 #line 122 "main.c"
 }
 
-#line 4 "tests/golden/run/fixedbugs-3244-a-packages-call-of-another-package-names-both.case/heroes.packages/inner@1.0.0-ee6d904ecb654190/deep.hero"
+#line 4 "tests/golden/run/fixedbugs-3244-a-packages-call-of-another-package-names-both.case/heroes.packages/inner@1.0.0-dd11514c2206c26d/deep.hero"
 int64_t h_1innerdeep_pick_one(int64_t h0_at) { HeroArrayHeader * h1_xs = {0}; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t4, *t5, *t8, *t9; HERO_NODEBUG int64_t t1, t2, t3, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t8 = h2_own2; h2_own2 = t4; hero_array_decref(t8); t9 = h1_xs; hero_array_incref(t4); h1_xs = t4; hero_array_decref(t9);
     t5 = h1_xs; t6 = h0_at; t7 = ((void)((t5 == ((void *)0) || t6 < 0 || t6 >= t5->len) ? hero_panic_index_at(t5, t6, "<inner>/deep.hero", "deep.pick_one", 6, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t5) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t5 + 1))[t6]);

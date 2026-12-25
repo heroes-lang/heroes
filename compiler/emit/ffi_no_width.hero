@@ -131,20 +131,21 @@ function pointee_depth(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
 # a marker line: `invalid application of 'sizeof' to an incomplete type
 # 'struct opaque'` (and clang's companion `cast to incomplete type`). The
 # line names the TYPE and nothing else, so the parameter is found from what
-# the asker recorded the header saying about each one — `answered`. Two asks
-# pointing at the same opaque type both get the diagnostic; `add_once` keeps
-# one per span, which is the parameter, so a repeated line costs nothing.
+# the asker recorded the header saying about each one — `answered` — by the
+# name the check unit gave its pointee (`pointee_ask.alias`), whatever the
+# header calls the type.
 function pointee_unsized(s: source.Source, decls: [ast.Decl], tree: ast.Ast, answered: [pointee_ask.Answered], line: str) -> [diag.Diagnostic]
     out: [diag.Diagnostic] @= []
     named = ffi_lookup.after(text: line, marker: "incomplete type '")
 
     if named.is_err()
         return out
-    header_type = ffi_lookup.up_to_quote(named.must())
+    given = ffi_lookup.up_to_quote(named.must())
 
     for one in answered
-        if one.header_type != header_type
+        if pointee_ask.alias(one.asked) != given
             continue
+        header_type = one.header_type
         d = unsized(
             s,
             decls,
@@ -253,7 +254,8 @@ test "an incomplete pointee is found from the type clang names, through what the
                 depth: false
             ),
             header_type: "struct opaque",
-            pointee: ""
+            pointee: "",
+            whole: "struct opaque *"
         )
         pointee_ask.Answered(
             asked: pointee_ask.Pointee(
@@ -266,10 +268,11 @@ test "an incomplete pointee is found from the type clang names, through what the
                 depth: false
             ),
             header_type: "int",
-            pointee: ""
+            pointee: "",
+            whole: "int *"
         )
     ]
-    line = "t.hero:2:5: error: invalid application of 'sizeof' to an incomplete type 'struct opaque'"
+    line = "t.hero:2:5: error: invalid application of 'sizeof' to an incomplete type 'hero_at_0_fill' (aka 'struct opaque')"
     found = pointee_unsized(s, parsed.decls, parsed.tree, answered, line: line)
     assert found.len() == 1
     assert found[0].code == "ffi_parameter_type"
@@ -279,6 +282,6 @@ test "an incomplete pointee is found from the type clang names, through what the
     # clang's companion line names the same type and lands on the same span;
     # `add_once` in the caller keeps one. A line naming no incomplete type
     # finds nothing, and one naming a type nobody asked about finds nothing.
-    assert pointee_unsized(s, parsed.decls, parsed.tree, answered, line: "t.hero:2:5: error: cast to incomplete type 'struct opaque'").len() == 1
+    assert pointee_unsized(s, parsed.decls, parsed.tree, answered, line: "t.hero:2:5: error: cast to incomplete type 'hero_at_0_fill' (aka 'struct opaque')").len() == 1
     assert pointee_unsized(s, parsed.decls, parsed.tree, answered, line: "t.hero:2:5: error: invalid operands to binary expression ('void' and 'int')").len() == 0
     assert pointee_unsized(s, parsed.decls, parsed.tree, answered, line: "t.hero:9:1: error: invalid application of 'sizeof' to an incomplete type 'struct elsewhere'").len() == 0

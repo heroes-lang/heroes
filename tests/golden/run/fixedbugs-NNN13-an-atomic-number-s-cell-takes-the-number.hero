@@ -1,0 +1,21 @@
+# Defect NNN13 (2026-12-24): the cell of an `_Atomic` number was refused
+# `ffi_parameter_type` at the header's own width, told that `atomic_int` is
+# *an array*. C's comma drops `_Atomic` from a value as it turns an array to a
+# pointer, and the question that finds an array by the comma was asked of
+# every pointee. It is asked now only where C reads the value as a pointer.
+
+extern "fixedbugs-NNN13-an-atomic-number-s-cell-takes-the-number.h"
+    function bump(@n: i32)
+    function add_to(@total: u64, more: u64)
+    function raise_flag(@up: bool)
+
+function main()
+    n: i32 @= 41
+    bump(@n)
+    print(n)
+    total: u64 @= 40
+    add_to(total: @total, more: 2)
+    print(total)
+    up: bool @= false
+    raise_flag(@up)
+    print(up)

@@ -1,42 +1,59 @@
 # A version's files written from a static index into a run's staging tree
 # (panel 235's R20 and R9's C3, ratified 2026-11-07; panel 253's R6, ratified
-# 2026-11-19), its listing already held to the entry's `sum` and its names
-# judged (`fetch/index_source.hero`, `fetch/listing_read.hero`): every file of
-# the version, or where the entry's `packages` line names some, the module of
-# each and every module those reach (`fetch/closure.hero`), the listing kept
-# beside them, so no other file is asked of the index. Each file is held to
-# its line of the listing as it lands, so a file the index changed is named.
-# Moved out of `fetch/index_source.hero` with R6, along the seam between
-# asking an index for a version and writing its files, so that module keeps
-# room under the ceiling `.claude/rules/module-shape.md` sets.
+# 2026-11-19; panel 277's R2), its listing already held to the entry's `sum`
+# and its names judged (`fetch/index_source.hero`, `fetch/listing_read.hero`):
+# every file of the version, or where the entry's `packages` line names some,
+# the module of each and every module those reach (`fetch/closure.hero`), the
+# listing kept beside them. The files come as the streams of their folders
+# (`fetch/folder_stream.hero`), each file held to its line of the listing as
+# it lands, so a file the index changed is named. Moved out of
+# `fetch/index_source.hero` with R6, along the seam between asking an index
+# for a version and writing its files, so that module keeps room under the
+# ceiling `.claude/rules/module-shape.md` sets.
 #
-# **The files are asked several at a time** (feature 3227; panel 270's R1):
+# **The streams are asked several at a time** (feature 3227; panel 270's R1):
 # a network index's over `fetch/fetch_pool.hero`'s threads, each keeping its
 # connection; a local index's on this thread, a copy being no wait on a
-# host. A part is walked in waves: every module the walk has taken and not
-# yet read is fetched together, in the order of their names, and only then
-# read for the modules they use, so the files asked, and the failure told,
-# are the same on every run.
+# host. A part is walked in waves: the stream of every module the walk has
+# taken and not yet read is fetched together, in the order of their names, and
+# only then are they read for the modules they use, so the streams asked, and
+# the failure told, are the same on every run.
+#
+# **A stream a place does not give whole is the next place's to give**
+# (panel 277's R3), and the ones it gave stand: so a version is placed where
+# its places hold it between them. A place that failed is asked after the
+# others for the rest of the version, and each passage is said.
+#
+# **A part's stream is written beside the tree, and only the files the walk
+# takes are moved into it**: a folder's stream holds every file of the folder,
+# and a file nobody asked for is not placed. Each stream is asked once, a later
+# wave finding the files of its folder where the first left them.
 
+use cli/process
 use fetch/address
+use fetch/clock
 use fetch/closure
 use fetch/fetch_pool
+use fetch/folder_stream
+use fetch/inflate
 use fetch/listing_read
+use fetch/pace
+use fetch/place_order
 use fetch/reach
+use fetch/staged_room
 use fetch/staging
-use fetch/tls_conn
+use fetch/stream_job
+use fetch/stream_places
+use fetch/transport
+use fetch/wave
 use module/fingerprint
 use module/reading
 
-# The most bytes one file of a package may hold: Go's bound on a module's
-# whole zip, 500 MiB, rounded up to a power of two.
-constant FILE_CAP: i64
-    536870912
-
-# What every file of one version is fetched with.
+# What every stream of one version is fetched with: the index, the package,
+# and the staging folder.
 record Version
     index: address.Address
-    base: str
+    name: str
     s: staging.Staging
 
     # The version as a mismatch names it, `json 1.4.2`, and as the walk's
@@ -44,53 +61,136 @@ record Version
     what: str
     quoted: str
 
-# The files `files` of `name` at `version`, from the listing `listing` at the
-# index's `base`, written into `s`'s tree: all of them where `packages` is
-# empty, else the part it places with the listing kept; the index's host
-# reached as `route` says.
-function written(index: address.Address, base: str, s: staging.Staging, listing: str, files: [listing_read.Line], packages: [str], name: str, version: str, route: reach.Reach) -> ()?
+# The files `files` of `name` at `version`, read from its listing `listing`,
+# written into `s`'s tree: all of them where `packages` is empty, else the
+# part it places with the listing kept; `streams` where they are asked, in
+# their order (`fetch/stream_places.hero`).
+function written(@ledger: staging.Ledger, index: address.Address, streams: [stream_places.Source], s: staging.Staging, listing: str, files: [listing_read.Line], packages: [str], name: str, version: str) -> ()?
     workers: i64 @= 0
+    route: reach.Reach @= reach.direct()
 
-    if index.local.len() == 0
-        workers @ fetch_pool.WORKERS
-    p: fetch_pool.Pool @= fetch_pool.opened(route, bounds: tls_conn.curls(), workers: workers)
-    v = Version(index: index, base: base, s: s, what: name + " " + version, quoted: "`" + name + "` " + version)
-    done = placed(p, v: v, listing: listing, files: files, packages: packages)
+    for one in streams
+        if one.at.local.len() == 0
+            workers @ fetch_pool.WORKERS
+            route @ transport.reach_of(@ledger, index: one.at)?
+
+    p: fetch_pool.Pool @= fetch_pool.opened(route, workers: workers)
+    v = Version(
+        index: index,
+        name: name,
+        s: s,
+        what: name + " " + version,
+        quoted: "`" + name + "` " + version
+    )
+    way: pace.Pace @= pace.begun(v.what, now: clock.now_ms())
+    done = placed(@ledger, p, @way, v: v, streams: streams, listing: listing, files: files, packages: packages)
     _ = fetch_pool.closed(@p)
     return done
 
-# The files of `v` placed through the pool `p`: `files` whole in one wave
-# where `packages` is empty, else the walk from the paths it lists, wave by
-# wave, and the listing written beside them.
-function placed(p: fetch_pool.Pool lent, v: Version, listing: str, files: [listing_read.Line], packages: [str]) -> ()?
+# The files of `v` placed through the pool `p`: every stream in one wave where
+# `packages` is empty, else the walk from the paths it lists, wave by wave,
+# and the listing written beside them.
+function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, streams: [stream_places.Source], listing: str, files: [listing_read.Line], packages: [str]) -> ()?
+    groups = folder_stream.groups_of(files)
+    order: [stream_places.Source] @= streams
+
     if packages.len() == 0
-        return fetch_pool.ran(p, jobs: jobs_of(v, files: files))
-    lines: {str: listing_read.Line} @= {}
+        return landed(@ledger, p, @way, v: v, @order, groups: groups, tree: v.s.tree)
+    standing_in: {str: i64} @= {}
     held: {str: bool} @= {}
 
-    for one in files
-        lines[one.path] @ one
-        held[one.path] @ true
+    for n in range(from: 0, to: groups.len())
+        for one in groups[n].lines
+            standing_in[one.path] @ n
+            held[one.path] @ true
 
+    aside = v.s.folder + "/part"
+    asked: {i64: bool} @= {}
     w: closure.Walk @= closure.begun(held, listed: packages, what: v.quoted)?
-    wave: [str] @= taken(@w)
+    next: [str] @= taken(@w)
 
-    while wave.len() > 0
-        asked: [listing_read.Line] @= []
+    while next.len() > 0
+        wanted: [folder_stream.Group] @= []
 
-        for file in wave
-            asked @ asked.push(lines[file].must())
+        for file in next
+            n = standing_in[file].must()
 
-        fetch_pool.ran(p, jobs: jobs_of(v, files: asked))?
+            if asked[n].is_err()
+                asked[n] @ true
+                wanted @ wanted.push(groups[n])
 
-        for file in wave
-            closure.read(@w, file: file, text: reading.text_of(v.s.tree + "/" + file).default(""))
+        landed(@ledger, p, @way, v: v, @order, groups: wanted, tree: aside)?
 
-        wave @ taken(@w)
+        for file in next
+            to = v.s.tree + "/" + file
+            staged_room.made(folder_stream.folder_of(to))?
+            staged_room.written(process.rename_over(from: aside + "/" + file, to: to))?
+            closure.read(@w, file: file, text: reading.text_of(to).default(""))
 
-    match write_file(path: v.s.tree + "/" + fingerprint.LISTING, text: listing)
-        .ok _  => return ok()
-        .err e => return fail(code: "cannot_place", msg: e.msg)
+        next @ taken(@w)
+
+    return staged_room.written(write_file(path: v.s.tree + "/" + fingerprint.LISTING, text: listing))
+
+# The streams `groups` of `v` written out as their files under `tree`, each
+# asked of the places `order` names until one gives it whole; those that did
+# not give every stream asked of them stand last in `order` from then on. What
+# the last place failed with, where a stream is still to come.
+function landed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, @order: [stream_places.Source], groups: [folder_stream.Group], tree: str) -> ()?
+    left: [folder_stream.Group] @= groups
+    asked = order
+
+    for g in groups
+        way.total @ way.total + g.bytes
+
+    for at in range(from: 0, to: asked.len())
+        last = at + 1 == asked.len()
+        got = round(@ledger, p, @way, v: v, source: asked[at], groups: left, tree: tree, last: last)
+
+        if got.left.len() == 0
+            order @ asked.slice(from: at, to: asked.len())
+
+            for one in asked.slice(from: 0, to: at)
+                order @ order.push(one)
+
+            return ok()
+
+        if last || got.code == "cannot_place"
+            return fail(code: got.code, msg: got.msg)
+        place_order.told_on(why: got.msg, more: got.left.len() - 1, next: asked[at + 1].at.shown)
+        rest: [folder_stream.Group] @= []
+
+        for n in got.left
+            rest @ rest.push(left[n])
+
+        left @ rest
+
+    return ok()
+
+# The streams `groups` asked of one place, `source`, the `last` or not; every
+# one left where it cannot be asked.
+function round(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, source: stream_places.Source, groups: [folder_stream.Group], tree: str, last: bool) -> wave.Ran
+    out: wave.Ran @= wave.Ran(left: [], code: "", msg: "")
+
+    match stream_places.reached(@ledger, index: v.index, source: source, last: last)
+        .ok r => out @ fetch_pool.ran(
+            p,
+            @way,
+            place: r.at.shown,
+            jobs: jobs_of(v, from: r, groups: groups, tree: tree),
+            on: !last
+        )
+        .err e =>
+            out.code @ e.code
+            out.msg @ e.msg
+
+            for n in range(from: 0, to: groups.len())
+                out.left @ out.left.push(n)
+
+    if source.n == stream_places.ELSEWHERE
+        stream_places.failed(@ledger, source: source, code: out.code)
+    else
+        place_order.failed(@ledger, index: v.index, n: source.n, code: out.code, why: out.msg)
+    return out
 
 # Every file the walk `w` has taken and not yet read, in the order of their
 # names: the next wave.
@@ -104,20 +204,24 @@ function taken(@w: closure.Walk) -> [str]
 
     return out.sort()
 
-# A job for each of `files`, in their order: fetched into `v`'s tree and held
-# to its line of the listing.
-function jobs_of(v: Version, files: [listing_read.Line]) -> [fetch_pool.Job]
-    out: [fetch_pool.Job] @= []
+# A job for each of `groups`, in their order, asked under the place `from`:
+# its stream landed in the run's staging folder and written out under `tree`, a
+# stream longer than any coding of its files makes one, coded once more on the
+# way or not, never read to its end.
+function jobs_of(v: Version, from: place_order.Reached, groups: [folder_stream.Group], tree: str) -> [stream_job.Job]
+    out: [stream_job.Job] @= []
 
-    for one in files
+    for g in groups
         out @ out.push(
-            fetch_pool.Job(
+            stream_job.Job(
                 index: out.len(),
-                at: address.under(v.index, inside: v.base + "/files/" + one.path),
-                into: v.s.tree + "/" + one.path,
-                cap: FILE_CAP,
-                sum: one.sum,
-                mismatch: "`" + one.path + "` of " + v.what + " does not match its line of the listing, " + one.sum + ", and nothing was placed"
+                at: address.under(from.at, inside: v.name + "/" + g.address),
+                connect_ms: from.route.connect_ms,
+                into: v.s.folder + "/stream-" + out.len().to_str(),
+                cap: inflate.coded_most(inflate.coded_most(g.bytes)),
+                group: g,
+                tree: tree,
+                what: v.what
             )
         )
 

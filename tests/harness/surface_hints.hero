@@ -316,7 +316,7 @@ function fixture(scratch: str, compiler: str, dir: str) -> Place?
     for pair in IDENTITY
         identity @ identity.push(shell.Variable(name: pair[0], value: pair[1]))
 
-    for one in case_setting.repository_format()
+    for one in case_setting.repository_variables()
         identity @ identity.push(one)
 
     for asked in [["init", "-q", "--template="], ["add", "yaml.hero"], ["commit", "-q", "-m", "one"], ["tag", "v1.0.0"]]
@@ -466,17 +466,17 @@ constant PARSE_TEXT: str
 # The entry `later` at 1.0.0, its `sum` the one `INDEX` lists; the `later`
 # rows' fetch checks it.
 constant LATER: str
-    "\n[dependencies.later]\nversion = \"1.0.0\"\nsum = \"sha384-e8ce275c94d07d890206649a2f6ba3a13cdf6f176fdd9996ca633ba9c643c8fb1a0bee155924b0473bf0cd3d10143135 sha3-384-6f15d5d1b80085ab029fa262385bc283393d8f2694cd4458e6c363edce9aef4ff52d5c668a3898ec588ae7be6e44c276\"\n"
+    "\n[dependencies.later]\nversion = \"1.0.0\"\nsum = \"sha384-c7821cdcf3047ef690992d1158ed35d74faf2d15837d68146519c6d2a5e22db867a1f75c5e7183d4fc396e02aeed0af5 sha3-384-738ae2d032f9fa60b687ae91a48dfbb313069d98a1d8a50718419fe78cc355c91a5270cbe01eed9fe6a5c8595b4d5bb1\"\n"
 
 # The entry `json` at 2.0.0, as `heroes add json` writes it, its `sum` the one
 # `INDEX` lists; the `held` rows' fetch checks it.
 constant HELD: str
-    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-15d425bbe439c99f9cab8b88837fbc6ab20434c7fe05bf63edf7a01855ade900e59b023dd90e3103e553195d3a7e31f5 sha3-384-b5aae499e1982d27a7e1d37b2e6416acdbd16e8f4b853cffbcd7a9a948f65d8cc75628b97a68ecc367d93b4714d72e08\"\n"
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-7ceccec38991803773bb7d8ebcc91f7fcbff6378cde53fe06be1a75f037b08595a94a70db29875d8c67641055931ab5a sha3-384-211d2175ae2816fbaa5f5e730a01db232f5152d8e2c48f863dbeba6a56b8936684d444f552f2a49640e0a6698fad67a2\"\n"
 
 # The entry `json` at 2.0.0 with 1.4.2's `sum`, a `sum` of the right shape that
 # names another tree than the one placed.
 constant MOVED: str
-    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-aa9319897db199014e99dd2b5f4297e7b62711c3c4b5373de582d9d69c66444ee52e36f44eb2d07fcc4ebb2c34e852cb sha3-384-2a5554d326b4656dbc5a38ec4c5da0f9ceeaeec55e7ae30da9d2de4811a9e149d3ce045b04e0d92ab8a31ebde56e2a47\"\n"
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha384-c333e5133beb7eadac7375e5bfffc86b4421bb4c575af66d5933bc004eea1285ca9677f536d2c306cc0b14de2c636441 sha3-384-6d3c30b5f3e12a05fb2ffeaa552a70f592aa711d60f5b0a0cae334805ba6d564de39f348db488a640aaf3766323f76a6\"\n"
 
 # The entry `json` at 2.0.0 with a `sum` of no shape.
 constant SHAPELESS: str
@@ -531,7 +531,7 @@ function corpus() -> [Row]
         corpus_row(state: "index", folder: "it's", line: "heroes add json@1.4.2/csv -C \"it's\"", ends: 2)
         corpus_row(state: "index", folder: "$HOME x", line: "heroes add json@1.4.2/csv -C '$HOME x'", ends: 2)
         corpus_row(state: "index", folder: "-x", line: "heroes add json@1.4.2/csv -C ./-x", ends: 2)
-        corpus_row(state: "index", folder: "app", line: "heroes add json@9.9.9/csv -C app", ends: 2).allow(code: "absent", words: "lists no json@9.9.9", reason: "the line's version, which the corpus's index does not list").allow(
+        corpus_row(state: "index", folder: "app", line: "heroes add json@9.9.9/csv -C app", ends: 2).allow(code: "absent", words: "holds no json@9.9.9", reason: "the line's version, which the corpus's index does not list").allow(
             code: "unknown_entry",
             words: "holds no entry `json`",
             reason: "the entry the first step writes, which the index cannot serve at the line's version"

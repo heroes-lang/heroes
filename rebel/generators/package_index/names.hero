@@ -1,0 +1,81 @@
+# The names the files of a version may have: **the compiler's own judge**,
+# `compiler/fetch/tree_names.hero`, asked through a `path` entry of this
+# program's catalogue, so what `heroes add` refuses to place is refused here
+# before it is published, by one rule written once (`FORMAT.md` § A listing,
+# *A path*; panel 277's R14). Until 2026-12-24 this program held a copy of
+# its rules, which a repair of the compiler's would have left behind.
+#
+# **Why it matters more here than there**: a client that refuses a name costs
+# its reader one version; a version the log holds under a name one system
+# cannot write is one that system can never install, and no head takes a
+# record back.
+#
+# The names one platform cannot hold, Windows' devices, an ending dot or
+# space, a letter above ASCII in two cases, are that module's to refuse; the
+# last test below says in its skip which of the page's it does not yet.
+
+use <heroes_compiler>/fetch/tree_names
+
+# What is wrong with `names`, the files of one version, or "" where nothing
+# is: the first name refused, or the first two one volume holds as one.
+#
+# - `names`: the names, `/` between their parts.
+function refused(names: [str]) -> str
+    for name in names
+        said = tree_names.name_said(name)
+
+        if said.len() > 0
+            return said
+
+    return tree_names.collision(names)
+
+## Tests
+
+test "names.refused: the names a version may have, and each shape no reader places"
+    assert refused(["parse.hero", "sub/deeper/note.txt", "données.hero", ".gitignore", "a/heroes.list", "a.b/c"]) == ""
+
+    for name in ["", "/abs", "heroes.list", "a\tb", "a\nb", "a\\b", "c:x", "a/../b", "a..b", "a//b", "a/", "a/./b", ".git/x", "sub/.GIT/x"]
+        assert refused(["kit.hero", name]) != ""
+
+    for two in [["A.hero", "a.hero"], ["Sub/x", "sub/y"], ["x", "x/y"], ["x", "x"]]
+        assert refused(two) != ""
+
+# The names of the page's § A listing that some platform cannot hold.
+constant ONE_PLATFORMS: [str]
+    [
+        "con"
+        "a/NUL.txt"
+        "Aux .hero"
+        "com1"
+        "lpt²"
+        "conin$"
+        "CONOUT$.x"
+        "a."
+        "a /b"
+        "a<b"
+        "a>b"
+        "a\"b"
+        "a|b"
+        "a?b"
+        "a*b"
+    ]
+
+test "names.refused: the names one platform cannot hold, and two that are one there outside ASCII"
+    missing: [str] @= []
+
+    for name in ONE_PLATFORMS
+        if refused([name]) == ""
+            missing @ missing.push(name)
+
+    if refused(["a".repeat(256.to_u64().must())]) == ""
+        missing @ missing.push("a part of 256 bytes")
+
+    # The second pair is one letter in two forms: whole, and `e` and its mark.
+    if refused(["É", "é"]) == "" || refused(["é", "é"]) == "" || refused(["straße", "STRASSE"]) == ""
+        missing @ missing.push("two names one outside ASCII")
+
+    if missing.len() > 0
+        skip_test(
+            reason: f"compiler/fetch/tree_names.hero does not refuse yet, and the page does: {missing.join(", ")}"
+        )
+    assert refused(["console.hero", "com10", "nullable", "a.con", "lpt"]) == ""

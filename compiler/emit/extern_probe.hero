@@ -21,7 +21,7 @@ use check/freer_marks
 use check/state
 use check/table
 use checker
-use emit/callback_variant
+use emit/callback_spelled
 use emit/checks_raised
 use emit/ctype
 use emit/externs as emit_externs
@@ -113,7 +113,7 @@ function extern_probes(@w: writer.Writer, p: containers.Program, c: state.Checke
         # A function some `owned` mark names is probed as a FREER: its
         # pointer parameter is typed `char *`, which is where a wrong
         # freer becomes a compile error rather than a SIGSEGV.
-        frees = !freer_marks.marked_as_freer(c.freers, name: name).is_err()
+        frees = !freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name).is_err()
         parameters = probe_params.parameter_list(names, c, decls, f, frees: frees)
 
         if parameters.is_err()
@@ -129,7 +129,7 @@ function extern_probes(@w: writer.Writer, p: containers.Program, c: state.Checke
             Probe(
                 file: found.file,
                 line: found.line,
-                text: probe_line(probe: probe_name(module: module, name: name), name: name, parameters: parameters.must(), arguments: arguments) + callback_variant.asserted_all(names.variants, name: f.name, count: f.params.len())
+                text: probe_line(probe: probe_name(module: module, name: name), name: name, parameters: parameters.must(), arguments: arguments) + callback_spelled.asserted_all(names, c, f)
             )
         )
 

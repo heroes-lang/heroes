@@ -1,0 +1,312 @@
+# A server of the tests' own on 127.0.0.1 that answers as Cloudflare
+# documents its API and its static assets for the requests the uploader makes
+# (feature 3223; panel 277), so its cases need no network, no account and no
+# token of anybody's. The pages, read on 2026-12-24, are the ones at the head of
+# `deploy.hero`.
+#
+# **What it holds a request to is what the pages say**: the token on every
+# call but the files', which carry their session's word; a Worker there
+# before a version of it; a manifest whose paths open with `/` and whose
+# hashes are 2 to 32 hex digits, an even count (else 400, code 10304), of at
+# most 20,000 files of 25 MiB; `base64=true` and a part for each file, named
+# by a hash the session still lacks, of the size the manifest says; a version
+# only from the word of a finished upload; a deployment only of a version
+# that is there, at 100 per cent.
+#
+# **What it serves is the manifest deployed, whole**: a path the last one
+# named and this one does not is a 404 from the deployment on, with the
+# default header fields the pages give. The folder it is started with holds
+# the same files at every instant, so a client reads it through `file://`.
+#
+# **It is the forge of the mirror too**, for a client that has no credential
+# (`forge_double.hero`): below `/forge/` it answers from the bare repository
+# beside its folder, `<folder>.mirror`.
+#
+# What it remembers, and does for each request, is `cloud_state.hero`'s.
+#
+# **What no page says it cannot know**, and the private trial asks the real
+# host. Its log is every request in the order it was answered, `<kind>
+# <detail> <status>`; a request that goes wrong is a `Fault`.
+
+use <rebel>/fs
+use <rebel>/http
+use <rebel>/io
+use <rebel>/json
+use <rebel>/net
+
+use cloud_state
+
+# How a request goes wrong.
+variant How
+    # Nothing done, answered with this status, the request's own
+    # authorization written into the message as a careless host may.
+    refused
+        status: i64
+    # Nothing done, answered 429 with this `Retry-After`.
+    busy
+        seconds: i64
+    # Done, and answered 500.
+    late
+    # The connection closed with no answer, nothing done.
+    cut
+    # Done, and the connection closed with no answer.
+    cut_after
+    # Done and answered, and nothing answered from the next request on: the
+    # uploader is stopped here.
+    last
+    # A client's `GET` answered from the deployment before this one.
+    stale
+    # A client's `GET` answered with one byte more than the file has.
+    altered
+    # A version read back with these members beside its own.
+    changed
+        members: str
+
+# A request that goes wrong.
+record Fault
+    # Its kind, a word of the log; "" for any.
+    kind: str
+    # Which one of its kind, from 1; 0 for every one.
+    at: i64
+    # How.
+    how: How
+
+# What the server is started with.
+record Setup
+    # The folder what it serves is written into.
+    folder: str
+    # The token it takes.
+    token: str
+    # Where it says its port, once.
+    port: (mailbox i64)
+    # Where it writes its log.
+    log: (mailbox str)
+    # What goes wrong from the next `/again` on.
+    faults: (mailbox [Fault])
+
+# A server running.
+record Running
+    # Its own address, which is a client's too: `http://127.0.0.1:<port>`.
+    address: str
+    # The API's address on it.
+    api: str
+    # Its log.
+    log: (mailbox str)
+    # What goes wrong next.
+    faults: (mailbox [Fault])
+    # Its thread.
+    thread: (thread str)
+
+# A server that holds nothing yet, started.
+#
+# - `folder`: the folder what it serves is written into, removed first.
+# - `token`: the token it takes.
+#
+# Fails as the thread or the listener fails.
+function started(folder: str, token: str) -> Running?
+    _ = fs.remove_all(folder).is_err()
+    fs.make_dir_all(folder)?
+    port: (mailbox i64) = mailbox()
+    log: (mailbox str) = mailbox()
+    faults: (mailbox [Fault]) = mailbox()
+    t = spawn(serve, Setup(folder: folder, token: token, port: port, log: log, faults: faults))?
+    at = port.receive(within_ms: 10_000)?
+    address = f"http://127.0.0.1:{at}"
+    return ok(Running(address: address, api: address + "/api", log: log, faults: faults, thread: t))
+
+# Sets what goes wrong from here on, the requests counted from 1 again, and
+# answers again where it had stopped; what it holds stays, and its log so far
+# is dropped.
+#
+# - `r`: the server.
+# - `faults`: what goes wrong.
+#
+# Fails as the request fails.
+function again(r: Running lent, faults: [Fault]) -> ()?
+    r.faults.send(faults)?
+    _ = http.require_success(http.get(http.default_client(), target: r.address + "/again")?)?
+    _ = log_of(r)
+    return ok()
+
+# The log since the last call, in order.
+#
+# - `r`: the server.
+function log_of(r: Running lent) -> [str]
+    out: [str] @= []
+
+    while true
+        match r.log.receive(within_ms: 0)
+            .ok line => out @ out.push(line)
+            .err _   => return out
+
+# Ends the server.
+#
+# - `r`: the server.
+#
+# Fails where it ended with a failure of its own, which a test must never
+# take for the uploader's.
+function stopped(@r: Running) -> ()?
+    _ = http.get(http.default_client(), target: r.address + "/stop").is_err()
+    said = r.thread.wait()
+
+    if said != ""
+        return fail(code: "failed", msg: said)
+    return ok()
+
+# What goes wrong, and what was asked since it was set.
+record Wrong
+    # The faults.
+    faults: [Fault]
+    # How many requests of each kind were asked, "" counting all.
+    counts: {str: i64}
+    # Whether nothing is answered any more.
+    dead: bool
+
+# Serves until it is asked for `/stop`; "" or what failed.
+#
+# - `setup`: what it was started with.
+function serve(setup: Setup) -> str
+    match serving(setup)
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+# `serve`, its failures handed on.
+#
+# - `setup`: what it was started with.
+function serving(setup: Setup) -> ()?
+    l @= net.listen("127.0.0.1", port: 0)?
+    setup.port.send(l.address.port)?
+    state @= cloud_state.empty(folder: setup.folder, token: setup.token)
+    wrong @= Wrong(faults: [], counts: {}, dead: false)
+
+    while true
+        c = net.accept(l, deadline_ms: 120_000)?
+        reader @= io.reader(c.stream)
+        limits @= http.default_limits()
+        limits.body_bytes @ 268_435_456
+        asked = http.read_request(@reader, limits: limits)
+
+        if asked.is_err()
+            io.close(@reader.stream)?
+            continue
+        r = asked.must()
+        control = r.url.path == "/stop" || r.url.path == "/again"
+
+        if control
+            http.write_response(reader.stream, response: http.respond_text(200, text: "done"), method: "GET")?
+
+        if r.url.path == "/stop"
+            io.close(@reader.stream)?
+            net.close_listener(@l)?
+            return ok()
+
+        if r.url.path == "/again"
+            wrong @ Wrong(faults: setup.faults.receive(within_ms: 1_000)?, counts: {}, dead: false)
+        else if !wrong.dead
+            match answered(setup, state: @state, wrong: @wrong, r: r)?
+                .answer a =>
+                    # The uploader may be gone before its answer: no news here.
+                    _ = http.write_response(reader.stream, response: a.response, method: r.method).is_err()
+                .silence => _ = 0
+
+        io.close(@reader.stream)?
+
+# What is sent for a request.
+variant Sent
+    # An answer.
+    answer
+        response: http.Response
+    # Nothing: the connection is closed.
+    silence
+
+# What `r` is answered, its line of the log written.
+#
+# - `setup`: what the server was started with.
+# - `state`: what it remembers.
+# - `wrong`: what goes wrong.
+# - `r`: the request.
+#
+# Fails as writing the folder fails.
+function answered(setup: Setup, @state: cloud_state.State, @wrong: Wrong, r: http.Request) -> Sent?
+    a = cloud_state.asked_of(r)
+
+    match fault_of(@wrong, kind: a.kind)
+        .err _ => return ok(told(setup, a: a, sent: cloud_state.done(@state, a: a, r: r)?))
+        .ok how =>
+            match how
+                .refused f =>
+                    sent = http.value_of(r.headers, name: "Authorization").default("")
+                    return ok(
+                        told(
+                            setup,
+                            a: a,
+                            sent: cloud_state.refusal(status: f.status, code: 10_000, said: "refused: you sent " + sent)
+                        )
+                    )
+                .busy b =>
+                    out @= cloud_state.refusal(status: 429, code: 971, said: "please wait")
+                    out.headers @ http.with_header(out.headers, name: "Retry-After", value: b.seconds.to_str())
+                    return ok(told(setup, a: a, sent: out))
+                .late =>
+                    _ = cloud_state.done(@state, a: a, r: r)?
+                    return ok(
+                        told(
+                            setup,
+                            a: a,
+                            sent: cloud_state.refusal(status: 500, code: 10_013, said: "an unknown error")
+                        )
+                    )
+                .cut => return ok(silent(setup, a: a))
+                .cut_after =>
+                    _ = cloud_state.done(@state, a: a, r: r)?
+                    return ok(silent(setup, a: a))
+                .last =>
+                    sent = cloud_state.done(@state, a: a, r: r)?
+                    wrong.dead @ true
+                    return ok(told(setup, a: a, sent: sent))
+                .stale => return ok(
+                    told(setup, a: a, sent: cloud_state.file_of(state, manifest: state.before, path: a.detail))
+                )
+                .altered =>
+                    out @= cloud_state.done(@state, a: a, r: r)?
+                    out.body @ out.body.push(10)
+                    return ok(told(setup, a: a, sent: out))
+                .changed c =>
+                    whole @= json.members_of(state.versions[a.detail]?)?
+                    more = json.members_of(json.parse(c.members)?)?
+
+                    for k in keys(more)
+                        whole[k] @ more[k]?
+
+                    return ok(told(setup, a: a, sent: cloud_state.reply(200, result: .object(members: whole))))
+
+# How the request being answered goes wrong; fails where it does not.
+#
+# - `wrong`: what goes wrong, this request counted in it.
+# - `kind`: the request's kind.
+function fault_of(@wrong: Wrong, kind: str) -> How?
+    wrong.counts[""] @ wrong.counts[""].default(0) + 1
+    wrong.counts[kind] @ wrong.counts[kind].default(0) + 1
+
+    for f in wrong.faults
+        if (f.kind == "" || f.kind == kind) && (f.at == 0 || f.at == wrong.counts[f.kind].must())
+            return ok(f.how)
+
+    return fail(code: "none", msg: "nothing goes wrong")
+
+# The answer `sent`, its line of the log written.
+#
+# - `setup`: what the server was started with.
+# - `a`: the request.
+# - `sent`: the answer.
+function told(setup: Setup, a: cloud_state.Asked, sent: http.Response) -> Sent
+    _ = setup.log.send(f"{a.kind} {a.detail} {sent.status}").is_err()
+    return .answer(response: sent)
+
+# No answer, its line of the log written with the status 0.
+#
+# - `setup`: what the server was started with.
+# - `a`: the request.
+function silent(setup: Setup, a: cloud_state.Asked) -> Sent
+    _ = setup.log.send(f"{a.kind} {a.detail} 0").is_err()
+    return .silence

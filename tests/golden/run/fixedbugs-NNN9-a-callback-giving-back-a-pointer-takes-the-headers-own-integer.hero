@@ -1,0 +1,38 @@
+# Defect NNN9 (2026-12-24): a callback's integer takes the header's own word
+# for its width and sign, `size_t` or `long long`, by a round that reads the
+# callback's C type as clang prints it, and that reading knew one print of
+# it, `R (*)(P)`. A result that is a pointer is printed against the bracket,
+# `void *(*)(void *, unsigned long)`, so an allocator's callback declared at
+# the header's own widths was refused `ffi_callback_type`: on macOS for
+# `size_t`, on Linux for `long long`.
+
+extern "fixedbugs-NNN9-a-callback-giving-back-a-pointer-takes-the-headers-own-integer.h"
+    record Cell tag cell
+    function through_alloc(make: (function(user: ptr, size: u64) -> ptr), user: ptr) -> i32
+    function held_by(pick: (function(cells: Cell, at: i64) -> Cell), at: i64) -> i64
+    function cell_at(cells: Cell, at: i64) -> Cell
+    function kept(f: (function(i64) -> i64), n: i64) -> i64
+    function nnn9_seven(cell: ptr) -> i32
+
+extern "stdlib.h"
+    function malloc(size: u64) -> ptr
+    function free(p: ptr)
+
+function given(user: ptr, size: u64) -> ptr
+    if size != 4
+        return nullptr
+    return user
+
+function pick(cells: Cell, at: i64) -> Cell
+    return cell_at(cells: cells, at: at)
+
+function thrice(n: i64) -> i64
+    return n * 3
+
+function main()
+    cell = malloc(size: 4)
+    _ = nnn9_seven(cell: cell)
+    print(through_alloc(make: given, user: cell))
+    free(p: cell)
+    print(f"{held_by(pick: pick, at: 0)} {held_by(pick: pick, at: 1)}")
+    print(kept(f: thrice, n: 3))

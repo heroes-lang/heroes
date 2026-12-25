@@ -1,0 +1,53 @@
+# What the package verbs ask of an `https://` host, and what an answer's
+# status says of asking (feature 3227; panel 277's R2 and R11). Moved out of
+# `fetch/https_get.hero`, which holds the connections, with R11.
+
+use fetch/https_place
+
+# What a file is asked as, which says what its host may do on the way.
+variant Kind
+    # A text of the index's: its log, a listing. The host is asked to code it
+    # `gzip`, and the body is inflated as it lands.
+    text
+
+    # A version's stream (panel 277's R2), a gzip of its own: asked for with no
+    # coding, and the body is the file as it comes.
+    stream
+
+# The bytes of a GET of `p`.
+#
+# - `p`: the place asked.
+# - `kind`: what it is asked as.
+function written(p: https_place.Place, kind: Kind) -> [u8]
+    coding: str @= "gzip"
+
+    if kind == .stream
+        coding @ "identity"
+    text = "GET " + p.path + " HTTP/1.1\r\nHost: " + p.authority + "\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: " + coding + "\r\n\r\n"
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+# Whether `status` is a redirect a GET follows.
+#
+# - `status`: the answer's status.
+function redirect(status: i64) -> bool
+    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308
+
+# Whether `status` says the host may answer otherwise another time: a fault of
+# its own, too many requests, or a wait that passed.
+#
+# - `status`: the answer's status.
+function passing(status: i64) -> bool
+    return status >= 500 || status == 408 || status == 425 || status == 429
+
+## Tests
+
+test "written: a GET of the target naming its host, a text asked for coded and a stream as it stands"
+    p = https_place.placed("https://h:8443/a/b").must()
+    head = "GET /a/b HTTP/1.1\r\nHost: h:8443\r\nUser-Agent: heroes\r\nAccept: */*\r\nAccept-Encoding: "
+    assert written(p, kind: .text).validated_bytes().must() == head + "gzip\r\n\r\n"
+    assert written(p, kind: .stream).validated_bytes().must() == head + "identity\r\n\r\n"

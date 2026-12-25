@@ -1,0 +1,329 @@
+# The streams of each index of the fetch suite's cases (panel 277's R2;
+# `FORMAT.md` § A stream), what `fixtures.hero` writes and checks: for every
+# version an index lists, one gzip member a folder of its files and one for
+# each file at its root, at the address its own lines of the listing make.
+#
+# **The files come from the case**, `<case>.case/tree/<name>/<version>/`
+# beside its `idx/`, the tree the version's `list` was made of, which no
+# command reads: an index serves streams, and a case's reader still finds the
+# files as text.
+#
+# **Nothing here holds a file to its line**, where the generator's own
+# writer (`streams.hero`) refuses one that is not: a case whose file is not
+# the one its listing names, or whose listing lies about a size, is what the
+# compiler is asked to refuse, and it must be served to be refused. A file
+# the tree lacks leaves its stream out, a version whose listing is not one
+# has none, and `SPOILT_IN`'s streams are spoilt as their package's name says.
+#
+# **The bytes are Rebel's compressor's, in Heroes alone**, so `check` gives
+# the same answer on every machine.
+
+use <rebel>/bytes
+use <rebel>/compress
+use <rebel>/crypto
+use <rebel>/fs
+use <rebel>/numbers
+use <rebel>/strings
+
+use tiles
+
+# The folder of a package's streams, beside its versions.
+constant STREAMS: str
+    "_streams"
+
+# The folder of the files the cases' versions were made of, beside `idx/`.
+constant TREE: str
+    "tree"
+
+# The cases whose streams are the case itself: each package of them is named
+# for what is done to its streams (`spoilt`).
+constant SPOILT_IN: [str]
+    ["add-refuses-a-stream-that-is-not-its-files", "add-takes-a-stream-with-nothing-after-its-files"]
+
+# The streams of one package of an index: their folder, and every file of it.
+record Kept
+    folder: str
+    files: [tiles.Served]
+
+# The files of one folder of a version, or one file at its root: where their
+# stream stands under the package's `STREAMS`, and their paths.
+record Stream
+    address: str
+    paths: [str]
+
+# The streams of every package of the index at `index`, one entry a package,
+# in the order of their names, one with no stream included.
+#
+# - `index`: the index's folder.
+#
+# Fails `invalid` where two versions make one address of other bytes, and as
+# reading fails.
+function kept_of(index: str) -> [Kept]?
+    cut = strings.index_of_last(s: index, substr: "/")?
+    beside = index.slice(from: 0, to: cut) + "/" + TREE
+    out: [Kept] @= []
+
+    for name in folders_of(index)?
+        how = how_of(index: index, name: name)
+        files: [tiles.Served] @= []
+        at: {str: i64} @= {}
+
+        for version in folders_of(f"{index}/{name}")?
+            if !fs.is_file(f"{index}/{name}/{version}/list")?
+                continue
+
+            for one in streams_of(fs.read_bytes(f"{index}/{name}/{version}/list")?)
+                data = joined(one, tree: f"{beside}/{name}/{version}")?
+
+                if data.len() == 0 || how == "absent"
+                    continue
+                made = spoilt(data[0], how: how)?
+
+                match at[one.address]
+                    .ok n =>
+                        if files[n].data != made
+                            return fail(
+                                code: "invalid",
+                                msg: f"{index}/{name}/{STREAMS}/{one.address} is two versions' stream, and their files differ"
+                            )
+                    .err _ =>
+                        at[one.address] @ files.len()
+                        files @ files.push(tiles.Served(path: one.address, data: made))
+
+        out @ out.push(Kept(folder: f"{index}/{name}/{STREAMS}", files: files))
+
+    return ok(out)
+
+# The folders standing in `folder` in the order of their names, one whose
+# name opens with `_` left out.
+#
+# - `folder`: the folder.
+#
+# Fails as reading it fails.
+function folders_of(folder: str) -> [str]?
+    out: [str] @= []
+
+    for e in fs.read_dir(folder)?
+        if e.kind == .directory && !strings.has_prefix(s: e.name, prefix: "_")
+            out @ out.push(e.name)
+
+    return ok(out.sort())
+
+# The streams of the listing `list`, in the order their first files stand in
+# it; none where a line of it is not a listing's or its last has no end.
+#
+# - `list`: the listing's bytes.
+function streams_of(list: [u8]) -> [Stream]
+    text = bytes.to_text_lossy(list)
+    at: {str: i64} @= {}
+    lines: [str] @= []
+    paths: [[str]] @= []
+
+    if !strings.has_suffix(s: text, suffix: "\n")
+        return []
+
+    for line in strings.split_terminated(s: text, sep: "\n")
+        path = path_of(line)
+
+        if path == ""
+            return []
+        key = folder_of(path)
+
+        match at[key]
+            .ok n =>
+                lines[n] @ lines[n] + line + "\n"
+                paths[n] @ paths[n].push(path)
+            .err _ =>
+                at[key] @ lines.len()
+                lines @ lines.push(line + "\n")
+                paths @ paths.push([path])
+
+    out: [Stream] @= []
+
+    for n in range(from: 0, to: lines.len())
+        out @ out.push(Stream(address: address_of(lines[n]), paths: paths[n]))
+
+    return out
+
+# The path of the listing's line `line`, two hashes, a size, two spaces and
+# it, or "" where the line is not one.
+#
+# - `line`: the line, its end left out.
+function path_of(line: str) -> str
+    match strings.split_once(s: line, sep: "  ")
+        .ok h =>
+            words = strings.split(s: h.before, sep: " ")
+
+            if words.len() != 3 || !is_hash(words[0]) || !is_hash(words[1]) || numbers.parse_int(words[2]).is_err()
+                return ""
+            return h.after
+        .err _ => return ""
+
+# Whether `word` is 96 hexadecimal digits.
+#
+# - `word`: the word.
+function is_hash(word: str) -> bool
+    return word.len() == 96 && !bytes.parse_hex(word).is_err()
+
+# The folder `path` stands in with its `/`, or `path` itself at the root,
+# which no folder's name is.
+#
+# - `path`: a file's path.
+function folder_of(path: str) -> str
+    match strings.index_of_last(s: path, substr: "/")
+        .ok at => return path.slice(from: 0, to: at + 1)
+        .err _ => return path
+
+# Where the stream of the lines `text` stands under its package's `STREAMS`.
+#
+# - `text`: the lines, each ended.
+function address_of(text: str) -> str
+    digits = bytes.format_hex(crypto.sha384_text(text))
+    return f"{digits.slice(from: 0, to: 2)}/{digits.slice(from: 2, to: 64)}"
+
+# The bytes of `one`'s files, one after another, alone in a list, which is
+# empty where `tree` lacks a file of them.
+#
+# - `one`: the stream.
+# - `tree`: the version's files.
+#
+# Fails as reading fails.
+function joined(one: Stream, tree: str) -> [[u8]]?
+    parts: [[u8]] @= []
+
+    for path in one.paths
+        if !fs.is_file(f"{tree}/{path}")?
+            return ok([])
+        parts @ parts.push(fs.read_bytes(f"{tree}/{path}")?)
+
+    return ok([bytes.concat(parts)])
+
+# What is done to the streams of the package `name` of the index at `index`:
+# its own name in a case of `SPOILT_IN`, "" in every other.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+function how_of(index: str, name: str) -> str
+    for one in SPOILT_IN
+        if strings.has_suffix(s: index, suffix: f"/{one}.case/idx")
+            return name
+
+    return ""
+
+# The stream of the files' bytes `data`, spoilt as `how` says; whole where it
+# says nothing or names what the listing, and not the stream, gets wrong.
+#
+# - `data`: the bytes.
+# - `how`: a package's name of a case of `SPOILT_IN`, or "".
+#
+# Fails as compressing fails.
+function spoilt(data: [u8], how: str) -> [u8]?
+    whole = member(data)?
+    size = whole.len()
+
+    if how == "early"
+        return member(data.slice(from: 0, to: data.len() - 1))
+
+    if how == "longer"
+        return member(data.push('!'))
+
+    if how == "second"
+        return ok(bytes.concat([whole, member(bytes.from_text("!"))?]))
+
+    if how == "cut"
+        return ok(whole.slice(from: 0, to: size / 2))
+
+    if how == "checksum"
+        return ok(turned(whole, at: size - 8))
+
+    if how == "length"
+        return ok(turned(whole, at: size - 4))
+
+    if how == "plain"
+        return ok(data)
+
+    if how == "zeros"
+        return ok(bytes.concat([whole, [0, 0, 0, 0]]))
+
+    if how == "nothing"
+        return ok(bytes.concat([whole, member([])?]))
+    return ok(whole)
+
+# `data` as one gzip member, at the level that makes it the smallest.
+#
+# - `data`: the bytes.
+#
+# Fails as compressing fails.
+function member(data: [u8]) -> [u8]?
+    options @= compress.default_options(.gzip)
+    options.level @ compress.BEST_COMPRESSION
+    return compress.compress(data, options: options)
+
+# `data` with the lowest bit of the byte at `at` turned.
+#
+# - `data`: the bytes.
+# - `at`: a place in them.
+function turned(data: [u8], at: i64) -> [u8]
+    out @= data
+    out[at] @ (out[at].to_i64().must() ^ 1).to_u8().must()
+    return out
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-fixture-streams"
+
+# What Rebel's inflate says of `data` read as every member of one body, "" where
+# it is read whole and holds `wanted`.
+#
+# - `data`: the stream.
+# - `wanted`: the files' bytes.
+function said_of(data: [u8], wanted: [u8]) -> str
+    match compress.decompress(data, format: .gzip, limit: wanted.len())
+        .ok got => return if_same(got == wanted)
+        .err e  => return e.msg
+
+function if_same(same: bool) -> str
+    if same
+        return ""
+    return "other bytes"
+
+test "a version's streams are its folders', at the addresses the page of format gives, one of two versions written once and one whose file is missing left out"
+    _ = fs.remove_all(SCRATCH).is_err()
+    home = "rebel/generators/package_index/example"
+    fs.make_dir_all(f"{SCRATCH}/one.case/idx/kit/1.0.0").must()
+    fs.make_dir_all(f"{SCRATCH}/one.case/idx/kit/1.1.0").must()
+    fs.make_dir_all(f"{SCRATCH}/one.case/tree/kit/1.0.0/a/b").must()
+    list = fs.read_bytes(f"{home}/index/kit/1.0.0/list").must()
+    fs.write_bytes(path: f"{SCRATCH}/one.case/idx/kit/1.0.0/list", data: list).must()
+    fs.write_bytes(path: f"{SCRATCH}/one.case/idx/kit/1.1.0/list", data: list).must()
+
+    for path in ["a/b.txt", "a/c.txt", "a/d.txt", "a/b/0.txt"]
+        data = fs.read_bytes(f"{home}/tree/kit/1.0.0/{path}").must()
+        fs.write_bytes(path: f"{SCRATCH}/one.case/tree/kit/1.0.0/{path}", data: data).must()
+
+    found = kept_of(f"{SCRATCH}/one.case/idx").must()
+    assert found.len() == 1 && found[0].folder == f"{SCRATCH}/one.case/idx/kit/_streams"
+    assert found[0].files.len() == 1
+    assert found[0].files[0].path == "60/4da9e37c40ee8c2dbd590def87a790e508c62ff53dd823195bfdce6cbeaa7d"
+    assert said_of(data: found[0].files[0].data, wanted: bytes.from_text("one\nthree\n")) == ""
+    fs.remove_all(SCRATCH).must()
+
+test "a listing with a line of another shape, or no end, has no stream"
+    hash = "ab".repeat(48.to_u64().must())
+    line = f"{hash} {hash} 3  a/b.hero"
+    assert streams_of(bytes.from_text(line + "\n")).len() == 1
+    assert streams_of(bytes.from_text(line)).len() == 0
+    assert streams_of(bytes.from_text(f"{line}\n{hash}  c\n")).len() == 0
+    assert streams_of([]).len() == 0
+
+test "each spoilt stream is refused by Rebel's inflate or is other bytes, and one with nothing after its files is read"
+    data = bytes.from_text("function answer() -> i64\n    return 42\n")
+
+    for how in ["early", "longer", "second", "cut", "checksum", "length", "plain"]
+        said = said_of(data: spoilt(data, how: how).must(), wanted: data)
+        assert said != ""
+
+    for how in ["", "zeros", "nothing", "less"]
+        assert said_of(data: spoilt(data, how: how).must(), wanted: data) == ""

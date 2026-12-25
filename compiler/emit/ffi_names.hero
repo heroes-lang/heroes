@@ -1,0 +1,39 @@
+# The table of C names a refused round is read back with (design.md §4.17,
+# §4.19). Out of `emit/ffi.hero` on 2026-12-24 with defect NNN7, when that
+# reader took the refused unit's declarations beside the program's: this table
+# is the PROGRAM's, whatever unit was refused, since the emitter built it so.
+
+use ast
+use check/state
+use cli/pointee_ask
+use emit/ctype
+use emit/lend_type
+use ir/containers
+use source
+
+function of_round(s: source.Source, whole: [ast.Decl], c: state.Checked, p: containers.Program, answered: [pointee_ask.Answered], struct_tags: {str: bool}) -> ctype.Names
+    # `with_functions`, and it is not decoration: this table is used to
+    # REBUILD the probe line clang complained about, so it has to be the
+    # same table the emitter wrote it with or the column arithmetic
+    # points at the wrong parameter. A bare new_names has no typedef for
+    # a function type, and `ctype.func_of` asserts rather than guesses —
+    # so a callback whose signature the header refutes stopped the
+    # compiler with `assert failed: !found.is_err()` and no line, which
+    # is the compiler blaming itself for a mistake in a .hero file
+    # (measured on `atexit(f: (function(i64) -> ()))`, panel 111 R4).
+    # The gap was latent before the permission: every other boundary
+    # type spells itself without a table. `struct_tags` is the same
+    # reason one level up: the round that failed spelled its handles with
+    # it, so the table rebuilt here has to (defect 037).
+    names: ctype.Names @= ctype.with_functions(
+        ctype.new_names_qualified(s, whole, struct_tags: struct_tags),
+        c: c,
+        s: s,
+        decls: whole,
+        p: p
+    )
+
+    # And the casts the round wrote its lends with, read from the same answers
+    # (defect 427), so a probe line rebuilt here is the one clang read.
+    names.lend_units @ lend_type.with_read_casts(names.lend_units, answered)
+    return names

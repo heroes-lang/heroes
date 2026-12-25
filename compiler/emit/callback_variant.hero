@@ -64,7 +64,8 @@ function learned(struct_tags: {str: bool}) -> {str: Variant}
             read = parsed(one.slice(from: KEY.len(), to: one.len()))
 
             if !read.is_err()
-                out[site(name: read.must().name, index: read.must().index)] @ read.must()
+                v = read.must()
+                out[site(name: v.name, index: v.index, base: v.base)] @ v
 
     return out
 
@@ -87,9 +88,12 @@ function parsed(text: str) -> Variant?
         )
     )
 
-# Where a parameter of an extern stands, as the table finds it.
-function site(name: str, index: i64) -> str
-    return name + " " + index.to_str()
+# Where a parameter of an extern stands, as the table finds it: the C name,
+# the position and the callback as its declaration spells it, since two
+# packages may bind one C function with two declarations, each right, and a
+# variant of the first is none of the second's (defect 3434).
+function site(name: str, index: i64, base: [str]) -> str
+    return name + " " + index.to_str() + " " + base.join("|")
 
 # What tells two variants apart and names the C a variant writes: its two
 # spellings, hashed as the emitter names a function type's typedef.
@@ -176,21 +180,6 @@ function asserted(v: Variant) -> str
 
     return out.join("")
 
-# Every learned callback's assertions of the binding `name`, in the order of
-# its `count` parameters, after its probe on the probe's own line: each
-# parameter's pushed onto a `[str]` and joined once, as `asserted` writes one
-# callback's (defect 105).
-function asserted_all(variants: {str: Variant}, name: str, count: i64) -> str
-    out: [str] @= []
-
-    for i in range(from: 0, to: count)
-        held = variants[site(name: name, index: i)]
-
-        if !held.is_err()
-            out @ out.push(asserted(held.must()))
-
-    return out.join("")
-
 constant MARKER: str
     "heroes-callback-fit "
 
@@ -233,16 +222,27 @@ function is_own_integer(word: str) -> bool
 # The header's type, `R (*)(P1, ..., Pn)` as clang prints it, into `R` and
 # each `P`, split at the commas no parenthesis holds; anything else, a
 # typedef's name, an attribute after the list, a function returned, is none.
+# **A pointer's `R` stands against the bracket**, `void *(*)(unsigned long)`,
+# and a `const` of the pointer itself inside it, which is none of the type's
+# identity (defect NNN9: an allocator's callback was refused at the header's
+# own widths). A header's words on whether a pointer may be null stand there
+# too, `long (* _Nonnull)(long)`, and are read past (defect NNN14).
 function split(header: str) -> [str]?
-    opens = found(text: header, needle: " (*)(")
+    text = unmarked(header)
+    opens = found(text: text, needle: "(*")
 
-    if opens.is_err() || header.len() == 0 || header[header.len() - 1] != ')'
+    if opens.is_err() || text[text.len() - 1] != ')'
         return fail(code: "none", msg: "not a function pointer's type")
-    result = header.slice(from: 0, to: opens.must())
+    result = trimmed(text.slice(from: 0, to: opens.must()))
+    list = found(text: text.slice(from: opens.must(), to: text.len()), needle: ")(")
 
-    if !found(text: result, needle: "(").is_err()
+    if list.is_err() || !found(text: result, needle: "(").is_err()
         return fail(code: "none", msg: "a function returned")
-    inside = header.slice(from: opens.must() + 5, to: header.len() - 1)
+    starts = opens.must() + list.must()
+
+    if !only_qualifiers(text.slice(from: opens.must() + 2, to: starts))
+        return fail(code: "none", msg: "a function pointer returned, or no function pointer")
+    inside = text.slice(from: starts + 2, to: text.len() - 1)
     out: [str] @= [result]
 
     if inside == "void"
@@ -255,12 +255,37 @@ function split(header: str) -> [str]?
             depth @ depth + 1
         else if inside[i] == ')'
             depth @ depth - 1
+
+            if depth < 0
+                return fail(code: "none", msg: "an attribute after the list")
         else if inside[i] == ',' && depth == 0
             out @ out.push(trimmed(inside.slice(from: start, to: i)))
             start @ i + 1
 
     out @ out.push(trimmed(inside.slice(from: start, to: inside.len())))
     return ok(out)
+
+# `header` without clang's words on a null pointer, each with the space it
+# prints before it, the longest first so none is cut inside another.
+function unmarked(header: str) -> str
+    out: str @= header
+
+    for word in [" _Null_unspecified", " _Nullable_result", " _Nullable", " _Nonnull"]
+        at: i64? @= found(text: out, needle: word)
+
+        while !at.is_err()
+            out @ out.slice(from: 0, to: at.must()) + out.slice(from: at.must() + word.len(), to: out.len())
+            at @ found(text: out, needle: word)
+
+    return out
+
+# Whether `text` holds nothing but C's qualifiers.
+function only_qualifiers(text: str) -> bool
+    for word in split_on(text: text, by: ' ')
+        if word != "" && word != "const" && word != "restrict" && word != "volatile"
+            return false
+
+    return true
 
 # `base` with each of the compiler's integers the header writes with another
 # of C's integer words taken in that word; none where no word moves.
@@ -359,37 +384,11 @@ test "a variant's key reads back as the variant"
     table["%call memset"] @ true
     got = learned(table)
     assert keys(got).len() == 1
-    back = got[site(name: "call_size", index: 0)].must()
+    back = got[site(name: "call_size", index: 0, base: v.base)].must()
+    assert got[site(name: "call_size", index: 0, base: ["uint64_t", "void *"])].is_err()
     assert back.name == "call_size" && back.index == 0 && back.base == v.base && back.words == v.words && back.header == v.header
     assert thunk_of(v, thunk: "h_0cb_main_thrice") == "h_0cv" + tag(v) + "_main_thrice"
     assert header_of(v, thunk: "h_0cb_main_thrice", names: ["h1_x"]) == "unsigned long h_0cv" + tag(v) + "_main_thrice(unsigned long h1_x)"
-
-# A binding's assertions follow its parameters' order, whatever order its
-# variants were learned in, and a parameter with no learned variant writes
-# none: what `extern_probe` puts after the binding's probe.
-test "a binding's learned callbacks are asserted in the order of its parameters, each once"
-    first = Variant(
-        name: "f",
-        index: 0,
-        base: ["void", "int64_t"],
-        words: ["void", "long long"],
-        header: "void (*)(long long)"
-    )
-    third = Variant(
-        name: "f",
-        index: 2,
-        base: ["void", "uint32_t"],
-        words: ["void", "unsigned int"],
-        header: "void (*)(unsigned int)"
-    )
-    variants: {str: Variant} @= {}
-    variants[site(name: "f", index: 2)] @ third
-    variants[site(name: "f", index: 0)] @ first
-    assert asserted(first).len() > 0 && asserted(third).len() > 0
-    assert asserted_all(variants, name: "f", count: 3) == asserted(first) + asserted(third)
-    assert asserted_all(variants, name: "f", count: 1) == asserted(first)
-    assert asserted_all(variants, name: "f", count: 0) == ""
-    assert asserted_all(variants, name: "g", count: 3) == ""
 
 # A shape no word of C's integers explains learns nothing: another count, a
 # pointer, a type's name, a function returned.
@@ -401,4 +400,21 @@ test "a callback that differs any other way learns nothing"
     assert split("sqlite3_callback").is_err()
     assert split("void (*(*)(int))(int)").is_err()
     assert split("int (*)(void)").must() == ["int"]
+    assert split("void (*)(long, int) __attribute__((noreturn))").is_err()
+    assert split("int (*)[4]").is_err() && split("").is_err()
     assert split("void (*)(int (*)(int, int), long)").must() == ["void", "int (*)(int, int)", "long"]
+
+# An allocator's callback, whose result is a pointer (defect NNN9).
+test "a pointer returned is read, and the integer moves"
+    alloc = split("void *(*)(void *, unsigned long)").must()
+    assert alloc == ["void *", "void *", "unsigned long"]
+    assert moved(base: ["void *", "void *", "uint64_t"], header: alloc).must() == alloc
+    assert split("long (*const)(long)").must() == ["long", "long"]
+    assert split("struct s *(*)(void)").must() == ["struct s *"]
+
+# A header's marks on a null pointer, as clang prints them on this Mac
+# (defect NNN14).
+test "a header's marks on a null pointer are read past"
+    assert split("long (* _Nonnull)(long)").must() == ["long", "long"]
+    assert split("void * _Nullable (* _Nonnull const)(const void * _Nullable, long)").must() == ["void *", "const void *", "long"]
+    assert split("struct s *(* _Null_unspecified)(void)").must() == ["struct s *"]

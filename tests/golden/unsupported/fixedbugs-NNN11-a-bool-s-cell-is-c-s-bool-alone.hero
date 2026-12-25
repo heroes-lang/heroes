@@ -1,0 +1,20 @@
+# Defect NNN11 (2026-12-24): a `bool` cell lent with `@` was asked nothing of
+# the header, though it crosses cast to `(void *)` as a number does.
+#
+# SYMPTOM: `as_byte(@out: bool)` against `unsigned char *`, whose cell C leaves
+# at 2, stopped the build with `internal error`, exit 2, and `as_any` against
+# `void *` built, where a number is refused (defect 010).
+#
+# CAUSE: `cli/pointee_out.hero` answered *not numeric* for a `bool`.
+#
+# FIX: it is asked as a number is, and its cell is C's own `bool` alone.
+
+extern "fixedbugs-NNN11-a-bool-s-cell-is-c-s-bool-alone.h"
+    function as_byte(@out: bool)  #~ ffi_parameter_type
+    function as_int(@out: bool)  #~ ffi_parameter_type
+    function as_any(@out: bool)  #~ ffi_parameter_type
+
+function main()
+    b: bool @= false
+    as_byte(out: @b)
+    print(b)

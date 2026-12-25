@@ -1,0 +1,107 @@
+# What an upload takes for a whole index (`folder.whole`), and each way a
+# folder is not one (feature 3223). A deployment is the whole folder, so
+# whatever is not told here is taken from every client or served to one: each
+# case breaks one file of an index the generator wrote and the signer signed,
+# and reads the refusal it is told by.
+
+use <package_index>/format_example
+use <rebel>/fs
+use <rebel>/strings
+
+use fixture_index
+use folder
+
+# The folder these cases work in.
+constant HOME: str
+    fixture_index.HOME + "/folder"
+
+# The code and message `folder.whole` refuses the index at `index` with, ""
+# where it takes it.
+#
+# - `index`: the folder.
+function refused(index: str) -> str
+    return match folder.whole(index)
+        .ok _  => ""
+        .err e => e.code + " " + e.msg
+
+# What `refused` says once `path` of the index at `index` holds `data`, or is
+# gone where `data` is none; the file is put back after.
+#
+# - `index`: the folder.
+# - `path`: the file, below it.
+# - `data`: what it holds meanwhile.
+function broken(index: str, path: str, data: [u8]?) -> str
+    at = index + "/" + path
+    kept = fs.read_bytes(at).must()
+
+    match data
+        .ok d  => fs.write_bytes(at, data: d).must()
+        .err _ => fs.remove(at).must()
+
+    said = refused(index)
+    fs.write_bytes(at, data: kept).must()
+    return said
+
+## Tests
+
+test "the uploader, whole: an index as it is written and signed is whole, and each file of it gone, changed or strange is told"
+    index = HOME + "/index"
+    fixture_index.first(index)
+    whole = folder.whole(index).must()
+    ours = fixture_index.files_of(index)
+    assert whole.files.len() == keys(ours).len() && whole.left == [] && whole.head.size == 4
+    assert whole.versions.len() == 2 && whole.versions[1].version == "1.1.0" && whole.versions[1].at == 2
+    gone: [u8]? = fail(code: "gone", msg: "")
+    streams = whole.versions[1].keys
+    stream = streams[streams.len() - 1]
+    data = ours[stream].must()
+    list = "kit/1.1.0/list"
+    lines = ours[list].must()
+
+    # What a client is sent to, gone.
+    for path in [list, stream, "_log/tile/0/000.p/4"]
+        assert strings.has_prefix(
+            s: broken(index: index, path: path, data: gone),
+            prefix: f"missing {index}/{path} is not there"
+        )
+
+    assert strings.has_prefix(s: broken(index: index, path: "_log/checkpoint", data: gone), prefix: "unsigned ")
+
+    # A stream cut, one with a byte after it, and one of no gzip at all.
+    for bad in [data.slice(from: 0, to: data.len() - 1), data.push(0), lines]
+        assert strings.has_prefix(s: broken(index: index, path: stream, data: ok(bad)), prefix: "differs _streams/")
+
+    # Another compressor's stream of the same files is right.
+    assert broken(index: index, path: stream, data: ok(fixture_index.stored(data))) == ""
+
+    # The listing of another version, and one that is no listing.
+    assert strings.contains(
+        s: broken(index: index, path: list, data: ours["kit/1.0.0/list"]),
+        substr: "is not the listing the log's record of kit 1.1.0 is the sum of"
+    )
+    assert strings.has_prefix(s: broken(index: index, path: list, data: ok(lines.push(10))), prefix: "invalid ")
+
+    # What no reader is sent to stays here, and is said.
+    stray = "kit/_streams/00/" + "0".repeat(62.to_u64().must())
+    fixture_index.written(index + "/" + stray, data: data)
+    more = folder.whole(index).must()
+    assert more.files.len() == whole.files.len() && more.left == [f"{index}/{stray} is of no version the log publishes"]
+    fs.remove(index + "/" + stray).must()
+
+    # A file the page does not know.
+    fixture_index.written(index + "/kit/notes.txt", data: data)
+    assert strings.has_prefix(s: refused(index), prefix: "invalid ")
+    fs.remove(index + "/kit/notes.txt").must()
+    assert refused(index) == ""
+
+    # A version published and not signed, then signed, and the head before it.
+    head = ours["_log/checkpoint"].must()
+    fixture_index.published(index: index, name: "kit", version: "1.2.0")
+    assert strings.has_prefix(s: refused(index), prefix: "unsigned ")
+    fixture_index.sign(index)
+    assert refused(index) == ""
+    assert broken(index: index, path: "_log/checkpoint", data: ok(head)) != ""
+
+test "the uploader, whole: the page's own example is a whole index"
+    whole = folder.whole(format_example.HOME + "/example/index").must()
+    assert whole.versions.len() > 0 && whole.left == []

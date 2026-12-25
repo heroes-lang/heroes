@@ -1,0 +1,10 @@
+# Fixed defect 3434, 2026-12-24, panel 278's R6, lane dt-ffi-names: two packages'
+# handles over one tag are two types, so one's handed to the other is refused,
+# and where both are named `Ctx` the message says whose each is.
+use <pa>/a
+use <pb>/b
+
+function main()
+    one: a.Ctx @= a.make(3)
+    print(b.value(one))  #~ type_mismatch
+    a.drop(@one)

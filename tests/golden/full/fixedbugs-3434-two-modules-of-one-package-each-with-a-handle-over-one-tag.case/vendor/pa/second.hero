@@ -1,0 +1,7 @@
+# The package's second module, with a handle over the same tag.
+
+extern "ctx.h"
+    record Ctx tag ctx  #~ duplicate_tag
+
+function two() -> i64
+    return 2

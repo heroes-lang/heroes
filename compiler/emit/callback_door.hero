@@ -59,8 +59,7 @@ function suffix(s: source.Source, decls: [ast.Decl], f: containers.Function) -> 
 function parameters(names: ctype.Names, c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function) -> [str]?
     if emit_externs.extern_spans(decls, f).header.is_err()
         return fail(code: "none", msg: "no header")
-    name = source.span_text(s, decls[f.decl].name)
-    frees = !freer_marks.marked_as_freer(c.freers, name: name).is_err()
+    frees = !freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name).is_err()
     return probe_params.parameter_list(names, c, decls, f, frees: frees)
 
 # Whether a call of `f` goes through its door.

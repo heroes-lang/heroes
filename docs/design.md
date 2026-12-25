@@ -2189,7 +2189,13 @@ writers with its signature true, which Rust, Swift and Nim refuse (measured by t
 critic) and need not, since there a writer that only reads is legal and here `never_rebound`
 refuses it. A literal's elements, an `if`'s branches and a `match`'s arms take the type each of
 them fits, in any order. A function of an `extern` group whose parameter is `@`, or a record
-`lent`, stays no value (R5): those marks are C's, beside words no function type carries. A thread
+`lent`, stays no value (R5): those marks are C's, beside words no function type carries. **Nor is one
+that says such a word** (defect 3421, 2026-12-24, R5's reason asked of the words it names):
+`consumes`, `transfers` or `retains` on a parameter, `acquires`, `retains` or `borrows` on the
+result, or the function an `owned` names, since a call through the value skipped what the call by
+name does, a double free at exit 0 among what was run; but as an argument of a C function's call
+the name stands, C calling it there. One whose result is `owned` is no value even there, its
+`str?` fitting no type C calls. A thread
 body takes neither mark (R6), and a callback C calls carries none (R4) until its thunk carries
 the duties the sitting named. Measured the day it landed: `fs = [bump, peek]` with `function
 bump(@a: App, x: i64) -> i64` and `function peek(a: App lent, x: i64) -> i64` checks in either
@@ -4351,6 +4357,24 @@ are *on* the closure list.
     `emit/ffi_mutable.hero`). The specification gains no sentence: the sitting's W0 waits on its
     payment and on the author, and the conservative alternative, S alone with C's contract stated
     here, is the sitting's record.
+    **Corrected 2026-12-24** (panel 278, provisional, defect 3344; everything here run that day on
+    macOS arm64, Linux arm64 and Windows x86-64 by one compiler, `sources 405ccdaa77590617`): *a
+    parameter has a spelling every leg shares* holds of a parameter passed **by value** and of no
+    other. What an `@` parameter points at, the elements of a counted array, a field, a callback's
+    parameter and a callback's result are held to the header's own width and sign, so at each of the
+    five C's `unsigned long` is `u64` on macOS and Linux and `u32` on Windows (a callback's `long`
+    result `i64` and `i32`), the other refused on each. Where one spelling serves, it is chosen by
+    the values and not by the width: a parameter by value takes a type whose values each leg's C
+    type holds, a result or a constant one that holds each leg's, so `i32` and `i64` for `long`,
+    `u32` and `u64` for `unsigned long`, `u16` and `i64` for `wchar_t`. **And the class is not
+    `long`'s alone**: it is every C type whose width or sign the platform decides, `uint_fast32_t`
+    being 32 bits on macOS and Windows and 64 on glibc, `wchar_t` signed on macOS, unsigned on Linux
+    arm64 and 16 bits on Windows. At the five a `static inline` function in a header of the
+    program's own, its prototype at a fixed width, converts: one such header and one program crossed
+    all five on the three, unchanged. **The falsifier is therefore**: a program the closure list or
+    §4.19's ladder needs that meets such a type at one of the five and cannot cross through such a
+    header. Produce one and this row is wrong. zlib's `uncompress` is not one: the sitting's
+    ffi-pragmatist bound it through a header of its own, on macOS and Linux.
 11. ~~**A `raw` module for low-level access** — see Part 9.~~ **Left this list for Part 6 at panel 140,
     2026-09-13** (M-deferral-ledger step 5;
     `docs/panel/140-the-document-had-already-ruled-against-part-9-and-nobody-told-part-9.md`), refused
@@ -4877,6 +4901,14 @@ visible rather than patched with a second form.
    binding fills) and **20** an API function's parameter, **15** of which bind today by the
    classification and **17** with the marks, the two an `@` adds reading one element of an array;
    the method that read 106 and 153 is not in the record.
+   **Corrected 2026-12-24** (panel 278, provisional, defect 3345; a handle in a callback run on
+   macOS arm64, Linux arm64 and x86-64, and Windows): two of the causes in the table have a
+   spelling today, a handle. A pointer to a struct the header declares is `record S tag s`; a
+   pointer to a scalar is a `tag` over its typedef, `record Bytes tag uint8_t` for `unsigned char
+   *`. A `const` pointee other than `const char *` and a `char **` take one `typedef` in a header
+   of the program's own. And `@result: ptr` against C's `char ***`, above, is refused since that
+   sitting's R1: `ptr` is `void *` alone wherever C hands the program a pointer. The table's
+   counts are not measured again.
 
    **The order matters and this row exists to fix it.** The sitting was convened on `const`,
    because `qsort` is the callback a reader meets first, and `const` is the **fourth** cause by

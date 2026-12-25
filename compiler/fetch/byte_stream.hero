@@ -161,7 +161,7 @@ function poured(source: Stream, @k: Sink, cap: i64, shown: str) -> ()?
         wrote(@k, data: buffer, from: 0, to: n)?
 
 # Every byte of the file at `path`, which a fetch wrote under its cap (the
-# files of an index's log, `fetch/log_tiles.hero`); a file that cannot be
+# files of an index's log, `fetch/log_read.hero`); a file that cannot be
 # opened or read fails `cannot_place`, the machine's: it is this run's own,
 # so it is never `absent`, which says what the index serves.
 #
@@ -188,6 +188,18 @@ function bytes_of(path: str) -> [u8]?
             out @ out.push(b)
 
     return ok(out)
+
+# The file at `path`, one this run wrote, opened to be read with `read_some`
+# off its `handle`, and closed by `shut`; one that cannot be opened is the
+# machine's, as for `bytes_of`.
+#
+# - `path`: the file read.
+function reading(path: str) -> Sink?
+    source = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if source == nullptr
+        return fail(code: "cannot_place", msg: "`" + path + "` could not be read: " + unopened(path))
+    return ok(Sink(handle: source, path: path, written: 0))
 
 # The last bytes of the file at `path`, at most `most`: read to its end a
 # chunk at a time and no more of it kept than that and a chunk, since what

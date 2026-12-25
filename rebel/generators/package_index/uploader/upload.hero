@@ -1,131 +1,227 @@
-# The upload and its order (feature 3223). **The order is the safety
-# property**: a client may ask at any instant, this run may stop at any
-# instant, and what the host then serves must be a whole index, the one
-# before or the one after.
+# One publication from its first question to its last (feature 3223; panel
+# 277's R1, R4 and R20): what is read and held (`planned`), what a person is
+# told before anything is sent (`told`), and what is sent, in its one order
+# (`sent`).
 #
-# **What a client asks** (`compiler/fetch/index_source.hero`,
-# `index_log.hero`): for `heroes add`, `<name>/versions`; the log's
-# checkpoint, held to the keys compiled in and, through tiles, to the head the
-# program kept; for each version, newest first, the pointer of its withdrawal's
-# record; the version's `compilers` and `list`; the pointer of the version's
-# record and the tiles that prove it; its files. For `heroes fetch` of a
-# pinned entry, the same from `list` on. It refuses a version whose record its
-# head does not prove (`unlogged`), a head older than the one it kept
-# (`older_head`), one that does not extend it (`inconsistent_head`), and any
-# byte its listing does not name.
+# **Read and held, nothing written anywhere but beside the index**: the
+# folder whole, by the page of its format; the limits of the two places; the
+# folder as a client reads it; the mirror, every path of which must be in the
+# folder; the address, the same; the token's shape, and the Worker.
 #
-# **So nothing is put before everything it names is served**, in five stages,
-# each a barrier: every object of one is read back, where a client reads it,
-# before the first of the next is put.
+# **The order of what is sent is R4's**: the mirror is written and read back,
+# then read as a client reads it, and only then does the host serve the new
+# version, which is read back too. So a client that goes from the address to
+# the mirror never goes back in time, and what stands in the mirror is what
+# the next run is held to.
 #
-# 1. **The versions' files.** Nothing on the host names them.
-# 2. **Their listings and records.** `list` names files that are served.
-#    `versions` does not name the version yet, so no client asks.
-# 3. **The log's entries, tiles and pointers.** The head served is still the
-#    old one, and every tile it is proved by stays: a partial tile of an older
-#    size is another file, never replaced nor removed. A pointer past the
-#    head served marks nothing, for a withdrawal, and proves nothing, for a
-#    version no client was told of.
-# 4. **The checkpoint.** It names a tree whose every tile is served, so a
-#    client that kept the old head proves this one extends it. The versions
-#    listed are proved as before; the withdrawals in it take effect here.
-# 5. **Each package's `versions`, with its withdrawals.** Its new line names a
-#    version whose files, listing and record are served, under a head that
-#    holds it. A client asks the checkpoint after `versions`, so one that read
-#    the new line reads the new head: this is why the head is put first, why
-#    it is read back at the client's address before this stage, and why no
-#    cache may keep it.
+# **Stopped anywhere, the same command goes on**: every run begins from what
+# the two places say, keeps nothing between two, and does again only what
+# neither shows done. What may land twice, and does once what it does, is
+# argued where it is sent (`mirror.hero`, `deploy.hero`).
 #
-# **Stopped anywhere, the host serves the index before this run until the one
-# request that puts a package's `versions`, and the one after from it on**,
-# but for the withdrawals, which stand from stage 4. Within a stage the order
-# is nothing, so its objects go side by side.
+# **An address that does not answer** is what a first publication finds,
+# since a Worker's domain is attached to it after it is there, and what an
+# outage finds, when a withdrawal may be most wanted. The mirror alone is then
+# held to, and is enough, holding every path ever sent; but where the mirror
+# is empty and the Worker is there, neither says what was published, and
+# nothing is sent (`unknown`).
+
+use <rebel>/fs
+
+use address
+use aims
+use api
+use deploy
+use folder
+use forge
+use limits
+use mirror
+use published
+use trial_read
+
+# Where an index goes, each place as it is reached.
+record Places
+    # The mirror, as `git` reaches it.
+    mirror: str
+    # The mirror, as a client does.
+    forge: forge.Forge
+    # The address a client reads first.
+    address: address.Address
+    # The host's API, and the Worker behind that address.
+    host: api.Host
+
+# What the address said of a folder.
+variant Standing
+    # It did not answer: what was asked and what came.
+    silent
+        said: str
+    # What it serves of it.
+    read
+        at: published.Standing
+
+# A publication read, held, and not begun.
+record Plan
+    # The folder.
+    whole: folder.Folder
+    # Where it goes.
+    places: Places
+    # The mirror as it was read.
+    mirror: mirror.Mirror
+    # What the folder changes of it.
+    change: mirror.Change
+    # What the address said.
+    standing: Standing
+    # Whether the Worker is there.
+    there: bool
+
+# The places of `aim`, the account `account`'s.
 #
-# **The other order of each pair fails a client**: `versions` before the head
-# is `unlogged`; the head before its tiles is a proof that cannot be asked,
-# and a client that kept a head can add nothing; `versions` before the files
-# is a version that cannot be placed.
+# - `aim`: the Worker, the address and the mirror.
+# - `account`: the account's id.
 #
-# **Run again, it goes on**: `survey.hero` finds what is there. Nothing is
-# ever deleted.
+# Fails `usage` where one is not of its shape.
+function places_of(aim: aims.Aim, account: str) -> Places?
+    return ok(
+        Places(
+            mirror: aim.mirror,
+            forge: forge.made(aim.mirror)?,
+            address: address.made(aim.address)?,
+            host: api.made(account: account, worker: aim.worker)?
+        )
+    )
 
-use host
-use lanes
-use objects
-use plan
-use survey
-
-# What a run did.
-record Tally
-    # The objects put.
-    put: i64
-    # The objects the host served already, byte for byte.
-    held: i64
-
-# The index of `p` put on `h`, stage by stage.
+# The publication of `whole` to `p`, everything read and held.
 #
-# - `h`: the host.
-# - `p`: the plan.
+# - `whole`: the folder.
+# - `p`: the places.
+# - `compiler`: the release the index is for, "" where the caller has asked
+#   it, or a case has none.
 #
-# Fails as `survey.surveyed` fails, nothing written; and as a put or a
-# reading back fails, what was put before it staying, each stage before its
-# own whole.
-function uploaded(h: host.Host, p: plan.Plan) -> Tally?
-    jobs = survey.surveyed(h, p: p)?
-    put @= 0
+# Fails as each of what it reads fails.
+function planned(whole: folder.Folder, p: Places, compiler: str) -> Plan?
+    within(whole)?
 
-    for stage in objects.stages()
-        due: [lanes.Job] @= []
-        fresh @= 0
+    if compiler != ""
+        trial_read.read(compiler, f: whole)?
+    m = mirror.opened(url: p.mirror, index: whole.index)?
+    change = mirror.compared(m, whole: whole)?
 
-        for job in jobs
-            if job.object.stage == stage && asks(job, addressed: h.address != "")
-                due @ due.push(job)
+    standing: Standing = match published.at_address(p.address, whole: whole)
+        .ok s => .read(at: s)
+        .err e =>
+            if e.code != "unanswered"
+                return fail(code: e.code, msg: e.msg)
+            .silent(said: e.msg)
 
-                if job.need != .none
-                    fresh @ fresh + 1
+    there = deploy.found(p.host)?
 
-        if due.len() > 0
-            _ = lanes.in_lanes(h, jobs: due, body: put_lane)?
-            print(f"{objects.stage_named(stage)}: {fresh} put, {due.len()} read back")
-        put @ put + fresh
+    if m.tip == "" && there && silent(standing)
+        return fail(
+            code: "unknown",
+            msg: f"the mirror {p.mirror} is empty, the Worker `{p.host.worker}` is there and its address does not answer: nothing says what was published, so nothing says what this folder would drop; nothing was sent. Is the mirror the right one? A Worker made by hand is removed on the host's dashboard first"
+        )
+    return ok(Plan(whole: whole, places: p, mirror: m, change: change, standing: standing, there: there))
 
-    return ok(Tally(put: put, held: jobs.len() - put))
-
-# Whether `job` has anything to do in its stage: a put, or the reading back
-# an earlier run may not have done.
+# Holds `whole` to the limits of the two places, and says what is left.
 #
-# - `job`: the job.
-# - `addressed`: whether the host has an address a client reads; without one
-#   the survey read the bucket already.
-function asks(job: lanes.Job, addressed: bool) -> bool
-    return job.need != .none || addressed && job.unread
-
-# Puts and reads back each object of `s`.
+# - `whole`: the folder.
 #
-# - `s`: the lane's share.
-function put_lane(s: lanes.Share) -> lanes.End
-    done: [lanes.Judged] @= []
+# Fails `limit`.
+function within(whole: folder.Folder) -> ()?
+    weights: [limits.Weight] @= []
 
-    for job in s.jobs
-        if lanes.stopped(s)
-            return lanes.End(done: [], code: lanes.STOPPED, msg: "")
+    for f in whole.files
+        weights @ weights.push(limits.Weight(path: f.key, amount: f.size))
 
-        match put_one(s.h, job: job)
-            .ok _  => done @ done.push(lanes.Judged(need: .none, lines: []))
-            .err e => return lanes.ended(s, code: e.code, msg: e.msg)
+    for one in limits.held(limits.load_of(weights), versions: whole.versions.len())?
+        print(one)
 
-    return lanes.End(done: done, code: "", msg: "")
+    return ok()
 
-# One object put, where it needs it, and read back.
+# Whether the address did not answer.
 #
-# - `h`: the host.
-# - `job`: the object and its need.
-function put_one(h: host.Host, job: lanes.Job) -> ()?
-    data = objects.bytes_of(job.object)?
+# - `s`: what it said.
+function silent(s: Standing) -> bool
+    match s
+        .silent _ => return true
+        .read _   => return false
 
-    match job.need
-        .none  => _ = 0
-        .put p => host.put(h, o: job.object, data: data, condition: p.condition)?
+# Whether both places hold the folder already.
+#
+# - `plan`: the publication.
+function level(plan: Plan) -> bool
+    match plan.standing
+        .silent _ => return false
+        .read r => return plan.change.new == 0 && plan.change.changed == 0 && plan.mirror.tip != "" && published.level(r.at)
 
-    return host.read_back(h, o: job.object, data: data)
+# What `plan` will do, a line each, for the person whose word it waits for.
+#
+# - `plan`: the publication.
+function told(plan: Plan) -> [str]
+    f = plan.whole
+    out @= [
+        f"the index {f.index}: {f.files.len()} files, {f.versions.len()} versions, a head of {f.head.size} records of the log `{f.head.origin}`"
+    ]
+
+    for one in f.left
+        out @ out.push("not sent: " + one)
+
+    held = if plan.mirror.tip == ""
+        "is empty"
+    else
+        f"is at {plan.mirror.tip} and holds {keys(plan.mirror.held).len()} files, each of them in this folder"
+    out @ out.push(
+        f"1. the mirror {plan.places.mirror} {held}: {plan.change.new} new files and {plan.change.changed} changed are pushed to its branch `{mirror.BRANCH}`, and read back"
+    )
+
+    if !plan.there
+        out @ out.push(
+            f"2. the Worker `{plan.places.host.worker}` is not there: it is made, serving files and nothing else"
+        )
+
+    match plan.standing
+        .silent s => out @ out.push(
+            f"3. the address {plan.places.address.at} does not answer ({s.said}): this folder was held to the mirror alone, and is deployed whole"
+        )
+        .read r   => out @ out.push(
+            f"3. the address {plan.places.address.at} serves a head of {r.at.size} records: {r.at.new.len()} new files and {r.at.changed.len()} changed are deployed there in one instant, and every file is read back"
+        )
+
+    return out
+
+# Sends what `plan` says.
+#
+# - `plan`: the publication.
+#
+# Fails as each step fails, the ones before it done and the same command
+# going on from them.
+function sent(plan: Plan) -> ()?
+    f = plan.whole
+    p = plan.places
+    said = f"a head of {f.head.size} records"
+    commit = mirror.brought(plan.mirror, change: plan.change, said: said)?
+    print(f"the mirror is at {commit} and gives this folder back")
+    forge.answers(p.forge, commit: commit, head: fs.read_bytes(folder.checkpoint_of(f.index))?)?
+    print("the mirror answers a client with no credential")
+
+    if !plan.there
+        deploy.made(p.host)?
+    upload = deploy.completed(p.host, every: f.files)?
+    print(f"{upload.sent} files were sent to the host, which held the others")
+    id = deploy.versioned(p.host, word: upload.word, said: said)?
+    deploy.harmless(p.host, id: id)?
+
+    # A machine that published since would see its paths dropped by this
+    # version: it wrote the mirror first, which says so.
+    now = mirror.tip_of(p.mirror)?
+
+    if now != commit
+        return fail(
+            code: "taken",
+            msg: f"the mirror moved from {commit} to {now} while this ran: another machine is publishing, and this version was not deployed; run the same command again"
+        )
+    deploy.deployed(p.host, id: id)?
+    print(f"the version {id} is deployed")
+    address.read_back(p.address, every: f.files)?
+    print(f"{p.address.at} serves each of the {f.files.len()} files")
+    return ok()

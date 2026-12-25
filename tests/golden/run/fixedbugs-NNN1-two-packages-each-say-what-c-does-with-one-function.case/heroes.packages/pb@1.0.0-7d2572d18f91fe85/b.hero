@@ -1,0 +1,11 @@
+# The package `pb`'s one module, which leaves the mark unsaid: C may keep the
+# address, so what it is handed is C's own.
+
+extern "keep.h"
+    function keep(s: cstr) -> i32
+
+extern "own.h"
+    function own_text() -> cstr
+
+function kept() -> i32
+    return keep(own_text())

@@ -1,171 +1,55 @@
 # A package read from a static index (panel 235's R20, the first version's
 # reading of it, and R9's C4, ratified 2026-11-07): files a site or a folder
 # serves, read by `heroes` itself since feature 3227 (`fetch/https_get.hero`;
-# with curl until then), and nothing run on the other side. Its layout is the
-# one the ffi-pragmatist measured (its § 4), every name below fixed by R19's
-# goldens:
+# with curl until then), and nothing run on the other side. Its layout is
+# `rebel/generators/package_index/FORMAT.md`'s, every name below fixed by
+# R19's goldens and panel 277's R2:
 #
-#     <index>/<name>/versions              one `<version> <sum>` a line
 #     <index>/<name>/<version>/list        the listing the sum is taken over
-#     <index>/<name>/<version>/files/<path>  each file at its own address
+#     <index>/<name>/_streams/<2>/<62>     the files of one folder, a gzip
 #
-# **Why these names.** `versions` is crates.io's sparse index, one file per
-# package holding a line per version with its checksum (RFC 2789), and Go's
-# proxy `@v/list`, one version a line; `list` is the very text `sum` is the
-# two hashes of (`module/fingerprint.hero`'s listing, Go's `h1` with two),
-# so a listing is checked against the catalogue before any file is asked for;
-# and each file at its own address, as JSR serves them, so the first version
-# needed `curl` alone and no archive, no `tar` and no zlib (the ffi-pragmatist's
-# route nobody listed, its § 3), and since feature 3227 no program at all. A version's files are never rewritten once
-# published (crates.io, the survey's Table 3), which an exact sum relies on.
+# **Why these names.** `list` is the very text `sum` is the two hashes of
+# (`module/fingerprint.hero`'s listing, Go's `h1` with two), so a listing is
+# checked against the catalogue before any file is asked for. Until panel 277
+# each file stood at an address of its own, more files than the index's first
+# host holds; a folder's are one stream since (`fetch/folder_stream.hero`),
+# which two versions share where it did not change. Nothing published is
+# rewritten (crates.io, the survey's Table 3), which an exact sum relies on.
+#
+# **What an index publishes is what its signed log holds** (panel 274's R5,
+# panel 277's R8, `fetch/index_log.hero`), asked before the listing is: which
+# versions there are, and each one's sum. The `versions` file an index keeps
+# beside a package's folders is for a person or a tool that reads no log, and
+# is not asked for: until R8 it said which versions there were, and nothing
+# signed it.
 #
 # **Checked twice before it is placed**: each file against its line of the
 # listing as it lands, so a file the index changed is named; and the staged
 # tree's fingerprint, read from the disk, against the entry's sum
-# (`fetch/staging.hero`), so what the disk holds is what the sum names.
-# **And logged**: the version's record, its name, version and sum, a leaf
-# of the index's signed log at the size of a head the keys held verify
-# (panel 274's R5, `fetch/index_log.hero`), or nothing is placed.
+# (`fetch/staging.hero`), so what the disk holds is what the sum names. **A
+# listing or a file that is missing or another than the log's sum names is the
+# host's fault**, and is told so: the package is what its publisher logged.
 
 use cli/process
 use cli/strings
 use fetch/address
+use fetch/folder_stream
 use fetch/index_files
 use fetch/index_log
 use fetch/listing_read
+use fetch/logged
 use fetch/made_index
+use fetch/made_log
 use fetch/made_repo
-use fetch/reach
+use fetch/made_streams
+use fetch/places
 use fetch/staging
 use fetch/transport
-use fetch/versions as version_order
+use fetch/version_listing
+use fetch/withdrawn_told
 use module/catalogue
 use module/fingerprint
 use module/placed
-use module/program_verbs
-use module/reading
-use module/sums
-
-# The index a catalogue with no `index` line reads (R5, R9's C4): the Heroes
-# index, which row 78 serves; its address waits on that row and is held here
-# alone.
-constant HEROES_INDEX: str
-    "https://index.heroes-lang.org"
-
-# The most bytes a `versions` file or a listing may hold: Go's bound on a
-# `go.mod` (`modfetch`, 16 MiB), past which no honest index's text goes.
-constant TEXT_CAP: i64
-    16777216
-
-# One version an index lists, with the sum of its listing.
-record Listed
-    version: str
-    sum: str
-
-# The address the catalogue's `index` line gives, or the Heroes index's.
-function written_index(line: str) -> str
-    if line.len() == 0
-        return HEROES_INDEX
-    return line
-
-# The versions the index at `index` lists for `name`, each with its sum,
-# its host reached as `route` says (`transport.reach_of`).
-function versions(index: address.Address, name: str, scratch: str, route: reach.Reach) -> [Listed]?
-    nowhere = folder_said(index)
-
-    if nowhere.len() > 0
-        transport.too_long(index)?
-        return fail(code: "absent", msg: nowhere)
-    into = scratch + "/versions.txt"
-    asked = transport.got(at: address.under(index, inside: name + "/versions"), into: into, cap: TEXT_CAP, route: route)
-
-    if asked.is_err()
-        if code_of(asked) == "absent"
-            return fail(
-                code: "absent",
-                msg: "the index `" + index.written + "` lists no package `" + name + "`: " + why(asked)
-            )
-        return fail(code: code_of(asked), msg: why(asked))
-    text = reading.text_of(into)
-
-    if text.is_err()
-        return fail(code: "index_refused", msg: "the index's `" + name + "/versions` is not text")
-    out: [Listed] @= []
-    number: i64 @= 1
-
-    for line in lines_of(text.must())
-        space = space_in(line)
-
-        if space < 0 || !sums.version_shape(line.slice(from: 0, to: space)) || !sums.sum_shape(line.slice(from: space + 1, to: line.len()))
-            return fail(
-                code: "index_refused",
-                msg: "line " + number.to_str() + " of the index's `" + name + "/versions` is not `<version> <sum>`: `" + line + "`" + older_line(line, space: space)
-            )
-
-        for one in out
-            if one.version == line.slice(from: 0, to: space)
-                return fail(
-                    code: "index_refused",
-                    msg: "the index's `" + name + "/versions` lists " + one.version + " twice"
-                )
-
-        out @ out.push(
-            Listed(version: line.slice(from: 0, to: space), sum: line.slice(from: space + 1, to: line.len()))
-        )
-        number @ number + 1
-
-    return ok(out)
-
-# Why a local index serves nothing, "" where its folder stands or the index
-# is on the network (defect 2525): with no folder there, every file of it is
-# absent, and the refusal blamed the package or its version where the address
-# was what was wrong.
-function folder_said(index: address.Address) -> str
-    if index.local.len() == 0 || process.is_directory(index.local)
-        return ""
-    return "the index `" + index.written + "` names no folder on this machine, so it serves no package: an index is a folder holding one per package, each with its `versions`"
-
-# What the index serves of `name` where it serves no listing at `version`,
-# asked of its own `versions` once the listing was found absent (defect 2525;
-# until then the refusal named this machine's path and no repair). Where it
-# publishes the catalogue's `sum` as another version, that version holds the
-# same files, so writing it in the entry places what the catalogue was written
-# for, and is said as the repair; else the versions it lists, and the verb that
-# writes the entry at the newest. `was` is the listing's own absence, told
-# where `versions` could not be read for another reason than its own absence.
-# Each verb named names `program`, the program's folder, with `-C` where it is
-# not the current one (defect 3118): typed where the verb ran, a bare one
-# acted on that folder's catalogue.
-function unserved(index: address.Address, name: str, version: str, sum: str, scratch: str, was: str, program: str, route: reach.Reach) -> str
-    head = "the index `" + index.written + "` serves no " + name + " " + version
-    listed = versions(index: index, name: name, scratch: scratch, route: route)
-
-    if listed.is_err()
-        return unlisted(listed, otherwise: head + ": " + was)
-    names: [str] @= []
-    newest: str @= ""
-
-    for one in listed.must()
-        if one.sum == sum
-            return head + ", and it publishes the catalogue's `sum`, the same files, as " + one.version + ": write `version = \"" + one.version + "\"` in the entry, and " + program_verbs.fetch(folder: program) + " places them"
-        names @ names.push(one.version)
-
-        if newest.len() == 0 || version_order.newer(a: one.version, than: newest).default(false)
-            newest @ one.version
-
-    if names.len() == 0
-        return head + ", and its `" + name + "/versions` lists none"
-    return head + ": it lists " + names.join(", ") + ", and " + program_verbs.add([name], folder: program) + " writes the entry at the newest, " + newest + ", and places it"
-
-# `listed`'s refusal where it is an absence, which then says what is wrong
-# better than the listing's (no folder, or no package): else `otherwise`.
-function unlisted(listed: [Listed]?, otherwise: str) -> str
-    match listed
-        .ok _ => return otherwise
-        .err e =>
-            if e.code == "absent"
-                return e.msg
-            return otherwise
 
 # The index entry `e` of the program whose folder is `program` fetched and
 # placed under its key, and written into the run's `ledger`: the folder it now
@@ -173,132 +57,52 @@ function unlisted(listed: [Listed]?, otherwise: str) -> str
 # `listed` the entry's `packages` line, empty where it places the whole
 # version (panel 253's R6).
 function fetched(@ledger: staging.Ledger, e: catalogue.Entry, program: str, root: address.Root, index: str, listed: [str]) -> str?
-    at = address.judged(written_index(index), root: root)?
-    how = transport.reach_of(@ledger, index: at)?
+    at = address.judged(places.written_index(index), root: root)?
+
+    # Placed only where the index's signed log holds the version with the
+    # entry's sum (panel 274's R5), asked before a byte of it is.
+    index_log.included(@ledger, index: at, e: e, program: program)?
     s: staging.Staging @= staging.opened(program)?
     done = written(
+        @ledger,
         index: at,
         name: e.name,
         version: e.version,
         sum: e.sum,
         s: s,
-        packages: listed,
-        program: program,
-        route: how
+        packages: listed
     )
 
     if done.is_err()
         staging.dropped(@s)
         return fail(code: code_of(done), msg: why(done))
 
-    # Placed only where the index's signed log holds the version's record,
-    # at the size of a head the keys held verify (panel 274's R5).
-    logged = index_log.included(run: ledger.folder, program: program, index: at, route: how, e: e)
-
-    if logged.is_err()
-        staging.dropped(@s)
-        return fail(code: code_of(logged), msg: why(logged))
-    return staging.placed(
-        @ledger,
-        @s,
-        key: placed.key(e, index: index),
-        sum: e.sum,
-        what: "`" + e.name + "` " + e.version + " from the index `" + at.written + "`"
-    )
+    folder = staging.placed(@ledger, @s, key: placed.key(e, index: index), sum: e.sum, what: "`" + e.name + "` " + e.version + " from the index `" + at.written + "`")?
+    index_log.proved(@ledger, index: at)
+    withdrawn_told.told(index_log.gone_by(ledger, index: index), e: e, program: program)
+    return ok(folder)
 
 # The tree of `name` at `version` written into `s`: its listing first, held to
-# `sum` before any file is asked for and its names judged whole
-# (`fetch/tree_names.hero`); then each file, held to its line as it lands:
-# every file of the version, or where `packages` names some, the module of
-# each and every module those reach, the listing kept beside them
-# (`fetch/closure.hero`), so no other file is asked of the index. `program`
-# is the program's folder, which a refusal's verbs name; `route` how the
-# index's host is reached.
-function written(index: address.Address, name: str, version: str, sum: str, s: staging.Staging, packages: [str], program: str, route: reach.Reach) -> ()?
-    base = name + "/" + version
-    listed = s.folder + "/list.txt"
-    asked = transport.got(at: address.under(index, inside: base + "/list"), into: listed, cap: TEXT_CAP, route: route)
-
-    if asked.is_err()
-        if code_of(asked) == "absent"
-            return fail(
-                code: "absent",
-                msg: unserved(
-                    index: index,
-                    name: name,
-                    version: version,
-                    sum: sum,
-                    scratch: s.folder,
-                    was: why(asked),
-                    program: program,
-                    route: route
-                )
-            )
-        return fail(code: code_of(asked), msg: why(asked))
-    text = reading.text_of(listed)
-
-    if text.is_err()
-        return fail(
-            code: "name_refused",
-            msg: "the listing of " + name + " " + version + " is not text, so a name in it is not UTF-8, which no file of a package's may be"
-        )
-    listing = text.must()
-
-    # Its form first (defect 3343): a listing in a form this `heroes` does
-    # not read is told as that, where its sum, taken over other bytes than
-    # the ones the entry's was, would call it another package.
-    form = listing_read.form_said(listing)
-
-    if form.len() > 0
-        return fail(code: "index_refused", msg: form)
-    got = fingerprint.sum_of(listing)
-
-    if got != sum
-        return fail(
-            code: "sum_mismatch",
-            msg: "the listing of " + name + " " + version + " at the index `" + index.written + "` sums to `" + got + "`, and the catalogue's `sum` for it is `" + sum + "`: the package is not the one its entry was written for, and nothing was fetched"
-        )
-    files = listing_read.lines_of_listing(listing)?
+# `sum` before any file is asked for (`fetch/version_listing.hero`) and its
+# names judged whole (`fetch/tree_names.hero`); then each file, held to its
+# line as it lands: every file of the version, or where `packages` names some,
+# the module of each and every module those reach, the listing kept beside them
+# (`fetch/closure.hero`), so no other file is asked of the index.
+function written(@ledger: staging.Ledger, index: address.Address, name: str, version: str, sum: str, s: staging.Staging, packages: [str]) -> ()?
+    listed = version_listing.asked(@ledger, index: index, name: name, version: version, sum: sum)?
+    files = listing_read.lines_of_listing(listed.text)?
 
     return index_files.written(
+        @ledger,
         index: index,
-        base: base,
+        streams: listed.streams,
         s: s,
-        listing: listing,
+        listing: listed.text,
         files: files,
         packages: packages,
         name: name,
-        version: version,
-        route: route
+        version: version
     )
-
-# A text's lines, each without its line end; a last line with none is a line.
-function lines_of(text: str) -> [str]
-    out: [str] @= []
-    from: i64 @= 0
-
-    for at in range(from: 0, to: text.len())
-        if text[at] == '\n'
-            out @ out.push(text.slice(from: from, to: at))
-            from @ at + 1
-
-    if from < text.len()
-        out @ out.push(text.slice(from: from, to: text.len()))
-    return out
-
-# What a `versions` line whose `sum` is of the form an index wrote for an
-# older `heroes` is told after its words (panel 274's R11), "" for any other.
-function older_line(line: str, space: i64) -> str
-    if space < 0 || !sums.older_shape(line.slice(from: space + 1, to: line.len()))
-        return ""
-    return ", its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
-
-function space_in(line: str) -> i64
-    for at in range(from: 0, to: line.len())
-        if line[at] == ' '
-            return at
-
-    return -1
 
 function code_of(failed: ()?) -> str
     match failed
@@ -346,10 +150,10 @@ function entry(name: str, version: str, sum: str) -> catalogue.Entry
 test "an index lists a package's versions with their sums, and places a version whose listing and files match"
     m = index_made()
     index = address.judged("file://../idx", root: m.root).must()
-    listed = versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct()).must()
-    assert listed.len() == 1
-    assert listed[0].version == "1.4.2" && listed[0].sum == m.sum
     ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+    log = index_log.news(@ledger, index: index).must()
+    assert logged.published(log, name: "json") == [logged.Listed(version: "1.4.2", sum: m.sum)]
+    assert logged.published(log, name: "yaml").len() == 0
     at = fetched(
         @ledger,
         e: entry(name: "json", version: "1.4.2", sum: m.sum),
@@ -392,58 +196,76 @@ test "an index lists a package's versions with their sums, and places a version 
     assert fingerprint.of(whole).must() == m.sum
     staging.ended(@held)
 
-    match versions(index: index, name: "yaml", scratch: SCRATCH, route: reach.direct())
-        .ok _  => assert false
-        .err e => assert e.code == "absent"
-
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a version the index does not serve is told what it lists and the verb, or the version its sum names, never this machine's path (defect 2525)"
+# What `fetched` says of the entry `e` of the program at `program`, its
+# index's log read afresh.
+function told(e: catalogue.Entry, root: address.Root, index: str, program: str) -> str
+    ledger: staging.Ledger @= staging.begun(program).must()
+    got = fetched(@ledger, e: e, program: program, root: root, index: index, listed: [])
+    staging.ended(@ledger)
+
+    match got
+        .ok at  => return at
+        .err e2 => return e2.code + ": " + e2.msg
+
+test "a version the index's log does not hold is told what it holds and the verb, or the version its sum names, never this machine's path (defect 2525, panel 277's R13)"
     m = index_made()
-    index = address.judged("file://../idx", root: m.root).must()
+    app = SCRATCH + "/app/"
     other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
-    s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
+    late = "; a version just published may be some minutes away"
+    head = "the index `file://../idx`'s log, of 1 record, holds "
+    assert told(entry(name: "json", version: "1.0.0", sum: other), root: m.root, index: "file://../idx", program: app) == "unlogged: " + head + "no json 1.0.0: it holds 1.4.2, and `heroes add json -C " + SCRATCH + "/app` writes the entry at the newest, 1.4.2, and places it" + late
+    assert told(entry(name: "json", version: "1.4.3", sum: m.sum), root: m.root, index: "file://../idx", program: app) == "unlogged: " + head + "no json 1.4.3, and it holds the catalogue's `sum`, the same files, as 1.4.2: write `version = \"1.4.2\"` in the entry, and `heroes fetch -C " + SCRATCH + "/app` places them"
+    assert told(entry(name: "yaml", version: "1.0.0", sum: other), root: m.root, index: "file://../idx", program: app) == "unlogged: " + head + "no yaml 1.0.0, nor any version of `yaml`: nothing was fetched" + late
+    assert told(entry(name: "json", version: "1.4.2", sum: other), root: m.root, index: "file://../idx", program: app) == "sum_mismatch: " + head + "json 1.4.2 with the sum `" + m.sum + "`, and the catalogue's `sum` for it is `" + other + "`: the package is not the one its entry was written for, and nothing was fetched"
+    assert told(entry(name: "json", version: "1.4.2", sum: m.sum), root: m.root, index: "file://../nowhere", program: app) == "absent: the index `file://../nowhere` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package"
+    assert !process.path_exists(app + "heroes.packages")
 
-    match written(index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [], program: "", route: reach.direct())
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "absent"
-            assert e.msg == "the index `file://../idx` serves no json 1.0.0: it lists 1.4.2, and `heroes add json` writes the entry at the newest, 1.4.2, and places it"
+    # The sum of another version, and every version withdrawn.
+    second = made_index.published(
+        idx: SCRATCH + "/idx",
+        name: "json",
+        version: "1.5.0",
+        files: ["parse.hero", "function x() -> i64\n    return 2\n"],
+        raw: []
+    ).must()
+    assert strings.holds(
+        text: told(
+            entry(name: "json", version: "1.4.2", sum: second),
+            root: m.root,
+            index: "file://../idx",
+            program: app
+        ),
+        needle: "and the catalogue's `sum` for it is `" + second + "`, the sum of 1.5.0: the package is not"
+    )
 
-    match written(index: index, name: "json", version: "1.4.3", sum: m.sum, s: s, packages: [], program: "", route: reach.direct())
-        .ok _  => assert false
-        .err e => assert e.msg == "the index `file://../idx` serves no json 1.4.3, and it publishes the catalogue's `sum`, the same files, as 1.4.2: write `version = \"1.4.2\"` in the entry, and `heroes fetch` places them"
+    for version in ["1.5.0", "1.4.2"]
+        made_log.appended(idx: SCRATCH + "/idx", entry: made_log.withdrawal_of(name: "json", version: version)).must()
 
-    match written(index: index, name: "yaml", version: "1.0.0", sum: other, s: s, packages: [], program: "", route: reach.direct())
-        .ok _  => assert false
-        .err e => assert e.msg == "the index `file://../idx` lists no package `yaml`: there is no file `file://../idx/yaml/versions`"
-
-    staging.dropped(@s)
-    nowhere = address.judged("file://../nowhere", root: m.root).must()
-
-    match versions(index: nowhere, name: "json", scratch: SCRATCH, route: reach.direct())
-        .ok _  => assert false
-        .err e => assert e.msg == "the index `file://../nowhere` names no folder on this machine, so it serves no package: an index is a folder holding one per package, each with its `versions`"
-
+    assert told(entry(name: "json", version: "1.0.0", sum: other), root: m.root, index: "file://../idx", program: app) == "unlogged: the index `file://../idx`'s log, of 4 records, holds no json 1.0.0: it holds 1.4.2, 1.5.0, every one withdrawn, and nothing was fetched" + late
     assert !process.remove_tree(SCRATCH).is_err()
 
-# Defect 3118: `heroes fetch -C app` was told `heroes add json` and `heroes
-# fetch`, which typed where it ran acted on that folder's catalogue.
-test "a version the index does not serve names the program's folder in each verb it hands back (defect 3118)"
+# Panel 277's R13: what the log holds and the host does not serve is the
+# host's fault, never an absence of the package's.
+test "a version the log holds whose listing the host does not serve, or serves as another, is the host's fault (panel 277's R13)"
     m = index_made()
-    index = address.judged("file://../idx", root: m.root).must()
-    other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
-    s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
-
-    match written(index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [], program: "app/", route: reach.direct())
-        .ok _  => assert false
-        .err e => assert e.msg == "the index `file://../idx` serves no json 1.0.0: it lists 1.4.2, and `heroes add json -C app` writes the entry at the newest, 1.4.2, and places it"
-
-    match written(index: index, name: "json", version: "1.4.3", sum: m.sum, s: s, packages: [], program: "my app/", route: reach.direct())
-        .ok _  => assert false
-        .err e => assert e.msg == "the index `file://../idx` serves no json 1.4.3, and it publishes the catalogue's `sum`, the same files, as 1.4.2: write `version = \"1.4.2\"` in the entry, and `heroes fetch -C 'my app'` places them"
-
-    staging.dropped(@s)
+    app = SCRATCH + "/app/"
+    e = entry(name: "json", version: "1.4.2", sum: m.sum)
+    at = SCRATCH + "/idx/json/1.4.2/list"
+    text = read_file(at).must()
+    write_file(path: at, text: text.slice(from: 0, to: text.len() - 5) + "hexo\n").must()
+    got = told(e, root: m.root, index: "file://../idx", program: app)
+    assert strings.starts_with(
+        text: got,
+        prefix: "sum_mismatch: the listing of json 1.4.2 at the index `file://../idx` sums to `sha384-"
+    )
+    assert strings.holds(
+        text: got,
+        needle: "`, and the index's signed log and the catalogue's `sum` say `" + m.sum + "`, so nothing was fetched" + folder_stream.BLAME
+    )
+    process.remove_file(at).must()
+    assert told(e, root: m.root, index: "file://../idx", program: app) == "index_refused: there is no file `file://../idx/json/1.4.2/list`, and the index's signed log holds json 1.4.2" + folder_stream.BLAME
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a listing whose sum is not the entry's fetches no file, and a file the index changed is named and places nothing"
@@ -452,17 +274,23 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
     index = address.judged("file://../idx", root: m.root).must()
 
-    match written(index: index, name: "json", version: "1.4.2", sum: wrong, s: s, packages: [], program: "", route: reach.direct())
+    before: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+
+    match written(@before, index: index, name: "json", version: "1.4.2", sum: wrong, s: s, packages: [])
         .ok _  => assert false
         .err e => assert e.code == "sum_mismatch"
 
     assert !process.path_exists(s.tree + "/parse.hero")
     staging.dropped(@s)
+    staging.ended(@before)
 
-    # One byte appended to a file on the index, as the ffi-pragmatist's
-    # tampered site did: the listing still sums to the entry's, the file no
-    # longer to its line.
-    assert !write_file(path: SCRATCH + "/idx/json/1.4.2/files/sub/note.txt", text: "deep!\n").is_err()
+    # One byte of a file changed on the index, as the ffi-pragmatist's
+    # tampered site did: the listing still sums to the entry's, the file its
+    # stream holds no longer to its line.
+    lines = listing_read.lines_of_listing(read_file(SCRATCH + "/idx/json/1.4.2/list").must()).must()
+    held = folder_stream.groups_of([lines[lines.len() - 1]])[0]
+    changed: [u8] = ['D', 'e', 'e', 'p', '\n']
+    made_streams.written(path: SCRATCH + "/idx/json/" + held.address, data: made_streams.member(changed)).must()
 
     ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
 
@@ -472,7 +300,7 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
             assert e.code == "sum_mismatch"
             assert strings.starts_with(
                 text: e.msg,
-                prefix: "`sub/note.txt` of json 1.4.2 does not match its line of the listing"
+                prefix: "`file://../idx/json/" + held.address + "` serves another `sub/note.txt` of json 1.4.2 than the one its listing names, "
             )
 
     assert ledger.landed.len() == 0
@@ -485,7 +313,7 @@ test "a listing whose sum is not the entry's fetches no file, and a file the ind
 # fetched, and nothing lands where the name points.
 test "a listing naming a place above the package, out of order or twice is refused before any file is fetched"
     m = index_made()
-    h = "1".repeat(96.to_u64().must()) + " " + "2".repeat(96.to_u64().must())
+    h = "1".repeat(96.to_u64().must()) + " " + "2".repeat(96.to_u64().must()) + " 1"
     hostile = [
         h + "  ../../../escaped.txt\n"
         h + "  b\n" + h + "  a\n"
@@ -495,47 +323,21 @@ test "a listing naming a place above the package, out of order or twice is refus
     ]
     index = address.judged("file://../idx", root: m.root).must()
 
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+
     for listing in hostile
-        assert !process.mkdir_all(SCRATCH + "/idx/evil/1.0.0/files").is_err()
+        assert !process.mkdir_all(SCRATCH + "/idx/evil/1.0.0").is_err()
         assert !write_file(path: SCRATCH + "/idx/evil/1.0.0/list", text: listing).is_err()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-        match written(index: index, name: "evil", version: "1.0.0", sum: fingerprint.sum_of(listing), s: s, packages: [], program: "", route: reach.direct())
+        match written(@ledger, index: index, name: "evil", version: "1.0.0", sum: fingerprint.sum_of(listing), s: s, packages: [])
             .ok _  => assert false
             .err e => assert e.code == "name_refused" || e.code == "index_refused"
 
         assert process.walk(s.tree).must().files.len() == 0
         staging.dropped(@s)
 
+    staging.ended(@ledger)
     assert !process.path_exists(SCRATCH + "/app/escaped.txt")
     assert !process.path_exists(SCRATCH + "/escaped.txt")
-    assert !process.remove_tree(SCRATCH).is_err()
-
-test "a versions file holding a line that is not a version and its sum is refused"
-    m = index_made()
-    index = address.judged("file://../idx", root: m.root).must()
-    assert !write_file(path: SCRATCH + "/idx/json/versions", text: "1.4.2 " + m.sum + "\nlatest\n").is_err()
-
-    match versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct())
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "index_refused"
-            assert e.msg == "line 2 of the index's `json/versions` is not `<version> <sum>`: `latest`"
-
-    assert !process.remove_tree(SCRATCH).is_err()
-
-# Panel 274's R11: a `versions` line whose `sum` is in the form an index
-# wrote for an older `heroes` is told that form, never read as a sum.
-test "a versions line in the form an index wrote for an older heroes is told as that"
-    m = index_made()
-    index = address.judged("file://../idx", root: m.root).must()
-    old = "sha256-" + "0123456789abcdef".repeat(4.to_u64().must())
-    assert !write_file(path: SCRATCH + "/idx/json/versions", text: "1.4.2 " + old + "\n").is_err()
-
-    match versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct())
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "index_refused"
-            assert e.msg == "line 1 of the index's `json/versions` is not `<version> <sum>`: `1.4.2 " + old + "`, its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form"
-
     assert !process.remove_tree(SCRATCH).is_err()

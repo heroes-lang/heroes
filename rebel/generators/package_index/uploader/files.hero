@@ -1,0 +1,265 @@
+# One file of an index as the uploader carries it (feature 3223; panel 277):
+# what its path says it is, which is the table of `FORMAT.md` § The folder;
+# how it may change once served; and what the host is told to say of it.
+#
+# **A path that is no row of that table is refused**, never served without a
+# word and never left behind without one: a file nobody knows in the index's
+# folder is a mistake of the folder's.
+#
+# **Its type** is `application/octet-stream` for the log's tiles, as C2SP's
+# `tlog-tiles` asks, and for the streams, which are files and no coding of
+# one, so that nothing between the host and a client takes a stream for a
+# `gzip` answer and opens it. Any other is `text/plain; charset=utf-8` where
+# its bytes are UTF-8 with no zero byte, never a type read from its name.
+#
+# **Its cache rule is the host's own default**, `public, max-age=0,
+# must-revalidate` with an ETag
+# (`developers.cloudflare.com/workers/static-assets/headers/`, read
+# 2026-12-24): asked again each time, which is what the page wants of the
+# head and more than the rest needs. A `_headers` file would change it, at the
+# price of a file the host reads and does not serve.
+
+use <package_index>/packages
+use <rebel>/bytes
+use <rebel>/crypto
+use <rebel>/fs
+use <rebel>/strings
+use <signer>/owed
+use <signer>/tiles
+
+# How a served file may change.
+variant Kind
+    # Never: a published version's bytes, and the log's files.
+    fixed
+    # Its lines are only added to: what was published stays said.
+    grows
+    # As its writer likes: nothing a client is given rests on it.
+    free
+    # It is the log's head, replaced by one that extends it.
+    head
+
+# One file.
+record File
+    # Its path below the index's folder, `/` between its parts: what follows
+    # the address, and its path in the mirror.
+    key: str
+    # Where it stands on this machine.
+    path: str
+    # How it may change.
+    kind: Kind
+    # The `Content-Type` it is served with.
+    content_type: str
+    # Its bytes' count.
+    size: i64
+    # The first 32 hex digits of the SHA-256 of its type, a line end and its
+    # bytes: its name in the host's manifest, so that a type changed is a
+    # file sent again, and what its bytes are held to when they are read
+    # again.
+    hash: str
+
+# The type of a file of bytes.
+constant BINARY: str
+    "application/octet-stream"
+
+# The type of a file of text.
+constant TEXT: str
+    "text/plain; charset=utf-8"
+
+# The folder of a package's streams.
+constant STREAMS: str
+    "_streams"
+
+# The bytes of a hash the host's manifest carries: it takes at most 32 hex
+# digits.
+constant HASH_BYTES: i64
+    16
+
+# How the file at `key` may change, by the table of `FORMAT.md`.
+#
+# - `key`: its path below the index's folder.
+#
+# Fails `invalid` where the table has no such path.
+function kind_of(key: str) -> Kind?
+    parts = strings.split(s: key, sep: "/")
+    no: Kind? = fail(code: "invalid", msg: f"`{key}` is no file of an index: `FORMAT.md` § The folder has no such path")
+
+    if parts.len() < 2
+        return no
+
+    if parts[0] == owed.LOG
+        if parts.len() == 2 && parts[1] == tiles.CHECKPOINT
+            return ok(.head)
+
+        # What stands below is held whole to the log's records by `log.read`.
+        if parts[1] == tiles.TILE && parts.len() > 3 || parts[1] == tiles.LEAF && parts.len() == 3 && hex(parts[2], count: 64)
+            return ok(.fixed)
+        return no
+
+    if !packages.name_shape(parts[0])
+        return no
+
+    if parts.len() == 2
+        if parts[1] == "versions" || parts[1] == "_withdrawn"
+            return ok(.grows)
+
+        if parts[1] == "publisher"
+            return ok(.free)
+        return no
+
+    if parts[1] == STREAMS && parts.len() == 4 && hex(parts[2], count: 2) && hex(parts[3], count: 62)
+        return ok(.fixed)
+
+    if parts.len() != 3 || !packages.version_shape(parts[1])
+        return no
+
+    if parts[2] == "list"
+        return ok(.fixed)
+
+    if parts[2] == "compilers" || parts[2] == "_builds"
+        return ok(.grows)
+
+    if parts[2] == "places"
+        return ok(.free)
+    return no
+
+# Whether `s` is `count` lowercase hex digits.
+#
+# - `s`: the text.
+# - `count`: how many.
+function hex(s: str, count: i64) -> bool
+    if s.len() != count
+        return false
+
+    for at in range(from: 0, to: count)
+        if !(s[at] >= '0' && s[at] <= '9' || s[at] >= 'a' && s[at] <= 'f')
+            return false
+
+    return true
+
+# The type the host is told to say of the file at `key` of `data`.
+#
+# - `key`: its path.
+# - `data`: its bytes.
+function type_of(key: str, data: [u8]) -> str
+    if strings.has_prefix(s: key, prefix: f"{owed.LOG}/{tiles.TILE}/") || strings.contains(s: key, substr: f"/{STREAMS}/")
+        return BINARY
+
+    if bytes.to_text(data).is_err() || bytes.contains(s: data, substr: [0])
+        return BINARY
+    return TEXT
+
+# The hash of a file of `data` served as `content_type`.
+#
+# - `data`: its bytes.
+# - `content_type`: its type.
+function hash_of(data: [u8], content_type: str) -> str
+    state @= crypto.start(.sha256)
+    crypto.update_text(@state, s: content_type + "\n")
+    crypto.update(@state, data: data)
+    return bytes.format_hex(crypto.digest(state).slice(from: 0, to: HASH_BYTES))
+
+# The file at `key` of the index at `index`, whose bytes are `data`.
+#
+# - `index`: the index's folder.
+# - `key`: its path.
+# - `data`: its bytes, as they were judged.
+#
+# Fails as `kind_of` fails.
+function made(index: str, key: str, data: [u8]) -> File?
+    content_type = type_of(key, data: data)
+    return ok(
+        File(
+            key: key,
+            path: index + "/" + key,
+            kind: kind_of(key)?,
+            content_type: content_type,
+            size: data.len(),
+            hash: hash_of(data, content_type: content_type)
+        )
+    )
+
+# The bytes of `f`, read again: an index of many versions is never held in
+# memory, and what is sent is still what was judged.
+#
+# - `f`: the file.
+#
+# Fails `differs` where it changed since, and as reading fails.
+function bytes_of(f: File) -> [u8]?
+    data = fs.read_bytes(f.path)?
+
+    if data.len() != f.size || hash_of(data, content_type: f.content_type) != f.hash
+        return fail(
+            code: "differs",
+            msg: f"{f.path} changed while this ran: leave the index's folder still, and run the same command again"
+        )
+    return ok(data)
+
+## Tests
+
+test "the uploader, kind_of: each row of the page's table, and every other path refused"
+    digits = "0123456789abcdef".repeat(4.to_u64().must())
+    fixed = [
+        "_log/tile/0/000.p/5"
+        "_log/tile/entries/x001/000"
+        "_log/leaf/" + digits
+        "kit/1.0.0/list"
+        "kit/_streams/01/" + digits.slice(from: 2, to: 64)
+    ]
+
+    for key in fixed
+        assert kind_of(key).must() == .fixed
+
+    for key in ["kit/versions", "kit/_withdrawn", "kit/1.0.0/compilers", "kit/1.0.0/_builds"]
+        assert kind_of(key).must() == .grows
+
+    assert kind_of("kit/publisher").must() == .free && kind_of("kit/1.0.0/places").must() == .free
+    assert kind_of("_log/checkpoint").must() == .head
+    others = [
+        ""
+        "versions"
+        "_headers"
+        "_redirects"
+        "kit"
+        "Kit/versions"
+        "kit/version"
+        "kit/1.0/list"
+        "kit/1.0.0/files/a.txt"
+        "kit/1.0.0/lists"
+        "kit/_streams/01"
+        "kit/_streams/0g/" + digits.slice(from: 2, to: 64)
+        "kit/_streams/01/" + digits
+        "kit/_streams/01/" + digits.slice(from: 2, to: 63) + "A"
+        "_log/leaf/" + digits.slice(from: 0, to: 63)
+        "_log/checkpoint.part"
+        "_log/tile/0"
+        ".DS_Store"
+        "kit/.DS_Store"
+    ]
+
+    for key in others
+        assert kind_of(key).is_err()
+
+test "the uploader, type_of: text by its bytes and never by its name, a tile and a stream always bytes"
+    page = bytes.from_text("<script>")
+    assert type_of("kit/1.0.0/list", data: page) == TEXT
+    assert type_of("kit/1.0.0/list", data: []) == TEXT
+    assert type_of("kit/1.0.0/list", data: page.push(0)) == BINARY
+    assert type_of("kit/1.0.0/list", data: [255, 254]) == BINARY
+    assert type_of("_log/tile/0/000.p/1", data: page) == BINARY
+    assert type_of("kit/_streams/01/02", data: page) == BINARY
+
+test "the uploader, made and bytes_of: a hash the host takes, another where the bytes or the type are, and a file that changed since refused"
+    folder = "build/package_index/selftest-uploader/files"
+    _ = fs.remove_all(folder).is_err()
+    fs.make_dir_all(folder + "/kit").must()
+    write_file(path: folder + "/kit/versions", text: "1.0.0\n").must()
+    f = made(index: folder, key: "kit/versions", data: bytes.from_text("1.0.0\n")).must()
+    assert f.size == 6 && f.content_type == TEXT && hex(f.hash, count: 32)
+    assert f.hash != hash_of(bytes.from_text("1.0.0\n"), content_type: BINARY)
+    assert f.hash != hash_of(bytes.from_text("1.0.1\n"), content_type: TEXT)
+    assert bytes_of(f).must() == bytes.from_text("1.0.0\n")
+    write_file(path: folder + "/kit/versions", text: "1.0.1\n").must()
+
+    match bytes_of(f)
+        .ok _  => assert false
+        .err e => assert e.code == "differs"

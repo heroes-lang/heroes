@@ -38,7 +38,7 @@
 use cli/given_path
 use fetch/address
 use fetch/address_form
-use fetch/index_source
+use fetch/places
 use fetch/placing
 use fetch/staging
 use fetch/transport
@@ -50,12 +50,13 @@ use module/program_verbs
 use module/sums
 
 # One package of the build: its entry as the program's catalogue will hold
-# it, its identity, and the package whose catalogue first required it, ""
-# for one the program names itself.
+# it, its identity, the package whose catalogue first required it, "" for
+# one the program names itself, and whether it is the one added.
 record Pick
     entry: catalogue.Entry
     identity: str
     for_whom: str
+    asked: bool
 
 # The build list for the program whose folder is `program`, its catalogue
 # `c`, once `wanted` is added to it; each tree fetched is written into the
@@ -70,7 +71,7 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
         id = catalogue.source_of(e, index: c.index, folder: program)
 
         if id == wanted_id
-            picks @ picks.push(Pick(entry: renamed(wanted, name: e.name), identity: id, for_whom: ""))
+            picks @ picks.push(Pick(entry: renamed(wanted, name: e.name), identity: id, for_whom: "", asked: true))
             placed_wanted @ true
         else if e.name == wanted.name
             # `fetch/add_wanted.hero` (`name_held`) refuses every shape of
@@ -83,10 +84,10 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
                 msg: "the catalogue's entry `" + e.name + "` already names " + catalogue.said_source(e) + ", another package than " + catalogue.said_source(wanted) + ", and an entry names one package: for the new one to take its place, take `[dependencies." + e.name + "]` out of `" + program + catalogue.FILE + "` by hand and run this add again"
             )
         else
-            picks @ picks.push(Pick(entry: e, identity: id, for_whom: ""))
+            picks @ picks.push(Pick(entry: e, identity: id, for_whom: "", asked: false))
 
     if !placed_wanted
-        picks @ picks.push(Pick(entry: wanted, identity: wanted_id, for_whom: ""))
+        picks @ picks.push(Pick(entry: wanted, identity: wanted_id, for_whom: "", asked: true))
     pending: [i64] @= range(from: 0, to: picks.len())
 
     while pending.len() > 0
@@ -113,7 +114,8 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
                             by: e.name
                         ),
                         identity: id,
-                        for_whom: e.name
+                        for_whom: e.name,
+                        asked: false
                     )
                 )
                 pending @ pending.push(picks.len() - 1)
@@ -158,7 +160,7 @@ function from_program(r: catalogue.Entry, of: catalogue.Entry) -> catalogue.Entr
 # stood in the backticks an address takes, ``the index `the Heroes index` ``).
 function index_said(line: str) -> str
     if line.len() == 0
-        return "the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads"
+        return "the Heroes index, `" + places.HEROES_INDEX + "`, which a catalogue holding no `index` line reads"
     return "the index `" + line + "`"
 
 # Whether `by`, a requirement of `of`'s, raises `held` above the version it
@@ -279,7 +281,7 @@ test "a requirement read from the program's index written another way is the pro
 
     match required_id(r: text, own: none, of: json, program: "app/", c: program)
         .ok _  => assert false
-        .err e => assert e.msg == "the catalogue of `json` reads `text` from the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads, and the program's catalogue from the index `file://../idx`: a program reads one index, which its catalogue's `index` line names"
+        .err e => assert e.msg == "the catalogue of `json` reads `text` from the Heroes index, `" + places.HEROES_INDEX + "`, which a catalogue holding no `index` line reads, and the program's catalogue from the index `file://../idx`: a program reads one index, which its catalogue's `index` line names"
 
 # Lane b41-mainreds, 2026-12-05: two tags of one git source that no order
 # reads hand back the command that writes the one meant, its address, its

@@ -2788,3 +2788,182 @@ test "a program built at a device is judged as any other and written into it, un
     assert left.code.to_str() + left.err == "2error: cannot write pipe: it is a FIFO, and what read it left before all of it was written\n"
     assert strings.split_text(text: shell.run(scratch: scratch, program: "ls", words: ["ls", dir + "/build"]).must().out, separator: "link.").len() == 1
     assert !shell.remove_tree(scratch).is_err()
+
+# A way a folder refuses what is made inside it: the command that sets it on
+# the folder, the one that takes it away, and whether a folder is still made
+# in it, whoever asks.
+record Refusing
+    set: [str]
+    unset: [str]
+    folders: bool
+
+# The ways this machine has of refusing files in the folders made inside
+# `dir`, none of them the folder's own mode: an access list a folder made
+# there inherits. Empty where it has none this user is held to.
+function refusing_here(scratch: str, dir: str) -> [Refusing]
+    if shell.exe_suffix() == ".exe"
+        out: [Refusing] @= []
+
+        for rule in ["(OI)(CI)(IO)(WD)", "(OI)(CI)(WD,AD)"]
+            out @ out.push(
+                Refusing(
+                    set: ["icacls", dir, "/deny", "*S-1-1-0:" + rule],
+                    unset: ["icacls", dir, "/remove:d", "*S-1-1-0"],
+                    folders: strings.contains(s: rule, substr: "(IO)")
+                )
+            )
+
+        return out
+
+    if darwin(scratch)
+        return [
+            Refusing(
+                set: ["chmod", "+a", "everyone deny add_file,directory_inherit,only_inherit", dir],
+                unset: ["chmod", "-N", dir],
+                folders: true
+            )
+            Refusing(
+                set: ["chmod", "+a", "everyone deny add_file,file_inherit,directory_inherit", dir],
+                unset: ["chmod", "-N", dir],
+                folders: true
+            )
+        ]
+    user = shell.run(scratch: scratch, program: "id", words: ["id", "-u"])
+
+    if user.is_err() || user.must().out == "0\n" || shell.on_path("setfacl") == ""
+        return []
+    return [
+        Refusing(
+            set: ["setfacl", "-d", "-m", "u::r-x,g::r-x,o::r-x", dir],
+            unset: ["setfacl", "-k", dir],
+            folders: true
+        )
+    ]
+
+# DEFECT 3439: the linker's output is made in a folder beside the binary, and
+# that folder takes the rules its parent hands down. One that let the folder
+# be made and refused a file in it was *internal error: linking failed* at
+# exit 2, the linker's own words under it, where the folder is the author's
+# and says so. A binary that stands keeps its bytes, nothing is left beside
+# it, and the same line builds once the rule is gone.
+test "a folder that refuses what is made in it is told as the folder's, never as an internal error, under each linker clang can start there (defect 3439)"
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/denied3439")
+    exe = shell.exe_suffix()
+    assert !shell.mkdir_all(dir + "/inside").is_err()
+    assert !write_file(path: dir + "/five.hero", text: "function main()\n    print(5)\n").is_err()
+    ways = refusing_here(scratch: scratch, dir: dir + "/inside")
+
+    if ways.len() == 0
+        assert !shell.remove_tree(scratch).is_err()
+        skip_test(
+            reason: "no `setfacl` on the PATH, or this user is root, whom no access list refuses, so no folder here refuses what is made in it"
+        )
+    linkers = linkers_here(scratch: scratch, dir: dir)
+    assert linkers.len() > 0
+    number: str @= "13"
+
+    if exe == ".exe"
+        number @ "5"
+    said = ": the operating system's own reason is " + number + "; inside/"
+    in_it = ": no file could be made in the folder made beside it for the linker's output" + said
+    itself = ": no directory could be made beside it for the linker's output" + said
+
+    for linker in linkers
+        for way in ways
+            # `t` stands, `new` does not.
+            assert !write_file(path: dir + "/inside/t" + exe, text: "kept").is_err()
+            assert shell.run(scratch: scratch, program: way.set[0], words: way.set).must().code == 0
+            told: [str] @= []
+
+            for name in ["t" + exe, "new" + exe]
+                got = asked_by(
+                    scratch: scratch,
+                    compiler: compiler,
+                    dir: dir,
+                    words: ["build", "five.hero", "-o", "inside/" + name],
+                    linker: linker
+                )
+
+                # A linker named by the variable of `asked_by` has a note of
+                # its own after the refusal, which is not this case's.
+                words = strings.split_text(text: got.err, separator: "\n  note: `CCC_OVERRIDE_OPTIONS` is set")[0]
+                told @ told.push(got.code.to_str() + got.out + strings.without_suffix(text: words, suffix: "\n"))
+
+            unset = shell.run(scratch: scratch, program: way.unset[0], words: way.unset).must()
+            assert unset.code == 0
+            kept = "2error: cannot write inside/t" + exe
+            made = "2error: cannot write inside/new" + exe
+
+            # Windows hands a rule down to what stands as well, so its `t`
+            # is refused before the folder is asked; and its second rule is
+            # the folder's own too, where a user it holds makes no folder
+            # either, told as that.
+            asked: str @= in_it
+
+            if !way.folders && !strings.contains(s: told[1], substr: in_it)
+                asked @ itself
+            assert linker + told[1] == linker + made + asked + "new" + exe + " was not created"
+
+            if exe == ".exe"
+                asked @ ": it cannot be opened for writing" + said
+            assert linker + told[0] == linker + kept + asked + "t" + exe + " is untouched"
+            assert shell.list_entries(scratch: scratch, dir: dir + "/inside").must() == [dir + "/inside/t" + exe]
+            assert shell.list_directories(scratch: scratch, dir: dir + "/inside").must().len() == 0
+            assert read_file(dir + "/inside/t" + exe).must() == "kept"
+            built = asked_by(
+                scratch: scratch,
+                compiler: compiler,
+                dir: dir,
+                words: ["build", "five.hero", "-o", "inside/t" + exe],
+                linker: linker
+            )
+            assert linker + built.code.to_str() + built.err == linker + "0wrote inside/t" + exe + "\n"
+
+    assert !shell.remove_tree(scratch).is_err()
+
+# DEFECT 3439's other half: a folder that takes one file and not the program,
+# a disk that fills as the linker writes, is seen only once the linker has
+# refused, in words each linker has its own. A `clang` that refuses to link
+# into the author's folder and links anywhere else stands for it: the link is
+# made under `build/` and written there by the compiler, and the program runs.
+# One that links nowhere is told in its own words, the folder never blamed.
+test "a link refused in the output's folder alone is made elsewhere and written there, and one refused everywhere keeps the linker's words (defect 3439)"
+    if !shell.can_run_scripts()
+        return
+    scratch = shell.own_scratch()
+    compiler = shell.whole_path(shell.some_compiler().must())
+    dir = shell.whole_path(scratch + "/refused3439")
+    clang = shell.whole_path(shell.on_path("clang"))
+    assert clang != ""
+
+    for folder in ["inside", "alone", "nowhere"]
+        assert !shell.mkdir_all(dir + "/" + folder).is_err()
+
+    assert !write_file(path: dir + "/five.hero", text: "function main()\n    print(5)\n").is_err()
+
+    for one in [Written(name: "alone", text: "*inside/link.*"), Written(name: "nowhere", text: "*inside/link.*|*link-elsewhere*")]
+        path = dir + "/" + one.name + "/clang"
+        script = "#!/bin/sh\nfor word in \"$@\"; do\n    case \"$word\" in " + one.text + ") echo 'ld: no room for it' >&2; exit 1 ;; esac\ndone\nexec '" + clang + "' \"$@\"\n"
+        assert !write_file(path: path, text: script).is_err()
+        assert shell.run(scratch: scratch, program: "chmod", words: ["chmod", "755", path]).must().code == 0
+        got = shell.run_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "build", "five.hero", "-o", "inside/" + one.name],
+            given: [shell.Variable(name: "PATH", value: dir + "/" + one.name + ":" + shell.env("PATH").must())],
+            folder: dir
+        ).must()
+
+        if one.name == "alone"
+            assert got.code.to_str() + got.err == "0wrote inside/alone\n"
+            binary = dir + "/inside/alone"
+            assert shell.run(scratch: scratch, program: binary, words: [binary]).must().out == "5\n"
+        else
+            assert got.code == 2
+            assert strings.has_prefix(s: got.err, prefix: "internal error: linking failed:\nld: no room for it\n")
+
+    assert shell.list_entries(scratch: scratch, dir: dir + "/inside").must() == [dir + "/inside/alone"]
+    assert shell.list_directories(scratch: scratch, dir: dir + "/inside").must().len() == 0
+    assert !shell.remove_tree(scratch).is_err()

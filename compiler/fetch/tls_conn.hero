@@ -6,17 +6,19 @@
 # head and body are taken from it piece by piece (`fetch/http_head.hero`,
 # `fetch/http_body.hero`).
 #
-# **curl's bounds, kept** (R1's first condition; `fetch/transport.hero` said
-# what curl was told): the connection and its handshake within 30 seconds,
-# its `--connect-timeout 30`; and a stall is fewer than 60 bytes in 60
-# seconds, its `--speed-limit 1 --speed-time 60`, so a source that stops
+# **The bounds** (panel 277's R11, which turned curl's, 270's R1's first
+# condition): the connection and its handshake within 30 seconds, 10 where
+# another place of the index follows (`reach.waited`); and a source sends at
+# least 1,024 bytes a second over each 30 seconds, so one that stops
 # answering, or trickles a byte now and then, ends the fetch instead of
 # holding it. The window is the stream's own deadline, armed at each request
 # and again each time it passes with the bytes it asks for read, so no clock
 # is read: a read the deadline ends loses nothing (`runtime/hero_tls.h`,
 # `hero_tls_set_deadline`), and the bytes counted since the window opened
-# say whether the source is too slow. curl averages over a sliding window;
-# these windows follow one another, each judged whole.
+# say whether the source is too slow. The windows follow one another, each
+# judged whole. **Of several connections at once the rate is asked of them
+# together**, by the thread that waits on them (`fetch/pace.hero`), and of
+# each alone only that it is not silent (`shared`).
 #
 # **Through a proxy** (feature 3228; R1's third condition) the connection
 # is made to the proxy, its `CONNECT` written and its answer read by the
@@ -26,6 +28,7 @@
 # says** is `fetch/tls_said.hero`'s.
 
 use fetch/byte_stream
+use fetch/news
 use fetch/proxy_value
 use fetch/tls_said
 
@@ -39,16 +42,25 @@ extern "hero_tls.h" layer
     function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
 
 # The bounds a connection keeps: how long it may take to be made, and the
-# window a source must send `least` bytes in.
+# window a source must send `least` bytes in; and how a file is asked for over
+# it (`fetch/asked_again.hero`): `tries` times at most, `pause_ms` before the
+# second and three times as long before each after it, a person told of a
+# failure that took `tell_ms` to come.
 record Bounds
     connect_ms: i64
     window_ms: i64
     least: i64
+    tries: i64
+    pause_ms: i64
+    tell_ms: i64
 
-# curl's bounds, the ones `heroes add` and `heroes fetch` keep: 30 seconds to
-# connect, and at least one byte a second over each 60 seconds.
-function curls() -> Bounds
-    return Bounds(connect_ms: 30000, window_ms: 60000, least: 60)
+# The bounds of a file read alone.
+function alone() -> Bounds
+    return Bounds(connect_ms: 30000, window_ms: 30000, least: 30720, tries: 3, pause_ms: 1000, tell_ms: 5000)
+
+# The bounds of each of several connections read at once.
+function shared() -> Bounds
+    return Bounds(connect_ms: 30000, window_ms: 30000, least: 1, tries: 3, pause_ms: 1000, tell_ms: 5000)
 
 # A connection: its host and port, the bytes read of it and not yet taken
 # (`pending` from `at`), the bytes read since its window opened and since
@@ -63,6 +75,14 @@ record Conn
     answered: i64
     served: i64
     bounds: Bounds
+
+    # Who hears of its bytes as they come, none where nobody waits on them.
+    meter: [news.Meter]
+
+# The code of a connection refused for what no other try would change
+# (`tls_said.final`).
+constant REFUSED: str
+    "peer_refused"
 
 # A connection to `host` at `port`, its peer checked against `roots` (PEM)
 # where they hold any, else against the system's own authorities; through
@@ -107,15 +127,20 @@ function dialled(host: str, port: i64, roots: [u8], roots_named: str, via: proxy
 
     if handle == nullptr
         rooted: str @= ""
+        code: str @= "unreachable"
+        kind = hero_tls_last_error()
 
         if roots.len() > 0
             rooted @ roots_named
+
+        if tls_said.final(kind)
+            code @ REFUSED
         return fail(
-            code: "unreachable",
+            code: code,
             msg: tls_said.said(
                 host: host,
                 port: port,
-                kind: hero_tls_last_error(),
+                kind: kind,
                 words: tls_words(),
                 rooted: rooted,
                 connect_ms: bounds.connect_ms,
@@ -131,7 +156,8 @@ function dialled(host: str, port: i64, roots: [u8], roots_named: str, via: proxy
         window: 0,
         answered: 0,
         served: 0,
-        bounds: bounds
+        bounds: bounds,
+        meter: []
     )
     return ok(c)
 
@@ -231,6 +257,13 @@ function filled(@c: Conn) -> i64?
             c.window @ c.window + n
             c.answered @ c.answered + n
             kept(@c, more: buffer)
+
+            for one in c.meter
+                news.came(one, read: c.answered)
+
+                if news.called_off(one, ms: 0)
+                    return fail(code: news.CALLED_OFF, msg: "the fetch was stopped")
+
             return ok(n)
 
         if n == 0
@@ -251,7 +284,7 @@ function stalled(c: Conn lent) -> str
 
     if c.window == 0
         return "`" + c.host + "` sent nothing for " + seconds + " seconds"
-    return "`" + c.host + "` sent " + c.window.to_str() + " bytes in " + seconds + " seconds, under the one a second a fetch needs"
+    return "`" + c.host + "` sent " + c.window.to_str() + " bytes in " + seconds + " seconds, under the " + (c.bounds.least * 1000 / c.bounds.window_ms).to_str() + " a second a fetch needs"
 
 # `more` put after the bytes `c` holds. The bytes grow in a name of their
 # own: a push through the field would copy the whole buffer at every byte

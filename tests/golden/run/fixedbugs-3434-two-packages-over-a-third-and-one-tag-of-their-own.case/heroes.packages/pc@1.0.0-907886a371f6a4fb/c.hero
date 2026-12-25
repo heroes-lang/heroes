@@ -1,0 +1,16 @@
+# The package both others share, the handle's home.
+
+extern "pc.h"
+    record Node tag node
+    function pc_new(n: i32) -> Node acquires pc_drop
+    function pc_read(n: Node) -> i32
+    function pc_drop(n: Node consumes)
+
+function open(n: i32) -> Node
+    return pc_new(n)
+
+function read(n: Node) -> i32
+    return pc_read(n)
+
+function shut(@n: Node consumes)
+    pc_drop(n)

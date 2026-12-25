@@ -106,6 +106,15 @@ function said(host: str, port: i64, kind: i64, words: str, rooted: str, connect_
         return head + "this machine has no TLS library `heroes` can use" + system
     return head + words + " (kind " + kind.to_str() + ")"
 
+# Whether a connection refused for `kind` is refused again however often it
+# is asked: a certificate, or a machine with nothing to check one with.
+function final(kind: i64) -> bool
+    for one in [HERO_TLS_UNSUPPORTED, HERO_TLS_CERT_EXPIRED, HERO_TLS_CERT_HOST, HERO_TLS_CERT_UNTRUSTED, HERO_TLS_CERT_REVOKED, HERO_TLS_CERT_INVALID, HERO_TLS_NO_STORE]
+        if one == kind
+            return true
+
+    return false
+
 # The head of the words: the host and its port, and the proxy and the
 # variable that named it where it was dialled through one.
 function headed(host: str, port: i64, via: proxy_value.Proxy) -> str

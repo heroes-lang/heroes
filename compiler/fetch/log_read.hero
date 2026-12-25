@@ -1,0 +1,416 @@
+# The index's log read whole (panel 277's R8;
+# `rebel/generators/package_index/FORMAT.md` § The log): every record the
+# signed head counts, from the bundles the signer writes, C2SP's
+# `tlog-tiles` with the tree's 96-byte hash:
+#
+#     _log/checkpoint                       the signed head
+#     _log/tile/entries/<N>[.p/<W>]         the records of bundle N
+#
+# A bundle holds 256 records, each after its length in two bytes, the higher
+# first; the last one of a head that is no multiple of 256 is partial, named
+# `.p/<W>` by how many it holds.
+#
+# **The root is computed again from the records and compared with the head's**
+# (RFC 9162 § 2.1), so a record a host left out, added or changed is found
+# whatever it is. Until R8 one record was asked for at a time, by a pointer
+# and a proof, and a host could hide a withdrawal by not serving the pointer:
+# a proof that a record is there says nothing of one that is not. The same
+# pass gives the root of any smaller size, which is what holds a head the
+# program kept, or one another place serves, to this one with no proof served.
+#
+# **What the program kept is not asked for again**: the bundles its records
+# fill are read from them, and the root says whether the log served is theirs
+# grown. Where it is not, the log is read whole before anything is said of it,
+# so the refusal names what is wrong rather than what was assumed.
+
+use cli/io
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/byte_stream
+use fetch/clock
+use fetch/https_get
+use fetch/log_records
+use fetch/logged
+use fetch/made_streams
+use fetch/pace
+use fetch/reach
+use fetch/tls_conn
+use fetch/transport
+use verify/note
+use verify/tree
+
+# How many records a full bundle holds.
+constant WIDTH: i64
+    256
+
+# The most bytes one record holds, its line end included: what its 16-bit
+# length counts.
+constant RECORD_MOST: i64
+    65535
+
+# The log's folder under an index.
+constant LOG: str
+    "_log"
+
+# What a log whose records do not make its head's root is refused with, apart
+# from every other fault of a log, which are `index_refused`: `unlogged`, as a
+# version its log does not hold.
+constant OTHER: str
+    "unlogged"
+
+# The log a head counts, read: its records, each with its line end, and the
+# root of the first `at[n]` of them for each size asked beside it, empty
+# where they are fewer.
+record Whole
+    lines: [str]
+    roots: [[u8]]
+
+# The hashes of the perfect trees the leaves pushed so far make, the widest
+# first, and how many leaves they are.
+record Peaks
+    hashes: [[u8]]
+    count: i64
+
+# Every record of the log the index at `index` serves, `size` of them whose
+# root is `root`, as its signed head says, and their root at each size of
+# `at`. Records that do not make that root are refused `OTHER`: the head is
+# signed, so what does not match it is the host's.
+#
+# - `route`: how the index's host is reached.
+# - `into`: the file each bundle is landed in.
+# - `have`: records the program holds, the log's first ones where it is the
+#   log they came from; their full bundles are not asked for.
+function whole(index: address.Address, route: reach.Reach, into: str, size: i64, root: [u8], have: [str], at: [i64]) -> Whole?
+    s: https_get.Session @= https_get.begun(route, bounds: tls_conn.alone())
+    full: i64 @= have.len() / WIDTH
+
+    if full > size / WIDTH
+        full @ size / WIDTH
+    read: Whole? @= counted(
+        @s,
+        index: index,
+        into: into,
+        size: size,
+        root: root,
+        held: have.slice(from: 0, to: full * WIDTH),
+        at: at
+    )
+
+    if full > 0 && other_records(read)
+        read @ counted(@s, index: index, into: into, size: size, root: root, held: [], at: at)
+    https_get.ended(@s)
+    return read
+
+# Whether `read` was refused for its root alone.
+function other_records(read: Whole?) -> bool
+    match read
+        .ok _  => return false
+        .err e => return e.code == OTHER
+
+# `whole`, the records of the first bundles given in `held`.
+function counted(@s: https_get.Session, index: address.Address, into: str, size: i64, root: [u8], held: [str], at: [i64]) -> Whole?
+    lines = read_on(@s, index: index, into: into, size: size, lines: held)?
+    roots = roots_of(lines, at: at.push(size))
+
+    if roots[at.len()] != root
+        return fail(
+            code: OTHER,
+            msg: "the records the index at `" + index.shown + "` serves are not those its signed head of " + logged.records(size) + " counts, one of them missing, added or changed"
+        )
+    return ok(Whole(lines: lines, roots: roots.slice(from: 0, to: at.len())))
+
+# `lines`, which fill whole bundles, and after them every record of the
+# bundles that follow, up to `size`.
+function read_on(@s: https_get.Session, index: address.Address, into: str, size: i64, lines: [str]) -> [str]?
+    out: [str] @= lines
+    ticker: pace.Ticker @= pace.ticking(clock.now_ms())
+
+    while out.len() < size
+        width: i64 @= size - out.len()
+
+        if width > WIDTH
+            width @ WIDTH
+        path = LOG + "/" + bundle_path(n: out.len() / WIDTH, width: width)
+        data = served(@s, index: index, path: path, into: into, cap: width * (RECORD_MOST + 2), size: size)?
+        from: i64 @= 0
+
+        for _ in range(from: 0, to: width)
+            line = record_at(data, from: from)
+
+            if line.len() == 0
+                return not_records(index, path: path, width: width)
+            out @ out.push(line)
+            from @ from + 2 + line.len()
+
+        if from != data.len()
+            return not_records(index, path: path, width: width)
+
+        # A log of a hundred thousand records is some hundred files, one asked
+        # after the other (panel 277's R11).
+        if pace.due(@ticker, now: clock.now_ms())
+            io.eprint(
+                text: "note: the log of the index at `" + index.shown + "`: " + out.len().to_str() + " of " + logged.records(size) + " read"
+            )
+
+    return ok(out)
+
+# The record that opens at `from` in the bundle `data`, "" where none does:
+# a length past the bundle's end, or bytes that are no record.
+function record_at(data: [u8] lent, from: i64) -> str
+    if from + 2 > data.len()
+        return ""
+    long = data[from].to_i64().must() * 256 + data[from + 1].to_i64().must()
+
+    if from + 2 + long > data.len()
+        return ""
+    line = data.slice(from: from + 2, to: from + 2 + long)
+
+    if !log_records.is_record(line)
+        return ""
+    return line.validated_bytes().default("")
+
+function not_records(index: address.Address, path: str, width: i64) -> [str]?
+    return fail(
+        code: "index_refused",
+        msg: "the index at `" + index.shown + "` serves a `" + path + "` that does not hold " + logged.records(width) + " and nothing more, each a line of printable ASCII after its length"
+    )
+
+# The bytes the index serves at `path`, a file its head of `size` records
+# needs: one it does not serve is the host's to answer for, never an absence
+# of the package's.
+function served(@s: https_get.Session, index: address.Address, path: str, into: str, cap: i64, size: i64) -> [u8]?
+    match transport.got_in(@s, at: address.under(index, inside: path), into: into, cap: cap, kind: .text)
+        .ok _ => return byte_stream.bytes_of(into)
+        .err e =>
+            if e.code == "absent"
+                return fail(
+                    code: "index_refused",
+                    msg: e.msg + ", and the index's signed head of " + logged.records(size) + " counts what it holds"
+                )
+            return fail(code: e.code, msg: e.msg)
+
+# The root of the first `at[n]` records of `lines` for each `n`, empty where
+# they are fewer.
+function roots_of(lines: [str], at: [i64]) -> [[u8]]
+    p: Peaks @= Peaks(hashes: [], count: 0)
+    out: [[u8]] @= []
+
+    for size in at
+        if size == 0
+            out @ out.push(tree.empty_root())
+        else
+            out @ out.push([])
+
+    for line in lines
+        pushed(@p, leaf: tree.leaf_hash(bytes_of(line)))
+
+        for n in range(from: 0, to: at.len())
+            if at[n] == p.count
+                out[n] @ root_of(p)
+
+    return out
+
+# One more leaf: two perfect trees of one width made one, as an addition
+# carries.
+function pushed(@p: Peaks, leaf: [u8])
+    node: [u8] @= leaf
+    left: i64 @= p.count
+
+    while left % 2 == 1
+        node @ tree.node_hash(left: p.hashes[p.hashes.len() - 1], right: node)
+        p.hashes @ p.hashes.slice(from: 0, to: p.hashes.len() - 1)
+        left @ left / 2
+
+    p.hashes @ p.hashes.push(node)
+    p.count @ p.count + 1
+
+# RFC 9162's root of the leaves pushed, the empty tree's where none was.
+function root_of(p: Peaks) -> [u8]
+    if p.hashes.len() == 0
+        return tree.empty_root()
+    at: i64 @= p.hashes.len() - 1
+    node: [u8] @= p.hashes[at]
+
+    while at > 0
+        at @ at - 1
+        node @ tree.node_hash(left: p.hashes[at], right: node)
+
+    return node
+
+# A text's lines, each with its end; a last line with none is left out.
+function lines_of(text: str) -> [str]
+    out: [str] @= []
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] == '\n'
+            out @ out.push(text.slice(from: from, to: at + 1))
+            from @ at + 1
+
+    return out
+
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for i in range(from: 0, to: text.len())
+        out @ out.push(text[i])
+
+    return out
+
+# The path of the bundle `n` under the log's folder.
+function bundle_path(n: i64, width: i64) -> str
+    if width == WIDTH
+        return "tile/entries/" + place_of(n)
+    return "tile/entries/" + place_of(n) + ".p/" + width.to_str()
+
+# A bundle's place written as C2SP writes it: groups of three digits, all but
+# the last after an `x`.
+function place_of(n: i64) -> str
+    out: str @= three(n % 1000)
+    rest: i64 @= n / 1000
+
+    while rest > 0
+        out @ "x" + three(rest % 1000) + "/" + out
+        rest @ rest / 1000
+
+    return out
+
+function three(n: i64) -> str
+    if n < 10
+        return "00" + n.to_str()
+
+    if n < 100
+        return "0" + n.to_str()
+    return n.to_str()
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-log-read"
+
+# An index of `n` records under the scratch, its bundles whole ones and a
+# partial, as the signer writes them; the records.
+function index_of(n: i64) -> [str]
+    lines: [str] @= []
+    bundle: [u8] @= []
+
+    for k in range(from: 0, to: n)
+        line = "colour kit " + k.to_str() + "\n"
+        lines @ lines.push(line)
+        bundle @ bundle.push(0).push(line.len().to_u8().must())
+
+        for b in bytes_of(line)
+            bundle @ bundle.push(b)
+
+        if (k + 1) % WIDTH == 0 || k + 1 == n
+            written(k: k, bundle: bundle)
+            bundle @ []
+
+    return lines
+
+# The bundle that ends with the record `k`, written where an index serves it.
+function written(k: i64, bundle: [u8])
+    path = SCRATCH + "/idx/" + LOG + "/" + bundle_path(n: k / WIDTH, width: k % WIDTH + 1)
+    made_streams.written(path: path, data: bundle).must()
+
+function here() -> address.Address
+    return address.Address(
+        written: "file://../idx",
+        url: "file:///idx",
+        local: SCRATCH + "/idx",
+        shown: "file://../idx"
+    )
+
+# What `whole` says of the index with `size` and `root` for its head: how
+# many records, or the refusal.
+function told(size: i64, root: [u8], have: [str]) -> str
+    match whole(index: here(), route: reach.direct(), into: SCRATCH + "/bundle", size: size, root: root, have: have, at: [])
+        .ok w  => return w.lines.len().to_str()
+        .err e => return e.code + ": " + e.msg
+
+function fresh()
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert !process.mkdir_all(SCRATCH).is_err()
+
+test "a bundle's path is C2SP's: groups of three digits, a partial one by its width"
+    assert place_of(1234067) == "x001/x234/067"
+    assert place_of(0) == "000" && place_of(5) == "005" && place_of(999) == "999" && place_of(1000) == "x001/000"
+    assert bundle_path(n: 0, width: WIDTH) == "tile/entries/000"
+    assert bundle_path(n: 1, width: 17) == "tile/entries/001.p/17"
+
+test "the root of the page of format's example is the one the page gives, and of each size the tree's own (panel 277's R8)"
+    lines = lines_of(read_file("rebel/generators/package_index/example/records.txt").must())
+    roots = roots_of(lines, at: [0, 1, 2, 3, 5, 6])
+    leaves = lines.map(leaf_of)
+    assert roots[0] == tree.empty_root() && roots[1] == leaves[0] && roots[5].len() == 0
+    two = tree.node_hash(left: leaves[0], right: leaves[1])
+    assert roots[2] == two && roots[3] == tree.node_hash(left: two, right: leaves[2])
+    four = tree.node_hash(left: two, right: tree.node_hash(left: leaves[2], right: leaves[3]))
+    assert roots[4] == tree.node_hash(left: four, right: leaves[4])
+    checkpoint = read_file("rebel/generators/package_index/example/index/_log/checkpoint").must()
+    assert note.body_of(note.parse(checkpoint).must().text).must().root == roots[4]
+
+function leaf_of(line: str) -> [u8]
+    return tree.leaf_hash(bytes_of(line))
+
+test "a log is read whole over its bundles, and one a record short, added to, changed or cut is refused (panel 277's R8)"
+    fresh()
+    lines = index_of(WIDTH + 3)
+    size = lines.len()
+    root = roots_of(lines, at: [size])[0]
+    assert told(size: size, root: root, have: []) == "259"
+    other = "unlogged: the records the index at `file://../idx` serves are not those its signed head of 259 records counts, one of them missing, added or changed"
+    assert told(size: size, root: roots_of(lines, at: [size - 1])[0], have: []) == other
+    path = LOG + "/" + bundle_path(n: 1, width: 3)
+    good = byte_stream.bytes_of(SCRATCH + "/idx/" + path).must()
+    shape = "index_refused: the index at `file://../idx` serves a `" + path + "` that does not hold 3 records and nothing more, each a line of printable ASCII after its length"
+    changed: [u8] @= good
+    changed[good.len() - 2] @ '0'
+    made_streams.written(path: SCRATCH + "/idx/" + path, data: changed).must()
+    assert told(size: size, root: root, have: []) == other
+
+    # A byte cut, one added, a record more, a control character, no text.
+    changed[good.len() - 2] @ 9
+    more = good.push(0).push(2).push('x').push('\n')
+
+    for bad in [good.slice(from: 0, to: good.len() - 1), good.push('\n'), more, changed, []]
+        made_streams.written(path: SCRATCH + "/idx/" + path, data: bad).must()
+        assert told(size: size, root: root, have: []) == shape
+
+    process.remove_file(SCRATCH + "/idx/" + path).must()
+    assert told(size: size, root: root, have: []) == "index_refused: there is no file `file://../idx/" + path + "`, and the index's signed head of 259 records counts what it holds"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "the bundles a program holds are not asked for again, and where the log is another one it is read whole (panel 277's R8)"
+    fresh()
+    lines = index_of(WIDTH * 2 + 1)
+    size = lines.len()
+    root = roots_of(lines, at: [size])[0]
+    first = SCRATCH + "/idx/" + LOG + "/" + bundle_path(n: 0, width: WIDTH)
+    wrong: [str] @= lines
+    wrong[7] @ "colour kit x\n"
+
+    # Held by others than the log's: read whole, every bundle asked.
+    assert told(size: size, root: root, have: wrong) == "513"
+    process.remove_file(first).must()
+    assert told(size: size, root: root, have: lines.slice(from: 0, to: WIDTH + 9)) == "513"
+    assert strings.starts_with(
+        text: told(size: size, root: root, have: lines.slice(from: 0, to: WIDTH - 1)),
+        prefix: "index_refused: there is no file "
+    )
+    assert strings.starts_with(
+        text: told(size: size, root: root, have: wrong),
+        prefix: "index_refused: there is no file "
+    )
+
+    # A head of fewer records than are held asks for its own last bundle alone.
+    made_streams.written(
+        path: SCRATCH + "/idx/" + LOG + "/" + bundle_path(n: 1, width: 1),
+        data: byte_stream.bytes_of(SCRATCH + "/idx/" + LOG + "/" + bundle_path(n: 1, width: WIDTH)).must().slice(
+            from: 0,
+            to: 2 + lines[WIDTH].len()
+        )
+    ).must()
+    assert told(size: WIDTH + 1, root: roots_of(lines, at: [WIDTH + 1])[0], have: lines) == "257"
+    assert !process.remove_tree(SCRATCH).is_err()

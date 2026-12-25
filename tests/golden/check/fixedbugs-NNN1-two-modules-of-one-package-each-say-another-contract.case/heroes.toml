@@ -1,0 +1,4 @@
+# The catalogue of defect NNN1's case beside it: one package, two of whose
+# modules say what C does with one function two ways.
+[dependencies.pa]
+path = "vendor/pa"

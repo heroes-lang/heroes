@@ -1421,9 +1421,6 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
                 position = index + offset
                 markers.through_a_value(@c, a, r, s, arg, mode: modes[position], callee: callee_text.written(s, callee))
 
-                if arg.mutable && (modes[position] == "@" || modes[position] == "@consumes")
-                    access.refuse_str_element(@c, a, place: arg.value)
-
                 # §4.9 through a VALUE (defect 026), and it is §4.9's rule
                 # rather than a second one. A position the type NAMED is a
                 # position that shares its type with another, because
@@ -1485,6 +1482,9 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
                     misnamed @ source.span_text(s, arg.name.must()) != wanted
 
                 check(@c, a, r, s, decls, id: arg.value, expected: params[position])
+
+                if arg.mutable && (modes[position] == "@" || modes[position] == "@consumes")
+                    access.refuse_marked_argument(@c, a, s, place: arg.value)
 
                 # Told once the argument is checked, since what else a label
                 # naming nothing could be asks its type (defect 135, C3).
@@ -1678,12 +1678,12 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
             name = source.span_text(s, decls[decl].name)
 
             # Panel 109's condition 2, and the whole rule is next door: a
-            # function this program named with `owned` is one the COMPILER
+            # C function its package named with `owned` is one the COMPILER
             # frees, so calling it here frees the string twice — exit 0 and
             # silent on both platforms.
-            mark = freer_marks.marked_as_freer(c.out.freers, name: name)
+            mark = freer_marks.marked_as_freer(c.out.freers, s, declared: decls[decl].name)
 
-            if !mark.is_err()
+            if fd.value.is_extern && !mark.is_err()
                 state.push_diagnostic(@c, freer.refusal(s, name: name, mark: mark.must(), span: span))
             arity = fd.value.params.len()
             offset: i64 @= 0
@@ -1843,7 +1843,7 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
                 # A marked argument is a place the call writes into, so a
                 # string's byte is refused here as `s[0] @ 65` is (defect 440).
                 if arg.mutable
-                    access.refuse_str_element(@c, a, place: arg.value)
+                    access.refuse_marked_argument(@c, a, s, place: arg.value)
 
                 # What else a label naming nothing could be asks the
                 # argument's type, now known (defect 135, C3).

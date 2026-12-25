@@ -4,16 +4,16 @@ stdout:
 added json 1.4.2
 wrote <work>/app/heroes.toml
 stderr:
-$ heroes build <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-cf957f08dec132d9/app
+$ heroes build <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-3781d4ce65699aa5/app
 exit 2
 stdout:
 stderr:
-error: `-o <work>/app/heroes.packages/json@1.4.2-cf957f08dec132d9/app` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
-$ heroes run <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-cf957f08dec132d9/app
+error: `-o <work>/app/heroes.packages/json@1.4.2-3781d4ce65699aa5/app` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+$ heroes run <work>/app/main.hero -o <work>/app/heroes.packages/json@1.4.2-3781d4ce65699aa5/app
 exit 2
 stdout:
 stderr:
-error: `-o <work>/app/heroes.packages/json@1.4.2-cf957f08dec132d9/app` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
+error: `-o <work>/app/heroes.packages/json@1.4.2-3781d4ce65699aa5/app` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written
 $ heroes check <work>/app/main.hero
 exit 0
 stdout:
@@ -23,6 +23,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2462-a-binary-writte
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-79eadaa38d367ff1410943d30baede696dacda6ccc524a33b7f2cab466c3a860efb0a586f7482a3371fe6330e5a5fd2a sha3-384-0050db5b729a35b471f51618b70dfeb5473b3e26609c30e9816672b76d500155ee39102c15d125e2cb905c851a685c03"
+sum = "sha384-4df117b6da0e8f1ecdc6f973b3db875c8106f33a6faaec79a091f7430f3d498b63dbb36c6c584d6153a087f665043016 sha3-384-6adffdd8f23650be2e03f0ded3e93513bcd6d36c941174b0e4725820e89221c0f441344741b69d33658efd231de6ce4a"
 heroes.packages:
-json@1.4.2-cf957f08dec132d9
+json@1.4.2-3781d4ce65699aa5

@@ -205,39 +205,27 @@ function record_locked(s: source.Source, decls: [ast.Decl], c: state.Checked, fo
     why[decl] @ out
     return out
 
-# A value that has no place yet: a construction or a group's constant.
+# A value that has no place yet: a construction, what a declared function
+# hands back, or a group's constant, each written plainly or through its
+# module, `low.Counter(n: 0)` and `low.COUNTER_NEW`, whose own use names the
+# declaration as the plain name's does (defect 3423: both were read as a copy,
+# and a lock built rightly in another module was refused).
 function fresh(a: ast.Ast, r: resolved.Resolved, at: i64) -> bool
     match a.exprs[at].kind
-        .call =>
-            return true
-        .name =>
+        .call => return true
+        .name | .method | .field =>
             match r.uses[at]
                 .top                                      => return true
                 .local | .builtin | .module | .unresolved => return false
-        .method | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit => return false
-        .field_name | .null_ptr | .hole | .unary | .binary | .field | .index         => return false
-        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error  => return false
+        .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit          => return false
+        .field_name | .null_ptr | .hole | .unary | .binary | .index                 => return false
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => return false
 
     return false
 
 # Whether `at` is an argument of a record's construction.
 function constructs(a: ast.Ast, r: resolved.Resolved, decls: [ast.Decl], into: {i64: i64}, at: i64) -> bool
-    if into[at].is_err()
-        return false
-
-    match a.exprs[into[at].must()].kind
-        .call cl =>
-            match r.uses[cl.callee]
-                .top t =>
-                    match decls[t.at].kind
-                        .record_decl                                                 => return true
-                        .constant_decl | .function_decl | .variant_decl | .test_decl => return false
-                .local | .builtin | .module | .unresolved => return false
-        .method | .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit => return false
-        .field_name | .null_ptr | .hole | .unary | .binary | .field | .index                 => return false
-        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error          => return false
-
-    return false
+    return !into[at].is_err() && !lending.constructed_record(a, r, decls, call: into[at].must()).is_err()
 
 # Every expression that is the base of a field or an index expression.
 function bases(a: ast.Ast) -> {i64: bool}

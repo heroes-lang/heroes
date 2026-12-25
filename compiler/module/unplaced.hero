@@ -36,7 +36,7 @@ use cli/process
 use cli/strings
 use fetch/address
 use fetch/git_run
-use fetch/index_source
+use fetch/places
 use fetch/stage_home
 use fetch/staging
 use fetch/transport
@@ -65,7 +65,7 @@ function refusal(package: reached.Package, e: catalogue.Entry, index: str, progr
     written: str @= e.git
 
     if e.version.len() > 0
-        written @ index_source.written_index(index)
+        written @ places.written_index(index)
 
     if !strings.starts_with(text: written, prefix: "file://")
         return ok()

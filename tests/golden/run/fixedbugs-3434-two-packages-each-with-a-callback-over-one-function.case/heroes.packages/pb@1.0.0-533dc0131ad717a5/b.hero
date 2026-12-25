@@ -1,0 +1,14 @@
+# The package `pb`'s one module: a callback over the library's function, its
+# bytes a handle over the header's typedef.
+
+extern "pb.h"
+    record Bytes tag byte_b
+    function wide_each(f: (function(b: Bytes, n: i64) -> i64), b: Bytes) -> i64
+    function b_of() -> Bytes
+    function b_at(b: Bytes, i: i32) -> i32
+
+function seen(b: Bytes, n: i64) -> i64
+    return n + b_at(b: b, i: 1).to_i64().must()
+
+function run() -> i64
+    return wide_each(f: seen, b: b_of())

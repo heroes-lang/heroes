@@ -67,12 +67,12 @@ $ heroes add json --bogus -C <work>/app
 exit 2
 stdout:
 stderr:
-error: `add` does not accept `--bogus` — it accepts --tag, --path, --as, --index, -C
+error: `add` does not accept `--bogus` — it accepts --tag, --path, --as, --index, --mirror, -C
 $ heroes fetch --tag v1 -C <work>/app
 exit 2
 stdout:
 stderr:
-error: `fetch` does not accept `--tag` — it accepts -C
+error: `fetch` does not accept `--tag` — it accepts --mirror, -C
 $ heroes fetch -C <work>/nothere
 exit 2
 stdout:

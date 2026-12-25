@@ -1,0 +1,161 @@
+# The words of a life an `extern`'s signature says and no function type
+# carries, so that a function saying one is no value (panel 261's R5, which
+# gave this reason and asked it of `@` and `lent` alone; defect 3421). A call
+# through the value skipped what the call by name does: `consumes` and
+# `transfers` left the handle readable after its end, a value of a function
+# that `acquires`, `retains` or `borrows` gave handles the run had never seen,
+# so a right program stopped, and `owned` was clang's refusal at exit 2.
+#
+# **And the function an `owned` names says its word elsewhere**, on the string
+# it frees: called by name it is `owned_freer_called` (`check/freer.hero`), and
+# through a value it freed the string a second time with `check` at 0 (panel
+# 261's seat, 2026-12-24).
+#
+# `counted_by` is no such word: it is read of a lend, and a lend lands on no
+# call through a value (`check/lend_landing.hero`).
+
+use ast
+use check/freer_marks
+use check/lend_landing
+use check/moved_calls as calls
+use diag
+use resolved
+use source
+use token
+
+# The word, and where it stands: `at` the parameter and `ty` its type as
+# written, both empty where the word is the result's. `always` is whether the
+# call ends what that parameter is handed on every run.
+record LifeWord
+    word: str
+    at: str
+    ty: str
+    always: bool
+
+# The refusal a C function of a group owes where its name stands as a value,
+# or nothing. A name written as an argument of a C function's call stands,
+# since C calls it there, but for one whose result is `owned`: its type hands
+# back a `str?`, which is no type C calls a function by. `declared` is the
+# function's own name where it is declared, whose package's `owned` alone can
+# name it (`check/freer_marks.hero`), and `span` the name in use.
+function refused(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], freers: {str: token.Span}, f: ast.FunctionDecl, declared: token.Span, span: token.Span) -> diag.Diagnostic?
+    word = life_word(a, s, f)
+    mark = freer_marks.marked_as_freer(freers, s, declared: declared)
+    to_c = f.owned_result.is_err()
+
+    if word.is_err() && mark.is_err() || to_c && stands_for_c(a, r, decls, span: span)
+        return fail(code: "none", msg: "the function is a value")
+    name = source.span_text(s, span)
+
+    if word.is_err()
+        return ok(freer_as_value(s, name: name, mark: mark.must(), span: span))
+    return ok(word_as_value(name: name, word: word.must(), to_c: to_c, span: span))
+
+function life_word(a: ast.Ast, s: source.Source, f: ast.FunctionDecl) -> LifeWord?
+    for p in f.params
+        word: str @= ""
+
+        if p.consumes
+            word @ "consumes"
+        else if !p.transfers.is_err()
+            word @ "transfers"
+        else if !p.retains.is_err()
+            word @ "retains"
+
+        if word.len() > 0
+            return ok(
+                LifeWord(
+                    word: word,
+                    at: source.span_text(s, p.name),
+                    ty: source.span_text(s, a.types[p.ty].span),
+                    always: calls.always_ends(f, p)
+                )
+            )
+
+    word: str @= ""
+
+    if !f.owned_result.is_err()
+        word @ "owned"
+    else if !f.acquires_result.is_err()
+        word @ "acquires"
+    else if !f.retains_result.is_err()
+        word @ "retains"
+    else if f.borrows_result
+        word @ "borrows"
+
+    if word.len() == 0
+        return fail(code: "none", msg: "the signature says no word of a life")
+    return ok(LifeWord(word: word, at: "", ty: "", always: false))
+
+# Whether the name at `span` is written as an argument of a call of a C
+# function, `box_set(b: b, c: c, destroy: cell_close)`, the receiver of a
+# dotted one among them: C calls it there, as its own header has it, so no call
+# of the program skips a word, and no other spelling hands C its own function.
+# Asked of the tree, once per name refused otherwise, so a program that has no
+# such name pays nothing. `check/consuming.hero`'s question is another, whether
+# a declaration is handed to C anywhere.
+function stands_for_c(a: ast.Ast, r: resolved.Resolved, decls: [ast.Decl], span: token.Span) -> bool
+    for call in range(from: 0, to: a.exprs.len())
+        given: [ast.Arg] = match a.exprs[call].kind
+            .call cl => cl.args
+            .method m => calls.all_arguments(ok(m.receiver), given: m.args)
+            .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit => []
+            .null_ptr | .hole | .unary | .binary | .field | .field_name | .index => []
+            .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => []
+
+        for arg in given
+            written = a.exprs[arg.value].span
+
+            if written.start == span.start && written.end == span.end
+                return lend_landing.callee_is_extern(a, r, decls, call: call)
+
+    return false
+
+## The two messages
+
+# The third of `data_errors`'s family of what is no value: a word beside a
+# parameter taken by value, or on the result, meets the reason an `@` does.
+function word_as_value(name: str, word: LifeWord, to_c: bool, span: token.Span) -> diag.Diagnostic
+    where: str @= "its result"
+
+    if word.at.len() > 0
+        where @ "its `" + word.at + "`"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "life_word_as_value",
+        message: "`" + name + "` is a C function of an `extern` group, and `" + word.word + "` on " + where + " is a word no function type carries, so a call through a value would skip what it asks: such a function is no value (§ 9, § 13), and `" + name + "` is called by name",
+        span: span
+    )
+    d.notes @ d.notes.push(wrapper_note(name, word))
+
+    if to_c
+        d.notes @ d.notes.push(handed_to_c_note(name))
+    return d
+
+# What to write instead, which checks as written: a wrapper's `consumes` is
+# held to every way out of its body (`check/moved_mark.hero`), so it is
+# advised only where the call ends the handle on every run.
+function wrapper_note(name: str, word: LifeWord) -> str
+    start = "to hand the work around as a value, write a function of the program that "
+
+    if word.word != "consumes" && word.word != "transfers"
+        return start + "calls `" + name + "` by name and hands back what it gives: it is a value of the type its signature writes"
+
+    if word.always
+        return start + "takes the handle as `@" + word.at + ": " + word.ty + " consumes` and calls `" + name + "` by name: it is a value, and its type says `consumes`"
+    return start + "takes the handle as `@" + word.at + ": " + word.ty + "` and calls `" + name + "` by name: it is a value, and neither its signature nor its type says `consumes`, since this call may leave the handle alive"
+
+function freer_as_value(s: source.Source, name: str, mark: token.Span, span: token.Span) -> diag.Diagnostic
+    written = source.span_text(s, mark)
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "life_word_as_value",
+        message: "`" + name + "` is what frees an `owned` string in this program, so the compiler already calls it, and a call through a value would free the string twice: such a function is no value (§ 9, § 13)",
+        span: span
+    )
+    d.notes @ d.notes.push(
+        "the `owned " + written + "` that says so is " + source.elsewhere(s, here: span.start, there: mark.start)
+    )
+    d.notes @ d.notes.push(handed_to_c_note(name))
+    return d
+
+function handed_to_c_note(name: str) -> str
+    return "written as an argument of a C function's call, `" + name + "` stands as it is: C calls it there, and not the program"

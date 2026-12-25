@@ -215,7 +215,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 7 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 7 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pkpk_pk_twice(int64_t hero_a0) { (void)(pk_twice)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -262,7 +262,7 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1, t4, t5, t6; HERO_NODEBUG uint6
 #line 263 "main.c"
 }
 
-#line 4 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 4 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 int64_t h_1pkpk_PK_LIMIT(void) {
 #line 268 "main.c"
     _Static_assert(HERO_RET_INT(PK_LIMIT), "heroes-ffi-return PK_LIMIT i64");
@@ -274,7 +274,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 4 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 4 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
     return PK_LIMIT;
 #line 280 "main.c"
 #pragma clang diagnostic pop
@@ -292,7 +292,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 5 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 5 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 uint64_t h_1pkpk_PK_TOP(void) {
 #line 298 "main.c"
     _Static_assert(HERO_RET_U64(PK_TOP), "heroes-ffi-return PK_TOP u64");
@@ -304,7 +304,7 @@ uint64_t h_1pkpk_PK_TOP(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 5 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 5 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
     return PK_TOP;
 #line 310 "main.c"
 #pragma clang diagnostic pop
@@ -322,7 +322,7 @@ uint64_t h_1pkpk_PK_TOP(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 6 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 6 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 _Bool h_1pkpk_PK_ON(void) {
 #line 328 "main.c"
     _Static_assert(HERO_RET_BOOL(PK_ON), "heroes-ffi-return PK_ON bool");
@@ -334,7 +334,7 @@ _Bool h_1pkpk_PK_ON(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 6 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 6 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
     return PK_ON;
 #line 340 "main.c"
 #pragma clang diagnostic pop
@@ -352,31 +352,31 @@ _Bool h_1pkpk_PK_ON(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 10 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 10 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 int64_t h_1pkpk_limit(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_LIMIT(); return t1;
 #line 359 "main.c"
 }
 
-#line 13 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 13 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 uint64_t h_1pkpk_top(void) { HERO_NODEBUG uint64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_TOP(); return t1;
 #line 365 "main.c"
 }
 
-#line 16 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 16 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 _Bool h_1pkpk_on(void) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_1pkpk_PK_ON(); return t1;
 #line 371 "main.c"
 }
 
-#line 19 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 19 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 int64_t h_1pkpk_twice(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.twice", 20, 12}; t2 = pk_twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_twice"); } return t2;
 #line 377 "main.c"
 }
 
-#line 24 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-52ad8cd9e42a9ba9/pk.hero"
+#line 24 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-03ae2fe661b92cd9/pk.hero"
 int64_t h_1pkpk_witnessed(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.witnessed", 25, 12}; t1 = pk_witnessed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_witnessed"); } return t1;
 #line 383 "main.c"

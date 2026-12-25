@@ -10,9 +10,9 @@
 #     heroes run rebel/generators/package_index/signer/trial.hero -- <index>
 #
 # **As the signer does it, the keys aside**: the records the index is owed
-# (`owed.owed_by`, R10's gate left out, since the legs' lines are what this
-# index exists to make), appended by `log.appended`, every file on the
-# storage before the head; then a head of the log's size in a signed note
+# (`owed.owed_by`, no version read whole, since the legs' lines are what this
+# index exists to make) and the day (`day.hero`), appended by
+# `log.appended`, every file on the storage before the head; then a head of the log's size in a signed note
 # (`note.hero`), one line by each test key, written whole beside its place
 # and renamed. The keys and the head are `test_keys.hero`'s, each key held
 # to the verifier key the compiler compiles in before it signs, so a key
@@ -24,11 +24,14 @@
 # Exits 0 where it signed, 1 where it refused, saying why, and 2 where its
 # words are not these.
 
+use <package_index>/publisher
 use <rebel>/fs
 
+use day
 use log
 use note
 use owed
+use records
 use test_keys
 use tiles
 
@@ -49,7 +52,14 @@ function signed(index: str) -> Signed?
     signers = test_keys.held()?
     folder = f"{index}/{owed.LOG}"
     store = log.read(folder)?
-    added = owed.owed_by(index: index, entries: log.entries_read(store), gated: false)?
+    read = log.entries_read(store)
+    added: [records.Entry] @= owed.owed_by(index: index, entries: read, gated: false)?
+
+    # A trial index is made and read by one machine: its clock is the day.
+    said = day.owed_by(entries: read, new: added.len() > 0, now: day.Today(day: day.today()?, sure: true))?
+
+    if said.len() > 0
+        added @ added.push(.state(day: said))
     grown = log.appended(store, added: added)?
     size = grown.entries.len()
     fs.write_atomic_text(path: f"{folder}/{tiles.CHECKPOINT}", text: test_keys.head(signers, leaves: grown.leaves, size: size))?
@@ -82,12 +92,13 @@ test "a trial index's log holds its versions, and its head is signed by the comp
     _ = fs.remove_all(SCRATCH).is_err()
     fs.make_dir_all(f"{SCRATCH}/kit").must()
     sum = "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+    write_file(path: f"{SCRATCH}/kit/{publisher.RECORD}", text: "heroes-lang\n").must()
     write_file(path: f"{SCRATCH}/kit/versions", text: f"1.0.0 {sum}\n").must()
     first = signed(SCRATCH).must()
-    assert first.size == 2 && first.added == 2
+    assert first.size == 3 && first.added == 3
     head = note.parse(read_file(f"{SCRATCH}/{owed.LOG}/{tiles.CHECKPOINT}").must()).must()
     assert head.lines.len() == 2 && head.lines[0].name == test_keys.TEST_ORIGIN
-    assert note.checkpoint_of(head.text).must().size == 2
+    assert note.checkpoint_of(head.text).must().size == 3
     again = signed(SCRATCH).must()
-    assert again.size == 2 && again.added == 0
+    assert again.size == 3 && again.added == 0
     fs.remove_all(SCRATCH).must()

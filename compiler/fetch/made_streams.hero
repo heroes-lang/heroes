@@ -1,0 +1,113 @@
+# The streams of an index a test makes on the fly (panel 277's R2;
+# `fetch/made_index.hero`): each folder's files as one gzip member, written at
+# the address `fetch/folder_stream.hero` makes of their lines. The member is
+# written here with stored blocks alone (RFC 1951 § 3.2.4, RFC 1952), so its
+# bytes are the test's own to cut, lengthen and spoil, and no compressor is
+# trusted to have made what the reader is tested with. Nothing here is reached
+# by a command; only the `test` blocks of `fetch/` call it.
+
+use cli/process
+use fetch/byte_stream
+use fetch/folder_stream
+use fetch/listing_read
+
+# The most bytes one stored block holds, what its 16-bit length counts.
+constant BLOCK: i64
+    65535
+
+# The streams of the version whose files stand under `tree` and whose listing
+# is `listing`, written under `folder`, its package's in the index: one whose
+# address stands already is another version's, the same bytes, and is kept.
+function published(folder: str, tree: str, listing: str) -> ()?
+    for g in folder_stream.groups_of(listing_read.lines_of_listing(listing)?)
+        at = folder + "/" + g.address
+
+        if process.path_exists(at)
+            continue
+        data: [u8] @= []
+
+        for one in g.lines
+            for b in byte_stream.bytes_of(tree + "/" + one.path)?
+                data @ data.push(b)
+
+        written(path: at, data: member(data))?
+
+    return ok()
+
+# `data` written whole at `path`, its folder made.
+function written(path: str, data: [u8]) -> ()?
+    process.mkdir_all(folder_stream.folder_of(path))?
+    k: byte_stream.Sink @= byte_stream.opened(path)?
+    byte_stream.wrote(@k, data: data, from: 0, to: data.len())?
+    return byte_stream.shut(@k)
+
+# `data` as one gzip member, in stored blocks: the ten bytes that open it, no
+# name, no time and no system said, the blocks, then the CRC-32 of the bytes
+# and how many they are, the lowest byte first.
+function member(data: [u8]) -> [u8]
+    out: [u8] @= [31, 139, 8, 0, 0, 0, 0, 0, 0, 255]
+    from: i64 @= 0
+
+    while true
+        to: i64 @= from + BLOCK
+        last: u8 @= 0
+
+        if to >= data.len()
+            to @ data.len()
+            last @ 1
+        out @ out.push(last)
+        little(@out, value: to - from, bytes: 2)
+        little(@out, value: BLOCK - (to - from), bytes: 2)
+
+        for b in data.slice(from: from, to: to)
+            out @ out.push(b)
+
+        from @ to
+
+        if last == 1
+            break
+
+    little(@out, value: crc32(data), bytes: 4)
+    little(@out, value: data.len(), bytes: 4)
+    return out
+
+# The lowest `bytes` bytes of `value` put after `out`, the lowest first.
+function little(@out: [u8], value: i64, bytes: i64)
+    left: i64 @= value
+
+    for _ in range(from: 0, to: bytes)
+        out @ out.push((left & 255).to_u8().must())
+        left @ left >> 8
+
+# The CRC-32 a gzip member ends with (RFC 1952 § 8), a bit at a time.
+function crc32(data: [u8]) -> i64
+    crc: i64 @= 0xffff_ffff
+
+    for b in data
+        crc @ crc ^ b.to_i64().must()
+
+        for _ in range(from: 0, to: 8)
+            if crc & 1 == 1
+                crc @ crc >> 1 ^ 0xedb8_8320
+            else
+                crc @ crc >> 1
+
+    return crc ^ 0xffff_ffff
+
+## Tests
+
+# The check value of the CRC's catalogue, `123456789`, and the member Python's
+# `gzip.compress(b"", mtime=0)` ends as: no byte, a CRC of 0 and a length of 0.
+test "a member is RFC 1952's: its CRC the one every catalogue gives, its blocks cut at 65,535 bytes"
+    digits: [u8] = [49, 50, 51, 52, 53, 54, 55, 56, 57]
+    assert crc32(digits) == 0xcbf4_3926
+    none = member([])
+    assert none.len() == 10 + 5 + 8 && none.slice(from: 10, to: 15) == [1, 0, 0, 255, 255]
+    assert none.slice(from: 15, to: 23) == [0, 0, 0, 0, 0, 0, 0, 0]
+    many: [u8] @= []
+
+    for _ in range(from: 0, to: BLOCK + 1)
+        many @ many.push(7)
+
+    two = member(many)
+    assert two.len() == 10 + 5 + BLOCK + 5 + 1 + 8 && two[10] == 0 && two[10 + 5 + BLOCK] == 1

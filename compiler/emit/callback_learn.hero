@@ -17,9 +17,9 @@
 use ast
 use check/freer_marks
 use check/state
-use check/table
 use cli/pointee_ask
 use diag
+use emit/callback_spelled
 use emit/callback_variant
 use emit/ctype
 use emit/extern_probe
@@ -53,7 +53,7 @@ function learn(s: source.Source, decls: [ast.Decl], p: containers.Program, c: st
     learned_now: i64 @= 0
 
     for v in to_learn(s, decls, p, c, names, refusals: refusals.join("\n"))
-        if known[callback_variant.site(name: v.name, index: v.index)].is_err()
+        if known[callback_variant.site(name: v.name, index: v.index, base: v.base)].is_err()
             struct_tags[callback_variant.key(v)] @ true
             learned_now @ learned_now + 1
 
@@ -71,7 +71,7 @@ function to_learn(s: source.Source, decls: [ast.Decl], p: containers.Program, c:
 
         if one.is_err()
             continue
-        at = callback_variant.site(name: one.must().name, index: one.must().index)
+        at = callback_variant.site(name: one.must().name, index: one.must().index, base: one.must().base)
 
         if seen[at].is_err()
             seen[at] @ true
@@ -88,7 +88,7 @@ function site_of(s: source.Source, decls: [ast.Decl], p: containers.Program, c: 
     found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)?
     f = found.f
     name = found.name
-    parameters = extern_probe.parameter_list(names, c, decls, f, frees: !freer_marks.marked_as_freer(c.freers, name: name).is_err())?
+    parameters = extern_probe.parameter_list(names, c, decls, f, frees: !freer_marks.marked_as_freer(c.freers, s, declared: decls[f.decl].name).is_err())?
     module = source.component_at(s, decls[f.decl].span.start)
     columns = probe_reply.argument_columns(
         probe: extern_probe.probe_name(module: module, name: name),
@@ -104,51 +104,25 @@ function site_of(s: source.Source, decls: [ast.Decl], p: containers.Program, c: 
 
     if index < 0
         return fail(code: "none", msg: "no parameter at that column")
-    base = spelled(names, c, ty: f.slots[f.params[index]].ty)?
+    base = callback_spelled.spelled(names, c, ty: f.slots[f.params[index]].ty)?
     header = ffi_site.last_quoted(at.rest)?
     words = callback_variant.split(header)?
     moved = callback_variant.moved(base: base, header: words)?
     return ok(callback_variant.Variant(name: f.name, index: index, base: base, words: moved, header: header))
-
-# A function type's result and parameters as its typedef spells them
-# (`types.function_type`), where every position crosses by value: none for
-# one with an `@` or `lent` position or a value kept off the frame, whose C
-# a variant does not write.
-function spelled(names: ctype.Names, c: state.Checked, ty: i64) -> [str]?
-    return match table.get(c.types, ty)
-        .function_ty ft => positions(names, c, params: ft.params, modes: ft.modes, result: ft.result)
-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => fail(code: "none", msg: "not a function type")
-        .array | .fixed | .map | .named | .fallible | .case_ty => fail(code: "none", msg: "not a function type")
-        .failure | .generic | .error | .thread_ty | .mailbox_ty => fail(code: "none", msg: "not a function type")
-
-function positions(names: ctype.Names, c: state.Checked, params: table.Params, modes: table.Params, result: i64) -> [str]?
-    if names.large[result].default(false)
-        return fail(code: "none", msg: "a result kept off the frame")
-    out: [str] @= [ctype.c_result(names, c: c, ty: result)]
-    held = table.params_of(c.types, params)
-    marked = table.modes_of(c.types, modes, count: held.len())
-
-    for i in range(from: 0, to: held.len())
-        if marked[i].len() > 0 || names.large[held[i]].default(false)
-            return fail(code: "none", msg: "a position that is a place")
-        one = ctype.c_type(names, c: c, ty: held[i])?
-        out @ out.push(one)
-
-    return ok(out)
 
 # **The width and the sign a variant asked, told as the callback it is**: a
 # `_Static_assert` of `callback_variant.asserted` that failed, at the
 # binding's own line, is `ffi_callback_type` on the binding, the parameter
 # named and the header's type as clang printed it when the round learned it,
 # the words a refusal of the probe's pointer said before.
-function fit_told(s: source.Source, decls: [ast.Decl], p: containers.Program, names: ctype.Names, line: str) -> diag.Diagnostic?
+function fit_told(s: source.Source, decls: [ast.Decl], p: containers.Program, c: state.Checked, names: ctype.Names, line: str) -> diag.Diagnostic?
     marked = ffi_lookup.after(text: line, marker: callback_variant.MARKER)?
     at = ffi_site.location(s, line: line)?
     found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)?
     f = found.f
 
     for index in range(from: 0, to: f.params.len())
-        taught = names.variants[callback_variant.site(name: f.name, index: index)]
+        taught = callback_spelled.taught(names, c, f, index: index)
 
         if !taught.is_err() && ffi_lookup.has(text: marked + " ", needle: f.name + " " + index.to_str() + " ")
             which = "`" + f.slots[f.params[index]].name + "`"

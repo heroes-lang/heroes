@@ -13,8 +13,11 @@ use handles
 use ir/containers
 use widths
 
-# The C spelling of a numeric `@` parameter's declared type, or absent for
-# any other kind of slot.
+# The C spelling of a numeric or `bool` `@` parameter's declared type, or
+# absent for any other kind of slot. A `bool` crosses cast to `(void *)` as a
+# number does (`extern_probe.is_cast_out`) and was asked nothing until defect
+# NNN11: one over `void *` built, and one over `unsigned char *`, whose cell C
+# may leave at 2, stopped the build with `internal error`.
 function numeric_out(c: state.Checked, slot: containers.Slot) -> str?
     mutable: bool @= false
 
@@ -28,11 +31,12 @@ function numeric_out(c: state.Checked, slot: containers.Slot) -> str?
         return fail(code: "none", msg: "not an @ parameter")
 
     match table.get(c.types, slot.ty)
-        .int_ty ik                                                     => return ok(widths.int_c_type(ik.kind))
-        .float_ty fk                                                   => return ok(widths.float_c_type(fk.kind))
-        .bool | .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty => return fail(code: "none", msg: "not numeric")
-        .array | .fixed | .map | .fallible | .function_ty | .named     => return fail(code: "none", msg: "not numeric")
-        .case_ty | .failure | .generic | .error                        => return fail(code: "none", msg: "not numeric")
+        .int_ty ik                                                 => return ok(widths.int_c_type(ik.kind))
+        .float_ty fk                                               => return ok(widths.float_c_type(fk.kind))
+        .bool                                                      => return ok("_Bool")
+        .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty     => return fail(code: "none", msg: "not numeric")
+        .array | .fixed | .map | .fallible | .function_ty | .named => return fail(code: "none", msg: "not numeric")
+        .case_ty | .failure | .generic | .error                    => return fail(code: "none", msg: "not numeric")
 
     return fail(code: "none", msg: "unreached")
 

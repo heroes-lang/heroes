@@ -18,7 +18,9 @@
 # boundary. The critic found the answer already shipped: `check/decls.hero`'s
 # `one_tag_one_type` is 17 lines and program-wide, and **one tag is one handle
 # type across the whole program**. So the question needs no group identity, no
-# span reconstruction and no new kind of table.
+# span reconstruction and no new kind of table. (Since 2026-12-24, panel 278's
+# R6 and defect 3434, one tag is one handle type across a PACKAGE, and two
+# packages' handles over it are two types; the key is still the type.)
 #
 # **What this rule is NOT.** It does not ask whether a release happens on every
 # path — that is a flow question, and the checker's one flow analysis,

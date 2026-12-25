@@ -1,5 +1,5 @@
-error[package_unmarked]: there is no module `rebel/strconv` of the package `json`, and `rebel` is an entry of its catalogue `tests/golden/full/fixedbugs-2431-a-repair-in-a-placed-packages-tree-is-a-guess.case/heroes.packages/json@1.0.0-2d6d63bed1a0333b/heroes.toml`: a package's module is written in angle brackets — `use <rebel>/strconv`
-  at tests/golden/full/fixedbugs-2431-a-repair-in-a-placed-packages-tree-is-a-guess.case/heroes.packages/json@1.0.0-2d6d63bed1a0333b/parse.hero:4:5
+error[package_unmarked]: there is no module `rebel/strconv` of the package `json`, and `rebel` is an entry of its catalogue `tests/golden/full/fixedbugs-2431-a-repair-in-a-placed-packages-tree-is-a-guess.case/heroes.packages/json@1.0.0-0015af1b51553d4e/heroes.toml`: a package's module is written in angle brackets — `use <rebel>/strconv`
+  at tests/golden/full/fixedbugs-2431-a-repair-in-a-placed-packages-tree-is-a-guess.case/heroes.packages/json@1.0.0-0015af1b51553d4e/parse.hero:4:5
     |
   4 | use rebel/strconv  #~ package_unmarked
     |     ^^^^^^^^^^^^^

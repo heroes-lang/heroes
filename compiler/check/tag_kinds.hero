@@ -52,37 +52,48 @@
 # vary: `record Arena tag arena_t` beside `record Heap tag heap_t` already works
 # where the header declares both, and the census that opened this found the pair
 # only where the header declares neither.
+#
+# **NARROWED TO ONE PACKAGE 2026-12-24, panel 278's R6, defect 3434.** Two
+# packages that bind one library each declare its handle, and each is right:
+# the rule refused the program that depends on both, which can change neither.
+# So a tag is asked of the package that writes it (`module/owner.hero`), and
+# the program's own modules are one package. The two records are two Heroes
+# types, so what one package hands out is refused where the other's belongs, at
+# `check` and by name (`check/render.hero`'s `written_name`). Inside a package
+# the pair stays refused, and the message says where the first record stands
+# and how the second module names it.
 
 use ast
 use check/state
+use diag
 use handles
+use module/names as module_names
+use module/owner
+use module/placed
 use source
+use token
 
 function one_tag_one_type(@c: state.Checker, s: source.Source, decls: [ast.Decl])
-    seen: {str: str} @= {}
+    seen: {str: i64} @= {}
+    index: i64 @= 0
 
     for decl in decls
         match decl.kind
             .record_decl rec =>
                 if !rec.header.is_err() && !rec.tag.is_err() && source.span_text(s, rec.tag.must()) != "void"
-                    tag = source.span_text(s, rec.tag.must())
-                    name = source.span_text(s, decl.name)
-                    first = seen[tag_kind(decl, tag: tag)]
+                    key = owner.of(s, decl.name.start) + tag_kind(decl, tag: source.span_text(s, rec.tag.must()))
+                    first = seen[key]
 
                     if first.is_err()
-                        seen[tag_kind(decl, tag: tag)] @ name
+                        seen[key] @ index
                     else
                         state.push_diagnostic(
                             @c,
-                            handles.duplicate_tag(
-                                tag: tag,
-                                first: first.must(),
-                                second: name,
-                                kind: kind_word(decl),
-                                span: decl.name
-                            )
+                            duplicate_tag(s, first: decls[first.must()], second: decl, tag: rec.tag.must())
                         )
-            .constant_decl | .function_decl | .variant_decl | .test_decl => seen @ seen
+            .constant_decl | .function_decl | .variant_decl | .test_decl => index @ index
+
+        index @ index + 1
 
 # The key: the C type's name and which of the two kinds of record names it. A
 # handle is `struct s *` and a fielded record is `struct s`, and those are two C
@@ -92,9 +103,64 @@ function tag_kind(decl: ast.Decl, tag: str) -> str
         return tag + " *"
     return tag
 
-# What the diagnostic calls the kind the two records share, so the message says
-# which of the two rules was broken rather than restating the rule.
-function kind_word(decl: ast.Decl) -> str
-    if handles.is_handle(decl)
-        return "handles"
-    return "records with fields"
+# Two records of the SAME KIND naming one C type, and it is refused for a reason
+# that outlives this compiler (panel 145's narrowing, author decision
+# 2026-09-13). Two handles of one tag are two Heroes types and ONE C type,
+# `struct s *` twice, so the checker refuses a swap between them and clang
+# accepts it: the mutant survives every instrument the language has,
+# permanently. Two records WITH FIELDS are the same story as `struct s`.
+#
+# **A handle BESIDE a record with fields is not that shape, and panel 153
+# narrowed the rule to say so.** Those are `struct s *` and `struct s`, two C
+# types, and the swap is two clang errors in either direction — measured, under
+# the compiler's own flags. It is how a struct C hands back by pointer is both
+# pointed at and read, which `netdb.h` needs nineteen times over.
+#
+# **The second reason this entry used to give is repaired rather than
+# inherited.** It read *"the diagnostic machinery cannot even name the second —
+# `record_by_tag` answers with the FIRST record carrying the tag, so a message
+# about the second would carry the first's caret"*, and panel 153's completeness
+# critic measured exactly that wrong caret against the narrowing before it
+# landed. `record_by_tag` is now asked WHICH KIND the message is about. One tag,
+# one of each kind.
+#
+# Moved here from `handles.hero` with defect 3434, when it came to say where
+# the first record stands.
+function duplicate_tag(s: source.Source, first: ast.Decl, second: ast.Decl, tag: token.Span) -> diag.Diagnostic
+    word = source.span_text(s, tag)
+    one = source.span_text(s, first.name)
+    two = source.span_text(s, second.name)
+    kind: str @= "record with fields"
+
+    if handles.is_handle(second)
+        kind @ "handle"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "duplicate_tag",
+        message: "`" + two + "` is a second " + kind + " over `" + word + "`: `" + one + "` is the first, at " + source.elsewhere(s, here: second.name.start, there: first.name.start) + " — one tag, one of each kind in a package",
+        span: second.name
+    )
+    d.notes @ d.notes.push(
+        "the two are ONE C type, so nothing C checks tells them apart. Declare it once: drop this record and " + named_from(s, first: first, second: second)
+    )
+    d.notes @ d.notes.push(own_type(word: word, two: two, handle: handles.is_handle(second)))
+    d.notes @ d.notes.push(
+        "one tag may carry a HANDLE and a record WITH FIELDS, two different C types, `struct " + word + " *` and `struct " + word + "`: that pair is how a struct C hands back by pointer is both pointed at and read (§ 13). And another package's record over the same tag is that package's own type"
+    )
+    return d
+
+# How the second record's module names the first: by its own name in one file,
+# and through a `use` of the first's module elsewhere in the package.
+function named_from(s: source.Source, first: ast.Decl, second: ast.Decl) -> str
+    name = source.span_text(s, first.name)
+
+    if source.file_of(s, first.name.start) == source.file_of(s, second.name.start)
+        return "write `" + name + "` where `" + source.span_text(s, second.name) + "` stands"
+    home = placed.inside_of(source.module_at(s, first.name.start))
+    return "write `" + module_names.binding_of(home) + "." + name + "` where `" + source.span_text(s, second.name) + "` stands, with `use " + home + "` at the top of this file"
+
+# How two records the program means apart become two C names: a typedef for
+# each, in a header of the program's own (panel 278's R6).
+function own_type(word: str, two: str, handle: bool) -> str
+    if handle
+        return "if the two are two things to the program, two roles of one C type, give the second a C name of its own in a header of the program's own that includes the library's, `typedef <the C type> " + two + "_t;`, and write `record " + two + " tag " + two + "_t`"
+    return "if the two are two things to the program, give the second a C name of its own in a header of the program's own that includes the library's, `typedef struct " + word + " " + two + ";`, and write `record " + two + "` with no `tag`"

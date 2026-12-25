@@ -1,0 +1,18 @@
+extern "counter.h"
+    constant COUNTER_NEW: Counter
+    record Counter tag counter partial
+        n: i64
+    function counter_made(n: i64) -> Counter
+    function counter_up(@c: Counter) -> i64
+
+record Held
+    c: Counter
+    name: str
+
+function up(@c: Counter) -> i64
+    return counter_up(@c)
+
+# C's own value, written with its argument first.
+function from_c(start: i64) -> i64
+    c @= start.counter_made()
+    return counter_up(@c)

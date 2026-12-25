@@ -48,7 +48,7 @@
 
 use cli/process
 use cli/strings
-use fetch/index_source
+use fetch/places
 use module/catalogue
 use module/fingerprint
 use module/placed
@@ -179,7 +179,7 @@ function fetched(e: catalogue.Entry, index: str, root: str, folder: str) -> str
 function fetch_from(e: catalogue.Entry, index: str) -> str
     if e.version.len() == 0 || index.len() > 0
         return ""
-    return ", reading the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads; an `index` line above its entries names another"
+    return ", reading the Heroes index, `" + places.HEROES_INDEX + "`, which a catalogue holding no `index` line reads; an `index` line above its entries names another"
 
 # The version or tag a tree beside stands at, its folder's name between the
 # entry's stem and the key's sixteen digits.
@@ -346,7 +346,7 @@ test "a tree beside an entry's key tells which line moved, and names heroes fetc
     assert told == "the package `json` 1.4.2 is in the catalogue and not placed at its `sum`, `" + other + "`, and a tree of it at that version is placed beside, at `" + where + "`, under another `sum`: the catalogue's `sum` is not the one that tree was placed at, or its source names another tree; where the `sum` was changed by hand, write it back as `add` wrote it, and this tree is read; where they are the ones `add` wrote, `heroes fetch -C p` places the tree they name at `" + root + "`"
     assert !strings.holds(text: told, needle: sum)
 
-    assert fetched(summed, index: "", root: "r/", folder: "") == "; where they are the ones `add` wrote, `heroes fetch` places the tree they name at `r/`, reading the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads; an `index` line above its entries names another"
+    assert fetched(summed, index: "", root: "r/", folder: "") == "; where they are the ones `add` wrote, `heroes fetch` places the tree they name at `r/`, reading the Heroes index, `" + places.HEROES_INDEX + "`, which a catalogue holding no `index` line reads; an `index` line above its entries names another"
     assert fetch_from(summed, index: "file://../packages") == ""
     assert written_back("v0.3.1", tag: true) == "write back `v0.3.1`"
     assert written_back("v0.3_rc_1", tag: true) == "write back the one `add` wrote"

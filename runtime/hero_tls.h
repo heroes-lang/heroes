@@ -215,10 +215,11 @@ int64_t hero_tls_available(void);
  * and a handshake always waits for the peer, so it answers
  * `HERO_TLS_TIMED_OUT` at once. `host` is a name or an address: the
  * name is looked up, sent to the peer (SNI, not for an address) and checked
- * against the peer's certificate. `roots`, `roots_count` bytes of PEM, are
- * the only authorities trusted where `roots_count` is not 0; with 0 the
- * system's own store is. `protocols` is the ALPN list offered. `checks` is
- * one of `HERO_TLS_CHECK_*`.
+ * against the peer's certificate, a name without its final dot and an
+ * address with its interface, `fe80::1%en0`, without the interface. `roots`,
+ * `roots_count` bytes of PEM, are the only authorities trusted where
+ * `roots_count` is not 0; with 0 the system's own store is. `protocols` is
+ * the ALPN list offered. `checks` is one of `HERO_TLS_CHECK_*`.
  *
  * Fails `HERO_TLS_NOT_FOUND`, `HERO_TLS_REFUSED`, `HERO_TLS_UNREACHABLE` and
  * `HERO_TLS_TIMED_OUT` as a connection does, and the kinds of a certificate
@@ -228,12 +229,16 @@ hero_stream *hero_tls_connect(const char *host, int64_t port, int64_t ms, const 
 
 /* A socket listening for TLS connections on `address` (`127.0.0.1`, `::1`,
  * or "" for every address of the machine) at `port`, 0 asking the system
- * for a free one, which `hero_tls_port` reads back. Every connection
- * accepted presents `chain`, the PEM of the certificate first and of the
- * authorities that signed it after, and proves it holds `key`, the PEM of
- * its private key (PKCS #8, or RSA's or EC's own form), RSA or ECDSA on
- * P-256 or P-384. `protocols` is the ALPN list it takes, the first of it the
- * client also offers chosen. */
+ * for a free one, which `hero_tls_port` reads back. "" is IPv4's addresses
+ * and IPv6's, and IPv4's alone where the machine has no IPv6. A name is
+ * looked up, and the listener stands on the first of its addresses it can
+ * stand on and on no other: `localhost` is this machine alone. One the
+ * resolver has no address for makes no listener, `HERO_TLS_NOT_FOUND`. Every
+ * connection accepted presents `chain`, the PEM of the certificate first and
+ * of the authorities that signed it after, and proves it holds `key`, the
+ * PEM of its private key (PKCS #8, or RSA's or EC's own form), RSA or ECDSA
+ * on P-256 or P-384. `protocols` is the ALPN list it takes, the first of it
+ * the client also offers chosen. */
 hero_tls_listener *hero_tls_listen(const char *address, int64_t port, const void *chain, uint64_t chain_count, const void *key, uint64_t key_count, const char *protocols);
 
 /* `hero_tls_connect`, with the exchange of `steps`, `steps_count` bytes in

@@ -3,7 +3,7 @@
 # program's folder, with every package of the build that minimal version
 # selection reaches, each placed and with its sum (`fetch/build_list.hero`):
 #
-#     heroes add json                     the newest version the index lists
+#     heroes add json                     the newest version the index's log holds
 #                                         that this compiler checks, never one
 #                                         its log marks withdrawn
 #     heroes add json@1.4.2               that version, refused if withdrawn
@@ -17,7 +17,8 @@
 # `--index <address>` names the index a name is read from, written as the
 # catalogue's `index` line where it has none and refused where it names
 # another (R9's C4, the coordinator's ruling: the command line gives the
-# index to `add` alone). `-C <folder>` is the program's folder, the current
+# index to `add` alone). `--mirror <address>` names a copy of that index to ask
+# before its own addresses (panel 277's R5). `-C <folder>` is the program's folder, the current
 # one by default.
 #
 # **Whom it trusts, written as such** (R6, the ffi-pragmatist's § 5): a first
@@ -39,8 +40,8 @@ use cli/process
 use cli/strings
 use cli/table as cli_table
 use fetch/add_package
+use fetch/add_said
 use fetch/add_wanted
-use fetch/address_form
 use fetch/build_list
 use fetch/catalogue_edit
 use fetch/git_run
@@ -48,9 +49,9 @@ use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/made_index
+use fetch/made_log
 use fetch/made_repo
 use fetch/package_operand
-use fetch/placing
 use fetch/staging
 use fetch/told
 use fetch/transport
@@ -150,6 +151,7 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
         said: ""
     )
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
+    ledger.sources.mirror @ index_given.mirror(inv, root: root)?
     named = transport.naming_all(tools, entries: c.entries, program: program)
     wanted = add_wanted.entry_of(@ledger, inv, tools: named, program: program, root: root, c: held, release: release)?
 
@@ -173,7 +175,7 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
 
     if published.is_err()
         return fail(code: "cannot_place", msg: verb_place.why(published))
-    lines: [str] @= changes(c, picks: built)
+    lines: [str] @= add_said.changes(c, picks: built, log: index_log.gone_by(ledger, index: line))
     lines @ lines.push("wrote " + file)
 
     # Once the catalogue is written, each tree it names no more goes, where
@@ -195,50 +197,6 @@ function entries_of(picks: [build_list.Pick]) -> [catalogue.Entry]
 
     for one in picks
         out @ out.push(one.entry)
-
-    return out
-
-# What moved, a line each in the order of the names: an entry added, one
-# whose version moved, or one a package had asked for that a person now names.
-function changes(c: catalogue.Catalogue, picks: [build_list.Pick]) -> [str]
-    out: [str] @= []
-
-    for name in sort(names_of(picks))
-        for one in picks
-            if one.entry.name == name
-                was = catalogue.entry(c, name: name)
-                now = placing.at_said(one.entry)
-
-                if was.is_err()
-                    out @ out.push("added " + name + " " + now + for_said(one))
-                else if placing.at_said(was.must()) != now || was.must().sum != one.entry.sum
-                    out @ out.push("changed " + name + " " + placing.at_said(was.must()) + " -> " + now + for_said(one))
-
-                if !was.is_err() && was.must().needed_by.len() > 0 && one.entry.needed_by.len() == 0
-                    out @ out.push(
-                        "named " + name + " " + now + " for the program: until now it was there for `" + was.must().needed_by + "` alone" + host_said(one.entry.git)
-                    )
-
-    return out
-
-# What a person's word changes for the host of `git`, "" for a folder.
-function host_said(git: str) -> str
-    host = address_form.host_of(git)
-
-    if host.len() == 0
-        return ""
-    return ", and git was offered no account for `" + host + "`"
-
-function for_said(one: build_list.Pick) -> str
-    if one.for_whom.len() == 0
-        return ""
-    return " for " + one.for_whom
-
-function names_of(picks: [build_list.Pick]) -> [str]
-    out: [str] @= []
-
-    for one in picks
-        out @ out.push(one.entry.name)
 
     return out
 
@@ -603,6 +561,21 @@ test "a refused add puts back the head of the index's log the program kept, and 
     assert !process.remove_file(app + "also.toml").is_err()
     assert said(["add", "yaml@1.0.0", "-C", app], tools: transport.path_tools()) == ["added yaml 1.0.0", "wrote " + app + "heroes.toml"]
     assert reading.text_of(app + "heroes.packages/_log-head").must() == after
+    assert reading.text_of(app + "heroes.packages/_log-records").must() == reading.text_of(SCRATCH + "/idx/" + made_log.RECORDS).must()
+
+    # Both files, where both were kept: a refused add puts each back.
+    ours = reading.text_of(app + "heroes.packages/_log-records").must()
+    _ = made_index.published(
+        idx: SCRATCH + "/idx",
+        name: "yaml",
+        version: "1.1.0",
+        files: ["y.hero", "function y() -> i64\n    return 2\n"],
+        raw: []
+    ).must()
+    assert !files.second_name(existing: app + "heroes.toml", name: app + "also.toml").is_err()
+    assert refused_code(["add", "yaml@1.1.0", "-C", app], tools: transport.path_tools()) == "cannot_place"
+    assert reading.text_of(app + "heroes.packages/_log-head").must() == after
+    assert reading.text_of(app + "heroes.packages/_log-records").must() == ours
     assert !process.remove_tree(SCRATCH).is_err()
 
 # Defect 2620: a name `--as` gives a package an entry of the catalogue holds

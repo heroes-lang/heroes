@@ -1,16 +1,16 @@
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-placed kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-233e37ca5d9da834, 3 of 5 files: what its `packages` line names and the modules those use
-placed strings 1.1.0 <work>/app/heroes.packages/strings@1.1.0-be19ef6aa422fc53
-removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-6aa475f062afe1d7, which no entry names now
-removed strings 1.0.0 <work>/app/heroes.packages/strings@1.0.0-6f5397b37fc248cc, which no entry names now
+placed kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-e80b39c09cf4e540, 3 of 5 files: what its `packages` line names and the modules those use
+placed strings 1.1.0 <work>/app/heroes.packages/strings@1.1.0-3747b9a0e31b5397
+removed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-b7fa4cd200772482, which no entry names now
+removed strings 1.0.0 <work>/app/heroes.packages/strings@1.0.0-aa07f82d372de95e, which no entry names now
 stderr:
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-233e37ca5d9da834, 3 of 5 files: what its `packages` line names and the modules those use
-kept strings 1.1.0 <work>/app/heroes.packages/strings@1.1.0-be19ef6aa422fc53
+kept kit 1.1.0 <work>/app/heroes.packages/kit@1.1.0-e80b39c09cf4e540, 3 of 5 files: what its `packages` line names and the modules those use
+kept strings 1.1.0 <work>/app/heroes.packages/strings@1.1.0-3747b9a0e31b5397
 stderr:
 $ heroes run <work>/app/main.hero
 exit 0
@@ -23,12 +23,12 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2621-a-tree-a-versio
 
 [dependencies.kit]
 version = "1.1.0"
-sum = "sha384-c9fb1dff190c3c09698e62fe41c9a48dcbc50a758b9d1466d78e65a71de333f73402a7c26be37be6ab2e444556e65d6b sha3-384-9f4e28b49f203af65c1f52eff2a4380ade97906d1cb31df84e7c054096b1dd713783b96c67b48e25f36eecfbede4121e"
+sum = "sha384-63ebc5f08915258002a2e88bbd5119796330222a63f909420e78d67aed5d23c8e20e8161dff00563d8f9e4777dac2f65 sha3-384-2e98dbe6e14d351d29de6bb52db37c9adc70a3ca34c15b66e20b8dc3c807c6912c226aed974a948f5169b0eb605102bd"
 packages = ["csv"]
 
 [dependencies.strings]
 version = "1.1.0"
-sum = "sha384-8b639e0857554d008b7c5dda02bca80c37f4825056c2f0f4b0cb0dd3a1d018cd430a9daa9bed2bc921e0756e5897e034 sha3-384-040559259234c01498e402fc6791e15678d20329e3d4c09a28caad13beef1ecf39dcf1238fffa836aa8a2241532ab442"
+sum = "sha384-af471a6d92d8169de68cf1052ec889f6373b85f85406822c73744d9ecacb38b3b152476a063e738d2091b2b9b0778714 sha3-384-20cca89d135c0247b823b2823642b0915dbacd2ec41c097e8c689858abd98aa25b906444cefb0d6a7389a258ebb778ad"
 heroes.packages:
-kit@1.1.0-233e37ca5d9da834
-strings@1.1.0-be19ef6aa422fc53
+kit@1.1.0-e80b39c09cf4e540
+strings@1.1.0-3747b9a0e31b5397

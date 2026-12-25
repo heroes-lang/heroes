@@ -1,0 +1,9 @@
+# What the Heroes index is asked to publish, one request a line, read by the
+# generator from the top (requests.hero says the two forms):
+#
+#     <name> <publisher> tree <library>
+#     <name> <publisher> git <address> <tag> <commit> <folder> <version>
+#
+# A line is never taken away once its version is in a signed head.
+
+rebel heroes-lang tree rebel/library

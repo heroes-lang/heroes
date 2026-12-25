@@ -29,7 +29,9 @@
 # argument the literal is, never from a premise about how the walk reached it.
 
 use ast
+use check/leasing
 use check/lend_landing
+use check/lending
 use check/state
 use check/table
 use diag
@@ -185,45 +187,26 @@ function parameter_site(a: ast.Ast, r: resolved.Resolved, s: source.Source, decl
     return fail(code: "none", msg: "unreached")
 
 function field_site(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], call: i64, id: i64) -> Site?
-    match a.exprs[call].kind
-        .call cl =>
-            match r.uses[cl.callee]
-                .top t =>
-                    match decls[t.at].kind
-                        .record_decl rd =>
-                            if rd.header.is_err()
-                                return fail(code: "none", msg: "not a group's record")
-                            label = label_of(cl.args, id: id)?
-                            written = source.span_text(s, label)
+    at = lending.constructed_record(a, r, decls, call: call)?
 
-                            for f in rd.fields
-                                if source.span_text(s, f.name) == written
-                                    return ok(
-                                        Site(
-                                            span: a.types[f.ty].span,
-                                            owner: "the field `" + written + "` of `" + source.span_text(s, decls[t.at].name) + "`"
-                                        )
-                                    )
+    match decls[at].kind
+        .record_decl rd =>
+            if rd.header.is_err()
+                return fail(code: "none", msg: "not a group's record")
+            label = label_of(leasing.arguments_of(a, at: call), id: id)?
+            written = source.span_text(s, label)
 
-                            return fail(code: "none", msg: "a label naming no field, told apart")
-                        .constant_decl | .function_decl | .variant_decl | .test_decl => return fail(
-                            code: "none",
-                            msg: "not a record"
+            for f in rd.fields
+                if source.span_text(s, f.name) == written
+                    return ok(
+                        Site(
+                            span: a.types[f.ty].span,
+                            owner: "the field `" + written + "` of `" + source.span_text(s, decls[at].name) + "`"
                         )
-                .builtin | .local | .module | .unresolved => return fail(code: "none", msg: "not a declared name")
-        .method => return fail(code: "none", msg: "a dotted call constructs nothing")
-        .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit => return fail(
-            code: "none",
-            msg: "not a call"
-        )
-        .null_ptr | .hole | .unary | .binary | .field | .field_name | .index => return fail(
-            code: "none",
-            msg: "not a call"
-        )
-        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => return fail(
-            code: "none",
-            msg: "not a call"
-        )
+                    )
+
+            return fail(code: "none", msg: "a label naming no field, told apart")
+        .constant_decl | .function_decl | .variant_decl | .test_decl => return fail(code: "none", msg: "not a record")
 
     return fail(code: "none", msg: "unreached")
 

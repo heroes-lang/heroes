@@ -38,6 +38,7 @@ use emit/ffi_pointee_kind
 use emit/ffi_read_only
 use emit/ffi_unit
 use emit/guarded_names
+use emit/pointee_text
 use emit/width_line
 
 constant PREFIX: str
@@ -73,8 +74,8 @@ function dump_unit(headers: [str], wanted: [pointee_ask.Pointee]) -> str
 
 # The check unit: the same headers, then two assertions per parameter at
 # the author's own line. `(T)-1 > 0` is the sign of an integer type in
-# C11 arithmetic; for a float pointee the two sides agree and only
-# `sizeof` decides, which is the right question for a float.
+# C11 arithmetic, and a float's pointee is told from an integer's of its size
+# by its class (`emit/width_line.hero`).
 function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: [str]}, sugar: {str: [str]}, open: {str: i64}) -> str
     lines: [str] @= guarded_names.reserved_around(c_text.includes(headers))
 
@@ -110,6 +111,13 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
             lines @ lines.push(ffi_read_only.question(asked, header_type: header_type))
             continue
 
+        # What an `@` cell's pointer points at, as C reads it and never as a
+        # text cut out of the parameter's: `int (*)[4]` and `void (**)(int)`
+        # hold their `*` inside (defect NNN12).
+        pointee = pointee_ask.alias(asked)
+        lines @ lines.push("typedef __typeof__(*(" + pointee_text.unmarked(one.whole) + ")0) " + pointee + ";")
+        lines @ lines.push(c_text.line_directive(at: asked.line, file: asked.file))
+
         # **A depth ask is one line and its own marker** (defect 083). The
         # guard against `void` is folded in, because `*(void *)0` is only a
         # warning on clang and the guard fails first as the marker line; the
@@ -120,7 +128,7 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
         # of its cell fails here, at the author's line, and never reaches C.
         if asked.depth
             lines @ lines.push(
-                "_Static_assert(!__builtin_types_compatible_p(" + header_type + ", void) && __builtin_classify_type(*(" + header_type + " *)0) == 5, \"" + ffi_pointee.DEPTH_MARKER + asked.name + " " + asked.param + " " + asked.declared + " " + header_type + "\");"
+                "_Static_assert(!__builtin_types_compatible_p(" + pointee + ", void) && __builtin_classify_type(*(" + pointee + " *)0) == 5, \"" + ffi_pointee.DEPTH_MARKER + asked.name + " " + asked.param + " " + asked.declared + " " + header_type + "\");"
             )
             continue
 
@@ -137,12 +145,14 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
         # still hard-errors after it, on the same `#line`; the reader takes
         # the first diagnostic per span and the second line matches nothing.
         lines @ lines.push(
-            "_Static_assert(!__builtin_types_compatible_p(" + header_type + ", void), \"" + ffi_pointee.VOID_MARKER + asked.name + " " + asked.param + " " + asked.declared + " " + header_type + "\");"
+            "_Static_assert(!__builtin_types_compatible_p(" + pointee + ", void), \"" + ffi_pointee.VOID_MARKER + asked.name + " " + asked.param + " " + asked.declared + " " + header_type + "\");"
         )
 
         # A pointee that is no number fails its own guard first, as `void`'s
         # does, since `(T)-1` is C's refusal of a struct (defect 2518).
         lines @ lines.push(ffi_pointee_kind.assertions(asked, header_type: header_type))
+        lines @ lines.push("typedef __typeof__((0, *(" + pointee + " *)0)) " + pointee_ask.value(asked) + ";")
+        lines @ lines.push(c_text.line_directive(at: asked.line, file: asked.file))
         lines @ lines.push(width_line.width_assertions(asked, header_type: header_type))
 
     # A lend past a variadic header's `...` has no type to be asked of, and
@@ -171,25 +181,27 @@ function answered(wanted: [pointee_ask.Pointee], types: {str: [str]}, sugar: {st
             continue
         written = params.must()[one.index]
 
-        # A lend's asks keep the parameter's type whole, and only where it is
-        # a pointer as clang reads it through every typedef: one the header
-        # takes by value is the call's own refusal, at the call.
-        if one.declared == pointee_ask.UNIT || one.declared == pointee_ask.WHOLE
-            through: str @= desugared_at(sugar, name: one.name, index: one.index)
+        # Only where the parameter is a pointer as clang reads it through
+        # every typedef: one the header takes by value is the call's own
+        # refusal, at the call. An `@` cell was asked of the header's own text
+        # until defect NNN12, so `typedef float *samples;` had no `*` to cut at
+        # and `@s: i32` was asked nothing.
+        through: str @= desugared_at(sugar, name: one.name, index: one.index)
 
-            if through.len() == 0
-                through @ written
-
-            if !last_star(through).is_err()
-                out @ out.push(
-                    pointee_ask.Answered(asked: one, header_type: written, pointee: pointee_of(through).default(""))
-                )
-            continue
-        pointed = pointee_of(written)
+        if through.len() == 0
+            through @ written
+        pointed = pointee_text.pointee_of(through)
 
         if pointed.is_err()
             continue
-        out @ out.push(pointee_ask.Answered(asked: one, header_type: pointed.must(), pointee: ""))
+
+        # A lend's asks keep the parameter's type whole.
+        if one.declared == pointee_ask.UNIT || one.declared == pointee_ask.WHOLE
+            out @ out.push(
+                pointee_ask.Answered(asked: one, header_type: written, pointee: pointed.must(), whole: through)
+            )
+        else
+            out @ out.push(pointee_ask.Answered(asked: one, header_type: pointed.must(), pointee: "", whole: through))
 
     return ffi_read_only.lend_answers(out, wanted, types: types, sugar: sugar)
 
@@ -201,40 +213,6 @@ function desugared_at(sugar: {str: [str]}, name: str, index: i64) -> str
     if found.is_err() || index >= found.must().len()
         return ""
     return found.must()[index]
-
-# What a header's parameter type points at: the text before its last `*`,
-# with `restrict` and `__restrict` gone. Absent when the header takes the
-# parameter by value — then the declaration is wrong in a way the probe
-# already reports.
-function pointee_of(qual_type: str) -> str?
-    star = last_star(qual_type)
-
-    if star.is_err()
-        return fail(code: "none", msg: "not a pointer")
-    before = trimmed(qual_type.slice(from: 0, to: star.must()))
-    without = trimmed(strip_word(text: strip_word(text: before, word: "__restrict"), word: "restrict"))
-
-    if without.len() == 0
-        return fail(code: "none", msg: "nothing pointed at")
-    return ok(without)
-
-function last_star(text: str) -> i64?
-    index: i64 @= text.len() - 1
-
-    while index >= 0
-        if text[index] == '*'
-            return ok(index)
-        index @ index - 1
-
-    return fail(code: "none", msg: "no star")
-
-# `text` without `word` at its end. Asked of the bytes: a pointee named above
-# ASCII, `aébbbbbbb`, put the cut for `restrict` inside its `é` (found beside
-# defect 110, 2026-09-27).
-function strip_word(text: str, word: str) -> str
-    if bytes.bytes_at(text: text, at: text.len() - word.len(), needle: word)
-        return text.slice(from: 0, to: text.len() - word.len())
-    return text
 
 ## Reading the dump
 
@@ -337,18 +315,6 @@ function sugar_of(json: str, wanted: [pointee_ask.Pointee]) -> {str: [str]}
 
     return out
 
-function trimmed(text: str) -> str
-    start: i64 @= 0
-    stop: i64 @= text.len()
-
-    while start < stop && text[start] == ' '
-        start @ start + 1
-
-    while stop > start && text[stop - 1] == ' '
-        stop @ stop - 1
-
-    return text.slice(from: start, to: stop)
-
 ## Tests
 
 test "the dump is read by its shape: the k-th ParmVarDecl's qualType, and the next FunctionDecl ends the list"
@@ -358,20 +324,6 @@ test "the dump is read by its shape: the k-th ParmVarDecl's qualType, and the ne
     assert got[1] == "size_t *restrict"
     assert parameter_types(json: json, name: "frexp") == ["double", "int *"]
     assert parameter_types(json: json, name: "absent").len() == 0
-
-test "what is pointed at: the text before the last star, restrict gone, by-value absent"
-    assert pointee_of("size_t *restrict").must() == "size_t"
-    assert pointee_of("unsigned long *").must() == "unsigned long"
-    assert pointee_of("const int *").must() == "const int"
-    assert pointee_of("char **restrict").must() == "char *"
-    assert pointee_of("double").is_err()
-
-    # Names above ASCII, where the cut for `restrict` and a search's end fall
-    # inside a character.
-    assert pointee_of("aébbbbbbb *").must() == "aébbbbbbb"
-    assert pointee_of("漢 *restrict").must() == "漢"
-    assert pointee_of("€€€ *__restrict").must() == "€€€"
-    assert strip_word(text: "é", word: "restrict") == "é"
 
 test "the dump is searched by its bytes, and a type named above ASCII is read whole"
     json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_takes\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"desugaredQualType\": \"int *\", \"qualType\": \"漢éé *\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_hero_file_read\", \"inner\": []}\n"
@@ -412,10 +364,54 @@ test "the check unit asserts width and sign at the author's line, with the marke
     unit = check_unit(headers, wanted, types: types, sugar: none, open: {})
     assert unit.slice(from: 0, to: 106) == "#include \"heroes_reserved_open.h\"\n#include <stdio.h>\n#include <math.h>\n#include \"heroes_reserved_close.h\"\n"
     assert bytes.locate(text: unit, needle: "#line 2 \"t.hero\"", from: 0).must() > 0
-    assert bytes.locate(text: unit, needle: "_Static_assert(!(!(sizeof(size_t) == sizeof(int32_t) && (((size_t)-1 > 0) == ((int32_t)-1 > 0))) && sizeof(size_t) * 8 == 64), \"heroes-ffi-pointee-bits getline n int32_t 64 size_t\");", from: 0).must() > 0
-    assert bytes.locate(text: unit, needle: "sizeof(size_t) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");", from: 0).must() > 0
+    assert bytes.locate(text: unit, needle: "typedef __typeof__(*(size_t *restrict)0) hero_at_1_getline;\n#line 2 \"t.hero\"\n", from: 0).must() > 0
+    assert bytes.locate(text: unit, needle: "sizeof(hero_of_1_getline) * 8 == 64 && !(__builtin_classify_type(*(hero_of_1_getline *)0) == 8) && ((hero_of_1_getline)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u64 size_t\");", from: 0).must() > 0
+    assert bytes.locate(text: unit, needle: "sizeof(hero_of_1_getline) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "heroes-ffi-pointee frexp e int32_t int\"", from: 0).must() > 0
-    assert bytes.locate(text: unit, needle: "_Static_assert(!__builtin_types_compatible_p(void, void) && __builtin_classify_type(*(void *)0) == 5, \"heroes-ffi-pointee-depth eat p handle void\");", from: 0).must() > 0
+    assert bytes.locate(text: unit, needle: "_Static_assert(!__builtin_types_compatible_p(hero_at_0_eat, void) && __builtin_classify_type(*(hero_at_0_eat *)0) == 5, \"heroes-ffi-pointee-depth eat p handle void\");", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "sizeof(handle)", from: 0).is_err()
     dumped = dump_unit(headers, wanted)
     assert bytes.locate(text: dumped, needle: "extern __typeof__(*getline) hero_ty_getline;", from: 0).must() > 0
+
+# Defect NNN12: a pointer the header names is read through its name, and its
+# pointee asked of C, whatever stands inside the parentheses.
+test "an @ cell is asked what its parameter points at, a pointer the header names among them"
+    wanted: [pointee_ask.Pointee] = [
+        pointee_ask.Pointee(
+            name: "mix",
+            param: "s",
+            index: 0,
+            declared: "int32_t",
+            file: "t.hero",
+            line: 2,
+            depth: false
+        )
+        pointee_ask.Pointee(
+            name: "mix",
+            param: "grid",
+            index: 1,
+            declared: "int32_t",
+            file: "t.hero",
+            line: 2,
+            depth: false
+        )
+        pointee_ask.Pointee(
+            name: "mix",
+            param: "n",
+            index: 2,
+            declared: "int32_t",
+            file: "t.hero",
+            line: 2,
+            depth: false
+        )
+    ]
+    types: {str: [str]} @= {}
+    types["mix"] @ ["samples", "int (*)[4]", "count"]
+    sugar: {str: [str]} @= {}
+    sugar["mix"] @ ["float *", "", "int"]
+    got = answered(wanted, types: types, sugar: sugar)
+    assert got.len() == 2
+    assert got[0].header_type == "float" && got[0].whole == "float *"
+    assert got[1].header_type == "int[4]" && got[1].whole == "int (*)[4]"
+    unit = check_unit(["m.h"], wanted, types: types, sugar: sugar, open: {})
+    assert bytes.locate(text: unit, needle: "typedef __typeof__(*(int (*)[4])0) hero_at_1_mix;", from: 0).must() > 0

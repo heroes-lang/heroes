@@ -1,0 +1,9 @@
+$ heroes add kit --index file://../../../../../tests/golden/fetch/add-refuses-a-mirror-whose-signed-log-head-is-not-the-index-s-and-serves-no-records.case/idx --mirror file://../../../../../tests/golden/fetch/add-refuses-a-mirror-whose-signed-log-head-is-not-the-index-s-and-serves-no-records.case/own -C <work>/app
+exit 1
+stdout:
+stderr:
+error[split_view]: the index at `file://../../../../../tests/golden/fetch/add-refuses-a-mirror-whose-signed-log-head-is-not-the-index-s-and-serves-no-records.case/own` served a head of its log at 1 record whose root is not the one `file://../../../../../tests/golden/fetch/add-refuses-a-mirror-whose-signed-log-head-is-not-the-index-s-and-serves-no-records.case/idx` serves at that size: two versions of one log, each signed by the index's keys
+heroes.toml:
+(none)
+heroes.packages:
+(none)

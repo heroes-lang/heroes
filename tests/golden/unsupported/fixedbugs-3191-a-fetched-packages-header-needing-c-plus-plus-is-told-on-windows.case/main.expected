@@ -1,5 +1,5 @@
-error[ffi_header_refused]: `string`, which a header of the fetched package at `tests/golden/unsupported/fixedbugs-3191-a-fetched-packages-header-needing-c-plus-plus-is-told-on-windows.case/heroes.packages/pk@1.0.0-f3c8a7abbd6bf293` includes, is a header this machine's clang finds among its system headers when it reads C, which clang reading it alone as C stops in and reading it as C++ goes past, and a fetched package's unit is C as every unit of a Heroes program is
-  at tests/golden/unsupported/fixedbugs-3191-a-fetched-packages-header-needing-c-plus-plus-is-told-on-windows.case/heroes.packages/pk@1.0.0-f3c8a7abbd6bf293/pk.hero:4:5
+error[ffi_header_refused]: `string`, which a header of the fetched package at `tests/golden/unsupported/fixedbugs-3191-a-fetched-packages-header-needing-c-plus-plus-is-told-on-windows.case/heroes.packages/pk@1.0.0-b1d433d793034c33` includes, is a header this machine's clang finds among its system headers when it reads C, which clang reading it alone as C stops in and reading it as C++ goes past, and a fetched package's unit is C as every unit of a Heroes program is
+  at tests/golden/unsupported/fixedbugs-3191-a-fetched-packages-header-needing-c-plus-plus-is-told-on-windows.case/heroes.packages/pk@1.0.0-b1d433d793034c33/pk.hero:4:5
     |
   4 |     constant PK_V: i64  #~ ffi_header_refused
     |     ^^^^^^^^^^^^^^^^^^

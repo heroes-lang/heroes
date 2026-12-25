@@ -1,0 +1,9 @@
+# The package `pa`'s one module, right about its header.
+
+extern "pa.h"
+    record Node tag node
+    function pa_node() -> Node
+    function pa_read(n: Node) -> i32
+
+function one() -> i32
+    return pa_read(pa_node())

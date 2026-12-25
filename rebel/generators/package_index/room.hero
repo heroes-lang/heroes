@@ -1,0 +1,109 @@
+# How much of the index one package may take (panel 277's R18): the first host
+# serves 20,000 files, every version is kept for ever, and forty versions of a
+# package of Rebel's shape would fill it. So a package that is not this
+# project's has room for `MOST_FILES`, asked before a byte of a new version is
+# written, and `ASKING.md` says it to whoever asks. The whole folder's 20,000
+# are the uploader's to ask.
+
+use <rebel>/fs
+
+use listing
+use packages
+use places
+use streams
+
+# The most files the index serves of one package taken from a git.
+constant MOST_FILES: i64
+    1000
+
+# How many files a version adds beside its streams: its `list`, `places`,
+# `compilers` and `_builds`.
+constant BESIDE: i64
+    4
+
+# Refuses the version `one`, not published yet, where the index would serve
+# more of its package than there is room for.
+#
+# - `index`: the index's folder.
+# - `one`: the version asked for.
+# - `l`: its listing.
+#
+# Fails `refused` where there is no room, and as reading the folder fails.
+function held(index: str, one: packages.Asked, l: listing.Listed) -> ()?
+    match one.stands
+        .here | .made => return ok()
+        .git _ =>
+            folder = index + "/" + one.name
+            served = files_in(folder)?
+            adds = streams.missing(folder: folder, l: l)? + BESIDE
+
+            if served + adds > MOST_FILES
+                return fail(
+                    code: "refused",
+                    msg: f"{one.name} {one.version} would add {adds} files to the {served} the index serves of `{one.name}`, and a package has room for {MOST_FILES}: agree with its publisher where the files of its versions stand first"
+                )
+            return ok()
+
+# How many files stand below `folder`, none where it is not there.
+#
+# - `folder`: the folder.
+#
+# Fails as reading a folder fails.
+function files_in(folder: str) -> i64?
+    if !fs.exists(folder)?
+        return ok(0)
+    total @= 0
+
+    for e in fs.read_dir(folder)?
+        if e.kind == .directory
+            total @ total + files_in(folder + "/" + e.name)?
+        else
+            total @ total + 1
+
+    return ok(total)
+
+## Tests
+
+# The scratch of the test below.
+constant SCRATCH: str
+    "build/package_index/selftest-room"
+
+test "room.held: a package of a git's refused at the first file past its room, one of this repository's never, nothing counted twice"
+    _ = fs.remove_all(SCRATCH).is_err()
+    fs.make_dir_all(SCRATCH + "/tree/sub").must()
+    write_file(path: SCRATCH + "/tree/kit.hero", text: "# The face.\n").must()
+    write_file(path: SCRATCH + "/tree/sub/a.txt", text: "a\n").must()
+    l = listing.listed(SCRATCH + "/tree").must()
+    index = SCRATCH + "/index"
+    place = places.Git(address: "https://example.org/kit", tree: "00", commit: "00")
+    theirs = packages.Asked(
+        name: "kit",
+        publisher: "ana",
+        version: "1.0.0",
+        root: SCRATCH + "/tree",
+        stands: .git(place: place)
+    )
+    ours = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: SCRATCH + "/tree", stands: .here)
+    assert files_in(index + "/kit").must() == 0 && !held(index: index, one: theirs, l: l).is_err()
+
+    # Two streams and four files beside them: 994 leave room, 995 do not.
+    fs.make_dir_all(index + "/kit/0.1.0").must()
+
+    for n in range(from: 0, to: MOST_FILES - 6)
+        write_file(path: f"{index}/kit/0.1.0/{n}", text: "").must()
+
+    assert !held(index: index, one: theirs, l: l).is_err()
+    write_file(path: index + "/kit/one", text: "").must()
+
+    match held(index: index, one: theirs, l: l)
+        .ok _  => assert false
+        .err e => assert e.code == "refused"
+
+    assert !held(index: index, one: ours, l: l).is_err()
+
+    # A stream the index serves already is no new file: 996 and four more.
+    assert streams.kept(folder: index + "/kit", l: l, root: SCRATCH + "/tree").must() == 2
+    assert streams.missing(folder: index + "/kit", l: l).must() == 0
+    fs.remove(index + "/kit/one").must()
+    assert !held(index: index, one: theirs, l: l).is_err()
+    fs.remove_all(SCRATCH).must()

@@ -108,11 +108,12 @@ constant FOLDER_LISTS: [str]
 
 # The settings a repository the harness makes is made with, whatever the
 # machine makes by default: its branch, nothing ignored and no attribute by a
-# file outside it, and no hook a configuration names, which git runs whatever
-# `core.hooksPath` says and which a git that knows the word turns off by its
-# event (`compiler/fetch/made_repo.hero`'s `HOOK_EVENTS`). `suite_fetch.hero`
-# and `surface_hints.hero` make their own repositories with them too, and with
-# `repository_format`.
+# file outside it, no hook of a folder the machine names, which a git before
+# 2.32 still reads, and its folder's owner not asked, since a machine whose
+# folders stand under another's name says so in a configuration
+# `repository_variables` leaves unread. `suite_fetch.hero` and
+# `surface_hints.hero` make their own repositories with them too, and with
+# those variables.
 constant REPOSITORY: [str]
     [
         "-c"
@@ -122,22 +123,20 @@ constant REPOSITORY: [str]
         "-c"
         "core.attributesFile="
         "-c"
-        "hook.pre-commit.enabled=false"
+        "core.hooksPath=/dev/null"
         "-c"
-        "hook.prepare-commit-msg.enabled=false"
-        "-c"
-        "hook.commit-msg.enabled=false"
-        "-c"
-        "hook.post-commit.enabled=false"
-        "-c"
-        "hook.post-index-change.enabled=false"
-        "-c"
-        "hook.reference-transaction.enabled=false"
+        "safe.directory=*"
     ]
 
-# The format of that repository, git's `sha1` objects and `files` references,
-# which `heroes` reads itself. Another is written as an `extensions` entry,
-# which `heroes` leaves to git (`compiler/fetch/git_config.hero`).
+# The variables the git that makes that repository is given: the format, git's
+# `sha1` objects and `files` references, which `heroes` reads itself, and none
+# of the machine's configuration. Another format is written as an `extensions`
+# entry, which `heroes` leaves to git (`compiler/fetch/git_config.hero`).
+#
+# **The configuration is unread because it may name a hook** (2026-12-24,
+# `compiler/fetch/made_repo.hero`'s `UNREAD`): git runs one whatever
+# `core.hooksPath` says, and 2.54.0, the first that does, has no word that
+# turns an event's hooks off.
 #
 # **As variables of the git that makes it, never by `-c`** (defect 3430,
 # `compiler/fetch/made_repo.hero` the same): git asks these two before any
@@ -145,11 +144,15 @@ constant REPOSITORY: [str]
 # a machine that sets `GIT_DEFAULT_REF_FORMAT`. They are given to the
 # harness's own git alone and never to a case's compiler, so what a case's
 # `environment` gives its run is neither lost to them nor able to move them.
-function repository_format() -> [shell.Variable]
+function repository_variables() -> [shell.Variable]
     return [
         shell.Variable(name: "GIT_DEFAULT_HASH", value: "sha1")
         shell.Variable(name: "GIT_DEFAULT_REF_FORMAT", value: "files")
         shell.Variable(name: "GIT_ATTR_NOSYSTEM", value: "1")
+        shell.Variable(name: "GIT_CONFIG_GLOBAL", value: "/dev/null")
+        shell.Variable(name: "GIT_CONFIG_NOSYSTEM", value: "1")
+        shell.Variable(name: "GIT_CONFIG_COUNT", value: "0")
+        shell.Variable(name: "GIT_CONFIG_PARAMETERS", value: "")
     ]
 
 # What a case asks of its run: each variable `NAME=VALUE`, each link `name
@@ -276,7 +279,7 @@ function own_repository(scratch: str, at: str) -> ()?
     for one in ["init", "-q", "--template="]
         words @ words.push(one)
 
-    made = shell.run_given(scratch: scratch, program: "git", words: words, given: repository_format())?
+    made = shell.run_given(scratch: scratch, program: "git", words: words, given: repository_variables())?
 
     if made.code != 0
         return fail(code: "setting", msg: "`git init` in " + at + " exited " + made.code.to_str() + ": " + made.err)
@@ -680,4 +683,45 @@ test "a case that hides git runs in a repository of its own, and any other in th
     assert !own_repository(scratch: scratch, at: dir).is_err()
     assert strings.has_prefix(s: read_file(dir + "/.git/HEAD").must(), prefix: "ref: refs/heads/")
     assert !strings.contains(s: read_file(dir + "/.git/config").must(), substr: "extensions")
+    assert !shell.remove_tree(scratch).is_err()
+
+# The machine's settings are given ahead of the harness's own, whose later
+# value is the one git reads: a user's file and a count of them, each naming a
+# hook that leaves a file where it runs. Red on a git from 2.54.0 on that
+# reads either.
+test "a hook the machine's configuration names runs in no repository the harness makes"
+    scratch = shell.own_scratch()
+    dir = scratch + "/hooked"
+    shell.mkdir_all(dir).must()
+    own_repository(scratch: scratch, at: dir).must()
+    file = scratch + "/machine.txt"
+    write_file(path: file, text: "[hook \"filed\"]\n\tevent = pre-commit\n\tcommand = echo ran > filed.txt\n").must()
+    given: [shell.Variable] @= [
+        shell.Variable(name: "GIT_AUTHOR_NAME", value: "heroes")
+        shell.Variable(name: "GIT_AUTHOR_EMAIL", value: "heroes@example.invalid")
+        shell.Variable(name: "GIT_COMMITTER_NAME", value: "heroes")
+        shell.Variable(name: "GIT_COMMITTER_EMAIL", value: "heroes@example.invalid")
+        shell.Variable(name: "GIT_CONFIG_GLOBAL", value: "../machine.txt")
+        shell.Variable(name: "GIT_CONFIG_COUNT", value: "2")
+        shell.Variable(name: "GIT_CONFIG_KEY_0", value: "hook.counted.event")
+        shell.Variable(name: "GIT_CONFIG_VALUE_0", value: "pre-commit")
+        shell.Variable(name: "GIT_CONFIG_KEY_1", value: "hook.counted.command")
+        shell.Variable(name: "GIT_CONFIG_VALUE_1", value: "echo ran > counted.txt")
+    ]
+
+    for one in repository_variables()
+        given @ given.push(one)
+
+    words: [str] @= ["git", "-C", dir]
+
+    for one in REPOSITORY
+        words @ words.push(one)
+
+    for one in ["commit", "--allow-empty", "-q", "-m", "one"]
+        words @ words.push(one)
+
+    made = shell.run_given(scratch: scratch, program: "git", words: words, given: given).must()
+    assert made.code == 0
+    assert read_file(dir + "/filed.txt").is_err()
+    assert read_file(dir + "/counted.txt").is_err()
     assert !shell.remove_tree(scratch).is_err()

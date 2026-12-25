@@ -1,0 +1,16 @@
+# The package `pa`'s one module.
+
+extern "pa.h"
+    record Ctx tag ctx
+    function pa_new(n: i32) -> Ctx acquires pa_drop
+    function pa_read(c: Ctx) -> i32
+    function pa_drop(c: Ctx consumes)
+
+function make(n: i32) -> Ctx
+    return pa_new(n)
+
+function value(c: Ctx) -> i32
+    return pa_read(c)
+
+function drop(@c: Ctx consumes)
+    pa_drop(c)

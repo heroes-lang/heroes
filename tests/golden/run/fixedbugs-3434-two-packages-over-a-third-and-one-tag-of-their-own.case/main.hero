@@ -1,0 +1,13 @@
+# Fixed defect 3434, 2026-12-24, panel 278's R6, lane dt-ffi-names, a shape
+# beside it: a package two others share is ONE package, so its handle is one
+# type wherever it goes, `pa`'s hands to `pb` through it, and each of the two
+# has a handle of its own over the same tag, one of them used only in an
+# expression, where C is asked its spelling another way (defect 400).
+use <pa>/a
+use <pb>/b
+use <pc>/c
+
+function main()
+    held: c.Node @= a.shared(3)
+    print(f"{b.read(held)} {a.own()} {b.none()}")
+    c.shut(@held)

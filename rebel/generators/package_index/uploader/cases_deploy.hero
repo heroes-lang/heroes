@@ -1,0 +1,259 @@
+# The deployment's cases (feature 3223; panel 277), against a server of their
+# own on this machine that answers as Cloudflare's pages say
+# (`cloud_double.hero`), no network, no account and no token of anybody's:
+#
+#     heroes test rebel/generators/package_index/uploader/cases_deploy.hero --only "the uploader, "
+#
+# What was asked is read from the server's log, never from the uploader; and
+# at every request a deployment can stop at, what a client is served is the
+# folder before, whole, or the one after, whole.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+
+use api
+use cloud_double
+use cloud_state
+use deploy
+use files
+
+# The folder these cases work in.
+constant HOME: str
+    "build/package_index/selftest-uploader/deploy"
+
+# The token the server takes: it opens nothing.
+constant TOKEN: str
+    "selftest-token-that-opens-nothing"
+
+# The token, as a host asks for it.
+function secret() -> str?
+    return ok(TOKEN)
+
+# The host a case deploys to, its waits a test's.
+#
+# - `r`: the server.
+function host_of(r: cloud_double.Running lent) -> api.Host
+    return api.Host(
+        api: r.api,
+        account: cloud_state.ACCOUNT,
+        worker: "heroes-index-selftest",
+        secret: secret,
+        waits: [1, 1, 1]
+    )
+
+# A folder of `count` small files, and more of its own text in each.
+#
+# - `name`: the folder's name below `HOME`.
+# - `text`: what each file holds beside its number.
+# - `count`: how many.
+function folder_of(name: str, text: str, count: i64) -> [files.File]
+    index = HOME + "/" + name
+    _ = fs.remove_all(index).is_err()
+    out: [files.File] @= []
+
+    for at in range(from: 0, to: count)
+        key = f"kit/1.{at}.0/places"
+        fs.make_dir_all(f"{index}/kit/1.{at}.0").must()
+        data = bytes.from_text(f"here {at} {text}\n")
+        fs.write_bytes(index + "/" + key, data: data).must()
+        out @ out.push(files.made(index: index, key: key, data: data).must())
+
+    return out
+
+# The five requests in their order, as `main` makes them; how many files
+# were sent.
+#
+# - `h`: the host.
+# - `every`: the files.
+function whole(h: api.Host, every: [files.File]) -> i64?
+    if !deploy.found(h)?
+        deploy.made(h)?
+    up = deploy.completed(h, every: every)?
+    id = deploy.versioned(h, word: up.word, said: "a case")?
+    deploy.harmless(h, id: id)?
+    deploy.deployed(h, id: id)?
+    return ok(up.sent)
+
+# What the server serves, each file's path and text, one text.
+#
+# - `folder`: the server's folder.
+function served(folder: str) -> str
+    out: [str] @= []
+
+    for e in fs.walk(folder).must()
+        if e.kind == .file
+            out @ out.push(e.name + "=" + read_file(folder + "/" + e.name).must())
+
+    return sort(out).join("")
+
+# The text `served` gives of `every` file.
+#
+# - `every`: the files.
+function served_as(every: [files.File]) -> str
+    out: [str] @= []
+
+    for f in every
+        out @ out.push(f.key + "=" + read_file(f.path).must())
+
+    return sort(out).join("")
+
+# How many lines of `log` are of `kind`.
+#
+# - `log`: the server's log.
+# - `kind`: the kind.
+function asked(log: [str], kind: str) -> i64
+    out @= 0
+
+    for line in log
+        if strings.has_prefix(s: line, prefix: kind + " ")
+            out @ out + 1
+
+    return out
+
+## Tests
+
+test "the uploader, deployed: a first folder whole, the Worker made, then what changed alone, and a path not named again gone from what is served"
+    r @= cloud_double.started(folder: HOME + "/first-host", token: TOKEN).must()
+    h = host_of(r)
+    first = folder_of(name: "first", text: "one", count: 12)
+    assert whole(h, every: first).must() == 12
+    log = cloud_double.log_of(r)
+    kinds: [str] @= []
+
+    for line in log
+        kinds @ kinds.push(strings.split(s: line, sep: " ")[0])
+
+    assert kinds.join(" ") == "WORKER MAKE WORKER SESSION BUCKET BUCKET BUCKET VERSION BACK DEPLOY"
+    assert strings.has_suffix(s: log[4], suffix: " 202") && strings.has_suffix(s: log[6], suffix: " 201")
+    assert served(HOME + "/first-host") == served_as(first)
+
+    # The same folder again sends no file.
+    assert whole(h, every: first).must() == 0
+    assert asked(cloud_double.log_of(r), kind: "BUCKET") == 0
+
+    # Two of twelve changed, one left out: two sent, and the one left out is
+    # served no more, which is why the paths are held before this.
+    second @= folder_of(name: "first", text: "one", count: 11)
+    changed = folder_of(name: "second", text: "two", count: 2)
+    second[0] @ changed[0]
+    second[1] @ changed[1]
+    assert whole(h, every: second).must() == 2
+    assert served(HOME + "/first-host") == served_as(second)
+    cloud_double.stopped(@r).must()
+
+test "the uploader, deployed: stopped after any of its requests, a client is served the folder before whole until the last one, and the next run ends it"
+    r @= cloud_double.started(folder: HOME + "/stops-host", token: TOKEN).must()
+    h = host_of(r)
+    before = folder_of(name: "stops-before", text: "one", count: 7)
+    assert whole(h, every: before).must() == 7
+
+    # WORKER, SESSION, two BUCKETs, VERSION, BACK, DEPLOY.
+    for n in range(from: 1, to: 8)
+        after = folder_of(name: "stops-after", text: f"stop {n}", count: 8)
+        cloud_double.again(r, faults: [cloud_double.Fault(kind: "", at: n, how: .last)]).must()
+        outcome = whole(h, every: after)
+
+        if n < 7
+            assert outcome.is_err()
+            assert served(HOME + "/stops-host") == served_as(before)
+        else
+            assert !outcome.is_err() && served(HOME + "/stops-host") == served_as(after)
+        cloud_double.again(r, faults: []).must()
+        _ = whole(h, every: after).must()
+        assert served(HOME + "/stops-host") == served_as(after)
+
+        # What was sent before the stop is not sent again.
+        sent = asked(cloud_double.log_of(r), kind: "BUCKET")
+
+        if n < 3
+            assert sent == 2
+        else if n == 3
+            assert sent == 1
+        else
+            assert sent == 0
+        _ = whole(h, every: before).must()
+
+    cloud_double.stopped(@r).must()
+
+test "the uploader, deployed: a failure that passes is asked again, whatever request it falls on and whether the host had done it or not"
+    r @= cloud_double.started(folder: HOME + "/faults-host", token: TOKEN).must()
+    h = host_of(r)
+    each: [cloud_double.How] = [.late, .cut, .cut_after, .busy(seconds: 0), .refused(status: 502)]
+    turn @= 0
+
+    for kind in ["WORKER", "SESSION", "BUCKET", "VERSION", "BACK", "DEPLOY"]
+        for how in each
+            turn @ turn + 1
+            every = folder_of(name: "faults", text: f"turn {turn}", count: 3)
+            cloud_double.again(r, faults: [cloud_double.Fault(kind: kind, at: 1, how: how)]).must()
+            _ = whole(h, every: every).must()
+            assert served(HOME + "/faults-host") == served_as(every)
+            assert asked(cloud_double.log_of(r), kind: kind) >= 2
+
+    # One that does not pass is told, with what to do.
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "SESSION", at: 0, how: .late)]).must()
+
+    match whole(h, every: folder_of(name: "faults", text: "last", count: 3))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "unanswered"
+            assert e.msg == "POST .../workers/scripts/heroes-index-selftest/assets-upload-session was not done after 4 tries, the last: the host answered 500: 10013 an unknown error; what was done before it stays, and the same command goes on from there"
+
+    cloud_double.stopped(@r).must()
+
+test "the uploader, deployed: a Worker that is made twice is one Worker, found where the first answer was lost"
+    r @= cloud_double.started(folder: HOME + "/made-host", token: TOKEN).must()
+    h = host_of(r)
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "MAKE", at: 1, how: .cut_after)]).must()
+    every = folder_of(name: "made", text: "x", count: 1)
+    assert whole(h, every: every).must() == 1
+    assert served(HOME + "/made-host") == served_as(every)
+    cloud_double.stopped(@r).must()
+
+test "the uploader, harmless: a version that comes back with anything that runs or is counted is never deployed"
+    r @= cloud_double.started(folder: HOME + "/costly-host", token: TOKEN).must()
+    h = host_of(r)
+    before = folder_of(name: "costly", text: "x", count: 2)
+    _ = whole(h, every: before).must()
+
+    for members in ["{\"cache_options\":{\"enabled\":true}}", "{\"main_module\":\"a.js\"}", "{\"assets\":{\"config\":{\"html_handling\":\"none\",\"run_worker_first\":true}}}"]
+        cloud_double.again(r, faults: [cloud_double.Fault(kind: "BACK", at: 1, how: .changed(members: members))]).must()
+
+        match whole(h, every: folder_of(name: "costly-after", text: members, count: 2))
+            .ok _  => assert false
+            .err e => assert e.code == "costly"
+
+        assert asked(cloud_double.log_of(r), kind: "DEPLOY") == 0
+        assert served(HOME + "/costly-host") == served_as(before)
+
+    cloud_double.stopped(@r).must()
+
+test "the uploader, called: a host that writes the token back into its refusal has it cut, a token it does not know is told as one, and an upload's word past its hour too"
+    r @= cloud_double.started(folder: HOME + "/token-host", token: TOKEN).must()
+    h = host_of(r)
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "WORKER", at: 1, how: .refused(status: 403))]).must()
+
+    match deploy.found(h)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "credentials"
+            assert e.msg == "GET .../workers/workers/heroes-index-selftest: the host answered 403: 10000 refused: you sent Bearer <cut>; the token needs `Workers Scripts Write` on this account and nothing else"
+
+    other @= h
+    other.secret @ another_secret
+    assert deploy.found(other).is_err()
+    every = folder_of(name: "token", text: "x", count: 2)
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "BUCKET", at: 1, how: .refused(status: 401))]).must()
+
+    match whole(h, every: every)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "refused"
+            assert !strings.contains(s: e.msg, substr: "upload-word") && strings.contains(s: e.msg, substr: "lasts an hour")
+
+    cloud_double.stopped(@r).must()
+
+# A token the server does not know.
+function another_secret() -> str?
+    return ok("another-token-that-opens-nothing")

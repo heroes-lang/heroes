@@ -9,6 +9,6 @@ index = "file://../../../../../tests/golden/fetch/add-reads-no-withdrawal-mark-p
 
 [dependencies.json]
 version = "2.0.0"
-sum = "sha384-d14a6f0ff2caaa4be655698641a7f8ba5d4f9cc145d4125401f2cc2094cf359345639ebf3eb22ed9a0061bcbc996453c sha3-384-0a1c331d61fb31b213b061cd1e2d81bfa9674e56afac9a1de0ee5b79545dd69478e37fb18ef823ad84b3a5722a999060"
+sum = "sha384-a7decd820ab6d02e9cb85cf99190a2f9a40d8926664f85ddc0d05fd3bf75a572b6f66d22297d0c45a879b6df4eb3bbd8 sha3-384-5d4dd22b8f45fe8e5244bf3e8921709dfbe1ba7554c5fc7ca0964182ed02d3fb4b5f5ea0faed6be8ccc91366d606543b"
 heroes.packages:
-json@2.0.0-6f15511ec5bbb29f
+json@2.0.0-0edb149c8a152d74

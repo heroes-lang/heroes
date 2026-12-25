@@ -26,6 +26,7 @@
 # key is (`signing.hero`, `not_older`). An ML-DSA-87 key counts nothing, so
 # its spare is copied and its disk keeps it.
 
+use <package_index>/made_version
 use <rebel>/bytes
 use <rebel>/errors
 use <rebel>/fs
@@ -34,6 +35,7 @@ use <rebel>/numbers
 use <rebel>/path
 use <rebel>/strings
 
+use day
 use key_place
 use keyring
 use lms
@@ -499,25 +501,22 @@ constant LOG: str
 constant ORIGIN: str
     "example.org/heroes-index-test"
 
-# A sum of R2's shape whose digits are all `digit`.
-function sum_made(digit: str) -> str
-    return "sha384-" + digit.repeat(96.to_u64().must()) + " sha3-384-" + digit.repeat(96.to_u64().must())
-
-# The versions of `kit` in the test's index, one for each digit of `digits`.
-function published(digits: [str])
-    out @= ""
-    at @= 0
-
-    for d in digits
-        at @ at + 1
-        out @ out + f"{at}.0.0 {sum_made(d)}\n"
-
-    fs.make_dir_all(f"{SCRATCH}/index/kit").must()
-    write_file(path: f"{SCRATCH}/index/kit/versions", text: out).must()
+# The test's index holding `count` versions of `kit`, 1.0.0 and on, each
+# whole.
+#
+# - `count`: how many.
+function published(count: i64)
+    for at in range(from: 1, to: count + 1)
+        _ = made_version.made(index: f"{SCRATCH}/index", name: "kit", version: f"{at}.0.0", number: at).must()
 
 # A head of the test's index signed by the keys in `vault`.
 function head_signed(vault: str) -> signing.Done?
-    return signing.signed(index: f"{SCRATCH}/index", folder: LOG, vault: vault)
+    return signing.signed(
+        index: f"{SCRATCH}/index",
+        folder: LOG,
+        vault: vault,
+        now: day.Today(day: "2026-12-24", sure: false)
+    )
 
 # The first keys made, a spare of each family on a disk of its own, one head
 # signed; what a release then compiles in.
@@ -528,7 +527,7 @@ function begun() -> str
     lms_spare = made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must()
     ml_spare = made(vault: vault, place: f"{SCRATCH}/two", family: .ml_dsa_87, choice: "software").must()
     assert lms_spare.n == 2 && ml_spare.n == 2
-    published(["a"])
+    published(1)
     assert head_signed(vault).must().lines == 2
     return read_file(f"{vault}/verifiers").must()
 
@@ -567,7 +566,7 @@ test "made: a spare stands on its own disk, the keys' folder holds its public ha
     assert signers_said(vault) == "lms 1, ml-dsa-87 1"
 
     # Never used: the next heads and a rotation are the current keys' own.
-    published(["a", "b"])
+    published(2)
     assert head_signed(vault).must().lines == 2 && signers_said(vault) == "lms 1, ml-dsa-87 1"
     bridge = signing.rotated(vault: vault, folder: LOG, family: .lms, choice: "5").must()
     assert bridge.lines == 3 && signers_said(vault) == "lms 1, lms 3, ml-dsa-87 1"
@@ -587,12 +586,12 @@ test "taken: the LMS key lost, its spare signs the head of the same size and the
     _ = begun()
     vault = f"{SCRATCH}/keys"
     fs.remove(f"{vault}/lms-1/private").must()
-    published(["a", "b"])
+    published(2)
     assert head_signed(vault).is_err()
-    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "lms 2 for 1 at 2"
-    assert ring_said(vault) == "key lms 1 absent until 2\nkey ml-dsa-87 1 software current\nkey lms 2 software current\nkey ml-dsa-87 2 absent spare\n"
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "lms 2 for 1 at 3"
+    assert ring_said(vault) == "key lms 1 absent until 3\nkey ml-dsa-87 1 software current\nkey lms 2 software current\nkey ml-dsa-87 2 absent spare\n"
     assert !fs.exists(f"{SCRATCH}/one/lms-2/private").must() && fs.info(f"{vault}/lms-2/private").must().permission == 0o600
-    assert head_signed(vault).must().size == 3 && signers_said(vault) == "lms 2, ml-dsa-87 1"
+    assert head_signed(vault).must().size == 4 && signers_said(vault) == "lms 2, ml-dsa-87 1"
     assert lms.spent(f"{vault}/lms-2").must() == 1
     fs.remove_all(SCRATCH).must()
 
@@ -602,9 +601,9 @@ test "taken: the LMS key lost, its spare signs the head of the same size and the
     fs.remove(f"{vault}/lms-1/private").must()
     _ = taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-2").must()
     same = head_signed(vault).must()
-    assert same.size == 2 && same.added == 0 && same.lines == 2 && same.kept == 1
+    assert same.size == 3 && same.added == 0 && same.lines == 2 && same.kept == 1
     assert signers_said(vault) == "lms 2, ml-dsa-87 1, lms 1" && head_signed(vault).must().lines == 0
-    published(["a", "b"])
+    published(2)
     grown = head_signed(vault).must()
     assert grown.kept == 0 && signers_said(vault) == "lms 2, ml-dsa-87 1"
     fs.remove_all(SCRATCH).must()
@@ -615,9 +614,9 @@ test "taken: the ML-DSA-87 key lost, its spare signs, and a lost key that comes 
     came_back = fs.read_bytes(f"{vault}/ml-dsa-87-1/private").must()
     fs.remove(f"{vault}/ml-dsa-87-1/private").must()
     assert head_signed(vault).is_err()
-    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "ml-dsa-87 2 for 1 at 2"
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "ml-dsa-87 2 for 1 at 3"
     fs.write_bytes(path: f"{vault}/ml-dsa-87-1/private", data: came_back).must()
-    assert head_signed(vault).must().size == 2 && signers_said(vault) == "lms 1, ml-dsa-87 2, ml-dsa-87 1"
+    assert head_signed(vault).must().size == 3 && signers_said(vault) == "lms 1, ml-dsa-87 2, ml-dsa-87 1"
     assert fs.exists(f"{SCRATCH}/two/ml-dsa-87-2/private").must()
     assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "exists"
     fs.remove_all(SCRATCH).must()
@@ -629,7 +628,7 @@ test "taken: a key and its spare both lost, one made that day signs, and the hea
     fs.remove_all(f"{SCRATCH}/one/lms-2").must()
     assert forgotten(vault, family: .lms).must().n == 2
     assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 3
-    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-3")) == "lms 3 for 1 at 2"
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-3")) == "lms 3 for 1 at 3"
     assert head_signed(vault).must().kept == 1 && signers_said(vault) == "lms 3, ml-dsa-87 1, lms 1"
 
     # The other family rotated at the same size keeps it too, and so does a
@@ -638,7 +637,7 @@ test "taken: a key and its spare both lost, one made that day signs, and the hea
     assert bridge.lines == 3 && bridge.kept == 1 && signers_said(vault) == "lms 3, ml-dsa-87 1, ml-dsa-87 3, lms 1"
     assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 4
     fs.remove(f"{vault}/lms-3/private").must()
-    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4")) == "lms 4 for 3 at 2"
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4")) == "lms 4 for 3 at 3"
     assert head_signed(vault).must().kept == 2
     fs.remove_all(SCRATCH).must()
 
@@ -649,19 +648,19 @@ test "restored and taken: the Mac lost with both keys, a folder made from the re
     other = f"{SCRATCH}/other-mac"
     ring = restored(vault: other, verifiers: release).must()
     assert ring.origin == ORIGIN && read_file(f"{other}/verifiers").must() == release
-    published(["a", "b"])
+    published(2)
 
     match head_signed(other)
         .ok _  => assert false
         .err e => assert e.code == "absent" && strings.contains(s: e.msg, substr: "lms 1, the current key")
 
-    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "lms 2 for 1 at 2"
+    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/one/lms-2")) == "lms 2 for 1 at 3"
     assert head_signed(other).is_err()
-    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "ml-dsa-87 2 for 1 at 2"
-    assert head_signed(other).must().size == 3 && signers_said(other) == "lms 2, ml-dsa-87 2"
+    assert code_of(taken(vault: other, folder: LOG, home: f"{SCRATCH}/two/ml-dsa-87-2")) == "ml-dsa-87 2 for 1 at 3"
+    assert head_signed(other).must().size == 4 && signers_said(other) == "lms 2, ml-dsa-87 2"
     next = strings.split(s: read_file(f"{other}/verifiers").must(), sep: "\n")
     was = strings.split(s: release, sep: "\n")
-    assert next.len() == 5 && next[0] == strings.replace_all(s: was[0], old: "current ", new: "until 2 ") && next[1] == strings.replace_all(s: was[1], old: "current ", new: "until 2 ")
+    assert next.len() == 5 && next[0] == strings.replace_all(s: was[0], old: "current ", new: "until 3 ") && next[1] == strings.replace_all(s: was[1], old: "current ", new: "until 3 ")
     assert next[2] == strings.replace_all(s: was[2], old: "spare ", new: "current ") && next[3] == strings.replace_all(s: was[3], old: "spare ", new: "current ")
 
     # A folder that holds keys is never made again, nor one from a text that
@@ -727,15 +726,15 @@ test "taken: the size a key signed to is the head in place's, a key that signed 
     assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-3")) == "lms 3 for 2 at -1"
     assert strings.has_prefix(
         s: ring_said(vault),
-        prefix: "key lms 1 absent until 2\nkey ml-dsa-87 1 software current\nkey lms 3 software current\n"
+        prefix: "key lms 1 absent until 3\nkey ml-dsa-87 1 software current\nkey lms 3 software current\n"
     )
-    published(["a", "b"])
-    assert head_signed(vault).must().size == 3 && signers_said(vault) == "lms 3, ml-dsa-87 1"
+    published(2)
+    assert head_signed(vault).must().size == 4 && signers_said(vault) == "lms 3, ml-dsa-87 1"
 
     # A log put back to a head the key to retire never signed, its records
     # with it or not, and whether the folder remembers a later one or not.
     assert made(vault: vault, place: f"{SCRATCH}/one", family: .lms, choice: "5").must().n == 4
-    published(["a", "b", "c"])
+    published(3)
     _ = head_signed(vault).must()
     now_head = read_file(f"{LOG}/checkpoint").must()
     write_file(path: f"{LOG}/checkpoint", text: old_head).must()
@@ -747,7 +746,7 @@ test "taken: the size a key signed to is the head in place's, a key that signed 
     write_file(path: f"{vault}/last-head", text: remembered).must()
     write_file(path: f"{LOG}/checkpoint", text: now_head).must()
     assert refused == "differs" && forgetful == "differs" && ring_said(vault) == before
-    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4")) == "lms 4 for 3 at 4"
+    assert code_of(taken(vault: vault, folder: LOG, home: f"{SCRATCH}/one/lms-4")) == "lms 4 for 3 at 5"
     fs.remove_all(SCRATCH).must()
 
 # Read from the volumes mounted on this Mac; nothing is written outside the
@@ -762,8 +761,9 @@ test "apart: a spare on the volume of the keys' folder is refused, one on anothe
     assert apart(vault: "/private/var", place: "/private/tmp", origin: ORIGIN) == ok()
     other @= ""
 
+    # A volume somebody mounted inside a git work tree is refused for that.
     for v in fs.volumes().must()
-        if v.mount != "/"
+        if v.mount != "/" && !key_place.allowed(vault: v.mount, origin: real).is_err()
             other @ v.mount
 
     if other.len() > 0
