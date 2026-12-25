@@ -145,13 +145,6 @@ static inline int64_t heroes_split(void) {
     if (pipe(heroes_said) != 0) return -1;
     heroes_child = fork();
     if (heroes_child != 0) return heroes_child < 0 ? -1 : 0;
-#if defined(__APPLE__)
-    /* macOS gives a forked child no alternate signal stack (Linux keeps its
-     * parent's), and a stack that ran out leaves no other to report from. */
-    static char alternate[1 << 18];
-    stack_t alt = {.ss_sp = alternate, .ss_size = sizeof alternate};
-    sigaltstack(&alt, NULL);
-#endif
     dup2(heroes_said[1], 2);
     close(heroes_said[0]);
     close(heroes_said[1]);

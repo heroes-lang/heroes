@@ -1,0 +1,3 @@
+told in a child forked on main's thread: 1
+told in a child forked on a spawned thread: 1
+C's own alternate stack kept in a child: 1

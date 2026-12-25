@@ -1152,6 +1152,50 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
 
 #endif
 
+#if defined(__APPLE__)
+/* A CHILD C FORKS KEEPS ITS THREAD'S ALTERNATE STACK (defect SF1, 2026-12-25).
+ * macOS takes it away across `fork`: `sigaltstack` in the child answers
+ * `SS_DISABLE`, where Linux copies it with the rest of the thread, as POSIX
+ * asks, whose list of what a child does not inherit has no such line. So a
+ * stack that ran out in the child, the program's own recursion on the same
+ * stack at the same addresses, had no stack to be told on: the kernel ended
+ * it by SIGILL with nothing said, 3 runs of 3 on `main`'s thread and on a
+ * spawned one, and under `--sanitize` too, the sanitizer's handler standing
+ * on such a stack as well.
+ *
+ * So what the kernel holds for the thread that forks is read just before and
+ * set again in the child: this runtime's stack, the sanitizer's, or one C set
+ * of its own, whichever stood there, since the child has a copy of each. The
+ * kernel's answer and never this file's record of what it once set.
+ *
+ * WHAT RUNS IN THE CHILD may be only what is safe with every other thread
+ * gone and its locks held as they stood: a read of a thread-local that this
+ * same thread wrote just before, which allocates nothing, and `sigaltstack`,
+ * which POSIX does not list among the async-signal-safe and which here is
+ * the bare system call behind one comparison of the size (its code read on
+ * macOS 27.2). A child that only calls `exec` pays that call and no more.
+ *
+ * NOT GIVEN BACK where the fork was made ON the alternate stack, by a signal
+ * handler of C's: the kernel no longer knows the child stands there, and the
+ * next signal's frame would be laid from its top over the frames in use. Nor
+ * by `posix_spawn` or `vfork`, whose child runs no such handler and may do
+ * nothing but become another program. A full list of fork handlers
+ * (`ENOMEM`) leaves the child as macOS makes it. */
+static _Thread_local stack_t hero_stack_forking;
+
+static void hero_stack_fork_read(void) {
+    if (sigaltstack(NULL, &hero_stack_forking) != 0) hero_stack_forking.ss_flags = SS_DISABLE;
+}
+
+static void hero_stack_fork_set(void) {
+    if (hero_stack_forking.ss_flags == 0) sigaltstack(&hero_stack_forking, NULL);
+}
+
+static void hero_stack_fork_keep(void) { (void)pthread_atfork(hero_stack_fork_read, NULL, hero_stack_fork_set); }
+#elif !defined(_WIN32)
+static void hero_stack_fork_keep(void) {}
+#endif
+
 #if defined(_WIN32)
 /* A STACK RUN OUT IS TOLD FROM A STACK OF THE RUNTIME'S OWN, ON WINDOWS (defect
  * 3319, 2026-12-21). A vectored handler runs on the stack that faulted, below
@@ -1367,7 +1411,10 @@ static void hero_stack_guard_install(void) {
 /* No handler, and the bounds the abort's walk reads (above), on the two doors
  * the guard's own measuring takes. */
 static void hero_stack_guard_enter(void) { hero_stack_measure(&hero_stack_walk_lo, &hero_stack_walk_hi); }
-static void hero_stack_guard_install(void) { hero_stack_guard_enter(); }
+static void hero_stack_guard_install(void) {
+    hero_stack_guard_enter();
+    hero_stack_fork_keep();
+}
 #endif
 static void hero_stack_guard_leave(void) {
 #if !defined(_WIN32)
@@ -2443,6 +2490,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_fork_keep();
 #if defined(HERO_CFI)
     /* The shared objects whose tables the walk may read, found now, since a
      * handler may not ask the loader (`parts/cfi.c`, defect 3323). */
