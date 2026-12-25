@@ -43,6 +43,7 @@ use cli/strings
 use fetch/address
 use fetch/address_form
 use fetch/git_account
+use fetch/git_folder
 use fetch/git_unnamed
 use fetch/git_url
 use fetch/transport
@@ -256,7 +257,8 @@ test "a source no account may be offered to is asked by a git with no home, no h
 
         assert found
 
-    assert h.given[0].name == "HOME" && strings.ends_with(text: h.given[0].value, suffix: "/build/nowhere")
+    # The folder as its system writes it, a `\` between two names on Windows.
+    assert h.given[0].name == "HOME" && strings.ends_with(text: git_folder.slashed(h.given[0].value), suffix: "/build/nowhere")
     assert h.kept == git_unnamed.KEPT
     asked: Handed @= h
     asked.entry @ "kit"
