@@ -264,6 +264,15 @@ as the fault's own; and a C function whose name is led by `h_`, named as the pro
   the later change is `prologue.c`, `symbols.c`'s two functions, `runtime.c`'s include, `hero_stack_up_through_c`'s
   eight lines and its cases with their emissions, and the (c) case's Linux expectation rewritten to (e)'s names (or the
   case narrowed to Darwin). Defect 3330, the residue of R5, is where it would land.
+  **2026-12-25, the adversary came, and (e) names functions that have returned.** The critic's shape 2, an entry not at
+  the symbol's first byte: a routine of assembly with a second entry past its saves has pushed less than the reading
+  sums, so the word taken for the return address is one its caller never wrote, and an earlier, direct call of the same
+  routine had left its own return address there. Every check passes. The patch, on the runtime of
+  32d9766dfc06c087b701f89d0127e1a2a50aa82b, said `stack exhausted in main.quiet` and `called from main.quiet` at `-O0`,
+  5 runs of 5 each on Linux arm64, with `quiet` returned. That is the shape § What a veto would compel says the
+  ffi-pragmatist vetoes its own route on. The two shapes are cases now,
+  `tests/golden/run/c-entered-past-its-saves-*`, red with the route and green without it. **Refused for good by the
+  author that day** (§ Author's verdict), so (e) is no longer defect 3330's candidate, here nor in the table above.
 - **(b), the scan: vetoed by both seats**, a dead frame named 40 of 40 runs with stale words in C and 5 of 5 on
   `s-stale` with both proofs.
 - **(a), the bracket: vetoed by the compiler-engineer** on soundness (`co-two`, a live frame on another coroutine's
@@ -342,3 +351,8 @@ R1 to R5 are adopted as § The resolution writes them: route (c) lands as R1 wri
 as the repair of defect 3324; (e)+(c) and (c') are not taken, (e) staying the candidate of defect 3330 once it has met
 the attack § Not adopted says it owes; R3's sentence is appended under panel 156's R1 by the commit that records this
 reading; and the classes of R5 stand. A reading, not by delegation. Decision 3331 is closed on this reading.
+
+**And on route (e), 2026-12-25 between 23:17 and 23:19**, as the coordinator recorded it: once the route had met its
+adversary (§ Not adopted, the dated lines), the author answered yes to the recommendation put with the table of runs, no
+name rather than a false one. So (e) is refused for good, the sentence above that leaves it *the candidate of defect
+3330* ends here, and 3330 closes with its report naming no function.

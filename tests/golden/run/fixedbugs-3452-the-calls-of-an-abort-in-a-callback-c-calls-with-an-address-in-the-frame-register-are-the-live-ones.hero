@@ -1,0 +1,27 @@
+# Fixed 2026-12-25, defect 3452, at the calls an abort tells beneath its place
+# (`runtime/parts/calls.c`): a function of C that keeps in the frame register
+# an address of its own room calls `stops` back, which aborts. The walk went
+# from `stops` to C's register as if it named a frame record, and told
+# `called from ..., in main.under, 85 times`, calls that had all returned. It
+# leaves C by the executable's call frame information since, and tells the two
+# that stand, `leaf` and `main`.
+extern "fixedbugs-3452-a-register-kept-as-any-other.h"
+    function heroes_deep() -> i64
+    function heroes_mark(n: i64) -> i64
+    function heroes_calls_back(f: (function(i64) -> i64), n: i64) -> i64
+
+function under(left: i64) -> i64
+    if left == 0
+        return heroes_mark(n: left) + 1
+    return under(left: left - 1) + 1
+
+function stops(n: i64) -> i64
+    xs: [i64] = [2, 7, 1]
+    return xs[n + 7]
+
+function leaf(n: i64) -> i64
+    return heroes_calls_back(f: stops, n: n) + 1
+
+function main()
+    print("before")
+    print(leaf(n: under(left: heroes_deep()) - 100))

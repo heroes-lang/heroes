@@ -79,11 +79,20 @@
  * static rooms. A stop told from the vectored handler walks nothing, as on
  * POSIX (`parts/stack.c`'s `hero_stack_handler_stop`).
  *
- * WHAT IT CANNOT SEE, said. A frame with no record: C built without frame
- * records hides every Heroes caller above it (`-fomit-frame-pointer`, a
- * library's choice; the program's own units and the runtime keep records on
- * every POSIX target, `-fno-omit-frame-pointer` (`compiler/cli/flags.hero`'s
- * `frame_words`), since x86-64's clang omits them at `-O2`). A binary
+ * ON LINUX THE FRAMES ARE CLIMBED BY THE CALL FRAME INFORMATION (defect 3452,
+ * 2026-12-25; `parts/cfi.c`), and by a frame record only where the frame is
+ * the program's or this runtime's own, which keep one
+ * (`-fno-omit-frame-pointer`, `compiler/cli/flags.hero`'s `frame_words`). C's
+ * need not, and may hold anything in the frame register: until that day the
+ * walk took it for a record's address wherever C called a callback that
+ * stopped, and where C held an address of its own room, which it had not
+ * written, the calls told were an earlier call's, `called from ..., in
+ * main.under, 85 times`, all returned (Linux arm64, 3 runs of 3 at `-O0` and
+ * at `-O2`). Darwin's ABI keeps a record in every function.
+ *
+ * WHAT IT CANNOT SEE, said. On Linux a function of C no table describes, a
+ * routine of assembly or one of a C library built without tables, musl's
+ * among them: the walk ends there, and the Heroes callers above it go untold. A binary
  * stripped of its symbol table names no frame, nor one on Windows whose PDB
  * is not beside it, or is another link's.
  */
@@ -473,6 +482,99 @@ static uintptr_t hero_calls_plain(uintptr_t ret) {
 static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi, uintptr_t *lo,
                                  uintptr_t *hi);
 
+#if defined(HERO_CFI)
+/* Where the walk stands on Linux: in the function holding `pc`, a return
+ * address where `called` and else where a signal stopped it, on the stack
+ * `[lo, hi)`, its frame register `reg`, its stack pointer `sp`, or, where
+ * `sp_known` is false, no lower than `sp`; `lr` is AArch64's link register,
+ * a signal's alone. */
+typedef struct {
+    uintptr_t pc, sp, reg, lr, lo, hi;
+    bool called, sp_known;
+} HeroCallsAt;
+
+/* `parts/cbstack.c`, included later: the stack `at` lies on, of those a walk
+ * may read; and whether the record at `at->reg` is one a callback's entry
+ * made, and then where C called the callback from, as the entry kept it. */
+static bool hero_cb_walk_range(uintptr_t at, uintptr_t tlo, uintptr_t thi, uintptr_t *lo, uintptr_t *hi);
+static bool hero_cb_walk_entered(HeroCallsAt *at, uintptr_t tlo, uintptr_t thi);
+
+/* One frame up by the table of the image that holds it; the rows are kept by
+ * return address, as `hero_stack_up_through_c` keeps them. */
+static bool hero_calls_table_up(HeroCallsAt *at, HeroStackRowRead *read) {
+    HeroCfiRow row;
+    if (at->called) {
+        HeroStackRowRead *r = &read[(at->pc ^ (at->pc >> 5)) & (HERO_STACK_ROWS - 1)];
+        if (r->at != at->pc) {
+            r->at = at->pc;
+            r->ok = hero_own_cfi_row(at->pc, 1, &r->row);
+        }
+        if (!r->ok) return false;
+        row = r->row;
+    } else if (!hero_own_cfi_row(at->pc, 0, &row)) {
+        return false;
+    }
+    if (row.cfa_reg == HERO_CFI_SP && !at->sp_known) return false;
+    if (!hero_stack_c_step(&row, &at->pc, &at->sp, &at->reg, &at->lr, !at->called, at->lo, at->hi)) return false;
+    at->called = true;
+    at->sp_known = true;
+    return true;
+}
+
+/* On to what a signal interrupted, where a handler of C's returns to its
+ * delivery (`hero_stack_delivered`). */
+static bool hero_calls_signal_up(HeroCallsAt *at, uintptr_t tlo, uintptr_t thi) {
+    uintptr_t kept = at->called && at->sp_known ? hero_stack_delivered(at->pc, at->sp, at->hi) : 0;
+    if (kept == 0) return false;
+    uintptr_t pc = 0, reg = 0, sp = 0, lr = 0, lo = 0, hi = 0;
+    hero_stack_regs((void *)kept, &pc, &reg, &sp, &lr);
+    if (!hero_cb_walk_range(sp, tlo, thi, &lo, &hi)) return false;
+    *at = (HeroCallsAt){pc, sp, reg, lr, lo, hi, false, true};
+    return true;
+}
+
+/* One frame up by the record at `at->reg`, that of a function of the program's
+ * or this runtime's: on the same stack, or on the one an open door of the
+ * callbacks' route leads to (`hero_cb_walk_crosses`). */
+static bool hero_calls_record_up(HeroCallsAt *at, uintptr_t tlo, uintptr_t thi) {
+    if (!at->called) return false;
+    if (at->reg < at->lo || at->reg >= at->hi) {
+        if (!hero_cb_walk_crosses(0, at->reg, tlo, thi, &at->lo, &at->hi)) return false;
+        at->sp = at->lo;
+    }
+    if (hero_cb_walk_entered(at, tlo, thi)) return true;
+    if (at->reg < at->sp || at->hi - at->reg < 2 * sizeof(uintptr_t) || (at->reg & (sizeof(uintptr_t) - 1)) != 0) {
+        return false;
+    }
+    uintptr_t next = hero_stack_word(at->reg);
+    at->pc = hero_calls_plain(hero_stack_word(at->reg + sizeof(uintptr_t)));
+    at->sp = at->reg + 2 * sizeof(uintptr_t);
+    at->sp_known = false;
+    at->reg = next;
+    return at->pc != 0;
+}
+
+/* The frames from this runtime's own at `at` up, the thread's own stack
+ * `[tlo, thi)`. */
+static void hero_calls_walk(HeroCallsAt at, uintptr_t tlo, uintptr_t thi, HeroCalls *out) {
+    out->count = 0;
+    out->beyond = 0;
+    out->cut = 0;
+    uintptr_t last = 0;
+    HeroStackRowRead read[HERO_STACK_ROWS];
+    for (int k = 0; k < HERO_STACK_ROWS; k++) read[k].at = 0;
+    for (int i = 0; i < HERO_CALLS_WALKED; i++) {
+        uintptr_t file = 0, ret = at.pc + (at.called ? 0u : 1u);
+        const char *sym = hero_calls_symbol(ret - 1, &file);
+        int own = sym != NULL && hero_stack_is_heroes(sym);
+        if (own) hero_calls_keep(out, &last, ret, file, sym);
+        if (hero_calls_table_up(&at, read) || hero_calls_signal_up(&at, tlo, thi)) continue;
+        if (!own && (sym == NULL || strncmp(sym, "hero_", 5) != 0)) return;
+        if (!hero_calls_record_up(&at, tlo, thi)) return;
+    }
+    out->cut = 1;
+}
+#else
 /* The frame records from `fp` up, within [lo, hi), crossing to another stack
  * only at the route's records, the thread's own stack `[tlo, thi)`. */
 static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t tlo, uintptr_t thi, HeroCalls *out) {
@@ -496,6 +598,7 @@ static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t 
         fp = next;
     }
 }
+#endif
 
 #else
 
@@ -807,7 +910,13 @@ __attribute__((noinline)) static void hero_calls_tell(void) {
      * (b''), `parts/cbstack.c`), the walk starts bounded by that stack and
      * crosses to the stack C entered the callback on at the entry's record. */
     if ((hi == 0 || fp < lo || fp >= hi) && !hero_cb_bounds_of(fp, &lo, &hi)) return;
+#if defined(HERO_CFI)
+    HeroCallsAt at = {0, 0, fp, 0, lo, hi, false, true};
+    HERO_STACK_HERE(at.pc, at.sp);
+    hero_calls_walk(at, tlo, thi, &c);
+#else
     hero_calls_walk(fp, lo, hi, tlo, thi, &c);
+#endif
 #else
     if (atomic_load(&hero_stack_handler_stop)) return;
     hero_calls_walk(&c);
