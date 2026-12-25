@@ -821,7 +821,16 @@ jobs:
         run: |
           set -e
           root="$VCPKG_INSTALLATION_ROOT/installed/x64-windows-release"
-          "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install sqlite3:x64-windows-release --disable-metrics
+          # A port's sources come from hosts that are not ours: on 2026-12-25
+          # one answered 503 to vcpkg's own tries, three in four seconds, and
+          # the leg ended with no test run (job 160030362210). So it is asked
+          # three times, 30 seconds apart, and says so where none answers.
+          for attempt in 1 2 3; do
+            if "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install sqlite3:x64-windows-release --disable-metrics; then break; fi
+            if [ "$attempt" = 3 ]; then echo '::error::vcpkg could not install its ports in three tries'; exit 1; fi
+            echo "vcpkg did not install its ports (attempt $attempt of 3)"
+            sleep 30
+          done
           dir="$RUNNER_TEMP/sqlite3"
           mkdir -p "$dir/include" "$dir/lib" "$dir/bin"
           set -- "$VCPKG_INSTALLATION_ROOT"/installed/vcpkg/info/sqlite3_*_x64-windows-release.list
