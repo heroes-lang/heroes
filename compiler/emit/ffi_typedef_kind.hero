@@ -262,7 +262,11 @@ test "a typedef of a number is told as the number, at clang's width and sign, wi
     assert d.message == "`sigset_t` is `unsigned int` in `signal.h`, a number, not a struct — a `record` holds the fields of a C struct, and `unsigned int` has none"
     assert ffi_lookup.has(text: d.notes[0], needle: "`@<name>: u32`")
     assert !ffi_lookup.has(text: d.notes[0], needle: "HANDLE")
-    assert d.notes.len() == 1
+
+    # `sigset_t` is a word the table does not hold, so what another platform
+    # makes of it is unsaid, and the note says that much (defect 3344).
+    assert d.notes.len() == 2
+    assert ffi_lookup.has(text: d.notes[1], needle: "`sigset_t` is `u32` on this machine")
 
     # Unanswered, the spelling's table names it; `long` with its caveat.
     plain = told(found, word: "sigset_t", line: line, asked: ffi_asked.nothing(), word_bits: 64)
@@ -275,7 +279,7 @@ test "a typedef of a number is told as the number, at clang's width and sign, wi
         word_bits: 64
     )
     assert ffi_lookup.has(text: wide.notes[0], needle: "`i64`")
-    assert ffi_lookup.has(text: wide.notes[1], needle: "C's `long` is the platform's word")
+    assert ffi_lookup.has(text: wide.notes[1], needle: "`sigset_t` is C's `long` on this machine")
 
     # An enumeration clang names with no `aka`: the round's answer says it.
     e = told(

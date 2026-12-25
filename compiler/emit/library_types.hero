@@ -102,12 +102,17 @@ constant MACROS: [str]
     ]
 
 # The modules whose literals name `bool` as the Heroes type in a message or
-# a spelling of one, or in a C comment, never as C's macro.
+# a spelling of one, as a word read in a header, or in a C comment, never as
+# C's macro.
 constant BOOL_SPOKEN: [str]
     [
+        "compiler/emit/c_spellings.hero"
+        "compiler/emit/callback_reading.hero"
+        "compiler/emit/callback_told.hero"
         "compiler/emit/ffi_field_told.hero"
         "compiler/emit/ffi_result.hero"
         "compiler/emit/ffi_typedef_kind.hero"
+        "compiler/emit/handle_offer.hero"
         "compiler/emit/printing.hero"
     ]
 
