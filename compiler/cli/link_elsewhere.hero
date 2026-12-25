@@ -1,0 +1,237 @@
+# A refused link asked whether the folder its output goes to is what stopped
+# it (design.md §1.12, §4.17; defect 3439, 2026-12-24).
+#
+# **`cli/link_room.hero` asks that folder for one empty file before the linker
+# starts, and that is not all a link writes there.** A disk with room for the
+# folder and none for the program, and a rule or a folder that changed while
+# the linker ran, were each *internal error: linking failed* over the linker's
+# own words, and those say it in no one way. Measured 2026-12-24, a program of
+# two lines on a disk of a few KB to 6 MB free:
+#
+#     Apple's ld          ftruncate() failed, errno=28 (No space left on device)
+#     GNU ld 2.44         final link failed: No space left on device
+#     ld.lld 22, a tmpfs  dies, Bus error
+#     lld-link 20 and 23  LLVM ERROR: IO failure on output stream: no space on device
+#     link.exe 14.44      LNK1108, LNK1140 or LNK1318, no word of the disk
+#
+# **So no word is read: the same line is linked under `build/`.** Where that
+# link stands, the author's folder is what refused the first, and what the
+# linker made is written there by this process: refused, the system's own
+# reason is told; whole, it is the program, published as if the linker had
+# written it there. Where it is refused too, `build/` may stand on the same
+# full disk: the objects the link reads are written into the author's folder,
+# and a refusal is told with the linker's words under it. A link that is
+# refused with its folder taking them all is told as it was.
+#
+# A link that stands pays nothing for this, and neither does one refused for a
+# name nothing defines, which no folder causes; any other refusal pays one
+# more link.
+
+use cli/at_word
+use cli/files
+use cli/link_floor
+use cli/link_report
+use cli/link_room
+use cli/link_warning
+use cli/pour
+use cli/process
+use cli/publish
+use cli/strings
+use cli/supplied
+use cli/toolchain
+
+# The code of a refusal that is the folder's, its message what could not be
+# done there, which `link_room.unwritten` says of the author's file.
+constant FOLDER: str
+    "folder"
+
+# The code of a link refused under `build/` as well.
+constant REFUSED_TOO: str
+    "refused_too"
+
+# `failed`, the answer of the link of `line` into `inner` in `stage`, as it
+# came; the folder's refusal where that is what stopped it, or ok where the
+# program stands in `stage` after all. `line` ends in the output's word, and
+# `objects` are the files it reads that this compiler made.
+function asked(t: toolchain.Toolchain, j: supplied.Judging, objects: [str], line: [str], stage: str, inner: str, err_path: str, failed: ()?) -> ()?
+    match failed
+        .ok => return ok()
+        .err e =>
+            if e.code != "clang" && e.code != "crashed" || link_report.references(e.msg).len() > 0
+                return failed
+
+    apart = publish.private_name(t.build + "/link-elsewhere")
+
+    if process.made_dir(apart).is_err()
+        return failed
+    went = carried(
+        t,
+        j: j,
+        line: line.slice(from: 0, to: line.len() - 1).push(at_word.path(apart + "/" + inner)),
+        apart: apart,
+        stage: stage,
+        err_path: err_path
+    )
+    _ = process.remove_tree(apart).is_err()
+
+    match went
+        .ok => return ok()
+        .err e =>
+            if e.code != REFUSED_TOO
+                return went
+
+    match held(objects, stage: stage)
+        .ok    => return failed
+        .err e => return fail(code: e.code, msg: e.msg)
+
+# `line`, whose output goes to the folder `apart` under `build/`, linked and
+# judged there, and what it made written into `stage`. It is run once with its
+# words kept first, so a line refused there too is refused once more and no
+# more: judged, a refusal asks the libraries' probes again
+# (`supplied.carried`).
+function carried(t: toolchain.Toolchain, j: supplied.Judging, line: [str], apart: str, stage: str, err_path: str) -> ()?
+    heard: str @= ""
+    kept: str @= ""
+    traced = link_warning.Trace(names: supplied.traced(j), words: j.line, place: j.place)
+    stands = link_warning.run_link_held(
+        line: line,
+        what: "linking",
+        err_path: err_path,
+        traced: traced,
+        heard: @heard,
+        kept: @kept
+    )
+    publish.discard(err_path)
+
+    if j.asked
+        publish.discard(j.map_path)
+
+    if stands.is_err()
+        return fail(code: REFUSED_TOO, msg: "")
+    judged = link_floor.linked(t, j: j, line: line, err_path: err_path)
+    publish.discard(err_path)
+    judged?
+    emptied(stage)
+
+    for made in process.files_under(apart)?
+        relative = made.slice(from: apart.len() + 1, to: made.len())
+        into = stage + "/" + relative
+
+        if publish.base_of(relative) != relative
+            process.mkdir_all(publish.beside(path: into, name: "."))?
+        copied(from: made, into: into, whole: "what the linker wrote could not be written whole in the folder made beside it")?
+
+    return ok()
+
+# Whether `stage` takes a copy of every object the link reads, the last one
+# written to stand beside the others, none left there. An object that cannot
+# be read is not the folder's to answer for.
+function held(objects: [str], stage: str) -> ()?
+    emptied(stage)
+    answer: ()? @= ok()
+
+    for at in range(from: 0, to: objects.len())
+        if !answer.is_err() && !pour.a_file(from: objects[at], into: process.discard()).is_err()
+            answer @ copied(
+                from: objects[at],
+                into: stage + "/" + at.to_str(),
+                whole: "the objects it is linked from could not be written whole in the folder made beside it for the linker's output"
+            )
+
+    emptied(stage)
+    return answer
+
+# Every file the refused link left in `stage` taken away, the room each takes
+# on its disk with it.
+function emptied(stage: str)
+    for file in files.own_files_under(stage)
+        _ = files.unstage(file).is_err()
+
+# The file at `from` written whole as `into`, a name not taken yet, with its
+# mode, which a filesystem that keeps none may refuse and gives as it gives
+# every file's; `whole` says what could not be written.
+function copied(from: str, into: str, whole: str) -> ()?
+    made = files.stage(staged: into, text: "", like: "")
+
+    if made.is_err()
+        return fail(code: FOLDER, msg: link_room.NOT_MADE + publish.message_of(made))
+    went = pour.a_file(from: from, into: into)
+
+    if went.is_err()
+        return fail(code: FOLDER, msg: whole + publish.message_of(went))
+    _ = files.set_mode(path: into, mode: files.mode_of(from)).is_err()
+    return ok()
+
+## Tests
+
+function said(failed: ()?) -> str
+    match failed
+        .ok    => return "ok"
+        .err e => return e.code + ": " + e.msg
+
+# A link of one object by clang alone, `judging` nothing, asked after the
+# refusal `failed` hands in. The stage starts with a file of the refused
+# link's, as a linker that found no room leaves one.
+function after(dir: str, words: str) -> ()?
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "elsewhere-test").must()
+    t.build @ dir
+    stage = dir + "/stage"
+    inner = "p" + process.exe_suffix()
+    assert !process.mkdir_all(stage).is_err()
+    assert !write_file(path: stage + "/left", text: "half a program").is_err()
+    refused: ()? = fail(code: "clang", msg: words)
+    return asked(
+        t,
+        j: supplied.nothing(),
+        objects: [dir + "/one.c"],
+        line: ["clang", dir + "/one.c", "-o", stage + "/" + inner],
+        stage: stage,
+        inner: inner,
+        err_path: dir + "/said.txt",
+        failed: refused
+    )
+
+test "a link refused where it writes and made elsewhere is the program, and one refused elsewhere too is told as it was (defect 3439)"
+    dir = "build/selftest-link-elsewhere-3439"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    room = "linking failed:\nld: ftruncate() failed, errno=28 (No space left on device)"
+
+    # The folder takes it after all: the program stands there and runs, and
+    # nothing else does.
+    assert !write_file(path: dir + "/one.c", text: "int main(void) { return 7; }\n").is_err()
+    assert said(after(dir: dir, words: room)) == "ok"
+    made = dir + "/stage/p" + process.exe_suffix()
+    ran = process.run(program: made, words: [made], out: process.discard(), err: process.discard())
+    assert ran.started && ran.code == 7
+    assert !process.path_exists(dir + "/stage/left")
+
+    # A name nothing defines is no folder's, and no link is run for it; a line
+    # refused elsewhere too keeps its words, the folder taking its objects.
+    unnamed = "linking failed:\n/usr/bin/ld: one.o: in function `main':\none.c:(.text+0x4): undefined reference to `gone'\n"
+    assert said(after(dir: dir, words: unnamed)) == "clang: " + unnamed
+    assert process.path_exists(dir + "/stage/left")
+    assert !write_file(path: dir + "/one.c", text: "int gone(void);\nint main(void) { return gone(); }\n").is_err()
+    assert said(after(dir: dir, words: room)) == "clang: " + room
+    assert process.files_under(dir + "/stage").must().len() == 0
+    assert !process.remove_tree(dir).is_err()
+
+# A folder that is not there stands for one that takes nothing, on every
+# platform; one with no room is a disk's, measured by hand (the head).
+test "a folder that takes neither the program nor its objects is told as the folder's, and an object that cannot be read is not (defect 3439)"
+    dir = "build/selftest-link-held-3439"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/stage").is_err()
+    assert !write_file(path: dir + "/one.o", text: "an object's bytes").is_err()
+    assert said(held([dir + "/one.o"], stage: dir + "/stage")) == "ok"
+    assert process.files_under(dir + "/stage").must().len() == 0
+    assert strings.starts_with(
+        text: said(held([dir + "/one.o"], stage: dir + "/nowhere")),
+        prefix: FOLDER + ": " + link_room.NOT_MADE + ": the operating system's own reason is "
+    )
+    assert said(held([dir + "/none.o"], stage: dir + "/nowhere")) == "ok"
+    into = dir + "/stage/p"
+    assert said(copied(from: dir + "/one.o", into: into, whole: "x")) == "ok"
+    assert read_file(into).must() == "an object's bytes"
+    assert files.mode_of(into) == files.mode_of(dir + "/one.o")
+    assert !process.remove_tree(dir).is_err()
