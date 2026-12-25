@@ -794,7 +794,7 @@ function ffi_probes() -> [probe.Probe]
         row(name: "a field the header has as an array is the author's error", argv: "build tests/golden/fixedbugs/ffi-a-field-the-header-has-as-an-array.hero", code: 1).may_skip().err_has("error[ffi_field_type]").err_has("`Dirent.d_name`").err_lacks(
             "internal error"
         )
-        row(name: "a word-width parameter names the platform", argv: "build tests/golden/fixedbugs/ffi-word-width.hero", code: 1).may_skip().err_has("error[ffi_parameter_type]").err_has("`size` of `malloc`").err_has("`offset` of `fseek`").err_has("the platform's word").err_has("Windows").err_lacks("internal error").err_lacks(
+        row(name: "a word-width parameter names the platform", argv: "build tests/golden/fixedbugs/ffi-word-width.hero", code: 1).may_skip().err_has("error[ffi_parameter_type]").err_has("`size` of `malloc`").err_has("`offset` of `fseek`").err_has("is the platform's to size").err_has("Windows").err_lacks("internal error").err_lacks(
             "hero_ffi_probe"
         )
         row(name: "a sized @ against a void pointee is the author's error, and the repair is ptr", argv: "build tests/golden/fixedbugs/ffi-pointee-void.hero", code: 1).err_has("error[ffi_parameter_type]").err_has("`dst` of `memcpy`").err_has("`void`").err_has("dst: ptr").err_lacks("internal error").err_lacks("invalid operands").err_lacks(
@@ -821,7 +821,7 @@ function ffi_probes() -> [probe.Probe]
         row(name: "a wrong extern constant type is the author's error", argv: "build tests/golden/fixedbugs/ffi-constant-type.hero", code: 1).err_has("error[ffi_constant_type]").err_has("`M_PI` is `double` in `math.h`, not `i64`").err_lacks("does not return").err_lacks("internal error").err_lacks(
             "_Static_assert"
         )
-        row(name: "a C object is not a constant", argv: "build tests/golden/fixedbugs/ffi-not-constant.hero", code: 1).err_has("error[ffi_not_constant]").err_has("has `stdout`, but not as a constant").err_has("nothing holds two reads of it to one answer").err_lacks("internal error").err_lacks(
+        row(name: "a C object is not a constant", argv: "build tests/golden/fixedbugs/ffi-not-constant.hero", code: 1).err_has("error[ffi_not_constant]").err_has("has `errno`, but not as a constant").err_has("nothing holds two reads of it to one answer").err_lacks("internal error").err_lacks(
             "__builtin_constant_p"
         )
         row(name: "a misspelled extern name says the header has no such name", argv: "build tests/golden/fixedbugs/ffi-unknown-name.hero", code: 1).may_skip().err_has("error[ffi_unknown_name]").err_has("declares no `sqlite3_openn`").err_has("sqlite3.h").err_has("fix (guess)").err_has("`sqlite3_open`").err_lacks("ffi_return_type").err_lacks("internal error").err_lacks(

@@ -6,8 +6,9 @@ stderr:
 note: `https://127.0.0.1:1/nowhere/json/_streams/9a/f16a7b920654b984b1d67b9af5e2c8f368ebdb54b90c3a8141a01a558d757a` could not be asked: no TLS connection to `127.0.0.1:1`: nothing listens there; it and one more file are asked of `file://../../../../../tests/golden/fetch/fetch-asks-a-version-s-streams-where-its-places-file-says.case/idx` instead
 heroes.toml:
 # Panel 277's R3: the version's `places` file names a kind no `heroes` reads,
-# a git repository, an address nothing listens at and the index itself; the
-# first two are passed over, the third is told, and the fourth gives them.
+# a public git by a branch and no tree, an address nothing listens at and the
+# index itself; the first two are passed over, the third is told, and the
+# fourth gives them.
 index = "file://../../../../../tests/golden/fetch/fetch-asks-a-version-s-streams-where-its-places-file-says.case/idx"
 
 [dependencies.json]

@@ -180,8 +180,8 @@ _Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->reserved) == 1 && s
 _Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->timestamp) == 1 && sizeof(((SDL_UserEvent *)0)->timestamp) == sizeof(uint64_t) && (_Generic(((SDL_UserEvent *)0)->timestamp, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field SDL_UserEvent timestamp");
 _Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->windowID) == 1 && sizeof(((SDL_UserEvent *)0)->windowID) == sizeof(uint32_t) && (_Generic(((SDL_UserEvent *)0)->windowID, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field SDL_UserEvent windowID");
 _Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->code) == 1 && sizeof(((SDL_UserEvent *)0)->code) == sizeof(int32_t) && (_Generic(((SDL_UserEvent *)0)->code, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field SDL_UserEvent code");
-_Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->data1) == 5 && _Generic(((SDL_UserEvent *)0)->data1, __typeof__(((SDL_UserEvent *)0)->data1): 1, default: 0) && sizeof(((SDL_UserEvent *)0)->data1) == sizeof(void *), "heroes-ffi-field SDL_UserEvent data1");
-_Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->data2) == 5 && _Generic(((SDL_UserEvent *)0)->data2, __typeof__(((SDL_UserEvent *)0)->data2): 1, default: 0) && sizeof(((SDL_UserEvent *)0)->data2) == sizeof(void *), "heroes-ffi-field SDL_UserEvent data2");
+_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((SDL_UserEvent *)0)->data1)), void *), "heroes-ffi-field SDL_UserEvent data1");
+_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((SDL_UserEvent *)0)->data2)), void *), "heroes-ffi-field SDL_UserEvent data2");
 #line 38
 _Static_assert(__builtin_classify_type(((SDL_Event *)0)->type) == 1 && sizeof(((SDL_Event *)0)->type) == sizeof(uint32_t) && (_Generic(((SDL_Event *)0)->type, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field SDL_Event type");
 _Static_assert(_Generic(&((SDL_Event *)0)->common, SDL_CommonEvent *: 1, default: 0) && sizeof(((SDL_Event *)0)->common) == sizeof(SDL_CommonEvent), "heroes-ffi-field SDL_Event common");
@@ -209,7 +209,7 @@ _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_BOOL(SDL_Init((uint32_t)0)), "heroes-ffi-return SDL_Init bool");
 _Static_assert(HERO_RET_BOOL(SDL_PushEvent((SDL_Event *)0)), "heroes-ffi-return SDL_PushEvent bool");

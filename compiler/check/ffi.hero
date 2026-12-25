@@ -107,7 +107,7 @@ function ffi_constant(@c: state.Checker, s: source.Source, decls: [ast.Decl], de
         # result_may_stand's case, reached through the one door that
         # does not go through a signature.
 
-        .function_ty                                                                   => why @ "a function value Heroes calls must be one this compiler emitted, and this asks the header for one of C's. Declare it `ptr` if the program only hands it back to C"
+        .function_ty                                                                   => why @ "a function value Heroes calls must be one this compiler emitted, and this asks the header for one of C's; " + ffi_errors.FUNCTION_HANDLE
         .int_ty | .float_ty | .bool | .ptr | .cstr | .error | .thread_ty | .mailbox_ty => return
         .array | .fixed | .map | .fallible | .named                                    => return
         .case_ty | .failure | .generic                                                 => return
@@ -144,15 +144,16 @@ function ffi_field(@c: state.Checker, s: source.Source, decls: [ast.Decl], ty: i
     # the reader to the wrong repair with full confidence.
     why = match table.get(c.out.types, ty)
         .str => "a `str` is this runtime's own value, with a reference count before its bytes, so no C struct holds one: declare the field `cstr` and read it with `validated`, which copies and may fail"
-        .array | .map => "a C struct holds a pointer to its elements, never the elements: declare the field `ptr` and reach them through the header's own accessors"
+        .array | .map => "a C struct holds a pointer to its elements, never the elements: declare the field a handle over the element's C word, `record <Name> tag int32_t` where the header says `int *`, and reach them through functions of the header's own"
         .fallible => "`T?` is this language's own two-word value and no header declares one: a C function reports failure in its result or an out-parameter (spec § 13)"
         .unit => "`()` is a type rather than a value, so nothing can hold one — drop the field"
-        .named => "a record can hold another only if the header declares that one too: move it into this `extern` group, or declare the field `ptr` if C holds a pointer to it"
+        .named => "a record can hold another only if the header declares that one too: move it into this `extern` group, or, if C holds a pointer to it, declare the field a handle, `record <Name> tag <its C name>` with no fields"
         # Was "no C header can declare a field of this type" — §11's false
         # claim about the world; tiffio.h has float d_mat[3][3] (panel 081).
 
         .int_ty | .float_ty | .bool | .ptr | .cstr | .error | .thread_ty | .mailbox_ty => "this group has no spelling for that: a field is a number, `bool`, `ptr`, `cstr`, another record of the group, or a fixed array of one"
-        .fixed | .function_ty | .case_ty | .failure | .generic => "this group has no spelling for that: a field is a number, `bool`, `ptr`, `cstr`, another record of the group, or a fixed array of one"
+        .function_ty => "a function value Heroes calls must be one this compiler emitted, and a field of the header's may hold one of C's; " + ffi_errors.FUNCTION_HANDLE
+        .fixed | .case_ty | .failure | .generic => "this group has no spelling for that: a field is a number, `bool`, `ptr`, `cstr`, another record of the group, or a fixed array of one"
 
     shown = state.show(c, s, decls, ty)
     state.push_diagnostic(@c, ffi_errors.ffi_field_type(name: shown, why: why, span: span))

@@ -241,7 +241,7 @@ function position(s: source.Source, decls: [ast.Decl], header: Header, index: i6
             platform: platform
         )
     alone = index == 0 || count_of(header.words, word: word) == 1
-    offer = handle_offer.of(s, decls, c_type: own, role: role, alone: alone)
+    offer = handle_offer.of(s, decls, c_type: own, behind: word, role: role, alone: alone)
 
     if !offer.is_err()
         return Told(
@@ -354,7 +354,7 @@ test "a typed pointer is told its handle, two of one C type a typedef each, and 
         words: ["_Bool", "unsigned char *", "void *"],
         own: ["_Bool", "unsigned char *", "void *"]
     )
-    assert one.notes == ["its parameter 1 is `unsigned char *` in the header, `Key` here, a handle: `record Key tag uint8_t`, with no fields, in this group", "the callback whole, with those lines written: `f: (function(key: Key, context: ptr) -> bool)`"]
+    assert one.notes == ["its parameter 1 is `unsigned char *` in the header, `Uint8T` here, a handle: `record Uint8T tag uint8_t`, with no fields, in this group", "the callback whole, with those lines written: `f: (function(key: Uint8T, context: ptr) -> bool)`"]
     assert one.fixes.len() == 0
     two = told_of(
         text: text,
@@ -365,7 +365,7 @@ test "a typed pointer is told its handle, two of one C type a typedef each, and 
     assert ffi_lookup.has(text: two.notes[0], needle: "typedef unsigned char each_part_key;")
     assert ffi_lookup.has(text: two.notes[1], needle: "typedef unsigned char each_part_context;")
     assert ffi_lookup.has(text: two.notes[2], needle: "swaps them is refused")
-    assert two.notes[3] == "the callback whole, with those lines written: `f: (function(key: Key, context: Context) -> bool)`"
+    assert two.notes[3] == "the callback whole, with those lines written: `f: (function(key: EachPartKey, context: EachPartContext) -> bool)`"
 
 test "a parameter the program has not declared, a struct by value, and a text given back"
     text = "extern \"b.h\"\n    function each_part(f: ptr)\n"

@@ -3,4 +3,4 @@ error[ffi_unknown_tag]: `handle2514_t` is `struct hidden2514 *` in `fixedbugs-25
      |
   11 |     record handle2514_t partial  #~ ffi_unknown_tag
      |            ^^^^^^^^^^^^
-  note: a program holds the pointer itself: drop the record, and bind a `handle2514_t` as `ptr`, and a `handle2514_t *` as `@<name>: ptr`; or, keeping its type, as a HANDLE of the struct it points at, `record handle2514_t tag hidden2514`, which is C's `struct hidden2514 *` (§ 13)
+  note: a program holds the pointer itself, as a HANDLE of what it points at: `record handle2514_t tag hidden2514`, with no fields, is C's `struct hidden2514 *`; a `handle2514_t *` is `@<name>: handle2514_t` (§ 13)

@@ -1,0 +1,183 @@
+# The bytes of a git pack read one after another off the file a forge's answer
+# landed in (panel 277's R3; gitprotocol-common, gitprotocol-v2 and
+# gitformat-pack), for `fetch/forge_pack.hero`: the packets the answer is cut
+# into, the numbers a pack is written with, and the zlib stream each of its
+# objects is.
+#
+# **Nothing here is taken from what the wire says before a bound of this
+# side's is asked**: a packet is 65,535 bytes at most by its own four digits,
+# an object is inflated up to the size its caller allowed and no byte further,
+# and a run of a file is as long as its caller has room for. All of it is on
+# the disk, so what a run holds at once is a packet, a piece and a window,
+# whatever a file weighs.
+#
+# **A failure of the answer's is `ODD`**, its words a part of a sentence
+# (`fetch/forge_ask.hero` says whose answer it is); one of this machine's
+# keeps its own code.
+
+use cli/strings
+use fetch/byte_stream
+use fetch/http_body
+use fetch/inflate
+use fetch/url_bytes
+
+extern "hero_stream.h" layer
+    constant HERO_STREAM_FROM_START: i64
+    function hero_stream_read(s: byte_stream.Stream, @buffer: [u8] counted_by count lent, count: u64) -> i64
+    function hero_stream_seek(s: byte_stream.Stream, offset: i64, from: i64) -> i64
+
+# The code of an answer that is not what was asked for.
+constant ODD: str
+    "odd_answer"
+
+# How many bytes an object's inflate is fed at once: what is fed past its end
+# is given back, so a small object costs a small piece.
+constant PIECE: i64
+    4096
+
+# A file read a byte at a time: as it stands, or where `framed`, what the
+# packets of an answer hold of its pack. `held` is what was read and `at` the
+# next byte of it, `before` how many bytes stood before `held`.
+record Tap
+    k: byte_stream.Sink
+    framed: bool
+    held: [u8]
+    at: i64
+    before: i64
+
+function on(k: byte_stream.Sink, framed: bool) -> Tap
+    return Tap(k: k, framed: framed, held: [], at: 0, before: 0)
+
+# Up to `count` bytes of `k` from where it stands, fewer only at its end.
+function some(k: byte_stream.Sink lent, count: i64) -> [u8]?
+    out: [u8] @= []
+
+    while out.len() < count
+        more: [u8] @= []
+        n = hero_stream_read(k.handle, buffer: @more, count: (count - out.len()).to_u64().must())
+
+        if n < 0
+            return fail(code: "cannot_place", msg: "`" + k.path + "` could not be read back: " + byte_stream.said())
+
+        if n == 0
+            break
+
+        for b in more.slice(from: 0, to: n)
+            out @ out.push(b)
+
+    return ok(out)
+
+# The `count` bytes of `k` from the byte `at`, fewer where it ends first.
+function run_of(k: byte_stream.Sink lent, at: i64, count: i64) -> [u8]?
+    if hero_stream_seek(k.handle, offset: at, from: HERO_STREAM_FROM_START) < 0
+        return fail(code: "cannot_place", msg: "`" + k.path + "` could not be read back: " + byte_stream.said())
+    return some(k, count: count)
+
+# What the next packet holds, its length before it in four hexadecimal digits,
+# and nothing where it only marks an end (`0000`, `0001`). A server that does
+# not pass the protocol's version on answers nothing, and one that serves
+# pages a page: neither is a packet.
+function packet(k: byte_stream.Sink lent) -> [u8]?
+    digits = some(k, count: 4)?
+    length = http_body.hex(digits.validated_bytes().default(""))
+
+    if length < 4 && length >= 0 && digits.len() == 4
+        return ok([])
+    body = some(k, count: length - 4)?
+
+    if digits.len() < 4 || length < 0 || body.len() < length - 4
+        return fail(code: ODD, msg: "its answer is cut short, or is not in version 2 of git's protocol")
+    return ok(body)
+
+# The answer `k` brought to its pack: past the line `packfile`, and past
+# whatever section a server puts before it unasked.
+function begun(k: byte_stream.Sink lent) -> ()?
+    while true
+        line = packet(k)?
+        text = line.validated_bytes().default("")
+
+        if strings.starts_with(text: text, prefix: "packfile")
+            return ok()
+
+        if strings.starts_with(text: text, prefix: "ERR ")
+            return told(line, from: 4)
+
+# A refusal in the host's own words, `line` from `from` on.
+function told(line: [u8], from: i64) -> ()?
+    said = strings.trimmed(line.slice(from: from, to: line.len()).validated_bytes().default("what is not text"))
+    return fail(code: ODD, msg: "it says `" + url_bytes.shown(said) + "`")
+
+# The next bytes of `t`, at least one: a pack's stand in the packets of the
+# first band, the second being what a person would read, and the third what the
+# host stopped with.
+function filled(@t: Tap) -> ()?
+    t.before @ t.before + t.held.len()
+    t.at @ 0
+    t.held @ []
+
+    while t.held.len() == 0
+        body: [u8] @= []
+
+        if t.framed
+            body @ packet(t.k)?
+        else
+            body @ some(t.k, count: byte_stream.CHUNK)?
+
+        if body.len() == 0
+            return fail(code: ODD, msg: "its pack, or a delta in it, ends early")
+
+        if !t.framed
+            t.held @ body
+        else if body[0] == 3
+            return told(body, from: 1)
+        else if body[0] == 1
+            t.held @ body.slice(from: 1, to: body.len())
+
+    return ok()
+
+# The next byte of `t`.
+function byte(@t: Tap) -> i64?
+    if t.at == t.held.len()
+        filled(@t)?
+    t.at @ t.at + 1
+    return ok(t.held[t.at - 1].to_i64().must())
+
+# A number in groups of seven bits, the lowest first, each byte but the last
+# with its high bit set: `value` its `shift` lowest bits, already read.
+function number(@t: Tap, value: i64, shift: i64) -> i64?
+    out: i64 @= value
+
+    for group in range(from: 0, to: 8)
+        b = byte(@t)?
+        out @ out | (b & 127) << shift + 7 * group
+
+        if b < 128
+            return ok(out)
+
+    return fail(code: ODD, msg: "its pack holds a size past any file's")
+
+# The zlib stream `t` stands at inflated into the file `into` holds, or into
+# none: `size` bytes at most, `t` left at the byte after it.
+function inflated(@t: Tap, size: i64, @into: [byte_stream.Sink]) -> ()?
+    z: inflate.Gunzip @= inflate.zlib_one(size)
+
+    while !inflate.whole(z)
+        match inflate.out(@z, most: byte_stream.CHUNK)
+            .err e => return fail(code: ODD, msg: "an object of its pack does not inflate: " + e.msg)
+            .ok data =>
+                for at in range(from: 0, to: into.len())
+                    byte_stream.wrote(@into[at], data: data, from: 0, to: data.len())?
+
+                if data.len() == 0 && !inflate.whole(z)
+                    if t.at == t.held.len()
+                        filled(@t)?
+                    to: i64 @= t.at + PIECE
+
+                    if to > t.held.len()
+                        to @ t.held.len()
+                    inflate.fed(@z, data: t.held.slice(from: t.at, to: to))
+                    t.at @ to
+
+    # What is left over was fed last, so it still stands in `held`.
+    t.at @ t.at - inflate.left_over(z)
+    return ok()

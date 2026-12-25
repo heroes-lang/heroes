@@ -117,8 +117,8 @@ function line(@p: Pace, now: i64) -> str
         return ""
     done: i64 @= p.whole
 
-    # A stream is compressed and its files are not, so what came of one is
-    # counted up to what its files hold and never past it.
+    # ORDER: none — a sum. A stream is compressed and its files are not, so
+    # what came of one is counted up to what its files hold, never past it.
     for index in p.part.keys()
         read = p.part[index].must()
         most = p.most[index].default(0)

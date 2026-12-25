@@ -1,5 +1,5 @@
 # What a C pointer points at, read off the type as clang prints it (design.md
-# §4.19; panel 103). Out of `cli/header_types.hero` with defect NNN12
+# §4.19; panel 103). Out of `cli/header_types.hero` with defect 3465
 # (2026-12-24), which found the cut wrong of every pointer whose `*` stands
 # inside a parenthesis: `int (*)[4]` was cut to `int (`, and the check unit
 # that wrote it was an internal error.

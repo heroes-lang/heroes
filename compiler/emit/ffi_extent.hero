@@ -230,7 +230,7 @@ function element_question(asked: pointee_ask.Pointee, whole: str, header_type: s
     # Against a `void *` the element is the byte.
     if asked.declared != pointee_ask.ELEMENT + "uint8_t"
         out @ out.push("!__builtin_types_compatible_p(__typeof__(" + pointee + "), void)")
-    return "_Static_assert(" + out.join(" && ") + ", \"" + ELEMENT_MARKER + asked.name + " " + asked.param + " " + handle_offer.joined(c_type: header_type, name: "*") + "\");"
+    return "_Static_assert(" + out.join(" && ") + ", \"" + ELEMENT_MARKER + asked.name + " " + asked.param + " " + handle_offer.pointer_to(header_type) + "\");"
 
 # `<name> <param> <header type…>`, `element_question`'s failure.
 function element_pointee(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> diag.Diagnostic?

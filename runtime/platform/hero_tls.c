@@ -394,13 +394,13 @@ static bool hero_tls_host_given(const char *host) {
  * and refused a right certificate, and macOS, handed it, sent no name. */
 static void hero_tls_peer_of(const char *host, char peer[HERO_TLS_HOST_MOST + 1]) {
     size_t length = strnlen(host, HERO_TLS_HOST_MOST);
-    const char *colon;
+    char *colon;
 
     memcpy(peer, host, length);
     peer[length] = '\0';
-    colon = strchr(peer, ':');
+    colon = (strchr)(peer, ':');
     if (colon != NULL) {
-        char *scope = strchr(colon, '%');
+        char *scope = (strchr)(colon, '%');
 
         if (scope != NULL) {
             *scope = '\0';
@@ -1921,7 +1921,7 @@ static wchar_t *hero_tls_win_wide(const char *text) {
 static bool hero_tls_win_is_address(const char *host) {
     int dots = 0;
 
-    if (strchr(host, ':') != NULL) {
+    if ((strchr)(host, ':') != NULL) {
         return true;
     }
     for (const char *c = host; *c != '\0'; c += 1) {
@@ -3235,7 +3235,7 @@ static int64_t hero_tls_store_probe(char *words, size_t most) {
     const char *from = dirs != NULL ? dirs : "";
 
     while (*from != '\0') {
-        const char *end = strchr(from, ':');
+        const char *end = (strchr)(from, ':');
         size_t length = end != NULL ? (size_t)(end - from) : strlen(from);
 
         entries += hero_tls_folder_entries(from, length);
@@ -4718,7 +4718,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
  * 86 framework names `nm -u` read of this member's object before the table
  * stood (the critic's § 9b read the same 86 of the prototype's binary, with
  * the one newer function asked by hand here). 75 functions since defect 3326,
- * which asks a path's status, and 79 since defect NNNN, which gives a
+ * which asks a path's status, and 79 since defect 3483, which gives a
  * listener the address to stand on. 81 since defect 3446, which hands TLS the
  * bytes a framer holds past its last step. */
 #define HERO_TLS_SYMBOLS(X)                                                    \
@@ -6657,7 +6657,7 @@ static sec_identity_t hero_tls_apple_identity(const hero_tls_certs *chain, const
  * order, each at `port_text`, for `freeaddrinfo`; NULL said where the resolver
  * has none, by `hero_net.c`'s row for its answer.
  *
- * **NETWORK.FRAMEWORK IS NEVER HANDED A NAME TO STAND ON** (defect NNNN,
+ * **NETWORK.FRAMEWORK IS NEVER HANDED A NAME TO STAND ON** (defect 3483,
  * 2026-12-24). Given one, `nw_parameters_set_local_endpoint` passes over it
  * with no error and the listener stands on every address of the machine:
  * until then `localhost` was reachable from the network, and so was a

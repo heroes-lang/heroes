@@ -279,7 +279,7 @@ function refusal_for_mark(s: source.Source, decls: [ast.Decl], at: i64, mark: to
 function refusal(s: source.Source, name: str, mark: token.Span, span: token.Span) -> diag.Diagnostic
     at_line = source.elsewhere(s, here: span.start, there: mark.start)
 
-    # The mark speaks for its own package (defect NNN6): the program's modules'
+    # The mark speaks for its own package (defect 3459): the program's modules'
     # is the program's, and a package's is no word about the program.
     where: str @= "program"
 
@@ -322,9 +322,9 @@ test "the mark is found at both positions, and another program's freer is not th
     assert freer_marks.marked_as_freer(freers, s, declared: parsed.decls[2].name).is_err()
     assert freers["sqlite3_free"].is_err()
 
-# DEFECT NNN6: the mark of a package named its freer for the whole program, so
+# DEFECT 3459: the mark of a package named its freer for the whole program, so
 # another package's own `drop`, and the program's, could not be called.
-test "a mark names its own package's freer and no other's (defect NNN6)"
+test "a mark names its own package's freer and no other's (defect 3459)"
     marked = "extern \"x.h\"\n    function a(p: ptr) -> cstr owned drop\n    function drop(p: ptr)\n"
     plain = "extern \"y.h\"\n    function drop(p: ptr)\n"
     s = source.from_files(

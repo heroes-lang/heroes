@@ -110,24 +110,24 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
-#pragma push_macro("Box1")
-#undef Box1
-#pragma push_macro("Bytes")
-#undef Bytes
-#pragma push_macro("Key")
-#undef Key
-#pragma push_macro("Left")
-#undef Left
-#pragma push_macro("MakeResult")
-#undef MakeResult
-#pragma push_macro("NameResult")
-#undef NameResult
-#pragma push_macro("Right")
-#undef Right
-#pragma push_macro("Value")
-#undef Value
-#pragma push_macro("Values")
-#undef Values
+#pragma push_macro("BoxT")
+#undef BoxT
+#pragma push_macro("ComparedLeft")
+#undef ComparedLeft
+#pragma push_macro("ComparedRight")
+#undef ComparedRight
+#pragma push_macro("MadeMakeResult")
+#undef MadeMakeResult
+#pragma push_macro("NamedNameResult")
+#undef NamedNameResult
+#pragma push_macro("PairedKey")
+#undef PairedKey
+#pragma push_macro("PairedValue")
+#undef PairedValue
+#pragma push_macro("RowedValues")
+#undef RowedValues
+#pragma push_macro("Uint8T")
+#undef Uint8T
 #pragma push_macro("box_t")
 #undef box_t
 #pragma push_macro("boxed")
@@ -183,15 +183,15 @@
 #pragma push_macro("value_of")
 #undef value_of
 #include "heroes_standard.h"
-#pragma pop_macro("Box1")
-#pragma pop_macro("Bytes")
-#pragma pop_macro("Key")
-#pragma pop_macro("Left")
-#pragma pop_macro("MakeResult")
-#pragma pop_macro("NameResult")
-#pragma pop_macro("Right")
-#pragma pop_macro("Value")
-#pragma pop_macro("Values")
+#pragma pop_macro("BoxT")
+#pragma pop_macro("ComparedLeft")
+#pragma pop_macro("ComparedRight")
+#pragma pop_macro("MadeMakeResult")
+#pragma pop_macro("NamedNameResult")
+#pragma pop_macro("PairedKey")
+#pragma pop_macro("PairedValue")
+#pragma pop_macro("RowedValues")
+#pragma pop_macro("Uint8T")
 #pragma pop_macro("box_t")
 #pragma pop_macro("boxed")
 #pragma pop_macro("byte_of")
@@ -245,7 +245,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_BOOL(saved((void *)0, (void *)0)), "heroes-ffi-return saved bool");
@@ -264,8 +264,8 @@ _Static_assert(HERO_RET_U8(value_of((paired_value *){0})), "heroes-ffi-return va
 _Static_assert(HERO_RET_I32(left_of((compared_left *){0})), "heroes-ffi-return left_of i32");
 _Static_assert(HERO_RET_I32(right_of((compared_right *){0})), "heroes-ffi-return right_of i32");
 _Static_assert(HERO_RET_CSTR(text_at((rowed_values *){0}, (int32_t)0)), "heroes-ffi-return text_at cstr");
-_Static_assert(HERO_RET_RECORD(bytes_from((int32_t)0), made_make_result *), "heroes-ffi-return bytes_from MakeResult");
-_Static_assert(HERO_RET_RECORD(text_from((int32_t)0), named_name_result *), "heroes-ffi-return text_from NameResult");
+_Static_assert(HERO_RET_RECORD(bytes_from((int32_t)0), made_make_result *), "heroes-ffi-return bytes_from MadeMakeResult");
+_Static_assert(HERO_RET_RECORD(text_from((int32_t)0), named_name_result *), "heroes-ffi-return text_from NamedNameResult");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -295,15 +295,15 @@ HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8")
 
 #line 297 "fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
-typedef _Bool (*h_0fn_434b20c7)(uint8_t *, uint32_t, void *);
-typedef int32_t (*h_0fn_5b1e8a97)(box_t *);
+typedef _Bool (*h_0fn_669a2f89)(uint8_t *, uint32_t, void *);
+typedef int32_t (*h_0fn_69f34711)(box_t *);
 typedef int32_t (*h_0fn_481a560b)(int16_t, uint8_t);
 typedef void (*h_0fn_70961b63)(int32_t, void *);
-typedef void (*h_0fn_179aa25)(paired_key *, paired_value *);
-typedef int32_t (*h_0fn_2bf647b8)(compared_left *, compared_right *);
-typedef int32_t (*h_0fn_2b760b3f)(int32_t, rowed_values *);
-typedef made_make_result * (*h_0fn_79531f75)(int32_t);
-typedef named_name_result * (*h_0fn_18c05aa8)(int32_t);
+typedef void (*h_0fn_279c4d9)(paired_key *, paired_value *);
+typedef int32_t (*h_0fn_1d1664)(compared_left *, compared_right *);
+typedef int32_t (*h_0fn_5df57f46)(int32_t, rowed_values *);
+typedef made_make_result * (*h_0fn_4c7b0a20)(int32_t);
+typedef named_name_result * (*h_0fn_4a837c05)(int32_t);
 typedef struct h_0opt_e201354 {
     int64_t hero_tag;
     union {
@@ -328,12 +328,12 @@ typedef struct h_0opt_f87774a {
     } hero_as;
 } h_0opt_f87774a;
 
-typedef _Bool (*h_0fn_1d37c93e)(uint8_t *, uint32_t, void *);
+typedef _Bool (*h_0fn_2f59ecb5)(uint8_t *, uint32_t, void *);
 typedef int32_t (*h_0fn_204fcf34)(int16_t, uint8_t);
 typedef void (*h_0fn_6df021b2)(int32_t, void *);
-typedef void (*h_0fn_6a64aae0)(paired_key *, paired_value *);
-typedef int32_t (*h_0fn_50040b97)(compared_left *, compared_right *);
-typedef int32_t (*h_0fn_42578e51)(int32_t, rowed_values *);
+typedef void (*h_0fn_4e421a5b)(paired_key *, paired_value *);
+typedef int32_t (*h_0fn_2cffe0d3)(compared_left *, compared_right *);
+typedef int32_t (*h_0fn_526214eb)(int32_t, rowed_values *);
 typedef struct h_0opt_a8ea2 {
     int64_t hero_tag;
     union {
@@ -359,16 +359,16 @@ typedef struct h_0opt_a8ea2 {
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
 #line 11 "tests/golden/run/fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero"
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved(h_0fn_434b20c7 hero_a0, void * hero_a1) { (void)(saved)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed(h_0fn_5b1e8a97 hero_a0) { (void)(boxed)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved(h_0fn_669a2f89 hero_a0, void * hero_a1) { (void)(saved)(hero_a0, hero_a1); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed(h_0fn_69f34711 hero_a0) { (void)(boxed)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_counted(h_0fn_481a560b hero_a0) { (void)(counted)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rung(h_0fn_70961b63 hero_a0) { (void)(rung)(hero_a0); }
 #line 24
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired(h_0fn_179aa25 hero_a0) { (void)(paired)(hero_a0); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared(h_0fn_2bf647b8 hero_a0) { (void)(compared)(hero_a0); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed(h_0fn_2b760b3f hero_a0) { (void)(rowed)(hero_a0); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made(h_0fn_79531f75 hero_a0) { (void)(made)(hero_a0); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named(h_0fn_18c05aa8 hero_a0) { (void)(named)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired(h_0fn_279c4d9 hero_a0) { (void)(paired)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared(h_0fn_1d1664 hero_a0) { (void)(compared)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed(h_0fn_5df57f46 hero_a0) { (void)(rowed)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made(h_0fn_4c7b0a20 hero_a0) { (void)(made)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named(h_0fn_4a837c05 hero_a0) { (void)(named)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_byte_of(uint8_t * hero_a0, int32_t hero_a1) { (void)(byte_of)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_held_in(box_t * hero_a0) { (void)(held_in)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_key_of(paired_key * hero_a0) { (void)(key_of)(hero_a0); }
@@ -390,24 +390,24 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 391 "fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Bytes_eq(uint8_t * const *hero_a, uint8_t * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Bytes_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Box1_eq(box_t * const *hero_a, box_t * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Box1_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Key_eq(paired_key * const *hero_a, paired_key * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Key_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Value_eq(paired_value * const *hero_a, paired_value * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Value_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Left_eq(compared_left * const *hero_a, compared_left * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Left_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Right_eq(compared_right * const *hero_a, compared_right * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Right_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Values_eq(rowed_values * const *hero_a, rowed_values * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Values_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MakeResult_eq(made_make_result * const *hero_a, made_make_result * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MakeResult_hash(const void *hero_elem);
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NameResult_eq(named_name_result * const *hero_a, named_name_result * const *hero_b);
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NameResult_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Uint8T_eq(uint8_t * const *hero_a, uint8_t * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Uint8T_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0BoxT_eq(box_t * const *hero_a, box_t * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0BoxT_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedKey_eq(paired_key * const *hero_a, paired_key * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedKey_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedValue_eq(paired_value * const *hero_a, paired_value * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedValue_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedLeft_eq(compared_left * const *hero_a, compared_left * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedLeft_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedRight_eq(compared_right * const *hero_a, compared_right * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedRight_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0RowedValues_eq(rowed_values * const *hero_a, rowed_values * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0RowedValues_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MadeMakeResult_eq(made_make_result * const *hero_a, made_make_result * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MadeMakeResult_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NamedNameResult_eq(named_name_result * const *hero_a, named_name_result * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NamedNameResult_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
@@ -641,14 +641,14 @@ __attribute__((__unused__)) static named_name_result * hero_ccd_h_fixedbugs3345a
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved { void *hero_b; h_0fn_434b20c7 hero_a0; void * hero_a1; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved { void *hero_b; h_0fn_669a2f89 hero_a0; void * hero_a1; };
 __attribute__((__no_sanitize__("undefined"))) static _Bool hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return saved(hero_v->hero_a0, hero_v->hero_a1);
 }
-__attribute__((__unused__)) static _Bool hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved(h_0fn_434b20c7 hero_a0, void * hero_a1) {
+__attribute__((__unused__)) static _Bool hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved(h_0fn_669a2f89 hero_a0, void * hero_a1) {
     if (hero_cb_current == 0) return saved(hero_a0, hero_a1);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved hero_v = {0, hero_a0, hero_a1};
@@ -657,14 +657,14 @@ __attribute__((__unused__)) static _Bool hero_ccd_h_fixedbugs3345acallbackwritte
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed { void *hero_b; h_0fn_5b1e8a97 hero_a0; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed { void *hero_b; h_0fn_69f34711 hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return boxed(hero_v->hero_a0);
 }
-__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed(h_0fn_5b1e8a97 hero_a0) {
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed(h_0fn_69f34711 hero_a0) {
     if (hero_cb_current == 0) return boxed(hero_a0);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed hero_v = {0, hero_a0};
@@ -704,14 +704,14 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs3345acallbackwritten
     ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rung, hero_c);
     hero_cb_door_close(&hero_h);
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired { void *hero_b; h_0fn_179aa25 hero_a0; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired { void *hero_b; h_0fn_279c4d9 hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     (void)paired(hero_v->hero_a0);
 }
-__attribute__((__unused__)) static void hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired(h_0fn_179aa25 hero_a0) {
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired(h_0fn_279c4d9 hero_a0) {
     if (hero_cb_current == 0) { (void)paired(hero_a0); return; }
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired hero_v = {0, hero_a0};
@@ -719,14 +719,14 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs3345acallbackwritten
     ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired, hero_c);
     hero_cb_door_close(&hero_h);
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared { void *hero_b; h_0fn_2bf647b8 hero_a0; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared { void *hero_b; h_0fn_1d1664 hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return compared(hero_v->hero_a0);
 }
-__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared(h_0fn_2bf647b8 hero_a0) {
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared(h_0fn_1d1664 hero_a0) {
     if (hero_cb_current == 0) return compared(hero_a0);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared hero_v = {0, hero_a0};
@@ -735,14 +735,14 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrit
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed { void *hero_b; h_0fn_2b760b3f hero_a0; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed { void *hero_b; h_0fn_5df57f46 hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return rowed(hero_v->hero_a0);
 }
-__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed(h_0fn_2b760b3f hero_a0) {
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed(h_0fn_5df57f46 hero_a0) {
     if (hero_cb_current == 0) return rowed(hero_a0);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed hero_v = {0, hero_a0};
@@ -751,14 +751,14 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrit
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made { void *hero_b; h_0fn_79531f75 hero_a0; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made { void *hero_b; h_0fn_4c7b0a20 hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return made(hero_v->hero_a0);
 }
-__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made(h_0fn_79531f75 hero_a0) {
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made(h_0fn_4c7b0a20 hero_a0) {
     if (hero_cb_current == 0) return made(hero_a0);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made hero_v = {0, hero_a0};
@@ -767,14 +767,14 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrit
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named { void *hero_b; h_0fn_18c05aa8 hero_a0; };
+struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named { void *hero_b; h_0fn_4a837c05 hero_a0; };
 __attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named(void *hero_p) {
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named *hero_v = (struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return named(hero_v->hero_a0);
 }
-__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named(h_0fn_18c05aa8 hero_a0) {
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named(h_0fn_4a837c05 hero_a0) {
     if (hero_cb_current == 0) return named(hero_a0);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named hero_v = {0, hero_a0};
@@ -1066,16 +1066,16 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) named_
 }
 
 #line 68 "tests/golden/run/fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero"
-void h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_main(void) { HERO_NODEBUG h_0fn_1d37c93e t1; HERO_NODEBUG void *t2; HERO_NODEBUG _Bool t3; HERO_NODEBUG h_0fn_5b1e8a97 t4; HERO_NODEBUG int32_t t5, t7, t11, t13, t15, t17; HERO_NODEBUG h_0fn_204fcf34 t6; HERO_NODEBUG h_0fn_6df021b2 t8; HERO_NODEBUG h_0fn_6a64aae0 t9; HERO_NODEBUG h_0fn_50040b97 t10; HERO_NODEBUG h_0fn_42578e51 t12; HERO_NODEBUG h_0fn_79531f75 t14; HERO_NODEBUG h_0fn_18c05aa8 t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_bytes; t2 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 69, 11}; t3 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved((h_0fn_434b20c7)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "saved"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_bool(t3); hero_print_end();
-    t4 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 70, 11}; t5 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed((h_0fn_5b1e8a97)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "boxed"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t5); hero_print_end();
+void h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_main(void) { HERO_NODEBUG h_0fn_2f59ecb5 t1; HERO_NODEBUG void *t2; HERO_NODEBUG _Bool t3; HERO_NODEBUG h_0fn_69f34711 t4; HERO_NODEBUG int32_t t5, t7, t11, t13, t15, t17; HERO_NODEBUG h_0fn_204fcf34 t6; HERO_NODEBUG h_0fn_6df021b2 t8; HERO_NODEBUG h_0fn_4e421a5b t9; HERO_NODEBUG h_0fn_2cffe0d3 t10; HERO_NODEBUG h_0fn_526214eb t12; HERO_NODEBUG h_0fn_4c7b0a20 t14; HERO_NODEBUG h_0fn_4a837c05 t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_bytes; t2 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 69, 11}; t3 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_saved((h_0fn_669a2f89)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "saved"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_bool(t3); hero_print_end();
+    t4 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 70, 11}; t5 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_boxed((h_0fn_69f34711)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "boxed"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t5); hero_print_end();
     t6 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_count; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 71, 11}; t7 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_counted((h_0fn_481a560b)hero_callback_of((void (*)(void))t6)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counted"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t7); hero_print_end();
     t8 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_ring; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 72, 5}; (void)hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rung((h_0fn_70961b63)hero_callback_of((void (*)(void))t8)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rung"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t9 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_pair; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 73, 5}; (void)hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired((h_0fn_179aa25)hero_callback_of((void (*)(void))t9)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "paired"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t10 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_compare; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 74, 11}; t11 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared((h_0fn_2bf647b8)hero_callback_of((void (*)(void))t10)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "compared"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t11); hero_print_end();
-    t12 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_row; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 75, 11}; t13 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed((h_0fn_2b760b3f)hero_callback_of((void (*)(void))t12)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rowed"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t13); hero_print_end();
-    t14 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_make; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 76, 11}; t15 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made((h_0fn_79531f75)hero_callback_of((void (*)(void))t14)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "made"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t15); hero_print_end();
-    t16 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 77, 11}; t17 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named((h_0fn_18c05aa8)hero_callback_of((void (*)(void))t16)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "named"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t17); hero_print_end(); return;
+    t9 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_pair; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 73, 5}; (void)hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_paired((h_0fn_279c4d9)hero_callback_of((void (*)(void))t9)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "paired"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t10 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_compare; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 74, 11}; t11 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_compared((h_0fn_1d1664)hero_callback_of((void (*)(void))t10)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "compared"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t11); hero_print_end();
+    t12 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_row; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 75, 11}; t13 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_rowed((h_0fn_5df57f46)hero_callback_of((void (*)(void))t12)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rowed"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t13); hero_print_end();
+    t14 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_make; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 76, 11}; t15 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_made((h_0fn_4c7b0a20)hero_callback_of((void (*)(void))t14)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "made"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t15); hero_print_end();
+    t16 = h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_on_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.hero", "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.main", 77, 11}; t17 = hero_ccd_h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_named((h_0fn_4a837c05)hero_callback_of((void (*)(void))t16)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "named"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t17); hero_print_end(); return;
 #line 1080 "fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders.c"
 }
 
@@ -1127,99 +1127,99 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const 
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 154, 1};
     return h_library_validated(h0_c, &hero_here);
 }
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Bytes_eq(uint8_t * const *hero_a, uint8_t * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Uint8T_eq(uint8_t * const *hero_a, uint8_t * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Bytes_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Uint8T_hash(const void *hero_elem) {
     uint8_t * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Box1_eq(box_t * const *hero_a, box_t * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0BoxT_eq(box_t * const *hero_a, box_t * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Box1_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0BoxT_hash(const void *hero_elem) {
     box_t * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Key_eq(paired_key * const *hero_a, paired_key * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedKey_eq(paired_key * const *hero_a, paired_key * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Key_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedKey_hash(const void *hero_elem) {
     paired_key * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Value_eq(paired_value * const *hero_a, paired_value * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedValue_eq(paired_value * const *hero_a, paired_value * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Value_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0PairedValue_hash(const void *hero_elem) {
     paired_value * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Left_eq(compared_left * const *hero_a, compared_left * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedLeft_eq(compared_left * const *hero_a, compared_left * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Left_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedLeft_hash(const void *hero_elem) {
     compared_left * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Right_eq(compared_right * const *hero_a, compared_right * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedRight_eq(compared_right * const *hero_a, compared_right * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Right_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0ComparedRight_hash(const void *hero_elem) {
     compared_right * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Values_eq(rowed_values * const *hero_a, rowed_values * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0RowedValues_eq(rowed_values * const *hero_a, rowed_values * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0Values_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0RowedValues_hash(const void *hero_elem) {
     rowed_values * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MakeResult_eq(made_make_result * const *hero_a, made_make_result * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MadeMakeResult_eq(made_make_result * const *hero_a, made_make_result * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MakeResult_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0MadeMakeResult_hash(const void *hero_elem) {
     made_make_result * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NameResult_eq(named_name_result * const *hero_a, named_name_result * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NamedNameResult_eq(named_name_result * const *hero_a, named_name_result * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
-HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NameResult_hash(const void *hero_elem) {
+HERO_TU_LOCAL uint64_t h_fixedbugs3345acallbackwrittenasitsmessagesaysistheheaders_0NamedNameResult_hash(const void *hero_elem) {
     named_name_result * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);

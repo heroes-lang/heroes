@@ -1,0 +1,27 @@
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+placed json 1.4.2 <work>/app/heroes.packages/json@1.4.2-<key>
+stderr:
+note: an `https://` index's host is checked against the authorities of the file `<work>/authority.pem` alone, which `SSL_CERT_FILE` names, and not against this machine's store
+note: `<https>/git/cut` did not give the files of json 1.4.2 its listing names: its pack, or a delta in it, ends early: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/damaged` instead
+note: `<https>/git/damaged` did not give the files of json 1.4.2 its listing names: an object of its pack does not inflate: not a valid compressed stream at byte 1: a zlib header whose check bits do not hold: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/swapped` instead
+note: `<https>/git/swapped` did not give the files of json 1.4.2 its listing names: its pack holds a file the listing does not, or one twice: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/miscounted` instead
+note: `<https>/git/miscounted` did not give the files of json 1.4.2 its listing names: its answer is cut short, or is not in version 2 of git's protocol: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/announced` instead
+note: `<https>/git/announced` did not give the files of json 1.4.2 its listing names: its pack announces 16777215 objects, and those files and their folders are 3 at most: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/swollen` instead
+note: `<https>/git/swollen` did not give the files of json 1.4.2 its listing names: its pack holds a file of 1099511627776 bytes, and the longest of the listing is of 33: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/floating` instead
+note: `<https>/git/floating` did not give the files of json 1.4.2 its listing names: its pack holds a delta on an object it has not sent: the fault is the host's and not the package's; it and one more file are asked of `<https>/idx` instead
+heroes.toml:
+# Panel 277's R3: seven public gits that each lie about the version's pack
+# in one way (the case's `git-host`), and the index's own copy after them.
+# Each is told by its own address and what it did, once, and the next is
+# asked; what the last gives is the version, held to its signed listing.
+index = "<https>/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
+heroes.packages:
+json@1.4.2-<key>
+heard:
+<https> no account

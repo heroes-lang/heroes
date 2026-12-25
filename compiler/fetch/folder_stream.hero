@@ -208,19 +208,29 @@ function ended_file(@w: Writer, g: Group) -> ()?
     w.open @ []
     byte_stream.shut(@k)?
     one = g.lines[w.at]
-    status: i64 @= 0
-    sum = hero_file_sums(path: k.path.cstr(), status: @status)
 
-    if status != HERO_OS_OK
-        return fail(code: "cannot_place", msg: "`" + k.path + "` was written and could not be read back")
-
-    if sum != one.sum
+    if sums_at(k.path)? != one.sum
         return fail(
             code: "sum_mismatch",
             msg: "`" + w.shown + "` serves another `" + one.path + "` of " + w.what + " than the one its listing names, " + one.sum + BLAME
         )
     w.at @ w.at + 1
     return ok()
+
+# The two hashes and the size of the file at `path`, which this run wrote, as
+# a line of a listing opens with them.
+function sums_at(path: str) -> str?
+    status: i64 @= 0
+    sum = hero_file_sums(path: path.cstr(), status: @status)
+
+    if status != HERO_OS_OK
+        return fail(code: "cannot_place", msg: "`" + path + "` was written and could not be read back")
+    return ok(sum)
+
+# The file at `from` moved to `to`, whose folder is made first.
+function renamed(from: str, to: str) -> ()?
+    staged_room.made(folder_of(to))?
+    return staged_room.written(process.rename_over(from: from, to: to))
 
 # The next file that holds a byte opened, each empty one before it written and
 # held to its line.

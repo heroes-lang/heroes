@@ -77,7 +77,7 @@ function accessor(@w: writer.Writer, f: containers.Function, c: state.Checked, n
 
         # A pointer's value through this language's own type, as a call's
         # result is: a text the header spells `const unsigned char *` was
-        # returned bare, and refused by clang (defect NNN8).
+        # returned bare, and refused by clang (defect 3461).
         writer.line(
             @w,
             text: "    return " + callback_door.result_cast(c, f) + source.span_text(s, decls[f.decl].name) + ";"

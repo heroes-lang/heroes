@@ -1,0 +1,12 @@
+# Defect 3488: a name that ends in a dot, which Windows drops.
+blob
+mark :1
+data 2
+a
+
+commit refs/tags/v1
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+M 100644 :1 notes.
+

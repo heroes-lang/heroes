@@ -1,0 +1,89 @@
+error[ffi_field_type]: `Entry.head` is `struct node *` in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:17:9
+     |
+  17 |         head: ptr  #~ ffi_field_type
+     |         ^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `head`, or name the header that spells `Entry` this way
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: `head` is `Node` here, a handle: `record Node tag node`, with no fields, in this group
+
+error[ffi_field_type]: `Entry.counts` is `int32_t *` (`int *`) in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:18:9
+     |
+  18 |         counts: ptr  #~ ffi_field_type
+     |         ^^^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `counts`, or name the header that spells `Entry` this way
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: `counts` is `Int32T` here, a handle: `record Int32T tag int32_t`, with no fields, in this group
+
+error[ffi_field_type]: `Entry.done` is `void (*)(int32_t)` (`void (*)(int)`) in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:19:9
+     |
+  19 |         done: ptr  #~ ffi_field_type
+     |         ^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `done`, or name the header that spells `Entry` this way
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: `done` is `EntryDone` here, a handle: `typedef void Entry_done(int32_t);` in a header of the program's own that includes `fixedbugs-3456-pointers.h`, and `record EntryDone tag Entry_done`, with no fields, in a group over that header
+
+error[ffi_field_type]: `Entry.two` is `struct node *[2]` in `fixedbugs-3456-pointers.h`, not `ptr[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:20:9
+     |
+  20 |         two: ptr[2]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `two`, or name the header that spells `Entry` this way
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: each element of `two` is `Node` here, a handle: `record Node tag node`, with no fields, in this group
+
+error[ffi_field_type]: `Item.item_node` is `struct node *` in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:24:9
+     |
+  24 |         item_node: ptr  #~ ffi_field_type
+     |         ^^^^^^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `item_node`, or name the header that spells `Item` this way
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: `item_node` is `Node` here, a handle: `record Node tag node`, with no fields, in this group
+
+error[ffi_return_type]: `lib_node` returns `struct node *` in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:26:5
+     |
+  26 |     function lib_node() -> ptr  #~ ffi_return_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `lib_node`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: its result is `Node` here, a handle: `record Node tag node`, with no fields, in this group
+
+error[ffi_return_type]: `lib_blob` returns `const void *` in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:27:5
+     |
+  27 |     function lib_blob() -> ptr  #~ ffi_return_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `lib_blob`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: its result is `LibBlobResult` here, a handle: `typedef const void lib_blob_result;` in a header of the program's own that includes `fixedbugs-3456-pointers.h`, and `record LibBlobResult tag lib_blob_result`, with no fields, in a group over that header
+
+error[ffi_return_type]: `lib_numbers` returns `int32_t *` (`int *`) in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:28:5
+     |
+  28 |     function lib_numbers() -> ptr  #~ ffi_return_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `lib_numbers`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: its result is `Int32T` here, a handle: `record Int32T tag int32_t`, with no fields, in this group
+
+error[ffi_return_type]: `lib_handler` returns `void (*)(int32_t)` (`void (*)(int)`) in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:29:5
+     |
+  29 |     function lib_handler() -> ptr  #~ ffi_return_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `lib_handler`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: its result is `LibHandlerResult` here, a handle: `typedef void lib_handler_result(int32_t);` in a header of the program's own that includes `fixedbugs-3456-pointers.h`, and `record LibHandlerResult tag lib_handler_result`, with no fields, in a group over that header
+
+error[ffi_constant_type]: `LIB_DONE` is `void (*)(int32_t)` (`void (*)(int)`) in `fixedbugs-3456-pointers.h`, not `ptr` — clang read the header and the types disagree
+  at tests/golden/unsupported/fixedbugs-3456-a-pointer-c-hands-over-is-told-its-handle.hero:25:5
+     |
+  25 |     constant LIB_DONE: ptr  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern constant` takes its value and its type from the header (spec § 13), and is declared at that type or one that holds every value of it — or the header named is not the one that spells `LIB_DONE` as `ptr`
+  note: spec § 13: where C hands the program a pointer, `ptr` is `void *` alone and a `cstr` is C's text; any other is a handle, whose type says what it points at
+  note: the constant is `LibDoneType` here, a handle: `typedef void lib_done_type(int32_t);` in a header of the program's own that includes `fixedbugs-3456-pointers.h`, and `record LibDoneType tag lib_done_type`, with no fields, in a group over that header

@@ -29,12 +29,12 @@
 # and a file nobody asked for is not placed. Each stream is asked once, a later
 # wave finding the files of its folder where the first left them.
 
-use cli/process
 use fetch/address
 use fetch/clock
 use fetch/closure
 use fetch/fetch_pool
 use fetch/folder_stream
+use fetch/forge_wave
 use fetch/inflate
 use fetch/listing_read
 use fetch/pace
@@ -50,11 +50,12 @@ use module/fingerprint
 use module/reading
 
 # What every stream of one version is fetched with: the index, the package,
-# and the staging folder.
+# the staging folder, and the version whole, as a public git gives it.
 record Version
     index: address.Address
     name: str
     s: staging.Staging
+    whole: folder_stream.Group
 
     # The version as a mismatch names it, `json 1.4.2`, and as the walk's
     # refusal does, "`json` 1.4.2".
@@ -75,10 +76,16 @@ function written(@ledger: staging.Ledger, index: address.Address, streams: [stre
             route @ transport.reach_of(@ledger, index: one.at)?
 
     p: fetch_pool.Pool @= fetch_pool.opened(route, workers: workers)
+    whole: folder_stream.Group @= folder_stream.Group(address: "", lines: files, bytes: 0)
+
+    for one in files
+        whole.bytes @ whole.bytes + one.size
+
     v = Version(
         index: index,
         name: name,
         s: s,
+        whole: whole,
         what: name + " " + version,
         quoted: "`" + name + "` " + version
     )
@@ -123,8 +130,7 @@ function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pac
 
         for file in next
             to = v.s.tree + "/" + file
-            staged_room.made(folder_stream.folder_of(to))?
-            staged_room.written(process.rename_over(from: aside + "/" + file, to: to))?
+            folder_stream.renamed(from: aside + "/" + file, to: to)?
             closure.read(@w, file: file, text: reading.text_of(to).default(""))
 
         next @ taken(@w)
@@ -172,13 +178,13 @@ function round(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace
     out: wave.Ran @= wave.Ran(left: [], code: "", msg: "")
 
     match stream_places.reached(@ledger, index: v.index, source: source, last: last)
-        .ok r => out @ fetch_pool.ran(
-            p,
-            @way,
-            place: r.at.shown,
-            jobs: jobs_of(v, from: r, groups: groups, tree: tree),
-            on: !last
-        )
+        .ok r =>
+            if source.tree.len() == 0
+                jobs = jobs_of(v, from: r, want: "", groups: groups, tree: tree)
+                out @ fetch_pool.ran(p, @way, place: r.at.shown, jobs: jobs, on: !last)
+            else
+                whole = jobs_of(v, from: r, want: source.tree, groups: [v.whole], tree: v.s.folder + "/git")
+                out @ forge_wave.ran(p, @way, job: whole[0], groups: groups, tree: tree)
         .err e =>
             out.code @ e.code
             out.msg @ e.msg
@@ -207,15 +213,21 @@ function taken(@w: closure.Walk) -> [str]
 # A job for each of `groups`, in their order, asked under the place `from`:
 # its stream landed in the run's staging folder and written out under `tree`, a
 # stream longer than any coding of its files makes one, coded once more on the
-# way or not, never read to its end.
-function jobs_of(v: Version, from: place_order.Reached, groups: [folder_stream.Group], tree: str) -> [stream_job.Job]
+# way or not, never read to its end. Where `want` is not "", that tree asked of
+# the public git `from`, and `groups` the version whole.
+function jobs_of(v: Version, from: place_order.Reached, want: str, groups: [folder_stream.Group], tree: str) -> [stream_job.Job]
     out: [stream_job.Job] @= []
 
     for g in groups
+        at: address.Address @= from.at
+
+        if want.len() == 0
+            at @ address.under(from.at, inside: v.name + "/" + g.address)
         out @ out.push(
             stream_job.Job(
                 index: out.len(),
-                at: address.under(from.at, inside: v.name + "/" + g.address),
+                at: at,
+                want: want,
                 connect_ms: from.route.connect_ms,
                 into: v.s.folder + "/stream-" + out.len().to_str(),
                 cap: inflate.coded_most(inflate.coded_most(g.bytes)),

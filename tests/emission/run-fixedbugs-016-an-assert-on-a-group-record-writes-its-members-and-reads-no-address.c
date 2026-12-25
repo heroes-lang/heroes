@@ -142,7 +142,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #line 11 "tests/golden/run/fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero"
 _Static_assert(__builtin_classify_type(((Pair *)0)->id) == 1 && sizeof(((Pair *)0)->id) == sizeof(int32_t) && (_Generic(((Pair *)0)->id, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pair id");
 _Static_assert(sizeof(Pair) - __builtin_offsetof(Pair, pair) != 0, "heroes-ffi-flex Pair pair"); _Static_assert(_Generic(&((Pair *)0)->pair, float (*)[2]: 1, default: 0) && sizeof(Pair) - __builtin_offsetof(Pair, pair) >= sizeof(float[2]), "heroes-ffi-field Pair pair");
-_Static_assert(__builtin_classify_type(((Pair *)0)->raw) == 5 && _Generic(((Pair *)0)->raw, __typeof__(((Pair *)0)->raw): 1, default: 0) && sizeof(((Pair *)0)->raw) == sizeof(void *), "heroes-ffi-field Pair raw");
+_Static_assert(__builtin_types_compatible_p(__typeof__((0, ((Pair *)0)->raw)), void *), "heroes-ffi-field Pair raw");
 _Static_assert(_Generic(((Pair *)0)->name, char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0) && sizeof(((Pair *)0)->name) == sizeof(char *), "heroes-ffi-field Pair name");
 #line 148 "fixedbugs016anassertonagrouprecordwritesitsmembersandreadsnoaddress.c"
 
@@ -167,7 +167,7 @@ _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_RECORD(pair_make((int32_t)0), Pair), "heroes-ffi-return pair_make Pair");

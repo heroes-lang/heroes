@@ -113,19 +113,20 @@
 # machine has no TLS library the case is skipped by name.
 #
 # **A case with a `git-host` file is served git sources too**, by a server
-# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects NNNN
-# to NNNR). `<other>` stands wherever `<https>` does, in the case's `local/`
-# catalogues also, and after the transcript stands `heard:`, what each host was
-# told of the person's own. Such a case's commands read a git configuration
-# of its own and no other of the machine's, `<work>/home/.gitconfig`, given as
-# `HOME` and as `GIT_CONFIG_GLOBAL`, which git before 2.32 does not know: its
-# first lines name no credential helper, taking back any a machine's git was
-# built with, so that no case asks a real one, and on Windows the library that
-# judges a certificate (`library_lines`); the rest are the case's `gitconfig`.
-# A case with a `gitsystem` file has a system's configuration too, which git
-# is told of by `GIT_CONFIG_SYSTEM`; where there is none, that no machine's
-# is to be read. Beside them stands the case's `netrc`, where curl reads the
-# accounts of whoever runs it.
+# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects 3481,
+# 3482, 3486, 3487 and 3490). `<other>` stands wherever `<https>` does, in
+# the case's `local/` catalogues also, and after the transcript stands
+# `heard:`, what each host was told of the person's own. Such a case's
+# commands read a git configuration of its own and no other of the machine's,
+# `<work>/home/.gitconfig`, given as `HOME` and as `GIT_CONFIG_GLOBAL`, which
+# git before 2.32 does not know: its first lines name no credential helper,
+# taking back any a machine's git was built with, so that no case asks a real
+# one, and on Windows the library that judges a certificate
+# (`library_lines`); the rest are the case's `gitconfig`. A case with a
+# `gitsystem` file has a system's configuration too, which git is told of by
+# `GIT_CONFIG_SYSTEM`; where there is none, that no machine's is to be read.
+# Beside them stands the case's `netrc`, where curl reads the accounts of
+# whoever runs it.
 #
 # **git's own words are the transcript's but where they are its library's**:
 # what a TLS library says of a certificate is written `<the TLS library's
@@ -194,9 +195,11 @@ constant ROOT: str
 # with 108 on this Mac at `eb2fcd4cc` and in Linux arm64 at `eb2fcd4cc` and
 # `624d49c24`. **145 on 2026-12-22**, M-delivered-toolchain's cases of the
 # signed log, of `<https>` and its proxies, and of the withdrawal mark, as
-# `FLOOR fetch` told it on this Mac over `fa993e627`'s cases.
+# `FLOOR fetch` told it on this Mac over `fa993e627`'s cases. **210 on
+# 2026-12-25**, round r-dt-third's: the listings, the git sources and what a
+# requirement names, told the same way at `4dc0bec7c`.
 constant LEAST: i64
-    145
+    210
 
 # The variables a case's `environment` may give its commands, a fact about
 # each: `PATH`, through which the verbs find `git` (panel 235's R10; and
@@ -214,7 +217,7 @@ constant LEAST: i64
 # `GIT_DEFAULT_HASH`, the format a machine's git makes a repository in, so a
 # case reads that a source of the other format is fetched all the same (defect
 # 3431); and two by which a person hands git an account or has it check no
-# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects NNNO and NNNP).
+# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects 3481 and 3482).
 # They reach the case's commands alone, never the git that makes its
 # sources. Any other name is refused with the case's file named, never given.
 constant SETTABLE: [str]
@@ -612,10 +615,24 @@ function setting(path: str, work: str, port: i64) -> str
 # `given`, and `home` the folder a case's git reads the configuration of
 # whoever runs it from, in the two variables that say so; and where the case
 # has a `system` configuration, which file it is, else that there is none.
+#
+# **No program of the machine's is asked for an account**: git asks the one
+# `SSH_ASKPASS` names where it has no other, Git Bash names one for whoever
+# opens it, and a case refused its account waited on that window until it was
+# closed (run on Windows, 2026-12-25). `GIT_ASKPASS` empty is git's word for
+# none, and a case that gives one has its own.
 function configured(given: [shell.Variable], home: str, system: bool) -> [shell.Variable]
     out: [shell.Variable] @= given
     out @ out.push(shell.Variable(name: "HOME", value: home))
     out @ out.push(shell.Variable(name: "GIT_CONFIG_GLOBAL", value: home + "/.gitconfig"))
+    asked: bool @= false
+
+    for one in given
+        if one.name == "GIT_ASKPASS"
+            asked @ true
+
+    if !asked
+        out @ out.push(shell.Variable(name: "GIT_ASKPASS", value: ""))
 
     if system
         return out.push(shell.Variable(name: "GIT_CONFIG_SYSTEM", value: home + "/system"))
@@ -1050,7 +1067,10 @@ test "a case served git sources has its configuration written where git reads it
     assert read_file(work + "/app/heroes.toml").must() == "a = \"https://127.0.0.1:9/git/a\"\n"
     assert read_file(work + "/local/outer/heroes.toml").must() == "b = \"https://localhost:9/git/b\"\n"
     given = configured([], home: home, system: false)
-    assert given.len() == 3 && given[1].value == home + "/.gitconfig" && given[2].name == "GIT_CONFIG_NOSYSTEM"
+    assert given.len() == 4 && given[1].value == home + "/.gitconfig" && given[3].name == "GIT_CONFIG_NOSYSTEM"
+    assert given[2].name == "GIT_ASKPASS" && given[2].value == ""
+    theirs = configured([shell.Variable(name: "GIT_ASKPASS", value: "echo")], home: home, system: false)
+    assert theirs.len() == 4 && theirs[0].value == "echo" && theirs[3].name == "GIT_CONFIG_NOSYSTEM"
 
     # A system's configuration of the case's own: the authority stands there.
     assert !write_file(path: dir + "/gitsystem", text: "[http]\n\tsslCAInfo = <work>/authority.pem\n").is_err()
@@ -1059,7 +1079,7 @@ test "a case served git sources has its configuration written where git reads it
     assert read_file(work + "/home/system").must() == library + "[http]\n\tsslCAInfo = " + whole(root: "/r", path: work) + "/authority.pem\n"
     assert read_file(work + "/home/.gitconfig").must() == NO_HELPER + "[http]\n\tversion = HTTP/1.1\n"
     named = configured([], home: home, system: true)
-    assert named.len() == 3 && named[2].name == "GIT_CONFIG_SYSTEM" && named[2].value == home + "/system"
+    assert named.len() == 4 && named[3].name == "GIT_CONFIG_SYSTEM" && named[3].value == home + "/system"
     assert !shell.remove_tree(scratch).is_err()
 
 test "a note of how much has come is left out of a transcript, and no other line, however near"

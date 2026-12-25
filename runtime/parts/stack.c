@@ -1153,7 +1153,7 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
 #endif
 
 #if defined(__APPLE__)
-/* A CHILD C FORKS KEEPS ITS THREAD'S ALTERNATE STACK (defect SF1, 2026-12-25).
+/* A CHILD C FORKS KEEPS ITS THREAD'S ALTERNATE STACK (defect 3477, 2026-12-25).
  * macOS takes it away across `fork`: `sigaltstack` in the child answers
  * `SS_DISABLE`, where Linux copies it with the rest of the thread, as POSIX
  * asks, whose list of what a child does not inherit has no such line. So a

@@ -22,6 +22,7 @@
 # `fetch/made_index.hero` is.
 
 use fetch/byte_stream
+use fetch/loopback_asked
 use fetch/tls_conn
 
 extern "hero_tls.h" layer
@@ -225,7 +226,7 @@ function conversed(s: byte_stream.Stream, acts: [Act], number: i64, port: i64) -
     pending: [u8] @= []
 
     for act in acts
-        line = request_line(s, @pending)
+        line = loopback_asked.request_line(s, @pending)
 
         if line.len() == 0
             return log
@@ -248,44 +249,6 @@ function conversed(s: byte_stream.Stream, acts: [Act], number: i64, port: i64) -
 
     drained(s)
     return log
-
-# The first line of the next request's head, read whole into `pending`
-# and taken out of it; "" where the client closed or sent nothing in time.
-#
-# - `s`: the connection.
-# - `pending`: the bytes read and not yet taken.
-function request_line(s: byte_stream.Stream, @pending: [u8]) -> str
-    while true
-        end = head_end(pending)
-
-        if end > 0
-            head = pending.slice(from: 0, to: end)
-            pending @ pending.slice(from: end, to: pending.len())
-            first: i64 @= 0
-
-            while first < head.len() && head[first] != '\r'
-                first @ first + 1
-
-            return head.slice(from: 0, to: first).validated_bytes().default("?")
-        more: [u8] @= []
-
-        if byte_stream.read_some(s, into: @more) <= 0
-            return ""
-
-        for b in more
-            pending @ pending.push(b)
-
-    return ""
-
-# Where the head in `bytes` ends, after its blank line; 0 where it has not.
-#
-# - `bytes`: the bytes read.
-function head_end(bytes: [u8]) -> i64
-    for at in range(from: 3, to: bytes.len())
-        if bytes[at - 3] == '\r' && bytes[at - 2] == '\n' && bytes[at - 1] == '\r' && bytes[at] == '\n'
-            return at + 1
-
-    return 0
 
 # `data` written `times` times, `pause` milliseconds between two; false where
 # a write failed, the client having gone.
