@@ -612,10 +612,24 @@ function setting(path: str, work: str, port: i64) -> str
 # `given`, and `home` the folder a case's git reads the configuration of
 # whoever runs it from, in the two variables that say so; and where the case
 # has a `system` configuration, which file it is, else that there is none.
+#
+# **No program of the machine's is asked for an account**: git asks the one
+# `SSH_ASKPASS` names where it has no other, Git Bash names one for whoever
+# opens it, and a case refused its account waited on that window until it was
+# closed (run on Windows, 2026-12-25). `GIT_ASKPASS` empty is git's word for
+# none, and a case that gives one has its own.
 function configured(given: [shell.Variable], home: str, system: bool) -> [shell.Variable]
     out: [shell.Variable] @= given
     out @ out.push(shell.Variable(name: "HOME", value: home))
     out @ out.push(shell.Variable(name: "GIT_CONFIG_GLOBAL", value: home + "/.gitconfig"))
+    asked: bool @= false
+
+    for one in given
+        if one.name == "GIT_ASKPASS"
+            asked @ true
+
+    if !asked
+        out @ out.push(shell.Variable(name: "GIT_ASKPASS", value: ""))
 
     if system
         return out.push(shell.Variable(name: "GIT_CONFIG_SYSTEM", value: home + "/system"))
@@ -1050,7 +1064,10 @@ test "a case served git sources has its configuration written where git reads it
     assert read_file(work + "/app/heroes.toml").must() == "a = \"https://127.0.0.1:9/git/a\"\n"
     assert read_file(work + "/local/outer/heroes.toml").must() == "b = \"https://localhost:9/git/b\"\n"
     given = configured([], home: home, system: false)
-    assert given.len() == 3 && given[1].value == home + "/.gitconfig" && given[2].name == "GIT_CONFIG_NOSYSTEM"
+    assert given.len() == 4 && given[1].value == home + "/.gitconfig" && given[3].name == "GIT_CONFIG_NOSYSTEM"
+    assert given[2].name == "GIT_ASKPASS" && given[2].value == ""
+    theirs = configured([shell.Variable(name: "GIT_ASKPASS", value: "echo")], home: home, system: false)
+    assert theirs.len() == 4 && theirs[0].value == "echo" && theirs[3].name == "GIT_CONFIG_NOSYSTEM"
 
     # A system's configuration of the case's own: the authority stands there.
     assert !write_file(path: dir + "/gitsystem", text: "[http]\n\tsslCAInfo = <work>/authority.pem\n").is_err()
@@ -1059,7 +1076,7 @@ test "a case served git sources has its configuration written where git reads it
     assert read_file(work + "/home/system").must() == library + "[http]\n\tsslCAInfo = " + whole(root: "/r", path: work) + "/authority.pem\n"
     assert read_file(work + "/home/.gitconfig").must() == NO_HELPER + "[http]\n\tversion = HTTP/1.1\n"
     named = configured([], home: home, system: true)
-    assert named.len() == 3 && named[2].name == "GIT_CONFIG_SYSTEM" && named[2].value == home + "/system"
+    assert named.len() == 4 && named[3].name == "GIT_CONFIG_SYSTEM" && named[3].value == home + "/system"
     assert !shell.remove_tree(scratch).is_err()
 
 test "a note of how much has come is left out of a transcript, and no other line, however near"
