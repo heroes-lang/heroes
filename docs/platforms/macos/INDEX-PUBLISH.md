@@ -15,8 +15,13 @@ anything but what is written here, stop.
    gh run download <run> --pattern 'builds-*' --dir build/builds
    ```
 
-3. **Take the index as it is served today**, the uploader's `download`, into `build/index`, a folder that is
-   not there yet. The first time there is nothing to take: `mkdir -p build/index`.
+3. **Take the index as it is served today** into `build/index`, a folder that is not there yet
+   (`INDEX-KEYS.md` § 5, step 2, builds `build/uploader`). The first time there is nothing to take:
+   `mkdir -p build/index`.
+
+   ```
+   build/uploader download build/index ./heroes mirror
+   ```
 
 4. **Write.** It asks every question of the new version, and changes nothing already published:
 
@@ -37,17 +42,31 @@ anything but what is written here, stop.
    It reads each new version whole out of `build/index` first, and says what it signed and the day. Where it says that
    the Mac's clock stands before the log's last day, set the clock right and type the line again.
 
-6. **Send**, `INDEX-KEYS.md` § 5, step 2, and then read it as anybody would, from another folder:
+6. **Send**, `INDEX-KEYS.md` § 5, step 3, and then read it as anybody would, from another folder:
 
    ```
    heroes add <name>@<version>
    ```
 
-**To rehearse**, all of it, before the first time or after a change to these programs: in step 4 write
-`rehearse` for `write` and `build/trial` for `build/index`, sign in step 5 with throwaway keys (`signer keys
-build/trial-keys rehearsal.invalid/_log 5 software`), and send to the trial's address. **The two cannot be mixed**: a
-folder says which it is, in `build/index/_origin`; the index's own keys refuse to sign a rehearsal, and throwaway keys refuse
-to sign the index.
+**To rehearse**, before the first time or after a change to these programs: in step 4 write `rehearse` for
+`write` and `build/trial` for `build/index`. Then either try the signing, with keys to throw away:
+
+```
+build/signer/signer keys build/trial-keys rehearsal.invalid/_log 5 software
+build/signer/signer sign build/trial build/trial/_log build/trial-keys
+```
+
+or try the sending, signed by the keys this repository ships for its tests, to a Worker, an address and a
+mirror of the trial's own:
+
+```
+./heroes run rebel/generators/package_index/signer/trial.hero -- build/trial
+build/uploader trial build/trial ./heroes <account> <worker> <address> <mirror>
+```
+
+**A rehearsal and the index cannot be mixed**: a folder says which it is, in `build/index/_origin`; the index's
+own keys refuse to sign a rehearsal, any others refuse to sign the index, and neither is sent to the other's
+places.
 
 **To withdraw a version**, instead of steps 1, 2 and 4:
 

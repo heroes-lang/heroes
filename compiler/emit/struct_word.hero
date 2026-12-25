@@ -1,0 +1,84 @@
+# The handles' tags a header has only after `struct`, learned from a refused
+# round (panel 152 R1, defect 037; one a package since defect 3434, panel 278,
+# 2026-12-24). Out of `emit/ffi_tag.hero` that day, along the seam between what
+# a round LEARNS of a tag and what a message SAYS of one: nothing here is a
+# diagnostic, and `cli/tag_spelling.hero` is the caller.
+
+use ast
+use emit/ffi_lookup
+use handles
+use module/owner
+use source
+
+# What clang says when a bare word names a struct tag and nothing else: the
+# one message `needs_struct` and `emit/ffi_tag.hero`'s `missing_tag` both read.
+constant STRUCT_TAG: str
+    "must use 'struct' tag to refer to type '"
+
+# Whether some HANDLE of this program names this C tag. The question is asked of
+# the tag and never of the Heroes name, because those are deliberately allowed to
+# differ and clang's message carries C's. A record WITH fields is asked nothing:
+# the emitter already writes it as `struct <tag>`, so clang's *must use 'struct'*
+# can only ever be about a handle, whose tag is written bare.
+function handle_tagged(s: source.Source, decls: [ast.Decl], name: str) -> bool
+    return handle_keys(s, decls, name: name).len() > 0
+
+# The handle tags clang said need `struct` in front of them, read off a failed
+# round's stderr.
+#
+# **What is learned is the one qualifier the header itself demands, and never a
+# name the author did not write.** Clang produces *must use 'struct' tag to refer
+# to type 'addrinfo'* only when the bare word `addrinfo` names a struct tag of
+# exactly that spelling; a misspelled tag gets *unknown type name* and a tag the
+# header defines with a typedef gets silence, so the three cases stay three
+# (panel 152's measurement, and the reason a generated probe was refused: a
+# `struct nosuchtype *p;` compiles at exit 0 and one bit cannot tell them apart).
+# The word is kept as the identity: the emitter writes `struct addrinfo *` on the
+# next round, and every refusal clang would make of the author's own word
+# survives, because the author's own word is still what it is asked about.
+#
+# Distinct, in order of first appearance, so the set is a function of the text.
+#
+# **Each is its package's key** (`module/owner.hero`, defect 3434): two packages
+# may each give one tag a handle, over two headers that spell it two ways, and
+# clang's line does not say whose. So a word one package holds is learned here,
+# and a word two hold is not: the round learns nothing of it, and each
+# package's own headers are asked (`cli/tag_spelling.hero`).
+function needs_struct(s: source.Source, decls: [ast.Decl], stderr: str) -> [str]
+    out: [str] @= []
+
+    for line in ffi_lookup.lines(text: stderr)
+        quoted = ffi_lookup.after(text: line, marker: STRUCT_TAG)
+
+        if quoted.is_err()
+            continue
+        holders = handle_keys(s, decls, name: ffi_lookup.up_to_quote(quoted.must()))
+
+        if holders.len() == 1 && !listed(out, one: holders[0])
+            out @ out.push(holders[0])
+
+    return out
+
+# The key of every handle over this C tag, one per package, in the order of
+# their declarations.
+function handle_keys(s: source.Source, decls: [ast.Decl], name: str) -> [str]
+    out: [str] @= []
+
+    for decl in decls
+        match decl.kind
+            .record_decl rec =>
+                if !rec.tag.is_err() && handles.is_handle(decl)
+                    key = owner.key(s, rec.tag.must())
+
+                    if source.span_text(s, rec.tag.must()) == name && !listed(out, one: key)
+                        out @ out.push(key)
+            .constant_decl | .function_decl | .variant_decl | .test_decl => continue
+
+    return out
+
+function listed(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false

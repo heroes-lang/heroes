@@ -22,6 +22,7 @@
 use ast
 use check/kept_cells
 use check/leasing
+use check/life_words
 use check/state
 use check/table
 use data_errors
@@ -63,7 +64,7 @@ function blocked(a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64)
 # error type, so the call or the binding it reaches says nothing more. The
 # first marked parameter is named: one is enough to have no value. The
 # function is named as written, `helper.bump` where a module qualifies it.
-function refused_as_value(@c: state.Checker, s: source.Source, decls: [ast.Decl], decl: i64, span: token.Span) -> bool
+function refused_as_value(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], decl: i64, span: token.Span) -> bool
     match decls[decl].kind
         .function_decl fd =>
             # A function of the program is a value of the type its signature
@@ -98,6 +99,23 @@ function refused_as_value(@c: state.Checker, s: source.Source, decls: [ast.Decl]
                         )
                     )
                     return true
+
+            # And a word of a life, on it or on the string it frees.
+            word = life_words.refused(
+                a,
+                r,
+                s,
+                decls,
+                freers: c.out.freers,
+                f: fd.value,
+                declared: source.span_text(s, decls[decl].name),
+                span: span
+            )
+
+            if word.is_err()
+                return false
+            state.push_diagnostic(@c, word.must())
+            return true
         .constant_decl | .record_decl | .variant_decl | .test_decl => return false
 
     return false

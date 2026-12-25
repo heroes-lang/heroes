@@ -1,0 +1,93 @@
+# Defect 3421 (2026-12-23), the right programs beside its refusals
+# (`tests/golden/check/fixedbugs-3421-…`): a C function whose signature says a
+# word of a life is no value, and each thing its message advises runs. A
+# function of the program that calls it by name is a value, whose type says
+# `consumes` where the handle ends; and the C closer written straight as an
+# argument of a C function's call, or before its dot, stands, since C calls it
+# there, the function an `owned` names among them. Where the call may leave the
+# handle alive the wrapper says no `consumes`, and what it left alive is read
+# and closed after.
+#
+# Before the repair each wrapper below was the C function itself: the opener
+# and the counted reference stopped the run at 134, and the closer left the
+# handle readable after its end.
+extern "fixedbugs-3421-words.h"
+    record Cell tag cell
+    record Box tag box
+    record Ref tag ref
+    function cell_open(n: i64) -> Cell acquires cell_close | cell_try_close
+    function cell_close(c: Cell consumes)
+    function cell_try_close(c: Cell consumes) -> i64 when 0
+    function cell_read(c: Cell) -> i64
+    function box_open() -> Box acquires box_close
+    function box_put(b: Box, c: Cell transfers cell_close)
+    function box_set(b: Box, c: Cell transfers cell_close, destroy: (function(Cell) -> ()))
+    function box_of(c: Cell transfers cell_close) -> Box acquires box_close
+    function box_ended_by(destroy: (function(Cell) -> ()), b: Box)
+    function box_close(b: Box consumes)
+    function ref_new() -> Ref acquires ref_down
+    function ref_up(r: Ref) -> Ref retains ref_down
+    function ref_down(r: Ref consumes)
+    function word_made(n: i64) -> cstr owned free
+    function bytes_new(n: i64) -> ptr
+    function bytes_ended(p: ptr, destroy: (function(ptr) -> ()))
+
+extern "stdlib.h"
+    function free(p: ptr)
+
+function shut(@c: Cell consumes)
+    cell_close(c)
+
+function try_shut(@c: Cell) -> i64
+    return cell_try_close(c)
+
+function boxed(@c: Cell) -> Box
+    return box_of(c)
+
+function keep(b: Box, @c: Cell consumes)
+    box_put(b: b, c: c)
+
+function opened(n: i64) -> Cell
+    return cell_open(n: n)
+
+function again(r: Ref) -> Ref
+    return ref_up(r)
+
+function word(n: i64) -> str
+    return word_made(n).must()
+
+function ended(@c: Cell consumes, end: (function(@Cell consumes) -> ()))
+    end(@c)
+
+function made(n: i64, with: (function(i64) -> Cell)) -> Cell
+    return with(n)
+
+function main()
+    c @= made(n: 7, with: opened)
+    print(cell_read(c))
+    ended(@c, end: shut)
+    b = box_open()
+    puts = keep
+    kept @= cell_open(n: 8)
+    puts(b, @kept)
+    box_close(b)
+    handed = box_open()
+    box_set(b: handed, c: cell_open(n: 9), destroy: cell_close)
+    cell_close.box_ended_by(handed)
+    box_close(handed)
+    ups = again
+    first = ref_new()
+    second = ups(first)
+    ref_down(first)
+    ref_down(second)
+    print([1, 0].map(word).join(" "))
+    tries = try_shut
+    kind @= cell_open(n: 3)
+    stern @= cell_open(n: 0 - 4)
+    print(tries(@kind), " ", tries(@stern), " ", cell_read(stern))
+    boxes = boxed
+    whole @= cell_open(n: 5)
+    box_close(boxes(@whole))
+    print(boxes(@stern) == nullptr, " ", cell_read(stern))
+    cell_close(stern)
+    bytes_ended(p: bytes_new(n: 4), destroy: free)

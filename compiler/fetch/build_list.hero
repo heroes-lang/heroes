@@ -33,7 +33,7 @@
 use cli/given_path
 use fetch/address
 use fetch/address_form
-use fetch/index_source
+use fetch/places
 use fetch/placing
 use fetch/staging
 use fetch/transport
@@ -147,7 +147,7 @@ function from_program(r: catalogue.Entry, of: catalogue.Entry) -> catalogue.Entr
 # stood in the backticks an address takes, ``the index `the Heroes index` ``).
 function index_said(line: str) -> str
     if line.len() == 0
-        return "the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads"
+        return "the Heroes index, `" + places.HEROES_INDEX + "`, which a catalogue holding no `index` line reads"
     return "the index `" + line + "`"
 
 # Whether `by`, a requirement of `of`'s, raises `held` above the version it
@@ -239,7 +239,7 @@ test "a requirement read from the program's index written another way is the pro
 
     match required_id(r: text, own: none, of: json, program: "app/", c: program)
         .ok _  => assert false
-        .err e => assert e.msg == "the catalogue of `json` reads `text` from the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads, and the program's catalogue from the index `file://../idx`: a program reads one index, which its catalogue's `index` line names"
+        .err e => assert e.msg == "the catalogue of `json` reads `text` from the Heroes index, `" + places.HEROES_INDEX + "`, which a catalogue holding no `index` line reads, and the program's catalogue from the index `file://../idx`: a program reads one index, which its catalogue's `index` line names"
 
 # Lane b41-mainreds, 2026-12-05: two tags of one git source that no order
 # reads hand back the command that writes the one meant, its address, its

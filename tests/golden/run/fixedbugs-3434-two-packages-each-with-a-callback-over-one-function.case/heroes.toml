@@ -1,0 +1,9 @@
+# The catalogue of defect 3434's case beside it: two packages placed in
+# `heroes.packages/` that hand one C function a callback, each through its own header.
+[dependencies.pa]
+version = "1.0.0"
+sum = "sha384-eebd746aae54acbf9e89dc0d663e59c8168d6715d65ef6bf3d07ac8af2396e87d9b7fb645771467b4ddafc671e51cc7f sha3-384-b76715b141153618c0b2bb44675b333dd01eae165848218027b9e614b574fa1a5a74988fde1a0ba4f4fadab97c0c3879"
+
+[dependencies.pb]
+version = "1.0.0"
+sum = "sha384-73880700beefa7951ee8983e398749c8b0bf24d7eaab97740e23c9afdf9ce5d57ba862df1c6ed22dad659319beed4fd5 sha3-384-088aa00876a347bc66829f11b7bd89d3361cd09d2590fb9a5c2a2d15f828e7d7f7bb2c975452ea13cee8b712be3a6404"

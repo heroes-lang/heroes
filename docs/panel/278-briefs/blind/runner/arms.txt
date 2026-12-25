@@ -1,0 +1,2 @@
+X brief.md=blind/brief.md task.md=blind/task.md spec.md=inputs/spec.md
+Y brief.md=blind/brief.md task.md=blind/task.md spec.md=inputs/spec-Y.md

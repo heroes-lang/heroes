@@ -5,8 +5,8 @@
 # (id 13) whose first record is the producer, `LLVM23.1.6` for clang 23.1.6
 # and `APPLE_1_2100.5.3.3_0` for Apple clang 21 (measured 2026-12-23,
 # `llvm-bcanalyzer` 22 the oracle). It is a stream of bits, the least
-# significant first (LLVM's *Bitcode File Format*, § Bitstream Container
-# Format): a block's records are read by the abbreviations it defines, so the
+# significant first (LLVM's *Bitcode File Format*, its *Bitstream Container
+# Format*): a block's records are read by the abbreviations it defines, so the
 # producer is read whichever form its writer took.
 
 use cli/macho_bytes

@@ -1,0 +1,41 @@
+# Where an index is read from (panel 235's R9, its C4; panel 277's R4): the
+# address its catalogue names, or the Heroes index's own, and what a local one
+# that is not there is told as.
+
+use cli/process
+use fetch/address
+
+# The index a catalogue with no `index` line reads (panel 235's R5, R9's C4):
+# the Heroes index, its address held here alone.
+constant HEROES_INDEX: str
+    "https://index.heroes-lang.org"
+
+# The address the catalogue's `index` line gives, or the Heroes index's.
+function written_index(line: str) -> str
+    if line.len() == 0
+        return HEROES_INDEX
+    return line
+
+# Why a local index serves nothing, "" where its folder stands or the index
+# is on the network (defect 2525): with no folder there, every file of it is
+# absent, and the refusal blamed the package or its version where the address
+# was what was wrong.
+function folder_said(index: address.Address) -> str
+    if index.local.len() == 0 || process.is_directory(index.local)
+        return ""
+    return "the index `" + index.written + "` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package"
+
+## Tests
+
+test "an index line names the index, and none the Heroes index; a folder that is not there is told so (defect 2525)"
+    assert written_index("") == HEROES_INDEX && written_index("file://../idx") == "file://../idx"
+    here = address.Address(written: "file://../idx", url: "file:///idx", local: "compiler", shown: "file://../idx")
+    gone = address.Address(
+        written: "file://../idx",
+        url: "file:///idx",
+        local: "build/no-such-index",
+        shown: "file://../idx"
+    )
+    far = address.Address(written: "https://h", url: "https://h", local: "", shown: "https://h")
+    assert folder_said(here) == "" && folder_said(far) == ""
+    assert folder_said(gone) == "the index `file://../idx` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package"

@@ -1,0 +1,7 @@
+a socket on every address answers over IPv4: true
+its client is told by IPv4's text: true
+it answers over IPv6 where the machine has it: true
+and tells that client by IPv6's: true
+TLS on every address answers over IPv4: true
+and over IPv6 where the machine has it: true
+* is a name nowhere: true

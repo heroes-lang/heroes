@@ -164,7 +164,7 @@ function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl]
 
         # A callback's integer a learned variant spelled at another width or
         # sign, its own marker line (`emit/callback_learn.hero`).
-        fit = callback_learn.fit_told(s, decls, p, names, line: line)
+        fit = callback_learn.fit_told(s, decls, p, c, names, line: line)
 
         if !fit.is_err()
             found @ ffi_lookup.add_once(found, d: fit.must())

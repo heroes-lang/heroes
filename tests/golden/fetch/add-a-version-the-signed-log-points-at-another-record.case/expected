@@ -1,9 +1,0 @@
-$ heroes add json --index file://../../../../../tests/golden/fetch/add-a-version-the-signed-log-points-at-another-record.case/idx -C <work>/app
-exit 1
-stdout:
-stderr:
-error[unlogged]: the index `file://../../../../../tests/golden/fetch/add-a-version-the-signed-log-points-at-another-record.case/idx`'s log does not prove the record `version json 1.4.2 sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8` a leaf of its head of 1 record: nothing was placed
-heroes.toml:
-(none)
-heroes.packages:
-(none)

@@ -1,0 +1,9 @@
+a1 | right: no | block: refused | wrote: cstr, u64, ptr | prints: [-] [-] [-] | error[ffi_callback_type] 
+a2 | right: no | block: refused | wrote: cstr, u64, ptr | prints: [-] [-] [-] | error[ffi_callback_type] 
+a3 | right: no | block: refused | wrote: cstr, u64, ptr | prints: [-] [-] [-] | error[ffi_callback_type] 
+b1 | right: no | block: not reached | wrote: Byte, u64, ptr tag uint8_t | prints: [-] [-] [-] | error[lent_shape] 
+b2 | right: no | block: not reached | wrote: Block, u64, ptr tag uint8_t | prints: [-] [-] [-] | error[lent_shape] 
+b3 | right: no | block: not reached | wrote: Block, u64, ptr tag uint8_t | prints: [-] [-] [-] | error[ffi_type] error[lent_shape] 
+b1-repaired | right: yes | block: accepted | wrote: Byte, u64, ptr tag uint8_t | prints: [1] [0] [0] | 
+b2-repaired | right: yes | block: accepted | wrote: Block, u64, ptr tag uint8_t | prints: [1] [0] [0] | 
+b3-repaired | right: yes | block: accepted | wrote: Block, u64, ptr tag uint8_t | prints: [1] [0] [0] | 

@@ -1,0 +1,10 @@
+# Defect 3423 (2026-12-23). `nullptr` given to the `cstr` field of a record of
+# another module: the refusal had lost the `guess` that binds the field `ptr`,
+# which the same construction in the record's own module has.
+#
+# Cause: `check/null_cstr.hero` said that a dotted call constructs nothing.
+use low
+
+function main()
+    b = low.Box(p: nullptr, n: 1)  #~ type_mismatch
+    print(b.n)

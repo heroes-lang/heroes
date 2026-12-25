@@ -374,6 +374,42 @@ static bool hero_tls_host_given(const char *host) {
     return true;
 }
 
+/* THE HOST AS TLS NAMES IT, in `peer`: what the server's name and the
+ * certificate's check are made of. The connection is still dialled at the
+ * host as it was given, one `hero_tls_host_given` passed.
+ *
+ * **AN ADDRESS WITHOUT ITS SCOPE** (defect 3427, 2026-12-24): the `%en0` of
+ * `fe80::1%en0` says which of this machine's interfaces the address is
+ * reached by, so no certificate holds it, and a peer has no use for its
+ * name. Until then the whole text was taken for a name: sent to the peer as
+ * the server's name on Linux, and a certificate that held the address
+ * refused for it on every platform. The text before the `%` holds a `:`, as
+ * no host name does, so what is left is never empty, which OpenSSL's check
+ * would read as no host to check.
+ *
+ * **A NAME WITHOUT ITS FINAL DOT** (defect 3428, 2026-12-24): `localhost.`
+ * is `localhost` said to be whole, which is the resolver's to read. The
+ * server's name is sent without the dot (RFC 6066 § 3) and a certificate
+ * holds the name without it (RFC 5280 § 4.2.1.6). Until then OpenSSL sent it
+ * and refused a right certificate, and macOS, handed it, sent no name. */
+static void hero_tls_peer_of(const char *host, char peer[HERO_TLS_HOST_MOST + 1]) {
+    size_t length = strnlen(host, HERO_TLS_HOST_MOST);
+    const char *colon;
+
+    memcpy(peer, host, length);
+    peer[length] = '\0';
+    colon = strchr(peer, ':');
+    if (colon != NULL) {
+        char *scope = strchr(colon, '%');
+
+        if (scope != NULL) {
+            *scope = '\0';
+        }
+    } else if (length > 1 && peer[length - 1] == '.' && peer[length - 2] != '.') {
+        peer[length - 1] = '\0';
+    }
+}
+
 static bool hero_tls_port_given(int64_t port, bool zero) {
     if (port < (zero ? 0 : 1) || port > 65535) {
         hero_tls_said(HERO_TLS_INVALID, 0, zero ? "the port is outside 0 to 65535" : "the port is outside 1 to 65535");
@@ -2406,12 +2442,15 @@ static hero_tls_engine *hero_tls_engine_new(hero_tls_config *c, const char *host
     e->server = c->server;
     e->version = -1;
     if (!c->server) {
-        e->host = hero_tls_win_wide(host);
+        char peer[HERO_TLS_HOST_MOST + 1];
+
+        hero_tls_peer_of(host, peer);
+        e->host = hero_tls_win_wide(peer);
         if (e->host == NULL) {
             hero_layer_free(e);
             return NULL;
         }
-        if (!hero_tls_win_is_address(host)) {
+        if (!hero_tls_win_is_address(peer)) {
             e->sni = e->host;
         }
     }
@@ -3480,18 +3519,21 @@ static hero_tls_engine *hero_tls_engine_new(hero_tls_config *c, const char *host
     if (c->server) {
         hero_tls_ssl.SSL_set_accept_state(e->ssl);
     } else {
-        bool address = hero_tls_is_address(host);
+        char peer[HERO_TLS_HOST_MOST + 1];
+        bool address;
 
+        hero_tls_peer_of(host, peer);
+        address = hero_tls_is_address(peer);
         hero_tls_ssl.SSL_set_connect_state(e->ssl);
         /* SNI names a host, never an address (RFC 6066 § 3). */
-        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_host_name, (void *)(uintptr_t)host) != 1) {
+        if (!address && hero_tls_ssl.SSL_ctrl(e->ssl, HERO_SSL_CTRL_SET_TLSEXT_HOSTNAME, HERO_TLSEXT_NAMETYPE_host_name, peer) != 1) {
             hero_tls_ssl_said(HERO_TLS_INVALID, "OpenSSL refused the host name");
             hero_tls_ssl.SSL_free(e->ssl);
             hero_layer_free(e);
             return NULL;
         }
         if (c->checks == HERO_TLS_CHECK_ALL) {
-            int set = address ? hero_tls_ssl.X509_VERIFY_PARAM_set1_ip_asc(hero_tls_ssl.SSL_get0_param(e->ssl), host) : hero_tls_ssl.SSL_set1_host(e->ssl, host);
+            int set = address ? hero_tls_ssl.X509_VERIFY_PARAM_set1_ip_asc(hero_tls_ssl.SSL_get0_param(e->ssl), peer) : hero_tls_ssl.SSL_set1_host(e->ssl, peer);
 
             if (set != 1) {
                 hero_tls_ssl_said(HERO_TLS_INVALID, "OpenSSL refused the host to check");
@@ -4676,7 +4718,9 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
  * 86 framework names `nm -u` read of this member's object before the table
  * stood (the critic's § 9b read the same 86 of the prototype's binary, with
  * the one newer function asked by hand here). 75 functions since defect 3326,
- * which asks a path's status. */
+ * which asks a path's status, and 79 since defect NNNN, which gives a
+ * listener the address to stand on. 81 since defect 3446, which hands TLS the
+ * bytes a framer holds past its last step. */
 #define HERO_TLS_SYMBOLS(X)                                                    \
     X(HERO_TLS_CORE_FOUNDATION, CFArrayAppendValue)                            \
     X(HERO_TLS_CORE_FOUNDATION, CFArrayCreateMutable)                          \
@@ -4714,6 +4758,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_SECURITY, sec_protocol_options_set_tls_server_name)             \
     X(HERO_TLS_SECURITY, sec_protocol_options_set_verify_block)                \
     X(HERO_TLS_SECURITY, sec_release)                                          \
+    X(HERO_TLS_SECURITY, sec_retain)                                           \
     X(HERO_TLS_SECURITY, sec_trust_copy_ref)                                   \
     X(HERO_TLS_NETWORK, _nw_content_context_default_message)                   \
     X(HERO_TLS_NETWORK, _nw_content_context_final_send)                        \
@@ -4728,6 +4773,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_NETWORK, nw_connection_set_queue)                               \
     X(HERO_TLS_NETWORK, nw_connection_set_state_changed_handler)               \
     X(HERO_TLS_NETWORK, nw_connection_start)                                   \
+    X(HERO_TLS_NETWORK, nw_endpoint_create_address)                            \
     X(HERO_TLS_NETWORK, nw_endpoint_create_host)                               \
     X(HERO_TLS_NETWORK, nw_endpoint_get_address)                               \
     X(HERO_TLS_NETWORK, nw_endpoint_get_type)                                  \
@@ -4735,8 +4781,10 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_NETWORK, nw_error_get_error_domain)                             \
     X(HERO_TLS_NETWORK, nw_framer_create_definition)                           \
     X(HERO_TLS_NETWORK, nw_framer_create_options)                              \
+    X(HERO_TLS_NETWORK, nw_framer_deliver_input_no_copy)                       \
     X(HERO_TLS_NETWORK, nw_framer_mark_failed_with_error)                      \
     X(HERO_TLS_NETWORK, nw_framer_mark_ready)                                  \
+    X(HERO_TLS_NETWORK, nw_framer_message_create)                              \
     X(HERO_TLS_NETWORK, nw_framer_parse_input)                                 \
     X(HERO_TLS_NETWORK, nw_framer_pass_through_input)                          \
     X(HERO_TLS_NETWORK, nw_framer_pass_through_output)                         \
@@ -4744,6 +4792,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_NETWORK, nw_framer_set_input_handler)                           \
     X(HERO_TLS_NETWORK, nw_framer_set_output_handler)                          \
     X(HERO_TLS_NETWORK, nw_framer_write_output)                                \
+    X(HERO_TLS_NETWORK, nw_ip_options_set_version)                             \
     X(HERO_TLS_NETWORK, nw_listener_cancel)                                    \
     X(HERO_TLS_NETWORK, nw_listener_create)                                    \
     X(HERO_TLS_NETWORK, nw_listener_create_with_port)                          \
@@ -4759,6 +4808,7 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_NETWORK, nw_path_copy_effective_remote_endpoint)                \
     X(HERO_TLS_NETWORK, nw_path_get_status)                                    \
     X(HERO_TLS_NETWORK, nw_protocol_copy_tls_definition)                       \
+    X(HERO_TLS_NETWORK, nw_protocol_stack_copy_internet_protocol)              \
     X(HERO_TLS_NETWORK, nw_protocol_stack_prepend_application_protocol)        \
     X(HERO_TLS_NETWORK, nw_release)                                            \
     X(HERO_TLS_NETWORK, nw_retain)                                             \
@@ -5511,6 +5561,56 @@ static void hero_tls_apple_framer_failed(nw_framer_t framer, hero_tls_exchange *
     hero_tls_fw.nw_framer_mark_failed_with_error(framer, e->failed_kind == HERO_TLS_CLOSED_PEER ? ECONNRESET : EPROTO);
 }
 
+/* Every step is met: the framer stands aside and TLS above it begins, handed
+ * first what the peer sent past the last step.
+ *
+ * THE BYTES THE FRAMER ALREADY HOLDS ARE ITS OWN TO HAND UP (defect 3446).
+ * `nw_framer_pass_through_input` is about the input still to come: what was
+ * read from TCP before it stays in the framer, and TLS reads past it. So a
+ * peer whose TLS came in one packet with the last step's bytes was never
+ * answered, and where the rest of it came later TLS read it with a hole:
+ * *bad protocol version* (macOS 27.2, a relay cutting the packets).
+ *
+ * All of it is delivered BEFORE TLS is made ready, so TLS begins with its
+ * first byte already there. Made ready first, TLS looks below the framer at
+ * once: a peer that had sent bytes and closed was read as closed, its bytes
+ * unread, where a listener with no steps reads the bytes first (the same
+ * relay). Nothing is read of the machine from here on: TLS may refuse what it
+ * is handed and the connection end inside the last call. */
+static void hero_tls_apple_framer_aside(nw_framer_t framer) {
+    for (;;) {
+        __block size_t held = 0;
+        __block bool ended = false;
+        nw_framer_message_t message;
+        bool delivered;
+
+        (void)hero_tls_fw.nw_framer_parse_input(framer, 1, SIZE_MAX, NULL, ^size_t(uint8_t *buffer, size_t length, bool is_complete) {
+            held = buffer == NULL ? 0 : length;
+            ended = is_complete;
+            return 0;
+        });
+        if (held == 0 && !ended) {
+            break;
+        }
+        message = hero_tls_fw.nw_framer_message_create(framer);
+        delivered = message != NULL && hero_tls_fw.nw_framer_deliver_input_no_copy(framer, held, message, ended);
+        if (message != NULL) {
+            hero_tls_fw.nw_release(message);
+        }
+        if (!delivered) {
+            /* Never a hole in what TLS reads: the connection fails. */
+            hero_tls_fw.nw_framer_mark_failed_with_error(framer, message == NULL ? ENOMEM : EPROTO);
+            return;
+        }
+        if (ended) {
+            break;
+        }
+    }
+    hero_tls_fw.nw_framer_pass_through_input(framer);
+    hero_tls_fw.nw_framer_pass_through_output(framer);
+    hero_tls_fw.nw_framer_mark_ready(framer);
+}
+
 /* What the peer sent, fed to the machine while a step expects it, never a
  * byte past the last step; the sends it reaches written; once every step
  * is met, the framer stands aside and TLS above it begins. Each pass of the
@@ -5545,9 +5645,7 @@ static size_t hero_tls_apple_framer_input(nw_framer_t framer, hero_tls_exchange 
             return 0;
         }
         if (e->state == HERO_TLS_EXCHANGE_DONE) {
-            hero_tls_fw.nw_framer_pass_through_input(framer);
-            hero_tls_fw.nw_framer_pass_through_output(framer);
-            hero_tls_fw.nw_framer_mark_ready(framer);
+            hero_tls_apple_framer_aside(framer);
             return 0;
         }
         if (!parsed) {
@@ -5775,6 +5873,7 @@ static int64_t hero_tls_until(int64_t ms) {
 static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, int64_t port, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks, hero_tls_script *script) {
     nw_protocol_options_t below = NULL;
     hero_tls_apple *a;
+    char peer[HERO_TLS_HOST_MOST + 1];
     char port_text[8];
     nw_endpoint_t endpoint;
     nw_parameters_t parameters;
@@ -5784,7 +5883,8 @@ static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, i
         return NULL;
     }
     a->checks = checks;
-    a->host = hero_tls_fw.CFStringCreateWithCString(NULL, host, kCFStringEncodingUTF8);
+    hero_tls_peer_of(host, peer);
+    a->host = hero_tls_fw.CFStringCreateWithCString(NULL, peer, kCFStringEncodingUTF8);
     if (a->host == NULL) {
         hero_tls_apple_drop(a);
         hero_tls_said(HERO_TLS_INVALID, 0, "the host name is not UTF-8");
@@ -5824,7 +5924,7 @@ static hero_tls_apple *hero_tls_apple_dial(const char *dial, const char *host, i
             return NULL;
         }
     }
-    parameters = hero_tls_apple_parameters(a, protocols, NULL, true, hero_tls_is_address(host), below);
+    parameters = hero_tls_apple_parameters(a, protocols, NULL, true, hero_tls_is_address(peer), below);
     if (below != NULL) {
         hero_tls_fw.nw_release(below);
     }
@@ -6553,54 +6653,104 @@ static sec_identity_t hero_tls_apple_identity(const hero_tls_certs *chain, const
     return answer;
 }
 
-/* A listener whose connections run the steps of `script` (NULL for none)
- * by a framer below TLS. `*taken` says whether the listener took the
- * caller's count of `script`. */
-static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port, const void *chain, uint64_t chain_count, const void *key, uint64_t key_count, const char *protocols, hero_tls_script *script, bool *taken) {
+/* The addresses a listener given `address` may stand on, in the resolver's
+ * order, each at `port_text`, for `freeaddrinfo`; NULL said where the resolver
+ * has none, by `hero_net.c`'s row for its answer.
+ *
+ * **NETWORK.FRAMEWORK IS NEVER HANDED A NAME TO STAND ON** (defect NNNN,
+ * 2026-12-24). Given one, `nw_parameters_set_local_endpoint` passes over it
+ * with no error and the listener stands on every address of the machine:
+ * until then `localhost` was reachable from the network, and so was a
+ * listener given a name that does not exist, or a number with a space after
+ * it. So the resolver is asked, as `hero_net_open` asks it for a socket's
+ * listener, by the same call, and the listener stands on an address or is not
+ * made. */
+static struct addrinfo *hero_tls_apple_places(const char *address, const char *port_text) {
+    struct addrinfo hints;
+    struct addrinfo *found = NULL;
+    char words[HERO_TLS_WORDS_MOST];
+    int64_t code;
+    int64_t net_why;
+    int64_t kind;
+    int said;
+
+    memset(&hints, 0, sizeof hints);
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_flags = AI_NUMERICSERV | AI_PASSIVE;
+    said = getaddrinfo(address, port_text, &hints, &found);
+    if (said == 0) {
+        return found;
+    }
+    code = said == EAI_SYSTEM ? errno : said;
+    net_why = hero_net_why_of(said == EAI_SYSTEM ? HERO_NET_AT_RESOLVER : HERO_NET_AT_NAME, code);
+    kind = hero_net_why_kind(net_why, NULL, NULL, NULL);
+    if (kind >= 0 && hero_tls_net_row_words(net_why, code, words, sizeof words)) {
+        hero_tls_said_why(hero_tls_from_net(kind), code, words, 0, net_why);
+    } else {
+        (void)snprintf(words, sizeof words, "the resolver failed for the address to listen on (error %d)", (int)code);
+        hero_tls_said(HERO_TLS_OTHER, code, words);
+    }
+    return NULL;
+}
+
+/* Whether `where` is every IPv4 address of the machine, `0.0.0.0`. */
+static bool hero_tls_apple_every_ipv4(const struct sockaddr *where) {
+    struct sockaddr_in four;
+
+    if (where->sa_family != AF_INET) {
+        return false;
+    }
+    memcpy(&four, where, sizeof four);
+    return four.sin_addr.s_addr == htonl(INADDR_ANY);
+}
+
+/* Gives a listener's `parameters` the address `where` to stand on; false
+ * where they did not take it, and no listener is made of them then.
+ * `0.0.0.0` is IPv4's every address and no other's, where Network.framework
+ * stands on IPv6's as well unless the version is set (measured, macOS
+ * 27.2). */
+static bool hero_tls_apple_stand_on(nw_parameters_t parameters, const struct sockaddr *where) {
+    nw_endpoint_t local = hero_tls_fw.nw_endpoint_create_address(where);
+    nw_protocol_stack_t stack;
+    nw_protocol_options_t version;
+
+    if (local == NULL) {
+        return false;
+    }
+    hero_tls_fw.nw_parameters_set_local_endpoint(parameters, local);
+    hero_tls_fw.nw_release(local);
+    if (!hero_tls_apple_every_ipv4(where)) {
+        return true;
+    }
+    stack = hero_tls_fw.nw_parameters_copy_default_protocol_stack(parameters);
+    version = stack == NULL ? NULL : hero_tls_fw.nw_protocol_stack_copy_internet_protocol(stack);
+    if (version != NULL) {
+        hero_tls_fw.nw_ip_options_set_version(version, nw_ip_version_4);
+        hero_tls_fw.nw_release(version);
+    }
+    if (stack != NULL) {
+        hero_tls_fw.nw_release(stack);
+    }
+    return version != NULL;
+}
+
+/* A listener on `where`, on every address of the machine at `port_text`
+ * where that is NULL, once it listens; NULL said where it does not. Its
+ * connections present `identity` and run the steps of `script` (NULL for
+ * none) by a framer below TLS, each of which it counts for itself. */
+static hero_tls_spot *hero_tls_apple_stand(const struct sockaddr *where, const char *port_text, sec_identity_t identity, const char *protocols, hero_tls_script *script) {
     nw_protocol_options_t below = NULL;
-    hero_tls_spot *spot;
-    hero_tls_certs *certs;
-    hero_tls_key read_key;
+    hero_tls_spot *spot = hero_layer_alloc_zero(1, sizeof *spot);
     hero_tls_apple helper;
     nw_parameters_t parameters;
-    char port_text[8];
     int settled;
-    hero_tls_listener *l;
 
-    if (address == NULL) {
-        hero_tls_said(HERO_TLS_INVALID, 0, "no address was given");
-        return NULL;
-    }
-    if (!hero_tls_port_given(port, true) || !hero_tls_bytes_given(chain, chain_count, "the chain") || !hero_tls_bytes_given(key, key_count, "the key") || !hero_tls_protocols_given(protocols) || !hero_tls_ready_or_said()) {
-        return NULL;
-    }
-    certs = hero_layer_alloc_zero(1, sizeof *certs);
-    spot = hero_layer_alloc_zero(1, sizeof *spot);
-    if (certs == NULL || spot == NULL) {
-        hero_layer_free(certs);
-        hero_layer_free(spot);
+    if (spot == NULL) {
         hero_tls_said(HERO_TLS_LIMIT, 0, "no memory left for TLS");
         return NULL;
     }
-    if (!hero_tls_certs_of(chain, chain_count, certs, "the chain")) {
-        hero_layer_free(certs);
-        hero_layer_free(spot);
-        return NULL;
-    }
-    if (!hero_tls_key_of(key, key_count, &read_key)) {
-        hero_tls_certs_free(certs);
-        hero_layer_free(certs);
-        hero_layer_free(spot);
-        return NULL;
-    }
-    spot->identity = hero_tls_apple_identity(certs, &read_key);
-    hero_tls_key_free(&read_key);
-    hero_tls_certs_free(certs);
-    hero_layer_free(certs);
-    if (spot->identity == NULL) {
-        hero_layer_free(spot);
-        return NULL;
-    }
+    spot->identity = (sec_identity_t)hero_tls_fw.sec_retain(identity);
     spot->queue = dispatch_queue_create("org.heroes-lang.tls.listener", DISPATCH_QUEUE_SERIAL);
     spot->changed = dispatch_semaphore_create(0);
     (void)pthread_mutex_init(&spot->lock, NULL);
@@ -6608,7 +6758,7 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
      * table the other. */
     spot->refs = 2;
     spot->script = script;
-    *taken = true;
+    hero_tls_script_keep(script);
     if (script != NULL) {
         below = hero_tls_apple_framer(script, NULL);
     }
@@ -6617,17 +6767,10 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
     if (below != NULL) {
         hero_tls_fw.nw_release(below);
     }
-    (void)snprintf(port_text, sizeof port_text, "%d", (int)port);
-    if (parameters != NULL && address[0] != '\0') {
-        nw_endpoint_t local = hero_tls_fw.nw_endpoint_create_host(address, port_text);
-
-        if (local != NULL) {
-            hero_tls_fw.nw_parameters_set_local_endpoint(parameters, local);
-            hero_tls_fw.nw_release(local);
-        }
-        spot->listener = hero_tls_fw.nw_listener_create(parameters);
-    } else if (parameters != NULL) {
+    if (parameters != NULL && where == NULL) {
         spot->listener = hero_tls_fw.nw_listener_create_with_port(port_text, parameters);
+    } else if (parameters != NULL && hero_tls_apple_stand_on(parameters, where)) {
+        spot->listener = hero_tls_fw.nw_listener_create(parameters);
     }
     if (parameters != NULL) {
         hero_tls_fw.nw_release(parameters);
@@ -6709,6 +6852,69 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
         hero_tls_spot_free(spot);
         return NULL;
     }
+    return spot;
+}
+
+/* `hero_tls_listen` and `hero_tls_listen_after`: a listener whose
+ * connections run the steps of `script` (NULL for none), on the first
+ * address a listener can stand on of those `address` names, as a socket's
+ * is. The caller's count of `script` stays the caller's. */
+static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port, const void *chain, uint64_t chain_count, const void *key, uint64_t key_count, const char *protocols, hero_tls_script *script) {
+    hero_tls_spot *spot = NULL;
+    hero_tls_certs *certs;
+    hero_tls_key read_key;
+    sec_identity_t identity;
+    char port_text[8];
+    hero_tls_listener *l;
+
+    if (address == NULL) {
+        hero_tls_said(HERO_TLS_INVALID, 0, "no address was given");
+        return NULL;
+    }
+    if (!hero_tls_port_given(port, true) || !hero_tls_bytes_given(chain, chain_count, "the chain") || !hero_tls_bytes_given(key, key_count, "the key") || !hero_tls_protocols_given(protocols) || !hero_tls_ready_or_said()) {
+        return NULL;
+    }
+    certs = hero_layer_alloc_zero(1, sizeof *certs);
+    if (certs == NULL) {
+        hero_tls_said(HERO_TLS_LIMIT, 0, "no memory left for TLS");
+        return NULL;
+    }
+    if (!hero_tls_certs_of(chain, chain_count, certs, "the chain")) {
+        hero_layer_free(certs);
+        return NULL;
+    }
+    if (!hero_tls_key_of(key, key_count, &read_key)) {
+        hero_tls_certs_free(certs);
+        hero_layer_free(certs);
+        return NULL;
+    }
+    identity = hero_tls_apple_identity(certs, &read_key);
+    hero_tls_key_free(&read_key);
+    hero_tls_certs_free(certs);
+    hero_layer_free(certs);
+    if (identity == NULL) {
+        return NULL;
+    }
+    (void)snprintf(port_text, sizeof port_text, "%d", (int)port);
+    if (address[0] == '\0') {
+        spot = hero_tls_apple_stand(NULL, port_text, identity, protocols, script);
+    } else {
+        struct addrinfo *found = hero_tls_apple_places(address, port_text);
+
+        for (const struct addrinfo *at = found; at != NULL && spot == NULL; at = at->ai_next) {
+            spot = hero_tls_apple_stand(at->ai_addr, port_text, identity, protocols, script);
+            if (spot == NULL && hero_tls_kind == HERO_TLS_STOPPED) {
+                break;
+            }
+        }
+        if (found != NULL) {
+            freeaddrinfo(found);
+        }
+    }
+    hero_tls_fw.sec_release(identity);
+    if (spot == NULL) {
+        return NULL;
+    }
     l = hero_tls_issue(spot);
     if (l == NULL) {
         hero_tls_spot_free(spot);
@@ -6719,15 +6925,11 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
     return l;
 }
 
-/* `hero_tls_listen_made`, the caller's count of `script` given back where
- * the listener did not take it. */
+/* `hero_tls_listen_made`, the caller's count of `script` given back. */
 static hero_tls_listener *hero_tls_listen_with(const char *address, int64_t port, const void *chain, uint64_t chain_count, const void *key, uint64_t key_count, const char *protocols, hero_tls_script *script) {
-    bool taken = false;
-    hero_tls_listener *l = hero_tls_listen_made(address, port, chain, chain_count, key, key_count, protocols, script, &taken);
+    hero_tls_listener *l = hero_tls_listen_made(address, port, chain, chain_count, key, key_count, protocols, script);
 
-    if (!taken) {
-        hero_tls_script_drop(script);
-    }
+    hero_tls_script_drop(script);
     return l;
 }
 

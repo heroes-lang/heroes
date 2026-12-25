@@ -1,0 +1,11 @@
+$ heroes add json -C <work>/app
+exit 1
+stdout:
+stderr:
+error[no_log]: the index `file://../../../../../tests/golden/fetch/add-with-a-kept-signed-log-of-an-index-that-serves-none.case/idx` serves no head of its log, `_log/checkpoint`; the log this program kept, of 2 records, may be behind it, so `heroes add` picks no version from it
+heroes.toml:
+# Panel 277's R8: `heroes add` picks a version, and one withdrawn or published
+# since the program kept its log would be missed, so a log no index serves now
+# picks none.
+index = "file://../../../../../tests/golden/fetch/add-with-a-kept-signed-log-of-an-index-that-serves-none.case/idx"
+heroes.packages:

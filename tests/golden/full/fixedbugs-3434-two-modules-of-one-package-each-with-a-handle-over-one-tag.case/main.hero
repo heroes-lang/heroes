@@ -1,0 +1,18 @@
+# Fixed defect 3434, 2026-12-24, lane dt-ffi-names, the half that stays: two
+# modules of ONE package, and two of the program's own, may not each give a tag
+# a handle, since one author holds both files and can write the one handle.
+#
+# SYMPTOM: the message said the two names and neither place, *`Ctx` and `Ctx` are
+# both handles over `ctx`*, and named no repair.
+#
+# FIX: it says where the first stands and the line that uses it from here.
+use <pa>/first
+use <pa>/second
+
+use other
+
+extern "ctx.h"
+    record Mine tag ctx
+
+function main()
+    print(first.one() + second.two() + other.three())

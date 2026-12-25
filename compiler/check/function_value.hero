@@ -208,7 +208,7 @@ function letters_of(s: source.Source, decls: [ast.Decl], decl: i64) -> [str]
 # refused here, since nothing says what its type parameters are; the error
 # type it leaves makes the binding or the call it reaches say nothing more.
 function synthesised(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], decl: i64, span: token.Span) -> i64
-    if markers.refused_as_value(@c, s, decls, decl: decl, span: span)
+    if markers.refused_as_value(@c, a, r, s, decls, decl: decl, span: span)
         return state.error_ty_of(c)
     letters = letters_of(s, decls, decl: decl)
     signature = signature_of(@c, a, r, s, decls, decl: decl)
@@ -226,7 +226,7 @@ function synthesised(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sou
 # context settles: the name is refused as `synthesised` refuses it, its
 # message saying what the parameter asks for, never that it asks for none.
 function refused_argument(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], decl: i64, span: token.Span, asked: unbound_value.Asked) -> i64
-    if markers.refused_as_value(@c, s, decls, decl: decl, span: span)
+    if markers.refused_as_value(@c, a, r, s, decls, decl: decl, span: span)
         return state.error_ty_of(c)
     letters = letters_of(s, decls, decl: decl)
     signature = signature_of(@c, a, r, s, decls, decl: decl)
@@ -260,7 +260,7 @@ function instance(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source
         .top t                                    => decl @ t.at
         .local | .module | .builtin | .unresolved => return state.error_ty_of(c)
 
-    if markers.refused_as_value(@c, s, decls, decl: decl, span: span)
+    if markers.refused_as_value(@c, a, r, s, decls, decl: decl, span: span)
         return state.error_ty_of(c)
     letters = letters_of(s, decls, decl: decl)
     signature = signature_of(@c, a, r, s, decls, decl: decl)

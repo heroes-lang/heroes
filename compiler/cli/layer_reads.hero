@@ -145,8 +145,10 @@ function differing(@k: c_alike.Known, alone: {str: [Row]}, beside: {str: [Row]})
     first: Moved? @= fail(code: "none", msg: "every line says what it does alone")
 
     # A file one text reads and the other does not is a file of lines more.
+    # ORDER: none, the list is sorted before it is walked.
     files: [str] @= keys(alone)
 
+    # ORDER: none, the same list.
     for file in keys(beside)
         if alone[file].is_err()
             files @ files.push(file)

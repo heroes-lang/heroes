@@ -1,0 +1,21 @@
+error[ffi_callback_type]: `f` of `each_block` is not the callback the header declares — clang read the header, and it says `int (*)(unsigned char *, unsigned long, void *)`
+  at <reports>/score/a3/seek.hero:5:5
+    |
+  5 |     function each_block(f: (function(cstr, u64, ptr) -> i32), ctx: ptr) -> i32
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a callback is declared with the header's own parameter and result types — each parameter at its width and sign, and `()` where the header says void
+== 1
+error[ffi_callback_type]: `f` of `each_block` is not the callback the header declares — clang read the header, and it says `int (*)(unsigned char *, unsigned long, void *)`
+  at <reports>/score/a3/seek.hero:5:5
+    |
+  5 |     function each_block(f: (function(cstr, u64, ptr) -> i32), ctx: ptr) -> i32
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a callback is declared with the header's own parameter and result types — each parameter at its width and sign, and `()` where the header says void
+== 2
+error[ffi_callback_type]: `f` of `each_block` is not the callback the header declares — clang read the header, and it says `int (*)(unsigned char *, unsigned long, void *)`
+  at <reports>/score/a3/seek.hero:5:5
+    |
+  5 |     function each_block(f: (function(cstr, u64, ptr) -> i32), ctx: ptr) -> i32
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a callback is declared with the header's own parameter and result types — each parameter at its width and sign, and `()` where the header says void
+== 3

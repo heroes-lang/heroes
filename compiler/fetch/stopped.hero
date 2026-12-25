@@ -1,0 +1,88 @@
+# What is said where an index's log holds a record this release may not pass
+# over (panel 277's R9; `rebel/generators/package_index/FORMAT.md` § The log,
+# rule 3): the one way an index has to speak to a `heroes` that shipped before
+# it had something to say, a package's bytes gone under a lawful demand, a
+# version nobody may take, or an index that moved. So the record is shown as
+# it stands, whatever its kind, what it stops is refused, and everything else
+# goes on.
+#
+# **It stops what is placed from here on**: a tree already placed is built and
+# kept with no log asked, and stays.
+
+use fetch/log_records
+use fetch/logged
+
+# The most bytes of such a record a message shows: a record may hold 65,535,
+# and one of a sentence or two is what it is for.
+constant SHOWN_MOST: i64
+    500
+
+# What stops a question asked of a log: the record, and what it stops as a
+# message names it, both "" where nothing does.
+record Stop
+    line: str
+    what: str
+
+# What stops `name` at `version` in `log`, or `name` whole where `version` is
+# "": a record of the whole index first, then one of the package, then one of
+# the version.
+function of(log: logged.Log lent, name: str, version: str) -> Stop
+    every = log.stops[log_records.EVERY].default("")
+
+    if every.len() > 0
+        return Stop(line: every, what: "the whole index")
+    whole = log.stops[name].default("")
+
+    if whole.len() > 0
+        return Stop(line: whole, what: "`" + name + "`")
+    one = log.stops[name + "@" + version].default("")
+
+    if one.len() > 0
+        return Stop(line: one, what: "`" + name + "` " + version)
+    return Stop(line: "", what: "")
+
+# The clause that says `s`, after a log's name.
+function said(s: Stop) -> str
+    return "holds " + quoted(s.line) + ", a record made after this `heroes`, which it may not pass over: it stops " + s.what
+
+# Refuses what `s` stops, asked of the index `index`; nothing where nothing
+# does.
+function refused(index: str, s: Stop) -> ()?
+    if s.line.len() == 0
+        return ok()
+    return fail(
+        code: "index_refused",
+        msg: "the index `" + index + "`'s log " + said(s) + ", so nothing of it is placed; update `heroes`"
+    )
+
+# The record `line` as a message shows it.
+function quoted(line: str) -> str
+    if line.len() <= SHOWN_MOST
+        return "`" + line + "`"
+    return "`" + line.slice(from: 0, to: SHOWN_MOST) + "`, the first " + SHOWN_MOST.to_str() + " of its " + line.len().to_str() + " bytes"
+
+## Tests
+
+test "a marked record stops what its first word names, the whole index first, and is shown as it stands (panel 277's R9)"
+    log = logged.of(
+        ["revoked! kit@1.1.0 by a court\n", "revoked! yaml\n", "version json 1.0.0 x\n"]
+    )
+    assert of(log, name: "json", version: "1.0.0") == Stop(line: "", what: "") && !refused("i", s: of(log, name: "json", version: "")).is_err()
+    assert of(log, name: "kit", version: "1.0.0").line == "" && of(log, name: "kit", version: "").line == ""
+    assert of(log, name: "kit", version: "1.1.0") == Stop(line: "revoked! kit@1.1.0 by a court", what: "`kit` 1.1.0")
+    assert of(log, name: "yaml", version: "") == Stop(line: "revoked! yaml", what: "`yaml`")
+    assert of(log, name: "yaml", version: "3.0.0").what == "`yaml`" && of(log, name: "", version: "").line == ""
+
+    match refused("file://../idx", s: of(log, name: "kit", version: "1.1.0"))
+        .ok _  => assert false
+        .err e => assert e.code == "index_refused" && e.msg == "the index `file://../idx`'s log holds `revoked! kit@1.1.0 by a court`, a record made after this `heroes`, which it may not pass over: it stops `kit` 1.1.0, so nothing of it is placed; update `heroes`"
+
+    # A reach nobody can read stops everything, a package named beside it too.
+    for line in ["closed! * https://example.org\n", "closed!\n", "closed! kit@latest\n"]
+        every = of(logged.of(["revoked! yaml\n", line]), name: "yaml", version: "1.0.0")
+        assert every.what == "the whole index" && every.line + "\n" == line
+
+test "a marked record longer than a message shows is cut, and its length said"
+    long = "closed! * " + "x".repeat(600.to_u64().must())
+    assert quoted("a") == "`a`" && quoted(long.slice(from: 0, to: SHOWN_MOST)) == "`" + long.slice(from: 0, to: SHOWN_MOST) + "`"
+    assert quoted(long) == "`" + long.slice(from: 0, to: SHOWN_MOST) + "`, the first 500 of its 610 bytes"

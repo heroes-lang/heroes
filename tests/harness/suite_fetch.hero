@@ -740,7 +740,7 @@ function git(scratch: str, at: str, words: [str]) -> ()?
 
 # git's run in `at` with `words`, nothing asked of the configuration of the
 # person running the suite, a repository's format among it
-# (`case_setting.REPOSITORY` and `repository_format`).
+# (`case_setting.REPOSITORY` and `repository_variables`).
 function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
     settings = [
         "git"
@@ -758,7 +758,7 @@ function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
     line = both(first: both(first: settings, second: case_setting.REPOSITORY), second: words)
     variables: [shell.Variable] @= identity()
 
-    for one in case_setting.repository_format()
+    for one in case_setting.repository_variables()
         variables @ variables.push(one)
 
     return shell.run_given(scratch: scratch, program: "git", words: line, given: variables)
@@ -1012,7 +1012,7 @@ test "a case gives its commands the variables it admits, and refuses any other (
 
         match given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r")
             .ok _  => assert false
-            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, GIT_TEST_ASSUME_DIFFERENT_OWNER, GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
+            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, GIT_TEST_ASSUME_DIFFERENT_OWNER, GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL, GIT_DEFAULT_HASH, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
 
     assert !shell.remove_tree(dir).is_err()
 

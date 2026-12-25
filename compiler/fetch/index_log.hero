@@ -1,413 +1,365 @@
-# A version of an index is placed only where the index's signed log holds
-# it (panel 274's R5 and R8, ratified 2026-12-22; design.md §1.11 and §3.5):
-# `heroes add` and `heroes fetch` read the log's head, verify it by the keys
-# this compiler holds (`fetch/index_keys.hero`, and `fetch/head_judges.hero`
-# for which of them), hold it to the head the
-# program kept (`fetch/kept_head.hero`), and check that the record of the
-# version they placed, its name, version and sum, is a leaf of the tree that
-# head names, at the head's size and nowhere else.
+# The index's signed log as `heroes add` and `heroes fetch` go by it (panel
+# 274's R5 and R8, ratified 2026-12-22; panel 277's R8; design.md §1.11 and
+# §3.5): a version of an index is placed only where that log holds it, its
+# name, its version and the sum of its listing, asked before a byte of the
+# package is.
 #
-# **The record a version is logged as** is one line, read strictly: `version
-# <name> <version> <sum>`, its line end included, the sum R2's two hashes
-# as a catalogue writes them (`record_of`). It is the record lane dt-index's
-# signer writes (`rebel/generators/package_index/signer/records.hero`), byte
-# for byte, chosen here as R5 left it open: a client writes the record it
-# expects and hashes it, so nothing the index says about a version is read
-# but the pointer to its leaf, `_log/leaf/<the first 64 hex digits of the
-# leaf's hash>` (`pointer_path`), and a wrong pointer gives a proof that
-# fails. Provisional beside decision 3342, as the choice of a shape the panel
-# did not rule.
+# **The log is read once a run, whole** (`opened`): the head each place of
+# the index serves, verified by the keys this compiler holds
+# (`fetch/index_keys.hero`, and `fetch/head_judges.hero` for which of them);
+# the log the program kept (`fetch/kept_head.hero`); and of those the one to
+# go by, its records making the root its head names (`fetch/log_view.hero`).
+# What was found is every later question's answer, a failure too
+# (`staging.Ledger.logs`), so a run asks a host for its log once however many
+# packages it places, and says once what it had to say.
 #
-# **One head a run.** The first version a run checks fetches the head and
-# judges it; the others read it back from the run's folder
-# (`fetch/log_tiles.hero`) and, where it is the head judged, take its size
-# without a second check of its signatures: the run's folder is written by
-# that run alone, under its lock (`fetch/staging.hero`). The program's kept
-# head moves once the run's trees are placed and a record was proved under
-# it (`kept`), never before; a refused `add` takes it back with its trees,
-# so the program's folder is left as the run found it (defect 2434).
+# **What each verb needs of it.** `heroes fetch` places what the catalogue
+# already names, so the log the program kept is enough: a version it holds is
+# held for ever, a log only growing. `heroes add` picks a version, and one
+# published or withdrawn since is what it must not miss, so it needs a place
+# that says what the log is now (`news`).
+#
+# **The program's kept log moves once the run's trees are placed** and a
+# version was found in it (`kept`), never before; a refused `add` takes it
+# back with its trees, so the program's folder is left as the run found it
+# (defect 2434).
 
+use cli/io
 use cli/process
+use cli/strings
 use fetch/address
 use fetch/head_judges
+use fetch/heard_head
 use fetch/index_keys
 use fetch/kept_head
 use fetch/keyring
-use fetch/log_tiles
+use fetch/log_view
+use fetch/logged
+use fetch/made_log
+use fetch/places
 use fetch/reach
 use fetch/staged_room
 use fetch/staging
+use fetch/stopped
+use fetch/transport
+use fetch/versions as version_order
 use module/catalogue
+use module/fingerprint
+use module/program_verbs
 use module/reading
-use verify/head
-use verify/note
-use verify/tree
 use verify/vectors
 
-# The most bytes a leaf's pointer may hold: an `i64` in decimal and its
-# line end.
-constant POINTER_CAP: i64
-    20
+# The files a run reads the log through, in its own folder, their names
+# short: what stands there adds to the length of the program's own path,
+# which Windows bounds (feature 3223).
+constant HEAD: str
+    "log-head"
 
-# How many bytes of a leaf's hash name its pointer's file: 256 of its 768
-# bits, which 64 hex digits write.
-constant POINTER_BYTES: i64
-    32
+constant BUNDLE: str
+    "log-bundle"
 
-# Where a run keeps the log it read, under its own folder.
-constant KEPT: str
-    "log"
+# The log of the index at `index`, read where the run `ledger` has not.
+function opened(@ledger: staging.Ledger, index: address.Address) -> logged.Log?
+    held = held_of(@ledger, index: index)
 
-# The record of `name` at `version` with `sum` in the index's log.
-function record_of(name: str, version: str, sum: str) -> str
-    return "version " + name + " " + version + " " + sum + "\n"
+    if held.code.len() > 0
+        return fail(code: held.code, msg: held.why)
+    noted(@ledger, index: index)
+    return ok(held.log)
 
-# The record of the entry `e`, its name, version and sum, checked a leaf of
-# the index's log, as the head the run verified names it; the head judged
-# first, once a run, against the head the program at `program` kept.
-#
-# - `run`: the run's own folder (`staging.Ledger.folder`).
-# - `index`: the index, `route` how its host is reached.
-function included(run: str, program: str, index: address.Address, route: reach.Reach, e: catalogue.Entry) -> ()?
-    log = headed(run: run, program: program, index: index, route: route)?
-    entry = record_of(name: e.name, version: e.version, sum: e.sum)
-    said = "the record `" + entry.slice(from: 0, to: entry.len() - 1) + "`"
-    at = pointed(log, entry: entry, said: said)?
+# The log of the index at `index`, where a place of it said what its log is
+# now, for a verb that picks a version by it.
+function news(@ledger: staging.Ledger, index: address.Address) -> logged.Log?
+    held = held_of(@ledger, index: index)
 
-    if at < 0
+    if held.code.len() > 0
+        return fail(code: held.code, msg: held.why)
+
+    if held.silent.len() > 0
         return fail(
-            code: "unlogged",
-            msg: "the index `" + index.written + "`'s log, at its head of " + records(log.size) + ", does not hold " + said + ": the index serves a version it never published in its log, so nothing was placed"
+            code: held.silent_code,
+            msg: held.silent + "; the log this program kept, of " + logged.records(held.log.size) + ", may be behind it, so `heroes add` picks no version from it"
         )
+    noted(@ledger, index: index)
+    return ok(held.log)
 
-    if at >= log.size
+# What the run has to say of the log it goes by, on stderr, once: said where
+# the log is gone by and never beside a refusal to go by it.
+function noted(@ledger: staging.Ledger, index: address.Address)
+    for at in range(from: 0, to: ledger.logs.len())
+        if ledger.logs[at].index == index.written
+            for said in ledger.logs[at].notes
+                io.eprint(text: "note: " + said)
+
+            ledger.logs[at].notes @ []
+
+# The entry `e` found in the log of the index at `index`, with the sum it
+# names; what is wrong where it is not, its verbs naming `program`, the
+# program's folder.
+function included(@ledger: staging.Ledger, index: address.Address, e: catalogue.Entry, program: str) -> ()?
+    log = opened(@ledger, index: index)?
+    stopped.refused(index.written, s: stopped.of(log, name: e.name, version: e.version))?
+    sum = logged.sum_of(log, name: e.name, version: e.version)
+
+    if sum == e.sum
+        return ok()
+    said = "the index `" + index.written + "`'s log, of " + logged.records(log.size) + ", "
+
+    if sum.len() > 0
         return fail(
-            code: "unlogged",
-            msg: "the index `" + index.written + "` says " + said + " stands at place " + at.to_str() + " of its log, which its head of " + records(log.size) + " does not reach: nothing was placed"
+            code: "sum_mismatch",
+            msg: said + "holds " + e.name + " " + e.version + " with the sum `" + sum + "`, and the catalogue's `sum` for it is `" + e.sum + "`" + same_files(log, e: e) + ": the package is not the one its entry was written for, and nothing was fetched"
         )
-    proved(log, run: run, at: at, entry: entry, said: said)?
-    return staged_room.written(write_file(path: run + "/" + KEPT + "/proved", text: ""))
+    held = held_of(@ledger, index: index)
 
-# The record that marks `name` at `version` withdrawn (panel 270's R3,
-# feature 3223): `withdrawn <name> <version>`, its line end included, as
-# the signer writes it (`signer/records.hero`).
-function withdrawal_of(name: str, version: str) -> str
-    return "withdrawn " + name + " " + version + "\n"
-
-# Whether the index's log marks `name` at `version` withdrawn, a mark
-# `heroes add` skips and `heroes fetch` never asks (panel 270's R3, feature
-# 3223). **A mark is read from the run's verified head alone**, as every
-# other field is (panel 274's R5): it is a withdrawal where its record is
-# proved a leaf of the tree that head names, at its size. A pointer to a
-# place the head does not reach is no mark: the signer writes a record and
-# its pointer before it signs the head that holds them (R12), so an index
-# between the two serves one, and the head is what says the version is
-# withdrawn. A pointer inside the head that its tiles do not prove, or that
-# is no place, is the index contradicting its own head, refused `unlogged`
-# as a version's record is. The head is judged first, once a run, as
-# `included` judges it, so a mark is never read from an index whose head
-# was refused.
-#
-# - `run`: the run's own folder; `program` the program's, whose kept head
-#   the index's is held to.
-# - `index`: the index, `route` how its host is reached.
-function withdrawn(run: str, program: str, index: address.Address, route: reach.Reach, name: str, version: str) -> bool?
-    log = headed(run: run, program: program, index: index, route: route)?
-    entry = withdrawal_of(name: name, version: version)
-    said = "the record `" + entry.slice(from: 0, to: entry.len() - 1) + "`"
-    at = pointed(log, entry: entry, said: said)?
-
-    if at < 0 || at >= log.size
-        return ok(false)
-    proved(log, run: run, at: at, entry: entry, said: said)?
-    return ok(true)
-
-# The file that says where the leaf whose hash is `leaf` stands, its path
-# under the log's folder, as the signer names it (`signer/tiles.hero`).
-#
-# **The name is a key to look up by and proves nothing**: `proved` holds the
-# place the file gives to the whole hash, so a name two records shared would
-# give one of them the other's place, a proof that fails and a refusal, never
-# a record accepted. It is cut to 64 of the hash's 192 digits because Windows,
-# its long paths off, opens no path past 259 characters: on 2026-12-22 `git
-# clone` of this repository refused there 135 files named by all 192, and an
-# index in a folder past 56 could not have been read there.
-function pointer_path(leaf: [u8]) -> str
-    return "leaf/" + hex(leaf.slice(from: 0, to: POINTER_BYTES))
-
-# Where the index's log says the record `entry` stands, -1 where it serves
-# no pointer to it, as the leaf's own file holds it (`pointer_path`).
-#
-# Fails `unlogged` where the pointer is no place, decimal digits and a line
-# end, and as reading the log fails.
-function pointed(log: log_tiles.Log, entry: str, said: str) -> i64?
-    path = pointer_path(tree.leaf_hash(bytes_of(entry)))
-    pointer = log_tiles.file_of(log, path: path, cap: POINTER_CAP)
-
-    if pointer.is_err()
-        if code_of(pointer) == "absent"
-            return ok(-1)
-        return fail(code: code_of(pointer), msg: why(pointer))
-    at = place_of(pointer.must())
-
-    if at.is_err()
+    if held.silent.len() > 0
         return fail(
-            code: "unlogged",
-            msg: "the index `" + log.index.written + "`'s pointer to " + said + ", `" + log_tiles.LOG + "/" + path + "`, is not a place in its log, decimal digits and a line end: nothing was placed"
+            code: held.silent_code,
+            msg: held.silent + "; and the log this program kept, of " + logged.records(log.size) + ", holds no " + e.name + " " + e.version + ", so nothing was fetched"
         )
-    return ok(at.must())
+    return fail(
+        code: "unlogged",
+        msg: said + "holds no " + e.name + " " + e.version + unlogged(log, e: e, program: program)
+    )
 
-# The record `entry`, at the place `at` its head reaches, proved a leaf of
-# the tree the run's head names.
-function proved(log: log_tiles.Log, run: str, at: i64, entry: str, said: str) -> ()?
-    path = log_tiles.inclusion(log, index: at)?
+# What follows a sum that is not the version's: the version it is the sum of,
+# "" where the log holds none.
+function same_files(log: logged.Log lent, e: catalogue.Entry) -> str
+    for one in logged.published(log, name: e.name)
+        if one.sum == e.sum
+            return ", the sum of " + one.version
 
-    if !tree.verify_inclusion(index: at, size: log.size, leaf: tree.leaf_hash(bytes_of(entry)), path: path, root: root_of(run))
-        return fail(
-            code: "unlogged",
-            msg: "the index `" + log.index.written + "`'s log does not prove " + said + " a leaf of its head of " + records(log.size) + ": nothing was placed"
-        )
-    return ok()
-
-# The index's head verified and held to the program's kept one, the log as
-# the run reads it at that head's size. The head is fetched once a run and
-# kept under the run's folder; a run that reads another index starts again.
-function headed(run: str, program: str, index: address.Address, route: reach.Reach) -> log_tiles.Log?
-    folder = run + "/" + KEPT
-    asked = reading.text_of(folder + "/index").default("")
-
-    if asked != index.written + "\n"
-        _ = process.remove_tree(folder).is_err()
-        process.mkdir_all(folder)?
-        write_file(path: folder + "/index", text: index.written + "\n")?
-    log: log_tiles.Log @= log_tiles.Log(index: index, route: route, kept: folder, size: 0)
-    served = log_tiles.file_of(log, path: "checkpoint", cap: note.MOST_BYTES)
-
-    if served.is_err()
-        if code_of(served) == "absent"
-            return fail(
-                code: "no_log",
-                msg: "the index `" + index.written + "` serves no head of its log, `" + log_tiles.LOG + "/checkpoint`: a version is placed only where the index's log, signed by the keys this `heroes` holds, records it, so nothing was placed"
-            )
-        return fail(code: code_of(served), msg: why(served))
-    written = served.must().validated_bytes()
-
-    if written.is_err()
-        return fail(
-            code: "head_refused",
-            msg: "the index `" + index.written + "`'s head of its log is not text: nothing was placed"
-        )
-    judged = reading.text_of(folder + "/judged")
-
-    if !judged.is_err() && judged.must() == written.must()
-        log.size @ note.decimal(reading.text_of(folder + "/size")?)?
-        return ok(log)
-    ring = head_judges.judging(index: index, route: route, written: written.must(), own: index_keys.shipped()?)?
-    fresh = index_keys.fresh(written.must(), ring: ring)
-
-    if fresh.is_err()
-        return fail(
-            code: "head_refused",
-            msg: "the index `" + index.written + "`'s head of its log does not verify by the keys this `heroes` holds (" + index_keys.why_refused(said: why_head(fresh), written: written.must(), ring: ring) + "): nothing was placed" + way_on(written.must(), ring: ring)
-        )
-    log.size @ fresh.must().size
-    write_file(path: folder + "/root", text: hex(fresh.must().root))?
-
-    match kept_head.read(program)?
-        .none => to_be_kept(folder: folder, written: written.must(), ring: ring)?
-        .note n =>
-            floor = kept_head.floor_of(program: program, text: n.text, ring: ring)?
-            proof = log_tiles.consistency(log, older: floor.size)?
-
-            match kept_head.judged(program: program, floor: floor, fresh: fresh.must(), proof: proof)?
-                .advanced => to_be_kept(folder: folder, written: written.must(), ring: ring)?
-                .first    => to_be_kept(folder: folder, written: written.must(), ring: ring)?
-                .same     => _ = process.remove_file(folder + "/keep").is_err()
-
-    write_file(path: folder + "/size", text: log.size.to_str())?
-    write_file(path: folder + "/judged", text: written.must())?
-    return ok(log)
-
-# What a refusal of the head `written` ends with where a newer `heroes` may
-# read it, "" where none would (`index_keys.newer_may_hold`). **These words
-# are in every release that ships and no later one can change them**: the
-# release that meets a key made after it is the one that has to say so.
-function way_on(written: str, ring: keyring.Keyring) -> str
-    if index_keys.newer_may_hold(written, ring: ring)
-        return "; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network"
     return ""
 
-# The head `written`, judged, put aside in the run's `folder` as the program
-# keeps it: its text and the lines `ring` verified, none of the host's own
-# (`index_keys.to_keep`, defect 3382). Asked only where a head is kept, since
-# it checks the signatures a second time.
-function to_be_kept(folder: str, written: str, ring: keyring.Keyring) -> ()?
-    return write_file(path: folder + "/keep", text: index_keys.to_keep(written, ring: ring)?)
+# What follows a version the log does not hold (defect 2525; panel 277's
+# R13). Where it holds the catalogue's `sum` as another version, that version
+# is the same files, so writing it in the entry places what the catalogue was
+# written for, and is said as the repair; else the versions it holds, and the
+# verb that writes the entry at the newest. **The log that answered may be
+# behind**: a publisher writes the index, and a cache in front of it serves
+# the copy before for some minutes, so an absence is of this log and never
+# said of the index for good.
+function unlogged(log: logged.Log lent, e: catalogue.Entry, program: str) -> str
+    late = "; a version just published may be some minutes away"
+    names: [str] @= []
+    newest: str @= ""
 
-# The head the run `ledger` judged, kept for the program at `program` where
-# it is the program's first or a newer one and a record was proved a leaf of
-# it; called once the run's trees are placed. A run that read no log, or
-# proved no record, keeps nothing, so a run that places nothing leaves the
-# program's folder as it found it (defect 2434). The head is the ledger's as
-# a tree is, the one before copied aside, so a refused `add` takes it back
-# with its trees (`staging.undone`); a run killed before it ends leaves the
-# new head, which was verified and held to the one before.
+    for one in logged.published(log, name: e.name)
+        if one.sum == e.sum
+            return ", and it holds the catalogue's `sum`, the same files, as " + one.version + ": write `version = \"" + one.version + "\"` in the entry, and " + program_verbs.fetch(folder: program) + " places them"
+        names @ names.push(one.version)
+
+        if !logged.is_withdrawn(log, name: e.name, version: one.version) && stopped.of(log, name: e.name, version: one.version).line.len() == 0 && (newest.len() == 0 || version_order.newer(a: one.version, than: newest).default(false))
+            newest @ one.version
+
+    if names.len() == 0
+        return ", nor any version of `" + e.name + "`: nothing was fetched" + late
+
+    if newest.len() == 0
+        return ": it holds " + names.join(", ") + ", every one withdrawn, and nothing was fetched" + late
+    return ": it holds " + names.join(", ") + ", and " + program_verbs.add([e.name], folder: program) + " writes the entry at the newest, " + newest + ", and places it" + late
+
+# Marks that the run placed a version the log of `index` holds, so the log is
+# kept (`kept`).
+function proved(@ledger: staging.Ledger, index: address.Address)
+    for at in range(from: 0, to: ledger.logs.len())
+        if ledger.logs[at].index == index.written
+            ledger.logs[at].proved @ true
+
+# What the run found of the log of `index`, asked for the first time or not.
+function held_of(@ledger: staging.Ledger, index: address.Address) -> logged.Held
+    for one in ledger.logs
+        if one.index == index.written
+            return one
+
+    held: logged.Held @= logged.unread(index.written)
+
+    match read(@ledger, index: index)
+        .ok h => held @ h
+        .err e =>
+            held.code @ e.code
+            held.why @ e.msg
+
+    ledger.logs @ ledger.logs.push(held)
+    return held
+
+# The log of the index at `index`, read from its places and from what the
+# program of the run `ledger` kept.
+function read(@ledger: staging.Ledger, index: address.Address) -> logged.Held?
+    nowhere = places.folder_said(index)
+
+    if nowhere.len() > 0
+        transport.too_long(index)?
+        return fail(code: "absent", msg: nowhere)
+    route = transport.reach_of(@ledger, index: index)?
+    own = index_keys.shipped()?
+    heard: [log_view.Heard] @= [
+        heard_head.at(index: index, place: index, route: route, own: own, into: ledger.folder + "/" + HEAD)?
+    ]
+    ours = kept_log(index: index, route: route, own: own, program: ledger.program, heard: heard)?
+    first = heard[0]
+    view = log_view.agreed(@heard, kept: ours, program: ledger.program, route: route, into: ledger.folder + "/" + BUNDLE)?
+
+    held: logged.Held @= logged.unread(index.written)
+    held.log @ logged.of(view.lines)
+    held.notes @ view.notes
+
+    # A record that stops the whole index stops every question of it.
+    stopped.refused(index.written, s: stopped.of(held.log, name: "", version: ""))?
+
+    if !view.news
+        held.silent_code @ first.code
+        held.silent @ first.why
+
+    if view.chosen != log_view.KEPT
+        chosen = heard[view.chosen]
+        held.head @ index_keys.to_keep(chosen.written, ring: chosen.ring)?
+        held.lines @ view.lines
+    return ok(held)
+
+# The log the program at `program` kept, held to the keys that verified the
+# first head served, or, where none did, to those that judge its own: a
+# program whose catalogue now names another index is told the head it kept is
+# not that index's.
+function kept_log(index: address.Address, route: reach.Reach, own: keyring.Keyring, program: str, heard: [log_view.Heard]) -> kept_head.Kept?
+    match kept_head.read(program)?
+        .none => return ok(kept_head.nothing())
+        .note n =>
+            for one in heard
+                if one.code.len() == 0
+                    return kept_head.log_of(program: program, text: n.text, ring: one.ring)
+
+            return kept_head.log_of(
+                program: program,
+                text: n.text,
+                ring: head_judges.judging(index: index, route: route, written: n.text, own: own)?
+            )
+
+# The log the run `ledger` went by, kept for the program at `program` where it
+# is another than the one kept and a version the run placed is in it; called
+# once the run's trees are placed. A run that read no log, or placed no
+# version of it, keeps nothing, so a run that places nothing leaves the
+# program's folder as it found it (defect 2434). Its two files are the
+# ledger's as a tree is, the ones before copied aside, so a refused `add`
+# takes them back with its trees (`staging.undone`); a run killed before it
+# ends leaves the new ones, which were verified and held to those before.
 function kept(@ledger: staging.Ledger, program: str) -> ()?
-    folder = ledger.folder + "/" + KEPT
-    keep = folder + "/keep"
+    for one in ledger.logs
+        if one.proved && one.head.len() > 0
+            records = set_aside(at: kept_head.records_of(program), to: ledger.folder + "/lines-kept")?
+            before = set_aside(at: kept_head.path_of(program), to: ledger.folder + "/head-kept")?
+            kept_head.store(program: program, text: one.head, lines: one.lines)?
+            ledger.landed @ ledger.landed.push(
+                staging.Landed(at: kept_head.records_of(program), sum: "", aside: records)
+            )
+            ledger.landed @ ledger.landed.push(staging.Landed(at: kept_head.path_of(program), sum: "", aside: before))
 
-    if !process.path_exists(keep) || !process.path_exists(folder + "/proved")
-        return ok()
-    aside = set_aside(program: program, at: folder + "/kept-before")?
-    kept_head.store(program: program, text: reading.text_of(keep)?)?
-    ledger.landed @ ledger.landed.push(staging.Landed(at: kept_head.path_of(program), sum: "", aside: aside))
-    _ = process.remove_file(keep).is_err()
     return ok()
 
-# The head the program at `program` kept before this run, copied to `at`
-# for a refused run to put back: `at`, or "" where it kept none.
-function set_aside(program: str, at: str) -> str?
-    match kept_head.read(program)?
-        .none => return ok("")
-        .note n =>
-            staged_room.written(write_file(path: at, text: n.text))?
-            return ok(at)
+# The file at `at` copied to `to` for a refused run to put back: `to`, or ""
+# where none stands there or it is no text, which nothing would read back.
+function set_aside(at: str, to: str) -> str?
+    text = reading.text_of(at)
 
-# The root the run's head names, as `headed` wrote it.
-function root_of(run: str) -> [u8]
-    text = reading.text_of(run + "/" + KEPT + "/root").default("")
-    out: [u8] @= []
-    at: i64 @= 0
-
-    while at + 1 < text.len()
-        out @ out.push((nibble(text[at]) << 4 | nibble(text[at + 1])).to_u8().must())
-        at @ at + 2
-
-    return out
-
-# A leaf's place as its pointer writes it: decimal digits, no sign and no
-# leading zero, then a line end.
-function place_of(pointer: [u8]) -> i64?
-    text = pointer.validated_bytes()?
-
-    if text.len() < 2 || text[text.len() - 1] != '\n'
-        return fail(code: "unlogged", msg: "a leaf's pointer ends with a line end")
-    return note.decimal(text.slice(from: 0, to: text.len() - 1))
-
-function records(size: i64) -> str
-    if size == 1
-        return "1 record"
-    return size.to_str() + " records"
-
-function bytes_of(text: str) -> [u8]
-    out: [u8] @= []
-
-    for i in range(from: 0, to: text.len())
-        out @ out.push(text[i])
-
-    return out
-
-function hex(xs: [u8]) -> str
-    digits = "0123456789abcdef"
-    out: [u8] @= []
-
-    for b in xs
-        n = b.to_i64().must()
-        out @ out.push(digits[n >> 4]).push(digits[n & 15])
-
-    return out.validated_bytes().must()
-
-function nibble(c: u8) -> i64
-    if c >= '0' && c <= '9'
-        return (c - '0').to_i64().must()
-    return (c - 'a').to_i64().must() + 10
-
-function code_of(failed: [u8]?) -> str
-    return match failed
-        .ok _  => ""
-        .err e => e.code
-
-function why(failed: [u8]?) -> str
-    return match failed
-        .ok _  => ""
-        .err e => e.msg
-
-function why_head(failed: head.Head?) -> str
-    return match failed
-        .ok _  => ""
-        .err e => e.msg
+    if text.is_err()
+        return ok("")
+    staged_room.written(write_file(path: to, text: text.must()))?
+    return ok(to)
 
 ## Tests
 
-test "a version's record is one line: its name, its version and its sum (panel 274's R5)"
-    assert record_of(name: "json", version: "1.4.2", sum: "sha384-a sha3-384-b") == "version json 1.4.2 sha384-a sha3-384-b\n"
-    assert hex([0, 15, 16, 255]) == "000f10ff"
-    assert place_of(bytes_of("12\n")).must() == 12
-    assert place_of(bytes_of("12")).is_err()
-    assert place_of(bytes_of("012\n")).is_err()
-    assert place_of(bytes_of("-1\n")).is_err()
+constant SCRATCH: str
+    "build/selftest-index-log"
 
-test "a leaf's pointer is named by the first 64 hex digits of its hash, whatever the rest is (feature 3223)"
-    leaf = tree.leaf_hash(bytes_of("version json 1.4.2 sha384-a sha3-384-b\n"))
-    path = pointer_path(leaf)
-    assert hex(leaf).len() == 192 && path == "leaf/" + hex(leaf).slice(from: 0, to: 64)
-    assert pointer_path(leaf.slice(from: 0, to: POINTER_BYTES).push(0)) == path
-
-# The words stand in every release that ships, and a release cannot be told
-# later what it did not know: a head signed by keys made after it is read by
-# a newer one alone (panel 274's R9). Nothing else a head is refused for has
-# that way on, a changed one least of all.
-test "a head no key held signs, in either family, says to update heroes, and a head changed, unread or another log's does not (feature 3237, panel 274's R9)"
-    scratch = "build/selftest-index-log"
-    index = address.Address(
+# The index beside a program's folder, made afresh with no log.
+function index_here() -> address.Address
+    assert !process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/idx/_log").must()
+    process.mkdir_all(SCRATCH + "/app").must()
+    return address.Address(
         written: "file://../idx",
         url: "file:///idx",
-        local: scratch + "/idx",
+        local: SCRATCH + "/idx",
         shown: "file://../idx"
     )
-    refused = "the index `file://../idx`'s head of its log does not verify by the keys this `heroes` holds ("
-    lms = refused + "the head carries no LMS SHA-256/192 signature by a key this client holds, and both are required"
-    ml_dsa = refused + "the head carries no ML-DSA-87 signature by a key this client holds, and both are required"
-    changed = refused + "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify"
-    ending = "): nothing was placed"
-    update = ending + "; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network"
 
-    # A head of the fixture, the size it is served with, its name's own where
-    # nobody changed it, and what is told of it.
-    cases = [
-        ["both-after-40", "40", lms + update]
-        ["after-40", "40", lms + update]
-        ["ml-after-40", "40", ml_dsa + update]
-        ["head-40", "41", changed + ending]
-        ["ml-after-40", "41", changed + ending]
-        [
-            "both-after-40"
-            "040"
-            refused + "the head's size `040` is not a decimal number as a checkpoint writes one" + ending
-        ]
-        [
-            "other-origin-9"
-            "9"
-            refused + "the head is the log `example.org/heroes-index-test`'s, where this index's is `heroes-index-test-keys.invalid/_log`" + ending
-        ]
-        ["head-40", "40", "accepted"]
-    ]
-    judged: i64 @= 0
+function entry(version: str, sum: str) -> catalogue.Entry
+    return catalogue.Entry(name: "json", version: version, git: "", tag: "", commit: "", path: "", sum: sum)
+
+function said_of(done: ()?) -> str
+    match done
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+function news_said(log: logged.Log?) -> str
+    match log
+        .ok l  => return logged.records(l.size)
+        .err e => return e.code + ": " + e.msg
+
+# Panel 277's R8: what the program kept vouches for what it holds, so a host
+# that says nothing stops no pinned version, and `add`, which picks one,
+# waits for a host that does.
+test "a run reads the log once, goes by the kept one where no place answers, and picks no version from it (panel 277's R8)"
+    index = index_here()
+    app = SCRATCH + "/app/"
+    one = fingerprint.sum_of("one")
+    two = fingerprint.sum_of("two")
+    made_log.appended(idx: SCRATCH + "/idx", entry: made_log.record_of(name: "json", version: "1.0.0", sum: one)).must()
+    ledger: staging.Ledger @= staging.begun(app).must()
+    assert said_of(included(@ledger, index: index, e: entry(version: "1.0.0", sum: one), program: app)) == ""
+
+    # The host's log gone, the run still answers; and nothing is kept until a
+    # version is placed.
+    assert !process.remove_tree(SCRATCH + "/idx/_log").is_err()
+    assert news_said(news(@ledger, index: index)) == "1 record" && ledger.logs.len() == 1
+    kept(@ledger, program: app).must()
+    assert ledger.landed.len() == 0
+    proved(@ledger, index: index)
+    kept(@ledger, program: app).must()
+    assert ledger.landed.len() == 2 && process.path_exists(kept_head.path_of(app)) && process.path_exists(kept_head.records_of(app))
+    staging.ended(@ledger)
+
+    again: staging.Ledger @= staging.begun(app).must()
+    silent = "no_log: the index `file://../idx` serves no head of its log, `_log/checkpoint`"
+    assert said_of(included(@again, index: index, e: entry(version: "1.0.0", sum: one), program: app)) == ""
+    assert said_of(included(@again, index: index, e: entry(version: "1.1.0", sum: two), program: app)) == silent + "; and the log this program kept, of 1 record, holds no json 1.1.0, so nothing was fetched"
+    assert strings.starts_with(
+        text: said_of(included(@again, index: index, e: entry(version: "1.0.0", sum: two), program: app)),
+        prefix: "sum_mismatch: the index `file://../idx`'s log, of 1 record, holds json 1.0.0 with the sum `" + one + "`"
+    )
+    assert news_said(news(@again, index: index)) == silent + "; the log this program kept, of 1 record, may be behind it, so `heroes add` picks no version from it"
+    proved(@again, index: index)
+    kept(@again, program: app).must()
+    assert again.landed.len() == 0
+    staging.ended(@again)
+
+    # With nothing kept, the first place's own words are the refusal's.
+    process.remove_file(kept_head.path_of(app)).must()
+    alone: staging.Ledger @= staging.begun(app).must()
+    assert news_said(opened(@alone, index: index)) == silent + ": a version is placed only where the index's log, signed by the keys this `heroes` holds, records it, so nothing was placed"
+    staging.ended(@alone)
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a head kept from another index's log is told as one this index's keys do not verify, whatever the index serves (panel 274's R8)"
+    index = index_here()
+    app = SCRATCH + "/app/"
+    process.mkdir_all(app + "heroes.packages").must()
 
     for row in vectors.rows("kept-heads.txt")
-        for one in cases
-            if row[0] == "head" && row[1] == one[0]
-                lines: [str] @= vectors.split(vectors.bytes(row[2]).validated_bytes().must(), at: '\n')
-                lines[1] @ one[1]
-                assert !process.remove_tree(scratch).is_err()
-                process.mkdir_all(scratch + "/idx/_log").must()
-                write_file(path: scratch + "/idx/_log/checkpoint", text: lines.join("\n") + "\n").must()
+        if row[0] == "head" && row[1] == "other-origin-9"
+            write_file(path: kept_head.path_of(app), text: vectors.bytes(row[2]).validated_bytes().must()).must()
 
-                match headed(run: scratch + "/run", program: scratch + "/app/", index: index, route: reach.direct())
-                    .ok _  => assert one[2] == "accepted"
-                    .err e => assert e.code == "head_refused" && e.msg == one[2]
+    for serves in [false, true]
+        if serves
+            made_log.appended(
+                idx: SCRATCH + "/idx",
+                entry: made_log.record_of(name: "json", version: "1.0.0", sum: fingerprint.sum_of("one"))
+            ).must()
+        ledger: staging.Ledger @= staging.begun(app).must()
+        assert strings.starts_with(
+            text: news_said(opened(@ledger, index: index)),
+            prefix: "kept_unverified: the head of the index's log this program kept, `" + kept_head.path_of(app) + "`, does not verify ("
+        )
+        staging.ended(@ledger)
 
-                judged @ judged + 1
-
-    assert judged == cases.len()
-    assert !process.remove_tree(scratch).is_err()
+    assert !process.remove_tree(SCRATCH).is_err()

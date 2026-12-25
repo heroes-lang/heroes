@@ -1,0 +1,9 @@
+note: the program is linked for macOS 27.2, not 14.0, the macOS this build compiles for: `<reports>/score/b2-repaired/lib1/libblocks.a(blocks.o)` is built for macOS 27.2, so no older macOS loads it; a build of it for macOS 14.0 or older keeps 14.0
+wrote <reports>/score/b2-repaired/seek1
+== 1
+note: the program is linked for macOS 27.2, not 14.0, the macOS this build compiles for: `<reports>/score/b2-repaired/lib2/libblocks.a(blocks.o)` is built for macOS 27.2, so no older macOS loads it; a build of it for macOS 14.0 or older keeps 14.0
+wrote <reports>/score/b2-repaired/seek2
+== 2
+note: the program is linked for macOS 27.2, not 14.0, the macOS this build compiles for: `<reports>/score/b2-repaired/lib3/libblocks.a(blocks.o)` is built for macOS 27.2, so no older macOS loads it; a build of it for macOS 14.0 or older keeps 14.0
+wrote <reports>/score/b2-repaired/seek3
+== 3

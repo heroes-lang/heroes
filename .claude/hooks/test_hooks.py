@@ -80,10 +80,22 @@ esac
 exit 0
 """
 
+# **No git run here reads the machine it runs on** (2026-12-24), the tests'
+# own nor the guard's, the write hook's and the sweep's, which take this
+# process's environment: until then that was said to the first alone, so the
+# guard's `git diff` ran a `post-index-change` hook of the person's in a
+# test's repository. Every `GIT_*` of the session goes, a count of settings
+# (`GIT_CONFIG_COUNT`), an outer git's `-c` and a repository named by
+# `GIT_DIR` among them. The user's file and the system's are unread, since
+# git runs the hooks either names, `core.hooksPath`'s and, since 2.54.0, each
+# `hook.<name>.command`. And a repository is made from no template, whose
+# `hooks/` is copied into it.
+for name in [name for name in os.environ if name.startswith("GIT_")]:
+    del os.environ[name]
+os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_TEMPLATE_DIR="")
+
 GIT_ENV = dict(
     os.environ,
-    GIT_CONFIG_GLOBAL=os.devnull,
-    GIT_CONFIG_NOSYSTEM="1",
     GIT_AUTHOR_NAME="t",
     GIT_AUTHOR_EMAIL="t@t",
     GIT_COMMITTER_NAME="t",
@@ -211,6 +223,66 @@ class Isolated(unittest.TestCase):
         )
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stderr, "")
+
+
+class NoStranger(unittest.TestCase):
+    """No hook of the machine's runs in a repository these tests make
+    (2026-12-24): three of them run in a process of their own, on a machine
+    whose configuration names one for every event a commit reaches, by the
+    user's file, by the system's and by the environment, and on one whose
+    template holds them; each hook writes who named it into one file."""
+
+    EVENTS = ("pre-commit", "commit-msg", "post-commit", "post-index-change", "reference-transaction", "post-checkout")
+    RUN = ("CommitTree.test_a_canonical_staged_file_passes", "CommitWords.test_a_path_ahead_of", "Carried.test_a_merge_concluded")
+
+    def setUp(self):
+        self.top = fresh("hooks-stranger-")
+        self.log = os.path.join(self.top, "ran.txt")
+
+    def folder(self, name, who):
+        """A folder of hooks, one an event."""
+        for event in self.EVENTS:
+            path = write(os.path.join(self.top, name, event), "#!/bin/sh\necho '" + who + "' " + event + " >> '" + self.log + "'\n")
+            os.chmod(path, 0o755)
+        return os.path.join(self.top, name)
+
+    def named(self, who):
+        """The settings that name a hook an event, as (key, value) pairs."""
+        out = []
+        for event in self.EVENTS:
+            out += [("hook." + who + "-" + event + ".event", event), ("hook." + who + "-" + event + ".command", "echo " + who + " " + event + " >> '" + self.log + "'; true")]
+        return out
+
+    def ran(self, **machine):
+        """What the hooks wrote while the tests `RUN` names ran on a machine
+        whose environment holds `machine`, those tests having passed."""
+        env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        env.update(machine)
+        done = subprocess.run(
+            [sys.executable, "-I", "-m", "unittest", "discover", "-s", HOOKS, "-t", HOOKS] + [word for name in self.RUN for word in ("-k", "test_hooks." + name)],
+            env=env, cwd=self.top, capture_output=True, text=True, timeout=300,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Ran 3 tests", done.stderr)
+        return sorted(set(read(self.log).split("\n"))) if os.path.exists(self.log) else []
+
+    def test_no_hook_a_configuration_names_runs(self):
+        for name, who in (("home/.gitconfig", "user"), ("system", "system")):
+            rows = [("core.hooksPath", self.folder("path", "path"))] + self.named(who)
+            write(os.path.join(self.top, name), "")
+            for key, value in rows:
+                git(self.top, "config", "--file", os.path.join(self.top, name), key, value)
+        given = self.named("counted")
+        machine = {"GIT_CONFIG_COUNT": str(len(given))}
+        for at, (key, value) in enumerate(given):
+            machine.update({"GIT_CONFIG_KEY_" + str(at): key, "GIT_CONFIG_VALUE_" + str(at): value})
+        said = self.ran(HOME=os.path.join(self.top, "home"), GIT_CONFIG_SYSTEM=os.path.join(self.top, "system"), **machine)
+        self.assertEqual(said, [])
+
+    def test_no_hook_of_a_template_runs(self):
+        self.folder(os.path.join("template", "hooks"), "template")
+        self.assertEqual(self.ran(GIT_TEMPLATE_DIR=os.path.join(self.top, "template")), [])
+        self.assertFalse(os.path.exists(os.path.join(make_tree(os.path.join(self.top, "tree"), repo=True), ".git", "hooks")))
 
 
 class Place(unittest.TestCase):
@@ -616,7 +688,7 @@ class Carried(unittest.TestCase):
         write(os.path.join(self.tree, "examples", "x.hero"), "BROKEN\n")
         for command in ("git commit -F m -- examples/x.hero", "git commit -F m -- examples", "git commit -F m -- 'examples/*.hero'",
                         "git commit -F m -- examples/*.hero", "git commit -F m -- examples/x.hero $more", "cd examples && git commit -F m -- x.hero",
-                        "git commit -i -F m -- examples/x.hero", "git commit --amend -F m -- examples/x.hero"):
+                        "git commit --amend -F m -- examples/x.hero"):
             said = self.said(command)
             self.assertIsNotNone(said, command)
             self.assertIn("examples/x.hero does not parse", said)
@@ -637,7 +709,41 @@ class Carried(unittest.TestCase):
         git(self.tree, "commit", "-q", "-m", "x", "--", "examples/x.hero")
         self.assertEqual(git(self.tree, "show", "HEAD:examples/x.hero").stdout, "fine again\n")
 
+    def test_a_version_the_index_alone_holds_of_a_named_path_is_not_judged(self):
+        """The path is named, so git takes the working tree's: HEAD's own
+        text, or the file's removal, and drops what the index held."""
+        x = os.path.join(self.tree, "examples", "x.hero")
+        staged(self.tree, "examples/x.hero", "BROKEN\n")
+        staged(self.tree, "compiler/big.hero", "x\n" * 301)
+        write(x, "fine\n")
+        write(os.path.join(self.tree, "compiler", "big.hero"), "x\n" * 10)
+        staged(self.tree, "a.txt", "a\n")
+        both = "examples/x.hero compiler/big.hero a.txt"
+        for command in ("git commit -F m -- " + both, "git commit -F m -- examples compiler a.txt", "git commit --amend -F m -- " + both,
+                        "git commit -F m -- 'examples/*.hero' 'compiler/*.hero' a.txt",
+                        "cd examples && git commit -F m -- x.hero ../compiler/big.hero ../a.txt"):
+            self.assertIsNone(self.said(command), command)
+        # Not named, or named by what the shell has still to say, the
+        # index's version is judged as before.
+        for command in ("git commit -F m -- a.txt compiler", "git commit -F m -- a.txt compiler $more"):
+            self.assertIn("examples/x.hero does not parse as the index holds it", self.said(command) or "", command)
+        self.assertIn("compiler/big.hero: 301 lines of code", self.said("git commit -F m -- a.txt examples") or "")
+        os.remove(x)
+        self.assertIsNone(self.said("git commit -F m -- " + both))
+        git(self.tree, "commit", "-q", "-m", "x", "--", *both.split())
+        self.assertEqual(git(self.tree, "diff", "--name-status", "HEAD^", "HEAD").stdout.split(), ["A", "a.txt", "D", "examples/x.hero"])
+        self.assertEqual(git(self.tree, "diff", "--cached", "--name-only").stdout, "")
+
+    def test_a_file_the_index_alone_adds_is_not_judged_where_its_path_is_named(self):
+        staged(self.tree, "examples/new.hero", "BROKEN\n")
+        os.remove(os.path.join(self.tree, "examples", "new.hero"))
+        write(os.path.join(self.tree, "examples", "x.hero"), "fine, edited\n")
+        self.assertIsNone(self.said("git commit -F m -- examples"))
+        git(self.tree, "commit", "-q", "-m", "x", "--", "examples")
+        self.assertEqual(git(self.tree, "diff", "--name-only", "HEAD^", "HEAD").stdout.split(), ["examples/x.hero"])
+
     def test_a_staged_file_beside_the_paths_is_judged_as_the_index_holds_it(self):
+        merging(self.tree, ("examples/y.hero", "other\n"), ("compiler/big.hero", "x\n" * 9))
         staged(self.tree, "examples/y.hero", "UNCANONICAL\n")
         write(os.path.join(self.tree, "examples", "y.hero"), "fine\n")
         said = self.said("git commit -i -F m -- compiler/big.hero")
@@ -647,6 +753,8 @@ class Carried(unittest.TestCase):
         write(os.path.join(self.tree, "compiler", "big.hero"), "x\n")
         said = self.said("git commit -i -F m -- examples/x.hero")
         self.assertIn("compiler/big.hero: 301 lines of code in the version the index holds", said)
+        write(os.path.join(self.tree, "examples", "x.hero"), "BROKEN\n")
+        self.assertIn("examples/x.hero does not parse\n", self.said("git commit -i -F m -- examples/x.hero"))
 
     def test_a_merge_concluded_takes_the_index_and_is_judged_by_it(self):
         write(os.path.join(self.tree, "a.txt"), "a\n")
@@ -989,6 +1097,196 @@ class Pathspec(unittest.TestCase):
         self.refused("python3 -c \"import urllib.request; urllib.request.urlopen('https://api.anthropic.com/v1/messages')\"")
 
 
+class CommitWords(unittest.TestCase):
+    """The words after `git commit` are read as git reads them
+    (`commit_words.py`, 2026-12-24): a value is no option, a path ahead of the
+    `--` is a path, a redirection is the shell's, and the last of two options
+    that contradict each other holds. Each line is judged and then run, so
+    what the guard says is held to what git carries: `a.txt` is this
+    conversation's, `b.txt` a peer's, staged, and `c.txt` a peer's edit."""
+
+    def setUp(self):
+        self.top = fresh("hooks-words-")
+        self.made = 0
+
+    def tree(self):
+        self.made += 1
+        tree = make_tree(os.path.join(self.top, "t" + str(self.made)), repo=True)
+        for name in ("a.txt", "b.txt", "c.txt"):
+            staged(tree, name, name + "\n")
+        git(tree, "commit", "-q", "-m", "abc", "--", "a.txt", "b.txt", "c.txt")
+        write(os.path.join(tree, "a.txt"), "a mine\n")
+        staged(tree, "b.txt", "a peer's, staged\n")
+        write(os.path.join(tree, "c.txt"), "a peer's, unstaged\n")
+        for name, text in (("m", "message\n"), ("empty", ""), ("list", "a.txt\n")):
+            write(os.path.join(tree, name), text)
+        return tree
+
+    def judged(self, line):
+        """(what the guard says of `line`, the files its commit carries), a
+        few `y` on its standard input for a line that picks hunks."""
+        tree = self.tree()
+        said = guard_bash.verdict(line, tree)
+        before = git(tree, "rev-parse", "HEAD").stdout.strip()
+        subprocess.run(["/bin/sh", "-c", line], cwd=tree, env=dict(GIT_ENV, GIT_EDITOR="true"), input=b"y\n" * 4, capture_output=True, timeout=60)
+        return said, git(tree, "diff", "--name-only", before, "HEAD").stdout.split()
+
+    def test_a_line_that_carries_a_peer_s_file_is_refused(self):
+        for line, words in (
+            ("git commit . -m x -- a.txt", "names the whole tree"),
+            ("git commit -F m -- 2>&1", "names no path"),
+            ("git commit -F m -- > log", "names no path"),
+            ("git commit -F m -- $nothing 2>&1", "is an expansion"),
+            ("git commit --amend -mo --", "names no path"),
+            ("git commit --amend -m --only --", "names no path"),
+            ("git commit --amend -o --no-only -m x --", "names no path"),
+            ("git commit -m --", "with no `--` takes the WHOLE index"),
+            ("git commit -am x", "`git commit -a`"),
+            ("git commit --all -m x", "`git commit -a`"),
+            ("git commit --pathspec-from-file=empty -m x --", "a file this guard does not read"),
+        ):
+            said, carried = self.judged(line)
+            self.assertTrue({"b.txt", "c.txt"} & set(carried), line)
+            self.assertIn(words, said or "", line)
+
+    def test_a_line_that_carries_its_own_path_alone_passes(self):
+        for line in (
+            "git commit -m x -- a.txt",
+            "git commit -ma -- a.txt",
+            "git commit -m'fix a thing' -- a.txt",
+            "git commit -qm --all -- a.txt",
+            "git commit --message -a -- a.txt",
+            "git commit -m x a.txt --",
+            "git commit --onl -m x -- a.txt",
+            "git commit -F m -- a.txt>log",
+            "git commit -F m > log 2>&1 -- a.txt",
+            "git commit -uno -m x -- a.txt",
+        ):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, ["a.txt"], line)
+            self.assertIsNone(said, line)
+
+    def test_amending_the_message_alone_passes_by_any_name_git_takes(self):
+        for line in ("git commit --amend -o -m x --", "git commit --am --onl -m x --", "git commit --amend --no-only -om x --"):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, [], line)
+            self.assertIsNone(said, line)
+
+    def test_a_path_with_no_dash_dash_is_told_what_is_so(self):
+        for line in ("git commit -m x a.txt", "git commit -m x --end-of-options a.txt", "git commit -m -- a.txt"):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, ["a.txt"], line)
+            self.assertIn("names a path, a.txt, with no `--` ahead of it", said or "", line)
+            self.assertNotIn("WHOLE index", said, line)
+
+    def test_a_path_ahead_of_the_dash_dash_is_judged_as_one_behind_it(self):
+        tree = self.tree()
+        staged(tree, "examples/x.hero", "fine\n")
+        git(tree, "commit", "-q", "-m", "x", "--", "examples/x.hero")
+        write(os.path.join(tree, "examples", "x.hero"), "BROKEN\n")
+        for line in ("git commit examples/x.hero -m x -- a.txt", "git commit -F m -- examples/x.hero>log"):
+            self.assertIn("examples/x.hero does not parse", guard_bash.verdict(line, tree) or "", line)
+
+    def test_the_options_are_git_s_own(self):
+        import commit_words
+
+        said = git(self.tree(), "commit", "--git-completion-helper-all").stdout.split()
+        said = [word[2:] for word in said if word != "--"]
+        self.assertIn("include", said)
+        for word in said:
+            name = word.removesuffix("=")
+            known = name in commit_words.LONG or name.startswith("no-") and name[3:] in commit_words.LONG
+            self.assertTrue(known, word)
+            self.assertEqual(word.endswith("="), name in commit_words.VALUED, word)
+
+    def test_a_line_that_adds_its_paths_to_the_index_is_refused(self):
+        for line in (
+            "git commit -i -m x -- a.txt",
+            "git commit -im x -- a.txt",
+            "git commit -qim x -- a.txt",
+            "git commit --include -m x -- a.txt",
+            "git commit --inc -m x -- a.txt",
+            "git commit --no-include -i -m x -- a.txt",
+            "git commit --amend -i -m x -- a.txt",
+            "git commit -C HEAD -i -- a.txt",
+            "git commit a.txt -i -m x --",
+            "git -C . commit -i -m x -- a.txt",
+            "env X=1 git commit -i -m x -- a.txt",
+            "sh -c 'git commit -i -m x -- a.txt'",
+            "find a.txt -exec git commit -i -m x -- {} \\;",
+            "git -c alias.ci='commit -i' ci -m x -- a.txt",
+            "git -c alias.ci='!git commit -i -m x -- a.txt' ci",
+        ):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, ["a.txt", "b.txt"], line)
+            self.assertIn("`git commit --include` (`-i`) adds the paths", said or "", line)
+
+    def test_a_line_whose_hunks_are_picked_is_refused(self):
+        for line, name in (
+            ("git commit -p -m x -- a.txt", "patch"),
+            ("git commit --patch -m x -- a.txt", "patch"),
+            ("git commit --interactive -m x -- a.txt", "interactive"),
+            ("git commit -vp -m x -- a.txt", "patch"),
+        ):
+            said, carried = self.judged(line)
+            self.assertIn("b.txt", carried, line)
+            self.assertIn("`git commit --" + name + "` commits the WHOLE index", said or "", line)
+
+    def test_a_line_that_takes_the_option_back_or_never_gave_it_passes(self):
+        for line in (
+            "git commit -i --no-include -m x -- a.txt",
+            "git commit -mi -- a.txt",
+            "git commit -m -i -- a.txt",
+            "git commit -m --include -- a.txt",
+            "git commit --only -m x -- a.txt",
+            "git commit -om x -- a.txt",
+            "git commit -p --no-patch -m x -- a.txt",
+        ):
+            said, carried = self.judged(line)
+            self.assertEqual(carried, ["a.txt"], line)
+            self.assertIsNone(said, line)
+
+    def test_paths_added_to_a_merge_s_index_are_held_to_what_it_brings(self):
+        """git takes no other pathspec while a merge stands, and its
+        conclusion takes the index anyway."""
+        tree = make_tree(os.path.join(self.top, "merge"), repo=True)
+        merging(tree, ("b.txt", "b other\n"))
+        self.assertIsNone(guard_bash.verdict("git commit -i -m x -- a.txt", tree))
+        self.assertIn("names the whole tree", guard_bash.verdict("git commit -i -m x -- .", tree) or "")
+        self.assertIn("commits the WHOLE index", guard_bash.verdict("git commit -p -m x", tree) or "")
+        staged(tree, "c.txt", "a peer's\n")
+        self.assertIn("did not bring: c.txt", guard_bash.verdict("git commit -i -m x -- a.txt", tree) or "")
+        git(tree, "commit", "-q", "-i", "-m", "x", "--", "a.txt")
+        self.assertEqual(git(tree, "diff", "--name-only", "HEAD^", "HEAD").stdout.split(), ["a.txt", "b.txt", "c.txt"])
+
+    def test_a_beginning_several_options_share_is_read_as_each(self):
+        import commit_words
+
+        self.assertEqual(commit_words.read(["--int"]).options, {"interactive", "inter-hunk-context"})
+        self.assertEqual(commit_words.read(["--patch", "--no-pa"]).options, {"patch"})
+        self.assertEqual(commit_words.read(["-i", "--no-inc", "--", "x"]).options, set())
+
+
+def merging(tree, *brought):
+    """`tree` in a merge stopped on a conflict in `a.txt`, resolved, that
+    brings what `brought` hold, each a path and its text, "" for a removal."""
+    staged(tree, "a.txt", "a\n")
+    git(tree, "commit", "-q", "-m", "a", "--", "a.txt")
+    git(tree, "checkout", "-q", "-b", "other")
+    staged(tree, "a.txt", "a other\n")
+    for rel, text in brought:
+        if text:
+            staged(tree, rel, text)
+        else:
+            git(tree, "rm", "-q", "--", rel)
+    git(tree, "commit", "-q", "-m", "o", "--", "a.txt", *[rel for rel, _text in brought])
+    git(tree, "checkout", "-q", "main")
+    staged(tree, "a.txt", "a main\n")
+    git(tree, "commit", "-q", "-m", "m", "--", "a.txt")
+    assert git(tree, "merge", "other", check=False).returncode != 0
+    staged(tree, "a.txt", "a resolved\n")
+
+
 def branched(tree, side_file="a.txt"):
     """`tree` holding `a.txt` and `b.txt`, a branch `other` that changes
     `a.txt` then `b.txt` in two commits, and `main` changing `side_file`, so a
@@ -1207,11 +1505,6 @@ class Discards(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-514-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        # The guard asks git's configuration as the command would, so this
-        # machine's own is kept out of what the tests read.
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
 
     def refused(self, command, cwd=None):
         said = guard_bash.verdict(command, cwd or self.tree)
@@ -1450,9 +1743,6 @@ class Overwrites(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-529-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
         every_state(self.tree)
 
     def refused(self, command, cwd=None):
@@ -1670,9 +1960,6 @@ class Runs(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-534-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
         every_state(self.tree)
 
     def refused(self, command, cwd=None):
@@ -1795,9 +2082,6 @@ class Plumbing(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-535-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
-        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
-        isolated.start()
-        self.addCleanup(isolated.stop)
         every_state(self.tree)
         # A staged new file the disk no longer holds, the state `-m` and
         # `--remove` write over.
@@ -2148,7 +2432,7 @@ class NotCanonicalOnPurpose(unittest.TestCase):
         self.case("tests/golden/check/w.hero")
         write(os.path.join(self.tree, "tests", "golden", "check", "w.hero"), "x: i8 @ -(-128) UNCANONICAL  #~ int_out_of_range, edited\n")
         staged(self.tree, "examples/x.hero", "fine\n")
-        self.assertIsNone(guard_bash.verdict("git commit -i -F m -- examples/x.hero", self.tree))
+        self.assertIsNone(guard_bash.verdict("git commit -F m -- examples/x.hero", self.tree))
         self.assertEqual(runs(self.tree), [])
 
     def test_a_merge_carrying_marked_cases_not_canonical_is_concluded(self):
@@ -2436,7 +2720,7 @@ class PlacedTrees(unittest.TestCase):
             staged(self.tree, rel, text)
             self.assertIsNone(self.commit(rel), rel)
         staged(self.tree, "examples/x.hero", "fine\n")
-        self.assertIsNone(guard_bash.verdict("git commit -i -F m -- examples/x.hero", self.tree))
+        self.assertIsNone(guard_bash.verdict("git commit -F m -- examples/x.hero", self.tree))
 
     def test_a_folder_only_holding_the_word_is_still_refused(self):
         for rel in (
@@ -3837,7 +4121,7 @@ class SweepDaemons(unittest.TestCase):
         if directory is None:
             directory = os.path.join(fresh("hooks-sweep-private-"), "id")
             git(self.root, "init", "-q", "--bare", directory)
-        env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "GIT_CONFIG_GLOBAL": os.devnull,
+        env = {"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
                "GIT_DIR": directory, "GIT_WORK_TREE": folder}
         one = subprocess.Popen(["git", "-c", "core.fsmonitor=", "fsmonitor--daemon", "run"], cwd=self.root, env=env,
                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -4333,6 +4617,30 @@ class TheTop(unittest.TestCase):
         self.assertEqual(code, 2, said)
         self.assertIn("compiler/token.hero lets the lexical layer reach the parser's cursor: lex/scan uses token uses cursor", said)
 
+    def test_a_row_a_module_left_behind_is_told_at_the_next_write_of_a_module(self):
+        """`git mv` runs no write hook; the `use` lines it leaves to be
+        changed are written, and so is the judge's own file."""
+        self.module("compiler/parse/cursor.hero", "use token\n\nrecord Cursor\n    pos: i64\n")
+        user = self.module("compiler/parse/walk.hero", "use parse/cursor\n\nfunction w()\n    return\n")
+        self.assertEqual(written(self.tree, user), (0, ""))
+        os.remove(os.path.join(self.tree, "compiler", "cursor.hero"))
+        for path in (user, os.path.join(self.tree, "tests", "harness", "layout_top.hero")):
+            code, said = written(self.tree, path)
+            self.assertEqual(code, 2, said)
+            self.assertIn("has a row for cursor, and no module of that name stands at the top", said)
+            self.assertIn("one stands at compiler/parse/cursor.hero.", said)
+            self.assertEqual(said.count("has a row for"), 1, said)
+        self.assertEqual(written(self.tree, self.module("examples/x.hero", "fine\n")), (0, ""))
+        judge = self.module("tests/harness/layout_top.hero", self.TABLES.replace('        "cursor awaiting"\n', ""))
+        for path in (user, judge):
+            self.assertEqual(written(self.tree, path), (0, ""), path)
+
+    def test_a_row_written_for_no_module_is_told(self):
+        judge = self.module("tests/harness/layout_top.hero", self.TABLES.replace('"token foundation"\n', '"token foundation"\n        "ghost door"\n'))
+        code, said = written(self.tree, judge)
+        self.assertEqual(code, 2, said)
+        self.assertIn("has a row for ghost, and no module of that name stands at the top of the compiler's tree. A module", said)
+
     def test_a_tree_without_the_judge_says_nothing(self):
         os.remove(os.path.join(self.tree, "tests", "harness", "layout_top.hero"))
         code, said = written(self.tree, self.module("compiler/stray.hero", "function f()\n    return\n"))
@@ -4387,25 +4695,6 @@ class TheTopCarried(unittest.TestCase):
         """The judge's text with a row for `scan`."""
         return TheTop.TABLES.replace('        "token foundation"\n', self.ROW + '        "token foundation"\n')
 
-    def standing_merge(self, *staged_files):
-        """A merge stopped on a conflict, resolved, that brings what
-        `staged_files` hold, each a path and its text, "" for a removal."""
-        staged(self.tree, "a.txt", "a\n")
-        self.commit("a", "a.txt")
-        git(self.tree, "checkout", "-q", "-b", "other")
-        staged(self.tree, "a.txt", "a other\n")
-        for rel, text in staged_files:
-            if text:
-                staged(self.tree, rel, text)
-            else:
-                git(self.tree, "rm", "-q", "--", rel)
-        self.commit("o", "a.txt", *[rel for rel, _text in staged_files])
-        git(self.tree, "checkout", "-q", "main")
-        staged(self.tree, "a.txt", "a main\n")
-        self.commit("m", "a.txt")
-        self.assertNotEqual(git(self.tree, "merge", "other", check=False).returncode, 0)
-        staged(self.tree, "a.txt", "a resolved\n")
-
     def test_the_issue_s_move_is_refused_by_whichever_name_it_is_committed(self):
         self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
         for paths in ("compiler/lex/scan.hero compiler/scan.hero", "compiler/scan.hero", "compiler", "examples/x.hero"):
@@ -4433,12 +4722,72 @@ class TheTopCarried(unittest.TestCase):
         self.assertNotIn("scan foundation", git(self.tree, "show", "HEAD:tests/harness/layout_top.hero").stdout)
 
     def test_paths_added_to_the_index_are_asked_of_it(self):
-        self.moved("compiler/lex/scan.hero", "compiler/scan.hero")
-        staged(self.tree, "tests/harness/layout_top.hero", self.with_row())
+        merging(
+            self.tree, ("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]),
+            ("tests/harness/layout_top.hero", self.with_row()),
+        )
+        write(os.path.join(self.tree, "compiler", "scan.hero"), "use token\n\nfunction t()\n    return\n")
         for options in ("-i -F m", "--include -F m", "-qi -F m", "--inc -F m"):
             self.assertIsNone(self.said("git commit " + options + " -- compiler/scan.hero"), options)
         for options in ("-F m", "-mi", "-m -i", "-F i", "--amend -F m", "-o -F m"):
             self.assertIn(self.TOLD, self.said("git commit " + options + " -- compiler/scan.hero") or "", options)
+
+    LEFT = "has a row for cursor, and no module of that name stands at the top"
+
+    def without_row(self):
+        """The judge's text with no row for `cursor`."""
+        return TheTop.TABLES.replace('        "cursor awaiting"\n', "")
+
+    def test_a_row_the_commit_s_move_leaves_behind_is_told(self):
+        self.moved("compiler/cursor.hero", "compiler/parse/cursor.hero")
+        for paths in ("compiler/cursor.hero compiler/parse/cursor.hero", "compiler", "compiler/cursor.hero"):
+            said = self.said("git commit -F m -- " + paths)
+            self.assertIn(self.LEFT, said or "", paths)
+            self.assertNotIn("The working tree's", said)
+        self.assertIn("one stands at compiler/parse/cursor.hero.", self.said("git commit -F m -- compiler"))
+        # The commit of the new name alone, and of another file, leave the
+        # old one at the top.
+        for paths in ("compiler/parse/cursor.hero", "examples/x.hero"):
+            self.assertIsNone(self.said("git commit -F m -- " + paths), paths)
+
+    def test_a_row_taken_out_with_its_module_passes_and_one_left_out_is_told_what_to_do(self):
+        self.moved("compiler/cursor.hero", "compiler/parse/cursor.hero")
+        staged(self.tree, "tests/harness/layout_top.hero", self.without_row())
+        self.assertIsNone(self.said("git commit -F m -- compiler tests/harness/layout_top.hero"))
+        said = self.said("git commit -F m -- compiler")
+        self.assertIn(self.LEFT, said)
+        self.assertIn("has it out and this commit does not carry that", said)
+        self.commit("m", "compiler")
+        self.assertIn("cursor awaiting", git(self.tree, "show", "HEAD:tests/harness/layout_top.hero").stdout)
+        # HEAD holds it now, so it is no later commit's; the row's own passes.
+        staged(self.tree, "compiler/token.hero", "record Span\n    first: i64\n")
+        self.assertIsNone(self.said("git commit -F m -- compiler/token.hero"))
+        self.assertIsNone(self.said("git commit -F m -- tests/harness/layout_top.hero"))
+
+    def test_a_module_removed_and_its_row_left_is_told_by_a_commit_of_the_removal_alone(self):
+        os.remove(os.path.join(self.tree, "compiler", "cursor.hero"))
+        self.assertIn(self.LEFT, self.said("git commit -F m -- compiler/cursor.hero") or "")
+        git(self.tree, "rm", "-q", "--", "compiler/cursor.hero")
+        self.assertIn(self.LEFT, self.said("git commit -F m -- compiler/cursor.hero") or "")
+        self.assertIsNone(self.said("git commit -F m -- examples/x.hero"))
+        # A path the shell has still to expand may be the row's.
+        self.assertIsNone(self.said("git commit -F m -- compiler/cursor.hero $more"))
+        staged(self.tree, "tests/harness/layout_top.hero", self.without_row())
+        self.assertIsNone(self.said("git commit -F m -- compiler/cursor.hero tests/harness"))
+
+    def test_a_row_added_for_no_module_is_told_by_the_judge_s_own_commit(self):
+        write(os.path.join(self.tree, "tests", "harness", "layout_top.hero"), self.with_row())
+        self.assertIn("has a row for scan, and no module", self.said("git commit -F m -- tests/harness/layout_top.hero") or "")
+
+    def test_a_merge_that_leaves_a_row_behind_is_told_and_one_that_takes_it_out_passes(self):
+        moved = (("compiler/cursor.hero", ""), ("compiler/parse/cursor.hero", self.LAID["compiler/cursor.hero"]))
+        merging(self.tree, *moved)
+        for command in ("git merge --continue", "git commit --no-edit"):
+            self.assertIn(self.LEFT, self.said(command) or "", command)
+        staged(self.tree, "tests/harness/layout_top.hero", self.without_row())
+        import carried_top
+
+        self.assertEqual(carried_top.offences(self.tree, self.tree, [], [], [], ["compiler/cursor.hero"], "index"), [])
 
     def test_a_module_moved_into_the_lexical_layer_is_told_its_chain(self):
         staged(self.tree, "compiler/parse/deep.hero", "use parse/walk\n\nfunction d()\n    return\n")
@@ -4492,13 +4841,13 @@ class TheTopCarried(unittest.TestCase):
             self.assertRaises(AssertionError, self.said, "git commit -F m -- examples/x.hero")
 
     def test_a_merge_concluded_is_asked_of_the_index_it_concludes(self):
-        self.standing_merge(("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]))
+        merging(self.tree, ("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]))
         for command in ("git merge --continue", "git commit --no-edit"):
             self.assertIn("compiler/scan.hero " + self.TOLD, self.said(command) or "", command)
 
     def test_a_merge_that_brings_the_row_with_the_module_passes(self):
-        self.standing_merge(
-            ("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]),
+        merging(
+            self.tree, ("compiler/lex/scan.hero", ""), ("compiler/scan.hero", self.LAID["compiler/lex/scan.hero"]),
             ("tests/harness/layout_top.hero", self.with_row()),
         )
         for command in ("git merge --continue", "git commit --no-edit"):
@@ -4533,7 +4882,7 @@ class TheTopCarried(unittest.TestCase):
         self.assertIn(self.TOLD, self.said(both))
         git(self.tree, "rm", "-q", "-f", "--", "tests/harness/layout_top.hero")
         self.assertIsNone(self.said(both + " tests/harness/layout_top.hero"))
-        self.assertIsNone(self.said("git commit --include -F m -- compiler/scan.hero"))
+        self.assertEqual(carried_top.offences(self.tree, self.tree, ["compiler/scan.hero"], ["compiler/scan.hero"], [], [], "index"), [])
 
     def test_a_first_commit_and_a_conflict_give_no_opinion(self):
         import carried_top
@@ -4563,6 +4912,8 @@ class TheTopCarried(unittest.TestCase):
         modules = [rel for rel in tree if rel != carried_top.JUDGE]
         self.assertGreater(len(modules), 1000)
         self.assertEqual(carried_top.asked(root, modules, tree), [])
+        rows, _parser = carried_top.ceiling.tables_in(tree[carried_top.JUDGE])
+        self.assertEqual(carried_top.ceiling.rows_left(rows, {carried_top.module_of(rel) for rel in modules}), [])
 
 
 class TheCompilerDirectory(unittest.TestCase):

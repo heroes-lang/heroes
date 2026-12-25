@@ -52,11 +52,27 @@ no `--`; `--continue` takes none, so the index is its limit. And git reads
 and an am (`git merge --cont` concluded a merge this guard did not watch), and
 `--resolved` and `-r` as an am's `--continue`: a conclusion is read by every
 spelling that can be one (`continues`).
+
+**The words of a `git commit` are read once, as git reads them, since
+2026-12-24** (`commit_words.py`): which options hold, a value never taken for
+one, and every path it names, ahead of its `--` or behind it.
+
+**A path limits a commit only where git takes nothing else with it, since the
+same day.** `git commit -i -- <paths>`, `--include` and every beginning of it,
+adds the paths to the index and commits the whole index; measured in a
+throwaway repository, git 2.98.0, a file a peer had staged rode in it with
+this guard silent. So it is judged as a commit with no `--` is: refused,
+unless a merge, a pick or a revert stands, whose conclusion takes the index
+anyway and is held to the files it brings (`concluded`). `-p` and
+`--interactive` commit the whole index too, and with it whatever hunk is
+picked once the command runs, after this guard has read the tree, so they are
+refused wherever they stand (`picked`).
 """
 
 import os
 import shlex
 
+import commit_words
 import staged
 
 CONTRACT = "CLAUDE.md § Hard stops"
@@ -81,10 +97,6 @@ AM_VALUED = frozenset("CpS")
 # The options of `git am` that name the paths its patch reaches: the rest of
 # what `rebase-apply/apply-opt` holds is not asked of `git apply --numstat`.
 AM_PATH_OPTIONS = ("-p", "--directory", "--include", "--exclude")
-# A commit's short options that take a value, the rest of their word; and the
-# ones of them that take the next word where the rest is empty.
-COMMIT_VALUED = frozenset("mFCctUuS")
-COMMIT_NEXT = frozenset("mFCctU")
 WHOLE = frozenset({".", "./", ":", ":/", ":/*", "*", ":(top)", ":(top)*", ":(top)."})
 
 
@@ -109,19 +121,67 @@ def literal(paths):
     return out
 
 
-def pathspec(rest, where):
-    """A refusal for the words after `git commit`, `rest`, by what follows its
-    `--`, or None. A commit with no `--` is the caller's to judge."""
-    if "--" not in rest:
+def unlimited(said):
+    """The refusal of a `git commit` with no `--`, or with `--include`, by what
+    its words, `said`, name (`commit_words.read`)."""
+    if "include" in said.options:
+        return (
+            "refused: `git commit --include` (`-i`) adds the paths it names to the index and "
+            "commits the WHOLE index, including whatever a parallel session has staged in this "
+            "shared checkout. A path limits a commit only without it. Write "
+            "`git commit -- <paths>`. " + CONTRACT + " (CL-070)"
+        )
+    paths = literal(said.before)
+    if paths:
+        return (
+            "refused: `git commit` names a path, " + paths[0] + ", with no `--` ahead of it. git "
+            "limits the commit to it, and reads a word that begins with `-` there as an option, "
+            "so the paths of a commit here stand after a `--`. Write `git commit -- <paths>`. "
+            + CONTRACT + " (CL-070)"
+        )
+    return (
+        "refused: `git commit` with no `--` takes the WHOLE index, "
+        "including whatever a parallel session has staged in this "
+        "shared checkout. Naming the paths to `git add` does not limit "
+        "the commit; only the pathspec does. Write "
+        "`git commit -- <paths>`. " + CONTRACT + " (CL-070)"
+    )
+
+
+def unread(said):
+    """A refusal for a `git commit` whose paths stand in a file, or None: this
+    guard reads the command line, and one that names no path takes the whole
+    index (measured 2026-12-24, git 2.98.0, with an empty file)."""
+    if "pathspec-from-file" not in said.options:
         return None
-    at = rest.index("--")
-    options, paths = rest[:at], rest[at + 1:]
-    if not paths:
-        short = set()
-        for token in options:
-            if token.startswith("-") and not token.startswith("--"):
-                short.update(token[1:])
-        if "--amend" in options and ("--only" in options or "o" in short):
+    return (
+        "refused: `git commit --pathspec-from-file` names its paths in a file this guard does "
+        "not read, and a file that names none leaves the commit the WHOLE index. Name the paths "
+        "after `--`. " + CONTRACT + " (CL-070)"
+    )
+
+
+def picked(said):
+    """A refusal for a `git commit` whose hunks are picked while it runs, or
+    None."""
+    held = [name for name in ("patch", "interactive") if name in said.options]
+    if not held:
+        return None
+    return (
+        "refused: `git commit --" + held[0] + "` commits the WHOLE index, whatever paths it names, "
+        "including what a parallel session has staged in this shared checkout, and the hunks "
+        "picked once it runs, which no guard has read. Write `git commit -- <paths>`. "
+        + CONTRACT + " (CL-070)"
+    )
+
+
+def pathspec(said, where):
+    """A refusal for a `git commit` whose words are `said`, by the paths it
+    names, or None. A commit with no `--` is the caller's to judge."""
+    if not said.ended:
+        return None
+    if not said.before and not said.after:
+        if {"amend", "only"} <= said.options:
             return None
         return (
             "refused: `git commit` whose `--` names no path takes the WHOLE index, as a "
@@ -129,68 +189,44 @@ def pathspec(rest, where):
             "files and missed 22 it meant (defect 403). Name the paths after `--`. "
             + CONTRACT + " (CL-070)"
         )
-    if not literal(paths):
+    paths = literal(said.before) + literal(said.after)
+    if not paths:
         return (
-            "refused: every path after `--` is an expansion, " + " ".join(paths) + ", and one "
+            "refused: every path named is an expansion, " + " ".join(said.before + said.after) + ", and one "
             "that comes out empty leaves `git commit --`, which takes the whole index (defect "
             "403: a bash 3.2 array with no `mapfile`). Name the paths as words. "
             + CONTRACT + " (CL-070)"
         )
-    wide = [p for p in literal(paths) if whole_tree(p, where)]
+    wide = [p for p in paths if whole_tree(p, where)]
     if wide:
         return (
-            "refused: `" + wide[0] + "` after `--` names the whole tree, so the commit takes "
+            "refused: the path `" + wide[0] + "` names the whole tree, so the commit takes "
             "every tracked change in it, staged or not, as `git commit -a` does. Name each "
             "path. " + CONTRACT + " (CL-070)"
         )
     return None
 
 
-def paths_of(rest):
-    """The paths the words after `git commit`, `rest`, name after their `--`,
-    as written: the files a pathspec commit takes from the working tree, which
-    the staged-file check judges too (defect 515); an expansion is the shell's
-    and is left out. None of them where `rest` is None or holds no `--`."""
-    if rest is None or "--" not in rest:
-        return []
-    return literal(rest[rest.index("--") + 1:])
+def paths_of(said):
+    """The paths a `git commit` whose words are `said` names, as written: the
+    files a pathspec commit takes from the working tree, which the staged-file
+    check judges too (defect 515); an expansion is the shell's and is left
+    out. None of them where `said` is None, a sequence's `--continue`."""
+    return [] if said is None else literal(said.before) + literal(said.after)
 
 
-def built_on(rest):
-    """What git builds the commit on whose words after `git commit` are
-    `rest`: "HEAD" with a pathspec, which takes HEAD's tree and the paths
-    named; "index" with none, a sequence's `--continue` (`rest` None) among
-    them, and with `--include`, which adds the paths to the index; None where
-    one of the paths is the shell's to expand, so the words do not say what
-    the commit carries."""
-    if rest is None or "--" not in rest:
+def built_on(said):
+    """What git builds the commit on whose words are `said`: "HEAD" with a
+    pathspec, which takes HEAD's tree and the paths named; "index" with none,
+    a sequence's `--continue` (`said` None) among them, and with `--include`,
+    which adds the paths to the index; None where one of the paths is the
+    shell's to expand, so the words do not say what the commit carries."""
+    if said is None:
         return "index"
-    at = rest.index("--")
-    options, paths = rest[:at], rest[at + 1:]
-    if len(literal(paths)) != len(paths):
+    named = said.before + said.after
+    if len(paths_of(said)) != len(named):
         return None
-    return "HEAD" if paths and not includes(options) else "index"
-
-
-def includes(options):
-    """Whether the options of a `git commit` hold `--include`, by a prefix git
-    takes for it (`--inc` and longer), or `-i`, alone or in a cluster: a
-    letter that takes a value ends its cluster, and takes the next word where
-    nothing follows it."""
-    words = iter(options)
-    for word in words:
-        if len(word) >= 5 and "--include".startswith(word):
-            return True
-        if not word.startswith("-") or word.startswith("--"):
-            continue
-        for at in range(1, len(word)):
-            if word[at] == "i":
-                return True
-            if word[at] in COMMIT_VALUED:
-                if word[at] in COMMIT_NEXT and at + 1 == len(word):
-                    next(words, None)
-                break
-    return False
+    return "HEAD" if named and "include" not in said.options else "index"
 
 
 def whole_tree(path, where):

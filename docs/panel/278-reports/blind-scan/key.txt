@@ -1,0 +1,17 @@
+preflight X
+r01 X
+r02 X
+r03 X
+r04 Y
+r05 Y
+r06 Y
+r07 X
+r08 Y
+r09 Y
+r10 Y
+r11 X
+r12 Y
+r13 Y
+r14 X
+r15 X
+r16 X

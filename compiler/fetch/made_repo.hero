@@ -6,8 +6,8 @@
 #
 # **A test's git asks nothing of the person running it.** Every command names
 # its own identity, signs nothing and runs no hook, whatever the user's
-# configuration says (`commit.gpgsign`, a global `core.hooksPath`), since a
-# case that fails on one machine's settings tests the machine. The dates are
+# configuration says, since a case that fails on one machine's settings tests
+# the machine: that configuration is not read at all (`UNREAD`). The dates are
 # fixed too, given to every git command here at its start (`given`, panel
 # 242's R6), so a commit's name is the same on every run, and this process's
 # environment, which the fetches under test run their own git beside, is
@@ -22,9 +22,8 @@
 # and `-c init.defaultRefFormat=files` loses to a machine that sets the
 # first; a git that knows neither ignores both, and makes that format alone.
 # Beside them: no file of a template (`init --template=`), nothing ignored
-# and no attribute by a file outside the repository, a commit's encoding,
-# which is part of its name, and no hook a configuration names
-# (`HOOK_EVENTS`).
+# and no attribute by a file outside the repository, and a commit's encoding,
+# which is part of its name.
 
 use cli/process
 use cli/read_back
@@ -34,27 +33,30 @@ use cli/strings
 constant DATE: str
     "2026-11-08T00:00:00Z"
 
-# The events of git's hooks the commands here reach, each turned off whole,
-# `hook.<event>.enabled=false`: git runs a hook a configuration names
-# (`hook.<name>.command`) whatever `core.hooksPath` says. git 2.98.0 knows the
-# word, git 2.54.0 runs such hooks and does not know it, and an older git has
-# neither, so on the second alone a machine's named hook still runs.
-constant HOOK_EVENTS: [str]
+# What keeps the machine's configuration from a git command: a user's file
+# that is empty, no system's file, and none of the settings the environment
+# itself carries, a count of them or an outer git's `-c`.
+#
+# **It is what turns off a hook a configuration names** (2026-12-24). Since
+# 2.54.0 git runs `hook.<name>.command` at each `hook.<name>.event`, whatever
+# `core.hooksPath` says, and that git has no word that turns off an event
+# whole: `hook.<event>.enabled=false`, which stood here for each event, is
+# 2.98.0's, and under 2.54.0 a machine's own hooks ran in these repositories.
+# A git before 2.32 reads past the first variable, and runs no such hook.
+constant UNREAD: [[str]]
     [
-        "pre-commit"
-        "prepare-commit-msg"
-        "commit-msg"
-        "post-commit"
-        "post-checkout"
-        "post-index-change"
-        "reference-transaction"
+        ["GIT_CONFIG_GLOBAL", "/dev/null"]
+        ["GIT_CONFIG_NOSYSTEM", "1"]
+        ["GIT_CONFIG_COUNT", "0"]
+        ["GIT_CONFIG_PARAMETERS", ""]
     ]
 
-# What every git command here is given: the date as the author's and the
-# committer's, the second also a tag's; the format of a repository it makes;
-# and no attributes from the system's own file.
+# What every git command here is given: none of the machine's configuration;
+# the date as the author's and the committer's, the second also a tag's; the
+# format of a repository it makes; and no attributes from the system's own
+# file.
 function given() -> [process.Variable]
-    return [
+    out: [process.Variable] @= [
         process.Variable(name: "GIT_AUTHOR_DATE", value: DATE)
         process.Variable(name: "GIT_COMMITTER_DATE", value: DATE)
         process.Variable(name: "GIT_DEFAULT_HASH", value: "sha1")
@@ -62,9 +64,16 @@ function given() -> [process.Variable]
         process.Variable(name: "GIT_ATTR_NOSYSTEM", value: "1")
     ]
 
-# The settings every test's git command carries, before its own words.
+    for pair in UNREAD
+        out @ out.push(process.Variable(name: pair[0], value: pair[1]))
+
+    return out
+
+# The settings every test's git command carries, before its own words. A
+# folder's owner is not asked (`safe.directory`), since a machine whose
+# folders stand under another's name says so in the configuration unread here.
 function settings(dir: str) -> [str]
-    out: [str] @= [
+    return [
         "git"
         "-C"
         dir
@@ -79,6 +88,8 @@ function settings(dir: str) -> [str]
         "-c"
         "core.hooksPath=" + dir + "/.git/no-hooks"
         "-c"
+        "safe.directory=*"
+        "-c"
         "core.autocrlf=false"
         "-c"
         "init.defaultBranch=main"
@@ -89,12 +100,6 @@ function settings(dir: str) -> [str]
         "-c"
         "i18n.commitEncoding=UTF-8"
     ]
-
-    for event in HOOK_EVENTS
-        out @ out.push("-c")
-        out @ out.push("hook." + event + ".enabled=false")
-
-    return out
 
 # git run in `dir` with `words`, at exit 0 or the failure saying what it said.
 function git(dir: str, words: [str]) -> ()?
@@ -114,11 +119,15 @@ function git(dir: str, words: [str]) -> ()?
         )
     return ok()
 
-# A new repository at `dir`, whatever stood there removed first.
+# A new repository at `dir`, whatever stood there removed first, its branch
+# `main`: named by a command every git knows as well as by
+# `init.defaultBranch`, which a git before 2.28 reads past, making `master`
+# (2.25.1, 2026-12-24).
 function made(dir: str) -> ()?
     process.remove_tree(dir)?
     process.mkdir_all(dir)?
     git(dir, words: ["init", "-q", "--template="])?
+    git(dir, words: ["symbolic-ref", "HEAD", "refs/heads/main"])?
     return ok()
 
 # `files`, each a path and its text in turn, written and committed in `dir`
@@ -310,6 +319,41 @@ test "a repository a test makes is git's plain one, and its commit has one name,
     assert !strings.holds(text: read_file(dir + "/.git/config").must(), needle: "extensions")
     assert read_file(dir + "/.git/HEAD").must() == "ref: refs/heads/main\n"
     assert committed(dir: dir, files: ["a.txt", "one\n"], message: "one").must() == "5a6056188f4917b84d032569abf6176bd141f071"
+    assert !process.remove_tree(dir).is_err()
+
+# The machine's settings are given ahead of `given`'s own, whose later value
+# is the one git reads, by a user's file and by a count of them: each names a
+# hook that leaves a file where it runs. Red on a git from 2.54.0 on that
+# reads either.
+test "a hook the machine's configuration names runs in no repository a test makes"
+    dir = "build/selftest-fetch-hooked"
+    made(dir).must()
+    write_file(path: dir + "/a.txt", text: "one\n").must()
+    git(dir, words: ["add", "--", "a.txt"]).must()
+    file = dir + "-machine.txt"
+    write_file(path: file, text: "[hook \"filed\"]\n\tevent = pre-commit\n\tcommand = echo ran > filed.txt\n").must()
+    variables: [process.Variable] @= [
+        process.Variable(name: "GIT_CONFIG_GLOBAL", value: "../" + last_part(file))
+        process.Variable(name: "GIT_CONFIG_COUNT", value: "2")
+        process.Variable(name: "GIT_CONFIG_KEY_0", value: "hook.counted.event")
+        process.Variable(name: "GIT_CONFIG_VALUE_0", value: "pre-commit")
+        process.Variable(name: "GIT_CONFIG_KEY_1", value: "hook.counted.command")
+        process.Variable(name: "GIT_CONFIG_VALUE_1", value: "echo ran > counted.txt")
+    ]
+
+    for one in given()
+        variables @ variables.push(one)
+
+    ran = process.run_given(
+        program: "git",
+        words: strings.with_all(list: settings(dir), more: ["commit", "-q", "-m", "one", "--", "a.txt"]),
+        out: process.discard(),
+        err: process.discard(),
+        given: variables
+    )
+    assert ran.started && ran.code == 0
+    assert !process.path_exists(dir + "/filed.txt")
+    assert !process.path_exists(dir + "/counted.txt")
     assert !process.remove_tree(dir).is_err()
 
 test "a path's last part and folder are asked of every byte, the first included (defect 2406)"

@@ -1,0 +1,87 @@
+# A stream its host coded once more on the way. An index's stream is a gzip
+# file (`fetch/folder_stream.hero`), asked for with no coding
+# (`Accept-Encoding: identity`, `fetch/https_get.hero`), and hosts answer that
+# in three ways: the file as it stands; the file as it stands labelled
+# `Content-Encoding: gzip`, the label taken from its bytes; and the file
+# coded `gzip` again, whatever was asked (defect 3402's host). The label is
+# the same in the last two and says nothing, so it is not asked: the bytes
+# are read as the stream first, and where they are not its files, as a coding
+# of it. The listing's hashes judge either reading, so nothing here can make
+# other bytes a package's.
+
+use cli/process
+use fetch/body_file
+use fetch/byte_stream
+use fetch/inflate
+use fetch/made_streams
+
+# Whether the file at `landed` is one gzip coding of a gzip file of at most
+# `cap` bytes, which is then written into `into`. False where it is not, or
+# where this machine cannot read or write either: the reading as it came
+# stands, and its refusal.
+function taken_off(landed: str, into: str, cap: i64) -> bool
+    source = byte_stream.reading(landed)
+
+    if source.is_err()
+        return false
+    from: byte_stream.Sink @= source.must()
+    begun = body_file.begun(into: into, gzip: true, length: -1, cap: cap, who: landed)
+    whole: bool @= false
+
+    if !begun.is_err()
+        o: body_file.Out @= begun.must()
+        whole @ inflated(from.handle, @o)
+        whole @ !byte_stream.shut(@o.k).is_err() && whole
+    _ = byte_stream.shut(@from).is_err()
+    return whole && opens_gzip(into)
+
+# Every byte of `source` inflated into `o`, whole.
+function inflated(source: byte_stream.Stream, @o: body_file.Out) -> bool
+    piece: [u8] @= []
+
+    while true
+        n = byte_stream.read_some(source, into: @piece)
+
+        if n < 0
+            return false
+
+        if n == 0
+            return !body_file.ended(@o).is_err()
+
+        if body_file.put(@o, data: piece, from: 0, to: n).is_err()
+            return false
+
+# Whether the file at `path` opens with a gzip member's two bytes.
+function opens_gzip(path: str) -> bool
+    source = byte_stream.reading(path)
+
+    if source.is_err()
+        return false
+    from: byte_stream.Sink @= source.must()
+    piece: [u8] @= []
+    n = byte_stream.read_some(from.handle, into: @piece)
+    _ = byte_stream.shut(@from).is_err()
+    return n >= 2 && piece[0] == 31 && piece[1] == 139
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-stream-coding"
+
+test "a stream coded once more gives the stream, and one that is not coded, holds no gzip, is cut or goes past the cap gives none"
+    assert !process.remove_tree(SCRATCH).is_err()
+    data: [u8] = ['o', 'n', 'e', '\n']
+    stream = made_streams.member(data)
+    twice = made_streams.member(stream)
+    at = SCRATCH + "/landed"
+    made_streams.written(path: at, data: twice).must()
+    assert taken_off(landed: at, into: SCRATCH + "/once", cap: stream.len())
+    assert byte_stream.bytes_of(SCRATCH + "/once").must() == stream
+    assert !taken_off(landed: at, into: SCRATCH + "/once", cap: stream.len() - 1)
+
+    for wrong in [stream, twice.slice(from: 0, to: twice.len() - 1), data, []]
+        made_streams.written(path: at, data: wrong).must()
+        assert !taken_off(landed: at, into: SCRATCH + "/once", cap: inflate.coded_most(100))
+
+    assert !taken_off(landed: SCRATCH + "/nowhere", into: SCRATCH + "/once", cap: 100)
+    assert !process.remove_tree(SCRATCH).is_err()

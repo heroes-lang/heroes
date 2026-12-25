@@ -1,0 +1,19 @@
+preflight 6d825b74 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r01 ae7e6c4b prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r02 47656866 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r03 c4c1285b prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r04 9b5fb56f prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r04.try1 2b50bf30 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r05 5393d5d2 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r06 ae55121f prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r07 cefaf9c0 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r08 649c8d10 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r09 d82a731e prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r10 32ee067d prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r11 9fba343c prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r12 09fb4179 prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r13 cbaa806e prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r14 de2f2e7a prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r15 ea4fc53c prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+r16 cf60790c prompt-alone=yes prompts=ok git-status=reader, no commit claude-md-or-memory=no tools=Read names=0 paths=0 clean
+18 transcripts read, 0 not clean

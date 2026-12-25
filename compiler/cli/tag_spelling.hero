@@ -5,7 +5,7 @@
 # A handle's tag is written as the author wrote it, and `struct` goes in front
 # of it only where clang asked for that in its own words, *must use 'struct'
 # tag to refer to type 'opaque'*, which it says only when the bare word names a
-# struct tag of exactly that spelling (`emit/ffi_tag.hero`'s `needs_struct`,
+# struct tag of exactly that spelling (`emit/struct_word.hero`'s `needs_struct`,
 # panel 152). **Clang says it only where the word stands as a TYPE.** Where a
 # unit spells the word only inside an expression, as the union question a
 # comparison asks, `*(opaque * *)0` (`emit/extern_union.hero`), clang says *use
@@ -24,6 +24,11 @@
 # answers *unknown type name* and a union's or an enum's tag answers in its own
 # kind, and neither is ever spelled `struct`. The answer is handed to the
 # refusal's reader (`cli/whose.hero`), which would otherwise ask it again.
+#
+# **What is learned is one package's** (`module/owner.hero`, defect 3434): two
+# packages may each give one C tag a handle, and one header may give the tag a
+# typedef where the other does not. So a tag is learned under its package's key,
+# and the answer read for a handle is the one its own module's headers gave.
 
 use ast
 use cli/compile
@@ -31,18 +36,19 @@ use cli/header_ask
 use cli/probing
 use cli/toolchain
 use emit/ffi_asked
-use emit/ffi_tag
+use emit/struct_word
 use handles
+use module/owner
 use parse
 use source
 
-# What one refused round taught the next: how many tags it learned, and the
-# header's answer where it was asked. The answer is for the refusal's reader
+# What one refused round taught the next: how many tags it learned, and each
+# unit's headers' answer where they were asked, none where they were not. It is for the refusal's reader
 # only when nothing was learned, since it was asked under the tags the round
 # had, and those are the tags the refusal is read under exactly then.
 record Lesson
     learned: i64
-    asked: ffi_asked.Asked?
+    asked: [header_ask.Answer]
 
 # Learn from the round's own refusals first, then, where they taught nothing
 # and a handle's tag is still bare, from the header's answer to each record's
@@ -53,31 +59,37 @@ record Lesson
 function learn(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, refusals: [str], probings: [probing.Probing], @struct_tags: {str: bool}) -> Lesson
     learned: i64 @= 0
 
-    for tag in ffi_tag.needs_struct(s, art.decls, stderr: refusals.join("\n"))
+    for tag in struct_word.needs_struct(s, art.decls, stderr: refusals.join("\n"))
         if struct_tags[tag].is_err()
             struct_tags[tag] @ true
             learned @ learned + 1
 
-    unasked: ffi_asked.Asked? = fail(code: "none", msg: "the header was not asked")
     still = bare_tags(s, art.decls, struct_tags: struct_tags)
 
     if learned > 0 || still.len() == 0
-        return Lesson(learned: learned, asked: unasked)
+        return Lesson(learned: learned, asked: [])
     asked = header_ask.ask(t, art, s, struct_tags: struct_tags, asking: probings)
 
     for tag in answered_struct(asked, tags: still)
         struct_tags[tag] @ true
         learned @ learned + 1
 
-    return Lesson(learned: learned, asked: ok(asked))
+    return Lesson(learned: learned, asked: asked)
+
+# One handle's tag still written bare: the key it is learned under, the word C
+# reads, and the module whose headers are asked.
+record Bare
+    key: str
+    word: str
+    module: str
 
 # The tags of this program's own handles still written bare, each once and
 # sorted, so the question and what it teaches are functions of the program. A
 # library handle is never asked about (`emit/ffi_asked.hero`, which asks only
 # of the program's own files), and `void` is no tag at all.
-function bare_tags(s: source.Source, decls: [ast.Decl], struct_tags: {str: bool}) -> [str]
-    seen: {str: bool} @= {}
-    found: [str] @= []
+# ORDER: by key, as `sort` orders a `str`.
+function bare_tags(s: source.Source, decls: [ast.Decl], struct_tags: {str: bool}) -> [Bare]
+    found: {str: Bare} @= {}
 
     for decl in decls
         if !handles.is_handle(decl) || source.is_library(s, decl.name.start)
@@ -86,25 +98,39 @@ function bare_tags(s: source.Source, decls: [ast.Decl], struct_tags: {str: bool}
         match decl.kind
             .record_decl rec =>
                 tag = source.span_text(s, rec.tag.must())
+                key = owner.key(s, rec.tag.must())
 
-                if tag != "void" && struct_tags[tag].is_err() && seen[tag].is_err()
-                    seen[tag] @ true
-                    found @ found.push(tag)
+                if tag != "void" && struct_tags[key].is_err() && found[key].is_err()
+                    found[key] @ Bare(key: key, word: tag, module: source.component_at(s, decl.name.start))
             .constant_decl | .function_decl | .variant_decl | .test_decl => continue
 
-    return sort(found)
+    out: [Bare] @= []
 
-# Which of the bare tags the header answered as a struct's tag and nothing
-# else (`emit/ffi_asked.hero`'s `tag`): clang said *must use 'struct' tag* of
-# the word standing as a type, the sentence `needs_struct` reads in a round.
-function answered_struct(asked: ffi_asked.Asked, tags: [str]) -> [str]
+    for key in sort(keys(found))
+        out @ out.push(found[key].must())
+
+    return out
+
+# Which of the bare tags their own module's headers answered as a struct's tag
+# and nothing else (`emit/ffi_asked.hero`'s `tag`): clang said *must use
+# 'struct' tag* of the word standing as a type, the sentence `needs_struct`
+# reads in a round.
+function answered_struct(asked: [header_ask.Answer], tags: [Bare]) -> [str]
     out: [str] @= []
 
     for tag in tags
-        if asked.types[tag].default("") == "tag"
-            out @ out.push(tag)
+        for one in asked
+            if holds(one.modules, module: tag.module) && one.said.types[tag.word].default("") == "tag"
+                out @ out.push(tag.key)
 
     return out
+
+function holds(modules: [str], module: str) -> bool
+    for one in modules
+        if one == module
+            return true
+
+    return false
 
 ## Tests
 
@@ -133,20 +159,52 @@ test "a bare tag the header answers as a struct's is learned, and no other answe
     types["colour"] @ "enum"
     types["opaqe"] @ "neither"
     types["typed_t"] @ "type"
-    asked = asked_with(types)
-    assert answered_struct(asked, tags: ["colour", "opaqe", "opaque", "typed_t", "unasked", "utag"]) == ["opaque"]
+    asked = [header_ask.Answer(modules: ["m"], said: asked_with(types))]
+    tags: [Bare] @= []
+
+    for word in ["colour", "opaqe", "opaque", "typed_t", "unasked", "utag"]
+        tags @ tags.push(Bare(key: word, word: word, module: "m"))
+
+    assert answered_struct(asked, tags: tags) == ["opaque"]
 
     # Asked only of what is still bare: a tag no list holds is never learned,
     # whatever the header answered for it.
-    assert answered_struct(asked, tags: ["utag"]).len() == 0
+    assert answered_struct(asked, tags: [Bare(key: "utag", word: "utag", module: "m")]).len() == 0
     assert answered_struct(asked, tags: []).len() == 0
+
+test "one tag two packages hold is learned from each package's own headers (defect 3434)"
+    bare: {str: str} @= {}
+    bare["ctx"] @ "tag"
+    typed: {str: str} @= {}
+    typed["ctx"] @ "type"
+    asked = [
+        header_ask.Answer(modules: ["1paa"], said: asked_with(bare))
+        header_ask.Answer(modules: ["1pbb", "main"], said: asked_with(typed))
+    ]
+    tags = [Bare(key: "<pa>/ctx", word: "ctx", module: "1paa"), Bare(key: "<pb>/ctx", word: "ctx", module: "1pbb")]
+    assert answered_struct(asked, tags: tags) == ["<pa>/ctx"]
+    text = "extern \"h.h\"\n    record Ctx tag ctx\n"
+    s = source.from_files(
+        [
+            source.InputFile(name: "a.hero", module: "<pa>/a", text: text, is_library: false)
+            source.InputFile(name: "b.hero", module: "<pb>/b", text: text, is_library: false)
+        ]
+    )
+    none: {str: bool} = {}
+    still = bare_tags(s, parse.parse_source(s).decls, struct_tags: none)
+    assert still == tags
+    learned: {str: bool} @= {}
+    learned["<pa>/ctx"] @ true
+    assert bare_tags(s, parse.parse_source(s).decls, struct_tags: learned) == [tags[1]]
 
 test "the bare tags are the program's own handles', once each, and `void` is none"
     text = "extern \"h.h\"\n    record B tag opaque_b\n    record A tag opaque\n    record C tag opaque\n    record V tag void\n    record F tag fielded\n        n: i32\n\nfunction main()\n    print(1)\n"
     parsed = parse.parse(text)
     s = source.new_source(name: "t.hero", text: text)
     none: {str: bool} = {}
-    assert bare_tags(s, parsed.decls, struct_tags: none) == ["opaque", "opaque_b"]
+    a = Bare(key: "opaque", word: "opaque", module: "t")
+    b = Bare(key: "opaque_b", word: "opaque_b", module: "t")
+    assert bare_tags(s, parsed.decls, struct_tags: none) == [a, b]
     learned: {str: bool} @= {}
     learned["opaque"] @ true
-    assert bare_tags(s, parsed.decls, struct_tags: learned) == ["opaque_b"]
+    assert bare_tags(s, parsed.decls, struct_tags: learned) == [b]

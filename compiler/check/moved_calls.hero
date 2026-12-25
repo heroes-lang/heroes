@@ -19,9 +19,9 @@ function ends_a_life(decls: [ast.Decl]) -> bool
     for decl in decls
         match decl.kind
             .function_decl fd =>
-                if fd.value.is_extern && fd.value.when_result.is_err()
+                if fd.value.is_extern
                     for p in fd.value.params
-                        if p.consumes || !p.transfers.is_err() && fd.value.acquires_result.is_err()
+                        if always_ends(fd.value, p)
                             return true
             .constant_decl | .record_decl | .variant_decl | .test_decl => continue
 
@@ -130,19 +130,24 @@ function element(a: ast.Ast, s: source.Source, id: i64) -> str
 
     return "[?]"
 
+# Whether a call of this `extern` ends what the parameter is handed on every
+# run. Not where the end is conditional on something only the run knows, and
+# then the runtime keeps the truth (panel 177's item 6): a `when` on the
+# result, or a transfer into the handle the call hands back, which is not made
+# when that handle comes back null (`emit/handle_traffic.hero` writes that
+# branch, and reads it as an `acquires` result; a record result carrying the
+# handle is read the same way here, which is the alive answer).
+function always_ends(f: ast.FunctionDecl, p: ast.Param) -> bool
+    if !f.when_result.is_err()
+        return false
+    return p.consumes || !p.transfers.is_err() && f.acquires_result.is_err()
+
 # What an `extern` call ends and keeps, by position (spec § 13). A `consumes`
-# or `transfers` position ends the place it is handed, unless the end is
-# conditional on something only the run knows, and then the runtime keeps the
-# truth (panel 177's item 6): a `when` on the result, or a transfer into the
-# handle the call hands back, which is not made when that handle comes back
-# null (`emit/handle_traffic.hero` writes that branch, and reads it as an
-# `acquires` result; a record result carrying the handle is read the same way
-# here, which is the alive answer). A `retains` position, or a `retains`
+# or `transfers` position ends the place it is handed where the call always
+# does (`always_ends`). A `retains` position, or a `retains`
 # result, keeps every place the call was handed: the count is above one from
 # here on and only the run knows by how much.
 function ends(@f: flow.Flow, a: ast.Ast, r: resolved.Resolved, s: source.Source, fd: ast.FunctionDecl, handed: [ast.Arg], callee: token.Span, span: token.Span)
-    conditional = !fd.when_result.is_err()
-    into_result = !fd.acquires_result.is_err()
     position: i64 @= 0
 
     for p in fd.params
@@ -152,7 +157,7 @@ function ends(@f: flow.Flow, a: ast.Ast, r: resolved.Resolved, s: source.Source,
             if !path.is_err()
                 if !p.retains.is_err()
                     flow.retained(@f, path: path.must())
-                else if (p.consumes || !p.transfers.is_err() && !into_result) && !conditional
+                else if always_ends(fd, p)
                     shown = source.span_text(s, a.exprs[handed[position].value].span)
                     flow.ended(@f, path: path.must(), shown: shown, callee: source.span_text(s, callee), at: span)
         position @ position + 1

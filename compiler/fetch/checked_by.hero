@@ -8,9 +8,9 @@
 # and nothing else, every line ended; empty where no release was asked. A
 # verdict is that release's compiler documenting every public module of the
 # version. The record stands outside the version's `sum`, so TLS alone
-# vouches for it, as for `versions`: a hostile record can make `heroes add`
-# take another version the index lists, and never place other bytes than
-# that version's sum names.
+# vouches for it: a hostile record can make `heroes add` take another version
+# the index's signed log holds and does not mark withdrawn (panel 277's R10),
+# and never place other bytes than that version's sum names.
 #
 # **What `heroes add <name>` takes** where no version is written after `@`:
 # the newest version whose record says this compiler's release checks it,
@@ -23,28 +23,27 @@
 # issue 3225), and a form the compiler does not read is told when the
 # program is built. Where an older version is taken, the newest is named with
 # the command that adds it as written. A record in another shape is refused,
-# exit 1, as a `versions` file is (R3: an index's lines are read strictly).
+# exit 1 (R3: an index's lines are read strictly).
 
-use cli/files
 use cli/io
 use cli/path_room
 use cli/process
 use cli/strings
 use fetch/address
-use fetch/index_log
 use fetch/index_source
-use fetch/log_tiles
+use fetch/log_read
+use fetch/logged
 use fetch/made_index
 use fetch/made_log
 use fetch/made_repo
 use fetch/reach
 use fetch/staging
+use fetch/stopped
 use fetch/transport
 use fetch/verdicts
 use fetch/versions as version_order
 use module/program_verbs
 use module/reading
-use verify/tree
 
 # A version's record as the index serves it: whether it serves one, its text
 # and its lines.
@@ -56,21 +55,29 @@ record Record
 # The version `heroes add` takes, and what the choice says on stderr, ""
 # for nothing.
 record Choice
-    pick: index_source.Listed
+    pick: logged.Listed
     said: str
 
-# The version of `name` `heroes add` takes from `listed`, what the choice
-# says written on stderr.
+# The versions newer than the one taken that `heroes add` may not take, the
+# newest first: those the index's log marks withdrawn, and those a record made
+# after this release stops, with that record's words each.
+record Passed
+    withdrawn: [str]
+    stopped: [str]
+    said: [str]
+
+# The version of `name` `heroes add` takes of those the index's log holds,
+# what the choice says written on stderr.
 #
 # - `index`: the index.
 # - `name`: the package.
-# - `listed`: the versions the index lists, at least one.
+# - `log`: the index's log, which holds one version of `name` at least.
 # - `release`: this compiler's release, as `heroes --version` prints it.
 # - `scratch`: the run's folder, where each record is written as it is read.
 # - `route`: how the index's host is reached.
 # - `program`: the program's folder, which a command the note gives names.
-function taken(index: address.Address, name: str, listed: [index_source.Listed], release: str, scratch: str, route: reach.Reach, program: str) -> index_source.Listed?
-    c = chosen(index: index, name: name, listed: listed, release: release, scratch: scratch, route: route, program: program)?
+function taken(index: address.Address, name: str, log: logged.Log lent, release: str, scratch: str, route: reach.Reach, program: str) -> logged.Listed?
+    c = chosen(index: index, name: name, log: log, release: release, scratch: scratch, route: route, program: program)?
 
     if c.said.len() > 0
         io.eprint(text: "note: " + c.said)
@@ -78,18 +85,28 @@ function taken(index: address.Address, name: str, listed: [index_source.Listed],
 
 # `taken`'s choice and its words, nothing written; its arguments are
 # `taken`'s. **A version the index's log marks withdrawn is skipped**
-# (panel 270's R3, feature 3223; `index_log.withdrawn`), so the newest is
+# (panel 270's R3, feature 3223; `logged.is_withdrawn`), so the newest is
 # the newest not withdrawn, and the versions newer than it the log marks
 # withdrawn are said; where every version is withdrawn, the add is refused
-# `absent`, as a version the index does not list is.
-function chosen(index: address.Address, name: str, listed: [index_source.Listed], release: str, scratch: str, route: reach.Reach, program: str) -> Choice?
-    skipped: [str] @= []
-    found: [index_source.Listed] @= []
+# `absent`, as a version the index does not list is. **And so is a version a
+# record made after this release stops** (panel 277's R9;
+# `fetch/stopped.hero`), its record shown.
+function chosen(index: address.Address, name: str, log: logged.Log lent, release: str, scratch: str, route: reach.Reach, program: str) -> Choice?
+    skipped: Passed @= Passed(withdrawn: [], stopped: [], said: [])
+    found: [logged.Listed] @= []
 
-    for one in newest_first(listed)
-        if index_log.withdrawn(run: scratch, program: program, index: index, route: route, name: name, version: one.version)?
+    for one in newest_first(logged.published(log, name: name))
+        stop = stopped.of(log, name: name, version: one.version)
+
+        if stop.line.len() > 0
             if found.len() == 0
-                skipped @ skipped.push(one.version)
+                skipped.stopped @ skipped.stopped.push(one.version)
+                skipped.said @ skipped.said.push("the index's log " + stopped.said(stop))
+            continue
+
+        if logged.is_withdrawn(log, name: name, version: one.version)
+            if found.len() == 0
+                skipped.withdrawn @ skipped.withdrawn.push(one.version)
             continue
         r = record_of(index: index, name: name, version: one.version, scratch: scratch, route: route)?
 
@@ -104,23 +121,29 @@ function chosen(index: address.Address, name: str, listed: [index_source.Listed]
                     Choice(
                         pick: one,
                         said: then(
-                            first: withdrawn_said(name: name, skipped: skipped),
-                            second: "the record of `" + name + "` " + found[0].version + ", the newest version the index lists" + not_withdrawn(skipped) + ", does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + found[0].version], folder: program) + " adds " + found[0].version + " as written"
+                            first: passed_said(name: name, skipped: skipped),
+                            second: "the record of `" + name + "` " + found[0].version + ", the newest version the index lists" + left_of(skipped) + ", does not say heroes " + release + " checks it, so " + one.version + " is added, the newest whose record says so; " + program_verbs.add([name + "@" + found[0].version], folder: program) + " adds " + found[0].version + " as written"
                         )
                     )
                 )
 
+    if found.len() == 0 && skipped.stopped.len() > 0
+        return fail(
+            code: "index_refused",
+            msg: "of the versions of `" + name + "` the index `" + index.written + "` lists, `heroes add` may take none: " + passed_said(name: name, skipped: skipped) + "; update `heroes`"
+        )
+
     if found.len() == 0
         return fail(
             code: "absent",
-            msg: "the index `" + index.written + "`'s log marks every version of `" + name + "` it lists withdrawn, " + and_joined(skipped) + ", and `heroes add` takes no withdrawn version"
+            msg: "the index `" + index.written + "`'s log marks every version of `" + name + "` it lists withdrawn, " + and_joined(skipped.withdrawn) + ", and `heroes add` takes no withdrawn version"
         )
     return ok(
         Choice(
             pick: found[0],
             said: then(
-                first: withdrawn_said(name: name, skipped: skipped),
-                second: "no version of `" + name + "` the index lists" + not_withdrawn(skipped) + " has a record saying heroes " + release + " checks it, so the newest, " + found[0].version + ", is added: a form in it this compiler does not read is told when the program is built"
+                first: passed_said(name: name, skipped: skipped),
+                second: "no version of `" + name + "` the index lists" + left_of(skipped) + " has a record saying heroes " + release + " checks it, so the newest, " + found[0].version + ", is added: a form in it this compiler does not read is told when the program is built"
             )
         )
     )
@@ -131,15 +154,16 @@ function chosen(index: address.Address, name: str, listed: [index_source.Listed]
 # that is not, which `heroes add <name>` takes. An entry already naming a
 # withdrawn version is `heroes fetch`'s, which never asks the mark.
 #
-# - `listed`: the versions the index lists, `version` among them; the other
-#   arguments are `taken`'s.
-function offered(index: address.Address, name: str, version: str, listed: [index_source.Listed], scratch: str, route: reach.Reach, program: str) -> ()?
-    if !index_log.withdrawn(run: scratch, program: program, index: index, route: route, name: name, version: version)?
+# The arguments are `taken`'s, `version` one the log holds.
+function offered(index: address.Address, name: str, version: str, log: logged.Log lent, program: str) -> ()?
+    stopped.refused(index.written, s: stopped.of(log, name: name, version: version))?
+
+    if !logged.is_withdrawn(log, name: name, version: version)
         return ok()
     head = "the index `" + index.written + "`'s log marks `" + name + "` " + version + " withdrawn, and `heroes add` takes no withdrawn version: "
 
-    for one in newest_first(listed)
-        if !index_log.withdrawn(run: scratch, program: program, index: index, route: route, name: name, version: one.version)?
+    for one in newest_first(logged.published(log, name: name))
+        if !logged.is_withdrawn(log, name: name, version: one.version) && stopped.of(log, name: name, version: one.version).line.len() == 0
             return fail(
                 code: "absent",
                 msg: head + program_verbs.add([name], folder: program) + " writes the entry at the newest version it lists not withdrawn, " + one.version + ", and places it"
@@ -147,26 +171,36 @@ function offered(index: address.Address, name: str, version: str, listed: [index
 
     return fail(code: "absent", msg: head + "it lists no version of `" + name + "` that is not")
 
-# What `heroes add` says where it takes `pick`, the newest version not
-# withdrawn, past the versions `skipped`: "" where none was.
-function quietly(name: str, skipped: [str], pick: str) -> str
-    if skipped.len() == 0
+# What `heroes add` says where it takes `pick`, the newest version it may,
+# past the versions `skipped`: "" where none was.
+function quietly(name: str, skipped: Passed, pick: str) -> str
+    if skipped.withdrawn.len() == 0 && skipped.stopped.len() == 0
         return ""
-    return withdrawn_said(name: name, skipped: skipped) + ", so " + pick + ", the newest version it lists not withdrawn, is added"
+    way: str @= ""
+
+    if skipped.stopped.len() > 0
+        way @ "; update `heroes`"
+    return passed_said(name: name, skipped: skipped) + ", so " + pick + ", the newest version it lists" + left_of(skipped) + ", is added" + way
 
 # What `heroes add` says of the versions `skipped`, newer than every version
-# not withdrawn and withdrawn in the index's log, "" where none is.
-function withdrawn_said(name: str, skipped: [str]) -> str
-    if skipped.len() == 0
-        return ""
-    return "the index's log marks `" + name + "` " + and_joined(skipped) + " withdrawn"
+# it may take, "" where none is.
+function passed_said(name: str, skipped: Passed) -> str
+    marked: str @= ""
 
-# The words that narrow "the index lists" where withdrawn versions were
-# skipped.
-function not_withdrawn(skipped: [str]) -> str
-    if skipped.len() == 0
-        return ""
-    return " not withdrawn"
+    if skipped.withdrawn.len() > 0
+        marked @ "the index's log marks `" + name + "` " + and_joined(skipped.withdrawn) + " withdrawn"
+    return then(first: marked, second: skipped.said.join("; "))
+
+# The words that narrow "the index lists" where versions were skipped.
+function left_of(skipped: Passed) -> str
+    if skipped.stopped.len() == 0
+        if skipped.withdrawn.len() == 0
+            return ""
+        return " not withdrawn"
+
+    if skipped.withdrawn.len() == 0
+        return " not stopped"
+    return " neither withdrawn nor stopped"
 
 # `first` and `second` as one note, either "" left out.
 function then(first: str, second: str) -> str
@@ -189,8 +223,8 @@ function checked(r: Record, release: str) -> bool
 
 # `listed`, the newest version first, two of one version kept in their
 # order.
-function newest_first(listed: [index_source.Listed]) -> [index_source.Listed]
-    out: [index_source.Listed] @= []
+function newest_first(listed: [logged.Listed]) -> [logged.Listed]
+    out: [logged.Listed] @= []
 
     for one in listed
         at: i64 @= 0
@@ -198,7 +232,7 @@ function newest_first(listed: [index_source.Listed]) -> [index_source.Listed]
         while at < out.len() && !version_order.newer(a: one.version, than: out[at].version).default(false)
             at @ at + 1
 
-        grown: [index_source.Listed] @= out.slice(from: 0, to: at)
+        grown: [logged.Listed] @= out.slice(from: 0, to: at)
         grown @ grown.push(one)
 
         for later in out.slice(from: at, to: out.len())
@@ -262,16 +296,27 @@ function index_made() -> address.Address
     root = transport.root_of(transport.path_tools(), folder: SCRATCH + "/app", scratch: SCRATCH).must()
     return address.judged("file://../idx", root: root).must()
 
-# The versions `index` lists of `json`.
-function listed_of(index: address.Address) -> [index_source.Listed]
-    return index_source.versions(index: index, name: "json", scratch: SCRATCH, route: reach.direct()).must()
+# The log the index of `index_made` serves now, as a run reads it whole.
+function log_of(index: address.Address) -> logged.Log
+    lines = log_read.lines_of(reading.text_of(SCRATCH + "/idx/" + made_log.RECORDS).must())
+    root = log_read.roots_of(lines, at: [lines.len()])[0]
+    read = log_read.whole(
+        index: index,
+        route: reach.direct(),
+        into: SCRATCH + "/bundle",
+        size: lines.len(),
+        root: root,
+        have: [],
+        at: []
+    ).must()
+    return logged.of(read.lines)
 
 # What `chosen` takes for `release`, and what it says.
 function choice(index: address.Address, release: str) -> [str]
     c = chosen(
         index: index,
         name: "json",
-        listed: listed_of(index),
+        log: log_of(index),
         release: release,
         scratch: SCRATCH,
         route: reach.direct(),
@@ -301,21 +346,19 @@ test "chosen: the newest version whose record says this release checks it, the n
     assert choice(index, release: "9.9.9") == ["2.0.0", ""]
     assert !process.remove_tree(SCRATCH).is_err()
 
-# The index of `index_made` with `entry` appended to its log, as a new run
-# reads it: the log the last run kept under the scratch removed.
+# The index of `index_made` with `entry` appended to its log.
 function withdrawing(entry: str)
     made_log.appended(idx: SCRATCH + "/idx", entry: entry).must()
-    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
 
 # What `offered` says of `json` at `version`: "" where it is offered.
 function offer(index: address.Address, version: str) -> str
-    match offered(index: index, name: "json", version: version, listed: listed_of(index), scratch: SCRATCH, route: reach.direct(), program: "")
+    match offered(index: index, name: "json", version: version, log: log_of(index), program: "")
         .ok _  => return ""
         .err e => return e.code + ": " + e.msg
 
 test "a version the index's log marks withdrawn is skipped where none is written, refused where it is, and every version withdrawn refuses the add (panel 270's R3, feature 3223)"
     index = index_made()
-    withdrawing(index_log.withdrawal_of(name: "json", version: "2.0.0"))
+    withdrawing(made_log.withdrawal_of(name: "json", version: "2.0.0"))
     assert choice(index, release: "9.9.9") == ["1.1.0", "the index's log marks `json` 2.0.0 withdrawn, so 1.1.0, the newest version it lists not withdrawn, is added"]
     write_file(path: SCRATCH + "/idx/json/1.1.0/compilers", text: "").must()
     write_file(path: SCRATCH + "/idx/json/1.0.0/compilers", text: "9.9.9 checks\n").must()
@@ -325,140 +368,34 @@ test "a version the index's log marks withdrawn is skipped where none is written
     assert offer(index, version: "2.0.0") == "absent: the index `file://../idx`'s log marks `json` 2.0.0 withdrawn, and `heroes add` takes no withdrawn version: `heroes add json` writes the entry at the newest version it lists not withdrawn, 1.1.0, and places it"
 
     # A withdrawn version older than the newest is skipped and never said.
-    withdrawing(index_log.withdrawal_of(name: "json", version: "1.0.0"))
+    withdrawing(made_log.withdrawal_of(name: "json", version: "1.0.0"))
     assert choice(index, release: "9.9.9") == ["1.1.0", "the index's log marks `json` 2.0.0 withdrawn; no version of `json` the index lists not withdrawn has a record saying heroes 9.9.9 checks it, so the newest, 1.1.0, is added: a form in it this compiler does not read is told when the program is built"]
-    withdrawing(index_log.withdrawal_of(name: "json", version: "1.1.0"))
+    withdrawing(made_log.withdrawal_of(name: "json", version: "1.1.0"))
     assert choice(index, release: "9.9.9") == ["absent", "the index `file://../idx`'s log marks every version of `json` it lists withdrawn, 2.0.0, 1.1.0 and 1.0.0, and `heroes add` takes no withdrawn version"]
     assert offer(index, version: "1.0.0") == "absent: the index `file://../idx`'s log marks `json` 1.0.0 withdrawn, and `heroes add` takes no withdrawn version: it lists no version of `json` that is not"
     assert and_joined(["a"]) == "a" && and_joined(["a", "b"]) == "a and b" && and_joined([]) == ""
     assert !process.remove_tree(SCRATCH).is_err()
 
-# Panel 274's R5: a mark is read from the verified head alone.
-test "a withdrawal is read from the run's verified head alone: a pointer past the head is no mark, and one inside it its tiles do not prove is refused (panel 274's R5)"
-    index = index_made()
-    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
-    named = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
-    pointer = SCRATCH + "/idx/" + named
-    assert mark_of(index) == "false"
-
-    for shape in [["3\n", "false"], ["1\n", "unlogged: the index `file://../idx`'s log does not prove the record `withdrawn json 2.0.0` a leaf of its head of 3 records: nothing was placed"], ["x\n", "unlogged: the index `file://../idx`'s pointer to the record `withdrawn json 2.0.0`, `" + named + "`, is not a place in its log, decimal digits and a line end: nothing was placed"]]
-        write_file(path: pointer, text: shape[0]).must()
-        _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
-        assert mark_of(index) == shape[1]
-
-    # The record appended and signed: the head reaches it, and it is a mark.
-    _ = process.remove_file(pointer).is_err()
-    withdrawing(entry)
-    assert mark_of(index) == "true"
-    assert !process.remove_tree(SCRATCH).is_err()
-
-# An absence is what lets `chosen` go on, no mark and no record, so what is
-# there and is not read refuses the add. Until 2026-12-22 a pointer that was a
-# folder or a link added the withdrawn 2.0.0, and nothing was said.
-test "a withdrawal's pointer that is a folder, a link or empty refuses the add, and so does a record that is a folder (feature 3223)"
+# An absence is what lets `chosen` go on, no record of a release, so what is
+# there and is not read refuses the add.
+test "a record of the compilers that is a folder refuses the add (feature 3223)"
     index = index_made()
     process.mkdir_all(SCRATCH + "/idx/json/2.0.0/compilers").must()
     assert choice(index, release: "9.9.9") == ["source_refused", "`file://../idx/json/2.0.0/compilers` is a folder, where a file was asked for"]
-    assert !process.remove_tree(SCRATCH + "/idx/json/2.0.0/compilers").is_err()
-    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
-    withdrawing(entry)
-    assert choice(index, release: "9.9.9")[0] == "1.1.0"
-    place = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
-    pointer = SCRATCH + "/idx/" + place
-    shown = "`file://../idx/" + place + "`"
-    write_file(path: SCRATCH + "/elsewhere", text: "3\n").must()
-    process.remove_file(pointer).must()
-
-    if !files.symbolic_link(target: "../../../elsewhere", name: pointer).is_err()
-        _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
-        assert choice(index, release: "9.9.9") == ["source_refused", shown + " is a link, and an index's file is read through no link"]
-        assert strings.starts_with(text: offer(index, version: "2.0.0"), prefix: "source_refused: " + shown)
-        process.remove_file(pointer).must()
-    process.mkdir_all(pointer).must()
-    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
-    assert choice(index, release: "9.9.9") == ["source_refused", shown + " is a folder, where a file was asked for"]
-    process.remove_tree(pointer).must()
-    write_file(path: pointer, text: "").must()
-    _ = process.remove_tree(SCRATCH + "/" + index_log.KEPT).is_err()
-    assert choice(index, release: "9.9.9")[0] == "unlogged"
-    assert !process.remove_tree(SCRATCH).is_err()
-
-test "a withdrawal's pointer this user may not read refuses the add (feature 3223)"
-    index = index_made()
-    entry = index_log.withdrawal_of(name: "json", version: "2.0.0")
-    withdrawing(entry)
-    place = "_log/" + index_log.pointer_path(tree.leaf_hash(index_log.bytes_of(entry)))
-    pointer = SCRATCH + "/idx/" + place
-    files.set_mode(path: pointer, mode: 0).must()
-
-    if !read_file(pointer).is_err()
-        assert !process.remove_tree(SCRATCH).is_err()
-        skip_test(reason: "this user reads a file of mode 000: root does, and Windows keeps no such mode")
-    refused = choice(index, release: "9.9.9")
-    assert !process.remove_tree(SCRATCH).is_err()
-    assert refused[0] == "source_refused" && strings.starts_with(text: refused[1], prefix: "`file://../idx/" + place + "` could not be read: ")
-
-# What `index_log.withdrawn` answers of `json` 2.0.0 at `index`.
-function mark_of(index: address.Address) -> str
-    match index_log.withdrawn(run: SCRATCH, program: "", index: index, route: reach.direct(), name: "json", version: "2.0.0")
-        .ok yes => return yes.to_str()
-        .err e  => return e.code + ": " + e.msg
-
-test "a run keeps the log's files under short names of its own, each path one file, read once (feature 3223)"
-    # The staging of one run is under the program's own folder, so what it adds to
-    # that folder's length is what a program may not stand deeper than: on
-    # Windows a log file kept under its path in the log refused every program
-    # past 24 characters (measured on the box, 2026-12-22). 11 is `kept-before`.
-    index = index_made()
-    withdrawing(index_log.withdrawal_of(name: "json", version: "2.0.0"))
-    assert mark_of(index) == "true"
-    kept = SCRATCH + "/" + index_log.KEPT
-    numbered: i64 @= 0
-
-    for one in files.own_files_under(kept)
-        name = one.slice(from: kept.len() + 1, to: one.len())
-        assert name.len() <= 11 && !strings.holds(text: name, needle: "/")
-
-        if name[0] >= '0' && name[0] <= '9'
-            numbered @ numbered + 1
-
-    listed = reading.text_of(kept + "/" + log_tiles.READ).must()
-    leaf = index_log.pointer_path(
-        tree.leaf_hash(index_log.bytes_of(index_log.withdrawal_of(name: "json", version: "2.0.0")))
-    )
-    assert strings.starts_with(text: listed, prefix: "checkpoint\n" + leaf + "\ntile/0/000.p/4\n")
-    lines: i64 @= 0
-
-    for b in index_log.bytes_of(listed)
-        if b == '\n'
-            lines @ lines + 1
-
-    assert numbered == lines && lines == 3
-
-    # Read once a run: with the index's log gone, the run still answers.
-    assert !process.remove_tree(SCRATCH + "/idx/_log").is_err()
-    assert mark_of(index) == "true"
     assert !process.remove_tree(SCRATCH).is_err()
 
 # `absent` is what the index serves, and each of these readers makes a
-# judgement of it: no package of the name, a version it does not serve, no
-# record of a release, no head, a version it never published, a tile it does
-# not serve. A path this system will not open for its length says nothing of
-# the index.
+# judgement of it: a version whose listing it does not serve, no record of a
+# release, a bundle of its log it does not serve. A path this system will not
+# open for its length says nothing of the index.
 test "a `file://` index whose files stand past what this system opens is told so by every reader, and never judged (feature 3223)"
     index = index_made()
     deep = address.under(index, inside: "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x")
     route = reach.direct()
-    process.mkdir_all(SCRATCH + "/" + index_log.KEPT).must()
-    log = log_tiles.Log(index: deep, route: route, kept: SCRATCH + "/" + index_log.KEPT, size: 4)
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
     said: [str] @= []
 
-    match index_source.versions(index: deep, name: "json", scratch: SCRATCH, route: route)
-        .ok _  => assert false
-        .err e => said @ said.push(e.code + ": " + e.msg)
-
-    match index_source.written(index: deep, name: "json", version: "1.0.0", sum: "", s: s, packages: [], program: "", route: route)
+    match index_source.written(index: deep, name: "json", version: "1.0.0", sum: "", s: s, packages: [], route: route)
         .ok _  => assert false
         .err e => said @ said.push(e.code + ": " + e.msg)
 
@@ -466,24 +403,12 @@ test "a `file://` index whose files stand past what this system opens is told so
         .ok _  => assert false
         .err e => said @ said.push(e.code + ": " + e.msg)
 
-    match index_log.pointed(log, entry: "version json 1.0.0 x\n", said: "x")
-        .ok _  => assert false
-        .err e => said @ said.push(e.code + ": " + e.msg)
-
-    match log_tiles.served(log, path: "tile/0/000.p/4", cap: 384)
-        .ok _  => assert false
-        .err e => said @ said.push(e.code + ": " + e.msg)
-
-    match log_tiles.inclusion(log, index: 0)
-        .ok _  => assert false
-        .err e => said @ said.push(e.code + ": " + e.msg)
-
-    match index_log.withdrawn(run: SCRATCH, program: "", index: deep, route: route, name: "json", version: "1.0.0")
+    match log_read.whole(index: deep, route: route, into: SCRATCH + "/bundle", size: 1, root: [], have: [], at: [])
         .ok _  => assert false
         .err e => said @ said.push(e.code + ": " + e.msg)
 
     staging.dropped(@s)
-    assert said.len() == 7
+    assert said.len() == 3
 
     for one in said
         assert strings.starts_with(text: one, prefix: "source_refused: `file://../idx/n/") && strings.holds(text: one, needle: ", past the ")

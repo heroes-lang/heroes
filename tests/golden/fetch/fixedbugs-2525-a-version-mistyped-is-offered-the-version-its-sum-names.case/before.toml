@@ -1,5 +1,5 @@
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-mistyped-is-offered-the-version-its-sum-names.case/idx"
 
-[dependencies.json]  #~ absent
+[dependencies.json]  #~ unlogged
 version = "1.4.3"
 sum = "sha384-22efb6d123c29bfe78b15dd7d135592d4bbfed0b94dd94c6751b5de3eba11d507fd1dd3f6ce56c92cd30644ee40af6cf sha3-384-fd0326992265aecfd2d3726636f1a4de7070c8e4854232dc38ff0669db9d2660e35075b7e1aac67b04b0f92864b2f88d"

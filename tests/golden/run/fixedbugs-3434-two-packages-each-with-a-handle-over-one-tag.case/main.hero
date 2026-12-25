@@ -1,0 +1,39 @@
+# Fixed defect 3434, 2026-12-24, panel 278, lane dt-ffi-names: a program that
+# depends on two packages binding one C library was refused, each being right.
+#
+# SYMPTOM: `error[duplicate_tag]`, *`Ctx` and `Ctx` are both handles over `ctx`*,
+# at a line of a package neither the program nor the other package's author can
+# change.
+#
+# CAUSE: one tag, one record of each kind, was asked of the whole program, and
+# the table that says whether C reads a tag bare or after `struct` was keyed by
+# the tag's word alone.
+#
+# FIX: both are asked of a package (`module/owner.hero`), the program's own
+# modules being one. Here `pa`'s header leaves `ctx` a struct's tag alone and
+# `pb`'s gives it a typedef, so the two spell one word two ways in one build;
+# each has a record with fields over `point` too, and so has the program, with a
+# handle over `ctx` of its own: three handles, three records, two C words.
+use <pa>/a
+use <pb>/b
+
+extern "own.h"
+    record Mine tag ctx
+    record Spot tag point
+        x: i32
+        y: i32
+    function own_new(n: i32) -> Mine acquires own_drop
+    function own_read(c: Mine) -> i32
+    function own_drop(c: Mine consumes)
+    function own_point() -> Spot
+
+function main()
+    one: a.Ctx @= a.make(3)
+    two: b.Ctx @= b.make(4)
+    mine = own_new(5)
+    print(f"{a.value(one)} {b.value(two)} {own_read(mine)}")
+    print(f"{a.same(x: one, y: one)} {b.same(x: two, y: nullptr)} {mine == mine}")
+    print(f"{a.sum(a.corner())} {b.sum(b.corner())} {own_point().x + own_point().y}")
+    a.drop(@one)
+    b.drop(@two)
+    own_drop(mine)

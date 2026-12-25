@@ -1,0 +1,13 @@
+# The package `pa`'s one module: the shared handle passed on, and one of its own.
+use <pc>/c
+
+extern "pa.h"
+    record Mine tag node
+    function pa_node() -> Mine
+    function pa_read(n: Mine) -> i32
+
+function shared(n: i32) -> c.Node
+    return c.open(n)
+
+function own() -> i32
+    return pa_read(pa_node())

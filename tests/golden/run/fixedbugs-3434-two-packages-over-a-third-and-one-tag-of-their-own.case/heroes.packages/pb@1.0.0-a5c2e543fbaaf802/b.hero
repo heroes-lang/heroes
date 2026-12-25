@@ -1,0 +1,12 @@
+# The package `pb`'s one module: the shared handle read, and one of its own.
+use <pc>/c
+
+extern "pb.h"
+    record Mine tag node
+
+function read(n: c.Node) -> i32
+    return c.read(n)
+
+function none() -> bool
+    mine: Mine = nullptr
+    return mine == nullptr

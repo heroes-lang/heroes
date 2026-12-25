@@ -1,0 +1,4 @@
+# Feature 3223, as panel 277 left it: the log holds the mark that withdraws
+# `json` 2.0.0, and the bundle its records stand in is a folder, so none of
+# them can be read: refused, never a log with no mark.
+index = "file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-bundle-is-a-folder.case/idx"

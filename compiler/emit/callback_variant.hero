@@ -64,7 +64,8 @@ function learned(struct_tags: {str: bool}) -> {str: Variant}
             read = parsed(one.slice(from: KEY.len(), to: one.len()))
 
             if !read.is_err()
-                out[site(name: read.must().name, index: read.must().index)] @ read.must()
+                v = read.must()
+                out[site(name: v.name, index: v.index, base: v.base)] @ v
 
     return out
 
@@ -87,9 +88,12 @@ function parsed(text: str) -> Variant?
         )
     )
 
-# Where a parameter of an extern stands, as the table finds it.
-function site(name: str, index: i64) -> str
-    return name + " " + index.to_str()
+# Where a parameter of an extern stands, as the table finds it: the C name,
+# the position and the callback as its declaration spells it, since two
+# packages may bind one C function with two declarations, each right, and a
+# variant of the first is none of the second's (defect 3434).
+function site(name: str, index: i64, base: [str]) -> str
+    return name + " " + index.to_str() + " " + base.join("|")
 
 # What tells two variants apart and names the C a variant writes: its two
 # spellings, hashed as the emitter names a function type's typedef.
@@ -173,21 +177,6 @@ function asserted(v: Variant) -> str
             out @ out.push(
                 " _Static_assert(sizeof(" + w + ") == sizeof(" + b + ") && ((" + w + ")-1 < (" + w + ")0) == ((" + b + ")-1 < (" + b + ")0), \"" + MARKER + v.name + " " + v.index.to_str() + "\");"
             )
-
-    return out.join("")
-
-# Every learned callback's assertions of the binding `name`, in the order of
-# its `count` parameters, after its probe on the probe's own line: each
-# parameter's pushed onto a `[str]` and joined once, as `asserted` writes one
-# callback's (defect 105).
-function asserted_all(variants: {str: Variant}, name: str, count: i64) -> str
-    out: [str] @= []
-
-    for i in range(from: 0, to: count)
-        held = variants[site(name: name, index: i)]
-
-        if !held.is_err()
-            out @ out.push(asserted(held.must()))
 
     return out.join("")
 
@@ -359,37 +348,11 @@ test "a variant's key reads back as the variant"
     table["%call memset"] @ true
     got = learned(table)
     assert keys(got).len() == 1
-    back = got[site(name: "call_size", index: 0)].must()
+    back = got[site(name: "call_size", index: 0, base: v.base)].must()
+    assert got[site(name: "call_size", index: 0, base: ["uint64_t", "void *"])].is_err()
     assert back.name == "call_size" && back.index == 0 && back.base == v.base && back.words == v.words && back.header == v.header
     assert thunk_of(v, thunk: "h_0cb_main_thrice") == "h_0cv" + tag(v) + "_main_thrice"
     assert header_of(v, thunk: "h_0cb_main_thrice", names: ["h1_x"]) == "unsigned long h_0cv" + tag(v) + "_main_thrice(unsigned long h1_x)"
-
-# A binding's assertions follow its parameters' order, whatever order its
-# variants were learned in, and a parameter with no learned variant writes
-# none: what `extern_probe` puts after the binding's probe.
-test "a binding's learned callbacks are asserted in the order of its parameters, each once"
-    first = Variant(
-        name: "f",
-        index: 0,
-        base: ["void", "int64_t"],
-        words: ["void", "long long"],
-        header: "void (*)(long long)"
-    )
-    third = Variant(
-        name: "f",
-        index: 2,
-        base: ["void", "uint32_t"],
-        words: ["void", "unsigned int"],
-        header: "void (*)(unsigned int)"
-    )
-    variants: {str: Variant} @= {}
-    variants[site(name: "f", index: 2)] @ third
-    variants[site(name: "f", index: 0)] @ first
-    assert asserted(first).len() > 0 && asserted(third).len() > 0
-    assert asserted_all(variants, name: "f", count: 3) == asserted(first) + asserted(third)
-    assert asserted_all(variants, name: "f", count: 1) == asserted(first)
-    assert asserted_all(variants, name: "f", count: 0) == ""
-    assert asserted_all(variants, name: "g", count: 3) == ""
 
 # A shape no word of C's integers explains learns nothing: another count, a
 # pointer, a type's name, a function returned.

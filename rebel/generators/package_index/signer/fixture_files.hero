@@ -1,0 +1,229 @@
+# The files of a log as the fetch suite's cases serve and keep it, made of
+# the records its index's `versions` files name (panel 274's R5 and R8; panel
+# 277's R8), for `fixtures.hero` and the crafted cases of `fixture_logs.hero`.
+#
+# **An index's log** holds one record `version <name> <version> <sum>\n`
+# (`records.hero`) for each line of each of its `<name>/versions` files
+# that is a version and a sum as the signer publishes them
+# (`packages.version_shape`, `served.sum_shape`), the names in their order
+# and each file's lines in theirs. A line that is not is left out, as the
+# signer would never log it, so a case that asks the compiler to refuse such
+# a line is refused for the line and not for the log. Its files are the
+# signer's (`tiles.served_files`, `tiles.pointer_of`), and its head, of
+# every record, is signed by the compiler's test keys (`test_keys.hero`).
+# The records are the published versions alone, as the cases were written:
+# the compiler asks a log which versions there are and their sums, and who
+# published a name only to say it.
+
+use <package_index>/packages
+use <package_index>/served
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/strings
+
+use records
+use test_keys
+use tiles
+use tree
+
+# The records of the index at `index`, in the log's order.
+#
+# - `index`: the index's folder.
+#
+# Fails as reading the folder or a `versions` file fails.
+function records_of(index: str) -> [[u8]]?
+    names: [str] @= []
+
+    for e in fs.read_dir(index)?
+        if !strings.has_prefix(s: e.name, prefix: "_") && fs.is_file(f"{index}/{e.name}/versions")?
+            names @ names.push(e.name)
+
+    out: [[u8]] @= []
+
+    for name in sort(names)
+        text = bytes.to_text_lossy(fs.read_bytes(f"{index}/{name}/versions")?)
+
+        for line in strings.split(s: text, sep: "\n")
+            match strings.split_once(s: line, sep: " ")
+                .ok h =>
+                    if packages.version_shape(h.before) && served.sum_shape(h.after)
+                        out @ out.push(records.bytes_of(.published(name: name, version: h.before, sum: h.after)))
+                .err _ =>
+                    continue
+
+    return ok(out)
+
+# Every file of the log of `entries`, its head of all of them signed by
+# `signers`: each level's tiles, the entry bundles, a pointer a record, and the
+# checkpoint.
+#
+# - `entries`: the records, in order.
+# - `signers`: the test keys.
+function files_of(entries: [[u8]], signers: test_keys.Keys) -> [tiles.Served]
+    size = entries.len()
+    out: [tiles.Served] @= tiles.served_files(entries, size: size)
+    leaves: [[u8]] @= []
+
+    for at in range(from: 0, to: size)
+        out @ out.push(tiles.pointer_of(entries[at], at: at))
+        leaves @ leaves.push(tree.leaf_hash(entries[at]))
+
+    out @ out.push(
+        tiles.Served(path: tiles.CHECKPOINT, data: bytes.from_text(test_keys.head(signers, leaves: leaves, size: size)))
+    )
+    return out
+
+# `base` with each file of `top` in place of the one at its path.
+#
+# - `base`: the files.
+# - `top`: the files that win.
+function over(base: [tiles.Served], top: [tiles.Served]) -> [tiles.Served]
+    taken: {str: bool} @= {}
+
+    for f in top
+        taken[f.path] @ true
+
+    out: [tiles.Served] @= []
+
+    for f in base
+        if taken[f.path].is_err()
+            out @ out.push(f)
+
+    for f in top
+        out @ out.push(f)
+
+    return out
+
+# The checkpoint of `files`.
+#
+# - `files`: a log's files, its checkpoint among them.
+function head_of(files: [tiles.Served]) -> [u8]
+    for f in files
+        if f.path == tiles.CHECKPOINT
+            return f.data
+
+    return []
+
+# `files` with its head's size line turned from 1 to 2 after it was signed,
+# so no key verifies it.
+#
+# - `files`: a log of one record's files.
+function changed(files: [tiles.Served]) -> [u8]
+    return bytes.from_text(strings.replace_n(s: bytes.to_text_lossy(head_of(files)), old: "\n1\n", new: "\n2\n", n: 1))
+
+# Where a program keeps the head and the records of the log it went by
+# (`compiler/fetch/kept_head.hero`).
+constant KEPT_HEAD: str
+    "_log-head"
+
+constant KEPT_RECORDS: str
+    "_log-records"
+
+# The log `entries` as a program keeps it: its head, and its records a line
+# each.
+#
+# - `entries`: the records, in order.
+# - `signers`: the test keys.
+function kept_of(entries: [[u8]], signers: test_keys.Keys) -> [tiles.Served]
+    text: [u8] @= []
+
+    for one in entries
+        for b in one
+            text @ text.push(b)
+
+    return [head_kept(files_of(entries, signers: signers)), tiles.Served(path: KEPT_RECORDS, data: text)]
+
+# The head of `files` alone, as a release that kept no records left it.
+#
+# - `files`: a log's files.
+function head_kept(files: [tiles.Served]) -> tiles.Served
+    return tiles.Served(path: KEPT_HEAD, data: head_of(files))
+
+# What a client reads of `files`: the head and the bundles, and none of the
+# hashes and pointers beside them.
+#
+# - `files`: a log's files.
+function read_of(files: [tiles.Served]) -> [tiles.Served]
+    out: [tiles.Served] @= []
+
+    for f in files
+        if f.path == tiles.CHECKPOINT || strings.has_prefix(s: f.path, prefix: "tile/entries/")
+            out @ out.push(f)
+
+    return out
+
+# What a client reads of the log `signed`, its last bundle holding `holding`
+# in place of the records its head counts.
+#
+# - `signed`: the records the head counts, fewer than fill a bundle.
+# - `holding`: the bundle's bytes.
+# - `signers`: the test keys.
+function bundled(signed: [[u8]], holding: [u8], signers: test_keys.Keys) -> [tiles.Served]
+    at = tiles.tile_path(level: -1, n: 0, width: signed.len())
+    return over(base: read_of(files_of(signed, signers: signers)), top: [tiles.Served(path: at, data: holding)])
+
+# `files` with the one at `at` moved into a folder of its own name, as
+# `place` in it, so a folder stands where a client asks for the file.
+#
+# - `files`: a log's files.
+# - `at`: the path of the one moved.
+function foldered(files: [tiles.Served], at: str) -> [tiles.Served]
+    out: [tiles.Served] @= []
+
+    for f in files
+        if f.path == at
+            out @ out.push(tiles.Served(path: f"{at}/place", data: f.data))
+        else
+            out @ out.push(f)
+
+    return out
+
+# The signed heads the compiler's own tests read, of one log of 40 records
+# under a rotation of its keys, from the repository's root.
+constant KEPT_HEADS: str
+    "tests/golden/surface-fixtures/vectors274/kept-heads.txt"
+
+# The head `label` of those, `ml-after-40`: one the keys a release holds sign
+# in one family, or in neither, which no key held here can make.
+#
+# - `label`: the row's own.
+#
+# Fails `invalid` where the file holds no such row, and as reading fails.
+function rotated(label: str) -> [u8]?
+    for line in strings.split(s: read_file(KEPT_HEADS)?, sep: "\n")
+        words = strings.split(s: line, sep: " ")
+
+        if words.len() == 3 && words[0] == "head" && words[1] == label
+            return bytes.parse_hex(words[2])
+
+    return fail(code: "invalid", msg: f"{KEPT_HEADS} holds no head `{label}`")
+
+## Tests
+
+# The scratch of the tests below.
+constant SCRATCH: str
+    "build/package_index/selftest-fixture-files"
+
+test "an index's log holds its well-formed versions lines alone, in the names' order and each file's"
+    _ = fs.remove_all(SCRATCH).is_err()
+    sum = "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+    fs.make_dir_all(f"{SCRATCH}/kit").must()
+    fs.make_dir_all(f"{SCRATCH}/abc").must()
+    fs.make_dir_all(f"{SCRATCH}/_log").must()
+    write_file(path: f"{SCRATCH}/kit/versions", text: f"1.1.0 {sum}\n1.0.0\n1.0.0 sha256-ab\n1.0.0 {sum}\n").must()
+    write_file(path: f"{SCRATCH}/abc/versions", text: f"2.0.0 {sum}").must()
+    found = records_of(SCRATCH).must()
+    assert found.len() == 3
+    assert bytes.to_text_lossy(found[0]) == f"version abc 2.0.0 {sum}\n"
+    assert bytes.to_text_lossy(found[1]) == f"version kit 1.1.0 {sum}\n"
+    assert bytes.to_text_lossy(found[2]) == f"version kit 1.0.0 {sum}\n"
+    fs.remove_all(SCRATCH).must()
+
+test "a file of the top replaces the base's at its path, and the head of one record changed reads two"
+    a = tiles.Served(path: "x", data: [1])
+    b = tiles.Served(path: "y", data: [2])
+    c = tiles.Served(path: "x", data: [3])
+    merged = over(base: [a, b], top: [c])
+    assert merged.len() == 2 && merged[0].path == "y" && merged[1].data == [3]
+    head = tiles.Served(path: tiles.CHECKPOINT, data: bytes.from_text("o\n1\nr\n\nsig\n"))
+    assert bytes.to_text_lossy(changed([head])) == "o\n2\nr\n\nsig\n"

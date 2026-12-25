@@ -1,0 +1,18 @@
+$ heroes fetch -C <work>/app
+exit 1
+stdout:
+stderr:
+<work>/app/heroes.toml:3: error[index_refused]: the index `file://../../../../../tests/golden/fetch/add-and-fetch-refuse-an-index-a-marked-record-stops-whole.case/idx`'s log holds `closed! * https://example.org/moved`, a record made after this `heroes`, which it may not pass over: it stops the whole index, so nothing of it is placed; update `heroes`
+$ heroes add json -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: the index `file://../../../../../tests/golden/fetch/add-and-fetch-refuse-an-index-a-marked-record-stops-whole.case/idx`'s log holds `closed! * https://example.org/moved`, a record made after this `heroes`, which it may not pass over: it stops the whole index, so nothing of it is placed; update `heroes`
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/add-and-fetch-refuse-an-index-a-marked-record-stops-whole.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
+heroes.packages:
+(none)

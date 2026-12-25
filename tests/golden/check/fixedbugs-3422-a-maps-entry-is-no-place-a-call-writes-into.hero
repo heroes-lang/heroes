@@ -1,0 +1,42 @@
+# Defect 3422 (2026-12-23). A map's entry passed as `@` where the parameter is
+# a `V?`: `m[k]` read is a `V?`, so the types agreed, `check` was 0, and the
+# build stopped at exit 2, no C place being an entry's.
+#
+# Cause: a mutation target's two types, what a read gives and what a store
+# takes, are asked apart by `@` the operator and were never by `@` the argument.
+#
+# MUST BE REFUSED by name, through a generic, through a function value and for
+# a map in a list. An element of a list of `V?` is a place and stays one, and
+# where the parameter is a `V` the mistake is told once, as the type it already
+# was.
+#
+# And through a function value a string's byte passed too, defect 440's shape:
+# the question was asked there before the argument had a type to answer with.
+function touch(@n: i64?)
+    n @ ok(9)
+
+function bump(@n: i64)
+    n @ n + 1
+
+function byte(@n: u8)
+    n @ 65
+
+function both<T>(@x: T, y: T)
+    x @ y
+
+function main()
+    m: {str: i64} @= {"a": 5}
+    touch(@m["a"])  #~ not_a_place
+    both(x: @m["a"], y: ok(4))  #~ not_a_place
+    f = touch
+    f(@m["a"])  #~ not_a_place
+    s: str @= "abc"
+    byte(@s[0])  #~ str_element_write
+    g = byte
+    g(@s[0])  #~ str_element_write
+    ls: [{str: i64}] @= [{"a": 1}]
+    touch(@ls[0]["a"])  #~ not_a_place
+    bump(@m["a"])  #~ type_mismatch
+    xs: [i64?] @= [ok(1)]
+    touch(@xs[0])
+    print(xs[0].must())

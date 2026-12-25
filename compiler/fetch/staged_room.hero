@@ -10,8 +10,8 @@
 # **What `heroes add` adds to the program's folder, counted**, each with the
 # separator before it, `<p>` a number of its process and `<n>` one of its
 # folders: the staging folder is `heroes.packages/.fetching-<p>-<n>`, the log
-# it reads stands in it under names of at most 11 bytes (`log/kept-before`,
-# `fetch/log_tiles.hero`), and a package's file at `tree/<file>`, then placed
+# it reads stands in it under names of at most 10 bytes (`log-bundle`,
+# `fetch/index_log.hero`), and a package's file at `tree/<file>`, then placed
 # at `heroes.packages/<name>@<version>-<16 digits>/<file>`: so what a
 # program's folder may take is set by the package's own longest file, and by
 # nothing an index chose besides.

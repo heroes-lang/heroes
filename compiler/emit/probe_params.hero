@@ -9,6 +9,7 @@ use ast
 use check/freer as freer
 use check/state
 use check/table
+use emit/callback_spelled
 use emit/callback_variant
 use emit/ctype
 use emit/mangle
@@ -76,7 +77,7 @@ function parameter_list(names: ctype.Names, c: state.Checked, decls: [ast.Decl],
         # is declared with them, as a refused round learned them
         # (`emit/callback_variant.hero`): the probe then hands the header a
         # function of its own type, and asks the width and the sign beside it.
-        taught = names.variants[callback_variant.site(name: f.name, index: index)]
+        taught = callback_spelled.taught(names, c, f, index: index)
 
         if !taught.is_err() && !mutable
             out @ out.push(callback_variant.declared(taught.must(), name: mangle.argument(index)))

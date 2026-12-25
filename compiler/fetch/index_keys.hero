@@ -1,5 +1,5 @@
 # The index's public keys, compiled into `heroes` beside
-# `fetch/index_source.hero`'s `HEROES_INDEX` (panel 274's R9, ratified
+# `fetch/places.hero`'s `HEROES_INDEX` (panel 274's R9, ratified
 # 2026-12-22, amended by the author's answer of that evening): one current
 # key of each family and one spare, a key made with it, kept away from the
 # signer and used the day the current one is lost; and the keys a release

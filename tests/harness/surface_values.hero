@@ -692,7 +692,7 @@ constant TAGGED3100: [str]
 # each address of `ADDRESSES3100` is given to `add json/csv`: one `add` reads
 # (`TAGGED3100`) is handed the form naming it and the program's folder, which
 # typed through `/bin/sh` where it was printed, this compiler in `heroes`'s
-# place, asks that index for `json`'s versions and is refused only as the
+# place, asks that index for the head of its log and is refused only as the
 # offline host's, `unreachable`; one `add` refuses, and each row of
 # `REFUSED3119`, names no command and says what `heroes add json --index
 # <address> -C <folder>` says, byte for byte, at its exit. Skipped on
@@ -741,9 +741,9 @@ function index_hints_read(scratch: str, compiler: str, @r: report.Report)
             typed: typing + hint.slice(from: "heroes".len(), to: hint.len())
         )
 
-        if typed.is_err() || typed.must().code != 2 || !strings.has_prefix(s: typed.must().err, prefix: "error[unreachable]: ") || !strings.contains(s: typed.must().err, substr: "`" + index + "/json/versions`")
+        if typed.is_err() || typed.must().code != 2 || !strings.has_prefix(s: typed.must().err, prefix: "error[unreachable]: ") || !strings.contains(s: typed.must().err, substr: "`" + index + "/_log/checkpoint`")
             wrong @ wrong.push(
-                "  `" + hint + "`, typed, did not ask that index for json's versions: " + shell.ending(typed)
+                "  `" + hint + "`, typed, did not ask that index for the head of its log: " + shell.ending(typed)
             )
 
     for row in refused

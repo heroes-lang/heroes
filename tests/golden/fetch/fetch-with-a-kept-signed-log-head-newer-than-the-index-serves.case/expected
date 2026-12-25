@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 2
 stdout:
 stderr:
-<work>/app/heroes.toml:1: error[older_head]: the index served a head of its log at 1 record, older than the head at 2 records this program kept in `<work>/app/heroes.packages/_log-head`: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute
+<work>/app/heroes.toml:1: error[older_head]: the index at `file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-head-newer-than-the-index-serves.case/idx` served a head of its log at 1 record, older than the head at 2 records this program kept in `<work>/app/heroes.packages/_log-head`, whose records are not beside it: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-head-newer-than-the-index-serves.case/idx"
 

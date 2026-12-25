@@ -12,6 +12,8 @@
 
 use ast
 use check/table
+use module/placed
+use module/reached
 use parse
 use resolved
 use source
@@ -37,9 +39,11 @@ use widths
 # stands in, and what that file calls each module it `use`s, by the module's
 # whole name. A record or variant of another module is written as that file
 # writes it, `lib.Box`, and one of a module the file does not `use` with the
-# module path's last part, the name a `use` of it binds; a type of the
-# reader's own module or of the library stays bare. `bare_reader` reads
-# every type bare, as `render_ty` always did.
+# whole path a `use` of it would write, `<db>/pool.Box` for a package's, so
+# two types of one name are two in a message that holds both (defect 3434:
+# *expected `db.Db`, found `db.Db`* told a reader of two packages nothing); a
+# type of the reader's own module or of the library stays bare. `bare_reader`
+# reads every type bare, as `render_ty` always did.
 record Reader
     module: str
     calls: {str: str}
@@ -146,18 +150,21 @@ function written_name(s: source.Source, decls: [ast.Decl], decl: i64, reader: Re
 
     if !called.is_err()
         return called.must() + "." + name
-    parts = module_last_part(home)
-    return parts + "." + name
+    path: str @= placed.written_in(s.reached.aliases, from: reader.module, module: home)
 
-# A module path's last part, `decl` of `syntax/decl`: the name a `use` of it
-# binds when it writes no `as`.
-function module_last_part(path: str) -> str
-    at: i64 @= path.len()
+    # A module no `use` of the reader's file can name: a package's file meeting
+    # one of the program's, or of a package its catalogue does not hold.
+    if path == ""
+        path @ home
 
-    while at > 0 && path[at - 1] != '/'
-        at @ at - 1
+    # The file calls another module by this very word.
+    # ORDER: none, as a fact: the walk asks whether any one is, and answers
+    # with `path`.
+    for used in keys(reader.calls)
+        if reader.calls[used].must() == path
+            return name + " of the module " + path
 
-    return path.slice(from: at, to: path.len())
+    return path + "." + name
 
 ## Tests
 
@@ -190,8 +197,34 @@ test "fixedbugs: a type of another module is written as the reader's file writes
     assert written_name(s, p.decls, decl: 0, reader: Reader(module: "geom", calls: elsewhere)) == "Box"
     assert written_name(s, p.decls, decl: 0, reader: Reader(module: "main", calls: calls)) == "g.Box"
     assert written_name(s, p.decls, decl: 0, reader: Reader(module: "main", calls: elsewhere)) == "geom.Box"
-    assert module_last_part("syntax/decl") == "decl"
-    assert module_last_part("geom") == "geom"
+
+    # Another module the file calls `geom` keeps that word.
+    calls @ {"shapes/geom": "geom"}
+    assert written_name(s, p.decls, decl: 0, reader: Reader(module: "main", calls: calls)) == "Box of the module geom"
+
+test "fixedbugs: two types of one name are written apart where the reader's file uses neither module (defect 3434)"
+    text = "record Db\n    n: i64\n"
+    s: source.Source @= source.from_files(
+        [
+            source.InputFile(name: "a/db.hero", module: "<one>/db", text: text, is_library: false)
+            source.InputFile(name: "b/db.hero", module: "<two>/db", text: text, is_library: false)
+            source.InputFile(name: "in/db.hero", module: "in/db", text: text, is_library: false)
+        ]
+    )
+    p = fixture(s.text)
+    none: {str: str} = {}
+    main = Reader(module: "main", calls: none)
+    assert written_name(s, p.decls, decl: 0, reader: main) == "<one>/db.Db"
+    assert written_name(s, p.decls, decl: 1, reader: main) == "<two>/db.Db"
+    assert written_name(s, p.decls, decl: 2, reader: main) == "in/db.Db"
+
+    # A package's file names its own modules bare, another package's by its own
+    # catalogue's alias, and one it cannot `use` by the module's own name.
+    s.reached.aliases @ [reached.Alias(package: "one", written: "other", meant: "two")]
+    inside = Reader(module: "<one>/pool", calls: none)
+    assert written_name(s, p.decls, decl: 0, reader: inside) == "db.Db"
+    assert written_name(s, p.decls, decl: 1, reader: inside) == "<other>/db.Db"
+    assert written_name(s, p.decls, decl: 2, reader: inside) == "in/db.Db"
 
 test "a compound type prints as the author would write it"
     p = fixture("record Point\n    x: i64\n")

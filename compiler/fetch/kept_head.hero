@@ -1,71 +1,79 @@
-# The head of the index's log a program kept (panel 274's R8, ratified
-# 2026-12-22): the last head `heroes add` or `heroes fetch` trusted for the
-# program, stored as a signed note, its text whole and both families'
-# signatures under it, in its `heroes.packages/`, under `FILE`, a name opening
-# with `_`, which no package's folder can take (an entry's name opens with a
-# letter, `module/entry_name.hero`). **Its lines are those this release
-# verified and no other** (`index_keys.to_keep`, defect 3382): a line of a key
-# nobody here holds is the host's word, and none of it stands in the file. It
-# is written
-# and read by those two verbs alone, never by `check` or `build`, so the
-# build path gains no input (`.claude/rules/cli-surface.md` § Four input
-# classes; the harness's `kept_opens.hero` counts the opens).
+# The log of the index a program kept (panel 274's R8, ratified 2026-12-22;
+# panel 277's R8): the last head `heroes add` or `heroes fetch` went by for
+# the program, stored as a signed note, its text whole and both families'
+# signatures under it, and beside it the records that head counts. Both stand
+# in the program's `heroes.packages/`, under `FILE` and `RECORDS`, names
+# opening with `_`, which no package's folder can take (an entry's name opens
+# with a letter, `module/entry_name.hero`). **The head's lines are those this
+# release verified and no other** (`index_keys.to_keep`, defect 3382): a line
+# of a key nobody here holds is the host's word, and none of it stands in the
+# file. Both are written and read by those two verbs alone, never by `check`
+# or `build`, so the build path gains no input (`.claude/rules/cli-surface.md`
+# § Four input classes; the harness's `kept_opens.hero` counts the opens).
 #
-# **Verified again whenever it is read** (`index_keys.kept`): a file edited
+# **Verified again whenever they are read** (`index_keys.kept`): a head edited
 # or torn on disk is told, never trusted, and deleting it is the user's act,
-# which trusts the log afresh. A fresh head, verified before it is compared
-# (`index_keys.fresh`), is held to the kept one by build-log's rules:
+# which trusts the log afresh. **The records are held to the head's root and
+# never told**: where they are not there, or are other bytes than the head
+# counts, the program holds a head and no records, as if it had kept the head
+# alone, and the next log read gives them again. Nothing is lost by it, since
+# what they say is believed for the root they make and for nothing else.
 #
-# - with none kept, the first head is kept (first use);
-# - an older head is refused, `older_head`: a log only grows, so a cache in
-#   front of the index served an old copy, or the log was rolled back;
-# - the same size with another root is two versions of one log,
-#   `split_view`;
-# - a newer head is kept only over a consistency proof from the kept one
-#   (`verify/tree.hero`), else `inconsistent_head`.
+# What a fresh head is held to is `fetch/log_view.hero`'s: these records make
+# it possible to go by the log the program kept where no host answers, or
+# where a host serves an older copy of it.
 #
-# **Stored by a rename** (`store`): the note written beside the file as
-# `<path>.new`, flushed to the device, then put in its place, so no reader
-# meets half a head and a crash leaves the head before or the head after.
-#
-# Written after the panel build log's `kept.hero` (`p274-ref/log/`), whose
-# rules and messages these are.
+# **Stored by a rename** (`store`): each file written beside its place as
+# `<path>.new`, flushed to the device, then put there, so no reader meets half
+# of one; the records first, so a run stopped between the two leaves more
+# records than its head counts, whose first ones are the head's still.
 
 use cli/files
 use cli/process
+use cli/strings
 use fetch/index_keys
 use fetch/keyring
+use fetch/log_read
+use fetch/made_heads
+use fetch/made_repo
 use module/reading
 use verify/head
-use verify/note
-use verify/tree
-use verify/vectors
 
 # The kept head's file in the program's `heroes.packages/`.
 constant FILE: str
     "_log-head"
 
+# The records it counts, a line each, beside it.
+constant RECORDS: str
+    "_log-records"
+
 # What a program holds: no head yet, or the note it kept.
-variant Kept
+variant Note
     none
     note
         text: str
 
-# How a fresh head stood against the kept one.
-variant Outcome
-    first
-    same
-    advanced
+# The log a program kept: its head's size, -1 where it kept none, and root;
+# and its records, `whole` where they stand beside it and make that root.
+record Kept
+    size: i64
+    root: [u8]
+    lines: [str]
+    whole: bool
 
 # Where the program whose folder is `program` ("" for the current one, or a
 # path ending with `/`) keeps its head.
 function path_of(program: str) -> str
     return program + "heroes.packages/" + FILE
 
+# Where it keeps the records that head counts.
+function records_of(program: str) -> str
+    return program + "heroes.packages/" + RECORDS
+
 # The head the program at `program` kept, `.none` where no file stands
 # there; a file that cannot be read as text is a kept head that does not
 # verify.
-function read(program: str) -> Kept?
+function read(program: str) -> Note?
     path = path_of(program)
 
     if files.entry(path) == .absent
@@ -85,58 +93,55 @@ function floor_of(program: str, text: str, ring: keyring.Keyring) -> head.Head?
         .ok h  => return ok(h)
         .err e => return fail(code: "kept_unverified", msg: unverified(path: path_of(program), said: e.msg))
 
-# How the verified head `fresh` stands against `floor`, the head kept at
-# `program`: `proof` RFC 9162's consistency proof from the floor's size to
-# the fresh head's, read where the fresh head is the larger.
-function judged(program: str, floor: head.Head, fresh: head.Head, proof: [[u8]]) -> Outcome?
-    path = path_of(program)
+# The log the program at `program` kept, its head `text` verified again by
+# `ring` and its records held to that head's root.
+function log_of(program: str, text: str, ring: keyring.Keyring) -> Kept?
+    floor = floor_of(program: program, text: text, ring: ring)?
+    kept: Kept @= Kept(size: floor.size, root: floor.root, lines: [], whole: false)
+    lines = log_read.lines_of(reading.text_of(records_of(program)).default(""))
 
-    if fresh.size < floor.size
-        return fail(
-            code: "older_head",
-            msg: "the index served a head of its log at " + records(fresh.size) + ", older than the head at " + records(floor.size) + " this program kept in `" + path + "`: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute"
-        )
+    if lines.len() < floor.size
+        return ok(kept)
+    own = lines.slice(from: 0, to: floor.size)
 
-    if fresh.size == floor.size
-        if fresh.root == floor.root
-            return ok(.same)
-        return fail(
-            code: "split_view",
-            msg: "the index served a head of its log at " + records(fresh.size) + " whose root is not the one this program kept at that size in `" + path + "`: two versions of one log, each signed by the index's keys"
-        )
+    if log_read.roots_of(own, at: [floor.size])[0] == floor.root
+        kept.lines @ own
+        kept.whole @ true
+    return ok(kept)
 
-    if !tree.verify_consistency(first: floor.size, second: fresh.size, old: floor.root, new: fresh.root, path: proof)
-        return fail(
-            code: "inconsistent_head",
-            msg: "the index's head of its log at " + records(fresh.size) + " does not extend the head at " + records(floor.size) + " this program kept in `" + path + "`: the log was rewritten, or the proof the index serves is wrong"
-        )
-    return ok(.advanced)
+# What a program that kept no head holds.
+function nothing() -> Kept
+    return Kept(size: -1, root: [], lines: [], whole: false)
 
-# The note `text` kept for the program at `program`: written beside its
-# place as `<path>.new`, flushed, and renamed over it.
-function store(program: str, text: str) -> ()?
-    path = path_of(program)
+# The head `text` and the records it counts kept for the program at
+# `program`, the records first.
+function store(program: str, text: str, lines: [str]) -> ()?
+    put(path: records_of(program), text: lines.join(""), what: "the records of the index's log")?
+    return put(path: path_of(program), text: text, what: "the head of the index's log")
+
+# `text` written beside `path` as `<path>.new`, flushed, and renamed over it.
+function put(path: str, text: str, what: str) -> ()?
     staged = path + ".new"
     written = write_file(path: staged, text: text)
 
     if written.is_err()
         return fail(
             code: "cannot_place",
-            msg: "the head of the index's log could not be kept: `" + staged + "` could not be written: " + why(written)
+            msg: what + " could not be kept: `" + staged + "` could not be written: " + why(written)
         )
     flushed = files.flush(staged)
 
     if flushed.is_err()
         return fail(
             code: "cannot_place",
-            msg: "the head of the index's log could not be kept: `" + staged + "` could not be flushed: " + why(flushed)
+            msg: what + " could not be kept: `" + staged + "` could not be flushed: " + why(flushed)
         )
     placed = files.replace(staged: staged, path: path)
 
     if placed.is_err()
         return fail(
             code: "cannot_place",
-            msg: "the head of the index's log could not be kept: `" + staged + "` could not be put in place of `" + path + "`: " + why(placed)
+            msg: what + " could not be kept: `" + staged + "` could not be put in place of `" + path + "`: " + why(placed)
         )
     return ok()
 
@@ -145,11 +150,6 @@ function store(program: str, text: str) -> ()?
 function unverified(path: str, said: str) -> str
     return "the head of the index's log this program kept, `" + path + "`, does not verify (" + said + "): it was changed on disk, or signed by a key this `heroes` no longer holds; deleting it trusts the index's log afresh, and the next `heroes add` or `heroes fetch` keeps the head it reads then"
 
-function records(size: i64) -> str
-    if size == 1
-        return "1 record"
-    return size.to_str() + " records"
-
 function why(failed: ()?) -> str
     match failed
         .ok _  => return ""
@@ -157,352 +157,100 @@ function why(failed: ()?) -> str
 
 ## Tests
 
-# The fixture's log of 40 records, its heads and the proofs between them
-# (`tests/golden/surface-fixtures/vectors274/kept-heads.txt`), and the test
-# keys the compiler ships before the rotation (`index_keys.hero`'s tests).
-
 constant SCRATCH: str
     "build/selftest-fetch-kept"
 
-function rows() -> [[str]]
-    return vectors.rows("kept-heads.txt")
-
-function vkey(label: str) -> str
-    for row in rows()
-        if row[0] == "vkey" && row[1] == label
-            return row[2]
-
-    assert false
-    return ""
-
-function note_of(label: str) -> str
-    for row in rows()
-        if row[0] == "head" && row[1] == label
-            return vectors.bytes(row[2]).validated_bytes().must()
-
-    assert false
-    return ""
-
-function proof_of(tree_label: str, first: i64, second: i64) -> [[u8]]
-    out: [[u8]] @= []
-
-    for row in rows()
-        if row[0] == "proof" && row[1] == tree_label && vectors.number(row[2]) == first && vectors.number(row[3]) == second && row[4] != "-"
-            for node in vectors.split(row[4], at: ',')
-                out @ out.push(vectors.bytes(node))
-
-    return out
-
-function ring_old() -> keyring.Keyring
-    return keyring.ring_of("current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n").must()
-
-function ring_new() -> keyring.Keyring
-    return keyring.ring_of(
-        "current " + vkey("lms-b") + "\nuntil 20 " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\n"
-    ).must()
-
-# The ring after ML-DSA-87's rotation at 20, and after both families' at
-# once.
-function ring_ml() -> keyring.Keyring
-    return keyring.ring_of(
-        "current " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
-    ).must()
-
-function ring_both() -> keyring.Keyring
-    return keyring.ring_of(
-        "until 20 " + vkey("lms-a") + "\nuntil 20 " + vkey("ml-dsa") + "\ncurrent " + vkey("lms-b") + "\ncurrent " + vkey("ml-dsa-b") + "\n"
-    ).must()
-
-# One step as `add` and `fetch` take it: the fresh head verified, then held
-# to the kept one over `proof`; what it answered, its outcome and the size
-# it keeps, or the refusal's code.
-function step(kept: Kept, fresh: str, proof: [[u8]], ring: keyring.Keyring) -> str
-    got = index_keys.fresh(fresh, ring: ring)
-
-    if got.is_err()
-        return code_of(got)
-    h = got.must()
-
-    match kept
-        .none => return "first " + h.size.to_str()
-        .note n =>
-            under = floor_of(program: "app/", text: n.text, ring: ring)
-
-            if under.is_err()
-                return code_of(under)
-
-            return match judged(program: "app/", floor: under.must(), fresh: h, proof: proof)
-                .ok o =>
-                    match o
-                        .first    => "first " + h.size.to_str()
-                        .same     => "same " + h.size.to_str()
-                        .advanced => "advanced " + h.size.to_str()
-                .err e => e.code
-
-function code_of(got: head.Head?) -> str
-    return match got
-        .ok _  => ""
-        .err e => e.code
-
-function held(label: str) -> Kept
-    return .note(text: note_of(label))
-
-# The text kept at `program`, "" where none is.
+# The text of the head kept at `program`, "" where none is.
 function text_kept(program: str) -> str
     return match read(program).must()
         .none   => ""
         .note n => n.text
 
-test "no head kept: a verified head is kept on first use, a refused one is not (panel 274's R8)"
-    assert step(.none, fresh: note_of("head-9"), proof: [], ring: ring_old()) == "first 9"
-    assert step(.none, fresh: note_of("only-lms-9"), proof: [], ring: ring_old()) == "missing_signature"
-
-test "the kept head again is the same head (panel 274's R8)"
-    assert step(held("head-9"), fresh: note_of("head-9"), proof: [], ring: ring_old()) == "same 9"
-
-test "a newer head with a good consistency proof from the kept one is kept (panel 274's R8)"
-    assert step(held("head-9"), fresh: note_of("head-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "advanced 20"
-    assert step(held("head-5"), fresh: note_of("head-9"), proof: proof_of("log", first: 5, second: 9), ring: ring_old()) == "advanced 9"
-    assert step(held("head-20"), fresh: note_of("head-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_old()) == "advanced 40"
-
-test "a head older than the kept one is refused, naming a stale cache and a retry (panel 274's R8)"
-    assert step(held("head-20"), fresh: note_of("head-9"), proof: [], ring: ring_old()) == "older_head"
-    assert step(held("head-40"), fresh: note_of("head-5"), proof: proof_of("log", first: 5, second: 20), ring: ring_old()) == "older_head"
-    floor_40 = floor_of(program: "app/", text: note_of("head-40"), ring: ring_old()).must()
-    fresh_5 = index_keys.fresh(note_of("head-5"), ring: ring_old()).must()
-
-    match judged(program: "app/", floor: floor_40, fresh: fresh_5, proof: [])
-        .ok _  => assert false
-        .err e => assert e.msg == "the index served a head of its log at 5 records, older than the head at 40 records this program kept in `app/heroes.packages/_log-head`: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute"
-
-test "a newer head whose consistency proof from the kept one fails is refused (panel 274's R8)"
-    assert step(held("head-9"), fresh: note_of("head-20"), proof: proof_of("log", first: 5, second: 20), ring: ring_old()) == "inconsistent_head"
-    assert step(held("head-9"), fresh: note_of("head-20"), proof: [], ring: ring_old()) == "inconsistent_head"
-    assert step(held("head-20"), fresh: note_of("fork-40"), proof: proof_of("fork", first: 20, second: 40), ring: ring_old()) == "inconsistent_head"
-
-test "a head of the kept size with another root is a split view (panel 274's R8)"
-    assert step(held("head-20"), fresh: note_of("fork-20"), proof: [], ring: ring_old()) == "split_view"
-
-test "a fork after the kept head passes once, then the true log is refused: one program sees only its own view (panel 274's R8)"
-    assert step(held("head-9"), fresh: note_of("fork-20"), proof: proof_of("fork", first: 9, second: 20), ring: ring_old()) == "advanced 20"
-    assert step(held("fork-20"), fresh: note_of("head-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_old()) == "inconsistent_head"
-
-test "a kept head that does not verify is told, naming its file and what deleting it does (panel 274's R8)"
-    assert step(held("tampered-size-9"), fresh: note_of("head-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "kept_unverified"
-    assert step(held("only-ml-dsa-9"), fresh: note_of("head-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "kept_unverified"
-
-    match floor_of(program: "app/", text: "not a head", ring: ring_old())
-        .ok _  => assert false
-        .err e => assert e.msg == "the head of the index's log this program kept, `app/heroes.packages/_log-head`, does not verify (the head does not end with a newline): it was changed on disk, or signed by a key this `heroes` no longer holds; deleting it trusts the index's log afresh, and the next `heroes add` or `heroes fetch` keeps the head it reads then"
-
-test "a rotation: the head kept under the old key survives the new release, and an old release is cut off after the bridge (panel 274's R8 and R9)"
-    assert step(held("head-9"), fresh: note_of("after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_new()) == "advanced 40"
-    assert step(held("head-9"), fresh: note_of("bridge-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "advanced 20"
-    assert step(held("bridge-20"), fresh: note_of("after-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_new()) == "advanced 40"
-    assert step(held("head-20"), fresh: note_of("after-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_old()) == "missing_signature"
-    assert step(held("retired-only-40"), fresh: note_of("after-40"), proof: [], ring: ring_new()) == "kept_unverified"
-
-test "ML-DSA-87's rotation: the head kept under the old key survives the new release, and an old release is cut off after the bridge (panel 274's R8, R9 and R13)"
-    after = proof_of("log", first: 20, second: 40)
-    assert step(held("head-9"), fresh: note_of("ml-after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_ml()) == "advanced 40"
-    assert step(held("head-9"), fresh: note_of("ml-bridge-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "advanced 20"
-    assert step(held("ml-bridge-20"), fresh: note_of("ml-after-40"), proof: after, ring: ring_ml()) == "advanced 40"
-    assert step(held("head-20"), fresh: note_of("ml-after-40"), proof: after, ring: ring_old()) == "missing_signature"
-    assert step(held("head-40"), fresh: note_of("ml-after-40"), proof: [], ring: ring_ml()) == "kept_unverified"
-
-test "both families rotated at once, with a bridge and without one: a kept head survives the new release, one past an until or a fresh one by an old key does not (panel 274's R8, R9 and R13)"
-    after = proof_of("log", first: 20, second: 40)
-    assert step(held("head-9"), fresh: note_of("both-bridge-20"), proof: proof_of("log", first: 9, second: 20), ring: ring_old()) == "advanced 20"
-    assert step(held("both-bridge-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_both()) == "advanced 40"
-    assert step(held("head-9"), fresh: note_of("both-after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_both()) == "advanced 40"
-    assert step(held("head-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_old()) == "missing_signature"
-
-    # Both old keys lost, no bridge signed: the new release reads the same
-    # size signed again by the new two, and an old release reads none of it.
-    assert step(held("head-20"), fresh: note_of("both-new-20"), proof: [], ring: ring_both()) == "same 20"
-    assert step(held("head-20"), fresh: note_of("both-new-20"), proof: [], ring: ring_old()) == "missing_signature"
-
-    # One family's new key beside the other's old one.
-    assert step(held("new-lms-old-ml-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_both()) == "advanced 40"
-    assert step(held("old-lms-new-ml-20"), fresh: note_of("both-after-40"), proof: after, ring: ring_both()) == "advanced 40"
-    assert step(held("after-40"), fresh: note_of("both-after-40"), proof: [], ring: ring_both()) == "kept_unverified"
-    assert step(held("ml-after-40"), fresh: note_of("both-after-40"), proof: [], ring: ring_both()) == "kept_unverified"
-    assert step(held("head-9"), fresh: note_of("after-40"), proof: proof_of("log", first: 9, second: 40), ring: ring_both()) == "missing_signature"
-
-# The signature line of the key `key` in the head `label`, its line end
-# included.
-function line_by(key: str, label: str) -> str
-    written = note_of(label)
-    parsed = note.parse(written).must()
-    id = vectors.bytes(vectors.split(vkey(key), at: '+')[1])
-    lines = vectors.split(written.slice(from: parsed.text.len() + 1, to: written.len() - 1), at: '\n')
-
-    for at in range(from: 0, to: lines.len())
-        if parsed.lines[at].id == id
-            return lines[at] + "\n"
-
-    assert false
-    return ""
-
-# The head `label` with `line` put among its signatures, `after` of them
-# before it.
-function with_line(label: str, line: str, after: i64) -> str
-    written = note_of(label)
-    opening = note.parse(written).must().text + "\n"
-    lines = vectors.split(written.slice(from: opening.len(), to: written.len() - 1), at: '\n')
-    out: [str] @= [opening]
-
-    for at in range(from: 0, to: lines.len())
-        if at == after
-            out @ out.push(line)
-        out @ out.push(lines[at] + "\n")
-
-    if after == lines.len()
-        out @ out.push(line)
-    return out.join("")
-
-# What `ring` keeps of a head it read fresh, or the refusal's code.
-function kept_of(written: str, ring: keyring.Keyring) -> str
-    got = index_keys.fresh(written, ring: ring)
-
-    if got.is_err()
-        return code_of(got)
-    return index_keys.to_keep(written, ring: ring).must()
-
-# A line over another head's text is a dead one under its key's own name and
-# ID, both public in a release, so a host needs no key to write one.
-test "a line of a key this release does not hold is never kept, so the release that holds it reads the head as signed (defect 3382, panel 274's R6 and R8)"
-    on_40 = proof_of("log", first: 9, second: 40)
-
-    for after in range(from: 0, to: 3)
-        by_lms = with_line(label: "head-9", line: line_by(key: "lms-b", label: "after-40"), after: after)
-        by_ml = with_line(label: "head-9", line: line_by(key: "ml-dsa-b", label: "ml-after-40"), after: after)
-        assert kept_of(by_lms, ring: ring_old()) == note_of("head-9")
-        assert kept_of(by_ml, ring: ring_old()) == note_of("head-9")
-        assert step(.note(text: kept_of(by_lms, ring: ring_old())), fresh: note_of("after-40"), proof: on_40, ring: ring_new()) == "advanced 40"
-        assert step(.note(text: kept_of(by_ml, ring: ring_old())), fresh: note_of("ml-after-40"), proof: on_40, ring: ring_ml()) == "advanced 40"
-
-    # Both families' at once, and the line of a key no release will hold.
-    both = with_line(
-        label: "head-9",
-        line: line_by(key: "lms-b", label: "both-after-40") + line_by(key: "ml-dsa-b", label: "both-after-40"),
-        after: 1
-    )
-    assert kept_of(both, ring: ring_old()) == note_of("head-9")
-    witness = line_by(key: "lms-b", label: "after-40").slice(from: 0, to: 4) + "witness.invalid AAAAAAA=\n"
-    assert kept_of(with_line(label: "head-9", line: witness, after: 2), ring: ring_old()) == note_of("head-9")
-
-    # One key's line twice is no note, whoever's the key: nothing is kept.
-    twice = line_by(key: "lms-b", label: "after-40") + line_by(key: "lms-b", label: "bridge-20")
-    assert kept_of(with_line(label: "head-9", line: twice, after: 2), ring: ring_old()) == "note"
-
-test "a retired key's line is kept where it verifies, up to its until, and never where it does not (defect 3382, panel 274's R8 and R9)"
-    dead_lms = line_by(key: "lms-a", label: "head-9")
-    dead_ml = line_by(key: "ml-dsa", label: "head-9")
-    assert kept_of(with_line(label: "after-40", line: dead_lms, after: 0), ring: ring_new()) == note_of("after-40")
-    assert kept_of(with_line(label: "both-new-20", line: dead_lms, after: 0), ring: ring_both()) == note_of("both-new-20")
-    assert kept_of(with_line(label: "both-new-20", line: dead_lms + dead_ml, after: 2), ring: ring_both()) == note_of("both-new-20")
-    assert kept_of(with_line(label: "ml-after-40", line: dead_ml, after: 1), ring: ring_ml()) == note_of("ml-after-40")
-
-    # A line the old key did sign past its until is no line of a kept head.
-    past = line_by(key: "lms-a", label: "retired-only-40")
-    assert kept_of(with_line(label: "after-40", line: past, after: 0), ring: ring_new()) == note_of("after-40")
-
-    # The bridge: the release after it keeps the old key's line beside the
-    # new one's, so the release before it reads the same file, and back.
-    for label in ["bridge-20", "both-bridge-20"]
-        new: keyring.Keyring @= ring_new()
-
-        if label == "both-bridge-20"
-            new @ ring_both()
-        by_new = kept_of(note_of(label), ring: new)
-        by_old = kept_of(note_of(label), ring: ring_old())
-        assert by_new == note_of(label) && by_old != by_new
-        assert floor_of(program: "app/", text: by_new, ring: ring_old()).must().size == 20
-        assert floor_of(program: "app/", text: by_old, ring: new).must().size == 20
-
-# A head kept by a build before the repair, the host's line in it.
-test "a head already kept with a line its host wrote is read by the release that holds that line's key, and one changed on disk is refused still (defect 3382, panel 274's R8)"
-    on_40 = proof_of("log", first: 9, second: 40)
-    lms = line_by(key: "lms-b", label: "both-after-40")
-    ml = line_by(key: "ml-dsa-b", label: "both-after-40")
-
-    for line in [lms, ml, lms + ml]
-        for after in range(from: 0, to: 3)
-            already = with_line(label: "head-9", line: line, after: after)
-            assert step(.note(text: already), fresh: note_of("both-after-40"), proof: on_40, ring: ring_both()) == "advanced 40"
-            assert step(.note(text: already), fresh: note_of("head-9"), proof: [], ring: ring_old()) == "same 9"
-
-            # The size changed on disk, the host's line beside it or not.
-            changed = with_line(label: "tampered-size-9", line: line, after: after)
-            assert step(.note(text: changed), fresh: note_of("both-after-40"), proof: on_40, ring: ring_both()) == "kept_unverified"
-
-    # The same release's: a dead line under the name of a key it retired.
-    retired = with_line(
-        label: "both-new-20",
-        line: line_by(key: "lms-a", label: "head-9") + line_by(key: "ml-dsa", label: "head-9"),
-        after: 0
-    )
-    assert step(.note(text: retired), fresh: note_of("both-after-40"), proof: proof_of("log", first: 20, second: 40), ring: ring_both()) == "advanced 40"
-
-    # A signature changed, or taken out, is a family with no line that
-    # verifies, whatever the host's line beside it.
-    text = note.parse(note_of("head-9")).must().text + "\n"
-    of_lms = line_by(key: "lms-a", label: "head-9")
-    of_ml = line_by(key: "ml-dsa", label: "head-9")
-    other_lms = line_by(key: "lms-a", label: "head-20")
-    other_ml = line_by(key: "ml-dsa", label: "head-20")
-
-    for lines in [other_lms + of_ml, of_lms + other_ml, of_ml, of_lms, of_lms + of_ml + of_lms]
-        for beside in ["", lms, ml, lms + ml]
-            assert step(.note(text: text + lines + beside), fresh: note_of("both-after-40"), proof: on_40, ring: ring_both()) == "kept_unverified"
-
-    # The words are the failing line's, as they were.
-    match floor_of(program: "app/", text: with_line(label: "tampered-size-9", line: lms, after: 2), ring: ring_old())
-        .ok _  => assert false
-        .err e => assert e.msg == unverified(path: "app/heroes.packages/_log-head", said: "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify")
-
-# A release that carries a spare of each family, beside the keys that sign.
-test "a program of a release that holds the spares keeps its head across a loss, and a spare's line that fails refuses a head as its key's does (panel 274's R8 and R9 as amended 2026-12-22)"
-    ring = keyring.ring_of(
-        "current " + vkey("lms-a") + "\ncurrent " + vkey("ml-dsa") + "\nspare " + vkey("lms-b") + "\nspare " + vkey("ml-dsa-b") + "\n"
-    ).must()
-    on_40 = proof_of("log", first: 9, second: 40)
-
-    # One key lost, the other, both: the head kept before the loss stands, the
-    # one a spare signed is kept after it, and the memory never drops.
-    for label in ["after-40", "ml-after-40", "both-after-40"]
-        assert step(held("head-9"), fresh: note_of(label), proof: on_40, ring: ring) == "advanced 40"
-        assert kept_of(note_of(label), ring: ring) == note_of(label)
-        assert step(.note(text: kept_of(note_of(label), ring: ring)), fresh: note_of("head-40"), proof: [], ring: ring) == "same 40"
-        assert step(.note(text: kept_of(note_of(label), ring: ring)), fresh: note_of("head-9"), proof: [], ring: ring) == "older_head"
-
-    # A spare's line beside its key's: kept where it verifies, and refusing
-    # the head served where it does not, first or last, in either family.
-    assert kept_of(note_of("both-bridge-20"), ring: ring) == note_of("both-bridge-20")
-
-    for after in [0, 2]
-        assert kept_of(with_line(label: "head-9", line: line_by(key: "lms-b", label: "after-40"), after: after), ring: ring) == "bad_signature"
-        assert kept_of(with_line(label: "head-9", line: line_by(key: "ml-dsa-b", label: "ml-after-40"), after: after), ring: ring) == "bad_signature"
-
-test "a head is kept by a rename, read back whole, and an absent file is no head (panel 274's R8)"
+# A program's folder with nothing kept.
+function fresh() -> str
     program = SCRATCH + "/app/"
     _ = process.remove_tree(SCRATCH).is_err()
     process.mkdir_all(program + "heroes.packages").must()
+    return program
 
-    assert text_kept(program) == ""
-    store(program: program, text: note_of("head-9")).must()
-    assert !process.path_exists(path_of(program) + ".new")
-    assert text_kept(program) == note_of("head-9")
-    store(program: program, text: note_of("head-20")).must()
-    assert text_kept(program) == note_of("head-20")
+test "a head and its records are kept by a rename, read back whole, and an absent file is no head (panel 274's R8)"
+    program = fresh()
+    assert text_kept(program) == "" && nothing().size == -1 && !nothing().whole
+    store(program: program, text: made_heads.note_of("head-9"), lines: made_heads.records(size: 9, fork: false)).must()
+    assert !process.path_exists(path_of(program) + ".new") && !process.path_exists(records_of(program) + ".new")
+    assert text_kept(program) == made_heads.note_of("head-9")
+    store(
+        program: program,
+        text: made_heads.note_of("head-20"),
+        lines: made_heads.records(size: 20, fork: false)
+    ).must()
+    held = log_of(program: program, text: text_kept(program), ring: made_heads.ring_old()).must()
+    assert held.size == 20 && held.whole && held.lines == made_heads.records(size: 20, fork: false)
 
-    # A place no file can take is told, and the head before stays.
+    # A place no file can take is told, and what was kept before stays.
+    process.mkdir_all(records_of(program) + ".new").must()
+
+    match store(program: program, text: made_heads.note_of("head-40"), lines: made_heads.records(size: 40, fork: false))
+        .ok _  => assert false
+        .err e => assert e.code == "cannot_place" && strings.starts_with(text: e.msg, prefix: "the records of the index's log could not be kept: `" + records_of(program) + ".new` could not be written: ")
+
+    process.remove_tree(records_of(program) + ".new").must()
     process.mkdir_all(path_of(program) + ".new").must()
 
-    match store(program: program, text: note_of("head-40"))
+    match store(program: program, text: made_heads.note_of("head-40"), lines: made_heads.records(size: 40, fork: false))
         .ok _  => assert false
-        .err e => assert e.code == "cannot_place"
+        .err e => assert e.code == "cannot_place" && strings.starts_with(text: e.msg, prefix: "the head of the index's log could not be kept: ")
 
-    assert text_kept(program) == note_of("head-20")
+    # The records were put in place and the head was not: its records are the
+    # first of them.
+    assert text_kept(program) == made_heads.note_of("head-20")
+    held_on = log_of(program: program, text: text_kept(program), ring: made_heads.ring_old()).must()
+    assert held_on.size == 20 && held_on.whole && held_on.lines == made_heads.records(size: 20, fork: false)
     assert !process.remove_tree(SCRATCH).is_err()
+
+# The head alone says what the program believed; the records beside it are
+# believed for the root they make, so other bytes there are no records.
+test "records missing, cut, changed, out of order or no text leave the head kept and no records (panel 277's R8)"
+    program = fresh()
+    text = made_heads.note_of("head-9")
+    nine = made_heads.records(size: 9, fork: false)
+    swapped: [str] @= nine
+    swapped[0] @ nine[1]
+    swapped[1] @ nine[0]
+    whole = nine.join("")
+    beside = [
+        ""
+        "\n"
+        whole.slice(from: 0, to: whole.len() - 1)
+        nine.slice(from: 0, to: 8).join("")
+        swapped.join("")
+        "x" + whole.slice(from: 1, to: whole.len())
+        "\n" + whole
+    ]
+    write_file(path: path_of(program), text: text).must()
+
+    for one in beside
+        write_file(path: records_of(program), text: one).must()
+        held = log_of(program: program, text: text, ring: made_heads.ring_old()).must()
+        assert held.size == 9 && !held.whole && held.lines.len() == 0
+
+    made_repo.raw_file(path: records_of(program), hex: "ff0a").must()
+    assert !log_of(program: program, text: text, ring: made_heads.ring_old()).must().whole
+    process.remove_file(records_of(program)).must()
+    assert !log_of(program: program, text: text, ring: made_heads.ring_old()).must().whole
+
+    # A release before the records were kept left the head alone, and a line
+    # more than the head counts is not the head's.
+    write_file(path: records_of(program), text: whole + "a line cut").must()
+    assert log_of(program: program, text: text, ring: made_heads.ring_old()).must().whole
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a kept head that does not verify is told, naming its file and what deleting it does (panel 274's R8)"
+    for label in ["tampered-size-9", "only-ml-dsa-9", "after-40"]
+        match log_of(program: "app/", text: made_heads.note_of(label), ring: made_heads.ring_old())
+            .ok _  => assert false
+            .err e => assert e.code == "kept_unverified"
+
+    match floor_of(program: "app/", text: "not a head", ring: made_heads.ring_old())
+        .ok _  => assert false
+        .err e => assert e.msg == "the head of the index's log this program kept, `app/heroes.packages/_log-head`, does not verify (the head does not end with a newline): it was changed on disk, or signed by a key this `heroes` no longer holds; deleting it trusts the index's log afresh, and the next `heroes add` or `heroes fetch` keeps the head it reads then"

@@ -13,19 +13,19 @@ stderr:
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept nothing 1.0.0 <work>/app/heroes.packages/nothing@1.0.0-6350ff233d084baa
 kept zeros 1.0.0 <work>/app/heroes.packages/zeros@1.0.0-c1b143a66ed6f650
+kept nothing 1.0.0 <work>/app/heroes.packages/nothing@1.0.0-6350ff233d084baa
 stderr:
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/add-takes-a-stream-with-nothing-after-its-files.case/idx"
 
-[dependencies.nothing]
-version = "1.0.0"
-sum = "sha384-c1313737ee5e21c0c2141e5b5aa9f067d839dc6e5206dd82c372f999922589fd48524cd6427b800d1cf708d3bf620ace sha3-384-d207dd785c81400aa504c1f12997013b27715a9515fdae44c6d068d3e52b768f3fa3b9f681e571a27e372f3a1c309cd2"
-
 [dependencies.zeros]
 version = "1.0.0"
 sum = "sha384-6eba0826680c2e35573e23550a94ad7613a160468156139d1f6d3a194b7e8101f8d374ebb0322fb596b5a7ea939ada09 sha3-384-c3258403aecef329f5ec0b37791630e29dd25e9b50bdaf6b99c96701f7fcdece79884972bac6563ffc6ab48d90be3a41"
+
+[dependencies.nothing]
+version = "1.0.0"
+sum = "sha384-c1313737ee5e21c0c2141e5b5aa9f067d839dc6e5206dd82c372f999922589fd48524cd6427b800d1cf708d3bf620ace sha3-384-d207dd785c81400aa504c1f12997013b27715a9515fdae44c6d068d3e52b768f3fa3b9f681e571a27e372f3a1c309cd2"
 heroes.packages:
 nothing@1.0.0-6350ff233d084baa
 zeros@1.0.0-c1b143a66ed6f650

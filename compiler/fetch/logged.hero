@@ -1,0 +1,169 @@
+# What a run knows of an index: its log's records, read once and asked by
+# name (panel 277's R8). Everything `heroes add` and `heroes fetch` decide of
+# a package comes from here, which versions there are, each one's sum, which
+# are withdrawn, who published the name, the day the log was last signed, and
+# never from a file beside the log, since the records alone are held to a
+# signed root.
+#
+# **The first record holds** (`fetch/log_records.hero`, FORMAT.md § The log):
+# a second `version` of one name and version is no second sum, a second
+# `name` no second publisher; a withdrawal holds wherever it stands, and the
+# last `state` is the log's day.
+
+use cli/strings
+use fetch/log_records
+
+# One version the log holds, with the sum of its listing.
+record Listed
+    version: str
+    sum: str
+
+# A log's records, as they are asked.
+record Log
+    # How many records the head it goes by counts.
+    size: i64
+
+    # Each version once, `<name> <version>`, in the log's order, and its sum.
+    order: [str]
+    sums: {str: str}
+
+    # The versions withdrawn, named the same way.
+    withdrawn: {str: bool}
+
+    # Who published each name.
+    publishers: {str: str}
+
+    # What a record this release may not pass over stops, a name,
+    # `<name>@<version>` or `log_records.EVERY`, and that record.
+    stops: {str: str}
+
+    # The day the log was last signed, "" where no record says.
+    day: str
+
+# One index's log as a run goes by it, kept for the run (`staging.Ledger`):
+# what the first question found is every later one's answer, a failure too.
+record Held
+    # The index, as its catalogue writes it.
+    index: str
+    log: Log
+
+    # Why no log is gone by, "" where one is.
+    code: str
+    why: str
+
+    # Why no place of the index said anything of its log, "" where one did:
+    # what the run goes by is then what the program kept, and nothing new is
+    # known.
+    silent_code: str
+    silent: str
+
+    # What the run has to say of the choice, a note each, until it has said it.
+    notes: [str]
+
+    # The head the program is to keep, "" where the one it kept stands, and
+    # the records under it.
+    head: str
+    lines: [str]
+
+    # Whether a version the run placed is one of them: a run that placed
+    # nothing keeps nothing.
+    proved: bool
+
+# The index `index` of which nothing is known yet.
+function unread(index: str) -> Held
+    return Held(
+        index: index,
+        log: of([]),
+        code: "",
+        why: "",
+        silent_code: "",
+        silent: "",
+        notes: [],
+        head: "",
+        lines: [],
+        proved: false
+    )
+
+# The log whose records are `lines`, each with its line end.
+function of(lines: [str]) -> Log
+    log: Log @= Log(size: lines.len(), order: [], sums: {}, withdrawn: {}, publishers: {}, stops: {}, day: "")
+
+    for line in lines
+        text = line.slice(from: 0, to: line.len() - 1)
+
+        match log_records.read(text)
+            .name n =>
+                if log.publishers[n.package].is_err()
+                    log.publishers[n.package] @ n.publisher
+            .version v =>
+                key = v.package + " " + v.version
+
+                if log.sums[key].is_err()
+                    log.sums[key] @ v.sum
+                    log.order @ log.order.push(key)
+            .withdrawn w => log.withdrawn[w.package + " " + w.version] @ true
+            .state s     => log.day @ s.day
+            .stops s =>
+                if log.stops[s.reach].is_err()
+                    log.stops[s.reach] @ text
+            .passed => _ = 0
+
+    return log
+
+# The versions the log holds of `name`, in the log's order.
+function published(log: Log lent, name: str) -> [Listed]
+    out: [Listed] @= []
+    opening = name + " "
+
+    for key in log.order
+        if strings.starts_with(text: key, prefix: opening)
+            out @ out.push(
+                Listed(version: key.slice(from: opening.len(), to: key.len()), sum: log.sums[key].must())
+            )
+
+    return out
+
+# The sum the log holds for `name` at `version`, "" where it holds none.
+function sum_of(log: Log lent, name: str, version: str) -> str
+    return log.sums[name + " " + version].default("")
+
+# Whether the log marks `name` at `version` withdrawn (panel 270's R3).
+function is_withdrawn(log: Log lent, name: str, version: str) -> bool
+    return log.withdrawn[name + " " + version].default(false)
+
+# `size` records, as a message counts them.
+function records(size: i64) -> str
+    if size == 1
+        return "1 record"
+    return size.to_str() + " records"
+
+## Tests
+
+constant ONE: str
+    "sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+constant TWO: str
+    "sha384-111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 sha3-384-111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+
+test "the first record of a name and of a version holds, a withdrawal holds before its version, the last day is the log's, and a kind unknown is counted (panel 277's R8 and R9)"
+    log = of(
+        [
+            "name kit ana\n"
+            "withdrawn kit 1.1.0\n"
+            "version kit 1.0.0 " + ONE + "\n"
+            "state 2026-12-24\n"
+            "name kit eve\n"
+            "version kit 1.0.0 " + TWO + "\n"
+            "version kit 1.1.0 " + TWO + "\n"
+            "version kite 1.0.0 " + TWO + "\n"
+            "colour kit blue\n"
+            "state 2026-12-25\n"
+        ]
+    )
+    assert log.size == 10 && log.day == "2026-12-25" && log.publishers["kit"].must() == "ana"
+    assert published(log, name: "kit") == [Listed(version: "1.0.0", sum: ONE), Listed(version: "1.1.0", sum: TWO)]
+    assert published(log, name: "ki").len() == 0 && published(log, name: "yaml").len() == 0
+    assert sum_of(log, name: "kit", version: "1.0.0") == ONE && sum_of(log, name: "kit", version: "9.0.0") == ""
+    assert is_withdrawn(log, name: "kit", version: "1.1.0") && !is_withdrawn(log, name: "kit", version: "1.0.0")
+    assert log.publishers["kite"].is_err() && of([]).size == 0 && of([]).day == ""
+    assert records(1) == "1 record" && records(0) == "0 records"

@@ -1,0 +1,39 @@
+error[lent_shape]: `lent` on `b` of `memcmp` is a word nothing reads — `b` is not a `cstr`, a `ptr` or a group's record, and only those are lent without `@`
+  at <reports>/score/b3/seek.hero:5:31
+    |
+  5 |     function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+    |                               ^
+  note: `lent` says the call keeps nothing of what it is handed, so a lend — `s.cstr()`, `f.ptr()` — may land on the parameter. It is read on a by-value `cstr` or `ptr`, and on an `@` parameter, where it says C keeps nothing of the address after the call, and nowhere else
+
+error[ffi_type]: `[u8]` cannot cross the FFI boundary, and it is an `extern`'s parameter — a C header can declare a number, `bool`, `str`, `ptr`, `cstr`, a function type as a parameter, and a `record` declared in this same group (spec § 13)
+  at <reports>/score/b3/seek.hero:5:34
+    |
+  5 |     function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+    |                                  ^^^^
+== 1
+error[lent_shape]: `lent` on `b` of `memcmp` is a word nothing reads — `b` is not a `cstr`, a `ptr` or a group's record, and only those are lent without `@`
+  at <reports>/score/b3/seek.hero:5:31
+    |
+  5 |     function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+    |                               ^
+  note: `lent` says the call keeps nothing of what it is handed, so a lend — `s.cstr()`, `f.ptr()` — may land on the parameter. It is read on a by-value `cstr` or `ptr`, and on an `@` parameter, where it says C keeps nothing of the address after the call, and nowhere else
+
+error[ffi_type]: `[u8]` cannot cross the FFI boundary, and it is an `extern`'s parameter — a C header can declare a number, `bool`, `str`, `ptr`, `cstr`, a function type as a parameter, and a `record` declared in this same group (spec § 13)
+  at <reports>/score/b3/seek.hero:5:34
+    |
+  5 |     function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+    |                                  ^^^^
+== 2
+error[lent_shape]: `lent` on `b` of `memcmp` is a word nothing reads — `b` is not a `cstr`, a `ptr` or a group's record, and only those are lent without `@`
+  at <reports>/score/b3/seek.hero:5:31
+    |
+  5 |     function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+    |                               ^
+  note: `lent` says the call keeps nothing of what it is handed, so a lend — `s.cstr()`, `f.ptr()` — may land on the parameter. It is read on a by-value `cstr` or `ptr`, and on an `@` parameter, where it says C keeps nothing of the address after the call, and nowhere else
+
+error[ffi_type]: `[u8]` cannot cross the FFI boundary, and it is an `extern`'s parameter — a C header can declare a number, `bool`, `str`, `ptr`, `cstr`, a function type as a parameter, and a `record` declared in this same group (spec § 13)
+  at <reports>/score/b3/seek.hero:5:34
+    |
+  5 |     function memcmp(a: Block, b: [u8] counted_by n lent, n: u64) -> i32
+    |                                  ^^^^
+== 3

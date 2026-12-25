@@ -157,10 +157,14 @@ function argument_of(a: ast.Ast) -> {i64: i64}
 # IT ASKS THE VALUE AND NOT THE WORLD: the callee's own declaration is read, so
 # a construction form the AST gains tomorrow is refused by default rather than
 # admitted in silence.
+#
+# **`low.Box(p: x)`, another module's record, is the DOTTED call**, whose own use
+# names the declaration (defect 3423): read as no construction, it let a lease
+# outlive its release at exit 0. Every rule that asks this asks it here.
 function constructed_record(a: ast.Ast, r: resolved.Resolved, decls: [ast.Decl], call: i64) -> i64?
     named = match a.exprs[call].kind
         .call cl                                                                    => cl.callee
-        .method                                                                     => 0 - 1
+        .method                                                                     => call
         .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit  => 0 - 1
         .null_ptr | .hole | .unary | .binary | .field | .field_name | .index        => 0 - 1
         .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => 0 - 1

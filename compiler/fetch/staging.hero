@@ -17,13 +17,11 @@
 #
 # **Each folder has a lock beside it** (defect 2453; panel 246's R1, ratified
 # 2026-11-12): `<folder>.lock`, taken before the folder is made and given back
-# after it is removed (`fetch/run_lock.hero`), which tells a later run
-# whether the run that made the folder lives, as the number in its name
-# cannot once the system has given that number to another process. **A name
-# that stands is never removed** (`heroes new`'s rule, `cli/stub.hero`): it is
-# a killed run's, and the next serial is taken. What a killed run left is
-# undone by the next run, once, before it asks any placed tree
-# (`fetch/leftover.hero`), never here.
+# after it is removed (`fetch/run_lock.hero`), which tells a later run whether
+# the run that made the folder lives, as the number in its name cannot. **A
+# name that stands is never removed** (`cli/stub.hero`'s rule): it is a killed
+# run's, and the next serial is taken. What a killed run left is undone by the
+# next run, once, before it asks any placed tree (`fetch/leftover.hero`).
 #
 # **Into place**: the tree is fingerprinted where it was written, from the
 # disk (`module/fingerprint.hero`), so two names a volume merged into one, or a
@@ -32,13 +30,11 @@
 # (defect 2493; panel 246's R2, ratified 2026-11-12): one that sums to the
 # entry's `sum` is the same tree, kept; one that does not was changed since
 # it was placed, and that change is the author's work, so the run is refused
-# with the files named (`fetch/edited.hero`) and nothing moves. Until then the
-# standing tree was moved aside and dropped when the run ended. **A tree at
-# the sum that holds another part of its version is replaced** (panel 253's
-# R6): placed for another `packages` line, or whole before the line was
-# written, every file of it is the version's and no change of the author's, so
-# it is set aside in the run's folder while the new part moves in, and put
-# back where the run is refused.
+# with the files named (`fetch/edited.hero`) and nothing moves. **A tree at the
+# sum that holds another part of its version is replaced** (panel 253's R6):
+# every file of it is the version's and no change of the author's, so it is
+# set aside in the run's folder while the new part moves in, and put back
+# where the run is refused.
 #
 # **A run keeps a ledger of what it placed** (defect 2434), below, in memory
 # and in its own folder on disk, each tree's line written before its rename:
@@ -50,6 +46,7 @@ use cli/process
 use cli/process_names
 use cli/strings
 use fetch/edited
+use fetch/logged
 use fetch/reach
 use fetch/run_lock
 use fetch/stage_home
@@ -255,9 +252,11 @@ record Ledger
     # a tree placed, its key and its sum between a tab.
     text: str
 
-    # How an `https://` host is reached, once read (`transport.reach_of`).
+    # How an `https://` host is reached, once read (`transport.reach_of`); and
+    # each index's signed log, once asked (`index_log.opened`).
     reach: reach.Reach
     reach_read: bool
+    logs: [logged.Held]
 
 # A tree a run moved into place, or a file it wrote beside the trees, its sum
 # "" (`index_log`, `compilers_placed`); and where what it replaced went, or "".
@@ -289,7 +288,8 @@ function begun(program: str) -> Ledger?
             lock: s.lock,
             text: text,
             reach: reach.direct(),
-            reach_read: false
+            reach_read: false,
+            logs: []
         )
     )
 

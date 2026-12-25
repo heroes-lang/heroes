@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:1: error[inconsistent_head]: the index's head of its log at 2 records does not extend the head at 1 record this program kept in `<work>/app/heroes.packages/_log-head`: the log was rewritten, or the proof the index serves is wrong
+<work>/app/heroes.toml:1: error[inconsistent_head]: the head of its log at 2 records the index at `file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-head-the-log-does-not-extend.case/idx` served does not extend the head at 1 record this program kept in `<work>/app/heroes.packages/_log-head`: the log was rewritten
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-head-the-log-does-not-extend.case/idx"
 
