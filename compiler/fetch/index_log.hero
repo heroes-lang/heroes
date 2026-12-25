@@ -30,6 +30,7 @@ use fetch/kept_head
 use fetch/log_asked
 use fetch/logged
 use fetch/made_log
+use fetch/places
 use fetch/staged_room
 use fetch/staging
 use fetch/stopped
@@ -64,6 +65,15 @@ function news(@ledger: staging.Ledger, index: address.Address) -> logged.Log?
         )
     noted(@ledger, index: index)
     return ok(held.log)
+
+# The log of the index the catalogue's line `index` names, as the run went by
+# it; one of no record where it read none.
+function gone_by(ledger: staging.Ledger lent, index: str) -> logged.Log
+    for one in ledger.logs
+        if one.index == places.written_index(index)
+            return one.log
+
+    return logged.of([])
 
 # What the run has to say of the log it goes by, on stderr, once: said where
 # the log is gone by and never beside a refusal to go by it.

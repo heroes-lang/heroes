@@ -212,6 +212,28 @@ function crafted(fetch: str, signers: test_keys.Keys) -> [Crafted]?
             )
         )
 
+    # The whole of a real log's kinds: each name's publisher before its
+    # versions, and the day it was signed after them, an older one before it.
+    told = "add-says-the-day-the-signed-log-was-signed-and-who-published-each-package"
+    whole: [[u8]] @= [
+        bytes.from_text("name json acme\n")
+        bytes.from_text("name strings starman\n")
+        bytes.from_text("state 2026-12-23\n")
+    ]
+
+    for one in fixture_files.records_of(f"{fetch}/{told}.case/idx")?
+        whole @ whole.push(one)
+
+    out @ out.push(
+        Crafted(
+            name: told,
+            log: fixture_files.read_of(
+                fixture_files.files_of(whole.push(bytes.from_text("state 2026-12-24\n")), signers: signers)
+            ),
+            kept: []
+        )
+    )
+
     # A record of a kind made after this release, in the root and passed over,
     # and enough of them to fill a bundle and open the next.
     many: [[u8]] @= []

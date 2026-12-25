@@ -1,0 +1,90 @@
+# What `heroes add` says it changed (panel 235's R11): a line for each entry
+# added or moved, in the order of their names. **The line of the package asked
+# for says the day the index's log was signed last** (panel 277's R12), always
+# and as a fact: an old head, genuine and served by whoever keeps an index
+# from moving, then shows itself to who reads the line, and no number of days
+# is chosen past which it would be called old. So a package that did not move
+# is said as well where that day is known, since a log that stands still is
+# one reason it did not. Moved out of `fetch/add.hero` with that ruling.
+
+use fetch/build_list
+use fetch/logged
+use fetch/placing
+use module/catalogue
+
+# What moved in the catalogue `c` with the entries `picks`, a line each, `log`
+# being the index's as this run went by it.
+function changes(c: catalogue.Catalogue, picks: [build_list.Pick], log: logged.Log) -> [str]
+    out: [str] @= []
+
+    for name in sort(names_of(picks))
+        for one in picks
+            if one.entry.name == name
+                was = catalogue.entry(c, name: name)
+                now = placing.at_said(one.entry)
+                more = for_said(one) + day_said(one, log: log)
+
+                if was.is_err()
+                    out @ out.push("added " + name + " " + now + more)
+                else if placing.at_said(was.must()) != now || was.must().sum != one.entry.sum
+                    out @ out.push("changed " + name + " " + placing.at_said(was.must()) + " -> " + now + more)
+                else if one.asked && day_said(one, log: log).len() > 0
+                    out @ out.push("kept " + name + " " + now + more)
+
+    return out
+
+function for_said(one: build_list.Pick) -> str
+    if one.for_whom.len() == 0
+        return ""
+    return " for " + one.for_whom
+
+# The day `log` was signed, on the line of the package asked for of an index.
+function day_said(one: build_list.Pick, log: logged.Log) -> str
+    if !one.asked || !of_index(one.entry) || log.day.len() == 0
+        return ""
+    return ", the index's log signed " + log.day
+
+# Whether the entry `e` is read from the program's index.
+function of_index(e: catalogue.Entry) -> bool
+    return e.git.len() == 0 && e.path.len() == 0
+
+function names_of(picks: [build_list.Pick]) -> [str]
+    out: [str] @= []
+
+    for one in picks
+        out @ out.push(one.entry.name)
+
+    return out
+
+## Tests
+
+function entry(name: str, version: str, git: str) -> catalogue.Entry
+    return catalogue.Entry(name: name, version: version, git: git, tag: "", commit: "", path: "", sum: version)
+
+function pick(name: str, version: str, for_whom: str) -> build_list.Pick
+    return build_list.Pick(
+        entry: entry(name: name, version: version, git: ""),
+        identity: name,
+        for_whom: for_whom,
+        asked: for_whom.len() == 0
+    )
+
+test "the line of the package asked for says the day the index's log was signed last, one that did not move too, and nothing where no record says a day (panel 277's R12)"
+    c: catalogue.Catalogue @= catalogue.parsed(file: "", text: "")
+    c.entries @ [entry(name: "json", version: "1.0.0", git: "")]
+    dated = logged.of(["state 2026-12-23\n", "state 2026-12-24\n"])
+    picks = [pick(name: "json", version: "1.1.0", for_whom: ""), pick(name: "csv", version: "2.0.0", for_whom: "json")]
+    assert changes(c, picks: picks, log: dated) == ["added csv 2.0.0 for json", "changed json 1.0.0 -> 1.1.0, the index's log signed 2026-12-24"]
+    assert changes(c, picks: picks, log: logged.of([])) == ["added csv 2.0.0 for json", "changed json 1.0.0 -> 1.1.0"]
+    same = [pick(name: "json", version: "1.0.0", for_whom: "")]
+    assert changes(c, picks: same, log: dated) == ["kept json 1.0.0, the index's log signed 2026-12-24"]
+    assert changes(c, picks: same, log: logged.of([])) == []
+
+    # A package of a git address is no index's, and one kept beside the one
+    # asked for says nothing.
+    away: build_list.Pick @= pick(name: "yaml", version: "", for_whom: "")
+    away.entry @ entry(name: "yaml", version: "", git: "https://h/yaml")
+    away.entry.tag @ "v1.0.0"
+    beside: build_list.Pick @= same[0]
+    beside.asked @ false
+    assert changes(c, picks: [away, beside], log: dated) == ["added yaml v1.0.0"]
