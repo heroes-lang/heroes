@@ -1,0 +1,31 @@
+error[ffi_field_type]: `Span.start` is `int64_t` in `fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.h`, a signed 64-bit integer, not `i32` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.hero:10:9
+     |
+  10 |         start: i32  #~ ffi_field_type
+     |         ^^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `start`, or name the header that spells `Span` this way
+  fix (guess): declare `start` with `i64`
+
+error[ffi_field_type]: `Span.end` is `uint64_t` in `fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.h`, an unsigned 64-bit integer, not `i64` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.hero:11:9
+     |
+  11 |         end: i64  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `end`, or name the header that spells `Span` this way
+  fix (guess): declare `end` with `u64`
+
+error[ffi_return_type]: `lib_id` returns `uint64_t` in `fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.h`, not `u32` — clang read the header
+  at tests/golden/unsupported/fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.hero:13:5
+     |
+  13 |     function lib_id() -> u32  #~ ffi_return_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `lib_id`
+  fix (guess): declare the result `u64`
+
+error[ffi_parameter_type]: `at` of `lib_after` is declared a different sign from the header's `int64_t` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.hero:12:5
+     |
+  12 |     function lib_after(at: u64) -> i32  #~ ffi_parameter_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `i64`, and convert at the call where the value is known to fit
+  fix (guess): declare it `i64`

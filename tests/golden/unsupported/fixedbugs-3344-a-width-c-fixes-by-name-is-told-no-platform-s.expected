@@ -1,0 +1,15 @@
+error[ffi_parameter_type]: `out` of `lib_now` is declared `i32`, and the header's `int64_t *` points at a different width or sign — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3344-a-width-c-fixes-by-name-is-told-no-platform-s.hero:8:23
+    |
+  8 |     function lib_now(@out: i32)  #~ ffi_parameter_type
+    |                       ^^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `out` as `@out: i64`
+
+error[ffi_parameter_type]: `xs` of `lib_sum` is declared `[i64]`, and the header's `const uint64_t *` points at a different width or sign — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3344-a-width-c-fixes-by-name-is-told-no-platform-s.hero:9:23
+    |
+  9 |     function lib_sum(@xs: [i64] counted_by n lent, n: i32) -> u64  #~ ffi_parameter_type
+    |                       ^^
+  note: spec § 13: a buffer's element is a number of the width and sign the header's pointee has, as an `@` number is — `[u64]` where it says `size_t *`, `[i32]` where it says `int *`
+  fix (guess): declare `xs` as `@xs: [u64]`

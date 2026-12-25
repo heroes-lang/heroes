@@ -1,0 +1,17 @@
+# Defect 3344 (panel 278's R3), 2026-12-25, beside
+# `fixedbugs-3344-a-width-c-fixes-by-name-is-told-no-platform-s`: the same
+# names at a field, a value parameter and a result, which are read in a later
+# round than a pointer's cell. An array of them and a callback's parameter are
+# told in the type clang prints, `long` on Linux and `long long` elsewhere, so
+# no one expectation holds them; both were read on each, and say no platform's.
+
+extern "fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.h"
+    record Span tag lib_span
+        start: i32  #~ ffi_field_type
+        end: i64  #~ ffi_field_type
+    function lib_after(at: u64) -> i32  #~ ffi_parameter_type
+    function lib_id() -> u32  #~ ffi_return_type
+
+function main()
+    print(lib_after(3), lib_id())
+    print(Span(start: 1, end: 2).start)

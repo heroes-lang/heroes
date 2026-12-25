@@ -153,30 +153,46 @@ function by_platform(c_type: str, sign: str, word_bits: i64) -> Spelling
 # And only `long` and `size_t` by name were told anything, so zlib's `uLongf`,
 # an `unsigned long`, built on Darwin and Linux and not on Windows with
 # nothing said.
+#
+# **The word is asked before the type under it**: 64-bit Linux spells
+# `int64_t` as `long`, and a word the table answers with one width is that
+# width everywhere, whatever each platform makes it of.
 function at_a_place(word: str, behind: str, heroes: str) -> str
-    if is_pointer_wide(word)
-        return pointer_wide(word)
+    asked = unqualified(word)
+    under = unqualified(behind)
 
-    if is_long(word) || is_long(behind)
-        return long(word: word, behind: behind, heroes: heroes) + ", and no one width is every platform's here. " + OWN_HEADER
+    if is_pointer_wide(asked)
+        return pointer_wide(asked)
 
-    if says_its_width(word)
+    if is_long(asked)
+        return long(heroes) + ", and no one width is every platform's here. " + OWN_HEADER
+
+    if says_its_width(asked)
         return ""
-    return unsaid(word: word, heroes: heroes) + ". " + OWN_HEADER
+
+    if is_long(under)
+        return long_behind(word: asked, behind: under, heroes: heroes) + ", and no one width is every platform's. " + OWN_HEADER
+    return unsaid(word: asked, heroes: heroes) + ". " + OWN_HEADER
 
 # The same at a value parameter, which C converts: a type that holds its
 # values and fits in each platform's is every platform's (R4), so one width
 # is named, this machine's, and never a second against it.
 function at_a_call(word: str, behind: str, heroes: str) -> str
-    if is_pointer_wide(word)
-        return pointer_wide(word)
+    asked = unqualified(word)
+    under = unqualified(behind)
 
-    if is_long(word) || is_long(behind)
-        return long(word: word, behind: behind, heroes: heroes) + ". " + FITS
+    if is_pointer_wide(asked)
+        return pointer_wide(asked)
 
-    if says_its_width(word)
+    if is_long(asked)
+        return long(heroes) + ". " + FITS
+
+    if says_its_width(asked)
         return ""
-    return unsaid(word: word, heroes: heroes) + ". " + FITS
+
+    if is_long(under)
+        return long_behind(word: asked, behind: under, heroes: heroes) + ". " + FITS
+    return unsaid(word: asked, heroes: heroes) + ". " + FITS
 
 constant OWN_HEADER: str
     "A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts"
@@ -187,12 +203,15 @@ constant FITS: str
 # `long` is 32 bits on Windows and 64 on 64-bit Linux and Darwin (LLP64 and
 # LP64, each a fact of its target's ABI), the target's own said by the Heroes
 # word alone (defect 2067).
-function long(word: str, behind: str, heroes: str) -> str
-    subject: str @= "C's `long` is the platform's to size"
+function long(heroes: str) -> str
+    return "C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `" + heroes + "` is this machine's"
 
-    if !is_long(word)
-        subject @ "`" + word + "` is C's `" + behind + "` on this machine, and C's `long` is the platform's to size"
-    return subject + ", 32 bits on Windows and 64 on 64-bit Linux and Darwin: `" + heroes + "` is this machine's"
+# A name over `long`, as zlib's `uLongf` is. What is said of other platforms
+# is said on a condition, because clang reads this machine's header alone:
+# `time_t` is `long` here and 64 bits on Windows too, and a header's own name
+# for `int64_t` is `long` on 64-bit Linux.
+function long_behind(word: str, behind: str, heroes: str) -> str
+    return "`" + word + "` is C's `" + behind + "` on this machine; where the header makes it C's `long` on every platform, it is 32 bits on Windows and 64 on 64-bit Linux and Darwin, `" + heroes + "` is this machine's"
 
 # The object-size typedefs are the platform's too, but NOT as `long` is:
 # `size_t` is 64 bits on every 64-bit target, Windows among them, where
@@ -214,16 +233,20 @@ function is_pointer_wide(word: str) -> bool
 
 # Whether the table answers `word` with one width for every platform.
 function says_its_width(word: str) -> bool
-    held = without_atomic(word)
-    row = spelling(c_type: held, word_bits: 64)
-    return held == "_Bool" || held == "bool" || !row.is_err() && row.must().caveat.is_err()
+    row = spelling(c_type: word, word_bits: 64)
+    return word == "_Bool" || word == "bool" || !row.is_err() && row.must().caveat.is_err()
 
-# `_Atomic(int32_t)` is one number with `int32_t`, as clang prints it.
-function without_atomic(word: str) -> str
-    opens = "_Atomic("
+# `_Atomic(int32_t)` and `const int32_t` are one number with `int32_t`, as
+# clang prints them.
+function unqualified(word: str) -> str
+    atomic = "_Atomic("
+    qualified = "const "
 
-    if word.len() > opens.len() && word.slice(from: 0, to: opens.len()) == opens
-        return word.slice(from: opens.len(), to: word.len() - 1)
+    if word.len() > atomic.len() && word.slice(from: 0, to: atomic.len()) == atomic
+        return word.slice(from: atomic.len(), to: word.len() - 1)
+
+    if word.len() > qualified.len() && word.slice(from: 0, to: qualified.len()) == qualified
+        return word.slice(from: qualified.len(), to: word.len())
     return word
 
 ## Tests
@@ -265,12 +288,25 @@ test "the table: pointers, fixed widths, the derived word, the decline"
 test "a platform's width is told by its position, and by the type under the header's word"
     assert at_a_place(word: "_Atomic(int32_t)", behind: "_Atomic(int32_t)", heroes: "i32") == ""
     named = at_a_place(word: "uLongf", behind: "unsigned long", heroes: "u64")
-    assert named == "`uLongf` is C's `unsigned long` on this machine, and C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `u64` is this machine's, and no one width is every platform's here. " + OWN_HEADER
+    assert named == "`uLongf` is C's `unsigned long` on this machine; where the header makes it C's `long` on every platform, it is 32 bits on Windows and 64 on 64-bit Linux and Darwin, `u64` is this machine's, and no one width is every platform's. " + OWN_HEADER
     assert at_a_call(word: "long", behind: "long", heroes: "i64") == "C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `i64` is this machine's. " + FITS
     assert at_a_place(word: "size_t", behind: "unsigned long", heroes: "u64") == "`size_t` is the pointer's width: 64 bits on every 64-bit platform, Windows among them, and 32 on a 32-bit one"
     assert at_a_call(word: "size_t", behind: "unsigned long", heroes: "u64") == pointer_wide("size_t")
     assert at_a_place(word: "uint_fast32_t", behind: "unsigned int", heroes: "u32") == "`uint_fast32_t` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. " + OWN_HEADER
     assert at_a_call(word: "wchar_t", behind: "int", heroes: "i32") == unsaid(word: "wchar_t", heroes: "i32") + ". " + FITS
+
+    # A width C fixes is said by its name, whatever the platform makes it of:
+    # `long` on 64-bit Linux, `long long` on Darwin and Windows.
+    for word in ["int64_t", "uint64_t", "const int64_t", "_Atomic(uint64_t)"]
+        assert at_a_place(word: word, behind: "long", heroes: "x") == "" && at_a_call(word: word, behind: "unsigned long", heroes: "x") == ""
+
+    # A qualifier is no part of the question: `const long` is `long`, on no
+    # condition, and `const size_t` the pointer's width.
+    for word in ["const unsigned long", "_Atomic(long)"]
+        assert at_a_place(word: word, behind: word, heroes: "x") == at_a_place(word: "long", behind: "long", heroes: "x")
+
+    assert at_a_place(word: "const size_t", behind: "const unsigned long", heroes: "u64") == pointer_wide("size_t")
+    assert at_a_call(word: "const uLongf", behind: "const unsigned long", heroes: "u64") == at_a_call(word: "uLongf", behind: "unsigned long", heroes: "u64")
 
     # One width on every platform: nothing to say.
     for word in ["int", "uint32_t", "long long", "double", "_Bool", "unsigned char"]

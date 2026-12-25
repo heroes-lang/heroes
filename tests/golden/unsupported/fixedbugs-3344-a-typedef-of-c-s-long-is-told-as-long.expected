@@ -4,5 +4,5 @@ error[ffi_parameter_type]: `destLen` of `uncompressed` is declared `i32`, and th
   8 |     function uncompressed(@dest: [u8] counted_by 2 lent, @destLen: i32, sourceLen: u32) -> i32  #~ ffi_parameter_type
     |                                                           ^^^^^^^
   note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
-  note: `uLongf` is C's `unsigned long` on this machine, and C's `long` is the platform's to size, 32 bits on Windows and 64 on 64-bit Linux and Darwin: `u64` is this machine's, and no one width is every platform's here. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  note: `uLongf` is C's `unsigned long` on this machine; where the header makes it C's `long` on every platform, it is 32 bits on Windows and 64 on 64-bit Linux and Darwin, `u64` is this machine's, and no one width is every platform's. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
   fix (guess): declare `destLen` as `@destLen: u64`
