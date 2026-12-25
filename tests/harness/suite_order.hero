@@ -112,8 +112,13 @@ constant COUNTING: str
 # (`walks_keys`); 156 by the old reading, 150 by the new, no walk of the tree
 # removed. A reading that stops counting what was never a walk is the other
 # reason a walks floor moves down.
+#
+# **184 marks on 2026-12-25**, told by this suite as `FLOOR order` on this Mac
+# at round r-dt-third's gate, past a quarter above the 145; the walks, 188 by
+# that gate's reading, two of them a name that only ended in `keys`, stand
+# within a quarter of their floor.
 constant LEAST_MARKS: i64
-    145
+    184
 
 constant LEAST_WALKS: i64
     150
@@ -250,12 +255,15 @@ function starts_indented(row: str) -> bool
 # So the call's argument is read to its closing bracket, every literal in it
 # skipped whole, and what stands around the call decides: `.len()` after it,
 # or `len(` before it with its `)` after. A call its line does not close is
-# read as a walk, the safe direction, and so is any other use.
+# read as a walk, the safe direction, and so is any other use. **A name that
+# only ends in `keys` is another function's** (2026-12-25): defect 3434's
+# `handle_keys(s, decls, ...)` of `emit/struct_word.hero`, which reads a list
+# of declarations in their order, was asked for a mark.
 function walks_keys(row: str) -> bool
     at: i64 @= 0
 
     while at + WALK.len() <= row.len()
-        if !stands(row: row, at: at, text: WALK)
+        if !stands(row: row, at: at, text: WALK) || at > 0 && word_byte(row[at - 1])
             at @ at + 1
             continue
         close = closing(row, from: at + WALK.len())
@@ -420,6 +428,10 @@ test "a count of a map's keys is no walk, and every other use of them is one"
     assert !walks_keys("    assert alone.keys().len() == names.keys().len()")
     assert !walks_keys("    n = keys(m[\")\"]).len()")
     assert !walks_keys("    for k in values")
+    assert !walks_keys("    holders = handle_keys(s, decls, name: tag)")
+    assert !walks_keys("function handle_keys(s: source.Source) -> [str]")
+    assert walks_keys("    holders = handle_keys(keys(m))")
+    assert walks_keys("    for k in m.keys()")
     assert walks_keys("    for word in keys(got)")
     assert walks_keys("    for k in sort(keys(m))")
     assert walks_keys("    return keys(m)")

@@ -263,13 +263,16 @@ function trees() -> [Tree]
     # and 17307, past 29 and 261, the row having read the library's 1,923
     # `.hero` files since its folder moved and its floor kept from the 29 of
     # the package it walked before.
+    # **The compiler's row raised 2026-12-25 in round r-dt-third's closing
+    # commit**, as that gate told it on this Mac at `4dc0bec7c`: 1,232 modules
+    # and 11,088 variants, past 951 and 8,559.
     none: [str] = []
     return [
         Tree(
             name: "compiler, multi",
             root: "compiler",
-            seeds: 951,
-            floor: Floor(family: "multi", generated: 8559, parsing: 8559),
+            seeds: 1232,
+            floor: Floor(family: "multi", generated: 11088, parsing: 11088),
             known: none
         )
         Tree(
