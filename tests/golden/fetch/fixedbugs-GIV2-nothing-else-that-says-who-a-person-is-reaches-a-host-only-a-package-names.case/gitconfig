@@ -1,0 +1,6 @@
+# Defect GIV2, the shapes beside: a file of cookies, one of them for that
+# host, and the `default` line of the case's `netrc`, an account for every host
+# that curl reads and no setting of git's names.
+[http]
+	sslCAInfo = <work>/authority.pem
+	cookieFile = <work>/local/cookies

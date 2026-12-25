@@ -1,0 +1,9 @@
+# Defect GIV3: a variable kept from a child with an empty name is refused, as
+# one given to it is, since no environment holds one.
+extern "hero_os.h"
+    function hero_run_unset(name: str)
+
+function main()
+    print("before")
+    hero_run_unset(name: "")
+    print("unreachable")

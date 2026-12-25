@@ -1,5 +1,5 @@
 # git run on a source: what it is asked, how much the source may send, and
-# what each way it fails is told as (panel 235's R10; defects NNNN to NNNR).
+# what each way it fails is told as (panel 235's R10; defects GIV1 to GIV5).
 # A run on the staging folder's own repository is `fetch/git_run.hero`'s.
 #
 # **Four things end such a run, and each has its own words**: git that does
@@ -242,7 +242,7 @@ test "a tag's commit is asked of a local source through git, an annotated tag pe
 
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a branch whose name ends as the tag's does is no tag, and a ref that is not text hides none beside it (defect NNNR)"
+test "a branch whose name ends as the tag's does is no tag, and a ref that is not text hides none beside it (defect GIV5)"
     root = stage_made()
     commit = made_repo.head(SCRATCH + "/src").must()
     made_repo.git(SCRATCH + "/src", words: ["update-ref", "refs/heads/x/refs/tags/v7", commit]).must()
@@ -253,7 +253,7 @@ test "a branch whose name ends as the tag's does is no tag, and a ref that is no
 
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a source that sends more than it may is stopped and told by its address, its bound and what was asked of it (defect NNNR)"
+test "a source that sends more than it may is stopped and told by its address, its bound and what was asked of it (defect GIV5)"
     root = stage_made()
     h = source_at("file://../src", root: root)
     q: Question @= Question(

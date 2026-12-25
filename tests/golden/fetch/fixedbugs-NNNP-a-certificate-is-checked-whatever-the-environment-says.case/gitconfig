@@ -1,2 +1,0 @@
-# Defect NNNP: git reads `GIT_SSL_NO_VERIFY`, the case's `environment`, over
-# any setting, so the variable is taken from it.

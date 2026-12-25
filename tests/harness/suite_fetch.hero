@@ -113,8 +113,8 @@
 # machine has no TLS library the case is skipped by name.
 #
 # **A case with a `git-host` file is served git sources too**, by a server
-# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects NNNN
-# to NNNR). `<other>` stands wherever `<https>` does, in the case's `local/`
+# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects GIV1
+# to GIV5). `<other>` stands wherever `<https>` does, in the case's `local/`
 # catalogues also, and after the transcript stands `heard:`, what each host was
 # told of the person's own. Such a case's commands read a git configuration
 # of its own and no other of the machine's, `<work>/home/.gitconfig`, given as
@@ -214,7 +214,7 @@ constant LEAST: i64
 # `GIT_DEFAULT_HASH`, the format a machine's git makes a repository in, so a
 # case reads that a source of the other format is fetched all the same (defect
 # 3431); and two by which a person hands git an account or has it check no
-# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects NNNO and NNNP).
+# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects GIV2 and GIV3).
 # They reach the case's commands alone, never the git that makes its
 # sources. Any other name is refused with the case's file named, never given.
 constant SETTABLE: [str]

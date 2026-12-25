@@ -1,6 +1,6 @@
 # The account a user's own configuration writes into an address, `url.
 # "https://<user>:<token>@<host>/".insteadOf = https://<host>/`: how a build
-# server reaches a private source (defect NNNQ). Read out of the address git
+# server reaches a private source (defect GIV4). Read out of the address git
 # would read (`fetch/git_url.hero`), written back into one git is handed, and
 # hidden from every word of git's that is quoted.
 #
@@ -157,7 +157,7 @@ function longest_first(texts: [str]) -> [str]
 constant KIT: str
     "https://git.example.org/ana/kit.git"
 
-test "an address that differs by an account alone gives the account, and one that differs by anything else gives none (defect NNNQ)"
+test "an address that differs by an account alone gives the account, and one that differs by anything else gives none (defect GIV4)"
     assert added(written: KIT, read: "https://ci:t0ken@git.example.org/ana/kit.git") == "ci:t0ken"
     assert added(written: KIT, read: "https://t0ken@git.example.org/ana/kit.git") == "t0ken"
     assert added(written: KIT, read: "https://a@b:c=d@git.example.org/ana/kit.git") == "a@b:c=d"

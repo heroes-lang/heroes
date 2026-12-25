@@ -1,0 +1,12 @@
+# Defect GIV2: a program as it is cloned, nothing placed yet. `add` wrote the
+# entry `yaml` for the package `outer`, and says so in it.
+[dependencies.outer]
+path = "../local/outer"
+
+# read by `outer`
+[dependencies.yaml]
+git = "<other>/git/yaml"
+tag = "v0.3.1"
+commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
+sum = "sha384-f4c77343a709c007da6b9e4514889df145e958715c478ccd3ebfa8dedbcafb6de8fd7b972df80e02d9db786b8b8eba5a sha3-384-b995e93c3d05a52fa609eb020ccce05c1794be3af15614506d85be086632d7efe06eb2d178dceba6277748bc285ab88e"
+needed_by = "outer"

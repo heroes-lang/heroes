@@ -1,9 +1,0 @@
-# Defect NNNO: the catalogue of `outer` names a source on a host the program's
-# does not, and the host asks for an account. The configuration has a helper
-# that gives one to any host that asks, and a header it sends to all. Neither
-# reaches the host until a person has named it.
-[http]
-	sslCAInfo = <work>/authority.pem
-	extraHeader = X-Token: made-up
-[credential]
-	helper = "!f() { echo username=made-up; echo password=secret; }; f"

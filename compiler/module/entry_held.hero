@@ -55,7 +55,7 @@ function wrong(version: str, git: str, tag: str, commit: str, path: str, sum: st
         return "wants its `sum`, `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-` then 96 more, which `add` writes"
     return ""
 
-# **`needed_by` says whose word a git entry is** (defect NNNO): the entry of
+# **`needed_by` says whose word a git entry is** (defect GIV2): the entry of
 # the package that asked for the source, written by `heroes add` where no
 # person named the address, so that `add` and every later `heroes fetch`, on
 # this machine or in a fresh clone, offer no account to a host that only such
@@ -124,7 +124,7 @@ function with_packages(first: str, name: str, parts: [str], folder: str) -> str
 # one of the entries is a git one, which a package may have asked for: written
 # before an entry could say so, it is left to `heroes add` of that package,
 # whose entry says it, where typing its address would make its host the
-# person's (defect NNNO).
+# person's (defect GIV2).
 function older_said(names: [str], again: [str], from_git: bool, file: str) -> str
     them: str @= "the entry `" + names[0] + "` holds its"
     tables: [str] @= []
@@ -219,11 +219,11 @@ test "a catalogue's folder and whether it is a fetched package's are read from i
     assert !fetched_at("app/heroes.toml")
     assert !fetched_at("app/my.heroes.packages.d/heroes.toml")
 
-test "what a git entry says of the package that asked for it is an entry's name, and no other entry says it (defect NNNO)"
+test "what a git entry says of the package that asked for it is an entry's name, and no other entry says it (defect GIV2)"
     assert asked_wrong(entry: "yaml", needed_by: "outer") == ""
     assert asked_wrong(entry: "yaml", needed_by: "Outer kit") == "`needed_by` names `Outer kit` in the entry `yaml`, and what it names is the entry of the package that asked for the source: a name is lowercase letters, digits and `_`, starting with a letter"
 
-test "an old git entry a package asked for is left to that package's own add, which says so in the entry (defect NNNO)"
+test "an old git entry a package asked for is left to that package's own add, which says so in the entry (defect GIV2)"
     left = ". Where a package and not you asked for a git address, leave it out: `heroes add` of that package writes its entry again"
     mine = older_said(names: ["json"], again: ["a"], from_git: false, file: "heroes.toml")
     assert older_said(names: ["json"], again: ["a"], from_git: true, file: "heroes.toml") == mine + left

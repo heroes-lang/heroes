@@ -1,7 +1,0 @@
-# Defect NNNQ: a build server's way to a private source, the same address with
-# an account in it. Of the rewriting the account alone is taken, and the
-# catalogue holds the address as it was written.
-[http]
-	sslCAInfo = <work>/authority.pem
-[url "https://made-up:secret@<host>/"]
-	insteadOf = <https>/

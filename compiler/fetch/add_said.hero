@@ -9,7 +9,7 @@
 # published its name** (R15), the word the log gives it, so who adds `jsom`
 # reads another's word than `json`'s before the program is built with it.
 # **A git source a package had asked for and a person now names is said so**
-# (defect NNNO), since from then on its host may be offered an account.
+# (defect GIV2), since from then on its host may be offered an account.
 # Moved out of `fetch/add.hero` with those rulings.
 
 use fetch/address_form
@@ -132,7 +132,7 @@ test "the line of the package asked for says the day the index's log was signed 
     beside.asked @ false
     assert changes(c, picks: [away, beside], log: named) == ["added yaml v1.0.0"]
 
-test "a git source a package had asked for and a person now names is said so, moved or not, and what it changes for its host (defect NNNO)"
+test "a git source a package had asked for and a person now names is said so, moved or not, and what it changes for its host (defect GIV2)"
     c: catalogue.Catalogue @= catalogue.parsed(file: "", text: "")
     held: catalogue.Entry @= entry(name: "yaml", version: "", git: "https://h.example/yaml")
     held.tag @ "v1"

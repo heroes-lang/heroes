@@ -1,0 +1,4 @@
+# Defect GIV1, the shape beside: a redirect by another name. To a git that asks
+# in the protocol's second version the host sends the pack with an address on
+# another host where a part of it would be, which nobody asked for.
+yaml parts <other>/git/part

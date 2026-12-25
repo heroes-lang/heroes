@@ -203,7 +203,7 @@ function reading(path: str) -> Sink?
 
 # The last bytes of the file at `path`, at most `most`: read to its end a
 # chunk at a time and no more of it kept than that and a chunk, since what
-# git wrote there may be as long as a server made it (defect NNNR). Fails as
+# git wrote there may be as long as a server made it (defect GIV5). Fails as
 # `bytes_of` does.
 #
 # - `path`: the file read.

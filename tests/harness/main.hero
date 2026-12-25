@@ -867,7 +867,7 @@ constant MSAN_PROGRAM: str
     "tests/harness/msan.hero"
 
 # **AND THE TENTH, the generator of the letters names are compared through**
-# (defect NNNS, 2026-12-24): `name_forms.hero`, which writes
+# (defect GIV6, 2026-12-24): `name_forms.hero`, which writes
 # `compiler/fetch/name_forms_table.hero` from Unicode's files. Tested the same
 # way, one test for the root, on every machine: its tests read no file of
 # Unicode's, and one holds the table that stands to the key it carries.

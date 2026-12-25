@@ -1,5 +1,5 @@
 # How much a git source may send, write and list, every number of it here
-# (defect NNNR; design.md §1.12). A server chooses when its answer ends, so
+# (defect GIV5; design.md §1.12). A server chooses when its answer ends, so
 # each run of git that reads one is held to a number of bytes and, past it,
 # stopped and told (`cli/bounded_run.hero` watches, `fetch/git_asked.hero`
 # says).
