@@ -635,6 +635,17 @@ then neither verb starts `curl`, and `heroes doctor` asks for `git` alone (task 
 `heroes add` and `heroes fetch` launched `curl` as panel 235's R10 had them
 (`compiler/fetch/transport.hero`).
 
+**A git entry says who asked for it, and only a person's word offers an account** (2026-12-25,
+provisional, a question of panel 277's decision). `git` answers a host that asks for an account with
+the one the user's machine keeps for it, which is right for an address the user wrote and wrong for
+one a package's catalogue brought in. So `heroes add` ends such an entry with `needed_by =
+"<entry>"`, the package that asked, and a host that only such entries name is offered none, by `add`
+or by any later command. An entry without the key is a person's; `heroes add <address>`, or the line
+taken out by hand, makes one so, and `add` says when it does. The key is refused on an entry that is
+not git. Two routes not taken: a question at the terminal, which a build machine cannot answer; and
+the mark kept in the placed folder, which a fresh clone does not hold. Its price: a `heroes` of 0.7.0
+refuses a catalogue that holds the key, naming it.
+
 **The consequence for design priorities: FFI ergonomics rank alongside comprehension, not below it.**
 Every package that reaches the platform reaches it through the FFI: Rebel 0.1.0 declares 433 C
 functions and 453 constants in 33 `extern` groups across 23 files, held to their headers exactly as a

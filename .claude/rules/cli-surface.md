@@ -112,8 +112,10 @@ day), not by panel 056's three return conditions: its entries repeat the names
 the `use` lines write, so the second condition's letter cannot hold, and what is
 kept is that condition's purpose, as the falsifier below. **A program with no
 `use <name>/…` has no catalogue and reads none.** The catalogue holds, per
-entry, its source, its exact version or tag and its fingerprint; a compiler
-flag, a search path, a library or package of spec § 13, a language version, a
+entry, its source, its exact version or tag and its fingerprint, and, on a git
+entry `heroes add` wrote because a package asked for it, `needed_by`, that
+package's entry (2026-12-25, provisional with panel 277's decision): it moves no
+module, and says whose word the address is; a compiler flag, a search path, a library or package of spec § 13, a language version, a
 mode or the program's own name is refused by the reader, never ignored.
 
 **The falsifier**: deleting the catalogue, deleting one of its entries, or
