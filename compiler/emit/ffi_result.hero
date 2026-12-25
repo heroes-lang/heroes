@@ -16,6 +16,7 @@
 # offers nothing.
 
 use ast
+use cli/strings
 use diag
 use emit/c_spellings
 use emit/ffi_asked
@@ -165,7 +166,7 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
 # typedef's name alone, `CURLcode`, which clang gives an enumeration with no
 # tag, and a struct with none, as its canonical type.
 function is_a_name(c_type: str) -> bool
-    if c_type.len() > 5 && c_type.slice(from: 0, to: 5) == "enum "
+    if strings.starts_with(text: c_type, prefix: "enum ")
         return true
 
     for i in range(from: 0, to: c_type.len())
@@ -333,3 +334,9 @@ test "a platform's width is answered with the word that holds it on every platfo
         assert declaring(s, parsed.decls, typed: ffi_asked.Typed(spelled: "size_t", canonical: "unsigned long"), word_bits: bits).must().heroes == "u64"
 
     assert declaring(s, parsed.decls, typed: ffi_asked.Typed(spelled: "int32_t", canonical: "int"), word_bits: 64).must().caveat.is_err()
+
+test "a type named above ASCII is a name, wherever its letter falls (defect NNN12)"
+    for word in ["été", "aaaaé", "enum été", "enumé"]
+        assert is_a_name(word)
+
+    assert !is_a_name("aaaaé *") && tag_of("const struct aaaaé *") == "aaaaé"

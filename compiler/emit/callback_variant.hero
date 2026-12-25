@@ -34,6 +34,8 @@
 # header's type as clang printed it and as it spells it, a tab between, which
 # no C type holds.
 
+use bytes
+use cli/strings
 use emit/mangle
 
 constant KEY: str
@@ -63,7 +65,7 @@ function learned(struct_tags: {str: bool}) -> {str: Variant}
     # ORDER: none, as a fact: the walk fills a map, whose keys have no order
     # either, so no order of this walk reaches anything.
     for one in keys(struct_tags)
-        if one.len() > KEY.len() && one.slice(from: 0, to: KEY.len()) == KEY
+        if one.len() > KEY.len() && strings.starts_with(text: one, prefix: KEY)
             read = parsed(one.slice(from: KEY.len(), to: one.len()))
 
             if !read.is_err()
@@ -310,15 +312,10 @@ function moved(base: [str], header: [str]) -> [str]?
         return fail(code: "none", msg: "no integer of the callback is spelled otherwise")
     return ok(out)
 
+# Where `needle` stands first in `text`, asked of the bytes: a header may name
+# a type above ASCII.
 function found(text: str, needle: str) -> i64?
-    if needle.len() > text.len()
-        return fail(code: "none", msg: "not found")
-
-    for i in range(from: 0, to: text.len() - needle.len() + 1)
-        if text.slice(from: i, to: i + needle.len()) == needle
-            return ok(i)
-
-    return fail(code: "none", msg: "not found")
+    return bytes.locate(text: text, needle: needle, from: 0)
 
 function trimmed(text: str) -> str
     from: i64 @= 0
@@ -423,3 +420,14 @@ test "a header's marks on a null pointer are read past"
     assert split("long (* _Nonnull)(long)").must() == ["long", "long"]
     assert split("void * _Nullable (* _Nonnull const)(const void * _Nullable, long)").must() == ["void *", "const void *", "long"]
     assert split("struct s *(* _Null_unspecified)(void)").must() == ["struct s *"]
+
+# C names a type above ASCII, and a cut at an offset counted in bytes fell
+# inside its `é` (defect NNN12): first, last, twice, and in a name's place.
+test "a type named above ASCII is read and cut whole"
+    split_at = split("struct é *(*)(numéro, struct aébbbbbbb * _Nullable, void (*)(été), où)").must()
+    assert split_at == ["struct é *", "numéro", "struct aébbbbbbb *", "void (*)(été)", "où"]
+    assert found(text: "éé(*é)", needle: "(*").must() == 4 && found(text: "é", needle: "\t\t").is_err()
+    assert unmarked("漢 * _Nonnull") == "漢 *" && unmarked("é") == "é"
+    table: {str: bool} @= {}
+    table["%callbacé of a header's"] @ true
+    assert keys(learned(table)).len() == 0

@@ -1,0 +1,21 @@
+# Defect NNN12, the repair's own regression, 2026-12-25: the shapes beside the
+# cell of `fixedbugs-NNN12-a-cell-over-a-name-above-ascii-is-told`: a field, a
+# value, a result and a callback over types a header names above ASCII, each
+# told with the header's words whole.
+
+extern "fixedbugs-NNN12-names-above-ascii.h"
+    record Holder tag holder
+        two: i64[2]  #~ ffi_field_type
+        day: i64  #~ ffi_field_type
+    function lib_day(day: i32) -> i8  #~ ffi_return_type
+    function lib_night(day: i64) -> i32  #~ ffi_parameter_type
+    function lib_each(told: (function(i64, i32) -> ()))  #~ ffi_callback_type
+    function lib_holder() -> Holder
+
+function told(n: i64, day: i32)
+    print(n, " ", day)
+
+function main()
+    print(lib_day(day: 4), " ", lib_night(day: 4))
+    lib_each(told)
+    print(lib_holder().day)
