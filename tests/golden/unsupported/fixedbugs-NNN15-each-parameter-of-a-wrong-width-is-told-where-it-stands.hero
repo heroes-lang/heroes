@@ -1,0 +1,21 @@
+# Defect NNN15 (2026-12-25): a parameter declared at another width, sign or
+# kind than the header's was told on the whole declaration, and one diagnostic
+# is kept per span, so of the three wrong here one was told, the next once that
+# one was repaired. Each is told on its own name, as defect 428 told a second
+# writable `cstr`; the edit each fix holds replaces the type and the marks
+# after it, where it replaced the declaration (`compiler/emit/ffi_pointee.hero`'s
+# test).
+
+extern "fixedbugs-NNN15-each-parameter-of-a-wrong-width-is-told-where-it-stands.h"
+    function lib_both(
+        a: i64,  #~ ffi_parameter_type
+        b: i32,  #~ ffi_parameter_type
+        c: f32,  #~ ffi_parameter_type
+        d: cstr lent
+    ) -> i32
+    function lib_kept(name: i64, n: i32) -> i32  #~ ffi_parameter_type
+
+function main()
+    text = "a"
+    print(lib_both(a: 1, b: 2, c: 3.0, d: text.cstr()))
+    print(lib_kept(name: 1, n: 2))

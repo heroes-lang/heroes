@@ -23,6 +23,8 @@ use emit/ctype
 use emit/extern_probe
 use emit/ffi_asked
 use emit/ffi_lookup
+use emit/ffi_mutable
+use emit/ffi_pointee
 use emit/ffi_site
 use emit/pointer_told
 use emit/probe_reply as probe_reply
@@ -31,6 +33,7 @@ use ir/lower
 use parse
 use resolve
 use source
+use token
 
 # What clang calls a silent narrowing, and what it calls a silent
 # change of sign. Both are the same defect — a parameter declared as
@@ -194,8 +197,6 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
                 callback @ index
         index @ index + 1
 
-    span = decls[f.decl].span
-
     # A CALLBACK IS ITS OWN CLASS, `ffi_callback_type` (panel 111 R4, opened
     # by author decision 2026-09-05). The measurement that preceded it is
     # kept, because it is the finding rather than an argument against the
@@ -283,6 +284,15 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
 
     if !c_spellings.spelling(c_type: own, word_bits: word_bits).is_err()
         shown @ own
+
+    # The caret stands on the parameter, one of several of its line, and the
+    # fix on the type written after it (defect NNN15): the whole declaration
+    # was both, so the guess taken wrote `i32` over the function.
+    spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: param)
+    span: token.Span @= decls[f.decl].span
+
+    if !spans.is_err()
+        span @ spans.must().name
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
         message: which + " of `" + name + "` is declared " + what + " the header's `" + shown + "` — clang read the header, " + consequence,
@@ -306,7 +316,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
         return ok(d)
     heroes_type = spelled.must().heroes
     d.notes @ d.notes.push(
-        "spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `" + heroes_type + "`, and convert at the call where the value is known to fit"
+        "spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `" + heroes_type + "`, and convert at the call where the value is known to fit"
     )
 
     # A SECOND note rather than a longer first one: the width rule is
@@ -321,9 +331,15 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     # about INTENT (convert at the call instead?), for a word-width
     # type also about the target. Neither may be applied for the
     # author (CLAUDE.md §8).
-    d.fixes @ d.fixes.push(
-        diag.Fix(title: "declare it `" + heroes_type + "`", replacement: heroes_type, span: span, certainty: .guess)
-    )
+    if !spans.is_err()
+        d.fixes @ d.fixes.push(
+            diag.Fix(
+                title: "declare it `" + heroes_type + "`",
+                replacement: heroes_type,
+                span: ffi_pointee.with_marks(s, written: spans.must().ty),
+                certainty: .guess
+            )
+        )
     return ok(d)
 
 ## Tests
@@ -365,6 +381,10 @@ test "the width, the sign and the class, gated by the probe's own line"
     assert d.must().fixes.len() == 1
     assert d.must().fixes[0].replacement == "i32"
     assert d.must().fixes[0].certainty == .guess
+
+    # Defect NNN15: the caret on the parameter's name, the guess over its type.
+    assert source.span_text(s, d.must().span) == "x"
+    assert source.span_text(s, d.must().fixes[0].span) == "i64"
 
     # The class mismatch: no Heroes spelling for the quoted type, the
     # diagnostic lands anyway, no fix is invented.

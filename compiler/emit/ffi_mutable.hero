@@ -136,6 +136,7 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
         )
     return ok(
         refusal(
+            s,
             name: name,
             param: param,
             declared: declared,
@@ -178,9 +179,10 @@ function written_cell(s: source.Source, decls: [ast.Decl], found: ffi_lookup.Dec
 # 428, 2026-10-07): its span was the whole declaration, and one diagnostic is
 # kept per span, so a declaration's second writable parameter was told only
 # once the first was repaired; its fix replaced the whole declaration with
-# `ptr`, and now replaces the parameter's type. A parameter the route could not
-# name keeps the declaration's span and has no fix.
-function refusal(name: str, param: str, declared: str, c_type: str, spans: ffi_pointee.ParamSpans?, whole: token.Span) -> diag.Diagnostic
+# `ptr`, and now replaces the parameter's type, its `lent` with it, which on a
+# `ptr` that counts nothing is refused (defect NNN15). A parameter the route
+# could not name keeps the declaration's span and has no fix.
+function refusal(s: source.Source, name: str, param: str, declared: str, c_type: str, spans: ffi_pointee.ParamSpans?, whole: token.Span) -> diag.Diagnostic
     which: str @= "a parameter"
     span: token.Span @= whole
 
@@ -214,7 +216,12 @@ function refusal(name: str, param: str, declared: str, c_type: str, spans: ffi_p
 
     if !spans.is_err()
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "declare it `ptr`", replacement: "ptr", span: spans.must().ty, certainty: .guess)
+            diag.Fix(
+                title: "declare it `ptr`",
+                replacement: "ptr",
+                span: ffi_pointee.with_marks(s, written: spans.must().ty),
+                certainty: .guess
+            )
         )
     return d
 
@@ -292,7 +299,7 @@ test "a writable char * names the lent parameter and the owning repair"
     assert d.must().fixes[0].replacement == "ptr"
     assert d.must().fixes[0].certainty == .guess
     assert source.span_text(s, d.must().span) == "target"
-    assert source.span_text(s, d.must().fixes[0].span) == "cstr"
+    assert source.span_text(s, d.must().fixes[0].span) == "cstr lent"
 
     # A line without the qualifier phrase is not this class.
     plain = "t.hero:2:9: error: implicit conversion loses integer precision: 'int64_t' to 'int'"
