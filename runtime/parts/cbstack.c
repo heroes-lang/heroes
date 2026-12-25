@@ -3145,6 +3145,79 @@ static HeroCbTib hero_cb_decide_tib(const void *b) {
     return t;
 }
 
+/* A STACK C MADE KEEPS ROOM FOR ITS END TO BE TOLD, ONCE A CALLBACK HAS BEEN
+ * ENTERED FROM IT (defect AMX1, 2026-12-25). A fibre C made has no guarantee,
+ * since nobody asked one on it, and on a processor with AMX what the system
+ * leaves such a stack is less than its record of the overflow and its
+ * dispatch: C recursing off the end of one, under a callback, ended 0xC0000005
+ * with nothing said, `parts/stack.c`'s handler never entered (the CI over
+ * 4d602494d, defect 3319's own case, `-O0`; that the runner had AMX is an
+ * inference). So the first callback entered from a stack with a smaller
+ * guarantee than this machine needs (`hero_stack_need`) asks it there, and the
+ * system arms the deeper guard below what the stack has committed; the
+ * callback's runtime stack, the same fibre's, runs with it too. Later entries
+ * read one word and compare it.
+ *
+ * ASKED WITH THE STACK POINTER ON C'S STACK, the block naming it, as the
+ * system's page has it, never from the decision stack. Where the stack has
+ * grown to within the guarantee of its end, `SetThreadStackGuarantee` holds
+ * the guard's place to the stack pointer it is called with: on the box, asked
+ * from another stack while C stood 18,000 to 24,500 bytes above its fibre's
+ * end, it answered yes and made guard pages of C's live frames; asked on C's it
+ * refused and changed nothing.
+ *
+ * A STACK LEFT AS IT WAS, no guarantee asked and nothing refused, the callback
+ * running all the same: one with less below C than the guard and two pages for
+ * the call; and one that is not the system's shape, its lowest page only
+ * reserved, at the base of its reservation, since the system would arm its guard
+ * inside a block C allocated and named by hand (on the box C's next write
+ * there ended the program, 0x80000001). A block whose named limit is its own
+ * first byte is known without asking the system anything.
+ *
+ * NEVER GIVEN BACK. The system lowers no guarantee once asked, and C running
+ * out of its fibre after the callback has returned is told as well. It is the
+ * fibre's, which carries it across `SwitchToFiber`, and ends with it; the
+ * thread's own, 64 KiB, stands as it did (read on the box). C loses none of
+ * its stack to it where the need is 8 KiB, and 8 KiB where it is 16 (`hero_stack_need`). */
+BOOL hero_cb_ask_there(uintptr_t sp, ULONG *bytes, BOOL(WINAPI *ask)(PULONG));
+__asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_ask_there) "\n" HERO_CB_TYPE(hero_cb_ask_there)
+        HERO_CB_SYM(hero_cb_ask_there) ":\n"
+        ".seh_proc " HERO_CB_SYM(hero_cb_ask_there) "\n"
+        "pushq %rbx\n"
+        ".seh_pushreg %rbx\n"
+        "movq %rsp, %rbx\n"
+        ".seh_setframe %rbx, 0\n"
+        ".seh_endprologue\n"
+        "leaq -32(%rcx), %rsp\n"
+        "movq %rdx, %rcx\n"
+        "callq *%r8\n"
+        "leaq 0(%rbx), %rsp\n"
+        "popq %rbx\n"
+        "retq\n"
+        ".seh_endproc\n");
+
+__attribute__((noinline, cold)) static void hero_cb_ask_need(HeroCbDecided *b, uint32_t need) {
+    HeroCbTib c = b->c_tib;
+    uintptr_t page = hero_page_size(), sp = b->c_sp;
+    uintptr_t guard = need + page > 3 * page ? need + page : 3 * page; /* what the system arms for it, three pages the least */
+    if (sp < c.limit || sp >= c.base || c.limit <= c.dealloc || sp - c.dealloc < guard + 2 * page) return;
+    /* What C's call left as the last error is the program's to read. */
+    DWORD last = GetLastError();
+    MEMORY_BASIC_INFORMATION m;
+    if (VirtualQuery((const void *)c.dealloc, &m, sizeof m) != 0 && m.State == MEM_RESERVE &&
+        (uintptr_t)m.AllocationBase == c.dealloc) {
+        ULONG bytes = need;
+        hero_cb_tib_set(c);
+        /* Below the return address C's call left, which the way back writes again. */
+        (void)hero_cb_ask_there((sp - 16) & ~(uintptr_t)15, &bytes, SetThreadStackGuarantee);
+        /* The limit as the asking left it: lower where the call grew the
+         * stack, higher where the guard was armed over pages C had used. */
+        b->c_tib.limit = hero_cb_tib_limit();
+        hero_cb_tib_set(hero_cb_decide_tib(b));
+    }
+    SetLastError(last);
+}
+
 /* And a runtime stack's, where an entry takes it fresh: its top, the lowest
  * byte committed of it, and its reservation, kept in its record since it was
  * mapped (`HeroCbStack.tib`, `hero_cb_map`; lane costcut, step 238g: worked
@@ -3820,6 +3893,8 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         t->in_place = false;
         return NULL;
     }
+    uint32_t need = atomic_load_explicit(&hero_stack_need, memory_order_acquire);
+    if (__builtin_expect(hero_stack_guaranteed() < need, 0)) hero_cb_ask_need(b, need);
 #else
     /* WHO CALLED THE STUB (panel 263's item C on POSIX, lane cposix): where C
      * was handed the trampoline itself (`HeroCbDesc.hero_direct`), C, with its
