@@ -6,9 +6,9 @@
 #
 # **They are the index's numbers**, so a package is held to one size whichever
 # way it comes: `VERSION` is the most one file of an index's version may hold
-# (`fetch/index_files.hero`'s `FILE_CAP`) and, summed, the most a version may
+# (`fetch/listing_read.hero`'s `CAP`) and, summed, the most a version may
 # (panel 277's R7); `NAMES` the most an index's listing may
-# (`fetch/index_source.hero`'s `TEXT_CAP`). A test of `fetch/placing.hero`,
+# (`fetch/version_listing.hero`'s `TEXT_CAP`). A test of `fetch/placing.hero`,
 # which places from either, holds the two places together.
 
 # 512 MiB: what a fetch may receive, and what a version's files may hold

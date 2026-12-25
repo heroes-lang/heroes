@@ -132,7 +132,7 @@ function git_said(scratch: str, at: str, words: [str]) -> str?
 
 # git's run in `at` with `words`, nothing asked of the configuration of the
 # person running the suite, a repository's format among it
-# (`case_setting.REPOSITORY` and `repository_format`).
+# (`case_setting.REPOSITORY` and `repository_variables`).
 function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
     return git_fed(scratch: scratch, at: at, words: words, fed: "")
 
@@ -154,7 +154,7 @@ function git_fed(scratch: str, at: str, words: [str], fed: str) -> shell.Run?
     line = shell.both(first: shell.both(first: settings, second: case_setting.REPOSITORY), second: words)
     variables: [shell.Variable] @= identity()
 
-    for one in case_setting.repository_format()
+    for one in case_setting.repository_variables()
         variables @ variables.push(one)
 
     return shell.run_bounded_given(
