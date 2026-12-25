@@ -69,8 +69,10 @@ constant CITED_ROOTS: [str]
 # 2026-12-02**, raised in M-rebel-library's closing commit as push 6's gate
 # B told it on this Mac at `eb2fcd4cc` and its final reading at `624d49c24`
 # (`FLOOR records/defects-cited`), the one machine whose logs read it.
+# **15676 on 2026-12-25**, raised in round r-dt-third's closing commit as its
+# last reading told it on this Mac, once every case stood under its number.
 constant CITED_FLOOR: i64
-    12446
+    15676
 
 constant LABEL_CITED: str
     "records/defects-cited"
