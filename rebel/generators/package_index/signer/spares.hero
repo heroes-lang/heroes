@@ -761,8 +761,9 @@ test "apart: a spare on the volume of the keys' folder is refused, one on anothe
     assert apart(vault: "/private/var", place: "/private/tmp", origin: ORIGIN) == ok()
     other @= ""
 
+    # A volume somebody mounted inside a git work tree is refused for that.
     for v in fs.volumes().must()
-        if v.mount != "/"
+        if v.mount != "/" && !key_place.allowed(vault: v.mount, origin: real).is_err()
             other @ v.mount
 
     if other.len() > 0

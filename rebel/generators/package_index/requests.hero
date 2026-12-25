@@ -560,7 +560,11 @@ test "listed: a library's versions and a git's one, each with its files, and a n
     first = kit_git()
     second = git_said(dir: SCRATCH + "/src", words: ["rev-parse", "HEAD"])
     tree = f"yam ana tree {SCRATCH}/kits/yam\n"
-    source = f"file://../../src v1.0.0 {first} code"
+
+    # An absolute address, which git and `heroes add` read alike: of a relative
+    # one git makes a machine's name.
+    at = "file://" + fs.to_abs(SCRATCH + "/src").must()
+    source = f"{at} v1.0.0 {first} code"
     apps = SCRATCH + "/requested"
     text = f"{tree}kit bo git {source} 1.0.0\n"
     write_file(path: SCRATCH + "/r.txt", text: text).must()
@@ -575,7 +579,7 @@ test "listed: a library's versions and a git's one, each with its files, and a n
 
     assert fs.is_file(got[2].root + "/kit.hero").must() && !fs.exists(got[2].root + "/README.md").must()
 
-    for one in [[f"kit bo git {source} 1.0.0\n".repeat(2.to_u64().must()), "line 2 of r.txt asks for kit 1.0.0, and line 1 asked for it"], [f"{tree}yam ana git {source} 0.2.0\n", "line 2 of r.txt asks for yam 0.2.0, and line 1"], [f"match ana tree {SCRATCH}/kits/yam\n", "`match` is no name a program can write"], [f"none ana tree {SCRATCH}/kits/none\n", "holds no version of none"], ["gone ana tree build/no_such_library\n", "there is no folder build/no_such_library"], [f"kit bo git file://../../src v1.0.0 {second} code 1.0.0\n", "does not stand at the commit"], [f"kit bo git file://../../src v9.0.0 {first} code 1.0.0\n", "ended with 1"], [f"kit bo git file://../../src v1.0.0 {first} codes 1.0.0\n", "holds no folder codes"]]
+    for one in [[f"kit bo git {source} 1.0.0\n".repeat(2.to_u64().must()), "line 2 of r.txt asks for kit 1.0.0, and line 1 asked for it"], [f"{tree}yam ana git {source} 0.2.0\n", "line 2 of r.txt asks for yam 0.2.0, and line 1"], [f"match ana tree {SCRATCH}/kits/yam\n", "`match` is no name a program can write"], [f"none ana tree {SCRATCH}/kits/none\n", "holds no version of none"], ["gone ana tree build/no_such_library\n", "there is no folder build/no_such_library"], [f"kit bo git {at} v1.0.0 {second} code 1.0.0\n", "does not stand at the commit"], [f"kit bo git {at} v9.0.0 {first} code 1.0.0\n", "ended with 1"], [f"kit bo git {at} v1.0.0 {first} codes 1.0.0\n", "holds no folder codes"]]
         asked = lines_of(text: one[0], path: "r.txt", local: true).must()
 
         match listed(asked, compiler: TEST_COMPILER, scratch: apps, path: "r.txt")
