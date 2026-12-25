@@ -19,6 +19,7 @@ use fetch/address
 use fetch/https_get
 use fetch/place_order
 use fetch/places
+use fetch/reach
 use fetch/staging
 use fetch/transport
 use module/reading
@@ -80,7 +81,8 @@ function of(@ledger: staging.Ledger, index: address.Address, n: i64, past: [i64]
     named = named_by(lines, here: Source(n: n, at: list[n].at))
 
     for one in named
-        out @ added(out, one: one)
+        if !silent(ledger, source: one)
+            out @ added(out, one: one)
 
     for at in place_order.turns(@ledger, index: index)
         if without[at].is_err()
@@ -89,7 +91,24 @@ function of(@ledger: staging.Ledger, index: address.Address, n: i64, past: [i64]
     for at in past
         out @ added(out, one: Source(n: at, at: list[at].at))
 
+    for one in named
+        out @ added(out, one: one)
+
     return out
+
+# Whether `source`, an address of its own, did not answer in this run: it is
+# asked last from then on, as a place of an index is.
+function silent(ledger: staging.Ledger, source: Source) -> bool
+    for one in ledger.sources.silent
+        if source.n == ELSEWHERE && places.same(a: one, b: source.at)
+            return true
+
+    return false
+
+# Marks what `source`, an address of its own, failed with.
+function failed(@ledger: staging.Ledger, source: Source, code: str)
+    if code == "unreachable" && !silent(ledger, source: source)
+        ledger.sources.silent @ ledger.sources.silent.push(source.at)
 
 # What `lines` name, `here` where they name nothing this release reads.
 function named_by(lines: [str], here: Source) -> [Source]
@@ -127,11 +146,13 @@ function added(list: [Source], one: Source) -> [Source]
     return list.push(one)
 
 # Where `source` is asked: an address of its own, or a place of the index at
-# `index` as the run finds it.
-function reached(@ledger: staging.Ledger, index: address.Address, source: Source) -> place_order.Reached?
-    if source.n != ELSEWHERE
-        return place_order.reached(@ledger, index: index, n: source.n)
-    return ok(place_order.Reached(at: source.at, route: transport.reach_of(@ledger, index: source.at)?))
+# `index` as the run finds it; another is asked after it but for the `last`.
+function reached(@ledger: staging.Ledger, index: address.Address, source: Source, last: bool) -> place_order.Reached?
+    if source.n == ELSEWHERE
+        route = transport.reach_of(@ledger, index: source.at)?
+        return ok(place_order.Reached(at: source.at, route: reach.waited(route, followed: !last)))
+    r = place_order.reached(@ledger, index: index, n: source.n)?
+    return ok(place_order.Reached(at: r.at, route: reach.waited(r.route, followed: !last)))
 
 ## Tests
 
@@ -195,5 +216,15 @@ test "a version's streams are asked of the user's own place, then where its plac
     assert shown(of(@ledger, index: index, n: 1, past: [0], lines: [])) == [places.HEROES_INDEX, two, "https://own"]
     place_order.failed(@ledger, index: index, n: 0, code: "unreachable", why: "no")
     assert shown(of(@ledger, index: index, n: 1, past: [], lines: [])) == [places.HEROES_INDEX, two, "https://own"]
+
+    # So is an address of the file's own, asked of every version after it.
+    a = Source(n: ELSEWHERE, at: there("https://a"))
+    failed(@ledger, source: a, code: "sum_mismatch")
+    assert shown(of(@ledger, index: index, n: 1, past: [], lines: ["streams https://a/", "streams https://b"]))[0] == "https://a/"
+    failed(@ledger, source: a, code: "unreachable")
+    failed(@ledger, source: a, code: "unreachable")
+    assert shown(of(@ledger, index: index, n: 1, past: [], lines: ["streams https://a/", "streams https://b"])) == ["https://b", places.HEROES_INDEX, two, "https://own", "https://a/"]
+    assert ledger.sources.silent.len() == 1
+    assert reached(@ledger, index: index, source: a, last: false).must().route.connect_ms == reach.FOLLOWED_MS
     staging.ended(@ledger)
     _ = process.remove_tree(SCRATCH).is_err()

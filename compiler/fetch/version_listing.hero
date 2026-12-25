@@ -58,7 +58,7 @@ function asked(@ledger: staging.Ledger, index: address.Address, name: str, versi
 # The listing as place `turns[at]` serves it, those before it asked already.
 function served(@ledger: staging.Ledger, index: address.Address, turns: [i64], at: i64, name: str, version: str, sum: str) -> Served?
     r = place_order.reached(@ledger, index: index, n: turns[at])?
-    s: https_get.Session @= https_get.begun(r.route, bounds: tls_conn.curls())
+    s: https_get.Session @= https_get.begun(r.route, bounds: tls_conn.alone())
     text = held(@s, r: r, name: name, version: version, sum: sum, into: ledger.folder + "/listing")
     lines: [str] @= []
 

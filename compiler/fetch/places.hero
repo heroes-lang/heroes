@@ -66,8 +66,12 @@ record Sources
     reach_read: bool
     indexes: [Index]
 
+    # The addresses a version's `places` file named that did not answer
+    # (`fetch/stream_places.hero`).
+    silent: [address.Address]
+
 function unread() -> Sources
-    return Sources(mirror: [], reach: reach.direct(), reach_read: false, indexes: [])
+    return Sources(mirror: [], reach: reach.direct(), reach_read: false, indexes: [], silent: [])
 
 # The address the catalogue's `index` line gives, or the Heroes index's.
 function written_index(line: str) -> str

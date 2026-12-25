@@ -25,7 +25,8 @@ use fetch/transport
 constant SILENT_MOST: i64
     2
 
-# A place's address, and how its host is reached.
+# A place's address, and how its host is reached, a connection there given
+# less time where another place is asked after it (`reach.waited`).
 record Reached
     at: address.Address
     route: reach.Reach
@@ -66,7 +67,8 @@ function reached(@ledger: staging.Ledger, index: address.Address, n: i64) -> Rea
     if nowhere.len() > 0
         transport.too_long(p.at)?
         return fail(code: "absent", msg: nowhere)
-    route = transport.reach_of(@ledger, index: p.at)?
+    order = turns(@ledger, index: index)
+    route = reach.waited(transport.reach_of(@ledger, index: p.at)?, followed: order[order.len() - 1] != n)
 
     if p.refs.len() == 0
         return ok(Reached(at: p.at, route: route))
@@ -133,9 +135,13 @@ test "a place that did not answer is asked last from then on, and after twice no
     assert said_of(reached(@ledger, index: index, n: 1)) == "https://example.org/idx"
     failed(@ledger, index: index, n: 0, code: "absent", why: "no")
     assert turns(@ledger, index: index) == [0, 1]
+
+    # The last of them is given longer to connect (panel 277's R11).
+    assert reached(@ledger, index: index, n: 1).must().route.connect_ms == reach.LAST_MS
     failed(@ledger, index: index, n: 0, code: "unreachable", why: "nothing listens")
     assert turns(@ledger, index: index) == [1, 0]
     assert said_of(reached(@ledger, index: index, n: 1)) == "https://example.org/idx"
+    assert reached(@ledger, index: index, n: 1).must().route.connect_ms == reach.FOLLOWED_MS
     failed(@ledger, index: index, n: 0, code: "unreachable", why: "still nothing listens")
     failed(@ledger, index: index, n: 1, code: "unreachable", why: "no answer")
     assert turns(@ledger, index: index) == [0, 1]

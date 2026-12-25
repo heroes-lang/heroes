@@ -1,0 +1,131 @@
+# A file of an index asked for again where its host may answer another time
+# (panel 277's R11): three times at most, a second before the second and three
+# before the third (`tls_conn.Bounds`). A host that did not answer, one that
+# broke off in the middle, and one that says it is busy are asked again; a
+# file that is not there, a certificate no one here trusts and an answer past
+# its bound are not, since they are met again (`https_get.Session.final`).
+#
+# **What it buys**: a host whose requests fail one in some hundreds fails a
+# package of some hundreds of files more often than not where each is asked
+# for once, and next to never where each is asked three times. A host that is
+# down fails three times, and the next place of the index is asked.
+#
+# **A person waiting is told**: a try that took five seconds to fail is said
+# as the next is made, where one thread asks for one file; a wave's threads
+# say nothing, and the thread that waits on them does (`fetch/pace.hero`). A
+# wave told to stop asks no more.
+
+use cli/io
+use cli/process
+use cli/strings
+use fetch/clock
+use fetch/https_get
+use fetch/https_request
+use fetch/loopback
+use fetch/news
+use fetch/reach
+use fetch/tls_conn
+
+# `https_get.got`, asked again up to the bounds of `s`: what the last try
+# failed with where none did.
+function got(@s: https_get.Session, url: str, into: str, cap: i64, kind: https_request.Kind) -> ()?
+    pause: i64 @= s.bounds.pause_ms
+
+    for _ in range(from: 1, to: s.bounds.tries)
+        began = clock.now_ms()
+
+        match https_get.got(@s, url: url, into: into, cap: cap, kind: kind)
+            .ok _ => return ok()
+            .err e =>
+                if s.final || stopped(s.meter, ms: pause)
+                    return fail(code: e.code, msg: e.msg)
+
+                if s.meter.len() == 0 && clock.now_ms() - began - pause >= s.bounds.tell_ms
+                    io.eprint(text: "note: " + e.msg + "; asked again")
+
+        pause @ pause * 3
+
+    return https_get.got(@s, url: url, into: into, cap: cap, kind: kind)
+
+# `ms` milliseconds waited, or fewer where the wave `meter` stands for is told
+# to stop, which is what this answers.
+function stopped(meter: [news.Meter], ms: i64) -> bool
+    for one in meter
+        return news.called_off(one, ms: ms)
+
+    nap: (mailbox i64) = mailbox()
+    return !nap.receive(within_ms: ms).is_err()
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-asked-again"
+
+# The loopback's bounds, a file asked for three times, a moment apart.
+function thrice() -> tls_conn.Bounds
+    b: tls_conn.Bounds @= loopback.quick()
+    b.tries @ 3
+    b.pause_ms @ 10
+    return b
+
+function failed(done: ()?) -> [str]
+    match done
+        .ok _  => return ["ok", ""]
+        .err e => return [e.code, e.msg]
+
+function said(status: str) -> loopback.Act
+    return loopback.answer(status: status, head: "", body: loopback.bytes_of("no"), then: loopback.KEEP)
+
+test "a host that is busy, or that breaks off, is asked again twice at the most, and what the last try said is the failure (panel 277's R11)"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    good = loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("one\n"), then: loopback.KEEP)
+    cut = loopback.raw("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc", then: loopback.CLOSE)
+    conns = [
+        [said("503 Service Unavailable"), cut]
+        [good, said("429 Too Many Requests"), said("500 Internal Server Error"), said("502 Bad Gateway"), good]
+    ]
+    r = loopback.started(loopback.Script(conns: conns)).must()
+    at = "https://127.0.0.1:" + r.port.to_str() + "/"
+    s: https_get.Session @= https_get.begun(reach.trusting(loopback.roots()), bounds: thrice())
+    one = failed(got(@s, url: at + "one", into: SCRATCH + "/one", cap: 100, kind: .text))
+    two = failed(got(@s, url: at + "two", into: SCRATCH + "/two", cap: 100, kind: .stream))
+    three = failed(got(@s, url: at + "three", into: SCRATCH + "/three", cap: 100, kind: .text))
+    https_get.ended(@s)
+    served = loopback.ended(r)
+    assert one == ["ok", ""] && read_file(SCRATCH + "/one").must() == "one\n"
+    assert two == ["unreachable", "`" + at + "two` answered `HTTP/1.1 502 Bad Gateway`"]
+    assert three == ["ok", ""]
+    assert served.requests == ["0 GET /one HTTP/1.1", "0 GET /one HTTP/1.1", "1 GET /one HTTP/1.1", "1 GET /two HTTP/1.1", "1 GET /two HTTP/1.1", "1 GET /two HTTP/1.1", "1 GET /three HTTP/1.1"]
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a file that is not there, one past its bound, a status that is an answer and a certificate no one trusts are asked for once (panel 277's R11)"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    long = loopback.answer(status: "200 OK", head: "", body: loopback.bytes_of("0123456789"), then: loopback.CLOSE)
+    r = loopback.started(loopback.Script(conns: [[said("404 Not Found"), said("403 Forbidden"), long], [long]])).must()
+    at = "https://127.0.0.1:" + r.port.to_str() + "/"
+    s: https_get.Session @= https_get.begun(reach.trusting(loopback.roots()), bounds: thrice())
+    codes: [str] @= []
+
+    for name in ["none", "kept", "long"]
+        codes @ codes.push(failed(got(@s, url: at + name, into: SCRATCH + "/x", cap: 5, kind: .text))[0])
+
+    https_get.ended(@s)
+    other: https_get.Session @= https_get.begun(reach.direct(), bounds: thrice())
+    unsigned = failed(got(@other, url: at + "x", into: SCRATCH + "/x", cap: 100, kind: .text))
+    https_get.ended(@other)
+    served = loopback.ended(r)
+    assert codes == ["absent", "unreachable", "too_large"]
+    assert unsigned[0] == "unreachable" && other.final && other.dialled == 0
+    assert strings.holds(text: unsigned[1], needle: "no TLS connection to ")
+    assert served.accepted == 2 || served.accepted == 1
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a wave told to stop asks for no file again (panel 277's R11)"
+    m = news.Meter(index: 0, news: mailbox(), stop: mailbox())
+    assert !stopped([m], ms: 1) && !stopped([], ms: 1)
+    m.stop.close()
+    assert stopped([m], ms: 60000)

@@ -31,18 +31,21 @@
 
 use cli/process
 use fetch/address
+use fetch/clock
 use fetch/closure
 use fetch/fetch_pool
 use fetch/folder_stream
 use fetch/inflate
 use fetch/listing_read
+use fetch/pace
 use fetch/place_order
 use fetch/reach
 use fetch/staged_room
 use fetch/staging
+use fetch/stream_job
 use fetch/stream_places
-use fetch/tls_conn
 use fetch/transport
+use fetch/wave
 use module/fingerprint
 use module/reading
 
@@ -71,7 +74,7 @@ function written(@ledger: staging.Ledger, index: address.Address, streams: [stre
             workers @ fetch_pool.WORKERS
             route @ transport.reach_of(@ledger, index: one.at)?
 
-    p: fetch_pool.Pool @= fetch_pool.opened(route, bounds: tls_conn.curls(), workers: workers)
+    p: fetch_pool.Pool @= fetch_pool.opened(route, workers: workers)
     v = Version(
         index: index,
         name: name,
@@ -79,19 +82,20 @@ function written(@ledger: staging.Ledger, index: address.Address, streams: [stre
         what: name + " " + version,
         quoted: "`" + name + "` " + version
     )
-    done = placed(@ledger, p, v: v, streams: streams, listing: listing, files: files, packages: packages)
+    way: pace.Pace @= pace.begun(v.what, now: clock.now_ms())
+    done = placed(@ledger, p, @way, v: v, streams: streams, listing: listing, files: files, packages: packages)
     _ = fetch_pool.closed(@p)
     return done
 
 # The files of `v` placed through the pool `p`: every stream in one wave where
 # `packages` is empty, else the walk from the paths it lists, wave by wave,
 # and the listing written beside them.
-function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, streams: [stream_places.Source], listing: str, files: [listing_read.Line], packages: [str]) -> ()?
+function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, streams: [stream_places.Source], listing: str, files: [listing_read.Line], packages: [str]) -> ()?
     groups = folder_stream.groups_of(files)
     order: [stream_places.Source] @= streams
 
     if packages.len() == 0
-        return landed(@ledger, p, v: v, @order, groups: groups, tree: v.s.tree)
+        return landed(@ledger, p, @way, v: v, @order, groups: groups, tree: v.s.tree)
     standing_in: {str: i64} @= {}
     held: {str: bool} @= {}
 
@@ -103,27 +107,27 @@ function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, st
     aside = v.s.folder + "/part"
     asked: {i64: bool} @= {}
     w: closure.Walk @= closure.begun(held, listed: packages, what: v.quoted)?
-    wave: [str] @= taken(@w)
+    next: [str] @= taken(@w)
 
-    while wave.len() > 0
+    while next.len() > 0
         wanted: [folder_stream.Group] @= []
 
-        for file in wave
+        for file in next
             n = standing_in[file].must()
 
             if asked[n].is_err()
                 asked[n] @ true
                 wanted @ wanted.push(groups[n])
 
-        landed(@ledger, p, v: v, @order, groups: wanted, tree: aside)?
+        landed(@ledger, p, @way, v: v, @order, groups: wanted, tree: aside)?
 
-        for file in wave
+        for file in next
             to = v.s.tree + "/" + file
             staged_room.made(folder_stream.folder_of(to))?
             staged_room.written(process.rename_over(from: aside + "/" + file, to: to))?
             closure.read(@w, file: file, text: reading.text_of(to).default(""))
 
-        wave @ taken(@w)
+        next @ taken(@w)
 
     return staged_room.written(write_file(path: v.s.tree + "/" + fingerprint.LISTING, text: listing))
 
@@ -131,13 +135,16 @@ function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, st
 # asked of the places `order` names until one gives it whole; those that did
 # not give every stream asked of them stand last in `order` from then on. What
 # the last place failed with, where a stream is still to come.
-function landed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, @order: [stream_places.Source], groups: [folder_stream.Group], tree: str) -> ()?
+function landed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, @order: [stream_places.Source], groups: [folder_stream.Group], tree: str) -> ()?
     left: [folder_stream.Group] @= groups
     asked = order
 
+    for g in groups
+        way.total @ way.total + g.bytes
+
     for at in range(from: 0, to: asked.len())
         last = at + 1 == asked.len()
-        got = round(@ledger, p, v: v, source: asked[at], groups: left, tree: tree, on: !last)
+        got = round(@ledger, p, @way, v: v, source: asked[at], groups: left, tree: tree, last: last)
 
         if got.left.len() == 0
             order @ asked.slice(from: at, to: asked.len())
@@ -159,13 +166,19 @@ function landed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, @o
 
     return ok()
 
-# The streams `groups` asked of one place, `source`; every one left where it
-# cannot be asked.
-function round(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, source: stream_places.Source, groups: [folder_stream.Group], tree: str, on: bool) -> fetch_pool.Ran
-    out: fetch_pool.Ran @= fetch_pool.Ran(left: [], code: "", msg: "")
+# The streams `groups` asked of one place, `source`, the `last` or not; every
+# one left where it cannot be asked.
+function round(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, source: stream_places.Source, groups: [folder_stream.Group], tree: str, last: bool) -> wave.Ran
+    out: wave.Ran @= wave.Ran(left: [], code: "", msg: "")
 
-    match stream_places.reached(@ledger, index: v.index, source: source)
-        .ok r => out @ fetch_pool.ran(p, jobs: jobs_of(v, base: r.at, groups: groups, tree: tree), on: on)
+    match stream_places.reached(@ledger, index: v.index, source: source, last: last)
+        .ok r => out @ fetch_pool.ran(
+            p,
+            @way,
+            place: r.at.shown,
+            jobs: jobs_of(v, from: r, groups: groups, tree: tree),
+            on: !last
+        )
         .err e =>
             out.code @ e.code
             out.msg @ e.msg
@@ -173,7 +186,9 @@ function round(@ledger: staging.Ledger, p: fetch_pool.Pool lent, v: Version, sou
             for n in range(from: 0, to: groups.len())
                 out.left @ out.left.push(n)
 
-    if source.n != stream_places.ELSEWHERE
+    if source.n == stream_places.ELSEWHERE
+        stream_places.failed(@ledger, source: source, code: out.code)
+    else
         place_order.failed(@ledger, index: v.index, n: source.n, code: out.code, why: out.msg)
     return out
 
@@ -189,18 +204,19 @@ function taken(@w: closure.Walk) -> [str]
 
     return out.sort()
 
-# A job for each of `groups`, in their order, asked under `base`: its stream landed in the run's
-# staging folder and written out under `tree`, a stream longer than any coding
-# of its files makes one, coded once more on the way or not, never read to its
-# end.
-function jobs_of(v: Version, base: address.Address, groups: [folder_stream.Group], tree: str) -> [fetch_pool.Job]
-    out: [fetch_pool.Job] @= []
+# A job for each of `groups`, in their order, asked under the place `from`:
+# its stream landed in the run's staging folder and written out under `tree`, a
+# stream longer than any coding of its files makes one, coded once more on the
+# way or not, never read to its end.
+function jobs_of(v: Version, from: place_order.Reached, groups: [folder_stream.Group], tree: str) -> [stream_job.Job]
+    out: [stream_job.Job] @= []
 
     for g in groups
         out @ out.push(
-            fetch_pool.Job(
+            stream_job.Job(
                 index: out.len(),
-                at: address.under(base, inside: v.name + "/" + g.address),
+                at: address.under(from.at, inside: v.name + "/" + g.address),
+                connect_ms: from.route.connect_ms,
                 into: v.s.folder + "/stream-" + out.len().to_str(),
                 cap: inflate.coded_most(inflate.coded_most(g.bytes)),
                 group: g,
