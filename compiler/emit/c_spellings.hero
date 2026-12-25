@@ -19,7 +19,7 @@
 # a PARAMETER the driver owns, still derived and never tabled, and
 # the caveat names each platform's width and this target's, from the
 # parameter, without naming the host (defect 2067). What it says since panel
-# 278, by position, is § What another platform makes of it.
+# 278, by position, is *What another platform makes of it*, below.
 
 use cli/strings
 

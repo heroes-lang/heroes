@@ -60,7 +60,7 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
     member = mangle.field_of(foreign: true, name: source.span_text(s, field.name))
     place = "((" + c_type + " *)0)->" + member
 
-    # A ptr field asks IS THIS `void *` (panel 278's R1, defect NNN3).
+    # A ptr field asks IS THIS `void *` (panel 278's R1, defect 3456).
     # Until that sitting it asked whether the member was a pointer at all,
     # for 28 typed-pointer fields of raylib's no other spelling reached;
     # a handle reaches each since, and a typed pointer read as a `ptr` went

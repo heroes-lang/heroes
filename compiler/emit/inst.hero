@@ -135,7 +135,7 @@ function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, names: cty
             if !target.is_err()
                 # A field read in place (`ir/in_place.hero`) is a field read:
                 # a pointer is cast as `access.field_read` casts it (panel
-                # 083, defect NNN8).
+                # 083, defect 3461).
                 cast: str @= ""
 
                 if ld.place.path.length > 0

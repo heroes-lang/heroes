@@ -1,0 +1,20 @@
+# Defect 3467 (2026-12-24), a header's marks: `_Nonnull` and `_Nullable`, which
+# macOS's headers carry throughout, stand inside the bracket of the callback's
+# C type as clang prints it, and the round that learns the header's word for
+# an integer did not read past them, so a callback at the header's own widths
+# was refused `ffi_callback_type`.
+
+extern "fixedbugs-3467-a-callback-the-header-marks-as-never-null-takes-its-own-integer.h"
+    function marked(f: (function(user: ptr, n: i64) -> i64), n: i64) -> i64
+    function maybe(f: (function(u64) -> u64), n: u64) -> u64
+
+function doubled(user: ptr, n: i64) -> i64
+    if user != nullptr
+        return 0
+    return n * 2
+
+function thrice(n: u64) -> u64
+    return n * 3
+
+function main()
+    print(f"{marked(f: doubled, n: 21)} {maybe(f: thrice, n: 3)}")

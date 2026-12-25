@@ -8,8 +8,8 @@
 # release verified and no other** (`index_keys.to_keep`, defect 3382): a line
 # of a key nobody here holds is the host's word, and none of it stands in the
 # file. Both are written and read by those two verbs alone, never by `check`
-# or `build`, so the build path gains no input (`.claude/rules/cli-surface.md`
-# § Four input classes; the harness's `kept_opens.hero` counts the opens).
+# or `build`, so the build path gains no input
+# (`.claude/rules/cli-surface.md` § Four input classes; `kept_opens.hero`).
 #
 # **Verified again whenever they are read** (`index_keys.kept`): a head edited
 # or torn on disk is told, never trusted, and deleting it is the user's act,

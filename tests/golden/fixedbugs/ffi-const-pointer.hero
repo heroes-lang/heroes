@@ -25,7 +25,7 @@
 # unreachable before it. The third door was already open and measured: an
 # `@out: ptr` over `const struct ops **` builds at exit 0 today and SIGBUSes.
 #
-# Since defect NNN3 (2026-12-25) all three doors are closed: a `ptr` is C's
+# Since defect 3456 (2026-12-25) all three doors are closed: a `ptr` is C's
 # `void *` alone where C hands the program a pointer. The field and the result
 # are the handles `build` asks for, whose type keeps the header's `const`, over
 # the two names `ffi-const-pointer.h` gives them.

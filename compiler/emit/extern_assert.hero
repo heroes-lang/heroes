@@ -122,7 +122,7 @@ function extern_assertions(@w: writer.Writer, p: containers.Program, c: state.Ch
     # __builtin_types_compatible_p takes void and stays unevaluated.
     writer.line(@w, text: "#define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)")
 
-    # `ptr` is `void *` and nothing else (panel 278's R1, defect NNN3): a
+    # `ptr` is `void *` and nothing else (panel 278's R1, defect 3456): a
     # typed pointer held as one forgets what it points at, and any pointer
     # answered here until that sitting. Asked of the two TYPES, so a struct
     # is refused as panel 052 asked, and `const void *`, whose write C

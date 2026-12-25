@@ -1,8 +1,0 @@
-note: the package `pa` is read from the folder `tests/golden/unsupported/fixedbugs-NNN7-one-package-s-wrong-tag-is-told-in-its-own-file.case/vendor/pa/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
-note: the package `pb` is read from the folder `tests/golden/unsupported/fixedbugs-NNN7-one-package-s-wrong-tag-is-told-in-its-own-file.case/vendor/pb/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
-error[ffi_tag_is_a_union]: `pb.h` declares `node` as a `union`, not a struct — C keeps the two in one namespace and will not let one stand for the other
-  at tests/golden/unsupported/fixedbugs-NNN7-one-package-s-wrong-tag-is-told-in-its-own-file.case/vendor/pb/b.hero:5:21
-    |
-  5 |     record Node tag node  #~ ffi_tag_is_a_union
-    |                     ^^^^
-  note: a `tag` names a struct (spec § 13), and a handle reaches a union by a typedef's name. If `pb.h` gives `node` a typedef, write that name after `tag`; if not, give it one in a header of the program's own, `typedef union node Node_t;`, and write `record Node tag Node_t`

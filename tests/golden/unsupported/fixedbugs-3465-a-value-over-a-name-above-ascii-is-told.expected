@@ -1,0 +1,41 @@
+error[ffi_field_type]: `Holder.two` is `númeroo[2]` (`int[2]`) in `fixedbugs-3465-names-above-ascii.h`, not `i64[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3465-a-value-over-a-name-above-ascii-is-told.hero:8:9
+    |
+  8 |         two: i64[2]  #~ ffi_field_type
+    |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `two`, or name the header that spells `Holder` this way
+  note: `númeroo` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `two` with `i32[2]`
+
+error[ffi_field_type]: `Holder.day` is `été` (`enum été`) in `fixedbugs-3465-names-above-ascii.h`, a signed 32-bit integer, not `i64` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3465-a-value-over-a-name-above-ascii-is-told.hero:9:9
+    |
+  9 |         day: i64  #~ ffi_field_type
+    |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `day`, or name the header that spells `Holder` this way
+  note: `été` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `day` with `i32`
+
+error[ffi_return_type]: `lib_day` returns `été` (`enum été`) in `fixedbugs-3465-names-above-ascii.h`, not `i8` — clang read the header
+  at tests/golden/unsupported/fixedbugs-3465-a-value-over-a-name-above-ascii-is-told.hero:10:5
+     |
+  10 |     function lib_day(day: i32) -> i8  #~ ffi_return_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `lib_day`
+  note: where `été` is an enumeration, C holds it as an `int` on Windows and as an `unsigned int` on Linux and Darwin, unless it names a value below zero: `i64` holds every value of it on each
+
+error[ffi_parameter_type]: `day` of `lib_night` is declared wider than the header's `enum été` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3465-a-value-over-a-name-above-ascii-is-told.hero:11:5
+     |
+  11 |     function lib_night(day: i64) -> i32  #~ ffi_parameter_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a parameter is declared as what the header says. `enum été` has no name in this language — if it is a struct, declare it as a `record` inside this same `extern` group and the header owns its layout
+
+error[ffi_callback_type]: `told` of `lib_each` is not the callback the header declares — clang read the header, and it says `void (*)(int, enum été)`
+  at tests/golden/unsupported/fixedbugs-3465-a-value-over-a-name-above-ascii-is-told.hero:12:5
+     |
+  12 |     function lib_each(told: (function(i64, i32) -> ()))  #~ ffi_callback_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
+  note: its parameter 1 is `int` in the header, `i32` here
+  note: its parameter 2 is `enum été` in the header, an enumeration, which C holds as an `int` or an `unsigned int` by platform: `i32` or `u32` here

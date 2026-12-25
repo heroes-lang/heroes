@@ -205,7 +205,7 @@ function is_cstr(c: state.Checker, ty: i64) -> bool
 # run and broke at `compiler/cli/process.hero:42:40` with no binary).
 #
 # An array written by value is `ffi_type`'s to tell, and its repair keeps the
-# word: `@md: [u8] counted_by n lent` (defect NNN2).
+# word: `@md: [u8] counted_by n lent` (defect 3455).
 function declared_lends(@c: state.Checker, s: source.Source, decls: [ast.Decl], f: ast.FunctionDecl, declared_name: token.Span)
     for param in f.params
         if !param.lent || ffi_buffer.an_array(c, param)

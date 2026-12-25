@@ -1,6 +1,6 @@
 # What a refused unit is read with: the words it compiled under, and its own modules' groups, and
 # the group records of others its headers are read for (design.md §4.17,
-# §4.19; defect NNN7, 2026-12-24).
+# §4.19; defect 3460, 2026-12-24).
 #
 # **A C name is not a declaration's alone.** Two modules may each bind
 # `strlen`, one from the header that has it and one from a header that does
@@ -89,7 +89,7 @@ function words(under: compiling.Compiling, asking: [probing.Probing], unit_heade
 
 ## Tests
 
-test "a unit's reader finds its own module's binding of a C name, at its place in the program (defect NNN7)"
+test "a unit's reader finds its own module's binding of a C name, at its place in the program (defect 3460)"
     s = source.from_files(
         [
             source.InputFile(

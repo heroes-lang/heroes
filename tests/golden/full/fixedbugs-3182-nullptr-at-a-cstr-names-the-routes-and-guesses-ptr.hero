@@ -6,8 +6,8 @@
 # declaration wrote the `cstr` of an `extern` parameter, rebound `ptr` with its
 # `lent` (on a `ptr` that counts nothing `lent` is `lent_shape`). A group
 # record's field had one too until 2026-12-25: a `ptr` there is C's `void *`
-# alone (panel 278's R1, defect NNN3), so the note says the handle instead,
-# `tests/golden/run/fixedbugs-NNN3-a-pointer-c-hands-over-is-a-handle.hero`
+# alone (panel 278's R1, defect 3456), so the note says the handle instead,
+# `tests/golden/run/fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero`
 # writes it, and no one edit can. A binding offers none.
 
 extern "string.h"

@@ -343,7 +343,7 @@ test "a platform's width is answered with the word that holds it on every platfo
 
     assert declaring(s, parsed.decls, typed: ffi_asked.Typed(spelled: "int32_t", canonical: "int"), word_bits: 64).must().caveat.is_err()
 
-test "a type named above ASCII is a name, wherever its letter falls (defect NNN12)"
+test "a type named above ASCII is a name, wherever its letter falls (defect 3465)"
     for word in ["été", "aaaaé", "enum été", "enumé"]
         assert is_a_name(word)
 

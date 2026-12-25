@@ -13,14 +13,14 @@
 # **A handle is named by its tag**, `record Node tag node` wherever a `struct
 # node *` stands and `record LibPeekOut tag lib_peek_out` over a `typedef`: one
 # build tells every place at once, a tag names one handle in a package, and two
-# parameters called `out` are two handles (defect NNN3).
+# parameters called `out` are two handles (defect 3456).
 #
 # **Two pointers of one C type, one message, two typedefs**: handles over one
 # word are one type, so a callback's body that swaps its two buffers builds
 # (the sitting's critic, run), and one typedef for each role refuses it.
 #
 # Every line given here is one a case writes and runs as it is printed
-# (`tests/golden/run/fixedbugs-3345-*`, `fixedbugs-NNN3-*`).
+# (`tests/golden/run/fixedbugs-3345-*`, `fixedbugs-3456-*`).
 
 use ast
 use cli/strings

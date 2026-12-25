@@ -1,0 +1,26 @@
+# Fixed defect 3459, 2026-12-25, lane dt-ffi-names, where it met defect 3421:
+# a C function an `owned` names is refused as a value, and the freers are
+# asked by the package that writes the mark. A program's own `drop`, handed to
+# a C function's callback and to a wrapper, stands beside a package that marks
+# `owned drop`.
+#
+# SYMPTOM: asked by the bare name, the wrapper's was
+# `error[life_word_as_value]`, *`drop` is what frees an `owned` string in this
+# program*, and the call after it `error[owned_freer_called]`.
+use <pa>/a
+
+extern "own.h"
+    function counter() -> ptr
+    function count() -> i64
+    function drop(p: ptr)
+    function each(f: (function(p: ptr) -> ()), p: ptr, times: i32)
+
+function twice(f: (function(p: ptr) -> ()), p: ptr)
+    f(p)
+    f(p)
+
+function main()
+    each(f: drop, p: counter(), times: 3)
+    twice(f: drop, p: counter())
+    drop(counter())
+    print(f"{a.copied()} {count()}")

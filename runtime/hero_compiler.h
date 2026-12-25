@@ -263,7 +263,7 @@ int64_t hero_fs_special(const char *path);
  * `hero_fs_why` saying why in all three. And HERO_POUR_WAITS where something
  * holds it open and nothing was taken for `wait_ms` milliseconds, a slow
  * reader's or a file watcher's doing, which nothing tells apart (defect
- * DEN1): the pour is not over, and `hero_fs_pour_on` goes on with this
+ * 3470): the pour is not over, and `hero_fs_pour_on` goes on with this
  * thread's, answering as they do. */
 #define HERO_POUR_UNREAD 9
 #define HERO_POUR_LEFT 10

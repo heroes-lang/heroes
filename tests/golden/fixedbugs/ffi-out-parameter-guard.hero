@@ -34,7 +34,7 @@
 # `cstr` C hands back, where it was `nullptr` (panel 269, defect 3182:
 # `nullptr` is `ptr`'s null and no `cstr`'s). The subject is the `@cstr` slot,
 # so the cell stays a `cstr`; what it held before C writes it is never read.
-# The two pointers beside it are handles since defect NNN3 (2026-12-25).
+# The two pointers beside it are handles since defect 3456 (2026-12-25).
 
 extern "sqlite3.h" link "sqlite3"
     record Db tag sqlite3
