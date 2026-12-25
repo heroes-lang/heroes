@@ -223,3 +223,18 @@ included? *Yes*. (c) Does C's `long` stay without a name of its own? *Yes*.
 
 **Pending.** A yes ratifies R1 to R8, each ruling § What it overturns names, and the recommendations (a) to (c). What the author may turn:
 any *Conservative* above.
+
+## Corrected underneath, 2026-12-24 21:36: the ffi seat's script has run on Windows
+
+69 programs on the Windows x86-64 box, clang 23.1.1, from 21:20 to 21:31; the table is at the end of
+`278-reports/ffi-pragmatist.md`.
+
+- *No seat ran Windows* stands for the sitting, and the seat's own programs have now run there.
+- Prediction 5: **true** by the seat's own programs at the five positions, no longer by others of the same shape.
+  `un_door.hero`'s `0 16 0 23 true` is still **unrun**: the box built no zlib, the script's fault.
+- Prediction 6: **true** for `qsort`, `bsearch` and `sqlite3_exec`; **false as written for curl**, whose handle was never
+  reached, its results `-> u32` over the enumeration `CURLcode` being refused where C holds one as an `int`; **unrun** for
+  hash-sigs, its library not built; `nftw` has no header there.
+- Prediction 7: **true** by the seat's own programs.
+- R3's class holds one member more than it names: **an enumeration**, `int` on Windows and `unsigned int` on macOS and
+  Linux. `int_fast16_t` is 16, 64 and 32 bits on macOS, Linux and Windows, and `off_t` is 32 bits on Windows alone.
