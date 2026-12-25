@@ -7,7 +7,7 @@ $ heroes add shape --index file://../../../../../tests/golden/fetch/add-a-listin
 exit 1
 stdout:
 stderr:
-error[index_refused]: a line of the listing is not `<sha384> <sha3-384>  <name>`: `abc  a.hero`
+error[index_refused]: a line of the listing is not `<sha384> <sha3-384> <size>  <name>`: `abc  a.hero`
 $ heroes add order --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 exit 1
 stdout:
@@ -67,12 +67,42 @@ $ heroes add mismatch --index file://../../../../../tests/golden/fetch/add-a-lis
 exit 1
 stdout:
 stderr:
-error[sum_mismatch]: `parse.hero` of mismatch 1.0.0 does not match its line of the listing, 2fe4295c79c6de04b50d6e9f08669f01ad94171b12533ea4d0f96d6dc5b98c2ca3a4cf876dc8a2eef9be59d0d6a28a5c 583c0f29b027b5bce69787126fdca4d3491b104e14cc89506d457d4fc94d93391662464101bbede597f10f3295ba08b6, and nothing was placed
+error[sum_mismatch]: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/mismatch/_streams/22/efb6d123c29bfe78b15dd7d135592d4bbfed0b94dd94c6751b5de3eba11d50` serves another `parse.hero` of mismatch 1.0.0 than the one its listing names, 2fe4295c79c6de04b50d6e9f08669f01ad94171b12533ea4d0f96d6dc5b98c2ca3a4cf876dc8a2eef9be59d0d6a28a5c 583c0f29b027b5bce69787126fdca4d3491b104e14cc89506d457d4fc94d93391662464101bbede597f10f3295ba08b6 33: the fault is the host's and not the package's
 $ heroes add folder --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 exit 1
 stdout:
 stderr:
-error[source_refused]: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/folder/versions` is a folder, where a file was asked for
+error[source_refused]: `file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx/folder/1.0.0/list` is a folder, where a file was asked for
+$ heroes add bare --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: a line of the listing is not `<sha384> <sha3-384> <size>  <name>`: `000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000  a.hero`
+$ heroes add zero --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: a line of the listing is not `<sha384> <sha3-384> <size>  <name>`: `000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 01  a.hero`
+$ heroes add minus --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: a line of the listing is not `<sha384> <sha3-384> <size>  <name>`: `000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 -1  a.hero`
+$ heroes add vast --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: the listing gives `a.hero` 536870913 bytes, and one file of a package holds at most 536870912: nothing was fetched
+$ heroes add heavy --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: the listing's files hold more than 536870912 bytes together by `b.hero`, the most a version may hold: nothing was fetched
+$ heroes add none --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: the listing holds no line, and a version holds at least one file
 heroes.toml:
 (none)
 heroes.packages:

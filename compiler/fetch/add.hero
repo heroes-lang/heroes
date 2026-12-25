@@ -3,7 +3,7 @@
 # program's folder, with every package of the build that minimal version
 # selection reaches, each placed and with its sum (`fetch/build_list.hero`):
 #
-#     heroes add json                     the newest version the index lists
+#     heroes add json                     the newest version the index's log holds
 #                                         that this compiler checks, never one
 #                                         its log marks withdrawn
 #     heroes add json@1.4.2               that version, refused if withdrawn
@@ -17,7 +17,8 @@
 # `--index <address>` names the index a name is read from, written as the
 # catalogue's `index` line where it has none and refused where it names
 # another (R9's C4, the coordinator's ruling: the command line gives the
-# index to `add` alone). `-C <folder>` is the program's folder, the current
+# index to `add` alone). `--mirror <address>` names a copy of that index to ask
+# before its own addresses (panel 277's R5). `-C <folder>` is the program's folder, the current
 # one by default.
 #
 # **Whom it trusts, written as such** (R6, the ffi-pragmatist's § 5): a first
@@ -39,17 +40,18 @@ use cli/process
 use cli/strings
 use cli/table as cli_table
 use fetch/add_package
+use fetch/add_said
 use fetch/add_wanted
 use fetch/build_list
 use fetch/catalogue_edit
-use fetch/git_source
+use fetch/git_run
 use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/made_index
+use fetch/made_log
 use fetch/made_repo
 use fetch/package_operand
-use fetch/placing
 use fetch/staging
 use fetch/told
 use fetch/transport
@@ -149,8 +151,15 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
         said: ""
     )
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
-    wanted = add_wanted.entry_of(@ledger, inv, tools: tools, program: program, root: root, c: held, release: release)?
-    built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted, release: release)?
+    ledger.sources.mirror @ index_given.mirror(inv, root: root)?
+    named = transport.naming_all(tools, entries: c.entries, program: program)
+    wanted = add_wanted.entry_of(@ledger, inv, tools: named, program: program, root: root, c: held, release: release)?
+
+    # The hosts an account may go to are a person's word (defect NNNO): those
+    # of the catalogue's entries as it stood that no package asked for, and
+    # the one this command names, never one the walk finds in a package's
+    # catalogue.
+    built = build_list.chosen(@ledger, transport.naming(named, addresses: [wanted.git], program: program), program: program, root: root, c: held, wanted: wanted, release: release)?
 
     # The head of the index's log the run trusted, kept once its trees are
     # placed and before the catalogue names them, and taken back with them
@@ -166,7 +175,7 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
 
     if published.is_err()
         return fail(code: "cannot_place", msg: verb_place.why(published))
-    lines: [str] @= changes(c, picks: built)
+    lines: [str] @= add_said.changes(c, picks: built, log: index_log.gone_by(ledger, index: line))
     lines @ lines.push("wrote " + file)
 
     # Once the catalogue is written, each tree it names no more goes, where
@@ -188,37 +197,6 @@ function entries_of(picks: [build_list.Pick]) -> [catalogue.Entry]
 
     for one in picks
         out @ out.push(one.entry)
-
-    return out
-
-# What moved, a line each in the order of the names: an entry added, or one
-# whose version moved.
-function changes(c: catalogue.Catalogue, picks: [build_list.Pick]) -> [str]
-    out: [str] @= []
-
-    for name in sort(names_of(picks))
-        for one in picks
-            if one.entry.name == name
-                was = catalogue.entry(c, name: name)
-                now = placing.at_said(one.entry)
-
-                if was.is_err()
-                    out @ out.push("added " + name + " " + now + for_said(one))
-                else if placing.at_said(was.must()) != now || was.must().sum != one.entry.sum
-                    out @ out.push("changed " + name + " " + placing.at_said(was.must()) + " -> " + now + for_said(one))
-
-    return out
-
-function for_said(one: build_list.Pick) -> str
-    if one.for_whom.len() == 0
-        return ""
-    return " for " + one.for_whom
-
-function names_of(picks: [build_list.Pick]) -> [str]
-    out: [str] @= []
-
-    for one in picks
-        out @ out.push(one.entry.name)
 
     return out
 
@@ -313,7 +291,16 @@ test "a name from the index is added at its version with every package it needs,
     )
     assert lines == ["added json 1.0.0", "added strings 1.0.0 for json", "wrote " + SCRATCH + "/app/heroes.toml"]
     assert read_file(SCRATCH + "/app/heroes.toml").must() == "index = \"file://../idx\"\n\n[dependencies.json]\nversion = \"1.0.0\"\nsum = \"" + m.json_1 + "\"\n\n" + "[dependencies.strings]\nversion = \"1.0.0\"\nsum = \"" + m.strings_1 + "\"\n"
-    json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: m.json_1)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json_1,
+        needed_by: ""
+    )
     assert fingerprint.of(SCRATCH + "/app/heroes.packages/" + placed.key(json, index: "file://../idx")).must() == m.json_1
 
     # The highest version, and the `strings` it needs raised with it (MVS).
@@ -326,7 +313,8 @@ test "a name from the index is added at its version with every package it needs,
         tag: "",
         commit: "",
         path: "",
-        sum: m.strings_1
+        sum: m.strings_1,
+        needed_by: ""
     )
     json_at = SCRATCH + "/app/heroes.packages/" + placed.key(json, index: "file://../idx")
     strings_at = SCRATCH + "/app/heroes.packages/" + placed.key(strings_1, index: "file://../idx")
@@ -432,7 +420,7 @@ test "a refusal the machine causes is the tool's at exit 2, and the catalogue is
 
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-    match git_source.own(transport.path_tools(), words: ["--git-dir=" + s.folder + "/git", "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: process.discard(), s: s)
+    match git_run.ran(git_run.own(git: transport.path_tools().git, words: ["--git-dir=" + s.folder + "/git", "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: process.discard(), scratch: s.folder))
         .ok _ => assert false
         .err e =>
             assert e.code == "git_failed"
@@ -516,7 +504,16 @@ test "a refused add leaves the program's folder as it found it (defect 2434)"
     # it was.
     catalogue_text = "index = \"file://../idx\"\n\n[dependencies.strings]\nversion = \"1.0.0\"\nsum = \"" + wrong + "\"\n\n[dependencies.json]\nversion = \"1.0.0\"\nsum = \"" + m.json_1 + "\"\n"
     assert !write_file(path: app + "heroes.toml", text: catalogue_text).is_err()
-    json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: m.json_1)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json_1,
+        needed_by: ""
+    )
     edited = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
     assert !process.mkdir_all(edited).is_err()
     assert !write_file(path: edited + "/parse.hero", text: "edited by the author\n").is_err()
@@ -564,6 +561,21 @@ test "a refused add puts back the head of the index's log the program kept, and 
     assert !process.remove_file(app + "also.toml").is_err()
     assert said(["add", "yaml@1.0.0", "-C", app], tools: transport.path_tools()) == ["added yaml 1.0.0", "wrote " + app + "heroes.toml"]
     assert reading.text_of(app + "heroes.packages/_log-head").must() == after
+    assert reading.text_of(app + "heroes.packages/_log-records").must() == reading.text_of(SCRATCH + "/idx/" + made_log.RECORDS).must()
+
+    # Both files, where both were kept: a refused add puts each back.
+    ours = reading.text_of(app + "heroes.packages/_log-records").must()
+    _ = made_index.published(
+        idx: SCRATCH + "/idx",
+        name: "yaml",
+        version: "1.1.0",
+        files: ["y.hero", "function y() -> i64\n    return 2\n"],
+        raw: []
+    ).must()
+    assert !files.second_name(existing: app + "heroes.toml", name: app + "also.toml").is_err()
+    assert refused_code(["add", "yaml@1.1.0", "-C", app], tools: transport.path_tools()) == "cannot_place"
+    assert reading.text_of(app + "heroes.packages/_log-head").must() == after
+    assert reading.text_of(app + "heroes.packages/_log-records").must() == ours
     assert !process.remove_tree(SCRATCH).is_err()
 
 # Defect 2620: a name `--as` gives a package an entry of the catalogue holds

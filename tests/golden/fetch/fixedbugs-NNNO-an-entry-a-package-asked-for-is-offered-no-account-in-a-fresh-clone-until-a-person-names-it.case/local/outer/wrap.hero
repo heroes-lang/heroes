@@ -1,0 +1,2 @@
+function wrapped(text: str) -> str
+    return "[" + text + "]"

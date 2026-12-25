@@ -29,6 +29,7 @@ use cli/process
 use cli/strings
 use fetch/catalogue_edit
 use fetch/closure
+use fetch/index_given
 use fetch/index_log
 use fetch/leftover
 use fetch/package_operand
@@ -91,7 +92,7 @@ function added(inv: argv.Invocation, tools: transport.Tools, program: str, c: ca
 
     if e.path.len() > 0
         return listed_in_folder(program: program, e: e, inside: inside, wanted: wanted)
-    return placed_and_listed(tools: tools, program: program, c: c, e: e, inside: inside, wanted: wanted)
+    return placed_and_listed(inv, tools: tools, program: program, c: c, e: e, inside: inside, wanted: wanted)
 
 # A `path` entry's line written, once its folder holds the package's module.
 function listed_in_folder(program: str, e: catalogue.Entry, inside: str, wanted: [str]) -> [told.Said]
@@ -121,28 +122,14 @@ function listed_in_folder(program: str, e: catalogue.Entry, inside: str, wanted:
 
 # Any other entry's part placed for the line it will hold, then the line
 # written; a refusal at either takes back what the run placed.
-function placed_and_listed(tools: transport.Tools, program: str, c: catalogue.Catalogue, e: catalogue.Entry, inside: str, wanted: [str]) -> [told.Said]
+function placed_and_listed(inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue, e: catalogue.Entry, inside: str, wanted: [str]) -> [told.Said]
     leftover.recovered(program)
     begun = staging.begun(program)
 
     if begun.is_err()
         return [told.refused(failure: verb_place.unit_of(begun), at: "")]
     ledger: staging.Ledger @= begun.must()
-    root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)
-    tree: placing.Placed? @= fail(code: "none", msg: "")
-
-    if root.is_err()
-        tree @ fail(code: verb_place.code_of(verb_place.unit_of(root)), msg: verb_place.why(verb_place.unit_of(root)))
-    else
-        tree @ placing.placed_tree(
-            @ledger,
-            tools,
-            e: e,
-            program: program,
-            root: root.must(),
-            index: c.index,
-            listed: wanted
-        )
+    tree = part_placed(@ledger, inv, tools: tools, program: program, c: c, e: e, wanted: wanted)
     written: ()? @= verb_place.unit_of(tree)
 
     # The head of the index's log the run trusted, kept once the part is
@@ -172,6 +159,13 @@ function placed_and_listed(tools: transport.Tools, program: str, c: catalogue.Ca
         )
         told.Said(code: "", at: "", said: "wrote " + program + catalogue.FILE)
     ]
+
+# The part of the entry `e` its line `wanted` places, placed.
+function part_placed(@ledger: staging.Ledger, inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue, e: catalogue.Entry, wanted: [str]) -> placing.Placed?
+    root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
+    ledger.sources.mirror @ index_given.mirror(inv, root: root)?
+    named = transport.naming_all(tools, entries: c.entries, program: program)
+    return placing.placed_tree(@ledger, named, e: e, program: program, root: root, index: c.index, listed: wanted)
 
 # `names` with `name`, sorted, each once.
 function with_name(names: [str], name: str) -> [str]

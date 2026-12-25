@@ -13,3 +13,9 @@ add both --index file://../../../../../tests/golden/fetch/add-a-listing-refused.
 add nottext --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 add mismatch --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
 add folder --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+add bare --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+add zero --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+add minus --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+add vast --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+add heavy --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app
+add none --index file://../../../../../tests/golden/fetch/add-a-listing-refused.case/idx -C <work>/app

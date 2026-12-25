@@ -36,10 +36,13 @@ use cli/process
 use fetch/address
 use fetch/closure
 use fetch/compilers_placed
+use fetch/git_bounds
 use fetch/git_source
 use fetch/index_source
+use fetch/listing_read
 use fetch/staging
 use fetch/transport
+use fetch/version_listing
 use module/catalogue
 use module/fingerprint
 use module/placed
@@ -129,6 +132,10 @@ function at_said(e: catalogue.Entry) -> str
 
 constant SCRATCH: str
     "build/selftest-fetch-placing"
+
+test "a git source may be as much as a package's index may serve, a version and the names of its files both (defect NNNR)"
+    assert git_bounds.VERSION == listing_read.CAP
+    assert git_bounds.NAMES == version_listing.TEXT_CAP
 
 test "a tree the run placed at its entry's sum is not summed again, and one it did not place is (defect 3320)"
     _ = process.remove_tree(SCRATCH).is_err()

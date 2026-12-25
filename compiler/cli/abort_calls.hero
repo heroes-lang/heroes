@@ -373,14 +373,14 @@ test "a package's module, led by `1`, is spelled by its row and told, never read
         [
             symbolized.Level(
                 callee: "h_1slotsslot_through",
-                place: "heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero:36"
+                place: "heroes.packages/slots@1.0.0-4972590fe9557fa5/slot.hero:36"
             )
         ]
     ]
     at = abort_files.Naming(
         folder: "",
         here: "",
-        names: {"heroes.packages/slots@1.0.0-7119f001f621331d/slot.hero": "<slots>/slot.hero"}
+        names: {"heroes.packages/slots@1.0.0-4972590fe9557fa5/slot.hero": "<slots>/slot.hero"}
     )
     assert told_with(t, levels: levels, at: at) == ["  called from <slots>/slot.hero:36, in slot.through"]
 

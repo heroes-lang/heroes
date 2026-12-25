@@ -2,12 +2,12 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-an-index-that-names-no-folder.case/nowhere` names no folder on this machine, so it serves no package: an index is a folder holding one per package, each with its `versions`
+<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-an-index-that-names-no-folder.case/nowhere` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package
 $ heroes add json -C <work>/app
 exit 1
 stdout:
 stderr:
-error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-an-index-that-names-no-folder.case/nowhere` names no folder on this machine, so it serves no package: an index is a folder holding one per package, each with its `versions`
+error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-an-index-that-names-no-folder.case/nowhere` names no folder on this machine, so it serves no package: an index is a folder holding its log, `_log/`, and one folder per package
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2525-an-index-that-names-no-folder.case/nowhere"
 

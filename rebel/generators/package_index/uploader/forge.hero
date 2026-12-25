@@ -1,0 +1,157 @@
+# The mirror as a client is answered it (feature 3223; panel 277's R4), with
+# no credential of anybody's. **The person's own `git` cannot say this**: it
+# reads a private repository as well as a public one, so a mirror its owner
+# forgot to open is read back whole by `mirror.hero` and refuses every client
+# on the day it is needed.
+#
+# `../FORMAT.md` § The mirror says what a client asks: the branch's commit, by
+# `<repository>.git/info/refs?service=git-upload-pack`, and then each file at
+# that commit, below the forge's address of plain files. The branch is asked
+# here, and one file, the head: a commit never changes, so the others are
+# what `mirror.hero` read back.
+
+use <rebel>/bytes
+use <rebel>/http
+use <rebel>/strings
+use <rebel>/time
+use <signer>/owed
+use <signer>/tiles
+
+use mirror
+
+# A public repository, by its two addresses.
+record Forge
+    # The repository's own, `https://github.com/<owner>/<name>`.
+    repository: str
+    # Where its files stand, one folder a commit:
+    # `https://raw.githubusercontent.com/<owner>/<name>`.
+    plain: str
+    # The milliseconds waited before each time it is asked again.
+    waits: [i64]
+
+# The address a repository of GitHub's opens with.
+constant GITHUB: str
+    "https://github.com/"
+
+# The forge of the mirror at `url`, a repository on GitHub, the one kind a
+# client reads.
+#
+# - `url`: the mirror's address.
+#
+# Fails `usage` where it is not `https://github.com/<owner>/<name>`.
+function made(url: str) -> Forge?
+    name = strings.trim_prefix(s: url, prefix: GITHUB)
+    parts = strings.split(s: name, sep: "/")
+
+    if name == url || parts.len() != 2 || parts[0] == "" || parts[1] == "" || strings.has_suffix(s: name, suffix: ".git") || strings.contains_any(s: name, set: "?#@ ")
+        return fail(
+            code: "usage",
+            msg: f"the mirror `{url}` is not `{GITHUB}<owner>/<name>`, which is how a client reads it"
+        )
+    return ok(
+        Forge(
+            repository: url,
+            plain: "https://raw.githubusercontent.com/" + name,
+            waits: [2_000, 5_000, 10_000, 20_000]
+        )
+    )
+
+# Holds the forge to answering a client with `commit` and its head.
+#
+# - `f`: the forge.
+# - `commit`: the commit the mirror is at.
+# - `head`: the checkpoint's bytes.
+#
+# Fails `unserved`, saying what it answered, after the last of its waits.
+function answers(f: Forge, commit: str, head: [u8]) -> ()?
+    said @= ""
+
+    for at in range(from: 0, to: f.waits.len() + 1)
+        if at > 0
+            time.sleep(time.milliseconds(f.waits[at - 1]))
+        said @ wrong(f, commit: commit, head: head)
+
+        if said == ""
+            return ok()
+
+    return fail(
+        code: "unserved",
+        msg: f"{said}; the mirror was written and is read by its owner alone: is {f.repository} public, in its settings on GitHub? The first address was not written; the same command goes on from here"
+    )
+
+# What of the forge's answers would stop a client, "" for nothing.
+#
+# - `f`: the forge.
+# - `commit`: the commit.
+# - `head`: the checkpoint's bytes.
+function wrong(f: Forge, commit: str, head: [u8]) -> str
+    refs = f"{f.repository}.git/info/refs?service=git-upload-pack"
+
+    match asked(refs)
+        .err e => return e.msg
+        .ok r =>
+            if r.status != 200
+                return f"{refs} answers {r.status} to a client"
+
+            if !names_branch(text: bytes.to_text(r.body).default(""), commit: commit)
+                return f"{refs} does not name {commit} to a client"
+
+    at = f"{f.plain}/{commit}/{owed.LOG}/{tiles.CHECKPOINT}"
+
+    match asked(at)
+        .err e => return e.msg
+        .ok r =>
+            if r.status != 200
+                return f"{at} answers {r.status} to a client"
+
+            if r.body != head
+                return f"{at} answers {r.body.len()} bytes that are not this index's head"
+            return ""
+
+# Whether the references `text` say the branch is at `commit`. A line ends the
+# name, or a zero byte where it is the first and the server's own words follow.
+#
+# - `text`: the references, as a forge writes them.
+# - `commit`: the commit.
+function names_branch(text: str, commit: str) -> bool
+    line = f"{commit} refs/heads/{mirror.BRANCH}"
+
+    match strings.index_of(s: text, substr: line)
+        .err _ => return false
+        .ok at =>
+            after = at + line.len()
+            return after < text.len() && text[after] < ' '
+
+# What `target` answers, no redirect followed, as no client follows one for
+# a head.
+#
+# - `target`: the address.
+#
+# Fails `unanswered`.
+function asked(target: str) -> http.Response?
+    c @= http.default_client()
+    c.max_redirects @ 0
+    c.retries.count @ 2
+
+    match http.get(c, target: target)
+        .ok r  => return ok(r)
+        .err e => return fail(code: "unanswered", msg: f"{target}: {e.code}: {e.msg}")
+
+## Tests
+
+test "the uploader, made: a mirror is a repository of GitHub's by its owner and its name"
+    f = made("https://github.com/heroes-lang/index").must()
+    assert f.repository == "https://github.com/heroes-lang/index" && f.plain == "https://raw.githubusercontent.com/heroes-lang/index"
+
+    for url in ["", "https://github.com/", "https://github.com/a", "https://github.com/a/b/", "https://github.com/a/b.git", "http://github.com/a/b", "https://u:p@github.com/a/b", "git@github.com:a/b", "/a/b"]
+        assert made(url).is_err()
+
+test "the uploader, names_branch: the branch's own line, first or not, and no branch whose name only opens so"
+    zero = bytes.to_text([0]).must()
+    assert names_branch(
+        text: f"001e# service=git-upload-pack\n00000153aa HEAD{zero}multi_ack\n003daa refs/heads/main\n0000",
+        commit: "aa"
+    )
+    assert names_branch(text: f"0000aa refs/heads/main{zero}multi_ack\n0000", commit: "aa")
+    assert !names_branch(text: "aa refs/heads/main2\n", commit: "aa") && !names_branch(text: "bb refs/heads/main\n", commit: "aa")
+    assert !names_branch(text: "aa refs/heads/main", commit: "aa") && !names_branch(text: "", commit: "aa")

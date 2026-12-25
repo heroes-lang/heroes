@@ -1,0 +1,23 @@
+$ heroes add <https>/git/named --tag v0.3.1 -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `git ls-remote` exited 128: fatal: could not read Password for 'https://<hidden>@<host>': terminal prompts disabled
+$ heroes add <https>/git/token --tag v0.3.1 -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `git ls-remote` exited 128: fatal: Authentication failed for '<https>/git/token/'
+$ heroes add <https>/git/both --tag v0.3.1 -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `git ls-remote` exited 128: fatal: Authentication failed for '<https>/git/both/'
+heroes.toml:
+(none)
+heroes.packages:
+(none)
+heard:
+<https> no account
+<https> the account made-up-token:
+<https> the account made-up:secret

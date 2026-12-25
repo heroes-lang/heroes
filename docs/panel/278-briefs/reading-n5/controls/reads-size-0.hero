@@ -1,0 +1,17 @@
+extern "blocks.h" link "blocks"
+    record Block tag uint8_t
+    function each_block(f: (function(block: Block, size: u64, ctx: ptr) -> i32), ctx: ptr) -> i32
+
+extern "string.h"
+    function memcmp(a: Block, b: cstr lent, n: u64) -> i32
+
+function seek(block: Block, size: u64, ctx: ptr) -> i32
+    _ = ctx
+    _ = size
+
+    if memcmp(a: block, b: "t".cstr(), n: 1) == 0
+        return 1
+    return 0
+
+function main()
+    print(each_block(f: seek, ctx: nullptr))

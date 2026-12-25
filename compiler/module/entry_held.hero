@@ -8,6 +8,8 @@
 # `catalogue.hero` keeps the record and tells the answer at its file.
 
 use bytes
+use module/entry_name
+use module/program_verbs
 use module/sums
 
 # What `wrong` says of an entry whose `sum` is in the form an older `heroes`
@@ -52,6 +54,65 @@ function wrong(version: str, git: str, tag: str, commit: str, path: str, sum: st
     if !sums.sum_shape(sum)
         return "wants its `sum`, `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-` then 96 more, which `add` writes"
     return ""
+
+# **`needed_by` says whose word a git entry is** (defect NNNO): the entry of
+# the package that asked for the source, written by `heroes add` where no
+# person named the address, so that `add` and every later `heroes fetch`, on
+# this machine or in a fresh clone, offer no account to a host that only such
+# entries name (`fetch/transport.hero`). A person's word takes it away:
+# `heroes add <address>`, or the line taken out by hand; and nothing else
+# does, so a package that names the source no more, or is gone, leaves it. An
+# entry without it is a person's, which is how every catalogue written before
+# the key reads. It says nothing of which module compiles.
+#
+# What is wrong with it in the git entry `entry`, "" where nothing is: it is an
+# entry's name, held by the catalogue or not, since a refusal quotes it.
+function asked_wrong(entry: str, needed_by: str) -> str
+    if entry_name.shaped(needed_by)
+        return ""
+    return "`needed_by` names `" + needed_by + "` in the entry `" + entry + "`, and what it names is the entry of the package that asked for the source: " + entry_name.refused(needed_by)
+
+# What is wrong with `value` as the entry `entry`'s `key`, "" where nothing is
+# that its text alone says; `taken` is whether a line before set the key.
+function value_wrong(entry: str, key: str, value: str, taken: bool) -> str
+    if taken
+        return "`" + key + "` is written twice in the entry `" + entry + "`"
+
+    if value.len() == 0
+        return "`" + key + "` is empty in the entry `" + entry + "`"
+
+    if key == "needed_by"
+        return asked_wrong(entry: entry, needed_by: value)
+    return ""
+
+# What an entry of another source than git is told of the key.
+constant ASKED_ELSEWHERE: str
+    "holds `needed_by`, a key of a `git` entry alone, which `heroes add` writes where a package asked for the address"
+
+# The commands that write again an entry whose `sum` is in the form an older
+# `heroes` wrote, once its table is taken out, and after it one each for the
+# packages its line names: an index entry's at its `version`.
+function index_again(name: str, version: str, parts: [str], folder: str) -> str
+    return with_packages(
+        first: program_verbs.add([name + "@" + version], folder: folder),
+        name: name,
+        parts: parts,
+        folder: folder
+    )
+
+# A git entry's at its `tag`, with the `commit` the tag named when the entry
+# was written, since `add` writes the one it names now.
+function git_again(name: str, git: str, tag: str, commit: str, parts: [str], folder: str) -> str
+    first = program_verbs.add_git(git: git, tag: tag, name: name, folder: folder) + ", its tag having named `" + commit + "` when the entry was written"
+    return with_packages(first: first, name: name, parts: parts, folder: folder)
+
+function with_packages(first: str, name: str, parts: [str], folder: str) -> str
+    steps: [str] @= [first]
+
+    for one in parts
+        steps @ steps.push(program_verbs.add([name + "/" + one], folder: folder))
+
+    return steps.join(", then ")
 
 # The entries `names` of the catalogue `file`, each holding a `sum` in the
 # form an older `heroes` wrote, told at once (panel 274's R11; CLAUDE.md § 2:
@@ -150,3 +211,7 @@ test "a catalogue's folder and whether it is a fetched package's are read from i
     assert fetched_at("app/heroes.packages/json@1.4.2-0123456789abcdef/heroes.toml")
     assert !fetched_at("app/heroes.toml")
     assert !fetched_at("app/my.heroes.packages.d/heroes.toml")
+
+test "what a git entry says of the package that asked for it is an entry's name, and no other entry says it (defect NNNO)"
+    assert asked_wrong(entry: "yaml", needed_by: "outer") == ""
+    assert asked_wrong(entry: "yaml", needed_by: "Outer kit") == "`needed_by` names `Outer kit` in the entry `yaml`, and what it names is the entry of the package that asked for the source: a name is lowercase letters, digits and `_`, starting with a letter"

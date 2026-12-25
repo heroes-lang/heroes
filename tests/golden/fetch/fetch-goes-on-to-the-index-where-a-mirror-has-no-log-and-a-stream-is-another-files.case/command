@@ -1,0 +1,1 @@
+fetch --mirror file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/own -C <work>/app

@@ -17,6 +17,6 @@ index = "file://../../../../../tests/golden/fetch/fixedbugs-2462-a-place-only-pa
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-79eadaa38d367ff1410943d30baede696dacda6ccc524a33b7f2cab466c3a860efb0a586f7482a3371fe6330e5a5fd2a sha3-384-0050db5b729a35b471f51618b70dfeb5473b3e26609c30e9816672b76d500155ee39102c15d125e2cb905c851a685c03"
+sum = "sha384-4df117b6da0e8f1ecdc6f973b3db875c8106f33a6faaec79a091f7430f3d498b63dbb36c6c584d6153a087f665043016 sha3-384-6adffdd8f23650be2e03f0ded3e93513bcd6d36c941174b0e4725820e89221c0f441344741b69d33658efd231de6ce4a"
 heroes.packages:
-json@1.4.2-bfee991cda83c9df
+json@1.4.2-c6d3f51033765b32

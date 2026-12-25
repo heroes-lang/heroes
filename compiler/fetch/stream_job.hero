@@ -1,0 +1,69 @@
+# One stream of a version asked for, landed and written out as its files, each
+# held to its line of the listing (panel 277's R2): what `fetch/fetch_pool.hero`
+# hands its threads, and what each does with it, so the hashes are taken
+# beside the transfers; the landed stream is removed. Moved out of that file
+# with R11.
+
+use cli/process
+use fetch/address
+use fetch/folder_stream
+use fetch/https_get
+use fetch/inflate
+use fetch/stream_coding
+use fetch/transport
+
+# One stream to fetch: its place in its wave, where it is read, how long a
+# connection there may take, where it is landed, the most bytes it may take
+# on the wire, and the files it holds, written under `tree` and each held to
+# its line of the listing of `what`.
+record Job
+    index: i64
+    at: address.Address
+    connect_ms: i64
+    into: str
+    cap: i64
+    group: folder_stream.Group
+    tree: str
+    what: str
+
+# One job: its stream landed, and written out as its files. A stream of no
+# byte is asked of nobody, what its files hold being known; one the host does
+# not serve is the host's to answer for, never an absence of the package's.
+#
+# - `s`: the session it is asked on.
+# - `job`: the job.
+function done(@s: https_get.Session, job: Job) -> ()?
+    if job.group.bytes == 0
+        return folder_stream.emptied(job.group, tree: job.tree, what: job.what)
+
+    match transport.got_in(@s, at: job.at, into: job.into, cap: job.cap, kind: .stream)
+        .ok _ => _ = 0
+        .err e =>
+            if e.code == "absent"
+                return fail(
+                    code: "index_refused",
+                    msg: e.msg + ", and it holds " + folder_stream.named(job.group) + " of " + job.what + folder_stream.BLAME
+                )
+            return fail(code: e.code, msg: e.msg)
+
+    out: ()? @= unpacked(job, stream: job.into)
+
+    # Its host may have coded it once more on the way.
+    if out.is_err()
+        once = job.into + "-once"
+
+        if stream_coding.taken_off(landed: job.into, into: once, cap: inflate.coded_most(job.group.bytes)) && !unpacked(job, stream: once).is_err()
+            out @ ok()
+        _ = process.remove_file(once).is_err()
+    _ = process.remove_file(job.into).is_err()
+    return out
+
+# The files of `job` written out of the file `stream`.
+function unpacked(job: Job, stream: str) -> ()?
+    return folder_stream.unpacked(
+        stream: stream,
+        g: job.group,
+        tree: job.tree,
+        what: job.what,
+        shown: job.at.shown
+    )

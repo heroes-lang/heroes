@@ -1,7 +1,7 @@
 add json --index file://../../../../../tests/golden/fetch/fixedbugs-2478-a-placed-tree-named-to-check-apply-in-place-is-refused.case/idx -C <work>/app
-check <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884 --apply --in-place
+check <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69 --apply --in-place
 check <work>/treelnk --apply --in-place
 check <work>/app/heroes.packages --apply --in-place
 check <work>/app --apply --in-place
-check <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884/main.hero
+check <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69/main.hero
 fetch -C <work>/app

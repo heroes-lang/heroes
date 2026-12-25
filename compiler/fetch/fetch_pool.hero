@@ -1,73 +1,69 @@
-# A version's files fetched over several connections at once (feature 3227;
-# panel 270's R1, its second condition): at most `WORKERS` threads, each with
-# a session of its own (`fetch/https_get.hero`), so each holds one
-# connection per host, kept from one file to the next. A TLS session has no
+# A version's streams fetched over several connections at once (feature 3227;
+# panel 270's R1, its second condition; panel 277's R2): at most `WORKERS`
+# threads, each with a session of its own (`fetch/https_get.hero`), so each
+# holds one connection per host, kept from one file to the next. A TLS session has no
 # descriptor `hero_poll` can wait on (`runtime/hero_stream.h`, its table's
 # `waitable`), so the connections are read on threads (`spawn` and a
 # mailbox, spec § 11) rather than by one thread waiting on them all.
 #
 # **Why several**: a request to the site's host costs 49 to 104 ms even on a
 # kept connection (panel 270, measured before the sitting), so a version of
-# 2,139 files asked one at a time would take minutes. `WORKERS` is 8, under
+# 2,139 files asked one at a time would take minutes, and one of 199 folders
+# as many requests still. `WORKERS` is 8, under
 # the ffi-pragmatist's 30 connections a host; the sitting asked that the
 # bound be read against the host that serves the index, and on 2026-12-21
 # `index.heroes-lang.org` had no address (`host` answered NXDOMAIN): the
 # number is to be read again once the index is served (task 3225's step).
 #
-# **The failure told is the same however the threads ran**: a wave's files
-# are handed out in its order, one more each time one lands, and none after
-# the first failure; the failure told is the earliest in that order. Every
-# file before the first failure seen was handed out before it, and waited
-# for, so the earliest failure is the one a fetch of one file at a time
-# would have met first, on every run.
+# **The failure told is the same however the threads ran**
+# (`fetch/wave.hero`): a wave's streams are handed out in its order, one more
+# each time one lands, and none after the first failure that ends it. Every
+# stream before the first failure seen was handed out before it, and waited
+# for. **Where another place is asked next**, a stream that fails there is the
+# next place's to give, and the rest go on (panel 277's R3).
 #
-# Each file is written where its job says and held to its sum there, on its
-# worker, so the hash is taken beside the transfer.
+# **The thread that waits is the one that counts** (panel 277's R11): each
+# worker says how far its stream has come as it comes (`fetch/news.hero`), so
+# a person is told how much there is of how much, and a source that all the
+# connections together find too slow is given up in the middle of its files
+# (`fetch/pace.hero`).
 
+use cli/io
 use cli/process
 use fetch/address
+use fetch/clock
+use fetch/folder_stream
 use fetch/https_get
+use fetch/listing_read
+use fetch/made_streams
+use fetch/news
+use fetch/pace
 use fetch/reach
-use fetch/staged_room
+use fetch/stream_job
 use fetch/tls_conn
-use fetch/transport
+use fetch/wave
+use module/fingerprint
 
-extern "hero_compiler.h"
-    function hero_file_sums(path: cstr lent, @status: i64) -> str
-
-extern "hero_os.h"
-    constant HERO_OS_OK: i64
-
-# The most threads, so connections a host, a version's files are fetched
+# The most threads, so connections a host, a version's streams are fetched
 # over.
 constant WORKERS: i64
     8
 
-# One file to fetch: its place in its wave, where it is read and written,
-# the most bytes it may hold, and the sum it is held to with the words a
-# mismatch says ("" asks no sum).
-record Job
-    index: i64
-    at: address.Address
-    into: str
-    cap: i64
-    sum: str
-    mismatch: str
+# The longest wait for news before the time is read again.
+constant TICK_MS: i64
+    1000
 
-# What a job ended with: its place, and a failure's code and words, "" for
-# none.
-record Done
-    index: i64
-    code: str
-    msg: str
+# A job as it is handed out, with the mailbox its wave is stopped through.
+record Order
+    job: stream_job.Job
+    stop: (mailbox i64)
 
-# What every worker shares: the jobs handed out, the answers, and what its
-# connections are made with.
+# What every worker shares: the jobs handed out, the way back, and how each
+# connection reaches its host.
 record Crew
-    jobs: (mailbox Job)
-    done: (mailbox Done)
+    orders: (mailbox Order)
+    back: (mailbox news.News)
     reach: reach.Reach
-    bounds: tls_conn.Bounds
 
 # The threads of a fetch and what they share.
 record Pool
@@ -78,13 +74,12 @@ record Pool
 # with none, its waves run on the calling thread.
 #
 # - `route`: how each connection reaches its host (`fetch/reach.hero`).
-# - `bounds`: each connection's bounds.
 # - `workers`: the most threads, `WORKERS` for a network index and 0 for a
 #   local one.
-function opened(route: reach.Reach, bounds: tls_conn.Bounds, workers: i64) -> Pool
-    jobs: (mailbox Job) = mailbox()
-    done: (mailbox Done) = mailbox()
-    crew = Crew(jobs: jobs, done: done, reach: route, bounds: bounds)
+function opened(route: reach.Reach, workers: i64) -> Pool
+    orders: (mailbox Order) = mailbox()
+    back: (mailbox news.News) = mailbox()
+    crew = Crew(orders: orders, back: back, reach: route)
     threads: [(thread i64)] @= []
 
     for _ in range(from: 0, to: workers)
@@ -99,7 +94,7 @@ function opened(route: reach.Reach, bounds: tls_conn.Bounds, workers: i64) -> Po
 #
 # - `p`: the pool, whose threads are ended once.
 function closed(@p: Pool) -> i64
-    p.crew.jobs.close()
+    p.crew.orders.close()
     dialled: i64 @= 0
 
     for t in p.threads
@@ -108,184 +103,207 @@ function closed(@p: Pool) -> i64
     p.threads @ []
     return dialled
 
-# Every job of the wave `jobs` done, or the failure of the earliest that
-# failed, none handed out after the first failure seen.
+# Every job of the wave `jobs` done, or which are not and the failure of the
+# earliest that failed.
 #
 # - `p`: the pool.
+# - `v`: the pace of the version they are of, whose lines are told as they
+#   come due.
+# - `place`: where they are asked, for a message.
 # - `jobs`: the wave, each job's `index` its place in it.
-function ran(p: Pool lent, jobs: [Job]) -> ()?
-    if p.threads.len() == 0
-        return inline(p.crew, jobs: jobs)
-    next: i64 @= 0
-    flying: i64 @= 0
-    first: Done @= Done(index: -1, code: "", msg: "")
-
-    while next < jobs.len() && flying < p.threads.len()
-        handed(p.crew, job: jobs[next])?
-        next @ next + 1
-        flying @ flying + 1
-
-    while flying > 0
-        match p.crew.done.receive(within_ms: -1)
-            .err e => return fail(code: "unreachable", msg: "the fetch's threads stopped answering: " + e.msg)
-            .ok d =>
-                flying @ flying - 1
-
-                if d.code.len() > 0 && (first.index < 0 || d.index < first.index)
-                    first @ d
-
-                if first.index < 0 && next < jobs.len()
-                    handed(p.crew, job: jobs[next])?
-                    next @ next + 1
-                    flying @ flying + 1
-
-    if first.index >= 0
-        return fail(code: first.code, msg: first.msg)
-    return ok()
-
-# A job handed to the workers.
-#
-# - `crew`: what the workers share.
-# - `job`: the job.
-function handed(crew: Crew, job: Job) -> ()?
-    match crew.jobs.send(job)
-        .ok _  => return ok()
-        .err e => return fail(code: "unreachable", msg: "the fetch's threads took no more files: " + e.msg)
-
-# The wave run on the calling thread, one file at a time, where the system
-# gave no thread.
-#
-# - `crew`: what its connections are made with.
-# - `jobs`: the wave.
-function inline(crew: Crew, jobs: [Job]) -> ()?
-    s @= https_get.begun(crew.reach, bounds: crew.bounds)
+# - `on`: whether to go on past a stream that fails, since another place is
+#   asked for those that do.
+function ran(p: Pool lent, @v: pace.Pace, place: str, jobs: [stream_job.Job], on: bool) -> wave.Ran
+    most: [i64] @= []
 
     for job in jobs
-        done = one(@s, job: job)
+        most @ most.push(job.group.bytes)
 
-        if done.is_err()
-            https_get.ended(@s)
-            return done
+    pace.asking(@v, place: place, most: most, now: clock.now_ms())
+
+    if p.threads.len() == 0
+        return inline(p.crew, @v, jobs: jobs, on: on)
+    stop: (mailbox i64) = mailbox()
+    next: i64 @= 0
+    flying: i64 @= 0
+    w: wave.Wave @= wave.begun(jobs.len())
+
+    while !w.stopped && next < jobs.len() && flying < p.threads.len()
+        flying @ flying + sent_on(p.crew, @w, order: Order(job: jobs[next], stop: stop), on: on)
+        next @ next + 1
+
+    while flying > 0
+        match p.crew.back.receive(within_ms: TICK_MS)
+            .err e =>
+                if e.code != "timeout"
+                    wave.met(
+                        @w,
+                        index: 0,
+                        code: "cannot_place",
+                        msg: "the fetch's threads stopped answering: " + e.msg,
+                        on: false
+                    )
+                    break
+            .ok n =>
+                if n.over
+                    flying @ flying - 1
+                    pace.ended(@v, index: n.index, well: n.code.len() == 0)
+                    wave.met(@w, index: n.index, code: n.code, msg: n.msg, on: on)
+
+                    if !w.stopped && next < jobs.len()
+                        flying @ flying + sent_on(p.crew, @w, order: Order(job: jobs[next], stop: stop), on: on)
+                        next @ next + 1
+                else
+                    pace.came(@v, index: n.index, read: n.read)
+
+        told(@v)
+        slow = pace.slow(@v, now: clock.now_ms())
+
+        if slow.len() > 0
+            wave.met(@w, index: 0, code: "unreachable", msg: slow, on: false)
+            stop.close()
+
+    return wave.ended(w)
+
+# The line of `v` due now, where one is.
+function told(@v: pace.Pace)
+    line = pace.line(@v, now: clock.now_ms())
+
+    if line.len() > 0
+        io.eprint(text: "note: " + line)
+
+# `order` of the wave `w` handed to the workers: how many more are in their
+# hands, 0 where they took it no more, which ends the wave.
+#
+# - `crew`: what the workers share.
+function sent_on(crew: Crew, @w: wave.Wave, order: Order, on: bool) -> i64
+    match crew.orders.send(order)
+        .ok _ => return 1
+        .err e =>
+            wave.met(
+                @w,
+                index: order.job.index,
+                code: "cannot_place",
+                msg: "the fetch's threads took no more streams: " + e.msg,
+                on: on
+            )
+            return 0
+
+# The wave run on the calling thread, one stream at a time: a local index's,
+# and one where the system gave no thread.
+#
+# - `crew`: what its connections are made with.
+# - `v`, `jobs`, `on`: `ran`'s.
+function inline(crew: Crew, @v: pace.Pace, jobs: [stream_job.Job], on: bool) -> wave.Ran
+    s: https_get.Session @= https_get.begun(crew.reach, bounds: tls_conn.alone())
+    w: wave.Wave @= wave.begun(jobs.len())
+
+    for job in jobs
+        if w.stopped
+            break
+        n = answered(@s, job: job)
+        pace.ended(@v, index: n.index, well: n.code.len() == 0)
+        wave.met(@w, index: n.index, code: n.code, msg: n.msg, on: on)
+        told(@v)
 
     https_get.ended(@s)
-    return ok()
+    return wave.ended(w)
 
-# A worker: each job it is handed done on its own session, its answer sent
-# back, until the jobs are closed. Answers how many connections it made.
+# One job done on the session `s`, and what it ended with.
+function answered(@s: https_get.Session, job: stream_job.Job) -> news.News
+    s.reach.connect_ms @ job.connect_ms
+    code: str @= ""
+    msg: str @= ""
+
+    match stream_job.done(@s, job: job)
+        .ok _ => _ = 0
+        .err e =>
+            code @ e.code
+            msg @ e.msg
+
+    return news.News(index: job.index, over: true, read: 0, code: code, msg: msg)
+
+# A worker: each job it is handed done on its own session, how far it has
+# come and its answer sent back, until the jobs are closed. Answers how many
+# connections it made.
 #
 # - `crew`: what the workers share.
 function worker(crew: Crew) -> i64
-    s @= https_get.begun(crew.reach, bounds: crew.bounds)
+    s: https_get.Session @= https_get.begun(crew.reach, bounds: tls_conn.shared())
 
     while true
-        match crew.jobs.receive(within_ms: -1)
+        match crew.orders.receive(within_ms: -1)
             .err _ => break
-            .ok job =>
-                d: Done @= Done(index: job.index, code: "", msg: "")
+            .ok order =>
+                s.meter @ [news.Meter(index: order.job.index, news: crew.back, stop: order.stop)]
 
-                match one(@s, job: job)
-                    .ok _ => _ = 0
-                    .err e =>
-                        d.code @ e.code
-                        d.msg @ e.msg
-
-                match crew.done.send(d)
+                match crew.back.send(answered(@s, job: order.job))
                     .ok _  => _ = 0
                     .err _ => break
 
     https_get.ended(@s)
     return s.dialled
 
-# One job: its folder made, its file fetched into it and held to its sum.
-#
-# - `s`: the worker's session.
-# - `job`: the job.
-function one(@s: https_get.Session, job: Job) -> ()?
-    staged_room.made(folder_of(job.into))?
-    transport.got_in(@s, at: job.at, into: job.into, cap: job.cap)?
-
-    if job.sum.len() == 0
-        return ok()
-    status: i64 @= 0
-    sum = hero_file_sums(path: job.into.cstr(), status: @status)
-
-    if status != HERO_OS_OK || sum != job.sum
-        return fail(code: "sum_mismatch", msg: job.mismatch)
-    return ok()
-
-# The folder `path` stands in, Go's `path.Dir` for a path with no trailing
-# `/`: the part before its last `/`, `/` where that slash is its first byte,
-# and `.` where it holds none. Every byte is asked, the first included: until
-# defect 2406 the loop stopped at index 0, so `a` answered a slash there as
-# `/a` does, and `""` sliced to -1 and aborted. Moved here from
-# `fetch/index_files.hero` with feature 3227, the worker now making each
-# file's folder.
-#
-# - `path`: a path.
-function folder_of(path: str) -> str
-    at: i64 @= path.len() - 1
-
-    while at >= 0 && path[at] != '/'
-        at @ at - 1
-
-    if at < 0
-        return "."
-
-    if at == 0
-        return "/"
-    return path.slice(from: 0, to: at)
-
 ## Tests
 
 constant SCRATCH: str
     "build/selftest-fetch-pool"
 
-# A job copying the file `name` of the test's sources into its `out`
-# folder, held to `sum`, its mismatch told as `told`.
-function copy_job(index: i64, name: str, sum: str, told: str) -> Job
-    path = SCRATCH + "/src/" + name
-    at = address.Address(written: path, url: "file://" + path, local: path, shown: path)
-    return Job(index: index, at: at, into: SCRATCH + "/out/" + name, cap: 1000, sum: sum, mismatch: told)
+# A stream of the test's folder `n`, two files and an empty one, served from
+# `SCRATCH`'s `src` as an index serves it, and the job that asks for it.
+function made_job(n: i64) -> stream_job.Job
+    folder = "f" + n.to_str()
+    tree = SCRATCH + "/tree-" + folder
+    process.mkdir_all(tree + "/" + folder).must()
+    write_file(path: tree + "/" + folder + "/a", text: "file " + n.to_str() + "\n").must()
+    write_file(path: tree + "/" + folder + "/b", text: "").must()
+    listing = fingerprint.listing(tree).must()
+    made_streams.published(folder: SCRATCH + "/src", tree: tree, listing: listing).must()
+    g = folder_stream.groups_of(listing_read.lines_of_listing(listing).must())[0]
+    path = SCRATCH + "/src/" + g.address
+    return stream_job.Job(
+        index: n,
+        at: address.Address(written: path, url: "file://" + path, local: path, shown: folder),
+        connect_ms: reach.LAST_MS,
+        into: SCRATCH + "/landed-" + n.to_str(),
+        cap: 1000,
+        group: g,
+        tree: SCRATCH + "/out",
+        what: "kit 1.0.0"
+    )
 
-# The sum of the file at `path`, as a job is held to it.
-function sum_of(path: str) -> str
-    status: i64 @= 0
-    sum = hero_file_sums(path: path.cstr(), status: @status)
-    assert status == HERO_OS_OK
-    return sum
-
-test "ran: a wave on eight threads lands every file held to its sum, and the failure told is the earliest in the wave's order, on every run"
+test "ran: a wave on eight threads lands every stream's files held to their lines, and the failure told is the earliest in the wave's order, on every run"
     assert !process.remove_tree(SCRATCH).is_err()
-    assert !process.mkdir_all(SCRATCH + "/src/sub").is_err()
-    names: [str] @= []
+    assert !process.mkdir_all(SCRATCH + "/out").is_err()
+    whole: [stream_job.Job] @= []
 
     for n in range(from: 0, to: 40)
-        name = "sub/f" + n.to_str()
-        assert !write_file(path: SCRATCH + "/src/" + name, text: "file " + n.to_str() + "\n").is_err()
-        names @ names.push(name)
+        whole @ whole.push(made_job(n))
 
-    whole: [Job] @= []
-
-    for n in range(from: 0, to: 40)
-        whole @ whole.push(copy_job(index: n, name: names[n], sum: sum_of(SCRATCH + "/src/" + names[n]), told: ""))
-
-    p: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: WORKERS)
+    v: pace.Pace @= pace.begun("kit 1.0.0", now: 0)
+    p: Pool @= opened(reach.direct(), workers: WORKERS)
     assert p.threads.len() == WORKERS
-    assert !ran(p, jobs: whole).is_err()
+    assert ran(p, @v, place: "here", jobs: whole, on: false).left.len() == 0
 
     for n in range(from: 0, to: 40)
-        assert read_file(SCRATCH + "/out/" + names[n]).must() == "file " + n.to_str() + "\n"
+        assert read_file(SCRATCH + "/out/f" + n.to_str() + "/a").must() == "file " + n.to_str() + "\n"
+        assert read_file(SCRATCH + "/out/f" + n.to_str() + "/b").must() == ""
+        assert !process.path_exists(SCRATCH + "/landed-" + n.to_str())
 
-    # Two files held to a sum not theirs and one the source lacks: the
+    # Two streams that are other folders' and one the source lacks: the
     # earliest of the three is told, whichever thread met which first.
-    wrong: [Job] @= []
+    wrong: [stream_job.Job] @= []
 
     for n in range(from: 0, to: 40)
-        job: Job @= whole[n]
+        job: stream_job.Job @= whole[n]
 
         if n == 7 || n == 23
-            job.sum @ "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
-            job.mismatch @ "the file of index " + n.to_str() + " does not match"
+            job.at @ address.Address(
+                written: "",
+                url: "",
+                local: whole[n + 1].at.local,
+                shown: "other"
+            )
 
         if n == 30
             job.at @ address.Address(
@@ -296,30 +314,54 @@ test "ran: a wave on eight threads lands every file held to its sum, and the fai
             )
         wrong @ wrong.push(job)
 
+    said = "`other` serves another `f7/a` of kit 1.0.0 than the one its listing names, " + whole[7].group.lines[0].sum + folder_stream.BLAME
+
     for _ in range(from: 0, to: 5)
-        match ran(p, jobs: wrong)
-            .ok _  => assert false
-            .err e => assert e.code == "sum_mismatch" && e.msg == "the file of index 7 does not match"
+        got = ran(p, @v, place: "here", jobs: wrong, on: false)
+        assert got.code == "sum_mismatch" && got.msg == said && got.left[0] == 7
+
+        # Gone on past, every other stream lands, and those three are left.
+        past = ran(p, @v, place: "here", jobs: wrong, on: true)
+        assert past.code == "sum_mismatch" && past.msg == said && past.left == [7, 23, 30]
+
+    lone: stream_job.Job @= wrong[30]
+    lone.index @ 0
+    none = ran(p, @v, place: "here", jobs: [lone], on: false)
+    assert none.code == "index_refused" && none.left == [0]
+    assert none.msg == "there is no file `nowhere`, and it holds `f30/a` and one more file of kit 1.0.0" + folder_stream.BLAME
 
     assert closed(@p) == 0
 
     # With no thread, the wave runs on the calling thread and tells the same.
-    alone: Pool @= opened(reach.direct(), bounds: tls_conn.curls(), workers: 0)
+    alone: Pool @= opened(reach.direct(), workers: 0)
     assert alone.threads.len() == 0
 
-    match ran(alone, jobs: wrong)
-        .ok _  => assert false
-        .err e => assert e.msg == "the file of index 7 does not match"
-
+    first = ran(alone, @v, place: "here", jobs: wrong, on: false)
+    assert first.msg == said && first.left.len() == 33
+    assert ran(alone, @v, place: "here", jobs: wrong, on: true).left == [7, 23, 30]
     assert closed(@alone) == 0
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a path's folder is asked of every byte, the first included (defect 2406)"
-    assert folder_of("") == "."
-    assert folder_of("a") == "."
-    assert folder_of("/") == "/"
-    assert folder_of("/a") == "/"
-    assert folder_of(".bashrc") == "."
-    assert folder_of("..") == "."
-    assert folder_of("file.tar.gz") == "."
-    assert folder_of("staging/tree/file.tar.gz") == "staging/tree"
+test "ran: a stream of no byte is written with nothing asked of its host"
+    assert !process.remove_tree(SCRATCH).is_err()
+    none = listing_read.Line(
+        sum: "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b 0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004 0",
+        path: "e/none",
+        size: 0
+    )
+    job = stream_job.Job(
+        index: 0,
+        at: address.Address(written: "", url: "", local: SCRATCH + "/nowhere", shown: "nowhere"),
+        connect_ms: reach.LAST_MS,
+        into: SCRATCH + "/landed",
+        cap: 0,
+        group: folder_stream.groups_of([none])[0],
+        tree: SCRATCH + "/out",
+        what: "kit 1.0.0"
+    )
+    v: pace.Pace @= pace.begun("kit 1.0.0", now: 0)
+    p: Pool @= opened(reach.direct(), workers: 0)
+    assert ran(p, @v, place: "here", jobs: [job], on: false).left.len() == 0
+    assert read_file(SCRATCH + "/out/e/none").must() == ""
+    assert closed(@p) == 0
+    assert !process.remove_tree(SCRATCH).is_err()

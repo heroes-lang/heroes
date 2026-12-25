@@ -7,101 +7,131 @@
 #
 # The newest version not withdrawn is added, as a program that asks for the
 # name alone is given; where every version is withdrawn, the newest is fetched
-# as an entry pinned to it. The versions beside it are held by `plan.hero` to
-# the same listing, sum and record. A `file://` index stands inside the
+# as an entry pinned to it. The versions beside it are held by `folder.hero`
+# to the same listing, sum and record. A `file://` index stands inside the
 # program's own repository (`compiler/fetch/address.hero`), so the index's
 # folder must stand in the one this program runs in.
+#
+# The compiler runs without the host's token, as every program this one
+# starts does (`token.without`).
 
-use <package_index>/client
 use <package_index>/packages
-use <package_index>/served
 use <package_index>/withdrawals
+use <rebel>/bytes
 use <rebel>/fs
-use <rebel>/s3
+use <rebel>/process
+use <rebel>/strings
+use <rebel>/time
+use <rebel>/url
 
-use plan
+use folder
+use token
 
 # Where the programs that read the index are made, from the repository's
 # root; each is removed and made again.
 constant SCRATCH: str
     "build/package_index/upload-read"
 
-# Whether `compiler` places a version of every package of `p` from the
-# index's own folder; what it said printed where it does not.
+# Holds `compiler` to placing a version of every package of `f` from the
+# index's own folder.
 #
 # - `compiler`: the compiler.
-# - `p`: the plan.
+# - `f`: the folder.
 #
-# Fails as running it or writing its programs fails.
-function read(compiler: str, p: plan.Plan) -> bool?
-    address = "file://" + s3.uri_encode(fs.resolve(p.index)?, keep_slash: true)
+# Fails `unread` with what it said where it refuses one, and as running it or
+# writing its programs fails.
+function read(compiler: str, f: folder.Folder) -> ()?
+    address = "file://" + url.format_path(strings.split(s: strings.trim_prefix(s: fs.resolve(f.index)?, prefix: "/"), sep: "/"))
+    by_name: {str: [folder.Version]} @= {}
 
-    for name in keys(p.published)
+    for v in f.versions
+        by_name[v.name] @ by_name[v.name].default([]).push(v)
+
+    for name in keys(by_name)
         app = SCRATCH + "/" + name
 
         if fs.exists(app)?
             fs.remove_all(app)?
         fs.make_dir_all(app)?
-        one = newest(p.published[name]?, withdrawn: withdrawals.versions_of(index: p.index, name: name)?)
-        what = f"{name} {one.line.version}, as a client reads it from {p.index}"
+        one = newest(by_name[name]?, withdrawn: withdrawals.versions_of(index: f.index, name: name)?)
 
         words = if one.offered
-            ["add", name + "@" + one.line.version, "--index", address, "-C", app]
+            ["add", name + "@" + one.v.version, "--index", address, "-C", app]
         else
             ["fetch", "-C", app]
 
         if !one.offered
-            write_file(path: app + "/heroes.toml", text: pinned(address: address, name: name, one: one.line))?
+            write_file(path: app + "/heroes.toml", text: pinned(address: address, v: one.v))?
+        said = refused(compiler: compiler, words: words)?
 
-        if !client.asked(compiler: compiler, words: words, dir: "", what: what)?
-            return ok(false)
+        if said != ""
+            return fail(
+                code: "unread",
+                msg: f"{compiler} does not take {name} {one.v.version} from {f.index}, so no client would: nothing was sent; it says: {said}"
+            )
+        print(f"{name} {one.v.version} is read from {f.index} by {compiler}")
 
-    return ok(true)
+    return ok()
+
+# What `compiler` said as it refused `words`, "" where it did not.
+#
+# - `compiler`: the compiler.
+# - `words`: its words.
+#
+# Fails as starting it fails.
+function refused(compiler: str, words: [str]) -> str?
+    c = token.without(process.command(program: fs.to_abs(compiler)?, arguments: words), variable: token.VARIABLE)
+    piped = process.with_error(process.with_output(c, to: .pipe), to: .pipe)
+    done = process.run(process.with_time_limit(piped, limit: time.minutes(30)))?
+
+    if process.is_success(done.status)
+        return ok("")
+    said = bytes.to_text(done.error).default("its words are not text")
+    return ok(process.format_status(done.status) + ": " + strings.trim(said))
 
 # The version a client is given.
 record Newest
-    # Its line.
-    line: served.Line
+    # The version.
+    v: folder.Version
     # Whether `heroes add` offers it, being not withdrawn.
     offered: bool
 
-# The newest of `lines` not in `withdrawn`, or the newest where all are.
+# The newest of `versions` not in `withdrawn`, or the newest where all are.
 #
-# - `lines`: a package's lines, one at least.
-# - `withdrawn`: its versions withdrawn.
-function newest(lines: [served.Line], withdrawn: [str]) -> Newest
-    best @= Newest(line: lines[0], offered: false)
+# - `versions`: a package's versions, one at least.
+# - `withdrawn`: those withdrawn.
+function newest(versions: [folder.Version], withdrawn: [str]) -> Newest
+    best @= Newest(v: versions[0], offered: false)
 
-    for one in lines
+    for one in versions
         offered @= true
 
-        for v in withdrawn
-            if v == one.version
+        for gone in withdrawn
+            if gone == one.version
                 offered @ false
 
-        if offered && !best.offered || offered == best.offered && packages.newer(a: one.version, than: best.line.version)
-            best @ Newest(line: one, offered: offered)
+        if offered && !best.offered || offered == best.offered && packages.newer(a: one.version, than: best.v.version)
+            best @ Newest(v: one, offered: offered)
 
     return best
 
-# The catalogue of a program pinned to `one` of `name`.
+# The catalogue of a program pinned to `v`.
 #
 # - `address`: the index's address.
-# - `name`: the package.
-# - `one`: the version's line.
-function pinned(address: str, name: str, one: served.Line) -> str
-    return f"index = \"{address}\"\n\n[dependencies.{name}]\nversion = \"{one.version}\"\nsum = \"{one.sum}\"\n"
+# - `v`: the version.
+function pinned(address: str, v: folder.Version) -> str
+    return f"index = \"{address}\"\n\n[dependencies.{v.name}]\nversion = \"{v.version}\"\nsum = \"{v.sum}\"\n"
 
 ## Tests
 
 test "the uploader, newest: the newest not withdrawn, else the newest of all, told as one no `add` offers"
-    lines = [
-        served.Line(version: "0.2.0", sum: "a")
-        served.Line(version: "0.10.0", sum: "b")
-        served.Line(version: "0.9.0", sum: "c")
-    ]
-    assert newest(lines, withdrawn: []) == Newest(line: lines[1], offered: true)
-    assert newest(lines, withdrawn: ["0.10.0"]) == Newest(line: lines[2], offered: true)
-    assert newest(lines, withdrawn: ["0.2.0", "0.9.0"]) == Newest(line: lines[1], offered: true)
-    assert newest(lines, withdrawn: ["0.2.0", "0.9.0", "0.10.0"]) == Newest(line: lines[1], offered: false)
-    assert newest([lines[0]], withdrawn: []).offered && !newest([lines[0]], withdrawn: ["0.2.0"]).offered
+    versions: [folder.Version] @= []
+
+    for version in ["0.2.0", "0.10.0", "0.9.0"]
+        versions @ versions.push(folder.Version(name: "kit", version: version, sum: "", at: 0, keys: []))
+
+    assert newest(versions, withdrawn: []) == Newest(v: versions[1], offered: true)
+    assert newest(versions, withdrawn: ["0.10.0"]) == Newest(v: versions[2], offered: true)
+    assert newest(versions, withdrawn: ["0.2.0", "0.9.0"]) == Newest(v: versions[1], offered: true)
+    assert newest(versions, withdrawn: ["0.2.0", "0.9.0", "0.10.0"]) == Newest(v: versions[1], offered: false)
+    assert newest([versions[0]], withdrawn: []).offered && !newest([versions[0]], withdrawn: ["0.2.0"]).offered

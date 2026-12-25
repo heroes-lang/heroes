@@ -57,7 +57,16 @@ function noted(alias: str, folder: str, own: catalogue.Catalogue) -> [str]
 ## Tests
 
 function entry(name: str, version: str, path: str) -> catalogue.Entry
-    return catalogue.Entry(name: name, version: version, git: "", tag: "", commit: "", path: path, sum: "")
+    return catalogue.Entry(
+        name: name,
+        version: version,
+        git: "",
+        tag: "",
+        commit: "",
+        path: path,
+        sum: "",
+        needed_by: ""
+    )
 
 test "a path stands in the catalogue of a package read from a path, and in no fetched package's (defect 2446)"
     folder = entry(name: "mypkg", version: "", path: "../../mypkg")

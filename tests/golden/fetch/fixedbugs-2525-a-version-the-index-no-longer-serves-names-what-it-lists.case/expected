@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-the-index-no-longer-serves-names-what-it-lists.case/idx` serves no json 1.0.0: it lists 2.0.0, and `heroes add json -C <work>/app` writes the entry at the newest, 2.0.0, and places it
+<work>/app/heroes.toml:3: error[unlogged]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-the-index-no-longer-serves-names-what-it-lists.case/idx`'s log, of 1 record, holds no json 1.0.0: it holds 2.0.0, and `heroes add json -C <work>/app` writes the entry at the newest, 2.0.0, and places it; a version just published may be some minutes away
 $ heroes add json -C <work>/app
 exit 0
 stdout:
@@ -12,8 +12,8 @@ stderr:
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-the-index-no-longer-serves-names-what-it-lists.case/idx"
 
-[dependencies.json]  #~ absent
+[dependencies.json]  #~ unlogged
 version = "2.0.0"
-sum = "sha384-2a6b00ca1ed86291e8d069e5047fe6923041e77bd52b1f2a1ee21e412da67724473b085f1d22d05a76068c0bb7f895a9 sha3-384-0b6fdd8ad254815cb251e9891180a644236d1a7a920eeda200de96fbee7cb1b9ff3bc5af24a4fb7d6b6f025dc477cb41"
+sum = "sha384-aef3d821e199b927442207490978454d696c44ec25f91086e20c9b0a65103ee99ef17536d9563f178b306e1be77c778c sha3-384-27fb951c412d5f14a38ab584aab9a5ca4f0e5472c3f794e8961deaf5a2195fdd19b4017820b20c7bd4a7e2ed3e5c0077"
 heroes.packages:
-json@2.0.0-7496566566fb79cf
+json@2.0.0-7e8f59ab5e3b85a3

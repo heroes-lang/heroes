@@ -1,0 +1,15 @@
+extern "string.h"
+    function strncmp(a: cstr lent, b: cstr lent, n: u64) -> i32
+
+extern "blocks.h" link "blocks"
+    function each_block(f: (function(cstr, u64, ptr) -> i32), ctx: ptr) -> i32
+
+function starts_with_t(block: cstr, size: u64, _: ptr) -> i32
+    if size == 0
+        return 0
+    if strncmp(a: block, b: "t".cstr(), n: 1) == 0
+        return 1
+    return 0
+
+function main()
+    print(each_block(starts_with_t, nullptr))

@@ -1,0 +1,2 @@
+add kit --index file://../../../../../tests/golden/fetch/add-refuses-an-index-whose-signed-log-is-not-the-one-its-mirror-served.case/idx --mirror file://../../../../../tests/golden/fetch/add-refuses-an-index-whose-signed-log-is-not-the-one-its-mirror-served.case/own -C <work>/app
+add json -C <work>/app

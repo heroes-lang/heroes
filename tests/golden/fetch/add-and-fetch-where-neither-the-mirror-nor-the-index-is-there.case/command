@@ -1,0 +1,2 @@
+fetch --mirror file://../../../../../tests/golden/fetch/add-and-fetch-where-neither-the-mirror-nor-the-index-is-there.case/own -C <work>/app
+add kit --mirror file://../../../../../tests/golden/fetch/add-and-fetch-where-neither-the-mirror-nor-the-index-is-there.case/own -C <work>/app

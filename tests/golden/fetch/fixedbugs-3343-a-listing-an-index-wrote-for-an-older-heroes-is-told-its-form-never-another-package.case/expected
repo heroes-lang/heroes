@@ -2,23 +2,23 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:9: error[index_refused]: a line of the listing is not `<sha384> <sha3-384>  <name>`: `58983f33c6510706e02bf0053f66f07c6dfa381105de002171ff7188a84d3b51  logo.png`, the form an index wrote for an older `heroes`, the file's SHA-256 alone, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form
+<work>/app/heroes.toml:9: error[index_refused]: a line of the listing is not `<sha384> <sha3-384> <size>  <name>`: `58983f33c6510706e02bf0053f66f07c6dfa381105de002171ff7188a84d3b51  logo.png`, the form an index wrote for an older `heroes`, the file's SHA-256 alone, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form
 $ heroes add json@1.4.2 -C <work>/app
 exit 1
 stdout:
 stderr:
-error[index_refused]: line 1 of the index's `json/versions` is not `<version> <sum>`: `1.4.2 sha256-c5e937500d7206bbee6d9fae216773d604f937abe1bc776b704a6fa48fceb463`, its `sum` of the form an index wrote for an older `heroes`, `sha256-` then 64 hexadecimal digits, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form
+error[index_refused]: a line of the listing is not `<sha384> <sha3-384> <size>  <name>`: `58983f33c6510706e02bf0053f66f07c6dfa381105de002171ff7188a84d3b51  logo.png`, the form an index wrote for an older `heroes`, the file's SHA-256 alone, which this one does not read: nothing is fetched from that index until its publisher writes it again in this form
 heroes.toml:
 # Defect 3343, 2026-12-21: the shape beside the issue's, an entry this
-# `heroes` wrote over an index written for an older one, its listing and its
-# `versions` in the SHA-256 form, the same files (`fetch-places-and-keeps`'s
-# index before panel 274). The listing's sum, taken over other bytes than the
-# entry's, said `sum_mismatch`, another package; the listing's form is asked
-# first now, and both verbs are told the form the index is in.
+# `heroes` wrote over an index written for an older one, its listing in the
+# SHA-256 form, the same files (`fetch-places-and-keeps`'s index before panel
+# 274), and a log holding the sum the entry names. The listing's sum, taken
+# over other bytes than the entry's, said `sum_mismatch`, another package; the
+# listing's form is asked first now, and both verbs are told it.
 index = "file://../../../../../tests/golden/fetch/fixedbugs-3343-a-listing-an-index-wrote-for-an-older-heroes-is-told-its-form-never-another-package.case/idx"
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-8bfe61f846c1907b5a855289ce0b0369bcfda0cbcdfe4ec0b2ff09cc205a769ba8b8788a5dd856452da6e512dfb5960c sha3-384-b73e13220c1d8fee65288fdbaf8a6581dd8c39e7fe154dc17f5af3aedd92c908b35a6eeb223681440e41ea343979aec6"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
 heroes.packages:
 (none)

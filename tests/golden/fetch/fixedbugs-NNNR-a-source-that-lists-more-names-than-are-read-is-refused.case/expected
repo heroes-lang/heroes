@@ -1,0 +1,9 @@
+$ heroes add file://../git/names --tag v1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[too_large]: `file://../git/names` at `v1` names more than 16 MiB of files and folders, the most a package may: nothing of it is written
+heroes.toml:
+(none)
+heroes.packages:
+(none)

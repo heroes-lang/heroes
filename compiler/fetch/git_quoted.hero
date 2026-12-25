@@ -1,0 +1,203 @@
+# What git wrote on its error stream, as a message quotes it (defects NNNN
+# and NNNR; design.md §1.12, §4.17).
+#
+# **Its end alone**: git's own last words are its reason, and before them may
+# stand whatever a server sent for the person to read (`remote:` lines), of
+# any length.
+#
+# **No byte of it reaches the terminal as a command**: a control character, an
+# escape sequence's first byte among them, is written by its value, as an
+# address's is (`fetch/url_bytes.hero`), and so are the control characters
+# above ASCII, U+0080 to U+009F, one of which opens a sequence on its own,
+# and every byte that is not UTF-8.
+#
+# **No account a person gave git is in it**: git leaves a password out of its
+# messages and not a user's name, and a token is often written as the name
+# (`could not read Password for 'https://<token>@host'`, git 2.98.0, read
+# 2026-12-24). So what stands before the `@` of an address's host is written
+# `<hidden>` whatever it is, a proxy's among them, and so is each text the
+# caller hides, wherever git writes it.
+
+use cli/strings
+use fetch/byte_stream
+use fetch/url_bytes
+
+# The most bytes of git's words a message quotes.
+constant MOST: i64
+    4096
+
+# What a hidden text is written as.
+constant HIDDEN: str
+    "<hidden>"
+
+# The end of what git wrote in the file at `path`, trimmed, no text of `hidden`
+# in it; "" where nothing can be read back.
+function words(path: str, hidden: [str]) -> str
+    return strings.trimmed(without(hostless(plain(byte_stream.ending(path, most: MOST).default([]))), hidden: hidden))
+
+# `text` with what stands between the `://` of each address in it and the `@`
+# before its host written `HIDDEN`: an address ends at a space or, where it
+# names an account, at the first `/` after it, and the last `@` before either
+# is the one a host stands behind.
+function hostless(text: str) -> str
+    out: [str] @= []
+    from: i64 @= 0
+    at: i64 @= 0
+
+    while at + 3 <= text.len()
+        if !stands(text: text, at: at, needle: "://")
+            at @ at + 1
+            continue
+        at @ at + 3
+        sign = account_end(text, from: at)
+
+        if sign > at
+            out @ out.push(text.slice(from: from, to: at))
+            out @ out.push(HIDDEN)
+            from @ sign
+            at @ sign
+
+    out @ out.push(text.slice(from: from, to: text.len()))
+    return out.join("")
+
+# Where the `@` stands that ends an account opening at `from` of `text`, or
+# -1 where the address names none.
+function account_end(text: str, from: i64) -> i64
+    sign: i64 @= -1
+
+    for at in range(from: from, to: text.len())
+        if text[at] == '/' || text[at] <= 32
+            return sign
+
+        if text[at] == '@'
+            sign @ at
+
+    return sign
+
+# `text` with each of `hidden` written `HIDDEN`, the longest first as the
+# caller gives them.
+function without(text: str, hidden: [str]) -> str
+    out: str @= text
+
+    for one in hidden
+        out @ swapped(text: out, was: one, now: HIDDEN)
+
+    return out
+
+# `text` with every `was` in it written `now`; `text` where `was` is "".
+function swapped(text: str, was: str, now: str) -> str
+    if was.len() == 0
+        return text
+    out: [str] @= []
+    from: i64 @= 0
+    at: i64 @= 0
+
+    while at + was.len() <= text.len()
+        if stands(text: text, at: at, needle: was)
+            out @ out.push(text.slice(from: from, to: at))
+            out @ out.push(now)
+            at @ at + was.len()
+            from @ at
+        else
+            at @ at + 1
+
+    out @ out.push(text.slice(from: from, to: text.len()))
+    return out.join("")
+
+# Whether `needle` stands at the byte `at` of `text`, which has room for it.
+function stands(text: str, at: i64, needle: str) -> bool
+    for k in range(from: 0, to: needle.len())
+        if text[at + k] != needle[k]
+            return false
+
+    return true
+
+# `bytes` as text no terminal acts on: a line's end and a tab kept, a `\r`
+# before a line's end dropped, every other control character and every byte
+# that is part of no character written by its value.
+function plain(bytes: [u8]) -> str
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < bytes.len()
+        long = character(bytes, at: at)
+
+        if long == 0
+            if !(bytes[at] == '\r' && at + 1 < bytes.len() && bytes[at + 1] == '\n')
+                out @ spelled(out, b: bytes[at])
+            at @ at + 1
+        else
+            for k in range(from: at, to: at + long)
+                out @ out.push(bytes[k])
+
+            at @ at + long
+
+    return out.validated_bytes().default("")
+
+# `out` with the byte `b` written by its value after it, `<0x1B>`.
+function spelled(out: [u8], b: u8) -> [u8]
+    more: [u8] @= out
+    said = "<0x" + url_bytes.hex_pair(b) + ">"
+
+    for k in range(from: 0, to: said.len())
+        more @ more.push(said[k])
+
+    return more
+
+# How many bytes the character at `at` takes, 0 where no character a message
+# may hold stands there: a control character, or bytes that are not UTF-8.
+function character(bytes: [u8], at: i64) -> i64
+    b = bytes[at]
+
+    if b < 128
+        if b >= 32 && b != 127 || b == '\n' || b == '\t'
+            return 1
+        return 0
+    long: i64 @= 0
+
+    if b >= 194 && b < 224
+        long @ 2
+    else if b >= 224 && b < 240
+        long @ 3
+    else if b >= 240 && b < 245
+        long @ 4
+
+    if long == 0 || at + long > bytes.len() || b == 194 && bytes[at + 1] < 160
+        return 0
+
+    if bytes.slice(from: at, to: at + long).validated_bytes().is_err()
+        return 0
+    return long
+
+## Tests
+
+function bytes_of(text: str, more: [u8]) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    for b in more
+        out @ out.push(b)
+
+    return out
+
+test "git's words are quoted with no byte a terminal acts on, above ASCII too, and a character of several bytes whole"
+    assert plain(bytes_of("remote: a", more: [27, '[', '2', 'J', 7])) == "remote: a<0x1B>[2J<0x07>"
+    assert plain(bytes_of("é 日 😀\r\nfatal:\tx\n", more: [])) == "é 日 😀\nfatal:\tx\n"
+    assert plain(bytes_of("", more: [194, 155, '3', '1', 'm'])) == "<0xC2><0x9B>31m"
+    assert plain(bytes_of("", more: [155, 255, 0, 127, 13])) == "<0x9B><0xFF><0x00><0x7F><0x0D>"
+    assert plain(bytes_of("cut ", more: [226, 130])) == "cut <0xE2><0x82>"
+    assert plain([]) == ""
+
+test "an account is in no address quoted, a token written as a name among them, and an address with none stands as it is"
+    assert hostless("could not read Password for 'https://t0ken@host': x") == "could not read Password for 'https://<hidden>@host': x"
+    assert hostless("a http://me:p@w@proxy:80/ b https://x@y") == "a http://<hidden>@proxy:80/ b https://<hidden>@y"
+    assert hostless("https://host/@scope/kit https://host x@y ://@h ://") == "https://host/@scope/kit https://host x@y ://@h ://"
+
+test "what a caller hides is in no word quoted, wherever and however often it stands"
+    said = "fatal: could not read Password for 'https://t0ken@host': t0ken"
+    assert without(said, hidden: ["t0ken"]) == "fatal: could not read Password for 'https://<hidden>@host': <hidden>"
+    assert without(said, hidden: []) == said
+    assert without("aaa", hidden: ["aa", ""]) == "<hidden>a"
+    assert without("", hidden: ["x"]) == ""

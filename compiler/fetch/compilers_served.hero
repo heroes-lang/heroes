@@ -1,0 +1,119 @@
+# The record an index keeps of the releases that check a version,
+# `<name>/<version>/compilers` (feature 3225; panel 270's R5), as its places
+# serve it (panel 277's R10): the first that does gives it. **It is a hint and
+# no more**: it is unsigned, it is asked only of versions the signed log holds
+# and does not mark withdrawn, and it chooses among them. So what this release
+# does not read in it is passed over (FORMAT.md's two rules,
+# `verdicts.served`), and a version whose record nobody serves is one of
+# which nothing is said.
+
+use cli/process
+use fetch/address
+use fetch/place_order
+use fetch/staging
+use fetch/stream_places
+use fetch/transport
+use fetch/verdicts
+use module/reading
+
+# A version's record: whether a place serves one, its lines, and the text a
+# program keeps of it, those lines alone.
+record Record
+    served: bool
+    text: str
+    verdicts: [verdicts.Verdict]
+
+# The record of `name` at `version` at the index at `index`. Not served where
+# a place answers it holds none and no other serves one, whatever stopped the
+# others: a hint missing is no reason to refuse a version, and a mirror that
+# is down none to say an index's package has a record. Refused, with what the
+# first place said, where every one of them failed.
+function asked(@ledger: staging.Ledger, index: address.Address, name: str, version: str) -> Record?
+    inside = name + "/" + version + "/compilers"
+    none: bool @= false
+    code: str @= ""
+    why: str @= ""
+
+    for n in place_order.turns(@ledger, index: index)
+        match text_at(@ledger, index: index, n: n, inside: inside)
+            .ok text =>
+                lines = verdicts.served(text)
+                return ok(Record(served: true, text: verdicts.written(lines), verdicts: lines))
+            .err e =>
+                place_order.failed(@ledger, index: index, n: n, code: e.code, why: e.msg)
+
+                if e.code == NONE
+                    none @ true
+                else if code.len() == 0
+                    code @ e.code
+                    why @ e.msg
+
+    if code.len() > 0 && !none
+        return fail(code: code, msg: why)
+    return ok(Record(served: false, text: "", verdicts: []))
+
+# The code of a place that answers it holds no such record.
+constant NONE: str
+    "no_record"
+
+# The text of the file `inside` at place `n`.
+function text_at(@ledger: staging.Ledger, index: address.Address, n: i64, inside: str) -> str?
+    r = place_order.reached(@ledger, index: index, n: n)?
+    into = ledger.folder + "/compilers.txt"
+
+    match transport.got(at: address.under(r.at, inside: inside), into: into, cap: stream_places.LINES_CAP, route: r.route)
+        .ok _ => _ = 0
+        .err e =>
+            if e.code == "absent"
+                return fail(code: NONE, msg: e.msg)
+            return fail(code: e.code, msg: e.msg)
+
+    # One that is no text has no line this release reads.
+    return ok(reading.text_of(into).default(""))
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-compilers-served"
+
+# The place `at`, a folder under the scratch holding `kit` 1.0.0.
+function place(at: str) -> address.Address
+    process.mkdir_all(SCRATCH + "/" + at + "/kit/1.0.0").must()
+    return address.Address(
+        written: "file://../" + at,
+        url: "file:///" + at,
+        local: SCRATCH + "/" + at,
+        shown: "file://../" + at
+    )
+
+test "a record is the first place's that serves one, its lines of another shape passed over, and a place that fails refuses it only where every place does (panel 277's R10)"
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/").must()
+    index = place("idx")
+    ledger.sources.mirror @ [place("own")]
+    assert !asked(@ledger, index: index, name: "kit", version: "1.0.0").must().served
+    write_file(path: SCRATCH + "/idx/kit/1.0.0/compilers", text: "0.9.0 maybe\n0.8.0 checks\n").must()
+    got = asked(@ledger, index: index, name: "kit", version: "1.0.0").must()
+    assert got.served && got.text == "0.8.0 checks\n" && got.verdicts.len() == 1
+
+    # A folder where the mirror's record goes, and then nothing at the index.
+    process.mkdir_all(SCRATCH + "/own/kit/1.0.0/compilers").must()
+    assert asked(@ledger, index: index, name: "kit", version: "1.0.0").must().text == "0.8.0 checks\n"
+    process.remove_file(SCRATCH + "/idx/kit/1.0.0/compilers").must()
+    assert !asked(@ledger, index: index, name: "kit", version: "1.0.0").must().served
+
+    # Neither's reads.
+    process.mkdir_all(SCRATCH + "/idx/kit/1.0.0/compilers").must()
+    assert asked(@ledger, index: index, name: "kit", version: "1.0.0").is_err()
+    _ = process.remove_tree(SCRATCH + "/idx/kit/1.0.0/compilers").is_err()
+
+    # A mirror whose folder is not there leaves the index's answer.
+    _ = process.remove_tree(SCRATCH + "/own").is_err()
+    assert !asked(@ledger, index: index, name: "kit", version: "1.0.0").must().served
+    _ = process.remove_tree(SCRATCH + "/idx").is_err()
+
+    match asked(@ledger, index: index, name: "kit", version: "1.0.0")
+        .ok _  => assert false
+        .err e => assert e.code == "absent"
+
+    staging.ended(@ledger)
+    _ = process.remove_tree(SCRATCH).is_err()

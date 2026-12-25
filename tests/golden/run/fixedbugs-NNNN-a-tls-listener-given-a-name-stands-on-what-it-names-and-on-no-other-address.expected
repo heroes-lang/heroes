@@ -1,0 +1,7 @@
+TLS on localhost: one of the two loopback addresses answers, never both: true
+TLS on a name that does not exist: refused in the resolver's words: true
+TLS on 0.0.0.0: 127.0.0.1 answers and ::1 does not: true
+TLS on every address: 127.0.0.1 answers: true
+a socket on localhost: one of the two loopback addresses answers, never both: true
+a socket on a name that does not exist: refused in the resolver's words: true
+a socket on 0.0.0.0: 127.0.0.1 answers and ::1 does not: true

@@ -17,12 +17,12 @@ $ heroes add yaml --index file://../../../../../tests/golden/fetch/add-refused.c
 exit 1
 stdout:
 stderr:
-error[absent]: the index `file://../../../../../tests/golden/fetch/add-refused.case/idx` lists no package `yaml`: there is no file `file://../../../../../tests/golden/fetch/add-refused.case/idx/yaml/versions`
+error[absent]: the index `file://../../../../../tests/golden/fetch/add-refused.case/idx`'s log, of 1 record, holds no version of `yaml`; a version just published may be some minutes away
 $ heroes add json@9.9.9 --index file://../../../../../tests/golden/fetch/add-refused.case/idx -C <work>/app
 exit 1
 stdout:
 stderr:
-error[absent]: the index `file://../../../../../tests/golden/fetch/add-refused.case/idx` lists no json@9.9.9: it lists 1.4.2
+error[absent]: the index `file://../../../../../tests/golden/fetch/add-refused.case/idx`'s log, of 1 record, holds no json@9.9.9: it holds 1.4.2; a version just published may be some minutes away
 $ heroes add ssh://git@git.example.org/ana/yaml --tag v1 -C <work>/app
 exit 1
 stdout:

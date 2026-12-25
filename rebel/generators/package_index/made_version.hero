@@ -1,0 +1,56 @@
+# A version made for a test, or for the signer's `check`: a small package's
+# files, published into an index as `write` publishes one, the lines of the
+# four legs beside it. **It goes through `publishing.written`**, never by a
+# layout of its own, so what the signer's tests sign is what the generator
+# writes.
+
+use <rebel>/fs
+use <tablekit>/tablekit
+
+use builds
+use listing
+use packages
+use publishing
+
+# Who publishes every version made here.
+constant PUBLISHER: str
+    "heroes-lang"
+
+# `version` of `name`, one face returning `number`, published into the index
+# at `index`, or held to it where it is there already; its files under
+# `<index>-tree/`. Answers its sum.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+# - `number`: what its face answers, so two versions differ.
+#
+# Fails `differs` where the index holds the version with other bytes, and as
+# writing fails.
+function made(index: str, name: str, version: str, number: i64) -> str?
+    root = f"{index}-tree/{name}/{version}"
+    fs.make_dir_all(root)?
+    write_file(path: f"{root}/{name}.hero", text: f"# A face made for a test.\n\n# The number {number}.\nfunction one() -> i64\n    return {number}\n")?
+    return published(index: index, name: name, version: version, root: root)
+
+# The files under `root` published as `version` of `name`, every leg a
+# version waits for saying it read them, and that nothing of it reaches C.
+#
+# - `index`: the index's folder.
+# - `name`: the package.
+# - `version`: the version.
+# - `root`: its files.
+#
+# Fails as `made` fails.
+function published(index: str, name: str, version: str, root: str) -> str?
+    sum = listing.listed(root)?.sum
+    terms = publishing.Terms(
+        guarded: true,
+        releases: [],
+        builds: {f"{name} {version}": builds.unbuilt_lines(sum)}
+    )
+    one = packages.Asked(name: name, publisher: PUBLISHER, version: version, root: root, stands: .made)
+
+    if publishing.written(index: index, asked: [one], terms: terms)? != tablekit.DONE
+        return fail(code: "differs", msg: f"{index} does not take {name} {version}")
+    return ok(sum)

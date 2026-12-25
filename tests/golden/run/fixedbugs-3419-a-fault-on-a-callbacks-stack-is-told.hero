@@ -1,0 +1,24 @@
+# DEFECT 3419 (lane dt-win-room, 2026-12-24): a fault taken by the program's
+# own code while it ran in a callback C had called ended the process on
+# Windows with nothing said, 0xC0000005 alone.
+#
+# A callback runs on a stack this runtime gives it, and the system walks a
+# fault's frames within one stack: it came to the callback's first frame,
+# found C's caller on another stack, and ended the process there, before the
+# filter of last resort that says the words, the runtime's or
+# AddressSanitizer's. Here C takes away memory the callback goes on to read.
+#
+# `apart` keeps the text off the megabyte below the callback's stack, where
+# Linux reads a refused page as the stack running out.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_refuse(text: cstr lent, len: i64) -> i64
+
+function reads(n: i64) -> i64
+    apart = repeat("-", 4000000)
+    text = repeat("ab", 20000)
+    print("refused ", f3419_refuse(text: text.cstr(), len: text.len()), " past ", apart.len())
+    return text.chars().len() + n
+
+function main()
+    print(f3419_through(cb: reads, n: 1))

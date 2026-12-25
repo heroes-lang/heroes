@@ -1,0 +1,82 @@
+# A wave of a version's streams as it ends (feature 3227; panel 277's R3):
+# which of them are done, and the failure told, which is the same however the
+# threads ran. The streams are handed out in the wave's order and the failure
+# told is the earliest in it, so it is the one a fetch of one stream at a
+# time would have met first, on every run. **A stream left because the wave
+# was stopped is no failure of its own** (`news.CALLED_OFF`): what stopped the
+# wave is what is told.
+#
+# Moved out of `fetch/fetch_pool.hero` with panel 277's R11, which gave that
+# file the lowest rate and the line told while the streams come.
+
+use fetch/news
+
+# What a wave ended with: the jobs not done, by their place in it and in its
+# order, and what the earliest that failed did with, "" where every one is
+# done.
+record Ran
+    left: [i64]
+    code: str
+    msg: str
+
+# A wave under way: which of its jobs are done, the earliest failure met,
+# `at` its job and -1 for none, and whether no more are handed out.
+record Wave
+    done: [bool]
+    at: i64
+    code: str
+    msg: str
+    stopped: bool
+
+function begun(jobs: i64) -> Wave
+    done: [bool] @= []
+
+    for _ in range(from: 0, to: jobs)
+        done @ done.push(false)
+
+    return Wave(done: done, at: -1, code: "", msg: "", stopped: false)
+
+# The job `index` counted in the wave `w` as it ended, done where `code` is
+# "": none more is handed out after the first failure where `on` says that no
+# other place is asked for it, and none after one that is no stream's own, a
+# host that does not answer or a disk that does not take a file.
+function met(@w: Wave, index: i64, code: str, msg: str, on: bool)
+    if code.len() == 0
+        w.done[index] @ true
+        return
+
+    if code == news.CALLED_OFF
+        return
+
+    if w.at < 0 || index < w.at
+        w.at @ index
+        w.code @ code
+        w.msg @ msg
+
+    if !on || code == "unreachable" || code == "cannot_place"
+        w.stopped @ true
+
+function ended(w: Wave) -> Ran
+    left: [i64] @= []
+
+    for at in range(from: 0, to: w.done.len())
+        if !w.done[at]
+            left @ left.push(at)
+
+    return Ran(left: left, code: w.code, msg: w.msg)
+
+## Tests
+
+test "the earliest failure of a wave is told, a stream left when it stopped is none, and a host that does not answer ends it"
+    w: Wave @= begun(5)
+    met(@w, index: 3, code: "sum_mismatch", msg: "three", on: true)
+    met(@w, index: 0, code: "", msg: "", on: true)
+    met(@w, index: 1, code: "sum_mismatch", msg: "one", on: true)
+    assert !w.stopped
+    met(@w, index: 4, code: "unreachable", msg: "four", on: true)
+    met(@w, index: 2, code: news.CALLED_OFF, msg: "the fetch was stopped", on: true)
+    r = ended(w)
+    assert w.stopped && r.left == [1, 2, 3, 4] && r.code == "sum_mismatch" && r.msg == "one"
+    alone: Wave @= begun(1)
+    met(@alone, index: 0, code: "sum_mismatch", msg: "no", on: false)
+    assert alone.stopped && ended(begun(0)).left.len() == 0

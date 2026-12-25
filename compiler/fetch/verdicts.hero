@@ -2,8 +2,14 @@
 # 3225; panel 270's R5): `<release> checks` or `<release> refuses`, the release
 # three numbers as `heroes --version` prints them, oldest first, none twice and
 # nothing else, every line ended; empty where no release was asked. The index
-# serves the record (`fetch/checked_by.hero`), a placed tree has it beside it
-# (`module/compilers_beside.hero`), and both are read here, strictly.
+# serves the record (`fetch/compilers_served.hero`), a placed tree has it
+# beside it (`module/compilers_beside.hero`).
+#
+# **The two are read apart** (panel 277's R9 and R10). What a program keeps
+# this compiler wrote, and is read strictly (`read`). What an index serves was
+# written after this release shipped, and is read by the page of format's two
+# rules (`served`; `rebel/generators/package_index/FORMAT.md`): a line in
+# another shape is passed over, and so are words after a verdict's own.
 #
 # Split out of `fetch/checked_by.hero` on 2026-12-22, the day the record
 # beside a placed tree became its second reader. A number of ten digits or
@@ -14,12 +20,61 @@
 use cli/strings
 use fetch/versions as version_order
 use module/sums
+use verify/note
 
 # One line of a record: a release, and whether its compiler checks the
 # version.
 record Verdict
     release: str
     checks: bool
+
+# The lines of the record `text` an index serves that this release reads,
+# oldest release first, the first line of a release holding.
+function served(text: str) -> [Verdict]
+    out: [Verdict] @= []
+
+    for line in note.split(text, at: '\n')
+        words = note.split(line, at: ' ')
+
+        if words.len() > 1 && released(words[0]) && (words[1] == "checks" || words[1] == "refuses")
+            out @ placed(out, one: Verdict(release: words[0], checks: words[1] == "checks"))
+
+    return out
+
+# `lines` with `one` where its release goes, left out where it stands there
+# already.
+function placed(lines: [Verdict], one: Verdict) -> [Verdict]
+    at: i64 @= lines.len()
+
+    while at > 0 && version_order.newer(a: lines[at - 1].release, than: one.release).default(false)
+        at @ at - 1
+
+    if at > 0 && lines[at - 1].release == one.release
+        return lines
+    out: [Verdict] @= lines.slice(from: 0, to: at)
+    out @ out.push(one)
+
+    for later in lines.slice(from: at, to: lines.len())
+        out @ out.push(later)
+
+    return out
+
+# `lines` as a record's text, the one `read` reads.
+function written(lines: [Verdict]) -> str
+    out: [str] @= []
+
+    for v in lines
+        word: str @= " refuses"
+
+        if v.checks
+            word @ " checks"
+        out @ out.push(v.release + word + "\n")
+
+    return out.join("")
+
+# Whether `word` is a release this compiler can order.
+function released(word: str) -> bool
+    return sums.version_shape(word) && !version_order.numbers(word).is_err()
 
 # The lines of the record `text`, which `what` names in a refusal, "the
 # index's `json/1.4.2/compilers`": each `<release> checks` or `<release>
@@ -55,7 +110,7 @@ function verdict(line: str, number: i64, what: str, before: [Verdict]) -> Verdic
     if space < line.len()
         word @ line.slice(from: space + 1, to: line.len())
 
-    if !sums.version_shape(release) || version_order.numbers(release).is_err() || word != "checks" && word != "refuses"
+    if !released(release) || word != "checks" && word != "refuses"
         return fail(
             code: "index_refused",
             msg: "line " + number.to_str() + " of " + what + " is not `<release> checks` or `<release> refuses`: `" + line + "`"
@@ -135,3 +190,21 @@ test "the releases nearest to one a record says check the version, and what it s
     assert said_of(lines, release: "0.8.0") == .nothing
     none = read(text: "0.7.0 refuses\n", what: "r").must()
     assert last_before(none, release: "0.8.0") == "" && first_after(none, release: "0.6.0") == ""
+
+test "served: the lines this release reads of what an index serves, in the releases' order and each once, whatever stands beside them (panel 277's R9 and R10)"
+    cases = [
+        ["", ""]
+        ["0.7.0 checks|", "0.7.0 checks|"]
+        ["0.7.0 checks", "0.7.0 checks|"]
+        ["0.10.0 checks|0.7.0 refuses|0.9.0 checks|", "0.7.0 refuses|0.9.0 checks|0.10.0 checks|"]
+        ["0.7.0 checks since 2026-12-24|0.7.0 refuses|0.8.0 maybe|v0.9.0 checks|", "0.7.0 checks|"]
+        [
+            "|all checks|0.7 checks|0.8.0|0.8.0  checks|0.1234567890.0 checks|0.9.0 checks\r|0.6.0 refuses|"
+            "0.6.0 refuses|"
+        ]
+    ]
+
+    for one in cases
+        lines = served(note.split(one[0], at: '|').join("\n"))
+        text = note.split(one[1], at: '|').join("\n")
+        assert written(lines) == text && read(text: text, what: "r").must() == lines

@@ -1,47 +1,113 @@
-# What git is given at every run `fetch/transport.hero` makes (panel 235's
-# R9 and R10, panel 242's R6): its settings before its own words, and the
-# environment that keeps it from asking a person anything. Out of
-# `transport.hero` since 2026-12-03, when defect 2881's formatter took that
-# file past §11's 300 lines; `transport.git_fed` gives them, and an
-# index is read by `fetch/https_get.hero`, with no program, since feature 3227.
+# What git is given at every run `fetch/git_run.hero` makes (panel 235's R9
+# and R10, panel 242's R6): its settings before its own words, the
+# environment that keeps it from asking a person anything, and the variables
+# it does not hold. What it is given for ONE source, whose address a user's
+# configuration may speak of, is `fetch/git_handed.hero`'s.
 #
-# The settings: `protocol.allow=never` with `https` and `file` allowed, so
-# git itself refuses every other protocol, a redirect's included;
-# `http.sslVerify=true`, whatever a user's configuration says;
-# `http.lowSpeedLimit=1` with `http.lowSpeedTime=60`, the stall bound an
-# index's reads are held to (`fetch/tls_conn.hero`), in git's words; `transfer.fsckObjects=true`, so an object git would refuse to
-# hold, a tree naming `..` or `.git` among them, is refused as it arrives.
-# The environment: `GIT_TERMINAL_PROMPT=0` with `GCM_INTERACTIVE=never` given
-# to git at its start (panel 242's R6), so a source asking for a password
-# fails at once instead of waiting for one; each only where the user's
-# environment does not hold it, since a value the user set is theirs
-# (`unprompted`), and this process's own environment is never written. And
-# for the one repository a fetch makes, `GIT_DEFAULT_HASH`, which is the
-# source's and never the user's (`format_of`, defect 3431).
+# **A user's configuration is read, and does not decide what is run, what is
+# trusted or where an answer comes from** (defects NNNN to NNNQ). It is read
+# because it holds what a fetch needs and a catalogue may not: a credential
+# helper, a proxy, a private authority. Git takes the last value of a setting
+# and `-c` is last, so a line here wins over a line there; where git asks the
+# environment first, the environment is what is given. Until these defects
+# this file said `http.sslVerify=true` held *whatever a user's configuration
+# says*, and a line of that configuration for one address, or the variable
+# `GIT_SSL_NO_VERIFY`, turned it off.
+#
+# The settings: `protocol.allow=never` with `https` and `file` allowed;
+# `http.sslVerify=true`; `http.followRedirects=false`, since a server that
+# answers with another address would choose which host is read and which is
+# handed the credentials for it (`fetch/git_pointed.hero` tells where it
+# pointed); `http.lowSpeedLimit=1` with `http.lowSpeedTime=60`, the stall
+# bound an index's reads are held to (`fetch/tls_conn.hero`), in git's words;
+# `transfer.fsckObjects=true`, so an object git would refuse to hold, a tree
+# naming `..` or `.git` among them, is refused as it arrives;
+# `fetch.unpackLimit=1`, so a pack is kept as it came and what is on the disk
+# is what was received, which the bound reads; and `gc.auto=0` with
+# `maintenance.auto=false`, since git ends a fetch by starting `git
+# maintenance run --auto` in the repository it fetched into, a process that
+# would outlive the run in a folder about to be removed.
+#
+# The environment: `GIT_ALLOW_PROTOCOL=https:file`, which git asks before any
+# `protocol.*` setting, a user's `protocol.ext.allow=always` among them;
+# `GIT_ALLOC_LIMIT`, `git_bounds.MEMORY`; `GIT_TERMINAL_PROMPT=0` with
+# `GCM_INTERACTIVE=never` (panel 242's R6), so a source asking for a password
+# fails at once instead of waiting for one, each only where the user's
+# environment does not hold it, since a value the user set is theirs; and for
+# the one repository a fetch makes `GIT_DEFAULT_HASH`, which is the source's
+# and never the user's (`format_of`, defect 3431). This process's own
+# environment is never written.
+#
+# Out of `transport.hero` since 2026-12-03, when defect 2881's formatter took
+# that file past §11's 300 lines.
 
 use cli/environment
 use cli/process
+use fetch/git_bounds
 
-# git's settings for every command `transport.git_ran` runs, before its own
-# words; `git` names the program, the PATH's or a test's.
+# The protocols git may use, as `GIT_ALLOW_PROTOCOL` names them.
+constant PROTOCOLS: str
+    "https:file"
+
+# git's settings for every run, before its own words; `git` names the
+# program, the PATH's or a test's.
 function settings(git: str) -> [str]
-    return [
-        git
-        "-c"
-        "protocol.allow=never"
-        "-c"
-        "protocol.https.allow=always"
-        "-c"
-        "protocol.file.allow=always"
-        "-c"
-        "http.sslVerify=true"
-        "-c"
-        "http.lowSpeedLimit=1"
-        "-c"
-        "http.lowSpeedTime=60"
-        "-c"
-        "transfer.fsckObjects=true"
+    out: [str] @= [git]
+
+    for one in ["protocol.allow=never", "protocol.https.allow=always", "protocol.file.allow=always", "http.sslVerify=true", "http.followRedirects=false", "http.lowSpeedLimit=1", "http.lowSpeedTime=60", "transfer.fsckObjects=true", "fetch.unpackLimit=1", "gc.auto=0", "maintenance.auto=false"]
+        out @ out.push("-c")
+        out @ out.push(one)
+
+    return out
+
+# What a fetch is given beside, before its verb: git's first protocol. In its
+# second an answer may name an address on any host for git to read a part of
+# the pack from, `packfile-uris`, and git reads it whether or not it asked for
+# one, with every header the user's configuration sends to all (measured
+# 2026-12-24 with git 2.47.3 and 2.98.0): a redirect by another name, which
+# `http.followRedirects=false` does not hold. The first has no such answer,
+# and one in the second to a git that asks in the first gives it no names.
+# Nothing is lost by it: a fetch names a tag and never a commit, and every tag
+# is in the list the first protocol opens with. A list of names alone is asked
+# in the second, which sends the ones asked for and has no such answer.
+constant ONE_HOST: [str]
+    ["-c", "protocol.version=0"]
+
+# The variables of this process's git does not hold, set or not. The first
+# turns off every check of a certificate by being there, empty included.
+# The others are git's own words for one repository, `git rev-parse
+# --local-env-vars`'s list without the three that hold configuration
+# (`GIT_CONFIG`, `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`), and three it
+# leaves out: git sets them for a hook it runs, so a `heroes fetch` a hook
+# starts would write what it fetched into the program's own repository, or
+# read names through a namespace the source has not. `GIT_DIR` and
+# `GIT_WORK_TREE` are refused before this (`transport.root_of`).
+constant KEPT: [str]
+    [
+        "GIT_SSL_NO_VERIFY"
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES"
+        "GIT_OBJECT_DIRECTORY"
+        "GIT_DIR"
+        "GIT_WORK_TREE"
+        "GIT_IMPLICIT_WORK_TREE"
+        "GIT_GRAFT_FILE"
+        "GIT_INDEX_FILE"
+        "GIT_NO_REPLACE_OBJECTS"
+        "GIT_REPLACE_REF_BASE"
+        "GIT_PREFIX"
+        "GIT_INTERNAL_SUPER_PREFIX"
+        "GIT_SHALLOW_FILE"
+        "GIT_COMMON_DIR"
+        "GIT_NAMESPACE"
+        "GIT_QUARANTINE_PATH"
+        "GIT_PROTOCOL"
     ]
+
+# The variables every run of git is given.
+function always() -> [process.Variable]
+    out: [process.Variable] @= unprompted()
+    out @ out.push(process.Variable(name: "GIT_ALLOW_PROTOCOL", value: PROTOCOLS))
+    return out.push(process.Variable(name: "GIT_ALLOC_LIMIT", value: git_bounds.MEMORY.to_str()))
 
 # What git is given so that it asks nothing of a person, git's own prompt
 # and Git Credential Manager's (panel 242's R6, its third choice): each only

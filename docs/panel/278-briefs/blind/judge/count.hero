@@ -1,0 +1,5 @@
+use zmini
+
+function main()
+    print(zmini.sizes())
+    print(zmini.bound(bytes: 100))

@@ -1,0 +1,37 @@
+# DEFECT 3419, beside it: C jumps over callbacks nested under `leaves` by a jump
+# nothing hears of, then out of `leaves` itself by the C library's, which the
+# runtime does hear. The open calls of the first are closed with the second's:
+# left open, the next jump read one whose callback was long written over, under
+# the sanitizer in Linux, where the record of such a call lies on no stack.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_try(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_mark_low_then_throw(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_leap()
+
+function down(n: i64) -> i64
+    if n > 0
+        return f3419_through(cb: down, n: n - 1) + 1
+
+    f3419_leap()
+    return 1
+
+function leaves(n: i64) -> i64
+    return f3419_mark_low_then_throw(cb: down, n: n)
+
+# Writes over the stack the two before it stood on.
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+function main()
+    left: i64 @= 0
+    sum: i64 @= 0
+
+    for i in range(from: 0, to: 1000)
+        left @ left + f3419_try(cb: leaves, n: i % 5)
+        sum @ (sum + f3419_through(cb: sums, n: 200)) % 1000003
+
+    print("left ", left, ", sum ", sum)

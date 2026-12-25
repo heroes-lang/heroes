@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-leaves-a-record-out.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: the index at `file://../../../../../tests/golden/fetch/add-from-an-index-whose-signed-log-leaves-a-record-out.case/idx` serves a `_log/tile/entries/000.p/2` that does not hold 2 records and nothing more, each a line of printable ASCII after its length: nothing was placed
+heroes.toml:
+(none)
+heroes.packages:
+(none)

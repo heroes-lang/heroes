@@ -1,0 +1,256 @@
+# Which names a disk holds as one, for the letters above ASCII (defect NNNS;
+# `fetch/tree_names.hero` asks; design.md §1.12). A package's names are
+# compared in one form, the coarsest of the three file systems a program is
+# unpacked on, so a tree is refused alike on every machine:
+#
+#   - **APFS**, macOS': letters decomposed, folded whole and decomposed again,
+#     so `é` is `e` and a mark, and `ß` is `ss`. Measured 2026-12-24 on macOS
+#     27.2 by making a file of each of the 159,738 characters Unicode 17.0.0
+#     assigns and of twenty names of two and three: the volume holds two as
+#     one exactly where this form does.
+#   - **ext4** in a folder made to ignore case (and f2fs): the same, and the
+#     characters nobody sees, Unicode's *default ignorable* ones, left out
+#     (`UTF8_NFDICF`, `include/linux/unicode.h` and `fs/unicode/utf8-core.c`
+#     of Linux 6.6, read the same day).
+#   - **NTFS**, Windows': each letter against its capital, one for one, no
+#     letter decomposed. Each of the 636 pairs of the default table
+#     (`fs/ntfs/upcase.c` of Linux 6.6, read the same day) is one name in
+#     this form too, asked pair by pair; a volume's own table may differ.
+#
+# So a table of single folds, a letter for a letter, would not do: `ß` and
+# `ss` are one name on macOS. What is left out for ext4 makes one name of two
+# that macOS keeps apart, `a` and `a` with a joiner behind it: a reader sees
+# one name there, and Linux holds one.
+#
+# The table is `fetch/name_forms_table.hero`, read only where a name holds a
+# byte above ASCII; a letter of Korean is taken apart by its number, as the
+# Unicode Standard's § 3.12 does.
+
+use escape
+use fetch/name_forms_table
+use fetch/url_bytes
+use shown_char
+
+# The Greek mark written under a vowel, and the letter it folds to once its
+# place among the marks is settled (`tests/harness/name_forms.hero`).
+constant UNDER: i64
+    837
+
+constant IOTA: i64
+    953
+
+# The table, read.
+record Forms
+    # What each code point it names becomes.
+    become: {i64: [i64]}
+
+    # The combining class of each mark, and the first and last of each run
+    # left out.
+    classes: {i64: i64}
+    ignored: [i64]
+
+function read() -> Forms
+    out: Forms @= Forms(become: {}, classes: {}, ignored: [])
+
+    for row in name_forms_table.MAPS
+        for word in words_of(row)
+            sides = split(word, by: '=')
+            to: [i64] @= []
+
+            for one in split(sides[1], by: ',')
+                to @ to.push(number(one))
+
+            run = run_of(sides[0])
+
+            for at in range(from: 0, to: (run[1] - run[0]) / run[2] + 1)
+                if to.len() == 1
+                    out.become[run[0] + at * run[2]] @ [to[0] + at * run[2]]
+                else
+                    out.become[run[0]] @ to
+
+    for row in name_forms_table.CLASSES
+        for word in words_of(row)
+            sides = split(word, by: '=')
+            run = run_of(sides[0])
+
+            for at in range(from: run[0], to: run[1] + 1)
+                out.classes[at] @ number(sides[1])
+
+    for row in name_forms_table.IGNORED
+        for word in words_of(row)
+            run = run_of(word)
+            out.ignored @ out.ignored.push(run[0]).push(run[1])
+
+    return out
+
+# `text` in the form two names of one file are one in.
+function folded(forms: Forms lent, text: str) -> str
+    apart: [i64] @= []
+
+    for one in text.chars()
+        for code in taken_apart(forms, code: shown_char.code_point(one))
+            apart @ apart.push(code)
+
+    kept: [i64] @= []
+
+    for code in ordered(forms, codes: apart)
+        if code == UNDER
+            kept @ kept.push(IOTA)
+        else if !left_out(forms, code: code)
+            kept @ kept.push(code)
+
+    out: [str] @= []
+
+    for code in ordered(forms, codes: kept)
+        out @ out.push(escape.encoded(code))
+
+    return out.join("")
+
+# One code point taken apart and folded; a letter of Korean into its two or
+# three parts.
+function taken_apart(forms: Forms lent, code: i64) -> [i64]
+    if code >= 44032 && code <= 55203
+        at = code - 44032
+        out: [i64] @= [4352 + at / 588, 4449 + at % 588 / 28]
+
+        if at % 28 != 0
+            out @ out.push(4519 + at % 28)
+        return out
+    return forms.become[code].default([code])
+
+# `codes` with the marks behind each letter in the order of their classes, two
+# of one class as they stood.
+function ordered(forms: Forms lent, codes: [i64]) -> [i64]
+    out: [i64] @= []
+    ranks: [i64] @= []
+
+    for code in codes
+        rank = forms.classes[code].default(0)
+        out @ out.push(code)
+        ranks @ ranks.push(rank)
+        at: i64 @= out.len() - 1
+
+        while rank > 0 && at > 0 && ranks[at - 1] > rank
+            out[at] @ out[at - 1]
+            ranks[at] @ ranks[at - 1]
+            at @ at - 1
+
+        out[at] @ code
+        ranks[at] @ rank
+
+    return out
+
+function left_out(forms: Forms lent, code: i64) -> bool
+    at: i64 @= 0
+
+    while at + 1 < forms.ignored.len()
+        if code >= forms.ignored[at] && code <= forms.ignored[at + 1]
+            return true
+        at @ at + 2
+
+    return false
+
+# `text` with each character above ASCII written by its number, `<U+00E9>`,
+# so two names that look alike are told apart.
+function numbered(text: str) -> str
+    out: [str] @= []
+
+    for one in text.chars()
+        if one.len() == 1
+            out @ out.push(one)
+        else
+            out @ out.push("<" + shown_char.u_plus(shown_char.code_point(one)) + ">")
+
+    return out.join("")
+
+## The table's words
+
+# The first, the last and the step of a run, `41-5A`, `100-12E/2` or `C0`.
+function run_of(text: str) -> [i64]
+    stepped = split(text, by: '/')
+    ends = split(stepped[0], by: '-')
+    step: i64 @= 1
+
+    if stepped.len() > 1
+        step @ number(stepped[1])
+    return [number(ends[0]), number(ends[ends.len() - 1]), step]
+
+function words_of(row: str) -> [str]
+    return split(row, by: ' ')
+
+function split(text: str, by: u8) -> [str]
+    out: [str] @= []
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] == by
+            out @ out.push(text.slice(from: from, to: at))
+            from @ at + 1
+
+    return out.push(text.slice(from: from, to: text.len()))
+
+function number(text: str) -> i64
+    out: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        out @ out * 16 + url_bytes.hex_value(text[at])
+
+    return out
+
+## Tests
+
+# The name whose code points `codes` writes, in hexadecimal: a mark and a
+# character nobody sees are written here by their numbers alone.
+function of_codes(codes: str) -> str
+    out: [str] @= []
+
+    for one in words_of(codes)
+        out @ out.push(escape.encoded(number(one)))
+
+    return out.join("")
+
+test "names one disk or another holds as one have one form (defect NNNS)"
+    forms = read()
+    pairs = [
+        # A capital, and a letter with its mark in one character or in two.
+        ["C9", "E9"]
+        ["E9", "65 301"]
+        ["C9", "45 301"]
+        # One letter that folds to two, small and capital, and a joined pair.
+        ["DF", "73 73"]
+        ["1E9E", "53 53"]
+        ["FB01 6E", "46 49 4E"]
+        # A sign that is a letter, and two marks in either order.
+        ["212B", "E5"]
+        ["1ED9", "6F 302 323"]
+        ["1ED9", "4F 323 302"]
+        # The Greek mark under a letter, which folds to a letter of its own
+        # once the marks behind it are in their places.
+        ["1FB3 301", "391 301 399"]
+        ["3A3", "3C2"]
+        ["416", "436"]
+        ["10A0", "2D00"]
+        # Korean, one character and its parts.
+        ["AC01", "1100 1161 11A8"]
+        ["AC00", "1100 1161"]
+        # A joiner nobody sees, between two letters and between two marks.
+        ["61 200D 62", "61 62"]
+        ["6F 302 34F 323", "1ED9"]
+    ]
+
+    for pair in pairs
+        assert folded(forms, text: of_codes(pair[0])) == folded(forms, text: of_codes(pair[1]))
+
+test "names no disk holds as one keep two forms"
+    forms = read()
+
+    for pair in [["E9", "E8"], ["E9", "65"], ["131", "69"], ["430", "61"], ["6F 302 308", "6F 308 302"], ["AC01", "AC04"], ["65E5", "672C"]]
+        assert folded(forms, text: of_codes(pair[0])) != folded(forms, text: of_codes(pair[1]))
+
+    assert folded(forms, text: "Plain-Name_1.txt") == "plain-name_1.txt"
+    assert folded(forms, text: "") == ""
+
+test "a name is written by the numbers of what a reader could take for another"
+    assert numbered(of_codes("E9") + ".txt") == "<U+00E9>.txt"
+    assert numbered(of_codes("65 301") + ".txt") == "e<U+0301>.txt"
+    assert numbered("a.txt") == "a.txt"

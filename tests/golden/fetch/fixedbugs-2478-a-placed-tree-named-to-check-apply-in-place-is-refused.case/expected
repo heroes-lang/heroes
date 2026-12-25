@@ -4,16 +4,16 @@ stdout:
 added json 1.4.2
 wrote <work>/app/heroes.toml
 stderr:
-$ heroes check <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884 --apply --in-place
+$ heroes check <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69 --apply --in-place
 exit 2
 stdout:
 stderr:
-error: cannot write under <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884: it names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a fix written there refuses the program; a package's fix is written where its source is; nothing was checked and nothing written
+error: cannot write under <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69: it names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a fix written there refuses the program; a package's fix is written where its source is; nothing was checked and nothing written
 $ heroes check <work>/treelnk --apply --in-place
 exit 2
 stdout:
 stderr:
-error: cannot write under <work>/treelnk: it names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-d2083502b73e6884/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a fix written there refuses the program; a package's fix is written where its source is; nothing was checked and nothing written
+error: cannot write under <work>/treelnk: it names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a fix written there refuses the program; a package's fix is written where its source is; nothing was checked and nothing written
 $ heroes check <work>/app/heroes.packages --apply --in-place
 exit 2
 stdout:
@@ -23,13 +23,13 @@ $ heroes check <work>/app --apply --in-place
 exit 0
 stdout:
 stderr:
-note: <work>/app holds no root outside every hidden folder, every `build/` and every placed package's tree, which are a tool's and not the author's: <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884/main.hero declares `function main` there, left as it stands, so nothing was checked and nothing written
-$ heroes check <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884/main.hero
+note: <work>/app holds no root outside every hidden folder, every `build/` and every placed package's tree, which are a tool's and not the author's: <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69/main.hero declares `function main` there, left as it stands, so nothing was checked and nothing written
+$ heroes check <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69/main.hero
 exit 1
 stdout:
 stderr:
 error[wrong_label]: `twice` has nothing called `n` at this position — it is `x`
-  at <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884/main.hero:5:17
+  at <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69/main.hero:5:17
     |
   5 |     print(twice(n: 7))
     |                 ^
@@ -38,13 +38,13 @@ error[wrong_label]: `twice` has nothing called `n` at this position — it is `x
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept json 1.4.2 <work>/app/heroes.packages/json@1.4.2-d2083502b73e6884
+kept json 1.4.2 <work>/app/heroes.packages/json@1.4.2-b7a351e7ae8c0c69
 stderr:
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2478-a-placed-tree-named-to-check-apply-in-place-is-refused.case/idx"
 
 [dependencies.json]
 version = "1.4.2"
-sum = "sha384-00e5a6ef8bc918c56138a69bbcab580b6415ff91c3d1381ae1c7cb93926606a16b0b8a716fe115d273b765b03d89753c sha3-384-a77237e41f539ce9016c050e34a4db7d737a1ebe62252b43ef5bd884a9f890ba5f9b05286b735226781ab36848876817"
+sum = "sha384-6d87f53a4aca984ba577f85736ea9fe010a8c11442e88e6689fd31f824e51dfae7cc75fa2ed06e08dabe5f5c91201c0c sha3-384-1d65b9a9830bcebac781c44bc83158635bc8a6db372923364924ce032f56cf9157bcea1af8bf79445a8202e731c86129"
 heroes.packages:
-json@1.4.2-d2083502b73e6884
+json@1.4.2-b7a351e7ae8c0c69

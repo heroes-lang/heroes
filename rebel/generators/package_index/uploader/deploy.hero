@@ -1,0 +1,351 @@
+# A folder served whole by the host (feature 3223; panel 277's R1 and R20):
+# the requests that make it so, in their order, each read on 2026-12-24 from
+# `developers.cloudflare.com/workers/static-assets/direct-upload/` and from the
+# API's reference, `/api/workers/`:
+#
+# 1. `GET .../workers/workers/<name>`, the Worker, and `POST
+#    .../workers/workers` where there is none (`found`, `made`);
+# 2. `POST .../workers/scripts/<name>/assets-upload-session` with the
+#    manifest, every path with the hash and the size of its file: answers
+#    the session's word and `buckets`, the hashes the host lacks
+#    (`completed`);
+# 3. `POST .../workers/assets/upload?base64=true` for each bucket, one form
+#    part a file, answered 202 until the last file is there and then 201 with
+#    the word that says the whole is (`completed`);
+# 4. `POST .../workers/workers/<name>/versions`, a version of those files
+#    that serves nobody (`versioned`), read back by `GET` (`harmless`);
+# 5. `POST .../workers/scripts/<name>/deployments`, that version for every
+#    client (`deployed`).
+#
+# **A client sees one instant, the fifth**: before it the host serves the
+# index before, whole, and after it the one after, whole. So nothing here
+# has an order a client could catch it in the middle of, and stopping
+# anywhere costs only what was sent.
+#
+# **Every request may land twice.** A session names files and changes
+# nothing; a file is kept under the hash of its own bytes; a second version is
+# one more that serves nobody; a second deployment of a version is the same
+# state; a Worker that is there already is found by the `GET`. So a run cut
+# short is run again whole, no state kept on this machine, and the host says
+# in `buckets` what it still lacks.
+#
+# **The manifest is the whole of what will be served**: a path of the version
+# before that it does not name is gone. What keeps a published path is asked
+# before this module is reached (`published.hero`).
+#
+# **What could cost money is said off by name, and read back off** before the
+# version serves (`harmless`): a script in front, whose every run is counted;
+# `run_worker_first`; and Workers Caching, which counts each cached answer, a
+# static file's too (`developers.cloudflare.com/workers/platform/pricing/`,
+# note 4, read 2026-12-24). A request for a static file with none of them is
+# *free and unlimited* (`.../static-assets/billing-and-limitations/`).
+
+use <rebel>/bytes
+use <rebel>/http
+use <rebel>/json
+
+use api
+use files
+
+# The date of the runtime's rules a version is made under, one date for good:
+# what a version serves then never moves by the day it was made.
+constant RULES: str
+    "2026-12-01"
+
+# The path of the account's Workers, below the API's address.
+#
+# - `h`: the host.
+function workers_of(h: api.Host) -> str
+    return f"/accounts/{h.account}/workers"
+
+# Whether the Worker is there, one that serves files and nothing else.
+#
+# - `h`: the host.
+#
+# Fails `costly` where it keeps logs or sends them on, and as `api.called`
+# fails.
+function found(h: api.Host) -> bool?
+    match api.called(h, c: api.bare(method: "GET", path: f"{workers_of(h)}/workers/{h.worker}"))
+        .ok r =>
+            quiet(h, worker: r.result)?
+            return ok(true)
+        .err e =>
+            if e.code == "absent"
+                return ok(false)
+            return fail(code: e.code, msg: e.msg)
+
+# Makes the Worker, keeping no logs and served at no address but the one a
+# person gives it. One that is there already, made by a call whose answer was
+# lost, is the Worker made.
+#
+# - `h`: the host.
+#
+# Fails as `found` fails.
+function made(h: api.Host) -> ()?
+    off: json.Value = .boolean(v: false)
+    asked = api.called(
+        h,
+        c: api.with_value(method: "POST", path: workers_of(h) + "/workers", value: .object(members: {"name": .text(v: h.worker), "logpush": off, "observability": .object(members: {"enabled": off}), "subdomain": .object(members: {"enabled": off, "previews_enabled": off}), "tags": .list(items: []), "tail_consumers": .list(items: [])}))?
+    )
+
+    if found(h)?
+        return ok()
+
+    match asked
+        .ok _ => return fail(
+            code: "refused",
+            msg: f"the host made the Worker `{h.worker}` and does not give it back: run the same command again"
+        )
+        .err e => return fail(code: e.code, msg: e.msg)
+
+# Refuses a Worker that keeps logs, or sends them anywhere: a free plan's
+# logs have a daily bound, and another plan's a price.
+#
+# - `h`: the host.
+# - `worker`: the Worker as the host gives it.
+#
+# Fails `costly`.
+function quiet(h: api.Host, worker: json.Value) -> ()?
+    watched = json.bool_at(json.member(worker, key: "observability").default(.object(members: {})), key: "enabled").default(
+        false
+    )
+    pushed = json.bool_at(worker, key: "logpush").default(false)
+    followed = json.items_at(worker, key: "tail_consumers").default([]).len() > 0
+
+    if watched || pushed || followed
+        return fail(
+            code: "costly",
+            msg: f"the Worker `{h.worker}` keeps logs or sends them on, which this index has no use for and a plan may charge for: turn off Observability, Logpush and Tail Workers in its settings on the dashboard; nothing was sent"
+        )
+    return ok()
+
+# The manifest of `every` file.
+#
+# - `every`: every file of the version.
+function manifest_of(every: [files.File]) -> json.Value
+    named: {str: json.Value} @= {}
+
+    for f in every
+        named["/" + f.key] @ .object(members: {"hash": .text(v: f.hash), "size": .number(v: to_f64(f.size))})
+
+    return .object(members: {"manifest": .object(members: named)})
+
+# What an upload came to.
+record Upload
+    # The word that says every file is there, good for an hour.
+    word: str
+    # How many files the host lacked and was sent.
+    sent: i64
+
+# `every` file there for a version to name: the host asked what it
+# lacks, and sent that alone.
+#
+# - `h`: the host.
+# - `every`: every file of the version.
+#
+# Fails `refused` where the host asks for a file that is not one of them, or
+# ends without its word, and as reading a file and `api.called` fail.
+function completed(h: api.Host, every: [files.File]) -> Upload?
+    opened = api.called(h, c: api.with_value(method: "POST", path: f"{workers_of(h)}/scripts/{h.worker}/assets-upload-session", value: manifest_of(every))?)?
+    word @= json.text_at(opened.result, key: "jwt")?
+    session = word
+    buckets = lacked(opened.result)?
+    by_hash: {str: files.File} @= {}
+
+    for f in every
+        by_hash[f.hash] @ f
+
+    sent @= 0
+
+    for at in range(from: 0, to: buckets.len())
+        reply = api.called(h, c: bucket_call(h, hashes: buckets[at], by_hash: by_hash, session: session)?)?
+        sent @ sent + buckets[at].len()
+        print(f"sent: {sent} files, {at + 1} of {buckets.len()} requests")
+        word @ json.text_at(reply.result, key: "jwt").default("")
+
+    if word == ""
+        return fail(
+            code: "refused",
+            msg: "the host took every file it asked for and did not say the whole is there: the same command asks it again"
+        )
+    return ok(Upload(word: word, sent: sent))
+
+# The hashes the host lacks, a list for each request it asks.
+#
+# - `session`: what the session answered.
+#
+# Fails as reading the JSON fails.
+function lacked(session: json.Value) -> [[str]]?
+    out: [[str]] @= []
+
+    match json.member(session, key: "buckets")
+        .err _ => return ok(out)
+        .ok v =>
+            if json.is_null(v)
+                return ok(out)
+
+            for bucket in json.items_of(v)?
+                hashes: [str] @= []
+
+                for one in json.items_of(bucket)?
+                    hashes @ hashes.push(json.text_of(one)?)
+
+                if hashes.len() > 0
+                    out @ out.push(hashes)
+
+            return ok(out)
+
+# The call that sends the files of `hashes`.
+#
+# - `h`: the host.
+# - `hashes`: the hashes.
+# - `by_hash`: the files, by their hashes.
+# - `session`: the session's word.
+#
+# Fails `refused` where a hash is of no file, and as `files.bytes_of` fails.
+function bucket_call(h: api.Host, hashes: [str], by_hash: {str: files.File}, session: str) -> api.Call?
+    parts: [http.Part] @= []
+
+    for hash in hashes
+        f = match by_hash[hash]
+            .ok one => one
+            .err _ => return fail(
+                code: "refused",
+                msg: f"the host asks for a file of the hash {hash}, and none sent has it"
+            )
+
+        parts @ parts.push(
+            http.Part(
+                name: hash,
+                filename: hash,
+                content_type: f.content_type,
+                data: bytes.from_text(bytes.format_base64(files.bytes_of(f)?))
+            )
+        )
+
+    form = http.with_multipart(http.request(method: "POST", target: "/")?, parts: parts)
+    return ok(
+        api.Call(
+            method: "POST",
+            path: workers_of(h) + "/assets/upload?base64=true",
+            session: session,
+            content_type: http.value_of(form.headers, name: "Content-Type")?,
+            body: form.body
+        )
+    )
+
+# How a version serves its files: each at its own path and at no other, a
+# path that is none of them a 404, no program asked first.
+function serving() -> json.Value
+    return .object(
+        members: {
+            "html_handling": .text(v: "none")
+            "not_found_handling": .text(v: "none")
+            "run_worker_first": .boolean(v: false)
+        }
+    )
+
+# The id of a new version of the files `word` says are there, serving nobody.
+#
+# - `h`: the host.
+# - `word`: what `completed` gave.
+# - `said`: what the version is, for the person who reads the host's list.
+#
+# Fails as `api.called` fails.
+function versioned(h: api.Host, word: str, said: str) -> str?
+    reply = api.called(h, c: api.with_value(method: "POST", path: f"{workers_of(h)}/workers/{h.worker}/versions", value: .object(members: {"assets": .object(members: {"jwt": .text(v: word), "config": serving()}), "cache_options": .object(members: {"enabled": .boolean(v: false)}), "compatibility_date": .text(v: RULES), "annotations": .object(members: {"workers/message": .text(v: said)})}))?)?
+    return json.text_at(reply.result, key: "id")
+
+# Holds the version `id`, as the host gives it back, to what `versioned`
+# asked: files and nothing that runs or is counted.
+#
+# - `h`: the host.
+# - `id`: the version's id.
+#
+# Fails `costly` naming what is not as it was asked, the version left serving
+# nobody, and as `api.called` fails.
+function harmless(h: api.Host, id: str) -> ()?
+    v = api.called(h, c: api.bare(method: "GET", path: f"{workers_of(h)}/workers/{h.worker}/versions/{id}"))?.result
+    said = counted(v)
+
+    if said == ""
+        return ok()
+    return fail(
+        code: "costly",
+        msg: f"the version {id} came back with {said}, which was not asked for and may be charged: it serves nobody, and nothing was deployed; this is the host's API changed, and the uploader's to follow before anything is sent again"
+    )
+
+# What of the version `v` runs or is counted, "" for nothing. A field that is
+# not there is off, as the reference gives each one's default; one that is
+# there and is not what it should be is told, whatever it is.
+#
+# - `v`: the version as the host gives it.
+function counted(v: json.Value) -> str
+    if json.text_at(v, key: "main_module").default("") != ""
+        return "a script"
+
+    if json.items_at(v, key: "bindings").default([]).len() > 0
+        return "bindings"
+
+    match json.member(v, key: "cache_options")
+        .err _ => _ = 0
+        .ok c =>
+            if !json.is_null(c) && json.bool_at(c, key: "enabled").default(true)
+                return "Workers Caching on"
+
+    config = json.value_at(v, pointer: "/assets/config").default(.null_value)
+
+    if json.is_null(config)
+        return "no word of how its files are served"
+
+    match json.member(config, key: "run_worker_first")
+        .err _ => _ = 0
+        .ok first =>
+            if !json.is_null(first) && json.bool_of(first).default(true) && json.items_of(first).default([first]).len() > 0
+                return "`run_worker_first`"
+
+    if json.text_at(config, key: "html_handling").default("") != "none"
+        return "paths rewritten (`html_handling`)"
+
+    if json.text_at(config, key: "not_found_handling").default("none") != "none"
+        return "an answer for a path that is not there (`not_found_handling`)"
+    return ""
+
+# The version `id` served to every client.
+#
+# - `h`: the host.
+# - `id`: the version's id, held by `harmless`.
+#
+# Fails as `api.called` fails.
+function deployed(h: api.Host, id: str) -> ()?
+    whole: json.Value = .object(members: {"percentage": .number(v: 100.0), "version_id": .text(v: id)})
+    _ = api.called(h, c: api.with_value(method: "POST", path: f"{workers_of(h)}/scripts/{h.worker}/deployments", value: .object(members: {"strategy": .text(v: "percentage"), "versions": .list(items: [whole])}))?)?
+    return ok()
+
+## Tests
+
+# The version whose JSON is `text`, as `counted` reads it.
+function read(text: str) -> str
+    return counted(json.parse(text).must())
+
+test "the uploader, counted: a version of files alone is let through, and each thing that runs or is counted is told by name"
+    plain = "\"assets\":{\"config\":{\"html_handling\":\"none\",\"not_found_handling\":\"none\",\"run_worker_first\":false}}"
+    assert read(s_braced(plain)) == ""
+    assert read(s_braced(plain + ",\"bindings\":[],\"main_module\":\"\",\"cache_options\":{\"enabled\":false}")) == ""
+    assert read(s_braced(plain + ",\"cache_options\":null")) == ""
+    assert read(s_braced(plain + ",\"main_module\":\"index.js\"")) == "a script"
+    assert read(s_braced(plain + ",\"bindings\":[{\"name\":\"A\",\"type\":\"assets\"}]")) == "bindings"
+    assert read(s_braced(plain + ",\"cache_options\":{\"enabled\":true}")) == "Workers Caching on"
+    assert read(s_braced(plain + ",\"cache_options\":{}")) == "Workers Caching on"
+    assert read("{}") == "no word of how its files are served"
+    config = "\"html_handling\":\"none\""
+    assert read(s_braced("\"assets\":{\"config\":{" + config + "}}")) == ""
+    assert read(s_braced("\"assets\":{\"config\":{" + config + ",\"run_worker_first\":[]}}")) == ""
+    assert read(s_braced("\"assets\":{\"config\":{" + config + ",\"run_worker_first\":true}}")) == "`run_worker_first`"
+    assert read(s_braced("\"assets\":{\"config\":{" + config + ",\"run_worker_first\":[\"/*\"]}}")) == "`run_worker_first`"
+    assert read(s_braced("\"assets\":{\"config\":{" + config + ",\"not_found_handling\":\"404-page\"}}")) == "an answer for a path that is not there (`not_found_handling`)"
+    assert read(s_braced("\"assets\":{\"config\":{}}")) == "paths rewritten (`html_handling`)"
+
+# `inside` between an object's braces.
+function s_braced(inside: str) -> str
+    return "{" + inside + "}"

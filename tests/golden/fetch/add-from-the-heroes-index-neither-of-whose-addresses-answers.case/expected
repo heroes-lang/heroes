@@ -1,0 +1,9 @@
+$ heroes add json -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `https://index.heroes-lang.org/_log/checkpoint` could not be asked: no TLS connection to `index.heroes-lang.org:443` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: nothing listens at the proxy; and `https://github.com/heroes-lang/index.git/info/refs?service=git-upload-pack` could not be asked: no TLS connection to `github.com:443` through the proxy `127.0.0.1:1`, which `HTTPS_PROXY` names: nothing listens at the proxy
+heroes.toml:
+(none)
+heroes.packages:
+(none)

@@ -1,0 +1,16 @@
+$ heroes fetch -C <work>/app
+exit 0
+stdout:
+placed json 1.4.2 <work>/app/heroes.packages/json@1.4.2-5252b7fc3069ffc0
+stderr:
+note: the index `file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-of-an-index-that-serves-none.case/idx` serves no head of its log, `_log/checkpoint`; this run goes by the log this program kept, of 2 records
+heroes.toml:
+# Panel 277's R8: the index serves no head of its log, and the log the program
+# kept, whole, holds the entry's version, so it is placed by that one.
+index = "file://../../../../../tests/golden/fetch/fetch-with-a-kept-signed-log-of-an-index-that-serves-none.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
+heroes.packages:
+json@1.4.2-5252b7fc3069ffc0

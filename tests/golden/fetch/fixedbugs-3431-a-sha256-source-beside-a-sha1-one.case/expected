@@ -13,21 +13,21 @@ stderr:
 $ heroes fetch -C <work>/app
 exit 0
 stdout:
-kept yaml v0.3.1 <work>/app/heroes.packages/yaml@v0.3.1-afc6fd7e159a73fa
-kept json v1.0.0 <work>/app/heroes.packages/json@v1.0.0-e8c12d8cfc2d4926
+kept yaml v0.3.1 <work>/app/heroes.packages/yaml@v0.3.1-41965afed2898cea
+kept json v1.0.0 <work>/app/heroes.packages/json@v1.0.0-876c0b5b22349e80
 stderr:
 heroes.toml:
 [dependencies.yaml]
 git = "file://../git/yaml"
 tag = "v0.3.1"
 commit = "849d6c091a1e11406a02f8d821da3f89d1e1369f5954c1ba3706dd95e7f85b43"
-sum = "sha384-99fe6c46d2f59fb878992361e1e22b0e2b5fd1b0c54f193b6546e69d2e610859d7bba61f59179ab3cee2b64470f03c6f sha3-384-403ac939bc1d29cebf757d25573e03c41b5859d565bdf301a2a889e6845ddfb2c157a9ad28b7147786f3c87dd2473a62"
+sum = "sha384-f4c77343a709c007da6b9e4514889df145e958715c478ccd3ebfa8dedbcafb6de8fd7b972df80e02d9db786b8b8eba5a sha3-384-b995e93c3d05a52fa609eb020ccce05c1794be3af15614506d85be086632d7efe06eb2d178dceba6277748bc285ab88e"
 
 [dependencies.json]
 git = "file://../git/json"
 tag = "v1.0.0"
 commit = "dd11416b01a6bb965deb986e7891e84bed38b5f5"
-sum = "sha384-14d462bf2871c76fd92d171bbeef32ea0e9cc55f4bc59874ec7fc8a1f5a37903a0f65ddc7e8651670ccbd0214a2b9abb sha3-384-997e16f9198ae58bece83d628063ab72ad40c92d888f2e7a1add15b82022b0affcdca7f689f3c58ab07703d5c955ec5d"
+sum = "sha384-a52b2c62ccf912589c582fe9d8c8a8e7f874e54695b490a2602f7f1a4846e1f845dd590b150bce7146c3fff50743d4e3 sha3-384-35045b98ee77eb9865638bb8814646cb19037ca44186b90bffc7f603d797a765d9e296241e880e6e341b0ef529bb2845"
 heroes.packages:
-json@v1.0.0-e8c12d8cfc2d4926
-yaml@v0.3.1-afc6fd7e159a73fa
+json@v1.0.0-876c0b5b22349e80
+yaml@v0.3.1-41965afed2898cea

@@ -1,0 +1,5 @@
+# The placed package's own catalogue of defect 2431's case beside it, a
+# file of its tree and so of its sum: `rebel`, from the index.
+[dependencies.rebel]
+version = "1.0.0"
+sum = "sha384-9f7518c35d206ea1835ff5615eb03d508767f75560cc30d68d0a9aa4500b6f7db2ce6d09dfa07701fc3906472fe85ef5 sha3-384-582f79784019b059721389227cc19758d5fddff0ff47e95c6a8330ea2fc36ec17428528f666da1b310d81ca782d4e9fe"

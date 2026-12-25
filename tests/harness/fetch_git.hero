@@ -1,0 +1,562 @@
+# A git source a case of the fetch suite serves over `<https>`
+# (`fetch_served.hero`), by a host that is honest or is not (defects NNNN to
+# NNNR), and what the hosts heard of the person's own: the accounts and the
+# headers and the cookies a case makes up, which no host the program did not
+# name may see.
+#
+# **What a case says**, its `git-host` file, one source a line, `<name>` being
+# the source `<https>/git/<name>`:
+#
+#     <name> serves              the source, as its case's `git/` holds it
+#     <name> asks                the same, to a request with an account in it,
+#                                whichever; any other is answered 401
+#     <name> denies              every request answered 401
+#     <name> moved <address>     every request answered by a redirect there,
+#                                what follows the source's name after it
+#     <name> endless             the source's names, and then a pack that
+#                                holds one file and never ends
+#     <name> parts <address>     the source, and to a git that asks in the
+#                                protocol's second version its pack with an
+#                                address where a part of it would be, `<address>`
+#
+# A line that opens with `#` says why, and is read by nobody.
+#
+# **One server is two hosts**: `<https>` is it at 127.0.0.1 and `<other>` is
+# it at `localhost`, names its certificate both holds, and a client that
+# keeps an account for one has none for the other. Which of the two was asked
+# is the request's own `Host`.
+#
+# **What was heard is the verdict** (`heard_of`): a line for each host and
+# each account or header of the person's it was sent, or that it was asked
+# with none, once each and in order, so that how often a version of git asks
+# is no part of a transcript.
+#
+# **The wire is git's first protocol over HTTP** (gitprotocol-http, gitprotocol-pack):
+# `GET <source>/info/refs?service=git-upload-pack` lists the names, and `POST
+# <source>/git-upload-pack` answers the commit wanted, first how far its
+# history is cut and, once the client is `done`, the pack. Every version of
+# git reads it, so a server that answers alike to all is asked alike by all.
+# The second is spoken by a host that sends a client elsewhere for a part
+# (gitprotocol-v2, `packfile-uris`), which the first has no word for.
+# The names and the pack are git's own, made before the server starts, since
+# a thread of the harness starts no program.
+
+use fetch_sources
+use strings
+
+# What a host does with a source.
+variant Doing
+    serves
+    asks
+    denies
+    moved
+    endless
+    parts
+
+# A source of a case, as its host serves it.
+record Source
+    name: str
+    doing: Doing
+
+    # Where a source that moved is, or a part of one, `<https>` and `<other>`
+    # as written.
+    to: str
+
+    # The list of its names as git reads it, and each as `<object> <name>`;
+    # the commit each object listed is or names; and the file its pack is in.
+    names: [u8]
+    refs: [str]
+    commits: {str: str}
+    pack: str
+
+# What a host answers a request with: bytes, then the file `then` where it is
+# not "", as the second protocol sends a pack where `banded`, then blocks of a
+# pack without end where `endless`.
+record Answer
+    bytes: [u8]
+    then: str
+    banded: bool
+    endless: bool
+
+# The sources the case in `dir` serves, made ready from the repositories of
+# its scratch folder `work`; none for a case with no `git-host`.
+function sources(scratch: str, dir: str, work: str) -> [Source]?
+    out: [Source] @= []
+
+    for line in strings.lines(read_file(dir + "/git-host").default(""))
+        if line.len() > 0 && line[0] != '#'
+            words = strings.words(line)
+            doing = doing_of(words)
+
+            if doing.is_err()
+                return fail(
+                    code: "git-host",
+                    msg: dir + "/git-host holds `" + line + "`, and a line is `<name>` and `serves`, `asks`, `denies`, `endless`, `moved <address>` or `parts <address>`"
+                )
+
+            if doing.must() == .moved
+                out @ out.push(
+                    Source(name: words[0], doing: .moved, to: words[2], names: [], refs: [], commits: {}, pack: "")
+                )
+            else
+                one: Source @= readied(scratch: scratch, at: work + "/git/" + words[0], name: words[0], doing: doing.must())?
+
+                if doing.must() == .parts
+                    one.to @ words[2]
+                out @ out.push(one)
+
+    return ok(out)
+
+function doing_of(words: [str]) -> Doing?
+    if words.len() == 3 && words[1] == "moved"
+        return ok(.moved)
+
+    if words.len() == 3 && words[1] == "parts"
+        return ok(.parts)
+
+    if words.len() == 2 && words[1] == "serves"
+        return ok(.serves)
+
+    if words.len() == 2 && words[1] == "asks"
+        return ok(.asks)
+
+    if words.len() == 2 && words[1] == "denies"
+        return ok(.denies)
+
+    if words.len() == 2 && words[1] == "endless"
+        return ok(.endless)
+    return fail(code: "git-host", msg: "no such answer")
+
+# The source `name`, the repository at `at`, its names listed and its pack
+# written: the objects of every commit a tag names, with nothing of what came
+# before it, which is what a client asks for with `--depth 1`.
+function readied(scratch: str, at: str, name: str, doing: Doing) -> Source?
+    listed = fetch_sources.git_said(scratch: scratch, at: at, words: ["show-ref", "--tags", "-d"])?
+    commits: {str: str} @= {}
+    tag_object: str @= ""
+    refs: [str] @= []
+
+    for line in strings.lines(listed)
+        parts = strings.words(line)
+
+        if strings.has_suffix(s: parts[1], suffix: "^{}")
+            commits[tag_object] @ parts[0]
+        else
+            tag_object @ parts[0]
+            commits[parts[0]] @ parts[0]
+        refs @ refs.push(line)
+
+    format: str @= "sha1"
+
+    if refs[0].slice(from: 0, to: 41)[40] != ' '
+        format @ "sha256"
+    names: [u8] @= bytes_of(packet("# service=git-upload-pack\n") + "0000")
+
+    for i in range(from: 0, to: refs.len())
+        if i == 0
+            capabilities = "shallow object-format=" + format + "\n"
+            names @ joined(a: names, b: bytes_of(counted(refs[0].len() + 1 + capabilities.len()) + refs[0]))
+            names @ names.push(0)
+            names @ joined(a: names, b: bytes_of(capabilities))
+        else
+            names @ joined(a: names, b: bytes_of(packet(refs[i] + "\n")))
+
+    names @ joined(a: names, b: bytes_of("0000"))
+    objects = fetch_sources.git_said(scratch: scratch, at: at, words: ["rev-list", "--objects", "--no-walk", "--tags"])?
+    list_at = scratch + "/fetch-objects"
+    write_file(path: list_at, text: objects)?
+    made = fetch_sources.git_fed(scratch: scratch, at: at, words: ["pack-objects", "-q", "served"], fed: list_at)?
+
+    if made.code != 0
+        return fail(code: "git", msg: "`git pack-objects` in " + at + " exited " + made.code.to_str() + ": " + made.err)
+    return ok(
+        Source(
+            name: name,
+            doing: doing,
+            to: "",
+            names: names,
+            refs: refs,
+            commits: commits,
+            pack: at + "/served-" + strings.trimmed(made.out) + ".pack"
+        )
+    )
+
+# The answer to the request whose head is `head` and body `body`, for the
+# source of `held` its path names, `port` being the server's; a request for
+# none is answered 404.
+function answered(held: [Source], head: str, body: str, port: i64) -> Answer
+    asked = strings.words(strings.lines(head)[0])
+    path = asked[1]
+
+    for one in held
+        opening = "/git/" + one.name + "/"
+
+        if strings.has_prefix(s: path, prefix: opening)
+            rest = path.slice(from: opening.len() - 1, to: path.len())
+
+            if one.doing == .moved
+                return plain(
+                    "302 Found\r\nLocation: " + placed(text: one.to, port: port) + rest + "\r\nContent-Length: 0\r\n\r\n"
+                )
+
+            if one.doing == .denies || one.doing == .asks && field(head: head, name: "authorization") == ""
+                return plain(
+                    "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"packages\"\r\nContent-Length: 0\r\n\r\n"
+                )
+
+            if one.doing == .parts && strings.contains(s: field(head: head, name: "git-protocol"), substr: "version=2")
+                return in_second(one, get: asked[0] == "GET", body: body, port: port)
+
+            if asked[0] == "GET" && rest == "/info/refs?service=git-upload-pack"
+                return Answer(
+                    bytes: joined(
+                        a: bytes_of(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-advertisement\r\nContent-Length: " + one.names.len().to_str() + "\r\n\r\n"
+                        ),
+                        b: one.names
+                    ),
+                    then: "",
+                    banded: false,
+                    endless: false
+                )
+
+            if asked[0] == "POST" && rest == "/git-upload-pack"
+                return pack_of(one, body: body)
+
+    return plain("404 Not Found\r\nContent-Length: 0\r\n\r\n")
+
+# The answer to what a client wants of `one`: how its history is cut, and the
+# pack once the client is done. The connection ends with a pack, so nothing
+# says how long the answer is.
+function pack_of(one: Source, body: str) -> Answer
+    at = strings.index_of(text: body, needle: "want ")
+
+    if at.is_err()
+        return plain("400 Bad Request\r\nContent-Length: 0\r\n\r\n")
+    wanted = strings.words(body.slice(from: at.must() + 5, to: body.len()))[0]
+    cut = packet("shallow " + one.commits[wanted].default(wanted)) + "0000"
+    opening = "HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-result\r\n"
+
+    if !strings.contains(s: body, substr: "0009done")
+        return Answer(
+            bytes: bytes_of(opening + "Content-Length: " + cut.len().to_str() + "\r\n\r\n" + cut),
+            then: "",
+            banded: false,
+            endless: false
+        )
+    whole = bytes_of(opening + "Connection: close\r\n\r\n" + cut + packet("NAK\n"))
+
+    if one.doing == .endless
+        return Answer(bytes: joined(a: whole, b: first_of_endless()), then: "", banded: false, endless: true)
+    return Answer(bytes: whole, then: one.pack, banded: false, endless: false)
+
+# The answer to a request in git's second protocol (gitprotocol-v2): what the
+# host speaks, its names, or the commit wanted, cut to itself, an address for
+# a part of the pack that no client asked for, and the pack.
+function in_second(one: Source, get: bool, body: str, port: i64) -> Answer
+    result = "200 OK\r\nContent-Type: application/x-git-upload-pack-result\r\nConnection: close\r\n\r\n"
+
+    if get
+        spoken = packet("# service=git-upload-pack\n") + "0000" + packet("version 2\n") + packet("ls-refs\n") + packet("fetch=shallow\n") + "0000"
+        return plain(
+            "200 OK\r\nContent-Type: application/x-git-upload-pack-advertisement\r\nContent-Length: " + spoken.len().to_str() + "\r\n\r\n" + spoken
+        )
+
+    if strings.contains(s: body, substr: "command=ls-refs")
+        names: str @= ""
+
+        for ref in one.refs
+            names @ names + packet(ref + "\n")
+
+        return plain(
+            "200 OK\r\nContent-Type: application/x-git-upload-pack-result\r\nContent-Length: " + (names.len() + 4).to_str() + "\r\n\r\n" + names + "0000"
+        )
+    at = strings.index_of(text: body, needle: "want ")
+
+    if at.is_err()
+        return plain("400 Bad Request\r\nContent-Length: 0\r\n\r\n")
+    wanted = strings.words(body.slice(from: at.must() + 5, to: body.len()))[0]
+    cut = packet("shallow-info\n") + packet("shallow " + one.commits[wanted].default(wanted)) + "0001"
+    elsewhere = packet("packfile-uris\n") + packet("0".repeat(40) + " " + placed(text: one.to, port: port) + "\n") + "0001"
+    return Answer(
+        bytes: bytes_of("HTTP/1.1 " + result + cut + elsewhere + packet("packfile\n")),
+        then: one.pack,
+        banded: true,
+        endless: false
+    )
+
+# A pack as the second protocol sends one: a packet of its first band, which
+# holds 65515 bytes at most, and a case's pack hundreds.
+function banded(pack: [u8]) -> [u8]
+    opening = bytes_of(counted(pack.len() + 1)).push(1)
+    return joined(a: joined(a: opening, b: pack), b: bytes_of("0000"))
+
+# The first bytes of a pack of one file of 2^40 bytes (gitformat-pack): its
+# head, the file's kind and length seven bits at a time, the lowest first
+# after a first byte of four, and the two bytes that open a zlib stream.
+function first_of_endless() -> [u8]
+    out: [u8] @= joined(a: bytes_of("PACK"), b: [0, 0, 0, 2, 0, 0, 0, 1])
+    left: i64 @= 1 << 40
+    out @ out.push((0x80 | 3 << 4 | left & 15).to_u8().must())
+    left @ left >> 4
+
+    while left > 127
+        out @ out.push((0x80 | left & 127).to_u8().must())
+        left @ left >> 7
+
+    out @ out.push(left.to_u8().must())
+    return out.push(0x78).push(1)
+
+# A block of a file that never ends: DEFLATE's stored form of 32768 zeros,
+# another to follow (RFC 1951 § 3.2.4).
+function more_of_endless() -> [u8]
+    out: [u8] @= [0, 0, 0x80, 0xff, 0x7f]
+
+    for _ in range(from: 0, to: 32768)
+        out @ out.push(0)
+
+    return out
+
+# What the request `head` tells of who asks which host, `""` for one that is
+# no git source's: the host, and the account, the header a case's
+# configuration adds, `X-Token`, and the cookie, or that it holds none.
+function heard_of(head: str) -> str
+    words = strings.words(strings.lines(head)[0])
+
+    if words.len() < 2 || !strings.has_prefix(s: words[1], prefix: "/git/")
+        return ""
+    host: str @= "<https> "
+
+    if strings.has_prefix(s: field(head: head, name: "host"), prefix: "localhost:")
+        host @ "<other> "
+    account = field(head: head, name: "authorization")
+    token = field(head: head, name: "x-token")
+    said: [str] @= []
+
+    if account.len() > 0
+        said @ said.push("the account " + account_in(account))
+
+    if token.len() > 0
+        said @ said.push("the header X-Token: " + token)
+    cookie = field(head: head, name: "cookie")
+
+    if cookie.len() > 0
+        said @ said.push("the cookie " + cookie)
+
+    if said.len() == 0
+        return host + "no account"
+    return host + said.join(" and ")
+
+# The account of an `Authorization` written `Basic <base64>`, or the value as
+# it is where it is not that.
+function account_in(value: str) -> str
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+    if !strings.has_prefix(s: value, prefix: "Basic ")
+        return value
+    out: [u8] @= []
+    held: i64 @= 0
+    bits: i64 @= 0
+
+    for at in range(from: 6, to: value.len())
+        if value[at] != '='
+            digit = strings.index_of(text: letters, needle: value.slice(from: at, to: at + 1))
+
+            if digit.is_err()
+                return value
+            held @ held << 6 | digit.must()
+            bits @ bits + 6
+
+            if bits >= 8
+                bits @ bits - 8
+                out @ out.push((held >> bits & 255).to_u8().must())
+                held @ held & (1 << bits) - 1
+
+    return out.validated_bytes().default(value)
+
+# The value of the header `name`, small letters, in a request's `head`, "" for
+# one it does not hold.
+function field(head: str, name: str) -> str
+    for line in strings.lines(head)
+        cut = strings.index_of(text: line, needle: ":")
+
+        if !cut.is_err() && lowered(line.slice(from: 0, to: cut.must())) == name
+            return strings.trimmed(line.slice(from: cut.must() + 1, to: line.len()))
+
+    return ""
+
+function lowered(text: str) -> str
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        if text[at] >= 'A' && text[at] <= 'Z'
+            out @ out.push(text[at] + 32)
+        else
+            out @ out.push(text[at])
+
+    return out.validated_bytes().default(text)
+
+# `text` with the server at `port` in the place of `<https>` and `<other>`,
+# and its two hosts in the place of `<host>` and `<other-host>`.
+function placed(text: str, port: i64) -> str
+    out: str @= text
+
+    for pair in names_of(port)
+        out @ strings.split_text(text: out, separator: pair[1]).join(pair[0])
+
+    return out
+
+# `text` with the server at `port` written back, `placed`'s other way.
+function unplaced(text: str, port: i64) -> str
+    out: str @= text
+
+    for pair in names_of(port)
+        out @ strings.split_text(text: out, separator: pair[0]).join(pair[1])
+
+    return out
+
+# Each name of the server at `port` and how a case writes it, an origin before
+# the host it holds.
+function names_of(port: i64) -> [[str]]
+    here = "127.0.0.1:" + port.to_str()
+    there = "localhost:" + port.to_str()
+    return [
+        ["https://" + here, "<https>"]
+        ["https://" + there, "<other>"]
+        [here, "<host>"]
+        [there, "<other-host>"]
+    ]
+
+function plain(answer: str) -> Answer
+    return Answer(bytes: bytes_of("HTTP/1.1 " + answer), then: "", banded: false, endless: false)
+
+# A line of git's protocol: its length, itself included, in four hexadecimal
+# digits, and its text.
+function packet(text: str) -> str
+    return counted(text.len()) + text
+
+function counted(length: i64) -> str
+    digits = "0123456789abcdef"
+    out: str @= ""
+    left: i64 @= length + 4
+
+    for _ in range(from: 0, to: 4)
+        out @ digits.slice(from: left & 15, to: (left & 15) + 1) + out
+        left @ left >> 4
+
+    return out
+
+function bytes_of(text: str) -> [u8]
+    out: [u8] @= []
+
+    for at in range(from: 0, to: text.len())
+        out @ out.push(text[at])
+
+    return out
+
+function joined(a: [u8], b: [u8]) -> [u8]
+    out: [u8] @= a
+
+    for x in b
+        out @ out.push(x)
+
+    return out
+
+## Tests
+
+# The text of `bytes`, a byte that is no text's written `.`.
+function shown(bytes: [u8]) -> str
+    out: [u8] @= []
+
+    for b in bytes
+        if b == 0 || b > 126
+            out @ out.push('.')
+        else
+            out @ out.push(b)
+
+    return out.validated_bytes().must()
+
+function served(doing: Doing, to: str) -> Source
+    commit = "c".repeat(40)
+    return Source(
+        name: "kit",
+        doing: doing,
+        to: to,
+        names: bytes_of("0000"),
+        refs: ["t".repeat(40) + " refs/tags/v1"],
+        commits: {"t".repeat(40): commit},
+        pack: "p.pack"
+    )
+
+test "a source served, asking for an account or moved answers each request as its line of git-host says, and one that is not there 404"
+    get = "GET /git/kit/info/refs?service=git-upload-pack HTTP/1.1\r\nHost: 127.0.0.1:9\r\n"
+    signed = get + "Authorization: Basic bWFkZS11cDpzZWNyZXQ=\r\n"
+    listed = "HTTP/1.1 200 OK\r\nContent-Type: application/x-git-upload-pack-advertisement\r\nContent-Length: 4\r\n\r\n0000"
+    assert shown(answered([served(.serves, to: "")], head: get, body: "", port: 9).bytes) == listed
+    assert shown(answered([served(.asks, to: "")], head: signed, body: "", port: 9).bytes) == listed
+    assert strings.has_prefix(
+        s: shown(answered([served(.asks, to: "")], head: get, body: "", port: 9).bytes),
+        prefix: "HTTP/1.1 401 "
+    )
+    assert strings.has_prefix(
+        s: shown(answered([served(.denies, to: "")], head: signed, body: "", port: 9).bytes),
+        prefix: "HTTP/1.1 401 "
+    )
+    moved = served(.moved, to: "<other>/git/new")
+    assert strings.contains(
+        s: shown(answered([moved], head: get, body: "", port: 9).bytes),
+        substr: "\r\nLocation: https://localhost:9/git/new/info/refs?service=git-upload-pack\r\n"
+    )
+
+    for path in ["/git/kits/info/refs", "/git/kit", "/idx/kit"]
+        assert strings.has_prefix(
+            s: shown(
+                answered([served(.serves, to: "")], head: "GET " + path + " HTTP/1.1\r\n", body: "", port: 9).bytes
+            ),
+            prefix: "HTTP/1.1 404 "
+        )
+
+test "a commit wanted is answered by how its history is cut, and once the client is done by its pack, or by one that never ends"
+    post = "POST /git/kit/git-upload-pack HTTP/1.1\r\n"
+    want = "0032want " + "t".repeat(40) + "\n000cdeepen 1"
+    cut = "0034shallow " + "c".repeat(40) + "0000"
+    first = answered([served(.serves, to: "")], head: post, body: want + "0000", port: 9)
+    assert strings.has_suffix(s: shown(first.bytes), suffix: "\r\nContent-Length: 56\r\n\r\n" + cut)
+    last = answered([served(.serves, to: "")], head: post, body: want + "00000009done\n", port: 9)
+    assert strings.has_suffix(s: shown(last.bytes), suffix: "\r\nConnection: close\r\n\r\n" + cut + "0008NAK\n")
+    assert first.then == "" && last.then == "p.pack" && !last.endless
+    never = answered([served(.endless, to: "")], head: post, body: want + "00000009done\n", port: 9)
+    assert never.endless && never.then == ""
+    assert first_of_endless().slice(from: 4, to: 21) == [0, 0, 0, 2, 0, 0, 0, 1, 0xb0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x02, 0x78, 1]
+    assert more_of_endless().len() == 32773
+
+test "a host that sends a client elsewhere for a part of a pack does so in the second protocol alone, unasked"
+    kit = served(.parts, to: "<other>/git/part")
+    get = "GET /git/kit/info/refs?service=git-upload-pack HTTP/1.1\r\nHost: 127.0.0.1:9\r\n"
+    post = "POST /git/kit/git-upload-pack HTTP/1.1\r\nGit-Protocol: version=2\r\n"
+    assert strings.has_suffix(s: shown(answered([kit], head: get, body: "", port: 9).bytes), suffix: "\r\n\r\n0000")
+    assert strings.has_suffix(
+        s: shown(answered([kit], head: get + "Git-Protocol: version=2\r\n", body: "", port: 9).bytes),
+        suffix: "0000000eversion 2\n000cls-refs\n0012fetch=shallow\n0000"
+    )
+    assert strings.has_suffix(
+        s: shown(answered([kit], head: post, body: "0014command=ls-refs\n0000", port: 9).bytes),
+        suffix: "003a" + "t".repeat(40) + " refs/tags/v1\n0000"
+    )
+    sent = answered([kit], head: post, body: "0011command=fetch00010032want " + "t".repeat(40) + "\n0000", port: 9)
+    assert strings.contains(
+        s: shown(sent.bytes),
+        substr: "0012packfile-uris\n004a" + "0".repeat(40) + " https://localhost:9/git/part\n0001000dpackfile\n"
+    )
+    assert sent.then == "p.pack" && sent.banded
+    assert shown(banded(bytes_of("PACK"))) == "0009\u{1}PACK0000"
+
+test "what a host heard is the account or the header it was sent, and which of the two hosts it was"
+    opening = "GET /git/kit/info/refs HTTP/1.1\r\nHOST: localhost:9\r\n"
+    assert heard_of(opening) == "<other> no account"
+    assert heard_of(opening + "Authorization: Basic bWFkZS11cDpzZWNyZXQ=\r\nx-token: t\r\n") == "<other> the account made-up:secret and the header X-Token: t"
+    assert heard_of(opening + "Cookie: s=a\r\n") == "<other> the cookie s=a"
+    assert heard_of("GET /git/kit/x HTTP/1.1\r\nHost: 127.0.0.1:9\r\nauthorization: Bearer b\r\n") == "<https> the account Bearer b"
+    assert heard_of("GET /idx/kit HTTP/1.1\r\nHost: 127.0.0.1:9\r\n") == ""
+    assert placed(text: "<https>/a <other>/b https://x@<host>/", port: 9) == "https://127.0.0.1:9/a https://localhost:9/b https://x@127.0.0.1:9/"
+    assert unplaced(text: "https://127.0.0.1:9/a https://localhost:9/b `127.0.0.1:9` `localhost:9`", port: 9) == "<https>/a <other>/b `<host>` `<other-host>`"

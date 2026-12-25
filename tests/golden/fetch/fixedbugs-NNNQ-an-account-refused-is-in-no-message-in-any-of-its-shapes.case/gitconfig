@@ -1,0 +1,12 @@
+# Defect NNNQ: an account the configuration writes into an address, refused,
+# in the three shapes a host takes one: a token written as a name alone,
+# which git quotes as it asks for its password; a token with an empty
+# password; and a name with its password.
+[http]
+	sslCAInfo = <work>/authority.pem
+[url "https://made-up-token@<host>/git/named"]
+	insteadOf = <https>/git/named
+[url "https://made-up-token:@<host>/git/token"]
+	insteadOf = <https>/git/token
+[url "https://made-up:secret@<host>/git/both"]
+	insteadOf = <https>/git/both

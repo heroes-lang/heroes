@@ -1,0 +1,25 @@
+$ heroes fetch --mirror file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/own -C <work>/app
+exit 0
+stdout:
+placed json 1.4.2 <work>/app/heroes.packages/json@1.4.2-cecbd2ad63b5e079
+placed kit 1.0.0 <work>/app/heroes.packages/kit@1.0.0-0cae404423c33604
+stderr:
+note: the index `file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/own` serves no head of its log, `_log/checkpoint`; this run goes by the log the index at `file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/idx` serves, of 2 records
+note: `file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/own/json/_streams/22/efb6d123c29bfe78b15dd7d135592d4bbfed0b94dd94c6751b5de3eba11d50` is not the files of json 1.4.2 its listing names: it ends 22 bytes before the end of `parse.hero`: the fault is the host's and not the package's; asked of `file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/idx` instead
+note: there is no file `file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/own/kit/1.0.0/list`, and the index's signed log holds kit 1.0.0: the fault is the host's and not the package's; asked of `file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/idx` instead
+heroes.toml:
+# Panel 277's R3 and R5: the mirror `own` serves no log, holds `json` with one
+# stream that is another file's, and no `kit`; each is told and asked of the
+# index, and what the mirror did give stands.
+index = "file://../../../../../tests/golden/fetch/fetch-goes-on-to-the-index-where-a-mirror-has-no-log-and-a-stream-is-another-files.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha384-98ca623d181d7f3b7cbaf2eb9093bc5b3b9371ee3ab8088ec48bbf54c1df844d21e139295daa7a8bcb78fa486c9a830d sha3-384-aedc2d25d37ed8bc700a42ac350ffc4d209cfcc1ba77639a8df813bcbe543ef5e7679008920f78ed6d8c87b3cdd3cea8"
+
+[dependencies.kit]
+version = "1.0.0"
+sum = "sha384-b652b7e81f303d4ed6734004e7e847e8d97d42e0090e12ad6455c92cd3bd4e18b63db4643c37ef80eaa35f2768a70bfe sha3-384-ba073e5049b3367fa2ad386014844798f72e47fede797183b0980f4564c81d75fc1b06ce188236ff5e620cc0d078ce67"
+heroes.packages:
+json@1.4.2-cecbd2ad63b5e079
+kit@1.0.0-0cae404423c33604

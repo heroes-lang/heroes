@@ -48,6 +48,16 @@ record Reach
     roots_named: str
     proxy: proxy_value.Proxy
 
+    # How long a connection may take to be made (panel 277's R11): `LAST_MS`,
+    # and `FOLLOWED_MS` where another place is asked after it.
+    connect_ms: i64
+
+constant LAST_MS: i64
+    30000
+
+constant FOLLOWED_MS: i64
+    10000
+
 # The variable that names the file of the only authorities trusted.
 constant ROOTS: str
     "SSL_CERT_FILE"
@@ -75,13 +85,22 @@ record Given
 # The system's store and no proxy: how a `file://` index, which no host
 # serves, is read, and what a test asks of a host it serves itself.
 function direct() -> Reach
-    return Reach(roots: [], roots_file: "", roots_named: ROOTS, proxy: proxy_value.none())
+    return Reach(roots: [], roots_file: "", roots_named: ROOTS, proxy: proxy_value.none(), connect_ms: LAST_MS)
 
 # `roots` alone trusted, and no proxy.
 #
 # - `roots`: the authorities (PEM).
 function trusting(roots: [u8]) -> Reach
-    return Reach(roots: roots, roots_file: "", roots_named: ROOTS, proxy: proxy_value.none())
+    return Reach(roots: roots, roots_file: "", roots_named: ROOTS, proxy: proxy_value.none(), connect_ms: LAST_MS)
+
+# `r`, another place being asked after its host where `followed`.
+function waited(r: Reach, followed: bool) -> Reach
+    out: Reach @= r
+    out.connect_ms @ LAST_MS
+
+    if followed
+        out.connect_ms @ FOLLOWED_MS
+    return out
 
 # The variables as this process's environment holds them; one set and not
 # UTF-8 is refused naming it.
@@ -115,7 +134,7 @@ function read(g: Given) -> Reach?
     named = environment.spelled(name: ROOTS, held: g.names)
 
     if g.cert_file.len() == 0
-        return ok(Reach(roots: [], roots_file: "", roots_named: named, proxy: p))
+        return ok(Reach(roots: [], roots_file: "", roots_named: named, proxy: p, connect_ms: LAST_MS))
 
     match reading.text_of(g.cert_file)
         .err e =>
@@ -129,7 +148,9 @@ function read(g: Given) -> Reach?
                     code: "unreachable",
                     msg: "`" + named + "` names `" + g.cert_file + "`, the file of the only authorities an `https://` host is checked against, and it holds no certificate: name a file of certificates in PEM, each from `" + CERTIFICATE_BEGINS + "` to `" + CERTIFICATE_ENDS + "`, or unset `" + named + "` to check against this machine's store"
                 )
-            return ok(Reach(roots: bytes_of(text), roots_file: g.cert_file, roots_named: named, proxy: p))
+            return ok(
+                Reach(roots: bytes_of(text), roots_file: g.cert_file, roots_named: named, proxy: p, connect_ms: LAST_MS)
+            )
 
 # Whether `text` holds a certificate's PEM block, by the two lines that hold
 # one (RFC 7468 section 5): a key's block, or OpenSSL's own `TRUSTED
@@ -225,7 +246,7 @@ test "proxy_of: curl's order, the lower case before the upper and the scheme's b
 test "via: a host its list names goes around the proxy, every other through it, and a reach with no proxy never through one"
     p: proxy_value.Proxy @= proxy_value.parsed(named: "HTTPS_PROXY", value: "proxy.example:3128").must()
     p.around @ "localhost, .internal.example"
-    r = Reach(roots: [], roots_file: "", roots_named: ROOTS, proxy: p)
+    r = Reach(roots: [], roots_file: "", roots_named: ROOTS, proxy: p, connect_ms: LAST_MS)
     assert via(r, host: "index.heroes-lang.org").named == "HTTPS_PROXY"
     assert via(r, host: "localhost").named == ""
     assert via(r, host: "a.internal.example").named == ""

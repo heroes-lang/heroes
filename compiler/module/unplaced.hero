@@ -35,7 +35,8 @@ use cli/placed_files
 use cli/process
 use cli/strings
 use fetch/address
-use fetch/index_source
+use fetch/git_run
+use fetch/places
 use fetch/stage_home
 use fetch/staging
 use fetch/transport
@@ -64,7 +65,7 @@ function refusal(package: reached.Package, e: catalogue.Entry, index: str, progr
     written: str @= e.git
 
     if e.version.len() > 0
-        written @ index_source.written_index(index)
+        written @ places.written_index(index)
 
     if !strings.starts_with(text: written, prefix: "file://")
         return ok()
@@ -94,12 +95,8 @@ function refusal(package: reached.Package, e: catalogue.Entry, index: str, progr
 function started(e: catalogue.Entry, scratch: str) -> ()?
     if e.version.len() > 0
         return ok()
-    asked = transport.git_ran(
-        transport.path_tools(),
-        words: ["--version"],
-        out: process.discard(),
-        scratch: scratch,
-        failed_as: "git_failed"
+    asked = git_run.ran(
+        git_run.own(git: transport.path_tools().git, words: ["--version"], out: process.discard(), scratch: scratch)
     )
 
     if transport.code_of(asked) == "no_git"
@@ -148,9 +145,19 @@ test "a tree placed, a folder, or an address on the network asks no git"
         tag: "v1",
         commit: "b".repeat(40.to_u64().must()),
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
-    index = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    index = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
     missing = reached.Package(
         alias: "yaml",
         root: "x/",
@@ -184,7 +191,16 @@ test "a package not placed for a folder in a placed tree is told so, and nothing
     assert !process.mkdir_all(tree).is_err()
     assert !write_file(path: tree + "parse.hero", text: "function x() -> i64\n    return 1\n").is_err()
     sum = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
-    indexed = catalogue.Entry(name: "text", version: "2.0.0", git: "", tag: "", commit: "", path: "", sum: sum)
+    indexed = catalogue.Entry(
+        name: "text",
+        version: "2.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
     git = catalogue.Entry(
         name: "text",
         version: "",
@@ -192,7 +208,8 @@ test "a package not placed for a folder in a placed tree is told so, and nothing
         tag: "v1",
         commit: "b".repeat(40.to_u64().must()),
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     missing = reached.Package(
         alias: "text",

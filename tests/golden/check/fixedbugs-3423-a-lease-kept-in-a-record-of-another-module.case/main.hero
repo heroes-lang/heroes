@@ -1,0 +1,20 @@
+# Defect 3423 (2026-12-23). A lease kept in a record of another module: `check`
+# was 0, and after `end_lease` C read freed memory, where the same line in the
+# record's own module was `lease_escapes`.
+#
+# Cause: `low.Box(p: x)` is a dotted call to the parser, whose own use names
+# the declaration, and `check/lending.hero` read a construction from the plain
+# call's callee alone.
+#
+# MUST BE REFUSED, as in the record's own module, and a lend built into it is
+# told of the record that keeps it, no longer as the argument of a function.
+use low
+
+function made(s: str) -> low.Box
+    return low.Box(p: s.cstr(), n: 1)  #~ cstr_escapes
+
+function main()
+    x @= "kept".lease()
+    b = low.Box(p: x, n: 1)  #~ lease_escapes
+    end_lease(@x)
+    print(low.first(b), low.first(made("lent")))

@@ -1,3 +1,3 @@
 tests/golden/check/package-the-brief-form-names-no-release-for-the-programs-own-refusal.case/main.hero:8:12: error[type_mismatch]: expected `str`, found `i64`
-tests/golden/check/package-the-brief-form-names-no-release-for-the-programs-own-refusal.case/heroes.packages/json@1.4.2-e7f2c8333997e14f/parse.hero:4:12: error[type_mismatch]: expected `str`, found `i64`
+tests/golden/check/package-the-brief-form-names-no-release-for-the-programs-own-refusal.case/heroes.packages/json@1.4.2-faf9dd585783731c/parse.hero:4:12: error[type_mismatch]: expected `str`, found `i64`
   note: this is heroes {\version}, and `json` 1.4.2 needs heroes 999.0.0, the oldest release its index's record says checks it (that record says nothing of heroes {\version}): compile with heroes 999.0.0, the tag `v999.0.0`, or `heroes add json -C tests/golden/check/package-the-brief-form-names-no-release-for-the-programs-own-refusal.case` asks for the newest version the index says heroes {\version} checks

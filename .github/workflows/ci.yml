@@ -1209,11 +1209,14 @@ jobs:
       # and built by the judge inside its consumer program, one function of
       # every face touching a group named and none called, nothing run
       # (`rebel/generators/package_index/leg.hero` and `consumer.hero`). The
-      # outcome is this leg's line of the version's record, `built`,
-      # `header-absent ffi_missing_header` or `binding-refused <code>`
-      # (`builds.hero`), written to `build/package_index/builds/` and handed
-      # back below as `builds-<leg>`: the generator's `write` reads every
-      # leg's artifact and refuses a version none of them built. A build that
+      # outcome is this leg's line of the version's record, the sum of its
+      # files as this system read them, then `built`, `no-group` where nothing
+      # of it reaches C, `header-absent ffi_missing_header` or
+      # `binding-refused <code>` (`builds.hero`), written for every version to
+      # `build/package_index/builds/` and handed back below as
+      # `builds-<leg>`: the generator's `write` reads every leg's artifact and
+      # refuses a version this matrix's four legs did not read the same, or
+      # one holding a group that none of them built. A build that
       # gives no verdict (a refusal that is no binding's, an end at 2, a
       # signal, past its time) writes no line and turns this step red. The leg
       # holds no key and runs nothing it builds. What a leg answers is what

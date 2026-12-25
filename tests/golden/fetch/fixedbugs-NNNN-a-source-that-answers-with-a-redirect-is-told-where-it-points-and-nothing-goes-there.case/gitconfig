@@ -1,0 +1,5 @@
+[http]
+	sslCAInfo = <work>/authority.pem
+	extraHeader = X-Token: made-up
+[credential]
+	helper = "!f() { echo username=made-up; echo password=secret; }; f"

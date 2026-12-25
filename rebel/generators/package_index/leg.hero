@@ -1,9 +1,10 @@
 # The step panel 274's R10 puts on each of the CI's legs (feature 974):
-# every version the index publishes that holds an `extern` group a face
-# reaches, added from the index as a program's `heroes add` adds it, built
-# inside its consumer program (`consumer.hero`) by the compiler the leg
-# built, nothing run, and the leg's outcome written as the one line of that
-# version's record (`builds.hero`), with its class. The index is the one
+# every version the index publishes, its files read on the leg's own disk and
+# their sum said (panel 277's critic, item 10); and, where it holds an
+# `extern` group a face reaches, added from the index as a program's `heroes
+# add` adds it and built inside its consumer program (`consumer.hero`) by the
+# compiler the leg built, nothing run. The leg's answer is one line of that
+# version's record (`builds.hero`): the leg, the sum, the class. The index is the one
 # `check` writes from the tree into `build/`, read through a `file://`
 # address as the client reads `https://index.heroes-lang.org`, so the
 # package is built from the bytes the index serves, never from the tree.
@@ -11,16 +12,15 @@
 # Each version's record of this leg is written under `OUT`, at the path it
 # takes in the index, `<name>/<version>/_builds`, and the CI's step uploads
 # that folder as the leg's artifact; the generator's `write` reads every
-# leg's artifact back and refuses a version none of them built.
+# leg's artifact back and refuses a version whose files the legs did not all
+# read the same, or none of them built.
 #
 # The leg asks no key and holds none: it builds, and its record is a file a
 # publisher downloads (R10: *on a host that holds no signing key*).
 
 use <rebel>/fs
 use <rebel>/path
-use <rebel>/process
 use <rebel>/strings
-use <rebel>/time
 use <tablekit>/tablekit
 
 use builds
@@ -28,6 +28,8 @@ use client
 use consumer
 use listing
 use packages
+use publisher
+use ran
 use served
 
 # Where the leg writes each version's record, from the repository's root:
@@ -50,25 +52,19 @@ variant Outcome
     unclassed
         said: str
 
-# How one command ended: its code, and what it wrote.
-record Ended
-    # The exit code, -1 where it was ended by a signal or its time ran out.
-    code: i64
-    # Its output and its error, as text.
-    said: str
-
-# Every version the index under `scratch` publishes built on `leg` by
-# `compiler`, each one holding a group a face reaches given its line under
-# `OUT`.
+# Every version of `asked` the index under `scratch` publishes read on `leg`,
+# and built there by `compiler` where it holds a group a face reaches; each
+# one's line written under `OUT`.
 #
 # - `compiler`: the compiler the leg built.
 # - `leg`: the leg, one of `builds.LEGS`.
 # - `scratch`: the folder holding the index, where the programs are made.
+# - `asked`: the versions the index was written from.
 #
 # Fails `invalid` where `leg` is none of the legs, and as running the
 # compiler, reading or writing fails; answers `tablekit.DIFFERS` where a
 # version gave no verdict, every other version still built.
-function built_on(compiler: str, leg: str, scratch: str) -> i64?
+function built_on(compiler: str, leg: str, scratch: str, asked: [packages.Asked]) -> i64?
     if !builds.leg_shape(leg)
         return fail(code: "invalid", msg: f"`{leg}` is no leg: {builds.LEGS.join(", ")}")
 
@@ -77,34 +73,39 @@ function built_on(compiler: str, leg: str, scratch: str) -> i64?
     fs.make_dir_all(OUT)?
     code @= tablekit.DONE
 
-    for p in packages.published()
-        index = scratch + "/" + client.INDEX
+    for one in asked
+        what = f"{one.name} {one.version}"
+        sum = listing.listed(one.root)?.sum
+        plan = consumer.planned(one.root)?
 
-        for one in served.lines_of(index: index, name: p.name)?
-            what = f"{p.name} {one.version}"
-            plan = consumer.planned(served.package_folder(index: index, name: p.name) + "/" + one.version + "/" + packages.FILES)?
+        for h in plan.unreached
+            print(f"{what}: {h}.hero holds an `extern` group no face reaches, so no consumer compiles it")
 
-            for h in plan.unreached
-                print(f"{what}: {h}.hero holds an `extern` group no face reaches, so no consumer compiles it")
+        if plan.named.len() == 0
+            print(f"{what} holds no `extern` group a face reaches: nothing to build")
+            answered(name: one.name, version: one.version, line: builds.Line(leg: leg, sum: sum, kind: builds.NO_GROUP, code: ""))?
+            continue
+        print(f"{what}: {plan.holding.len()} modules hold a group, {plan.named.len()} faces touch them, built on {leg}")
 
-            if plan.named.len() == 0
-                print(f"{what} holds no `extern` group a face reaches: nothing to build, no line")
-                continue
-            print(
-                f"{what}: {plan.holding.len()} modules hold a group, {plan.named.len()} faces touch them, built on {leg}"
-            )
-
-            match built(compiler: compiler, scratch: scratch, name: p.name, version: one.version, plan: plan, leg: leg)?
-                .classed c =>
-                    folder = OUT + "/" + p.name + "/" + one.version
-                    fs.make_dir_all(folder)?
-                    write_file(path: folder + "/" + builds.RECORD, text: builds.lines_text([c.line]))?
-                    print(f"{what}: {builds.said(c.line)}")
-                .unclassed u =>
-                    print(f"{what} gave no verdict on {leg}, so its record holds no line of {leg}:\n{u.said}")
-                    code @ tablekit.worst(a: code, b: tablekit.DIFFERS)
+        match built(compiler: compiler, scratch: scratch, name: one.name, version: one.version, plan: plan, leg: leg, sum: sum)?
+            .classed c => answered(name: one.name, version: one.version, line: c.line)?
+            .unclassed u =>
+                print(f"{what} gave no verdict on {leg}, so its record holds no line of {leg}:\n{u.said}")
+                code @ tablekit.worst(a: code, b: tablekit.DIFFERS)
 
     return ok(code)
+
+# This leg's line for `version` of `name` written under `OUT`.
+#
+# - `name`: the package.
+# - `version`: the version.
+# - `line`: the leg's line.
+function answered(name: str, version: str, line: builds.Line) -> ()?
+    folder = OUT + "/" + name + "/" + version
+    fs.make_dir_all(folder)?
+    write_file(path: folder + "/" + builds.RECORD, text: builds.lines_text([line]))?
+    print(f"{name} {version}: {builds.said(line)}")
+    return ok()
 
 # The version `version` of `name` added into a consumer program of its own
 # and built, nothing run.
@@ -115,9 +116,10 @@ function built_on(compiler: str, leg: str, scratch: str) -> i64?
 # - `version`: the version.
 # - `plan`: its consumer's plan.
 # - `leg`: the leg.
+# - `sum`: the sum the leg read its files to.
 #
 # Fails as running the compiler or writing fails.
-function built(compiler: str, scratch: str, name: str, version: str, plan: consumer.Plan, leg: str) -> Outcome?
+function built(compiler: str, scratch: str, name: str, version: str, plan: consumer.Plan, leg: str, sum: str) -> Outcome?
     app = scratch + "/consumer-" + name + "-" + version
 
     if fs.exists(app)?
@@ -125,12 +127,12 @@ function built(compiler: str, scratch: str, name: str, version: str, plan: consu
     fs.make_dir_all(app)?
     write_file(path: app + "/main.hero", text: consumer.program_text(name: name, version: version, plan: plan))?
     words = client.added(app: app, name: name, version: version)
-    added = ended(compiler: compiler, words: words, dir: "")?
+    added = ran.ended(compiler: compiler, words: words, dir: "", seconds: LIMIT_SECONDS)?
 
     if added.code != 0
         return ok(.unclassed(said: f"`heroes {words.join(" ")}` ended with {added.code}:\n{added.said}"))
-    made = ended(compiler: compiler, words: ["build", "main.hero", "-o", "consumer" + exe_suffix()], dir: app)?
-    return ok(outcome_of(leg: leg, code: made.code, said: made.said))
+    made = ran.ended(compiler: compiler, words: ["build", "main.hero", "-o", "consumer" + exe_suffix()], dir: app, seconds: LIMIT_SECONDS)?
+    return ok(outcome_of(leg: leg, sum: sum, code: made.code, said: made.said))
 
 # What a build that ended with `code`, saying `said`, tells of `leg`: built
 # at 0; at 1 a refusal whose every code opens with `ffi_`, `binding-refused`
@@ -138,11 +140,12 @@ function built(compiler: str, scratch: str, name: str, version: str, plan: consu
 # anything else no verdict.
 #
 # - `leg`: the leg.
+# - `sum`: the sum it read the version's files to.
 # - `code`: the build's exit code.
 # - `said`: what it wrote.
-function outcome_of(leg: str, code: i64, said: str) -> Outcome
+function outcome_of(leg: str, sum: str, code: i64, said: str) -> Outcome
     if code == 0
-        return .classed(line: builds.Line(leg: leg, kind: builds.BUILT, code: ""))
+        return .classed(line: builds.Line(leg: leg, sum: sum, kind: builds.BUILT, code: ""))
     told = codes_told(said)
 
     if code != 1 || told.len() == 0
@@ -154,9 +157,9 @@ function outcome_of(leg: str, code: i64, said: str) -> Outcome
 
     for c in told
         if c != builds.MISSING_HEADER
-            return .classed(line: builds.refused_line(leg: leg, code: c))
+            return .classed(line: builds.refused_line(leg: leg, sum: sum, code: c))
 
-    return .classed(line: builds.refused_line(leg: leg, code: builds.MISSING_HEADER))
+    return .classed(line: builds.refused_line(leg: leg, sum: sum, code: builds.MISSING_HEADER))
 
 # The code of every error `said` tells, in its order: each `error[<code>]`
 # opening a line, or after a place's `: `.
@@ -183,29 +186,11 @@ function exe_suffix() -> str
         return ".exe"
     return ""
 
-# `compiler` run with `words` in the folder `dir`, "" for this one, its
-# output and error held, at most `LIMIT_SECONDS`.
-#
-# - `compiler`: the compiler.
-# - `words`: its words.
-# - `dir`: the folder.
-#
-# Fails as starting it fails.
-function ended(compiler: str, words: [str], dir: str) -> Ended?
-    c @= process.command(program: fs.to_abs(compiler)?, arguments: words)
-
-    if dir.len() > 0
-        c @ process.with_dir(c, dir)
-    piped = process.with_error(process.with_output(c, .pipe), .pipe)
-    finished = process.run(process.with_time_limit(piped, time.seconds(LIMIT_SECONDS)))?
-    said = finished.output.validated_bytes().default("") + finished.error.validated_bytes().default("")
-
-    match finished.status
-        .exited e   => return ok(Ended(code: e.code, said: said))
-        .signaled s => return ok(Ended(code: -1, said: f"ended by the signal {s.signal}\n{said}"))
-        .timed_out  => return ok(Ended(code: -1, said: f"ran past {LIMIT_SECONDS} s\n{said}"))
-
 ## Tests
+
+# A sum of a leg's shape: what the build's outcome carries, never judges.
+constant TEST_SUM: str
+    "sha384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 sha3-384-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
 
 test "codes_told: each error's code, opening a line or after a place, and nothing else"
     said = "error[ffi_missing_header]: `windows.h` is not found\n  at x.hero:3:5\nmain.hero:2:1: error[unused_binding]: use x is never used\n  | the text error[not_one] here\nwarning[shadow]: no\n"
@@ -213,20 +198,20 @@ test "codes_told: each error's code, opening a line or after a place, and nothin
     assert codes_told("") == []
 
 test "outcome_of: built at 0, each refusal by its class, and every other ending no verdict"
-    match outcome_of(leg: "linux-x86-64", code: 0, said: "")
-        .classed c   => assert builds.said(c.line) == "linux-x86-64 built"
+    match outcome_of(leg: "linux-x86-64", sum: TEST_SUM, code: 0, said: "")
+        .classed c   => assert builds.said(c.line) == f"linux-x86-64 {TEST_SUM} built"
         .unclassed _ => assert false
 
-    match outcome_of(leg: "darwin-arm64", code: 1, said: "error[ffi_missing_header]: a\nerror[ffi_missing_header]: b\n")
-        .classed c   => assert builds.said(c.line) == "darwin-arm64 header-absent ffi_missing_header"
+    match outcome_of(leg: "darwin-arm64", sum: TEST_SUM, code: 1, said: "error[ffi_missing_header]: a\nerror[ffi_missing_header]: b\n")
+        .classed c   => assert builds.said(c.line) == f"darwin-arm64 {TEST_SUM} header-absent ffi_missing_header"
         .unclassed _ => assert false
 
-    match outcome_of(leg: "windows-x86-64", code: 1, said: "error[ffi_missing_header]: a\nerror[ffi_parameter_type]: b\n")
-        .classed c   => assert builds.said(c.line) == "windows-x86-64 binding-refused ffi_parameter_type"
+    match outcome_of(leg: "windows-x86-64", sum: TEST_SUM, code: 1, said: "error[ffi_missing_header]: a\nerror[ffi_parameter_type]: b\n")
+        .classed c   => assert builds.said(c.line) == f"windows-x86-64 {TEST_SUM} binding-refused ffi_parameter_type"
         .unclassed _ => assert false
 
-    for asked in [Ended(code: 1, said: "error[unused_binding]: x\n"), Ended(code: 2, said: "internal error\n"), Ended(code: -1, said: "ran past\n"), Ended(code: 1, said: "nothing coded\n"), Ended(code: 1, said: "error[ffi_missing_header]: a\nerror[type_mismatch]: b\n")]
-        match outcome_of(leg: "linux-arm64", code: asked.code, said: asked.said)
+    for asked in [ran.Ended(code: 1, said: "error[unused_binding]: x\n"), ran.Ended(code: 2, said: "internal error\n"), ran.Ended(code: -1, said: "ran past\n"), ran.Ended(code: 1, said: "nothing coded\n"), ran.Ended(code: 1, said: "error[ffi_missing_header]: a\nerror[type_mismatch]: b\n")]
+        match outcome_of(leg: "linux-arm64", sum: TEST_SUM, code: asked.code, said: asked.said)
             .classed _   => assert false
             .unclassed _ => _ = 0
 
@@ -257,6 +242,7 @@ function package_published(name: str, header: str, signature: str) -> consumer.P
     l = listing.listed(root).must()
     index = TEST_SCRATCH + "/" + client.INDEX
     _ = served.settled(index: index, name: name, version: "1.0.0", root: root, l: l, lines: []).must()
+    write_file(path: index + "/" + name + "/" + publisher.RECORD, text: "ana\n").must()
     write_file(
         path: index + "/" + name + "/versions",
         text: served.lines_text([served.Line(version: "1.0.0", sum: l.sum)])
@@ -273,19 +259,19 @@ test "built: a version built, a header absent and a binding refused, each its cl
     assert client.trial_signed(compiler: TEST_COMPILER, scratch: TEST_SCRATCH).must()
     assert good.named.len() == 1 && good.named[0].face == "good" && good.named[0].function_name == "bound"
 
-    match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "good", version: "1.0.0", plan: good, leg: "darwin-arm64").must()
-        .classed c => assert builds.said(c.line) == "darwin-arm64 built"
+    match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "good", version: "1.0.0", plan: good, leg: "darwin-arm64", sum: TEST_SUM).must()
+        .classed c => assert builds.said(c.line) == f"darwin-arm64 {TEST_SUM} built"
         .unclassed u =>
             print(u.said)
             assert false
 
-    match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "absent", version: "1.0.0", plan: absent, leg: "darwin-arm64").must()
-        .classed c => assert builds.said(c.line) == "darwin-arm64 header-absent ffi_missing_header"
+    match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "absent", version: "1.0.0", plan: absent, leg: "darwin-arm64", sum: TEST_SUM).must()
+        .classed c => assert builds.said(c.line) == f"darwin-arm64 {TEST_SUM} header-absent ffi_missing_header"
         .unclassed u =>
             print(u.said)
             assert false
 
-    match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "wrong", version: "1.0.0", plan: wrong, leg: "darwin-arm64").must()
+    match built(compiler: TEST_COMPILER, scratch: TEST_SCRATCH, name: "wrong", version: "1.0.0", plan: wrong, leg: "darwin-arm64", sum: TEST_SUM).must()
         .classed c => assert c.line.kind == builds.BINDING_REFUSED && strings.has_prefix(s: c.line.code, prefix: "ffi_")
         .unclassed u =>
             print(u.said)

@@ -1,6 +1,6 @@
 [dependencies.rebel]
 path = "../../../library/0.1.0/files"
-packages = ["bytes", "crypto", "errors", "fs", "http", "io", "keyring", "net", "path", "process", "s3", "strings", "time", "url"]
+packages = ["bytes", "compress", "crypto", "fs", "http", "io", "json", "lists", "net", "numbers", "os", "process", "strings", "time", "url"]
 
 [dependencies.tablekit]
 path = "../../tablekit"
@@ -10,3 +10,6 @@ path = ".."
 
 [dependencies.signer]
 path = "../signer"
+
+[dependencies.heroes_compiler]
+path = "../../../../compiler"

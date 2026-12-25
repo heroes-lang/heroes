@@ -1,0 +1,19 @@
+# Defect 3423 (2026-12-23), the right programs beside its refusals. A record
+# holding a lock is built where it lives, through the module that declares it:
+# from the initialiser its header gives, field by field, inside a record of
+# that module, and by a C function written after its first argument. Each was
+# `ffi_lock_copied` at the build, where the same line in the record's own
+# module, or the same call written plainly, built and ran.
+#
+# Cause: `check/lock_copies.hero` read a value with no place yet from the plain
+# call and the plain name alone, and each of these is dotted.
+use low
+
+function main()
+    a @= low.COUNTER_NEW
+    print(low.up(@a), low.up(@a))
+    h @= low.Held(c: low.COUNTER_NEW, name: "held")
+    print(h.name, low.up(@h.c))
+    b @= low.Counter(n: 6, rest: zero)
+    b.n @ b.n + 1
+    print(b.n, low.from_c(start: 9))

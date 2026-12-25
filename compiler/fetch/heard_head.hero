@@ -1,0 +1,198 @@
+# The head one place of an index serves, verified (panel 274's R1 and R9;
+# panel 277's R3): what `fetch/index_log.hero` asks of each place before it
+# chooses the log a run goes by, and the words a head that is not one is
+# refused with. A place that serves no head, or one no key here verifies, is
+# an answer and no failure, since the next place, or the log the program kept,
+# may do where it does not.
+
+use cli/process
+use fetch/address
+use fetch/head_judges
+use fetch/index_keys
+use fetch/keyring
+use fetch/log_view
+use fetch/place_order
+use fetch/places
+use fetch/reach
+use fetch/transport
+use module/reading
+use verify/note
+use verify/vectors
+
+# The answer of a place at `place` that could not be asked, `code` and `why`
+# what stopped it.
+function unread(place: address.Address, own: keyring.Keyring, code: str, why: str) -> log_view.Heard
+    return log_view.Heard(
+        place: place,
+        route: reach.direct(),
+        written: "",
+        ring: own,
+        size: -1,
+        root: [],
+        code: code,
+        why: why,
+        ending: ""
+    )
+
+# What the place `r` of the index at `index` serves as the head of its log,
+# landed in `into` and verified by the keys that judge that index, `own` or
+# the test ones. **Which keys is the index's identity and never the place's**
+# (panel 277's R5): `route` is how the index's own address is reached.
+function at(index: address.Address, r: place_order.Reached, route: reach.Reach, own: keyring.Keyring, into: str) -> log_view.Heard?
+    place = r.at
+    out: log_view.Heard @= unread(place, own: own, code: "", why: "")
+    out.route @ r.route
+    out.ending @ ": nothing was placed"
+    asked = transport.got(
+        at: address.under(place, inside: "_log/checkpoint"),
+        into: into,
+        cap: note.MOST_BYTES,
+        route: r.route
+    )
+
+    match asked
+        .ok _ => _ = 0
+        .err e =>
+            out.code @ e.code
+            out.why @ e.msg
+            out.ending @ ""
+
+            if e.code == "absent"
+                out.code @ "no_log"
+                out.why @ "the index `" + place.shown + "` serves no head of its log, `_log/checkpoint`"
+                out.ending @ ": a version is placed only where the index's log, signed by the keys this `heroes` holds, records it, so nothing was placed"
+            return ok(out)
+
+    text = reading.text_of(into)
+
+    if text.is_err()
+        out.code @ "head_refused"
+        out.why @ "the index `" + place.shown + "`'s head of its log is not text"
+        return ok(out)
+    out.written @ text.must()
+    out.ring @ head_judges.judging(index: index, route: route, written: out.written, own: own)?
+
+    match index_keys.fresh(out.written, ring: out.ring)
+        .ok h =>
+            out.size @ h.size
+            out.root @ h.root
+        .err e =>
+            out.code @ "head_refused"
+            out.why @ "the index `" + place.shown + "`'s head of its log does not verify by the keys this `heroes` holds (" + index_keys.why_refused(said: e.msg, written: out.written, ring: out.ring) + ")"
+            out.ending @ ": nothing was placed" + way_on(out.written, ring: out.ring)
+
+    return ok(out)
+
+# What a refusal of the head `written` ends with where a newer `heroes` may
+# read it, "" where none would (`index_keys.newer_may_hold`). **These words
+# are in every release that ships and no later one can change them**: the
+# release that meets a key made after it is the one that has to say so.
+function way_on(written: str, ring: keyring.Keyring) -> str
+    if index_keys.newer_may_hold(written, ring: ring)
+        return "; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network"
+    return ""
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-heard-head"
+
+# The words stand in every release that ships, and a release cannot be told
+# later what it did not know: a head signed by keys made after it is read by
+# a newer one alone (panel 274's R9). Nothing else a head is refused for has
+# that way on, a changed one least of all.
+test "a head no key held signs, in either family, says to update heroes, and a head changed, unread or another log's does not (feature 3237, panel 274's R9)"
+    assert !process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/idx/_log").must()
+    index = address.Address(
+        written: "file://../idx",
+        url: "file:///idx",
+        local: SCRATCH + "/idx",
+        shown: "file://../idx"
+    )
+    refused = "the index `file://../idx`'s head of its log does not verify by the keys this `heroes` holds ("
+    lms = refused + "the head carries no LMS SHA-256/192 signature by a key this client holds, and both are required"
+    ml_dsa = refused + "the head carries no ML-DSA-87 signature by a key this client holds, and both are required"
+    changed = refused + "the head's LMS SHA-256/192 signature by `heroes-index-test-keys.invalid/_log` does not verify"
+    ending = "): nothing was placed"
+    update = ending + "; a newer `heroes` may hold the index's new keys, so update `heroes`; what is already placed still builds with no network"
+
+    # A head of the fixture, the size it is served with, its name's own where
+    # nobody changed it, and what is told of it.
+    cases = [
+        ["both-after-40", "40", lms + update]
+        ["after-40", "40", lms + update]
+        ["ml-after-40", "40", ml_dsa + update]
+        ["head-40", "41", changed + ending]
+        ["ml-after-40", "41", changed + ending]
+        [
+            "both-after-40"
+            "040"
+            refused + "the head's size `040` is not a decimal number as a checkpoint writes one" + ending
+        ]
+        [
+            "other-origin-9"
+            "9"
+            refused + "the head is the log `example.org/heroes-index-test`'s, where this index's is `heroes-index-test-keys.invalid/_log`" + ending
+        ]
+        ["head-40", "40", "accepted"]
+    ]
+    judged: i64 @= 0
+
+    for row in vectors.rows("kept-heads.txt")
+        for one in cases
+            if row[0] == "head" && row[1] == one[0]
+                lines: [str] @= vectors.split(vectors.bytes(row[2]).validated_bytes().must(), at: '\n')
+                lines[1] @ one[1]
+                write_file(path: SCRATCH + "/idx/_log/checkpoint", text: lines.join("\n") + "\n").must()
+                h = at(
+                    index: index,
+                    r: place_order.Reached(at: index, route: reach.direct()),
+                    route: reach.direct(),
+                    own: index_keys.shipped().must(),
+                    into: SCRATCH + "/log-head"
+                ).must()
+
+                if one[2] == "accepted"
+                    assert h.code == "" && h.size == 40
+                else
+                    assert h.code == "head_refused" && h.why + h.ending == one[2]
+
+                judged @ judged + 1
+
+    assert judged == cases.len()
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# A mirror of the Heroes index is a folder on this machine, where a test's
+# index is judged by the test keys; this one is not, since what it copies
+# stands on the network, and a release holds the index's own keys.
+test "a place of the user's own is judged by the keys of the index it copies: a folder signed by the test keys is an index of this machine and no copy of the Heroes index (panel 277's R5)"
+    assert !process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/own/_log").must()
+    own = address.Address(
+        written: "file://../own",
+        url: "file:///own",
+        local: SCRATCH + "/own",
+        shown: "file://../own"
+    )
+    heroes = address.Address(
+        written: places.HEROES_INDEX,
+        url: places.HEROES_INDEX,
+        local: "",
+        shown: places.HEROES_INDEX
+    )
+    write_file(path: SCRATCH + "/own/_log/checkpoint", text: head_judges.note_of("head-9")).must()
+    said: [str] @= []
+
+    for index in [own, heroes]
+        h = at(
+            index: index,
+            r: place_order.Reached(at: own, route: reach.direct()),
+            route: reach.direct(),
+            own: head_judges.ring_released(),
+            into: SCRATCH + "/log-head"
+        ).must()
+        said @ said.push(h.code + ": " + h.why)
+
+    assert said == [": ", "head_refused: the index `file://../own`'s head of its log does not verify by the keys this `heroes` holds (the head is the log `heroes-index-test-keys.invalid/_log`'s, where this index's is `index.heroes-lang.org/_log`)"]
+    assert !process.remove_tree(SCRATCH).is_err()

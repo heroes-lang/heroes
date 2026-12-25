@@ -1,0 +1,1820 @@
+diff --git a/compiler/emit.hero b/compiler/emit.hero
+index d65b15958..f79429765 100644
+--- a/compiler/emit.hero
++++ b/compiler/emit.hero
+@@ -276,7 +276,7 @@ function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: sta
+                 signature.value_prototype(@w, p.functions[at], c, names, s, decls)
+ 
+     callback_thunk.lookup_table(@w, p, c, names, s, decls, callbacks: callbacks)
+-    callback_variants.tables(@w, p, c, names, s, decls, callbacks: callbacks)
++    callback_variants.written(@w, p: p, mine: p, c, names, s, decls, unit: "", callbacks: callbacks)
+     callback_door.definitions(@w, callees, shown, c, names, s, decls)
+ 
+     # The padding tables of the group records these bodies lend (panel 215's
+diff --git a/compiler/emit/body.hero b/compiler/emit/body.hero
+index 03d568544..1a6510311 100644
+--- a/compiler/emit/body.hero
++++ b/compiler/emit/body.hero
+@@ -22,7 +22,6 @@ use checker
+ use cli/strings
+ use emit/callback_guard
+ use emit/callback_thunk
+-use emit/callback_variants
+ use emit/constant_accessor
+ use emit/ctype
+ use emit/defined
+@@ -185,10 +184,6 @@ function built(@w: writer.Writer, p: instances.Held, c: state.Checked, names: ct
+     # thing to read and the same translation unit links both.
+     callback_thunk.definition(@w, c, names, s, decls, f, guarded_decls: guarded_decls)
+ 
+-    # And its variants, where a refused round learned a header's integer
+-    # words for a callback of its type (`emit/callback_variants.hero`).
+-    callback_variants.definitions(@w, c, names, s, decls, f, guarded_decls: guarded_decls)
+-
+ # Which blocks are reachable — a lookup, not an analysis: the IR
+ # already carries the answer in preds.
+ function reachable(f: containers.Function) -> [bool]
+diff --git a/compiler/emit/bound_value.hero b/compiler/emit/bound_value.hero
+index cd2a65645..67ee2e31b 100644
+--- a/compiler/emit/bound_value.hero
++++ b/compiler/emit/bound_value.hero
+@@ -30,6 +30,7 @@ use check/state
+ use check/table
+ use checker
+ use emit/callback_door
++use emit/callback_spelled
+ use emit/callback_variant
+ use emit/ctype
+ use emit/extern_probe
+@@ -131,7 +132,7 @@ function adapters(@w: writer.Writer, p: containers.Program, c: state.Checked, na
+ 
+         # And each learned variant's table, which an adapter's callback may
+         # cross through (`emit/callback_variant.hero`).
+-        for line in callback_variant.table_prototypes(names.variants)
++        for line in callback_variant.table_prototypes(callback_spelled.of_unit(names, c, p))
+             writer.line(@w, text: line)
+ 
+     for name in ordered
+@@ -230,10 +231,10 @@ function definition(f: containers.Function, c: state.Checked, names: ctype.Names
+     at: i64 @= 0
+ 
+     # A function argument crosses through its thunk, as at a call by name, and
+-    # through its variant where a round learned the header's integer words for
++    # through its variant where a round learned the header's own words for
+     # it (`emit/callback_variant.hero`).
+     for slot_id in f.params
+-        taught = names.variants[callback_variant.site(name: f.name, index: at)]
++        taught = callback_spelled.taught(names, c, f, index: at)
+ 
+         if table.is_function_ty(c.types, f.slots[slot_id].ty) && !taught.is_err()
+             arguments @ arguments.push(callback_variant.crossed(taught.must(), argument: "(" + handed[at] + ")"))
+diff --git a/compiler/emit/c_spellings.hero b/compiler/emit/c_spellings.hero
+index d2553739d..bbca05d28 100644
+--- a/compiler/emit/c_spellings.hero
++++ b/compiler/emit/c_spellings.hero
+@@ -26,7 +26,8 @@ record Spelling
+     heroes: str
+     # Present when the C type's width is the PLATFORM'S rather than a
+     # width the header chose, so the note must say which target this
+-    # answer is for.
++    # answer is for: the fact alone, since what a program does about it is
++    # its position's to say (`at_a_call`, `at_a_place`).
+     caveat: str?
+ 
+ # The Heroes type a C type of this width and signedness is declared
+@@ -141,7 +142,7 @@ function spelling(c_type: str, word_bits: i64) -> Spelling?
+ function word_width(sign: str, word_bits: i64) -> Spelling
+     heroes = sign + word_bits.to_str()
+     caveat: str? = ok(
+-        "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and " + word_bits.to_str() + " on this target. `" + heroes + "` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
++        "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and " + word_bits.to_str() + " on this target"
+     )
+     return Spelling(heroes: heroes, caveat: caveat)
+ 
+@@ -156,10 +157,41 @@ function object_width(sign: str, word_bits: i64, c_type: str) -> Spelling
+         other @ 64
+     heroes = sign + word_bits.to_str()
+     caveat: str? = ok(
+-        "`" + c_type + "` is the platform's pointer width: " + word_bits.to_str() + " bits on this machine, and " + other.to_str() + " on a " + other.to_str() + "-bit target. `" + heroes + "` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
++        "`" + c_type + "` is the platform's pointer width: " + word_bits.to_str() + " bits on this machine, and " + other.to_str() + " on a " + other.to_str() + "-bit target"
+     )
+     return Spelling(heroes: heroes, caveat: caveat)
+ 
++# What a program does about a platform's width where the header holds the
++# position to its own: an `@` parameter, a counted array, a field, and a
++# callback's parameter and result (defect 3344, panel 278). Until then every
++# position was told to *convert at the call*, which only a value parameter
++# has: C reads or writes the place itself at the others, so the conversion
++# is C's to make, in the program's own header. `size_t`'s family is not
++# `long`'s, and one width is every 64-bit platform's.
++function at_a_place(c_type: str) -> str
++    if is_long(c_type)
++        return "No one width is every platform's here: a program that builds on both calls a `static inline` function in a header of its own, which takes a fixed width and converts"
++    return ONE_WIDTH
++
++constant ONE_WIDTH: str
++    "It is one width on every 64-bit platform, Windows among them"
++
++function is_long(c_type: str) -> bool
++    return c_type == "long" || c_type == "long int" || c_type == "unsigned long" || c_type == "unsigned long int"
++
++# The same, at a value parameter: C converts a narrower integer of the same
++# sign exactly, so C's `long` has a width every platform takes, and the
++# pointer's width is one on every 64-bit platform, Windows among them. Both
++# are said, since clang prints a function of its own, `malloc`, with the
++# `unsigned long` that is behind `size_t` here and not on Windows.
++function at_a_call(c_type: str) -> str
++    if !is_long(c_type)
++        return ONE_WIDTH
++
++    if c_type == "long" || c_type == "long int"
++        return "`i32` builds on every platform, C converting it exactly; where the header writes `ptrdiff_t`, `i64` is every 64-bit platform's"
++    return "`u32` builds on every platform, C converting it exactly; where the header writes `size_t`, `u64` is every 64-bit platform's"
++
+ ## Tests
+ 
+ test "the table: pointers, fixed widths, the derived word, the decline"
+@@ -181,8 +213,15 @@ test "the table: pointers, fixed widths, the derived word, the decline"
+     # Both renderings, the target's width read from the parameter and each
+     # platform's named, so the note is true on every leg (defect 2067): the
+     # Unixes' build and the Windows box's.
+-    assert l64.must().caveat.must() == "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and 64 on this target. `i64` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
+-    assert spelling(c_type: "long", word_bits: 32).must().caveat.must() == "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and 32 on this target. `i32` is the answer for this target; a program that must build on both declares the width it means there and converts at the call"
++    assert l64.must().caveat.must() == "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and 64 on this target"
++    assert spelling(c_type: "long", word_bits: 32).must().caveat.must() == "C's `long` is the platform's word, not a width the header chose: 32 bits on Windows, 64 on 64-bit Linux and Darwin, and 32 on this target"
++
++    # What to do about it is the position's: a value parameter has a width
++    # both take, and `size_t`, no `long`, never gets `long`'s.
++    assert at_a_call("long") == "`i32` builds on every platform, C converting it exactly; where the header writes `ptrdiff_t`, `i64` is every 64-bit platform's"
++    assert at_a_call("unsigned long") == "`u32` builds on every platform, C converting it exactly; where the header writes `size_t`, `u64` is every 64-bit platform's"
++    assert at_a_call("size_t") == ONE_WIDTH && at_a_place("size_t") == ONE_WIDTH
++    assert at_a_place("unsigned long") != ONE_WIDTH
+ 
+     # The float rows are fixed-width everywhere: no caveat.
+     assert spelling(c_type: "double", word_bits: 64).must().heroes == "f64"
+diff --git a/compiler/emit/callback_learn.hero b/compiler/emit/callback_learn.hero
+index ebc620a49..79cb54100 100644
+--- a/compiler/emit/callback_learn.hero
++++ b/compiler/emit/callback_learn.hero
+@@ -1,5 +1,5 @@
+ # What a refused round learns of a callback the header spells with other
+-# integer words (design.md §4.19; spec § 13; lane p261-beside, 2026-11-26;
++# words (design.md §4.19; spec § 13; lane p261-beside, 2026-11-26;
+ # `emit/callback_variant.hero` says why and what the next round writes).
+ #
+ # **Where it learns**: clang's own refusal of the probe, *incompatible
+@@ -8,7 +8,8 @@
+ # `emit/ffi_narrowed.hero` finds the parameter it tells. `Y`, the last
+ # quoted type, is the header's type with its sugar taken off where clang
+ # names both. A callback whose integers the header writes with C's other
+-# words is learned; one whose shape differs any other way learns nothing, and
++# words, or whose `ptr` it writes as a pointer to an object of its own, is
++# learned; one whose shape differs any other way learns nothing, and
+ # its refusal is told as it always was.
+ #
+ # **The rounds end.** A site is learned once, so the table only grows, over
+@@ -17,9 +18,10 @@
+ use ast
+ use check/freer_marks
+ use check/state
+-use check/table
+ use cli/pointee_ask
+ use diag
++use emit/callback_spelled
++use emit/callback_told
+ use emit/callback_variant
+ use emit/ctype
+ use emit/extern_probe
+@@ -29,7 +31,6 @@ use emit/lend_type
+ use emit/probe_reply
+ use ir/containers
+ use source
+-use token
+ 
+ constant PASSING: str
+     "incompatible function pointer types passing '"
+@@ -53,7 +54,7 @@ function learn(s: source.Source, decls: [ast.Decl], p: containers.Program, c: st
+     learned_now: i64 @= 0
+ 
+     for v in to_learn(s, decls, p, c, names, refusals: refusals.join("\n"))
+-        if known[callback_variant.site(name: v.name, index: v.index)].is_err()
++        if known[callback_variant.site(name: v.name, index: v.index, base: v.base)].is_err()
+             struct_tags[callback_variant.key(v)] @ true
+             learned_now @ learned_now + 1
+ 
+@@ -71,7 +72,7 @@ function to_learn(s: source.Source, decls: [ast.Decl], p: containers.Program, c:
+ 
+         if one.is_err()
+             continue
+-        at = callback_variant.site(name: one.must().name, index: one.must().index)
++        at = callback_variant.site(name: one.must().name, index: one.must().index, base: one.must().base)
+ 
+         if seen[at].is_err()
+             seen[at] @ true
+@@ -82,7 +83,8 @@ function to_learn(s: source.Source, decls: [ast.Decl], p: containers.Program, c:
+ # The site one refusal names, and the variant the header's words make of it:
+ # the probe's line at a binding, the column at a parameter whose type is a
+ # function's, the header's type split into its result and parameters, as
+-# many as the function type's, and an integer among them spelled otherwise.
++# many as the function type's, and an integer or a pointer among them
++# spelled otherwise.
+ function site_of(s: source.Source, decls: [ast.Decl], p: containers.Program, c: state.Checked, names: ctype.Names, row: str) -> callback_variant.Variant?
+     at = ffi_site.location(s, line: row)?
+     found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)?
+@@ -104,139 +106,39 @@ function site_of(s: source.Source, decls: [ast.Decl], p: containers.Program, c:
+ 
+     if index < 0
+         return fail(code: "none", msg: "no parameter at that column")
+-    base = spelled(names, c, ty: f.slots[f.params[index]].ty)?
++    base = callback_spelled.spelled(names, c, ty: f.slots[f.params[index]].ty)?
+     header = ffi_site.last_quoted(at.rest)?
+     words = callback_variant.split(header)?
+     moved = callback_variant.moved(base: base, header: words)?
+     return ok(callback_variant.Variant(name: f.name, index: index, base: base, words: moved, header: header))
+ 
+-# A function type's result and parameters as its typedef spells them
+-# (`types.function_type`), where every position crosses by value: none for
+-# one with an `@` or `lent` position or a value kept off the frame, whose C
+-# a variant does not write.
+-function spelled(names: ctype.Names, c: state.Checked, ty: i64) -> [str]?
+-    return match table.get(c.types, ty)
+-        .function_ty ft => positions(names, c, params: ft.params, modes: ft.modes, result: ft.result)
+-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => fail(code: "none", msg: "not a function type")
+-        .array | .fixed | .map | .named | .fallible | .case_ty => fail(code: "none", msg: "not a function type")
+-        .failure | .generic | .error | .thread_ty | .mailbox_ty => fail(code: "none", msg: "not a function type")
+-
+-function positions(names: ctype.Names, c: state.Checked, params: table.Params, modes: table.Params, result: i64) -> [str]?
+-    if names.large[result].default(false)
+-        return fail(code: "none", msg: "a result kept off the frame")
+-    out: [str] @= [ctype.c_result(names, c: c, ty: result)]
+-    held = table.params_of(c.types, params)
+-    marked = table.modes_of(c.types, modes, count: held.len())
+-
+-    for i in range(from: 0, to: held.len())
+-        if marked[i].len() > 0 || names.large[held[i]].default(false)
+-            return fail(code: "none", msg: "a position that is a place")
+-        one = ctype.c_type(names, c: c, ty: held[i])?
+-        out @ out.push(one)
+-
+-    return ok(out)
+-
+ # **The width and the sign a variant asked, told as the callback it is**: a
+ # `_Static_assert` of `callback_variant.asserted` that failed, at the
+ # binding's own line, is `ffi_callback_type` on the binding, the parameter
+ # named and the header's type as clang printed it when the round learned it,
+ # the words a refusal of the probe's pointer said before.
+-function fit_told(s: source.Source, decls: [ast.Decl], p: containers.Program, names: ctype.Names, line: str) -> diag.Diagnostic?
++function fit_told(s: source.Source, decls: [ast.Decl], p: containers.Program, c: state.Checked, names: ctype.Names, line: str, word_bits: i64) -> diag.Diagnostic?
+     marked = ffi_lookup.after(text: line, marker: callback_variant.MARKER)?
+     at = ffi_site.location(s, line: line)?
+     found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)?
+     f = found.f
+ 
+     for index in range(from: 0, to: f.params.len())
+-        taught = names.variants[callback_variant.site(name: f.name, index: index)]
++        taught = callback_spelled.taught(names, c, f, index: index)
+ 
+         if !taught.is_err() && ffi_lookup.has(text: marked + " ", needle: f.name + " " + index.to_str() + " ")
+-            which = "`" + f.slots[f.params[index]].name + "`"
++            declared = f.slots[f.params[index]]
+             return ok(
+-                callback_told(which: which, name: found.name, c_type: taught.must().header, span: decls[f.decl].span)
++                callback_told.callback_told(
++                    which: "`" + declared.name + "`",
++                    name: found.name,
++                    c_type: taught.must().header,
++                    named: "",
++                    span: decls[f.decl].span,
++                    base: taught.must().base,
++                    labels: callback_spelled.labels(c, ty: declared.ty),
++                    word_bits: word_bits
++                )
+             )
+ 
+     return fail(code: "none", msg: "no learned callback of that binding")
+-
+-# A callback that is not the header's, in the words of `ffi_callback_type`,
+-# whether clang refused the probe's pointer (`emit/ffi_narrowed.hero`) or a
+-# learned variant's width and sign; moved here from that module with the
+-# second way.
+-function callback_told(which: str, name: str, c_type: str, span: token.Span) -> diag.Diagnostic
+-    cb: diag.Diagnostic @= diag.new_diagnostic(
+-        code: "ffi_callback_type",
+-        message: which + " of `" + name + "` is not the callback the header declares — clang read the header, and it says `" + c_type + "`",
+-        span: span
+-    )
+-    cb.notes @ cb.notes.push(
+-        "spec § 13: a callback is declared with the header's own parameter and result types — each parameter at its width and sign, and `()` where the header says void"
+-    )
+-
+-    # The second note fires only where the header qualifies a pointee THIS
+-    # LANGUAGE CANNOT SPELL, and `const char *` is not one of those: `cstr`
+-    # spells it exactly. **This shipped wrong for one commit** and panel 112's
+-    # ffi seat found it: the needle was a bare `"const "`, so a callback whose
+-    # only mistake was `i64` where the header says `int` was told *"this one
+-    # cannot be written at all today"* — while the one-character repair to
+-    # `i32` builds and runs at exit 0. A diagnostic that stops a correct
+-    # repair is §4.17's own failure, and a needle is the wrong instrument
+-    # for a question about which spellings exist.
+-    #
+-    # So the text is asked with every `const char *` taken out of it first,
+-    # which leaves exactly the qualified pointees that have no Heroes name.
+-    # `nftw` still fires, correctly: it carries `const char *` AND
+-    # `const struct stat *`, and only the first has a spelling.
+-    if ffi_lookup.has(text: without_const_char(c_type), needle: "const ")
+-        cb.notes @ cb.notes.push(
+-            "a pointee the header marks `const` has no spelling here unless it is `const char *`, which is `cstr` — design.md Part 8 wart 19 names this and the four causes measured beside it"
+-        )
+-
+-    return cb
+-
+-# The header's callback type with every `const char *` removed — the one
+-# qualified pointee this language already spells, as `cstr`. What is left is
+-# exactly the set of qualified pointees with no Heroes name, which is the
+-# question the note above needs answered (panel 112).
+-#
+-# It walks characters rather than bytes for the same reason every scan in this
+-# file does, and it is written as a loop rather than a `replace` because this
+-# module has no string library behind it and one caller does not earn one.
+-function without_const_char(text: str) -> str
+-    cs = text.chars()
+-    kept: [str] @= []
+-    at: i64 @= 0
+-    marker = "const char *".chars()
+-
+-    while at < cs.len()
+-        matched: bool @= at + marker.len() <= cs.len()
+-        offset: i64 @= 0
+-
+-        while matched && offset < marker.len()
+-            if cs[at + offset] != marker[offset]
+-                matched @ false
+-            offset @ offset + 1
+-
+-        if matched
+-            at @ at + marker.len()
+-        else
+-            kept @ kept.push(cs[at])
+-            at @ at + 1
+-
+-    return kept.join("")
+-
+-## Tests
+-
+-test "a const char * is spelled cstr, so it is not a hole and the note must not fire"
+-    assert without_const_char("void (*)(const char *, int)") == "void (*)(, int)"
+-    assert !ffi_lookup.has(text: without_const_char("void (*)(const char *, int)"), needle: "const ")
+-
+-# nftw is the shape that keeps the note honest in the other direction: it
+-# carries BOTH, and only the char half has a spelling.
+-test "a const pointee with no spelling still fires, even beside a const char *"
+-    nftw = "int (*)(const char *, const struct stat *, int, struct FTW *)"
+-    assert ffi_lookup.has(text: without_const_char(nftw), needle: "const ")
+-    assert ffi_lookup.has(text: without_const_char("int (*)(const void *, const void *)"), needle: "const ")
+-
+-test "a callback with no qualifier anywhere leaves nothing to say"
+-    assert !ffi_lookup.has(text: without_const_char("void (*)(void)"), needle: "const ")
+-    assert !ffi_lookup.has(text: without_const_char("int (*)(void *, int, char **, char **)"), needle: "const ")
+diff --git a/compiler/emit/callback_spelled.hero b/compiler/emit/callback_spelled.hero
+new file mode 100644
+index 000000000..44c9fe25e
+--- /dev/null
++++ b/compiler/emit/callback_spelled.hero
+@@ -0,0 +1,99 @@
++# A callback as this compiler's C spells it, and what the rounds learned of it
++# (design.md §4.19; spec § 13; defect 3345, panel 278). Out of
++# `emit/callback_learn.hero` the day a variant's site took its base: whoever
++# writes or crosses a callback asks here, by the callback's own type, so a
++# variant learned for one binding is never found for another binding of the
++# same C function that spells the callback otherwise.
++
++use check/state
++use check/table
++use emit/callback_variant
++use emit/ctype
++use ir/containers
++
++# A function type's result and parameters as its typedef spells them
++# (`types.function_type`), where every position crosses by value: none for
++# one with an `@` or `lent` position or a value kept off the frame, whose C
++# a variant does not write.
++function spelled(names: ctype.Names, c: state.Checked, ty: i64) -> [str]?
++    return match table.get(c.types, ty)
++        .function_ty ft => positions(names, c, params: ft.params, modes: ft.modes, result: ft.result)
++        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => fail(code: "none", msg: "not a function type")
++        .array | .fixed | .map | .named | .fallible | .case_ty => fail(code: "none", msg: "not a function type")
++        .failure | .generic | .error | .thread_ty | .mailbox_ty => fail(code: "none", msg: "not a function type")
++
++function positions(names: ctype.Names, c: state.Checked, params: table.Params, modes: table.Params, result: i64) -> [str]?
++    if names.large[result].default(false)
++        return fail(code: "none", msg: "a result kept off the frame")
++    out: [str] @= [ctype.c_result(names, c: c, ty: result)]
++    held = table.params_of(c.types, params)
++    marked = table.modes_of(c.types, modes, count: held.len())
++
++    for i in range(from: 0, to: held.len())
++        if marked[i].len() > 0 || names.large[held[i]].default(false)
++            return fail(code: "none", msg: "a position that is a place")
++        one = ctype.c_type(names, c: c, ty: held[i])?
++        out @ out.push(one)
++
++    return ok(out)
++
++# The names a function type gives its parameters, empty where it gives none.
++function labels(c: state.Checked, ty: i64) -> [str]
++    return match table.get(c.types, ty)
++        .function_ty ft                                           => table.labels_of(c.types, ft.labels)
++        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => []
++        .array | .fixed | .map | .named | .fallible | .case_ty    => []
++        .failure | .generic | .error | .thread_ty | .mailbox_ty   => []
++
++# What the rounds learned of the extern `f`'s parameter at `index`: none
++# where it is no callback, and none where nothing was learned, asked first,
++# so a program that learned nothing spells nothing here.
++function taught(names: ctype.Names, c: state.Checked, f: containers.Function, index: i64) -> callback_variant.Variant?
++    if names.variants.len() == 0
++        return fail(code: "none", msg: "nothing learned")
++    base = spelled(names, c, ty: f.slots[f.params[index]].ty)?
++    return names.variants[callback_variant.site(name: f.name, index: index, base: base)]
++
++# Every learned callback's assertions of the binding `f`, in the order of its
++# parameters, after its probe on the probe's own line: each parameter's
++# pushed onto a `[str]` and joined once, as `callback_variant.asserted`
++# writes one callback's (defect 105).
++function asserted_all(names: ctype.Names, c: state.Checked, f: containers.Function) -> str
++    out: [str] @= []
++
++    for i in range(from: 0, to: f.params.len())
++        held = taught(names, c, f, index: i)
++
++        if !held.is_err()
++            out @ out.push(callback_variant.asserted(held.must()))
++
++    return out.join("")
++
++# The variants the externs of `p` cross through, each once: the fused unit's
++# whole program, or a unit's own part of it, whose externs are the ones whose
++# header it reads and whose calls it writes.
++function of_unit(names: ctype.Names, c: state.Checked, p: containers.Program) -> [callback_variant.Variant]
++    by_tag: {str: callback_variant.Variant} @= {}
++
++    if names.variants.len() > 0
++        for f in p.functions
++            if is_extern(f)
++                for i in range(from: 0, to: f.params.len())
++                    held = taught(names, c, f, index: i)
++
++                    if !held.is_err()
++                        by_tag[callback_variant.tag(held.must())] @ held.must()
++
++    out: [callback_variant.Variant] @= []
++
++    # ORDER: by the tag, as `sort` orders a `str`, so two emissions of one
++    # program write the variants in one order.
++    for tag in sort(keys(by_tag))
++        out @ out.push(by_tag[tag].must())
++
++    return out
++
++function is_extern(f: containers.Function) -> bool
++    return match f.kind
++        .extern_kind                                 => true
++        .function_kind | .constant_kind | .test_kind => false
+diff --git a/compiler/emit/callback_thunk.hero b/compiler/emit/callback_thunk.hero
+index 7c74e76bc..1890e9ada 100644
+--- a/compiler/emit/callback_thunk.hero
++++ b/compiler/emit/callback_thunk.hero
+@@ -50,6 +50,7 @@ use check/table
+ use checker
+ use cli/strings
+ use emit/callback_guard
++use emit/callback_spelled
+ use emit/callback_variant
+ use emit/ctype
+ use emit/large_value
+@@ -283,9 +284,9 @@ function crossings(p: instances.Held, c: state.Checked, names: ctype.Names, decl
+         if index < callee.params.len()
+             ty = callee.slots[callee.params[index]].ty
+ 
+-            taught = names.variants[callback_variant.site(name: callee.name, index: index)]
++            taught = callback_spelled.taught(names, c, callee, index: index)
+ 
+-            # A callback the header writes in other integer words crosses
++            # A callback the header writes in other words crosses
+             # through its variant's table (`emit/callback_variant.hero`).
+             if table.is_function_ty(c.types, ty) && !taught.is_err()
+                 wrapped @ callback_variant.crossed(taught.must(), argument: argument)
+diff --git a/compiler/emit/callback_told.hero b/compiler/emit/callback_told.hero
+new file mode 100644
+index 000000000..ec85543bf
+--- /dev/null
++++ b/compiler/emit/callback_told.hero
+@@ -0,0 +1,229 @@
++# A callback that is not the header's, told: `ffi_callback_type`, with the
++# word this language has for each position that disagrees and the whole
++# callback written out (design.md §4.17, §4.19; spec § 13; defect 3345, panel
++# 278). Out of `emit/callback_learn.hero`, which learns what a round can.
++#
++# Until panel 278 the refusal named the header's C type and no Heroes one,
++# so a reader of `int (*)(unsigned char *, void *)` was told that `ptr` was
++# wrong and nothing of what is right. The words here are read off the
++# header's type as clang printed it, and a position with none says so.
++
++use diag
++use emit/c_spellings
++use emit/callback_variant
++use emit/ffi_lookup
++use token
++
++# Whether clang refused the probe's pointer (`emit/ffi_narrowed.hero`) or a
++# learned variant's width and sign (`emit/callback_learn.hero`). `base` is
++# the callback as the compiler's C spells the declared type, empty where a
++# position is a place, and `labels` its parameters' names, empty where the
++# type has none. `named` is the header's own spelling of `c_type`, `size_t`
++# where `c_type` holds the `unsigned long` behind it, and empty where the
++# round that learned it kept none.
++function callback_told(which: str, name: str, c_type: str, named: str, span: token.Span, base: [str], labels: [str], word_bits: i64) -> diag.Diagnostic
++    cb: diag.Diagnostic @= diag.new_diagnostic(
++        code: "ffi_callback_type",
++        message: which + " of `" + name + "` is not the callback the header declares — clang read the header, and it says `" + c_type + "`",
++        span: span
++    )
++    cb.notes @ cb.notes.push(
++        "spec § 13: a callback is declared with the header's own parameter and result types — each parameter at its width and sign, and `()` where the header says void"
++    )
++    words = callback_variant.split(c_type).default([])
++    said = callback_variant.split(named).default([])
++
++    if words.len() == base.len()
++        for i in range(from: 0, to: words.len())
++            if !agrees(base: base[i], word: words[i], word_bits: word_bits)
++                own: str @= ""
++
++                if said.len() == words.len()
++                    own @ said[i]
++                cb.notes @ cb.notes.push(position(index: i, word: words[i], own: own, word_bits: word_bits))
++    whole = written(words: words, labels: labels, word_bits: word_bits)
++
++    if !whole.is_err()
++        cb.fixes @ cb.fixes.push(
++            diag.Fix(
++                title: "declare " + which + " as `" + whole.must() + "`",
++                replacement: whole.must(),
++                span: span,
++                certainty: .guess
++            )
++        )
++    return cb
++
++# The Heroes type a callback's position takes for the header's `word`: the
++# table's for a number (`emit/c_spellings.hero`), `cstr` for `const char *`,
++# `ptr` for a pointer to any other object C lets the program write, `()` for
++# `void`; none for a `const` pointee, a pointer to a function or an array, a
++# record by value, or a type the table lacks, whose word is the program's own
++# or none.
++function heroes(word: str, word_bits: i64) -> str?
++    if word == "void"
++        return ok("()")
++
++    if word == "bool" || word == "_Bool"
++        return ok("bool")
++    pointed = callback_variant.object_pointer(word)
++
++    if !pointed.is_err() && pointed.must() == "const char *"
++        return ok("cstr")
++
++    if !callback_variant.const_pointee(word).is_err()
++        return fail(code: "none", msg: "a pointee a `ptr` would forget is `const`")
++
++    if !pointed.is_err()
++        return ok("ptr")
++    row = c_spellings.spelling(c_type: word, word_bits: word_bits)?
++    return ok(row.heroes)
++
++# Whether the declared position and the header's are one type as far as their
++# words say. Where they do not say, a record by value or a handle over a
++# typedef clang printed by the type behind it, the position is taken to
++# agree: a note this module writes is never a guess.
++function agrees(base: str, word: str, word_bits: i64) -> bool
++    if base == word
++        return true
++
++    if is_handle(base)
++        return !callback_variant.object_pointer(word).is_err() && (callback_variant.const_pointee(word).is_err() || !names_its_type(base, word_bits: word_bits))
++    ours = heroes(base, word_bits: word_bits)
++    theirs = heroes(word, word_bits: word_bits)
++
++    if ours.is_err()
++        return theirs.is_err() && !ffi_lookup.has(text: word, needle: "*") && ffi_lookup.has(text: word, needle: base)
++    return !theirs.is_err() && ours.must() == theirs.must()
++
++# A pointer of the program's own, not `ptr`'s or `cstr`'s.
++function is_handle(base: str) -> bool
++    return base != "void *" && base != "const char *" && !callback_variant.object_pointer(base).is_err()
++
++# Whether a handle's C names a type that is not `const` by its own word, a
++# struct or a number of the table: any other name is a typedef's, and what is
++# behind it only the header says.
++function names_its_type(base: str, word_bits: i64) -> bool
++    pointee = base.slice(from: 0, to: base.len() - 2)
++    return ffi_lookup.has(text: base, needle: "struct ") || !c_spellings.spelling(c_type: pointee, word_bits: word_bits).is_err()
++
++# One position that disagrees: its place, the header's word, and what to
++# write; and where the header's `own` word for it is one whose width is the
++# platform's, what that means here.
++function position(index: i64, word: str, own: str, word_bits: i64) -> str
++    place: str @= "its result"
++
++    if index > 0
++        place @ "its parameter " + index.to_str()
++    opening = place + " is `" + word + "` in the header, "
++    named = heroes(word, word_bits: word_bits)
++
++    pointee = callback_variant.const_pointee(word)
++
++    if !pointee.is_err()
++        return opening + "and C does not let the program write what it points at, which `ptr` would forget: name that type in a header of the program's own, `typedef " + pointee.must() + " <name>;`, and declare a handle over it, `record <Name> tag <name>`"
++
++    if named.is_err() && !ffi_lookup.has(text: word, needle: "(")
++        return opening + "a type a `record` of this group holds, where it is a struct of the header's"
++
++    if named.is_err()
++        return opening + "which no callback here can say: a `static inline` function in a header of the program's own takes a callback this language spells, and hands C one of the header's type that calls it"
++
++    if named.must() == "ptr"
++        return opening + "`ptr` here, as a pointer to any object is, or a handle over what it points at, a `record` of this group with a `tag` and no fields"
++    row = c_spellings.spelling(c_type: own, word_bits: word_bits)
++
++    if !row.is_err() && !row.must().caveat.is_err()
++        return opening + "`" + named.must() + "` here. " + row.must().caveat.must() + ". " + c_spellings.at_a_place(own)
++    return opening + "`" + named.must() + "` here"
++
++# The header's callback as a Heroes type, its parameters under the declared
++# names where there is one for each; none where a position has no word.
++function written(words: [str], labels: [str], word_bits: i64) -> str?
++    if words.len() == 0
++        return fail(code: "none", msg: "no function pointer's type")
++    params: [str] @= []
++
++    for i in range(from: 1, to: words.len())
++        one = heroes(words[i], word_bits: word_bits)?
++
++        if labels.len() == words.len() - 1
++            params @ params.push(labels[i - 1] + ": " + one)
++        else if words.len() > 2
++            params @ params.push("p" + i.to_str() + ": " + one)
++        else
++            params @ params.push(one)
++
++    result = heroes(words[0], word_bits: word_bits)?
++    return ok("(function(" + params.join(", ") + ") -> " + result + ")")
++
++## Tests
++
++test "a refusal names the word of each position that disagrees, and writes the callback whole"
++    d = callback_told(
++        which: "`f`",
++        name: "each",
++        c_type: "bool (*)(unsigned char *, unsigned int, void *)",
++        named: "bool (*)(unsigned char *, unsigned int, void *)",
++        span: token.Span(start: 0, end: 0),
++        base: ["_Bool", "const char *", "uint64_t", "void *"],
++        labels: ["b", "n", "c"],
++        word_bits: 64
++    )
++    assert d.code == "ffi_callback_type"
++    assert d.notes.len() == 3
++    assert d.notes[1] == "its parameter 1 is `unsigned char *` in the header, `ptr` here, as a pointer to any object is, or a handle over what it points at, a `record` of this group with a `tag` and no fields"
++    assert d.notes[2] == "its parameter 2 is `unsigned int` in the header, `u32` here"
++    assert d.fixes.len() == 1
++    assert d.fixes[0].replacement == "(function(b: ptr, n: u32, c: ptr) -> bool)"
++    assert d.fixes[0].certainty == .guess
++
++# A `const` pointee: no `ptr` is offered, and what names it is.
++test "a const pointee is told the typedef and the handle that keep it, and never ptr"
++    assert position(index: 2, word: "const void *", own: "", word_bits: 64) == "its parameter 2 is `const void *` in the header, and C does not let the program write what it points at, which `ptr` would forget: name that type in a header of the program's own, `typedef const void <name>;`, and declare a handle over it, `record <Name> tag <name>`"
++    assert written(words: ["int", "const void *"], labels: [], word_bits: 64).is_err()
++    assert written(words: ["int", "const char *"], labels: [], word_bits: 64).must() == "(function(cstr) -> i32)"
++
++# `size_t` is `unsigned long` behind its name on this Mac, and its width is
++# every 64-bit platform's; `unsigned long` in its own words is none's.
++test "a platform's width in a callback is told by the header's own word for it"
++    size = position(index: 1, word: "unsigned long", own: "size_t", word_bits: 64)
++    assert ffi_lookup.has(text: size, needle: "`u64` here. `size_t` is the platform's pointer width")
++    assert ffi_lookup.has(text: size, needle: c_spellings.ONE_WIDTH)
++    long = position(index: 1, word: "unsigned long", own: "unsigned long", word_bits: 64)
++    assert ffi_lookup.has(text: long, needle: "No one width is every platform's here")
++    assert position(index: 1, word: "unsigned long", own: "", word_bits: 64) == "its parameter 1 is `unsigned long` in the header, `u64` here"
++
++test "a position no callback can say is told so, and no whole callback is offered"
++    d = callback_told(
++        which: "`f`",
++        name: "each",
++        c_type: "void (*)(int (*)(int))",
++        named: "void (*)(int (*)(int))",
++        span: token.Span(start: 0, end: 0),
++        base: ["void", "void *"],
++        labels: [],
++        word_bits: 64
++    )
++    assert d.notes.len() == 2
++    assert ffi_lookup.has(text: d.notes[1], needle: "which no callback here can say")
++    assert d.fixes.len() == 0
++
++# What the words cannot settle is not told: a record by value, a handle over
++# a typedef clang names by the type behind it.
++test "a handle and a record by value are told only where the header's words refute them"
++    assert agrees(base: "uint8_t *", word: "unsigned char *", word_bits: 64)
++    assert !agrees(base: "uint8_t *", word: "const unsigned char *", word_bits: 64)
++    assert agrees(base: "cbyte *", word: "const unsigned char *", word_bits: 64)
++    assert !agrees(base: "struct s *", word: "const struct s *", word_bits: 64)
++    assert !agrees(base: "void *", word: "const void *", word_bits: 64)
++    assert agrees(base: "Vector2", word: "struct Vector2", word_bits: 64)
++    assert !agrees(base: "int32_t", word: "struct Vector2", word_bits: 64)
++    assert agrees(base: "int64_t", word: "long", word_bits: 64)
++    assert !agrees(base: "const char *", word: "char *", word_bits: 64)
++    assert !agrees(base: "void *", word: "int", word_bits: 64)
++
++test "a callback of one parameter, or none, is written with no name"
++    assert written(words: ["void"], labels: [], word_bits: 64).must() == "(function() -> ())"
++    assert written(words: ["int", "const char *"], labels: [], word_bits: 64).must() == "(function(cstr) -> i32)"
++    assert written(words: ["int", "int", "char **"], labels: [], word_bits: 64).must() == "(function(p1: i32, p2: ptr) -> i32)"
+diff --git a/compiler/emit/callback_variant.hero b/compiler/emit/callback_variant.hero
+index ebfc20a9c..ce60f24f9 100644
+--- a/compiler/emit/callback_variant.hero
++++ b/compiler/emit/callback_variant.hero
+@@ -24,8 +24,17 @@
+ # at the binding's own line, where the probe stands, and a word of another
+ # width or sign is refused `ffi_callback_type` in the words it had
+ # (`emit/callback_learn.hero`'s `fit_told`).
+-# Only an integer moves: every other position is spelled as the function
+-# type's typedef spells it, and C's identity still judges it.
++# An integer moves, and since panel 278 (defect 3345) a POINTER does: a
++# position the program declares `ptr` takes the header's own pointer to an
++# object, `unsigned char *` or `struct s *`, as a call's `ptr` argument
++# already did by C's own conversion. A pointer whose pointee is `const` is not
++# taken (`taken`), and a pointer to a function or to an array, or to a struct
++# with no name, has no word a thunk can be written with: they learn nothing. Every other position is spelled as the function type's
++# typedef spells it, and C's identity still judges it.
++#
++# **The thunk is written where the header is read**, in the unit of the module
++# that binds the function (`emit/callback_variants.hero`), since a pointer's
++# word names a type only that header declares.
+ #
+ # What the rounds learn rides beside a handle's tags, in the one table every
+ # unit of a build is emitted with (`cli/tag_spelling.hero`), under keys of its
+@@ -64,7 +73,8 @@ function learned(struct_tags: {str: bool}) -> {str: Variant}
+             read = parsed(one.slice(from: KEY.len(), to: one.len()))
+ 
+             if !read.is_err()
+-                out[site(name: read.must().name, index: read.must().index)] @ read.must()
++                v = read.must()
++                out[site(name: v.name, index: v.index, base: v.base)] @ v
+ 
+     return out
+ 
+@@ -87,19 +97,24 @@ function parsed(text: str) -> Variant?
+         )
+     )
+ 
+-# Where a parameter of an extern stands, as the table finds it.
+-function site(name: str, index: i64) -> str
+-    return name + " " + index.to_str()
++# Where a parameter of an extern stands, as the table finds it: the C name,
++# the position and the callback as the program spells it, since two modules
++# may bind one C function, one declaring its buffer `ptr` and the other a
++# handle, and a variant of the first is none of the second's.
++function site(name: str, index: i64, base: [str]) -> str
++    return name + " " + index.to_str() + " " + base.join("|")
+ 
+ # What tells two variants apart and names the C a variant writes: its two
+ # spellings, hashed as the emitter names a function type's typedef.
+ function tag(v: Variant) -> str
+     return mangle.instance(v.base.join("|") + "=>" + v.words.join("|"))
+ 
+-# The variant thunk of the thunk `thunk` (`callback_thunk.thunk_name`),
+-# `h_0cb_main_seen` becoming `h_0cv<tag>_main_seen`.
+-function thunk_of(v: Variant, thunk: str) -> str
+-    return "h_0cv" + tag(v) + "_" + thunk.slice(from: 6, to: thunk.len())
++# The variant thunk of the thunk `thunk` (`callback_thunk.thunk_name`) in the
++# unit `unit`, `h_0cb_main_seen` becoming `h_0cv<tag>_main_seen`: the unit is
++# in the hash, because two modules binding the same words each write theirs
++# and a thunk's trampoline and descriptor are globals of the program.
++function thunk_of(v: Variant, unit: str, thunk: str) -> str
++    return "h_0cv" + mangle.instance(unit + ":" + tag(v)) + "_" + thunk.slice(from: 6, to: thunk.len())
+ 
+ # The table a variant's crossing goes through, as `hero_callback_of` for the
+ # thunks.
+@@ -112,21 +127,14 @@ function table_of(v: Variant) -> str
+ function crossed(v: Variant, argument: str) -> str
+     return "(" + pointer_type(v) + ")" + table_of(v) + "((void (*)(void))" + argument + ")"
+ 
+-# A prototype of each learned variant's table, once, by the tag's order, for
++# A prototype of the table of each variant a unit writes, in their order, for
+ # the C that crosses through one before the tables are written (a bound
+ # function's adapter, `emit/bound_value.hero`).
+-function table_prototypes(variants: {str: Variant}) -> [str]
+-    by_tag: {str: bool} @= {}
+-
+-    # ORDER: none, as a fact: the walk fills a map, read below by its sorted keys.
+-    for at in keys(variants)
+-        by_tag[table_of(variants[at].must())] @ true
+-
++function table_prototypes(variants: [Variant]) -> [str]
+     out: [str] @= []
+ 
+-    # ORDER: by the table's name, as `sort` orders a `str`.
+-    for name in sort(keys(by_tag))
+-        out @ out.push("static void (*" + name + "(void (*hero_f)(void)))(void);")
++    for v in variants
++        out @ out.push("static void (*" + table_of(v) + "(void (*hero_f)(void)))(void);")
+ 
+     return out
+ 
+@@ -139,7 +147,7 @@ function declared(v: Variant, name: str) -> str
+     return v.words[0] + " (*" + name + ")(" + listed(v) + ")"
+ 
+ # The variant thunk's header: the header's words, its parameters named.
+-function header_of(v: Variant, thunk: str, names: [str]) -> str
++function header_of(v: Variant, unit: str, thunk: str, names: [str]) -> str
+     params: [str] @= []
+ 
+     for i in range(from: 1, to: v.words.len())
+@@ -149,7 +157,7 @@ function header_of(v: Variant, thunk: str, names: [str]) -> str
+ 
+     if params.len() > 0
+         list @ params.join(", ")
+-    return v.words[0] + " " + thunk_of(v, thunk: thunk) + "(" + list + ")"
++    return v.words[0] + " " + thunk_of(v, unit: unit, thunk: thunk) + "(" + list + ")"
+ 
+ function listed(v: Variant) -> str
+     if v.words.len() < 2
+@@ -160,13 +168,15 @@ function listed(v: Variant) -> str
+ # pair of words the header and the compiler write a position with, once, one
+ # `_Static_assert` that the two integers have one size and one sign, its
+ # marker naming the binding and the position, which
+-# `emit/callback_learn.hero`'s `fit_told` reads into `ffi_callback_type`.
++# `emit/callback_learn.hero`'s `fit_told` reads into `ffi_callback_type`. A
++# pointer asks nothing: every pointer to an object converts to `void *` and
++# back unchanged (C11 6.3.2.3p1), and has its size on every target built for.
+ function asserted(v: Variant) -> str
+     out: [str] @= []
+     asked: {str: bool} @= {}
+ 
+     for i in range(from: 0, to: v.words.len())
+-        if v.words[i] != v.base[i] && asked[v.words[i] + "|" + v.base[i]].is_err()
++        if is_own_integer(v.base[i]) && v.words[i] != v.base[i] && asked[v.words[i] + "|" + v.base[i]].is_err()
+             asked[v.words[i] + "|" + v.base[i]] @ true
+             w = v.words[i]
+             b = v.base[i]
+@@ -176,27 +186,12 @@ function asserted(v: Variant) -> str
+ 
+     return out.join("")
+ 
+-# Every learned callback's assertions of the binding `name`, in the order of
+-# its `count` parameters, after its probe on the probe's own line: each
+-# parameter's pushed onto a `[str]` and joined once, as `asserted` writes one
+-# callback's (defect 105).
+-function asserted_all(variants: {str: Variant}, name: str, count: i64) -> str
+-    out: [str] @= []
+-
+-    for i in range(from: 0, to: count)
+-        held = variants[site(name: name, index: i)]
+-
+-        if !held.is_err()
+-            out @ out.push(asserted(held.must()))
+-
+-    return out.join("")
+-
+ constant MARKER: str
+     "heroes-callback-fit "
+ 
+ # C's words for an integer, as clang prints a type: what a header's integer
+-# may be written with, and the only words this module puts in place of the
+-# compiler's own.
++# may be written with, and with a pointer's (`object_pointer`) the only words
++# this module puts in place of the compiler's own.
+ constant INTEGERS: [str]
+     [
+         "char"
+@@ -233,16 +228,25 @@ function is_own_integer(word: str) -> bool
+ # The header's type, `R (*)(P1, ..., Pn)` as clang prints it, into `R` and
+ # each `P`, split at the commas no parenthesis holds; anything else, a
+ # typedef's name, an attribute after the list, a function returned, is none.
++# A `const` of the pointer itself, `R (*const)(P)`, and Apple's words on
++# whether a pointer may be null, `int (* _Nonnull)(const void *)`, are none of
++# the type's identity, and are read past.
+ function split(header: str) -> [str]?
+-    opens = found(text: header, needle: " (*)(")
++    text = unmarked(header)
++    opens = found(text: text, needle: "(*")
+ 
+-    if opens.is_err() || header.len() == 0 || header[header.len() - 1] != ')'
++    if opens.is_err() || text[text.len() - 1] != ')'
+         return fail(code: "none", msg: "not a function pointer's type")
+-    result = header.slice(from: 0, to: opens.must())
++    result = trimmed(text.slice(from: 0, to: opens.must()))
++    list = found(text: text.slice(from: opens.must(), to: text.len()), needle: ")(")
+ 
+-    if !found(text: result, needle: "(").is_err()
++    if list.is_err() || !found(text: result, needle: "(").is_err()
+         return fail(code: "none", msg: "a function returned")
+-    inside = header.slice(from: opens.must() + 5, to: header.len() - 1)
++    starts = opens.must() + list.must()
++
++    if !only_qualifiers(text.slice(from: opens.must() + 2, to: starts))
++        return fail(code: "none", msg: "a function pointer returned, or no function pointer")
++    inside = text.slice(from: starts + 2, to: text.len() - 1)
+     out: [str] @= [result]
+ 
+     if inside == "void"
+@@ -262,23 +266,92 @@ function split(header: str) -> [str]?
+     out @ out.push(trimmed(inside.slice(from: start, to: inside.len())))
+     return ok(out)
+ 
+-# `base` with each of the compiler's integers the header writes with another
+-# of C's integer words taken in that word; none where no word moves.
++# `header` without Apple's words on a null pointer, each with the space clang
++# prints before it, the longest first so none is cut inside another.
++function unmarked(header: str) -> str
++    out: str @= header
++
++    for word in [" _Null_unspecified", " _Nullable_result", " _Nullable", " _Nonnull"]
++        at: i64? @= found(text: out, needle: word)
++
++        while !at.is_err()
++            out @ out.slice(from: 0, to: at.must()) + out.slice(from: at.must() + word.len(), to: out.len())
++            at @ found(text: out, needle: word)
++
++    return out
++
++# Whether `text` holds nothing but C's qualifiers.
++function only_qualifiers(text: str) -> bool
++    for word in split_on(text: text, by: ' ')
++        if word != "" && word != "const" && word != "restrict" && word != "volatile"
++            return false
++
++    return true
++
++# The header's pointer to an object as a thunk's word, its own qualifiers
++# after the last `*` left out, which are none of a function type's identity:
++# none for a type with a bracket in it, a pointer to a function or to an
++# array, or a struct with no name (`struct (unnamed struct at h.h:3:9) *`).
++function object_pointer(word: str) -> str?
++    if !found(text: word, needle: "(").is_err()
++        return fail(code: "none", msg: "no word a declaration can be written with")
++    past = after_star(word)
++
++    if past == 0 || !only_qualifiers(word.slice(from: past, to: word.len()))
++        return fail(code: "none", msg: "not a pointer")
++    return ok(word.slice(from: 0, to: past))
++
++# What the header's pointer `word` points at where it is marked `const`,
++# `const void` of `const void *` and `char *const` of `char *const *`: none
++# for a pointee C may write, `const char **`'s `const char *` among them.
++function const_pointee(word: str) -> str?
++    pointer = object_pointer(word)?
++    pointee = trimmed(pointer.slice(from: 0, to: pointer.len() - 1))
++    qualifiers = pointee.slice(from: after_star(pointee), to: pointee.len())
++
++    for one in split_on(text: qualifiers, by: ' ')
++        if one == "const"
++            return ok(pointee)
++
++    return fail(code: "none", msg: "C may write what it points at")
++
++# The place past the last `*` of `word`, 0 where it holds none.
++function after_star(word: str) -> i64
++    at: i64 @= 0
++
++    for i in range(from: 0, to: word.len())
++        if word[i] == '*'
++            at @ i + 1
++
++    return at
++
++# The header's word at a position the compiler spells `base`, where a thunk
++# can take it: C's own integer for an integer, and for a `ptr` a pointer to
++# any object C lets the program write; `base` itself anywhere else. **A
++# `const` pointee is not taken**, since a `ptr` forgets the word: a callback
++# handing `const unsigned char *` on to `memset` built and died of SIGBUS in
++# the header's constant (panel 278's compiler-engineer, run), where a handle
++# over `typedef const unsigned char cbyte;` is refused at the build.
++function taken(base: str, header: str) -> str
++    if is_own_integer(base) && is_integer_word(header)
++        return header
++
++    if base == "void *" && const_pointee(header).is_err()
++        return object_pointer(header).default(base)
++    return base
++
++# `base` with each position the header writes with another word a thunk can
++# take in that word (`taken`); none where no word moves.
+ function moved(base: [str], header: [str]) -> [str]?
+     if base.len() != header.len()
+         return fail(code: "none", msg: "another count of parameters")
+     out: [str] @= []
+-    changed: bool @= false
+ 
+     for i in range(from: 0, to: base.len())
+-        if is_own_integer(base[i]) && is_integer_word(header[i])
+-            out @ out.push(header[i])
+-            changed @ true
+-        else
+-            out @ out.push(base[i])
+-
+-    if !changed
+-        return fail(code: "none", msg: "no integer of the callback is spelled otherwise")
++        out @ out.push(taken(base: base[i], header: header[i]))
++
++    if out == base
++        return fail(code: "none", msg: "no position of the callback is spelled otherwise")
+     return ok(out)
+ 
+ function found(text: str, needle: str) -> i64?
+@@ -359,44 +432,54 @@ test "a variant's key reads back as the variant"
+     table["%call memset"] @ true
+     got = learned(table)
+     assert keys(got).len() == 1
+-    back = got[site(name: "call_size", index: 0)].must()
++    back = got[site(name: "call_size", index: 0, base: v.base)].must()
+     assert back.name == "call_size" && back.index == 0 && back.base == v.base && back.words == v.words && back.header == v.header
+-    assert thunk_of(v, thunk: "h_0cb_main_thrice") == "h_0cv" + tag(v) + "_main_thrice"
+-    assert header_of(v, thunk: "h_0cb_main_thrice", names: ["h1_x"]) == "unsigned long h_0cv" + tag(v) + "_main_thrice(unsigned long h1_x)"
+-
+-# A binding's assertions follow its parameters' order, whatever order its
+-# variants were learned in, and a parameter with no learned variant writes
+-# none: what `extern_probe` puts after the binding's probe.
+-test "a binding's learned callbacks are asserted in the order of its parameters, each once"
+-    first = Variant(
+-        name: "f",
+-        index: 0,
+-        base: ["void", "int64_t"],
+-        words: ["void", "long long"],
+-        header: "void (*)(long long)"
+-    )
+-    third = Variant(
+-        name: "f",
+-        index: 2,
+-        base: ["void", "uint32_t"],
+-        words: ["void", "unsigned int"],
+-        header: "void (*)(unsigned int)"
+-    )
+-    variants: {str: Variant} @= {}
+-    variants[site(name: "f", index: 2)] @ third
+-    variants[site(name: "f", index: 0)] @ first
+-    assert asserted(first).len() > 0 && asserted(third).len() > 0
+-    assert asserted_all(variants, name: "f", count: 3) == asserted(first) + asserted(third)
+-    assert asserted_all(variants, name: "f", count: 1) == asserted(first)
+-    assert asserted_all(variants, name: "f", count: 0) == ""
+-    assert asserted_all(variants, name: "g", count: 3) == ""
+-
+-# A shape no word of C's integers explains learns nothing: another count, a
+-# pointer, a type's name, a function returned.
++    thunk = thunk_of(v, unit: "main", thunk: "h_0cb_main_thrice")
++    assert thunk.slice(from: 0, to: 5) == "h_0cv" && thunk.slice(from: thunk.len() - 12, to: thunk.len()) == "_main_thrice"
++    assert header_of(v, unit: "main", thunk: "h_0cb_main_thrice", names: ["h1_x"]) == "unsigned long " + thunk + "(unsigned long h1_x)"
++
++    # Two modules binding the same words write two thunks.
++    assert thunk_of(v, unit: "other", thunk: "h_0cb_main_thrice") != thunk
++
++# The pointers of defect 3345 as clang prints them: any object's C lets the
++# program write, two deep, returned, its own `restrict` left out.
++test "a position declared ptr takes the header's own pointer, and a struct's result too"
++    buffer = split("bool (*)(unsigned char *, unsigned long, void *)").must()
++    moved_buffer = moved(base: ["_Bool", "void *", "uint64_t", "void *"], header: buffer).must()
++    assert moved_buffer == ["_Bool", "unsigned char *", "unsigned long", "void *"]
++    linked = split("struct s *(*)(struct s *restrict, const char **)").must()
++    assert linked == ["struct s *", "struct s *restrict", "const char **"]
++    assert moved(base: ["void *", "void *", "void *"], header: linked).must() == ["struct s *", "struct s *", "const char **"]
++
++    # `qsort`'s comparator as this Mac's header writes it, and one `const` itself.
++    assert split("int (* _Nonnull)(const void * _Nullable, const void *)").must() == ["int", "const void *", "const void *"]
++    assert split("int (*const)(void *)").must() == ["int", "void *"]
++
++    # What `const` marks is the pointee, not what it points at in its turn.
++    assert const_pointee("const void *").must() == "const void"
++    assert const_pointee("const unsigned char *restrict").must() == "const unsigned char"
++    assert const_pointee("char *const *").must() == "char *const"
++    assert const_pointee("const char **").is_err() && const_pointee("char *const").is_err()
++    assert moved(base: ["int32_t", "void *", "void *"], header: ["int", "const void *", "struct s *"]).must() == ["int", "void *", "struct s *"]
++
++    # Only the integers are asked their width and sign.
++    v = Variant(name: "f", index: 0, base: ["void", "void *"], words: ["void", "unsigned char *"], header: "")
++    assert asserted(v) == ""
++
++# What has no word a thunk can be written with, and what is no `ptr`.
++test "a pointer to a function, to an array or to a struct with no name is learned by none"
++    for one in ["int (*)(int)", "int (*)[4]", "struct (unnamed struct at h.h:3:9) *", "int", "struct s"]
++        assert object_pointer(one).is_err()
++        assert moved(base: ["void", "void *"], header: ["void", one]).is_err()
++
++    assert moved(base: ["void", "const char *"], header: ["void", "unsigned char *"]).is_err()
++    assert moved(base: ["void", "uint8_t *"], header: ["void", "const unsigned char *"]).is_err()
++
++# A shape no word of C's explains learns nothing: another count, a type's
++# name, a function returned.
+ test "a callback that differs any other way learns nothing"
+     assert moved(base: ["int64_t", "int64_t"], header: ["int64_t", "int64_t"]).is_err()
+     assert moved(base: ["int64_t", "int64_t"], header: ["long long"]).is_err()
+-    assert moved(base: ["void", "void *"], header: ["void", "char *"]).is_err()
+     assert moved(base: ["double", "double"], header: ["double", "long"]).is_err()
+     assert split("sqlite3_callback").is_err()
+     assert split("void (*(*)(int))(int)").is_err()
+diff --git a/compiler/emit/callback_variants.hero b/compiler/emit/callback_variants.hero
+index 8991193a3..0d658bab8 100644
+--- a/compiler/emit/callback_variants.hero
++++ b/compiler/emit/callback_variants.hero
+@@ -1,14 +1,22 @@
+-# The C of the callbacks a refused round learned the header's integer words
+-# of (design.md §4.19; spec § 13; lane p261-beside, 2026-11-26;
+-# `emit/callback_variant.hero` says why): each function's VARIANT THUNK,
+-# beside its thunk, and the table each crossing goes through, beside the
+-# thunks' own.
++# The C of the callbacks a refused round learned the header's own words of
++# (design.md §4.19; spec § 13; lane p261-beside, 2026-11-26, a pointer's
++# since panel 278; `emit/callback_variant.hero` says why): each function's
++# VARIANT THUNK and the table each crossing goes through, after the thunks'
++# own table.
++#
++# **Written in the unit that hands C the function**, the one of the module
++# whose `extern` takes it, and in no other. A thunk stands beside its
++# function; a variant's words may name a type, `struct s *` or a typedef,
++# that the header alone declares, and the module that wrote the function
++# need not read that header. A `ptr` says nothing of it, so nothing in that
++# module's reach would bring the header there.
+ #
+ # **A variant is its thunk with the header's words**: the same body
+ # (`callback_thunk.written`), its signature the header's, and each argument
+-# and the result handed across with a cast between the two integers, which
+-# C converts exactly where they have one width and one sign, as the probe
+-# asks of C at the binding's line. Written only for a function whose thunk
++# and the result handed across with a cast: between two integers, which C
++# converts exactly where they have one width and one sign, as the probe
++# asks of C at the binding's line, or between `void *` and a pointer to an
++# object, which C converts both ways unchanged. Written only for a function whose thunk
+ # spells the callback's type as the variant's own: every position by value,
+ # each the type the function type's typedef spells, and only one C can be
+ # handed, as a thunk is (`callback_thunk.handed_to_c`, step 203j). A program
+@@ -17,6 +25,7 @@
+ use ast
+ use check/state
+ use emit/callback_guard
++use emit/callback_spelled
+ use emit/callback_thunk
+ use emit/callback_variant
+ use emit/ctype
+@@ -44,65 +53,22 @@ function own_base(names: ctype.Names, c: state.Checked, f: containers.Function)
+ 
+     return ok(out)
+ 
+-# The variants the rounds learned, each once, by their tag's order.
+-function distinct(names: ctype.Names) -> [callback_variant.Variant]
+-    by_tag: {str: callback_variant.Variant} @= {}
+-
+-    # ORDER: by the site's key, as `sort` orders a `str`, so the variant each
+-    # tag keeps is a function of the table.
+-    for at in sort(keys(names.variants))
+-        v = names.variants[at].must()
+-        tag = callback_variant.tag(v)
+-
+-        if by_tag[tag].is_err()
+-            by_tag[tag] @ v
+-
+-    out: [callback_variant.Variant] @= []
+-
+-    # ORDER: by the tag, as `sort` orders a `str`, so two emissions of one
+-    # program write the variants in one order.
+-    for tag in sort(keys(by_tag))
+-        out @ out.push(by_tag[tag].must())
+-
+-    return out
+-
+ # Whether `f`'s thunk spells the variant's own callback type.
+ function serves(names: ctype.Names, c: state.Checked, f: containers.Function, v: callback_variant.Variant) -> bool
+     base = own_base(names, c, f)
+     return !base.is_err() && base.must() == v.base
+ 
+-# Each variant thunk of `f`, beside its thunk (`emit/body.hero`).
+-function definitions(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, guarded_decls: {i64: bool})
+-    if guarded_decls[f.decl].is_err() || !callback_thunk.handed_to_c(c, names, s, decls, f)
+-        return
+-    real = signature.as_value(f, c, names, s, decls)
+-
+-    for v in distinct(names)
+-        if serves(names, c, f, v: v)
+-            thunk_text.written(
+-                @w,
+-                c,
+-                names,
+-                s,
+-                decls,
+-                f,
+-                head: head(f, v: v, real: real),
+-                words: v.words,
+-                casts: casts(v),
+-                back: back(v)
+-            )
+-
+ # The variant thunk's signature, its parameters named as the thunk's.
+-function head(f: containers.Function, v: callback_variant.Variant, real: str) -> str
++function head(f: containers.Function, v: callback_variant.Variant, unit: str, real: str) -> str
+     named: [str] @= []
+ 
+     for slot_id in f.params
+         named @ named.push(thunk_text.forwarded_name(f, slot_id: slot_id))
+ 
+-    return callback_variant.header_of(v, thunk: callback_thunk.thunk_name(real), names: named)
++    return callback_variant.header_of(v, unit: unit, thunk: callback_thunk.thunk_name(real), names: named)
+ 
+ # The cast before each argument the variant hands the function: to the
+-# function's own integer where the header's word differs, none elsewhere.
++# function's own word where the header's differs, none elsewhere.
+ function casts(v: callback_variant.Variant) -> [str]
+     out: [str] @= []
+ 
+@@ -119,40 +85,64 @@ function back(v: callback_variant.Variant) -> str
+         return "(" + v.words[0] + ")"
+     return ""
+ 
+-# Each variant's prototypes and table, once per unit that can hand C a
+-# function, after the thunks' own (`callback_thunk.lookup_table`).
+-function tables(@w: writer.Writer, p: containers.Program, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], callbacks: callback_guard.Callbacks)
++# Each variant the externs of `mine` cross through, `p` the whole program
++# whose functions C may be handed and `mine` the unit's own part of it: the
++# prototypes and the table, after the thunks' own
++# (`callback_thunk.lookup_table`, whose prototypes of the functions these
++# call), then the thunks. A unit whose externs learned nothing writes nothing.
++function written(@w: writer.Writer, p: containers.Program, mine: containers.Program, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], unit: str, callbacks: callback_guard.Callbacks)
+     if !callbacks.opened
+         return
+ 
+-    for v in distinct(names)
+-        served: [str] @= []
+-        thunks: [str] @= []
++    for v in callback_spelled.of_unit(names, c, mine)
++        served: [containers.Function] @= []
+ 
+         for at in callbacks.functions
+             f = p.functions[at]
+ 
+             if callback_thunk.is_ordinary(f) && callback_thunk.handed_to_c(c, names, s, decls, f) && serves(names, c, f, v: v)
+-                real = signature.as_value(f, c, names, s, decls)
+-                writer.line(@w, text: head(f, v: v, real: real) + ";")
+-                its_thunk = callback_variant.thunk_of(v, thunk: callback_thunk.thunk_name(real))
+-                writer.line(@w, text: callback_thunk.trampoline_prototype(its_thunk))
+-                writer.line(@w, text: callback_thunk.desc_prototype(its_thunk))
+-                served @ served.push(real)
+-                thunks @ thunks.push(its_thunk)
+-
+-        writer.line(
+-            @w,
+-            text: "__attribute__((__unused__)) static void (*" + callback_variant.table_of(v) + "(void (*hero_f)(void)))(void) {"
+-        )
+-        writer.line(@w, text: "    hero_signal_learn();")
++                served @ served.push(f)
++
++        table(@w, served, c, names, s, decls, v: v, unit: unit)
+ 
+-        for i in range(from: 0, to: served.len())
+-            writer.line(
++        for f in served
++            thunk_text.written(
+                 @w,
+-                text: "    if (hero_f == (void (*)(void))" + served[i] + ") return (void (*)(void))" + callback_thunk.handed(thunks[i]) + ";"
++                c,
++                names,
++                s,
++                decls,
++                f,
++                head: head(f, v: v, unit: unit, real: signature.as_value(f, c, names, s, decls)),
++                words: v.words,
++                casts: casts(v),
++                back: back(v)
+             )
+ 
+-        writer.line(@w, text: "    return " + callback_thunk.fallen(names) + ";")
+-        writer.line(@w, text: "}")
+-        writer.blank(@w)
++# One variant's prototypes and the table its crossings go through.
++function table(@w: writer.Writer, served: [containers.Function], c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], v: callback_variant.Variant, unit: str)
++    writer.at_generated(@w)
++    rows: [str] @= []
++
++    for f in served
++        real = signature.as_value(f, c, names, s, decls)
++        its_thunk = callback_variant.thunk_of(v, unit: unit, thunk: callback_thunk.thunk_name(real))
++        writer.line(@w, text: head(f, v: v, unit: unit, real: real) + ";")
++        writer.line(@w, text: callback_thunk.trampoline_prototype(its_thunk))
++        writer.line(@w, text: callback_thunk.desc_prototype(its_thunk))
++        rows @ rows.push(
++            "    if (hero_f == (void (*)(void))" + real + ") return (void (*)(void))" + callback_thunk.handed(its_thunk) + ";"
++        )
++
++    writer.line(
++        @w,
++        text: "__attribute__((__unused__)) static void (*" + callback_variant.table_of(v) + "(void (*hero_f)(void)))(void) {"
++    )
++    writer.line(@w, text: "    hero_signal_learn();")
++
++    for row in rows
++        writer.line(@w, text: row)
++
++    writer.line(@w, text: "    return " + callback_thunk.fallen(names) + ";")
++    writer.line(@w, text: "}")
++    writer.blank(@w)
+diff --git a/compiler/emit/extern_probe.hero b/compiler/emit/extern_probe.hero
+index 8c7d3aed9..0df37d0d8 100644
+--- a/compiler/emit/extern_probe.hero
++++ b/compiler/emit/extern_probe.hero
+@@ -21,7 +21,7 @@ use check/freer_marks
+ use check/state
+ use check/table
+ use checker
+-use emit/callback_variant
++use emit/callback_spelled
+ use emit/checks_raised
+ use emit/ctype
+ use emit/externs as emit_externs
+@@ -129,7 +129,7 @@ function extern_probes(@w: writer.Writer, p: containers.Program, c: state.Checke
+             Probe(
+                 file: found.file,
+                 line: found.line,
+-                text: probe_line(probe: probe_name(module: module, name: name), name: name, parameters: parameters.must(), arguments: arguments) + callback_variant.asserted_all(names.variants, name: f.name, count: f.params.len())
++                text: probe_line(probe: probe_name(module: module, name: name), name: name, parameters: parameters.must(), arguments: arguments) + callback_spelled.asserted_all(names, c, f)
+             )
+         )
+ 
+diff --git a/compiler/emit/ffi.hero b/compiler/emit/ffi.hero
+index 73e32a2a5..246dfac77 100644
+--- a/compiler/emit/ffi.hero
++++ b/compiler/emit/ffi.hero
+@@ -164,7 +164,7 @@ function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl]
+ 
+         # A callback's integer a learned variant spelled at another width or
+         # sign, its own marker line (`emit/callback_learn.hero`).
+-        fit = callback_learn.fit_told(s, decls, p, names, line: line)
++        fit = callback_learn.fit_told(s, decls, p, c, names, line: line, word_bits: word_bits)
+ 
+         if !fit.is_err()
+             found @ ffi_lookup.add_once(found, d: fit.must())
+diff --git a/compiler/emit/ffi_field_told.hero b/compiler/emit/ffi_field_told.hero
+index 9fa3f3037..49d031141 100644
+--- a/compiler/emit/ffi_field_told.hero
++++ b/compiler/emit/ffi_field_told.hero
+@@ -163,7 +163,9 @@ function caveat(typed: ffi_asked.Typed, word_bits: i64) -> str?
+         row = c_spellings.spelling(c_type: word, word_bits: word_bits)
+ 
+         if !row.is_err()
+-            return row.must().caveat
++            if row.must().caveat.is_err()
++                return row.must().caveat
++            return ok(row.must().caveat.must() + ". " + c_spellings.at_a_place(word))
+ 
+     return ok(
+         "`" + typed.spelled + "` names no width of its own, as an enumeration's is each platform's choice: this is its width and sign on this machine, and a field is declared at the header's own on every platform the program builds for"
+diff --git a/compiler/emit/ffi_narrowed.hero b/compiler/emit/ffi_narrowed.hero
+index 3fb2f8ac6..242872acf 100644
+--- a/compiler/emit/ffi_narrowed.hero
++++ b/compiler/emit/ffi_narrowed.hero
+@@ -18,7 +18,8 @@ use check/table
+ use checker
+ use diag
+ use emit/c_spellings
+-use emit/callback_learn
++use emit/callback_spelled
++use emit/callback_told
+ use emit/ctype
+ use emit/extern_probe
+ use emit/ffi_lookup
+@@ -180,12 +181,14 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
+     # rather than re-derived below, because the column walk is the only
+     # place that knows which parameter it is (panel 111 R4).
+     is_callback: bool @= false
++    callback: i64 @= -1
+     index: i64 @= 0
+ 
+     for column in columns
+         if column == at.must().col && index < f.params.len()
+             which @ "`" + f.slots[f.params[index]].name + "`"
+-            is_callback @ table.is_function_ty(c.types, f.slots[f.params[index]].ty)
++            callback @ f.slots[f.params[index]].ty
++            is_callback @ table.is_function_ty(c.types, callback)
+         index @ index + 1
+ 
+     span = decls[f.decl].span
+@@ -209,7 +212,18 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
+     # `consequence` are written for a value C converts, and a function
+     # pointer is not one — C refuses it outright.
+     if is_callback
+-        return ok(callback_learn.callback_told(which: which, name: name, c_type: c_type.must(), span: span))
++        return ok(
++            callback_told.callback_told(
++                which: which,
++                name: name,
++                c_type: c_type.must(),
++                named: ffi_site.last_named(at.must().rest).default(""),
++                span: span,
++                base: callback_spelled.spelled(names, c, ty: callback).default([]),
++                labels: callback_spelled.labels(c, ty: callback),
++                word_bits: word_bits
++            )
++        )
+ 
+     # A width is converted IN SILENCE; a class mismatch is not — clang
+     # refuses it outright — so the sentence after the type has to
+@@ -276,8 +290,17 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
+     # A SECOND note rather than a longer first one: the width rule is
+     # the same for every C type, and this says something extra about
+     # THIS one — that the answer above is this target's.
++    # The header's own word for it first, `size_t` and not the `unsigned long`
++    # behind it, whose width on another platform is not the same (panel 278).
+     if !spelled.must().caveat.is_err()
+-        d.notes @ d.notes.push(spelled.must().caveat.must())
++        word: str @= ffi_site.last_named(at.must().rest).default(c_type.must())
++
++        if c_spellings.spelling(c_type: word, word_bits: word_bits).is_err()
++            word @ c_type.must()
++        said = c_spellings.spelling(c_type: word, word_bits: word_bits).must().caveat
++
++        if !said.is_err()
++            d.notes @ d.notes.push(said.must() + ". " + c_spellings.at_a_call(word))
+ 
+     # A guess, deliberately: for a fixed-width C type the guess is
+     # about INTENT (convert at the call instead?), for a word-width
+diff --git a/compiler/emit/ffi_pointee.hero b/compiler/emit/ffi_pointee.hero
+index f51511b53..7007be576 100644
+--- a/compiler/emit/ffi_pointee.hero
++++ b/compiler/emit/ffi_pointee.hero
+@@ -148,7 +148,7 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
+     heroes_type = spelled.must().heroes
+ 
+     if !spelled.must().caveat.is_err()
+-        d.notes @ d.notes.push(spelled.must().caveat.must())
++        d.notes @ d.notes.push(spelled.must().caveat.must() + ". " + c_spellings.at_a_place(header_type))
+ 
+     if !spans.is_err()
+         d.fixes @ d.fixes.push(
+diff --git a/compiler/emit/ffi_site.hero b/compiler/emit/ffi_site.hero
+index 0e4f2c996..b613b4d09 100644
+--- a/compiler/emit/ffi_site.hero
++++ b/compiler/emit/ffi_site.hero
+@@ -139,8 +139,34 @@ function last_quoted(text: str) -> str?
+         return fail(code: "none", msg: "no quoted type on the line")
+     return ok(slice_chars(cs, from: open + 1, to: close))
+ 
++# The header's own word for that type: the one quoted before it where clang
++# says what is behind a typedef, `'size_t' (aka 'unsigned long')`, else the
++# type itself. A platform's width is the typedef's to say: `size_t` is 64
++# bits on Windows, where the `unsigned long` behind it here is 32.
++function last_named(text: str) -> str?
++    behind = last_quoted(text)?
++    tail = " (aka '" + behind + "'"
++    cs = text.chars()
++    size = tail.chars().len()
++    at: i64 @= cs.len() - size
++
++    while at > 0
++        if slice_chars(cs, from: at, to: at + size) == tail
++            return last_quoted(slice_chars(cs, from: 0, to: at))
++        at @ at - 1
++
++    return ok(behind)
++
+ ## Tests
+ 
++test "a type clang names twice is named by the header's own word"
++    twice = " error: implicit conversion changes signedness: 'int64_t' (aka 'long long') to 'size_t' (aka 'unsigned long') [-Werror,-Wsign-conversion]"
++    assert last_quoted(twice).must() == "unsigned long"
++    assert last_named(twice).must() == "size_t"
++    once = " error: implicit conversion changes signedness: 'int64_t' (aka 'long long') to 'unsigned long' [-Werror,-Wsign-conversion]"
++    assert last_named(once).must() == "unsigned long"
++    assert last_named(" error: nothing quoted").is_err()
++
+ # The shape every ffi classifier gates on, and the platform that broke it.
+ test "a location is read from the right, so a Windows drive letter survives"
+     s = source.new_source(name: "C:/w/thing/main.hero", text: "function main()\n    print(0)\n")
+diff --git a/compiler/emit/probe_params.hero b/compiler/emit/probe_params.hero
+index 08a98ecba..59631c0f5 100644
+--- a/compiler/emit/probe_params.hero
++++ b/compiler/emit/probe_params.hero
+@@ -9,6 +9,7 @@ use ast
+ use check/freer as freer
+ use check/state
+ use check/table
++use emit/callback_spelled
+ use emit/callback_variant
+ use emit/ctype
+ use emit/mangle
+@@ -72,11 +73,11 @@ function parameter_list(names: ctype.Names, c: state.Checked, decls: [ast.Decl],
+         if mutable && read_lend.record_to_c(decls, decl: f.decl, at: index, named: is_record_type(c, ty: declared.ty))
+             spelled @ "const " + spelled
+ 
+-        # A callback whose header writes its integers with C's other words
+-        # is declared with them, as a refused round learned them
++        # A callback whose header writes its integers with C's other words,
++        # or a pointer where the program says `ptr`, is declared with them, as a refused round learned them
+         # (`emit/callback_variant.hero`): the probe then hands the header a
+         # function of its own type, and asks the width and the sign beside it.
+-        taught = names.variants[callback_variant.site(name: f.name, index: index)]
++        taught = callback_spelled.taught(names, c, f, index: index)
+ 
+         if !taught.is_err() && !mutable
+             out @ out.push(callback_variant.declared(taught.must(), name: mangle.argument(index)))
+diff --git a/compiler/emit/unit.hero b/compiler/emit/unit.hero
+index ae395aaf1..764876831 100644
+--- a/compiler/emit/unit.hero
++++ b/compiler/emit/unit.hero
+@@ -205,7 +205,7 @@ function unit(plan: unit_plan.Plan, p: containers.Program, c: state.Checked, s:
+                 signature.value_prototype(@w, f, c, names, s, decls)
+ 
+     callback_thunk.lookup_table(@w, p, c, names, s, decls, callbacks: whole.callbacks)
+-    callback_variants.tables(@w, p, c, names, s, decls, callbacks: whole.callbacks)
++    callback_variants.written(@w, p: p, mine: tu_p, c, names, s, decls, unit: module, callbacks: whole.callbacks)
+     callback_door.definitions(@w, whole.callees, keep, c, names, s, decls)
+ 
+     # The padding tables of the group records these bodies lend (panel 215's
+diff --git a/tests/golden/fixedbugs/ffi-callback-const-pointee.hero b/tests/golden/fixedbugs/ffi-callback-const-pointee.hero
+index 175e98679..ba1f9b9ea 100644
+--- a/tests/golden/fixedbugs/ffi-callback-const-pointee.hero
++++ b/tests/golden/fixedbugs/ffi-callback-const-pointee.hero
+@@ -25,6 +25,16 @@
+ # the author's own line at exit 1, and it says what cannot be written rather than
+ # letting clang blame the compiler at exit 2.
+ 
++# **CORRECTED BY PANEL 278, defect 3345.** A `ptr` in a callback takes every
++# pointer to an object C lets the program write, and this one stays refused on
++# purpose: a `ptr` forgets the `const`, and a callback that hands it to a C
++# function that writes built and died of SIGBUS in the header's constant
++# (run at that sitting). The pointee has a word after all, a handle over a
++# typedef of it, `typedef const void cvoid;` and `record CVoid tag cvoid`,
++# which the refusal names, and
++# `run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer`
++# binds `qsort` through one.
++
+ extern "stdlib.h"
+     function qsort(base: ptr, n: u64, size: u64, compar: (function(left: ptr, right: ptr) -> i32))  #~ ffi_callback_type
+ 
+diff --git a/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.expected b/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.expected
+new file mode 100644
+index 000000000..960742a3b
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.expected
+@@ -0,0 +1,5 @@
++true
++30
++45
++50
++10
+diff --git a/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.h b/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.h
+new file mode 100644
+index 000000000..a0352ba5e
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.h
+@@ -0,0 +1,38 @@
++#ifndef HEROES_FIXEDBUGS_3345_H
++#define HEROES_FIXEDBUGS_3345_H
++/* A callback's pointers as real headers write them: hash-sigs' buffer,
++   sqlite's `char **`, a struct by its tag and one with no tag, a pointer
++   handed back, and an integer of C's own words beside them; and the typedef
++   that names libc's `const void`, for the comparator `qsort` takes. */
++#include <stdbool.h>
++#include <stddef.h>
++struct node3345 {
++    int n;
++};
++typedef struct {
++    int a;
++} untagged3345;
++typedef unsigned char *bytes3345;
++typedef const void constant3345;
++static inline bool update3345(bool (*f)(unsigned char *, unsigned long, void *), void *ctx) {
++    static unsigned char key[4] = {1, 2, 3, 4};
++    return f(key, 4, ctx);
++}
++static inline int row3345(int (*const f)(char **restrict, struct node3345 *)) {
++    static char *row[1] = {(char *)"x"};
++    static struct node3345 node = {30};
++    return f(row, &node);
++}
++static inline int untagged_of3345(int (*f)(untagged3345 *, bytes3345 const)) {
++    static untagged3345 u = {40};
++    static unsigned char b[1] = {5};
++    return f(&u, b);
++}
++static inline int next3345(struct node3345 *(*f)(struct node3345 *)) {
++    static struct node3345 node = {50};
++    return f(&node)->n;
++}
++static inline int first3345(const unsigned char *p) { return p[0]; }
++static inline int number3345(const void *p) { return *(const int *)p; }
++static inline void put3345(int *p, int i, int v) { p[i] = v; }
++#endif
+diff --git a/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.hero b/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.hero
+new file mode 100644
+index 000000000..1c7c153db
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.hero
+@@ -0,0 +1,56 @@
++# Defect 3345, panel 278: a callback's position the header writes as a pointer
++# to an object C lets the program write is declared `ptr`, as a parameter and
++# a result already were (spec § 13). Bulk regression case.
++#
++# Until then `ptr` was `void *` alone there, C holding a function pointer's
++# types identical, and each of these was refused `ffi_callback_type`. The
++# round clang refuses learns the header's words, and the next hands C a thunk
++# of those words, which hands the program each pointer as a `ptr`. A `const`
++# pointee keeps its word instead, through a handle over a typedef of it.
++
++extern "fixedbugs-3345-a-callback-declared-ptr-takes-the-headers-own-pointer.h"
++    function update3345(f: (function(key: ptr, n: u64, ctx: ptr) -> bool), ctx: ptr) -> bool
++    function row3345(f: (function(left: ptr, right: ptr) -> i32)) -> i32
++    function untagged_of3345(f: (function(left: ptr, right: ptr) -> i32)) -> i32
++    function next3345(f: (function(ptr) -> ptr)) -> i32
++    function first3345(p: ptr) -> i32
++    function number3345(p: ptr) -> i32
++    function put3345(p: ptr, i: i32, v: i32)
++    record Constant tag constant3345
++
++extern "string.h"
++    function memcmp(a: Constant, b: Constant, n: u64) -> i32
++
++extern "stdlib.h"
++    function qsort(base: ptr, n: u64, size: u64, compar: (function(left: Constant, right: Constant) -> i32))
++    function calloc(n: u64, size: u64) -> ptr
++    function free(p: ptr)
++
++function update(key: ptr, n: u64, ctx: ptr) -> bool
++    return first3345(key) == 1 && n == 4 && ctx == nullptr
++
++function less(left: Constant, right: Constant) -> i32
++    return memcmp(a: left, b: right, n: 1)
++
++function right_one(left: ptr, right: ptr) -> i32
++    _ = left
++    return number3345(right)
++
++function left_one(left: ptr, right: ptr) -> i32
++    return number3345(left) + first3345(right)
++
++function same(node: ptr) -> ptr
++    return node
++
++function main()
++    print(update3345(f: update, ctx: nullptr))
++    print(row3345(right_one))
++    print(untagged_of3345(left_one))
++    print(next3345(same))
++    three = calloc(n: 3, size: 4)
++    put3345(three, i: 0, v: 30)
++    put3345(three, i: 1, v: 10)
++    put3345(three, i: 2, v: 20)
++    qsort(three, n: 3, size: 4, less)
++    print(number3345(three))
++    free(three)
+diff --git a/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/bound.h b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/bound.h
+new file mode 100644
+index 000000000..5aa250b99
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/bound.h
+@@ -0,0 +1,23 @@
++#ifndef HEROES_BOUND_3345_H
++#define HEROES_BOUND_3345_H
++typedef struct {
++    int a;
++} untagged3345;
++struct tagged3345 {
++    int n;
++};
++static inline int untagged_of3345(int (*f)(untagged3345 *, unsigned long)) {
++    untagged3345 u = {5};
++    return f(&u, 2);
++}
++static inline int tagged_of3345(int (*f)(struct tagged3345 *, unsigned long)) {
++    struct tagged3345 t = {6};
++    return f(&t, 3);
++}
++static inline int buffer3345(int (*f)(unsigned char *, void *), void *ctx) {
++    unsigned char b[1] = {7};
++    return f(b, ctx);
++}
++static inline int number3345(const void *p) { return *(const int *)p; }
++static inline int byte3345(const unsigned char *p) { return p[0]; }
++#endif
+diff --git a/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/given.hero b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/given.hero
+new file mode 100644
+index 000000000..5ca62ebaa
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/given.hero
+@@ -0,0 +1,10 @@
++# The functions C calls, in a module that reads no header.
++
++use taker
++
++function seen(p: ptr, n: u64) -> i32
++    return taker.number(p) * 10 + n.to_i32().must()
++
++function bytes(b: ptr, ctx: ptr) -> i32
++    assert ctx == nullptr
++    return taker.byte(b)
+diff --git a/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/handled.hero b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/handled.hero
+new file mode 100644
+index 000000000..1658e0c40
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/handled.hero
+@@ -0,0 +1,13 @@
++# The same C function, its buffer a handle of its own type.
++
++extern "bound.h"
++    record Bytes tag uint8_t
++    function buffer3345(f: (function(b: Bytes, ctx: ptr) -> i32), ctx: ptr) -> i32
++    function byte3345(p: Bytes) -> i32
++
++function held(b: Bytes, ctx: ptr) -> i32
++    assert ctx == nullptr
++    return byte3345(b) + 1
++
++function buffer() -> i32
++    return buffer3345(held, ctx: nullptr)
+diff --git a/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/main.expected b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/main.expected
+new file mode 100644
+index 000000000..5506697b5
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/main.expected
+@@ -0,0 +1,4 @@
++52
++63
++7
++8
+diff --git a/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/main.hero b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/main.hero
+new file mode 100644
+index 000000000..ecec0391d
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/main.hero
+@@ -0,0 +1,17 @@
++# Defect 3345, panel 278: the thunk C is handed for a `ptr` over a pointer of
++# the header's own is written where that header is read. Bulk regression case.
++#
++# `taker.hero` binds the functions and `given.hero`, which names no header,
++# writes the ones C calls; `untagged3345` is a name only the header declares.
++# And `handled.hero` binds `buffer3345` too, its buffer a handle where
++# `taker.hero` says `ptr`: each crosses through its own thunk.
++
++use given
++use handled
++use taker
++
++function main()
++    print(taker.untagged(given.seen))
++    print(taker.tagged(given.seen))
++    print(taker.buffer(given.bytes))
++    print(handled.buffer())
+diff --git a/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/taker.hero b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/taker.hero
+new file mode 100644
+index 000000000..5eb2bf4d7
+--- /dev/null
++++ b/tests/golden/run/fixedbugs-3345-a-variant-stands-in-the-unit-that-reads-the-header.case/taker.hero
+@@ -0,0 +1,23 @@
++# The binding, and the one module whose unit reads the header.
++
++extern "bound.h"
++    function untagged_of3345(f: (function(p: ptr, n: u64) -> i32)) -> i32
++    function tagged_of3345(f: (function(p: ptr, n: u64) -> i32)) -> i32
++    function buffer3345(f: (function(b: ptr, ctx: ptr) -> i32), ctx: ptr) -> i32
++    function number3345(p: ptr) -> i32
++    function byte3345(p: ptr) -> i32
++
++function untagged(f: (function(p: ptr, n: u64) -> i32)) -> i32
++    return untagged_of3345(f)
++
++function tagged(f: (function(p: ptr, n: u64) -> i32)) -> i32
++    return tagged_of3345(f)
++
++function buffer(f: (function(b: ptr, ctx: ptr) -> i32)) -> i32
++    return buffer3345(f, ctx: nullptr)
++
++function number(p: ptr) -> i32
++    return number3345(p)
++
++function byte(p: ptr) -> i32
++    return byte3345(p)
+diff --git a/tests/golden/unsupported/fixedbugs-411-a-function-pointer-s-out-parameter-is-held-to-its-width.expected b/tests/golden/unsupported/fixedbugs-411-a-function-pointer-s-out-parameter-is-held-to-its-width.expected
+index c6f40f519..3adac0e9e 100644
+--- a/tests/golden/unsupported/fixedbugs-411-a-function-pointer-s-out-parameter-is-held-to-its-width.expected
++++ b/tests/golden/unsupported/fixedbugs-411-a-function-pointer-s-out-parameter-is-held-to-its-width.expected
+@@ -4,5 +4,5 @@ error[ffi_parameter_type]: `n` of `fp_count` is declared `i32`, and the header's
+   10 |     function fp_count(@n: i32)  #~ ffi_parameter_type
+      |                        ^
+   note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+-  note: `size_t` is the platform's pointer width: 64 bits on this machine, and 32 on a 32-bit target. `u64` is the answer for this target; a program that must build on both declares the width it means there and converts at the call
++  note: `size_t` is the platform's pointer width: 64 bits on this machine, and 32 on a 32-bit target. It is one width on every 64-bit platform, Windows among them
+   fix (guess): declare `n` as `@n: u64`
+diff --git a/tests/golden/unsupported/fixedbugs-570-a-callback-of-another-type-is-refused-through-the-pragma.expected b/tests/golden/unsupported/fixedbugs-570-a-callback-of-another-type-is-refused-through-the-pragma.expected
+index be5e3be17..931152445 100644
+--- a/tests/golden/unsupported/fixedbugs-570-a-callback-of-another-type-is-refused-through-the-pragma.expected
++++ b/tests/golden/unsupported/fixedbugs-570-a-callback-of-another-type-is-refused-through-the-pragma.expected
+@@ -4,3 +4,4 @@ error[ffi_callback_type]: `f` of `run_cb` is not the callback the header declare
+   16 |     function run_cb(f: (function(x: i64) -> i64)) -> i32  #~ ffi_callback_type
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   note: spec § 13: a callback is declared with the header's own parameter and result types — each parameter at its width and sign, and `()` where the header says void
++  fix (guess): declare `f` as `(function() -> ())`

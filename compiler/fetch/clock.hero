@@ -1,0 +1,22 @@
+# A clock for a fetch that goes on: how long it has been at it, so that a
+# person is told of a wait and a source too slow is given up (panel 277's
+# R11). It never goes back and names no day, so only the difference of two
+# readings is one.
+
+extern "hero_time.h" layer
+    function hero_time_monotonic_ns() -> i64
+
+# Milliseconds from a start nobody names; 0 at every reading on a machine
+# that gives no such clock, where nothing is then ever late.
+function now_ms() -> i64
+    ns = hero_time_monotonic_ns()
+
+    if ns < 0
+        return 0
+    return ns / 1000000
+
+## Tests
+
+test "now_ms: a later reading is never before an earlier one"
+    first = now_ms()
+    assert first >= 0 && now_ms() >= first

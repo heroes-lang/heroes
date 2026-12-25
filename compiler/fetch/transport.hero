@@ -2,30 +2,20 @@
 # over `https://` on the runtime's own TLS client or from a `file://` folder
 # with no program started (feature 3227; panel 270's R1, ratified with the
 # author's answers on decision 3218, which superseded panel 235's R10 for
-# `curl`), and `git` run as a program through `process.run` for a git source
-# (R10 as it stands for git; R2, one `git cat-file --batch`). `build`,
-# `check` and `run` reach neither (R8); `heroes add` and `heroes fetch`
-# reach both, through this file alone.
+# `curl`); and which git a git source is fetched with (`Tools`), and where
+# the program stands in its repository (`root_of`), which every source on
+# this machine is held to. git is run by `fetch/git_run.hero`, and asked of a
+# source by `fetch/git_asked.hero`. `build`, `check` and `run` reach neither
+# way (R8); `heroes add` and `heroes fetch` reach both.
 #
-# **Every word a package or a catalogue controls stands after `--`** (R9's
-# C4), so an address or a tag that opens with `-` is never read as an option
-# by git; and each was judged before it got here (`fetch/address.hero`,
-# `fetch/git_words.hero`).
-#
-# **What an index's file is read with**: `fetch/https_get.hero` keeps what
-# curl was told until feature 3227 (`-fsS`, `--proto =https,file`,
-# `--proto-redir =https` with five redirects, `--connect-timeout 30`,
-# `--speed-limit 1 --speed-time 60`, `--max-filesize`), and says how; a
-# `file://` file is copied by `fetch/byte_stream.hero` under the same cap.
+# **What an index's file is read with**: `fetch/https_get.hero`, asked again
+# where a host may answer another time (`fetch/asked_again.hero`), within the
+# bounds `fetch/tls_conn.hero` holds and says; a `file://` file is copied by `fetch/byte_stream.hero` under the same cap.
 # How an `https://` host is reached, the authorities its certificate is
 # checked against and the proxy it is reached through, is read once a run
 # and said on stderr where it says what a reader would not guess
-# (`fetch/reach.hero`, feature 3228). What git is given at every run, its
-# settings and its environment, is `fetch/git_given.hero`'s, said there.
-#
-# **A missing git is told by name, exit 2** (R10's note for row 83): a
-# `heroes` that cannot start `git` says `git` and what it is needed for. Every
-# failure's code is `fetch/told.hero`'s, which gives its exit.
+# (`fetch/reach.hero`, feature 3228). Every failure's code is
+# `fetch/told.hero`'s, which gives its exit.
 
 use cli/environment
 use cli/files
@@ -35,10 +25,12 @@ use cli/process
 use cli/read_back
 use cli/strings
 use fetch/address
+use fetch/address_form
+use fetch/asked_again
 use fetch/byte_stream
-use fetch/git_given
-use fetch/git_words
+use fetch/git_run
 use fetch/https_get
+use fetch/https_request
 use fetch/local_file
 use fetch/made_repo
 use fetch/reach
@@ -46,6 +38,7 @@ use fetch/repo_root
 use fetch/staging
 use fetch/tls_conn
 use fetch/told
+use module/catalogue
 
 # The program this file runs, by name: `git` as the PATH finds it, or a
 # test's own name where it asks what a missing one is told. `curl` was named
@@ -54,8 +47,67 @@ use fetch/told
 record Tools
     git: str
 
+    # The hosts of the git sources a person named, in the program's catalogue
+    # or on the command line: the ones a user's account may be offered to
+    # (`fetch/git_handed.hero`, defect NNNO). None until `naming` says them.
+    named: [str]
+
+    # The entries of the program's catalogue that say a package asked for them
+    # (`catalogue.Entry`'s `needed_by`), whose hosts are not among `named`.
+    marked: [str]
+
+    # The program's folder, which a command handed back names with `-C`.
+    program: str
+
 function path_tools() -> Tools
-    return Tools(git: "git")
+    return Tools(git: "git", named: [], marked: [], program: "")
+
+# `tools` with the hosts of `addresses`, the git sources the program in
+# `program` names, "" and a `file://` one naming none.
+function naming(tools: Tools, addresses: [str], program: str) -> Tools
+    named: [str] @= tools.named
+
+    for one in addresses
+        host = address_form.host_of(one)
+
+        if host.len() > 0
+            named @ named.push(host)
+
+    return Tools(git: tools.git, named: named, marked: tools.marked, program: program)
+
+# `tools` with what `entries`, those of the program in `program`, say of
+# their git sources: the hosts of the ones a person named, and the names of
+# the ones a package asked for.
+function naming_all(tools: Tools, entries: [catalogue.Entry], program: str) -> Tools
+    addresses: [str] @= []
+    marked: [str] @= []
+
+    for one in entries
+        if one.needed_by.len() > 0
+            marked @ marked.push(one.name)
+        else
+            addresses @ addresses.push(one.git)
+
+    out: Tools @= naming(tools, addresses: addresses, program: program)
+    out.marked @ marked
+    return out
+
+# Whether a person named a git source on `host`, `address_form.host_of`'s
+# answer.
+function is_named(tools: Tools, host: str) -> bool
+    for one in tools.named
+        if one == host
+            return true
+
+    return false
+
+# Whether the program's catalogue says a package asked for the entry `entry`.
+function is_marked(tools: Tools, entry: str) -> bool
+    for one in tools.marked
+        if one == entry
+            return true
+
+    return false
 
 # The bytes `at` names written into the file `into`, read on a session of
 # their own; a file past `cap` bytes is refused.
@@ -65,8 +117,8 @@ function path_tools() -> Tools
 # - `cap`: the most bytes it may hold.
 # - `route`: how an `https://` host is reached (`reach_of`).
 function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()?
-    s @= https_get.begun(route, bounds: tls_conn.curls())
-    done = got_in(@s, at: at, into: into, cap: cap)
+    s @= https_get.begun(route, bounds: tls_conn.alone())
+    done = got_in(@s, at: at, into: into, cap: cap, kind: .text)
     https_get.ended(@s)
     return done
 
@@ -77,7 +129,9 @@ function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()
 # - `at`: the file's address.
 # - `into`: where it is written.
 # - `cap`: the most bytes it may hold.
-function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64) -> ()?
+# - `kind`: what an `https://` host is asked for it as; a local one is copied
+#   as it stands whichever it is.
+function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64, kind: https_request.Kind) -> ()?
     if at.local.len() > 0
         here = local_file.asked(path: at.local, shown: at.shown)
 
@@ -85,7 +139,7 @@ function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64)
             too_long(at)?
             return here
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
-    return https_get.got(@s, url: at.url, into: into, cap: cap)
+    return asked_again.got(@s, url: at.url, into: into, cap: cap, kind: kind)
 
 # A `file://` address this system will not open for its path's length,
 # refused `source_refused` with the whole path, its length and the limit
@@ -119,68 +173,14 @@ function reach_of(@ledger: staging.Ledger, index: address.Address) -> reach.Reac
     if index.local.len() > 0
         return ok(reach.direct())
 
-    if !ledger.reach_read
-        ledger.reach @ reach.read(reach.given_now()?)?
-        ledger.reach_read @ true
+    if !ledger.sources.reach_read
+        ledger.sources.reach @ reach.read(reach.given_now()?)?
+        ledger.sources.reach_read @ true
 
-        for note in reach.said(ledger.reach)
+        for note in reach.said(ledger.sources.reach)
             io.eprint(text: "note: " + note)
 
-    return ok(ledger.reach)
-
-# git run with `words` after its settings, what it prints written into `out`;
-# a run that fails is told with git's own words under the code `failed_as`:
-# `unreachable` for a source on the network, `absent` for a local one, which
-# has no network to fail, and `git_failed` for the staging folder's own
-# repository, where a failure is git's or the machine's.
-function git_ran(tools: Tools, words: [str], out: str, scratch: str, failed_as: str) -> ()?
-    return git_fed(tools, words: words, set: [], input: "", out: out, scratch: scratch, failed_as: failed_as)
-
-# `git_ran`, git reading its standard input from the file at `input`: the
-# objects one `git cat-file --batch` is asked for (feature 3222); and given
-# the variables `set` over the environment's own, the format of the one
-# repository a fetch makes (defect 3431).
-function git_fed(tools: Tools, words: [str], set: [process.Variable], input: str, out: str, scratch: str, failed_as: str) -> ()?
-    said_path = scratch + "/git-said.txt"
-    given: [process.Variable] @= git_given.unprompted()
-
-    for one in set
-        given @ given.push(one)
-
-    ran = process.run_fed(
-        folder: "",
-        program: tools.git,
-        words: strings.with_all(list: git_given.settings(tools.git), more: words),
-        input: input,
-        out: out,
-        err: said_path,
-        given: given
-    )
-
-    if !ran.started
-        return fail(
-            code: "no_git",
-            msg: "`" + tools.git + "` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH"
-        )
-
-    if ran.code == 0
-        return ok()
-    git_said = strings.trimmed(read_back.words(said_path).default(""))
-    return fail(code: failed_as, msg: "`git " + verb_of(words) + "` exited " + ran.code.to_str() + ": " + git_said)
-
-# The command a run of git's `words` names: the first word after git's own
-# options, `-C <folder>` and `--git-dir=<folder>`.
-function verb_of(words: [str]) -> str
-    at: i64 @= 0
-
-    while at < words.len() && strings.starts_with(text: words[at], prefix: "-")
-        if words[at] == "-C"
-            at @ at + 1
-        at @ at + 1
-
-    if at < words.len()
-        return words[at]
-    return "?"
+    return ok(ledger.sources.reach)
 
 # Where the program at `folder` stands in its repository, as git answers it:
 # walked up from the folder as git walks, with no git started
@@ -208,13 +208,14 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
     if !walked.ask
         return ok(address.placed(top: walked.top, here: walked.here))
     out = scratch + "/git-root.txt"
-    asked = git_ran(
-        tools,
+    run: git_run.Run @= git_run.own(
+        git: tools.git,
         words: ["-C", folder, "rev-parse", "--show-toplevel", "--show-prefix"],
         out: out,
-        scratch: scratch,
-        failed_as: "absent"
+        scratch: scratch
     )
+    run.failed_as @ "absent"
+    asked = git_run.ran(run)
 
     # A local failure is `absent`: git ran and named no repository here. A
     # git that could not be started leaves no root either, and is said so: a
@@ -244,42 +245,6 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
     if prefix.len() == 0
         return ok(address.placed(top: lines[0], here: lines[0]))
     return ok(address.placed(top: lines[0], here: lines[0] + "/" + prefix))
-
-# The commit `tag` names at `source`, peeled through an annotated tag, asked
-# with `git ls-remote` before anything is fetched: `absent` where the source
-# has no such tag. The tag is judged here first: the catalogue's reader asks
-# only that it be written, and nothing else stands between a catalogue and
-# git's arguments.
-function tag_commit(tools: Tools, source: address.Address, tag: str, scratch: str) -> str?
-    wrong = git_words.tag_said(tag)
-
-    if wrong.len() > 0
-        return fail(code: "tag_refused", msg: wrong)
-    out = scratch + "/git-tags.txt"
-    ref = "refs/tags/" + tag
-    away: str @= "unreachable"
-
-    if source.local.len() > 0
-        away @ "absent"
-    git_ran(tools, words: ["ls-remote", "--", source.url, ref, ref + "^{}"], out: out, scratch: scratch, failed_as: away)?
-    plain: str @= ""
-    peeled: str @= ""
-
-    for one in parts(read_back.words(out).default(""))
-        tab = tab_at(one)
-
-        if tab > 0
-            if one.slice(from: tab + 1, to: one.len()) == ref
-                plain @ one.slice(from: 0, to: tab)
-            else if one.slice(from: tab + 1, to: one.len()) == ref + "^{}"
-                peeled @ one.slice(from: 0, to: tab)
-
-    if peeled.len() > 0
-        return ok(peeled)
-
-    if plain.len() > 0
-        return ok(plain)
-    return fail(code: "absent", msg: "`" + source.written + "` has no tag `" + tag + "`")
 
 # Where the first tab of `line` stands, or -1.
 function tab_at(line: str) -> i64
@@ -350,45 +315,12 @@ test "the program's root is found where git finds it, and a folder that is not t
     )
     assert !process.remove_tree(SCRATCH).is_err()
 
-test "a tag's commit is asked of a local source through git, an annotated tag peeled, and a missing tag or source told absent"
+# Since feature 3227 a `file://` index's file is read with no program, so a
+# machine with neither git nor curl reads it; what a missing git is told is
+# `fetch/git_asked.hero`'s to test.
+test "with no git the program's root is found, one only git settles is unknown and says so, and a local index's file is read"
     root = stage_made()
-    commit = made_repo.head(SCRATCH + "/src").must()
-    source = address.judged("file://../src", root: root).must()
-    assert source.local == root.top + "/src"
-    assert tag_commit(path_tools(), source: source, tag: "v1", scratch: SCRATCH).must() == commit
-    assert tag_commit(path_tools(), source: source, tag: "v2", scratch: SCRATCH).must() == commit
-
-    match tag_commit(path_tools(), source: source, tag: "v3", scratch: SCRATCH)
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "absent"
-            assert e.msg == "`file://../src` has no tag `v3`"
-
-    gone = address.judged("file://../no-repository", root: root).must()
-
-    match tag_commit(path_tools(), source: gone, tag: "v1", scratch: SCRATCH)
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "absent"
-            assert strings.starts_with(text: e.msg, prefix: "`git ls-remote` exited 128: ")
-
-    assert !process.remove_tree(SCRATCH).is_err()
-
-# R10's note for row 83: a missing program is told by name, exit 2; and
-# since feature 3227 a `file://` index's file is read with no program, so a
-# machine with neither git nor curl reads it.
-test "a git that cannot be started is told by name, the exit the tool's, and a local index's file is read with none"
-    root = stage_made()
-    source = address.judged("file://../src", root: root).must()
-    missing = Tools(git: "heroes-no-such-git")
-
-    match tag_commit(missing, source: source, tag: "v1", scratch: SCRATCH)
-        .ok _ => assert false
-        .err e =>
-            assert e.code == "no_git"
-            assert e.msg == "`heroes-no-such-git` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH"
-            assert told.exit_of(e.code) == 2
-
+    missing = Tools(git: "heroes-no-such-git", named: [], marked: [], program: "")
     file = address.judged("file://../src/a.txt", root: root).must()
 
     # With no git the root is found all the same, by the walk (feature 3222).
@@ -477,3 +409,42 @@ test "a file address outside the program's repository, or through a link below i
             .ok _  => assert false
             .err e => assert e.msg == "`file://../linked/a.txt` reaches its folder through the link `" + root.top + "/linked`, and a `file://` source is read through no link, which could name a place outside the program's repository"
     assert !process.remove_tree(SCRATCH).is_err()
+
+test "a host is a person's where one entry of it says no package asked, and the entries a package asked for are known by name (defect NNNO)"
+    mine = catalogue.Entry(
+        name: "mine",
+        version: "",
+        git: "https://Host.example/a",
+        tag: "v1",
+        commit: "c",
+        path: "",
+        sum: "s",
+        needed_by: ""
+    )
+    theirs = catalogue.Entry(
+        name: "theirs",
+        version: "",
+        git: "https://host.example:443/b",
+        tag: "v1",
+        commit: "c",
+        path: "",
+        sum: "s",
+        needed_by: "outer"
+    )
+    far = catalogue.Entry(
+        name: "far",
+        version: "",
+        git: "https://far.example/c",
+        tag: "v1",
+        commit: "c",
+        path: "",
+        sum: "s",
+        needed_by: "outer"
+    )
+    both = naming_all(path_tools(), entries: [theirs, mine, far], program: "app/")
+    assert is_named(both, host: "host.example") && !is_named(both, host: "far.example")
+    assert is_marked(both, entry: "theirs") && is_marked(both, entry: "far") && !is_marked(both, entry: "mine")
+    asked = naming_all(path_tools(), entries: [theirs, far], program: "app/")
+    assert !is_named(asked, host: "host.example")
+    typed = naming(asked, addresses: ["https://far.example/c"], program: "app/")
+    assert is_named(typed, host: "far.example") && is_marked(typed, entry: "far")

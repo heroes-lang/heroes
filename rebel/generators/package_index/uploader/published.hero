@@ -1,0 +1,152 @@
+# What was published held against what is about to be (feature 3223; panel
+# 277's R20): **a published path is never dropped, and never becomes other
+# bytes**. A deployment is the whole folder, so nothing but this stands between
+# half a folder and every client.
+#
+# It is asked of two witnesses, since each sees what the other cannot:
+#
+# - **the address** says what clients are given today. Its head is held to
+#   ours, which must extend it (`heads.extends`), so the log it serves is the
+#   beginning of ours, record for record, and every path that head promised is
+#   computed from our own records (`folder.promised`) and must be here;
+# - **the mirror** holds every path ever sent, since it is written first: a
+#   tile of an older size, which no record names any more, among them. A path
+#   of it that is not in this folder is refused by name.
+#
+# Bytes that changed are judged one way for both (`judged`): what never
+# changes must be the same; what only grows must open with what was there; the
+# head must extend; the rest is its writer's.
+
+use <rebel>/bytes
+use <signer>/owed
+use <signer>/tiles
+
+use address
+use files
+use folder
+use heads
+
+# How `theirs`, published, may become `f` of this folder.
+#
+# - `f`: the file.
+# - `ours`: its bytes.
+# - `theirs`: the bytes published at its path.
+# - `whole`: the folder it is of.
+# - `where`: who holds the published ones.
+#
+# Fails `differs` or `behind`, saying what would be undone.
+function judged(f: files.File, ours: [u8], theirs: [u8], whole: folder.Folder, where: str) -> ()?
+    if ours == theirs
+        return ok()
+
+    match f.kind
+        .free => return ok()
+        .fixed => return fail(
+            code: "differs",
+            msg: f"{where} holds other bytes at {f.key}, and that path never changes once published: this folder is another index, or was written again; nothing was sent"
+        )
+        .grows =>
+            if theirs.len() < ours.len() && ours.slice(from: 0, to: theirs.len()) == theirs
+                return ok()
+            return fail(
+                code: "differs",
+                msg: f"{where} holds lines at {f.key} that this folder's file does not open with, and it only grows: it is an old copy, or another machine published since; nothing was sent"
+            )
+        .head => return heads.extends(
+            ours: whole.head,
+            leaves: whole.leaves,
+            theirs: heads.read(theirs, where: f"{where}'s {f.key}")?
+        )
+
+# What the address serves of a folder.
+record Standing
+    # The size of the head it serves, 0 for none.
+    size: i64
+    # The files it does not serve yet.
+    new: [files.File]
+    # The files it serves with other bytes, each judged.
+    changed: [files.File]
+
+# Whether anything is left to deploy.
+#
+# - `s`: what the address serves.
+function level(s: Standing) -> bool
+    return s.new.len() == 0 && s.changed.len() == 0
+
+# What the address serves of `whole`, every change judged and every path its
+# head promised found here.
+#
+# - `a`: the address.
+# - `whole`: the folder.
+#
+# Fails `missing` where a promised path is not here, as `judged` fails, and
+# `unanswered` where the address does not answer.
+function at_address(a: address.Address, whole: folder.Folder) -> Standing?
+    checkpoint = f"{owed.LOG}/{tiles.CHECKPOINT}"
+    r = address.got(a, key: checkpoint)?
+    size @= 0
+
+    if r.status == 200
+        theirs = heads.read(r.body, where: f"{a.at}/{checkpoint}")?
+        heads.extends(ours: whole.head, leaves: whole.leaves, theirs: theirs)?
+        size @ theirs.size
+    here: {str: bool} @= {}
+
+    for f in whole.files
+        here[f.key] @ true
+
+    for key in folder.promised(whole, size: size)
+        folder.needed(here, key: key, index: whole.index)?
+
+    new: [files.File] @= []
+    changed: [files.File] @= []
+    answers = address.survey(a, every: whole.files)?
+
+    for at in range(from: 0, to: answers.len())
+        f = whole.files[at]
+
+        match answers[at]
+            .same    => _ = 0
+            .written => _ = 0
+            .absent  => new @ new.push(f)
+            .odd _   => changed @ changed.push(f)
+            .other o =>
+                judged(f, ours: files.bytes_of(f)?, theirs: o.data, whole: whole, where: a.at)?
+                changed @ changed.push(f)
+
+    return ok(Standing(size: size, new: new, changed: changed))
+
+## Tests
+
+# A file of the tests' own.
+function kept(kind: files.Kind) -> files.File
+    return files.File(key: "kit/versions", path: "", kind: kind, content_type: files.TEXT, size: 0, hash: "")
+
+# The code `judged` refuses with, "" where it does not.
+function refused(kind: files.Kind, ours: str, theirs: str) -> str
+    none = folder.Folder(
+        index: "",
+        files: [],
+        head: heads.Head(origin: "", size: 0, root: [], signers: []),
+        leaves: [],
+        entries: [],
+        versions: [],
+        left: []
+    )
+
+    match judged(kept(kind), ours: bytes.from_text(ours), theirs: bytes.from_text(theirs), whole: none, where: "it")
+        .ok _  => return ""
+        .err e => return e.code
+
+test "the uploader, judged: what never changes is the same bytes, what grows opens with what was there, and the rest is its writer's"
+    every: [files.Kind] = [.fixed, .grows, .free]
+
+    for kind in every
+        assert refused(kind, ours: "a\n", theirs: "a\n") == ""
+
+    assert refused(.fixed, ours: "a\nb\n", theirs: "a\n") == "differs"
+    assert refused(.grows, ours: "a\nb\n", theirs: "a\n") == ""
+    assert refused(.grows, ours: "a\n", theirs: "") == ""
+    assert refused(.grows, ours: "a\n", theirs: "a\nb\n") == "differs"
+    assert refused(.grows, ours: "b\na\n", theirs: "a\n") == "differs"
+    assert refused(.free, ours: "", theirs: "a\n") == ""

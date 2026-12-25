@@ -1,0 +1,385 @@
+# What the uploader's double of the host remembers, and what it does and
+# answers for each request where nothing goes wrong (feature 3223; panel 277):
+# `cloud_double.hero` is the server round it, and says which pages it holds a
+# request to and what it cannot know.
+
+use <rebel>/bytes
+use <rebel>/fs
+use <rebel>/http
+use <rebel>/json
+use <rebel>/strings
+use <rebel>/url
+
+use forge_double
+
+# The account it serves.
+constant ACCOUNT: str
+    "0123456789abcdef0123456789abcdef"
+
+# The most files of one upload request, a number of its own: the pages give
+# none.
+constant BUCKET: i64
+    5
+
+# A file it was sent.
+record Blob
+    # Its type.
+    content_type: str
+    # Its bytes.
+    data: [u8]
+
+# An upload under way.
+record Session
+    # Each path and its hash.
+    manifest: {str: str}
+    # The size the manifest gives each hash.
+    sizes: {str: i64}
+
+# What the server remembers between requests.
+record State
+    # The folder what it serves is written into.
+    folder: str
+    # The token it takes.
+    token: str
+    # The Workers, by name.
+    workers: {str: json.Value}
+    # The files it was sent, by hash.
+    blobs: {str: Blob}
+    # The uploads under way, by their word.
+    sessions: {str: Session}
+    # The manifests of the uploads that ended, by their last word.
+    ended: {str: {str: str}}
+    # The versions, by id, as it gives them back.
+    versions: {str: json.Value}
+    # Their manifests.
+    manifests: {str: {str: str}}
+    # What is served, each path and its hash.
+    served: {str: str}
+    # What was served before.
+    before: {str: str}
+    # The next number an id or a word is made of.
+    next: i64
+
+# A server that holds nothing yet.
+#
+# - `folder`: the folder what it serves is written into.
+# - `token`: the token it takes.
+function empty(folder: str, token: str) -> State
+    return State(
+        folder: folder,
+        token: token,
+        workers: {},
+        blobs: {},
+        sessions: {},
+        ended: {},
+        versions: {},
+        manifests: {},
+        served: {},
+        before: {},
+        next: 1
+    )
+
+# What a request is: its kind, a word of the log, and what it is about.
+record Asked
+    # `WORKER`, `MAKE`, `SESSION`, `BUCKET`, `VERSION`, `BACK`, `DEPLOY`, a
+    # client's `READ`, a client's `FORGE`, or `NONE`.
+    kind: str
+    # The Worker, the version or the path.
+    detail: str
+
+# What `r` is.
+#
+# - `r`: the request.
+function asked_of(r: http.Request) -> Asked
+    base = f"/api/accounts/{ACCOUNT}/workers"
+    path = url.unescape(r.url.path).default("")
+
+    if strings.has_prefix(s: path, prefix: forge_double.UNDER)
+        return Asked(kind: "FORGE", detail: strings.trim_prefix(s: path, prefix: forge_double.UNDER))
+
+    if !strings.has_prefix(s: path, prefix: "/api/")
+        if r.method == "GET" && !http.has_header(r.headers, name: "Authorization")
+            return Asked(kind: "READ", detail: path)
+        return Asked(kind: "NONE", detail: path)
+    parts = strings.split(s: strings.trim_prefix(s: path, prefix: base), sep: "/")
+
+    if parts.len() == 2 && parts[1] == "workers" && r.method == "POST"
+        return Asked(kind: "MAKE", detail: "-")
+
+    if parts.len() == 3 && parts[1] == "workers" && r.method == "GET"
+        return Asked(kind: "WORKER", detail: parts[2])
+
+    if parts.len() == 3 && parts[1] == "assets" && parts[2] == "upload" && r.method == "POST" && r.url.query == "base64=true"
+        return Asked(kind: "BUCKET", detail: "-")
+
+    if parts.len() == 4 && parts[1] == "scripts" && parts[3] == "assets-upload-session" && r.method == "POST"
+        return Asked(kind: "SESSION", detail: parts[2])
+
+    if parts.len() == 4 && parts[1] == "scripts" && parts[3] == "deployments" && r.method == "POST"
+        return Asked(kind: "DEPLOY", detail: parts[2])
+
+    # A version asked to be served at once would be another request than the
+    # uploader's: it has no query.
+    if parts.len() == 4 && parts[1] == "workers" && parts[3] == "versions" && r.method == "POST" && r.url.query == ""
+        return Asked(kind: "VERSION", detail: parts[2])
+
+    if parts.len() == 5 && parts[1] == "workers" && parts[3] == "versions" && r.method == "GET"
+        return Asked(kind: "BACK", detail: parts[4])
+    return Asked(kind: "NONE", detail: path)
+
+# What the request does and is answered where nothing goes wrong.
+#
+# - `state`: what it remembers.
+# - `a`: what the request is.
+# - `r`: the request.
+#
+# Fails as writing the folder fails.
+function done(@state: State, a: Asked, r: http.Request) -> http.Response?
+    if a.kind == "READ"
+        return ok(file_of(state, manifest: state.served, path: a.detail))
+
+    if a.kind == "FORGE"
+        return ok(forge_double.answered(bare: state.folder + ".mirror", path: a.detail))
+
+    if a.kind == "NONE"
+        return ok(refusal(status: 404, code: 7_003, said: f"could not route to {r.method} {a.detail}"))
+    bearer = http.bearer_token_of(r).default("")
+
+    if a.kind == "BUCKET"
+        return ok(bucket(@state, r: r, word: bearer))
+
+    if bearer != state.token
+        return ok(refusal(status: 403, code: 10_000, said: "Authentication error"))
+
+    if a.kind == "MAKE"
+        return ok(worker_made(@state, r: r))
+
+    if a.kind == "SESSION"
+        return ok(session(@state, r: r))
+
+    if state.workers[strings.split(s: r.url.path, sep: "/")[6]].is_err()
+        return ok(refusal(status: 404, code: 10_007, said: "This Worker does not exist on your account."))
+
+    if a.kind == "WORKER"
+        return ok(reply(200, result: state.workers[a.detail]?))
+
+    if a.kind == "VERSION"
+        return ok(version(@state, r: r))
+
+    if a.kind == "BACK"
+        match state.versions[a.detail]
+            .ok v  => return ok(reply(200, result: v))
+            .err _ => return ok(refusal(status: 404, code: 10_222, said: "no such version"))
+    return deployment(@state, r: r)
+
+# An answer of the API's: its envelope round `result`.
+#
+# - `status`: its status.
+# - `result`: what it gives.
+function reply(status: i64, result: json.Value) -> http.Response
+    whole: json.Value = .object(
+        members: {"result": result, "success": .boolean(v: true), "errors": .null_value, "messages": .null_value}
+    )
+    return http.respond_json(status, value: whole).must()
+
+# A refusal of the API's.
+#
+# - `status`: its status.
+# - `code`: Cloudflare's code.
+# - `said`: its message.
+function refusal(status: i64, code: i64, said: str) -> http.Response
+    one: json.Value = .object(members: {"code": .number(v: to_f64(code)), "message": .text(v: said)})
+    whole: json.Value = .object(
+        members: {
+            "result": .null_value
+            "success": .boolean(v: false)
+            "errors": .list(items: [one])
+            "messages": .list(items: [])
+        }
+    )
+    return http.respond_json(status, value: whole).must()
+
+# The JSON `r` carries, `null` where it carries none.
+#
+# - `r`: the request.
+function value_in(r: http.Request) -> json.Value
+    return json.parse(bytes.to_text(r.body).default("")).default(.null_value)
+
+# A Worker made.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function worker_made(@state: State, r: http.Request) -> http.Response
+    v = value_in(r)
+    name = json.text_at(v, key: "name").default("")
+
+    for needed in ["logpush", "name", "observability", "subdomain", "tags", "tail_consumers"]
+        if json.member(v, key: needed).is_err()
+            return refusal(status: 400, code: 10_021, said: f"`{needed}` is required")
+
+    if !state.workers[name].is_err()
+        return refusal(status: 409, code: 10_040, said: "a Worker of this name is there")
+    state.workers[name] @ v
+    return reply(200, result: v)
+
+# An upload opened: its manifest held to the pages, and the files the server
+# lacks, `BUCKET` to a request.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function session(@state: State, r: http.Request) -> http.Response
+    manifest: {str: str} @= {}
+    sizes: {str: i64} @= {}
+    files = json.members_of(json.member(value_in(r), key: "manifest").default(.null_value)).default({})
+
+    if files.len() == 0 || files.len() > 20_000
+        return refusal(status: 400, code: 10_304, said: f"a manifest of {files.len()} files")
+
+    for path in keys(files)
+        hash = json.text_at(files[path].must(), key: "hash").default("")
+        size = json.int_at(files[path].must(), key: "size").default(-1)
+
+        if path[0] != '/' || hash.len() < 2 || hash.len() > 32 || hash.len() % 2 != 0 || bytes.parse_hex(hash).is_err()
+            return refusal(status: 400, code: 10_304, said: f"the manifest's `{path}` is not of its shape")
+
+        if size < 0 || size > 26_214_400
+            return refusal(status: 400, code: 10_304, said: f"`{path}` is of {size} bytes")
+        manifest[path] @ hash
+        sizes[hash] @ size
+
+    word = f"upload-word-{state.next}"
+    state.next @ state.next + 1
+    state.sessions[word] @ Session(manifest: manifest, sizes: sizes)
+    due = lacked(state, sizes: sizes)
+    buckets: [json.Value] @= []
+    at @= 0
+
+    while at < due.len()
+        one: [json.Value] @= []
+
+        while one.len() < BUCKET && at < due.len()
+            one @ one.push(.text(v: due[at]))
+            at @ at + 1
+
+        buckets @ buckets.push(.list(items: one))
+
+    if due.len() == 0
+        state.ended[word] @ manifest
+    return reply(200, result: .object(members: {"jwt": .text(v: word), "buckets": .list(items: buckets)}))
+
+# The hashes of `sizes` the server was never sent.
+#
+# - `state`: what it remembers.
+# - `sizes`: the hashes, each with its size.
+function lacked(state: State, sizes: {str: i64}) -> [str]
+    out: [str] @= []
+
+    for hash in keys(sizes)
+        if state.blobs[hash].is_err()
+            out @ out.push(hash)
+
+    return out
+
+# A request of files.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+# - `word`: the word it carries.
+function bucket(@state: State, r: http.Request, word: str) -> http.Response
+    s = match state.sessions[word]
+        .ok found => found
+        .err _    => return refusal(status: 401, code: 10_000, said: "no upload has this word")
+
+    limits @= http.default_part_limits()
+    limits.part_bytes @ 67_108_864
+    limits.body_bytes @ 268_435_456
+    parts = http.parts_of(r, limits: limits).default([])
+
+    if parts.len() == 0
+        return refusal(status: 400, code: 10_304, said: "no form, or an empty one")
+
+    for p in parts
+        data = bytes.parse_base64(bytes.to_text(p.data).default("-")).default([])
+        size = s.sizes[p.name].default(-1)
+
+        if size != data.len() || p.filename != p.name || p.content_type == ""
+            return refusal(
+                status: 400,
+                code: 10_304,
+                said: f"the part `{p.name}` is of {data.len()} bytes and not of {size}"
+            )
+        state.blobs[p.name] @ Blob(content_type: p.content_type, data: data)
+
+    if lacked(state, sizes: s.sizes).len() > 0
+        return reply(202, result: .object(members: {}))
+    last = f"ended-word-{state.next}"
+    state.next @ state.next + 1
+    state.ended[last] @ s.manifest
+    return reply(201, result: .object(members: {"jwt": .text(v: last)}))
+
+# A version made, serving nobody.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function version(@state: State, r: http.Request) -> http.Response
+    v = value_in(r)
+    word = json.text_of(json.value_at(v, pointer: "/assets/jwt").default(.null_value)).default("")
+
+    if state.ended[word].is_err()
+        return refusal(status: 400, code: 10_021, said: "the assets' word is of no upload that ended")
+    n = strings.pad_zeros(state.next.to_str(), width: 12)
+    id = f"00000000-0000-4000-8000-{n}"
+    state.next @ state.next + 1
+    config = json.value_at(v, pointer: "/assets/config").default(.object(members: {}))
+    cache = json.member(v, key: "cache_options").default(.null_value)
+    state.versions[id] @ .object(
+        members: {
+            "id": .text(v: id)
+            "assets": .object(members: {"config": config})
+            "cache_options": cache
+            "compatibility_date": json.member(v, key: "compatibility_date").default(.null_value)
+        }
+    )
+    state.manifests[id] @ state.ended[word].must()
+    return reply(200, result: state.versions[id].must())
+
+# A version served to everyone, and the folder made what it serves.
+#
+# - `state`: what it remembers.
+# - `r`: the request.
+#
+# Fails as writing the folder fails.
+function deployment(@state: State, r: http.Request) -> http.Response?
+    v = value_in(r)
+    id = json.text_of(json.value_at(v, pointer: "/versions/0/version_id").default(.null_value)).default("")
+    share = json.int_of(json.value_at(v, pointer: "/versions/0/percentage").default(.null_value)).default(0)
+
+    if json.text_at(v, key: "strategy").default("") != "percentage" || share != 100 || state.manifests[id].is_err()
+        return ok(refusal(status: 400, code: 10_021, said: "no such version, or not all of the traffic"))
+    state.before @ state.served
+    state.served @ state.manifests[id]?
+    fs.remove_all(state.folder)?
+
+    for path in keys(state.served)
+        file = state.folder + path
+        fs.make_dir_all(file.slice(from: 0, to: strings.index_of_last(s: file, substr: "/")?))?
+        fs.write_bytes(file, data: state.blobs[state.served[path]?]?.data)?
+
+    return ok(reply(200, result: .object(members: {"id": .text(v: id)})))
+
+# What a client is answered for `path`: the file and the header fields the
+# pages give by default, or 404.
+#
+# - `state`: what the server remembers.
+# - `manifest`: what is served.
+# - `path`: the path.
+function file_of(state: State, manifest: {str: str}, path: str) -> http.Response
+    hash = match manifest[path]
+        .ok h  => h
+        .err _ => return http.respond_text(404, text: "Not Found")
+
+    b = state.blobs[hash].must()
+    out @= http.respond(200, content_type: b.content_type, body: b.data)
+    out.headers @ http.with_header(out.headers, name: "Cache-Control", value: "public, max-age=0, must-revalidate")
+    out.headers @ http.with_header(out.headers, name: "ETag", value: f"\"{hash}\"")
+    return out

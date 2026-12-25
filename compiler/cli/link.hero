@@ -9,6 +9,7 @@ use cli/at_word
 use cli/author_file
 use cli/files
 use cli/link_again
+use cli/link_elsewhere
 use cli/link_flags
 use cli/link_floor
 use cli/link_folders
@@ -153,14 +154,33 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
     )
     line @ strings.with_all(list: line, more: ["-o", at_word.path(stage + "/" + inner)])
 
-    linked = link_floor.linked(t, j: judging, line: line, err_path: err_path)
+    first = link_floor.linked(t, j: judging, line: line, err_path: err_path)
     publish.discard(err_path)
+
+    # A link the author's folder stopped, a full disk's, is that folder's to
+    # tell and not the linker's (defect 3439).
+    linked = link_elsewhere.asked(
+        t,
+        j: judging,
+        objects: objects,
+        line: line,
+        stage: stage,
+        inner: inner,
+        err_path: err_path,
+        failed: first
+    )
+
+    if units.failure_code(linked) == link_elsewhere.FOLDER
+        return fail(
+            code: "not_written",
+            msg: link_room.unwritten(binary: binary, stage: stage, what: units.failure_note(linked))
+        )
 
     if linked.is_err()
         # What the linker folded or cut, asked again while the stage stands (defect 2501).
         note = units.failure_note(linked)
         said = link_again.asked(t, j: judging, objects: objects, line: line, err_path: err_path, message: note)
-        _ = process.remove_tree(stage).is_err()
+        _ = link_room.cleared(stage)
         return fail(code: link_code(linked), msg: said)
 
     if into.len() > 0
@@ -168,7 +188,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
     wrote = process.files_under(stage)
 
     if wrote.is_err()
-        _ = process.remove_tree(stage).is_err()
+        _ = link_room.cleared(stage)
         return fail(code: "not_written", msg: "cannot read what the linker wrote in " + stage)
 
     for made in wrote.must()
@@ -182,10 +202,10 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         published = publish.publish(staged: made, path: target, keyed: keyed)
 
         if published.is_err()
-            _ = process.remove_tree(stage).is_err()
+            _ = link_room.cleared(stage)
             return fail(code: units.failure_code(published), msg: units.failure_note(published))
 
-    _ = process.remove_tree(stage).is_err()
+    _ = link_room.cleared(stage)
     return ok(binary)
 
 # A refused link's code (defect 443): `clang` is a compile clang refused, and a

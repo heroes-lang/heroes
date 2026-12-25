@@ -1,0 +1,24 @@
+error[lent_shape]: `lent` on `s` of `memchr` is a word nothing reads — `s` is a handle, the pointer itself, which C receives by value, so nothing is lent — only a `cstr`, a `ptr` or a group's record that is no handle is lent without `@`
+  at <reports>/score/b2/seek.hero:6:21
+    |
+  6 |     function memchr(s: Block lent, c: i32, n: u64) -> ptr
+    |                     ^
+  note: `lent` says the call keeps nothing of what it is handed, so a lend — `s.cstr()`, `f.ptr()` — may land on the parameter. It is read on a by-value `cstr` or `ptr`, and on an `@` parameter, where it says C keeps nothing of the address after the call, and nowhere else
+  fix (certain): delete `lent`
+== 1
+error[lent_shape]: `lent` on `s` of `memchr` is a word nothing reads — `s` is a handle, the pointer itself, which C receives by value, so nothing is lent — only a `cstr`, a `ptr` or a group's record that is no handle is lent without `@`
+  at <reports>/score/b2/seek.hero:6:21
+    |
+  6 |     function memchr(s: Block lent, c: i32, n: u64) -> ptr
+    |                     ^
+  note: `lent` says the call keeps nothing of what it is handed, so a lend — `s.cstr()`, `f.ptr()` — may land on the parameter. It is read on a by-value `cstr` or `ptr`, and on an `@` parameter, where it says C keeps nothing of the address after the call, and nowhere else
+  fix (certain): delete `lent`
+== 2
+error[lent_shape]: `lent` on `s` of `memchr` is a word nothing reads — `s` is a handle, the pointer itself, which C receives by value, so nothing is lent — only a `cstr`, a `ptr` or a group's record that is no handle is lent without `@`
+  at <reports>/score/b2/seek.hero:6:21
+    |
+  6 |     function memchr(s: Block lent, c: i32, n: u64) -> ptr
+    |                     ^
+  note: `lent` says the call keeps nothing of what it is handed, so a lend — `s.cstr()`, `f.ptr()` — may land on the parameter. It is read on a by-value `cstr` or `ptr`, and on an `@` parameter, where it says C keeps nothing of the address after the call, and nowhere else
+  fix (certain): delete `lent`
+== 3

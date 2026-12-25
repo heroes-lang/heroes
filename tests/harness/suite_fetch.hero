@@ -23,9 +23,20 @@
 #                    by the lines of `git/<name>.tags`; in git's plain format
 #                    whatever the machine's git makes, or in the one the
 #                    word of `git/<name>.format` names, `sha256` (defect
-#                    3431)
+#                    3431); or `git/<name>.import`, a stream `git
+#                    fast-import` makes one of (`fetch_sources.hero`)
+#     git-host       for a case served over `<https>`, what its host does with
+#                    each git source, `<https>/git/<name>` (`fetch_git.hero`)
+#     gitconfig      the git configuration of whoever runs the case's
+#                    commands, `<work>`, `<https>` and `<other>` written whole
+#     repoconfig     the same, of the repository the case's program is in
 #     idx/           a static index, read where it stands and never copied,
-#                    so its file that is not text needs no copy
+#                    so its file that is not text needs no copy; its logs and
+#                    its streams are written by
+#                    `rebel/generators/package_index/signer/fixtures.hero`
+#     tree/          `<name>/<version>/`, the files a version of that index
+#                    was made of, which no command reads: an index serves a
+#                    folder of them as one stream (panel 277's R2)
 #     links          `<name> <target>` a line, a symbolic link made in the
 #                    case's scratch folder before its first command,
 #                    holding `<target>` as written (defect 2474)
@@ -101,6 +112,22 @@
 # such a case the sixteen digits of each key are written `<key>`. Where the
 # machine has no TLS library the case is skipped by name.
 #
+# **A case with a `git-host` file is served git sources too**, by a server
+# that is two hosts, `<https>` and `<other>` (`fetch_git.hero`; defects NNNN
+# to NNNR). `<other>` stands wherever `<https>` does, in the case's `local/`
+# catalogues also, and after the transcript stands `heard:`, what each host was
+# told of the person's own. Such a case's commands read a git configuration
+# of its own and no other of the machine's, `<work>/home/.gitconfig`, given as
+# `HOME` and as `GIT_CONFIG_GLOBAL`, which git before 2.32 does not know: its
+# first lines name no credential helper, taking back any a machine's git was
+# built with, so that no case asks a real one, and the rest are the case's
+# `gitconfig`; beside it stands the case's `netrc`, where curl reads the
+# accounts of whoever runs it.
+#
+# **git's own words are the transcript's but where they are its library's**:
+# what a TLS library says of a certificate is written `<the TLS library's
+# words>`, since each says it otherwise (`library_hidden`).
+#
 # **A case whose `environment` names `<proxy>` is served through a proxy's
 # tunnel** (feature 3228): its server reads each connection's `CONNECT`
 # before TLS (`fetch_served.hero`), and `<proxy>` in a value is written as
@@ -128,7 +155,9 @@
 
 use case_setting
 use emission_template
+use fetch_git
 use fetch_served
+use fetch_sources
 use floors
 use kept_opens
 use report
@@ -176,7 +205,9 @@ constant LEAST: i64
 # machine's configuration may hold, a CI's image for every folder; and
 # `GIT_DEFAULT_HASH`, the format a machine's git makes a repository in, so a
 # case reads that a source of the other format is fetched all the same (defect
-# 3431). It reaches the case's commands alone, never the git that makes its
+# 3431); and two by which a person hands git an account or has it check no
+# certificate, `GIT_ASKPASS` and `GIT_SSL_NO_VERIFY` (defects NNNO and NNNP).
+# They reach the case's commands alone, never the git that makes its
 # sources. Any other name is refused with the case's file named, never given.
 constant SETTABLE: [str]
     [
@@ -187,6 +218,8 @@ constant SETTABLE: [str]
         "GIT_CONFIG_NOSYSTEM"
         "GIT_CONFIG_GLOBAL"
         "GIT_DEFAULT_HASH"
+        "GIT_ASKPASS"
+        "GIT_SSL_NO_VERIFY"
         "SSL_CERT_FILE"
         "https_proxy"
         "HTTPS_PROXY"
@@ -209,30 +242,6 @@ constant OWNER: str
 # names never reaches a case.
 constant PROXIES: [str]
     ["https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY", "no_proxy", "NO_PROXY"]
-
-# The identity and the date every git source of a case is committed with.
-constant IDENTITY: [str]
-    [
-        "GIT_AUTHOR_NAME=heroes"
-        "GIT_AUTHOR_EMAIL=heroes@example.invalid"
-        "GIT_AUTHOR_DATE=2026-11-08T00:00:00Z"
-        "GIT_COMMITTER_NAME=heroes"
-        "GIT_COMMITTER_EMAIL=heroes@example.invalid"
-        "GIT_COMMITTER_DATE=2026-11-08T00:00:00Z"
-    ]
-
-# The identity as the variables each program this suite starts is given, so
-# the compiler's own git runs under it as the suite's do.
-function identity() -> [shell.Variable]
-    out: [shell.Variable] @= []
-
-    for pair in IDENTITY
-        cut = strings.index_of(text: pair, needle: "=").must()
-        out @ out.push(
-            shell.Variable(name: pair.slice(from: 0, to: cut), value: pair.slice(from: cut + 1, to: pair.len()))
-        )
-
-    return out
 
 # The case's `environment` lines, blank ones left out.
 function environment_of(dir: str) -> [str]
@@ -272,7 +281,7 @@ function sets_path(dir: str) -> bool
 # drive's `:`). A line naming no variable this form admits is refused with
 # the case's file named.
 function given_of(dir: str, work: str, root: str) -> [shell.Variable]?
-    out: [shell.Variable] @= identity()
+    out: [shell.Variable] @= fetch_sources.identity()
     spelled = rooted(work)
 
     for name in PROXIES
@@ -329,7 +338,7 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
     if found.len() == 0
         return ok(r)
 
-    asked = shell.run_given(scratch: scratch, program: "git", words: ["git", "rev-parse", "--show-toplevel"], given: identity())?
+    asked = shell.run_given(scratch: scratch, program: "git", words: ["git", "rev-parse", "--show-toplevel"], given: fetch_sources.identity())?
 
     if asked.code != 0
         return fail(
@@ -365,7 +374,8 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
         )
         return
     tunnel = strings.contains(s: read_file(dir + "/environment").default(""), substr: "<proxy>")
-    served = tunnel || strings.contains(s: read_file(dir + "/command").default("") + read_file(dir + "/before.toml").default(""), substr: "<https>")
+    hosts = shell.exists(dir + "/git-host")
+    served = tunnel || hosts || strings.contains(s: read_file(dir + "/command").default("") + read_file(dir + "/before.toml").default(""), substr: "<https>")
 
     if served && !fetch_served.available()
         report.keep_skip(
@@ -374,7 +384,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             detail: "  the case is served over `<https>`, and this machine has no TLS library for the loopback server"
         )
         return
-    unmade = format_unmade(scratch: scratch, dir: dir)
+    unmade = fetch_sources.format_unmade(scratch: scratch, dir: dir)
 
     if unmade.len() > 0
         report.keep_skip(@r, label: label, detail: "  " + unmade)
@@ -403,16 +413,20 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
     if linked.is_err()
         report.keep_failure(@r, label: label, detail: "  the case's links could not be made: " + why(linked))
         return
-    origin: str @= ""
 
     if served
-        listening = fetch_served.started(folder: dir, tunnel: tunnel, gzip: gzip)
+        sources = fetch_git.sources(scratch: scratch, dir: dir, work: work)
+
+        if sources.is_err()
+            report.keep_failure(@r, label: label, detail: "  " + why_sources(sources))
+            return
+        listening = fetch_served.started(folder: dir, tunnel: tunnel, gzip: gzip, sources: sources.must())
 
         if listening.is_err()
             report.keep_failure(@r, label: label, detail: "  " + listening_said(listening))
             return
-        origin @ listening.must().origin
-        readied = served_work(work: work, origin: origin)
+        port = listening.must().port
+        readied = served_work(dir: dir, work: work, root: root, port: port)
 
         if readied.is_err()
             _ = fetch_served.stopped(listening.must())
@@ -422,16 +436,23 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
                 detail: "  the served case's folder could not be written: " + why(readied)
             )
             return
-        got = transcript(
+        variables: [shell.Variable] @= through(given.must(), proxy: listening.must().proxy)
+
+        if hosts
+            variables @ configured(variables, home: whole(root: root, path: work) + "/home")
+        got: str? @= transcript(
             scratch: scratch,
             compiler: compiler,
             dir: dir,
             work: work,
             root: root,
-            given: through(given.must(), proxy: listening.must().proxy),
-            origin: origin
+            given: variables,
+            port: port
         )
         _ = fetch_served.stopped(listening.must())
+
+        if hosts && !got.is_err()
+            got @ ok(library_hidden(got.must()) + "heard:\n" + heard_told(fetch_served.all_heard(listening.must())))
         judged(
             @r,
             scratch: scratch,
@@ -441,7 +462,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
             work: work,
             root: root,
             got: got,
-            origin: origin
+            port: port
         )
         return
     got = transcript(
@@ -451,7 +472,7 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
         work: work,
         root: root,
         given: given.must(),
-        origin: origin
+        port: 0
     )
     judged(
         @r,
@@ -462,22 +483,22 @@ function one_case(@r: report.Report, scratch: str, compiler: str, dir: str, root
         work: work,
         root: root,
         got: got,
-        origin: origin
+        port: 0
     )
 
-# The transcript `got` held to the case's `expected`: the server's
-# `origin`, where the case was served, written `<https>` and each key's
-# digits `<key>`, then the case's scratch folder and the root written as
+# The transcript `got` held to the case's `expected`: the server at `port`,
+# where the case was served, written `<https>` (`fetch_git.unplaced`) and each
+# key's digits `<key>`, then the case's scratch folder and the root written as
 # `replaced` writes them; `expected` with the release of `compiler` written
 # where it holds the slot for one (`emission_template.released`).
-function judged(@r: report.Report, scratch: str, compiler: str, label: str, dir: str, work: str, root: str, got: str?, origin: str)
+function judged(@r: report.Report, scratch: str, compiler: str, label: str, dir: str, work: str, root: str, got: str?, port: i64)
     if got.is_err()
         report.keep_failure(@r, label: label, detail: "  " + why_text(got))
         return
     text: str @= got.must()
 
-    if origin.len() > 0
-        text @ keys_hidden(swapped(text: text, old: origin, new: "<https>"))
+    if port > 0
+        text @ keys_hidden(fetch_git.unplaced(text: text, port: port))
     actual = replaced(text: text, work: work, root: root, windows: shell.exe_suffix() == ".exe")
     expected: str? @= read_file(dir + "/expected")
 
@@ -516,15 +537,84 @@ function through(given: [shell.Variable], proxy: str) -> [shell.Variable]
     return out
 
 # A served case's scratch folder made ready: the test authority written at
-# `<work>/authority.pem`, and `<https>` in the program's catalogue, where
-# `before.toml` wrote one, written as the server's `origin`.
-function served_work(work: str, origin: str) -> ()?
+# `<work>/authority.pem`; `<https>` and `<other>` written as the server at
+# `port` in the program's catalogue, where `before.toml` wrote one, and in
+# every file of `local/`; and the case's git configurations, that of whoever
+# runs its commands and that of the program's repository.
+function served_work(dir: str, work: str, root: str, port: i64) -> ()?
     write_file(path: work + "/authority.pem", text: fetch_served.authority())?
-    before = read_file(work + "/app/heroes.toml")
+    written: [str] @= []
 
-    if !before.is_err()
-        write_file(path: work + "/app/heroes.toml", text: swapped(text: before.must(), old: "<https>", new: origin))?
+    if shell.exists(work + "/app/heroes.toml")
+        written @ written.push(work + "/app/heroes.toml")
+
+    if shell.is_directory(work + "/local")
+        for path in shell.walk_into(work + "/local", skip: [])?
+            written @ written.push(path)
+
+    for path in written
+        write_file(path: path, text: fetch_git.placed(text: read_file(path)?, port: port))?
+
+    if shell.exists(dir + "/git-host")
+        shell.mkdir_all(work + "/home")?
+        write_file(path: work + "/home/.gitconfig", text: "[credential]\n\thelper =\n" + setting(path: dir + "/gitconfig", work: whole(root: root, path: work), port: port))?
+
+        if shell.exists(dir + "/netrc")
+            write_file(path: work + "/home/.netrc", text: read_file(dir + "/netrc")?)?
+
+    if shell.exists(dir + "/repoconfig")
+        held = read_file(work + "/.git/config")?
+        write_file(path: work + "/.git/config", text: held + setting(path: dir + "/repoconfig", work: whole(root: root, path: work), port: port))?
     return ok()
+
+# The git configuration of a case at `path`, "" for none, `<work>` written
+# `work` and the server's two origins as they are.
+function setting(path: str, work: str, port: i64) -> str
+    text = swapped(text: read_file(path).default(""), old: "<work>", new: work)
+    return fetch_git.placed(text: text, port: port)
+
+# `given`, and `home` the folder a case's git reads the configuration of
+# whoever runs it from, in the two variables that say so.
+function configured(given: [shell.Variable], home: str) -> [shell.Variable]
+    out: [shell.Variable] @= given
+    out @ out.push(shell.Variable(name: "HOME", value: home))
+    out @ out.push(shell.Variable(name: "GIT_CONFIG_GLOBAL", value: home + "/.gitconfig"))
+    return out.push(shell.Variable(name: "GIT_CONFIG_NOSYSTEM", value: "1"))
+
+# What the hosts heard, a line each; `(nothing)` where neither was asked.
+function heard_told(heard: [str]) -> str
+    if heard.len() == 0
+        return "(nothing)\n"
+    return heard.join("\n") + "\n"
+
+# `text` with what git's library says of a certificate written
+# `<the TLS library's words>`: the words after the address git could not
+# access, but where they are git's own, of an answer's status.
+function library_hidden(text: str) -> str
+    out: [str] @= []
+
+    for line in strings.split_on(text: text, byte: 10)
+        out @ out.push(library_words_hidden(line))
+
+    return out.join("\n")
+
+function library_words_hidden(line: str) -> str
+    opening = strings.index_of(text: line, needle: "unable to access '")
+
+    if opening.is_err()
+        return line
+    rest = line.slice(from: opening.must() + 18, to: line.len())
+    cut = strings.index_of(text: rest, needle: "': ")
+
+    if cut.is_err()
+        return line
+    from = opening.must() + 18 + cut.must() + 3
+    said = line.slice(from: from, to: line.len())
+
+    if strings.has_prefix(s: said, prefix: "The requested URL returned error")
+        return line
+    after = strings.index_of(text: said, needle: "; git was offered").default(said.len())
+    return line.slice(from: 0, to: from) + "<the TLS library's words>" + said.slice(from: after, to: said.len())
 
 # Why the loopback server did not start.
 function listening_said(listening: fetch_served.Running?) -> str
@@ -587,8 +677,8 @@ function made_work(scratch: str, dir: str, work: str) -> ()?
     shell.remove_tree(work)?
     shell.mkdir_all(work + "/app")?
 
-    if sets_path(dir) || sets(dir: dir, name: OWNER)
-        git(scratch: scratch, at: work, words: ["init", "-q", "--template="])?
+    if sets_path(dir) || sets(dir: dir, name: OWNER) || shell.exists(dir + "/repoconfig")
+        fetch_sources.git(scratch: scratch, at: work, words: ["init", "-q", "--template="])?
 
     if shell.is_directory(dir + "/app")
         copied(from: dir + "/app", to: work + "/app")?
@@ -605,7 +695,12 @@ function made_work(scratch: str, dir: str, work: str) -> ()?
             at = work + "/git/" + last_part(source)
             copied(from: source, to: at)?
             tags = read_file(source + ".tags").default("")
-            committed(scratch: scratch, at: at, format: format_of(source), tags: lines_of(tags))?
+            fetch_sources.committed(scratch: scratch, at: at, format: fetch_sources.format_of(source), tags: lines_of(tags))?
+
+        for entry in shell.list_entries(scratch: scratch, dir: dir + "/git")?
+            if strings.has_suffix(s: entry, suffix: ".import")
+                name = strings.without_suffix(text: last_part(entry), suffix: ".import")
+                fetch_sources.imported(scratch: scratch, at: work + "/git/" + name, stream: entry)?
 
     return ok()
 
@@ -667,100 +762,10 @@ function copied(from: str, to: str) -> ()?
 
     return ok()
 
-# The format the git source at `source` is made in, "" for git's plain one.
-function format_of(source: str) -> str
-    return strings.trimmed(read_file(source + ".format").default(""))
-
-# git's words that make a repository in `format`, "" for the plain one the
-# variables `git` gives already ask for. git takes the word over them, and
-# refuses it where it knows no other format, where it reads past a variable.
-function made_in(format: str) -> [str]
-    if format.len() == 0
-        return ["init", "-q", "--template="]
-    return ["init", "-q", "--template=", "--object-format=" + format]
-
-# git's exit where it does not know a word it is given, its `usage`.
-constant GIT_USAGE: i64
-    129
-
-# Why the machine's git cannot make a source of the case in `dir`, "" where
-# it can: asked of git by making an empty repository in each format a source
-# names, and answered by the exit git keeps for a word it does not know. Any
-# other failure is no reason to skip: the source's own `init` tells it.
-function format_unmade(scratch: str, dir: str) -> str
-    probe = scratch + "/fetch-format"
-
-    for source in shell.list_directories(scratch: scratch, dir: dir + "/git").default([])
-        format = format_of(source)
-
-        if format.len() > 0
-            if shell.remove_tree(probe).is_err() || shell.mkdir_all(probe).is_err()
-                return ""
-            asked = git_ran(scratch: scratch, at: probe, words: made_in(format))
-            _ = shell.remove_tree(probe).is_err()
-
-            if !asked.is_err() && asked.must().code == GIT_USAGE
-                return "the case's git source `" + last_part(source) + "` names its objects by " + format + ", and this machine's git makes no such repository: it refuses `git init --object-format=" + format + "`"
-
-    return ""
-
-# The folder `at` made a repository in `format`, every file committed once and
-# `tags` set on the commit.
-function committed(scratch: str, at: str, format: str, tags: [str]) -> ()?
-    git(scratch: scratch, at: at, words: made_in(format))?
-    files: [str] @= []
-
-    for path in shell.walk_into(at, skip: [".git"])?
-        files @ files.push(path.slice(from: at.len() + 1, to: path.len()))
-
-    git(scratch: scratch, at: at, words: both(first: ["add", "--"], second: files))?
-    git(scratch: scratch, at: at, words: both(first: ["commit", "-q", "-m", "the source", "--"], second: files))?
-
-    for tag in tags
-        git(scratch: scratch, at: at, words: ["tag", "--", tag])?
-
-    return ok()
-
-# git run in `at` with `words`, refused with its own words where it exits
-# with anything but 0.
-function git(scratch: str, at: str, words: [str]) -> ()?
-    ran = git_ran(scratch: scratch, at: at, words: words)?
-
-    if ran.code != 0
-        return fail(
-            code: "git",
-            msg: "`git " + words.join(" ") + "` in " + at + " exited " + ran.code.to_str() + ": " + ran.err
-        )
-    return ok()
-
-# git's run in `at` with `words`, nothing asked of the configuration of the
-# person running the suite, a repository's format among it
-# (`case_setting.REPOSITORY` and `repository_format`).
-function git_ran(scratch: str, at: str, words: [str]) -> shell.Run?
-    settings = [
-        "git"
-        "-C"
-        at
-        "-c"
-        "core.autocrlf=false"
-        "-c"
-        "commit.gpgsign=false"
-        "-c"
-        "tag.gpgsign=false"
-        "-c"
-        "core.hooksPath=" + at + "/.git/no-hooks"
-    ]
-    line = both(first: both(first: settings, second: case_setting.REPOSITORY), second: words)
-    variables: [shell.Variable] @= identity()
-
-    for one in case_setting.repository_format()
-        variables @ variables.push(one)
-
-    return shell.run_given(scratch: scratch, program: "git", words: line, given: variables)
-
 # What the case's commands print, and what they leave, each command given
-# `given` at its spawn, `<https>` in a word written `origin`.
-function transcript(scratch: str, compiler: str, dir: str, work: str, root: str, given: [shell.Variable], origin: str) -> str?
+# `given` at its spawn, `<https>` and `<other>` in a word written as the
+# server at `port`, 0 for a case that is not served.
+function transcript(scratch: str, compiler: str, dir: str, work: str, root: str, given: [shell.Variable], port: i64) -> str?
     out: [str] @= []
 
     for line in lines_of(read_file(dir + "/command")?)
@@ -784,7 +789,7 @@ function transcript(scratch: str, compiler: str, dir: str, work: str, root: str,
             told @ "$ cd " + start + " && heroes " + parts.join(" ")
 
         for word in parts
-            words @ words.push(swapped(text: swapped(text: word, old: "<work>", new: put), old: "<https>", new: origin))
+            words @ words.push(fetch_git.placed(text: swapped(text: word, old: "<work>", new: put), port: port))
 
         ran = shell.attempted_in(scratch: scratch, program: program, words: words, given: given, folder: folder)?
         out @ out.push(told + "\n")
@@ -856,15 +861,6 @@ function swapped(text: str, old: str, new: str) -> str
         return text
     return strings.split_text(text: text, separator: old).join(new)
 
-# One list of words after another.
-function both(first: [str], second: [str]) -> [str]
-    out: [str] @= first
-
-    for one in second
-        out @ out.push(one)
-
-    return out
-
 # The first line, counted from 1, where two texts differ.
 function apart(one: str, two: str) -> i64
     a = lines_of(one)
@@ -928,12 +924,55 @@ function why_text(failed: str?) -> str
         .ok _  => return ""
         .err e => return e.msg
 
+function why_sources(failed: [fetch_git.Source]?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.msg
+
 function why_given(failed: [shell.Variable]?) -> str
     match failed
         .ok _  => return ""
         .err e => return e.msg
 
 ## Tests
+
+test "a case served git sources has its configuration written where git reads it, after one that names no helper, and the server's origins written in it, in the program's catalogue and in local/"
+    scratch = shell.own_scratch()
+    dir = scratch + "/one.case"
+    work = scratch + "/work"
+    assert !shell.mkdir_all(dir + "/local/outer").is_err()
+    files = [
+        ["git-host", "kit serves\n"]
+        ["gitconfig", "[http]\n\tsslCAInfo = <work>/authority.pem\n"]
+        ["repoconfig", "[url \"<other>/\"]\n\tinsteadOf = <https>/\n"]
+        ["before.toml", "a = \"<https>/git/a\"\n"]
+        ["local/outer/heroes.toml", "b = \"<other>/git/b\"\n"]
+    ]
+
+    for pair in files
+        assert !write_file(path: dir + "/" + pair[0], text: pair[1]).is_err()
+
+    assert !made_work(scratch: scratch, dir: dir, work: work).is_err()
+    assert !served_work(dir: dir, work: work, root: "/r", port: 9).is_err()
+    home = whole(root: "/r", path: work) + "/home"
+    assert read_file(work + "/home/.gitconfig").must() == "[credential]\n\thelper =\n[http]\n\tsslCAInfo = " + whole(root: "/r", path: work) + "/authority.pem\n"
+    assert strings.has_suffix(
+        s: read_file(work + "/.git/config").must(),
+        suffix: "[url \"https://localhost:9/\"]\n\tinsteadOf = https://127.0.0.1:9/\n"
+    )
+    assert read_file(work + "/app/heroes.toml").must() == "a = \"https://127.0.0.1:9/git/a\"\n"
+    assert read_file(work + "/local/outer/heroes.toml").must() == "b = \"https://localhost:9/git/b\"\n"
+    given = configured([], home: home)
+    assert given.len() == 3 && given[1].value == home + "/.gitconfig" && given[2].name == "GIT_CONFIG_NOSYSTEM"
+    assert !shell.remove_tree(scratch).is_err()
+
+test "what a TLS library says of a certificate is hidden, and every word of git's own is kept"
+    opening = "`git ls-remote` exited 128: fatal: unable to access 'https://h/k/': "
+    assert library_hidden("a\n" + opening + "SSL certificate problem: x\nb\n") == "a\n" + opening + "<the TLS library's words>\nb\n"
+    assert library_hidden(opening + "x; git was offered no account") == opening + "<the TLS library's words>; git was offered no account"
+    kept = opening + "The requested URL returned error: 403\n"
+    assert library_hidden(kept) == kept
+    assert heard_told([]) == "(nothing)\n" && heard_told(["a", "b"]) == "a\nb\n"
 
 test "a transcript holds no machine's paths, and two texts are told apart at their first differing line"
     assert replaced(text: "at /r/build/h-1/fetch/x/app and build/h-1/fetch/x/app and /r/tests", work: "build/h-1/fetch/x", root: "/r", windows: false) == "at <work>/app and <work>/app and <root>/tests"
@@ -992,7 +1031,7 @@ test "a case's link is two words, and a line of another shape is refused before 
 test "a case gives its commands the variables it admits, and refuses any other (task 2312)"
     dir = shell.own_scratch()
     assert !sets_path(dir)
-    own = IDENTITY.len() + PROXIES.len()
+    own = fetch_sources.IDENTITY.len() + PROXIES.len()
     assert given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r").must().len() == own
     assert !write_file(path: dir + "/environment", text: "PATH=<work>/no-tools\n\nGIT_DIR=<root>/elsewhere\n").is_err()
     assert sets_path(dir)
@@ -1007,7 +1046,7 @@ test "a case gives its commands the variables it admits, and refuses any other (
 
         match given_of(dir: dir, work: "build/h-1/fetch/x", root: "/r")
             .ok _  => assert false
-            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, GIT_TEST_ASSUME_DIFFERENT_OWNER, GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
+            .err e => assert e.msg == dir + "/environment sets `" + line.slice(from: 0, to: line.len() - 1) + "`, and a case sets only PATH, GIT_DIR, GIT_WORK_TREE, GIT_TEST_ASSUME_DIFFERENT_OWNER, GIT_CONFIG_NOSYSTEM, GIT_CONFIG_GLOBAL, GIT_DEFAULT_HASH, GIT_ASKPASS, GIT_SSL_NO_VERIFY, SSL_CERT_FILE, https_proxy, HTTPS_PROXY, all_proxy, ALL_PROXY, no_proxy, NO_PROXY, as `NAME=VALUE`"
 
     assert !shell.remove_tree(dir).is_err()
 
@@ -1031,35 +1070,6 @@ test "a case that hides git is a repository of its own, and any other stands in 
     assert shell.is_directory(work + "/git/yaml/.git")
     assert !shell.remove_tree(scratch).is_err()
 
-test "a git source is made in the format its case names, and one this machine's git cannot make is skipped with its reason (defect 3431)"
-    assert made_in("") == ["init", "-q", "--template="]
-    scratch = shell.own_scratch()
-    dir = scratch + "/one.case"
-    assert !shell.mkdir_all(dir + "/git/plain").is_err()
-    assert !write_file(path: dir + "/git/plain/a.txt", text: "a\n").is_err()
-    assert format_of(dir + "/git/plain") == "" && format_unmade(scratch: scratch, dir: dir) == ""
-    assert !committed(scratch: scratch, at: dir + "/git/plain", format: "", tags: ["v1"]).is_err()
-    assert git_ran(scratch: scratch, at: dir + "/git/plain", words: ["rev-parse", "v1"]).must().out.len() == 41
-
-    assert !shell.mkdir_all(dir + "/git/wide").is_err()
-    assert !write_file(path: dir + "/git/wide/a.txt", text: "a\n").is_err()
-    assert !write_file(path: dir + "/git/wide.format", text: "sha256\n").is_err()
-    why_not = format_unmade(scratch: scratch, dir: dir)
-
-    if why_not.len() > 0
-        assert why_not == "the case's git source `wide` names its objects by sha256, and this machine's git makes no such repository: it refuses `git init --object-format=sha256`"
-    else
-        assert !committed(scratch: scratch, at: dir + "/git/wide", format: format_of(dir + "/git/wide"), tags: ["v1"]).is_err()
-        assert git_ran(scratch: scratch, at: dir + "/git/wide", words: ["rev-parse", "v1"]).must().out.len() == 65
-
-        # A format git has the word for and does not know is the case's
-        # mistake, told by its own `init` and never a skip.
-        assert !write_file(path: dir + "/git/wide.format", text: "sha3\n").is_err()
-        assert format_unmade(scratch: scratch, dir: dir) == ""
-        assert committed(scratch: scratch, at: dir + "/git/wide", format: "sha3", tags: []).is_err()
-
-    assert !shell.remove_tree(scratch).is_err()
-
 test "a command line may start in a folder of the case, every path then written whole (defect 2479)"
     assert start_of(["cd", "<work>/app", "&&", "build", "x.hero"]) == "<work>/app"
     assert start_of(["build", "x.hero"]) == ""
@@ -1081,8 +1091,8 @@ test "no case inherits a proxy: the six variables are given empty before the cas
     for name in PROXIES
         blanks @ blanks.push(name + "=")
 
-    assert said.slice(from: IDENTITY.len(), to: IDENTITY.len() + 6) == blanks
-    assert said.slice(from: IDENTITY.len() + 6, to: said.len()) == ["SSL_CERT_FILE=/w/authority.pem", "HTTPS_PROXY=<proxy>"]
+    assert said.slice(from: fetch_sources.IDENTITY.len(), to: fetch_sources.IDENTITY.len() + 6) == blanks
+    assert said.slice(from: fetch_sources.IDENTITY.len() + 6, to: said.len()) == ["SSL_CERT_FILE=/w/authority.pem", "HTTPS_PROXY=<proxy>"]
     proxied = through(given, proxy: "http://127.0.0.1:9")
     assert proxied[proxied.len() - 1].name == "HTTPS_PROXY" && proxied[proxied.len() - 1].value == "http://127.0.0.1:9"
     assert proxied[0].value == given[0].value

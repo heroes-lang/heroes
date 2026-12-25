@@ -12,9 +12,11 @@ use cli/process
 use cli/strings
 use fetch/address
 use fetch/address_form
+use fetch/catalogue_edit
 use fetch/index_keys
-use fetch/index_source
+use fetch/local_path
 use fetch/made_repo
+use fetch/places
 use fetch/staging
 use fetch/transport
 use fetch/verb_place
@@ -41,6 +43,45 @@ function line(inv: argv.Invocation, c: catalogue.Catalogue) -> str?
         )
     return ok(given.must())
 
+# The user's own place for the index, `--mirror`'s address, none where it is
+# not given (panel 277's R5): a copy of the index's folder that `heroes add`
+# and `heroes fetch` ask first. It is given on a command line and written in
+# no catalogue, since where a copy stands is a machine's fact and no
+# program's; which index is read, and the keys that judge it, stay what the
+# catalogue says.
+function mirror(inv: argv.Invocation, root: address.Root) -> [address.Address]?
+    given = argv.value_of(inv, spelling: "--mirror")
+
+    if given.is_err()
+        return ok([])
+    written = given.must()
+    address.shaped(written)?
+
+    if strings.starts_with(text: written, prefix: "file://")
+        return ok([anywhere(written, root: root)?])
+    return ok([address.judged(written, root: root)?])
+
+# A `file://` place of the user's own: a folder anywhere on this machine,
+# links and all, where a catalogue's stands inside the program's repository
+# alone (`fetch/address.hero`), since a catalogue is shared and may be
+# another's, and a command is its user's.
+function anywhere(written: str, root: address.Root) -> address.Address?
+    read = address.machine_path(written)?
+    whole: str? @= address.absolute_of(read.path)
+
+    if read.relative && root.here.len() == 0
+        return fail(
+            code: address.REFUSED,
+            msg: "`" + written + "` is a path from the program's folder, and where that stands is asked of its repository, which this run found none of: write the whole path, `file:///` and the folder"
+        )
+
+    if read.relative
+        whole @ local_path.normalised(root.here + "/" + read.path)
+
+    match whole
+        .err e => return fail(code: address.REFUSED, msg: "`" + written + "` " + e.msg)
+        .ok at => return ok(address.Address(written: written, url: local_path.url_of(at), local: at, shown: written))
+
 # What `heroes add` refuses of the index it reads for `inv`, for the program
 # in `program` whose catalogue is `c`; ok where it reads that index. Asked as
 # the verb asks it and in its order, so a refusal is the verb's own, its code
@@ -51,7 +92,7 @@ function line(inv: argv.Invocation, c: catalogue.Catalogue) -> str?
 # folder as it found it. What the index then serves is the index's to answer
 # when the verb asks it.
 function refusal(inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue) -> ()?
-    written = index_source.written_index(line(inv, c: c)?)
+    written = places.written_index(line(inv, c: c)?)
     address.shaped(written)?
 
     if !strings.starts_with(text: written, prefix: "file://")
@@ -111,13 +152,39 @@ test "a file index outside the program's repository is refused as add refuses it
     assert !process.path_exists(SCRATCH + "/app/heroes.packages")
     assert !process.remove_tree(SCRATCH).is_err()
 
+function placed_at(words: [str], root: address.Root) -> str
+    match mirror(invoked(words), root: root)
+        .err e => return e.code + ": " + e.msg
+        .ok list =>
+            if list.len() == 0
+                return ""
+            return list[0].local + " " + list[0].url
+
+test "a mirror is a folder anywhere on the machine or an address on the network, of the shapes a catalogue's is, and none where none is given (panel 277's R5)"
+    here = address.placed(top: "/r", here: "/r/app")
+    none = address.outside_every("no `.git` stands in it or above it")
+
+    for root in [here, none]
+        assert placed_at(["fetch"], root: root) == ""
+        assert placed_at(["fetch", "--mirror", "https://h/idx"], root: root) == " https://h/idx"
+        assert placed_at(["fetch", "--mirror", "file:///disk/my%20index/"], root: root) == "/disk/my index file:///disk/my%20index"
+        assert placed_at(["fetch", "--mirror", "/disk/index"], root: root) == said(address.shaped("/disk/index"))
+        assert placed_at(["fetch", "--mirror", "file:///../.."], root: root) == said(address.shaped("file:///../.."))
+
+    assert placed_at(["add", "json", "--mirror", "file://../../idx"], root: here) == "/idx file:///idx"
+    assert strings.starts_with(
+        text: placed_at(["add", "json", "--mirror", "file://../../../idx"], root: here),
+        prefix: "source_refused: `file://../../../idx` "
+    )
+    assert placed_at(["add", "json", "--mirror", "file://../idx"], root: none) == "source_refused: `file://../idx` is a path from the program's folder, and where that stands is asked of its repository, which this run found none of: write the whole path, `file:///` and the folder"
+
 # The keys this compiler holds against the release it is built as: the
 # build of a commit that moves `VERSION` while the test keys stand fails
 # here, and the release's own CI runs this on every leg (panel 274's R9).
 test "a release ships the index's keys, and they name the log of the Heroes index (panel 274's R9)"
-    assert index_keys.origin_of(index_source.HEROES_INDEX) == "index.heroes-lang.org/_log"
+    assert index_keys.origin_of(places.HEROES_INDEX) == "index.heroes-lang.org/_log"
     version: str @= ""
-    lines = index_source.lines_of(reading.text_of("compiler/main.hero").must())
+    lines = catalogue_edit.lines_of(reading.text_of("compiler/main.hero").must())
 
     for at in range(from: 0, to: lines.len() - 1)
         if lines[at] == "constant VERSION: str"
@@ -127,7 +194,7 @@ test "a release ships the index's keys, and they name the log of the Heroes inde
     refused = index_keys.refused_release(
         index_keys.shipped().must(),
         release: version,
-        origin: index_keys.origin_of(index_source.HEROES_INDEX)
+        origin: index_keys.origin_of(places.HEROES_INDEX)
     )
 
     if refused.len() > 0

@@ -25,7 +25,8 @@
 # are built. It needs clang, ar and swiftc, the Xcode command line tools,
 # and CryptoKit's ML-DSA-87, macOS 26 or newer: the signer runs on a Mac, as
 # build-publish ran it, and a Linux host would need another ML-DSA-87
-# backend and hash-sigs' `param_set_t` read at 64 bits.
+# backend. hash-sigs' half is bound for both: `hss_shim.h` takes a parameter
+# set at one width, whatever `param_set_t` is where it is built.
 #
 # Exits 0 where both libraries are built and the header held, 1 where a step
 # refuses, saying which and what it printed, and 2 where its words are not

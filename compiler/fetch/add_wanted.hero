@@ -1,6 +1,6 @@
 # The package `heroes add` is asked for, made an entry (panel 235's R11 and
 # R6, ratified 2026-11-07): a name from the index at the version written or
-# the highest it lists, its sum the index's; a git address at a tag, its
+# the highest its log holds, its sum the log's; a git address at a tag, its
 # commit asked and its tree's sum trusted on first use; or a folder of the
 # author's own, read where it stands. The first two are fetched and placed
 # here, so `fetch/build_list.hero` reads the package's own catalogue from a
@@ -15,9 +15,15 @@ use cli/stands
 use fetch/address
 use fetch/checked_by
 use fetch/closure
+use fetch/git_asked
+use fetch/git_handed
 use fetch/git_source
+use fetch/index_log
 use fetch/index_source
+use fetch/logged
+use fetch/places
 use fetch/staging
+use fetch/stopped
 use fetch/tag_absent
 use fetch/transport
 use fetch/verb_place
@@ -75,7 +81,7 @@ function folder_entry(inv: argv.Invocation, program: str, folder: str, c: catalo
             code: "bad_usage",
             msg: "`" + name + "` is no entry's name: " + entry_name.refused(name) + "; give one with `--as`"
         )
-    e = catalogue.Entry(name: name, version: "", git: "", tag: "", commit: "", path: folder, sum: "")
+    e = catalogue.Entry(name: name, version: "", git: "", tag: "", commit: "", path: folder, sum: "", needed_by: "")
     held_under_another(inv, e: e, program: program, c: c)?
     name_held(inv, e: e, program: program, c: c)?
 
@@ -194,13 +200,18 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
         tag: tag.must(),
         commit: "",
         path: "",
-        sum: ""
+        sum: "",
+        needed_by: ""
     )
     held_under_another(inv, e: asked_entry, program: program, c: c)?
     name_held(inv, e: asked_entry, program: program, c: c)?
     s: staging.Staging @= staging.opened(program)?
-    asked = transport.tag_commit(tools, source: at, tag: tag.must(), scratch: s.folder)
-    commit = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: "", program: program)
+
+    # The address was typed, so an account may be offered to its host.
+    typed = transport.naming(tools, addresses: [address_text], program: program)
+    h = git_handed.of(typed, at: at, e: asked_entry, scratch: s.folder)
+    asked = git_asked.tag_commit(typed, h: h, tag: tag.must(), scratch: s.folder)
+    commit = tag_absent.checked(typed, h: h, commit: asked, scratch: s.folder, entry: "", program: program)
     first = catalogue.Entry(
         name: name,
         version: "",
@@ -208,12 +219,13 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
         tag: tag.must(),
         commit: commit.default(""),
         path: "",
-        sum: ""
+        sum: "",
+        needed_by: ""
     )
     done: ()? @= verb_place.unit_of(commit)
 
     if !done.is_err()
-        done @ git_source.written(tools, e: first, root: root, s: s, program: program)
+        done @ git_source.written(typed, e: first, h: h, s: s, program: program)
 
     if done.is_err()
         staging.dropped(@s)
@@ -242,7 +254,8 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
         tag: tag.must(),
         commit: commit.must(),
         path: "",
-        sum: sum.must()
+        sum: sum.must(),
+        needed_by: ""
     )
     _ = staging.placed(@ledger, @s, key: placed.key(e, index: c.index), sum: e.sum, what: "the tree of `" + name + "`")?
     return ok(e)
@@ -288,16 +301,16 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, asked: str, 
                 index_package: true
             )
         )
-    index = address.judged(index_source.written_index(c.index), root: root)?
-    how = transport.reach_of(@ledger, index: index)?
-    listed = index_source.versions(index: index, name: name, scratch: ledger.folder, route: how)?
-    pick: index_source.Listed @= verb_place.version_picked(listed, asked: asked, at: at_sign, index: index.written)?
+    index = address.judged(places.written_index(c.index), root: root)?
+    log = index_log.news(@ledger, index: index)?
+    stopped.refused(index.written, s: stopped.of(log, name: name, version: ""))?
+    pick: logged.Listed @= verb_place.version_picked(log, name: name, asked: asked, at: at_sign, index: index.written)?
 
     if at_sign == asked.len()
-        pick @ checked_by.taken(index: index, name: name, listed: listed, release: release, scratch: ledger.folder, route: how, program: program)?
+        pick @ checked_by.taken(@ledger, index: index, name: name, log: log, release: release, program: program)?
     else
-        checked_by.offered(index: index, name: name, version: pick.version, listed: listed, scratch: ledger.folder, route: how, program: program)?
-    e = catalogue.Entry(name: name, version: pick.version, git: "", tag: "", commit: "", path: "", sum: pick.sum)
+        checked_by.offered(index: index, name: name, version: pick.version, log: log, program: program)?
+    e = catalogue.indexed(name: name, version: pick.version, sum: pick.sum)
     _ = index_source.fetched(@ledger, e: e, program: program, root: root, index: c.index, listed: listing.of(c.listings, entry: name))?
     return ok(e)
 

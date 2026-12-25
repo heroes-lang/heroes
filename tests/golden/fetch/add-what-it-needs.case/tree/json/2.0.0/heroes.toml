@@ -1,0 +1,5 @@
+index = "file://../../../../../tests/golden/fetch/add-what-it-needs.case/idx"
+
+[dependencies.strings]
+version = "1.1.0"
+sum = "sha384-444859cdc8e9d304ad38194df42f0eb394decf6dbdf62e6da8b4fd56924c5ef51b58e82f5118f385b570ee33350389c1 sha3-384-4cf5435322064dd6dc767c4e448065164bde566273af91d6fc47016addce8cd328a8278f9d7ca9c0e8b285c2d7a5ef14"

@@ -1,5 +1,5 @@
 error[type_mismatch]: expected `str`, found `i64`
-  at tests/golden/full/package-a-refusal-in-a-placed-tree-names-its-own-version-where-another-stands-beside.case/heroes.packages/json@1.4.2-e7f2c8333997e14f/parse.hero:4:12
+  at tests/golden/full/package-a-refusal-in-a-placed-tree-names-its-own-version-where-another-stands-beside.case/heroes.packages/json@1.4.2-faf9dd585783731c/parse.hero:4:12
     |
   4 |     return 1  #~ type_mismatch
     |            ^

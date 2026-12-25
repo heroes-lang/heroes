@@ -295,7 +295,7 @@ test "a package's module is read through its entry, from its placed tree or its 
     assert !write_file(path: staged + "parse.hero", text: "function x() -> i64\n    return 1\n").is_err()
     real = fingerprint.of(staged).must()
     assert !write_file(path: dir + "heroes.toml", text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"" + real + "\"\n\n[dependencies.mine]\npath = \"local\"\n").is_err()
-    placed_at = dir + PLACED + "/" + placed.key(catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: real), index: "") + "/"
+    placed_at = dir + PLACED + "/" + placed.key(catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: real, needed_by: ""), index: "") + "/"
     assert !process.mkdir_all(placed_at).is_err()
     assert !write_file(path: placed_at + "parse.hero", text: "function x() -> i64\n    return 1\n").is_err()
     c: Book @= book(named: dir, opened: dir)

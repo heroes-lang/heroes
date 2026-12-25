@@ -1,0 +1,4 @@
+extern "box.h"
+    record Box tag box
+        p: cstr
+        n: i64

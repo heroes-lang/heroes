@@ -23,6 +23,10 @@
 # before the LMS signature; both counts are checked, 1 and 0, and left off,
 # so the head names a single-tree LMS key, question (a)'s recommendation.
 #
+# **hash-sigs is reached through `hss_shim.h` alone**, whose functions have
+# one width on every platform: its own `param_set_t` is 32 bits on a Mac and
+# 64 on a Linux of glibc (panel 278's critic), and a working key is a handle.
+#
 # Every signature is verified by hash-sigs' own verifier against the public
 # key kept before it is handed on; `main.hero`'s `check` and an independent
 # verifier hold the heads to the standard.
@@ -36,25 +40,23 @@
 use <rebel>/bytes
 use <rebel>/fs
 
-extern "hss.h" link "heroes_signer_hss"
+extern "hss_shim.h" link "heroes_signer_hss"
     constant LMS_SHA256_N24_H5: i64
     constant LMS_SHA256_N24_H10: i64
     constant LMS_SHA256_N24_H15: i64
     constant LMS_SHA256_N24_H20: i64
     constant LMS_SHA256_N24_H25: i64
     constant LMOTS_SHA256_N24_W8: i64
-    function hss_get_public_key_len(levels: u32, @lm_type: u32, @lm_ots_type: u32) -> u64
-    function hss_get_signature_len(levels: u32, @lm_type: u32, @lm_ots_type: u32) -> u64
-    function hss_get_private_key_len(levels: u32, @lm_type: u32, @lm_ots_type: u32) -> u64
-    function hss_free_working_key(working_key: ptr)
-
-extern "hss_verify.h" link "heroes_signer_hss"
-    function hss_validate_signature(@public_key: [u8] counted_by 52 lent, @message: [u8] counted_by message_len lent, message_len: u64, @signature: [u8] counted_by signature_len lent, signature_len: u64, info: ptr) -> bool
-
-extern "hss_shim.h"
-    function hss_shim_generate_private_key(random: (function(output: ptr, length: u64) -> bool), levels: u32, @lm: u32, @ots: u32, save: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @public_key: [u8] counted_by public_len lent, public_len: u64, @aux: [u8] counted_by aux_len lent, aux_len: u64) -> bool
-    function hss_shim_load_private_key(read: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @aux: [u8] counted_by aux_len lent, aux_len: u64) -> ptr
-    function hss_shim_generate_signature(w: ptr, save: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @message: [u8] counted_by message_len lent, message_len: u64, @signature: [u8] counted_by signature_len lent, signature_len: u64) -> bool
+    # A key loaded, hash-sigs' `struct hss_working_key`: a handle, so a call
+    # that takes it takes nothing else, and one never freed is told.
+    record WorkingKey tag hss_working_key
+    function hss_shim_public_key_len(lm: u32, ots: u32) -> u64
+    function hss_shim_signature_len(lm: u32, ots: u32) -> u64
+    function hss_shim_generate_private_key(random: (function(output: ptr, length: u64) -> bool), lm: u32, ots: u32, save: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @public_key: [u8] counted_by public_len lent, public_len: u64, @aux: [u8] counted_by aux_len lent, aux_len: u64) -> bool
+    function hss_shim_load_private_key(read: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @aux: [u8] counted_by aux_len lent, aux_len: u64) -> WorkingKey acquires hss_free_working_key
+    function hss_shim_generate_signature(w: WorkingKey, save: (function(key: ptr, count: u64, path: cstr) -> bool), path: cstr lent, @message: [u8] counted_by message_len lent, message_len: u64, @signature: [u8] counted_by signature_len lent, signature_len: u64) -> bool
+    function hss_free_working_key(w: WorkingKey consumes)
+    function hss_shim_validate_signature(@public_key: [u8] counted_by 52 lent, @message: [u8] counted_by message_len lent, message_len: u64, @signature: [u8] counted_by signature_len lent, signature_len: u64) -> bool
 
 extern "string.h"
     function memcpy(@dest: [u8] counted_by n lent, src: ptr, n: u64) -> ptr
@@ -190,17 +192,14 @@ function made(folder: str, height: i64) -> [u8]?
     p = parameters_of(height)?
     fs.make_dir_all(folder)?
     fs.set_permission(folder, permission: 0o700)?
-    lm: u32 @= p.lm
-    ots: u32 @= p.ots
-    public_len = hss_get_public_key_len(levels: 1, lm_type: @lm, lm_ots_type: @ots)
+    public_len = hss_shim_public_key_len(lm: p.lm, ots: p.ots)
     public: [u8] @= []
     aux: [u8] @= []
     state = f"{folder}/private"
     good = hss_shim_generate_private_key(
         random: random_bytes,
-        levels: 1,
-        lm: @lm,
-        ots: @ots,
+        lm: p.lm,
+        ots: p.ots,
         save: save_state,
         path: state.cstr(),
         public_key: @public,
@@ -259,9 +258,7 @@ function leaf_of(signature: [u8]) -> i64?
 function signed(folder: str, message: [u8]) -> [u8]?
     hss_public @= fs.read_bytes(f"{folder}/public")?
     p = parameters_named(public_of(folder)?)?
-    lm: u32 @= p.lm
-    ots: u32 @= p.ots
-    length = hss_get_signature_len(levels: 1, lm_type: @lm, lm_ots_type: @ots)
+    length = hss_shim_signature_len(lm: p.lm, ots: p.ots)
     aux @= fs.read_bytes(f"{folder}/aux")?
     state = f"{folder}/private"
     w = hss_shim_load_private_key(read: read_state, path: state.cstr(), aux: @aux, aux_len: aux.len().to_u64().must())
@@ -279,20 +276,19 @@ function signed(folder: str, message: [u8]) -> [u8]?
         signature: @signature,
         signature_len: length
     )
-    hss_free_working_key(working_key: w)
+    hss_free_working_key(w)
 
     if !good
         return fail(
             code: "failed",
             msg: f"the LMS key in {folder} made no signature: its leaves are spent, or its state was not written"
         )
-    valid = hss_validate_signature(
+    valid = hss_shim_validate_signature(
         public_key: @hss_public,
         message: @text,
         message_len: text.len().to_u64().must(),
         signature: @signature,
-        signature_len: length,
-        info: nullptr
+        signature_len: length
     )
 
     if !valid || bytes.decode_u32_be(signature, at: 0).must() != 0
@@ -311,13 +307,12 @@ function verifies(public: [u8], message: [u8], signature: [u8]) -> bool
     hss_public @= bytes.concat([[0, 0, 0, 1], public])
     hss_signature @= bytes.concat([[0, 0, 0, 0], signature])
     text @= message
-    return hss_validate_signature(
+    return hss_shim_validate_signature(
         public_key: @hss_public,
         message: @text,
         message_len: text.len().to_u64().must(),
         signature: @hss_signature,
-        signature_len: hss_signature.len().to_u64().must(),
-        info: nullptr
+        signature_len: hss_signature.len().to_u64().must()
     )
 
 ## Tests

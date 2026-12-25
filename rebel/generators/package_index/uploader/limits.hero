@@ -1,0 +1,277 @@
+# What the two places an index is served from hold, asked before anything is
+# sent (feature 3223; panel 277's R1, R2 and R4): the host, Cloudflare
+# Workers static assets on its Free plan, and the mirror, a public git
+# repository on GitHub. Numbers read on 2026-12-24 from their own pages:
+#
+# - the host, `developers.cloudflare.com/workers/platform/limits/` § Static
+#   Assets: 20,000 files a version and 25 MiB a file on the Free plan;
+# - the mirror, GitHub's *Repository limits* and *About large files on
+#   GitHub*: 3,000 entries a folder recommended, 100 MiB a file enforced, and
+#   a repository *ideally less than 1 GB, and less than 5 GB is strongly
+#   recommended*.
+#
+# **What a place enforces is refused here**, so nothing is started that it
+# would not end; and so is a mirror at the size GitHub strongly recommends to
+# stay under, told from the size it calls ideal on, since a repository it
+# turns away would be a fallback lost for every client at once. **A folder's
+# width is told and stops nothing**: it is advice, the mirror takes a wider
+# one, and a refusal would hold back a withdrawal for it.
+#
+# **How many versions are left** is said each time, at the mean weight of the
+# versions the folder holds: whoever reads it learns of the end a year before
+# it comes, not on the day.
+
+use <rebel>/strings
+
+# The most files a deployment holds.
+constant MOST_FILES: i64
+    20_000
+
+# The most bytes of one file on the host, 25 MiB, under the mirror's 100.
+constant MOST_BYTES: i64
+    26_214_400
+
+# The entries a folder of the mirror is advised to hold at most.
+constant ADVISED_ENTRIES: i64
+    3_000
+
+# The bytes the mirror is ideally under.
+constant IDEAL_BYTES: i64
+    1_000_000_000
+
+# The bytes the mirror is strongly advised to stay under: refused from here.
+constant MOST_MIRROR: i64
+    5_000_000_000
+
+# A path, or a folder, and how much of something it holds.
+record Weight
+    # The path below the index's folder, `/` between its parts; "" for the
+    # folder itself.
+    path: str
+    # Its bytes, or a folder's entries.
+    amount: i64
+
+# What a folder weighs against the limits.
+record Load
+    # How many files it holds.
+    files: i64
+    # The bytes of all of them.
+    bytes: i64
+    # Its largest file, by its bytes.
+    largest: Weight
+    # Its widest folder, by its entries, files and folders.
+    widest: Weight
+
+# What a folder of `files` weighs.
+#
+# - `files`: each file and its bytes.
+function load_of(files: [Weight]) -> Load
+    entries: {str: i64} @= {}
+    total @= 0
+    largest @= Weight(path: "", amount: 0)
+
+    for f in files
+        total @ total + f.amount
+
+        if f.amount > largest.amount
+            largest @ f
+        below @= f.path
+
+        # A folder met for the first time is itself an entry of the one above.
+        while below != ""
+            above = folder_of(below)
+            known = !entries[above].is_err()
+            entries[above] @ entries[above].default(0) + 1
+
+            if known
+                break
+            below @ above
+
+    widest @= Weight(path: "", amount: 0)
+
+    for folder in keys(entries)
+        if entries[folder].must() > widest.amount
+            widest @ Weight(path: folder, amount: entries[folder].must())
+
+    return Load(files: files.len(), bytes: total, largest: largest, widest: widest)
+
+# The folder `path` stands in, "" for the index's own.
+#
+# - `path`: a path below the index's folder.
+function folder_of(path: str) -> str
+    at @= path.len() - 1
+
+    while at > 0
+        if path[at] == '/'
+            return path.slice(from: 0, to: at)
+        at @ at - 1
+
+    return ""
+
+# Refuses a folder past what either place holds; else says how much of each
+# limit is left, a line each, and how many versions that is.
+#
+# - `load`: what the folder weighs.
+# - `versions`: how many versions it holds.
+#
+# Fails `limit`.
+function held(load: Load, versions: i64) -> [str]?
+    if load.files > MOST_FILES
+        return fail(
+            code: "limit",
+            msg: f"the folder holds {load.files} files and a deployment of the host's free plan holds {MOST_FILES}: nothing was sent; the plan that holds more costs money and is not this index's, so fewer files a version is what is left"
+        )
+
+    if load.largest.amount > MOST_BYTES
+        return fail(
+            code: "limit",
+            msg: f"{load.largest.path} is {load.largest.amount} bytes and the host serves no file past {MOST_BYTES}: nothing was sent; cut what it holds in two at the generator"
+        )
+
+    if load.bytes >= MOST_MIRROR
+        return fail(
+            code: "limit",
+            msg: f"the folder is {load.bytes} bytes and GitHub strongly recommends a repository under {MOST_MIRROR}, which the mirror is: nothing was sent; the mirror needs another forge, or the index a second one, before another version"
+        )
+    out @= [
+        f"files: {load.files} of the {MOST_FILES} a deployment holds, {MOST_FILES - load.files} left"
+        f"the largest file: {load.largest.path}, {load.largest.amount} bytes of {MOST_BYTES}"
+        advised(
+            what: f"the widest folder: {named(load.widest.path)}",
+            amount: load.widest.amount,
+            unit: "entries",
+            at_most: ADVISED_ENTRIES
+        )
+        f"the mirror: {load.bytes} bytes of the {MOST_MIRROR} GitHub recommends to stay under, {MOST_MIRROR - load.bytes} left"
+    ]
+
+    if load.bytes >= IDEAL_BYTES
+        out @ out.push(
+            f"WARNING: the mirror is past the {IDEAL_BYTES} bytes GitHub calls ideal: this is sent, and at {MOST_MIRROR} nothing will be"
+        )
+
+    if versions > 0 && load.files > 0 && load.bytes > 0
+        out @ out.push(room(load, versions: versions))
+    return ok(out)
+
+# The line of how many versions are left, at the mean of those held.
+#
+# - `load`: what the folder weighs, some files and some bytes.
+# - `versions`: how many versions it holds, 1 or more.
+function room(load: Load, versions: i64) -> str
+    by_files = (MOST_FILES - load.files) * versions / load.files
+    by_bytes = (MOST_MIRROR - load.bytes) * versions / load.bytes
+
+    if by_files < by_bytes
+        return f"room for about {by_files} more versions, at the mean of the {versions} held: the host's files end first, the mirror's bytes at {by_bytes}"
+    return f"room for about {by_bytes} more versions, at the mean of the {versions} held: the mirror's bytes end first, the host's files at {by_files}"
+
+# The line of an amount the mirror's host advises on and does not enforce.
+#
+# - `what`: what is measured.
+# - `amount`: how much of it there is.
+# - `unit`: what is counted.
+# - `at_most`: the most advised.
+function advised(what: str, amount: i64, unit: str, at_most: i64) -> str
+    if amount > at_most
+        return f"PAST THE ADVICE: {what}, {amount} {unit}, {amount - at_most} past the {at_most} GitHub advises for the mirror; it is sent, and the next version should not add to it"
+    return f"{what}, {amount} {unit} of the {at_most} GitHub advises for the mirror, {at_most - amount} left"
+
+# A folder as a line names it.
+#
+# - `path`: its path, "" for the index's own.
+function named(path: str) -> str
+    if path == ""
+        return "the index's own"
+    return path
+
+## Tests
+
+test "the uploader, load_of: files, bytes, the largest and the widest, a folder one entry of the one above it however many files it holds"
+    none = load_of([])
+    assert none.files == 0 && none.bytes == 0 && none.widest.amount == 0 && none.largest.path == ""
+    one = load_of([Weight(path: "a", amount: 0)])
+    assert one.files == 1 && one.widest == Weight(path: "", amount: 1)
+    deep = load_of(
+        [
+            Weight(path: "kit/1.0.0/list", amount: 5)
+            Weight(path: "kit/1.0.0/a/b/c", amount: 7)
+            Weight(path: "kit/1.0.0/a/b/d", amount: 7)
+            Weight(path: "kit/1.0.0/a/e", amount: 1)
+            Weight(path: "kit/versions", amount: 2)
+            Weight(path: "_log/checkpoint", amount: 3)
+        ]
+    )
+    assert deep.files == 6 && deep.bytes == 25
+    assert deep.largest == Weight(path: "kit/1.0.0/a/b/c", amount: 7)
+
+    # `kit/1.0.0` holds `list` and `a`, `a` holds `b` and `e`, and no folder
+    # holds more; the first met is the one named.
+    assert deep.widest.amount == 2
+
+    wide: [Weight] @= []
+
+    for at in range(from: 0, to: 40)
+        wide @ wide.push(Weight(path: f"kit/_streams/00/{at}", amount: 1))
+
+    assert load_of(wide).widest == Weight(path: "kit/_streams/00", amount: 40)
+
+test "the uploader, held: at a limit it passes, one past it is refused with nothing sent, each limit told with what is left"
+    at = Load(
+        files: MOST_FILES,
+        bytes: MOST_MIRROR - 1,
+        largest: Weight(path: "kit/big", amount: MOST_BYTES),
+        widest: Weight(path: "", amount: ADVISED_ENTRIES)
+    )
+    lines = held(at, versions: 0).must()
+    assert lines.len() == 5
+    assert lines[0] == "files: 20000 of the 20000 a deployment holds, 0 left"
+    assert lines[1] == "the largest file: kit/big, 26214400 bytes of 26214400"
+    assert lines[2] == "the widest folder: the index's own, 3000 entries of the 3000 GitHub advises for the mirror, 0 left"
+    assert lines[3] == "the mirror: 4999999999 bytes of the 5000000000 GitHub recommends to stay under, 1 left"
+    assert lines[4] == "WARNING: the mirror is past the 1000000000 bytes GitHub calls ideal: this is sent, and at 5000000000 nothing will be"
+    over @= at
+    over.files @ MOST_FILES + 1
+    assert strings.has_prefix(s: refused(over), prefix: "limit the folder holds 20001 files")
+    over @ at
+    over.largest.amount @ MOST_BYTES + 1
+    assert strings.has_prefix(s: refused(over), prefix: "limit kit/big is 26214401 bytes")
+    over @ at
+    over.bytes @ MOST_MIRROR
+    assert strings.has_prefix(s: refused(over), prefix: "limit the folder is 5000000000 bytes")
+
+# The code and the message `held` refuses `load` with, "" where it does not.
+function refused(load: Load) -> str
+    match held(load, versions: 1)
+        .ok _  => return ""
+        .err e => return e.code + " " + e.msg
+
+test "the uploader, held: the warning opens at the size GitHub calls ideal, and a folder's width stops nothing"
+    load @= Load(
+        files: 10,
+        bytes: IDEAL_BYTES - 1,
+        largest: Weight(path: "a", amount: 1),
+        widest: Weight(path: "_log/leaf", amount: ADVISED_ENTRIES + 1)
+    )
+    lines = held(load, versions: 0).must()
+    assert lines.len() == 4
+    assert strings.has_prefix(
+        s: lines[2],
+        prefix: "PAST THE ADVICE: the widest folder: _log/leaf, 3001 entries, 1 past the 3000"
+    )
+    load.bytes @ IDEAL_BYTES
+    assert held(load, versions: 0).must().len() == 5
+
+test "the uploader, room: the versions left at the mean of those held, whichever limit ends first"
+    load @= Load(
+        files: 500,
+        bytes: 7_000_000,
+        largest: Weight(path: "a", amount: 1),
+        widest: Weight(path: "", amount: 1)
+    )
+    assert room(load, versions: 1) == "room for about 39 more versions, at the mean of the 1 held: the host's files end first, the mirror's bytes at 713"
+    load.files @ 20
+    load.bytes @ 2_500_000_000
+    assert room(load, versions: 10) == "room for about 10 more versions, at the mean of the 10 held: the mirror's bytes end first, the host's files at 9990"
+    load.files @ MOST_FILES
+    assert held(load, versions: 10).must()[5] == "room for about 0 more versions, at the mean of the 10 held: the host's files end first, the mirror's bytes at 10"

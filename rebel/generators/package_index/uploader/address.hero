@@ -1,0 +1,354 @@
+# The index's address as a client reads it (feature 3223; panel 277's R20): a
+# plain `GET` with no credential, each path below it, which says what is
+# published before anything is sent and what is served once it was.
+#
+# **Every path is asked, not a sample**: a request for a static file is free
+# and unlimited on the host's plan
+# (`developers.cloudflare.com/workers/static-assets/billing-and-limitations/`,
+# read 2026-12-24), and the one path not asked is the one that would be
+# missing. Each request opens a connection, whose handshakes are most of its
+# time, so `LANES` threads share them.
+#
+# **A deployment is seen within seconds, and not everywhere at once**: the
+# host spreads it over its places
+# (`.../static-assets/direct-upload/`), so what is read back is asked again
+# after each of `waits`, and what one place answers is no proof of another.
+
+use <rebel>/fs
+use <rebel>/http
+use <rebel>/strings
+use <rebel>/time
+
+use files
+
+# How many requests are under way at once.
+constant LANES: i64
+    8
+
+# The most bytes of a file read: twice what the host serves of one.
+constant MOST_BYTES: i64
+    52_428_800
+
+# An address, and how it is asked.
+record Address
+    # `https://` and a host, with no `/` at its end; or a test's own server.
+    at: str
+    # The milliseconds waited before each time what was not yet served is
+    # asked again.
+    waits: [i64]
+
+# What an address serves for a file of this index.
+variant Seen
+    # A 404: no client was ever given it, or none is any more.
+    absent
+    # The same bytes, of the same type.
+    same
+    # The same bytes with something of the answer that a client would trip
+    # on: what it is.
+    odd
+        said: str
+    # Other bytes, kept for whoever judges the change.
+    other
+        data: [u8]
+    # Its bytes written to the file's place on this machine, unjudged.
+    written
+
+# The address `at`, its waits over two minutes in all.
+#
+# - `at`: the address.
+#
+# Fails `usage` where it is not of its shape.
+function made(at: str) -> Address?
+    loopback = strings.has_prefix(s: at, prefix: "http://127.0.0.1:")
+    secure = strings.has_prefix(s: at, prefix: "https://") && at.len() > 8
+
+    if !loopback && !secure || strings.has_suffix(s: at, suffix: "/") || strings.contains_any(s: at, set: "?#@ ")
+        return fail(
+            code: "usage",
+            msg: f"the address `{at}` is not `https://` and a host, with no `/`, query or account at its end"
+        )
+    return ok(Address(at: at, waits: [1_000, 2_000, 4_000, 8_000, 15_000, 30_000, 60_000]))
+
+# What the address answers for `key`.
+#
+# - `a`: the address.
+# - `key`: the path below it.
+#
+# Fails `unanswered` where no answer came, asked four times.
+function got(a: Address, key: str) -> http.Response?
+    c @= http.default_client()
+    c.deadline @ time.seconds(120)
+    c.max_redirects @ 0
+    c.retries.count @ 3
+    c.limits.body_bytes @ MOST_BYTES
+
+    match http.get(c, target: f"{a.at}/{key}")
+        .ok r  => return ok(r)
+        .err e => return fail(code: "unanswered", msg: f"{a.at}/{key}: {e.code}: {e.msg}")
+
+# What the address serves for `f`.
+#
+# - `a`: the address.
+# - `f`: the file.
+#
+# Fails `unanswered` where no answer came, or one that is neither the file
+# nor a 404: a client goes on from a 404 alone.
+function seen(a: Address, f: files.File) -> Seen?
+    r = got(a, key: f.key)?
+
+    if r.status == 404
+        return ok(.absent)
+
+    if r.status != 200
+        return fail(code: "unanswered", msg: f"{a.at}/{f.key} answers {r.status}, where a client takes 200 or 404")
+
+    if r.body.len() != f.size || files.hash_of(r.body, content_type: f.content_type) != f.hash
+        return ok(.other(data: r.body))
+    coding = http.value_of(r.headers, name: "Content-Encoding").default("")
+
+    if coding != ""
+        return ok(.odd(said: f"it is served as the coding `{coding}` of another file"))
+    content_type = http.value_of(r.headers, name: "Content-Type").default("")
+
+    if content_type != f.content_type
+        return ok(.odd(said: f"its type is `{content_type}` and not `{f.content_type}`"))
+    return ok(.same)
+
+# One thread's share of the files.
+record Share
+    # The address.
+    a: Address
+    # The files, each thread's its own.
+    every: [files.File]
+    # Closed by the first thread that fails, which stops the others.
+    stop: (mailbox bool)
+
+# What a thread ended with.
+record End
+    # What each of its files is served as, in order.
+    done: [Seen]
+    # The code it failed with, "" where it did not.
+    code: str
+    # What it said.
+    msg: str
+
+# What the address serves for each of `every` file, in their order.
+#
+# - `a`: the address.
+# - `every`: the files.
+#
+# Fails as the first `seen` to fail does, the others stopped.
+function survey(a: Address, every: [files.File]) -> [Seen]?
+    return shared(a, every: every, body: see_share)
+
+# Each of `paths` the address serves written below the folder `into`, whoever
+# takes them judging what they hold: whether it is served, in their order.
+#
+# - `a`: the address.
+# - `paths`: the paths, each held to the page's table before it names a file.
+# - `into`: the folder.
+#
+# Fails `invalid` where a path is none of the page's, and as asking and
+# writing fail.
+function taken(a: Address, paths: [str], into: str) -> [bool]?
+    every: [files.File] @= []
+
+    for key in paths
+        place = into + "/" + key
+        every @ every.push(
+            files.File(key: key, path: place, kind: files.kind_of(key)?, content_type: "", size: 0, hash: "")
+        )
+        fs.make_dir_all(place.slice(from: 0, to: strings.index_of_last(s: place, substr: "/")?))?
+
+    out: [bool] @= []
+
+    for one in shared(a, every: every, body: take_share)?
+        out @ out.push(one == .written)
+
+    return ok(out)
+
+# What `body` answers for each of `every` file, in their order, `LANES`
+# threads sharing them.
+#
+# - `a`: the address.
+# - `every`: the files.
+# - `body`: what a thread does with its share.
+#
+# Fails as the first thread to fail does, the others stopped.
+function shared(a: Address, every: [files.File], body: (function(Share) -> End)) -> [Seen]?
+    count = if every.len() < LANES
+        every.len()
+    else
+        LANES
+    stop: (mailbox bool) = mailbox()
+    running: [(thread End)] @= []
+    code @= ""
+    msg @= ""
+
+    for lane in range(from: 0, to: count)
+        own: [files.File] @= []
+        at @= lane
+
+        while at < every.len()
+            own @ own.push(every[at])
+            at @ at + count
+
+        match spawn(body, Share(a: a, every: own, stop: stop))
+            .ok t => running @ running.push(t)
+            .err e =>
+                stop.close()
+                code @ e.code
+                msg @ e.msg
+                break
+
+    ends: [End] @= []
+
+    for t in running
+        ends @ ends.push(t.wait())
+
+    for e in ends
+        if code == "" && e.code != "" && e.code != STOPPED
+            code @ e.code
+            msg @ e.msg
+
+    if code != ""
+        return fail(code: code, msg: msg)
+    out: [Seen] @= []
+
+    for at in range(from: 0, to: every.len())
+        out @ out.push(ends[at % count].done[at / count])
+
+    return ok(out)
+
+# The code of a thread that ended because another failed.
+constant STOPPED: str
+    "stopped"
+
+# Reads each file of `s` and compares it.
+#
+# - `s`: the thread's share.
+function see_share(s: Share) -> End
+    return each(s, one: seen)
+
+# Takes each file of `s`.
+#
+# - `s`: the thread's share.
+function take_share(s: Share) -> End
+    return each(s, one: take)
+
+# The file `f` names written to its place, where the address serves it.
+#
+# - `a`: the address.
+# - `f`: its path, and its place on this machine.
+#
+# Fails `unanswered` as `seen` does, and as writing fails.
+function take(a: Address, f: files.File) -> Seen?
+    r = got(a, key: f.key)?
+
+    if r.status == 404
+        return ok(.absent)
+
+    if r.status != 200
+        return fail(code: "unanswered", msg: f"{a.at}/{f.key} answers {r.status}, where a client takes 200 or 404")
+    fs.write_bytes(f.path, data: r.body)?
+    return ok(.written)
+
+# What `one` answers for each file of `s`, until it or another thread fails.
+#
+# - `s`: the thread's share.
+# - `one`: what is done with a file.
+function each(s: Share, one: (function(Address, files.File) -> Seen?)) -> End
+    done: [Seen] @= []
+
+    for f in s.every
+        halted = match s.stop.receive(within_ms: 0)
+            .ok _  => true
+            .err e => e.code != "timeout"
+
+        if halted
+            return End(done: [], code: STOPPED, msg: "")
+
+        match one(s.a, f)
+            .ok answer => done @ done.push(answer)
+            .err e =>
+                s.stop.close()
+                return End(done: [], code: e.code, msg: e.msg)
+
+    return End(done: done, code: "", msg: "")
+
+# Holds the address to serving `every` file as it stands, and a path nobody
+# published to a 404, asked again after each of its waits.
+#
+# - `a`: the address.
+# - `every`: the files.
+#
+# Fails `unserved` naming the first that is not served so after the last.
+function read_back(a: Address, every: [files.File]) -> ()?
+    due: [files.File] @= every
+    said @= ""
+
+    for at in range(from: 0, to: a.waits.len() + 1)
+        if at > 0
+            print(
+                f"{due.len()} files are not served yet, the first {due[0].key}: asked again in {a.waits[at - 1] / 1_000} s"
+            )
+            time.sleep(time.milliseconds(a.waits[at - 1]))
+
+        match survey(a, every: due)
+            .err e => said @ e.msg
+            .ok answers =>
+                left: [files.File] @= []
+
+                for i in range(from: 0, to: due.len())
+                    wrong = told(answers[i])
+
+                    if wrong != ""
+                        if left.len() == 0
+                            said @ f"{a.at}/{due[i].key}: {wrong}"
+                        left @ left.push(due[i])
+
+                due @ left
+
+        if due.len() == 0
+            return nothing_else(a)
+
+    return fail(
+        code: "unserved",
+        msg: f"{said}; {due.len()} of {every.len()} files were deployed and are not served there: is `{a.at}` this Worker's custom domain on the host's dashboard? The mirror holds this index already; the same command asks again"
+    )
+
+# What a client would trip on in `s`, "" for nothing.
+#
+# - `s`: what the address serves.
+function told(s: Seen) -> str
+    match s
+        .absent  => return "it answers 404"
+        .same    => return ""
+        .written => return ""
+        .odd o   => return o.said
+        .other o => return f"it answers {o.data.len()} other bytes"
+
+# Holds a path nobody published to a 404, which is what a client goes on
+# from: a host that answered it with a page would stop every one of them.
+#
+# - `a`: the address.
+#
+# Fails `unserved`.
+function nothing_else(a: Address) -> ()?
+    r = got(a, key: "_log/tile/no-such-file")?
+
+    if r.status == 404
+        return ok()
+    return fail(
+        code: "unserved",
+        msg: f"{a.at} answers {r.status} for a path nobody published, where a client goes on from a 404 alone"
+    )
+
+## Tests
+
+test "the uploader, made: an address held to its shape"
+    assert made("https://index.heroes-lang.org").must().waits.len() == 7
+    assert !made("http://127.0.0.1:80").is_err()
+
+    for at in ["", "https://", "http://index.heroes-lang.org", "https://a.example/", "https://a.example?x", "https://u@a.example", "file:///x"]
+        assert made(at).is_err()

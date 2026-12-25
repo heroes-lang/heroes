@@ -11,19 +11,19 @@ stdout:
 changed json 1.0.0 -> 2.0.0
 changed strings 1.0.0 -> 1.1.0 for json
 wrote <work>/app/heroes.toml
-removed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-48b6227d930116b5, which no entry names now
-removed strings 1.0.0 <work>/app/heroes.packages/strings@1.0.0-55d4fd87e63bf2dd, which no entry names now
+removed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-1c58e8f165c4660a, which no entry names now
+removed strings 1.0.0 <work>/app/heroes.packages/strings@1.0.0-bf1a7a6ddd477ae0, which no entry names now
 stderr:
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/add-what-it-needs.case/idx"
 
 [dependencies.json]
 version = "2.0.0"
-sum = "sha384-6ba3cde101ae38abf3ef1497cec3afcb6275544e3f1235f0c4cc4a92c16def04446927d47aa0e6fc506deb7b04812146 sha3-384-ce135fcfbc656c649ea739b4f0ade55ccfd61b33bcf8feb96005498061564ae84cfdc9aff7e4c380aa7a3990afa310b7"
+sum = "sha384-33fa1950427e9aa4061486971d71b572aa599b956acc2ce0e29d18bace70a732c3146fea2b3e7a8b3f2b74d8a0c7498d sha3-384-074ef7cb728607bf1f35ce3f5c3efb1be613d0f1868c8092871a5841ce7fe588dc01652da94faee2318c97e5be30c022"
 
 [dependencies.strings]
 version = "1.1.0"
-sum = "sha384-7e6298dd67a2a0c666bdfb586f6435473b1700ec548d3951809d2f71aaf167049aedca906dbb5ae0e368566ac2f85969 sha3-384-ceb280ba37582b891d078ee0052470b938e3b23032774443791ffaad068412d192aca7b94489de8a86a3386a3d640709"
+sum = "sha384-444859cdc8e9d304ad38194df42f0eb394decf6dbdf62e6da8b4fd56924c5ef51b58e82f5118f385b570ee33350389c1 sha3-384-4cf5435322064dd6dc767c4e448065164bde566273af91d6fc47016addce8cd328a8278f9d7ca9c0e8b285c2d7a5ef14"
 heroes.packages:
-json@2.0.0-d1324199b0d84034
-strings@1.1.0-80e1584b7e75cd38
+json@2.0.0-01f1568ba0de533e
+strings@1.1.0-42834a69845c575d

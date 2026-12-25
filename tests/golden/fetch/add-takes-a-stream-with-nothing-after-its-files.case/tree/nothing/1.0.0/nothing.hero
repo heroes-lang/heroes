@@ -1,0 +1,4 @@
+# The answer of the package `nothing`.
+
+function answer() -> i64
+    return 42

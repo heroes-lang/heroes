@@ -63,6 +63,11 @@ constant POINTER_BYTES: i64
 constant CHECKPOINT: str
     "checkpoint"
 
+# The most bytes a reader takes of it (`FORMAT.md` § The caps): some forty
+# signatures of the longer family.
+constant MOST_CHECKPOINT: i64
+    262_144
+
 # The most levels a tile may stand at (C2SP: 0 to 63).
 constant MOST_LEVELS: i64
     63

@@ -1,5 +1,5 @@
-error[ffi_header_refused]: `tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-475fd7ecfd188240/pk.h`, a header of the fetched package at `tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-475fd7ecfd188240`, writes `#embed` at its line 7, C23's directive, which clang refuses in a header's own code, every unit of a Heroes program being compiled as C11; and clang found no `data.bin` for it
-  at tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-475fd7ecfd188240/pk.hero:4:5
+error[ffi_header_refused]: `tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-4fcfd505efc40c54/pk.h`, a header of the fetched package at `tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-4fcfd505efc40c54`, writes `#embed` at its line 7, C23's directive, which clang refuses in a header's own code, every unit of a Heroes program being compiled as C11; and clang found no `data.bin` for it
+  at tests/golden/unsupported/fixedbugs-3266-a-fetched-headers-angled-embed-of-its-own-file-is-refused-as-c23s.case/heroes.packages/pk@1.0.0-4fcfd505efc40c54/pk.hero:4:5
     |
   4 |     function pk_first() -> i64  #~ ffi_header_refused
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^

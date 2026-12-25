@@ -1,6 +1,6 @@
 # What `heroes add` and `heroes fetch` share (panel 235's R11, ratified
 # 2026-11-07): the program's folder, `-C <folder>` or the current one; the
-# version an index lists that `add` picks; and the readers of a failure. A
+# version of an index's log that `add` picks; and the readers of a failure. A
 # program's folder in a placed package's tree, named or the current one, is
 # refused (defects 2462 and 2479). The
 # `heroes.packages/` folder a run made and left empty is taken away by the
@@ -10,7 +10,7 @@
 use cli/argv
 use cli/placed_files
 use cli/process
-use fetch/index_source
+use fetch/logged
 use fetch/versions
 use module/sums
 
@@ -89,12 +89,19 @@ function version_refused(asked: str) -> ()?
         )
     return ok()
 
-# The version of `asked` an index lists: the one written after its `@`, its
-# shape asked before the index was (`version_refused`, defect 2540), or, with
-# none written, the highest it lists.
-function version_picked(listed: [index_source.Listed], asked: str, at: i64, index: str) -> index_source.Listed?
+# The version of the package `name` the log `log` of the index `index` holds
+# for the operand `asked`: the one written after its `@`, at `at`, its shape
+# asked before the index was (`version_refused`, defect 2540), or, with none
+# written, the highest it holds. What it holds is as far as the log that
+# answered reaches (panel 277's R13), and a version published since is in the
+# next one.
+function version_picked(log: logged.Log lent, name: str, asked: str, at: i64, index: str) -> logged.Listed?
+    listed = logged.published(log, name: name)
+    said = "the index `" + index + "`'s log, of " + logged.records(log.size) + ", holds no "
+    late = "; a version just published may be some minutes away"
+
     if listed.len() == 0
-        return fail(code: "absent", msg: "the index `" + index + "` lists no version of `" + asked + "`")
+        return fail(code: "absent", msg: said + "version of `" + name + "`" + late)
 
     if at < asked.len()
         version = asked.slice(from: at + 1, to: asked.len())
@@ -105,9 +112,9 @@ function version_picked(listed: [index_source.Listed], asked: str, at: i64, inde
 
         return fail(
             code: "absent",
-            msg: "the index `" + index + "` lists no " + asked + ": it lists " + listed_said(listed)
+            msg: said + asked + ": it holds " + listed_said(listed) + late
         )
-    best: index_source.Listed @= listed[0]
+    best: logged.Listed @= listed[0]
 
     for one in listed
         if versions.newer(a: one.version, than: best.version).default(false)
@@ -115,7 +122,7 @@ function version_picked(listed: [index_source.Listed], asked: str, at: i64, inde
 
     return ok(best)
 
-function listed_said(listed: [index_source.Listed]) -> str
+function listed_said(listed: [logged.Listed]) -> str
     out: [str] @= []
 
     for one in listed

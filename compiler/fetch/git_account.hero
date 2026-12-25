@@ -1,0 +1,179 @@
+# The account a user's own configuration writes into an address, `url.
+# "https://<user>:<token>@<host>/".insteadOf = https://<host>/`: how a build
+# server reaches a private source (defect NNNQ). Read out of the address git
+# would read (`fetch/git_url.hero`), written back into one git is handed, and
+# hidden from every word of git's that is quoted.
+#
+# **An account is what stands between `https://` and the `@`, and nothing
+# that moves the host.** A byte no user's name holds there as itself, a `/`
+# or a second `@` among them, would be the end of a host to one reader and a
+# part of a name to another; the first makes it no account, and every other
+# is percent-encoded, which git decodes (`credential_from_url`).
+
+use cli/strings
+use fetch/url_bytes
+
+# What opens an address on the network.
+constant SCHEME: str
+    "https://"
+
+# The least bytes of a name or a token that is hidden wherever git writes it:
+# a word of two letters stands in many others.
+constant LEAST: i64
+    4
+
+# The account in `read`, the address git would read for `written`, where that
+# is all the two differ by, byte for byte; "" where they differ by more or by
+# nothing.
+function added(written: str, read: str) -> str
+    if !strings.starts_with(text: written, prefix: SCHEME) || !strings.starts_with(text: read, prefix: SCHEME)
+        return ""
+    rest = "@" + written.slice(from: SCHEME.len(), to: written.len())
+    long = read.len() - SCHEME.len() - rest.len()
+
+    if long < 1 || !strings.ends_with(text: read, suffix: rest)
+        return ""
+    account = read.slice(from: SCHEME.len(), to: SCHEME.len() + long)
+
+    for at in range(from: 0, to: account.len())
+        b = account[at]
+
+        if b <= 32 || b == 127 || b == '/' || b == '\\' || b == '?' || b == '#'
+            return ""
+
+    return account
+
+# `written` with `account` in it, as git is handed it: every byte of the
+# account but the unreserved ones, `:` and `%` percent-encoded.
+function with(written: str, account: str) -> str
+    return SCHEME + encoded(account) + "@" + written.slice(from: SCHEME.len(), to: written.len())
+
+function encoded(account: str) -> str
+    out: [str] @= []
+    from: i64 @= 0
+
+    for at in range(from: 0, to: account.len())
+        b = account[at]
+
+        if !(b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '-' || b == '.' || b == '_' || b == '~' || b == ':' || b == '%')
+            if at > from
+                out @ out.push(account.slice(from: from, to: at))
+            out @ out.push("%" + url_bytes.hex_pair(b))
+            from @ at + 1
+
+    if from < account.len()
+        out @ out.push(account.slice(from: from, to: account.len()))
+    return out.join("")
+
+# What no message may quote of `account`, the longest first: its name and its
+# token, each as it is written, as it is encoded and as it is decoded. What
+# stands before a host in an address git writes is hidden whatever it is
+# (`fetch/git_quoted.hero`), so these are the ones git writes elsewhere.
+function hidden(account: str) -> [str]
+    out: [str] @= []
+
+    for part in split(account)
+        for form in forms(part)
+            if form.len() >= LEAST
+                out @ out.push(form)
+
+    return longest_first(out)
+
+# One text as it may be printed: as it stands, encoded, decoded, and decoded
+# with its control characters written by their values, as a message writes
+# them.
+function forms(text: str) -> [str]
+    out: [str] @= [text]
+
+    for one in [encoded(text), decoded(text), url_bytes.shown(decoded(text))]
+        if one.len() > 0 && !among(one, texts: out)
+            out @ out.push(one)
+
+    return out
+
+function among(text: str, texts: [str]) -> bool
+    for one in texts
+        if one == text
+            return true
+
+    return false
+
+# `text` with each `%XX` read as its byte; "" where that is no text.
+function decoded(text: str) -> str
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < text.len()
+        if text[at] == '%' && at + 2 < text.len() && url_bytes.hex_digit(text[at + 1]) && url_bytes.hex_digit(text[at + 2])
+            out @ out.push((url_bytes.hex_value(text[at + 1]) * 16 + url_bytes.hex_value(text[at + 2])).to_u8().must())
+            at @ at + 3
+        else
+            out @ out.push(text[at])
+            at @ at + 1
+
+    return out.validated_bytes().default("")
+
+# An account's name and its token, at its first `:`, the empty ones left out.
+function split(account: str) -> [str]
+    out: [str] @= []
+
+    for at in range(from: 0, to: account.len())
+        if account[at] == ':'
+            for one in [account.slice(from: 0, to: at), account.slice(from: at + 1, to: account.len())]
+                if one.len() > 0
+                    out @ out.push(one)
+
+            return out
+
+    return [account]
+
+# `texts` by length, the longest first, so that a text that holds another is
+# hidden whole.
+function longest_first(texts: [str]) -> [str]
+    out: [str] @= []
+
+    for one in texts
+        at: i64 @= 0
+
+        while at < out.len() && out[at].len() >= one.len()
+            at @ at + 1
+
+        next: [str] @= []
+
+        for k in range(from: 0, to: at)
+            next @ next.push(out[k])
+
+        next @ next.push(one)
+
+        for k in range(from: at, to: out.len())
+            next @ next.push(out[k])
+
+        out @ next
+
+    return out
+
+## Tests
+
+constant KIT: str
+    "https://git.example.org/ana/kit.git"
+
+test "an address that differs by an account alone gives the account, and one that differs by anything else gives none (defect NNNQ)"
+    assert added(written: KIT, read: "https://ci:t0ken@git.example.org/ana/kit.git") == "ci:t0ken"
+    assert added(written: KIT, read: "https://t0ken@git.example.org/ana/kit.git") == "t0ken"
+    assert added(written: KIT, read: "https://a@b:c=d@git.example.org/ana/kit.git") == "a@b:c=d"
+
+    for other in [KIT, "https://ci:t0ken@git.example.com/ana/kit.git", "https://ci:t0ken@git.example.org/ana/other.git", "https://ci:t0ken@git.example.org:8443/ana/kit.git", "http://ci:t0ken@git.example.org/ana/kit.git", "https://other.example/x@git.example.org/ana/kit.git", "https://other.example?x@git.example.org/ana/kit.git", "https://other.example\\x@git.example.org/ana/kit.git", "https://@git.example.org/ana/kit.git", "ssh://git@git.example.org/ana/kit.git", ""]
+        assert added(written: KIT, read: other) == ""
+
+    assert added(written: "file:///src/kit", read: "file:///src/kit") == ""
+
+test "an account is written into an address with every byte that could end a name or a setting encoded"
+    assert with(written: KIT, account: "ci:t0ken") == "https://ci:t0ken@git.example.org/ana/kit.git"
+    assert with(written: KIT, account: "a@b:c=d'e!%2F") == "https://a%40b:c%3Dd%27e%21%2F@git.example.org/ana/kit.git"
+
+test "a name, a token, and a token written as a name are hidden as written, encoded and decoded"
+    assert hidden("t0ken") == ["t0ken"]
+    assert hidden("ci:t0ken") == ["t0ken"]
+    assert hidden("robot:b%2Fcd") == ["b%2Fcd", "robot", "b/cd"]
+    assert hidden("ci:a+b%0A") == ["a+b<0x0A>", "a%2Bb%0A", "a+b%0A", "a+b\n"]
+    assert decoded("b%2Fcd") == "b/cd" && decoded("%") == "%" && decoded("%FF") == ""

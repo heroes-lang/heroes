@@ -24,6 +24,10 @@
 # tile, whose cap is its own length, are longer coded than their caps, as
 # `gzip` makes them.
 #
+# **A git source** is a request under `/git/` for a name the case's `git-host`
+# holds: its host's answer is `fetch_git.hero`'s, and what each request under
+# `/git/` told of the person's own is kept for the transcript (`heard`).
+#
 # **As a proxy's tunnel** (feature 3228): a case whose `environment` names
 # `<proxy>` is served by a server that first reads the `CONNECT` a client
 # writes to an HTTP proxy, its request line, `Host` and `User-Agent`, and
@@ -44,6 +48,7 @@
 # `WAIT_MS` a read, so `stopped` returns within seconds whatever a client
 # left open.
 
+use fetch_git
 use strings
 
 extern "hero_stream.h" layer
@@ -99,30 +104,40 @@ constant PIECE: i64
 
 # What the acceptor is given: the folder it serves, whether it reads a
 # proxy's `CONNECT` first, what the path of a file it codes holds ("" where
-# it codes none), the mailbox its port goes back through (-1 where it could
-# not listen), and the one its stop comes through.
+# it codes none), the git sources it serves, the mailbox its port goes back
+# through (-1 where it could not listen), the one its stop comes through, and
+# the one what its hosts heard goes to.
 record Setup
     folder: str
     tunnel: bool
     gzip: str
+    sources: [fetch_git.Source]
     ports: (mailbox i64)
     stop: (mailbox i64)
+    heard: (mailbox str)
 
 # What a handler is given: the folder, what the path of a coded file holds,
-# and the connections handed to it.
+# the git sources, the server's port, the connections handed to it, and where
+# what it heard goes.
 record Crew
     folder: str
     gzip: str
+    sources: [fetch_git.Source]
+    port: i64
     conns: (mailbox Stream)
+    heard: (mailbox str)
 
 # A server running: the origin its addresses start with, the proxy a client
-# names to reach it through its tunnel, its stop, and its acceptor's thread,
-# whose answer is how many connections it took.
+# names to reach it through its tunnel, its port, its stop, its acceptor's
+# thread, whose answer is how many connections it took, and what its hosts
+# heard, read once it is stopped.
 record Running
     origin: str
     proxy: str
+    port: i64
     stop: (mailbox i64)
     t: (thread i64)
+    heard: (mailbox str)
 
 # Whether this machine has a TLS library, without which no case served over
 # `<https>` can run.
@@ -139,10 +154,12 @@ function authority() -> str
 # - `folder`: the folder served, `<https>/x` being its file `x`.
 # - `tunnel`: whether each connection opens with a proxy's `CONNECT`.
 # - `gzip`: what the path of a file it codes holds, "" to code none.
-function started(folder: str, tunnel: bool, gzip: str) -> Running?
+# - `sources`: the git sources it serves (`fetch_git.sources`).
+function started(folder: str, tunnel: bool, gzip: str, sources: [fetch_git.Source]) -> Running?
     ports: (mailbox i64) = mailbox()
     stop: (mailbox i64) = mailbox()
-    t = spawn(acceptor, Setup(folder: folder, tunnel: tunnel, gzip: gzip, ports: ports, stop: stop))?
+    heard: (mailbox str) = mailbox()
+    t = spawn(acceptor, Setup(folder: folder, tunnel: tunnel, gzip: gzip, sources: sources, ports: ports, stop: stop, heard: heard))?
 
     match ports.receive(within_ms: WAIT_MS)
         .err e =>
@@ -157,8 +174,10 @@ function started(folder: str, tunnel: bool, gzip: str) -> Running?
                 Running(
                     origin: "https://127.0.0.1:" + port.to_str(),
                     proxy: "http://127.0.0.1:" + port.to_str(),
+                    port: port,
                     stop: stop,
-                    t: t
+                    t: t,
+                    heard: heard
                 )
             )
 
@@ -170,6 +189,19 @@ function started(folder: str, tunnel: bool, gzip: str) -> Running?
 function stopped(r: Running) -> i64
     r.stop.close()
     return r.t.wait()
+
+# What the hosts of the server `r`, stopped, heard of the person's own, each
+# line once and in order.
+function all_heard(r: Running) -> [str]
+    lines: {str: bool} @= {}
+
+    while true
+        match r.heard.receive(within_ms: 0)
+            .ok one => lines[one] @ true
+            .err _  => break
+
+    # ORDER: ascending, whichever connection said a line first.
+    return sort(keys(lines))
 
 # The acceptor: its listener made and its port sent, each connection handed
 # to the handlers until its stop is closed, then every handler waited for.
@@ -198,7 +230,14 @@ function acceptor(set: Setup) -> i64
         _ = set.ports.send(-1).is_err()
         return 0
     conns: (mailbox Stream) = mailbox()
-    crew = Crew(folder: set.folder, gzip: set.gzip, conns: conns)
+    crew = Crew(
+        folder: set.folder,
+        gzip: set.gzip,
+        sources: set.sources,
+        port: hero_tls_port(l),
+        conns: conns,
+        heard: set.heard
+    )
     handlers: [(thread i64)] @= []
 
     for _ in range(from: 0, to: HANDLERS)
@@ -278,34 +317,43 @@ function handler(crew: Crew) -> i64
         match crew.conns.receive(within_ms: -1)
             .err _ => break
             .ok s =>
-                answered @ answered + conversed(s, folder: crew.folder, gzip: crew.gzip)
+                answered @ answered + conversed(s, crew: crew)
                 _ = hero_stream_close(s)
 
     return answered
 
-# Each request on `s` answered from `folder` until the client closes it,
-# sends nothing in time, or sends what is no request. Answers how many.
+# Each request on `s` answered from the crew's folder, or as one of its git
+# sources, until the client closes it, sends nothing in time, or sends what is
+# no request. Answers how many.
 #
 # - `s`: the connection.
-# - `folder`: the folder served.
-# - `gzip`: what the path of a file it codes holds, "" to code none.
-function conversed(s: Stream, folder: str, gzip: str) -> i64
+# - `crew`: what is served.
+function conversed(s: Stream, crew: Crew) -> i64
     _ = hero_tls_set_deadline(s, ms: WAIT_MS)
     pending: [u8] @= []
     answered: i64 @= 0
 
     while true
-        line = request_line(s, @pending)
+        asked = request_head(s, @pending)
 
-        if line.len() == 0
+        if asked.len() == 0
             return answered
-        path = path_of(line)
+        told = fetch_git.heard_of(asked)
+
+        if crew.sources.len() > 0 && told.len() > 0
+            _ = crew.heard.send(told).is_err()
+
+            if !git_answered(s, crew: crew, head: asked, body: request_body(s, @pending, head: asked))
+                return answered + 1
+            answered @ answered + 1
+            continue
+        path = path_of(asked.slice(from: 0, to: strings.index_of(text: asked, needle: "\r").must()))
         body: [u8] @= []
-        found = path.len() > 0 && read_whole(folder + path, @body)
+        found = path.len() > 0 && read_whole(crew.folder + path, @body)
         sent: bool @= false
         head: str @= "HTTP/1.1 200 OK\r\n"
 
-        if gzip.len() > 0 && strings.contains(s: path, substr: gzip)
+        if crew.gzip.len() > 0 && strings.contains(s: path, substr: crew.gzip)
             head @ head + "Content-Encoding: gzip\r\n"
             body @ coded(body)
 
@@ -324,6 +372,39 @@ function conversed(s: Stream, folder: str, gzip: str) -> i64
         answered @ answered + 1
 
     return answered
+
+# A request of a git source answered as its host answers it, and whether the
+# connection is kept: a pack ends with it, and one without end with the
+# client's going away.
+#
+# - `s`: the connection.
+# - `crew`: what is served.
+# - `head`, `body`: the request.
+function git_answered(s: Stream, crew: Crew, head: str, body: str) -> bool
+    answer = fetch_git.answered(crew.sources, head: head, body: body, port: crew.port)
+
+    if !written(s, data: answer.bytes)
+        return false
+
+    if answer.then.len() > 0
+        pack: [u8] @= []
+
+        if !read_whole(answer.then, @pack)
+            return false
+
+        if answer.banded
+            pack @ fetch_git.banded(pack)
+        _ = written(s, data: pack)
+        return false
+
+    if answer.endless
+        block = fetch_git.more_of_endless()
+
+        while written(s, data: block)
+            _ = hero_tls_set_deadline(s, ms: WAIT_MS)
+
+        return false
+    return true
 
 # The path a request line asks for, `/` and the parts after it, or "" where
 # it is no GET of a path inside the folder.
@@ -352,24 +433,20 @@ function path_of(line: str) -> str
 
     return path
 
-# The first line of the next request's head, read whole into `pending` and
-# taken out of it; "" where the client closed or sent nothing in time.
+# The next request's head, read whole into `pending` and taken out of it, its
+# last, empty line left out; "" where the client closed or sent nothing in
+# time.
 #
 # - `s`: the connection.
 # - `pending`: the bytes read and not yet taken.
-function request_line(s: Stream, @pending: [u8]) -> str
+function request_head(s: Stream, @pending: [u8]) -> str
     while true
         end = head_end(pending)
 
         if end > 0
-            head = pending.slice(from: 0, to: end)
+            head = pending.slice(from: 0, to: end - 2)
             pending @ pending.slice(from: end, to: pending.len())
-            first: i64 @= 0
-
-            while first < head.len() && head[first] != '\r'
-                first @ first + 1
-
-            return head.slice(from: 0, to: first).validated_bytes().default("")
+            return head.validated_bytes().default("")
 
         if pending.len() > 65536
             return ""
@@ -383,6 +460,29 @@ function request_line(s: Stream, @pending: [u8]) -> str
             pending @ pending.push(b)
 
     return ""
+
+# The body of the request whose head is `head`, as long as it says, taken out
+# of `pending`; "" for one that says no length or is no text.
+#
+# - `s`: the connection.
+# - `pending`: the bytes read and not yet taken.
+# - `head`: the request's head.
+function request_body(s: Stream, @pending: [u8], head: str) -> str
+    length = strings.to_number(fetch_git.field(head: head, name: "content-length")).default(0)
+
+    while pending.len() < length
+        more: [u8] @= []
+        n = hero_stream_read(s, buffer: @more, count: 65536)
+
+        if n <= 0
+            return ""
+
+        for b in more.slice(from: 0, to: n)
+            pending @ pending.push(b)
+
+    body = pending.slice(from: 0, to: length)
+    pending @ pending.slice(from: length, to: pending.len())
+    return body.validated_bytes().default("")
 
 # Where the head in `bytes` ends, after its blank line; 0 where it has not.
 #

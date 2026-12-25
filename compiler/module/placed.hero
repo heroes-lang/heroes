@@ -201,11 +201,11 @@ test "a module is written as its file's own use writes it, and reads back to the
 
 test "a placed tree is keyed by the package's identity, and every field moves the key"
     sum = "sha384-" + "a".repeat(96.to_u64().must()) + " sha3-384-" + "a".repeat(96.to_u64().must())
-    e = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    e = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum, needed_by: "")
     k = key(e, index: "")
     assert k.slice(from: 0, to: 11) == "json@1.4.2-"
     assert k.len() == 27
-    assert key(catalogue.Entry(name: "json", version: "1.4.3", git: "", tag: "", commit: "", path: "", sum: sum), index: "") != k
+    assert key(catalogue.Entry(name: "json", version: "1.4.3", git: "", tag: "", commit: "", path: "", sum: sum, needed_by: ""), index: "") != k
     assert key(e, index: "https://index.example.org") != k
     g = catalogue.Entry(
         name: "y",
@@ -214,7 +214,8 @@ test "a placed tree is keyed by the package's identity, and every field moves th
         tag: "v0.3/rc 1",
         commit: "c".repeat(40.to_u64().must()),
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     assert key(g, index: "").slice(from: 0, to: 15) == "yaml@v0.3_rc_1-"
 
@@ -233,7 +234,8 @@ test "a placed tree is keyed by the package's identity, and every field moves th
         tag: g.tag,
         commit: g.commit,
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     assert key(moved, index: "") == key(g, index: "")
     assert written_key(moved, index: "") != key(moved, index: "")

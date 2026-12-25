@@ -1,0 +1,127 @@
+# How long each file of a git source's tree is, asked of git before one byte
+# of any is written (`git cat-file --batch-check`; defect NNNR): a pack of
+# one MiB can hold a file of a GiB of zeros, and a tree can name one file a
+# million times, so what a fetch would put on the disk is told by neither
+# what was received nor how many objects it holds. The sum is the paths', a
+# file named twice counted twice, since each is written.
+
+use cli/process
+use cli/strings
+use fetch/byte_stream
+use fetch/git_bounds
+use fetch/git_quoted
+use fetch/git_run
+use fetch/made_repo
+use fetch/transport
+
+# The lengths of the blobs `oids` names in the repository at `bare`, the k-th
+# object's the k-th; refused where together they are more than a package may
+# hold. `scratch` holds the question and the answer, and neither after;
+# `what` names the source and its tag in the refusal.
+function held(git: str, bare: str, oids: [str], scratch: str, what: str) -> [i64]?
+    if oids.len() == 0
+        return ok([])
+    asked = scratch + "/sizes-asked.txt"
+    answer = scratch + "/sizes.txt"
+    wrote = write_file(path: asked, text: oids.join("\n") + "\n")
+
+    if wrote.is_err()
+        return fail(code: "cannot_place", msg: "`" + asked + "` could not be written")
+    r: git_run.Run @= git_run.own(
+        git: git,
+        words: ["--git-dir=" + bare, "cat-file", "--batch-check"],
+        out: answer,
+        scratch: scratch
+    )
+    r.input @ asked
+    git_run.ran(r)?
+    lines = transport.parts(git_quoted.plain(byte_stream.ending(answer, most: git_bounds.VERSION)?))
+    _ = process.remove_file(asked).is_err()
+    _ = process.remove_file(answer).is_err()
+    return summed(lines: lines, oids: oids, what: what)
+
+# `lines`, git's answer for `oids`, read: the k-th `<oid> blob <size>` for the
+# k-th object, and the sum held to the bound.
+function summed(lines: [str], oids: [str], what: str) -> [i64]?
+    if lines.len() != oids.len()
+        return fail(
+            code: "git_failed",
+            msg: "git answered " + lines.len().to_str() + " objects where `cat-file --batch-check` was asked for " + oids.len().to_str()
+        )
+    out: [i64] @= []
+    sum: i64 @= 0
+
+    for at in range(from: 0, to: oids.len())
+        size = size_in(line: lines[at], oid: oids[at])
+
+        if size < 0
+            return fail(
+                code: "git_failed",
+                msg: "git answered `" + lines[at] + "` where `cat-file --batch-check` was asked for the blob " + oids[at]
+            )
+        sum @ sum + size
+
+        if sum > git_bounds.VERSION
+            return fail(
+                code: "too_large",
+                msg: what + " holds files of more than " + git_bounds.said(git_bounds.VERSION) + " together, the most a package may: nothing of it is written"
+            )
+        out @ out.push(size)
+
+    return ok(out)
+
+# The length in one line of the answer, `<oid> blob <size>`; -1 where the
+# line is anything else, and one past the bound where its digits say more.
+function size_in(line: str, oid: str) -> i64
+    want = oid + " blob "
+
+    if line.len() == want.len() || !strings.starts_with(text: line, prefix: want)
+        return -1
+    size: i64 @= 0
+
+    for at in range(from: want.len(), to: line.len())
+        if line[at] < '0' || line[at] > '9'
+            return -1
+
+        if size <= git_bounds.VERSION
+            size @ size * 10 + (line[at] - '0').to_i64().must()
+
+    return size
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-git-sizes"
+
+test "the lengths of a tree's files are git's, and an object it does not hold is told"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/work").must()
+    made_repo.made(SCRATCH + "/src").must()
+    one = made_repo.blob(dir: SCRATCH + "/src", text: "one\n").must()
+    none = made_repo.blob(dir: SCRATCH + "/src", text: "").must()
+    bare = SCRATCH + "/src/.git"
+    assert held(git: "git", bare: bare, oids: [one, none, one], scratch: SCRATCH + "/work", what: "`kit`").must() == [4, 0, 4]
+    assert held(git: "git", bare: bare, oids: [], scratch: SCRATCH + "/work", what: "`kit`").must().len() == 0
+    absent = "0".repeat(40)
+
+    match held(git: "git", bare: bare, oids: [absent], scratch: SCRATCH + "/work", what: "`kit`")
+        .ok _  => assert false
+        .err e => assert e.msg == "git answered `" + absent + " missing` where `cat-file --batch-check` was asked for the blob " + absent
+
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "files are summed by the paths that name them, and one past the bound together is refused, whatever number git writes (defect NNNR)"
+    half = "a blob 268435456"
+    assert summed(lines: [half, half], oids: ["a", "a"], what: "`kit`").must() == [268435456, 268435456]
+
+    for lines in [[half, half, "a blob 1"], ["a blob 536870913", "a blob 0", "a blob 0"], ["a blob 99999999999999999999999", "a blob 0", "a blob 0"]]
+        match summed(lines: lines, oids: ["a", "a", "a"], what: "`kit` at `v1`")
+            .ok _ => assert false
+            .err e =>
+                assert e.code == "too_large"
+                assert e.msg == "`kit` at `v1` holds files of more than 512 MiB together, the most a package may: nothing of it is written"
+
+    for line in ["a tree 1", "a blob ", "a blob 1x", "b blob 1", "a blob -1", ""]
+        assert summed(lines: [line], oids: ["a"], what: "").is_err()
+
+    assert summed(lines: [], oids: ["a"], what: "").is_err()

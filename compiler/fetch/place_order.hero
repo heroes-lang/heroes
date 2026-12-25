@@ -1,0 +1,152 @@
+# The places of an index as a run asks them (panel 277's R3 to R5): the order,
+# the address each stands at, and what the run remembers of one that did not
+# answer.
+#
+# **The next place is asked on any failure**, one that does not answer, one
+# that serves no such file and one that serves other bytes than the log names,
+# since no place is believed and the next may do where this one does not.
+# Each caller judges what it asked for and goes on to the next (`turns`), and
+# says so once it does (`told_on`).
+#
+# **One that did not answer is asked last from then on**, so a run whose
+# first address is down waits for it once and not once a file; and one that
+# did not answer twice is asked no more in that run, so a machine with no
+# network ends.
+
+use cli/io
+use fetch/address
+use fetch/branch_commit
+use fetch/places
+use fetch/reach
+use fetch/staging
+use fetch/transport
+
+# How many times a place may not answer before a run asks it no more.
+constant SILENT_MOST: i64
+    2
+
+# A place's address, and how its host is reached, a connection there given
+# less time where another place is asked after it (`reach.waited`).
+record Reached
+    at: address.Address
+    route: reach.Reach
+
+# The places of the index at `index`, by their number, in the order the run
+# `ledger` asks them.
+function turns(@ledger: staging.Ledger, index: address.Address) -> [i64]
+    list = listed(@ledger, index: index)
+    out: [i64] @= []
+
+    for later in [false, true]
+        for n in range(from: 0, to: list.len())
+            if list[n].silent > 0 == later
+                out @ out.push(n)
+
+    return out
+
+# The places of the index at `index`, made at the run's first question of it.
+function listed(@ledger: staging.Ledger, index: address.Address) -> [places.Place]
+    for one in ledger.sources.indexes
+        if one.written == index.written
+            return one.list
+
+    list = places.of(index, mirror: ledger.sources.mirror)
+    ledger.sources.indexes @ ledger.sources.indexes.push(places.Index(written: index.written, list: list))
+    return list
+
+# Place `n` of the index at `index` as it is asked: a branch at its commit,
+# asked for once; refused where it did not answer twice in this run, and
+# where it names a folder that is not there.
+function reached(@ledger: staging.Ledger, index: address.Address, n: i64) -> Reached?
+    p = listed(@ledger, index: index)[n]
+
+    if p.silent >= SILENT_MOST
+        return fail(code: "unreachable", msg: p.said + ", and nothing more was asked there in this run")
+    nowhere = places.folder_said(p.at)
+
+    if nowhere.len() > 0
+        transport.too_long(p.at)?
+        return fail(code: "absent", msg: nowhere)
+    order = turns(@ledger, index: index)
+    route = reach.waited(transport.reach_of(@ledger, index: p.at)?, followed: order[order.len() - 1] != n)
+
+    if p.refs.len() == 0
+        return ok(Reached(at: p.at, route: route))
+    commit = branch_commit.asked(p, route: route, into: ledger.folder + "/branch-refs")?
+    now = places.at_commit(p, commit: commit)
+    changed(@ledger, index: index, n: n, to: now)
+    return ok(Reached(at: now.at, route: route))
+
+# Marks what place `n` of the index at `index` failed with: one that did not
+# answer is asked last from now on.
+function failed(@ledger: staging.Ledger, index: address.Address, n: i64, code: str, why: str)
+    if code != "unreachable"
+        return
+    p: places.Place @= listed(@ledger, index: index)[n]
+
+    if p.silent < SILENT_MOST
+        p.silent @ p.silent + 1
+        p.said @ why
+        changed(@ledger, index: index, n: n, to: p)
+
+function changed(@ledger: staging.Ledger, index: address.Address, n: i64, to: places.Place)
+    for at in range(from: 0, to: ledger.sources.indexes.len())
+        if ledger.sources.indexes[at].written == index.written
+            ledger.sources.indexes[at].list[n] @ to
+
+# Says on stderr that `why` stopped one place, and that what was asked of it,
+# `more` files beside the one `why` names, is asked of the place `next`.
+function told_on(why: str, more: i64, next: str)
+    asked: str @= "asked"
+
+    if more == 1
+        asked @ "it and one more file are asked"
+
+    if more > 1
+        asked @ "it and " + more.to_str() + " more files are asked"
+    io.eprint(text: "note: " + why + "; " + asked + " of `" + next + "` instead")
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-place-order"
+
+function far(written: str) -> address.Address
+    return address.Address(written: written, url: written, local: "", shown: written)
+
+function said_of(got: Reached?) -> str
+    match got
+        .ok r  => return r.at.shown
+        .err e => return e.code + ": " + e.msg
+
+test "a place that did not answer is asked last from then on, and after twice no more in that run; one that serves another file keeps its turn"
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/").must()
+    index = far("https://example.org/idx")
+    ledger.sources.mirror @ [
+        address.Address(
+            written: "file://../own",
+            url: "file:///own",
+            local: "build/no-such-index",
+            shown: "file://../own"
+        )
+    ]
+    assert turns(@ledger, index: index) == [0, 1]
+    assert said_of(reached(@ledger, index: index, n: 0)) == "absent: " + places.folder_said(ledger.sources.mirror[0])
+    assert said_of(reached(@ledger, index: index, n: 1)) == "https://example.org/idx"
+    failed(@ledger, index: index, n: 0, code: "absent", why: "no")
+    assert turns(@ledger, index: index) == [0, 1]
+
+    # The last of them is given longer to connect (panel 277's R11).
+    assert reached(@ledger, index: index, n: 1).must().route.connect_ms == reach.LAST_MS
+    failed(@ledger, index: index, n: 0, code: "unreachable", why: "nothing listens")
+    assert turns(@ledger, index: index) == [1, 0]
+    assert said_of(reached(@ledger, index: index, n: 1)) == "https://example.org/idx"
+    assert reached(@ledger, index: index, n: 1).must().route.connect_ms == reach.FOLLOWED_MS
+    failed(@ledger, index: index, n: 0, code: "unreachable", why: "still nothing listens")
+    failed(@ledger, index: index, n: 1, code: "unreachable", why: "no answer")
+    assert turns(@ledger, index: index) == [0, 1]
+    assert said_of(reached(@ledger, index: index, n: 0)) == "unreachable: still nothing listens, and nothing more was asked there in this run"
+
+    # Another index is another list.
+    assert turns(@ledger, index: far("https://example.org/other")) == [0, 1]
+    staging.ended(@ledger)
