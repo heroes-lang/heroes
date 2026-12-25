@@ -21,7 +21,7 @@
  *
  * 1. A callback's Heroes frames run on a stack this runtime owns, mapped
  *    between two guards of no access, so running out of it is a fault the
- *    stack guard tells (`parts/stack.c`'s handler asks `hero_cb_guard_hit`).
+ *    stack guard tells (`parts/stack.c`'s handler asks `hero_cb_bounds_of`).
  *    It is sized as the room left on the stack C called it on (R11, R17):
  *    from where C called it down to the lowest byte of C's known range, the
  *    thread's own, a Windows fibre's (the range the thread information block
@@ -2090,24 +2090,6 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
 #endif
 }
 
-/* THE STACK GUARD'S QUESTION (`parts/stack.c`'s handler): whether a fault at
- * `addr` with the stack pointer at `sp` ran out of a runtime stack, and that
- * stack's range. Inside a signal: atomic loads alone. */
-__attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t sp, uintptr_t *lo, uintptr_t *hi) {
-    for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
-        uintptr_t l = atomic_load_explicit(&hero_cb_registry_lo[i], memory_order_relaxed);
-        if (l == 0) continue;
-        uintptr_t h = atomic_load_explicit(&hero_cb_registry_hi[i], memory_order_relaxed);
-        if (h <= l) continue;
-        if (addr < l && l - addr <= HERO_STACK_WINDOW && sp < h && (sp >= l || l - sp <= HERO_STACK_WINDOW)) {
-            *lo = l;
-            *hi = h;
-            return true;
-        }
-    }
-    return false;
-}
-
 /* WHETHER A LANDING AT `t` LIES BACK IN THE C CALL THAT ENTERED THE CALLBACK
  * A SIGNAL INTERRUPTED, ACROSS ITS DOOR (panel 264's R1, for
  * `sigentries.c`'s and `rebind_entries.c`'s `back_into`): where the stack
@@ -2167,7 +2149,8 @@ __attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
 }
 
 /* The runtime stack holding `at`, its range, for a walk of frames on it (the
- * abort's calls, `parts/calls.c`). */
+ * abort's calls, `parts/calls.c`) and for the stack guard's handler, inside a
+ * signal (`parts/stack.c`, `hero_stack_ran_out_of`): atomic loads alone. */
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
         uintptr_t l = atomic_load_explicit(&hero_cb_registry_lo[i], memory_order_relaxed);
@@ -6010,14 +5993,6 @@ void hero_cb_door_close(HeroCbDoorSpace *space) { (void)space; }
 void hero_cb_door_switch(void *x, void *run, void *top) {
     (void)top;
     ((void (*)(void *))run)(x);
-}
-
-__attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t sp, uintptr_t *lo, uintptr_t *hi) {
-    (void)addr;
-    (void)sp;
-    (void)lo;
-    (void)hi;
-    return false;
 }
 
 __attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t, bool bound) {

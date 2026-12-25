@@ -1,0 +1,23 @@
+# Fixed 2026-12-25, defect 3327, found by its repair's attack: a stack of C's
+# placed right under the thread's own, a page of no access between, and run
+# out of, was told `stack exhausted in ...main`, with the thread's own stack
+# all but empty (Linux arm64, 3 runs of 3; on a spawned thread, where chance
+# places C's stack so, 28 of the 28 runs it did). The guard took any fault
+# within a mebibyte under the thread's stack for that stack running out, and
+# the frame record C's switch kept named the function that had called it.
+# Asked of C that keeps its frame records and of C that keeps none.
+extern "fixedbugs-3327-stacks-c-made.h"
+    function heroes_under(keep: i64) -> i64
+    function heroes_split() -> i64
+    function heroes_told() -> i64
+
+function main()
+    if heroes_split() == 1
+        print(heroes_under(keep: 1))
+        return
+    print(f"a function named, records kept: {heroes_told()}")
+
+    if heroes_split() == 1
+        print(heroes_under(keep: 0))
+        return
+    print(f"a function named, no record kept: {heroes_told()}")
