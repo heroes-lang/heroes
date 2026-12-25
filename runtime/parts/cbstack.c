@@ -5717,6 +5717,18 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target, bo
      * one its entry kept, the newest kept of it (defect d-lane-route-sig2-3). */
     if (above) hero_cb_land_on(t, e->fake_c, lo, hi);
 #endif
+    /* AND C'S FRAMES IT LEFT, BETWEEN THE CALLBACK AND THE LANDING, CLEARED
+     * OF THE SANITIZER'S MARKS (M-delivered-toolchain, 2026-12-25). At a jump
+     * the sanitizer clears the stack it was told of, which a handler that
+     * interrupted the callback's own code leaves from: the callback's. C's
+     * frames above kept theirs, all but the 64 KiB the leap clears below its
+     * landing (`HERO_FIBER_CLEAR`), and what C built without the sanitizer,
+     * or a signal's frame, laid over them was reported: a correct program
+     * ended in 14 of 40 runs in Linux arm64 at `--sanitize -O0`, by a
+     * watchdog out of a callback 400 of C's frames deep, 0 of 40 since. A
+     * jump made from inside a C call the callback makes needs nothing here
+     * (`hero_cb_passed`): the stack told is C's own there. */
+    if (above) hero_cb_unpoison(e->c_sp, target);
     hero_cb_abandon_entry(t, e);
     if (up != NULL) hero_cb_passed(t, up, target, lo, hi);
 }
