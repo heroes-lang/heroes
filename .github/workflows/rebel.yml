@@ -255,9 +255,20 @@ jobs:
           sudo apt-get "${ubuntu_only[@]}" update
           sudo apt-get "${ubuntu_only[@]}" install -y clang
 
+      # ONE BAD ANSWER OF A SITE IS ASKED AGAIN, AND HIDES NO OTHER GENERATOR
+      # (defect 3504, 2026-12-25: a 503 of the host of tiktoken's tables, once,
+      # and the 19 steps below it skipped). What every `curl` of this job does is
+      # said here, in the file curl reads by itself: up to six more askings, over
+      # three minutes at most. And each generator's step below runs whatever
+      # became of the one before it, once the compiler stands; the job is red
+      # where any of them is.
+      - name: What a curl of this job does when a site answers badly
+        run: printf '%s\n' 'retry = 6' 'retry-all-errors' 'retry-max-time = 180' 'connect-timeout = 20' > "$HOME/.curlrc"
+
       # The seed's compiler, then the judge as `ci.yml`'s step of that name
       # builds it, its script line for line (defect 3265).
       - name: Build the compiler from the seed, then the judge
+        id: judge
         shell: bash
         run: |
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
@@ -269,6 +280,7 @@ jobs:
       # `rebel/generators/i18n_units/cldr.hero`'s `SOURCE_URL`; the generator holds
       # the zip to its `SOURCE_SHA256` itself.
       - name: rebel/generators/i18n_units, CLDR 49's unit table of i18n/dates
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/cldr-49.0.0-json-full.zip \
@@ -278,11 +290,13 @@ jobs:
       # The WHATWG's files are kept in `rebel/generators/unicode_encodings/whatwg/`;
       # the generator holds each to the SHA-256 `layout.hero` pins.
       - name: rebel/generators/unicode_encodings, the WHATWG Encoding Standard's tables of unicode/encodings
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/unicode_encodings/main.hero -- check
 
       # `rebel/generators/brotli/main.hero`'s `SOURCE_URL`; the generator holds the
       # text to its `SOURCE_SHA256` itself.
       - name: rebel/generators/brotli, RFC 7932's dictionary, transforms and context tables of compress/brotli
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/rfc7932.txt \
@@ -292,11 +306,13 @@ jobs:
       # The HTML Standard's `entities.json` is kept in
       # `rebel/generators/html_entities/whatwg/`.
       - name: rebel/generators/html_entities, the HTML Standard's named character references of html
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/html_entities/main.hero -- check
 
       # The five files of `rebel/generators/unicode_cases/main.hero`'s
       # `AUXILIARY_URL` and `UCD_URL`; the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_cases, Unicode 17.0.0's conformance cases of unicode/segment and unicode/normalize
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in GraphemeBreakTest WordBreakTest SentenceBreakTest LineBreakTest; do
@@ -310,6 +326,7 @@ jobs:
       # The four files of `rebel/generators/tokenizer_tables/main.hero`'s
       # `RANKS_URL` and `TIKTOKEN_URL`; the generator holds each to its SHA-256.
       - name: rebel/generators/tokenizer_tables, tiktoken's tables of tokenizer/tables
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/tiktoken
           for f in cl100k_base o200k_base; do
@@ -324,11 +341,13 @@ jobs:
 
       # The list and its tests are kept in `rebel/generators/http_suffixes/publicsuffix/`.
       - name: rebel/generators/http_suffixes, the Public Suffix List of http/suffixes
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/http_suffixes/main.hero -- check
 
       # The five files of `rebel/generators/url_idna/main.hero`'s `IDNA_URL` and
       # `EXTRACTED_URL`; the generator holds each to its SHA-256.
       - name: rebel/generators/url_idna, UTS 46's mapping table, properties and conformance cases of url/idna
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/idna-17.0.0
           for f in IdnaMappingTable IdnaTestV2; do
@@ -344,20 +363,25 @@ jobs:
       # The zip `rebel/generators/i18n_units` fetched above; `rebel/generators/cldrkit`
       # holds it to its SHA-256.
       - name: rebel/generators/i18n_core, CLDR 49's plural, locale and alias tables of i18n
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_core/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       - name: rebel/generators/i18n_numbers, CLDR 49's number table of i18n/numbers
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_numbers/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       - name: rebel/generators/i18n_dates, CLDR 49's calendar table of i18n/dates
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_dates/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       - name: rebel/generators/i18n_names, CLDR 49's display names table of i18n/names
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_names/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       # `rebel/generators/cldrkit/cldrkit.hero`'s `COMMON_URL`; `rebel/generators/cldrkit`
       # holds the zip to its `COMMON_SHA256`.
       - name: rebel/generators/i18n_collate, CLDR 49's root collation and tailorings of i18n/collate
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/cldr-common-49.zip \
@@ -366,11 +390,13 @@ jobs:
 
       # The core zip the step above fetched.
       - name: rebel/generators/encodings_letters, CLDR 49's letters of 28 languages and where each writes them, of unicode/encodings
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/encodings_letters/main.hero -- check build/generators/cldr-common-49.zip
 
       # The five files of `rebel/generators/unicode_tables/main.hero`'s `UCD_URL`;
       # the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_tables, Unicode 17.0.0's category, property, case and fold tables of unicode
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in UnicodeData PropList DerivedCoreProperties SpecialCasing CaseFolding; do
@@ -382,6 +408,7 @@ jobs:
       # `rebel/generators/html_tables/main.hero`'s `SOURCE_URL`, the standard's
       # source at a commit; the generator holds it to its `SOURCE_SHA256`.
       - name: rebel/generators/html_tables, the HTML Standard's doctype lists and SVG name tables of html
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/whatwg-html
           curl --fail --location --silent --show-error -o build/generators/whatwg-html/source \
@@ -392,6 +419,7 @@ jobs:
       # `MAPPINGS_URL`; the generator holds each file to its SHA-256 in
       # `INPUTS`.
       - name: rebel/generators/pdf_tables, the glyph list, the 14 fonts' metrics and the encodings of pdf
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/pdf
           for f in glyphlist zapfdingbats; do
@@ -412,6 +440,7 @@ jobs:
       # `rebel/generators/time_zones/main.hero`'s `SOURCE_URL`; the generator holds
       # the archive to its `SOURCE_SHA256` itself.
       - name: rebel/generators/time_zones, the IANA time zone database's names of time
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/tzdata2026f.tar.gz \
@@ -421,6 +450,7 @@ jobs:
       # The eight files of `rebel/generators/unicode_segment/main.hero`'s `UCD_URL`,
       # each under its folder there; the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_segment, Unicode 17.0.0's break classes, widths and flags of unicode/segment
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in LineBreak.txt EastAsianWidth.txt DerivedCoreProperties.txt UnicodeData.txt \
@@ -434,6 +464,7 @@ jobs:
       # The three files of `rebel/generators/unicode_normalize/main.hero`'s `UCD_URL`;
       # the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_normalize, Unicode 17.0.0's classes, decompositions, compositions and quick checks of unicode/normalize
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in UnicodeData.txt DerivedNormalizationProps.txt PropList.txt; do
@@ -445,6 +476,7 @@ jobs:
       # The sixteen files of `rebel/generators/unicode_names/main.hero`'s `UCD_URL`,
       # each under its folder there; the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_names, Unicode 17.0.0's names, aliases, named sequences and properties of unicode/names
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in Scripts.txt ScriptExtensions.txt PropertyValueAliases.txt PropertyAliases.txt Blocks.txt \
@@ -459,6 +491,7 @@ jobs:
       # The nine files of `rebel/generators/json_idna/main.hero`'s `UCD_URL`, each
       # under its folder there; the generator holds each to its SHA-256.
       - name: rebel/generators/json_idna, RFC 5892's derivation over Unicode 17.0.0 for json/schema's idn formats
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in UnicodeData.txt PropList.txt DerivedCoreProperties.txt Blocks.txt HangulSyllableType.txt \
@@ -475,6 +508,7 @@ jobs:
       # moves what `heroes doc` prints is seen here at the next run, decision
       # 7's trade written at this file's head.
       - name: rebel/generators/rebel_index, the pages of Rebel's programs and the index of its packages
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/rebel_index/main.hero -- check ./heroes
 
       # The Heroes index's static files, every version of every package the
@@ -484,6 +518,7 @@ jobs:
       # version placed whole and narrowed to a face, every placed file held to
       # the tree's byte for byte (feature 3224, panel 270's R3).
       - name: rebel/generators/package_index, the index's files read back by heroes add
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/package_index/main.hero -- check ./heroes
 
       # The tests of the packages the generators share: `rebel/generators/tablekit/`,
@@ -496,6 +531,7 @@ jobs:
       # which the `coherence` job runs already, and each `check` above judges
       # a generator's whole output byte for byte.
       - name: rebel/generators/tablekit, cldrkit and ucdkit, their tests
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           ./heroes test rebel/generators/tablekit/tablekit.hero
           ./heroes test rebel/generators/cldrkit/cldrkit.hero

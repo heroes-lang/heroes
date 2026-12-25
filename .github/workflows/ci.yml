@@ -2504,8 +2504,15 @@ jobs:
         env:
           SUITES: ${{ matrix.leg.suites }}
         run: |
+          # The image and the packages are asked for three times, since one bad
+          # answer of a server says nothing of the tree (defect 3504).
+          for attempt in 1 2 3; do
+            if docker pull -q alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc; then break; fi
+            if [ "$attempt" = 3 ]; then echo '::error::the Alpine image was not served in three tries'; exit 1; fi
+            sleep 15
+          done
           docker run --rm --security-opt seccomp=unconfined -e SUITES -v "$PWD":/w -w /w alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc sh -euc '
-            apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base cups-dev unixodbc-dev libsecret-dev openssl-dev git sqlite-dev curl-dev sdl3-dev pkgconf llvm lldb py3-lldb libucontext
+            n=1; until apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base cups-dev unixodbc-dev libsecret-dev openssl-dev git sqlite-dev curl-dev sdl3-dev pkgconf llvm lldb py3-lldb libucontext; do [ "$n" -lt 3 ] || exit 1; n=$((n + 1)); sleep 15; done
             git config --global --add safe.directory /w
             cat /etc/alpine-release
             clang --version
@@ -2547,7 +2554,7 @@ jobs:
           leg="alpine-$(printf '%s' "${{ matrix.leg.name }}" | sed 's/^Linux //' | tr 'A-Z' 'a-z')"
           echo "leg=$leg" >> "$GITHUB_OUTPUT"
           docker run --rm -e LEG="$leg" -v "$PWD":/w -w /w alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc sh -euc '
-            apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base sqlite-dev git
+            n=1; until apk add --no-cache clang lld compiler-rt musl-dev linux-headers build-base sqlite-dev git; do [ "$n" -lt 3 ] || exit 1; n=$((n + 1)); sleep 15; done
             git config --global --add safe.directory /w
             ./heroes run rebel/generators/package_index/main.hero -- build ./heroes "$LEG"'
 
