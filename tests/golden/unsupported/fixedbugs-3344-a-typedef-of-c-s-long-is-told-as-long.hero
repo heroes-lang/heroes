@@ -1,0 +1,14 @@
+# Defect 3344 (panel 278's R3, 2026-12-24): the type UNDER the header's word is
+# asked, so `uLongf` is told as the `long` it is, 32 bits on Windows and 64 on
+# Linux and macOS, where until then only a header that wrote `long` itself was.
+# The answers are this machine's, so the Windows leg, whose `long` is `u32`,
+# says others (`tests/harness/platform_skips.hero`).
+
+extern "fixedbugs-3344-a-typedef-of-c-s-long-is-told-as-long.h"
+    function uncompressed(@dest: [u8] counted_by 2 lent, @destLen: i32, sourceLen: u32) -> i32  #~ ffi_parameter_type
+
+function main()
+    dest: [u8] @= [0, 0]
+    destLen: i32 @= 2
+    print(uncompressed(dest: @dest, destLen: @destLen, sourceLen: 9))
+    print(destLen)

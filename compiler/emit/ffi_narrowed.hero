@@ -254,9 +254,17 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
             "name the function that frees THIS string — `free` for `strdup`, `sqlite3_free` for SQLite's own — or drop the `owned` mark and free it yourself"
         )
         return ok(bad)
+
+    # The header's own word where the table answers it, `size_t` and never the
+    # `unsigned long` behind it, which is another word on another platform.
+    own = ffi_site.last_named(at.must().rest).default(c_type.must())
+    shown: str @= c_type.must()
+
+    if !c_spellings.spelling(c_type: own, word_bits: word_bits).is_err()
+        shown @ own
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
-        message: which + " of `" + name + "` is declared " + what + " the header's `" + c_type.must() + "` — clang read the header, " + consequence,
+        message: which + " of `" + name + "` is declared " + what + " the header's `" + shown + "` — clang read the header, " + consequence,
         span: span
     )
 
@@ -276,8 +284,10 @@ function parameter_width(s: source.Source, decls: [ast.Decl], p: containers.Prog
     # A SECOND note rather than a longer first one: the width rule is
     # the same for every C type, and this says something extra about
     # THIS one — that the answer above is this target's.
-    if !spelled.must().caveat.is_err()
-        d.notes @ d.notes.push(spelled.must().caveat.must())
+    platform = c_spellings.at_a_call(word: own, behind: c_type.must(), heroes: heroes_type)
+
+    if platform != ""
+        d.notes @ d.notes.push(platform)
 
     # A guess, deliberately: for a fixed-width C type the guess is
     # about INTENT (convert at the call instead?), for a word-width

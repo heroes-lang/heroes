@@ -1,0 +1,8 @@
+error[ffi_parameter_type]: `n` of `lib_ask` is declared `u64`, and the header's `lib_count *` points at a different width or sign — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3344-what-an-at-points-at-is-told-whose-width-it-is.hero:7:23
+    |
+  7 |     function lib_ask(@n: u64)  #~ ffi_parameter_type
+    |                       ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `lib_count` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `n` as `@n: u32`

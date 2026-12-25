@@ -139,7 +139,34 @@ function last_quoted(text: str) -> str?
         return fail(code: "none", msg: "no quoted type on the line")
     return ok(slice_chars(cs, from: open + 1, to: close))
 
+# The header's own word for that type: the one quoted before it where clang
+# says what is behind a typedef, `'size_t' (aka 'unsigned long')`, else the
+# type itself. A platform's width is the typedef's to say: `size_t` is 64
+# bits on Windows, where the `unsigned long` behind it here is 32 (defect
+# 3344).
+function last_named(text: str) -> str?
+    behind = last_quoted(text)?
+    tail = " (aka '" + behind + "'"
+    cs = text.chars()
+    size = tail.chars().len()
+    at: i64 @= cs.len() - size
+
+    while at > 0
+        if slice_chars(cs, from: at, to: at + size) == tail
+            return last_quoted(slice_chars(cs, from: 0, to: at))
+        at @ at - 1
+
+    return ok(behind)
+
 ## Tests
+
+test "a type clang names twice is named by the header's own word"
+    twice = " error: implicit conversion changes signedness: 'int64_t' (aka 'long long') to 'size_t' (aka 'unsigned long') [-Werror,-Wsign-conversion]"
+    assert last_quoted(twice).must() == "unsigned long"
+    assert last_named(twice).must() == "size_t"
+    once = " error: implicit conversion changes signedness: 'int64_t' (aka 'long long') to 'unsigned long' [-Werror,-Wsign-conversion]"
+    assert last_named(once).must() == "unsigned long"
+    assert last_named(" error: nothing quoted").is_err()
 
 # The shape every ffi classifier gates on, and the platform that broke it.
 test "a location is read from the right, so a Windows drive letter survives"

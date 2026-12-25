@@ -1,0 +1,44 @@
+error[ffi_field_type]: `Row.used` is `lib_count` (`unsigned int`) in `fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.h`, an unsigned 32-bit integer, not `i32` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:10:9
+     |
+  10 |         used: i32  #~ ffi_field_type
+     |         ^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `used`, or name the header that spells `Row` this way
+  note: `lib_count` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `used` with `u32`
+
+error[ffi_field_type]: `Row.cells` is `lib_count[2]` (`unsigned int[2]`) in `fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.h`, not `i64[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:11:9
+     |
+  11 |         cells: i64[2]  #~ ffi_field_type
+     |         ^^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `cells`, or name the header that spells `Row` this way
+  note: `lib_count` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `cells` with `u32[2]`
+
+error[ffi_field_type]: `Row.room` is `size_t` in `fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.h`, an unsigned 64-bit integer, not `i64` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:12:9
+     |
+  12 |         room: i64  #~ ffi_field_type
+     |         ^^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `room`, or name the header that spells `Row` this way
+  note: `size_t` is the pointer's width: 64 bits on every 64-bit platform, Windows among them, and 32 on a 32-bit one
+  fix (guess): declare `room` with `u64`
+
+error[ffi_parameter_type]: `n` of `lib_keep` is declared wider than the header's `unsigned int` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:13:5
+     |
+  13 |     function lib_keep(n: i64) -> i32  #~ ffi_parameter_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `u32`, and convert at the call where the value is known to fit
+  note: `lib_count` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `u32`
+
+error[ffi_parameter_type]: `n` of `lib_room` is declared a different sign from the header's `size_t` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:14:5
+     |
+  14 |     function lib_room(n: i64) -> i32  #~ ffi_parameter_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `u64`, and convert at the call where the value is known to fit
+  note: `size_t` is the pointer's width: 64 bits on every 64-bit platform, Windows among them, and 32 on a 32-bit one
+  fix (guess): declare it `u64`
