@@ -80,12 +80,14 @@ static int hero_pour_rest(HeroPourInto *to) {
 #else
 #include <poll.h>
 #include <signal.h>
-#include <sys/ioctl.h>
 #include <time.h>
 #if defined(__APPLE__)
-#include <sys/event.h>
-#elif defined(__linux__)
+#include <sys/event.h> /* and no `<sys/ioctl.h>`, which reads `<net/if.h>` */
+#else
+#include <sys/ioctl.h>
+#if defined(__linux__)
 #include <sys/vfs.h>
+#endif
 #endif
 
 typedef struct {
