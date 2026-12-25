@@ -186,10 +186,10 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #line 23 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/main.hero"
 _Static_assert(__builtin_classify_type(((struct point *)0)->x) == 1 && sizeof(((struct point *)0)->x) == sizeof(int32_t) && (_Generic(((struct point *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Spot x");
 _Static_assert(__builtin_classify_type(((struct point *)0)->y) == 1 && sizeof(((struct point *)0)->y) == sizeof(int32_t) && (_Generic(((struct point *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Spot y");
-#line 7 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 7 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 _Static_assert(__builtin_classify_type(((struct point *)0)->x) == 1 && sizeof(((struct point *)0)->x) == sizeof(int32_t) && (_Generic(((struct point *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Corner x");
 _Static_assert(__builtin_classify_type(((struct point *)0)->y) == 1 && sizeof(((struct point *)0)->y) == sizeof(int32_t) && (_Generic(((struct point *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Corner y");
-#line 7 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 7 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 _Static_assert(__builtin_classify_type(((struct point *)0)->x) == 1 && sizeof(((struct point *)0)->x) == sizeof(int32_t) && (_Generic(((struct point *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Corner x");
 _Static_assert(__builtin_classify_type(((struct point *)0)->y) == 1 && sizeof(((struct point *)0)->y) == sizeof(int32_t) && (_Generic(((struct point *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Corner y");
 #line 196 "main.c"
@@ -290,11 +290,11 @@ typedef struct h_0opt_e201354 {
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_own_new(int32_t hero_a0) { (void)(own_new)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_own_read(ctx * hero_a0) { (void)(own_read)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_own_drop(ctx * hero_a0) { (void)(own_drop)(hero_a0); }
-#line 9 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 9 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_pa_new(int32_t hero_a0) { (void)(pa_new)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_pa_read(struct ctx * hero_a0) { (void)(pa_read)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1paa_pa_drop(struct ctx * hero_a0) { (void)(pa_drop)(hero_a0); }
-#line 9 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 9 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_pb_new(int32_t hero_a0) { (void)(pb_new)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_pb_read(ctx * hero_a0) { (void)(pb_read)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_1pbb_pb_drop(ctx * hero_a0) { (void)(pb_drop)(hero_a0); }
@@ -385,73 +385,73 @@ void h_main_main(void) { struct ctx * h0_one; ctx * h1_two; ctx * h2_mine; HERO_
     return;
 }
 
-#line 14 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 14 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 struct ctx * h_1paa_make(int32_t h0_n) { HERO_NODEBUG int32_t t1; HERO_NODEBUG struct ctx *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.make", 15, 12}; t2 = pa_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_new"); hero_handle_acquired_at(t2, "pa_drop", &hero_here); } return t2;
 #line 392 "main.c"
 }
 
-#line 17 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 17 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 int32_t h_1paa_value(struct ctx * h0_c) { HERO_NODEBUG struct ctx *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.value", 18, 12}; hero_handle_alive_at(t1, "the argument `c` of `pa_read`", &hero_here); t2 = pa_read(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_read"); } return t2;
 #line 398 "main.c"
 }
 
-#line 20 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 20 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 _Bool h_1paa_same(struct ctx * h0_x, struct ctx * h1_y) { HERO_NODEBUG struct ctx *t1, *t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.same", 21, 12}; t3 = hero_handle_eq_at(t1, t2, &hero_here); } return t3;
 #line 404 "main.c"
 }
 
-#line 23 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 23 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 void h_1paa_drop(struct ctx * *ph0_c) { HERO_NODEBUG struct ctx *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.drop", 24, 5}; { hero_handle_alive_at(t1, "the argument `c` of `pa_drop`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "pa_drop", ((void *)0), &hero_here); (void)pa_drop(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_drop"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_c) == t1) (*ph0_c) = hero_handle_dead(); } } return;
 #line 410 "main.c"
 }
 
-#line 26 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 26 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 struct point h_1paa_corner(void) { HERO_NODEBUG struct point t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pa>/a.hero", "a.corner", 27, 12}; t1 = pa_point(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pa_point"); } return t1;
 #line 416 "main.c"
 }
 
-#line 29 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-dd32554aff4cb647/a.hero"
+#line 29 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pa@1.0.0-60efb80ae389bac1/a.hero"
 int32_t h_1paa_sum(struct point h0_c) { HERO_NODEBUG int32_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c.x; t2 = h0_c.y; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("<pa>/a.hero", "a.sum", 30, 12); return t3;
 #line 422 "main.c"
 }
 
-#line 14 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 14 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 ctx * h_1pbb_make(int32_t h0_n) { HERO_NODEBUG int32_t t1; HERO_NODEBUG ctx *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.make", 15, 12}; t2 = pb_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pb_new"); hero_handle_acquired_at(t2, "pb_drop", &hero_here); } return t2;
 #line 428 "main.c"
 }
 
-#line 17 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 17 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 int32_t h_1pbb_value(ctx * h0_c) { HERO_NODEBUG ctx *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.value", 18, 12}; hero_handle_alive_at(t1, "the argument `c` of `pb_read`", &hero_here); t2 = pb_read(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pb_read"); } return t2;
 #line 434 "main.c"
 }
 
-#line 20 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 20 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 _Bool h_1pbb_same(ctx * h0_x, ctx * h1_y) { HERO_NODEBUG ctx *t1, *t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.same", 21, 12}; t3 = hero_handle_eq_at(t1, t2, &hero_here); } return t3;
 #line 440 "main.c"
 }
 
-#line 23 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 23 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 void h_1pbb_drop(ctx * *ph0_c) { HERO_NODEBUG ctx *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.drop", 24, 5}; { hero_handle_alive_at(t1, "the argument `c` of `pb_drop`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "pb_drop", ((void *)0), &hero_here); (void)pb_drop(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pb_drop"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_c) == t1) (*ph0_c) = hero_handle_dead(); } } return;
 #line 446 "main.c"
 }
 
-#line 26 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 26 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 struct point h_1pbb_corner(void) { HERO_NODEBUG struct point t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pb>/b.hero", "b.corner", 27, 12}; t1 = pb_point(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pb_point"); } return t1;
 #line 452 "main.c"
 }
 
-#line 29 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-3c3d439a950184e5/b.hero"
+#line 29 "tests/golden/run/fixedbugs-3434-two-packages-each-with-a-handle-over-one-tag.case/heroes.packages/pb@1.0.0-0d22a93a83f2649d/b.hero"
 int32_t h_1pbb_sum(struct point h0_c) { HERO_NODEBUG int32_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c.x; t2 = h0_c.y; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("<pb>/b.hero", "b.sum", 30, 12); return t3;
 #line 458 "main.c"
