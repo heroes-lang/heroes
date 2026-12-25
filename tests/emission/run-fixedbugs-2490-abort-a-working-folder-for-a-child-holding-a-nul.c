@@ -108,6 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("FILE")
+#undef FILE
+#pragma push_macro("File")
+#undef File
 #pragma push_macro("fclose")
 #undef fclose
 #pragma push_macro("fopen")
@@ -115,6 +119,8 @@
 #pragma push_macro("fputc")
 #undef fputc
 #include "heroes_standard.h"
+#pragma pop_macro("FILE")
+#pragma pop_macro("File")
 #pragma pop_macro("fclose")
 #pragma pop_macro("fopen")
 #pragma pop_macro("fputc")
@@ -145,10 +151,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
-_Static_assert(HERO_RET_PTR(fopen(0, 0)), "heroes-ffi-return fopen ptr");
-_Static_assert(HERO_RET_I32(fputc((int32_t)0, (void *)0)), "heroes-ffi-return fputc i32");
-_Static_assert(HERO_RET_I32(fclose((void *)0)), "heroes-ffi-return fclose i32");
+_Static_assert(HERO_RET_RECORD(fopen(0, 0), FILE *), "heroes-ffi-return fopen File");
+_Static_assert(HERO_RET_I32(fputc((int32_t)0, (FILE *){0})), "heroes-ffi-return fputc i32");
+_Static_assert(HERO_RET_I32(fclose((FILE *){0})), "heroes-ffi-return fclose i32");
 _Static_assert(HERO_RET_UNIT(hero_run_dir((HeroStr){0})), "heroes-ffi-return hero_run_dir ()");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
@@ -186,7 +193,7 @@ HERO_STR_STATIC(hero_str_d028710, "the bytes of ");
 HERO_STR_STATIC(hero_str_612f4355, " are not UTF-8");
 HERO_STR_STATIC(hero_str_b908f30, "could not read ");
 
-#line 190 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 197 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -227,11 +234,11 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 6 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
+#line 7 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2490abortaworkingfolderforachildholdinganul_fopen(const char * hero_a0, const char * hero_a1) { (void)(fopen)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2490abortaworkingfolderforachildholdinganul_fputc(int32_t hero_a0, void * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2490abortaworkingfolderforachildholdinganul_fclose(void * hero_a0) { (void)(fclose)(hero_a0); }
-#line 11
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2490abortaworkingfolderforachildholdinganul_fputc(int32_t hero_a0, FILE * hero_a1) { (void)(fputc)(hero_a0, hero_a1); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2490abortaworkingfolderforachildholdinganul_fclose(FILE * hero_a0) { (void)(fclose)(hero_a0); }
+#line 12
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2490abortaworkingfolderforachildholdinganul_hero_run_dir(HeroStr hero_a0) { (void)(hero_run_dir)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -242,9 +249,11 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 246 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 253 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
 #pragma clang diagnostic pop
 
+HERO_TU_LOCAL _Bool h_fixedbugs2490abortaworkingfolderforachildholdinganul_0File_eq(FILE * const *hero_a, FILE * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs2490abortaworkingfolderforachildholdinganul_0File_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -268,28 +277,28 @@ int64_t h_library_HERO_OS_BAD_NAME(void);
 h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_read_file(HeroStr h0_path);
 
-#line 13 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
+#line 14 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
 HeroStr h_fixedbugs2490abortaworkingfolderforachildholdinganul_HELD(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4dfdbb4f);
-#line 275 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 284 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
     hero_str_incref(t1);
     return t1;
 }
 
-#line 16 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
-HeroStr h_fixedbugs2490abortaworkingfolderforachildholdinganul_held(void) { void * h0_handle; HERO_NODEBUG h_0opt_f87774a h1_f0 = {0}, h4_own4 = {0}, t16, t17, t21, t23, t27, t28; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t1, t3, t6, t15, t24, t25, t26; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG void *t5, *t7, *t8, *t11, *t13; HERO_NODEBUG _Bool t9, t20; HERO_NODEBUG int32_t t10; HERO_NODEBUG int64_t t18, t19; HERO_NODEBUG HeroFailure t22; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2490abortaworkingfolderforachildholdinganul_HELD(); t25 = h2_own2; h2_own2 = t1; hero_str_decref(t25); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 17, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 17, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 17, 14}; t5 = (void *)fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); } h0_handle = t5;
-    t6 = HERO_STR_LIT(hero_str_298a6604); t7 = h0_handle; t8 = ((void *)0); t9 = t7 != t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1:
-    t10 = ((__INT64_TYPE__)0); t11 = h0_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 19, 9}; (void)fputc(t10, t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); }
-    t13 = h0_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 20, 9}; (void)fclose(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
-    t15 = h_fixedbugs2490abortaworkingfolderforachildholdinganul_HELD(); t26 = h3_own3; h3_own3 = t15; hero_str_decref(t26); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 21, 12}; t16 = h_library_read_file(t15, &hero_here); } t27 = h4_own4; h4_own4 = t16; h_0opt_f87774a_release(&t27); t28 = h1_f0; h_0opt_f87774a_retain(&t16); h1_f0 = t16; h_0opt_f87774a_release(&t28); t17 = h1_f0; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
-#line 287 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
-    hero_panic_assert_shown_at(t6, hero_show_pointer, &t7, &t8, 0, "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 18, 12);
+#line 17 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
+HeroStr h_fixedbugs2490abortaworkingfolderforachildholdinganul_held(void) { FILE * h0_handle; HERO_NODEBUG h_0opt_f87774a h1_f0 = {0}, h4_own4 = {0}, t16, t17, t21, t23, t27, t28; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t1, t3, t6, t15, t24, t25, t26; HERO_NODEBUG const char *t2, *t4; HERO_NODEBUG FILE *t5, *t7, *t8, *t11, *t13; HERO_NODEBUG _Bool t9, t20; HERO_NODEBUG int32_t t10; HERO_NODEBUG int64_t t18, t19; HERO_NODEBUG HeroFailure t22; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h_fixedbugs2490abortaworkingfolderforachildholdinganul_HELD(); t25 = h2_own2; h2_own2 = t1; hero_str_decref(t25); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 18, 26}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = HERO_STR_LIT(hero_str_3d47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 18, 45}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 18, 14}; t5 = fopen(hero_cstr_nonnull_at(t2, &hero_here), hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fopen"); hero_handle_lent(t5); } h0_handle = t5;
+    t6 = HERO_STR_LIT(hero_str_298a6604); t7 = h0_handle; t8 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 19, 12}; t9 = !hero_handle_eq_at(t7, t8, &hero_here); } if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1:
+    t10 = ((__INT64_TYPE__)0); t11 = h0_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 20, 9}; hero_handle_alive_at(t11, "the argument `stream` of `fputc`", &hero_here); (void)fputc(t10, t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fputc"); }
+    t13 = h0_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 21, 9}; hero_handle_alive_at(t13, "the argument `stream` of `fclose`", &hero_here); (void)fclose(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fclose"); }
+    t15 = h_fixedbugs2490abortaworkingfolderforachildholdinganul_HELD(); t26 = h3_own3; h3_own3 = t15; hero_str_decref(t26); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 22, 12}; t16 = h_library_read_file(t15, &hero_here); } t27 = h4_own4; h4_own4 = t16; h_0opt_f87774a_release(&t27); t28 = h1_f0; h_0opt_f87774a_retain(&t16); h1_f0 = t16; h_0opt_f87774a_release(&t28); t17 = h1_f0; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
+#line 296 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+    hero_panic_assert_shown_at(t6, hero_show_pointer, &t7, &t8, 0, "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 19, 12);
     hero_unreachable();
 hero_bb3:
-#line 21 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
+#line 22 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
     t23 = h1_f0; t24 = t23.hero_as.hero_ok;
-#line 293 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 302 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
     hero_str_incref(t24);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_own2);
@@ -297,20 +306,20 @@ hero_bb3:
     h_0opt_f87774a_release(hero_slot_escape(&h4_own4));
     return t24;
 hero_bb4:
-#line 21 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
+#line 22 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
     t21 = h1_f0; t22 = t21.hero_as.hero_err;
-#line 303 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
-    hero_panic_must_at(t22, "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 21, 12);
+#line 312 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+    hero_panic_must_at(t22, "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.held", 22, 12);
     hero_unreachable();
 }
 
-#line 23 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
+#line 24 "tests/golden/run/fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero"
 void h_fixedbugs2490abortaworkingfolderforachildholdinganul_main(void) { HeroStr h0_nul = {0}; HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2490abortaworkingfolderforachildholdinganul_held(); t9 = h1_own1; h1_own1 = t1; hero_str_decref(t9); t10 = h0_nul; hero_str_incref(t1); h0_nul = t1; hero_str_decref(t10);
     t2 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t2); hero_print_end();
-    t3 = HERO_STR_LIT(hero_str_4808f93f); t4 = h0_nul; t5 = hero_str_concat(t3, t4); t11 = h2_own2; h2_own2 = t5; hero_str_decref(t11); t6 = HERO_STR_LIT(hero_str_78); t7 = hero_str_concat(t5, t6); t12 = h3_own3; h3_own3 = t7; hero_str_decref(t12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.main", 26, 5}; (void)hero_run_dir(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); }
+    t3 = HERO_STR_LIT(hero_str_4808f93f); t4 = h0_nul; t5 = hero_str_concat(t3, t4); t11 = h2_own2; h2_own2 = t5; hero_str_decref(t11); t6 = HERO_STR_LIT(hero_str_78); t7 = hero_str_concat(t5, t6); t12 = h3_own3; h3_own3 = t7; hero_str_decref(t12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.hero", "fixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul.main", 27, 5}; (void)hero_run_dir(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); }
     t8 = HERO_STR_LIT(hero_str_187ae0ee); hero_print_str(t8); hero_print_end();
-#line 314 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 323 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
     hero_str_release_at(&h0_nul);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -320,22 +329,22 @@ void h_fixedbugs2490abortaworkingfolderforachildholdinganul_main(void) { HeroStr
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 324 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 333 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 329 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 338 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 334 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 343 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 339 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 348 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
 }
 
 #line 169 "<heroes library>"
@@ -363,7 +372,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
 #line 184
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 367 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
+#line 376 "fixedbugs2490abortaworkingfolderforachildholdinganul.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -385,6 +394,17 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_read_file(HeroSt
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.read_file", 169, 1};
     return h_library_read_file(h0_path, &hero_here);
 }
+HERO_TU_LOCAL _Bool h_fixedbugs2490abortaworkingfolderforachildholdinganul_0File_eq(FILE * const *hero_a, FILE * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs2490abortaworkingfolderforachildholdinganul_0File_hash(const void *hero_elem) {
+    FILE * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);

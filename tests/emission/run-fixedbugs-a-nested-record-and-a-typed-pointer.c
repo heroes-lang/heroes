@@ -116,8 +116,16 @@
 #undef Font
 #pragma push_macro("GetWorldToScreen2D")
 #undef GetWorldToScreen2D
+#pragma push_macro("GlyphInfo")
+#undef GlyphInfo
+#pragma push_macro("Glyphs")
+#undef Glyphs
 #pragma push_macro("IsFontValid")
 #undef IsFontValid
+#pragma push_macro("Rectangle")
+#undef Rectangle
+#pragma push_macro("Rectangles")
+#undef Rectangles
 #pragma push_macro("Texture")
 #undef Texture
 #pragma push_macro("Vector2")
@@ -160,7 +168,11 @@
 #pragma pop_macro("Camera2D")
 #pragma pop_macro("Font")
 #pragma pop_macro("GetWorldToScreen2D")
+#pragma pop_macro("GlyphInfo")
+#pragma pop_macro("Glyphs")
 #pragma pop_macro("IsFontValid")
+#pragma pop_macro("Rectangle")
+#pragma pop_macro("Rectangles")
 #pragma pop_macro("Texture")
 #pragma pop_macro("Vector2")
 #pragma pop_macro("baseSize")
@@ -191,38 +203,38 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 36 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
+#line 38 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
 _Static_assert(__builtin_classify_type(((Texture *)0)->id) == 1 && sizeof(((Texture *)0)->id) == sizeof(uint32_t) && (_Generic(((Texture *)0)->id, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Texture id");
 _Static_assert(__builtin_classify_type(((Texture *)0)->width) == 1 && sizeof(((Texture *)0)->width) == sizeof(int32_t) && (_Generic(((Texture *)0)->width, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Texture width");
 _Static_assert(__builtin_classify_type(((Texture *)0)->height) == 1 && sizeof(((Texture *)0)->height) == sizeof(int32_t) && (_Generic(((Texture *)0)->height, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Texture height");
 _Static_assert(__builtin_classify_type(((Texture *)0)->mipmaps) == 1 && sizeof(((Texture *)0)->mipmaps) == sizeof(int32_t) && (_Generic(((Texture *)0)->mipmaps, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Texture mipmaps");
 _Static_assert(__builtin_classify_type(((Texture *)0)->format) == 1 && sizeof(((Texture *)0)->format) == sizeof(int32_t) && (_Generic(((Texture *)0)->format, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Texture format");
-#line 42
+#line 46
 _Static_assert(__builtin_classify_type(((Font *)0)->baseSize) == 1 && sizeof(((Font *)0)->baseSize) == sizeof(int32_t) && (_Generic(((Font *)0)->baseSize, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Font baseSize");
 _Static_assert(__builtin_classify_type(((Font *)0)->glyphCount) == 1 && sizeof(((Font *)0)->glyphCount) == sizeof(int32_t) && (_Generic(((Font *)0)->glyphCount, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Font glyphCount");
 _Static_assert(__builtin_classify_type(((Font *)0)->glyphPadding) == 1 && sizeof(((Font *)0)->glyphPadding) == sizeof(int32_t) && (_Generic(((Font *)0)->glyphPadding, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Font glyphPadding");
 _Static_assert(_Generic(&((Font *)0)->texture, Texture *: 1, default: 0) && sizeof(((Font *)0)->texture) == sizeof(Texture), "heroes-ffi-field Font texture");
-_Static_assert(__builtin_classify_type(((Font *)0)->recs) == 5 && _Generic(((Font *)0)->recs, __typeof__(((Font *)0)->recs): 1, default: 0) && sizeof(((Font *)0)->recs) == sizeof(void *), "heroes-ffi-field Font recs");
-_Static_assert(__builtin_classify_type(((Font *)0)->glyphs) == 5 && _Generic(((Font *)0)->glyphs, __typeof__(((Font *)0)->glyphs): 1, default: 0) && sizeof(((Font *)0)->glyphs) == sizeof(void *), "heroes-ffi-field Font glyphs");
-#line 49
+_Static_assert(_Generic(&((Font *)0)->recs, Rectangle * *: 1, default: 0) && sizeof(((Font *)0)->recs) == sizeof(Rectangle *), "heroes-ffi-field Font recs");
+_Static_assert(_Generic(&((Font *)0)->glyphs, GlyphInfo * *: 1, default: 0) && sizeof(((Font *)0)->glyphs) == sizeof(GlyphInfo *), "heroes-ffi-field Font glyphs");
+#line 53
 _Static_assert(_Generic(&((Vector2 *)0)->x, float *: 1, default: 0) && sizeof(((Vector2 *)0)->x) == sizeof(float), "heroes-ffi-field Vector2 x");
 _Static_assert(_Generic(&((Vector2 *)0)->y, float *: 1, default: 0) && sizeof(((Vector2 *)0)->y) == sizeof(float), "heroes-ffi-field Vector2 y");
-#line 52
+#line 56
 _Static_assert(_Generic(&((Camera2D *)0)->offset, Vector2 *: 1, default: 0) && sizeof(((Camera2D *)0)->offset) == sizeof(Vector2), "heroes-ffi-field Camera2D offset");
 _Static_assert(_Generic(&((Camera2D *)0)->target, Vector2 *: 1, default: 0) && sizeof(((Camera2D *)0)->target) == sizeof(Vector2), "heroes-ffi-field Camera2D target");
 _Static_assert(_Generic(&((Camera2D *)0)->rotation, float *: 1, default: 0) && sizeof(((Camera2D *)0)->rotation) == sizeof(float), "heroes-ffi-field Camera2D rotation");
 _Static_assert(_Generic(&((Camera2D *)0)->zoom, float *: 1, default: 0) && sizeof(((Camera2D *)0)->zoom) == sizeof(float), "heroes-ffi-field Camera2D zoom");
-#line 216 "fixedbugsanestedrecordandatypedpointer.c"
+#line 228 "fixedbugsanestedrecordandatypedpointer.c"
 
-#line 35 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
+#line 37 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
 _Static_assert(__builtin_classify_type(*(Texture *)0) != 13, "heroes-ffi-union Texture id width height mipmaps format");
-#line 41
+#line 45
 _Static_assert(__builtin_classify_type(*(Font *)0) != 13, "heroes-ffi-union Font baseSize glyphCount glyphPadding texture recs glyphs");
-#line 48
+#line 52
 _Static_assert(__builtin_classify_type(*(Vector2 *)0) != 13, "heroes-ffi-union Vector2 x y");
-#line 51
+#line 55
 _Static_assert(__builtin_classify_type(*(Camera2D *)0) != 13, "heroes-ffi-union Camera2D offset target rotation zoom");
-#line 226 "fixedbugsanestedrecordandatypedpointer.c"
+#line 238 "fixedbugsanestedrecordandatypedpointer.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -306,7 +318,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 56 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
+#line 60 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsanestedrecordandatypedpointer_IsFontValid(Font hero_a0) { (void)(IsFontValid)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsanestedrecordandatypedpointer_GetWorldToScreen2D(Vector2 hero_a0, Camera2D hero_a1) { (void)(GetWorldToScreen2D)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
@@ -318,11 +330,15 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 322 "fixedbugsanestedrecordandatypedpointer.c"
+#line 334 "fixedbugsanestedrecordandatypedpointer.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Texture_eq(const Texture *hero_a, const Texture *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Texture_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Rectangles_eq(Rectangle * const *hero_a, Rectangle * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Rectangles_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Glyphs_eq(GlyphInfo * const *hero_a, GlyphInfo * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Glyphs_hash(const void *hero_elem);
 HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Font_eq(const Font *hero_a, const Font *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Font_hash(const void *hero_elem);
 HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Vector2_eq(const Vector2 *hero_a, const Vector2 *hero_b);
@@ -344,47 +360,47 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugsanestedrecordandatypedpointer_main(void);
 void *hero_pad_nowhere(void);
-__attribute__((__unused__)) static const size_t hero_pad_t_1[] = {0, (__builtin_classify_type(*(Font *)hero_pad_nowhere()) == 13 ? sizeof(Font) : 0), __builtin_offsetof(Font, baseSize), sizeof(((Font *)0)->baseSize), __builtin_offsetof(Font, glyphCount), sizeof(((Font *)0)->glyphCount), __builtin_offsetof(Font, glyphPadding), sizeof(((Font *)0)->glyphPadding), __builtin_offsetof(Font, texture), (__builtin_classify_type(((Font *)hero_pad_nowhere())->texture) == 13 ? sizeof(((Font *)0)->texture) : 0), __builtin_offsetof(Font, texture.id), sizeof(((Font *)0)->texture.id), __builtin_offsetof(Font, texture.width), sizeof(((Font *)0)->texture.width), __builtin_offsetof(Font, texture.height), sizeof(((Font *)0)->texture.height), __builtin_offsetof(Font, texture.mipmaps), sizeof(((Font *)0)->texture.mipmaps), __builtin_offsetof(Font, texture.format), sizeof(((Font *)0)->texture.format), __builtin_offsetof(Font, recs), sizeof(((Font *)0)->recs), __builtin_offsetof(Font, glyphs), sizeof(((Font *)0)->glyphs)};
-__attribute__((__unused__)) static size_t hero_pad_g_1[sizeof hero_pad_t_1 / sizeof(size_t) + 2];
-__attribute__((__unused__)) static size_t hero_pad_n_1;
-__attribute__((__unused__)) static const size_t hero_pad_t_2[] = {0, (__builtin_classify_type(*(Vector2 *)hero_pad_nowhere()) == 13 ? sizeof(Vector2) : 0), __builtin_offsetof(Vector2, x), sizeof(((Vector2 *)0)->x), __builtin_offsetof(Vector2, y), sizeof(((Vector2 *)0)->y)};
-__attribute__((__unused__)) static size_t hero_pad_g_2[sizeof hero_pad_t_2 / sizeof(size_t) + 2];
-__attribute__((__unused__)) static size_t hero_pad_n_2;
-__attribute__((__unused__)) static const size_t hero_pad_t_3[] = {0, (__builtin_classify_type(*(Camera2D *)hero_pad_nowhere()) == 13 ? sizeof(Camera2D) : 0), __builtin_offsetof(Camera2D, offset), (__builtin_classify_type(((Camera2D *)hero_pad_nowhere())->offset) == 13 ? sizeof(((Camera2D *)0)->offset) : 0), __builtin_offsetof(Camera2D, offset.x), sizeof(((Camera2D *)0)->offset.x), __builtin_offsetof(Camera2D, offset.y), sizeof(((Camera2D *)0)->offset.y), __builtin_offsetof(Camera2D, target), (__builtin_classify_type(((Camera2D *)hero_pad_nowhere())->target) == 13 ? sizeof(((Camera2D *)0)->target) : 0), __builtin_offsetof(Camera2D, target.x), sizeof(((Camera2D *)0)->target.x), __builtin_offsetof(Camera2D, target.y), sizeof(((Camera2D *)0)->target.y), __builtin_offsetof(Camera2D, rotation), sizeof(((Camera2D *)0)->rotation), __builtin_offsetof(Camera2D, zoom), sizeof(((Camera2D *)0)->zoom)};
+__attribute__((__unused__)) static const size_t hero_pad_t_3[] = {0, (__builtin_classify_type(*(Font *)hero_pad_nowhere()) == 13 ? sizeof(Font) : 0), __builtin_offsetof(Font, baseSize), sizeof(((Font *)0)->baseSize), __builtin_offsetof(Font, glyphCount), sizeof(((Font *)0)->glyphCount), __builtin_offsetof(Font, glyphPadding), sizeof(((Font *)0)->glyphPadding), __builtin_offsetof(Font, texture), (__builtin_classify_type(((Font *)hero_pad_nowhere())->texture) == 13 ? sizeof(((Font *)0)->texture) : 0), __builtin_offsetof(Font, texture.id), sizeof(((Font *)0)->texture.id), __builtin_offsetof(Font, texture.width), sizeof(((Font *)0)->texture.width), __builtin_offsetof(Font, texture.height), sizeof(((Font *)0)->texture.height), __builtin_offsetof(Font, texture.mipmaps), sizeof(((Font *)0)->texture.mipmaps), __builtin_offsetof(Font, texture.format), sizeof(((Font *)0)->texture.format), __builtin_offsetof(Font, recs), sizeof(((Font *)0)->recs), __builtin_offsetof(Font, glyphs), sizeof(((Font *)0)->glyphs)};
 __attribute__((__unused__)) static size_t hero_pad_g_3[sizeof hero_pad_t_3 / sizeof(size_t) + 2];
 __attribute__((__unused__)) static size_t hero_pad_n_3;
+__attribute__((__unused__)) static const size_t hero_pad_t_4[] = {0, (__builtin_classify_type(*(Vector2 *)hero_pad_nowhere()) == 13 ? sizeof(Vector2) : 0), __builtin_offsetof(Vector2, x), sizeof(((Vector2 *)0)->x), __builtin_offsetof(Vector2, y), sizeof(((Vector2 *)0)->y)};
+__attribute__((__unused__)) static size_t hero_pad_g_4[sizeof hero_pad_t_4 / sizeof(size_t) + 2];
+__attribute__((__unused__)) static size_t hero_pad_n_4;
+__attribute__((__unused__)) static const size_t hero_pad_t_5[] = {0, (__builtin_classify_type(*(Camera2D *)hero_pad_nowhere()) == 13 ? sizeof(Camera2D) : 0), __builtin_offsetof(Camera2D, offset), (__builtin_classify_type(((Camera2D *)hero_pad_nowhere())->offset) == 13 ? sizeof(((Camera2D *)0)->offset) : 0), __builtin_offsetof(Camera2D, offset.x), sizeof(((Camera2D *)0)->offset.x), __builtin_offsetof(Camera2D, offset.y), sizeof(((Camera2D *)0)->offset.y), __builtin_offsetof(Camera2D, target), (__builtin_classify_type(((Camera2D *)hero_pad_nowhere())->target) == 13 ? sizeof(((Camera2D *)0)->target) : 0), __builtin_offsetof(Camera2D, target.x), sizeof(((Camera2D *)0)->target.x), __builtin_offsetof(Camera2D, target.y), sizeof(((Camera2D *)0)->target.y), __builtin_offsetof(Camera2D, rotation), sizeof(((Camera2D *)0)->rotation), __builtin_offsetof(Camera2D, zoom), sizeof(((Camera2D *)0)->zoom)};
+__attribute__((__unused__)) static size_t hero_pad_g_5[sizeof hero_pad_t_5 / sizeof(size_t) + 2];
+__attribute__((__unused__)) static size_t hero_pad_n_5;
 __attribute__((__constructor__)) static void hero_pad_init(void) {
-    hero_pad_n_1 = hero_pad_gaps(sizeof(Font), hero_pad_t_1, sizeof hero_pad_t_1 / (2 * sizeof(size_t)), hero_pad_g_1);
-    hero_pad_n_2 = hero_pad_gaps(sizeof(Vector2), hero_pad_t_2, sizeof hero_pad_t_2 / (2 * sizeof(size_t)), hero_pad_g_2);
-    hero_pad_n_3 = hero_pad_gaps(sizeof(Camera2D), hero_pad_t_3, sizeof hero_pad_t_3 / (2 * sizeof(size_t)), hero_pad_g_3);
+    hero_pad_n_3 = hero_pad_gaps(sizeof(Font), hero_pad_t_3, sizeof hero_pad_t_3 / (2 * sizeof(size_t)), hero_pad_g_3);
+    hero_pad_n_4 = hero_pad_gaps(sizeof(Vector2), hero_pad_t_4, sizeof hero_pad_t_4 / (2 * sizeof(size_t)), hero_pad_g_4);
+    hero_pad_n_5 = hero_pad_gaps(sizeof(Camera2D), hero_pad_t_5, sizeof hero_pad_t_5 / (2 * sizeof(size_t)), hero_pad_g_5);
 }
 
 
-#line 59 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
-void h_fixedbugsanestedrecordandatypedpointer_main(void) { Camera2D h0_c; Vector2 h1_p; Font h2_empty; HERO_NODEBUG float t1, t2, t4, t5, t7, t8, t10, t11, t15, t16; HERO_NODEBUG Vector2 t3, t6, t12, t14; HERO_NODEBUG Camera2D t9, t13; HERO_NODEBUG int32_t t17, t18, t19, t21, t22, t23, t24; HERO_NODEBUG uint32_t t20; HERO_NODEBUG Texture t25; HERO_NODEBUG void *t26, *t27; HERO_NODEBUG Font t28, t29; HERO_NODEBUG _Bool t30; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-#line 63
+#line 63 "tests/golden/run/fixedbugs-a-nested-record-and-a-typed-pointer.hero"
+void h_fixedbugsanestedrecordandatypedpointer_main(void) { Camera2D h0_c; Vector2 h1_p; Font h2_empty; HERO_NODEBUG float t1, t2, t4, t5, t7, t8, t10, t11, t15, t16; HERO_NODEBUG Vector2 t3, t6, t12, t14; HERO_NODEBUG Camera2D t9, t13; HERO_NODEBUG int32_t t17, t18, t19, t21, t22, t23, t24; HERO_NODEBUG uint32_t t20; HERO_NODEBUG Texture t25; HERO_NODEBUG Rectangle *t26; HERO_NODEBUG GlyphInfo *t27; HERO_NODEBUG Font t28, t29; HERO_NODEBUG _Bool t30; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+#line 67
     t1 = 0x0p+0; t2 = 0x0p+0; t3 = (Vector2){.x = t1, .y = t2};
     t4 = 0x0p+0; t5 = 0x0p+0; t6 = (Vector2){.x = t4, .y = t5};
     t7 = 0x0p+0;
     t8 = 0x1p+0;
-#line 62
-    t9 = (Camera2D){.offset = t3, .target = t6, .rotation = t7, .zoom = t8}; h0_c = t9; hero_pad_fill(&h0_c, sizeof(Camera2D), 1, hero_pad_g_3, hero_pad_n_3);
-#line 68
-    t10 = 0x1.8p+1; t11 = 0x1p+2; t12 = (Vector2){.x = t10, .y = t11}; t13 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 68, 9}; t14 = GetWorldToScreen2D(t12, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "GetWorldToScreen2D"); } h1_p = t14; hero_pad_fill(&h1_p, sizeof(Vector2), 1, hero_pad_g_2, hero_pad_n_2);
+#line 66
+    t9 = (Camera2D){.offset = t3, .target = t6, .rotation = t7, .zoom = t8}; h0_c = t9; hero_pad_fill(&h0_c, sizeof(Camera2D), 1, hero_pad_g_5, hero_pad_n_5);
+#line 72
+    t10 = 0x1.8p+1; t11 = 0x1p+2; t12 = (Vector2){.x = t10, .y = t11}; t13 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 72, 9}; t14 = GetWorldToScreen2D(t12, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "GetWorldToScreen2D"); } h1_p = t14; hero_pad_fill(&h1_p, sizeof(Vector2), 1, hero_pad_g_4, hero_pad_n_4);
     t15 = h1_p.x; hero_print_f32(t15); hero_print_end();
     t16 = h1_p.y; hero_print_f32(t16); hero_print_end();
-#line 76
+#line 80
     t17 = ((__INT64_TYPE__)0);
     t18 = ((__INT64_TYPE__)0);
     t19 = ((__INT64_TYPE__)0);
     t20 = ((__UINT64_TYPE__)0); t21 = ((__INT64_TYPE__)0); t22 = ((__INT64_TYPE__)0); t23 = ((__INT64_TYPE__)0); t24 = ((__INT64_TYPE__)0); t25 = (Texture){.id = t20, .width = t21, .height = t22, .mipmaps = t23, .format = t24};
     t26 = ((void *)0);
     t27 = ((void *)0);
-#line 75
-    t28 = (Font){.baseSize = t17, .glyphCount = t18, .glyphPadding = t19, .texture = t25, .recs = t26, .glyphs = t27}; h2_empty = t28; hero_pad_fill(&h2_empty, sizeof(Font), 1, hero_pad_g_1, hero_pad_n_1);
-#line 83
-    t29 = h2_empty; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 83, 11}; t30 = IsFontValid(t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "IsFontValid"); } hero_print_bool(t30); hero_print_end(); return;
-#line 388 "fixedbugsanestedrecordandatypedpointer.c"
+#line 79
+    t28 = (Font){.baseSize = t17, .glyphCount = t18, .glyphPadding = t19, .texture = t25, .recs = t26, .glyphs = t27}; h2_empty = t28; hero_pad_fill(&h2_empty, sizeof(Font), 1, hero_pad_g_3, hero_pad_n_3);
+#line 87
+    t29 = h2_empty; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 87, 11}; hero_handle_alive_at(t29.recs, "the argument `font` of `IsFontValid`, at `.recs`", &hero_here); hero_handle_alive_at(t29.glyphs, "the argument `font` of `IsFontValid`, at `.glyphs`", &hero_here); t30 = IsFontValid(t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "IsFontValid"); } hero_print_bool(t30); hero_print_end(); return;
+#line 404 "fixedbugsanestedrecordandatypedpointer.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Texture_eq(const Texture *hero_a, const Texture *hero_b) {
     if (!(hero_a->id == hero_b->id)) return false;
@@ -406,13 +422,35 @@ HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Texture_hash(co
     return hero_h;
 }
 
+HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Rectangles_eq(Rectangle * const *hero_a, Rectangle * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Rectangles_hash(const void *hero_elem) {
+    Rectangle * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
+HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Glyphs_eq(GlyphInfo * const *hero_a, GlyphInfo * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Glyphs_hash(const void *hero_elem) {
+    GlyphInfo * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Font_eq(const Font *hero_a, const Font *hero_b) {
     if (!(hero_a->baseSize == hero_b->baseSize)) return false;
     if (!(hero_a->glyphCount == hero_b->glyphCount)) return false;
     if (!(hero_a->glyphPadding == hero_b->glyphPadding)) return false;
     if (!(h_fixedbugsanestedrecordandatypedpointer_0Texture_eq(&hero_a->texture, &hero_b->texture))) return false;
-    if (!(hero_a->recs == hero_b->recs)) return false;
-    if (!(hero_a->glyphs == hero_b->glyphs)) return false;
+    if (!(h_fixedbugsanestedrecordandatypedpointer_0Rectangles_eq(&hero_a->recs, &hero_b->recs))) return false;
+    if (!(h_fixedbugsanestedrecordandatypedpointer_0Glyphs_eq(&hero_a->glyphs, &hero_b->glyphs))) return false;
     return true;
 }
 
@@ -423,8 +461,8 @@ HERO_TU_LOCAL uint64_t h_fixedbugsanestedrecordandatypedpointer_0Font_hash(const
     hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->glyphCount)) * ((__UINT64_TYPE__)0x100000001b3);
     hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->glyphPadding)) * ((__UINT64_TYPE__)0x100000001b3);
     hero_h = (hero_h ^ h_fixedbugsanestedrecordandatypedpointer_0Texture_hash(&hero_v->texture)) * ((__UINT64_TYPE__)0x100000001b3);
-    hero_h = (hero_h ^ (hero_unreachable(), ((__UINT64_TYPE__)0))) * ((__UINT64_TYPE__)0x100000001b3);
-    hero_h = (hero_h ^ (hero_unreachable(), ((__UINT64_TYPE__)0))) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsanestedrecordandatypedpointer_0Rectangles_hash(&hero_v->recs)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsanestedrecordandatypedpointer_0Glyphs_hash(&hero_v->glyphs)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 

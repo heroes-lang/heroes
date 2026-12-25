@@ -78,7 +78,7 @@ extern "sqlite3.h" link "sqlite3"
     constant SQLITE_UTF8: i64
     # The destructor that makes SQLite copy what it is bound before the call
     # returns: `((sqlite3_destructor_type)-1)` in the header.
-    constant SQLITE_TRANSIENT: ptr
+    constant SQLITE_TRANSIENT: Destructor
     # A connection, C's `sqlite3 *`.
     record Connection tag sqlite3
     # A compiled statement, C's `sqlite3_stmt *`.
@@ -106,7 +106,7 @@ extern "sqlite3.h" link "sqlite3"
     #
     # - `p`: memory SQLite allocated.
     function sqlite3_free(p: ptr)
-    function sqlite3_prepare_v2(db: Connection, sql: cstr lent, length: i32, @statement: Compiled acquires sqlite3_finalize, @tail: ptr) -> i64
+    function sqlite3_prepare_v2(db: Connection, sql: cstr lent, length: i32, @statement: Compiled acquires sqlite3_finalize, @tail: Rest) -> i64
     function sqlite3_finalize(statement: Compiled consumes) -> i64
     function sqlite3_step(statement: Compiled) -> i64
     function sqlite3_reset(statement: Compiled) -> i64
@@ -124,10 +124,10 @@ extern "sqlite3.h" link "sqlite3"
     # - `text`: the text, read to its zero byte where `length` is negative.
     # - `length`: the bytes of `text`, or -1 to read to its zero byte.
     # - `destructor`: `SQLITE_TRANSIENT`, so SQLite copies `text` at once.
-    function sqlite3_bind_text(statement: Compiled, index: i32, text: cstr, length: i32, destructor: ptr) -> i64
-    function sqlite3_bind_text64(statement: Compiled, index: i32, @text: [i8] counted_by n lent, n: u64, destructor: ptr, encoding: u8) -> i64
+    function sqlite3_bind_text(statement: Compiled, index: i32, text: cstr, length: i32, destructor: Destructor) -> i64
+    function sqlite3_bind_text64(statement: Compiled, index: i32, @text: [i8] counted_by n lent, n: u64, destructor: Destructor, encoding: u8) -> i64
     function sqlite3_bind_zeroblob64(statement: Compiled, index: i32, n: u64) -> i64
-    function sqlite3_bind_blob64(statement: Compiled, index: i32, @data: [u8] counted_by n lent, n: u64, destructor: ptr) -> i64
+    function sqlite3_bind_blob64(statement: Compiled, index: i32, @data: [u8] counted_by n lent, n: u64, destructor: Destructor) -> i64
     function sqlite3_column_count(statement: Compiled) -> i32
     function sqlite3_column_name(statement: Compiled, column: i32) -> cstr
     function sqlite3_column_decltype(statement: Compiled, column: i32) -> cstr
@@ -135,7 +135,7 @@ extern "sqlite3.h" link "sqlite3"
     function sqlite3_column_int64(statement: Compiled, column: i32) -> i64
     function sqlite3_column_double(statement: Compiled, column: i32) -> f64
     function sqlite3_column_text(statement: Compiled, column: i32) -> cstr
-    function sqlite3_column_blob(statement: Compiled, column: i32) -> ptr
+    function sqlite3_column_blob(statement: Compiled, column: i32) -> Bytes
     function sqlite3_column_bytes(statement: Compiled, column: i32) -> i32
     function sqlite3_changes64(db: Connection) -> i64
     function sqlite3_total_changes64(db: Connection) -> i64
@@ -152,12 +152,19 @@ extern "sqlite3.h" link "sqlite3"
     function sqlite3_backup_step(backup: Backup, pages: i32) -> i64
     function sqlite3_backup_finish(backup: Backup consumes) -> i64
 
+# The pointers SQLite's header gives no name, named in a header beside this
+# file: C's `void (*)(void *)`, `const void *` and `const char *`.
+extern "sql/sqlite/rebel_sqlite3.h" link "sqlite3"
+    record Destructor tag rebel_sqlite3_destructor
+    record Bytes tag rebel_sqlite3_bytes
+    record Rest tag rebel_sqlite3_text
+
 extern "string.h"
-    function memcpy(@destination: [u8] counted_by n lent, source: ptr, n: u64) -> ptr
+    function memcpy(@destination: [u8] counted_by n lent, source: Bytes, n: u64) -> ptr
 
 extern "hero_os.h"
     constant HERO_STR_OK: i64
-    function hero_str_try_from_cstr(p: ptr, @status: i64) -> str
+    function hero_str_try_from_cstr(p: Rest, @status: i64) -> str
 
 ## Connections
 
@@ -286,7 +293,7 @@ function complete(sql: str) -> i64
 # - `rest`: set to the text after the first statement, "" where none follows.
 function prepare(connection: Connection, sql: str, @compiled: Compiled, @rest: str) -> i64
     held: cstr @= sql.lease()
-    tail: ptr @= nullptr
+    tail: Rest @= nullptr
     rc = sqlite3_prepare_v2(db: connection, sql: held, length: -1, statement: @compiled, tail: @tail)
     status: i64 @= 0
     after = hero_str_try_from_cstr(p: tail, @status)
@@ -532,7 +539,7 @@ function column_text(compiled: Compiled, column: i64) -> str?
 #   `step` having answered `SQLITE_ROW`; another column, or no current row, is
 #   an answer SQLite leaves undefined. It aborts where it does not fit an
 #   `i32`.
-function column_blob(compiled: Compiled, column: i64) -> ptr
+function column_blob(compiled: Compiled, column: i64) -> Bytes
     return sqlite3_column_blob(compiled, to_i32(column).must())
 
 # How many bytes the column `column` of the current row holds, as text after
@@ -553,7 +560,7 @@ function column_bytes(compiled: Compiled, column: i64) -> i64
 #   the next step moves them.
 # - `n`: how many bytes to copy, as `column_bytes` answered it; 0 or below
 #   copies none.
-function copy_bytes(source: ptr, n: i64) -> [u8]
+function copy_bytes(source: Bytes, n: i64) -> [u8]
     out: [u8] @= []
 
     if n > 0

@@ -2,14 +2,16 @@
 # `ffi_tag_is_a_union`'s note gives for a union named only by its tag, each
 # built and run, so the note stays true of the compiler. The header beside
 # this case stands for the program's own, giving `union utag` the typedef
-# `UI`, which a `record` binds; and a `ptr` reaches the union through C.
+# `UI`, which a `record` binds; and a pointer to the union is a handle over
+# that typedef, since a `ptr` is C's `void *` alone (panel 278's R1).
 
 extern "fixedbugs-157-unions.h"
     record UI
         i: i32
     function make_u() -> UI
-    function one_u() -> ptr
-    function read_u(p: ptr) -> i32
+    record Held tag UI
+    function one_u() -> Held
+    function read_u(p: Held) -> i32
 
 function main()
     print(make_u().i)

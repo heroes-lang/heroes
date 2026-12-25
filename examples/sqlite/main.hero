@@ -19,10 +19,11 @@
 # built with four, and they were true: `ptr` is C's `void *`, an out-parameter
 # was `void **` where the header wants `sqlite3 **`, and C converts `void *` to
 # any object pointer but never `void **`. Clang 22 made that an ERROR by
-# default, so the same program was refused on Linux and accepted here. Now the
-# emitter passes `(void *)&db` — the pointee of a `ptr` is the one thing the
-# spec leaves to the header (spec § FFI) — while a NUMERIC `@` is checked by the
-# compiler itself against the header's width and sign (`cli/pointee.hero`).
+# default, so the same program was refused on Linux and accepted here. The
+# emitter then passed `(void *)&db`, and since 2026-12-25 no `ptr` stands for a
+# typed pointer C writes (panel 278's R1): `db` is a handle, `sqlite3 *`, and
+# clang holds its `@` to the header's own `sqlite3 **`, as the compiler holds a
+# NUMERIC `@` to the header's width and sign (`cli/pointee.hero`).
 
 extern "sqlite3.h" link "sqlite3"
     # SQLite's own result codes, from SQLite's own header. A typo is
@@ -77,7 +78,11 @@ extern "sqlite3.h" link "sqlite3"
     # and not a defence. Repaired as the class rather than the case
     # (CLAUDE.md §1).
     function sqlite3_exec(db: Db, sql: cstr lent, callback: ptr, context: ptr, error: ptr) -> i64
-    function sqlite3_prepare_v2(db: Db, sql: cstr lent, length: i32, @statement: Stmt acquires sqlite3_finalize, @tail: ptr) -> i64
+    # `tail` is `const char **pzTail`, where SQLite writes the text it left
+    # unread. It writes nothing where it is NULL, and this program prepares
+    # one statement at a time, so it is a plain `ptr` too, `nullptr` at the
+    # call.
+    function sqlite3_prepare_v2(db: Db, sql: cstr lent, length: i32, @statement: Stmt acquires sqlite3_finalize, tail: ptr) -> i64
     function sqlite3_step(statement: Stmt) -> i64
     function sqlite3_column_int(statement: Stmt, column: i32) -> i64
     function sqlite3_finalize(statement: Stmt consumes) -> i64
@@ -91,13 +96,12 @@ function run(db: Db, sql: str) -> i64
 # The first column of the first row, which is the whole of "read a result".
 function first_int(db: Db, sql: str) -> i64
     statement: Stmt @= nullptr
-    tail: ptr @= nullptr
     rc = sqlite3_prepare_v2(
         db: db,
         sql: sql.cstr(),
         length: -1,
         statement: @statement,
-        tail: @tail
+        tail: nullptr
     )
 
     if rc != SQLITE_OK

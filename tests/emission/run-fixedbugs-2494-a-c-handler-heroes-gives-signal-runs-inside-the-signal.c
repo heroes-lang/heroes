@@ -110,6 +110,8 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Handler")
+#undef Handler
 #pragma push_macro("SIGUSR1")
 #undef SIGUSR1
 #pragma push_macro("count_one")
@@ -118,15 +120,19 @@
 #undef counted_so_far
 #pragma push_macro("getpid")
 #undef getpid
+#pragma push_macro("handler_of_signal")
+#undef handler_of_signal
 #pragma push_macro("kill")
 #undef kill
 #pragma push_macro("signal")
 #undef signal
 #include "heroes_standard.h"
+#pragma pop_macro("Handler")
 #pragma pop_macro("SIGUSR1")
 #pragma pop_macro("count_one")
 #pragma pop_macro("counted_so_far")
 #pragma pop_macro("getpid")
+#pragma pop_macro("handler_of_signal")
 #pragma pop_macro("kill")
 #pragma pop_macro("signal")
 
@@ -156,11 +162,12 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_UNIT(count_one((int32_t)0)), "heroes-ffi-return count_one ()");
 _Static_assert(HERO_RET_INT(counted_so_far()), "heroes-ffi-return counted_so_far i64");
 _Static_assert(HERO_RET_I32(getpid()), "heroes-ffi-return getpid i32");
-_Static_assert(HERO_RET_PTR(signal((int32_t)0, (void *)0)), "heroes-ffi-return signal ptr");
+_Static_assert(HERO_RET_RECORD(signal((int32_t)0, (void *)0), handler_of_signal *), "heroes-ffi-return signal Handler");
 _Static_assert(HERO_RET_I32(kill((int32_t)0, (int32_t)0)), "heroes-ffi-return kill i32");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
@@ -185,7 +192,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-retu
 HERO_STR_STATIC(hero_str_704e8df3, "sent ");
 HERO_STR_STATIC(hero_str_21149138, ", counted ");
 
-#line 189 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
+#line 196 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
 typedef void (*h_0fn_634dc79f)(int32_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -227,9 +234,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 12 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
+#line 13 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_count_one(int32_t hero_a0) { (void)(count_one)(hero_a0); }
-#line 20
+#line 21
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(int32_t hero_a0, h_0fn_634dc79f hero_a1) { (void)(signal)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_kill(int32_t hero_a0, int32_t hero_a1) { (void)(kill)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
@@ -241,7 +248,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 245 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
+#line 252 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
 #pragma clang diagnostic pop
 
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_count_one(int32_t hero_a0);
@@ -254,6 +261,8 @@ __attribute__((__constructor__)) static void hero_cbv_add(void) {
     hero_cb_values_add(&hero_cbv_list, hero_cbv_pairs, 1);
 }
 
+HERO_TU_LOCAL _Bool h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_0Handler_eq(handler_of_signal * const *hero_a, handler_of_signal * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_0Handler_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -290,18 +299,18 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2494achandlerheroesg
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal { void *hero_b; int32_t hero_a0; h_0fn_634dc79f hero_a1; };
-__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static handler_of_signal * hero_ccr_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(void *hero_p) {
     struct hero_ccx_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal *hero_v = (struct hero_ccx_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
-    return (void *)signal(hero_v->hero_a0, hero_v->hero_a1);
+    return signal(hero_v->hero_a0, hero_v->hero_a1);
 }
-__attribute__((__unused__)) static void * hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(int32_t hero_a0, h_0fn_634dc79f hero_a1) {
-    if (hero_cb_current == 0) return (void *)signal(hero_a0, hero_a1);
+__attribute__((__unused__)) static handler_of_signal * hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(int32_t hero_a0, h_0fn_634dc79f hero_a1) {
+    if (hero_cb_current == 0) return signal(hero_a0, hero_a1);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal hero_v = {0, hero_a0, hero_a1};
     void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
-    void * hero_r = ((void * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal, hero_c);
+    handler_of_signal * hero_r = ((handler_of_signal * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal, hero_c);
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
@@ -355,9 +364,9 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2494achandlerhero
 }
 
 
-#line 19 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
+#line 20 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
 int32_t h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(void) {
-#line 361 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
+#line 370 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -367,9 +376,9 @@ int32_t h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(voi
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 19 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
+#line 20 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
     return SIGUSR1;
-#line 373 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
+#line 382 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -385,18 +394,29 @@ int32_t h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(voi
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 23 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
+#line 24 "tests/golden/run/fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero"
 void h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_main(void) { int64_t h0_sent; HERO_NODEBUG int32_t t1, t8, t9; HERO_NODEBUG h_0fn_634dc79f t2; HERO_NODEBUG int64_t t4, t5, t6, t11, t12, t13, t15, t17; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroStr t14, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(); t2 = hero_value_count_one; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 24, 9}; (void)hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(t1, (h_0fn_634dc79f)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "signal"); }
+    t1 = h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(); t2 = hero_value_count_one; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 25, 9}; (void)hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_signal(t1, (h_0fn_634dc79f)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "signal"); }
     t4 = ((__INT64_TYPE__)0); h0_sent = t4; goto hero_bb1; hero_bb1:
-#line 27
+#line 28
     t5 = h0_sent; t6 = ((__INT64_TYPE__)3); t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 28, 23}; t8 = hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_getpid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getpid"); } t9 = h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 28, 13}; (void)hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_kill(t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kill"); }
-    t11 = h0_sent; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 29, 16); h0_sent = t13; goto hero_bb1; hero_bb3:
-#line 31
-    t14 = HERO_STR_LIT(hero_str_704e8df3); t15 = h0_sent; t16 = HERO_STR_LIT(hero_str_21149138); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 31, 40}; t17 = hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_counted_so_far(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counted_so_far"); } hero_print_str(t14); hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_end(); return;
-#line 399 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 29, 23}; t8 = hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_getpid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getpid"); } t9 = h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 29, 13}; (void)hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_kill(t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kill"); }
+    t11 = h0_sent; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 30, 16); h0_sent = t13; goto hero_bb1; hero_bb3:
+#line 32
+    t14 = HERO_STR_LIT(hero_str_704e8df3); t15 = h0_sent; t16 = HERO_STR_LIT(hero_str_21149138); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.hero", "fixedbugs-2494-a-c-handler-heroes-gives-signal-runs-inside-the-signal.main", 32, 40}; t17 = hero_ccd_h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_counted_so_far(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counted_so_far"); } hero_print_str(t14); hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_end(); return;
+#line 408 "fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal.c"
 }
+HERO_TU_LOCAL _Bool h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_0Handler_eq(handler_of_signal * const *hero_a, handler_of_signal * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs2494achandlerheroesgivessignalrunsinsidethesignal_0Handler_hash(const void *hero_elem) {
+    handler_of_signal * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);

@@ -16,9 +16,12 @@
 extern "unistd.h"
     function getpid() -> i32
 
+extern "fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.h"
+    record Handler tag handler_of_signal
+
 extern "signal.h"
     constant SIGUSR1: i32
-    function signal(sig: i32, handler: (function(i32) -> ())) -> ptr
+    function signal(sig: i32, handler: (function(i32) -> ())) -> Handler
     function kill(pid: i32, sig: i32) -> i32
 
 function on_signal(sig: i32)

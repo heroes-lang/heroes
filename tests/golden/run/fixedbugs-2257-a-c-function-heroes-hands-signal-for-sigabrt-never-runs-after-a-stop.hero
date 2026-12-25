@@ -15,11 +15,12 @@
 # program's own installs it. Its words name the stop it would have undone.
 
 extern "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.h"
+    record Handler tag handler_of_signal
     function leave_on_abort(sig: i32)
 
 extern "signal.h"
     constant SIGABRT: i32
-    function signal(sig: i32, handler: (function(sig: i32) -> ())) -> ptr
+    function signal(sig: i32, handler: (function(sig: i32) -> ())) -> Handler
 
 function main()
     _ = signal(sig: SIGABRT, handler: leave_on_abort)

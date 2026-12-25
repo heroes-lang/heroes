@@ -27,6 +27,7 @@
 #pragma float_control(push)
 #include "heroes_guard_open.h"
 #include <uv.h>
+#include <stdlib.h>
 #include "heroes_guard_close.h"
 #pragma push_macro("clang")
 #undef clang
@@ -108,18 +109,26 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Loop")
+#undef Loop
 #pragma push_macro("UvHandle")
 #undef UvHandle
 #pragma push_macro("UvTimer")
 #undef UvTimer
 #pragma push_macro("data")
 #undef data
+#pragma push_macro("free")
+#undef free
+#pragma push_macro("malloc")
+#undef malloc
 #pragma push_macro("uv_default_loop")
 #undef uv_default_loop
 #pragma push_macro("uv_handle_get_data")
 #undef uv_handle_get_data
 #pragma push_macro("uv_handle_s")
 #undef uv_handle_s
+#pragma push_macro("uv_loop_t")
+#undef uv_loop_t
 #pragma push_macro("uv_timer_init")
 #undef uv_timer_init
 #pragma push_macro("uv_timer_s")
@@ -127,12 +136,16 @@
 #pragma push_macro("uv_walk")
 #undef uv_walk
 #include "heroes_standard.h"
+#pragma pop_macro("Loop")
 #pragma pop_macro("UvHandle")
 #pragma pop_macro("UvTimer")
 #pragma pop_macro("data")
+#pragma pop_macro("free")
+#pragma pop_macro("malloc")
 #pragma pop_macro("uv_default_loop")
 #pragma pop_macro("uv_handle_get_data")
 #pragma pop_macro("uv_handle_s")
+#pragma pop_macro("uv_loop_t")
 #pragma pop_macro("uv_timer_init")
 #pragma pop_macro("uv_timer_s")
 #pragma pop_macro("uv_walk")
@@ -149,7 +162,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 21 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
 _Static_assert(__builtin_classify_type(((struct uv_timer_s *)0)->data) == 5 && _Generic(((struct uv_timer_s *)0)->data, __typeof__(((struct uv_timer_s *)0)->data): 1, default: 0) && sizeof(((struct uv_timer_s *)0)->data) == sizeof(void *), "heroes-ffi-field UvTimer data");
-#line 153 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+#line 166 "fixedbugs413libuvkeepseveryhandlesaddress.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -167,11 +180,14 @@ _Static_assert(__builtin_classify_type(((struct uv_timer_s *)0)->data) == 5 && _
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
-_Static_assert(HERO_RET_PTR(uv_default_loop()), "heroes-ffi-return uv_default_loop ptr");
-_Static_assert(HERO_RET_I32(uv_timer_init((void *)0, (struct uv_timer_s *)0)), "heroes-ffi-return uv_timer_init i32");
-_Static_assert(HERO_RET_UNIT(uv_walk((void *)0, (void *)0, (void *)0)), "heroes-ffi-return uv_walk ()");
+_Static_assert(HERO_RET_RECORD(uv_default_loop(), uv_loop_t *), "heroes-ffi-return uv_default_loop Loop");
+_Static_assert(HERO_RET_I32(uv_timer_init((uv_loop_t *){0}, (struct uv_timer_s *)0)), "heroes-ffi-return uv_timer_init i32");
+_Static_assert(HERO_RET_UNIT(uv_walk((uv_loop_t *){0}, (void *)0, (void *)0)), "heroes-ffi-return uv_walk ()");
 _Static_assert(HERO_RET_PTR(uv_handle_get_data((struct uv_handle_s *){0})), "heroes-ffi-return uv_handle_get_data ptr");
+_Static_assert(HERO_RET_PTR(malloc((uint64_t)0)), "heroes-ffi-return malloc ptr");
+_Static_assert(HERO_RET_UNIT(free((void *)0)), "heroes-ffi-return free ()");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -235,10 +251,13 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 24 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(void * hero_a0, struct uv_timer_s * hero_a1) { (void)(uv_timer_init)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(void * hero_a0, h_0fn_7d30c22 hero_a1, void * hero_a2) { (void)(uv_walk)(hero_a0, hero_a1, hero_a2); }
+#line 25 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(uv_loop_t * hero_a0, struct uv_timer_s * hero_a1) { (void)(uv_timer_init)(hero_a0, hero_a1); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(uv_loop_t * hero_a0, h_0fn_7d30c22 hero_a1, void * hero_a2) { (void)(uv_walk)(hero_a0, hero_a1, hero_a2); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_handle_get_data(struct uv_handle_s * hero_a0) { (void)(uv_handle_get_data)(hero_a0); }
+#line 30
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc(uint64_t hero_a0) { (void)(malloc)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs413libuvkeepseveryhandlesaddress_free(void * hero_a0) { (void)(free)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
@@ -248,13 +267,15 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 252 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+#line 271 "fixedbugs413libuvkeepseveryhandlesaddress.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs413libuvkeepseveryhandlesaddress_0UvTimer_eq(const struct uv_timer_s *hero_a, const struct uv_timer_s *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs413libuvkeepseveryhandlesaddress_0UvTimer_hash(const void *hero_elem);
 HERO_TU_LOCAL _Bool h_fixedbugs413libuvkeepseveryhandlesaddress_0UvHandle_eq(struct uv_handle_s * const *hero_a, struct uv_handle_s * const *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs413libuvkeepseveryhandlesaddress_0UvHandle_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs413libuvkeepseveryhandlesaddress_0Loop_eq(uv_loop_t * const *hero_a, uv_loop_t * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs413libuvkeepseveryhandlesaddress_0Loop_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
@@ -292,7 +313,7 @@ HERO_TU_QUIET static const HeroDesc h_fixedbugs413libuvkeepseveryhandlesaddress_
 };
 
 void h_fixedbugs413libuvkeepseveryhandlesaddress_seen(struct uv_handle_s * h0_h, void * h1_arg);
-int32_t h_fixedbugs413libuvkeepseveryhandlesaddress_start(void * h0_loop, struct uv_timer_s *ph1_t);
+int32_t h_fixedbugs413libuvkeepseveryhandlesaddress_start(uv_loop_t * h0_loop, struct uv_timer_s *ph1_t);
 void h_fixedbugs413libuvkeepseveryhandlesaddress_main(void);
 void h_fixedbugs413libuvkeepseveryhandlesaddress_seen(struct uv_handle_s * h0_h, void * h1_arg);
 void h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen(struct uv_handle_s * h0_h, void * h1_arg);
@@ -320,14 +341,14 @@ __attribute__((__unused__)) static void * hero_ccd_h_fixedbugs413libuvkeepsevery
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init { void *hero_b; void * hero_a0; struct uv_timer_s * hero_a1; };
+struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init { void *hero_b; uv_loop_t * hero_a0; struct uv_timer_s * hero_a1; };
 __attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(void *hero_p) {
     struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init *hero_v = (struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     return uv_timer_init(hero_v->hero_a0, hero_v->hero_a1);
 }
-__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(void * hero_a0, struct uv_timer_s * hero_a1) {
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(uv_loop_t * hero_a0, struct uv_timer_s * hero_a1) {
     if (hero_cb_current == 0) return uv_timer_init(hero_a0, hero_a1);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init hero_v = {0, hero_a0, hero_a1};
@@ -337,34 +358,65 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs413libuvkeepsever
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop { void *hero_b; };
-__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static uv_loop_t * hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop(void *hero_p) {
     struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop *hero_v = (struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
-    return (void *)uv_default_loop();
+    return uv_default_loop();
 }
-__attribute__((__unused__)) static void * hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop(void) {
-    if (hero_cb_current == 0) return (void *)uv_default_loop();
+__attribute__((__unused__)) static uv_loop_t * hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop(void) {
+    if (hero_cb_current == 0) return uv_default_loop();
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop hero_v = {0};
     void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
-    void * hero_r = ((void * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop, hero_c);
+    uv_loop_t * hero_r = ((uv_loop_t * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop, hero_c);
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
-struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk { void *hero_b; void * hero_a0; h_0fn_7d30c22 hero_a1; void * hero_a2; };
+struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc { void *hero_b; uint64_t hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc(void *hero_p) {
+    struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc *hero_v = (struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return (void *)malloc(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static void * hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc(uint64_t hero_a0) {
+    if (hero_cb_current == 0) return (void *)malloc(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    void * hero_r = ((void * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk { void *hero_b; uv_loop_t * hero_a0; h_0fn_7d30c22 hero_a1; void * hero_a2; };
 __attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(void *hero_p) {
     struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk *hero_v = (struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
     (void)uv_walk(hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2);
 }
-__attribute__((__unused__)) static void hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(void * hero_a0, h_0fn_7d30c22 hero_a1, void * hero_a2) {
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(uv_loop_t * hero_a0, h_0fn_7d30c22 hero_a1, void * hero_a2) {
     if (hero_cb_current == 0) { (void)uv_walk(hero_a0, hero_a1, hero_a2); return; }
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk hero_v = {0, hero_a0, hero_a1, hero_a2};
     void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
     ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_free { void *hero_b; void * hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_free(void *hero_p) {
+    struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_free *hero_v = (struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_free *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    (void)free(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_free(void * hero_a0) {
+    if (hero_cb_current == 0) { (void)free(hero_a0); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs413libuvkeepseveryhandlesaddress_free hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs413libuvkeepseveryhandlesaddress_free, hero_c);
     hero_cb_door_close(&hero_h);
 }
 
@@ -434,10 +486,10 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 }
 
 
-#line 28 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
+#line 33 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
 void h_fixedbugs413libuvkeepseveryhandlesaddress_seen(struct uv_handle_s * h0_h, void * h1_arg) { hero_thread_guard("fixedbugs413libuvkeepseveryhandlesaddress.seen"); HERO_NODEBUG struct uv_handle_s *t1; HERO_NODEBUG void *t2, *t3; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.seen", 29, 11}; hero_handle_alive_at(t1, "the argument `h` of `uv_handle_get_data`", &hero_here); t2 = (void *)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_handle_get_data(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_handle_get_data"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = h1_arg; t4 = t2 == t3; hero_print_bool(t4); hero_print_end(); return;
-#line 441 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+    t1 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.seen", 34, 11}; hero_handle_alive_at(t1, "the argument `h` of `uv_handle_get_data`", &hero_here); t2 = (void *)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_handle_get_data(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_handle_get_data"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = h1_arg; t4 = t2 == t3; hero_print_bool(t4); hero_print_end(); return;
+#line 493 "fixedbugs413libuvkeepseveryhandlesaddress.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen);
@@ -457,47 +509,49 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
     ((void (*)(struct uv_handle_s * h0_h, void * h1_arg))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen, h_0rcb_fixedbugs413libuvkeepseveryhandlesaddress_seen))(h0_h, h1_arg);
 }
 
-#line 31 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
-int32_t h_fixedbugs413libuvkeepseveryhandlesaddress_start(void * h0_loop, struct uv_timer_s *ph1_t) { HERO_NODEBUG void *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_loop; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.start", 32, 12}; hero_lend_local_name(ph1_t, "uv_timer_init", "h"); hero_pad_fill(&(*ph1_t), sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0); t2 = hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(t1, &(*ph1_t)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_timer_init"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 464 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+#line 36 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
+int32_t h_fixedbugs413libuvkeepseveryhandlesaddress_start(uv_loop_t * h0_loop, struct uv_timer_s *ph1_t) { HERO_NODEBUG uv_loop_t *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_loop; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.start", 37, 12}; hero_lend_local_name(ph1_t, "uv_timer_init", "h"); hero_pad_fill(&(*ph1_t), sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0); hero_handle_alive_at(t1, "the argument `loop` of `uv_timer_init`", &hero_here); t2 = hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(t1, &(*ph1_t)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_timer_init"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
+#line 516 "fixedbugs413libuvkeepseveryhandlesaddress.c"
 }
 
-#line 34 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
+#line 39 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
 __attribute__((__noinline__)) void h_fixedbugs413libuvkeepseveryhandlesaddress_main(void) {
-#line 34
-#define h1_a (*hero_lend_h1_a)
-#line 34
-#define t2 (*hero_big_t2)
-#line 34
-#define t6 (*hero_big_t6)
-#line 34
-#define t7 (*hero_big_t7)
-#line 34
-    void * h0_loop; struct uv_timer_s *const hero_lend_h1_a = (struct uv_timer_s *)hero_lend_local(sizeof(struct uv_timer_s), "fixedbugs413libuvkeepseveryhandlesaddress.main", "a"); HeroArrayHeader * h2_ts = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t8, *t22, *t23; HERO_NODEBUG void *t1, *t3, *t5, *t9, *t12, *t16, *t18, *t19, *t21; HERO_NODEBUG struct uv_timer_s *const hero_big_t2 = (struct uv_timer_s *)hero_frame_take(sizeof(struct uv_timer_s)); HERO_NODEBUG int32_t t4, t11, t14; HERO_NODEBUG struct uv_timer_s *const hero_big_t6 = (struct uv_timer_s *)hero_frame_take(sizeof(struct uv_timer_s)); HERO_NODEBUG struct uv_timer_s *const hero_big_t7 = (struct uv_timer_s *)hero_frame_take(sizeof(struct uv_timer_s)); HERO_NODEBUG int64_t t10, t13, t15, t17; HERO_NODEBUG h_0fn_6939f663 t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 35, 12}; t1 = (void *)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_default_loop"); hero_unwind_returned(__builtin_frame_address(0)); } h0_loop = t1;
-    t2 = *(struct uv_timer_s *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); h1_a = t2; hero_pad_fill(&h1_a, sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_loop; t4 = h_fixedbugs413libuvkeepseveryhandlesaddress_start(t3, &h1_a); hero_print_int(t4); hero_print_end();
-    t5 = h0_loop; h1_a.data = t5;
-    t6 = *(struct uv_timer_s *)__builtin_memset(&t6, 0, sizeof t6); __builtin_memset(&t6, 0, sizeof t6); t7 = *(struct uv_timer_s *)__builtin_memset(&t7, 0, sizeof t7); __builtin_memset(&t7, 0, sizeof t7); t8 = hero_array_new(&h_fixedbugs413libuvkeepseveryhandlesaddress_0UvTimer_desc, 2); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t22 = h3_own3; h3_own3 = t8; hero_array_decref(t22); t23 = h2_ts; hero_array_incref(t8); h2_ts = t8; hero_array_decref(t23);
-    t9 = h0_loop; t10 = ((__INT64_TYPE__)0); hero_array_unshare(&(h2_ts)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 40, 11}; hero_pad_fill(&(*((void)((h2_ts == ((void *)0) || t10 < 0 || t10 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t10, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 40, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t10)), sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0); t11 = hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(t9, &(*((void)((h2_ts == ((void *)0) || t10 < 0 || t10 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t10, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 40, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t10))); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_timer_init"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t11); hero_print_end();
-    t12 = h0_loop; t13 = ((__INT64_TYPE__)1); hero_array_unshare(&(h2_ts)); t14 = h_fixedbugs413libuvkeepseveryhandlesaddress_start(t12, &(*((void)((h2_ts == ((void *)0) || t13 < 0 || t13 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t13, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 41, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t13))); hero_print_int(t14); hero_print_end();
-    t15 = ((__INT64_TYPE__)0); t16 = h0_loop; hero_array_unshare(&(h2_ts)); (*((void)((h2_ts == ((void *)0) || t15 < 0 || t15 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t15, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 42, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t15)).data = t16;
-    t17 = ((__INT64_TYPE__)1); t18 = h0_loop; hero_array_unshare(&(h2_ts)); (*((void)((h2_ts == ((void *)0) || t17 < 0 || t17 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t17, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 43, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t17)).data = t18;
-    t19 = h0_loop; t20 = h_fixedbugs413libuvkeepseveryhandlesaddress_seen; t21 = h0_loop; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 44, 5}; (void)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(t19, (h_0fn_7d30c22)hero_callback_of((void (*)(void))t20), t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_walk"); hero_unwind_returned(__builtin_frame_address(0)); }
-#line 489 "fixedbugs413libuvkeepseveryhandlesaddress.c"
-    hero_array_release_at(&h2_ts);
-    hero_array_release_at(&h3_own3);
-    hero_lend_local_give(hero_lend_h1_a);
-    hero_frame_give(hero_big_t7);
-    hero_frame_give(hero_big_t6);
-    hero_frame_give(hero_big_t2);
+#line 39
+#define h2_a (*hero_lend_h2_a)
+#line 39
+#define t4 (*hero_big_t4)
+#line 39
+#define t8 (*hero_big_t8)
+#line 39
+#define t9 (*hero_big_t9)
+#line 39
+    uv_loop_t * h0_loop; void * h1_mark; struct uv_timer_s *const hero_lend_h2_a = (struct uv_timer_s *)hero_lend_local(sizeof(struct uv_timer_s), "fixedbugs413libuvkeepseveryhandlesaddress.main", "a"); HeroArrayHeader * h3_ts = {0}; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t10, *t25, *t26; HERO_NODEBUG uv_loop_t *t1, *t5, *t11, *t14, *t21; HERO_NODEBUG uint64_t t2; HERO_NODEBUG void *t3, *t7, *t18, *t20, *t23, *t24; HERO_NODEBUG struct uv_timer_s *const hero_big_t4 = (struct uv_timer_s *)hero_frame_take(sizeof(struct uv_timer_s)); HERO_NODEBUG int32_t t6, t13, t16; HERO_NODEBUG struct uv_timer_s *const hero_big_t8 = (struct uv_timer_s *)hero_frame_take(sizeof(struct uv_timer_s)); HERO_NODEBUG struct uv_timer_s *const hero_big_t9 = (struct uv_timer_s *)hero_frame_take(sizeof(struct uv_timer_s)); HERO_NODEBUG int64_t t12, t15, t17, t19; HERO_NODEBUG h_0fn_6939f663 t22; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 40, 12}; t1 = hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_default_loop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_default_loop"); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_lent(t1); } h0_loop = t1;
+    t2 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 41, 12}; t3 = (void *)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_malloc(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "malloc"); hero_unwind_returned(__builtin_frame_address(0)); } h1_mark = t3;
+    t4 = *(struct uv_timer_s *)__builtin_memset(&t4, 0, sizeof t4); __builtin_memset(&t4, 0, sizeof t4); h2_a = t4; hero_pad_fill(&h2_a, sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0);
+    t5 = h0_loop; t6 = h_fixedbugs413libuvkeepseveryhandlesaddress_start(t5, &h2_a); hero_print_int(t6); hero_print_end();
+    t7 = h1_mark; h2_a.data = t7;
+    t8 = *(struct uv_timer_s *)__builtin_memset(&t8, 0, sizeof t8); __builtin_memset(&t8, 0, sizeof t8); t9 = *(struct uv_timer_s *)__builtin_memset(&t9, 0, sizeof t9); __builtin_memset(&t9, 0, sizeof t9); t10 = hero_array_new(&h_fixedbugs413libuvkeepseveryhandlesaddress_0UvTimer_desc, 2); hero_array_push_owned(&t10, &t8); hero_array_push_owned(&t10, &t9); t25 = h4_own4; h4_own4 = t10; hero_array_decref(t25); t26 = h3_ts; hero_array_incref(t10); h3_ts = t10; hero_array_decref(t26);
+    t11 = h0_loop; t12 = ((__INT64_TYPE__)0); hero_array_unshare(&(h3_ts)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 46, 11}; hero_pad_fill(&(*((void)((h3_ts == ((void *)0) || t12 < 0 || t12 >= h3_ts->len) ? hero_panic_index_at(h3_ts, t12, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 46, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h3_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h3_ts + 1) + t12)), sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0); hero_handle_alive_at(t11, "the argument `loop` of `uv_timer_init`", &hero_here); t13 = hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(t11, &(*((void)((h3_ts == ((void *)0) || t12 < 0 || t12 >= h3_ts->len) ? hero_panic_index_at(h3_ts, t12, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 46, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h3_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h3_ts + 1) + t12))); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_timer_init"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t13); hero_print_end();
+    t14 = h0_loop; t15 = ((__INT64_TYPE__)1); hero_array_unshare(&(h3_ts)); t16 = h_fixedbugs413libuvkeepseveryhandlesaddress_start(t14, &(*((void)((h3_ts == ((void *)0) || t15 < 0 || t15 >= h3_ts->len) ? hero_panic_index_at(h3_ts, t15, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 47, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h3_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h3_ts + 1) + t15))); hero_print_int(t16); hero_print_end();
+    t17 = ((__INT64_TYPE__)0); t18 = h1_mark; hero_array_unshare(&(h3_ts)); (*((void)((h3_ts == ((void *)0) || t17 < 0 || t17 >= h3_ts->len) ? hero_panic_index_at(h3_ts, t17, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 48, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h3_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h3_ts + 1) + t17)).data = t18;
+    t19 = ((__INT64_TYPE__)1); t20 = h1_mark; hero_array_unshare(&(h3_ts)); (*((void)((h3_ts == ((void *)0) || t19 < 0 || t19 >= h3_ts->len) ? hero_panic_index_at(h3_ts, t19, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 49, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h3_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h3_ts + 1) + t19)).data = t20;
+    t21 = h0_loop; t22 = h_fixedbugs413libuvkeepseveryhandlesaddress_seen; t23 = h1_mark; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 50, 5}; hero_handle_alive_at(t21, "the argument `loop` of `uv_walk`", &hero_here); (void)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(t21, (h_0fn_7d30c22)hero_callback_of((void (*)(void))t22), t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_walk"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t24 = h1_mark; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 51, 5}; (void)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_free(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); hero_unwind_returned(__builtin_frame_address(0)); }
+#line 543 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+    hero_array_release_at(&h3_ts);
+    hero_array_release_at(&h4_own4);
+    hero_lend_local_give(hero_lend_h2_a);
+    hero_frame_give(hero_big_t9);
+    hero_frame_give(hero_big_t8);
+    hero_frame_give(hero_big_t4);
     return;
 }
-#undef h1_a
-#undef t2
-#undef t6
-#undef t7
+#undef h2_a
+#undef t4
+#undef t8
+#undef t9
 HERO_TU_LOCAL _Bool h_fixedbugs413libuvkeepseveryhandlesaddress_0UvTimer_eq(const struct uv_timer_s *hero_a, const struct uv_timer_s *hero_b) {
     hero_panic("h_fixedbugs413libuvkeepseveryhandlesaddress_0UvTimer_eq: a partial record has no structural equality");
 }
@@ -512,6 +566,17 @@ HERO_TU_LOCAL _Bool h_fixedbugs413libuvkeepseveryhandlesaddress_0UvHandle_eq(str
 
 HERO_TU_LOCAL uint64_t h_fixedbugs413libuvkeepseveryhandlesaddress_0UvHandle_hash(const void *hero_elem) {
     struct uv_handle_s * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
+HERO_TU_LOCAL _Bool h_fixedbugs413libuvkeepseveryhandlesaddress_0Loop_eq(uv_loop_t * const *hero_a, uv_loop_t * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs413libuvkeepseveryhandlesaddress_0Loop_hash(const void *hero_elem) {
+    uv_loop_t * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;

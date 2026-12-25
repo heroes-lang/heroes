@@ -12,6 +12,9 @@
 #include <stdint.h>
 #include <unistd.h>
 
+/* What `signal` answers with: the handler it replaces. */
+typedef void handler_of_signal(int);
+
 static _Atomic int64_t fresh_heard = 0;
 
 /* SIGUSR1 held off the calling thread, the others untouched. */

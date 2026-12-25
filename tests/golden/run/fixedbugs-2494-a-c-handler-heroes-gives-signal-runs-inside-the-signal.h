@@ -6,6 +6,9 @@
 #include <stdint.h>
 #include <unistd.h>
 
+/* What `signal` answers with: the handler it replaces. */
+typedef void handler_of_signal(int);
+
 static _Atomic int64_t counted = 0;
 
 static void count_one(int sig) {

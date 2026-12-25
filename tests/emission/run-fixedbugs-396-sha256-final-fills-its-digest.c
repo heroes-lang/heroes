@@ -124,6 +124,8 @@
 #undef EVP_MD_CTX_new
 #pragma push_macro("EVP_sha512")
 #undef EVP_sha512
+#pragma push_macro("Md")
+#undef Md
 #pragma push_macro("MdCtx")
 #undef MdCtx
 #pragma push_macro("SHA256_DIGEST_LENGTH")
@@ -138,6 +140,8 @@
 #undef SHA256state_st
 #pragma push_macro("Sha256Ctx")
 #undef Sha256Ctx
+#pragma push_macro("hero_const_md")
+#undef hero_const_md
 #pragma push_macro("num")
 #undef num
 #include "heroes_standard.h"
@@ -149,6 +153,7 @@
 #pragma pop_macro("EVP_MD_CTX_free")
 #pragma pop_macro("EVP_MD_CTX_new")
 #pragma pop_macro("EVP_sha512")
+#pragma pop_macro("Md")
 #pragma pop_macro("MdCtx")
 #pragma pop_macro("SHA256_DIGEST_LENGTH")
 #pragma pop_macro("SHA256_Final")
@@ -156,6 +161,7 @@
 #pragma pop_macro("SHA256_Update")
 #pragma pop_macro("SHA256state_st")
 #pragma pop_macro("Sha256Ctx")
+#pragma pop_macro("hero_const_md")
 #pragma pop_macro("num")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
@@ -170,7 +176,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 18 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
 _Static_assert(__builtin_classify_type(((struct SHA256state_st *)0)->num) == 1 && sizeof(((struct SHA256state_st *)0)->num) == sizeof(uint32_t) && (_Generic(((struct SHA256state_st *)0)->num, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Sha256Ctx num");
-#line 174 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 180 "fixedbugs396sha256finalfillsitsdigest.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -195,8 +201,8 @@ _Static_assert(HERO_RET_I32(SHA256_Update((struct SHA256state_st *)0, 0, (uint64
 _Static_assert(HERO_RET_I32(SHA256_Final((void *)0, (struct SHA256state_st *)0)), "heroes-ffi-return SHA256_Final i32");
 _Static_assert(HERO_RET_RECORD(EVP_MD_CTX_new(), EVP_MD_CTX *), "heroes-ffi-return EVP_MD_CTX_new MdCtx");
 _Static_assert(HERO_RET_UNIT(EVP_MD_CTX_free((EVP_MD_CTX *){0})), "heroes-ffi-return EVP_MD_CTX_free ()");
-_Static_assert(HERO_RET_PTR(EVP_sha512()), "heroes-ffi-return EVP_sha512 ptr");
-_Static_assert(HERO_RET_I32(EVP_DigestInit_ex((EVP_MD_CTX *){0}, (void *)0, (void *)0)), "heroes-ffi-return EVP_DigestInit_ex i32");
+_Static_assert(HERO_RET_RECORD(EVP_sha512(), hero_const_md *), "heroes-ffi-return EVP_sha512 Md");
+_Static_assert(HERO_RET_I32(EVP_DigestInit_ex((EVP_MD_CTX *){0}, (hero_const_md *){0}, (void *)0)), "heroes-ffi-return EVP_DigestInit_ex i32");
 _Static_assert(HERO_RET_I32(EVP_DigestUpdate((EVP_MD_CTX *){0}, 0, (uint64_t)0)), "heroes-ffi-return EVP_DigestUpdate i32");
 _Static_assert(HERO_RET_I32(EVP_DigestFinal_ex((EVP_MD_CTX *){0}, (void *)0, 0)), "heroes-ffi-return EVP_DigestFinal_ex i32");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
@@ -268,8 +274,8 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256final
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256finalfillsitsdigest_SHA256_Final(uint8_t * hero_a0, struct SHA256state_st * hero_a1) { (void)(SHA256_Final)((void *)hero_a0, hero_a1); }
 #line 24
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256finalfillsitsdigest_EVP_MD_CTX_free(EVP_MD_CTX * hero_a0) { (void)(EVP_MD_CTX_free)(hero_a0); }
-#line 26
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256finalfillsitsdigest_EVP_DigestInit_ex(EVP_MD_CTX * hero_a0, void * hero_a1, void * hero_a2) { (void)(EVP_DigestInit_ex)(hero_a0, hero_a1, hero_a2); }
+#line 27
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256finalfillsitsdigest_EVP_DigestInit_ex(EVP_MD_CTX * hero_a0, hero_const_md * hero_a1, void * hero_a2) { (void)(EVP_DigestInit_ex)(hero_a0, hero_a1, hero_a2); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256finalfillsitsdigest_EVP_DigestUpdate(EVP_MD_CTX * hero_a0, const char * hero_a1, uint64_t hero_a2) { (void)(EVP_DigestUpdate)(hero_a0, hero_a1, hero_a2); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs396sha256finalfillsitsdigest_EVP_DigestFinal_ex(EVP_MD_CTX * hero_a0, uint8_t * hero_a1, uint32_t * hero_a2) { (void)(EVP_DigestFinal_ex)(hero_a0, (void *)hero_a1, (void *)hero_a2); }
 #line 113 "<heroes library>"
@@ -281,13 +287,15 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 285 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 291 "fixedbugs396sha256finalfillsitsdigest.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs396sha256finalfillsitsdigest_0Sha256Ctx_eq(const struct SHA256state_st *hero_a, const struct SHA256state_st *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs396sha256finalfillsitsdigest_0Sha256Ctx_hash(const void *hero_elem);
 HERO_TU_LOCAL _Bool h_fixedbugs396sha256finalfillsitsdigest_0MdCtx_eq(EVP_MD_CTX * const *hero_a, EVP_MD_CTX * const *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs396sha256finalfillsitsdigest_0MdCtx_hash(const void *hero_elem);
+HERO_TU_LOCAL _Bool h_fixedbugs396sha256finalfillsitsdigest_0Md_eq(hero_const_md * const *hero_a, hero_const_md * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs396sha256finalfillsitsdigest_0Md_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -333,7 +341,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
 int64_t h_fixedbugs396sha256finalfillsitsdigest_SHA256_DIGEST_LENGTH(void) {
-#line 337 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 345 "fixedbugs396sha256finalfillsitsdigest.c"
     _Static_assert(HERO_RET_INT(SHA256_DIGEST_LENGTH), "heroes-ffi-return SHA256_DIGEST_LENGTH i64");
     _Static_assert(__builtin_constant_p(SHA256_DIGEST_LENGTH), "heroes-ffi-const SHA256_DIGEST_LENGTH");
 #pragma clang diagnostic push
@@ -345,7 +353,7 @@ int64_t h_fixedbugs396sha256finalfillsitsdigest_SHA256_DIGEST_LENGTH(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
     return SHA256_DIGEST_LENGTH;
-#line 349 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 357 "fixedbugs396sha256finalfillsitsdigest.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -363,7 +371,7 @@ int64_t h_fixedbugs396sha256finalfillsitsdigest_SHA256_DIGEST_LENGTH(void) {
 
 #line 16 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
 int64_t h_fixedbugs396sha256finalfillsitsdigest_EVP_MAX_MD_SIZE(void) {
-#line 367 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 375 "fixedbugs396sha256finalfillsitsdigest.c"
     _Static_assert(HERO_RET_INT(EVP_MAX_MD_SIZE), "heroes-ffi-return EVP_MAX_MD_SIZE i64");
     _Static_assert(__builtin_constant_p(EVP_MAX_MD_SIZE), "heroes-ffi-const EVP_MAX_MD_SIZE");
 #pragma clang diagnostic push
@@ -375,7 +383,7 @@ int64_t h_fixedbugs396sha256finalfillsitsdigest_EVP_MAX_MD_SIZE(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
     return EVP_MAX_MD_SIZE;
-#line 379 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 387 "fixedbugs396sha256finalfillsitsdigest.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -391,36 +399,36 @@ int64_t h_fixedbugs396sha256finalfillsitsdigest_EVP_MAX_MD_SIZE(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 30 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
+#line 31 "tests/golden/run/fixedbugs-396-sha256-final-fills-its-digest.hero"
 __attribute__((__noinline__)) void h_fixedbugs396sha256finalfillsitsdigest_main(void) {
-#line 30
+#line 31
 #define h0_c (*hero_lend_h0_c)
-#line 30
+#line 31
 #define h5_s (*hero_lend_h5_s)
-#line 30
+#line 31
 #define t2 (*hero_big_t2)
-#line 30
-    struct SHA256state_st *const hero_lend_h0_c = (struct SHA256state_st *)hero_lend_local(sizeof(struct SHA256state_st), "fixedbugs396sha256finalfillsitsdigest.main", "c"); HeroArrayHeader * h1_md = {0}; HeroArrayHeader * h2_kept = {0}; EVP_MD_CTX * h3_ctx; HeroArrayHeader * h4_out = {0}; uint32_t *const hero_lend_h5_s = (uint32_t *)hero_lend_local(sizeof(uint32_t), "fixedbugs396sha256finalfillsitsdigest.main", "s"); HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *h7_own7 = {0}, *t6, *t7, *t16, *t19, *t23, *t27, *t30, *t34, *t51, *t54, *t58, *t62, *t63, *t64, *t65, *t66; HERO_NODEBUG uint32_t t1, t35, t49; HERO_NODEBUG struct SHA256state_st *const hero_big_t2 = (struct SHA256state_st *)hero_frame_take(sizeof(struct SHA256state_st)); HERO_NODEBUG uint8_t t3, t4, t5, t21, t25, t32, t56, t60; HERO_NODEBUG int32_t t8, t13, t15, t39, t45, t48; HERO_NODEBUG HeroStr t9, t10, t14, t18, t22, t26, t29, t40, t42, t46, t50, t53, t57; HERO_NODEBUG const char *t11, *t43; HERO_NODEBUG uint64_t t12, t44; HERO_NODEBUG int64_t t17, t20, t24, t28, t31, t52, t55, t59; HERO_NODEBUG EVP_MD_CTX *t33, *t36, *t41, *t47, *t61; HERO_NODEBUG void *t37, *t38; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+#line 31
+    struct SHA256state_st *const hero_lend_h0_c = (struct SHA256state_st *)hero_lend_local(sizeof(struct SHA256state_st), "fixedbugs396sha256finalfillsitsdigest.main", "c"); HeroArrayHeader * h1_md = {0}; HeroArrayHeader * h2_kept = {0}; EVP_MD_CTX * h3_ctx; HeroArrayHeader * h4_out = {0}; uint32_t *const hero_lend_h5_s = (uint32_t *)hero_lend_local(sizeof(uint32_t), "fixedbugs396sha256finalfillsitsdigest.main", "s"); HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *h7_own7 = {0}, *t6, *t7, *t16, *t19, *t23, *t27, *t30, *t34, *t51, *t54, *t58, *t62, *t63, *t64, *t65, *t66; HERO_NODEBUG uint32_t t1, t35, t49; HERO_NODEBUG struct SHA256state_st *const hero_big_t2 = (struct SHA256state_st *)hero_frame_take(sizeof(struct SHA256state_st)); HERO_NODEBUG uint8_t t3, t4, t5, t21, t25, t32, t56, t60; HERO_NODEBUG int32_t t8, t13, t15, t39, t45, t48; HERO_NODEBUG HeroStr t9, t10, t14, t18, t22, t26, t29, t40, t42, t46, t50, t53, t57; HERO_NODEBUG const char *t11, *t43; HERO_NODEBUG uint64_t t12, t44; HERO_NODEBUG int64_t t17, t20, t24, t28, t31, t52, t55, t59; HERO_NODEBUG EVP_MD_CTX *t33, *t36, *t41, *t47, *t61; HERO_NODEBUG hero_const_md *t37; HERO_NODEBUG void *t38; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)0); t2 = *(struct SHA256state_st *)__builtin_memset(&t2, 0, sizeof t2); t2.num = t1; h0_c = t2; hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2);
     t3 = ((__UINT64_TYPE__)9); t4 = ((__UINT64_TYPE__)9); t5 = ((__UINT64_TYPE__)9); t6 = hero_array_new(&hero_desc_u8, 3); hero_array_push_owned(&t6, &t3); hero_array_push_owned(&t6, &t4); hero_array_push_owned(&t6, &t5); t62 = h6_own6; h6_own6 = t6; hero_array_decref(t62); t63 = h1_md; hero_array_incref(t6); h1_md = t6; hero_array_decref(t63);
     t7 = h1_md; t64 = h2_kept; hero_array_incref(t7); h2_kept = t7; hero_array_decref(t64);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 34, 11}; hero_lend_local_name(hero_lend_h0_c, "SHA256_Init", "c"); hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2); t8 = SHA256_Init(&h0_c); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SHA256_Init"); } t9 = HERO_STR_LIT(hero_str_20); t10 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 34, 57}; t11 = hero_str_lend_at(t10, &hero_here); } t12 = ((__UINT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 34, 33}; hero_lend_local_name(hero_lend_h0_c, "SHA256_Update", "c"); hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2); t13 = SHA256_Update(&h0_c, hero_cstr_nonnull_at(t11, &hero_here), t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SHA256_Update"); } t14 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 34, 85}; hero_lend_local_name(hero_lend_h0_c, "SHA256_Final", "c"); hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2); { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer SHA256_Final md 1217 1219 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e8_0 = hero_lend_count_u64_at((uint64_t)(SHA256_DIGEST_LENGTH), "SHA256_Final", "md", &hero_here); HERO_NODEBUG void *hero_lend_b8_0 = hero_lend_take_at(h1_md, hero_lend_e8_0, "SHA256_Final", "md", &hero_here); t15 = SHA256_Final((void *)hero_lend_b8_0, &h0_c); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SHA256_Final"); h1_md = hero_lend_give_at(h1_md, hero_lend_b8_0, hero_lend_e8_0, &hero_here); } } hero_print_int(t8); hero_print_str(t9); hero_print_int(t13); hero_print_str(t14); hero_print_int(t15); hero_print_end();
-    t16 = h1_md; t17 = ((void)(t16 == ((void *)0) ? ((void)hero_array_len(t16), hero_unreachable()) : (void)0), t16->len); t18 = HERO_STR_LIT(hero_str_20); t19 = h1_md; t20 = ((__INT64_TYPE__)0); t21 = ((void)((t19 == ((void *)0) || t20 < 0 || t20 >= t19->len) ? hero_panic_index_at(t19, t20, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t19) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t19 + 1))[t20]); t22 = HERO_STR_LIT(hero_str_20); t23 = h1_md; t24 = ((__INT64_TYPE__)31); t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 38) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t23 + 1))[t24]); t26 = HERO_STR_LIT(hero_str_20); t27 = h2_kept; t28 = ((void)(t27 == ((void *)0) ? ((void)hero_array_len(t27), hero_unreachable()) : (void)0), t27->len); t29 = HERO_STR_LIT(hero_str_20); t30 = h2_kept; t31 = ((__INT64_TYPE__)0); t32 = ((void)((t30 == ((void *)0) || t31 < 0 || t31 >= t30->len) ? hero_panic_index_at(t30, t31, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 68) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t30) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t30 + 1))[t31]); hero_print_int(t17); hero_print_str(t18); hero_print_int(t21); hero_print_str(t22); hero_print_int(t25); hero_print_str(t26); hero_print_int(t28); hero_print_str(t29); hero_print_int(t32); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 36, 11}; t33 = EVP_MD_CTX_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_MD_CTX_new"); hero_handle_acquired_at(t33, "EVP_MD_CTX_free", &hero_here); } h3_ctx = t33;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 11}; hero_lend_local_name(hero_lend_h0_c, "SHA256_Init", "c"); hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2); t8 = SHA256_Init(&h0_c); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SHA256_Init"); } t9 = HERO_STR_LIT(hero_str_20); t10 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 57}; t11 = hero_str_lend_at(t10, &hero_here); } t12 = ((__UINT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 33}; hero_lend_local_name(hero_lend_h0_c, "SHA256_Update", "c"); hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2); t13 = SHA256_Update(&h0_c, hero_cstr_nonnull_at(t11, &hero_here), t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SHA256_Update"); } t14 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 35, 85}; hero_lend_local_name(hero_lend_h0_c, "SHA256_Final", "c"); hero_pad_fill(&h0_c, sizeof(struct SHA256state_st), 1, hero_pad_g_2, hero_pad_n_2); { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer SHA256_Final md 1217 1219 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e8_0 = hero_lend_count_u64_at((uint64_t)(SHA256_DIGEST_LENGTH), "SHA256_Final", "md", &hero_here); HERO_NODEBUG void *hero_lend_b8_0 = hero_lend_take_at(h1_md, hero_lend_e8_0, "SHA256_Final", "md", &hero_here); t15 = SHA256_Final((void *)hero_lend_b8_0, &h0_c); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SHA256_Final"); h1_md = hero_lend_give_at(h1_md, hero_lend_b8_0, hero_lend_e8_0, &hero_here); } } hero_print_int(t8); hero_print_str(t9); hero_print_int(t13); hero_print_str(t14); hero_print_int(t15); hero_print_end();
+    t16 = h1_md; t17 = ((void)(t16 == ((void *)0) ? ((void)hero_array_len(t16), hero_unreachable()) : (void)0), t16->len); t18 = HERO_STR_LIT(hero_str_20); t19 = h1_md; t20 = ((__INT64_TYPE__)0); t21 = ((void)((t19 == ((void *)0) || t20 < 0 || t20 >= t19->len) ? hero_panic_index_at(t19, t20, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 36, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t19) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t19 + 1))[t20]); t22 = HERO_STR_LIT(hero_str_20); t23 = h1_md; t24 = ((__INT64_TYPE__)31); t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 36, 38) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t23 + 1))[t24]); t26 = HERO_STR_LIT(hero_str_20); t27 = h2_kept; t28 = ((void)(t27 == ((void *)0) ? ((void)hero_array_len(t27), hero_unreachable()) : (void)0), t27->len); t29 = HERO_STR_LIT(hero_str_20); t30 = h2_kept; t31 = ((__INT64_TYPE__)0); t32 = ((void)((t30 == ((void *)0) || t31 < 0 || t31 >= t30->len) ? hero_panic_index_at(t30, t31, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 36, 68) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t30) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t30 + 1))[t31]); hero_print_int(t17); hero_print_str(t18); hero_print_int(t21); hero_print_str(t22); hero_print_int(t25); hero_print_str(t26); hero_print_int(t28); hero_print_str(t29); hero_print_int(t32); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 37, 11}; t33 = EVP_MD_CTX_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_MD_CTX_new"); hero_handle_acquired_at(t33, "EVP_MD_CTX_free", &hero_here); } h3_ctx = t33;
     t34 = hero_array_new(&hero_desc_u8, 1); t65 = h7_own7; h7_own7 = t34; hero_array_decref(t65); t66 = h4_out; hero_array_incref(t34); h4_out = t34; hero_array_decref(t66);
     t35 = ((__UINT64_TYPE__)0); h5_s = t35;
-#line 40
-    t36 = h3_ctx; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 40, 41}; t37 = (void *)EVP_sha512(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_sha512"); } t38 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 40, 9}; hero_handle_alive_at(t36, "the argument `ctx` of `EVP_DigestInit_ex`", &hero_here); t39 = EVP_DigestInit_ex(t36, t37, t38); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_DigestInit_ex"); }
+#line 41
+    t36 = h3_ctx; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 41, 41}; t37 = EVP_sha512(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_sha512"); hero_handle_lent(t37); } t38 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 41, 9}; hero_handle_alive_at(t36, "the argument `ctx` of `EVP_DigestInit_ex`", &hero_here); hero_handle_alive_at(t37, "the argument `md` of `EVP_DigestInit_ex`", &hero_here); t39 = EVP_DigestInit_ex(t36, t37, t38); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_DigestInit_ex"); }
     t40 = HERO_STR_LIT(hero_str_20);
-    t41 = h3_ctx; t42 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 42, 42}; t43 = hero_str_lend_at(t42, &hero_here); } t44 = ((__UINT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 42, 9}; hero_handle_alive_at(t41, "the argument `ctx` of `EVP_DigestUpdate`", &hero_here); t45 = EVP_DigestUpdate(t41, hero_cstr_nonnull_at(t43, &hero_here), t44); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_DigestUpdate"); }
+    t41 = h3_ctx; t42 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 43, 42}; t43 = hero_str_lend_at(t42, &hero_here); } t44 = ((__UINT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 43, 9}; hero_handle_alive_at(t41, "the argument `ctx` of `EVP_DigestUpdate`", &hero_here); t45 = EVP_DigestUpdate(t41, hero_cstr_nonnull_at(t43, &hero_here), t44); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_DigestUpdate"); }
     t46 = HERO_STR_LIT(hero_str_20);
-    t47 = h3_ctx; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 44, 9}; hero_lend_local_name(hero_lend_h5_s, "EVP_DigestFinal_ex", "s"); { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer EVP_DigestFinal_ex md 1626 1628 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e32_1 = hero_lend_count_u64_at((uint64_t)(EVP_MAX_MD_SIZE), "EVP_DigestFinal_ex", "md", &hero_here); HERO_NODEBUG void *hero_lend_b32_1 = hero_lend_take_at(h4_out, hero_lend_e32_1, "EVP_DigestFinal_ex", "md", &hero_here); hero_handle_alive_at(t47, "the argument `ctx` of `EVP_DigestFinal_ex`", &hero_here); t48 = EVP_DigestFinal_ex(t47, (void *)hero_lend_b32_1, (void *)&h5_s); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_DigestFinal_ex"); h4_out = hero_lend_give_at(h4_out, hero_lend_b32_1, hero_lend_e32_1, &hero_here); } }
-#line 39
+    t47 = h3_ctx; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 45, 9}; hero_lend_local_name(hero_lend_h5_s, "EVP_DigestFinal_ex", "s"); { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer EVP_DigestFinal_ex md 1656 1658 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e32_1 = hero_lend_count_u64_at((uint64_t)(EVP_MAX_MD_SIZE), "EVP_DigestFinal_ex", "md", &hero_here); HERO_NODEBUG void *hero_lend_b32_1 = hero_lend_take_at(h4_out, hero_lend_e32_1, "EVP_DigestFinal_ex", "md", &hero_here); hero_handle_alive_at(t47, "the argument `ctx` of `EVP_DigestFinal_ex`", &hero_here); t48 = EVP_DigestFinal_ex(t47, (void *)hero_lend_b32_1, (void *)&h5_s); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_DigestFinal_ex"); h4_out = hero_lend_give_at(h4_out, hero_lend_b32_1, hero_lend_e32_1, &hero_here); } }
+#line 40
     hero_print_int(t39); hero_print_str(t40); hero_print_int(t45); hero_print_str(t46); hero_print_int(t48); hero_print_end();
-#line 46
-    t49 = h5_s; t50 = HERO_STR_LIT(hero_str_20); t51 = h4_out; t52 = ((void)(t51 == ((void *)0) ? ((void)hero_array_len(t51), hero_unreachable()) : (void)0), t51->len); t53 = HERO_STR_LIT(hero_str_20); t54 = h4_out; t55 = ((__INT64_TYPE__)0); t56 = ((void)((t54 == ((void *)0) || t55 < 0 || t55 >= t54->len) ? hero_panic_index_at(t54, t55, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 46, 35) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t54) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t54 + 1))[t55]); t57 = HERO_STR_LIT(hero_str_20); t58 = h4_out; t59 = ((__INT64_TYPE__)63); t60 = ((void)((t58 == ((void *)0) || t59 < 0 || t59 >= t58->len) ? hero_panic_index_at(t58, t59, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 46, 48) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t58) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t58 + 1))[t59]); hero_print_int(t49); hero_print_str(t50); hero_print_int(t52); hero_print_str(t53); hero_print_int(t56); hero_print_str(t57); hero_print_int(t60); hero_print_end();
-    t61 = h3_ctx; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 47, 5}; { hero_handle_alive_at(t61, "the argument `ctx` of `EVP_MD_CTX_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t61, "EVP_MD_CTX_free", ((void *)0), &hero_here); (void)EVP_MD_CTX_free(t61); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_MD_CTX_free"); if (hero_handle_ended(t61, hero_life_0_0) && h3_ctx == t61) h3_ctx = hero_handle_dead(); } }
-#line 424 "fixedbugs396sha256finalfillsitsdigest.c"
+#line 47
+    t49 = h5_s; t50 = HERO_STR_LIT(hero_str_20); t51 = h4_out; t52 = ((void)(t51 == ((void *)0) ? ((void)hero_array_len(t51), hero_unreachable()) : (void)0), t51->len); t53 = HERO_STR_LIT(hero_str_20); t54 = h4_out; t55 = ((__INT64_TYPE__)0); t56 = ((void)((t54 == ((void *)0) || t55 < 0 || t55 >= t54->len) ? hero_panic_index_at(t54, t55, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 47, 35) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t54) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t54 + 1))[t55]); t57 = HERO_STR_LIT(hero_str_20); t58 = h4_out; t59 = ((__INT64_TYPE__)63); t60 = ((void)((t58 == ((void *)0) || t59 < 0 || t59 >= t58->len) ? hero_panic_index_at(t58, t59, "fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 47, 48) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t58) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t58 + 1))[t59]); hero_print_int(t49); hero_print_str(t50); hero_print_int(t52); hero_print_str(t53); hero_print_int(t56); hero_print_str(t57); hero_print_int(t60); hero_print_end();
+    t61 = h3_ctx; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-sha256-final-fills-its-digest.hero", "fixedbugs-396-sha256-final-fills-its-digest.main", 48, 5}; { hero_handle_alive_at(t61, "the argument `ctx` of `EVP_MD_CTX_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t61, "EVP_MD_CTX_free", ((void *)0), &hero_here); (void)EVP_MD_CTX_free(t61); if (hero_c_watched != 0) hero_c_returned(&hero_here, "EVP_MD_CTX_free"); if (hero_handle_ended(t61, hero_life_0_0) && h3_ctx == t61) h3_ctx = hero_handle_dead(); } }
+#line 432 "fixedbugs396sha256finalfillsitsdigest.c"
     hero_array_release_at(&h1_md);
     hero_array_release_at(&h2_kept);
     hero_array_release_at(&h4_out);
@@ -448,6 +456,17 @@ HERO_TU_LOCAL _Bool h_fixedbugs396sha256finalfillsitsdigest_0MdCtx_eq(EVP_MD_CTX
 
 HERO_TU_LOCAL uint64_t h_fixedbugs396sha256finalfillsitsdigest_0MdCtx_hash(const void *hero_elem) {
     EVP_MD_CTX * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
+HERO_TU_LOCAL _Bool h_fixedbugs396sha256finalfillsitsdigest_0Md_eq(hero_const_md * const *hero_a, hero_const_md * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs396sha256finalfillsitsdigest_0Md_hash(const void *hero_elem) {
+    hero_const_md * const *hero_v = hero_elem;
     uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
     hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;

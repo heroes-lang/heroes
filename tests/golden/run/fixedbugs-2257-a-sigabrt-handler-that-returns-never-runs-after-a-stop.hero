@@ -12,11 +12,12 @@
 # header, handed to `signal` from Heroes, and returns as the Heroes one did.
 
 extern "fixedbugs-2257-a-sigabrt-handler-that-returns-never-runs-after-a-stop.h"
+    record Handler tag handler_of_signal
     function return_on_abort(sig: i32)
 
 extern "signal.h"
     constant SIGABRT: i32
-    function signal(sig: i32, handler: (function(sig: i32) -> ())) -> ptr
+    function signal(sig: i32, handler: (function(sig: i32) -> ())) -> Handler
 
 function main()
     _ = signal(sig: SIGABRT, handler: return_on_abort)

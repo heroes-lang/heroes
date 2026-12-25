@@ -109,14 +109,20 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Handler")
+#undef Handler
 #pragma push_macro("SIGABRT")
 #undef SIGABRT
+#pragma push_macro("handler_of_signal")
+#undef handler_of_signal
 #pragma push_macro("leave_on_abort")
 #undef leave_on_abort
 #pragma push_macro("signal")
 #undef signal
 #include "heroes_standard.h"
+#pragma pop_macro("Handler")
 #pragma pop_macro("SIGABRT")
+#pragma pop_macro("handler_of_signal")
 #pragma pop_macro("leave_on_abort")
 #pragma pop_macro("signal")
 
@@ -146,9 +152,10 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_RECORD(c, T) __builtin_types_compatible_p(__typeof__(c), T)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_UNIT(leave_on_abort((int32_t)0)), "heroes-ffi-return leave_on_abort ()");
-_Static_assert(HERO_RET_PTR(signal((int32_t)0, (void *)0)), "heroes-ffi-return signal ptr");
+_Static_assert(HERO_RET_RECORD(signal((int32_t)0, (void *)0), handler_of_signal *), "heroes-ffi-return signal Handler");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -178,7 +185,7 @@ HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8")
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 182 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 189 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
 typedef void (*h_0fn_71885b7d)(int32_t);
 typedef void (*h_0fn_634dc79f)(int32_t);
 typedef struct h_0opt_f87774a {
@@ -221,9 +228,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 18 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
+#line 19 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_leave_on_abort(int32_t hero_a0) { (void)(leave_on_abort)(hero_a0); }
-#line 22
+#line 23
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(int32_t hero_a0, h_0fn_71885b7d hero_a1) { (void)(signal)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -234,7 +241,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 238 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 245 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
 #pragma clang diagnostic pop
 
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_leave_on_abort(int32_t hero_a0);
@@ -247,6 +254,8 @@ __attribute__((__constructor__)) static void hero_cbv_add(void) {
     hero_cb_values_add(&hero_cbv_list, hero_cbv_pairs, 1);
 }
 
+HERO_TU_LOCAL _Bool h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_0Handler_eq(handler_of_signal * const *hero_a, handler_of_signal * const *hero_b);
+HERO_TU_LOCAL uint64_t h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_0Handler_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
@@ -289,18 +298,18 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2257acfunctionheroes
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal { void *hero_b; int32_t hero_a0; h_0fn_71885b7d hero_a1; };
-__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static handler_of_signal * hero_ccr_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(void *hero_p) {
     struct hero_ccx_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal *hero_v = (struct hero_ccx_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal *)hero_p;
     (void)hero_v;
     __asm__ volatile("");
-    return (void *)signal(hero_v->hero_a0, hero_v->hero_a1);
+    return signal(hero_v->hero_a0, hero_v->hero_a1);
 }
-__attribute__((__unused__)) static void * hero_ccd_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(int32_t hero_a0, h_0fn_71885b7d hero_a1) {
-    if (hero_cb_current == 0) return (void *)signal(hero_a0, hero_a1);
+__attribute__((__unused__)) static handler_of_signal * hero_ccd_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(int32_t hero_a0, h_0fn_71885b7d hero_a1) {
+    if (hero_cb_current == 0) return signal(hero_a0, hero_a1);
     HeroCbDoorSpace hero_h;
     struct hero_ccx_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal hero_v = {0, hero_a0, hero_a1};
     void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
-    void * hero_r = ((void * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal, hero_c);
+    handler_of_signal * hero_r = ((handler_of_signal * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal, hero_c);
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
@@ -354,9 +363,9 @@ __attribute__((__unused__)) static const char * hero_ccd_h_library_hero_args_raw
 }
 
 
-#line 21 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
+#line 22 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
 int32_t h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_SIGABRT(void) {
-#line 360 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 369 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
     _Static_assert(HERO_RET_I32(SIGABRT), "heroes-ffi-return SIGABRT i32");
     _Static_assert(__builtin_constant_p(SIGABRT), "heroes-ffi-const SIGABRT");
 #pragma clang diagnostic push
@@ -366,9 +375,9 @@ int32_t h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 21 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
+#line 22 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
     return SIGABRT;
-#line 372 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 381 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -384,14 +393,14 @@ int32_t h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 24 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
+#line 25 "tests/golden/run/fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero"
 void h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_main(void) { HeroArrayHeader * h0_xs = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *h2_own2 = {0}, *t6, *t8, *t9, *t15, *t16, *t17; HERO_NODEBUG int32_t t1; HERO_NODEBUG h_0fn_634dc79f t2; HERO_NODEBUG int64_t t4, t5, t10, t11, t12, t13; HERO_NODEBUG HeroStr t7, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_SIGABRT(); t2 = hero_value_leave_on_abort; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 25, 9}; (void)hero_ccd_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(t1, (h_0fn_71885b7d)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "signal"); }
+    t1 = h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_SIGABRT(); t2 = hero_value_leave_on_abort; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 26, 9}; (void)hero_ccd_h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_signal(t1, (h_0fn_71885b7d)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "signal"); }
     t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)2); t6 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t6, &t4); hero_array_push_owned(&t6, &t5); t15 = h1_own1; h1_own1 = t6; hero_array_decref(t15); t16 = h0_xs; hero_array_incref(t6); h0_xs = t6; hero_array_decref(t16);
     t7 = HERO_STR_LIT(hero_str_2a70b79f); hero_print_str(t7); hero_print_end();
-    t8 = h0_xs; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 28, 18}; t9 = h_library_args(&hero_here); } t17 = h2_own2; h2_own2 = t9; hero_array_decref(t17); t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = ((__INT64_TYPE__)4); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 28, 14); t13 = ((void)((t8 == ((void *)0) || t12 < 0 || t12 >= t8->len) ? hero_panic_index_at(t8, t12, "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 28, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t8 + 1))[t12]); hero_print_int(t13); hero_print_end();
+    t8 = h0_xs; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 29, 18}; t9 = h_library_args(&hero_here); } t17 = h2_own2; h2_own2 = t9; hero_array_decref(t17); t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = ((__INT64_TYPE__)4); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 29, 14); t13 = ((void)((t8 == ((void *)0) || t12 < 0 || t12 >= t8->len) ? hero_panic_index_at(t8, t12, "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.hero", "fixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop.main", 29, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t8 + 1))[t12]); hero_print_int(t13); hero_print_end();
     t14 = HERO_STR_LIT(hero_str_19cafbb3); hero_print_str(t14); hero_print_end();
-#line 395 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 404 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
@@ -400,12 +409,12 @@ void h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_mai
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 404 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 413 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 409 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 418 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
 }
 
 #line 154 "<heroes library>"
@@ -428,7 +437,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 432 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 441 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);
@@ -456,7 +465,7 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 210
     t47 = h0_out;
-#line 460 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 469 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -481,13 +490,13 @@ hero_bb4:
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
 #line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 485 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 494 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
 #line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 491 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
+#line 500 "fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
@@ -495,6 +504,17 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void) {
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.args", 199, 1};
     return h_library_args(&hero_here);
 }
+HERO_TU_LOCAL _Bool h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_0Handler_eq(handler_of_signal * const *hero_a, handler_of_signal * const *hero_b) {
+    return hero_handle_eq(*hero_a, *hero_b);
+}
+
+HERO_TU_LOCAL uint64_t h_fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop_0Handler_hash(const void *hero_elem) {
+    handler_of_signal * const *hero_v = hero_elem;
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
+    return hero_h;
+}
+
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);

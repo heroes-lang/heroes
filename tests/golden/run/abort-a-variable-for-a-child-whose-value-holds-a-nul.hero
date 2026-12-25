@@ -4,9 +4,10 @@
 # siblings make one, since no literal writes it.
 
 extern "stdio.h"
-    function fopen(path: cstr lent, mode: cstr lent) -> ptr
-    function fputc(c: i32, stream: ptr) -> i32
-    function fclose(stream: ptr) -> i32
+    record File tag FILE
+    function fopen(path: cstr lent, mode: cstr lent) -> File
+    function fputc(c: i32, stream: File) -> i32
+    function fclose(stream: File) -> i32
 
 extern "hero_os.h"
     function hero_run_env(name: str, value: str)

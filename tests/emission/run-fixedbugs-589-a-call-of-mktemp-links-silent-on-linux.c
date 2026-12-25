@@ -157,11 +157,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
-_Static_assert(HERO_RET_PTR(mktemp((void *)0)), "heroes-ffi-return mktemp ptr");
+_Static_assert(HERO_RET_CSTR(mktemp((void *)0)), "heroes-ffi-return mktemp cstr");
 _Static_assert(HERO_RET_PTR(malloc((uint64_t)0)), "heroes-ffi-return malloc ptr");
 _Static_assert(HERO_RET_UNIT(free((void *)0)), "heroes-ffi-return free ()");
-_Static_assert(HERO_RET_PTR(strcpy((void *)0, 0)), "heroes-ffi-return strcpy ptr");
-_Static_assert(HERO_RET_U64(strlen((void *)0)), "heroes-ffi-return strlen u64");
+_Static_assert(HERO_RET_CSTR(strcpy((void *)0, 0)), "heroes-ffi-return strcpy cstr");
+_Static_assert(HERO_RET_U64(strlen(0)), "heroes-ffi-return strlen u64");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -239,7 +239,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs589acallofmkte
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs589acallofmktemplinkssilentonlinux_free(void * hero_a0) { (void)(free)(hero_a0); }
 #line 24
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs589acallofmktemplinkssilentonlinux_strcpy(void * hero_a0, const char * hero_a1) { (void)(strcpy)(hero_a0, hero_a1); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs589acallofmktemplinkssilentonlinux_strlen(void * hero_a0) { (void)(strlen)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs589acallofmktemplinkssilentonlinux_strlen(const char * hero_a0) { (void)(strlen)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
@@ -303,11 +303,11 @@ int32_t h_fixedbugs589acallofmktemplinkssilentonlinux_PR_GET_PDEATHSIG(void) {
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
 #line 27 "tests/golden/run/fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero"
-void h_fixedbugs589acallofmktemplinkssilentonlinux_main(void) { HERO_NODEBUG h_0opt_fbbb698 h0_f0 = {0}, h3_own3 = {0}, t2, t3, t7, t9, t21, t22; void * h1_p; void * h2_named; HERO_NODEBUG int64_t t1, t4, t5; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_NODEBUG uint64_t t10, t19; HERO_NODEBUG void *t11, *t12, *t16, *t17, *t18, *t20; HERO_NODEBUG HeroStr t13; HERO_NODEBUG const char *t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugs589acallofmktemplinkssilentonlinux_main(void) { HERO_NODEBUG h_0opt_fbbb698 h0_f0 = {0}, h3_own3 = {0}, t2, t3, t7, t9, t21, t22; void * h1_p; const char * h2_named; HERO_NODEBUG int64_t t1, t4, t5; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_NODEBUG uint64_t t10, t19; HERO_NODEBUG void *t11, *t12, *t16, *t20; HERO_NODEBUG HeroStr t13; HERO_NODEBUG const char *t14, *t17, *t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)32); if (t1 >= 0LL) { t2 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t1}; } else { t2 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h3_own3; h3_own3 = t2; h_0opt_fbbb698_release(&t21); t22 = h0_f0; h_0opt_fbbb698_retain(&t2); h0_f0 = t2; h_0opt_fbbb698_release(&t22); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h0_f0; t10 = t9.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 28, 9}; t11 = (void *)malloc(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "malloc"); } h1_p = t11;
     t12 = h1_p; t13 = HERO_STR_LIT(hero_str_52c92387); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 29, 19}; t14 = hero_str_lend_at(t13, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 29, 9}; (void)strcpy(t12, hero_cstr_nonnull_at(t14, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strcpy"); }
-    t16 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 30, 13}; t17 = (void *)mktemp(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mktemp"); } h2_named = t17;
-    t18 = h2_named; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 31, 11}; t19 = strlen(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t19); hero_print_end();
+    t16 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 30, 13}; t17 = (const char *)mktemp(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mktemp"); } h2_named = t17;
+    t18 = h2_named; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 31, 11}; t19 = strlen(hero_cstr_nonnull_at(t18, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t19); hero_print_end();
     t20 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.hero", "fixedbugs-589-a-call-of-mktemp-links-silent-on-linux.main", 32, 5}; (void)free(t20); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); }
 #line 313 "fixedbugs589acallofmktemplinkssilentonlinux.c"
     h_0opt_fbbb698_release(hero_slot_escape(&h0_f0));

@@ -9,9 +9,10 @@
 # The NUL comes from a file, as in the lend's case; `build/` for the paths.
 
 extern "stdio.h"
-    function fopen(path: cstr lent, mode: cstr lent) -> ptr
-    function fputc(c: i32, stream: ptr) -> i32
-    function fclose(stream: ptr) -> i32
+    record File tag FILE
+    function fopen(path: cstr lent, mode: cstr lent) -> File
+    function fputc(c: i32, stream: File) -> i32
+    function fclose(stream: File) -> i32
 
 constant ZERO: str
     "build/heroes-golden-245-zero.bin"
