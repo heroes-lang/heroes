@@ -2654,7 +2654,8 @@ test "every program Windows cannot build is a file that exists, skipped there al
 # case by its path under `tests/golden/` (defect 2127). Its stem is the label
 # with each `/` a `-`, and the store holds no `<stem>.c` for it, one text for
 # every platform, and the bytes of one platform at least, `<stem>@<platform>.c`
-# (defect 2925).
+# (defect 2925). A golden case is one file or a folder, defect 3434's two
+# packages the first of the second kind (2026-12-25).
 test "every emission a platform blesses as its own names a case that exists and no one text for every platform"
     scratch = shell.own_scratch()
     stored = shell.list_entries(scratch: scratch, dir: "tests/emission").must()
@@ -2675,7 +2676,8 @@ test "every emission a platform blesses as its own names a case that exists and 
         if one.name.slice(from: 0, to: slash.must()) == "examples"
             assert shell.exists(one.name + ".hero")
         else
-            assert shell.exists("tests/golden/" + one.name + ".hero")
+            at = "tests/golden/" + one.name
+            assert shell.exists(at + ".hero") || shell.exists(at + ".case/main.hero")
 
     # 10 -> 11 on 2026-11-26, lane p261-beside: a callback handed C in the
     # header's integer words, which each platform learns as its own. 11 -> 19
