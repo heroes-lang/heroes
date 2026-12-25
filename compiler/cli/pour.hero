@@ -11,6 +11,7 @@
 # nothing by its signal.
 
 use cli/os_reason
+use cli/process
 use cli/stands
 
 extern "hero_os.h"
@@ -64,3 +65,35 @@ function handed(answer: i64, into: str) -> ()?
                 msg: ": it is a FIFO, and what read it left before all of it was written"
             )
     return fail(code: "not_written", msg: why)
+
+## Tests
+
+function reason(failed: ()?) -> str
+    match failed
+        .ok    => return "ok"
+        .err e => return e.msg
+
+# DEFECT 3439: on Windows the number told is Windows' own, where it was C's
+# `errno`, whose 28 for a full disk is Windows' printer out of paper. A folder
+# that is not there is 3 to Windows and 2 to C, and a folder written into as a
+# file is 5 to Windows and 13 to C.
+test "a file or a text that cannot be poured is told with the system's own number, never C's name for it (defect 3439)"
+    dir = "build/selftest-pour-3439"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/folder").is_err()
+    assert !write_file(path: dir + "/one", text: "x").is_err()
+    absent: str @= "2"
+    folder: str @= "21"
+
+    if process.exe_suffix() == ".exe"
+        absent @ "3"
+        folder @ "5"
+    told = ": the operating system's own reason is "
+    assert reason(a_file(from: dir + "/nowhere/one", into: dir + "/two")) == told + absent
+    assert reason(a_file(from: dir + "/one", into: dir + "/nowhere/two")) == told + absent
+    assert reason(a_text(text: "x", into: dir + "/nowhere/two")) == told + absent
+    assert reason(a_text(text: "x", into: dir + "/folder")) == told + folder
+    assert !write_file(path: dir + "/two", text: "").is_err()
+    assert reason(a_file(from: dir + "/one", into: dir + "/two")) == "ok"
+    assert read_file(dir + "/two").must() == "x"
+    assert !process.remove_tree(dir).is_err()
