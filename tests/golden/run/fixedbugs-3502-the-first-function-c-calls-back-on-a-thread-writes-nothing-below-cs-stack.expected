@@ -1,11 +1,13 @@
 in main 0
 a thread's first call from C 0
+the stacks it took 1
 a thread that never calls C 0
 a thread's function C calls too 0
 a call from C inside another 0
 a thread that waits for another 0
 a thread a function C called starts 0
 by the runtime's door 0
+the stacks it took 1
 by it, a function C calls too 0
 by its door of a str 0
 a million calls deep on a thread of 256 MiB 388891

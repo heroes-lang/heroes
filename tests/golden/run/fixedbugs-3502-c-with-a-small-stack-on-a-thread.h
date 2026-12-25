@@ -1,11 +1,12 @@
 /* fixedbugs-3502-c-with-a-small-stack-on-a-thread.h: C calls a function of the program's on a stack of 128 KiB of its
- * own (defect 3502). On POSIX a coroutine at the top of a block of 8 MiB, whose other bytes are C's too and marked, so
- * what the call wrote below its stack is counted; on Windows a fibre, whose end the system guards, so a call that runs
- * past it is told as a stack exhausted. Calls may nest, and run on any thread. */
+ * own (defect 3502): a coroutine at the top of a block of 8 MiB, whose other bytes are C's too and marked, so what the
+ * call wrote below its stack is counted. On Windows, whose switches keep other registers, a fibre: its range is known, so
+ * a callback has the room the fibre has and stops past it, and this one is of 4 MiB for the depth the case asks; its end
+ * is guarded, nothing is written below it, and `f3502_stacks` alone tells where the call ran. Calls may nest, and run on
+ * any thread. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#define F3502_STACK ((size_t)128 << 10)
 typedef struct F3502Co {
     void *caller, *sp;
     int64_t (*call)(int64_t);
@@ -13,6 +14,7 @@ typedef struct F3502Co {
 } F3502Co;
 #if defined(_WIN32)
 #include <windows.h>
+#define F3502_STACK ((size_t)4 << 20)
 static VOID CALLBACK f3502_entry(PVOID at) {
     F3502Co *me = at;
     me->answer = me->call(me->n);
@@ -32,6 +34,7 @@ static __attribute__((noinline)) int64_t f3502_run(int64_t (*call)(int64_t), int
 static int64_t f3502_written(void) { return 0; }
 #else
 #include "fixedbugs-coroutines-switched-by-a-librarys-own-switch-on-stacks-carved-from-the-threads-own.h"
+#define F3502_STACK ((size_t)128 << 10)
 #define F3502_BLOCK ((size_t)8 << 20)
 static _Thread_local F3502Co *f3502_now;
 static _Thread_local int64_t f3502_wrote;
@@ -65,3 +68,10 @@ static int64_t f3502_written(void) {
     return n;
 }
 #endif
+/* How many stacks this runtime made for callbacks while C, where it stands, called `call(n)` once. */
+static __attribute__((noinline)) int64_t f3502_stacks(int64_t (*call)(int64_t), int64_t n) {
+    int64_t before = hero_cb_stacks_count();
+    volatile int64_t answer = call(n);
+    (void)answer;
+    return hero_cb_stacks_count() - before;
+}

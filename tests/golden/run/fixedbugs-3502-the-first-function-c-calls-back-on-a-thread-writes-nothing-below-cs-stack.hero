@@ -10,7 +10,8 @@
 # first one C called back took it (`runtime/parts/cbstack.c`, `in_place`).
 # Fix: the mark is where that function is called from, so that call alone
 # takes it (`hero_spawn_body`, `runtime/parts/spawn.c`).
-# MUST RUN, nothing written, by every way a thread is started.
+# MUST RUN, nothing written, by every way a thread is started. Its first call
+# from C takes one stack of the runtime's, which is what Windows shows of it.
 extern "hero_os.h"
     function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
     function hero_thread_join(handle: i64) -> i64
@@ -21,6 +22,7 @@ extern "hero_os.h"
 extern "fixedbugs-3502-c-with-a-small-stack-on-a-thread.h"
     function f3502_run(call: (function(i64) -> i64), n: i64) -> i64
     function f3502_written() -> i64
+    function f3502_stacks(call: (function(i64) -> i64), n: i64) -> i64
 
 constant DEEP: i64
     8000
@@ -31,15 +33,27 @@ function sums(n: i64) -> i64
 
     return 1
 
+# The same answer with no recursion: `main`'s own stack may be small.
+function told(n: i64) -> i64
+    answer: i64 @= 1
+
+    for i in range(from: 1, to: n + 1)
+        answer @ (answer * 3 + i) % 1000003
+
+    return answer
+
 # How many bytes of C's own the call wrote, or -1 where its answer is wrong.
 function first(n: i64) -> i64
-    if f3502_run(call: sums, n: n) != sums(n)
+    if f3502_run(call: sums, n: n) != told(n)
         return -1
 
     return f3502_written()
 
 function no_c(n: i64) -> i64
-    return sums(n) - sums(n)
+    return sums(n) - told(n)
+
+function stacks(n: i64) -> i64
+    return f3502_stacks(call: told, n: n)
 
 # The thread's own function, and then C's to call.
 function both(n: i64) -> i64
@@ -52,7 +66,7 @@ function inside(n: i64) -> i64
     return f3502_run(call: sums, n: n)
 
 function nested(n: i64) -> i64
-    if f3502_run(call: inside, n: n) != sums(n)
+    if f3502_run(call: inside, n: n) != told(n)
         return -1
 
     return f3502_written()
@@ -73,12 +87,14 @@ function main()
     why: i64 @= 0
     print("in main ", first(DEEP))
     print("a thread's first call from C ", spawn(first, DEEP).must().wait())
+    print("the stacks it took ", spawn(stacks, 1).must().wait())
     print("a thread that never calls C ", spawn(no_c, DEEP).must().wait())
     print("a thread's function C calls too ", spawn(both, DEEP).must().wait())
     print("a call from C inside another ", spawn(nested, DEEP).must().wait())
     print("a thread that waits for another ", spawn(waits, DEEP).must().wait())
     print("a thread a function C called starts ", spawn(from_a_callback, DEEP).must().wait())
     print("by the runtime's door ", hero_thread_join(handle: hero_thread_spawn(body: first, arg: DEEP)))
+    print("the stacks it took ", hero_thread_join(handle: hero_thread_spawn(body: stacks, arg: 1)))
     print("by it, a function C calls too ", hero_thread_join(handle: hero_thread_spawn(body: both, arg: DEEP)))
     print("by its door of a str ", hero_thread_join_str(handle: hero_thread_spawn_str(body: of_text, arg: "")))
 
