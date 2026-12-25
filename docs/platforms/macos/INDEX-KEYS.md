@@ -65,9 +65,10 @@ From the root of this repository, on a clean `main`, with `./heroes` built.
 6. `build/signer/signer keys build/touch-keys example.org/touch 5 enclave`, then `build/signer/signer sign
    build/package_index/signer-check/index build/touch-log build/touch-keys`
    (two lines). The first makes two throwaway keys and asks nothing. The second must **stop and ask for
-   Touch ID or this Mac's password**, and once you answer print `head 8 signed by 2 keys, 8 records
-   appended`. *Unrun: the sheet needs a person.* What was run: a key made this way signs nothing when
-   nobody may be asked. If the head is signed and nobody asked, make no key: that is a defect to file.
+   Touch ID or this Mac's password**, and once you answer print `head 9 signed by 2 keys, 9 records
+   appended, on 2026-12-25`, with the day you do it. *Unrun: the sheet needs a person.* What was run: a
+   key made this way signs nothing when nobody may be asked. If the head is signed and nobody asked, make
+   no key: that is a defect to file.
    Then `rm -r build/touch-keys build/touch-log`.
 
 ## 2. Make the folder
@@ -170,10 +171,11 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
 `build/index` below is the folder the generator's `write` fills, the copy the host is given.
 
 1. `build/signer/signer sign build/index build/index/_log ~/.heroes-index-keys`
-   asks once for Touch ID or this Mac's password, then prints `head 3 signed by 2 keys, 2 records
-   appended`, with your numbers; or, asking nothing, `nothing new: the head of 3 records stands, no leaf
-   spent`. **Answer only a sheet you caused**: one that appears when you typed no such line is a program
-   asking for your signature. Say no.
+   asks once for Touch ID or this Mac's password, then prints `head 3 signed by 2 keys, 3 records
+   appended, on 2026-12-25`, with your numbers and today's day in UTC, which is a record too, once a day;
+   or, asking nothing, `nothing new: the head of 3 records stands, no leaf spent`. **Answer only a sheet
+   you caused**: one that appears when you typed no such line is a program asking for your signature. Say
+   no.
 
    | it prints | do |
    |---|---|
@@ -349,10 +351,10 @@ on, no `heroes` released before today can add a package, as in § 6.
    then § 4 for a new one, and take it at once, § 7 step 5: `lms 3 signs from the next head; lms 1 is
    retired at 3 records and signs nothing more`. The same with `ml-dsa-87` if that kind is gone too.
 4. `build/signer/signer sign build/index build/index/_log ~/.heroes-index-keys`
-   prints `head 3 signed by 2 keys, 0 records appended; lost keys' signatures kept from the head before,
-   over the same records: 1`. The lost key's signature is on the last head it signed, which is public;
-   this head says the same, so it keeps it. If it appended any record, the index in `build/index` was
-   newer than its log: begin again from the host's.
+   prints `head 3 signed by 2 keys, 0 records appended, on 2026-12-25; lost keys' signatures kept from the
+   head before, over the same records: 1`, with the day you do it. The lost key's signature is on the last
+   head it signed, which is public; this head says the same, so it keeps it. If it appended any record, the
+   index in `build/index` was newer than its log: begin again from the host's.
 5. Only where the ML-DSA-87 key is now a file: put it back into the Enclave, § 6's `rotate` line. This is
    the release for it, since the older ones are being left behind already.
 6. Upload it, § 5 steps 2 and 3: the head alone goes. Every `heroes` reads this head, the released ones and the next.

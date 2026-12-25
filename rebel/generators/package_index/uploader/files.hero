@@ -219,6 +219,7 @@ test "the uploader, kind_of: each row of the page's table, and every other path 
         "versions"
         "_headers"
         "_redirects"
+        "_origin"
         "kit"
         "Kit/versions"
         "kit/version"
