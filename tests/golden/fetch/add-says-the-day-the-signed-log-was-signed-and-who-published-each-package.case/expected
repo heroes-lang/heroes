@@ -1,21 +1,21 @@
 $ heroes add json@1.0.0 --index file://../../../../../tests/golden/fetch/add-says-the-day-the-signed-log-was-signed-and-who-published-each-package.case/idx -C <work>/app
 exit 0
 stdout:
-added json 1.0.0, the index's log signed 2026-12-24
-added strings 1.0.0 for json
+added json 1.0.0, published by acme, the index's log signed 2026-12-24
+added strings 1.0.0 for json, published by starman
 wrote <work>/app/heroes.toml
 stderr:
 $ heroes add json -C <work>/app
 exit 0
 stdout:
-changed json 1.0.0 -> 1.1.0, the index's log signed 2026-12-24
+changed json 1.0.0 -> 1.1.0, published by acme, the index's log signed 2026-12-24
 wrote <work>/app/heroes.toml
 removed json 1.0.0 <work>/app/heroes.packages/json@1.0.0-1db64d9e87e31639, which no entry names now
 stderr:
 $ heroes add json -C <work>/app
 exit 0
 stdout:
-kept json 1.1.0, the index's log signed 2026-12-24
+kept json 1.1.0, published by acme, the index's log signed 2026-12-24
 wrote <work>/app/heroes.toml
 stderr:
 heroes.toml:

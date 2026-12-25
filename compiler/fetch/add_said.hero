@@ -5,7 +5,10 @@
 # from moving, then shows itself to who reads the line, and no number of days
 # is chosen past which it would be called old. So a package that did not move
 # is said as well where that day is known, since a log that stands still is
-# one reason it did not. Moved out of `fetch/add.hero` with that ruling.
+# one reason it did not. **Every line of a package of the index says who
+# published its name** (R15), the word the log gives it, so who adds `jsom`
+# reads another's word than `json`'s before the program is built with it.
+# Moved out of `fetch/add.hero` with those rulings.
 
 use fetch/build_list
 use fetch/logged
@@ -22,7 +25,7 @@ function changes(c: catalogue.Catalogue, picks: [build_list.Pick], log: logged.L
             if one.entry.name == name
                 was = catalogue.entry(c, name: name)
                 now = placing.at_said(one.entry)
-                more = for_said(one) + day_said(one, log: log)
+                more = for_said(one) + publisher_said(one, log: log) + day_said(one, log: log)
 
                 if was.is_err()
                     out @ out.push("added " + name + " " + now + more)
@@ -37,6 +40,15 @@ function for_said(one: build_list.Pick) -> str
     if one.for_whom.len() == 0
         return ""
     return " for " + one.for_whom
+
+# Who published the package's name, where `log` says.
+function publisher_said(one: build_list.Pick, log: logged.Log) -> str
+    if !of_index(one.entry)
+        return ""
+
+    match log.publishers[one.entry.name]
+        .ok who => return ", published by " + who
+        .err _  => return ""
 
 # The day `log` was signed, on the line of the package asked for of an index.
 function day_said(one: build_list.Pick, log: logged.Log) -> str
@@ -80,6 +92,12 @@ test "the line of the package asked for says the day the index's log was signed 
     assert changes(c, picks: same, log: dated) == ["kept json 1.0.0, the index's log signed 2026-12-24"]
     assert changes(c, picks: same, log: logged.of([])) == []
 
+    # Each line says who published its name (R15), the entry's being the
+    # index's.
+    named = logged.of(["name json acme\n", "name csv starman\n", "name yaml other\n", "state 2026-12-24\n"])
+    assert changes(c, picks: picks, log: named) == ["added csv 2.0.0 for json, published by starman", "changed json 1.0.0 -> 1.1.0, published by acme, the index's log signed 2026-12-24"]
+    assert changes(c, picks: same, log: named) == ["kept json 1.0.0, published by acme, the index's log signed 2026-12-24"]
+
     # A package of a git address is no index's, and one kept beside the one
     # asked for says nothing.
     away: build_list.Pick @= pick(name: "yaml", version: "", for_whom: "")
@@ -87,4 +105,4 @@ test "the line of the package asked for says the day the index's log was signed 
     away.entry.tag @ "v1.0.0"
     beside: build_list.Pick @= same[0]
     beside.asked @ false
-    assert changes(c, picks: [away, beside], log: dated) == ["added yaml v1.0.0"]
+    assert changes(c, picks: [away, beside], log: named) == ["added yaml v1.0.0"]
