@@ -1,0 +1,22 @@
+# Defect NNN2 (panel 278's R7, 2026-12-24), the other half: the lines the
+# message gives, written as they are printed, and the copy beside the call for
+# an array the program holds as a value.
+
+extern "fixedbugs-NNN2-an-array-c-only-reads-is-lent-as-its-message-says.h"
+    record Point tag point
+        x: i32
+        y: i32
+    function summed(@source: [u8] counted_by n lent, n: u64) -> i64
+    function widest(@source: [i32] counted_by n lent, n: u64) -> i64
+    function reach(@points: [Point] counted_by 2 lent) -> i32
+
+function sum_of(source: [u8]) -> i64
+    held: [u8] @= source
+    return summed(source: @held, n: source.len().to_u64().must())
+
+function main()
+    print(sum_of([1, 2, 250]))
+    numbers: [i32] @= [3, 70000, 5]
+    print(widest(source: @numbers, n: 3))
+    points: [Point] @= [Point(x: 1, y: 0), Point(x: 8, y: 0)]
+    print(reach(@points))

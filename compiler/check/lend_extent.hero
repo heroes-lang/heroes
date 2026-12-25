@@ -203,9 +203,12 @@ function is_cstr(c: state.Checker, ty: i64) -> bool
 # compiler that built this one could parse the marks it writes on the
 # compiler's own bindings (`seed/README.md`'s chain; the one-commit landing was
 # run and broke at `compiler/cli/process.hero:42:40` with no binary).
+#
+# An array written by value is `ffi_type`'s to tell, and its repair keeps the
+# word: `@md: [u8] counted_by n lent` (defect NNN2).
 function declared_lends(@c: state.Checker, s: source.Source, decls: [ast.Decl], f: ast.FunctionDecl, declared_name: token.Span)
     for param in f.params
-        if !param.lent
+        if !param.lent || ffi_buffer.an_array(c, param)
             continue
         param_name = source.span_text(s, param.name)
         why: str @= ""
