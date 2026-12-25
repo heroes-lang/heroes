@@ -14,6 +14,7 @@
 # (`.../static-assets/direct-upload/`), so what is read back is asked again
 # after each of `waits`, and what one place answers is no proof of another.
 
+use <package_index>/origin
 use <rebel>/fs
 use <rebel>/http
 use <rebel>/strings
@@ -329,20 +330,23 @@ function told(s: Seen) -> str
         .other o => return f"it answers {o.data.len()} other bytes"
 
 # Holds a path nobody published to a 404, which is what a client goes on
-# from: a host that answered it with a page would stop every one of them.
+# from: a host that answered it with a page would stop every one of them. The
+# folder's stamp is the other one asked, which the page says no host serves.
 #
 # - `a`: the address.
 #
 # Fails `unserved`.
 function nothing_else(a: Address) -> ()?
-    r = got(a, key: "_log/tile/no-such-file")?
+    for key in ["_log/tile/no-such-file", origin.RECORD]
+        r = got(a, key: key)?
 
-    if r.status == 404
-        return ok()
-    return fail(
-        code: "unserved",
-        msg: f"{a.at} answers {r.status} for a path nobody published, where a client goes on from a 404 alone"
-    )
+        if r.status != 404
+            return fail(
+                code: "unserved",
+                msg: f"{a.at} answers {r.status} for {key}, a path nobody published, where a client goes on from a 404 alone"
+            )
+
+    return ok()
 
 ## Tests
 
