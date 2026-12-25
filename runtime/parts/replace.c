@@ -116,14 +116,15 @@ typedef __typeof__(_Generic(ioctl, int (*)(int, int, ...): (int)0, default: (uns
 /* Each call below clears `hero_fs_why_code` on the way in and sets it where it
  * fails; `parts/os.c` defines it. */
 
-/* A path the runtime found, handed to Heroes as a `str`, or "" with EILSEQ,
- * negated as the runtime's own reason (`hero_os.h`, `hero_fs_why`; defect 346),
- * where its bytes are not UTF-8, which `hero_str_from_bytes` would otherwise
- * abort on: a link's target is whatever bytes somebody wrote into it. */
+/* A path the runtime found, handed to Heroes as a `str`, or "" with
+ * HERO_WHY_NOT_TEXT, negated as the runtime's own reason (`hero_os.h`,
+ * `hero_fs_why`; defect 346), where its bytes are not UTF-8, which
+ * `hero_str_from_bytes` would otherwise abort on: a link's target is whatever
+ * bytes somebody wrote into it. */
 static HeroStr hero_fs_found_path(const char *path) {
     int64_t length = (int64_t)strlen(path);
     if (!hero_utf8_valid(path, length)) {
-        hero_fs_why_code = -(int64_t)EILSEQ;
+        hero_fs_why_code = -(int64_t)HERO_WHY_NOT_TEXT;
         return hero_str_from_bytes("", 0);
     }
     return hero_str_from_bytes(path, length);
@@ -429,7 +430,7 @@ HeroStr hero_fs_landing(const char *path) {
     char current[HERO_FS_PATH_MAX];
     size_t length = strlen(path);
     if (length >= sizeof current) {
-        hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
         return hero_str_from_bytes("", 0);
     }
     memcpy(current, path, length + 1);
@@ -446,7 +447,7 @@ HeroStr hero_fs_landing(const char *path) {
             return hero_str_from_bytes("", 0);
         }
         if ((size_t)got >= sizeof target - 1) {
-            hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+            hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
             return hero_str_from_bytes("", 0);
         }
         target[got] = '\0';
@@ -457,7 +458,7 @@ HeroStr hero_fs_landing(const char *path) {
         char *slash = strrchr(current, '/');
         size_t keep = slash == NULL ? 0 : (size_t)(slash - current) + 1;
         if (keep + (size_t)got >= sizeof current) {
-            hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+            hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
             return hero_str_from_bytes("", 0);
         }
         memcpy(current + keep, target, (size_t)got + 1);
@@ -538,7 +539,7 @@ static HeroStr hero_fs_joined_shown(const char *found, const char *tail, int64_t
     size_t t = strlen(tail);
     if (f > 0 && t > 0 && (found[f - 1] == '/' || found[f - 1] == '\\')) f -= 1;
     if (f + t >= sizeof whole) {
-        hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
         *status = HERO_OS_FAILED;
         return hero_str_from_bytes("", 0);
     }
@@ -555,7 +556,7 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
     char tail[HERO_FS_PATH_MAX];
     size_t length = strlen(path);
     if (length == 0 || length >= sizeof pending) {
-        hero_fs_why_code = length == 0 ? -(int64_t)ENOENT : -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = length == 0 ? -(int64_t)HERO_WHY_ABSENT : -(int64_t)HERO_WHY_LONG;
         return hero_str_from_bytes("", 0);
     }
     memcpy(pending, path, length + 1);
@@ -634,14 +635,14 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
                 return hero_str_from_bytes("", 0);
             }
             if ((size_t)got >= sizeof target - 1) {
-                hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+                hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
                 return hero_str_from_bytes("", 0);
             }
             target[got] = '\0';
             char *slash = strrchr(pending, '/');
             size_t keep = target[0] == '/' || slash == NULL ? 0 : (size_t)(slash - pending) + 1;
             if (keep + (size_t)got >= sizeof pending) {
-                hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+                hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
                 return hero_str_from_bytes("", 0);
             }
             memcpy(pending + keep, target, (size_t)got + 1);
@@ -659,7 +660,7 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
             return hero_str_from_bytes("", 0);
         }
         if (1 + last_length + tail_length >= sizeof tail) {
-            hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+            hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
             return hero_str_from_bytes("", 0);
         }
         memmove(tail + 1 + last_length, tail, tail_length + 1);

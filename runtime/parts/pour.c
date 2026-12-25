@@ -37,31 +37,24 @@
 
 #if defined(_WIN32)
 typedef FILE *HeroPourInto;
-#define HERO_POUR_WHY_OPEN ERROR_OPEN_FAILED
-#define HERO_POUR_WHY_READ ERROR_READ_FAULT
-
-/* The system's own number, `hero_fs_own_why`'s (parts/fs.c). */
-static void hero_pour_ask(void) { hero_fs_own_ask(); }
-
-static int hero_pour_why(int otherwise) { return hero_fs_own_why(otherwise); }
 
 static int hero_pour_open(HeroPourInto *to, const char *into, int64_t wait_ms) {
     (void)wait_ms;
-    hero_pour_ask();
+    hero_fs_own_ask();
     *to = fopen(into, "wb");
-    return *to == NULL ? hero_pour_why(HERO_POUR_WHY_OPEN) : 0;
+    return *to == NULL ? hero_fs_own_why(HERO_WHY_OPEN) : 0;
 }
 
 static int hero_pour_put(HeroPourInto *to, const char **bytes, size_t *left) {
-    hero_pour_ask();
-    if (fwrite(*bytes, 1, *left, *to) != *left) return hero_pour_why(ERROR_WRITE_FAULT);
+    hero_fs_own_ask();
+    if (fwrite(*bytes, 1, *left, *to) != *left) return hero_fs_own_why(HERO_WHY_WRITE);
     *left = 0;
     return 0;
 }
 
 static int hero_pour_close(HeroPourInto *to) {
-    hero_pour_ask();
-    return fclose(*to) == 0 ? 0 : hero_pour_why(ERROR_WRITE_FAULT);
+    hero_fs_own_ask();
+    return fclose(*to) == 0 ? 0 : hero_fs_own_why(HERO_WHY_WRITE);
 }
 
 /* A write there raises no signal and waits by itself, and no reader's leaving
@@ -236,8 +229,8 @@ static int hero_pour_next(HeroPourInto *to) {
 /* `*left` bytes at `*bytes` written whole, or why not. HERO_POUR_FULL where a
  * FIFO with a name took none, and nothing was read of it, for as long as the
  * bound: what is left is the caller's to hand in again. A pipe between two
- * processes and a terminal are waited for without a word, since nothing but
- * what reads them holds them, and their reader is on the author's screen. */
+ * processes and a terminal are waited for without a word: nothing but what
+ * reads them holds them, and the author's own command line names it. */
 static int hero_pour_put(HeroPourInto *to, const char **bytes, size_t *left) {
     int64_t since = -1, level = HERO_POUR_UNSAID; /* when it last moved, once it is full */
     int refused = 0;                              /* and whether it was said to have room */
@@ -333,13 +326,6 @@ static int hero_pour_close(HeroPourInto *to) {
     return close(to->fd) == 0 || errno == EINTR ? 0 : errno;
 }
 
-/* The system's number is `errno` itself. */
-#define HERO_POUR_WHY_OPEN EIO
-#define HERO_POUR_WHY_READ EIO
-
-static void hero_pour_ask(void) { errno = 0; }
-
-static int hero_pour_why(int otherwise) { return errno != 0 ? errno : otherwise; }
 #endif
 
 /* One pour, kept between two calls where nothing takes its bytes: a file read
@@ -374,10 +360,10 @@ static int64_t hero_pour_answer(int why) {
 static int hero_pour_through(HeroPour *p) {
     for (;;) {
         if (p->left == 0 && p->in != NULL) {
-            hero_pour_ask();
+            hero_fs_own_ask();
             p->bytes = p->chunk;
             p->left = fread(p->chunk, 1, HERO_POUR_CHUNK, p->in);
-            if (p->left == 0 && ferror(p->in)) return hero_pour_why(HERO_POUR_WHY_READ);
+            if (p->left == 0 && ferror(p->in)) return hero_fs_own_why(HERO_WHY_READ);
         }
         if (p->left == 0) return hero_pour_rest(&p->to);
         int why = hero_pour_put(&p->to, &p->bytes, &p->left);
@@ -388,7 +374,7 @@ static int hero_pour_through(HeroPour *p) {
 int64_t hero_fs_pour_on(void) {
     HeroPour *p = &hero_pour_kept;
     hero_fs_why_code = 0;
-    if (!p->open) return hero_pour_answer(HERO_POUR_WHY_READ);
+    if (!p->open) return hero_pour_answer(HERO_WHY_READ);
     int why = hero_pour_hush(&p->to);
     if (why == 0) {
         why = hero_pour_through(p);
@@ -423,9 +409,9 @@ int64_t hero_fs_pour_text(HeroStr text, const char *into, int64_t wait_ms) {
 int64_t hero_fs_pour(const char *from, const char *into, int64_t wait_ms) {
     hero_fs_why_code = 0;
     HeroPour *p = &hero_pour_kept;
-    hero_pour_ask();
+    hero_fs_own_ask();
     p->in = fopen(from, "rb");
-    if (p->in == NULL) return hero_pour_answer(hero_pour_why(HERO_POUR_WHY_OPEN));
+    if (p->in == NULL) return hero_pour_answer(hero_fs_own_why(HERO_WHY_OPEN));
     int why = hero_pour_open(&p->to, into, wait_ms);
     if (why != 0) {
         fclose(p->in);

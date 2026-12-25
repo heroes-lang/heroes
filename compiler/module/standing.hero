@@ -350,7 +350,7 @@ test "a catalogue the system refuses to read is told with the system's reason (d
         .ok _ => return
         .err e =>
             assert e.code == "unread"
-            assert e.msg == "`app/heroes.toml` cannot be read: a file stands there and the system refused to read it: the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS)"
+            assert e.msg == "`app/heroes.toml` cannot be read: a file stands there and the system refused to read it: the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS, and 5 on Windows)"
 
 # A link to itself at the catalogue's name or at `heroes.packages` is told
 # by what its chain names: the questions that follow a link fail on a loop,

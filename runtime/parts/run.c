@@ -2539,7 +2539,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * tells a run that did not start by a 0 (defect
      * d-lane-blocking-small2-1's class). */
     if (hero_run_count == 0) {
-        hero_run_why_code = -(int64_t)EINVAL;
+        hero_run_why_code = -(int64_t)HERO_WHY_ASKED;
         *status = HERO_OS_FAILED;
         return -1;
     }

@@ -895,7 +895,9 @@ const char *hero_args_raw(int64_t index) {
  * read-only directory and a file another process holds open: three repairs,
  * one silence.
  *
- * `errno` where a C call failed, `GetLastError()` where a Win32 one did; 0
+ * The number is the system's own and never another library's name for it:
+ * `errno` on POSIX, and on Windows `GetLastError()`'s, a failed call of the C
+ * library's included (`hero_fs_own_why`, below; defects 3439 and DEN2). 0
  * after a call that succeeded, because each call below clears it on the way
  * in. Defined here rather than in `parts/fs.c` because this part is included
  * first and every file call after it sets it, `hero_file_write` among them
@@ -907,6 +909,64 @@ static _Thread_local int64_t hero_fs_why_code = 0;
 int64_t hero_fs_why(void) {
     return hero_fs_why_code;
 }
+
+/* Why the C library's call that just failed did, in the system's own number:
+ * `hero_fs_own_ask` before the call, `hero_fs_own_why` right after it, and
+ * `otherwise` where the library kept none.
+ *
+ * On POSIX that is `errno`. Windows' library translates the number it was
+ * given into C's, and the two sets do not agree: a file nobody may touch is
+ * Windows' 5 and C's 13, a full disk its 112 and C's 28, and Windows' 13 and
+ * 28 are data that is not valid and a printer out of paper. The library keeps
+ * what it was given beside `errno`, and 0 where no call of the system's
+ * failed: a write that found no room for the last of its bytes is one it calls
+ * full by itself. */
+#if defined(_WIN32)
+static void hero_fs_own_ask(void) {
+    errno = 0;
+    _set_doserrno(0);
+}
+
+static int hero_fs_own_why(int otherwise) {
+    int said = errno;
+    unsigned long own = 0;
+    if (_get_doserrno(&own) == 0 && own != 0) return (int)own;
+    return said == ENOSPC ? ERROR_DISK_FULL : otherwise;
+}
+#else
+static void hero_fs_own_ask(void) { errno = 0; }
+
+static int hero_fs_own_why(int otherwise) { return errno != 0 ? errno : otherwise; }
+#endif
+
+/* What a reason is called by this system, for the runtime's own refusals, kept
+ * negated, and for a call that kept none: C's name on POSIX and Windows' on
+ * Windows, whose number for the same thing is another's (defect DEN2: a path
+ * past what the runtime holds was told as the reason *the system numbers* 38,
+ * Windows' end of a file). */
+#if defined(_WIN32)
+#define HERO_WHY_ABSENT ERROR_PATH_NOT_FOUND
+#define HERO_WHY_FOLDER ERROR_DIRECTORY_NOT_SUPPORTED
+#define HERO_WHY_LONG ERROR_FILENAME_EXCED_RANGE
+#define HERO_WHY_NAME ERROR_INVALID_NAME
+#define HERO_WHY_NOT_TEXT ERROR_NO_UNICODE_TRANSLATION
+#define HERO_WHY_LARGE ERROR_FILE_TOO_LARGE
+#define HERO_WHY_ASKED ERROR_INVALID_PARAMETER
+#define HERO_WHY_OPEN ERROR_OPEN_FAILED
+#define HERO_WHY_READ ERROR_READ_FAULT
+#define HERO_WHY_WRITE ERROR_WRITE_FAULT
+#else
+#define HERO_WHY_ABSENT ENOENT
+#define HERO_WHY_FOLDER EISDIR
+#define HERO_WHY_LONG ENAMETOOLONG
+#define HERO_WHY_NAME EINVAL
+#define HERO_WHY_NOT_TEXT EILSEQ
+#define HERO_WHY_LARGE EFBIG
+#define HERO_WHY_ASKED EINVAL
+#define HERO_WHY_OPEN EIO
+#define HERO_WHY_READ EIO
+#define HERO_WHY_WRITE EIO
+#endif
 
 /* The whole file, read to its end.
  *
@@ -1099,10 +1159,11 @@ static HeroStr hero_bytes_shown(const char *buffer, int64_t got, int64_t *status
  * **A read that fails keeps its reason in `hero_fs_why`** (defect 2586,
  * 2026-12-03): the system's number where a call refused, the open, the
  * descriptor's description or the read itself, each read before `close` or
- * `fclose` can move `errno`; negated where this runtime refused what it
- * opened, a folder (`EISDIR`), what is no regular file at a compiler's door
- * (`EINVAL`) or a file past what a buffer may hold (`EFBIG`); and 0 after a
- * read that succeeded. A source the system would not read was told *cannot
+ * `fclose` can move it; negated where this runtime refused what it opened, a
+ * folder, what is no regular file at a compiler's door or a file past what a
+ * buffer may hold, by this system's name for it (`HERO_WHY_FOLDER`,
+ * `HERO_WHY_ASKED` and `HERO_WHY_LARGE`, above); and 0 after a read that
+ * succeeded. A source the system would not read was told *cannot
  * read `src/main.hero`* and no more, a file of mode 000 alike on the root and
  * on a `use`d module, where the number is what tells a file this user may not
  * read from a disk that failed. */
@@ -1111,7 +1172,7 @@ static HeroStr hero_bytes_shown(const char *buffer, int64_t got, int64_t *status
 #include <unistd.h>
 #endif
 static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *status) {
-    errno = 0;
+    hero_fs_own_ask();
     hero_fs_why_code = 0;
 #if defined(_WIN32)
     (void)ordinary_only;
@@ -1135,7 +1196,7 @@ static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *stat
     }
 #endif
     if (file == NULL) {
-        hero_fs_why_code = (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_OPEN);
         *status = (errno == ENOENT || errno == ENOTDIR) ? HERO_OS_NOT_FOUND : HERO_OS_FAILED;
     }
     return file;
@@ -1145,10 +1206,12 @@ static char *hero_file_bytes_of(const char *path, int ordinary_only, int64_t *go
     FILE *file = hero_file_opened(path, ordinary_only, status);
     if (file == NULL) return NULL;
     size_t room = 0;
-    errno = 0;
+    hero_fs_own_ask();
     int kind = hero_file_kind(file, &room);
     if (kind < 0 || kind == 1 || (kind == 2 && ordinary_only)) {
-        hero_fs_why_code = kind < 0 ? (int64_t)errno : kind == 1 ? -(int64_t)EISDIR : -(int64_t)EINVAL;
+        hero_fs_why_code = kind < 0    ? (int64_t)hero_fs_own_why(HERO_WHY_READ)
+                           : kind == 1 ? -(int64_t)HERO_WHY_FOLDER
+                                       : -(int64_t)HERO_WHY_ASKED;
         fclose(file);
         *status = HERO_OS_FAILED;
         return NULL;
@@ -1158,7 +1221,7 @@ static char *hero_file_bytes_of(const char *path, int ordinary_only, int64_t *go
     for (;;) {
         if (count == room) {
             if (room > SIZE_MAX / 2) {
-                hero_fs_why_code = -(int64_t)EFBIG;
+                hero_fs_why_code = -(int64_t)HERO_WHY_LARGE;
                 hero_release(buffer);
                 fclose(file);
                 *status = HERO_OS_FAILED;
@@ -1171,14 +1234,14 @@ static char *hero_file_bytes_of(const char *path, int ordinary_only, int64_t *go
             room = room * 2;
         }
         size_t want = room - count;
-        errno = 0;
+        hero_fs_own_ask();
         size_t n = fread(buffer + count, 1, want, file);
         count += n;
         if (n < want) break;
     }
     int failed = ferror(file);
-    if (failed) hero_fs_why_code = (int64_t)errno;
-    else if (count > (size_t)INT64_MAX) hero_fs_why_code = -(int64_t)EFBIG;
+    if (failed) hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_READ);
+    else if (count > (size_t)INT64_MAX) hero_fs_why_code = -(int64_t)HERO_WHY_LARGE;
     fclose(file);
     if (failed || count > (size_t)INT64_MAX) {
         hero_release(buffer);
@@ -1344,6 +1407,7 @@ static bool hero_name_holds_nul(HeroStr name) {
 
 HeroStr hero_file_read_str(HeroStr path, int64_t *status) {
     if (hero_name_holds_nul(path)) {
+        hero_fs_why_code = -(int64_t)HERO_WHY_NAME;
         *status = HERO_OS_BAD_NAME;
         return hero_str_empty();
     }

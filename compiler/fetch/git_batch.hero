@@ -233,6 +233,21 @@ test "a header that is not UTF-8 is told as not text, an answer that is not ther
     assert empty.heads == ""
     assert !process.remove_tree(SCRATCH).is_err()
 
+# DEFECT DEN2: a file the split cannot make is told with the system's own
+# number, 3 to Windows for a folder that is not there and 2 to C, whose number
+# was told there too.
+test "a file the split cannot make is told with the system's own number (defect DEN2)"
+    _ = split_of(hex: made_repo.hex_of("a1 blob 3\nhi\n\n"), count: 1)
+    assert !process.remove_tree(SCRATCH + "/out").is_err()
+    got = split_at(path: SCRATCH + "/answer.bin", count: 1)
+    absent: i64 @= 2
+
+    if process.exe_suffix() == ".exe"
+        absent @ 3
+    assert got.status == HERO_OS_FAILED
+    assert got.why == absent
+    assert !process.remove_tree(SCRATCH).is_err()
+
 test "a header is held to the object asked: its name, the type blob and a size"
     assert head_said(line: "abc blob 12", oid: "abc") == ""
     assert head_said(line: "abc blob 0", oid: "abc") == ""

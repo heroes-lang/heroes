@@ -75,7 +75,7 @@ int64_t hero_fs_owned_here(const char *path) {
 #if defined(_WIN32)
     wchar_t *wide = hero_win_wide(path, NULL);
     if (wide == NULL) {
-        hero_fs_why_code = -(int64_t)EILSEQ;
+        hero_fs_why_code = -(int64_t)HERO_WHY_NOT_TEXT;
         return -1;
     }
     PSID owner = NULL;

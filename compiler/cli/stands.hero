@@ -205,10 +205,11 @@ function file_refused(path: str) -> str
 
 # A read's reason as a refusal says it, with what 13 means where the system
 # gave a number: a file this user may not read, the one refusal an author
-# meets every day, which a mode of 000 makes.
+# meets every day, which a mode of 000 makes and, on Windows, an entry of the
+# file's list that denies reading, whose number there is 5 (defect DEN2).
 function reason_said(why: i64) -> str
     if why > 0
-        return os_reason.told(why) + " (13 is a file this user may not read, on Linux and macOS)"
+        return os_reason.told(why) + " (13 is a file this user may not read, on Linux and macOS, and 5 on Windows)"
     return os_reason.told(why)
 
 ## Tests
