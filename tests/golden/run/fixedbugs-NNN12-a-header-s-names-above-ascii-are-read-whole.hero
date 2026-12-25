@@ -1,0 +1,46 @@
+# Defect NNN12, the repair's own regression, 2026-12-25: the compiler cut the
+# header's types at every byte to find a `(*` in them, and a type C names
+# above ASCII, `struct aébbbbbbb *`, stopped the compiler itself on a right
+# program, `panic: string slice splits a character`. A name above ASCII stands
+# here first, last and twice in a type: a struct's, a number's, an
+# enumeration's, a union's, a callback's, a function's and a parameter's.
+
+extern "fixedbugs-NNN12-a-header-s-names-above-ascii-are-read-whole.h"
+    record Plain tag plain
+    record Holder tag holder
+        first: Plain
+        day: i32
+        two: i32[2]
+    record Place tag place
+    record Number tag int32_t
+    function lib_open() -> Plain
+    function lib_read(at: Plain, beside: Plain) -> i32
+    function lib_fill(@at: i32)
+    function lib_twice(@at: Plain, @n: i32)
+    function lib_sum(@xs: [i32] counted_by n lent, n: i32) -> i32
+    function lib_day(day: i32) -> i32
+    function lib_where() -> Place
+    function lib_whole(at: Place) -> i32
+    function lib_each(told: (function(Plain, i32) -> ()), at: Plain)
+    function lib_walk(told: (function(Plain, Number) -> ()))
+    function lib_holder() -> Holder
+
+function told(at: Plain, day: i32)
+    print("told ", lib_read(at: at, beside: at), " ", day)
+
+function walked(at: Plain, n: Number)
+    print("walked ", lib_read(at: at, beside: at), " ", n == nullptr)
+
+function main()
+    at: Plain @= lib_open()
+    n: i32 @= 0
+    lib_fill(at: @n)
+    print(lib_read(at: at, beside: at), " ", n)
+    lib_twice(@at, @n)
+    print(lib_read(at: at, beside: at), " ", n)
+    xs: [i32] @= [1, 2, 3]
+    print(lib_sum(@xs, n: 3), " ", lib_day(day: 4))
+    lib_each(told, at)
+    lib_walk(told: walked)
+    holder = lib_holder()
+    print(lib_read(at: holder.first, beside: at), " ", holder.day, " ", holder.two[1], " ", lib_whole(lib_where()))

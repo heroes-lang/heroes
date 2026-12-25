@@ -21,6 +21,8 @@
 # parameter, without naming the host (defect 2067). What it says since panel
 # 278, by position, is § What another platform makes of it.
 
+use cli/strings
+
 ## The answer
 
 record Spelling
@@ -242,10 +244,10 @@ function unqualified(word: str) -> str
     atomic = "_Atomic("
     qualified = "const "
 
-    if word.len() > atomic.len() && word.slice(from: 0, to: atomic.len()) == atomic
+    if strings.starts_with(text: word, prefix: atomic)
         return word.slice(from: atomic.len(), to: word.len() - 1)
 
-    if word.len() > qualified.len() && word.slice(from: 0, to: qualified.len()) == qualified
+    if strings.starts_with(text: word, prefix: qualified)
         return word.slice(from: qualified.len(), to: word.len())
     return word
 
@@ -306,6 +308,11 @@ test "a platform's width is told by its position, and by the type under the head
         assert at_a_place(word: word, behind: word, heroes: "x") == at_a_place(word: "long", behind: "long", heroes: "x")
 
     assert at_a_place(word: "const size_t", behind: "const unsigned long", heroes: "u64") == pointer_wide("size_t")
+
+    # A name above ASCII, whose `é` a cut at a qualifier's length fell inside.
+    for word in ["été", "aaaaéé", "aaaaaaaé", "aaaaaaaaé"]
+        assert unqualified(word) == word && unqualified("const " + word) == word
+
     assert at_a_call(word: "const uLongf", behind: "const unsigned long", heroes: "u64") == at_a_call(word: "uLongf", behind: "unsigned long", heroes: "u64")
 
     # One width on every platform: nothing to say.

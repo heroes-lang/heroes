@@ -18,6 +18,7 @@
 # (`tests/golden/run/fixedbugs-3345-*`, `fixedbugs-NNN3-*`).
 
 use ast
+use cli/strings
 use emit/callback_variant
 use foreign_words
 use handles
@@ -85,7 +86,7 @@ function tag_word(c_type: str) -> str?
         return ok(number)
     word: str @= pointee
 
-    if pointee.len() > 7 && pointee.slice(from: 0, to: 7) == "struct "
+    if strings.starts_with(text: pointee, prefix: "struct ")
         word @ pointee.slice(from: 7, to: pointee.len())
 
     if word == "void" || word == "const" || !is_name(word) || refused(word)
@@ -307,4 +308,9 @@ test "two pointers of one type take a typedef each, and a handle the package has
     key = asked(text: text, c_type: "unsigned char *", name: "key", alone: false).must()
     assert key.typedef == "typedef unsigned char each_part_key;" && key.group == "record Key tag each_part_key"
     assert written(key, header: "b.h") == "`Key` here, a handle: `typedef unsigned char each_part_key;` in a header of the program's own that includes `b.h`, and `record Key tag each_part_key`, with no fields, in a group over that header"
+
+    # A struct named above ASCII, which no `tag` can spell.
+    for word in ["struct aébb", "struct été", "aébbbbbbb", "où"]
+        assert asked(text: text, c_type: word + " *", name: "key", alone: true).must().typedef == "typedef " + word + " each_part_key;"
+
     assert pascal("SQLITE_TRANSIENT") == "SqliteTransient" && pascal("sum_bytes") == "SumBytes" && pascal("cJSON") == "CJSON"
