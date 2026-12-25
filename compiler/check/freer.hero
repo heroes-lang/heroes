@@ -8,9 +8,10 @@
 # frees it twice: on both platforms that is exit 0 with nothing on either
 # stream, which is the worst answer a memory bug can give.
 #
-# **It needs only the callee's NAME**, which is why it is a check and not a
-# dataflow pass: a function this program has named as a freer is a function
-# this program has handed to the compiler, and calling it from Heroes is asking
+# **It needs only the callee's NAME, an `extern`'s, and its package**
+# (`check/freer_marks.hero`), which is why it is a check and not a
+# dataflow pass: a C function a package has named as a freer is a function
+# it has handed to the compiler, and calling it from Heroes is asking
 # for the release to happen twice. The mark's own span is what the message
 # points at, because the repair is a choice between the two — keep the mark and
 # delete the call, or delete the mark and free it yourself.
@@ -27,6 +28,7 @@ use ast
 use check/freer_marks
 use check/table
 use diag
+use module/owner
 use parse
 use source
 use token
@@ -276,9 +278,16 @@ function refusal_for_mark(s: source.Source, decls: [ast.Decl], at: i64, mark: to
 # The diagnostic, when a call names one.
 function refusal(s: source.Source, name: str, mark: token.Span, span: token.Span) -> diag.Diagnostic
     at_line = source.elsewhere(s, here: span.start, there: mark.start)
+
+    # The mark speaks for its own package (defect NNN6): the program's modules'
+    # is the program's, and a package's is no word about the program.
+    where: str @= "program"
+
+    if owner.of(s, mark.start).len() > 0
+        where @ "package"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "owned_freer_called",
-        message: "`" + name + "` is what frees an `owned` string in this program, so the compiler already calls it — calling it here frees the string twice",
+        message: "`" + name + "` is what frees an `owned` string in this " + where + ", so the compiler already calls it — calling it here frees the string twice",
         span: span
     )
     d.notes @ d.notes.push("the `owned " + name + "` that says so is " + at_line)
@@ -304,21 +313,45 @@ test "the mark is found at both positions, and another program's freer is not th
 
     # Both positions the mark can take, because a refusal that reads only the
     # result position would let the `@` half through in silence.
-    assert !freer_marks.marked_as_freer(freers, name: "release").is_err()
-    assert !freer_marks.marked_as_freer(freers, name: "drop").is_err()
+    assert !freers["release"].is_err()
+    assert !freers["drop"].is_err()
 
     # **The two negative shapes, and they are the reason this is a refusal and
     # not a ban**: a function nobody marked, and a name no mark carries. Get
     # either wrong and every `extern` that frees anything stops compiling.
-    assert freer_marks.marked_as_freer(freers, name: "other").is_err()
-    assert freer_marks.marked_as_freer(freers, name: "sqlite3_free").is_err()
+    assert freer_marks.marked_as_freer(freers, s, declared: parsed.decls[2].name).is_err()
+    assert freers["sqlite3_free"].is_err()
+
+# DEFECT NNN6: the mark of a package named its freer for the whole program, so
+# another package's own `drop`, and the program's, could not be called.
+test "a mark names its own package's freer and no other's (defect NNN6)"
+    marked = "extern \"x.h\"\n    function a(p: ptr) -> cstr owned drop\n    function drop(p: ptr)\n"
+    plain = "extern \"y.h\"\n    function drop(p: ptr)\n"
+    s = source.from_files(
+        [
+            source.InputFile(name: "main.hero", module: "main", text: plain, is_library: false)
+            source.InputFile(name: "a/a.hero", module: "<pa>/a", text: marked, is_library: false)
+            source.InputFile(name: "a/in/more.hero", module: "<pa>/in/more", text: plain, is_library: false)
+            source.InputFile(name: "b/b.hero", module: "<pb>/b", text: plain, is_library: false)
+        ]
+    )
+    decls = parse.parse_source(s).decls
+    freers = freer_marks.marks(decls, s)
+    freed: [bool] @= []
+
+    for decl in decls
+        freed @ freed.push(!freer_marks.marked_as_freer(freers, s, declared: decl.name).is_err())
+
+    # The program's, `a` itself, its `drop`, the package's other module's, and
+    # the other package's.
+    assert freed == [false, false, true, true, false]
 
 test "a program with no mark at all names no freer"
     text = "extern \"x.h\"\n    function a(p: ptr) -> cstr\n    function free_it(p: ptr)\n\nfunction main()\n    print(0)\n"
     parsed = parse.parse(text)
     s = source.new_source(name: "t.hero", text: text)
     assert freer_marks.marks(parsed.decls, s).len() == 0
-    assert freer_marks.marked_as_freer(freer_marks.marks(parsed.decls, s), name: "free_it").is_err()
+    assert freer_marks.marked_as_freer(freer_marks.marks(parsed.decls, s), s, declared: parsed.decls[1].name).is_err()
 
 # The mark the table keeps is the one the walk it replaced returned: the first
 # declaration's, and within one declaration the result's before a parameter's.
@@ -329,8 +362,8 @@ test "the first mark of a name is the one kept, the result before a parameter"
     s = source.new_source(name: "t.hero", text: text)
     freers = freer_marks.marks(parsed.decls, s)
     assert freers.len() == 2
-    drop = freer_marks.marked_as_freer(freers, name: "drop").must()
-    keep = freer_marks.marked_as_freer(freers, name: "keep").must()
+    drop = freers["drop"].must()
+    keep = freers["keep"].must()
 
     # `a`'s result mark is the second `drop` on its line; `c`'s first
     # parameter's is the first `keep` on its line.

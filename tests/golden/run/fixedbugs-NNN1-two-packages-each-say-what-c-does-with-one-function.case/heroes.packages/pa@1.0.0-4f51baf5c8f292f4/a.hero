@@ -1,0 +1,8 @@
+# The package `pa`'s one module: C keeps nothing of `s`, said, so a string of
+# the program's is lent to it.
+
+extern "keep.h"
+    function keep(s: cstr lent) -> i32
+
+function kept() -> i32
+    return keep("four".cstr())

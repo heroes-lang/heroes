@@ -1,0 +1,7 @@
+# The catalogue of defect 3434's case beside it: two packages over one word,
+# a struct's tag in one's header and a union's in the other's.
+[dependencies.pa]
+path = "vendor/pa"
+
+[dependencies.pb]
+path = "vendor/pb"

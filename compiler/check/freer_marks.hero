@@ -1,14 +1,24 @@
-# The `owned <freer>` marks of a program, by the name each gives: the table
-# every call to a declared function and every extern probe asks, built once
+# The `owned <freer>` marks of a program, by the C function each names, one
+# package's apart from another's: the table
+# every call to an `extern` and every extern probe asks, built once
 # (defect 111). Split out of `check/freer.hero` on 2026-09-27, when the table
 # took that file past design.md §11's ~300 lines; the refusal it feeds stays
 # there.
+#
+# **A mark speaks for its own package** (`module/owner.hero`, defect NNN6,
+# 2026-12-24). It named its freer for the whole program until then, so a
+# package whose `strdup` is `owned free` refused every other package's own
+# `free(p: ptr)`, and the program's function named `free`, a Heroes function no
+# C is reached by: neither frees the string the mark hands the compiler, whose
+# bytes are copied and gone before anything outside the declaration sees them.
 
 use ast
+use module/owner
 use source
 use token
 
-# Every `owned <freer>` mark in the program, by the name it gives: the table
+# Every `owned <freer>` mark in the program, by its package and the name it
+# gives (`owner.key`): the table
 # `marked_as_freer` answers from, built in one pass over the declarations.
 #
 # **One pass, read at every call** (defect 111). The question used to walk
@@ -40,15 +50,16 @@ function marks(decls: [ast.Decl], s: source.Source) -> {str: token.Span}
 # The table is lent, so the store lands in the one map it is (design.md Part 8
 # wart 8's cheap spelling).
 function keep_first(@found: {str: token.Span}, s: source.Source, mark: token.Span)
-    name = source.span_text(s, mark)
+    name = owner.key(s, mark)
 
     if found[name].is_err()
         found[name] @ mark
 
-# The `owned <freer>` mark that names this function, if any declaration in the
-# program has one: the first, as `marks` keeps it.
-function marked_as_freer(freers: {str: token.Span}, name: str) -> token.Span?
-    found = freers[name]
+# The `owned <freer>` mark that names the `extern` declared at `declared`, its
+# name's own span, if any declaration of its package has one: the first, as
+# `marks` keeps it.
+function marked_as_freer(freers: {str: token.Span}, s: source.Source, declared: token.Span) -> token.Span?
+    found = freers[owner.key(s, declared)]
 
     if found.is_err()
         return fail(code: "absent", msg: "nothing names this function as a freer")

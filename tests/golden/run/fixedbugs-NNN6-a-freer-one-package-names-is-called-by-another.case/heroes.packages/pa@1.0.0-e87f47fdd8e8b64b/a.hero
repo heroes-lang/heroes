@@ -1,0 +1,10 @@
+# The package `pa`'s one module: `strdup`'s copy is freed by the compiler.
+
+extern "pa.h"
+    function pa_copy() -> cstr owned free
+
+extern "stdlib.h"
+    function free(p: ptr)
+
+function copied() -> str
+    return pa_copy().must()

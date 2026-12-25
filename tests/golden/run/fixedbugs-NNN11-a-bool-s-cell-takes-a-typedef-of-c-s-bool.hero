@@ -1,0 +1,12 @@
+# Defect NNN11 (2026-12-24), the other half: C's `bool`, and a typedef of it.
+
+extern "fixedbugs-NNN11-a-bool-s-cell-takes-a-typedef-of-c-s-bool.h"
+    function as_bool(@out: bool)
+    function as_ready(@out: bool)
+
+function main()
+    b: bool @= false
+    as_bool(out: @b)
+    r: bool @= true
+    as_ready(out: @r)
+    print(f"{b} {r}")

@@ -1,0 +1,6 @@
+error[ffi_unknown_name]: `math.h` declares no `strlen` — clang read the header and could not find it
+  at tests/golden/unsupported/fixedbugs-NNN7-a-name-two-modules-bind-is-told-of-the-one-whose-header-lacks-it.case/wrong.hero:4:5
+    |
+  4 |     function strlen(s: cstr lent) -> u64  #~ ffi_unknown_name
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern` names what the header already has (spec § 13): check the spelling, or name the header that does declare `strlen`

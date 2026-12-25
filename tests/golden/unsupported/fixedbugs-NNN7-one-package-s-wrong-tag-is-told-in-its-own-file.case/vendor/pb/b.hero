@@ -1,0 +1,11 @@
+# The package `pb`'s one module, a handle over a union's tag, used only in an
+# expression, where clang never says which kind the tag is.
+
+extern "pb.h"
+    record Node tag node  #~ ffi_tag_is_a_union
+    function pb_two() -> i32
+
+function two() -> i32
+    n: Node = nullptr
+    assert n == nullptr
+    return pb_two()

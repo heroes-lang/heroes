@@ -1,0 +1,94 @@
+# What a C pointer points at, read off the type as clang prints it (design.md
+# §4.19; panel 103). Out of `cli/header_types.hero` with defect NNN12
+# (2026-12-24), which found the cut wrong of every pointer whose `*` stands
+# inside a parenthesis: `int (*)[4]` was cut to `int (`, and the check unit
+# that wrote it was an internal error.
+#
+# **The text is a message's, never the verdict's**: the check unit asks C for
+# the type itself, `__typeof__(*(P)0)`.
+
+use bytes
+use emit/callback_variant
+
+# What a header's parameter type points at: `int[4]` of `int (*)[4]`,
+# `void (*)(int)` of `void (**)(int)`, and of any other the text before its
+# last `*`, with `restrict` and `__restrict` gone. Absent when the header
+# takes the parameter by value: then the declaration is wrong in a way the
+# probe already reports.
+function pointee_of(qual_type: str) -> str?
+    text = unmarked(qual_type)
+    opens = callback_variant.found(text: text, needle: "(*")
+
+    if !opens.is_err()
+        closes = callback_variant.found(text: text.slice(from: opens.must(), to: text.len()), needle: ")")?
+        before = callback_variant.trimmed(text.slice(from: 0, to: opens.must()))
+        after = text.slice(from: opens.must() + closes + 1, to: text.len())
+        inside = cut(text.slice(from: opens.must() + 1, to: opens.must() + closes))?
+
+        if inside != ""
+            return ok(before + " (" + inside + ")" + after)
+
+        if after.len() > 0 && after[0] == '('
+            return ok(before + " " + after)
+        return ok(before + after)
+    held = cut(text)?
+
+    if held == ""
+        return fail(code: "none", msg: "nothing pointed at")
+    return ok(held)
+
+# The text before the last `*`, a `restrict` between them gone.
+function cut(text: str) -> str?
+    star = last_star(text)?
+    before = callback_variant.trimmed(text.slice(from: 0, to: star))
+    return ok(
+        callback_variant.trimmed(strip_word(text: strip_word(text: before, word: "__restrict"), word: "restrict"))
+    )
+
+# A type with no nullability mark, which changes nothing it points at and
+# which clang holds a cast of `0` to.
+function unmarked(qual_type: str) -> str
+    return callback_variant.unmarked(qual_type)
+
+function last_star(text: str) -> i64?
+    index: i64 @= text.len() - 1
+
+    while index >= 0
+        if text[index] == '*'
+            return ok(index)
+        index @ index - 1
+
+    return fail(code: "none", msg: "no star")
+
+# `text` without `word` at its end. Asked of the bytes: a pointee named above
+# ASCII, `aébbbbbbb`, put the cut for `restrict` inside its `é` (found beside
+# defect 110, 2026-09-27).
+function strip_word(text: str, word: str) -> str
+    if bytes.bytes_at(text: text, at: text.len() - word.len(), needle: word)
+        return text.slice(from: 0, to: text.len() - word.len())
+    return text
+
+## Tests
+
+test "what is pointed at: the text before the last star, restrict gone, by-value absent"
+    assert pointee_of("size_t *restrict").must() == "size_t"
+    assert pointee_of("unsigned long *").must() == "unsigned long"
+    assert pointee_of("const int *").must() == "const int"
+    assert pointee_of("char **restrict").must() == "char *"
+    assert pointee_of("char *restrict *").must() == "char *"
+    assert pointee_of("double").is_err()
+
+    # Names above ASCII, where the cut for `restrict` and a search's end fall
+    # inside a character.
+    assert pointee_of("aébbbbbbb *").must() == "aébbbbbbb"
+    assert pointee_of("漢 *restrict").must() == "漢"
+    assert pointee_of("€€€ *__restrict").must() == "€€€"
+    assert strip_word(text: "é", word: "restrict") == "é"
+
+test "a pointer to an array or a function, and one of those, is cut inside its parentheses"
+    assert pointee_of("int (*)[4]").must() == "int[4]"
+    assert pointee_of("const char *(*)[2][3]").must() == "const char *[2][3]"
+    assert pointee_of("void (*)(int, void *)").must() == "void (int, void *)"
+    assert pointee_of("void (**)(int)").must() == "void (*)(int)"
+    assert pointee_of("int (*const _Nonnull)[4]").must() == "int[4]"
+    assert pointee_of("struct s * _Nullable").must() == "struct s"

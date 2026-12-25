@@ -1,0 +1,24 @@
+error[ffi_parameter_type]: `s` of `mix` is declared `i32`, and the header's `float *` points at a float — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-NNN12-a-cell-behind-a-pointer-s-own-name-is-held-to-the-header.hero:10:19
+     |
+  10 |     function mix(@s: i32)  #~ ffi_parameter_type
+     |                   ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `s` as `@s: f32`
+
+error[ffi_parameter_type]: `at` of `mark` is declared `i32`, and the header's `int64_t *` points at a different width or sign — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-NNN12-a-cell-behind-a-pointer-s-own-name-is-held-to-the-header.hero:11:20
+     |
+  11 |     function mark(@at: i32)  #~ ffi_parameter_type
+     |                    ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  fix (guess): declare `at` as `@at: i64`
+
+error[ffi_parameter_type]: `p` of `drop` is declared `@p: ptr`, so C is handed the address of the program's cell, and the header's `void *` points at `void` — one pointer, which C reads as the handle itself, never as a cell to write one into
+  at tests/golden/unsupported/fixedbugs-NNN12-a-cell-behind-a-pointer-s-own-name-is-held-to-the-header.hero:12:20
+     |
+  12 |     function drop(@p: ptr)  #~ ffi_parameter_type
+     |                    ^
+  note: spec § 13: `@` on a handle or a `ptr` is for a parameter the header spells `T **`, one that writes a pointer back into the cell; a parameter spelled `void *` takes the handle, so pass it without `@`
+  note: if the header does write a pointer back, it is the header that is short by one `*`, and the binding is right — say so beside the declaration and change the header, never the mark
+  fix (guess): pass `p` without `@`: `p: ptr`

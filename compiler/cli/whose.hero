@@ -7,6 +7,7 @@
 # compiler blames itself at exit 2. `build` and `--emit-c` ask it the same
 # question in the same order, which stood written twice there.
 
+use ast
 use cli/compile
 use cli/compiling
 use cli/deep_types
@@ -32,6 +33,7 @@ use cli/sysroot_refused
 use cli/system_paths
 use cli/told_failure
 use cli/toolchain
+use cli/unit_decls
 use diag
 use emit/ffi
 use emit/ffi_asked
@@ -113,7 +115,7 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
     # A bound header clang refused on its own is the author's (defect 360),
     # told before any question is asked of the header after it. The unit's
     # headers are asked under the unit's own words (defect 572).
-    words = unit_words(under, asking: asking, unit_headers: unit_headers)
+    words = unit_decls.words(under, asking: asking, unit_headers: unit_headers)
     header = header_told.of(message, art, s, t, under: words, unit_headers: unit_headers)
 
     if header.len() > 0
@@ -212,7 +214,9 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
     # `cli/name_order.hero`).
     theirs: [diag.Diagnostic] @= []
 
-    for d in explained(message, art, s, answered, struct_tags: struct_tags, asked: answer)
+    mine = unit_decls.of(s, art.decls, asking: asking)
+
+    for d in explained(message, art, s, answered, mine: mine, struct_tags: struct_tags, asked: answer)
         theirs @ theirs.push(name_order.unknown(d, s, art.decls, t, under: words, unit_headers: unit_headers))
 
     if theirs.len() > 0
@@ -277,37 +281,29 @@ function authors(told: [diag.Diagnostic], msg: str) -> Reading
 # is yes (CLAUDE.md §7's named exception). One door for the package that could
 # not answer and the unit clang refused — the same eleven lines twice, before.
 function blamed(message: str, art: compile.Artifact, s: source.Source, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked) -> bool
-    theirs = explained(message, art, s, answered, struct_tags: struct_tags, asked: asked)
+    theirs = explained(message, art, s, answered, mine: art.decls, struct_tags: struct_tags, asked: asked)
 
     if theirs.len() == 0
         return false
     _ = compile.stage(theirs, s, permissive: false).is_err()
     return true
 
-# What `emit/ffi.hero` reads back from clang's words, on the `.hero` lines.
-function explained(message: str, art: compile.Artifact, s: source.Source, answered: [pointee_ask.Answered], struct_tags: {str: bool}, asked: ffi_asked.Asked) -> [diag.Diagnostic]
+# What `emit/ffi.hero` reads back from clang's words, on the `.hero` lines of
+# `mine`, the refused unit's own declarations (`cli/unit_decls.hero`).
+function explained(message: str, art: compile.Artifact, s: source.Source, answered: [pointee_ask.Answered], mine: [ast.Decl], struct_tags: {str: bool}, asked: ffi_asked.Asked) -> [diag.Diagnostic]
     return ffi.explain(
         message,
         s,
         art.tree,
-        art.decls,
+        decls: mine,
         art.checked,
         art.program,
+        whole: art.decls,
         word_bits: io.word_bits(),
         answered: answered,
         struct_tags: struct_tags,
         asked: asked
     )
-
-# The words the refused unit compiled under: the probing's whose headers are
-# the unit's, its packages those of the groups naming its headers (defect
-# 572), else the build's.
-function unit_words(under: compiling.Compiling, asking: [probing.Probing], unit_headers: [str]) -> compiling.Compiling
-    for one in asking
-        if one.headers == unit_headers
-            return one.under
-
-    return under
 
 # What a refusal is told with, then what the value probe found beside it
 # (`cli/value_beside.hero`, defect 2128), as one list: one staging, so a

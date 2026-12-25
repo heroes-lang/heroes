@@ -1678,12 +1678,12 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
             name = source.span_text(s, decls[decl].name)
 
             # Panel 109's condition 2, and the whole rule is next door: a
-            # function this program named with `owned` is one the COMPILER
+            # C function its package named with `owned` is one the COMPILER
             # frees, so calling it here frees the string twice — exit 0 and
             # silent on both platforms.
-            mark = freer_marks.marked_as_freer(c.out.freers, name: name)
+            mark = freer_marks.marked_as_freer(c.out.freers, s, declared: decls[decl].name)
 
-            if !mark.is_err()
+            if fd.value.is_extern && !mark.is_err()
                 state.push_diagnostic(@c, freer.refusal(s, name: name, mark: mark.must(), span: span))
             arity = fd.value.params.len()
             offset: i64 @= 0

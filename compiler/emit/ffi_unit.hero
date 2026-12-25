@@ -218,8 +218,8 @@ test "an incomplete unit is found from the type clang names, through a typedef's
         depth: false
     )
     answered: [pointee_ask.Answered] = [
-        pointee_ask.Answered(asked: counted, header_type: "OP *", pointee: "struct opaque")
-        pointee_ask.Answered(asked: width, header_type: "struct opaque", pointee: "")
+        pointee_ask.Answered(asked: counted, header_type: "OP *", pointee: "struct opaque", whole: "OP *")
+        pointee_ask.Answered(asked: width, header_type: "struct opaque", pointee: "", whole: "struct opaque *")
     ]
     plain = unit_unsized(
         s,

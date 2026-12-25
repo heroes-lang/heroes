@@ -110,6 +110,11 @@ record TaggedRecord
 # it was pointing at.
 #
 # A tag with only one record answers the same either way.
+#
+# **And WHOSE it is, `decls` says** (defect 3434): a tag is one package's, and a
+# refused unit is read with the declarations its headers were read for
+# (`cli/unit_decls.hero`), so another package's record over the same word is not
+# among them.
 function record_by_tag(s: source.Source, decls: [ast.Decl], tag_name: str, want_handle: bool) -> TaggedRecord?
     fallback: TaggedRecord? @= fail(code: "none", msg: "no record names this tag")
 

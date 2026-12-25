@@ -1,0 +1,10 @@
+# The package `pb`'s one module, which takes a block of C's and gives it back.
+
+extern "stdlib.h"
+    function calloc(count: u64, size: u64) -> ptr
+    function free(p: ptr)
+
+function room() -> i64
+    block = calloc(count: 1, size: 8)
+    free(block)
+    return 7

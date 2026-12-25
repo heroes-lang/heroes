@@ -1,0 +1,10 @@
+# The package's first module, whose mark hands the compiler `free`.
+
+extern "string.h"
+    function strdup(s: cstr lent) -> cstr owned free
+
+extern "stdlib.h"
+    function free(p: ptr)
+
+function copied(text: str) -> str
+    return strdup(text.cstr()).must()
