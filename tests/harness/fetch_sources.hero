@@ -101,10 +101,15 @@ function committed(scratch: str, at: str, format: str, tags: [str]) -> ()?
 #
 # `git init` notes a disk that takes `A` and `a` for one, and `fast-import`
 # would then take them so too, whose two names are what a stream is for.
+# On Windows git refuses there a name Windows cannot hold, `nul.txt` or
+# `notes.` (`core.protectNTFS`; run 2026-12-25, git 2.55.0.windows.3), and
+# those are the names `heroes` is asked to refuse there too. Both are said to
+# this one command and written in no configuration, so what `heroes` runs on
+# the repository is guarded as anywhere.
 function imported(scratch: str, at: str, stream: str) -> ()?
     shell.mkdir_all(at)?
     git(scratch: scratch, at: at, words: made_in(""))?
-    ran = git_fed(scratch: scratch, at: at, words: ["-c", "core.ignoreCase=false", "fast-import", "--quiet"], fed: stream)?
+    ran = git_fed(scratch: scratch, at: at, words: ["-c", "core.ignoreCase=false", "-c", "core.protectNTFS=false", "fast-import", "--quiet"], fed: stream)?
 
     if ran.code != 0
         return fail(
