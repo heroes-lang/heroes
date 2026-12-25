@@ -77,15 +77,19 @@
  * the loader does not name (the vDSO) or whose `dlopen` does not answer the
  * object found; a function no frame description covers, as a
  * routine of assembly written without `.cfi_*` directives may be, whose
- * report names no function where its frame records name none either (since
- * 2026-12-21, defect 3324, `stack.c`'s `hero_stack_blame_in`; until then it
- * named the function of C itself); an image with no
+ * report names no function (`stack.c`'s `hero_stack_blame_in`; defects 3324
+ * and 3452), save the one AArch64's link register returns to. Reading such a
+ * routine's own first instructions for its caller was built and refused on
+ * 2026-12-25 (panel 273's route (e), defect 3330): entered past its saves, it
+ * named functions that had returned
+ * (`tests/golden/run/c-entered-past-its-saves-*`); an image with no
  * `.eh_frame_hdr`, or whose index is not in the encoding both GNU ld and lld
  * write (`DW_EH_PE_datarel | DW_EH_PE_sdata4`); a row whose canonical frame
  * address is a DWARF expression or a register other than those two; an
  * augmentation it does not know; and a big-endian machine, which no platform
- * of this project is. The walk then reads the frame records alone, as it did
- * before. */
+ * of this project is. The walk then ends at that frame, and reads a frame
+ * record only of a function of the program's or this runtime's (defect 3452:
+ * until 2026-12-25 it read on by the records, which such C need not keep). */
 
 #if defined(__linux__) && (defined(__x86_64__) || defined(__aarch64__)) && defined(__BYTE_ORDER__) && \
     __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
