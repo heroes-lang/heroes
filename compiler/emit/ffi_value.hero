@@ -92,8 +92,17 @@ function refused_value(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: co
     message = said.slice(from: ERROR.len(), to: said.len())
     found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)?
 
+    # A pointer's constancy alone is asked at this line: its type is the return
+    # assertion's (`emit/extern_assert.hero`).
+    if record_constant.is_pointer_value(c, decls, found.f)
+        known = ffi_lookup.declaration(s, decls, name: found.name)?
+
+        if clang_place.offset_of(text: message, needle: NOT_FOLDED).is_err()
+            return fail(code: "none", msg: "a pointer's type is asked by its assertion")
+        return ok(told_not_constant(known, name: found.name, body: "return " + found.name + ";"))
+
     if !record_constant.is_record_value(c, decls, found.f)
-        return fail(code: "none", msg: "not a record's constant")
+        return fail(code: "none", msg: "not a record's constant or a pointer's")
 
     if !clang_place.offset_of(text: message, needle: INCOMPLETE).is_err()
         return fail(code: "none", msg: "the record's own readers tell an incomplete type")
@@ -169,7 +178,7 @@ function undefined_at(stderr: str, file: i64, row: i64, s: source.Source) -> str
     return fail(code: "none", msg: "clang said no undefined value here")
 
 # The refusal of a value clang does not fold, a scalar's `__builtin_constant_p`
-# or a record's static initialiser (C11 § 6.7.9 p4, this file);
+# or a record's and a pointer's static initialiser (C11 § 6.7.9 p4, this file);
 # `body` is the function the note offers, which for a record declares the
 # value first, since C takes a brace list only as an initialiser.
 function told_not_constant(found: ffi_lookup.Declared, name: str, body: str) -> diag.Diagnostic

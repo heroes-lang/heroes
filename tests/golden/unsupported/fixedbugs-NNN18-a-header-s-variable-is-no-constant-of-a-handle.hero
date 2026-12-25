@@ -1,0 +1,25 @@
+# Defect NNN18 (2026-12-25): a header's variable held as a constant of a
+# handle's type was taken, and read one node before `lib_turn` and another
+# after it, while the same variable as a `ptr` was refused. A constant names
+# one value for ever (spec § 4): the variable, a macro over it, a call, a cell
+# a variable picks, an object another file fills and `stdout` are refused; a
+# number is told its type alone.
+
+extern "stdio.h"
+    record File tag FILE
+    constant stdout: File  #~ ffi_not_constant
+
+extern "fixedbugs-NNN18-nodes.h"
+    record Node tag node
+    constant lib_now: Node  #~ ffi_not_constant
+    constant LIB_NOW: Node  #~ ffi_not_constant
+    constant LIB_MADE: Node  #~ ffi_not_constant
+    constant LIB_PICKED: Node  #~ ffi_not_constant
+    constant lib_elsewhere: Node  #~ ffi_not_constant
+    constant lib_memory: ptr  #~ ffi_not_constant
+    constant lib_count: Node  #~ ffi_constant_type
+    constant LIB_FIRST: Node
+
+function main()
+    print(stdout == nullptr, lib_now == LIB_NOW, LIB_MADE == LIB_PICKED)
+    print(lib_elsewhere == lib_count, LIB_FIRST == nullptr, lib_memory == nullptr)

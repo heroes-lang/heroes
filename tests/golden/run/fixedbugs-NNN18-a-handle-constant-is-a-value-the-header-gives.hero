@@ -1,0 +1,27 @@
+# Defect NNN18 (2026-12-25): what a header may give a constant of a handle's
+# type or of a `ptr`, a null, a sentinel, an object's address, a row of a
+# table, a function and an object that never changes, each one value for ever;
+# and the variable its neighbour under `unsupported/` is refused at, read
+# through a function of the header as the message says, one node before
+# `lib_turn` and another after.
+
+extern "fixedbugs-NNN18-a-handle-constant-is-a-value-the-header-gives.h"
+    record Node tag node
+    record Done tag lib_done
+    constant LIB_NONE: Node
+    constant LIB_ALL: Node
+    constant LIB_FIRST: Node
+    constant LIB_ROW: Node
+    constant LIB_DONE: Done
+    constant lib_fixed: Node
+    constant LIB_KEY: ptr
+    function lib_key() -> ptr
+    function lib_turn()
+    function lib_value(n: Node) -> i32
+    function lib_current() -> Node
+
+function main()
+    print(LIB_NONE == nullptr, " ", LIB_ALL == nullptr, " ", LIB_DONE == nullptr, " ", LIB_KEY == lib_key())
+    print(lib_value(LIB_FIRST), " ", lib_value(LIB_ROW), " ", lib_value(lib_fixed), " ", lib_value(lib_current()))
+    lib_turn()
+    print(lib_value(LIB_FIRST), " ", lib_value(LIB_ROW), " ", lib_value(lib_fixed), " ", lib_value(lib_current()))
