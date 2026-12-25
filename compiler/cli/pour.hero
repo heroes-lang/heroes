@@ -11,7 +11,7 @@
 # nothing by its signal.
 #
 # **And one that is held open and not read is waited for in words** (defect
-# DEN1): a slow reader, a stopped one and a program that only watches the file,
+# 3470): a slow reader, a stopped one and a program that only watches the file,
 # which macOS counts as a reader, are one thing to the system, so the build
 # neither ends nor stands there silent.
 

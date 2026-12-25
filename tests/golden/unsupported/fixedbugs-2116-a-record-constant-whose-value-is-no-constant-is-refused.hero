@@ -19,9 +19,10 @@ extern "fixedbugs-2116-calls.h"
     record pt
         x: i32
         y: i32
+    record HeldP tag held_p
     record held
-        s: ptr
-        p: ptr
+        s: cstr
+        p: HeldP
     constant R_CNT: pt  #~ ffi_not_constant
     constant R_MADE: pt  #~ ffi_not_constant
     constant R_DEAD: held  #~ ffi_not_constant

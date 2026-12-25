@@ -177,7 +177,7 @@ _Static_assert(_Generic(&((struct line *)0)->b, struct pt *: 1, default: 0) && s
 #define HERO_RET_BOOL(c) _Generic((c), _Bool:1, default:0)
 #define HERO_RET_STR(c) _Generic((c), HeroStr:1, default:0)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
-#define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
+#define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");

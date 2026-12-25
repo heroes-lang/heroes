@@ -78,6 +78,8 @@ function field_type(s: source.Source, tree: ast.Ast, decls: [ast.Decl], line: st
                 typed: typed.must(),
                 code: code,
                 word_bits: word_bits,
+                of: type_name,
+                header: found.must().header,
                 member: member,
                 declared: declared,
                 written: found.must().type_span

@@ -352,6 +352,22 @@ each with its recommendation:
 - (c) When the law asks for a stranger's bytes back? *The record stays, the bytes go, the client is told* (R18).
 - (d) Is a request a program reads, with a head a person signs, what was refused on 2026-11-17? *No*, by R17's answer.
 
+**Added on 2026-12-25, after the sitting**, by the coordinator, provisional as the rest, two questions the decision carries
+beside the four:
+
+- (e) May the reader of a public git (R3) be tried once against each forge a package may name, GitHub, GitLab, Codeberg and
+  Azure DevOps, one request for a small folder's list of files to each, with no account? *Yes*: it has been run against
+  the net's own server alone. Only a forge can answer whether it takes `User-Agent: heroes`, with and without `.git`;
+  whether a renamed repository sends a `POST` on; whether protocol 2 is spoken; whether a file comes as a difference from
+  one named by its hash, which the reader refuses; and whether the first byte comes within 30 seconds.
+- (f) Does a git entry of `heroes.toml` that a package and not the person asked for say so? *Yes*: `needed_by = "<entry>"`,
+  last in the entry, after `sum`, written by `heroes add`; an entry that is not git refuses it; git is offered no account
+  for a host only such entries name; and `heroes add <address>`, or the words taken out by hand, makes the host the
+  person's.
+
+What R11's tries cost where a place refuses the connection, measured the same day: about 4.1 seconds on macOS and 10.3 on
+Windows before the next place is asked. What R3 asks of a large repository: the whole tree, 14,563,403 bytes for Rebel.
+
 ## Author's verdict
 
 **Pending.** A yes ratifies R1 to R20, R16 as not adopted, each ruling § What it overturns names, and the recommendations

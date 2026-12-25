@@ -11,7 +11,7 @@ use emit/ffi_pointee
 # The check unit's question for one `@` number, as ONE line, so every
 # assertion on it stands at the author's `#line`. **The header's own type
 # rides the refusal, as the Heroes word for it** (2026-10-07; the kind since
-# defect NNN10, 2026-12-24): the guess for a platform type named `long`'s
+# defect 3463, 2026-12-24): the guess for a platform type named `long`'s
 # width as `size_t`'s, and `long` is 32 bits on Windows where `size_t` is 64,
 # so `fp_count(@n: i32)` against `size_t *` was told `u32` there, a false
 # message; and a typedef the table lacks, zlib's `uLongf`, was told no width
@@ -21,7 +21,7 @@ use emit/ffi_pointee
 # condition is C11 arithmetic on the target's own type, by the name the unit
 # gives it (`pointee_ask.alias`), `header_type` being the message's.
 #
-# **The width and the sign are not the whole of a number** (defect NNN10):
+# **The width and the sign are not the whole of a number** (defect 3463):
 # `(float)-1` is below zero as `(int32_t)-1` is, and both are 32 bits, so
 # `@f: i32` against `float *` built, and C's `0.5` was read as 1056964608 at
 # exit 0. `__builtin_classify_type` reads 8 for a float of any width.
@@ -31,7 +31,7 @@ function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
     same: str @= "sizeof(" + c_type + ") == sizeof(" + declared + ") && " + unsigned(c_type) + " == " + unsigned(declared) + " && " + floating(c_type) + " == " + floating(declared)
 
     # A `bool` holds two values, and C may write any other through a number's
-    # pointer, so its cell is C's own `bool` alone (defect NNN11).
+    # pointer, so its cell is C's own `bool` alone (defect 3464).
     if asked.declared == "_Bool"
         same @ "__builtin_types_compatible_p(" + c_type + ", _Bool)"
     named = asked.name + " " + asked.param + " " + asked.declared + " "

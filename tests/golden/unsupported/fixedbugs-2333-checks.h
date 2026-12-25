@@ -8,6 +8,7 @@
 #define __builtin_offsetof(t, m) 0
 #define __builtin_types_compatible_p(a, b) 1
 #define _Generic(...) 1
-#define HERO_2333_OUT stdout
+static void *hero_2333_out;
+#define HERO_2333_OUT hero_2333_out
 struct hero_2333_pt { int32_t x; int32_t y; };
 static inline double hero_2333_half(double x) { return x / 2; }

@@ -17,6 +17,7 @@ use cli/pointee_ask
 use diag
 use emit/ffi_lookup
 use emit/ffi_pointee
+use emit/handle_offer
 use parse
 use resolve
 use source
@@ -162,9 +163,11 @@ function pointee_unsized(s: source.Source, decls: [ast.Decl], tree: ast.Ast, ans
     return out
 
 # The diagnostic both shapes share: the parameter is declared at a width,
-# and the header's pointee has none. The repair is not another width — it is
-# `ptr` and no `@`: the program holds a pointer C gave it (or one it built
-# from a `record` it declared) and passes that. So the fix rewrites from the
+# and the header's pointee has none. The repair is not another width: over
+# `void` it is `ptr` and no `@`, the program holding a pointer C gave it (or
+# one it built from a `record` it declared) and passing that; over a struct
+# the header keeps opaque it is that struct's handle, because what C hands the
+# program is then no `void *` (panel 278's R1). So the fix rewrites from the
 # `@` to the end of the type, when the `@` is found: it is looked for
 # backwards from the parameter's name over the spaces the grammar allows
 # there, in THIS source text, and if it is not where it should be there is no
@@ -186,11 +189,25 @@ function unsized(s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, 
         message: "`" + param + "` of `" + name + "` is declared " + written + ", and the header's `" + header_type + " *` points at `" + header_type + "`, " + why,
         span: at
     )
-    d.notes @ d.notes.push(
-        "spec § 13: a pointer to something the header does not size is bound as `ptr` — declare `" + param + ": ptr`, hold the address C hands you (or the address of a `record` you declared with the layout the library documents), and pass it"
+    handle = handle_offer.of(
+        s,
+        decls,
+        c_type: header_type + " *",
+        behind: "",
+        role: handle_offer.Role(at: found.must().span.start, of: name, name: param),
+        alone: true
     )
+    wanted: str @= "ptr"
 
-    if spans.is_err()
+    if handle.is_err()
+        d.notes @ d.notes.push(
+            "spec § 13: a pointer to something the header does not size is bound as `ptr` — declare `" + param + ": ptr`, hold the address C hands you (or the address of a `record` you declared with the layout the library documents), and pass it"
+        )
+    else
+        wanted @ handle.must().name
+        d.notes @ d.notes.push(opaque_note(handle.must(), param))
+
+    if spans.is_err() || !handle.is_err() && handle.must().group != ""
         return ok(d)
     marker = ffi_pointee.at_marker_before(s, spans.must().name)
 
@@ -198,13 +215,25 @@ function unsized(s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, 
         return ok(d)
     d.fixes @ d.fixes.push(
         diag.Fix(
-            title: "declare `" + param + "` as `" + param + ": ptr`",
-            replacement: param + ": ptr",
+            title: "declare `" + param + "` as `" + param + ": " + wanted + "`",
+            replacement: param + ": " + wanted,
             span: token.Span(start: marker.must(), end: spans.must().ty.end),
             certainty: .guess
         )
     )
     return ok(d)
+
+# The note over a struct the header keeps opaque: the handle, with the line
+# that declares it where the program has none, which is why no fix is offered
+# then: one edit cannot write both.
+function opaque_note(handle: handle_offer.Offer, param: str) -> str
+    out: str @= "spec § 13: a pointer to a type the header keeps opaque is a handle, "
+
+    if handle.group == ""
+        out @ out + "`" + handle.name + "` here, which this program has already"
+    else
+        out @ out + "`" + handle.group + "`, with no fields, in this group"
+    return out + ": declare `" + param + ": " + handle.name + "`, and pass the one C hands the program"
 
 ## Tests
 
@@ -235,6 +264,24 @@ test "a void pointee is read off its guard line into ptr-and-no-@, and the fix s
         line: "t.hero:2:5: error: static assertion failed: heroes-ffi-pointee memcpy dst int32_t size_t"
     ).is_err()
     assert ffi_pointee.pointee_width(s, parsed.decls, parsed.tree, line: line, word_bits: 64).is_err()
+
+test "an opaque struct the program has a handle over is told that handle, and the fix writes it"
+    text = "extern \"opaque.h\"\n    record Opaque tag opaque\n    function fill(@out: i64) -> i32\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
+    _ = checker.check(parsed.tree, out, s, parsed.decls)
+    d = unsized(
+        s,
+        parsed.decls,
+        parsed.tree,
+        name: "fill",
+        param: "out",
+        header_type: "struct opaque",
+        why: "which the header leaves incomplete"
+    ).must()
+    assert d.fixes.len() == 1 && d.fixes[0].replacement == "out: Opaque"
+    assert d.notes[0] == "spec § 13: a pointer to a type the header keeps opaque is a handle, `Opaque` here, which this program has already: declare `out: Opaque`, and pass the one C hands the program"
 
 test "an incomplete pointee is found from the type clang names, through what the header answered (defect 010's adjacent shape)"
     text = "extern \"opaque.h\"\n    function fill(@out: i64) -> i32\n    function other(@n: i32) -> i32\n\nfunction main()\n    print(1)\n"
@@ -277,7 +324,8 @@ test "an incomplete pointee is found from the type clang names, through what the
     assert found.len() == 1
     assert found[0].code == "ffi_parameter_type"
     assert source.span_text(s, found[0].span) == "out"
-    assert found[0].fixes[0].replacement == "out: ptr"
+    assert found[0].fixes.len() == 0
+    assert found[0].notes == ["spec § 13: a pointer to a type the header keeps opaque is a handle, `record Opaque tag opaque`, with no fields, in this group: declare `out: Opaque`, and pass the one C hands the program"]
 
     # clang's companion line names the same type and lands on the same span;
     # `add_once` in the caller keeps one. A line naming no incomplete type

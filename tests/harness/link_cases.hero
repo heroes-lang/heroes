@@ -2795,7 +2795,7 @@ constant HELD: str
 # `script` run in `dir`, where `pipe` is a FIFO and `$2` the compiler: its
 # status and its two streams, one after the other.
 #
-# **On macOS the machine is a reader too** (defect DEN1, 2026-12-25): a
+# **On macOS the machine is a reader too** (defect 3470, 2026-12-25): a
 # program that opens a new file to watch it is counted as one, and some
 # process of the system's opened 3 new FIFOs of 4 that day, within 0.07 s, and
 # held one for minutes. The build then truly says that it waits, so its words
@@ -2841,12 +2841,12 @@ function one_of(answer: str, truths: [str]) -> str
 
     return truths[0]
 
-# DEFECT DEN1: what holds a FIFO open and reads nothing. macOS counts a program
+# DEFECT 3470: what holds a FIFO open and reads nothing. macOS counts a program
 # that only watches the file as its reader, so one that came and went was told
 # as the author's reader leaving, and one that stayed held the build without a
 # word, whatever became of the reader. `sleep` holds it here as such a program
 # does.
-test "a pipe held open and not read is said to be waited for, and one let go unread is the next reader's whole (defect DEN1)"
+test "a pipe held open and not read is said to be waited for, and one let go unread is the next reader's whole (defect 3470)"
     if !shell.can_run_scripts()
         skip_test(reason: "a FIFO is POSIX's, and Windows has none")
     scratch = shell.own_scratch()
