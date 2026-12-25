@@ -258,12 +258,13 @@ function starts_indented(row: str) -> bool
 # read as a walk, the safe direction, and so is any other use. **A name that
 # only ends in `keys` is another function's** (2026-12-25): defect 3434's
 # `handle_keys(s, decls, ...)` of `emit/struct_word.hero`, which reads a list
-# of declarations in their order, was asked for a mark.
+# of declarations in their order, was asked for a mark. A dot before the word
+# is the call's other spelling, `m.keys()`, and a walk as before.
 function walks_keys(row: str) -> bool
     at: i64 @= 0
 
     while at + WALK.len() <= row.len()
-        if !stands(row: row, at: at, text: WALK) || at > 0 && word_byte(row[at - 1])
+        if !stands(row: row, at: at, text: WALK) || at > 0 && row[at - 1] != '.' && word_byte(row[at - 1])
             at @ at + 1
             continue
         close = closing(row, from: at + WALK.len())
