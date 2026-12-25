@@ -1,0 +1,15 @@
+# The package's first module, whose mark hands the compiler `free`.
+
+extern "string.h"
+    function strdup(s: cstr lent) -> cstr owned free
+
+extern "stdlib.h"
+    function calloc(count: u64, size: u64) -> ptr
+    function free(p: ptr)
+
+function hand(done: (function(ptr) -> ()), block: ptr)
+    done(block)
+
+function copied(text: str) -> str
+    hand(free, calloc(count: 1, size: 8))  #~ life_word_as_value
+    return strdup(text.cstr()).must()

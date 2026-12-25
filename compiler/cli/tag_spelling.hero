@@ -68,7 +68,7 @@ function learn(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, 
 
     if learned > 0 || still.len() == 0
         return Lesson(learned: learned, asked: [])
-    asked = header_ask.ask(t, art, s, struct_tags: struct_tags, asking: probings)
+    asked = header_ask.ask(t, art, s, struct_tags: struct_tags, asking: probings, message: refusals.join("\n"))
 
     for tag in answered_struct(asked, tags: still)
         struct_tags[tag] @ true

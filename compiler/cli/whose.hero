@@ -197,7 +197,7 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
     answers: [header_ask.Answer] @= asked
 
     if answers.len() == 0
-        answers @ header_ask.ask(t, art, s, struct_tags: struct_tags, asking: asking)
+        answers @ header_ask.ask(t, art, s, struct_tags: struct_tags, asking: asking, message: message)
     answer: ffi_asked.Asked @= header_ask.of(answers, asking: asking)
 
     # What each bound name's object-like macros reach, where clang found a

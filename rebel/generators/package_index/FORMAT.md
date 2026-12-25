@@ -47,7 +47,9 @@ character; any of `\ : < > " | ? *`; a part `.git` in any case; `heroes.list` at
 ending in a dot or a space; a part whose text before its first dot, spaces at its end dropped, is in any case `con`, `prn`,
 `aux`, `nul`, `conin$`, `conout$`, or `com` or `lpt` with one of `0` to `9`, `¹`, `²`, `³`; a path that is a file and a
 folder; and two paths, or two folders above them, that differ and are one under Unicode's canonical caseless match
-(definition D145: NFD, full case folding, NFD). A link is not a file and is refused where the listing is made.
+(definition D145: NFD, full case folding, NFD) once the characters nobody sees, those of the property
+`Default_Ignorable_Code_Point`, are left out of both: `ab` and `a<U+200D>b` are one name, as a Linux folder made to
+ignore case holds them. The tables are Unicode 17.0.0's. A link is not a file and is refused where the listing is made.
 
 ```example/index/kit/1.0.0/list
 26ef118f2f89eef186c8fe55afa74b6e103e487be838239e6b3ab41c4f914a0bbb19566b92bb3d64e0ae0f894dbc3789 28c458153ce2b77bc336a63f4c8813201ae915fda4917b9cdff63e5bbd0b923bd9bc13618fc3333c0321b5fa169b138f 4  a/b.txt

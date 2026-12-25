@@ -11,8 +11,13 @@
 # record back.
 #
 # The names one platform cannot hold, Windows' devices, an ending dot or
-# space, a letter above ASCII in two cases, are that module's to refuse; the
-# last test below says in its skip which of the page's it does not yet.
+# space, a letter above ASCII in two cases, are that module's to refuse, and
+# since defect 3488 it refuses every one the page names. **And one the page
+# did not name until 2026-12-25**: two names that differ by a character nobody
+# sees, a joiner between two letters, are one on a Linux folder made to ignore
+# case. `heroes add` refused them where Unicode's caseless match, the page's
+# word then, keeps them apart. `listing.hero`'s test of the names the client
+# holds as one keeps the two at one answer, in the client's own words.
 
 use <heroes_compiler>/fetch/tree_names
 
@@ -61,21 +66,13 @@ constant ONE_PLATFORMS: [str]
     ]
 
 test "names.refused: the names one platform cannot hold, and two that are one there outside ASCII"
-    missing: [str] @= []
-
     for name in ONE_PLATFORMS
-        if refused([name]) == ""
-            missing @ missing.push(name)
+        assert refused([name]) != ""
 
-    if refused(["a".repeat(256.to_u64().must())]) == ""
-        missing @ missing.push("a part of 256 bytes")
+    assert refused(["a".repeat(256.to_u64().must())]) != ""
 
     # The second pair is one letter in two forms: whole, and `e` and its mark.
-    if refused(["É", "é"]) == "" || refused(["é", "é"]) == "" || refused(["straße", "STRASSE"]) == ""
-        missing @ missing.push("two names one outside ASCII")
+    for two in [["É", "é"], ["é", "é"], ["straße", "STRASSE"]]
+        assert refused(two) != ""
 
-    if missing.len() > 0
-        skip_test(
-            reason: f"compiler/fetch/tree_names.hero does not refuse yet, and the page does: {missing.join(", ")}"
-        )
     assert refused(["console.hero", "com10", "nullable", "a.con", "lpt"]) == ""
