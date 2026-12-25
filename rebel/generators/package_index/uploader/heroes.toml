@@ -10,3 +10,6 @@ path = ".."
 
 [dependencies.signer]
 path = "../signer"
+
+[dependencies.heroes_compiler]
+path = "../../../../compiler"

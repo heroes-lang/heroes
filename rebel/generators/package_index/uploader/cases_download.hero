@@ -62,7 +62,7 @@ test "the uploader, download: from the mirror and from the address the folder co
     fixture_index.second(index)
     upload.sent(upload.planned(folder.whole(index).must(), p: p, compiler: "").must()).must()
     ours = fixture_index.files_of(index)
-    assert !ours["_log/tile/entries/000.p/3"].is_err()
+    assert !ours["_log/tile/entries/000.p/4"].is_err()
 
     for from in ["mirror", "address"]
         # A run before left half of one.

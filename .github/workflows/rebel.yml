@@ -212,6 +212,7 @@ jobs:
         run: |
           ./heroes test rebel/generators/package_index/uploader/main.hero --only 'the uploader, '
           ./heroes test rebel/generators/package_index/uploader/cases_deploy.hero --only 'the uploader, '
+          ./heroes test rebel/generators/package_index/uploader/cases_folder.hero --only 'the uploader, '
           ./heroes test rebel/generators/package_index/uploader/cases_mirror.hero --only 'the uploader, '
           ./heroes test rebel/generators/package_index/uploader/cases_upload.hero --only 'the uploader, '
           ./heroes test rebel/generators/package_index/uploader/cases_download.hero --only 'the uploader, '

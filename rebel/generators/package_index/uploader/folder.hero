@@ -12,9 +12,9 @@
 #   them (`heads.covers`);
 # - the log owes the index nothing (`owed.owed`): every version `versions`
 #   publishes is logged with its sum, and every withdrawal is;
-# - every version the log publishes has its `list`, of the sum its record
-#   gives, and every stream that listing names, each opened and every file in
-#   it held to its line, as a client holds it.
+# - every version the log publishes has its `list`, a listing of the page's
+#   form and of the sum its record gives, and every stream that listing names,
+#   each opened and every file in it held to its line, as a client holds it.
 #
 # **What is sent is what the log publishes**, and what stands beside it: a
 # version's folder with no record is one a stopped `write` left, and so is a
@@ -23,19 +23,19 @@
 # (`published.hero`). The folder's stamp, `_origin`, stays on this machine and
 # is asked before this module is reached (`aims.stamped`).
 #
-# The page's lines, streams and records are read by `../format_example.hero`,
-# the program that holds the page to its own example, so the two cannot
-# drift.
+# Nothing here reads a line, a stream or a record its own way: the generator's
+# modules do, and the signer's, the ones that wrote what is read
+# (`../listing.hero`, `../streams.hero`, `../signer/records.hero`).
 
-use <package_index>/format_example
+use <package_index>/listing
 use <package_index>/origin
-use <rebel>/bytes
-use <rebel>/compress
+use <package_index>/streams
 use <rebel>/fs
 use <rebel>/lists
 use <rebel>/strings
 use <signer>/log
 use <signer>/owed
+use <signer>/records
 use <signer>/tiles
 
 use files
@@ -89,7 +89,8 @@ function whole(index: str) -> Folder?
         )
     head = heads.read(fs.read_bytes(checkpoint)?, where: checkpoint)?
     store = log.read(root)?
-    due = owed.owed(index: index, entries: log.entries_read(store))?
+    entries = log.entries_read(store)
+    due = owed.owed(index: index, entries: entries)?
 
     if due.len() > 0
         return fail(
@@ -98,7 +99,7 @@ function whole(index: str) -> Folder?
         )
     heads.covers(head, leaves: store.leaves, where: checkpoint)?
     there = keys_in(index)?
-    versions = versions_of(store.entries)
+    versions = versions_of(entries)
     sent: {str: bool} @= {}
 
     for key in log_keys(store.entries, size: store.entries.len())
@@ -183,23 +184,18 @@ function needed(there: {str: bool}, key: str, index: str) -> ()?
         msg: f"{index}/{key} is not there and the log sends a client to it: this folder is not the whole index, and a deployment would take what it lacks from every client; `download` takes the whole index back"
     )
 
-# The versions the records of `entries` publish, by the page's rules: the
-# first record of a version holds, a record of another shape says nothing.
+# The versions the records of `entries` publish, in their order.
 #
 # - `entries`: the log's records, in order.
-function versions_of(entries: [[u8]]) -> [Version]
+function versions_of(entries: [records.Entry]) -> [Version]
     out: [Version] @= []
-    had: {str: bool} @= {}
 
     for at in range(from: 0, to: entries.len())
-        words = strings.split(
-            s: format_example.read_as(strings.trim_suffix(s: bytes.to_text(entries[at]).default(""), suffix: "\n")),
-            sep: " "
-        )
-
-        if words[0] == "version" && had[words[1] + " " + words[2]].is_err()
-            had[words[1] + " " + words[2]] @ true
-            out @ out.push(Version(name: words[1], version: words[2], sum: words[3] + " " + words[4], at: at, keys: []))
+        match entries[at]
+            .published p => out @ out.push(Version(name: p.name, version: p.version, sum: p.sum, at: at, keys: []))
+            .named _     => _ = 0
+            .withdrawn _ => _ = 0
+            .state _     => _ = 0
 
     return out
 
@@ -250,19 +246,13 @@ function version_held(index: str, v: Version, there: {str: bool}, opened: {str: 
     out @= v
     out.keys @ [key]
 
-    for lines in format_example.streams_of(listing_of(index, v: v)?)
-        stream = v.name + "/" + format_example.address_of(lines)
+    for one in streams.streams_of(listing_of(index, v: v)?)
+        stream = v.name + "/" + one.address
         needed(there, key: stream, index: index)?
         out.keys @ out.keys.push(stream)
 
         if opened[stream].is_err()
-            said = wrong_in(fs.read_bytes(index + "/" + stream)?, lines: lines)
-
-            if said != ""
-                return fail(
-                    code: "differs",
-                    msg: f"{index}/{stream}, a stream of {v.name} {v.version}: {said}"
-                )
+            _ = streams.read(folder: index + "/" + v.name, s: one)?
 
     return ok(out)
 
@@ -272,51 +262,24 @@ function version_held(index: str, v: Version, there: {str: bool}, opened: {str: 
 function list_of(v: Version) -> str
     return f"{v.name}/{v.version}/list"
 
-# The lines of `v`'s listing, held to its record.
+# `v`'s listing, held to its record.
 #
 # - `index`: the index's folder.
 # - `v`: the version.
 #
-# Fails `differs` where it is not the listing its record is the sum of, and
-# as reading it fails.
-function listing_of(index: str, v: Version) -> [format_example.Line]?
-    text = read_file(index + "/" + list_of(v))?
+# Fails `differs` where it is not the listing its record is the sum of,
+# `invalid` where it is of another form than the page's, and as reading it
+# fails.
+function listing_of(index: str, v: Version) -> listing.Listed?
+    at = index + "/" + list_of(v)
+    l = listing.read(text: read_file(at)?, where: at)?
 
-    if format_example.sum_of(text) != v.sum
+    if l.sum != v.sum
         return fail(
             code: "differs",
-            msg: f"{index}/{list_of(v)} is not the listing the log's record of {v.name} {v.version} is the sum of"
+            msg: f"{at} is not the listing the log's record of {v.name} {v.version} is the sum of"
         )
-    return format_example.lines_of(text)
-
-# What is wrong with the stream `data` of the files of `lines`, "" for
-# nothing: one gzip member and nothing after it, its bytes cut at each size
-# and each piece held to its line.
-#
-# - `data`: the stream.
-# - `lines`: its lines of the listing.
-function wrong_in(data: [u8], lines: [format_example.Line]) -> str
-    total @= 0
-
-    for one in lines
-        total @ total + one.size
-
-    match compress.decompress_leading(data, format: .gzip, limit: total)
-        .err e => return f"it does not open to its {total} bytes ({e.msg})"
-        .ok opened =>
-            if opened.used != data.len()
-                return f"{data.len() - opened.used} bytes stand after its one member"
-
-            if opened.data.len() != total
-                return f"it opens to {opened.data.len()} bytes and its lines say {total}"
-            from @= 0
-
-            for one in lines
-                if format_example.line_of(path: one.path, data: opened.data.slice(from: from, to: from + one.size)) != one.text
-                    return f"`{one.path}` in it is not the file its line names"
-                from @ from + one.size
-
-            return ""
+    return ok(l)
 
 # Every path a head of `size` records promised its clients: the log's of
 # that size, and each version's it publishes.
@@ -331,44 +294,3 @@ function promised(f: Folder, size: i64) -> [str]
             out @ lists.concat(xs: out, then: v.keys)
 
     return out
-
-## Tests
-
-test "the uploader, wrong_in: a stream opened as a client opens it, and each way it is not its lines told"
-    a = bytes.from_text("one\n")
-    b = bytes.from_text("two\n")
-    lines = format_example.lines_of(
-        format_example.line_of(path: "a/b.txt", data: a) + format_example.line_of(path: "a/c.txt", data: b)
-    ).must()
-    options = compress.default_options(.gzip)
-    whole_one = compress.compress(bytes.concat([a, b]), options: options).must()
-    assert wrong_in(whole_one, lines: lines) == ""
-    assert wrong_in(whole_one.push(0), lines: lines) == "1 bytes stand after its one member"
-    assert wrong_in(compress.compress(bytes.concat([b, a]), options: options).must(), lines: lines) == "`a/b.txt` in it is not the file its line names"
-    assert wrong_in(compress.compress(a, options: options).must(), lines: lines) == "it opens to 4 bytes and its lines say 8"
-    assert strings.has_prefix(
-        s: wrong_in(compress.compress(bytes.concat([a, b]).push(10), options: options).must(), lines: lines),
-        prefix: "it does not open to its 8 bytes"
-    )
-    assert strings.has_prefix(s: wrong_in([], lines: lines), prefix: "it does not open to its 8 bytes")
-    assert strings.has_prefix(
-        s: wrong_in(bytes.concat([a, b]), lines: lines),
-        prefix: "it does not open to its 8 bytes"
-    )
-
-    # A stream of empty files is a stream.
-    empty = format_example.lines_of(format_example.line_of(path: "none.txt", data: [])).must()
-    assert wrong_in(compress.compress([], options: options).must(), lines: empty) == ""
-
-test "the uploader, versions_of: the page's own example read by its rules, the first record of a version the one that holds"
-    text = read_file(format_example.HOME + "/example/records.txt").must()
-    entries: [[u8]] @= []
-
-    for line in strings.split_terminated(s: text, sep: "\n")
-        entries @ entries.push(bytes.from_text(line + "\n"))
-
-    twice = entries.push(entries[1]).push(bytes.from_text("version kit 9.9.9 sha384-0 sha3-384-0\n")).push(
-        bytes.from_text("colour kit blue\n")
-    )
-    out = versions_of(twice)
-    assert out.len() == 2 && out[0].version == "1.0.0" && out[0].at == 1 && out[1].version == "1.1.0" && out[1].at == 2

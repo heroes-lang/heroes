@@ -97,12 +97,12 @@ test "the uploader, compared: a path of the mirror this folder lacks, one with o
     at = put(index: index, url: url).must()
 
     # A tile of the head before, which no record names any more.
-    tile = index + "/_log/tile/entries/000.p/3"
+    tile = index + "/_log/tile/entries/000.p/4"
     kept = fs.read_bytes(tile).must()
     fs.remove(tile).must()
     assert strings.has_prefix(
         s: refused(index: index, url: url),
-        prefix: "missing the mirror holds _log/tile/entries/000.p/3"
+        prefix: "missing the mirror holds _log/tile/entries/000.p/4"
     )
     fs.write_bytes(tile, data: kept).must()
 
@@ -147,16 +147,27 @@ function first_of(at: str) -> str
 test "the uploader, compared: another index's head never goes over this one's"
     url = bare("fork.git")
     index = HOME + "/fork"
-    fixture_index.first(index)
+    ours = HOME + "/fork-other"
+    logged_in(index, names: ["kit", "tool"])
     _ = put(index: index, url: url).must()
 
-    # The same versions in another order: another log.
+    # The same versions logged in another order: every path is the same, and
+    # the log is another.
+    logged_in(ours, names: ["tool", "kit"])
+    assert sort(keys(fixture_index.files_of(ours))) == sort(keys(fixture_index.files_of(index)))
+    said = refused(index: ours, url: url)
+    assert strings.has_prefix(s: said, prefix: "differs ") && strings.contains(s: said, substr: "the two logs forked")
+
+# An index at `index` whose log grew by one package a head.
+#
+# - `index`: the index's folder.
+# - `names`: the packages, in the log's order.
+function logged_in(index: str, names: [str])
     _ = fs.remove_all(index).is_err()
-    fixture_index.published(index: index, name: "kit", version: "1.1.0")
-    fixture_index.published(index: index, name: "kit", version: "1.0.0")
-    fixture_index.published(index: index, name: "tool", version: "1.0.0")
-    fixture_index.sign(index)
-    assert refused(index: index, url: url) != ""
+
+    for name in names
+        fixture_index.published(index: index, name: name, version: "1.0.0")
+        fixture_index.sign(index)
 
 test "the uploader, brought: a mirror another machine wrote meanwhile is never written over, and the next run sees what it holds"
     url = bare("taken.git")

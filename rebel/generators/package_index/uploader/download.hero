@@ -19,11 +19,12 @@
 # there: everything goes into `<index>.part`, made again by each run, which
 # takes the folder's name last.
 
-use <package_index>/format_example
+use <package_index>/streams
 use <rebel>/bytes
 use <rebel>/fs
 use <rebel>/strings
 use <signer>/owed
+use <signer>/records
 use <signer>/tiles
 use <signer>/tree
 
@@ -73,14 +74,16 @@ function from_address(a: address.Address, part: str) -> ()?
     head = heads.read(fs.read_bytes(part + "/" + checkpoint)?, where: f"{a.at}/{checkpoint}")?
     entries = entries_at(a, size: head.size, part: part)?
     leaves: [[u8]] @= []
+    read: [records.Entry] @= []
 
     for e in entries
         leaves @ leaves.push(tree.leaf_hash(e))
+        read @ read.push(records.read(e)?)
 
     heads.covers(head, leaves: leaves, where: f"{a.at}/{checkpoint}")?
     needed(a, paths: folder.log_keys(entries, size: head.size), part: part)?
     _ = address.taken(a, paths: older_tiles(leaves), into: part)?
-    versions = folder.versions_of(entries)
+    versions = folder.versions_of(read)
     lists: [str] @= []
     beside: {str: bool} @= {}
 
@@ -92,13 +95,13 @@ function from_address(a: address.Address, part: str) -> ()?
 
     needed(a, paths: lists, part: part)?
     _ = address.taken(a, paths: keys(beside), into: part)?
-    streams: {str: bool} @= {}
+    named: {str: bool} @= {}
 
     for v in versions
-        for lines in format_example.streams_of(folder.listing_of(part, v: v)?)
-            streams[v.name + "/" + format_example.address_of(lines)] @ true
+        for one in streams.streams_of(folder.listing_of(part, v: v)?)
+            named[v.name + "/" + one.address] @ true
 
-    return needed(a, paths: keys(streams), part: part)
+    return needed(a, paths: keys(named), part: part)
 
 # Takes each of `paths`, which a client is sent to.
 #

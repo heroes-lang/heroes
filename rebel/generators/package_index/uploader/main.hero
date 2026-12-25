@@ -261,7 +261,8 @@ test "the uploader, run: the index's folder is asked for its stamp first, and on
         write_file(path: f"{at}/{origin.RECORD}", text: one[0]).must()
         assert code_of(words) == one[1]
 
-    # A trial takes the rehearsal's, and goes on to what else is missing.
+    # A trial takes the rehearsal's, and goes on to what else is missing: the
+    # log's head.
     write_file(path: f"{at}/{origin.RECORD}", text: origin.REHEARSAL + "\n").must()
     trial = [
         "trial"
@@ -272,7 +273,10 @@ test "the uploader, run: the index's folder is asked for its stamp first, and on
         "https://trial.example.org"
         "https://github.com/heroes-lang/trial"
     ]
-    assert code_of(trial) != "unsigned" && code_of(trial) != ""
+
+    match run(trial)
+        .ok _  => assert false
+        .err e => assert e.code == "unsigned" && strings.contains(s: e.msg, substr: "/_log/checkpoint is not there")
 
 # The code `run` fails with, "" where it does not.
 function code_of(words: [str]) -> str

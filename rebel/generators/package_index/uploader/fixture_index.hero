@@ -1,8 +1,8 @@
-# The index the uploader's cases publish (feature 3223): written here by the
-# page of its format (`../FORMAT.md`), through the program that holds that page
-# to its example, and signed by the test keys the compiler ships
-# (`signer/trial.hero`). So it changes when the page does and not when the
-# generator does.
+# The index the uploader's cases publish (feature 3223): two small packages
+# the generator publishes as it publishes any (`../made_version.hero`), signed
+# by the test keys the compiler ships (`../signer/trial.hero`), so what these
+# cases send is what the index's own programs write and never a layout of this
+# folder's own.
 #
 # Two states of it, a run apart. **The first** publishes `kit` 1.0.0 and
 # 1.1.0. **The second** publishes `kit` 1.2.0 and the package `tool`, gives
@@ -12,7 +12,7 @@
 # a `compilers` rewritten, a head that extends.
 
 use <package_index>/compilers
-use <package_index>/format_example
+use <package_index>/made_version
 use <package_index>/origin
 use <package_index>/withdrawals
 use <rebel>/bytes
@@ -33,38 +33,25 @@ constant HOME: str
 # - `name`: the package.
 # - `version`: the version.
 function published(index: str, name: str, version: str)
-    data: {str: [u8]} @= {}
-    data[f"{name}.hero"] @ bytes.from_text(
-        f"# The test's face.\n\nuse {name}/internal/helper\n\n# Which version it is.\nfunction which() -> str\n    return helper.value()\n"
+    tree = f"{index}-tree/{name}/{version}"
+    _ = fs.remove_all(tree).is_err()
+    written(
+        f"{tree}/{name}.hero",
+        data: bytes.from_text(
+            f"# The test's face.\n\nuse {name}/internal/helper\n\n# Which version it is.\nfunction which() -> str\n    return helper.value()\n"
+        )
     )
-    data[f"{name}/internal/helper.hero"] @ bytes.from_text(
-        f"# What the face uses.\n\n# The version.\nfunction value() -> str\n    return \"{version}\"\n"
+    written(
+        f"{tree}/{name}/internal/helper.hero",
+        data: bytes.from_text(
+            f"# What the face uses.\n\n# The version.\nfunction value() -> str\n    return \"{version}\"\n"
+        )
     )
-    data["page.html"] @ bytes.from_text("<p>a page\n")
-    data["read me.txt"] @ bytes.from_text("a name with a space\n")
-    data["bytes.bin"] @ [0, 255, 1, 254]
-    text @= ""
-
-    for path in sort(keys(data))
-        text @ text + format_example.line_of(path: path, data: data[path].must())
-
-    root = f"{index}/{name}"
-    written(f"{root}/publisher", data: bytes.from_text("example-org\n"))
-    written(f"{root}/{version}/list", data: bytes.from_text(text))
+    written(f"{tree}/page.html", data: bytes.from_text("<p>a page\n"))
+    written(f"{tree}/read me.txt", data: bytes.from_text("a name with a space\n"))
+    written(f"{tree}/bytes.bin", data: [0, 255, 1, 254])
+    _ = made_version.published(index: index, name: name, version: version, root: tree).must()
     verdicts(index: index, name: name, version: version, releases: ["0.8.0"])
-
-    for lines in format_example.streams_of(format_example.lines_of(text).must())
-        at = f"{root}/{format_example.address_of(lines)}"
-        parts: [[u8]] @= []
-
-        for one in lines
-            parts @ parts.push(data[one.path].must())
-
-        if !fs.exists(at).must()
-            written(at, data: compress.compress(bytes.concat(parts), options: compress.default_options(.gzip)).must())
-
-    had = read_file(f"{root}/versions").default("")
-    written(f"{root}/versions", data: bytes.from_text(f"{had}{version} {format_example.sum_of(text)}\n"))
 
 # `data` written as the file `path`, its folders made.
 #
