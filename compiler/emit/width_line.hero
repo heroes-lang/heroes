@@ -26,7 +26,7 @@ use emit/ffi_pointee
 # `@f: i32` against `float *` built, and C's `0.5` was read as 1056964608 at
 # exit 0. `__builtin_classify_type` reads 8 for a float of any width.
 function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
-    c_type = pointee_ask.alias(asked)
+    c_type = pointee_ask.value(asked)
     same: str @= "sizeof(" + c_type + ") == sizeof(" + asked.declared + ") && " + unsigned(c_type) + " == " + unsigned(asked.declared) + " && " + floating(c_type) + " == " + floating(asked.declared)
 
     # A `bool` holds two values, and C may write any other through a number's
@@ -80,15 +80,15 @@ test "the question names the header's number on the line that fails, and a plain
     written = width_assertions(asked, header_type: "size_t")
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(hero_at_1_getline) * 8 == 16 && !(__builtin_classify_type(*(hero_at_1_getline *)0) == 8) && ((hero_at_1_getline)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u16 size_t\");"
+        needle: "sizeof(hero_of_1_getline) * 8 == 16 && !(__builtin_classify_type(*(hero_of_1_getline *)0) == 8) && ((hero_of_1_getline)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u16 size_t\");"
     )
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(hero_at_1_getline) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");"
+        needle: "sizeof(hero_of_1_getline) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");"
     )
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(hero_at_1_getline) * 8 == 32 && (__builtin_classify_type(*(hero_at_1_getline *)0) == 8)), \"heroes-ffi-pointee-named getline n int32_t f32 size_t\");"
+        needle: "sizeof(hero_of_1_getline) * 8 == 32 && (__builtin_classify_type(*(hero_of_1_getline *)0) == 8)), \"heroes-ffi-pointee-named getline n int32_t f32 size_t\");"
     )
     flag = width_assertions(
         pointee_ask.Pointee(
@@ -104,6 +104,6 @@ test "the question names the header's number on the line that fails, and a plain
     )
     assert ffi_lookup.has(
         text: flag,
-        needle: "_Static_assert(!(!(__builtin_types_compatible_p(hero_at_0_ready, _Bool)) && sizeof(hero_at_0_ready) * 8 == 8 && !"
+        needle: "_Static_assert(!(!(__builtin_types_compatible_p(hero_of_0_ready, _Bool)) && sizeof(hero_of_0_ready) * 8 == 8 && !"
     )
     assert ffi_lookup.has(text: flag, needle: "\"heroes-ffi-pointee-named ready p _Bool u8 unsigned char\");")

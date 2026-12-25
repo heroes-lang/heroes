@@ -24,7 +24,8 @@
 # union and 9 for a complex number; an array decays and reads 5 as a pointer
 # does, so it is told by the comma's decay, `__typeof__((0, *(T *)0))`, which
 # differs from `T` for an array, and an array fails that one before the
-# pointer's. A function decays too, to `T *`, the one pointee whose own
+# pointer's. The comma drops `_Atomic` too, so it is asked only of what reads
+# 5: C11's `atomic_int`, a number, was told *an array* until defect NNN13. A function decays too, to `T *`, the one pointee whose own
 # pointer's type a `_Generic` of it answers to, so it is asked before the
 # array. Measured on this Mac's clang 21 under `-Wall -Wextra -Werror`, silent:
 # every integer, `bool`, enumeration and float passes all six, and a struct, a
@@ -55,7 +56,10 @@ function assertions(asked: pointee_ask.Pointee, header_type: str) -> str
         ["union", classified + " != 13"]
         ["complex", classified + " != 9"]
         ["function", "!_Generic(" + pointee + ", __typeof__(&" + pointee + "): 1, default: 0)"]
-        ["array", "__builtin_types_compatible_p(" + c_type + ", __typeof__((0, " + pointee + ")))"]
+        [
+            "array"
+            classified + " != 5 || __builtin_types_compatible_p(" + c_type + ", __typeof__((0, " + pointee + ")))"
+        ]
         ["pointer", classified + " != 5"]
     ]
     out: [str] @= []
@@ -221,7 +225,7 @@ test "a pointee that is no number is asked before its width, one assertion per k
     )
     assert ffi_lookup.has(
         text: written,
-        needle: "_Static_assert(__builtin_types_compatible_p(hero_at_1_sigprocmask, __typeof__((0, *(hero_at_1_sigprocmask *)0))), \"heroes-ffi-pointee-kind sigprocmask set uint32_t array const sigset_t\");"
+        needle: "_Static_assert(__builtin_classify_type(*(hero_at_1_sigprocmask *)0) != 5 || __builtin_types_compatible_p(hero_at_1_sigprocmask, __typeof__((0, *(hero_at_1_sigprocmask *)0))), \"heroes-ffi-pointee-kind sigprocmask set uint32_t array const sigset_t\");"
     )
     assert ffi_lookup.has(text: written, needle: " != 13, \"heroes-ffi-pointee-kind sigprocmask set uint32_t union ")
     assert ffi_lookup.has(text: written, needle: " != 9, \"heroes-ffi-pointee-kind sigprocmask set uint32_t complex ")

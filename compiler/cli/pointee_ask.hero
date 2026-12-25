@@ -115,3 +115,8 @@ record Answered
 # give one type one name twice, which C11 allows.
 function alias(asked: Pointee) -> str
     return "hero_at_" + asked.index.to_str() + "_" + asked.name
+
+# And the name of the value read through it, which `_Atomic` and `const` are
+# no part of: `(atomic_int)-1` is no operand of `>` to clang (defect NNN13).
+function value(asked: Pointee) -> str
+    return "hero_of_" + asked.index.to_str() + "_" + asked.name
