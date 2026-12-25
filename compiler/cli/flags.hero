@@ -129,8 +129,8 @@
 # - **-fstack-protector-strong is defect 3188's** (2026-12-08): `clang -S`
 #   guarded a frame a C door overruns for Apple's target alone. Now the
 #   canary ends in the runtime's `__stack_chk_fail` (defect 3180) and MSVC's
-#   `/GS` in `__fastfail` (unrun on the box); `-strong` guards the frames the
-#   default skips, a local whose address C is handed among them.
+#   `/GS` in `__fastfail`, 0xC0000409 (the box, 2026-12-24); `-strong` guards
+#   the frames the default skips, a local whose address C is handed among them.
 use cli/process
 use emit/unwind_scope
 
