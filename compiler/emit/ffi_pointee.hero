@@ -168,6 +168,9 @@ function differs(declared: str, heroes_type: str) -> str
     declares_float = declared == "float" || declared == "double"
     is_float = heroes_type.len() > 0 && heroes_type[0] == 'f'
 
+    if declared == "_Bool"
+        return "a number, which holds more than `true` and `false`"
+
     if declares_float && !is_float
         return "an integer"
 

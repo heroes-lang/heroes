@@ -25,7 +25,12 @@ use emit/ffi_pointee
 # `@f: i32` against `float *` built, and C's `0.5` was read as 1056964608 at
 # exit 0. `__builtin_classify_type` reads 8 for a float of any width.
 function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
-    same = "sizeof(" + header_type + ") == sizeof(" + asked.declared + ") && " + unsigned(header_type) + " == " + unsigned(asked.declared) + " && " + floating(header_type) + " == " + floating(asked.declared)
+    same: str @= "sizeof(" + header_type + ") == sizeof(" + asked.declared + ") && " + unsigned(header_type) + " == " + unsigned(asked.declared) + " && " + floating(header_type) + " == " + floating(asked.declared)
+
+    # A `bool` holds two values, and C may write any other through a number's
+    # pointer, so its cell is C's own `bool` alone (defect NNN11).
+    if asked.declared == "_Bool"
+        same @ "__builtin_types_compatible_p(" + header_type + ", _Bool)"
     named = asked.name + " " + asked.param + " " + asked.declared + " "
     out: [str] @= []
     sized: [str] @= []
@@ -83,3 +88,20 @@ test "the question names the header's number on the line that fails, and a plain
         text: written,
         needle: "sizeof(size_t) * 8 == 32 && (__builtin_classify_type(*(size_t *)0) == 8)), \"heroes-ffi-pointee-named getline n int32_t f32 size_t\");"
     )
+    flag = width_assertions(
+        pointee_ask.Pointee(
+            name: "ready",
+            param: "p",
+            index: 0,
+            declared: "_Bool",
+            file: "t.hero",
+            line: 2,
+            depth: false
+        ),
+        header_type: "unsigned char"
+    )
+    assert ffi_lookup.has(
+        text: flag,
+        needle: "_Static_assert(!(!(__builtin_types_compatible_p(unsigned char, _Bool)) && sizeof(unsigned char) * 8 == 8 && !"
+    )
+    assert ffi_lookup.has(text: flag, needle: "\"heroes-ffi-pointee-named ready p _Bool u8 unsigned char\");")
