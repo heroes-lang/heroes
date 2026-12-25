@@ -10,11 +10,16 @@
 # is done (panel 038's trap). The diagnostic lands on the NUMBER the author
 # wrote, because that is what is wrong; the lend is named in the sentence.
 
+use ast
+use cli/pointee_ask
 use diag
 use emit/ffi_lookup
+use emit/ffi_pointee
+use emit/handle_offer
 use emit/lend_buffer
 use emit/lend_extent
 use field_lend_errors
+use parse
 use source
 use token
 
@@ -191,15 +196,73 @@ function buffer_pointee(rest: str) -> diag.Diagnostic?
     if start.is_err() || end.is_err()
         return fail(code: "none", msg: "a position is not numeric")
     header_type = trim_quote(tail_from(parts, at: 5))
+    return ok(
+        another_pointee(
+            name: parts[0],
+            param: parts[1],
+            element: parts[4],
+            header_type: header_type,
+            span: token.Span(start: start.must(), end: end.must())
+        )
+    )
+
+# The same answer from the round that reads the header before any unit is
+# compiled (`cli/header_types.hero`), so that two arrays wrong in two ways are
+# told together: there the pointee is asked what it plainly is, by the class
+# clang gives it, 5 a pointer, 12 a struct, 13 a union, 1 and 8 a number.
+constant ELEMENT_MARKER: str
+    "heroes-ffi-element "
+
+# The question of `asked`'s array, `whole` being its parameter's type as C
+# reads it and `header_type` what that points at, as the header writes it:
+# false only where the pointee is plainly no element of the array.
+function element_question(asked: pointee_ask.Pointee, whole: str, header_type: str) -> str
+    pointee = "*(" + whole + ")0"
+    others: [i64] @= [5, 12, 13]
+
+    if asked.declared == pointee_ask.RECORDS
+        others @ [5, 1, 8]
+    out: [str] @= []
+
+    for other in others
+        out @ out.push(f"__builtin_classify_type({pointee}) != {other}")
+
+    # Against a `void *` the element is the byte.
+    if asked.declared != pointee_ask.ELEMENT + "uint8_t"
+        out @ out.push("!__builtin_types_compatible_p(__typeof__(" + pointee + "), void)")
+    return "_Static_assert(" + out.join(" && ") + ", \"" + ELEMENT_MARKER + asked.name + " " + asked.param + " " + handle_offer.joined(c_type: header_type, name: "*") + "\");"
+
+# `<name> <param> <header type…>`, `element_question`'s failure.
+function element_pointee(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> diag.Diagnostic?
+    parts = ffi_lookup.words(text: ffi_lookup.after(text: line, marker: ELEMENT_MARKER)?)
+
+    if parts.len() < 3
+        return fail(code: "none", msg: "the marker's tail is not ours")
+    spans = ffi_pointee.parameter_spans(s, decls, tree, name: parts[0], param: parts[1])?
+    written = source.span_text(s, spans.ty)
+
+    if written.len() < 3
+        return fail(code: "none", msg: "no array is written there")
+    return ok(
+        another_pointee(
+            name: parts[0],
+            param: parts[1],
+            element: written.slice(from: 1, to: written.len() - 1),
+            header_type: trim_quote(tail_from(parts, at: 2)),
+            span: spans.name
+        )
+    )
+
+function another_pointee(name: str, param: str, element: str, header_type: str, span: token.Span) -> diag.Diagnostic
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
-        message: "`" + parts[1] + "` of `" + parts[0] + "` is a buffer of `" + parts[4] + "`, and the header's `" + header_type + "` points at something else — C writes what its pointer points at, so the buffer's element is held to it",
-        span: token.Span(start: start.must(), end: end.must())
+        message: "`" + param + "` of `" + name + "` is a buffer of `" + element + "`, and the header's `" + header_type + "` points at something else — C writes what its pointer points at, so the buffer's element is held to it",
+        span: span
     )
     d.notes @ d.notes.push(
         "spec § 13: a buffer's element is a number of the width and sign the header's pointee has, as an `@` number is, or the group's record that is that struct; against a `void *` it is `u8`, the byte being the unit where the header gives none"
     )
-    return ok(d)
+    return d
 
 # A marker's words from `at` on, joined back: a header's type may be several
 # words (`struct pfd *`).
@@ -240,3 +303,42 @@ test "the marker's tail lands the diagnostic on the number the author wrote, wit
         line: "t.hero:8:5: error: static assertion failed: heroes-ffi-pointee fill n int64_t size_t"
     ).is_err()
     assert overstated_extent(s, line: "t.hero:8:5: error: static assertion failed: heroes-ffi-extent fill p n").is_err()
+
+# Defect 3344: an array against a pointee that is plainly another thing is told
+# in the round that reads the header, with an array of another width.
+test "an array over a void, a struct or a pointer is asked by its class, and told as the call's own check tells it"
+    text = "extern \"s.h\"\n    function ints(@out: [i32] counted_by n lent, n: u64)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    asked = pointee_ask.Pointee(
+        name: "ints",
+        param: "out",
+        index: 0,
+        declared: "[int32_t",
+        file: "t.hero",
+        line: 2,
+        depth: false
+    )
+    numbers = element_question(asked, whole: "void *", header_type: "void")
+    assert numbers == "_Static_assert(__builtin_classify_type(*(void *)0) != 5 && __builtin_classify_type(*(void *)0) != 12 && __builtin_classify_type(*(void *)0) != 13 && !__builtin_types_compatible_p(__typeof__(*(void *)0), void), \"heroes-ffi-element ints out void *\");"
+    bytes = pointee_ask.Pointee(
+        name: "ints",
+        param: "out",
+        index: 0,
+        declared: "[uint8_t",
+        file: "t.hero",
+        line: 2,
+        depth: false
+    )
+    assert ffi_lookup.char_index_of(
+        text: element_question(bytes, whole: "void *", header_type: "void"),
+        needle: "compatible_p"
+    ).is_err()
+    told = element_pointee(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:2:1: error: static assertion failed due to requirement 'x': heroes-ffi-element ints out void *"
+    ).must()
+    assert told.message == "`out` of `ints` is a buffer of `i32`, and the header's `void *` points at something else — C writes what its pointer points at, so the buffer's element is held to it"
+    assert source.span_text(s, told.span) == "out"

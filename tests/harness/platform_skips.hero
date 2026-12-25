@@ -74,6 +74,9 @@ constant SENT_IS_POSIXS: str
 constant POINTERS_ARE_POSIXS: str
     "a start refused for its length is E2BIG, `execve`'s, whose kernel counts a pointer with each word, holds one word to a limit of its own on Linux and adds a script's interpreter: Windows starts a program with one line of characters (`CreateProcessW`), counts no pointer in it, has no `#!` line, and is told by a sentence of its own, which `fixedbugs-3267-a-line-longer-than-the-system-takes-is-told` reads there, so the case is judged on the POSIX platforms (defect 3405)"
 
+constant LONG_IS_THE_PLATFORMS: str
+    "C's `long` has 32 bits on Windows and 64 on Linux and macOS (C11 5.2.4.2.1 fixes only a minimum), so the message of a cell over a typedef of `unsigned long` would name `u32` there, unrun, and names `u64` here: the case pins the words of the platforms whose `long` has 64 bits, and `run/fixedbugs-3344-a-header-of-its-own-crosses-a-platform-s-width-at-every-position` crosses it at every position on any of them (defect 3344)"
+
 constant SIGBUS_ON_WINDOWS: str
     "SIGBUS is POSIX's and not C11's, whose `signal.h` names SIGABRT, SIGFPE, SIGILL, SIGINT, SIGSEGV and SIGTERM alone (C11 7.14, read), and the Windows target's `signal.h` declares no SIGBUS, so the case's header is refused there at `raise(SIGBUS)`, *use of undeclared identifier 'SIGBUS'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, 2026-12-09), and built nowhere there; a SIGBUS a process sends is judged on the POSIX platforms (defect 3187; defect 3213)"
 
@@ -400,6 +403,7 @@ function windows() -> [Skip]
             name: "fixedbugs-3405-a-start-through-the-process-layer-is-told-the-same-measure",
             why: POINTERS_ARE_POSIXS
         )
+        Skip(name: "fixedbugs-3344-a-typedef-of-c-s-long-is-told-as-long", why: LONG_IS_THE_PLATFORMS)
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -2166,7 +2170,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 53
+    assert windows().len() == 54
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2273,6 +2277,9 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # one-word limit are POSIX's.
     for one in windows().slice(from: 49, to: 53)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
+    # Defect 3344's typedef of C's `long`, whose width is each platform's.
+    assert shell.exists("tests/golden/unsupported/" + windows()[53].name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.

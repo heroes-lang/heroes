@@ -32,6 +32,7 @@
 use bytes
 use cli/pointee_ask
 use emit/c_text
+use emit/ffi_extent
 use emit/ffi_past_prototype
 use emit/ffi_pointee
 use emit/ffi_pointee_kind
@@ -111,11 +112,24 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
             lines @ lines.push(ffi_read_only.question(asked, header_type: header_type))
             continue
 
+        # An array against a pointee that is plainly another thing, before its
+        # width; one of records asks nothing more.
+        if asked.declared == pointee_ask.RECORDS || pointee_ask.of_elements(asked.declared)
+            lines @ lines.push(
+                ffi_extent.element_question(asked, whole: pointee_text.unmarked(one.whole), header_type: header_type)
+            )
+
+            if asked.declared == pointee_ask.RECORDS
+                continue
+            lines @ lines.push(c_text.line_directive(at: asked.line, file: asked.file))
+
         # What an `@` cell's pointer points at, as C reads it and never as a
         # text cut out of the parameter's: `int (*)[4]` and `void (**)(int)`
         # hold their `*` inside (defect NNN12).
         pointee = pointee_ask.alias(asked)
-        lines @ lines.push("typedef __typeof__(*(" + pointee_text.unmarked(one.whole) + ")0) " + pointee + ";")
+        lines @ lines.push(
+            "typedef " + pointee_type(whole: pointee_text.unmarked(one.whole), declared: asked.declared) + " " + pointee + ";"
+        )
         lines @ lines.push(c_text.line_directive(at: asked.line, file: asked.file))
 
         # **A depth ask is one line and its own marker** (defect 083). The
@@ -161,6 +175,18 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
         lines @ lines.push(line)
 
     return lines.join("\n") + "\n"
+
+# The type a parameter of type `whole` points at. **For a counted array's
+# elements only where it is a number**: a `void`, a struct, a `bool` or a
+# pointer is judged at the call (`emit/lend_buffer.hero`), so there the type
+# stands as the program's own and every question after it holds (defect 3344).
+function pointee_type(whole: str, declared: str) -> str
+    pointee = "__typeof__(*(" + whole + ")0)"
+
+    if !pointee_ask.of_elements(declared)
+        return pointee
+    sort_of = "__builtin_classify_type(*(" + whole + ")0)"
+    return "__typeof__(*__builtin_choose_expr(" + sort_of + " == 1 || " + sort_of + " == 8, (" + pointee + " *)0, (" + pointee_ask.c_type(declared) + " *)0))"
 
 # Every ask the dump could answer, with the header's own pointee text. Shared
 # between the unit above and the reader of its failures (`emit/ffi.hero`),
@@ -365,7 +391,7 @@ test "the check unit asserts width and sign at the author's line, with the marke
     assert unit.slice(from: 0, to: 106) == "#include \"heroes_reserved_open.h\"\n#include <stdio.h>\n#include <math.h>\n#include \"heroes_reserved_close.h\"\n"
     assert bytes.locate(text: unit, needle: "#line 2 \"t.hero\"", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "typedef __typeof__(*(size_t *restrict)0) hero_at_1_getline;\n#line 2 \"t.hero\"\n", from: 0).must() > 0
-    assert bytes.locate(text: unit, needle: "sizeof(hero_of_1_getline) * 8 == 64 && !(__builtin_classify_type(*(hero_of_1_getline *)0) == 8) && ((hero_of_1_getline)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u64 size_t\");", from: 0).must() > 0
+    assert bytes.locate(text: unit, needle: "sizeof(hero_of_1_getline) * 8 == 64 && !(__builtin_classify_type(*(hero_of_1_getline *)0) == 8) && ((hero_of_1_getline)-1 > 0) && !__builtin_types_compatible_p(hero_of_1_getline, unsigned long)), \"heroes-ffi-pointee-named getline n int32_t u64 - size_t\");", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "sizeof(hero_of_1_getline) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "heroes-ffi-pointee frexp e int32_t int\"", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "_Static_assert(!__builtin_types_compatible_p(hero_at_0_eat, void) && __builtin_classify_type(*(hero_at_0_eat *)0) == 5, \"heroes-ffi-pointee-depth eat p handle void\");", from: 0).must() > 0

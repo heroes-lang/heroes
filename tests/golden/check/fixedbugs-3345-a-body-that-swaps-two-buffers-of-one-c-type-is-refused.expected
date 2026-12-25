@@ -1,0 +1,2 @@
+tests/golden/check/fixedbugs-3345-a-body-that-swaps-two-buffers-of-one-c-type-is-refused.hero:23:20: error[type_mismatch]: expected `Key`, found `Value`
+tests/golden/check/fixedbugs-3345-a-body-that-swaps-two-buffers-of-one-c-type-is-refused.hero:27:15: error[type_mismatch]: expected `(function(key: Key, value: Value) -> ())`, found `(function(Value, Key) -> ())`

@@ -4,7 +4,7 @@ error[ffi_field_type]: `Ev.kind` is `ev_kind` in `fixedbugs-517-a-field-is-told-
   14 |         kind: u32  #~ ffi_field_type
      |         ^^^^
   note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `kind`, or name the header that spells `Ev` this way
-  note: `ev_kind` names no width of its own, as an enumeration's is each platform's choice: this is its width and sign on this machine, and a field is declared at the header's own on every platform the program builds for
+  note: `ev_kind` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
   fix (guess): declare `kind` with `i32`
 
 error[ffi_field_type]: `Ev.stamp` is `Uint32` (`unsigned int`) in `fixedbugs-517-a-field-is-told-the-header-s-type-width-and-sign.h`, an unsigned 32-bit integer, not `i32` — clang read the header's struct and the field disagrees
@@ -13,6 +13,7 @@ error[ffi_field_type]: `Ev.stamp` is `Uint32` (`unsigned int`) in `fixedbugs-517
   15 |         stamp: i32  #~ ffi_field_type
      |         ^^^^^
   note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `stamp`, or name the header that spells `Ev` this way
+  note: `Uint32` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
   fix (guess): declare `stamp` with `u32`
 
 error[ffi_field_type]: `Ev.next` is `struct ev *` in `fixedbugs-517-a-field-is-told-the-header-s-type-width-and-sign.h`, not `i64` — clang read the header's struct and the field disagrees

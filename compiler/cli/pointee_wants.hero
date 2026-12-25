@@ -54,6 +54,20 @@ function pointees(p: containers.Program, c: state.Checked, s: source.Source, dec
                         depth: false
                     )
                 )
+            elements = pointee_out.element_out(c, slot)
+
+            if !elements.is_err()
+                out @ out.push(
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: elements.must(),
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
+                )
             opaque = pointee_out.opaque_out(c, slot, decls)
 
             if !opaque.is_err()
@@ -311,9 +325,11 @@ test "a numeric @ parameter is asked its width, an opaque one its depth, and eac
 # Panel 194's R7: a counted parameter asks its unit, a `ptr` and a record lent
 # whole alike; a record lent whole with no count asks whether C takes it as
 # `void *`; a handle asks only its depth, and a record or a number by value
-# only whether it stands past a `...` (defect 2421).
+# only whether it stands past a `...` (defect 2421). An array of numbers asks
+# its elements besides, one of records whether the pointer reaches a struct
+# (defect 3344).
 test "a lend asks the unit of a counted parameter, and a record lent whole with no count asks its pointee"
-    text = "extern \"s.h\"\n    record One tag one\n        a: i32\n    record Op tag opaque\n    function fill(p: ptr counted_by n lent, n: u64) -> i64\n    function read_into(@buf: One counted_by n, n: u64) -> i64\n    function plain(@buf: One, n: u64) -> i64\n    function eat(@h: Op)\n    function show(o: One) -> i64\n\nfunction main()\n    print(1)\n"
+    text = "extern \"s.h\"\n    record One tag one\n        a: i32\n    record Op tag opaque\n    function fill(p: ptr counted_by n lent, n: u64) -> i64\n    function read_into(@buf: One counted_by n, n: u64) -> i64\n    function plain(@buf: One, n: u64) -> i64\n    function eat(@h: Op)\n    function show(o: One) -> i64\n    function ints(@out: [i32] counted_by n lent, n: u64)\n    function ones(@out: [One] counted_by n lent, n: u64)\n\nfunction main()\n    print(1)\n"
     parsed = parse.parse(text)
     s = source.new_source(name: "t.hero", text: text)
     out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
@@ -326,7 +342,7 @@ test "a lend asks the unit of a counted parameter, and a record lent whole with 
         if one.file == "t.hero"
             named @ named.push(one.name + "." + one.param + "@" + one.index.to_str() + ":" + one.declared)
 
-    assert sort(named) == ["eat.@1:arity", "eat.h@0:at", "eat.h@0:handle", "fill.@2:arity", "fill.n@1:value", "fill.p@0:unit", "plain.@2:arity", "plain.buf@0:at", "plain.buf@0:whole", "plain.n@1:value", "read_into.@2:arity", "read_into.buf@0:unit", "read_into.n@1:value", "show.@1:arity", "show.o@0:value"]
+    assert sort(named) == ["eat.@1:arity", "eat.h@0:at", "eat.h@0:handle", "fill.@2:arity", "fill.n@1:value", "fill.p@0:unit", "ints.@2:arity", "ints.n@1:value", "ints.out@0:[int32_t", "ints.out@0:unit", "ones.@2:arity", "ones.n@1:value", "ones.out@0:unit", "ones.out@0:{", "plain.@2:arity", "plain.buf@0:at", "plain.buf@0:whole", "plain.n@1:value", "read_into.@2:arity", "read_into.buf@0:unit", "read_into.n@1:value", "show.@1:arity", "show.o@0:value"]
 
 # Defect 411: a `cstr` that is not `@` asks whether the header's pointer points
 # at `const` bytes, `lent` or not, under the declaration's count of parameters;

@@ -1,0 +1,77 @@
+# Defect 3345 (2026-12-24): the lines the refusal gives, written as they are
+# printed by `unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write`,
+# and run: a handle over the header's word, a `typedef` for each of two
+# buffers of one C type and for a pointee no tag holds, `const` or a pointer
+# itself, and the numbers at the header's widths. No C stands between the
+# library and the program but the seven `typedef` lines.
+
+extern "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s.h"
+    record Bytes tag uint8_t
+    record Box1 tag box_t
+    function saved(update: (function(bytes: Bytes, size: u32, context: ptr) -> bool), context: ptr) -> bool
+    function boxed(box: (function(Box1) -> i32)) -> i32
+    function counted(count: (function(n: i16, of: u8) -> i32)) -> i32
+    function rung(ring: (function(times: i32, ptr) -> ()))
+
+extern "fixedbugs-3345-a-callback-written-as-its-message-says-is-the-header-s-own.h"
+    record Key tag paired_key
+    record Value tag paired_value
+    record Left tag compared_left
+    record Right tag compared_right
+    record Values tag rowed_values
+    record MakeResult tag made_make_result
+    record NameResult tag named_name_result
+    function paired(pair: (function(key: Key, value: Value) -> ()))
+    function compared(compare: (function(left: Left, right: Right) -> i32)) -> i32
+    function rowed(row: (function(n: i32, values: Values) -> i32)) -> i32
+    function made(make: (function(i32) -> MakeResult)) -> i32
+    function named(name: (function(i32) -> NameResult)) -> i32
+    function byte_of(bytes: Bytes, at: i32) -> u8
+    function held_in(it: Box1) -> i32
+    function key_of(key: Key) -> u8
+    function value_of(value: Value) -> u8
+    function left_of(left: Left) -> i32
+    function right_of(right: Right) -> i32
+    function text_at(values: Values, at: i32) -> cstr
+    function bytes_from(n: i32) -> MakeResult
+    function text_from(n: i32) -> NameResult
+
+function on_bytes(bytes: Bytes, size: u32, context: ptr) -> bool
+    print(f"{byte_of(bytes: bytes, at: 0)} {byte_of(bytes: bytes, at: 2)} {size}")
+    return context == nullptr
+
+function on_box(it: Box1) -> i32
+    return held_in(it) + 1
+
+function on_count(n: i16, of: u8) -> i32
+    return (n.to_i64().must() + of.to_i64().must()).to_i32().must()
+
+function on_ring(times: i32, _: ptr)
+    print(f"rung {times}")
+
+function on_pair(key: Key, value: Value)
+    print(f"{key_of(key)} {value_of(value)}")
+
+function on_compare(left: Left, right: Right) -> i32
+    return left_of(left) - right_of(right)
+
+function on_row(n: i32, values: Values) -> i32
+    print(text_at(values: values, at: n - 1).validated().must())
+    return n
+
+function on_make(n: i32) -> MakeResult
+    return bytes_from(n)
+
+function on_name(n: i32) -> NameResult
+    return text_from(n)
+
+function main()
+    print(saved(update: on_bytes, context: nullptr))
+    print(boxed(on_box))
+    print(counted(on_count))
+    rung(on_ring)
+    paired(on_pair)
+    print(compared(on_compare))
+    print(rowed(on_row))
+    print(made(on_make))
+    print(named(on_name))

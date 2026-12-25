@@ -1,0 +1,28 @@
+# Defect 3345 (2026-12-24), why its message gives a `typedef` for each of two
+# parameters over one C type: with one handle for both, a body whose names
+# are swapped is the same function type and builds, and C's `key` arrives
+# under the name `value` (the critic of panel 278, run). Two handles are two
+# types, so the swap is refused here, before any C.
+
+extern "store.h"
+    record Key tag each_pair_key
+    record Value tag each_pair_value
+    function each_pair(f: (function(key: Key, value: Value) -> ()))
+    function key_size(key: Key) -> i32
+
+function right(key: Key, value: Value)
+    _ = value
+    print(key_size(key))
+
+function swapped(value: Value, key: Key)
+    _ = value
+    print(key_size(key))
+
+function mistaken(key: Key, value: Value)
+    _ = key
+    print(key_size(value))  #~ type_mismatch
+
+function main()
+    each_pair(right)
+    each_pair(swapped)  #~ type_mismatch
+    each_pair(mistaken)

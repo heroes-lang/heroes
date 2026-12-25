@@ -1,0 +1,25 @@
+# Defect 3345 (2026-12-24), the binding it was found at: `hash-sigs` hands its
+# update callback an `unsigned char *`, and a program bound it through 35
+# lines of C of its own. The handle `record PrivateKey tag uint8_t`, which the
+# refusal names now, is that pointer, and no C of the program's stands here.
+
+extern "fixedbugs-3345-hash-sigs-update-callback-binds-with-no-header-of-its-own.h"
+    record PrivateKey tag uint8_t
+    function hss_generate_private_key(generate_random: (function(output: ptr, length: u64) -> bool), levels: u32, update_private_key: (function(private_key: PrivateKey, size: u64, context: ptr) -> bool), context: ptr) -> bool
+    function hss_store(private_key: PrivateKey, size: u64) -> bool
+    function hss_stored(at: u32) -> u32
+
+extern "string.h"
+    function memset(at: ptr, byte: i32, size: u64) -> ptr
+
+function sevens(output: ptr, length: u64) -> bool
+    _ = memset(at: output, byte: 7, size: length)
+    return true
+
+function kept(private_key: PrivateKey, size: u64, context: ptr) -> bool
+    print(f"{size} {context == nullptr}")
+    return hss_store(private_key: private_key, size: size)
+
+function main()
+    print(hss_generate_private_key(generate_random: sevens, levels: 1, update_private_key: kept, context: nullptr))
+    print(f"{hss_stored(0)} {hss_stored(1)} {hss_stored(7)}")

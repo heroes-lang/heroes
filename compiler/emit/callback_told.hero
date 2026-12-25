@@ -1,0 +1,380 @@
+# A callback that is not the header's, told: `ffi_callback_type`, with what
+# this language writes for each position that disagrees and the whole callback
+# written out (design.md §4.17, §4.19; spec § 13; panel 278's R2, defect 3345,
+# 2026-12-24). Out of `emit/callback_learn.hero`, which learns what a round
+# can.
+#
+# Until that sitting the refusal named the header's C type and no Heroes one,
+# so whoever read `bool (*)(unsigned char *, unsigned long, void *)` was told
+# that `ptr` was wrong and nothing of what is right. A typed pointer is a
+# handle's to name, and never `ptr`, which is `void *` alone: the position
+# would forget what it points at, and a body handing a `const` one on to a
+# writer built, and wrote through the header's constant.
+
+use ast
+use check/state
+use diag
+use emit/c_spellings
+use emit/callback_reading
+use emit/callback_spelled
+use emit/callback_variant
+use emit/ctype
+use emit/ffi_lookup
+use emit/ffi_mutable
+use emit/ffi_site
+use emit/handle_offer
+use parse
+use source
+use token
+
+# The callback clang refused: the binding and the parameter's place in it;
+# the header's type as clang printed it, and the header's own spelling of it,
+# `size_t` where the first holds the `unsigned long` behind it.
+record Refused
+    at: ffi_site.ExternAt
+    index: i64
+    c_type: str
+    named: str
+
+# The header's side: each position's word, the result first, as C reads it
+# and as the header writes it, and the header's name.
+record Header
+    words: [str]
+    own: [str]
+    file: str
+
+# What a position that disagrees is told: the sentence, and the position as
+# the whole callback writes it, empty where nothing can be written; `adds`
+# where the program has a line to add first; and what another platform makes
+# of its width, empty where it is one on every platform.
+record Told
+    note: str
+    heroes: str
+    adds: bool
+    platform: str
+
+# The refusal, whether clang refused the probe's pointer
+# (`emit/ffi_narrowed.hero`) or a learned variant's width and sign
+# (`emit/callback_learn.hero`).
+function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, c: state.Checked, names: ctype.Names, refused: Refused, word_bits: i64) -> diag.Diagnostic
+    f = refused.at.f
+    slot = f.slots[f.params[refused.index]]
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_callback_type",
+        message: "`" + slot.name + "` of `" + refused.at.name + "` is not the callback the header declares — clang read the header, and it says `" + refused.c_type + "`",
+        span: decls[f.decl].span
+    )
+    d.notes @ d.notes.push(
+        "spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void"
+    )
+    words = callback_variant.split(refused.c_type)
+    spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: slot.name)
+
+    if words.is_err() || spans.is_err()
+        return d
+    own: [str] @= callback_variant.split(refused.named).default([])
+
+    if own.len() != words.must().len()
+        own @ words.must()
+    file: str @= "the header"
+    found = ffi_lookup.declared_at(s, decls, index: f.decl)
+
+    if !found.is_err()
+        file @ found.must().header
+    held = callback_reading.positions(
+        s,
+        decls,
+        tree,
+        decl: f.decl,
+        index: refused.index,
+        base: callback_spelled.spelled(names, c, ty: slot.ty).default([])
+    )
+    return answered(
+        d,
+        s,
+        decls,
+        held,
+        Header(words: words.must(), own: own, file: file),
+        role: handle_offer.Role(at: decls[f.decl].name.start, of: refused.at.name, name: slot.name),
+        ty: spans.must().ty,
+        word_bits: word_bits
+    )
+
+# The notes, one for each position that disagrees, and the whole callback: a
+# fix where the program adds no line first, a note where it does. `role` is
+# the callback's own, whose name a position with none takes with its number.
+#
+# Where no position is read to disagree and clang refused the callback all the
+# same, the ones this compiler cannot read, a handle over a typedef, are what
+# is left, and each is told.
+function answered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], held: [callback_reading.Position], header: Header, role: handle_offer.Role, ty: token.Span, word_bits: i64) -> diag.Diagnostic
+    d: diag.Diagnostic @= given
+    counted_alike = held.len() == header.words.len()
+
+    if !counted_alike
+        d.notes @ d.notes.push(
+            "the header's callback takes " + counted(header.words.len() - 1) + ", and this one " + counted(held.len() - 1)
+        )
+    wrong = callback_reading.wrong(held, words: header.words, word_bits: word_bits)
+    whole: [str] @= []
+    platforms: [str] @= []
+    adds: bool @= false
+    complete: bool @= true
+
+    for i in range(from: 0, to: header.words.len())
+        if counted_alike && !wrong[i]
+            whole @ whole.push(held[i].heroes)
+            continue
+        label: str @= ""
+
+        if counted_alike
+            label @ held[i].label
+        one = position(
+            s,
+            decls,
+            header,
+            index: i,
+            role: handle_offer.Role(
+                at: role.at,
+                of: role.of,
+                name: role_name(callback: role.name, label: label, index: i)
+            ),
+            word_bits: word_bits
+        )
+
+        if counted_alike || one.adds
+            d.notes @ d.notes.push(one.note)
+
+        if one.platform != "" && !has(platforms, note: one.platform)
+            platforms @ platforms.push(one.platform)
+        complete @ complete && one.heroes != ""
+        whole @ whole.push(one.heroes)
+        adds @ adds || one.adds
+
+    for note in platforms
+        d.notes @ d.notes.push(note)
+
+    if counted_alike && shares(header.words, wrong)
+        d.notes @ d.notes.push(
+            "two of its parameters point at one C type: a `typedef` for each keeps them two types here, so a body that swaps them is refused"
+        )
+
+    if !complete
+        return d
+    text = written(whole: whole, labels: callback_reading.labels_of(held, count: whole.len()))
+
+    if text == source.span_text(s, ty)
+        return d
+
+    if adds
+        d.notes @ d.notes.push("the callback whole, with those lines written: `" + role.name + ": " + text + "`")
+        return d
+    d.fixes @ d.fixes.push(
+        diag.Fix(
+            title: "declare `" + role.name + "` as `" + role.name + ": " + text + "`",
+            replacement: text,
+            span: ty,
+            certainty: .guess
+        )
+    )
+    return d
+
+function has(notes: [str], note: str) -> bool
+    for one in notes
+        if one == note
+            return true
+
+    return false
+
+function counted(n: i64) -> str
+    if n < 1
+        return "no parameter"
+
+    if n == 1
+        return "1 parameter"
+    return n.to_str() + " parameters"
+
+# A position's name for the lines it asks for: its own, or the callback's and
+# its number.
+function role_name(callback: str, label: str, index: i64) -> str
+    if label.len() > 0
+        return label
+
+    if index == 0
+        return callback + "_result"
+    return callback + "_" + index.to_str()
+
+# Whether two parameters told here point at one C type of the program's to
+# name.
+function shares(words: [str], wrong: [bool]) -> bool
+    for i in range(from: 1, to: words.len())
+        for j in range(from: i + 1, to: words.len())
+            if words[i] == words[j] && handle_offer.is_typed(words[i]) && (wrong[i] || wrong[j])
+                return true
+
+    return false
+
+# What the header's word at `index` is here: a number at its width and sign,
+# `bool`, `cstr`, `ptr`, `()`, or a handle, whose lines are written out.
+function position(s: source.Source, decls: [ast.Decl], header: Header, index: i64, role: handle_offer.Role, word_bits: i64) -> Told
+    word = header.words[index]
+    own = header.own[index]
+    place: str @= "its result"
+
+    if index > 0
+        place @ "its parameter " + index.to_str()
+    opening = place + " is `" + own + "` in the header, "
+    plain = callback_reading.by_value(word, word_bits: word_bits)
+
+    # No function of this language gives a `cstr` back (`cstr_out_of_heroes`),
+    # so a text a callback answers is a handle's like any typed pointer.
+    if plain != "" && !(index == 0 && plain == "cstr")
+        platform: str @= ""
+
+        # A platform gives a number its width: `void` and a pointer have none.
+        if !has(["()", "bool", "cstr", "ptr"], note: plain)
+            platform @ c_spellings.at_a_place(word: own, behind: word, heroes: plain)
+        return Told(
+            note: opening + "`" + plain + "` here",
+            heroes: plain,
+            adds: false,
+            platform: platform
+        )
+    alone = index == 0 || count_of(header.words, word: word) == 1
+    offer = handle_offer.of(s, decls, c_type: own, role: role, alone: alone)
+
+    if !offer.is_err()
+        return Told(
+            note: opening + handle_offer.written(offer.must(), header: header.file),
+            heroes: offer.must().name,
+            adds: offer.must().group.len() > 0,
+            platform: ""
+        )
+    return Told(note: opening + unwritten(word), heroes: "", adds: false, platform: "")
+
+# Why no callback's position here is written for the header's `word`.
+function unwritten(word: str) -> str
+    by_name = !ffi_lookup.has(text: word, needle: "*") && !ffi_lookup.has(text: word, needle: "(")
+
+    if by_name && (ffi_lookup.has(text: word, needle: "struct ") || ffi_lookup.has(text: word, needle: "union "))
+        return "a struct by value, which is a `record` of this group with its fields"
+
+    if by_name && ffi_lookup.has(text: word, needle: "enum ")
+        return "an enumeration, which C holds as an `int` or an `unsigned int` by platform: `i32` or `u32` here"
+
+    if by_name && !ffi_lookup.has(text: word, needle: " ")
+        return "a type of its own by value: a `record` of this group with its fields where it is a struct, and `i32` or `u32` where it is an enumeration, as the platform holds it"
+    return "which no callback here can say: a `static inline` function in a header of the program's own takes a callback this language spells, and hands C one of the header's type that calls it"
+
+function count_of(words: [str], word: str) -> i64
+    n: i64 @= 0
+
+    for i in range(from: 1, to: words.len())
+        if words[i] == word
+            n @ n + 1
+
+    return n
+
+# The callback as a Heroes type, `whole` its types with the result first: a
+# parameter keeps the name the program gave it, and one that shares its type
+# with another and has none is given one, which the language asks.
+function written(whole: [str], labels: [str]) -> str
+    params: [str] @= []
+
+    for i in range(from: 1, to: whole.len())
+        label: str @= labels[i]
+
+        if label == "" && count_of(whole, word: whole[i]) > 1
+            label @ "p" + i.to_str()
+
+        if label != ""
+            params @ params.push(label + ": " + whole[i])
+        else
+            params @ params.push(whole[i])
+
+    return "(function(" + params.join(", ") + ") -> " + whole[0] + ")"
+
+## Tests
+
+# `answered` of a callback `f` of `each_part`, declared `held` over a header
+# whose words are `words` and which spells them `own`.
+function told_of(text: str, held: [callback_reading.Position], words: [str], own: [str]) -> diag.Diagnostic
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    at = parsed.decls[0].name
+    return answered(
+        diag.new_diagnostic(code: "ffi_callback_type", message: "", span: at),
+        s,
+        parsed.decls,
+        held,
+        Header(words: words, own: own, file: "b.h"),
+        role: handle_offer.Role(at: at.start, of: "each_part", name: "f"),
+        ty: at,
+        word_bits: 64
+    )
+
+function held_at(base: str, heroes: str, label: str) -> callback_reading.Position
+    return callback_reading.Position(base: base, heroes: heroes, label: label)
+
+test "numbers alone are one fix, the whole callback, and a platform's width says whose it is"
+    text = "extern \"b.h\"\n    function each_part(f: ptr)\n"
+    held = [
+        held_at(base: "void", heroes: "()", label: "")
+        held_at(base: "int32_t", heroes: "i32", label: "n")
+        held_at(base: "int32_t", heroes: "i32", label: "size")
+    ]
+    d = told_of(text: text, held: held, words: ["void", "int", "unsigned long"], own: ["void", "int", "size_t"])
+    assert d.notes[0] == "its parameter 2 is `size_t` in the header, `u64` here"
+    assert d.notes.len() == 2 && ffi_lookup.has(text: d.notes[1], needle: "size_t")
+    assert d.fixes[0].replacement == "(function(n: i32, size: u64) -> ())"
+    assert d.fixes[0].certainty == .guess
+
+test "a count that differs is told with the header's whole callback, and `void` has no platform's width"
+    text = "extern \"b.h\"\n    function each_part(f: ptr)\n"
+    held = [
+        held_at(base: "void", heroes: "()", label: "")
+        held_at(base: "int32_t", heroes: "i32", label: "times")
+    ]
+    d = told_of(text: text, held: held, words: ["void", "int", "void *"], own: ["void", "int", "lib_context"])
+    assert d.notes == ["the header's callback takes 2 parameters, and this one 1 parameter"]
+    assert d.fixes[0].replacement == "(function(i32, ptr) -> ())"
+
+# A typed pointer's line is written before the callback is, so the callback
+# whole is a note, and a second parameter of one C type has its own type.
+test "a typed pointer is told its handle, two of one C type a typedef each, and `ptr` never"
+    text = "extern \"b.h\"\n    function each_part(f: ptr)\n"
+    held = [
+        held_at(base: "bool", heroes: "bool", label: "")
+        held_at(base: "void *", heroes: "ptr", label: "key")
+        held_at(base: "void *", heroes: "ptr", label: "context")
+    ]
+    one = told_of(
+        text: text,
+        held: held,
+        words: ["_Bool", "unsigned char *", "void *"],
+        own: ["_Bool", "unsigned char *", "void *"]
+    )
+    assert one.notes == ["its parameter 1 is `unsigned char *` in the header, `Key` here, a handle: `record Key tag uint8_t`, with no fields, in this group", "the callback whole, with those lines written: `f: (function(key: Key, context: ptr) -> bool)`"]
+    assert one.fixes.len() == 0
+    two = told_of(
+        text: text,
+        held: held,
+        words: ["_Bool", "unsigned char *", "unsigned char *"],
+        own: ["_Bool", "unsigned char *", "unsigned char *"]
+    )
+    assert ffi_lookup.has(text: two.notes[0], needle: "typedef unsigned char each_part_key;")
+    assert ffi_lookup.has(text: two.notes[1], needle: "typedef unsigned char each_part_context;")
+    assert ffi_lookup.has(text: two.notes[2], needle: "swaps them is refused")
+    assert two.notes[3] == "the callback whole, with those lines written: `f: (function(key: Key, context: Context) -> bool)`"
+
+test "a parameter the program has not declared, a struct by value, and a text given back"
+    text = "extern \"b.h\"\n    function each_part(f: ptr)\n"
+    held = [held_at(base: "void", heroes: "()", label: "")]
+    more = told_of(text: text, held: held, words: ["void", "int", "int"], own: ["void", "int", "int"])
+    assert more.notes[0] == "the header's callback takes 2 parameters, and this one no parameter"
+    assert more.fixes[0].replacement == "(function(p1: i32, p2: i32) -> ())"
+    by_value = told_of(text: text, held: held, words: ["struct box"], own: ["struct box"])
+    assert ffi_lookup.has(text: by_value.notes[0], needle: "a `record` of this group with its fields")
+    assert by_value.fixes.len() == 0
+    given = told_of(text: text, held: held, words: ["const char *"], own: ["const char *"])
+    assert ffi_lookup.has(text: given.notes[0], needle: "`typedef const char each_part_f_result;`")

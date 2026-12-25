@@ -1,0 +1,10 @@
+# Defect 3344 (panel 278's R3, 2026-12-24): a counted array's elements are held
+# to the header's own width as one element is, and are told whose it is.
+
+extern "fixedbugs-3344-an-array-s-elements-are-told-whose-width-they-are.h"
+    function lib_fill(@out: [i32] counted_by n lent, n: i32)  #~ ffi_parameter_type
+
+function main()
+    out: [i32] @= [0, 0]
+    lib_fill(@out, n: 2)
+    print(out[0])
