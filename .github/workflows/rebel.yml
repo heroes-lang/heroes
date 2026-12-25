@@ -149,6 +149,18 @@ jobs:
           sudo apt-get "${ubuntu_only[@]}" update
           sudo apt-get "${ubuntu_only[@]}" install -y clang
 
+      # `ci.yml`'s step of this name, its script line for line, and its reason.
+      - name: The processor, and the states the system saves of it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $kernel = Add-Type -PassThru -Namespace Heroes -Name Kernel -MemberDefinition '[DllImport("kernel32.dll")] public static extern ulong GetEnabledXStateFeatures();'
+          $states = $kernel::GetEnabledXStateFeatures()
+          $amx = if (($states -band 0x60000) -eq 0x60000) { 'on' } else { 'off' }
+          $processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+          '{0}, states enabled 0x{1:x}, AMX {2}' -f $processor.Name.Trim(), $states, $amx
+
       # `seed/README.md`'s line, with the stack flag it prints for Windows.
       - name: Build the compiler from the seed
         shell: bash
@@ -855,6 +867,18 @@ jobs:
             clang build/sqlite-probe.c -lsqlite3 -o build/sqlite-probe
             ./build/sqlite-probe
           fi
+
+      # `ci.yml`'s step of this name, its script line for line, and its reason.
+      - name: The processor, and the states the system saves of it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $kernel = Add-Type -PassThru -Namespace Heroes -Name Kernel -MemberDefinition '[DllImport("kernel32.dll")] public static extern ulong GetEnabledXStateFeatures();'
+          $states = $kernel::GetEnabledXStateFeatures()
+          $amx = if (($states -band 0x60000) -eq 0x60000) { 'on' } else { 'off' }
+          $processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+          '{0}, states enabled 0x{1:x}, AMX {2}' -f $processor.Name.Trim(), $states, $amx
 
       - name: Build the compiler from the seed
         shell: bash
