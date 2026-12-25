@@ -80,19 +80,20 @@ static int64_t hero_batch_size(const char *s, size_t n) {
 
 /* `size` bytes of `in` copied into a new file at `path`, through `chunk`. */
 static int hero_batch_copied(FILE *in, const char *path, int64_t size, char *chunk) {
+    hero_fs_own_ask();
     FILE *out = fopen(path, "wb");
     if (out == NULL) {
-        hero_fs_why_code = (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_OPEN);
         return HERO_BATCH_IO;
     }
     int64_t left = size;
     int ended = HERO_BATCH_WHOLE;
     while (left > 0) {
         size_t want = left > HERO_BATCH_CHUNK ? (size_t)HERO_BATCH_CHUNK : (size_t)left;
-        errno = 0;
+        hero_fs_own_ask();
         size_t got = fread(chunk, 1, want, in);
         if (got > 0 && fwrite(chunk, 1, got, out) != got) {
-            hero_fs_why_code = (int64_t)errno;
+            hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_WRITE);
             ended = HERO_BATCH_IO;
             break;
         }
@@ -100,7 +101,7 @@ static int hero_batch_copied(FILE *in, const char *path, int64_t size, char *chu
         if (got < want) {
             /* The answer ended inside an object: git's I/O or a cut answer. */
             if (ferror(in)) {
-                hero_fs_why_code = (int64_t)errno;
+                hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_READ);
                 ended = HERO_BATCH_IO;
             } else {
                 ended = HERO_BATCH_UNFRAMED;
@@ -108,9 +109,9 @@ static int hero_batch_copied(FILE *in, const char *path, int64_t size, char *chu
             break;
         }
     }
-    errno = 0;
+    hero_fs_own_ask();
     if (fclose(out) != 0 && ended == HERO_BATCH_WHOLE) {
-        hero_fs_why_code = (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_WRITE);
         ended = HERO_BATCH_IO;
     }
     return ended;
@@ -122,7 +123,7 @@ static int hero_batch_one(FILE *in, const char *dir, int64_t k, HeroBatchHeads *
     char line[HERO_BATCH_HEAD_MOST];
     size_t n = 0;
     int c;
-    errno = 0;
+    hero_fs_own_ask();
     while ((c = getc(in)) != EOF && c != '\n') {
         if (n == HERO_BATCH_HEAD_MOST) return HERO_BATCH_UNFRAMED;
         line[n] = (char)c;
@@ -130,7 +131,7 @@ static int hero_batch_one(FILE *in, const char *dir, int64_t k, HeroBatchHeads *
     }
     if (c == EOF) {
         if (ferror(in)) {
-            hero_fs_why_code = (int64_t)errno;
+            hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_READ);
             return HERO_BATCH_IO;
         }
         return HERO_BATCH_UNFRAMED;
@@ -158,11 +159,11 @@ static int hero_batch_one(FILE *in, const char *dir, int64_t k, HeroBatchHeads *
     hero_release(path);
     if (ended != HERO_BATCH_WHOLE) return ended;
 
-    errno = 0;
+    hero_fs_own_ask();
     c = getc(in);
     if (c == '\n') return HERO_BATCH_WHOLE;
     if (c == EOF && ferror(in)) {
-        hero_fs_why_code = (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_READ);
         return HERO_BATCH_IO;
     }
     return HERO_BATCH_UNFRAMED;
@@ -183,12 +184,12 @@ HeroStr hero_file_split_batch(const char *batch, const char *dir, int64_t count,
     /* Nothing may follow the last object asked: more is an answer to
      * something else, and git writes none. */
     if (ended == HERO_BATCH_WHOLE) {
-        errno = 0;
+        hero_fs_own_ask();
         int c = getc(in);
         if (c != EOF) {
             ended = HERO_BATCH_UNFRAMED;
         } else if (ferror(in)) {
-            hero_fs_why_code = (int64_t)errno;
+            hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_READ);
             ended = HERO_BATCH_IO;
         }
     }

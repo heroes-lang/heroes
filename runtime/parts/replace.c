@@ -116,14 +116,15 @@ typedef __typeof__(_Generic(ioctl, int (*)(int, int, ...): (int)0, default: (uns
 /* Each call below clears `hero_fs_why_code` on the way in and sets it where it
  * fails; `parts/os.c` defines it. */
 
-/* A path the runtime found, handed to Heroes as a `str`, or "" with EILSEQ,
- * negated as the runtime's own reason (`hero_os.h`, `hero_fs_why`; defect 346),
- * where its bytes are not UTF-8, which `hero_str_from_bytes` would otherwise
- * abort on: a link's target is whatever bytes somebody wrote into it. */
+/* A path the runtime found, handed to Heroes as a `str`, or "" with
+ * HERO_WHY_NOT_TEXT, negated as the runtime's own reason (`hero_os.h`,
+ * `hero_fs_why`; defect 346), where its bytes are not UTF-8, which
+ * `hero_str_from_bytes` would otherwise abort on: a link's target is whatever
+ * bytes somebody wrote into it. */
 static HeroStr hero_fs_found_path(const char *path) {
     int64_t length = (int64_t)strlen(path);
     if (!hero_utf8_valid(path, length)) {
-        hero_fs_why_code = -(int64_t)EILSEQ;
+        hero_fs_why_code = -(int64_t)HERO_WHY_NOT_TEXT;
         return hero_str_from_bytes("", 0);
     }
     return hero_str_from_bytes(path, length);
@@ -429,7 +430,7 @@ HeroStr hero_fs_landing(const char *path) {
     char current[HERO_FS_PATH_MAX];
     size_t length = strlen(path);
     if (length >= sizeof current) {
-        hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
         return hero_str_from_bytes("", 0);
     }
     memcpy(current, path, length + 1);
@@ -446,7 +447,7 @@ HeroStr hero_fs_landing(const char *path) {
             return hero_str_from_bytes("", 0);
         }
         if ((size_t)got >= sizeof target - 1) {
-            hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+            hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
             return hero_str_from_bytes("", 0);
         }
         target[got] = '\0';
@@ -457,7 +458,7 @@ HeroStr hero_fs_landing(const char *path) {
         char *slash = strrchr(current, '/');
         size_t keep = slash == NULL ? 0 : (size_t)(slash - current) + 1;
         if (keep + (size_t)got >= sizeof current) {
-            hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+            hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
             return hero_str_from_bytes("", 0);
         }
         memcpy(current + keep, target, (size_t)got + 1);
@@ -538,7 +539,7 @@ static HeroStr hero_fs_joined_shown(const char *found, const char *tail, int64_t
     size_t t = strlen(tail);
     if (f > 0 && t > 0 && (found[f - 1] == '/' || found[f - 1] == '\\')) f -= 1;
     if (f + t >= sizeof whole) {
-        hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
         *status = HERO_OS_FAILED;
         return hero_str_from_bytes("", 0);
     }
@@ -555,7 +556,7 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
     char tail[HERO_FS_PATH_MAX];
     size_t length = strlen(path);
     if (length == 0 || length >= sizeof pending) {
-        hero_fs_why_code = length == 0 ? -(int64_t)ENOENT : -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = length == 0 ? -(int64_t)HERO_WHY_ABSENT : -(int64_t)HERO_WHY_LONG;
         return hero_str_from_bytes("", 0);
     }
     memcpy(pending, path, length + 1);
@@ -634,14 +635,14 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
                 return hero_str_from_bytes("", 0);
             }
             if ((size_t)got >= sizeof target - 1) {
-                hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+                hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
                 return hero_str_from_bytes("", 0);
             }
             target[got] = '\0';
             char *slash = strrchr(pending, '/');
             size_t keep = target[0] == '/' || slash == NULL ? 0 : (size_t)(slash - pending) + 1;
             if (keep + (size_t)got >= sizeof pending) {
-                hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+                hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
                 return hero_str_from_bytes("", 0);
             }
             memcpy(pending + keep, target, (size_t)got + 1);
@@ -659,7 +660,7 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
             return hero_str_from_bytes("", 0);
         }
         if (1 + last_length + tail_length >= sizeof tail) {
-            hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+            hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
             return hero_str_from_bytes("", 0);
         }
         memmove(tail + 1 + last_length, tail, tail_length + 1);
@@ -1385,6 +1386,22 @@ int64_t hero_fs_replace(const char *staged, const char *path) {
 #endif
 }
 
+#if defined(_WIN32)
+/* `path` opened to be flushed: to write its bytes or, where the file's access
+ * list denies that, to add to them. Its own page asks `FlushFileBuffers` for
+ * GENERIC_WRITE; the call under it refuses a handle with neither right alone
+ * (`ZwFlushBuffersFileEx`, STATUS_ACCESS_DENIED). GENERIC_WRITE asks both and
+ * four rights more, and a list that denied one of the six refused a flush that
+ * had no use for it (defect 3472). */
+static HANDLE hero_fs_flushing(const char *path) {
+    HANDLE h = CreateFileA(path, FILE_WRITE_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h != INVALID_HANDLE_VALUE || GetLastError() != ERROR_ACCESS_DENIED) return h;
+    return CreateFileA(path, FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                       NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+}
+#endif
+
 /* A file ANOTHER process wrote, flushed to the device before the publisher
  * renames it into place (defect 357, its object row, 2026-10-06). clang writes
  * an object, and the linker a binary, under a private name and exit with no
@@ -1397,14 +1414,13 @@ int64_t hero_fs_replace(const char *staged, const char *path) {
  *
  * POSIX opens the file read-only, which is all `fsync` and Darwin's
  * F_BARRIERFSYNC need (measured 2026-10-06 on this Mac, on a file of mode
- * 444: both answered 0); Windows opens it for writing, which
- * `FlushFileBuffers` needs, sharing it with any reader. NOT RUN: a power cut,
- * on any machine here. */
+ * 444: both answered 0); Windows opens it with one right to write, which
+ * `FlushFileBuffers` needs, sharing it with any reader (`hero_fs_flushing`).
+ * NOT RUN: a power cut, on any machine here. */
 int64_t hero_fs_flush(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    HANDLE h = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE h = hero_fs_flushing(path);
     if (h == INVALID_HANDLE_VALUE) {
         hero_fs_why_code = (int64_t)GetLastError();
         return HERO_OS_FAILED;

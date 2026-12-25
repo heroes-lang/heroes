@@ -87,7 +87,7 @@ HeroStr hero_file_key(const char *path, int64_t *status) {
         *status = HERO_OS_OK;
     } else if (got > INT64_MAX / 5) {
         /* This runtime's refusal, negated as the read's own are (defect 2586). */
-        hero_fs_why_code = -(int64_t)EFBIG;
+        hero_fs_why_code = -(int64_t)HERO_WHY_LARGE;
         hero_release(buffer);
         *status = HERO_OS_FAILED;
         return hero_str_from_bytes("", 0);

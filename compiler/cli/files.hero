@@ -26,7 +26,6 @@ extern "hero_os.h"
     function hero_fs_writable(path: cstr lent) -> i64
     function hero_file_stage(staged: cstr lent, text: str, like: cstr lent) -> i64
     function hero_fs_replace(staged: cstr lent, path: cstr lent) -> i64
-    function hero_fs_flush(path: cstr lent) -> i64
     function hero_file_unstage(staged: cstr lent) -> i64
     function hero_fs_mode(path: cstr lent) -> i64
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
@@ -56,6 +55,9 @@ extern "hero_os.h"
     constant HERO_STAGE_ATTRIBUTES: i64
     constant HERO_STAGE_FLUSH: i64
     constant HERO_STAGE_FLAGS: i64
+
+extern "hero_compiler.h"
+    function hero_fs_flush_made(path: cstr lent) -> i64
 
 # What is at a path, the link itself where it is one: `other` is what is
 # neither a file, a directory nor a link (a device, a FIFO, `NUL`), and
@@ -242,11 +244,13 @@ function replace(staged: str, path: str) -> ()?
         return fail(code: "not_replaced", msg: os_reason.because())
     return ok()
 
-# A file another process wrote, flushed to the device before it is renamed
-# into place (defect 357's object row; `runtime/parts/replace.c`'s
-# `hero_fs_flush`). The failure's message is the reason alone.
+# A file another process wrote under a private name of this compiler's, flushed
+# to the device before it is renamed into place (defect 357's object row;
+# `runtime/parts/replace.c`'s `hero_fs_flush`), on Windows by a copy of this
+# process's where the folder lets nobody open it to write (defect 3472;
+# `runtime/parts/flush.c`). The failure's message is the reason alone.
 function flush(path: str) -> ()?
-    if hero_fs_flush(path: path.cstr()) != HERO_OS_OK
+    if hero_fs_flush_made(path: path.cstr()) != HERO_OS_OK
         return fail(code: "not_flushed", msg: os_reason.because())
     return ok()
 

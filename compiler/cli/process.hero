@@ -519,8 +519,69 @@ test "a refusal the runtime makes itself is told as its own, never as the operat
 # A run the runtime refuses before it asks the system, a command line of no
 # word, carries its own reason, never a 0 a caller would tell as the system's
 # (found beside defect d-lane-blocking-small2-1: `clang could not be started
-# ...; the operating system's own reason is 0`). EINVAL is 22 on every system.
+# ...; the operating system's own reason is 0`). A thing asked wrongly is 22 to
+# Linux and macOS and 87 to Windows, whose 22 is a device that does not know the
+# command (defect 3471).
 test "a run the runtime refuses itself carries its reason, never 0"
     ran = run(program: "clang", words: [], out: discard(), err: discard())
-    assert !ran.started && ran.why == -22
-    assert os_reason.told(ran.why) == "the runtime refused it before the system was asked, for the reason the system numbers 22"
+    asked: i64 @= 22
+
+    if exe_suffix() == ".exe"
+        asked @ 87
+    assert !ran.started && ran.why == 0 - asked
+    assert os_reason.told(ran.why) == "the runtime refused it before the system was asked, for the reason the system numbers " + asked.to_str()
+
+# DEFECT 3471: on Windows a read, a write in place and a folder made kept C's
+# number and called it the system's, and the runtime's own refusals were
+# numbered as C numbers them. A path through a folder that is not there is 3 to
+# Windows and 2 to C, a folder opened as a file 5 and 13, a file where a folder
+# is made 183 and 17, and a name past what the runtime holds 206 and 38, which
+# is Windows' end of a file.
+test "a read, a write and a folder made keep the system's own number, and the runtime's own refusals are numbered as this system numbers them (defect 3471)"
+    dir = "build/selftest-own-number"
+    assert !remove_tree(dir).is_err()
+    assert !mkdir_all(dir + "/folder").is_err()
+    assert !write_file(path: dir + "/one", text: "x").is_err()
+    absent: i64 @= 2
+    written: i64 @= 21
+    read: i64 @= -21
+    there: i64 @= 17
+    unnamed: i64 @= 22
+
+    if exe_suffix() == ".exe"
+        absent @ 3
+        written @ 5
+        read @ 5
+        there @ 183
+        unnamed @ 123
+    assert read_file(dir + "/one").must() == "x" && os_reason.last() == 0
+    assert read_file(dir + "/nowhere/one").is_err() && os_reason.last() == absent
+    assert read_file(dir + "/folder").is_err() && os_reason.last() == read
+    assert write_file(path: dir + "/nowhere/one", text: "x").is_err() && os_reason.last() == absent
+    assert write_file(path: dir + "/folder", text: "x").is_err() && os_reason.last() == written
+
+    match made_dir(dir + "/one")
+        .ok _  => assert false
+        .err e => assert strings.starts_with(
+            text: e.msg,
+            prefix: ": the operating system's own reason is " + there.to_str() + ";"
+        )
+
+    # A name holding a NUL, which C would read to its first byte alone, is the
+    # runtime's own refusal at both doors, below zero as every other of its own.
+    bytes: [u8] = [111, 0, 101]
+    cut = bytes.validated_bytes().must()
+    assert read_file(cut).is_err() && os_reason.last() == 0 - unnamed
+    assert write_file(path: cut, text: "x").is_err() && os_reason.last() == 0 - unnamed
+    own = ": the runtime refused it before the system was asked, for the reason the system numbers "
+
+    match made_dir("")
+        .ok _  => assert false
+        .err e => assert e.msg == own + absent.to_str()
+
+    # Past what the runtime holds, 63 to macOS and 36 to Linux.
+    match made_dir("x".repeat(40000))
+        .ok _  => assert false
+        .err e => assert strings.starts_with(text: e.msg, prefix: own) && (exe_suffix() != ".exe" || e.msg == own + "206")
+
+    assert !remove_tree(dir).is_err()
