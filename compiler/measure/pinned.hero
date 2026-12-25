@@ -52,16 +52,16 @@ use cli/refresh
 use cli/table as cli_table
 
 constant SPEC_REAL_TOKENS: i64
-    15083
+    15408
 
 constant SPEC_REAL_MODEL: str
     "claude-opus-5"
 
 constant SPEC_REAL_TAKEN: str
-    "2026-12-24"
+    "2026-12-25"
 
 constant SPEC_DIGEST: str
-    "48f32f7d42a37148"
+    "0f8c44467a4d43eb"
 
 # The contract's record. **It carries no digest, and the refusal is measured**
 # (panel 134, the compiler seat's veto). A digest withholds the verdict when the

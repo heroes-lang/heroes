@@ -4802,7 +4802,8 @@ visible rather than patched with a second form.
     with `print`, source order *label: · value · second: · again* comes out **`label: second:
     value\nagain\n`**, both writes before both prints, exit 0, zero diagnostics, **using only what
     the language ships**. The same happens through C: `stdout` is not nameable
-    (`constant stdout: ptr` is `error[ffi_not_constant]`), so an author reaches for `fdopen(1, "w")`
+    (`constant stdout: ptr` is `error[ffi_not_constant]`, and since 2026-12-25 `error[ffi_constant_type]`,
+    `FILE *` being no `void *`, panel 278's R1), so an author reaches for `fdopen(1, "w")`
     and gets the same reordering. **The cause is not §4.19 refusing `stdout`** — no FFI is involved in
     the first case — **it is two buffers on one descriptor**, and a reader who finds the route finds
     the hazard with it. A wart whose workaround fails silently is not an inconvenience.
