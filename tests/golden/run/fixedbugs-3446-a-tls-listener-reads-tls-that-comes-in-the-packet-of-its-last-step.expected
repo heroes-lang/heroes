@@ -1,0 +1,5 @@
+bytes expected last, TLS in their packet: both ends hear each other: true
+a line expected last, TLS in its packet: both ends hear each other: true
+a head expected last, TLS in its packet: both ends hear each other: true
+TLS cut in two, its first five bytes in the packet of the step: both ends hear each other: true
+the bytes expected and nothing more: the time given passed first: true

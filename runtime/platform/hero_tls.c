@@ -4719,7 +4719,8 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
  * stood (the critic's § 9b read the same 86 of the prototype's binary, with
  * the one newer function asked by hand here). 75 functions since defect 3326,
  * which asks a path's status, and 79 since defect NNNN, which gives a
- * listener the address to stand on. */
+ * listener the address to stand on. 81 since defect 3446, which hands TLS the
+ * bytes a framer holds past its last step. */
 #define HERO_TLS_SYMBOLS(X)                                                    \
     X(HERO_TLS_CORE_FOUNDATION, CFArrayAppendValue)                            \
     X(HERO_TLS_CORE_FOUNDATION, CFArrayCreateMutable)                          \
@@ -4780,8 +4781,10 @@ static const hero_tls_framework hero_tls_frameworks[HERO_TLS_FRAMEWORK_COUNT] = 
     X(HERO_TLS_NETWORK, nw_error_get_error_domain)                             \
     X(HERO_TLS_NETWORK, nw_framer_create_definition)                           \
     X(HERO_TLS_NETWORK, nw_framer_create_options)                              \
+    X(HERO_TLS_NETWORK, nw_framer_deliver_input_no_copy)                       \
     X(HERO_TLS_NETWORK, nw_framer_mark_failed_with_error)                      \
     X(HERO_TLS_NETWORK, nw_framer_mark_ready)                                  \
+    X(HERO_TLS_NETWORK, nw_framer_message_create)                              \
     X(HERO_TLS_NETWORK, nw_framer_parse_input)                                 \
     X(HERO_TLS_NETWORK, nw_framer_pass_through_input)                          \
     X(HERO_TLS_NETWORK, nw_framer_pass_through_output)                         \
@@ -5558,6 +5561,56 @@ static void hero_tls_apple_framer_failed(nw_framer_t framer, hero_tls_exchange *
     hero_tls_fw.nw_framer_mark_failed_with_error(framer, e->failed_kind == HERO_TLS_CLOSED_PEER ? ECONNRESET : EPROTO);
 }
 
+/* Every step is met: the framer stands aside and TLS above it begins, handed
+ * first what the peer sent past the last step.
+ *
+ * THE BYTES THE FRAMER ALREADY HOLDS ARE ITS OWN TO HAND UP (defect 3446).
+ * `nw_framer_pass_through_input` is about the input still to come: what was
+ * read from TCP before it stays in the framer, and TLS reads past it. So a
+ * peer whose TLS came in one packet with the last step's bytes was never
+ * answered, and where the rest of it came later TLS read it with a hole:
+ * *bad protocol version* (macOS 27.2, a relay cutting the packets).
+ *
+ * All of it is delivered BEFORE TLS is made ready, so TLS begins with its
+ * first byte already there. Made ready first, TLS looks below the framer at
+ * once: a peer that had sent bytes and closed was read as closed, its bytes
+ * unread, where a listener with no steps reads the bytes first (the same
+ * relay). Nothing is read of the machine from here on: TLS may refuse what it
+ * is handed and the connection end inside the last call. */
+static void hero_tls_apple_framer_aside(nw_framer_t framer) {
+    for (;;) {
+        __block size_t held = 0;
+        __block bool ended = false;
+        nw_framer_message_t message;
+        bool delivered;
+
+        (void)hero_tls_fw.nw_framer_parse_input(framer, 1, SIZE_MAX, NULL, ^size_t(uint8_t *buffer, size_t length, bool is_complete) {
+            held = buffer == NULL ? 0 : length;
+            ended = is_complete;
+            return 0;
+        });
+        if (held == 0 && !ended) {
+            break;
+        }
+        message = hero_tls_fw.nw_framer_message_create(framer);
+        delivered = message != NULL && hero_tls_fw.nw_framer_deliver_input_no_copy(framer, held, message, ended);
+        if (message != NULL) {
+            hero_tls_fw.nw_release(message);
+        }
+        if (!delivered) {
+            /* Never a hole in what TLS reads: the connection fails. */
+            hero_tls_fw.nw_framer_mark_failed_with_error(framer, message == NULL ? ENOMEM : EPROTO);
+            return;
+        }
+        if (ended) {
+            break;
+        }
+    }
+    hero_tls_fw.nw_framer_pass_through_input(framer);
+    hero_tls_fw.nw_framer_pass_through_output(framer);
+    hero_tls_fw.nw_framer_mark_ready(framer);
+}
+
 /* What the peer sent, fed to the machine while a step expects it, never a
  * byte past the last step; the sends it reaches written; once every step
  * is met, the framer stands aside and TLS above it begins. Each pass of the
@@ -5592,9 +5645,7 @@ static size_t hero_tls_apple_framer_input(nw_framer_t framer, hero_tls_exchange 
             return 0;
         }
         if (e->state == HERO_TLS_EXCHANGE_DONE) {
-            hero_tls_fw.nw_framer_pass_through_input(framer);
-            hero_tls_fw.nw_framer_pass_through_output(framer);
-            hero_tls_fw.nw_framer_mark_ready(framer);
+            hero_tls_apple_framer_aside(framer);
             return 0;
         }
         if (!parsed) {
