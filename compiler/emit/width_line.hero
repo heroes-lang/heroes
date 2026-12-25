@@ -18,31 +18,33 @@ use emit/ffi_pointee
 # at all. So the question is one assertion for each width, sign and kind a
 # number has, each failing where the declared type is not the header's and
 # the header's is that one, and a plain one for any other width. Every
-# condition is C11 arithmetic on the target's own type.
+# condition is C11 arithmetic on the target's own type, by the name the unit
+# gives it (`pointee_ask.alias`), `header_type` being the message's.
 #
 # **The width and the sign are not the whole of a number** (defect NNN10):
 # `(float)-1` is below zero as `(int32_t)-1` is, and both are 32 bits, so
 # `@f: i32` against `float *` built, and C's `0.5` was read as 1056964608 at
 # exit 0. `__builtin_classify_type` reads 8 for a float of any width.
 function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
-    same: str @= "sizeof(" + header_type + ") == sizeof(" + asked.declared + ") && " + unsigned(header_type) + " == " + unsigned(asked.declared) + " && " + floating(header_type) + " == " + floating(asked.declared)
+    c_type = pointee_ask.alias(asked)
+    same: str @= "sizeof(" + c_type + ") == sizeof(" + asked.declared + ") && " + unsigned(c_type) + " == " + unsigned(asked.declared) + " && " + floating(c_type) + " == " + floating(asked.declared)
 
     # A `bool` holds two values, and C may write any other through a number's
     # pointer, so its cell is C's own `bool` alone (defect NNN11).
     if asked.declared == "_Bool"
-        same @ "__builtin_types_compatible_p(" + header_type + ", _Bool)"
+        same @ "__builtin_types_compatible_p(" + c_type + ", _Bool)"
     named = asked.name + " " + asked.param + " " + asked.declared + " "
     out: [str] @= []
     sized: [str] @= []
 
     for bits in [8, 16, 32, 64, 128]
-        is_bits = "sizeof(" + header_type + ") * 8 == " + bits.to_str()
+        is_bits = "sizeof(" + c_type + ") * 8 == " + bits.to_str()
         sized @ sized.push(is_bits)
-        whole = "!" + floating(header_type) + " && "
+        whole = "!" + floating(c_type) + " && "
         kinds = [
-            ["i", whole + "!" + unsigned(header_type)]
-            ["u", whole + unsigned(header_type)]
-            ["f", floating(header_type)]
+            ["i", whole + "!" + unsigned(c_type)]
+            ["u", whole + unsigned(c_type)]
+            ["f", floating(c_type)]
         ]
 
         for kind in kinds
@@ -78,15 +80,15 @@ test "the question names the header's number on the line that fails, and a plain
     written = width_assertions(asked, header_type: "size_t")
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(size_t) * 8 == 16 && !(__builtin_classify_type(*(size_t *)0) == 8) && ((size_t)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u16 size_t\");"
+        needle: "sizeof(hero_at_1_getline) * 8 == 16 && !(__builtin_classify_type(*(hero_at_1_getline *)0) == 8) && ((hero_at_1_getline)-1 > 0)), \"heroes-ffi-pointee-named getline n int32_t u16 size_t\");"
     )
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(size_t) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");"
+        needle: "sizeof(hero_at_1_getline) * 8 == 128, \"heroes-ffi-pointee getline n int32_t size_t\");"
     )
     assert ffi_lookup.has(
         text: written,
-        needle: "sizeof(size_t) * 8 == 32 && (__builtin_classify_type(*(size_t *)0) == 8)), \"heroes-ffi-pointee-named getline n int32_t f32 size_t\");"
+        needle: "sizeof(hero_at_1_getline) * 8 == 32 && (__builtin_classify_type(*(hero_at_1_getline *)0) == 8)), \"heroes-ffi-pointee-named getline n int32_t f32 size_t\");"
     )
     flag = width_assertions(
         pointee_ask.Pointee(
@@ -102,6 +104,6 @@ test "the question names the header's number on the line that fails, and a plain
     )
     assert ffi_lookup.has(
         text: flag,
-        needle: "_Static_assert(!(!(__builtin_types_compatible_p(unsigned char, _Bool)) && sizeof(unsigned char) * 8 == 8 && !"
+        needle: "_Static_assert(!(!(__builtin_types_compatible_p(hero_at_0_ready, _Bool)) && sizeof(hero_at_0_ready) * 8 == 8 && !"
     )
     assert ffi_lookup.has(text: flag, needle: "\"heroes-ffi-pointee-named ready p _Bool u8 unsigned char\");")

@@ -73,7 +73,8 @@ function check_all(t: toolchain.Toolchain, p: containers.Program, c: state.Check
                             depth: false
                         ),
                         header_type: held[decl].must(),
-                        pointee: ""
+                        pointee: "",
+                        whole: ""
                     )
                 )
 

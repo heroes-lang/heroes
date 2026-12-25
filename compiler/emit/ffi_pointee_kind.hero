@@ -1,7 +1,8 @@
 # A number lent with `@` to a header pointer whose pointee is no number: a
-# struct, a union, an array, a complex number or a pointer, which no Heroes
-# number's width and sign describe (design.md §4.19, §1.12; defect 2518,
-# 2026-11-13; a pointer since defect NNN10, 2026-12-24).
+# struct, a union, an array, a complex number, a pointer or a function, which
+# no Heroes number's width and sign describe (design.md §4.19, §1.12; defect
+# 2518, 2026-11-13; a pointer since defect NNN10 and a function since defect
+# NNN12, 2026-12-24).
 #
 # **The width question was C11 arithmetic that C refuses here.** The pointee
 # check asks the sign of the header's own type as `(T)-1 > 0`
@@ -15,16 +16,18 @@
 # `u64`'s and C reads its `-1` as no less than zero, so `@out: u64` against
 # `const char **` built, and the program read an address as a number.
 #
-# **So five assertions stand before the width question**, each failing as a
+# **So six assertions stand before the width question**, each failing as a
 # static assertion carrying `MARKER` and the kind it names, as the `void`
 # guard does (defect 010): the width line still errs after it on the same
 # `#line`, and the reader takes the first diagnostic per span. Clang's
 # `__builtin_classify_type` of the pointee reads 12 for a struct, 13 for a
 # union and 9 for a complex number; an array decays and reads 5 as a pointer
 # does, so it is told by the comma's decay, `__typeof__((0, *(T *)0))`, which
-# differs from `T` for an array alone, and an array fails that one first.
-# Measured on this Mac's clang 21 under `-Wall -Wextra -Werror`, silent: every
-# integer, `bool`, enumeration and float passes all five, and a struct, a
+# differs from `T` for an array, and an array fails that one before the
+# pointer's. A function decays too, to `T *`, the one pointee whose own
+# pointer's type a `_Generic` of it answers to, so it is asked before the
+# array. Measured on this Mac's clang 21 under `-Wall -Wextra -Werror`, silent:
+# every integer, `bool`, enumeration and float passes all six, and a struct, a
 # union, a complex and a pointer fail one each.
 
 use ast
@@ -40,17 +43,19 @@ use token
 constant MARKER: str
     "heroes-ffi-pointee-kind "
 
-# The four assertions for one numeric `@` whose header pointee is
+# The assertions for one numeric `@` whose header pointee is
 # `header_type`, as one line so each stands at the author's `#line`.
 function assertions(asked: pointee_ask.Pointee, header_type: str) -> str
-    pointee = "*(" + header_type + " *)0"
+    c_type = pointee_ask.alias(asked)
+    pointee = "*(" + c_type + " *)0"
     classified = "__builtin_classify_type(" + pointee + ")"
     named = MARKER + asked.name + " " + asked.param + " " + asked.declared + " "
     kinds = [
         ["struct", classified + " != 12"]
         ["union", classified + " != 13"]
         ["complex", classified + " != 9"]
-        ["array", "__builtin_types_compatible_p(" + header_type + ", __typeof__((0, " + pointee + ")))"]
+        ["function", "!_Generic(" + pointee + ", __typeof__(&" + pointee + "): 1, default: 0)"]
+        ["array", "__builtin_types_compatible_p(" + c_type + ", __typeof__((0, " + pointee + ")))"]
         ["pointer", classified + " != 5"]
     ]
     out: [str] @= []
@@ -104,7 +109,7 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
         return ok(d)
     marker = ffi_pointee.at_marker_before(s, spans.must().name)
 
-    if marker.is_err()
+    if marker.is_err() || kind == "function"
         return ok(d)
 
     # A `guess`: the program then holds the address of memory it allocates,
@@ -167,6 +172,9 @@ function article(kind: str) -> str
 function route(kind: str, param: str, header_type: str) -> str
     allocated = "`" + param + ": ptr`, the address of memory the program allocates as large as C's `sizeof(" + header_type + ")` and frees itself"
 
+    if kind == "function"
+        return "spec § 13: a function the header takes is a callback, a parameter with no `@` whose type is written `" + param + ": (function(...) -> ...)`, its positions the header's"
+
     if kind == "struct" || kind == "union"
         named = record_of(header_type)
         return "spec § 13: a " + kind + " whose fields the program reads is a group `record` named after it, `" + named.declared + "` with those fields, and the parameter `@" + param + ": " + named.name + "`; one the program only hands on to C is " + allocated
@@ -209,11 +217,11 @@ test "a pointee that is no number is asked before its width, one assertion per k
     written = assertions(asked, header_type: "const sigset_t")
     assert ffi_lookup.has(
         text: written,
-        needle: "_Static_assert(__builtin_classify_type(*(const sigset_t *)0) != 12, \"heroes-ffi-pointee-kind sigprocmask set uint32_t struct const sigset_t\");"
+        needle: "_Static_assert(__builtin_classify_type(*(hero_at_1_sigprocmask *)0) != 12, \"heroes-ffi-pointee-kind sigprocmask set uint32_t struct const sigset_t\");"
     )
     assert ffi_lookup.has(
         text: written,
-        needle: "_Static_assert(__builtin_types_compatible_p(const sigset_t, __typeof__((0, *(const sigset_t *)0))), \"heroes-ffi-pointee-kind sigprocmask set uint32_t array const sigset_t\");"
+        needle: "_Static_assert(__builtin_types_compatible_p(hero_at_1_sigprocmask, __typeof__((0, *(hero_at_1_sigprocmask *)0))), \"heroes-ffi-pointee-kind sigprocmask set uint32_t array const sigset_t\");"
     )
     assert ffi_lookup.has(text: written, needle: " != 13, \"heroes-ffi-pointee-kind sigprocmask set uint32_t union ")
     assert ffi_lookup.has(text: written, needle: " != 9, \"heroes-ffi-pointee-kind sigprocmask set uint32_t complex ")
@@ -221,6 +229,7 @@ test "a pointee that is no number is asked before its width, one assertion per k
 test "the marker is told on the parameter, with the route its kind takes and a guess of `ptr`"
     assert article("struct") == "a struct"
     assert article("array") == "an array"
+    assert ffi_lookup.has(text: route(kind: "function", param: "f", header_type: "void (int)"), needle: "a callback")
     assert ffi_lookup.has(
         text: route(kind: "struct", param: "set", header_type: "sigset_t"),
         needle: "`record sigset_t partial`"

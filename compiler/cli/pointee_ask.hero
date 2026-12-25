@@ -100,7 +100,18 @@ constant PAD: str
 # `LPVOID`), since a pointer the header spells through a typedef has no `*`
 # to cut at; `pointee` is what it points at read through every typedef, which
 # is the name clang gives an incomplete one, and empty for every other ask.
+#
+# `whole` is the parameter's type, read through a typedef that names a
+# pointer, which the check unit asks C of (defect NNN12).
 record Answered
     asked: Pointee
     header_type: str
     pointee: str
+    whole: str
+
+# The name the check unit gives what an `@` parameter points at, so an
+# incomplete one, whose refusal names the type and not the parameter, says
+# whose it is (`emit/ffi_no_width.hero`). Two modules that bind one function
+# give one type one name twice, which C11 allows.
+function alias(asked: Pointee) -> str
+    return "hero_at_" + asked.index.to_str() + "_" + asked.name
