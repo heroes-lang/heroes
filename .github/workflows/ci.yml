@@ -458,7 +458,7 @@ jobs:
           || '[{"name":"Linux x86-64","os":"ubuntu-26.04","exe":""},{"name":"Linux arm64","os":"ubuntu-26.04-arm","exe":""},{"name":"Darwin arm64","os":"macos-26","exe":""},{"name":"Windows x86-64","os":"windows-latest","exe":".exe"}]'
           ) }}
 
-    steps:
+    steps: &leg-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # The two FFI examples bind real libraries: `examples/sqlite/` against the
@@ -1994,7 +1994,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.net-plan.outputs.darwin) }}
-    steps:
+    steps: &darwin-net-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # The matrix leg's step of this name, its commands line for line and its
@@ -2065,6 +2065,250 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
           overwrite: true
+
+  # THE MACOS JOBS GITHUB NEVER STARTED, ASKED FOR AGAIN (defect CIM,
+  # 2026-12-25). Six runs over four pushes, read from GitHub's API that day
+  # (50982642926, 51206762587 and 51206762489, 51363053491 and 51363053137,
+  # 51765449911): 26 of their 60 macOS jobs ended *cancelled* with no step run,
+  # *The job was not acquired by Runner of type hosted even after multiple
+  # attempts*, and nothing but that grey mark said those suites were unread.
+  #
+  # **The hours a job waits are not what ends it.** The jobs lost had waited
+  # 2.4 to 8.3 hours, and that wait is the organisation's own queue: the Free
+  # plan runs 20 jobs at once, 5 of them macOS (docs.github.com, Actions
+  # limits), and a push that touches Rebel asks for some 130. Once a job's turn
+  # comes GitHub looks for a Mac for 15 minutes and then cancels it, whatever
+  # `timeout-minutes` says (the maintainers of its runner images,
+  # actions/runner-images issue 15291, 2026-11-12 and 20: too few machines, and
+  # running it again may take several attempts). The times read here fit it:
+  # each job lost carries two or three notices of the shortage, and 18 of the
+  # 26 were cancelled 5 minutes to the second after another job freed its
+  # place, so the 15 read as three tries of five, an inference. So
+  # `max-parallel` was refused: it says how many jobs run at once, and one it
+  # holds back would meet the same 15 minutes when let out, an inference too.
+  # What reads a part is asking again.
+  #
+  # So the jobs no machine took are asked for up to three times more, in this
+  # run: each asking waits for the one before to end, reads GitHub's list of the
+  # run's jobs, and asks for the unread alone, their steps the first asking's by
+  # YAML alias. `macos-read` then says whether every one was read. At the loss
+  # measured, 26 of 60, four askings leave 1 job in 28 unread if the askings
+  # are independent, which nothing here shows.
+  #
+  # **What it costs**: no money, standard runners being free in a public
+  # repository (docs.github.com, Actions billing; the API counts 0 billable
+  # minutes for these runs), and hours. The first asking ended 3.9 to 9.2 hours
+  # after its push; each later one adds up to about 2.4, half an hour's pause,
+  # the 15 minutes and the longest part's 96, and about 1.6 more where over five
+  # jobs are asked for, so a run may stand some 18 hours. **The next push
+  # cancels what is left of it** (`concurrency` above): of the 17 pushes
+  # followed by another since 2026-12-10, 5 were within 9.5 hours and 10 within
+  # 18. What was read stands in its own jobs, and the new run asks for all.
+  #
+  # A run that lost a job still ends *failure* though a later asking read it,
+  # since GitHub counts the cancelled job: `macos-read` is the job to look at.
+  # And `release` still needs `test` and `darwin-net` themselves, so a tag whose
+  # part was read at a later asking makes no release until its failed jobs are
+  # run again: the safe direction.
+  macos-unread-2:
+    name: The macOS jobs no machine took, for the second asking
+    needs: [net-plan, test, darwin-net]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: &macos-reads
+      actions: read
+    outputs: &macos-outputs
+      unread: ${{ steps.jobs.outputs.unread }}
+      legs: ${{ steps.jobs.outputs.legs }}
+      parts: ${{ steps.jobs.outputs.parts }}
+    steps:
+      - &macos-jobs
+        name: The macOS jobs read, cut off, and never given a machine
+        id: jobs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CELLS: ${{ needs.net-plan.outputs.darwin }}
+        run: |
+          set -euo pipefail
+          # Every job of this attempt, one JSON object a line. Asked up to six
+          # times: the same request read 502 twice on 2026-12-25.
+          for try in 1 2 3 4 5 6; do
+            if gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[]' > jobs.json; then break; fi
+            if [ "$try" -eq 6 ]; then echo "::error::GitHub did not list this run's jobs in six requests, so nothing here says which macOS jobs were read"; exit 1; fi
+            sleep 20
+          done
+
+          # One row a macOS job, its later askings with it: `read` where one
+          # ended green or red; `unread` where each was cancelled with no step
+          # run, no machine having taken it; `cut` for the rest, a job that
+          # began and did not end, which is told and not asked for again.
+          jq -cs '
+            map(select((.labels | any(startswith("macos-"))) and .conclusion != "skipped")
+                | {name: (.name | sub(", asked again, [2-9]$"; "")), ended: .completed_at,
+                   read: (.conclusion == "success" or .conclusion == "failure"),
+                   lost: (.conclusion == "cancelled" and (.steps | length) == 0)})
+            | group_by(.name)
+            | map({name: .[0].name, ended: (map(.ended // "") | max),
+                   state: (if any(.read) then "read" elif all(.lost) then "unread" else "cut" end)})
+          ' jobs.json > macos.json
+          jq -r '.[] | "\(.state)\t\(.name)"' macos.json
+          if [ "$(jq length macos.json)" -eq 0 ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::error::GitHub lists no macOS job in this run, and a push owes them"
+            exit 1
+          fi
+
+          # The cells to ask for again, by the names `test` and `darwin-net`
+          # give their jobs: a name neither gives stops here rather than fall out.
+          # No cells where the plan did not run, a dispatch of `net: own`.
+          cells=$CELLS
+          if [ -z "$cells" ]; then cells='[]'; fi
+          legs=$(jq -c 'map(select(.state == "unread" and .name == "Darwin arm64") | {name, os: "macos-26", exe: ""})' macos.json)
+          parts=$(jq -c --argjson cells "$cells" 'map(select(.state == "unread").name) as $lost
+            | $cells | map(select("Darwin arm64, the net \(.part) (\(.label))" as $name | $lost | index($name)))' macos.json)
+          asked=$(jq -n --argjson a "$legs" --argjson b "$parts" '($a | length) + ($b | length)')
+          unread=$(jq 'map(select(.state == "unread")) | length' macos.json)
+          if [ "$asked" -ne "$unread" ]; then
+            echo "::error::$unread macOS jobs were given no machine and $asked cells bear their names: a job's name changed, and this step's copy of it did not"
+            exit 1
+          fi
+          {
+            echo "unread=$unread"
+            echo "legs=$legs"
+            echo "parts=$parts"
+            echo "last=$(jq -r 'map(select(.state == "unread").ended) | max // ""' macos.json)"
+            echo "names=$(jq -r 'map(select(.state != "read") | "\(.name) (\(.state))") | join("; ")' macos.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      # Half an hour from the last job given up on, chosen and not measured, so
+      # that an asking is not spent on the shortage that cost the one before.
+      - &macos-wait
+        name: Half an hour since the last was given up on
+        if: steps.jobs.outputs.unread != '0'
+        shell: bash
+        env:
+          LAST: ${{ steps.jobs.outputs.last }}
+        run: |
+          left=$(( $(date -d "$LAST" +%s) + 1800 - $(date +%s) ))
+          if [ "$left" -gt 0 ]; then sleep "$left"; fi
+
+  test-2:
+    name: ${{ matrix.name }}, asked again, 2
+    needs: macos-unread-2
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-2.outputs.legs, '[{') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-2.outputs.legs) }}
+    steps: *leg-steps
+
+  darwin-net-2:
+    name: Darwin arm64, the net ${{ matrix.part }} (${{ matrix.label }}), asked again, 2
+    needs: macos-unread-2
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-2.outputs.parts, '[{') }}
+    runs-on: macos-26
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-2.outputs.parts) }}
+    steps: *darwin-net-steps
+
+  macos-unread-3:
+    name: The macOS jobs no machine took, for the third asking
+    needs: [net-plan, macos-unread-2, test-2, darwin-net-2]
+    if: ${{ !cancelled() && needs.macos-unread-2.result != 'skipped' && needs.macos-unread-2.outputs.unread != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: *macos-reads
+    outputs: *macos-outputs
+    steps:
+      - *macos-jobs
+      - *macos-wait
+
+  test-3:
+    name: ${{ matrix.name }}, asked again, 3
+    needs: macos-unread-3
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-3.outputs.legs, '[{') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-3.outputs.legs) }}
+    steps: *leg-steps
+
+  darwin-net-3:
+    name: Darwin arm64, the net ${{ matrix.part }} (${{ matrix.label }}), asked again, 3
+    needs: macos-unread-3
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-3.outputs.parts, '[{') }}
+    runs-on: macos-26
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-3.outputs.parts) }}
+    steps: *darwin-net-steps
+
+  macos-unread-4:
+    name: The macOS jobs no machine took, for the fourth asking
+    needs: [net-plan, macos-unread-3, test-3, darwin-net-3]
+    if: ${{ !cancelled() && needs.macos-unread-3.result != 'skipped' && needs.macos-unread-3.outputs.unread != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: *macos-reads
+    outputs: *macos-outputs
+    steps:
+      - *macos-jobs
+      - *macos-wait
+
+  test-4:
+    name: ${{ matrix.name }}, asked again, 4
+    needs: macos-unread-4
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-4.outputs.legs, '[{') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-4.outputs.legs) }}
+    steps: *leg-steps
+
+  darwin-net-4:
+    name: Darwin arm64, the net ${{ matrix.part }} (${{ matrix.label }}), asked again, 4
+    needs: macos-unread-4
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-4.outputs.parts, '[{') }}
+    runs-on: macos-26
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-4.outputs.parts) }}
+    steps: *darwin-net-steps
+
+  # The word on it: red, with their names, where a macOS job was never given a
+  # machine at any asking or was cut off before its end. A job that ended red is
+  # read, and is its own red.
+  macos-read:
+    name: Every macOS reading this run owes was made
+    needs: [net-plan, test, darwin-net, macos-unread-2, test-2, darwin-net-2, macos-unread-3, test-3, darwin-net-3, macos-unread-4, test-4, darwin-net-4]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: *macos-reads
+    steps:
+      - *macos-jobs
+      - name: Red where one was not, by name
+        shell: bash
+        env:
+          NAMES: ${{ steps.jobs.outputs.names }}
+        run: |
+          if [ -z "$NAMES" ]; then echo "every macOS job of this run was read, green or red"; exit 0; fi
+          echo "::error::macOS jobs this run asked for and did not read: $NAMES"
+          exit 1
 
   # THE LINUX NETS' PARTS, as `net-plan` gives them (2026-11-25), for both
   # Linux legs: one table, its parts crossed with the two legs, so a part
