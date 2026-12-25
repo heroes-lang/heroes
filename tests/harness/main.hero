@@ -866,6 +866,14 @@ constant APPS_PROGRAM: str
 constant MSAN_PROGRAM: str
     "tests/harness/msan.hero"
 
+# **AND THE TENTH, the generator of the letters names are compared through**
+# (defect NNNS, 2026-12-24): `name_forms.hero`, which writes
+# `compiler/fetch/name_forms_table.hero` from Unicode's files. Tested the same
+# way, one test for the root, on every machine: its tests read no file of
+# Unicode's, and one holds the table that stands to the key it carries.
+constant FORMS_PROGRAM: str
+    "tests/harness/name_forms.hero"
+
 # Every module the root `root` reaches through its `use` lines, the root among
 # them, each named by its path under `dir` without `.hero`, in the order they
 # are found: `issues`, and a placed package's module by its tree,
@@ -1357,6 +1365,33 @@ test "the MemorySanitizer leg's own tests run with the net's own, every block it
     assert ran.code == 0
     assert strays(out: ran.out, modules: reached(dir: "tests/harness", root: "msan").must()).join("\n") == ""
     held = blocks(dir: "tests/harness", root: "msan").must()
+    said: [str] @= []
+
+    for line in strings.lines(ran.out)
+        if counts(strings.words(line))
+            said @ said.push(line)
+
+    assert said == [verdict_of(held: held, out: ran.out)]
+    assert !shell.remove_tree(scratch).is_err()
+
+test "the name forms' generator's own tests run with the net's own, every block its modules hold and all passed"
+    compiler = shell.some_compiler().must()
+    scratch = shell.own_scratch()
+    ran = shell.run(scratch: scratch, program: compiler, words: [compiler, "test", FORMS_PROGRAM]).must()
+    failed: [str] @= []
+
+    for line in strings.lines(ran.out)
+        if strings.has_prefix(s: line, prefix: "FAIL \"")
+            failed @ failed.push(line)
+
+    for line in skips_in(ran.out)
+        print(FORMS_PROGRAM + ": " + line)
+
+    assert failed.join("\n") == ""
+    assert unexplained(ran) == ""
+    assert ran.code == 0
+    assert strays(out: ran.out, modules: reached(dir: "tests/harness", root: "name_forms").must()).join("\n") == ""
+    held = blocks(dir: "tests/harness", root: "name_forms").must()
     said: [str] @= []
 
     for line in strings.lines(ran.out)

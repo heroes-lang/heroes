@@ -200,6 +200,62 @@ static void hero_run_drop_folder(void) {
     atomic_fetch_sub(&hero_run_folders_held, 1);
 }
 
+/* **A FOLDER THE NEXT CHILD MAY FILL ONLY SO FAR** (defect NNNR), staged as
+ * the folder it starts in is and counted with it at exit: `most` more bytes
+ * than the files under it hold when the child starts, 0 for no such bound.
+ * What it is for is a child that writes what another machine sends, whose end
+ * is that machine's to choose: `git fetch` told to read a pack that never
+ * ends. `parts/grown.c` reads the bytes; `hero_run_go` ends the child. */
+typedef struct HeroRunWatch {
+    char *folder;
+    int64_t most;
+    int64_t from;
+} HeroRunWatch;
+
+static _Thread_local HeroRunWatch hero_run_watched = {NULL, 0, 0};
+
+/* Whether the last child outgrew the folder it was given: cleared by every
+ * `hero_run_go`, thread-local as the why is. */
+static _Thread_local int64_t hero_run_outgrew_code = 0;
+
+int64_t hero_run_outgrew(void) {
+    return hero_run_outgrew_code;
+}
+
+static void hero_run_drop_watch(HeroRunWatch *watch) {
+    if (watch->folder != NULL) {
+        hero_release(watch->folder);
+        atomic_fetch_sub(&hero_run_folders_held, 1);
+    }
+    watch->folder = NULL;
+    watch->most = 0;
+    watch->from = 0;
+}
+
+/* The bound staged for this child, taken so it never reaches a second one,
+ * the folder's bytes read before the child is started. */
+static HeroRunWatch hero_run_take_watch(void) {
+    HeroRunWatch taken = hero_run_watched;
+    hero_run_watched.folder = NULL;
+    hero_run_watched.most = 0;
+    hero_run_watched.from = 0;
+    if (taken.most > 0) taken.from = hero_grown_bytes(taken.folder);
+    return taken;
+}
+
+/* Whether the folder holds more than it may, said through
+ * `hero_run_outgrew`. */
+static bool hero_run_has_outgrown(const HeroRunWatch *watch) {
+    if (watch->most <= 0) return false;
+    if (hero_grown_bytes(watch->folder) - watch->from <= watch->most) return false;
+    hero_run_outgrew_code = 1;
+    return true;
+}
+
+/* How long one wait lasts between two readings of a watched folder: at a
+ * gigabyte a second, ten megabytes past the bound. */
+#define HERO_RUN_WATCH_MS 10
+
 /* **THE FILE THE SEARCH FOUND AND COULD NOT START** (2026-12-04, lane
  * b41-dwarf, from lane b41-harness's draft beside defect 3057): the path, one
  * of those the search tried, at which a file stood where the last launch on
@@ -246,7 +302,7 @@ HeroStr hero_run_found(int64_t *status, int64_t *marks) {
     return hero_bytes_shown(path, (int64_t)strlen(path), status, marks);
 }
 
-/* Drop every word, every variable, the folder and the file the last search
+/* Drop every word, every variable, the two folders and the file the last search
  * found. Safe to call twice, and called before every build. */
 void hero_run_reset(void) {
     for (int64_t i = 0; i < hero_run_count; i += 1) {
@@ -264,6 +320,7 @@ void hero_run_reset(void) {
     hero_run_variable_count = 0;
     hero_run_drop_list(&hero_run_variables, &hero_run_variable_room);
     hero_run_drop_folder();
+    hero_run_drop_watch(&hero_run_watched);
     hero_run_drop_found();
 }
 
@@ -319,6 +376,36 @@ void hero_run_env(HeroStr name, HeroStr value) {
     pair[n + v + 1] = '\0';
     hero_run_variables = hero_run_room_for(hero_run_variables, hero_run_variable_count, &hero_run_variable_room);
     hero_run_variables[hero_run_variable_count] = pair;
+    hero_run_variable_count += 1;
+    atomic_fetch_add(&hero_run_variables_held, 1);
+}
+
+/* One variable the next child alone does not hold, whatever this process's
+ * environment says (defect NNNP), staged among the variables as its name with
+ * no `=`, which no variable set is spelled as, so the later of the two for one
+ * name is the child's as ever.
+ *
+ * **It is not `hero_run_env` with an empty value**, because a program may ask
+ * whether a variable is there and never what it holds: git reads
+ * `GIT_SSL_NO_VERIFY` so, and a child given it empty checks no certificate
+ * (measured 2026-12-24 with git 2.25.1, 2.47.3 and 2.98.0). The shapes that
+ * are panics are the name's, as above. */
+void hero_run_unset(HeroStr name) {
+    size_t n = (size_t)hero_str_len(name);
+    if (n == 0) {
+        hero_panic("a variable kept from a child has an empty name");
+    }
+    if (strlen(name.ptr) != n) {
+        hero_panic("a variable's name kept from a child contains a NUL byte");
+    }
+    if (memchr(name.ptr, '=', n) != NULL) {
+        hero_panic("a variable's name kept from a child holds `=`, which ends a name in an environment");
+    }
+    char *alone = hero_alloc(n + 1);
+    memcpy(alone, name.ptr, n);
+    alone[n] = '\0';
+    hero_run_variables = hero_run_room_for(hero_run_variables, hero_run_variable_count, &hero_run_variable_room);
+    hero_run_variables[hero_run_variable_count] = alone;
     hero_run_variable_count += 1;
     atomic_fetch_add(&hero_run_variables_held, 1);
 }
@@ -602,7 +689,8 @@ static int hero_run_win_entry_order(const void *x, const void *y) {
 /* The child's block: this process's own (`GetEnvironmentStringsW`, which a
  * child given no block inherits), each variable staged taking the place of
  * every entry of its name, without case as Windows compares names, then the
- * staged ones, a name staged twice taking its later value; sorted. NULL where
+ * staged ones, a name staged twice taking its later value and a name staged
+ * to be kept from the child (`hero_run_unset`) nothing; sorted. NULL where
  * nothing is staged, so the child inherits as it always did; NULL and the
  * system's reason in `*failed` where this process's block cannot be read, or a
  * staged pair is not text, which no `str` reaches and which fails the launch
@@ -640,7 +728,8 @@ static wchar_t *hero_run_win_environment(DWORD *failed) {
     for (size_t i = 0; i < staged; i += 1) {
         bool later = false;
         for (size_t j = i + 1; j < staged && !later; j += 1) later = hero_run_win_name_order(mine[i], mine[j]) == 0;
-        if (!later) all[n++] = mine[i];
+        /* A name with no `=` is one the child does not hold. */
+        if (!later && wcschr(mine[i], L'=') != NULL) all[n++] = mine[i];
     }
     qsort(all, n, sizeof *all, hero_run_win_entry_order);
     /* Each entry ends with its zero and the block with one more: *"A Unicode
@@ -730,7 +819,8 @@ static bool hero_run_same_name(const char *a, const char *b) {
 
 /* The child's environment: this process's `environ`, each variable staged
  * taking the place of every entry of its name, then the staged ones, a name
- * staged twice taking its later value. NULL where nothing is staged, so the
+ * staged twice taking its later value and a name staged to be kept from the
+ * child (`hero_run_unset`) nothing. NULL where nothing is staged, so the
  * child is handed `environ` and inherits exactly as it always did. Built in
  * the parent, before the fork, because the child may not allocate: another
  * thread may hold the allocator's lock at the fork, and the child would wait
@@ -753,7 +843,8 @@ static char **hero_run_child_environment(void) {
     for (size_t i = 0; i < staged; i += 1) {
         bool later = false;
         for (size_t j = i + 1; j < staged && !later; j += 1) later = hero_run_same_name(hero_run_variables[i], hero_run_variables[j]);
-        if (!later) out[at++] = hero_run_variables[i];
+        /* A name with no `=` is one the child does not hold. */
+        if (!later && strchr(hero_run_variables[i], '=') != NULL) out[at++] = hero_run_variables[i];
     }
     out[at] = NULL;
     return out;
@@ -1208,18 +1299,23 @@ static LPPROC_THREAD_ATTRIBUTE_LIST hero_run_win_streams_only(const STARTUPINFOW
  * HERO_RUN_WAIT_MOST each; WAIT_TIMEOUT once the clock says the limit has
  * passed, else what the wait that ended answered. Until then one wait was
  * asked for the limit's milliseconds cut to 32 bits, so a limit of 49 days
- * and more could become a short one. */
-static DWORD hero_run_win_wait(HANDLE process, int64_t limit_ms) {
-    if (limit_ms <= 0) return WaitForSingleObject(process, INFINITE);
+ * and more could become a short one. A folder `watch` bounds is read between
+ * two waits of HERO_RUN_WATCH_MS, and past its bound the answer is
+ * WAIT_TIMEOUT too, `hero_run_outgrew` saying which. */
+static DWORD hero_run_win_wait(HANDLE process, int64_t limit_ms, const HeroRunWatch *watch) {
+    if (limit_ms <= 0 && watch->most <= 0) return WaitForSingleObject(process, INFINITE);
     int64_t began = hero_run_clock_ms();
     int64_t napped = 0;
     for (;;) {
         /* What has passed is never negative, so the difference cannot
          * overflow. */
-        DWORD slice = hero_run_win_slice(limit_ms - hero_run_waited_ms(began, napped));
+        int64_t left = limit_ms > 0 ? limit_ms - hero_run_waited_ms(began, napped) : HERO_RUN_WAIT_MOST;
+        DWORD slice = hero_run_win_slice(left);
         if (slice == 0) return WAIT_TIMEOUT;
+        if (watch->most > 0 && slice > HERO_RUN_WATCH_MS) slice = HERO_RUN_WATCH_MS;
         DWORD waited = WaitForSingleObject(process, slice);
         if (waited != WAIT_TIMEOUT) return waited;
+        if (hero_run_has_outgrown(watch)) return WAIT_TIMEOUT;
         if (__builtin_add_overflow(napped, (int64_t)slice, &napped)) napped = INT64_MAX;
     }
 }
@@ -2243,6 +2339,28 @@ int64_t hero_run_limit_writes(int64_t bytes) {
 #endif
 }
 
+/* The bound on a folder, staged for the next child (`hero_run_watched`, above),
+ * the later of two its own; `bytes` of 0 or less clears it. An empty folder and
+ * a NUL in it are panics, as the child's own folder's are. Unlike the ceiling
+ * on one file, every system holds a child to it. */
+void hero_run_limit_folder(HeroStr folder, int64_t bytes) {
+    size_t n = (size_t)hero_str_len(folder);
+    if (n == 0) {
+        hero_panic("a folder a child may fill only so far is empty, which names no folder");
+    }
+    if (strlen(folder.ptr) != n) {
+        hero_panic("a folder a child may fill only so far contains a NUL byte");
+    }
+    hero_run_drop_watch(&hero_run_watched);
+    if (bytes <= 0) return;
+    char *copy = hero_alloc(n + 1);
+    memcpy(copy, folder.ptr, n);
+    copy[n] = '\0';
+    hero_run_watched.folder = copy;
+    hero_run_watched.most = bytes;
+    atomic_fetch_add(&hero_run_folders_held, 1);
+}
+
 /* A number no other call in this process will answer, for a caller that needs
  * a FILE NAME nothing else will reuse.
  *
@@ -2403,6 +2521,8 @@ int64_t hero_run_go(const char *program, const char *in_path,
     hero_run_why_code = 0;
     hero_run_signal_code = 0;
     hero_run_stream_code = -1;
+    hero_run_outgrew_code = 0;
+    HeroRunWatch watch __attribute__((cleanup(hero_run_drop_watch))) = hero_run_take_watch();
 #if defined(_WIN32)
     hero_run_line_words = hero_run_count;
     hero_run_line_size = 0;
@@ -2745,7 +2865,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
         return -1;
     }
 
-    DWORD waited = hero_run_win_wait(child.hProcess, hero_run_limit_ms(hero_run_limit_seconds));
+    DWORD waited = hero_run_win_wait(child.hProcess, hero_run_limit_ms(hero_run_limit_seconds), &watch);
     if (waited == WAIT_TIMEOUT) {
         /* 124 is what the caller is told, whatever the kill reports: the child
          * is gone by our hand, so its own code would be a fiction. */
@@ -2775,6 +2895,9 @@ int64_t hero_run_go(const char *program, const char *in_path,
     CloseHandle(child.hProcess);
     CloseHandle(child.hThread);
     *status = HERO_OS_OK;
+    /* Read once more, so the answer is the folder's and never a matter of
+     * which reading met the child's end. */
+    if (hero_run_has_outgrown(&watch)) return 124;
     return (int64_t)code;
 #else
     /* This child's alone, and never a second one's. */
@@ -2938,7 +3061,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
     int wait_status = 0;
     int killed = 0;
 
-    if (hero_run_limit_seconds > 0) {
+    if (hero_run_limit_seconds > 0 || watch.most > 0) {
         /* Polling rather than `alarm` plus EINTR, because `alarm` reaches into a
          * signal disposition this runtime does not own and a program that binds
          * C may have its own SIGALRM.
@@ -2963,7 +3086,11 @@ int64_t hero_run_go(const char *program, const char *in_path,
          * counted in steps passed later than its seconds by as much. The
          * steps' sum is the answer only where the clock cannot be read
          * (`hero_run_waited_ms`). The limit is `hero_run_limit_ms`'s, as the
-         * Windows arm reads it. */
+         * Windows arm reads it.
+         *
+         * **A watched folder is read at every step**, which stops doubling at
+         * HERO_RUN_WATCH_MS there, and a child that has filled it past its
+         * bound is ended as one past its seconds is. */
         int64_t began = hero_run_clock_ms();
         int64_t slept_ms = 0;
         int64_t step_ms = 1;
@@ -2978,7 +3105,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
                 *status = HERO_OS_FAILED;
                 return -1;
             }
-            if (hero_run_waited_ms(began, slept_ms) >= limit_ms) {
+            if ((limit_ms > 0 && hero_run_waited_ms(began, slept_ms) >= limit_ms) || hero_run_has_outgrown(&watch)) {
                 /* The negative pid is the group, and the child is still alive,
                  * so its pid is its own and cannot be anybody else's.
                  *
@@ -3018,7 +3145,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
             step.tv_nsec = step_ms * 1000L * 1000L;
             nanosleep(&step, NULL);
             slept_ms += step_ms;
-            if (step_ms < 50) step_ms *= 2;
+            if (step_ms < (watch.most > 0 ? HERO_RUN_WATCH_MS : 50)) step_ms *= 2;
         }
     } else {
         /* A stop answered is 0, and the wait goes on (defect 436). */
@@ -3066,6 +3193,9 @@ int64_t hero_run_go(const char *program, const char *in_path,
         return -1;
     }
     *status = HERO_OS_OK;
+    /* Read once more, so the answer is the folder's and never a matter of
+     * which reading met the child's end. */
+    if (hero_run_has_outgrown(&watch)) return 124;
     if (WIFSIGNALED(wait_status)) {
         hero_run_signal_code = (int64_t)WTERMSIG(wait_status);
         return 128 + WTERMSIG(wait_status);

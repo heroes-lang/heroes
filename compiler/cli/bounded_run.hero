@@ -1,0 +1,139 @@
+# A program run on what another machine sends it: `cli/process.hero`'s run
+# with two things more, the variables the program does not hold and how much
+# it may write (defects NNNP and NNNR; design.md §1.12). Apart from that
+# module, which is at §11's ceiling, and used by `fetch/git_run.hero` alone.
+#
+# **A variable is kept from the program, never given it empty**: git reads
+# `GIT_SSL_NO_VERIFY` by asking whether it is there, so an empty one turns
+# off every check of a certificate as a full one does.
+#
+# **What it writes is watched from here, on every system** (`runtime/parts/
+# grown.c`): the bytes of the files under one folder, whichever process wrote
+# them, since `git fetch` writes a pack through a second program. Past the
+# bound the program and what it started are ended, and `outgrew` says so, so
+# a caller tells what was too much and never that git exited 124.
+
+use cli/process
+use cli/read_back
+use cli/strings
+
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_env(name: str, value: str)
+    function hero_run_unset(name: str)
+    function hero_run_limit_folder(folder: str, bytes: i64)
+    function hero_run_outgrew() -> i64
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+
+# One run.
+record Asked
+    # The program, by name or path, and its words, its own name first.
+    program: str
+    words: [str]
+
+    # The variables it is given over this process's, and those of this
+    # process's it does not hold; a name in both is the given one's.
+    given: [process.Variable]
+    kept: [str]
+
+    # The files its input is read from and its output and errors go to, ""
+    # for this process's own.
+    input: str
+    out: str
+    err: str
+
+    # The folder it writes in, and how many bytes more than the folder holds
+    # as the program starts the folder may come to hold.
+    folder: str
+    most: i64
+
+# How a run ended.
+record Ended
+    ran: process.Ran
+
+    # Whether the folder came to hold more than it may: the program was
+    # stopped there, or had just ended by itself.
+    outgrew: bool
+
+# The program run to its end, or to its bound.
+function run(a: Asked) -> Ended
+    hero_run_reset()
+
+    for word in a.words
+        hero_run_arg(word: word)
+
+    for name in a.kept
+        hero_run_unset(name: name)
+
+    for one in a.given
+        hero_run_env(name: one.name, value: one.value)
+
+    hero_run_limit_folder(folder: a.folder, bytes: a.most)
+    status: i64 @= 0
+    code = hero_run_go(
+        program: a.program.cstr(),
+        in_path: a.input.cstr(),
+        out_path: a.out.cstr(),
+        err_path: a.err.cstr(),
+        @status
+    )
+    ran = process.ran_of(code: code, status: status, input: a.input, out: a.out, err: a.err)
+    outgrew = hero_run_outgrew() == 1
+    hero_run_reset()
+    return Ended(ran: ran, outgrew: outgrew)
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-bounded-run"
+
+# `git` with `words`, writing `out` in the scratch, which may come to hold
+# `most` bytes more.
+function git(words: [str], given: [process.Variable], kept: [str], most: i64) -> Ended
+    return run(
+        Asked(
+            program: "git",
+            words: strings.with_all(list: ["git"], more: words),
+            given: given,
+            kept: kept,
+            input: process.discard(),
+            out: SCRATCH + "/out.txt",
+            err: SCRATCH + "/err.txt",
+            folder: SCRATCH,
+            most: most
+        )
+    )
+
+# git prints a variable it was given through an alias's shell, on every
+# system git runs on, Windows' own `sh` among them.
+test "a variable is given to a program, kept from it, and the later of the two is never the one kept (defect NNNP)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH).must()
+    shown = ["-c", "alias.shown=!echo \"[${HEROES_KEPT-none}]\"", "shown"]
+    one = process.Variable(name: "HEROES_KEPT", value: "")
+    assert git(words: shown, given: [one], kept: [], most: 1000).ran.code == 0
+    assert read_back.words(SCRATCH + "/out.txt").must() == "[]\n"
+    assert git(words: shown, given: [], kept: ["HEROES_KEPT"], most: 1000).ran.code == 0
+    assert read_back.words(SCRATCH + "/out.txt").must() == "[none]\n"
+    assert git(words: shown, given: [one], kept: ["HEROES_KEPT"], most: 1000).ran.code == 0
+    assert read_back.words(SCRATCH + "/out.txt").must() == "[]\n"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a program that writes past its bound is ended and said to have, one within it is not, and what stood there before is not counted (defect NNNR)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/deeper").must()
+    write_file(path: SCRATCH + "/deeper/before.txt", text: "x".repeat(5000)).must()
+    within = git(words: ["version"], given: [], kept: [], most: 1000)
+    assert within.ran.code == 0 && !within.outgrew
+    process.remove_file(SCRATCH + "/out.txt").must()
+    past = git(words: ["version"], given: [], kept: [], most: 3)
+    assert past.ran.code == 124 && past.outgrew
+    endless = git(
+        words: ["-c", "alias.endless=!while :; do echo endless; done", "endless"],
+        given: [],
+        kept: [],
+        most: 100000
+    )
+    assert endless.ran.started && endless.ran.code == 124 && endless.outgrew
+    assert !process.remove_tree(SCRATCH).is_err()

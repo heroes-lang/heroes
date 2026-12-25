@@ -1,0 +1,7 @@
+kept, and set by nobody: not there
+given empty: there, ``
+given, then kept: not there
+kept, then given: there, `1`
+second: there, `1`
+kept from the second's child: not there
+not kept from its next: there, `1`

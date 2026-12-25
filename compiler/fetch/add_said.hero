@@ -8,8 +8,11 @@
 # one reason it did not. **Every line of a package of the index says who
 # published its name** (R15), the word the log gives it, so who adds `jsom`
 # reads another's word than `json`'s before the program is built with it.
+# **A git source a package had asked for and a person now names is said so**
+# (defect NNNO), since from then on its host may be offered an account.
 # Moved out of `fetch/add.hero` with those rulings.
 
+use fetch/address_form
 use fetch/build_list
 use fetch/logged
 use fetch/placing
@@ -34,7 +37,20 @@ function changes(c: catalogue.Catalogue, picks: [build_list.Pick], log: logged.L
                 else if one.asked && day_said(one, log: log).len() > 0
                     out @ out.push("kept " + name + " " + now + more)
 
+                if !was.is_err() && was.must().needed_by.len() > 0 && one.entry.needed_by.len() == 0
+                    out @ out.push(
+                        "named " + name + " " + now + " for the program: until now it was there for `" + was.must().needed_by + "` alone" + host_said(one.entry.git)
+                    )
+
     return out
+
+# What a person's word changes for the host of `git`, "" for a folder.
+function host_said(git: str) -> str
+    host = address_form.host_of(git)
+
+    if host.len() == 0
+        return ""
+    return ", and git was offered no account for `" + host + "`"
 
 function for_said(one: build_list.Pick) -> str
     if one.for_whom.len() == 0
@@ -71,7 +87,16 @@ function names_of(picks: [build_list.Pick]) -> [str]
 ## Tests
 
 function entry(name: str, version: str, git: str) -> catalogue.Entry
-    return catalogue.Entry(name: name, version: version, git: git, tag: "", commit: "", path: "", sum: version)
+    return catalogue.Entry(
+        name: name,
+        version: version,
+        git: git,
+        tag: "",
+        commit: "",
+        path: "",
+        sum: version,
+        needed_by: ""
+    )
 
 function pick(name: str, version: str, for_whom: str) -> build_list.Pick
     return build_list.Pick(
@@ -106,3 +131,19 @@ test "the line of the package asked for says the day the index's log was signed 
     beside: build_list.Pick @= same[0]
     beside.asked @ false
     assert changes(c, picks: [away, beside], log: named) == ["added yaml v1.0.0"]
+
+test "a git source a package had asked for and a person now names is said so, moved or not, and what it changes for its host (defect NNNO)"
+    c: catalogue.Catalogue @= catalogue.parsed(file: "", text: "")
+    held: catalogue.Entry @= entry(name: "yaml", version: "", git: "https://h.example/yaml")
+    held.tag @ "v1"
+    held.needed_by @ "outer"
+    c.entries @ [held]
+    mine: build_list.Pick @= pick(name: "yaml", version: "", for_whom: "")
+    mine.entry @ held
+    assert changes(c, picks: [mine], log: logged.of([])) == []
+    mine.entry.needed_by @ ""
+    said = " for the program: until now it was there for `outer` alone"
+    assert changes(c, picks: [mine], log: logged.of([])) == ["named yaml v1" + said + ", and git was offered no account for `h.example`"]
+    mine.entry.tag @ "v2"
+    mine.entry.git @ "file://../yaml"
+    assert changes(c, picks: [mine], log: logged.of([])) == ["changed yaml v1 -> v2", "named yaml v2" + said]

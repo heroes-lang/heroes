@@ -206,7 +206,7 @@ constant SCRATCH: str
 
 # The entry of `name` at 1.0.0; its sum is none a record is held to.
 function entry(name: str) -> catalogue.Entry
-    return catalogue.Entry(name: name, version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: "")
+    return catalogue.Entry(name: name, version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: "", needed_by: "")
 
 # The program's folder made with a tree standing for each of `names`, and
 # where the program stands.

@@ -1,0 +1,95 @@
+# A file of a git source kept with Git LFS, told and refused (defect NNNT).
+# The repository then holds a pointer in the file's place, three lines of
+# text that name it by its sum, and the file stands on another server, which
+# only a `git` with the LFS filters in its configuration asks. Files here are
+# the repository's own objects (`fetch/git_source.hero`), so until this
+# defect a package was placed with the pointer where its picture or its table
+# should be, and its sum held it so.
+#
+# The shape is Git LFS's own specification's, `docs/spec.md` of the project
+# git-lfs, read 2026-12-24: *Pointer files must be less than 1024 bytes in
+# size*, lines of a key and a value, *The first key is always `version`*, and
+# `oid` and `size` among the rest. The three addresses a version may have are
+# the ones its `lfs/pointer.go` reads (`v1Aliases`, read the same day).
+
+use cli/process
+use cli/strings
+use fetch/byte_stream
+use fetch/transport
+
+# The bytes a pointer is shorter than.
+constant BELOW: i64
+    1024
+
+# What the first line of a pointer says.
+constant VERSIONS: [str]
+    [
+        "version https://git-lfs.github.com/spec/v1"
+        "version https://hawser.github.com/spec/v1"
+        "version http://git-media.io/v/2"
+    ]
+
+# The files `paths` names under `tree`, `sizes` their lengths, refused where
+# one is a pointer; `what` names the source and its tag.
+function none(tree: str, paths: [str], sizes: [i64], what: str) -> ()?
+    for at in range(from: 0, to: paths.len())
+        if sizes[at] > 0 && sizes[at] < BELOW && stands(tree + "/" + paths[at])
+            return fail(
+                code: "source_refused",
+                msg: what + " keeps `" + paths[at] + "` with Git LFS: the repository holds a pointer to the file, and the file is on a server `heroes` does not ask, so the package would be placed without it. A package is fetched from a source that holds its files itself"
+            )
+
+    return ok()
+
+# Whether the file at `path` is a pointer.
+function stands(path: str) -> bool
+    text = byte_stream.ending(path, most: BELOW).default([]).validated_bytes().default("")
+    lines = transport.parts(text)
+
+    if lines.len() < 3 || !opens(lines[0])
+        return false
+    sum: bool @= false
+    size: bool @= false
+
+    for line in lines
+        sum @ sum || strings.starts_with(text: line, prefix: "oid sha256:")
+        size @ size || strings.starts_with(text: line, prefix: "size ")
+
+    return sum && size
+
+function opens(line: str) -> bool
+    for one in VERSIONS
+        if line == one
+            return true
+
+    return false
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-lfs"
+
+test "a pointer is told by its three lines, and a file that names Git LFS or lacks one of them is a file (defect NNNT)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH).must()
+    rest = "oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n"
+    first = "version https://git-lfs.github.com/spec/v1\n"
+    write_file(path: SCRATCH + "/logo.png", text: first + rest).must()
+    write_file(path: SCRATCH + "/more.png", text: first + "ext-0-foo sha256:1\n" + rest).must()
+    write_file(path: SCRATCH + "/notes.md", text: "# How\n" + first + rest).must()
+    write_file(path: SCRATCH + "/short.txt", text: first + "size 1\nx\n").must()
+    assert stands(SCRATCH + "/logo.png") && stands(SCRATCH + "/more.png")
+    assert !stands(SCRATCH + "/notes.md") && !stands(SCRATCH + "/short.txt") && !stands(SCRATCH + "/none")
+    assert !none(tree: SCRATCH, paths: ["notes.md", "short.txt"], sizes: [130, 50], what: "").is_err()
+    assert !none(tree: SCRATCH, paths: ["logo.png"], sizes: [1024], what: "").is_err()
+
+    match none(tree: SCRATCH, paths: ["notes.md", "logo.png"], sizes: [130, 130], what: "`https://host/kit.git` at `v1`")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "source_refused"
+            assert strings.starts_with(
+                text: e.msg,
+                prefix: "`https://host/kit.git` at `v1` keeps `logo.png` with Git LFS: "
+            )
+
+    assert !process.remove_tree(SCRATCH).is_err()

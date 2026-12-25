@@ -1,0 +1,2 @@
+add <https>/git/yaml --tag v0.3.1 -C <work>/app
+add file://../git/near --tag v0.3.1 -C <work>/app

@@ -215,7 +215,7 @@ constant DIGITS: i64
 # sum `sum`; an entry with no name where the part before `@` is no entry's
 # name or the part after it no version, a git tree's tag among them.
 function written_version(name: str, sum: str) -> catalogue.Entry
-    none = catalogue.Entry(name: "", version: "", git: "", tag: "", commit: "", path: "", sum: "")
+    none = catalogue.Entry(name: "", version: "", git: "", tag: "", commit: "", path: "", sum: "", needed_by: "")
     head = name.slice(from: 0, to: name.len() - DIGITS - 1)
     at: i64 @= 0
 
@@ -229,7 +229,16 @@ function written_version(name: str, sum: str) -> catalogue.Entry
 
     if entry_name.refused(written).len() > 0 || !sums.version_shape(version)
         return none
-    return catalogue.Entry(name: written, version: version, git: "", tag: "", commit: "", path: "", sum: sum)
+    return catalogue.Entry(
+        name: written,
+        version: version,
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
 
 # Whether `name` has a key's shape: a first part, `@`, a second, `-` and
 # sixteen lowercase hexadecimal digits. A run's own folder and its lock open
@@ -317,7 +326,16 @@ function kit(version: str, sum: str) -> str
 
 # The entry `kit` of an index at `version` and `sum`.
 function kit_at(version: str, sum: str) -> catalogue.Entry
-    return catalogue.Entry(name: "kit", version: version, git: "", tag: "", commit: "", path: "", sum: sum)
+    return catalogue.Entry(
+        name: "kit",
+        version: version,
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
 
 # A folder made at `dir` holding `flags.hero` as `text`.
 function tree_at(dir: str, text: str)

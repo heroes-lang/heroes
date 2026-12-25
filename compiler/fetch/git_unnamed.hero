@@ -1,0 +1,176 @@
+# What git is given to reach a host only a package's catalogue names: nothing
+# of the user's configuration but the way out of this machine and the
+# authorities trusted on it (defect NNNO; design.md §1.12). For every other
+# source `fetch/git_handed.hero` leaves git the whole of it.
+#
+# **What is let through is listed, and never what is kept back**: a
+# configuration says who the user is in more ways than one can turn off. A
+# helper, a header for every host, a client's certificate and a file of
+# cookies each reached such a host, and so did the `default` line of
+# `~/.netrc`, which is curl's to read and no setting of git's; and
+# `http.sslCert` has no value that takes it back, since an empty one fails
+# every fetch (measured 2026-12-24 with git 2.25.1, 2.47.3, 2.54.0 and
+# 2.98.0). So git is given a home that is not there and no file of the
+# system's, and the settings of `CARRIED` are read first and handed on.
+#
+# **Read by git, for the very address** (`git config --get-urlmatch`), so a
+# proxy or an authority written for one host counts for that host as it does
+# in git's own hands; and carried in `GIT_CONFIG_PARAMETERS`, since a
+# proxy's address may hold a password. The environment's own words for the
+# same things, `https_proxy` and `GIT_SSL_CAINFO` among them, stay.
+
+use cli/files
+use cli/process
+use cli/strings
+use fetch/git_piped
+
+# The settings carried on, as git writes a setting's name: how a host is
+# reached, and how its certificate is judged.
+constant CARRIED: [str]
+    [
+        "http.proxy"
+        "http.proxyauthmethod"
+        "http.proxysslcert"
+        "http.proxysslkey"
+        "http.proxysslcertpasswordprotected"
+        "http.proxysslcainfo"
+        "http.version"
+        "http.sslbackend"
+        "http.sslcainfo"
+        "http.sslcapath"
+        "http.sslversion"
+        "http.sslcipherlist"
+        "http.pinnedpubkey"
+        "http.schannelcheckrevoke"
+        "http.schannelusesslcainfo"
+    ]
+
+# The variables of this process's git does not hold for such a host: the ones
+# that name a client's certificate, over any setting, and the count of the
+# settings a variable each holds.
+constant KEPT: [str]
+    [
+        "GIT_SSL_CERT"
+        "GIT_SSL_CERT_TYPE"
+        "GIT_SSL_KEY"
+        "GIT_SSL_KEY_TYPE"
+        "GIT_SSL_CERT_PASSWORD_PROTECTED"
+        "GIT_CONFIG_COUNT"
+    ]
+
+# The variables the program `git` is given to read `address`, `nowhere` being
+# a folder that is not there. `HOME` is where git and curl look for a user's
+# files, and git before 2.32 knows no other word for it.
+function given(git: str, address: str, nowhere: str) -> [process.Variable]
+    home = files.resolved(nowhere).default(nowhere)
+    return [
+        process.Variable(name: "HOME", value: home)
+        process.Variable(name: "XDG_CONFIG_HOME", value: home)
+        process.Variable(name: "GIT_CONFIG_GLOBAL", value: home + "/.gitconfig")
+        process.Variable(name: "GIT_CONFIG_NOSYSTEM", value: "1")
+        process.Variable(name: "GIT_CONFIG_PARAMETERS", value: carried(git: git, address: address, nowhere: nowhere))
+        process.Variable(name: "GIT_ASKPASS", value: "")
+    ]
+
+# The settings of `CARRIED` the user's configuration holds for `address`, as
+# `GIT_CONFIG_PARAMETERS` holds settings.
+function carried(git: str, address: str, nowhere: str) -> str
+    here = ["--git-dir=" + nowhere, "config", "-z"]
+    held = settings_in(
+        git_piped.answer(git: git, words: strings.with_all(list: here, more: ["--get-urlmatch", "http", address])).default(
+            []
+        )
+    )
+    out: [str] @= []
+
+    for name in CARRIED
+        value: str? @= held[name]
+
+        # A path from the user's home is git's to write whole, since the home
+        # it is handed is another; one it cannot is left out.
+        if !value.is_err() && (strings.starts_with(text: value.must(), prefix: "~") || strings.starts_with(text: value.must(), prefix: ":("))
+            value @ text_of(
+                git_piped.answer(
+                    git: git,
+                    words: strings.with_all(list: here, more: ["--type=path", "--get-urlmatch", name, address])
+                )
+            )
+
+        if !value.is_err()
+            out @ out.push(quoted(name + "=" + value.must()))
+
+    return out.join(" ")
+
+# The settings in what `git config -z` lists: each its name, a newline and
+# its value, ended by a zero byte. One with no value, and one that is no
+# text, are left out.
+function settings_in(listed: [u8]) -> {str: str}
+    out: {str: str} @= {}
+    from: i64 @= 0
+
+    for at in range(from: 0, to: listed.len())
+        if listed[at] == 0
+            one = listed.slice(from: from, to: at).validated_bytes().default("")
+            from @ at + 1
+
+            for cut in range(from: 0, to: one.len())
+                if one[cut] == '\n'
+                    out[one.slice(from: 0, to: cut)] @ one.slice(from: cut + 1, to: one.len())
+                    break
+
+    return out
+
+# The one value `git config -z` answers.
+function text_of(answer: [u8]?) -> str?
+    bytes = answer?
+
+    if bytes.len() < 1 || bytes[bytes.len() - 1] != 0
+        return fail(code: "unanswered", msg: "git answers no value")
+    return bytes.slice(from: 0, to: bytes.len() - 1).validated_bytes()
+
+# `text` as a shell's word in single quotes, which is how
+# `GIT_CONFIG_PARAMETERS` holds each setting.
+function quoted(text: str) -> str
+    out: [str] @= []
+
+    for one in text.chars()
+        if one == "'"
+            out @ out.push("'\\''")
+        else
+            out @ out.push(one)
+
+    return "'" + out.join("") + "'"
+
+## Tests
+
+test "what git lists is read by name, a setting with no value or no text left out"
+    listed: [u8] @= []
+
+    for one in ["http.proxy\nhttp://p:1", "http.sslverify", "http.sslcainfo\n/a\nb.pem", "http.version\n"]
+        for at in range(from: 0, to: one.len())
+            listed @ listed.push(one[at])
+
+        listed @ listed.push(0)
+
+    listed @ listed.push('h').push('\n').push(0xff).push(0)
+
+    held = settings_in(listed)
+    assert held["http.proxy"].must() == "http://p:1"
+    assert held["http.sslcainfo"].must() == "/a\nb.pem"
+    assert held["http.version"].must() == ""
+    assert held["http.sslverify"].is_err()
+    assert held.len() == 3
+
+test "a setting is carried as git's own quoting holds it"
+    assert quoted("http.proxy=http://it's") == "'http.proxy=http://it'\\''s'"
+
+test "git is given a home that is not there, no file of the system's, and no answer to a question"
+    names: [str] @= []
+
+    for one in given(git: "heroes-no-such-git", address: "https://host/kit.git", nowhere: "build/selftest-git-unnamed-none")
+        names @ names.push(one.name)
+
+        if one.name == "GIT_CONFIG_PARAMETERS" || one.name == "GIT_ASKPASS"
+            assert one.value == ""
+
+    assert names == ["HOME", "XDG_CONFIG_HOME", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_PARAMETERS", "GIT_ASKPASS"]

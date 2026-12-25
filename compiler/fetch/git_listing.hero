@@ -1,0 +1,200 @@
+# The names of a commit's tree as git lists them, read and judged whole
+# before anything is written (panel 235's R9, its C3; `fetch/tree_names.hero`
+# is the judge). Out of `fetch/git_source.hero` when the listing took a bound
+# (defect NNNR).
+#
+# **The folders are asked for too** (`-t`) and passed over: a tree can name
+# ten thousand million folders and not one file, and a listing of its files
+# alone runs on and writes nothing, so nothing says it is past its bound
+# (measured 2026-12-24 with git 2.25.1, 2.47.3 and 2.98.0). A folder with a
+# file in it is judged in the file's name.
+
+use cli/process
+use fetch/git_bounds
+use fetch/git_run
+use fetch/made_repo
+use fetch/tree_names
+use module/reading
+use not_text
+use source
+
+# The files of a commit's tree, the k-th path's object the k-th.
+record Listed
+    oids: [str]
+    paths: [str]
+
+# One line of the listing.
+record Line
+    mode: str
+    oid: str
+    path: str
+
+# git's mode for a folder.
+constant FOLDER: str
+    "040000"
+
+# The files of the commit `commit` in the repository at `bare`; `scratch` is
+# where git's answer goes, and `what` names the source and its tag.
+function files(git: str, bare: str, commit: str, scratch: str, what: str) -> Listed?
+    out = scratch + "/listing.txt"
+    r: git_run.Run @= git_run.own(
+        git: git,
+        words: ["--git-dir=" + bare, "ls-tree", "-r", "-t", "-z", "--full-tree", "--", commit],
+        out: out,
+        scratch: scratch
+    )
+    r.most @ git_bounds.NAMES
+    e = git_run.ended(r)
+
+    if !e.ran.started
+        return fail(code: "no_git", msg: git_run.no_git_said(git))
+
+    if e.outgrew
+        return fail(
+            code: "too_large",
+            msg: what + " names more than " + git_bounds.said(git_bounds.NAMES) + " of files and folders, the most a package may: nothing of it is written"
+        )
+
+    if e.ran.code != 0
+        return fail(code: r.failed_as, msg: git_run.exited(r, code: e.ran.code, hidden: []))
+    return read(out)
+
+# The files the listing at `listed` names, every one judged: its mode a
+# file's, its name UTF-8 and one a package may hold, and no two names one on
+# a disk that folds them.
+function read(listed: str) -> Listed?
+    whole = reading.source_text(listed)
+
+    if whole.is_err()
+        return fail(code: "git_failed", msg: "git's listing of the commit cannot be read back from `" + listed + "`")
+    text = whole.must().text
+    faults = whole.must().faults
+    oids: [str] @= []
+    paths: [str] @= []
+    from: i64 @= 0
+    fault: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] == 0
+            one = line_of(text.slice(from: from, to: at))?
+            start = at - one.path.len()
+            from @ at + 1
+
+            if one.mode == FOLDER
+                continue
+
+            while fault < faults.len() && faults[fault].at < start
+                fault @ fault + 1
+
+            if fault < faults.len() && faults[fault].at < at
+                return fail(
+                    code: "name_refused",
+                    msg: "`" + not_text.bytes_written(one.path, faults: shifted(faults, by: start, before: at)) + "` is a name that is not UTF-8, which no file of a package's may be"
+                )
+            said = tree_names.mode_said(mode: one.mode, path: one.path) + tree_names.name_said(one.path)
+
+            if said.len() > 0
+                return fail(code: "name_refused", msg: said)
+            oids @ oids.push(one.oid)
+            paths @ paths.push(one.path)
+
+    twice = tree_names.collision(paths)
+
+    if twice.len() > 0
+        return fail(code: "name_refused", msg: twice)
+    return ok(Listed(oids: oids, paths: paths))
+
+# One line of `git ls-tree -z`: `<mode> <type> <object>`, a tab, the path.
+function line_of(line: str) -> Line?
+    tab: i64 @= 0
+
+    while tab < line.len() && line[tab] != '\t'
+        tab @ tab + 1
+
+    head = line.slice(from: 0, to: tab)
+    first = space_at(head, from: 0)
+    second = space_at(head, from: first + 1)
+
+    if tab == line.len() || first < 0 || second < 0
+        return fail(
+            code: "git_failed",
+            msg: "git listed the commit in a shape this compiler does not read: `" + head + "`"
+        )
+    return ok(
+        Line(
+            mode: head.slice(from: 0, to: first),
+            oid: head.slice(from: second + 1, to: head.len()),
+            path: line.slice(from: tab + 1, to: line.len())
+        )
+    )
+
+function space_at(text: str, from: i64) -> i64
+    for at in range(from: from, to: text.len())
+        if text[at] == ' '
+            return at
+
+    return -1
+
+# The faults that stand between `by` and `before`, moved to count from `by`.
+function shifted(faults: [source.Fault], by: i64, before: i64) -> [source.Fault]
+    out: [source.Fault] @= []
+
+    for one in faults
+        if one.at >= by && one.at < before
+            out @ out.push(source.Fault(at: one.at - by, byte: one.byte))
+
+    return out
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-fetch-git-listing"
+
+# The listing whose lines are `lines`, read.
+function read_of(lines: [str]) -> Listed?
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH).must()
+    hex: [str] @= []
+
+    for line in lines
+        hex @ hex.push(line + "00")
+
+    made_repo.raw_file(path: SCRATCH + "/listing.txt", hex: hex.join("")).must()
+    out = read(SCRATCH + "/listing.txt")
+    assert !process.remove_tree(SCRATCH).is_err()
+    return out
+
+function said_of(lines: [str]) -> str
+    match read_of(lines)
+        .ok _ => return ""
+        .err e =>
+            assert e.code == "name_refused"
+            return e.msg
+
+test "a listing's files are read, its folders passed over, and a name that is not UTF-8 is told behind a folder of such a name (defect NNNR)"
+    file = made_repo.hex_of("100644 blob a1\ta.txt")
+    folder = made_repo.hex_of("040000 tree b2\tcaf") + "e9"
+    got = read_of([folder, file, made_repo.hex_of("100755 blob c3\tsub/run.sh")]).must()
+    assert got.oids == ["a1", "c3"] && got.paths == ["a.txt", "sub/run.sh"]
+    assert read_of([]).must().paths.len() == 0
+    assert said_of([folder, file, made_repo.hex_of("100644 blob d4\tth") + "e8" + made_repo.hex_of(".md")]) == "`th<0xE8>.md` is a name that is not UTF-8, which no file of a package's may be"
+    assert said_of([file, made_repo.hex_of("120000 blob d4\tlink")]) == tree_names.mode_said(mode: "120000", path: "link")
+    assert said_of([file, made_repo.hex_of("100644 blob d4\tA.txt")]) == tree_names.collision(["a.txt", "A.txt"])
+
+test "a commit's files are listed by git, and a listing past its bound is told by its source"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/work").must()
+    made_repo.made(SCRATCH + "/src").must()
+    commit = made_repo.committed(
+        dir: SCRATCH + "/src",
+        files: ["a.txt", "one\n", "sub/b.txt", "two\n"],
+        message: "one"
+    ).must()
+    bare = SCRATCH + "/src/.git"
+    assert files(git: "git", bare: bare, commit: commit, scratch: SCRATCH + "/work", what: "`kit`").must().paths == ["a.txt", "sub/b.txt"]
+
+    match files(git: "git", bare: bare, commit: "0".repeat(40), scratch: SCRATCH + "/work", what: "`kit`")
+        .ok _  => assert false
+        .err e => assert e.code == "git_failed"
+
+    assert !process.remove_tree(SCRATCH).is_err()

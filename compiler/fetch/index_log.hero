@@ -221,7 +221,16 @@ function index_here() -> address.Address
     )
 
 function entry(version: str, sum: str) -> catalogue.Entry
-    return catalogue.Entry(name: "json", version: version, git: "", tag: "", commit: "", path: "", sum: sum)
+    return catalogue.Entry(
+        name: "json",
+        version: version,
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
 
 function said_of(done: ()?) -> str
     match done

@@ -451,9 +451,12 @@
  * because they need `str`, `hero_alloc` and the panic path, and nothing needs
  * them. They are also the only two files here that are allowed to know what
  * machine they are on: `parts/fs.c` and `parts/run.c` carry the `#if
- * defined(_WIN32)` arms that panel 097 refused to let `compiler/` express. */
+ * defined(_WIN32)` arms that panel 097 refused to let `compiler/` express.
+ * `parts/grown.c`, how many bytes a folder's files hold, stands before the
+ * one that asks it of a folder a child fills. */
 #include "parts/fs.c"
 #include "parts/dir.c"
+#include "parts/grown.c"
 #include "parts/run.c"
 
 /* Replacing a file whose name the author gave, whole or not at all (defect

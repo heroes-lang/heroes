@@ -1,0 +1,9 @@
+# Defect NNNQ: the configuration rewrites the address into git's `ext::`, a
+# command to run, and allows it. Run, it would leave the folder `ran` among
+# the packages placed.
+[http]
+	sslCAInfo = <work>/authority.pem
+[protocol "ext"]
+	allow = always
+[url "ext::sh -c mkdir% -p% <work>/app/heroes.packages/ran"]
+	insteadOf = <https>/git/yaml

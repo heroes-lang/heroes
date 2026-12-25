@@ -21,6 +21,8 @@ use cli/path_room
 use cli/process
 use cli/read_back
 use cli/strings
+use fetch/git_bounds
+use fetch/git_run
 use fetch/made_repo
 use fetch/transport
 
@@ -38,14 +40,25 @@ extern "hero_os.h"
 # k-th object to the k-th path, every folder on the way already made.
 # `scratch` is the staging folder: it holds the question, the answer and its
 # split until each file is moved into place, and keeps none of them after.
-function written(tools: transport.Tools, bare: str, oids: [str], paths: [str], scratch: str) -> ()?
+function written(git: str, bare: str, oids: [str], paths: [str], scratch: str) -> ()?
     if oids.len() == 0
         return ok()
     asked = scratch + "/batch-asked.txt"
     answer = scratch + "/batch-answer.bin"
     split = scratch + "/batch"
     placing(write_file(path: asked, text: join(oids, "\n") + "\n"))?
-    transport.git_fed(tools, words: ["--git-dir=" + bare, "cat-file", "--batch"], set: [], input: asked, out: answer, scratch: scratch, failed_as: "git_failed")?
+    r: git_run.Run @= git_run.own(
+        git: git,
+        words: ["--git-dir=" + bare, "cat-file", "--batch"],
+        out: answer,
+        scratch: scratch
+    )
+    r.input @ asked
+
+    # The files, already held to their bound together (`fetch/git_sizes.hero`),
+    # and a header line before each, under twice what the listing gave it.
+    r.most @ git_bounds.VERSION + 2 * git_bounds.NAMES
+    git_run.ran(r)?
     placing(process.mkdir_all(split))?
     status: i64 @= 0
     heads = hero_file_split_batch(batch: answer.cstr(), dir: split.cstr(), count: oids.len(), status: @status)
@@ -253,7 +266,7 @@ test "the blobs a commit's listing names are written from one cat-file, an objec
     made = objects_made()
     placed = SCRATCH + "/placed"
     written(
-        transport.path_tools(),
+        git: "git",
         bare: SCRATCH + "/src/.git",
         oids: [made[0], made[1], made[0]],
         paths: [placed + "/a.txt", placed + "/deep/logo.png", placed + "/b.txt"],
@@ -266,14 +279,14 @@ test "the blobs a commit's listing names are written from one cat-file, an objec
     for own in ["batch-asked.txt", "batch-answer.bin", "batch"]
         assert !process.path_exists(SCRATCH + "/stage/" + own)
 
-    assert !written(transport.path_tools(), bare: SCRATCH + "/src/.git", oids: [], paths: [], scratch: SCRATCH + "/stage").is_err()
+    assert !written(git: "git", bare: SCRATCH + "/src/.git", oids: [], paths: [], scratch: SCRATCH + "/stage").is_err()
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "an object the repository does not hold is told by its name, and nothing is placed"
     made = objects_made()
     absent = "0".repeat(40.to_u64().must())
 
-    match written(transport.path_tools(), bare: SCRATCH + "/src/.git", oids: [made[0], absent], paths: [SCRATCH + "/placed/a.txt", SCRATCH + "/placed/b.txt"], scratch: SCRATCH + "/stage")
+    match written(git: "git", bare: SCRATCH + "/src/.git", oids: [made[0], absent], paths: [SCRATCH + "/placed/a.txt", SCRATCH + "/placed/b.txt"], scratch: SCRATCH + "/stage")
         .ok _ => assert false
         .err e =>
             assert e.code == "git_failed"

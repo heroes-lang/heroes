@@ -145,7 +145,7 @@ function index_made() -> Made
     return Made(root: root, sum: sum)
 
 function entry(name: str, version: str, sum: str) -> catalogue.Entry
-    return catalogue.Entry(name: name, version: version, git: "", tag: "", commit: "", path: "", sum: sum)
+    return catalogue.indexed(name: name, version: version, sum: sum)
 
 test "an index lists a package's versions with their sums, and places a version whose listing and files match"
     m = index_made()

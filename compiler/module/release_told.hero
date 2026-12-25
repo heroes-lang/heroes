@@ -248,7 +248,16 @@ function of_record(served: str, running: str, program: str) -> str
     )
 
 function indexed() -> catalogue.Entry
-    return catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: "")
+    return catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: "",
+        needed_by: ""
+    )
 
 test "the note names the release that is running and the one the package needs, as the record's lines say it (feature 3225)"
     head = "this is heroes 0.7.0, and "
@@ -276,7 +285,8 @@ test "where no record can be read the note says so and names what places it, and
         tag: "v1.4.2",
         commit: "",
         path: "",
-        sum: ""
+        sum: "",
+        needed_by: ""
     )
     assert words(from_git, beside: .none, at: at, release: "0.7.0", program: "") == "this is heroes 0.7.0, and `json` v1.4.2 is from git, which keeps no record of the releases that check it: its author says which one it needs, and `heroes add https://h/a/json --tag <the one meant>` places another tag"
 
@@ -295,7 +305,7 @@ test "a file under a `heroes.packages/` a package was published with is told as 
     process.mkdir_all(built + "heroes.packages/inner@1.0.0-k").must()
     write_file(path: built + "heroes.packages/inner@1.0.0-k/word.hero", text: text).must()
     sum = fingerprint.of(home + "built").must()
-    e = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    e = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum, needed_by: "")
     app = home + "app/"
     process.mkdir_all(app + "heroes.packages").must()
     write_file(
@@ -332,7 +342,16 @@ test "`heroes add` says what the record it just asked for says, and tells nothin
         text: compilers_beside.text_of(served: "0.7.0 refuses\n", key: key)
     ).must()
     assert of_add(indexed(), tree: tree, release: "0.7.0", program: "") == "this is heroes 0.7.0, and the index's record names no release that checks `json` 1.4.2: `heroes add json` asks for the newest version the index says heroes 0.7.0 checks" + OF_ONE
-    beside_it = catalogue.Entry(name: "json", version: "", git: "", tag: "", commit: "", path: "../json", sum: "")
+    beside_it = catalogue.Entry(
+        name: "json",
+        version: "",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "../json",
+        sum: "",
+        needed_by: ""
+    )
     assert of_add(beside_it, tree: tree, release: "0.7.0", program: "") == ""
     assert of_add(indexed(), tree: tree, release: "", program: "") == ""
     assert !process.remove_tree(home).is_err()

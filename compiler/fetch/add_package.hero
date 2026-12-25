@@ -164,7 +164,8 @@ function placed_and_listed(inv: argv.Invocation, tools: transport.Tools, program
 function part_placed(@ledger: staging.Ledger, inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue, e: catalogue.Entry, wanted: [str]) -> placing.Placed?
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
     ledger.sources.mirror @ index_given.mirror(inv, root: root)?
-    return placing.placed_tree(@ledger, tools, e: e, program: program, root: root, index: c.index, listed: wanted)
+    named = transport.naming_all(tools, entries: c.entries, program: program)
+    return placing.placed_tree(@ledger, named, e: e, program: program, root: root, index: c.index, listed: wanted)
 
 # `names` with `name`, sorted, each once.
 function with_name(names: [str], name: str) -> [str]

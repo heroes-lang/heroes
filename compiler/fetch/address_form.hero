@@ -47,12 +47,20 @@ function canonical(written: str) -> str
 function on_network(written: str) -> str
     rest = written.slice(from: 8, to: written.len())
     end = address.path_start(rest)
-    host: str @= lowered(rest.slice(from: 0, to: end))
+    path = without_dots(percent_normal(rest.slice(from: end, to: rest.len())))
+    return "https://" + host_of(written) + path
+
+# The host of an address on the network with its port, in lowercase and with
+# no `:443`; "" for any other address.
+function host_of(url: str) -> str
+    if !strings.starts_with(text: url, prefix: "https://")
+        return ""
+    rest = url.slice(from: 8, to: url.len())
+    host = lowered(rest.slice(from: 0, to: address.path_start(rest)))
 
     if strings.ends_with(text: host, suffix: ":443")
-        host @ host.slice(from: 0, to: host.len() - 4)
-    path = without_dots(percent_normal(rest.slice(from: end, to: rest.len())))
-    return "https://" + host + path
+        return host.slice(from: 0, to: host.len() - 4)
+    return host
 
 # A `file://` path in its one form: from the program's folder, `file://.`,
 # `file://./a` or `file://../a`; absolute, as `local_path.url_of` writes it.
@@ -131,6 +139,13 @@ function without_dots(path: str) -> str
     return "/" + kept.join("/")
 
 ## Tests
+
+test "a host is compared in lowercase, its port kept but the one https has"
+    assert host_of("https://Git.Example.org/ana/kit.git") == "git.example.org"
+    assert host_of("https://git.example.org:443/kit") == "git.example.org"
+    assert host_of("https://git.example.org:8443/kit") == "git.example.org:8443"
+    assert host_of("https://[::1]:443") == "[::1]"
+    assert host_of("file:///w/src") == ""
 
 test "one address written two ways has one form, and two addresses keep two"
     assert canonical("file://./../idx") == "file://../idx"

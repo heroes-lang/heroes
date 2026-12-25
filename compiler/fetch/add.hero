@@ -44,7 +44,7 @@ use fetch/add_said
 use fetch/add_wanted
 use fetch/build_list
 use fetch/catalogue_edit
-use fetch/git_source
+use fetch/git_run
 use fetch/index_given
 use fetch/index_log
 use fetch/leftover
@@ -152,8 +152,14 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
     )
     root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)?
     ledger.sources.mirror @ index_given.mirror(inv, root: root)?
-    wanted = add_wanted.entry_of(@ledger, inv, tools: tools, program: program, root: root, c: held, release: release)?
-    built = build_list.chosen(@ledger, tools, program: program, root: root, c: held, wanted: wanted, release: release)?
+    named = transport.naming_all(tools, entries: c.entries, program: program)
+    wanted = add_wanted.entry_of(@ledger, inv, tools: named, program: program, root: root, c: held, release: release)?
+
+    # The hosts an account may go to are a person's word (defect NNNO): those
+    # of the catalogue's entries as it stood that no package asked for, and
+    # the one this command names, never one the walk finds in a package's
+    # catalogue.
+    built = build_list.chosen(@ledger, transport.naming(named, addresses: [wanted.git], program: program), program: program, root: root, c: held, wanted: wanted, release: release)?
 
     # The head of the index's log the run trusted, kept once its trees are
     # placed and before the catalogue names them, and taken back with them
@@ -285,7 +291,16 @@ test "a name from the index is added at its version with every package it needs,
     )
     assert lines == ["added json 1.0.0", "added strings 1.0.0 for json", "wrote " + SCRATCH + "/app/heroes.toml"]
     assert read_file(SCRATCH + "/app/heroes.toml").must() == "index = \"file://../idx\"\n\n[dependencies.json]\nversion = \"1.0.0\"\nsum = \"" + m.json_1 + "\"\n\n" + "[dependencies.strings]\nversion = \"1.0.0\"\nsum = \"" + m.strings_1 + "\"\n"
-    json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: m.json_1)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json_1,
+        needed_by: ""
+    )
     assert fingerprint.of(SCRATCH + "/app/heroes.packages/" + placed.key(json, index: "file://../idx")).must() == m.json_1
 
     # The highest version, and the `strings` it needs raised with it (MVS).
@@ -298,7 +313,8 @@ test "a name from the index is added at its version with every package it needs,
         tag: "",
         commit: "",
         path: "",
-        sum: m.strings_1
+        sum: m.strings_1,
+        needed_by: ""
     )
     json_at = SCRATCH + "/app/heroes.packages/" + placed.key(json, index: "file://../idx")
     strings_at = SCRATCH + "/app/heroes.packages/" + placed.key(strings_1, index: "file://../idx")
@@ -404,7 +420,7 @@ test "a refusal the machine causes is the tool's at exit 2, and the catalogue is
 
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-    match git_source.own(transport.path_tools(), words: ["--git-dir=" + s.folder + "/git", "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: process.discard(), s: s)
+    match git_run.ran(git_run.own(git: transport.path_tools().git, words: ["--git-dir=" + s.folder + "/git", "rev-parse", "--verify", "-q", "refs/heroes/fetched^{commit}"], out: process.discard(), scratch: s.folder))
         .ok _ => assert false
         .err e =>
             assert e.code == "git_failed"
@@ -488,7 +504,16 @@ test "a refused add leaves the program's folder as it found it (defect 2434)"
     # it was.
     catalogue_text = "index = \"file://../idx\"\n\n[dependencies.strings]\nversion = \"1.0.0\"\nsum = \"" + wrong + "\"\n\n[dependencies.json]\nversion = \"1.0.0\"\nsum = \"" + m.json_1 + "\"\n"
     assert !write_file(path: app + "heroes.toml", text: catalogue_text).is_err()
-    json = catalogue.Entry(name: "json", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: m.json_1)
+    json = catalogue.Entry(
+        name: "json",
+        version: "1.0.0",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: m.json_1,
+        needed_by: ""
+    )
     edited = app + "heroes.packages/" + placed.key(json, index: "file://../idx")
     assert !process.mkdir_all(edited).is_err()
     assert !write_file(path: edited + "/parse.hero", text: "edited by the author\n").is_err()

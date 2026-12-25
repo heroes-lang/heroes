@@ -10,7 +10,8 @@
 #     sum = "sha384-… sha3-384-…"
 #
 # its fields in the order `version`, `sum` for the index, `git`, `tag`,
-# `commit`, `sum` for git, `path` alone for a folder, new tables in the order
+# `commit`, `sum` for git and `needed_by` after them where a package asked for
+# it, `path` alone for a folder, new tables in the order
 # of their names, one blank line before each. An `index` line the command line
 # gave is written above every table. A comment is kept because TOML admits
 # one and the author wrote it (one of R5's reasons for TOML, the historian's
@@ -43,6 +44,9 @@ function edited(text: str, entries: [catalogue.Entry], index: str) -> str
             for key in keys_of(e)
                 lines @ set_field(lines, head: head, key: key, value: value_of(e, key: key), eol: eol)
 
+            if e.needed_by.len() == 0
+                lines @ without_field(lines, head: head, key: "needed_by")
+
     if index.len() > 0 && key_line(lines, from: 0, to: first_table(lines), key: "index") < 0
         lines @ with_index(lines, index: index, eol: eol)
     return lines.join("\n") + "\n"
@@ -59,18 +63,22 @@ function keys_of(e: catalogue.Entry) -> [str]
     if e.version.len() > 0
         return ["version", "sum"]
 
+    if e.git.len() > 0 && e.needed_by.len() > 0
+        return ["git", "tag", "commit", "sum", "needed_by"]
+
     if e.git.len() > 0
         return ["git", "tag", "commit", "sum"]
     return ["path"]
 
 function value_of(e: catalogue.Entry, key: str) -> str
     return match key
-        "version" => e.version
-        "git"     => e.git
-        "tag"     => e.tag
-        "commit"  => e.commit
-        "sum"     => e.sum
-        _         => e.path
+        "version"   => e.version
+        "git"       => e.git
+        "tag"       => e.tag
+        "commit"    => e.commit
+        "sum"       => e.sum
+        "needed_by" => e.needed_by
+        _           => e.path
 
 # `lines` with the table of `e` added at the end, one blank line before it.
 function appended(lines: [str], e: catalogue.Entry, eol: str) -> [str]
@@ -109,6 +117,18 @@ function set_field(lines: [str], head: i64, key: str, value: str, eol: str) -> [
         pieces @ pieces.push(rest)
 
     return pieces
+
+# `lines` with the line that sets `key` in the table opening at `head` taken
+# out, a comment after its value with it; as they are where none does.
+function without_field(lines: [str], head: i64, key: str) -> [str]
+    at = key_line(lines, from: head + 1, to: table_end(lines, head: head), key: key)
+
+    if at < 0
+        return lines
+    return strings.with_all(
+        list: lines.slice(from: 0, to: at),
+        more: lines.slice(from: at + 1, to: lines.len())
+    )
 
 # A `key = "value"` line with its value replaced and all around it kept.
 function with_value(line: str, value: str) -> str
@@ -264,7 +284,16 @@ function sorted(entries: [catalogue.Entry]) -> [catalogue.Entry]
 ## Tests
 
 function entry(name: str, version: str, sum: str) -> catalogue.Entry
-    return catalogue.Entry(name: name, version: version, git: "", tag: "", commit: "", path: "", sum: sum)
+    return catalogue.Entry(
+        name: name,
+        version: version,
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
 
 # The form a new catalogue takes, byte for byte, and what pm-use's reader
 # reads back from it.
@@ -276,7 +305,8 @@ test "a new catalogue is the specification's form, its index line first, read ba
         tag: "v0.3.1",
         commit: "9fceb02d0ae598e95dc970b74767f19372d61af8",
         path: "",
-        sum: "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must())
+        sum: "sha384-" + "c".repeat(96.to_u64().must()) + " sha3-384-" + "c".repeat(96.to_u64().must()),
+        needed_by: ""
     )
     text = edited(
         text: "",
@@ -306,7 +336,16 @@ test "an entry that moved changes in its own lines, its comment kept, and every 
                 version: "1.5.0",
                 sum: "sha384-" + "b".repeat(96.to_u64().must()) + " sha3-384-" + "b".repeat(96.to_u64().must())
             )
-            catalogue.Entry(name: "mine", version: "", git: "", tag: "", commit: "", path: "../mine", sum: "")
+            catalogue.Entry(
+                name: "mine",
+                version: "",
+                git: "",
+                tag: "",
+                commit: "",
+                path: "../mine",
+                sum: "",
+                needed_by: ""
+            )
             entry(
                 name: "rebel",
                 version: "0.1.0",
@@ -355,3 +394,28 @@ test "a line holding a character above ASCII where a head ends is read by its by
     assert starts_table(line: "[dependencies.json] # é", name: "json")
     assert key_line(lines: ["versio€ = \"1.4.2\""], from: 0, to: 1, key: "version") == -1
     assert key_line(lines: ["version = \"1.4.2\"  # é"], from: 0, to: 1, key: "version") == 0
+
+test "a git entry a package asked for says so after its sum, and the line alone goes once a person names the source (defect NNNO)"
+    asked = catalogue.Entry(
+        name: "yaml",
+        version: "",
+        git: "https://git.example.org/ana/yaml",
+        tag: "v0.3.1",
+        commit: "b".repeat(40.to_u64().must()),
+        path: "",
+        sum: "s",
+        needed_by: "outer"
+    )
+    written = edited(text: "", entries: [asked], index: "")
+    assert strings.ends_with(text: written, suffix: "sum = \"s\"\nneeded_by = \"outer\"\n")
+    assert edited(text: written, entries: [asked], index: "") == written
+    named: catalogue.Entry @= asked
+    named.needed_by @ ""
+    alone = edited(text: "", entries: [named], index: "")
+    assert edited(text: written, entries: [named], index: "") == alone
+
+    # What the author wrote around the line stays, a return at a line's end
+    # among it, and an entry with no such line is as it was.
+    around = "# ours\r\n[dependencies.yaml]\r\n" + alone.slice(from: 20, to: alone.len() - 1) + "\r\n  needed_by = \"outer\"  # why\r\n# after\r\n\r\n[dependencies.kit]\r\npath = \"../kit\"\r\n"
+    assert edited(text: around, entries: [named], index: "") == "# ours\r\n[dependencies.yaml]\r\n" + alone.slice(from: 20, to: alone.len() - 1) + "\r\n# after\r\n\r\n[dependencies.kit]\r\npath = \"../kit\"\r\n"
+    assert edited(text: alone, entries: [named], index: "") == alone

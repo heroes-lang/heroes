@@ -75,7 +75,7 @@ function kept(ledger: staging.Ledger, entries: [catalogue.Entry], program: str, 
 ## Tests
 
 function entry(name: str, version: str) -> catalogue.Entry
-    return catalogue.Entry(name: name, version: version, git: "", tag: "", commit: "", path: "", sum: "")
+    return catalogue.Entry(name: name, version: version, git: "", tag: "", commit: "", path: "", sum: "", needed_by: "")
 
 test "a withdrawn version a catalogue names is said, with the newest that is not where that one is newer, and every other says nothing (panel 277's R13)"
     sum = "sha384-" + "ab".repeat(48.to_u64().must()) + " sha3-384-" + "cd".repeat(48.to_u64().must())

@@ -1,0 +1,7 @@
+add file://../git/accents --tag v1 -C <work>/app
+add file://../git/sharp --tag v1 -C <work>/app
+add file://../git/folder --tag v1 -C <work>/app
+add file://../git/device --tag v1 -C <work>/app
+add file://../git/dot --tag v1 -C <work>/app
+add file://../git/space --tag v1 -C <work>/app
+add file://../git/mark --tag v1 -C <work>/app

@@ -285,7 +285,16 @@ test "a tree beside an entry's key tells which line moved, and names heroes fetc
     text = "function value() -> i64\n    return 1\n"
     sum = tree_at(name: "pub", text: text)
     assert !process.remove_tree(SCRATCH + "/" + PLACED + "/pub").is_err()
-    was = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum)
+    was = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
     key = placed.key(was, index: "file://../packages")
     _ = tree_at(name: key, text: text)
     where = "p/" + PLACED + "/" + key + "/"
@@ -299,14 +308,32 @@ test "a tree beside an entry's key tells which line moved, and names heroes fetc
     assert said(was, program: catalogue_of(index: "file://../packages", entries: [was]), named: "p/", opened: opened) == ""
 
     # The `version` moved, the sum the tree's.
-    bumped = catalogue.Entry(name: "json", version: "1.4.3", git: "", tag: "", commit: "", path: "", sum: sum)
+    bumped = catalogue.Entry(
+        name: "json",
+        version: "1.4.3",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: sum,
+        needed_by: ""
+    )
     assert said(bumped, program: catalogue_of(index: "file://../packages", entries: [bumped]), named: "p/", opened: opened) == "the package `json` 1.4.3 is in the catalogue and not placed, and a tree of it at the catalogue's `sum` is placed beside, at `" + where + "`, at the version `1.4.2`: the catalogue's `version` is not the one that tree was placed at; write back `1.4.2`, and this tree is read"
 
     # The `sum` moved: the tree beside is named, and never its own sum
     # (defect 2440); `heroes fetch` is named where the catalogue writes the
     # index it reads, and not for the Heroes index it falls back to.
     other = "sha384-" + "0".repeat(96.to_u64().must()) + " sha3-384-" + "0".repeat(96.to_u64().must())
-    summed = catalogue.Entry(name: "json", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: other)
+    summed = catalogue.Entry(
+        name: "json",
+        version: "1.4.2",
+        git: "",
+        tag: "",
+        commit: "",
+        path: "",
+        sum: other,
+        needed_by: ""
+    )
     root = "p/" + PLACED + "/" + placed.key(summed, index: "file://../packages") + "/"
     told = said(
         summed,
@@ -326,10 +353,10 @@ test "a tree beside an entry's key tells which line moved, and names heroes fetc
 
     # Another package's tree, a folder whose name only opens like this one's,
     # and a `path` entry: none read.
-    assert said(catalogue.Entry(name: "yaml", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum), program: catalogue_of(index: "", entries: []), named: "p/", opened: opened) == ""
+    assert said(catalogue.Entry(name: "yaml", version: "1.4.2", git: "", tag: "", commit: "", path: "", sum: sum, needed_by: ""), program: catalogue_of(index: "", entries: []), named: "p/", opened: opened) == ""
     _ = tree_at(name: "jsonx@1.4.2-0000000000000000", text: text)
-    assert said(catalogue.Entry(name: "jsonx", version: "9.9.9", git: "", tag: "", commit: "", path: "", sum: other), program: catalogue_of(index: "", entries: []), named: "p/", opened: opened) == ""
-    assert said(catalogue.Entry(name: "json", version: "", git: "", tag: "", commit: "", path: "../json", sum: ""), program: catalogue_of(index: "", entries: []), named: "p/", opened: opened) == ""
+    assert said(catalogue.Entry(name: "jsonx", version: "9.9.9", git: "", tag: "", commit: "", path: "", sum: other, needed_by: ""), program: catalogue_of(index: "", entries: []), named: "p/", opened: opened) == ""
+    assert said(catalogue.Entry(name: "json", version: "", git: "", tag: "", commit: "", path: "../json", sum: "", needed_by: ""), program: catalogue_of(index: "", entries: []), named: "p/", opened: opened) == ""
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a git entry beside its tree tells whether its tag or its source moved (defect 2443)"
@@ -345,7 +372,8 @@ test "a git entry beside its tree tells whether its tag or its source moved (def
         tag: "v0.3.1",
         commit: commit,
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     key = placed.key(was, index: "")
     _ = tree_at(name: key, text: text)
@@ -358,7 +386,8 @@ test "a git entry beside its tree tells whether its tag or its source moved (def
         tag: "v0.3.1",
         commit: commit,
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     assert said(moved, program: catalogue_of(index: "", entries: [moved]), named: "p/", opened: opened) == "the package `yaml` at the tag `v0.3.1` is in the catalogue and not placed for `https://git.example.org/bob/yaml` at the commit " + commit + ", and a tree of it at that tag and the catalogue's `sum` is placed beside, at `" + where + "`, from another source or commit: the catalogue's `git` or `commit` line is not the one that tree was placed from; write it back, and this tree is read"
 
@@ -371,7 +400,8 @@ test "a git entry beside its tree tells whether its tag or its source moved (def
         tag: "v0.3.1",
         commit: commit,
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     assert said(second, program: catalogue_of(index: "", entries: [was, second]), named: "p/", opened: opened) == ""
     tagged = catalogue.Entry(
@@ -381,7 +411,8 @@ test "a git entry beside its tree tells whether its tag or its source moved (def
         tag: "v0.3.2",
         commit: commit,
         path: "",
-        sum: sum
+        sum: sum,
+        needed_by: ""
     )
     assert said(tagged, program: catalogue_of(index: "", entries: [tagged]), named: "p/", opened: opened) == "the package `yaml` at the tag `v0.3.2` is in the catalogue and not placed, and a tree of it at the catalogue's `sum` is placed beside, at `" + where + "`, under the tag its folder writes `v0.3.1`: the catalogue's `tag` is not the one that tree was placed at; write back `v0.3.1`, and this tree is read"
     assert !process.remove_tree(SCRATCH).is_err()

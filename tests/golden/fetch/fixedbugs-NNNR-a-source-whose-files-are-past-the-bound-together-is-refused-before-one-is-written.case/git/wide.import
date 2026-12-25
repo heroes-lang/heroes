@@ -1,0 +1,177 @@
+# Defect NNNR: one file of 6216 bytes under 100000 names, ten at each of five
+# levels, so the version is 621600000 bytes on a disk and the repository a few KB.
+blob
+mark :1
+data 6216
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+# a line of the one file this package holds a hundred thousand times over
+
+commit refs/heads/made
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+M 100644 :1 a/0.txt
+M 100644 :1 a/1.txt
+M 100644 :1 a/2.txt
+M 100644 :1 a/3.txt
+M 100644 :1 a/4.txt
+M 100644 :1 a/5.txt
+M 100644 :1 a/6.txt
+M 100644 :1 a/7.txt
+M 100644 :1 a/8.txt
+M 100644 :1 a/9.txt
+
+commit refs/heads/made
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+C a b/0
+C a b/1
+C a b/2
+C a b/3
+C a b/4
+C a b/5
+C a b/6
+C a b/7
+C a b/8
+C a b/9
+
+commit refs/heads/made
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+C b c/0
+C b c/1
+C b c/2
+C b c/3
+C b c/4
+C b c/5
+C b c/6
+C b c/7
+C b c/8
+C b c/9
+
+commit refs/heads/made
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+C c d/0
+C c d/1
+C c d/2
+C c d/3
+C c d/4
+C c d/5
+C c d/6
+C c d/7
+C c d/8
+C c d/9
+
+commit refs/heads/made
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+C d e/0
+C d e/1
+C d e/2
+C d e/3
+C d e/4
+C d e/5
+C d e/6
+C d e/7
+C d e/8
+C d e/9
+
+commit refs/heads/made
+committer heroes <heroes@example.invalid> 1794096000 +0000
+data 10
+the source
+D a
+D b
+D c
+D d
+
+reset refs/tags/v1
+from refs/heads/made
+

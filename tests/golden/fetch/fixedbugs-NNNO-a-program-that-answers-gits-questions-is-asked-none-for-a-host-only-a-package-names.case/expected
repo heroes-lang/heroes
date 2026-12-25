@@ -1,0 +1,11 @@
+$ heroes add --path ../local/outer -C <work>/app
+exit 2
+stdout:
+stderr:
+error[unreachable]: `git ls-remote` exited 128: fatal: could not read Username for '<other>': terminal prompts disabled; git was offered no account for `<other-host>`: the package `outer` asked for this source, and no person named that host for the program. Where you have an account there and mean that host to be offered it, `heroes add <other>/git/yaml --tag v0.3.1 -C <work>/app` names the source as the program's own
+heroes.toml:
+(none)
+heroes.packages:
+(none)
+heard:
+<other> no account
