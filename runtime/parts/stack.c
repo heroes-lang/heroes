@@ -1248,7 +1248,9 @@ static void hero_stack_fork_keep(void) {}
 
 /* THE GUARANTEE EVERY THREAD OF THE RUNTIME'S ASKS (`hero_stack_guard_enter`),
  * and with a page more the guard the system then keeps under such a stack:
- * read on the box, 69,632 bytes, and 12,288 where none was asked. */
+ * read on the box, 69,632 bytes, and 12,288 where none was asked. The runtime
+ * arms the same under the stacks it maps itself (`parts/cbstack.c`,
+ * `hero_cb_guard_arm`). */
 #define HERO_STACK_GUARANTEE ((ULONG)64 << 10)
 
 /* THE GUARANTEE A STACK NEEDS FOR ITS END TO BE TOLD ON THIS MACHINE (defect
