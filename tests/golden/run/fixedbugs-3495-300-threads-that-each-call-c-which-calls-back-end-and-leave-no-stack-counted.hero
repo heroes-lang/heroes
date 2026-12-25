@@ -1,0 +1,31 @@
+# fixedbugs, defect 3495, 2026-12-25, lane dt-win-room: 300 threads, one after
+# another, each calls C, which calls the program back three times; every
+# callback returns, and every thread is waited for. A correct program.
+# Symptom: *stack exhausted*, at the 128th thread, with no callback standing,
+# since v0.7.0.
+# Cause: a thread keeps the stacks of its ended callbacks for the next ones,
+# and nothing unmapped them as the thread ended (`runtime/parts/cbstack.c`).
+# Fix: the thread gives them back as it ends (`hero_cb_thread_leave`).
+# MUST RUN, every thread's answer right.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+
+function same(n: i64) -> i64
+    return n
+
+function on_a_thread(n: i64) -> i64
+    sum: i64 @= 0
+
+    for _ in range(from: 0, to: 3)
+        sum @ sum + f3419_through(cb: same, n: n)
+
+    return sum
+
+function main()
+    ended: i64 @= 0
+
+    # C answers `4 + 4`, and three of them are 24.
+    for _ in range(from: 0, to: 300)
+        ended @ ended + spawn(on_a_thread, 4).must().wait() / 24
+
+    print("threads that called back and ended ", ended)

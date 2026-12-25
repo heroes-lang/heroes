@@ -2182,12 +2182,13 @@ __attribute__((noinline)) static bool hero_cb_count_anew(HeroCbThread *t, uintpt
     return gained;
 }
 
-/* THE STACKS A THREAD KEEPS FOR CALLBACKS TO COME, GIVEN BACK (defect 3474):
+/* THE STACKS A THREAD KEEPS FOR CALLBACKS TO COME, GIVEN BACK (defect 3495):
  * the spares and the retired ones, no callback on any of them, each counted
  * whole as long as it is mapped. An entry unmaps the retired alone, and only an
  * entry did: 280 coroutines waiting inside callbacks, each run to its end in
  * turn, enter none, and the ended ones held the room the waiting ones needed to
- * run on. Asked with signals held.
+ * run on; and a thread that ended kept its spares mapped and counted for good,
+ * so the 128th thread that had called back was refused. Asked with signals held.
  *
  * NONE THE THREAD STANDS ON: a stack is given at its entry's end, on that very
  * stack (`hero_cb_give`), and a handler may have come between that and the way
@@ -2257,14 +2258,18 @@ __attribute__((noinline, cold)) static void hero_cb_whole_again(HeroCbThread *t,
 }
 
 /* `parts/frame.c`'s question where a large value or a lend finds the room full:
- * whether counting this thread's waiting stacks anew gained any of it. */
+ * whether this thread's idle stacks given back, or its waiting ones counted anew,
+ * gained any of it. */
 __attribute__((noinline, cold)) static bool hero_cb_make_room(void) {
-    if (hero_cb_thread.newest == NULL) return false;
+    HeroCbThread *t = &hero_cb_thread;
+    if (t->newest == NULL && t->spares == NULL && t->retired == NULL) return false;
 #if !defined(_WIN32)
     sigset_t was;
     hero_cb_hold_all(&was);
 #endif
-    bool gained = hero_cb_count_anew(&hero_cb_thread, (uintptr_t)__builtin_frame_address(0));
+    uintptr_t at = (uintptr_t)__builtin_frame_address(0);
+    bool gained = hero_cb_idle_away(t, at);
+    if (hero_cb_count_anew(t, at)) gained = true;
 #if !defined(_WIN32)
     hero_cb_let_all(&was);
 #endif
@@ -6661,7 +6666,8 @@ __attribute__((unused)) static void hero_cb_saving(uintptr_t at) { (void)at; }
 static void hero_cb_in_place_next(void) { hero_cb_thread.in_place = true; }
 
 /* `parts/spawn.c`: A THREAD THE RUNTIME STARTED ENDS, its record still its own
- * (defect 3474). The stacks of callbacks C left waiting stay held, since this
+ * (defect 3474). Its idle stacks are given back, which no other thread can use
+ * (defect 3495). The stacks of callbacks C left waiting stay held, since this
  * runtime cannot tell that C keeps no way back into them; none can run again, a
  * callback resumed on another thread being refused, and no other thread may
  * count them anew, so they are counted by what they hold here: whole, the 129th
