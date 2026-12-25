@@ -74,7 +74,7 @@
  *
  * WHAT THE RUNTIME'S OWN DOORS DO NOT DO. A body `hero_thread_spawn` runs is
  * entered in place on the stack the runtime made for its thread (`parts/spawn.c`
- * asks `hero_cb_in_place_next` first), so the compiler keeps its 256 MiB
+ * says where to `hero_cb_in_place_at` first), so the compiler keeps its 256 MiB
  * threads. A thread this program did not start, a call the signal's delivery
  * made, and an entry made while Heroes code already runs on a runtime stack run
  * in place: the question refuses the first two, as before this route.
@@ -1527,7 +1527,7 @@ typedef struct HeroCbThread {
     HeroCbStack *spares;
     int spare_count;
     HeroCbStack *retired; /* free past the spares, unmapped once the thread stands on none of them */
-    bool in_place;
+    uintptr_t in_place; /* the stack pointer this thread's own function is called from, 0 for none (defect 3502) */
     int64_t held; /* stacks this thread mapped and holds, spares included */
     uintptr_t decide_top; /* this thread's decision stack's top, 0 where it has none */
     size_t decide_size;   /* and its usable bytes (`hero_cb_decide_size`) */
@@ -3962,8 +3962,9 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     void *frame = (void *)b->c_sp;
     void *ret = (void *)b->lr;
     uintptr_t c_top = b->c_sp;
-    if (t->in_place || *current != NULL) {
-        t->in_place = false;
+    if (*current != NULL) return NULL;
+    if (c_top == t->in_place) {
+        t->in_place = 0;
         return NULL;
     }
     uint32_t need = atomic_load_explicit(&hero_stack_need, memory_order_acquire);
@@ -4032,8 +4033,8 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #elif defined(HERO_SIG_REBIND)
     hero_rebind_ranges_seen(t->own, b->c_sp);
 #endif
-    if (t->in_place) {
-        t->in_place = false;
+    if (c_top == t->in_place) {
+        t->in_place = 0;
         return NULL;
     }
     /* IN PLACE ONLY WHERE THE CURRENT CALLBACK RUNS (defect d-lane-sigdoor-1).
@@ -6662,8 +6663,8 @@ __attribute__((unused)) static void hero_cb_saving(uintptr_t at) { (void)at; }
 #endif
 
 /* `parts/spawn.c`: the body the runtime's own thread runs is entered where it
- * is. */
-static void hero_cb_in_place_next(void) { hero_cb_thread.in_place = true; }
+ * is, the one entry C's stack pointer stands at `at` for. */
+static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
 
 /* `parts/spawn.c`: A THREAD THE RUNTIME STARTED ENDS, its record still its own
  * (defect 3474). Its idle stacks are given back, which no other thread can use
@@ -6797,7 +6798,7 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
     return false;
 }
 
-static void hero_cb_in_place_next(void) {}
+static void hero_cb_in_place_at(uintptr_t at) { (void)at; }
 static void hero_cb_thread_leave(void) {}
 
 int64_t hero_cb_stacks_count(void) { return 0; }
