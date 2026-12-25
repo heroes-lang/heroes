@@ -1800,6 +1800,18 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-3259-a-coroutine-moved-onto-a-carved-stack-by-cs-own-call-and-back-keeps-its-bound.hero",
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3327-a-coroutines-stack-c-ran-out-of-under-anothers-callback-names-no-function.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3327-a-stack-c-switched-to-itself-run-out-under-a-callback-names-no-function.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3327-a-stack-c-placed-under-the-threads-own-run-out-names-no-function.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -2571,7 +2583,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # recovers and a signal sent to a child over a live lease: their headers
     # refused at `sys/mman.h` not found by `zig cc` 0.15.2 for both Windows
     # targets, the header alone, on 2026-12-23 (`POSIX_FAULTS_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 348
+    # Then the 3 of defect 3327, C's own recursion run out of a second
+    # coroutine's stack, of one C switched to itself and of one placed under
+    # the thread's own: their one header refused at `sys/mman.h` not found by
+    # `zig cc` 0.15.2 for `x86_64-windows-gnu`, the header alone, on
+    # 2026-12-25 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 351
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

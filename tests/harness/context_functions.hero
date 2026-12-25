@@ -330,6 +330,8 @@ constant CALLERS: [str]
         "fixedbugs-3259-an-unaligned-frame-register-above-the-block-where-c-calls-back-keeps-a-coroutines-bound"
         "fixedbugs-3259-two-carvers-a-callback-on-the-upper-block-keeps-the-lower-coroutines-bound"
         "fixedbugs-3319-a-stack-run-out-is-told-with-a-kibibyte-of-it-left-to-the-handler"
+        "fixedbugs-3327-a-coroutines-stack-c-ran-out-of-under-anothers-callback-names-no-function"
+        "fixedbugs-3327-a-stack-c-switched-to-itself-run-out-under-a-callback-names-no-function"
         "fixedbugs-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held"
         "fixedbugs-a-c-jump-made-where-a-helper-once-carved-a-coroutines-stack-gives-back-what-the-callback-held"
         "fixedbugs-a-c-longjmp-over-a-callback-inside-a-coroutine-gives-its-room-back"
