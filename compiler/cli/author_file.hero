@@ -65,7 +65,7 @@ function rewrite(path: str, text: str) -> ()?
         .absent => return staged_over(path: path, at: at, text: text, like: "")
         .file   => return carried_over(path: path, at: at, text: text)
         .other =>
-            went = pour.a_text(text: text, into: at)
+            went = pour.a_text(text: text, into: at, named: path)
 
             if went.is_err()
                 return fail(code: "not_written", msg: "cannot write " + path + publish.message_of(went))

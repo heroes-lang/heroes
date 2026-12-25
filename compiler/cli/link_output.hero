@@ -131,7 +131,7 @@ function published_as(binary: str, inner: str, module: str, relative: str) -> st
 # *wrote /dev/null* at exit 0. And Apple's `ld` put a file in a FIFO's place,
 # whose reader got nothing.
 function poured(stage: str, inner: str, into: str, binary: str) -> str?
-    went = pour.a_file(from: stage + "/" + inner, into: into)
+    went = pour.a_file(from: stage + "/" + inner, into: into, named: binary)
     _ = process.remove_tree(stage).is_err()
 
     if went.is_err()
@@ -192,7 +192,7 @@ test "what a linker wrote is handed to a device, and its folder goes whether or 
     held = "a program's bytes\n".repeat(9000)
     assert !write_file(path: dir + "/stage/p", text: held).is_err()
     assert !write_file(path: dir + "/read", text: "").is_err()
-    assert !pour.a_file(from: dir + "/stage/p", into: dir + "/read").is_err()
+    assert !pour.a_file(from: dir + "/stage/p", into: dir + "/read", named: "read").is_err()
     assert read_file(dir + "/read").must() == held
     assert poured(stage: dir + "/stage", inner: "p", into: device, binary: "said").must() == "said"
     assert !process.path_exists(dir + "/stage")

@@ -131,7 +131,7 @@ function held(objects: [str], stage: str) -> ()?
     answer: ()? @= ok()
 
     for at in range(from: 0, to: objects.len())
-        if !answer.is_err() && !pour.a_file(from: objects[at], into: process.discard()).is_err()
+        if !answer.is_err() && !pour.a_file(from: objects[at], into: process.discard(), named: process.discard()).is_err()
             answer @ copied(
                 from: objects[at],
                 into: stage + "/" + at.to_str(),
@@ -155,7 +155,7 @@ function copied(from: str, into: str, whole: str) -> ()?
 
     if made.is_err()
         return fail(code: FOLDER, msg: link_room.NOT_MADE + publish.message_of(made))
-    went = pour.a_file(from: from, into: into)
+    went = pour.a_file(from: from, into: into, named: into)
 
     if went.is_err()
         return fail(code: FOLDER, msg: whole + publish.message_of(went))
