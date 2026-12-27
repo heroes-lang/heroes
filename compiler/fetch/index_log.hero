@@ -340,7 +340,7 @@ function first() -> str
 # the one before whole; a byte written for each wait.
 function stays(ms: i64)
     assert ms == not_served.AGAIN_MS
-    write_file(path: SCRATCH + "/waits", text: read_file(SCRATCH + "/waits").default("") + ".").must()
+    write_file(path: SCRATCH + "/waits", text: reading.text_of(SCRATCH + "/waits").default("") + ".").must()
 
 function arrives(ms: i64)
     stays(ms)

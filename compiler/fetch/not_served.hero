@@ -24,6 +24,7 @@
 use cli/process
 use fetch/clock
 use fetch/places
+use module/reading
 
 # What a file that is not served fails with until it is told, apart from the
 # other faults of an index.
@@ -66,7 +67,10 @@ constant SCRATCH: str
     "build/selftest-not-served"
 
 function noted(ms: i64)
-    write_file(path: SCRATCH + "/waits", text: read_file(SCRATCH + "/waits").default("") + ms.to_str() + "\n").must()
+    write_file(
+        path: SCRATCH + "/waits",
+        text: reading.text_of(SCRATCH + "/waits").default("") + ms.to_str() + "\n"
+    ).must()
 
 test "a run waits once, whatever it is not served, and its refusal is the index's (defect 3537)"
     assert !process.remove_tree(SCRATCH).is_err()

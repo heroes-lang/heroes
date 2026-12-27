@@ -36,6 +36,7 @@ use fetch/staging
 use fetch/stopped
 use fetch/transport
 use module/fingerprint
+use module/reading
 
 # The files a run reads the log through, in its own folder, their names
 # short: what stands there adds to the length of the program's own path,
@@ -211,7 +212,7 @@ constant WAITS: str
     "build/selftest-log-asked/waits"
 
 function marked(ms: i64)
-    write_file(path: WAITS, text: read_file(WAITS).default("") + ms.to_str() + "\n").must()
+    write_file(path: WAITS, text: reading.text_of(WAITS).default("") + ms.to_str() + "\n").must()
 
 # The records of a log of `n` versions, a line each.
 function records(n: i64) -> [str]

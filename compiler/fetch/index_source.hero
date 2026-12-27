@@ -53,6 +53,7 @@ use fetch/withdrawn_told
 use module/catalogue
 use module/fingerprint
 use module/placed
+use module/reading
 
 # The index entry `e` of the program whose folder is `program` fetched and
 # placed under its key, and written into the run's `ledger`: the folder it now
@@ -364,7 +365,7 @@ constant WAITS: str
 
 function marked(ms: i64)
     assert ms == not_served.AGAIN_MS
-    write_file(path: WAITS, text: read_file(WAITS).default("") + ".").must()
+    write_file(path: WAITS, text: reading.text_of(WAITS).default("") + ".").must()
 
 # How many times a run waited since this was last asked.
 function waits() -> i64
