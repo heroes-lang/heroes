@@ -36,18 +36,18 @@
 # `emit/ffi_past_told.hero`, split out of this file on 2026-12-03 (defect
 # 2881's formatter): this file asks, that one tells.
 #
-# **Whether a function is variadic is clang's own answer, read from the
-# dump**: its `FunctionDecl` carries `"variadic": true` among its own keys,
-# before its parameters. Measured 2026-10-17 on Apple clang 21.0.0 and clang
-# 22.1.8 (Linux arm64 and x86-64) over eight shapes: present on a prototype
-# ending in `...`, through a macro's name and through a function type's
-# typedef, `printf` and `sscanf` among them; absent on `float f(float)`,
-# raylib's `ColorAlpha(Color, float)`, `int f(void)` and `int f()`, the last
-# defect 426's question. Clang 18 is unrun here. It is not the variadicity
-# `_Static_assert` panel 094's R6 refused and panel 096 built and withdrew:
-# that compared the header's type with one the declaration spells, which
-# promotion made false on `ColorAlpha`; this reads what clang computed, and
-# compares nothing.
+# **Whether a function is variadic is clang's own answer, read from the dump**
+# (`cli/header_dump.hero`): its `FunctionDecl` carries `"variadic": true`
+# among its own keys, before its parameters. Measured 2026-10-17 on Apple
+# clang 21.0.0 and clang 22.1.8 (Linux arm64 and x86-64) over eight shapes:
+# present on a prototype ending in `...`, through a macro's name and through a
+# function type's typedef, `printf` and `sscanf` among them; absent on `float
+# f(float)`, raylib's `ColorAlpha(Color, float)`, `int f(void)` and `int f()`,
+# the last defect 426's question. Clang 18 is unrun here. It is not the
+# variadicity `_Static_assert` panel 094's R6 refused and panel 096 built and
+# withdrew: that compared the header's type with one the declaration spells,
+# which promotion made false on `ColorAlpha`; this reads what clang computed,
+# and compares nothing.
 #
 # The refusal is asked in the check unit like every other question, at the
 # author's declaration, so the build stops at exit 1 before the main unit
@@ -59,7 +59,6 @@
 # rule cites spec § 13 only for what § 13 holds, and C11 6.5.2.2p7 for what C
 # does past a prototype's `...` (defect 2470).
 
-use bytes
 use cli/pointee_ask
 use emit/c_text
 use emit/ffi_bare_variadic
@@ -86,45 +85,12 @@ constant PLACE: str
 constant VALUE: str
     "value"
 
-## The header's answer
+## The check unit's lines
 
-# For every function asked about that the header declares variadic, how many
-# parameters it gives before its `...`: `types` is the dump's parameter list
-# (`cli/header_types.hero`'s `types_of`) and `prefix` the name the dump unit
-# declares each function under, that file's `PREFIX`. A function that is not
-# variadic, or that the dump does not hold, is absent.
-function variadic_of(json: str, wanted: [pointee_ask.Pointee], types: {str: [str]}, prefix: str) -> {str: i64}
-    out: {str: i64} @= {}
-
-    for one in wanted
-        params = types[one.name]
-
-        if !out[one.name].is_err() || params.is_err()
-            continue
-
-        if variadic(json: json, name: prefix + one.name)
-            out[one.name] @ params.must().len()
-
-    return out
-
-# Whether the declaration named `name` holds `"variadic": true` among its own
-# keys: between its name and the next `"kind"`, which opens its first
-# parameter or the declaration after it, so neither's key is read as its own.
-function variadic(json: str, name: str) -> bool
-    opened = bytes.locate(text: json, needle: "\"name\": \"" + name + "\"", from: 0)
-
-    if opened.is_err()
-        return false
-    limit: i64 @= json.len()
-    next = bytes.locate(text: json, needle: "\"kind\": ", from: opened.must())
-
-    if !next.is_err()
-        limit @ next.must()
-    flag = bytes.locate(text: json, needle: "\"variadic\": true", from: opened.must())
-    return !flag.is_err() && flag.must() < limit
-
-# The check unit's lines: one assertion that fails, at the author's line, for
-# each parameter that stands past its header's `...`, by the kind it asks.
+# One assertion that fails, at the author's line, for each parameter that
+# stands past its header's `...`, by the kind it asks. `open` holds each
+# function the header declares variadic and how many parameters it gives
+# before its `...` (`cli/header_dump.hero`'s `Said`).
 # Every parameter asks exactly one of the five (`pointee_wants.by_value` is
 # the complement of the other four); a `cstr` asks `READ` as well, which
 # reads its `const` and is no kind here.
@@ -163,39 +129,6 @@ function lines(wanted: [pointee_ask.Pointee], open: {str: i64}) -> [str]
     return out
 
 ## Tests
-
-# The flag is read among the declaration's own keys, never its parameters'
-# nor the next declaration's; the count is the dump's parameter list.
-test "a function the dump marks variadic is read with its fixed count, and only its own key counts"
-    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_va\", \"storageClass\": \"extern\", \"variadic\": true, \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"int32_t\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_fixed\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"int\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_after\", \"variadic\": true, \"inner\": []}\n"
-    assert variadic(json: json, name: "hero_ty_va")
-    assert !variadic(json: json, name: "hero_ty_fixed")
-    assert variadic(json: json, name: "hero_ty_after")
-    assert !variadic(json: json, name: "hero_ty_v")
-    asked = pointee_ask.Pointee(
-        name: "va",
-        param: "s",
-        index: 1,
-        declared: pointee_ask.LENT,
-        file: "t.hero",
-        line: 2,
-        depth: false
-    )
-    other = pointee_ask.Pointee(
-        name: "fixed",
-        param: "s",
-        index: 0,
-        declared: pointee_ask.LENT,
-        file: "t.hero",
-        line: 3,
-        depth: false
-    )
-    types: {str: [str]} @= {}
-    types["va"] @ ["int32_t"]
-    types["fixed"] @ ["int"]
-    open = variadic_of(json: json, [asked, other], types: types, prefix: "hero_ty_")
-    assert open["va"].must() == 1
-    assert open["fixed"].is_err()
 
 # Past the fixed count each of the five kinds fails, by its word; before it,
 # none does, and a `cstr`'s `READ`, which reads its `const`, is no kind here.

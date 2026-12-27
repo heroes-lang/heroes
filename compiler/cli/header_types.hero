@@ -1,8 +1,8 @@
 # The header's own type text for what an `@` parameter points at, and the
 # two translation units the pointee check is made of (design.md §4.19;
 # panel 103; M-robustness-guards step 3). `cli/pointee.hero` asks the
-# question and runs clang; this file knows only how to write the two units
-# and how to read clang's answer back.
+# question and runs clang; this file knows only how to write the two units,
+# and `cli/header_dump.hero` how to read what clang says of the first.
 #
 # **Where the type text comes from.** One unit includes the program's
 # headers and declares `extern __typeof__(*getline) hero_ty_getline;` per
@@ -11,16 +11,8 @@
 # `ParmVarDecl` children carry the parameter types as the header spelled
 # them — `size_t *restrict`, `int *`, `time_t *`. Measured identical on
 # clang 18.1.8, 21.0.0 and 22.1.8, on the Mac, in the Linux image and on
-# the Windows box; `desugaredQualType` is absent on parameters everywhere,
-# which is why the JSON is only where the TEXT comes from and never the
+# the Windows box. The JSON is only where the TEXT comes from and never the
 # verdict.
-#
-# **Read by its shape, not by a JSON parser.** Three facts, all measured:
-# the declaration is a `FunctionDecl` named `hero_ty_<name>`; its
-# parameters follow as `ParmVarDecl`s, each with a `"qualType"`; the next
-# `FunctionDecl` ends the list. A general JSON parser would be a second
-# way to read a file this compiler writes the question for, and the shape
-# is the contract — a fourth fact would be a fourth line here.
 #
 # **The verdict unit.** The same headers, then two `_Static_assert`s per
 # parameter at the author's own `#line`: `sizeof` against the declared C
@@ -253,124 +245,7 @@ function desugared_at(sugar: {str: [str]}, name: str, index: i64) -> str
         return ""
     return found.must()[index]
 
-## Reading the dump
-
-# The parameter types clang reports for `hero_ty_<name>`, in order. The
-# JSON is scanned as text, on three facts about the dump's shape measured
-# on clang 18, 21 and 22: the declaration is a `FunctionDecl` named
-# `hero_ty_<name>`; its parameters follow as `ParmVarDecl`s, each with a
-# `"qualType"` in its `"type"`; and the next `FunctionDecl` ends the list.
-# A general JSON parser would be a second way to read a file this compiler
-# writes the question for, and the shape is the contract.
-function parameter_types(json: str, name: str) -> [str]
-    out: [str] @= []
-    opened = bytes.locate(text: json, needle: "\"name\": \"" + PREFIX + name + "\"", from: 0)
-
-    if opened.is_err()
-        return out
-    at: i64 @= opened.must()
-    stop = bytes.locate(text: json, needle: "\"kind\": \"FunctionDecl\"", from: at)
-    limit: i64 @= json.len()
-
-    if !stop.is_err()
-        limit @ stop.must()
-
-    while true
-        param = bytes.locate(text: json, needle: "\"kind\": \"ParmVarDecl\"", from: at)
-
-        if param.is_err() || param.must() >= limit
-            break
-        typed = bytes.locate(text: json, needle: "\"qualType\": \"", from: param.must())
-
-        if typed.is_err() || typed.must() >= limit
-            break
-        start = typed.must() + 13
-        close = bytes.locate(text: json, needle: "\"", from: start)
-
-        if close.is_err()
-            break
-        out @ out.push(json.slice(from: start, to: close.must()))
-        at @ close.must()
-
-    return out
-
-# The parameter types for every asked-about extern, keyed by name.
-function types_of(json: str, wanted: [pointee_ask.Pointee]) -> {str: [str]}
-    out: {str: [str]} @= {}
-
-    for one in wanted
-        if out[one.name].is_err()
-            out[one.name] @ parameter_types(json: json, name: one.name)
-
-    return out
-
-# The same parameters through every typedef: each `ParmVarDecl`'s
-# `desugaredQualType`, which the dump writes before its `qualType` inside one
-# `"type"` and leaves out where the two agree (then empty here). A fourth fact
-# of the dump's shape, measured on Apple clang 21.0.0 for `LPVOID`, `size_t`
-# and a function's own `typeof`; read for a lend's asks alone (panel 194's R7).
-function parameter_sugar(json: str, name: str) -> [str]
-    out: [str] @= []
-    opened = bytes.locate(text: json, needle: "\"name\": \"" + PREFIX + name + "\"", from: 0)
-
-    if opened.is_err()
-        return out
-    at: i64 @= opened.must()
-    stop = bytes.locate(text: json, needle: "\"kind\": \"FunctionDecl\"", from: at)
-    limit: i64 @= json.len()
-
-    if !stop.is_err()
-        limit @ stop.must()
-
-    while true
-        param = bytes.locate(text: json, needle: "\"kind\": \"ParmVarDecl\"", from: at)
-
-        if param.is_err() || param.must() >= limit
-            break
-        typed = bytes.locate(text: json, needle: "\"qualType\": \"", from: param.must())
-
-        if typed.is_err() || typed.must() >= limit
-            break
-        plain = bytes.locate(text: json, needle: "\"desugaredQualType\": \"", from: param.must())
-        found: str @= ""
-
-        if !plain.is_err() && plain.must() < typed.must()
-            start = plain.must() + 22
-            close = bytes.locate(text: json, needle: "\"", from: start)
-
-            if !close.is_err()
-                found @ json.slice(from: start, to: close.must())
-        out @ out.push(found)
-        at @ typed.must() + 13
-
-    return out
-
-function sugar_of(json: str, wanted: [pointee_ask.Pointee]) -> {str: [str]}
-    out: {str: [str]} @= {}
-
-    for one in wanted
-        if out[one.name].is_err()
-            out[one.name] @ parameter_sugar(json: json, name: one.name)
-
-    return out
-
 ## Tests
-
-test "the dump is read by its shape: the k-th ParmVarDecl's qualType, and the next FunctionDecl ends the list"
-    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_getline\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"char **restrict\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"desugaredQualType\": \"unsigned long *\", \"qualType\": \"size_t *restrict\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"FILE *restrict\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_frexp\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"double\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"int *\"}}]}\n"
-    got = parameter_types(json: json, name: "getline")
-    assert got.len() == 3
-    assert got[1] == "size_t *restrict"
-    assert parameter_types(json: json, name: "frexp") == ["double", "int *"]
-    assert parameter_types(json: json, name: "absent").len() == 0
-
-test "the dump is searched by its bytes, and a type named above ASCII is read whole"
-    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_takes\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"desugaredQualType\": \"int *\", \"qualType\": \"漢éé *\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_hero_file_read\", \"inner\": []}\n"
-    assert parameter_types(json: json, name: "takes") == ["漢éé *"]
-    assert parameter_types(json: json, name: "hero_file_read").len() == 0
-    assert bytes.locate(text: "é漢😀x", needle: "x", from: 0).must() == 9
-    assert bytes.locate(text: "é漢😀x", needle: "漢", from: 1).must() == 2
-    assert bytes.locate(text: "é漢😀x", needle: "\"", from: 0).is_err()
 
 test "the check unit asserts width and sign at the author's line, with the marker"
     wanted: [pointee_ask.Pointee] = [
