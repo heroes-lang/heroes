@@ -1,0 +1,30 @@
+# Defect 3516, 2026-12-27: clang says nothing of a floating number given to a
+# `_BitInt(N)`, nor of any number given to a complex one, whatever is lost. So
+# `lib_bits(v: 1.9)` built and C received 1.
+
+extern "fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.h"
+    # The fraction. No number of this language is as narrow as the last.
+    function lib_bits(v: f64) -> i32  #~ ffi_parameter_type
+    function lib_bits_half(v: f32) -> i32  #~ ffi_parameter_type
+    function lib_wide(v: f64) -> i32  #~ ffi_parameter_type
+    function lib_few(v: f64) -> i32  #~ ffi_parameter_type
+
+    # A complex number is held to the number each of its two parts is.
+    function lib_pair(v: f64) -> f64  #~ ffi_parameter_type
+    function lib_pair_count(v: i64) -> f64  #~ ffi_parameter_type
+    function lib_pair_small(v: i32) -> f64  #~ ffi_parameter_type
+    function lib_twice(v: f32) -> f64  #~ ffi_parameter_type
+    function lib_twice_count(v: i64) -> f64  #~ ffi_parameter_type
+    function lib_whole(v: f64) -> i32  #~ ffi_parameter_type
+    function lib_whole_count(v: i64) -> i32  #~ ffi_parameter_type
+    function lib_whole_sign(v: u32) -> i32  #~ ffi_parameter_type
+
+    # Any number but 0 is `true`, in every element.
+    function lib_mask(v: i64) -> i32  #~ ffi_parameter_type
+
+function main()
+    print(lib_bits(v: 1.9), lib_bits_half(v: 1.5), lib_wide(v: 1.9), lib_few(v: 1.9))
+    print(lib_pair(v: 0.1), lib_pair_count(v: 16777217), lib_pair_small(v: 16777217))
+    print(lib_twice(v: 1.5), lib_twice_count(v: 9007199254740993))
+    print(lib_whole(v: 1.9), lib_whole_count(v: 4294967297), lib_whole_sign(v: 4000000000))
+    print(lib_mask(v: 256))

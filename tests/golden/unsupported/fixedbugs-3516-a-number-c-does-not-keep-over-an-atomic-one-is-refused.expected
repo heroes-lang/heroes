@@ -1,0 +1,133 @@
+error[ffi_parameter_type]: `v` of `lib_count` is declared a number C does not convert exactly to the header's `count_t` (`_Atomic(int)`), a signed 32-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:7:24
+    |
+  7 |     function lib_count(v: i64) -> i32  #~ ffi_parameter_type
+    |                        ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `count_t` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_count_sign` is declared a number C does not convert exactly to the header's `_Atomic(int)`, a signed 32-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:8:29
+    |
+  8 |     function lib_count_sign(v: u32) -> i32  #~ ffi_parameter_type
+    |                             ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_count_part` is declared a different kind of number from the header's `count_t` (`_Atomic(int)`), a signed 32-bit integer — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:9:29
+    |
+  9 |     function lib_count_part(v: f64) -> i32  #~ ffi_parameter_type
+    |                             ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `count_t` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_byte` is declared a number C does not convert exactly to the header's `_Atomic(byte_t)`, an unsigned 8-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:10:23
+     |
+  10 |     function lib_byte(v: i32) -> i32  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `u8`, and convert at the call where the value is known to fit
+  note: `byte_t` is `u8` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `u8`
+
+error[ffi_parameter_type]: `v` of `lib_byte_sign` is declared a number C does not convert exactly to the header's `_Atomic(byte_t)`, an unsigned 8-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:11:28
+     |
+  11 |     function lib_byte_sign(v: i8) -> i32  #~ ffi_parameter_type
+     |                            ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `u8`, and convert at the call where the value is known to fit
+  note: `byte_t` is `u8` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `u8`
+
+error[ffi_parameter_type]: `v` of `lib_real` is declared narrower than the header's `_Atomic(double)`, a 64-bit float — clang read the header, and the precision the header expects is lost before the call
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:12:23
+     |
+  12 |     function lib_real(v: f32) -> f64  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f64`, and convert at the call where the value is known to fit
+  fix (guess): declare it `f64`
+
+error[ffi_parameter_type]: `v` of `lib_real_count` is declared a number C does not convert exactly to the header's `_Atomic(double)`, a 64-bit float — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:13:29
+     |
+  13 |     function lib_real_count(v: i64) -> f64  #~ ffi_parameter_type
+     |                             ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f64`, and convert at the call where the value is known to fit
+  fix (guess): declare it `f64`
+
+error[ffi_parameter_type]: `v` of `lib_half` is declared a number C does not convert exactly to the header's `_Atomic(float)`, a 32-bit float — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:14:23
+     |
+  14 |     function lib_half(v: f64) -> f64  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f32`, and convert at the call where the value is known to fit
+  fix (guess): declare it `f32`
+
+error[ffi_parameter_type]: `v` of `lib_mode` is declared a number C does not convert exactly to the header's `_Atomic(mode_type)`, a signed 32-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:15:23
+     |
+  15 |     function lib_mode(v: i64) -> i32  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `mode_type` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_mode_part` is declared a different kind of number from the header's `_Atomic(mode_type)`, a signed 32-bit integer — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:16:28
+     |
+  16 |     function lib_mode_part(v: f64) -> i32  #~ ffi_parameter_type
+     |                            ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `mode_type` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_on` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:19:21
+     |
+  19 |     function lib_on(v: i64) -> i32  #~ ffi_parameter_type
+     |                     ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: `n != 0` is what C did with a number
+  fix (guess): declare it `bool`
+
+error[ffi_parameter_type]: `v` of `lib_on_part` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:20:26
+     |
+  20 |     function lib_on_part(v: f64) -> i32  #~ ffi_parameter_type
+     |                          ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: `n != 0` is what C did with a number
+  fix (guess): declare it `bool`
+
+error[ffi_parameter_type]: `v` of `lib_on_pointer` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every pointer but a null one into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:21:29
+     |
+  21 |     function lib_on_pointer(v: ptr) -> i32  #~ ffi_parameter_type
+     |                             ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: whether the pointer is null is what C did with it
+  fix (guess): declare it `bool`
+
+error[ffi_parameter_type]: `v` of `lib_flag` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:22:23
+     |
+  22 |     function lib_flag(v: u8) -> i32  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: `n != 0` is what C did with a number
+  fix (guess): declare it `bool`
+
+error[ffi_parameter_type]: `v` of `lib_flag_part` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:23:28
+     |
+  23 |     function lib_flag_part(v: f32) -> i32  #~ ffi_parameter_type
+     |                            ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: `n != 0` is what C did with a number
+  fix (guess): declare it `bool`
+
+error[ffi_parameter_type]: `v` of `lib_flag_pointer` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every pointer but a null one into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.hero:24:31
+     |
+  24 |     function lib_flag_pointer(v: cstr lent) -> i32  #~ ffi_parameter_type
+     |                               ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: whether the pointer is null is what C did with it
+  fix (guess): declare it `bool`

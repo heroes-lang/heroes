@@ -1,0 +1,42 @@
+# Defect 3516, 2026-12-27: a parameter C converts exactly is taken (spec § 13),
+# over a type clang says nothing of as over an `int`: only a number something
+# is lost of is refused, in the cases of `tests/golden/unsupported/`.
+
+extern "fixedbugs-3516-what-c-keeps-over-a-type-clang-is-silent-of-builds.h"
+    function lib_bits(v: i8) -> i32
+    function lib_bits_on(v: bool) -> i32
+    function lib_wide(v: u32) -> i64
+    function lib_pair(v: f32) -> f64
+    function lib_pair_small(v: i16) -> f64
+    function lib_twice(v: f64) -> f64
+    function lib_twice_count(v: i32) -> f64
+    function lib_whole(v: i32) -> i32
+    function lib_count(v: i32) -> i32
+    function lib_count_small(v: i16) -> i32
+    function lib_count_byte(v: u8) -> i32
+    function lib_count_on(v: bool) -> i32
+    function lib_byte(v: u8) -> i32
+    function lib_real(v: f64) -> f64
+    function lib_real_count(v: i32) -> f64
+    function lib_on(v: bool) -> i32
+    function lib_mode(v: i32) -> i32
+    function lib_mode_bare(v: i32) -> i32
+    function lib_none(v: ptr) -> i32
+    function lib_two(v: f32) -> f64
+
+function main()
+    print(lib_bits(v: -128), " ", lib_bits_on(v: true), " ", lib_wide(v: 4294967295))
+    print(lib_pair(v: 1.5), " ", lib_pair_small(v: -32768))
+    print(lib_twice(v: 0.1), " ", lib_twice_count(v: 2147483647), " ", lib_whole(v: -2147483647))
+    print(
+        lib_count(v: -2147483647),
+        " ",
+        lib_count_small(v: -32768),
+        " ",
+        lib_count_byte(v: 255),
+        " ",
+        lib_count_on(v: true)
+    )
+    print(lib_byte(v: 200), " ", lib_real(v: 0.1), " ", lib_real_count(v: 2147483647))
+    print(lib_on(v: true), " ", lib_mode(v: -1), " ", lib_mode_bare(v: -1))
+    print(lib_none(v: nullptr), " ", lib_two(v: 1.5))

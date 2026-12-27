@@ -106,8 +106,8 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     if wanted.len() == 0
         return ok()
 
-    # And the parameters C would convert to a `bool` or an enumeration in
-    # silence (defect 3506). The key holds none of them: they are asked of the
+    # And the parameters C would convert to the header's type in silence
+    # (defects 3506 and 3516). The key holds none of them: they are asked of the
     # same dump, and the verdict is named by the unit's text, which holds them.
     converted = ffi_kind.wanted(p, c, s, decls)
 
