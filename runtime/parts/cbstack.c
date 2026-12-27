@@ -5757,7 +5757,13 @@ static bool hero_cb_nested_in(const HeroCbDoor *d, const HeroCbEntry *e, uint64_
  * Such a handler may have found a door half made, linked and its switch not
  * entered, or its call returned and its close not made: no landing passes it,
  * so what is still linked of this callback's, or of one under it, is closed
- * here. And the frame may be no callback's (`hero_cb_door_known`): then it is
+ * here. Those stand in the list before the door this callback is nested under,
+ * the list being newest first, so the walk ends there: one that went on asked
+ * every door of every callback an exception passed, and one over 2,000 nested
+ * callbacks took 15 seconds. A door of another chain, a coroutine's that waits,
+ * says as much of the ones it stands under (`others`).
+ *
+ * AND THE FRAME MAY BE NO CALLBACK'S (`hero_cb_door_known`): then it is
  * the current one of this thread's nowhere, nor the owner of an open door, no
  * word of it is read or written, and the unwind goes on.
  *
@@ -5786,10 +5792,14 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) ui
     if (!known) return 0;
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     if (here < e->stack->lo || here >= (uintptr_t)rec) return 0;
-    for (HeroCbDoor *d = t->newest, *older = NULL; d != NULL; d = older) {
+    const HeroCbDoor *others = NULL;
+    for (HeroCbDoor *d = t->newest, *older = NULL; d != NULL && d != e->under; d = older) {
         HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
         older = d->older;
-        if (!hero_cb_nested_in(d, e, most)) continue;
+        if (d == others || !hero_cb_nested_in(d, e, most)) {
+            others = d->owner != NULL ? d->owner->under : NULL;
+            continue;
+        }
         d->occupant = NULL;
         hero_cb_unlink(d);
     }
