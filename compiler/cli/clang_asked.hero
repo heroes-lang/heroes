@@ -33,6 +33,7 @@ use cli/strings
 # unsaid.
 function asked(program: str, words: [str], what: str, err_path: str, out_path: str) -> str?
     printed: str @= ""
+    none: [process.Variable] = []
     return answered(
         program: program,
         words: words,
@@ -41,6 +42,7 @@ function asked(program: str, words: [str], what: str, err_path: str, out_path: s
         out_path: out_path,
         apart: false,
         place: link_start.here(),
+        given: none,
         printed: @printed
     )
 
@@ -49,6 +51,7 @@ function asked(program: str, words: [str], what: str, err_path: str, out_path: s
 # supplied each name reads its trace there and its refusal says what it said
 # on stderr, as every link's did (`cli/supplied.hero`, panel 239).
 function asked_apart(program: str, words: [str], what: str, err_path: str, out_path: str, @printed: str) -> str?
+    none: [process.Variable] = []
     return answered(
         program: program,
         words: words,
@@ -57,13 +60,14 @@ function asked_apart(program: str, words: [str], what: str, err_path: str, out_p
         out_path: out_path,
         apart: true,
         place: link_start.here(),
+        given: none,
         printed: @printed
     )
 
 # `asked`, or `asked_apart` where `apart`, the program started in `place`, a
-# link's (`cli/link_start.hero`): the paths of `words` are this process's, and
-# so are those of what it said.
-function answered(program: str, words: [str], what: str, err_path: str, out_path: str, apart: bool, place: link_start.Place, @printed: str) -> str?
+# link's (`cli/link_start.hero`), with the variables `given`: the paths of `words`
+# are this process's, and so are those of what it said.
+function answered(program: str, words: [str], what: str, err_path: str, out_path: str, apart: bool, place: link_start.Place, given: [process.Variable], @printed: str) -> str?
     # **`discard()` and not `""`, because the empty path INHERITS.** Under the
     # net this compiler is a child whose stdout is a capture file, and a clang
     # that outlives it goes on holding that file: `docs/panel/174` route F, and
@@ -72,7 +76,7 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
 
     if out_path.len() > 0
         out @ out_path
-    went = link_start.run(place, program: program, words: words, out: out, err: err_path)?
+    went = link_start.run(place, program: program, words: words, out: out, err: err_path, given: given)?
     ran = went.ran
     noise: str @= ""
     written: str @= ""

@@ -193,14 +193,6 @@ function files_of(heard: Probe, line: [str], named: [str], msvc: bool) -> [str]
         return supplied_windows.resolved(line: line, named: named)
     return supplied_read.opened(said: heard.printed, listing: heard.listing, named: named)
 
-# A link's line as it is run: under `env LC_ALL=C` where `env` is, so GNU
-# ld's words keep their shape, and on Windows, which has no `env`, as it is
-# (`link_warning.run_link`'s rule).
-function run_words(line: [str]) -> [str]
-    if process.exe_suffix() == ".exe"
-        return line
-    return strings.with_all(list: ["env", "LC_ALL=C"], more: line)
-
 # **The line a probe runs, its words after `clang` in the file `at`**: `line`,
 # with `trace` each of `names` asked (`asking_words`), every file it opened
 # listed, and its output `binary` after the file, as the real link's
@@ -222,7 +214,7 @@ function probe_words(target: str, line: [str], names: [str], trace: bool, map_pa
     else if !link_flags.msvc(target)
         words @ words.push("-Wl,-t")
     carried = response_file.through(line: words, at: at, keyed: .no)?
-    return ok(run_words(strings.with_all(list: carried, more: ["-o", binary])))
+    return ok(strings.with_all(list: carried, more: ["-o", binary]))
 
 # One probe link of `line`, into private names it removes; with `trace`, each
 # name traced; every file it opened listed. A file of its words that cannot
@@ -265,6 +257,7 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
         out_path: out_path,
         apart: true,
         place: folders.place,
+        given: link_start.plain_words(),
         printed: @printed
     )
     map_read = reading.text_of(map_path).default("")
@@ -344,12 +337,15 @@ test "a probe of more objects and names than a line may hold carries them in a f
             binary: dir + "/p"
         ).must()
         asked = supplied_lines.asking_words(target: target, names: names, map_path: map_path, listed: true)
-        assert words.len() <= 7
+
+        # Clang is what is started, never another program that starts it: one
+        # that could not be is remembered by its name (defect 3545).
+        assert words[0] == "clang" && words.len() <= 5
         assert words[words.len() - 3] == "@" + at
         assert read_file(at).must() == response_file.text_of(strings.with_all(list: line, more: asked))
 
     assert supplied_lines.asking_words(target: "aarch64-unknown-linux-gnu", names: names, map_path: map_path, listed: true).len() == 5001
-    assert probe_words(target: "aarch64-unknown-linux-gnu", line: line, names: names, trace: false, map_path: map_path, at: at, binary: dir + "/p").must().len() <= 7
+    assert probe_words(target: "aarch64-unknown-linux-gnu", line: line, names: names, trace: false, map_path: map_path, at: at, binary: dir + "/p").must().len() <= 5
     assert read_file(at).must() == response_file.text_of(line.push("-Wl,-t"))
     assert probe_words(
         target: "aarch64-unknown-linux-gnu",

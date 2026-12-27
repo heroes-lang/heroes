@@ -231,12 +231,15 @@ record Went
     place: Place
 
 # `program` run in `p` with `words`, whose relative paths are this process's;
-# `out` and `err` are too, as the runtime reads them. An error where a path of
-# the line's passes what its linker opens and none can be made short
-# (`cli/link_deep.hero`), or what it wrote could not be moved from there.
-function run(p: Place, program: str, words: [str], out: str, err: str) -> Went?
+# `out` and `err` are too, as the runtime reads them; and with the variables
+# `given`. An error where a path of the line's passes what its linker opens and
+# none can be made short (`cli/link_deep.hero`), or what it wrote could not be
+# moved from there.
+function run(p: Place, program: str, words: [str], out: str, err: str, given: [process.Variable]) -> Went?
     if p.start == ""
-        return ok(Went(ran: process.run(program: program, words: words, out: out, err: err), place: p))
+        return ok(
+            Went(ran: process.run_given(program: program, words: words, out: out, err: err, given: given), place: p)
+        )
     at: Place @= p
 
     if link_limits.may_pass(p, words: words)
@@ -256,12 +259,34 @@ function run(p: Place, program: str, words: [str], out: str, err: str) -> Went?
         input: "",
         out: out,
         err: err,
-        given: variables(at, held: environment.env("LIB").default(""))
+        given: with_all(list: given, more: variables(at, held: environment.env("LIB").default("")))
     )
 
     if at.through.short != ""
         link_deep.ended(at.through)?
     return ok(Went(ran: ran, place: at))
+
+function with_all(list: [process.Variable], more: [process.Variable]) -> [process.Variable]
+    out: [process.Variable] @= list
+
+    for one in more
+        out @ out.push(one)
+
+    return out
+
+# What a link whose words are read is given: `LC_ALL=C`, so GNU ld says them in
+# the shape its readers know, and nothing on Windows, whose linkers write no
+# locale's. **Given to clang and never set by `env` before it** (defect 3545):
+# until then such a link was started as `env LC_ALL=C clang`, so a clang that
+# could not start was `env`'s refusal, 126 or 127, which every asker read as the
+# linker's, and nothing remembered that no clang had answered
+# (`cli/unasked.hero`).
+function plain_words() -> [process.Variable]
+    none: [process.Variable] = []
+
+    if process.exe_suffix() == ".exe"
+        return none
+    return [process.Variable(name: "LC_ALL", value: "C")]
 
 # What a small link of the compiler's own answered, a probe's or `doctor`'s,
 # and what it wrote on its errors.
@@ -274,7 +299,8 @@ record Linked
 # there for the C runtime's own. Its errors go to `err`, removed.
 function linked(line: [str], msvc: bool, build: str, err: str) -> Linked?
     p = of(msvc: msvc, build: build)?
-    went = run(p, program: line[0], words: line, out: process.discard(), err: err)
+    none: [process.Variable] = []
+    went = run(p, program: line[0], words: line, out: process.discard(), err: err, given: none)
     done(p)
     written = read_back.words(err).default("")
     publish.discard(err)
@@ -424,9 +450,9 @@ test "a program started in a link's folder reads its words there, and nothing of
     assert !write_file(path: dir + "/unit.c", text: "int main(void) { return 0; }\n").is_err()
     p = made(dir).must()
     assert process.path_exists(p.start) && places.every_name_in(p.start).len() == 0
-    ran = run(p, program: "clang", words: ["clang", "-fsyntax-only", dir + "/unit.c"], out: process.discard(), err: dir + "/said.txt").must().ran
+    ran = run(p, program: "clang", words: ["clang", "-fsyntax-only", dir + "/unit.c"], out: process.discard(), err: dir + "/said.txt", given: plain_words()).must().ran
     assert ran.started && ran.code == 0
-    absent = run(p, program: "clang", words: ["clang", "-fsyntax-only", dir + "/none.c"], out: process.discard(), err: dir + "/said.txt").must().ran
+    absent = run(p, program: "clang", words: ["clang", "-fsyntax-only", dir + "/none.c"], out: process.discard(), err: dir + "/said.txt", given: plain_words()).must().ran
     assert absent.started && absent.code != 0
     assert strings.holds(text: said(p, text: read_file(dir + "/said.txt").must()), needle: "'" + dir + "/none.c'")
     done(p)

@@ -12,11 +12,11 @@ use cli/author_file
 use cli/clang_asked
 use cli/link_flags
 use cli/link_folds
+use cli/link_start
 use cli/process
 use cli/publish
 use cli/strings
 use cli/supplied_names
-use cli/supplied_probe
 use cli/toolchain
 use emit/ffi_build
 use module/reading as file_reading
@@ -77,8 +77,7 @@ function alone_needs(t: toolchain.Toolchain, object: str, what: str) -> [str]?
     base = publish.private_name(t.build + "/supplied-needs")
     words = strings.with_all(list: alone_words(t), more: t.floor_words)
     line = ["clang", "-nostdlib", object, "-o", base + process.exe_suffix()]
-    run = supplied_probe.run_words(strings.with_all(list: line, more: words))
-    said = lone_said(run: run, what: what, base: base)
+    said = lone_said(run: strings.with_all(list: line, more: words), what: what, base: base)
     publish.discard(base + process.exe_suffix())
     return ok(needs_in(said?))
 
@@ -103,7 +102,7 @@ function lone_said(run: [str], what: str, base: str) -> str?
 
 # `lone_said`'s words, its files left where they are.
 function lone_words(run: [str], what: str, err_path: str, out_path: str) -> str?
-    first = refusal_of(clang_asked.asked(program: run[0], words: run, what: what, err_path: err_path, out_path: out_path))?
+    first = refusal_of(lone_asked(run: run, what: what, err_path: err_path, out_path: out_path))?
 
     # A linker that stopped at its limit of errors, `ld.lld` and `lld-link`
     # at twenty, is asked again with the flag its own words name (defect
@@ -112,15 +111,25 @@ function lone_words(run: [str], what: str, err_path: str, out_path: str) -> str?
 
     if limit == ""
         return ok(first)
-    again = clang_asked.asked(
-        program: run[0],
-        words: run.push("-Wl," + limit),
-        what: what,
-        err_path: err_path,
-        out_path: out_path
-    )
+    again = lone_asked(run: run.push("-Wl," + limit), what: what, err_path: err_path, out_path: out_path)
     _ = refusal_of(again)?
     return ok(link_folds.again_words(first: first, again: again))
+
+# `run` asked once, its linker's words in the shape their readers know
+# (`link_start.plain_words`).
+function lone_asked(run: [str], what: str, err_path: str, out_path: str) -> str?
+    printed: str @= ""
+    return clang_asked.answered(
+        program: run[0],
+        words: run,
+        what: what,
+        err_path: err_path,
+        out_path: out_path,
+        apart: false,
+        place: link_start.here(),
+        given: link_start.plain_words(),
+        printed: @printed
+    )
 
 # The words a link refused with, "" where it linked, and the failure of one
 # that never ran or whose linker died, which names nothing the object needs and
