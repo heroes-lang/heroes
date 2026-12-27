@@ -11,6 +11,7 @@
 # still be `ptr`: C converts it there, and the program holds what it held.
 
 use ast
+use cli/strings
 use diag
 use emit/c_spellings
 use emit/callback_variant
@@ -88,7 +89,17 @@ function parameter(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], 
             header_type: cell
         )
     role = handle_offer.Role(at: decls[decl].name.start, of: name, name: param)
-    offer = handle_offer.of(s, decls, c_type: own_word(typed), behind: typed.canonical, role: role, alone: true)
+    offer: handle_offer.Offer? @= handle_offer.of(
+        s,
+        decls,
+        c_type: written_through(own_word(typed)),
+        behind: written_through(typed.canonical),
+        role: role,
+        alone: true
+    )
+
+    if offer.is_err()
+        offer @ handle_offer.of(s, decls, c_type: own_word(typed), behind: typed.canonical, role: role, alone: true)
 
     if offer.is_err()
         return d
@@ -96,6 +107,25 @@ function parameter(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], 
         "spec § 13: a parameter is declared as what the header says, and a pointer is a handle, whose type says what it points at, or a `ptr`, which C converts: `" + param + "` is " + handle_offer.written(offer.must(), header: declared.must().header) + "; or `ptr`"
     )
     return d
+
+# A parameter's pointer without the `const` of what it points at: C takes a
+# `struct node *` where it only reads one, so `const struct node *` is the
+# handle the program's other nodes are, and one over a `typedef const` of its
+# own would take none of them (beside defect 3468). A pointer to a pointer
+# converts to no such thing and stays as it is.
+function written_through(c_type: str) -> str
+    stars: i64 @= 0
+
+    for i in range(from: 0, to: c_type.len())
+        if c_type[i] == '*'
+            stars @ stars + 1
+
+        if c_type[i] == '('
+            return c_type
+
+    if stars != 1 || !strings.starts_with(text: c_type, prefix: "const ")
+        return c_type
+    return c_type.slice(from: 6, to: c_type.len())
 
 # What such a place is told: the note, the type to declare it with, and
 # whether the program has a line to write before that type exists.
@@ -154,6 +184,49 @@ test "a typed pointer is one no word of the language holds, whatever the header 
 
     for row in rows
         assert is_typed(ffi_asked.Typed(spelled: row[0], canonical: row[1])) == (row[2] == "true")
+
+test "a parameter C only reads through is the handle of what it reads, and a pointer to a pointer stays as it is"
+    rows = [
+        ["const struct node *", "struct node *"]
+        ["const opaque_t *", "opaque_t *"]
+        ["struct node *", "struct node *"]
+        ["const void *", "void *"]
+        ["const void *const *", "const void *const *"]
+        ["const int (*)[4]", "const int (*)[4]"]
+    ]
+
+    for row in rows
+        assert written_through(row[0]) == row[1]
+
+    text = "extern \"b.h\"\n    record Node tag node\n    function reads(n: i64) -> i32\n    function takes(at: i64) -> i32\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    blank = diag.new_diagnostic(code: "ffi_parameter_type", message: "m", span: token.Span(start: 0, end: 0))
+    held = parameter(
+        blank,
+        s,
+        parsed.decls,
+        parsed.tree,
+        decl: 1,
+        param: "n",
+        typed: ffi_asked.Typed(spelled: "const struct node *", canonical: "const struct node *")
+    )
+    assert ffi_lookup.has(
+        text: held.notes[0],
+        needle: "`n` is `Node` here, the handle this program has over it; or `ptr`"
+    )
+
+    # Nothing to name without the `const`: the pointer as the header has it.
+    whole = parameter(
+        blank,
+        s,
+        parsed.decls,
+        parsed.tree,
+        decl: 2,
+        param: "at",
+        typed: ffi_asked.Typed(spelled: "const void *", canonical: "const void *")
+    )
+    assert ffi_lookup.has(text: whole.notes[0], needle: "`typedef const void takes_at;`")
 
 test "a typed pointer's place is told its lines, and a handle the program has is offered as the type"
     text = "extern \"b.h\"\n    record Stream tag FILE\n    function opened() -> ptr\n    function table() -> ptr\n"

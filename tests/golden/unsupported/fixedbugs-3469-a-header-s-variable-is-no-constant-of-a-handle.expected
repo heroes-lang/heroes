@@ -1,0 +1,105 @@
+error[ffi_not_constant]: `stdio.h` has `stdout`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:13:5
+     |
+  13 |     constant stdout: File  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `stdout` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_stdout(void) { return stdout; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `lib_now`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:18:5
+     |
+  18 |     constant lib_now: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `lib_now` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_lib_now(void) { return lib_now; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `lib_view`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:19:5
+     |
+  19 |     constant lib_view: View  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `lib_view` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_lib_view(void) { return lib_view; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `lib_watched`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:20:5
+     |
+  20 |     constant lib_watched: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `lib_watched` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_lib_watched(void) { return lib_watched; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `lib_register`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:21:5
+     |
+  21 |     constant lib_register: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `lib_register` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_lib_register(void) { return lib_register; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `lib_memory`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:22:5
+     |
+  22 |     constant lib_memory: ptr  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `lib_memory` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_lib_memory(void) { return lib_memory; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `lib_elsewhere`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:23:5
+     |
+  23 |     constant lib_elsewhere: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `lib_elsewhere` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_lib_elsewhere(void) { return lib_elsewhere; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_NOW`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:24:5
+     |
+  24 |     constant LIB_NOW: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_NOW` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_NOW(void) { return LIB_NOW; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_MADE`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:25:5
+     |
+  25 |     constant LIB_MADE: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_MADE` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_MADE(void) { return LIB_MADE; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_PICKED`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:26:5
+     |
+  26 |     constant LIB_PICKED: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_PICKED` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_PICKED(void) { return LIB_PICKED; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_MINE`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:27:5
+     |
+  27 |     constant LIB_MINE: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_MINE` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_MINE(void) { return LIB_MINE; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_HELD`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:28:5
+     |
+  28 |     constant LIB_HELD: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_HELD` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_HELD(void) { return LIB_HELD; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_SPARE`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:29:5
+     |
+  29 |     constant LIB_SPARE: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_SPARE` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_SPARE(void) { static <the literal's type> value = <the literal's braces>; return &value; }`
+
+error[ffi_not_constant]: `fixedbugs-3469-nodes.h` has `LIB_ROWS`, but not as a constant — clang cannot read its value while compiling
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:30:5
+     |
+  30 |     constant LIB_ROWS: Node  #~ ffi_not_constant
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a `constant` names one value forever (spec § 4), and clang reads `LIB_ROWS` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_LIB_ROWS(void) { static <the literal's type> value = <the literal's braces>; return value; }`
+
+error[ffi_constant_type]: `lib_count` is `int` in `fixedbugs-3469-nodes.h`, not `Node` — clang read the header and the types disagree
+  at tests/golden/unsupported/fixedbugs-3469-a-header-s-variable-is-no-constant-of-a-handle.hero:31:5
+     |
+  31 |     constant lib_count: Node  #~ ffi_constant_type
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an `extern constant` takes its value and its type from the header (spec § 13), and is declared at that type or one that holds every value of it — or the header named is not the one that spells `lib_count` as `Node`
+  fix (guess): declare it `i32`
