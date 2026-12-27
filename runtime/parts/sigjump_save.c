@@ -577,6 +577,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     if (own != NULL) {
         hero_jmp_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), oucp, ucp);
     }
+    uint64_t who = own != NULL ? own->who : 0;
     uint64_t marks[HERO_SIG_DEPTH];
     unsigned gens[HERO_SIG_DEPTH];
     int n = 0;
@@ -630,8 +631,12 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
                 : hero_ctx_swap_kept(atomic_load_explicit(&hero_ctx_real_swap, memory_order_relaxed), oucp, ucp,
                                      hero_ctx_keep_top(own, slots));
     hero_fiber_here();
+    /* C may have resumed this frame on another thread (defect 3527): the note is
+     * that one's, and the entries marked above stay as they are in the first
+     * one's record, which is inside no handler that runs elsewhere. */
+    own = hero_signal_own_anew();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
-    if (n > 0) {
+    if (n > 0 && own != NULL && own->who == who) {
         for (int j = 0; j < n; j += 1) {
             for (int i = 0; i < own->depth; i += 1) {
                 HeroSigEntry *e = &own->entries[i];

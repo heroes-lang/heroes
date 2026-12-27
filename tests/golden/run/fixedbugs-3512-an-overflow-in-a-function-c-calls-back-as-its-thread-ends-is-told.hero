@@ -1,0 +1,17 @@
+# fixedbugs, defect 3512, 2026-12-27, lane dt-thread-end: C calls a function of
+# the program's as its thread ends, and the function overflows.
+# Symptom, cause and fix: as in
+# `fixedbugs-3512-a-function-c-calls-back-as-its-thread-ends-runs`.
+# MUST RUN up to the overflow, and be told of it.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+
+function cleans(n: i64) -> i64
+    print("called as the thread ended")
+    return n + 1
+
+function works(n: i64) -> i64
+    return f3512_at_end(cb: cleans, n: 9223372036854775807, rounds: 1) - n
+
+function main()
+    print("answered ", spawn(works, 41).must().wait())

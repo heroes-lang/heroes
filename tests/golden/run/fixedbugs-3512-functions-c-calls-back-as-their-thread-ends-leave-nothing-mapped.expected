@@ -1,0 +1,11 @@
+once: 0 0
+once, by a key made before main: 0 0
+once, by a thread-local: 0 0
+every round: 0 0
+eight deep, after eight deep: 0 0
+left by C's jump: 0 0
+left by C's jump, every round: 0 0
+KiB a thread, once: 0
+KiB a thread, every round but the last: 0
+KiB a thread, eight deep, after eight deep: 0
+KiB a thread, left by C's jump: 0

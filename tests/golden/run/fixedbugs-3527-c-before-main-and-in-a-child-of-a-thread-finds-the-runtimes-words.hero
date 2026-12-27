@@ -1,0 +1,27 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: C takes signals, switches
+# contexts and jumps before the program's first line, on a thread the runtime has
+# not claimed yet; and C forks from a thread the program started, and calls the
+# program back in the child, as its thread runs and as it ends.
+# Guards what a thread with no record reads, and that a child has its thread's:
+# since defect 3527's repair a thread's words are found by a slot of the thread's
+# own, empty until the thread is claimed (`hero_own_else`, `parts/own_record.c`).
+# MUST RUN.
+extern "fixedbugs-3527-c-that-runs-where-no-thread-is-the-programs.h"
+    function f3527_before_main() -> i64
+    function f3527_in_a_child(cb: (function(i64) -> i64), n: i64) -> i64
+
+function same(a: [i64], b: [i64]) -> bool
+    return a == b
+
+function doubled(n: i64) -> i64
+    if same(a: [n, 1], b: [n, 1])
+        return n * 2
+
+    return 0
+
+function forks(n: i64) -> i64
+    return doubled(n) + f3527_in_a_child(cb: doubled, n: n)
+
+function main()
+    print("before the first line ", f3527_before_main())
+    print("in a child ", f3527_in_a_child(cb: doubled, n: 40), ", in one of a thread ", spawn(forks, 21).must().wait())

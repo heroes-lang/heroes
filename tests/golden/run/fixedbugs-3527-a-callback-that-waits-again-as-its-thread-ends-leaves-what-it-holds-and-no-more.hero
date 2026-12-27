@@ -1,0 +1,44 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a function of the
+# program's waits inside C, C resumes it as its thread ends, and it waits again,
+# with nothing left to resume it.
+# Symptom, cause and fix: as in
+# `fixedbugs-3527-a-callback-that-waited-inside-c-goes-on-as-its-thread-ends`;
+# it ran right before the repair too, on macOS, and guards what a function left
+# waiting may keep now that its thread's record outlives the thread.
+# MUST RUN: each thread is waited for and answers, and of a function that waits
+# for good what stays is the memory it holds, never the whole of its stack: less
+# than 64 KiB a thread, C's own coroutines given back. Its addresses stay, no
+# more than the stack's: C may still come back into it.
+extern "fixedbugs-3527-c-that-resumes-a-callback-as-its-thread-ends.h"
+    function f3527_start(cb: (function(i64) -> i64), n: i64, round: i64) -> i64
+    function f3527_wait(n: i64) -> i64
+    function f3527_rounds() -> i64
+    function f3527_answered() -> i64
+    function f3527_dropped() -> i64
+
+extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_held() -> i64
+
+function waits_twice(n: i64) -> i64
+    text = "n is " + n.to_str()
+    once = f3527_wait(n)
+    return f3527_wait(once + text.len()) + 1
+
+function works(n: i64) -> i64
+    return f3527_start(cb: waits_twice, n: n, round: 1 + n % f3527_rounds())
+
+function many(n: i64) -> i64
+    sum: i64 @= 0
+
+    for i in range(from: 0, to: n)
+        sum @ sum + spawn(works, i).must().wait()
+
+    return sum
+
+function main()
+    first = many(10)
+    print("waited ", first, ", still waiting ", f3527_dropped())
+    held = f3496_held()
+    more = many(40)
+    print("waited ", more, ", still waiting ", f3527_dropped(), ", answered ", f3527_answered())
+    print("64 KiB more a thread: ", (f3496_held() - held) / 64 / 40)

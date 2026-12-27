@@ -1,0 +1,98 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: C runs a function of the
+# program's on a coroutine, the function waits inside C, and C resumes it as its
+# thread ends, from the destructor of a thread key: in the first round of those
+# destructors and in the last, once with C calling the program back again from
+# there, and once on a thread C ended by `pthread_exit`.
+# Symptom, on macOS: the function never went on. The thread's words stood in
+# thread-locals the system had given back and handed out again as zeros, so its
+# return from C was *a null pointer was read through*, 134; and the program's
+# own C put a word back through the address of the one given back.
+# Cause: a thread's claim was given back as its function ended, and its words
+# lived where the system says, which on macOS is less long than C calls back.
+# Fix: a thread the program owns has a record in memory of the runtime's
+# (`parts/own.c`, `parts/own_record.c`), which stands until somebody has waited
+# for the thread, and no word of the thread's is a thread-local there.
+# MUST RUN: every function resumed goes on with the values it had, and 100
+# threads more leave no more mapped than the hundred before them did.
+extern "fixedbugs-3527-c-that-resumes-a-callback-as-its-thread-ends.h"
+    function f3527_start(cb: (function(i64) -> i64), n: i64, round: i64) -> i64
+    function f3527_wait(n: i64) -> i64
+    function f3527_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_exit(n: i64) -> i64
+    function f3527_rounds() -> i64
+    function f3527_answered() -> i64
+
+extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_threads(n: i64) -> i64
+    function f3496_ranges() -> i64
+    function f3496_kibibytes() -> i64
+
+function waits(n: i64) -> i64
+    text = "n is " + n.to_str()
+    m = f3527_wait(n)
+
+    if text != "n is " + m.to_str()
+        return 1000000
+
+    return 1
+
+function deep(n: i64) -> i64
+    if n > 0
+        return f3527_through(cb: deep, n: n - 1) + 1
+
+    return 0
+
+# Waits, and then has C call the program back, eight deep.
+function waits_and_calls(n: i64) -> i64
+    text = "n is " + n.to_str()
+    m = f3527_wait(n)
+    reached = f3527_through(cb: deep, n: 8)
+
+    if text != "n is " + m.to_str() || reached != 8
+        return 1000000
+
+    return 1
+
+function first_round(n: i64) -> i64
+    return f3527_start(cb: waits, n: n, round: 1)
+
+function last_round(n: i64) -> i64
+    return f3527_start(cb: waits, n: n, round: f3527_rounds())
+
+function called_again(n: i64) -> i64
+    return f3527_start(cb: waits_and_calls, n: n, round: 1)
+
+function called_again_last(n: i64) -> i64
+    return f3527_start(cb: waits_and_calls, n: n, round: f3527_rounds())
+
+function told(name: str, body: (function(i64) -> i64))
+    waited: i64 @= 0
+
+    for i in range(from: 0, to: 10)
+        waited @ waited + spawn(body, i).must().wait()
+
+    print(name, ": waited ", waited, ", answered ", f3527_answered())
+
+function many(body: (function(i64) -> i64), n: i64)
+    for i in range(from: 0, to: n)
+        _ = spawn(body, i).must().wait()
+
+function ended_by_c(n: i64) -> i64
+    return f3527_exit(f3527_start(cb: waits_and_calls, n: n, round: 1))
+
+function main()
+    told(name: "the first round", body: first_round)
+    told(name: "the last round", body: last_round)
+    told(name: "called back again", body: called_again)
+    told(name: "called back again in the last", body: called_again_last)
+    threads = f3496_threads(100)
+    many(body: called_again_last, n: threads)
+    ranges = f3496_ranges()
+    kib = f3496_kibibytes()
+    many(body: called_again_last, n: threads)
+    print("a tenth of a range more a thread: ", (f3496_ranges() - ranges) * 10 / threads)
+    print("16 KiB more a thread: ", (f3496_kibibytes() - kib) / 16 / threads)
+    _ = f3527_answered()
+    t = spawn(ended_by_c, 7).must()
+    print("waiting for one C ends")
+    print("waited ", t.wait())

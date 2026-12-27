@@ -453,7 +453,7 @@ __attribute__((unused)) static void hero_stack_hex(uintptr_t v, char buf[HERO_HE
  * itself, which would hang the process: it goes on and ends it, as before. */
 _Static_assert(ATOMIC_INT_LOCK_FREE == 2, "the told flag is read in a signal handler, which C11 allows only of a lock-free atomic object");
 static _Atomic int hero_stack_told = 0;
-static _Thread_local _Atomic int hero_stack_telling = 0;
+static HERO_THREAD_LOCAL(_Atomic int, hero_stack_telling);
 
 /* WHETHER THE STOP IS A FAULT'S, TOLD FROM WINDOWS' VECTORED HANDLER: such a stop
  * walks no call (`parts/calls.c`), as on POSIX, where the handler runs on the
@@ -640,8 +640,8 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
  * HERO_STACK_WINDOW` wraps to a huge address no fault is above — so an
  * unclaimed thread's fault takes exactly the route it took before this file
  * existed, which is what a guard that cannot see the stack should do. */
-static _Thread_local uintptr_t hero_stack_lo = 0;
-static _Thread_local uintptr_t hero_stack_hi = 0;
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_lo);
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_hi);
 
 /* THE BOUNDS THE ABORT'S WALK READS UNDER THE SANITIZER (panel 253's R5,
  * `parts/calls.c`). There the guard yields and `lo` and `hi` above stay zero,
@@ -650,8 +650,8 @@ static _Thread_local uintptr_t hero_stack_hi = 0;
  * `hero_stack_guard_enter` below on the same two doors; elsewhere it reads the
  * guard's. */
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
-static _Thread_local uintptr_t hero_stack_walk_lo = 0;
-static _Thread_local uintptr_t hero_stack_walk_hi = 0;
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_walk_lo);
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_walk_hi);
 #endif
 
 /* The calling thread's stack is `hero_stack_measure`'s, in
@@ -1260,7 +1260,7 @@ static void hero_cb_full_forked(void);
  * by `posix_spawn` or `vfork`, whose child runs no such handler and may do
  * nothing but become another program. A full list of fork handlers
  * (`ENOMEM`) leaves the child as macOS makes it. */
-static _Thread_local stack_t hero_stack_forking;
+static HERO_THREAD_LOCAL(stack_t, hero_stack_forking);
 
 static void hero_stack_fork_read(void) {
     if (sigaltstack(NULL, &hero_stack_forking) != 0) hero_stack_forking.ss_flags = SS_DISABLE;
@@ -1597,7 +1597,7 @@ static void hero_stack_guard_install(void) {
     hero_stack_fork_keep();
 }
 #endif
-static void hero_stack_guard_leave(void) {
+__attribute__((unused)) static void hero_stack_guard_leave(void) {
 #if !defined(_WIN32)
     hero_stack_walk_lo = 0;
     hero_stack_walk_hi = 0;
@@ -1612,8 +1612,11 @@ static void hero_stack_guard_leave(void) {
  * half of why the guard could not speak on a worker: even with the bounds
  * right, the handler had nowhere to run that was not the stack which had just
  * run out. */
-static _Thread_local void *hero_stack_alt = NULL;
-static _Thread_local size_t hero_stack_alt_size = 0;
+static HERO_THREAD_KEPT(void *, hero_stack_alt);
+static HERO_THREAD_KEPT(size_t, hero_stack_alt_size);
+/* And the one the thread had before, C's, which it has again once it gives its
+ * own back (defect 3512). */
+static HERO_THREAD_LOCAL(stack_t, hero_stack_alt_was);
 
 /* A signal stack's room; the why of the size is `hero_stack_guard_enter`'s. */
 #define HERO_STACK_ALT_BYTES ((size_t)256 * 1024)
@@ -2682,7 +2685,7 @@ static void hero_stack_guard_enter(void) {
     ss.ss_sp = mem + page;
     ss.ss_size = HERO_STACK_ALT_BYTES;
     ss.ss_flags = 0;
-    if (sigaltstack(&ss, NULL) != 0) {
+    if (sigaltstack(&ss, &hero_stack_alt_was) != 0) {
         munmap(mem, HERO_STACK_ALT_BYTES + page);
         return;
     }
@@ -2690,27 +2693,34 @@ static void hero_stack_guard_enter(void) {
     hero_stack_alt_size = HERO_STACK_ALT_BYTES + page;
 }
 
-/* Given back by the thread that took it, because 257 KiB per spawn that is
+/* WHERE NO STACK IS SWITCHED; elsewhere whoever waited for the thread gives it
+ * back, so that C's destructors have it too (`hero_own_away`,
+ * `parts/own_record.c`; defect 3512). Given back by the thread that took it,
+ * because 257 KiB per spawn that is
  * never returned is a leak nothing in this project can see: it is the kernel's
  * mapping, not one of this runtime's blocks, so `hero_runtime_check_leaks()`
  * counts none of it and LeakSanitizer on the Linux leg calls a live
  * `sigaltstack` reachable.
  *
- * SS_DISABLE first and `munmap` second, and if the disable fails the mapping is
- * KEPT: unmapping a stack the kernel still holds a pointer to is precisely the
- * corruption design.md §1.12 forbids, and leaking 257 KiB is the cheaper of the
- * two wrongs. */
-static void hero_stack_guard_leave(void) {
+ * Taken off first and `munmap` second (`hero_stack_alt_back`), and if the
+ * kernel will not take it off the mapping is KEPT: unmapping a stack the kernel
+ * still holds a pointer to is precisely the corruption design.md §1.12 forbids,
+ * and leaking 257 KiB is the cheaper of the two wrongs. Where C has put another
+ * there since, that one stays. */
+__attribute__((unused)) static void hero_stack_guard_leave(void) {
     if (hero_stack_alt == NULL) return;
-    stack_t off;
-    memset(&off, 0, sizeof off);
-    off.ss_flags = SS_DISABLE;
+    stack_t now;
     void *mem = hero_stack_alt;
+    size_t size = hero_stack_alt_size;
+    uintptr_t lo = (uintptr_t)mem;
     /* Named by nobody before it is unmapped, since a report moves to it
      * (defect 3508). */
     hero_stack_alt = NULL;
-    if (sigaltstack(&off, NULL) == 0) munmap(mem, hero_stack_alt_size);
     hero_stack_alt_size = 0;
+    if (sigaltstack(NULL, &now) == 0) {
+        bool ours = (now.ss_flags & SS_DISABLE) == 0 && (uintptr_t)now.ss_sp >= lo && (uintptr_t)now.ss_sp < lo + size;
+        if (!ours || hero_stack_alt_back(&hero_stack_alt_was) == 0) munmap(mem, size);
+    }
     hero_stack_lo = 0;
     hero_stack_hi = 0;
 }
@@ -2958,7 +2968,7 @@ static void hero_stack_guard_enter(void) {
     SetThreadStackGuarantee(&guarantee);
 }
 
-static void hero_stack_guard_leave(void) {}
+__attribute__((unused)) static void hero_stack_guard_leave(void) {}
 
 static void hero_stack_guard_install(void) {
     static int done = 0;

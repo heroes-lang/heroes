@@ -73,13 +73,9 @@
 
 #if !defined(_WIN32) && !defined(__APPLE__)
 
-/* The claimed thread's record, through the thread key `parts/sigguard.c`
- * makes, never a thread-local access (which may allocate inside a signal on
- * a thread nothing claimed); NULL on such a thread. */
-static HeroSignalStack *hero_sig_own(void) {
-    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2) return NULL;
-    return pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed));
-}
+/* The claimed thread's record; NULL on a thread nothing claimed, whose own
+ * words are not asked (`parts/own.c`). */
+static HeroSignalStack *hero_sig_own(void) { return hero_signal_own_now(); }
 
 /* Whether a stack pointer `sp` belongs to the stack `[lo, hi)`, judged by the
  * byte below it, where the next push lands: a context `makecontext` has just
@@ -892,6 +888,8 @@ static bool hero_sig_left_holds(const HeroSignalStack *own, uintptr_t t) {
  * false where the record is full. */
 static bool hero_sig_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_lo, uintptr_t alt_hi, int unsure,
                           uint64_t *serial) {
+    /* An entry whose handler ended on another thread (`hero_signal_ended_elsewhere`). */
+    while (own->depth > 0 && own->entries[own->depth - 1].dead) own->depth -= 1;
     if (own->depth >= HERO_SIG_DEPTH) return false;
     int i = own->depth;
     HeroSigEntry *e = &own->entries[i];
@@ -1323,7 +1321,7 @@ static int hero_sig_inside(HeroSignalStack *own) {
                : e->kept == HERO_SIG_KEPT_UNPLACED ? HERO_SIG_UNPLACED
                                                    : HERO_SIG_INSIDE;
     }
-    return HERO_SIG_INSIDE;
+    return own->lost > 0 ? HERO_SIG_INSIDE : HERO_SIG_OUTSIDE;
 }
 
 #endif

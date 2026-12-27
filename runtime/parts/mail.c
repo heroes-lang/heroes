@@ -329,8 +329,8 @@ static int64_t hero_mail_slot_free = 0;
  * no thread's and no C handle's holder moves then; and, where the queue's last
  * copy went with values still in it rather than a send failing, each C handle
  * rebuilt is marked as dropped with that mailbox (`hero_mail_marking`). */
-static _Thread_local HeroMail *hero_mail_dropping = NULL;
-static _Thread_local int hero_mail_marking = 0;
+static HERO_THREAD_LOCAL(HeroMail *, hero_mail_dropping);
+static HERO_THREAD_LOCAL(int, hero_mail_marking);
 
 HeroMail *hero_mail_new(HeroTakeFn take, const HeroDesc *desc, const HeroPlace *where) {
     if (take == NULL || desc == NULL) hero_mail_panic("a mailbox was begun with no way to rebuild its values — a compiler bug", where);

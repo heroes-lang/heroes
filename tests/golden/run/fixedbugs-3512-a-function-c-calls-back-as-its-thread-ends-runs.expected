@@ -1,0 +1,8 @@
+a key: 0 0 0
+a key made before main: 0 0 0
+a thread-local: 0 0 0
+both keys, set again every round: 0 0 0
+after a callback of the thread's: 0 0 0
+left by C's jump, every round: 0 0 0
+starting a thread: 0 0 0
+starting one that ends so: 0 0 0

@@ -160,7 +160,7 @@ typedef struct HeroCtxMaskTrip {
     bool saved;
 } HeroCtxMaskTrip;
 
-static _Thread_local HeroCtxMaskTrip *hero_ctx_mask_trip = NULL;
+static HERO_THREAD_LOCAL(HeroCtxMaskTrip *, hero_ctx_mask_trip);
 
 __attribute__((no_sanitize("address"), noreturn)) static void hero_ctx_mask_there(void) {
     HeroCtxMaskTrip *t = hero_ctx_mask_trip;

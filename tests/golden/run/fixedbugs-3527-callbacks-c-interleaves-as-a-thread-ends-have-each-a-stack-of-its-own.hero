@@ -1,0 +1,118 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: as a thread ends, C runs
+# functions of the program's on coroutines that each wait inside C, and finishes
+# them in the order they began; and has one finished from inside another function
+# it calls, which then has C call the program again.
+# Symptom, in the repair of defect 3512 that was never released: the end of the
+# first gave back the thread's claim while the others stood, so two that lived
+# were handed one stack: 139, or 134 from C's stack protector, or an internal
+# error of the runtime's.
+# Cause: a call made as a thread ended had a claim of its own, the length of that
+# call, and nothing asked who else stood on it.
+# Fix: the thread's one claim stands until somebody has waited for it
+# (`parts/own_record.c`).
+# MUST RUN: as the thread ends every line says what it says while it runs, and
+# threads that did so leave no more mapped than those before them.
+extern "fixedbugs-3527-c-that-runs-several-callbacks-as-a-thread-ends.h"
+    function f3527_many(waits: (function(i64) -> i64), n: i64, many: i64, here: i64) -> i64
+    function f3527_between(waits: (function(i64) -> i64), second: (function(i64) -> i64), after: (function(i64) -> i64), n: i64, here: i64) -> i64
+    function f3527_finish(n: i64) -> i64
+    function f3527_wide(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_wait(n: i64) -> i64
+    function f3527_answered() -> i64
+
+extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_threads(n: i64) -> i64
+    function f3496_ranges() -> i64
+    function f3496_kibibytes() -> i64
+
+function waits(n: i64) -> i64
+    text = "n is " + n.to_str()
+    m = f3527_wait(n)
+
+    if text != "n is " + m.to_str()
+        return 1000000
+
+    return 1
+
+function plain(n: i64) -> i64
+    text = "plain " + n.to_str()
+    return text.len()
+
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+# Has C finish the one that waits, and then call the program once more.
+function second(n: i64) -> i64
+    m = f3527_finish(n)
+    return f3527_wide(cb: plain, n: m)
+
+# `n` levels deep, then C, which calls the program back.
+function down(n: i64) -> i64
+    text = "level " + n.to_str()
+
+    if n > 0
+        below = down(n - 1)
+
+        if text != "level " + n.to_str()
+            return -1000000
+
+        return below + 1
+
+    return f3527_through(cb: sums, n: 2000)
+
+function after(n: i64) -> i64
+    return down(300) - 300 - sums(2000) + n
+
+function two(n: i64) -> i64
+    return f3527_many(waits: waits, n: n, many: 2, here: 0)
+
+function three(n: i64) -> i64
+    return f3527_many(waits: waits, n: n, many: 3, here: 0)
+
+function three_here(n: i64) -> i64
+    return f3527_many(waits: waits, n: n, many: 3, here: 1)
+
+function between(n: i64) -> i64
+    return f3527_between(waits: waits, second: second, after: after, n: n, here: 0)
+
+function between_here(n: i64) -> i64
+    return f3527_between(waits: waits, second: second, after: after, n: n, here: 1)
+
+function told(name: str, body: (function(i64) -> i64), threads: i64)
+    waited: i64 @= 0
+
+    for i in range(from: 0, to: 10)
+        waited @ waited + spawn(body, i).must().wait()
+
+    answered = f3527_answered()
+    ranges = f3496_ranges()
+    kib = f3496_kibibytes()
+
+    for i in range(from: 0, to: threads)
+        _ = spawn(body, i).must().wait()
+
+    more = (f3496_ranges() - ranges) * 10 / threads
+    print(
+        name,
+        ": waited ",
+        waited,
+        ", answered ",
+        answered,
+        ", a tenth of a range more a thread ",
+        more,
+        ", 16 KiB more ",
+        (f3496_kibibytes() - kib) / 16 / threads
+    )
+    _ = f3527_answered()
+
+function main()
+    threads = f3496_threads(100)
+    told(name: "three, while it runs", body: three_here, threads: threads)
+    told(name: "two, as it ends", body: two, threads: threads)
+    told(name: "three, as it ends", body: three, threads: threads)
+    told(name: "one inside another, while it runs", body: between_here, threads: threads)
+    told(name: "one inside another, as it ends", body: between, threads: threads)

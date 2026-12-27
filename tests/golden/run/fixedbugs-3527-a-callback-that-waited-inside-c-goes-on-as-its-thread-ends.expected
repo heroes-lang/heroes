@@ -1,0 +1,8 @@
+the first round: waited 45, answered 10
+the last round: waited 45, answered 10
+called back again: waited 45, answered 10
+called back again in the last: waited 45, answered 10
+a tenth of a range more a thread: 0
+16 KiB more a thread: 0
+waiting for one C ends
+!panic: a thread ended without its answer: C ended it

@@ -485,6 +485,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
         hero_signal_switch_none(&outer);
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+    uint64_t who = own != NULL ? own->who : 0;
     uint64_t marks[HERO_SIG_DEPTH];
     unsigned gens[HERO_SIG_DEPTH];
     int n = 0;
@@ -538,8 +539,12 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
     hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), toward);
     int r = hero_rebind_swap_masked(from, to);
     hero_fiber_here();
+    /* C may have resumed this frame on another thread (defect 3527): the note is
+     * that one's, and the entries marked above stay as they are in the first
+     * one's record, which is inside no handler that runs elsewhere. */
+    own = hero_signal_own_anew();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
-    if (own != NULL) {
+    if (n > 0 && own != NULL && own->who == who) {
         for (int j = 0; j < n; j += 1) {
             for (int i = 0; i < own->depth; i += 1) {
                 HeroRebindEntry *e = &own->entries[i];

@@ -1,0 +1,30 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: C calls the program in
+# every round of a thread's end, and in the first the program has C jump out of
+# the call.
+# Symptom, in the repair of defect 3512 that was never released: from the second
+# round on the program's function ran with every signal held.
+# Cause: a call made there had a claim of its own, whose beginning held the
+# signals, and the claim a jump left behind took the held mask for the thread's.
+# Fix: the thread's one claim stands, and nothing is begun or ended round a call.
+# MUST RUN: no signal held in any round, the jump's included.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end_jumping(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_rounds() -> i64
+    function f3512_called() -> i64
+    function f3512_answered() -> i64
+    function f3512_held() -> i64
+
+extern "fixedbugs-3527-c-that-jumps-once.h"
+    function f3527_jumps_once()
+
+function held(n: i64) -> i64
+    f3527_jumps_once()
+    return f3512_held() + n - n
+
+function works(n: i64) -> i64
+    return f3512_at_end_jumping(cb: held, n: n, rounds: f3512_rounds())
+
+function main()
+    print("waited ", spawn(works, 41).must().wait())
+    every = f3512_called() == f3512_rounds()
+    print("called in every round ", every, ", signals held ", f3512_answered() - 1000)

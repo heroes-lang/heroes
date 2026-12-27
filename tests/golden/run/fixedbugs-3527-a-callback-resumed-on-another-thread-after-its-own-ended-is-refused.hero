@@ -1,0 +1,31 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a function of the
+# program's waits inside C, its thread ends and is waited for, and C resumes the
+# function on a thread of its own.
+# Symptom, cause and fix: as in
+# `fixedbugs-3527-a-callback-that-waited-inside-c-goes-on-as-its-thread-ends`;
+# whose thread it was is told by the address of that thread's record, which no
+# other ever has while the function may come back (`hero_cb_decide_away`).
+# MUST BE REFUSED in words, as while its thread runs, and never end by a signal.
+extern "fixedbugs-3527-c-that-resumes-a-callback-as-its-thread-ends.h"
+    function f3527_start(cb: (function(i64) -> i64), n: i64, round: i64) -> i64
+    function f3527_wait(n: i64) -> i64
+    function f3527_resumed_elsewhere() -> i64
+
+function waits_twice(n: i64) -> i64
+    once = f3527_wait(n)
+    return f3527_wait(once) + 1
+
+function works(n: i64) -> i64
+    return f3527_start(cb: waits_twice, n: n, round: 1)
+
+function idle(n: i64) -> i64
+    return n
+
+function main()
+    print("waited ", spawn(works, 41).must().wait())
+
+    # Threads after it, whose records might take the place of the one gone.
+    for i in range(from: 0, to: 20)
+        _ = spawn(idle, i).must().wait()
+
+    print("resumed elsewhere ", f3527_resumed_elsewhere())

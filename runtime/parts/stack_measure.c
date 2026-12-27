@@ -31,6 +31,7 @@
 
 #include <errno.h>
 #include <pthread.h>
+#include <signal.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -161,6 +162,24 @@ static void hero_stack_measure(uintptr_t *lo, uintptr_t *hi) {
     *lo = hero_stack_grown_low(*lo, *hi);
 #endif
 #endif
+}
+
+/* THE ALTERNATE STACK `was` NAMES PUT BACK, OR NONE WHERE IT NAMES NONE (defect
+ * 3496, 2026-12-27): 0, or what the system refused with. Taking a thread's off
+ * names a size, which POSIX says is not read: Darwin reads it, and refuses one
+ * under its least (ENOMEM), so asked with 0 the stack stayed the thread's
+ * (this Mac), and every thread that ended kept its 257 KiB. */
+__attribute__((unused)) static int hero_stack_alt_back(const stack_t *was) {
+    stack_t to;
+    memset(&to, 0, sizeof to);
+    to.ss_size = (size_t)64 << 10;
+    if (was->ss_sp != NULL && (was->ss_flags & SS_DISABLE) == 0) {
+        to = *was;
+        to.ss_flags &= ~SS_ONSTACK;
+    } else {
+        to.ss_flags = SS_DISABLE;
+    }
+    return sigaltstack(&to, NULL);
 }
 
 #endif
