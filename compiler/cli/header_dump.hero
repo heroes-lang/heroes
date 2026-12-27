@@ -1,0 +1,208 @@
+# What clang's dump says of each function a program asks its header about
+# (design.md §4.19; panel 103; defect 3523): its parameters' types as the
+# header spells them, the same through every typedef, and whether the header
+# declares it variadic. `cli/header_types.hero` writes the unit that is
+# dumped and says how; `cli/pointee.hero` runs clang and hands both on.
+#
+# **Read by its shape, not by a JSON parser.** Five facts. The declaration is
+# a `FunctionDecl` named `hero_ty_<name>`; its parameters follow as
+# `ParmVarDecl`s, each with a `"qualType"` in its `"type"`; the next
+# `FunctionDecl` ends the list: these three measured on clang 18, 21 and 22.
+# A type a typedef names carries what clang reads it as in
+# `"desugaredQualType"`, written before its `"qualType"` and left out where
+# the two agree, measured on Apple clang 21.0.0 for `LPVOID`, `size_t` and a
+# function's own `typeof`. And its own keys, `"variadic": true` among them,
+# stand before the next `"kind"`, which opens its first parameter
+# (`emit/ffi_past_prototype.hero` says where that was measured). A general
+# JSON parser would be a second way to read a file this compiler writes the
+# question for, and the shape is the contract: a sixth fact would be a sixth
+# line here.
+#
+# **One walk, and every search inside it ends where its answer must stand**
+# (defect 3523, 2026-12-27). Until then each function was looked for from the
+# dump's first byte, once for its types and once for what they read as, and
+# `"variadic": true` was looked for past the whole dump, once for every
+# parameter of every function that is not variadic: 100, 200 and 400 functions
+# of six parameters cost a build 22.8, 79.4 and 305.3 thousand million
+# instructions. A search that goes on past its declaration answers the same
+# and costs the rest of the dump each time the answer is no.
+
+use bytes
+use cli/pointee_ask
+
+constant FUNCTION: str
+    "\"kind\": \"FunctionDecl\""
+
+constant PARAMETER: str
+    "\"kind\": \"ParmVarDecl\""
+
+constant WRITTEN: str
+    "\"qualType\": \""
+
+constant THROUGH: str
+    "\"desugaredQualType\": \""
+
+# What the dump says of the functions asked about, each by the name the
+# program binds it under. `types` holds every one of them, with no type where
+# the dump holds no such function or it takes none; `sugar` beside it, empty
+# at a type clang reads as written; `open`, the variadic ones alone, how many
+# parameters the header gives before its `...`.
+record Said
+    types: {str: [str]}
+    sugar: {str: [str]}
+    open: {str: i64}
+
+# The dump read once, from its first byte to its last. `prefix` is what the
+# dump unit puts before each name it declares (`header_types.PREFIX`); the
+# first declaration of a name is the one read, and a name nobody asked about
+# is passed.
+function read(json: str, wanted: [pointee_ask.Pointee], prefix: str) -> Said
+    types: {str: [str]} @= {}
+    sugar: {str: [str]} @= {}
+    open: {str: i64} @= {}
+    seen: {str: bool} @= {}
+
+    for one in wanted
+        if types[one.name].is_err()
+            types[one.name] @ []
+            sugar[one.name] @ []
+
+    opening = "\"name\": \"" + prefix
+    at: i64 @= 0
+    limit: i64 @= 0
+
+    while true
+        named = bytes.locate(text: json, needle: opening, from: at)
+
+        if named.is_err()
+            break
+        start = named.must() + opening.len()
+        close = bytes.locate(text: json, needle: "\"", from: start)
+
+        if close.is_err()
+            break
+        name = json.slice(from: start, to: close.must())
+        at @ close.must()
+
+        if types[name].is_err() || !seen[name].is_err()
+            continue
+        seen[name] @ true
+
+        # Where the next function begins, asked once for each: `limit` stands
+        # until the walk passes it.
+        if limit <= at
+            limit @ bytes.locate(text: json, needle: FUNCTION, from: at).default(json.len())
+        written: [str] @= []
+        through: [str] @= []
+        parameters(json: json, from: at, limit: limit, written: @written, through: @through)
+
+        if variadic(json: json, from: at, limit: limit)
+            open[name] @ written.len()
+        types[name] @ written
+        sugar[name] @ through
+
+    return Said(types: types, sugar: sugar, open: open)
+
+# The parameters of the declaration that stands from `from` to `limit`, in
+# order: each type as the header spells it into `written`, and as clang reads
+# it through every typedef into `through`, empty where the two agree.
+function parameters(json: str, from: i64, limit: i64, @written: [str], @through: [str])
+    at: i64 @= from
+
+    while true
+        param = bytes.locate_before(text: json, needle: PARAMETER, from: at, limit: limit)
+
+        if param.is_err()
+            break
+        typed = bytes.locate_before(text: json, needle: WRITTEN, from: param.must(), limit: limit)
+
+        if typed.is_err()
+            break
+        text = quoted(json: json, from: typed.must() + WRITTEN.len(), limit: limit)
+
+        if text.is_err()
+            break
+        plain = bytes.locate_before(text: json, needle: THROUGH, from: param.must(), limit: typed.must())
+        read_as: str @= ""
+
+        if !plain.is_err()
+            read_as @ quoted(json: json, from: plain.must() + THROUGH.len(), limit: limit).default("")
+        written @ written.push(text.must())
+        through @ through.push(read_as)
+        at @ typed.must() + WRITTEN.len()
+
+# A JSON string's text, from its first byte to the quote that closes it.
+function quoted(json: str, from: i64, limit: i64) -> str?
+    close = bytes.locate_before(text: json, needle: "\"", from: from, limit: limit)
+
+    if close.is_err()
+        return fail(code: "none", msg: "the string never closes")
+    return ok(json.slice(from: from, to: close.must()))
+
+# Whether the declaration whose name ends at `from` holds `"variadic": true`
+# among its own keys: before the next `"kind"`, which opens its first
+# parameter or the declaration after it, so neither's key is read as its own.
+function variadic(json: str, from: i64, limit: i64) -> bool
+    own = bytes.locate_before(text: json, needle: "\"kind\": ", from: from, limit: limit).default(limit)
+    return !bytes.locate_before(text: json, needle: "\"variadic\": true", from: from, limit: own).is_err()
+
+## Tests
+
+# One ask about a parameter of the function `name`: the walk reads its name.
+function asked(name: str) -> pointee_ask.Pointee
+    return pointee_ask.Pointee(
+        name: name,
+        param: "p",
+        index: 0,
+        declared: pointee_ask.LENT,
+        file: "t.hero",
+        line: 2,
+        depth: false
+    )
+
+test "the dump is read by its shape: the k-th ParmVarDecl's qualType, and the next FunctionDecl ends the list"
+    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_getline\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"char **restrict\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"desugaredQualType\": \"unsigned long *\", \"qualType\": \"size_t *restrict\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"FILE *restrict\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_frexp\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"double\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"int *\"}}]}\n"
+    got = read(json: json, [asked("getline"), asked("getline"), asked("frexp"), asked("absent")], prefix: "hero_ty_")
+    assert got.types["getline"].must() == ["char **restrict", "size_t *restrict", "FILE *restrict"]
+    assert got.sugar["getline"].must() == ["", "unsigned long *", ""]
+    assert got.types["frexp"].must() == ["double", "int *"]
+    assert got.sugar["frexp"].must() == ["", ""]
+
+    # A name the dump does not hold is asked and answered with no type.
+    assert got.types["absent"].must().len() == 0
+    assert got.sugar["absent"].must().len() == 0
+    assert got.open.len() == 0
+
+test "the dump is read by its bytes, and a type named above ASCII is read whole"
+    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_takes\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"desugaredQualType\": \"int *\", \"qualType\": \"漢éé *\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_hero_file_read\", \"inner\": []}\n"
+    got = read(json: json, [asked("takes"), asked("hero_file_read")], prefix: "hero_ty_")
+    assert got.types["takes"].must() == ["漢éé *"]
+    assert got.sugar["takes"].must() == ["int *"]
+    assert got.types["hero_file_read"].must().len() == 0
+
+# The flag is read among the declaration's own keys, never its parameters'
+# nor the next declaration's; the count is the dump's parameter list.
+test "a function the dump marks variadic is read with its fixed count, and only its own key counts"
+    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_va\", \"storageClass\": \"extern\", \"variadic\": true, \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"int32_t\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_fixed\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"variadic\": true, \"type\": {\"qualType\": \"int\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_after\", \"variadic\": true, \"inner\": []}\n"
+    got = read(json: json, [asked("va"), asked("fixed"), asked("after"), asked("v")], prefix: "hero_ty_")
+    assert got.open["va"].must() == 1
+    assert got.open["fixed"].is_err()
+    assert got.open["after"].must() == 0
+    assert got.open["v"].is_err()
+    assert got.types["fixed"].must() == ["int"]
+
+# Defect 3523's shapes beside the one that provoked it: a function that takes
+# nothing before one that takes something, a name nobody asked about between
+# two that were, a name declared twice, one name the beginning of another, and
+# a dump that ends inside a declaration.
+test "one walk reads each function's own declaration, whatever stands around it (defect 3523)"
+    json = "{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_none\"}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_nobody\", \"variadic\": true, \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"char\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_non\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"desugaredQualType\": \"short\", \"qualType\": \"tiny\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_non\", \"variadic\": true, \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"long\"}}]}\n{\"kind\": \"FunctionDecl\", \"name\": \"hero_ty_cut\", \"inner\": [{\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"int\"}}, {\"kind\": \"ParmVarDecl\", \"type\": {\"qualType\": \"unsi"
+    got = read(json: json, [asked("cut"), asked("non"), asked("none")], prefix: "hero_ty_")
+    assert got.types["none"].must().len() == 0
+    assert got.types["non"].must() == ["tiny"]
+    assert got.sugar["non"].must() == ["short"]
+    assert got.types["cut"].must() == ["int"]
+    assert got.types["nobody"].is_err()
+    assert got.open.len() == 0
+    assert read(json: "", [asked("non")], prefix: "hero_ty_").types["non"].must().len() == 0
+    assert read(json: json, [], prefix: "hero_ty_").types.len() == 0

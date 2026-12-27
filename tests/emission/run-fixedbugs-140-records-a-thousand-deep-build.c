@@ -7124,16 +7124,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs140recordsathousanddeepbuild_0R999_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugs140recordsathousanddeepbuild_R999));
 }
-static void h_fixedbugs140recordsathousanddeepbuild_0R999_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs140recordsathousanddeepbuild_0R999_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs140recordsathousanddeepbuild_0R999_eq((const h_fixedbugs140recordsathousanddeepbuild_R999 *)hero_a, (const h_fixedbugs140recordsathousanddeepbuild_R999 *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs140recordsathousanddeepbuild_0R999_desc = {
     sizeof(h_fixedbugs140recordsathousanddeepbuild_R999),
     h_fixedbugs140recordsathousanddeepbuild_0R999_desc_copy,
-    h_fixedbugs140recordsathousanddeepbuild_0R999_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs140recordsathousanddeepbuild_0R999_desc_eq,
     h_fixedbugs140recordsathousanddeepbuild_0R999_hash,
 };
@@ -7147,7 +7144,7 @@ void h_fixedbugs140recordsathousanddeepbuild_main(void) { HeroArrayHeader * h0_x
     t4 = h0_xs; t5 = h0_xs; t6 = hero_array_eq(t4, t5); hero_print_bool(t6); hero_print_end();
     t7 = hero_map_new(&h_fixedbugs140recordsathousanddeepbuild_0R999_desc, &hero_desc_int, 0); t12 = h3_own3; h3_own3 = t7; hero_map_decref(t12); t13 = h1_m; hero_map_incref(t7); h1_m = t7; hero_map_decref(t13);
     t8 = h1_m; t9 = hero_map_len(t8); hero_print_int(t9); hero_print_end();
-#line 7151 "fixedbugs140recordsathousanddeepbuild.c"
+#line 7148 "fixedbugs140recordsathousanddeepbuild.c"
     hero_array_release_at(&h0_xs);
     hero_map_release_at(&h1_m);
     hero_array_release_at(&h2_own2);

@@ -63,6 +63,7 @@ use checker
 use cli/compiling
 use cli/deps
 use cli/digest
+use cli/header_dump
 use cli/header_types
 use cli/kept
 use cli/libraries
@@ -78,7 +79,6 @@ use cli/toolchain
 use emit/externs as emit_externs
 use emit/ffi_kind
 use emit/ffi_lookup
-use emit/ffi_past_prototype
 use emit/ffi_read_only
 use ir/containers
 use ir/lower
@@ -159,15 +159,10 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
         kept_json = kept.read(dump_of(dir: dir, sum: known.must()))
 
         if !kept_json.is_err()
-            types = header_types.types_of(kept_json.must(), wanted)
-            sugar = header_types.sugar_of(kept_json.must(), wanted)
+            dumped = header_dump.read(json: kept_json.must(), wanted, prefix: header_types.PREFIX)
+            types = dumped.types
+            sugar = dumped.sugar
             kinds = ffi_kind.lines(converted, types: types, sugar: sugar)
-            open = ffi_past_prototype.variadic_of(
-                json: kept_json.must(),
-                wanted,
-                types: types,
-                prefix: header_types.PREFIX
-            )
             answered @ header_types.answered(wanted, types: types, sugar: sugar)
             verdict = kept.read(
                 verdict_path(
@@ -178,7 +173,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
                         wanted,
                         types: types,
                         sugar: sugar,
-                        open: open,
+                        open: dumped.open,
                         kinds: kinds
                     )
                 )
@@ -244,12 +239,19 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
         return fail(code: "failed", msg: "cannot record what the pointee check read: " + failure_note(rows))
     listing = deps.pointer_text(rows.must())
     sum = listing.slice(from: 0, to: 16)
-    types = header_types.types_of(json.must(), wanted)
-    sugar = header_types.sugar_of(json.must(), wanted)
-    open = ffi_past_prototype.variadic_of(json: json.must(), wanted, types: types, prefix: header_types.PREFIX)
+    dumped = header_dump.read(json: json.must(), wanted, prefix: header_types.PREFIX)
+    types = dumped.types
+    sugar = dumped.sugar
     answered @ header_types.answered(wanted, types: types, sugar: sugar)
     kinds = ffi_kind.lines(converted, types: types, sugar: sugar)
-    check_text = header_types.check_unit(headers: headers, wanted, types: types, sugar: sugar, open: open, kinds: kinds)
+    check_text = header_types.check_unit(
+        headers: headers,
+        wanted,
+        types: types,
+        sugar: sugar,
+        open: dumped.open,
+        kinds: kinds
+    )
     check_c = unit_path(dir: dir, stem: "check", text: check_text)
     publish.write_whole(path: check_c, text: check_text, keyed: true)?
     check_err = publish.private_name(dir + "/check-stderr.txt")

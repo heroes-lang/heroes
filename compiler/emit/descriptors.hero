@@ -18,12 +18,14 @@ use ast
 use check/state
 use check/table
 use checker
+use cli/strings
 use emit/ctype
 use emit/descriptor_set
 use emit/synth
 use emit/writer
 use handles
 use ir/layout
+use ir/phases
 use parse
 use resolve
 use source
@@ -187,13 +189,17 @@ function definitions(@w: writer.Writer, c: state.Checked, names: ctype.Names, de
             # unobservable until somebody mutates.
             writer.line(@w, text: "    " + prefix + "_retain((" + handles.const_pointer(c_type) + ")hero_dst);")
         writer.line(@w, text: "}")
-        writer.line(@w, text: "static void " + prefix + "_desc_drop(void *hero_elem) {")
+
+        # What owns nothing names the runtime's own `drop`, the scalars', and
+        # no function of its own: the runtime lets go of an array or a map
+        # whose descriptor names it with no walk (defect 3521).
+        drop: str @= "hero_drop_nothing"
 
         if counted
+            drop @ prefix + "_desc_drop"
+            writer.line(@w, text: "static void " + drop + "(void *hero_elem) {")
             writer.line(@w, text: "    " + prefix + "_release((" + c_type + " *)hero_elem);")
-        else
-            writer.line(@w, text: "    (void)hero_elem;")
-        writer.line(@w, text: "}")
+            writer.line(@w, text: "}")
         writer.line(@w, text: "static _Bool " + prefix + "_desc_eq(const void *hero_a, const void *hero_b) {")
         writer.line(
             @w,
@@ -203,7 +209,7 @@ function definitions(@w: writer.Writer, c: state.Checked, names: ctype.Names, de
         writer.line(@w, text: "HERO_TU_QUIET static const HeroDesc " + prefix + "_desc = {")
         writer.line(@w, text: "    sizeof(" + c_type + "),")
         writer.line(@w, text: "    " + prefix + "_desc_copy,")
-        writer.line(@w, text: "    " + prefix + "_desc_drop,")
+        writer.line(@w, text: "    " + drop + ",")
         writer.line(@w, text: "    " + prefix + "_desc_eq,")
         writer.line(@w, text: "    " + prefix + "_hash,")
         writer.line(@w, text: "};")
@@ -225,3 +231,47 @@ test "widths get their own descriptors, and an aggregate hashes by its function"
     assert pointer(c, names, ty: point).must() == "&h_t_0Point_desc"
     assert hash_call(c, names, ty: point, place: "&hero_v->f_p").must() == "h_t_0Point_hash(&hero_v->f_p)"
     assert hash_call(c, names, ty: table.int_ty_id(c.types), place: "&hero_v->f_n").must() == "HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_n)"
+
+# Defect 3521: what owns nothing names the runtime's own `drop`, which the
+# runtime reads before it lets an array or a map go, and writes none of its
+# own; what holds a `str`, however deep, keeps the one that releases it.
+test "an element that owns nothing names the runtime's drop, and one that owns something its own (defect 3521)"
+    text = "record Point\n    x: i64\n\nvariant Side\n    left\n        by: Point\n    right\n\nrecord Person\n    name: str\n\nrecord Pair\n    one: Person\n    at: Point\n\nfunction main()\n    _ = Point(x: 1)\n    side: Side = .right\n    _ = side\n    _ = Pair(one: Person(name: \"a\"), at: Point(x: 1))\n"
+    p = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    out = resolve.resolve(p.tree, s, p.decls, p.uses)
+    c: state.Checked = checker.check(p.tree, out, s, p.decls)
+    assert c.diagnostics.len() == 0
+    crossed: [i64] @= []
+
+    for decl in range(from: 0, to: 4)
+        crossed @ crossed.push(table.lookup(c.types, .named(decl: decl)).must())
+
+    w: writer.Writer @= writer.new_writer("t")
+    none: {i64: bool} = {}
+    definitions(
+        @w,
+        c,
+        ctype.new_names(s, p.decls),
+        p.decls,
+        reachable: none,
+        constructed: none,
+        want: synth.everything(),
+        kinds: phases.type_kinds(c),
+        crossed: crossed
+    )
+    got = writer.finish(w)
+
+    for owns_nothing in ["h_t_0Point", "h_t_0Side"]
+        assert !strings.holds(text: got, needle: owns_nothing + "_desc_drop")
+        assert strings.holds(
+            text: got,
+            needle: "    " + owns_nothing + "_desc_copy,\n    hero_drop_nothing,\n    " + owns_nothing + "_desc_eq,\n"
+        )
+
+    for owns in ["h_t_0Person", "h_t_0Pair"]
+        assert strings.holds(
+            text: got,
+            needle: "static void " + owns + "_desc_drop(void *hero_elem) {\n    " + owns + "_release("
+        )
+        assert strings.holds(text: got, needle: "    " + owns + "_desc_copy,\n    " + owns + "_desc_drop,\n")

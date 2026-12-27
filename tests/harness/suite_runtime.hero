@@ -94,6 +94,10 @@
 #    functions, `(strchr)(text, ':')`, since a C library may write the bare
 #    name as a macro, and one that does had a right program refused its one
 #    file (defect 3451). `tests/harness/search_calls.hero` carries it.
+# 13. An array or a map whose elements own nothing is let go with no walk
+#    over them, and one whose elements own something drops each once (defect
+#    3521): `tests/runtime/hero_release_walks.c`, compiled with the runtime
+#    and run. `tests/harness/release_walks.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -108,6 +112,7 @@ use floors
 use layer_compiles
 use layer_slots
 use program_floor
+use release_walks
 use report
 use search_calls
 use shell
@@ -654,6 +659,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     program_floor.keep_names(@r, scratch: scratch, compiler: compiler)
     program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
     program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
+    release_walks.keep_walks(@r, scratch: scratch, runtime: RUNTIME)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

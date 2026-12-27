@@ -4,8 +4,8 @@
 #
 #   [i64]      hero_drop_nothing, so the old element is simply overwritten
 #   [str]      hero_str_decref on what was there
-#   [Point]    the generated h_m_Point_desc_drop, which releases nothing (no counted
-#              field) but still has to be *called*, or the shape is untested
+#   [Point]    hero_drop_nothing again, since a record with no counted field owns
+#              nothing (a drop of its own that did nothing until defect 3521)
 #   [Holder]   the generated drop that DOES release: a record with a `str` in it
 #   [[i64]]    hero_desc_array's drop, releasing an inner array
 #
