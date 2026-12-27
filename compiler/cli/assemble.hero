@@ -28,6 +28,7 @@
 # reaches the second round and pays nothing.
 
 use cli/compile
+use cli/flags
 use cli/held_twice
 use cli/probing
 use cli/replaced
@@ -133,6 +134,9 @@ function per_module(t: toolchain.Toolchain, options: compile.Options, art: compi
     refused_at: [i64] @= []
     refused_texts: [str] @= []
     refused_reads: [str] @= []
+
+    # Whether a unit's C unwinds, which its link asks (`cli/link_unlanded.hero`).
+    unwinds: bool @= false
     at: i64 @= 0
 
     for plan in planned.plans
@@ -150,6 +154,9 @@ function per_module(t: toolchain.Toolchain, options: compile.Options, art: compi
             cut: {},
             marked: false
         )
+
+        if flags.unwind_words(tu_text).len() > 0
+            unwinds @ true
 
         # A fetched package's unit searches its own root and none of the
         # program's folders (panel 235's R9, its C1; defect 2351).
@@ -280,7 +287,9 @@ function per_module(t: toolchain.Toolchain, options: compile.Options, art: compi
         module: module_names.binary_of(s.name),
         s: s,
         decls: art.decls,
-        probings: planned.probings
+        probings: planned.probings,
+        unwinds: unwinds,
+        @told
     )
     return Round(
         verdict: carry_failure(linked),

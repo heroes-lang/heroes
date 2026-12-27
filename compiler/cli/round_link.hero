@@ -12,6 +12,7 @@ use cli/layer_left
 use cli/layer_refused
 use cli/link
 use cli/link_bitcode
+use cli/link_unlanded
 use cli/link_words
 use cli/probing
 use cli/settled
@@ -23,15 +24,67 @@ use source
 
 # The link over a round's objects, `module` the binary's name, and the
 # program's declarations, which say what each bound name is asked of.
-function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str], module: str, s: source.Source, decls: [ast.Decl], probings: [probing.Probing]) -> str?
-    # The platform layer's archive, so the linker takes the members they call (`cli/layer.hero`).
-    with_layer = strings.with_all(list: objects, more: site.layer)
-    bound = supplied.bindings(s, decls, pkgconfig_words: site.pkgconfig_words)
-    asking = supplied_paired.Asking(decls: decls, s: s, probings: probings)
+# `unwinds` says whether a unit of the program's unwinds, and `told` is the
+# map the build's rounds share: a link Apple's linker refused is asked once
+# more where none does (`cli/link_unlanded.hero`). **Where that one is refused
+# too, the first one's words are the author's; every other end of it is what is
+# told**: it linked, or it judged nothing, its clang not started or its probe's
+# linker dead (defect 3545), and the first one's reason is not what stops the
+# build then.
+function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str], module: str, s: source.Source, decls: [ast.Decl], probings: [probing.Probing], unwinds: bool, @told: {str: bool}) -> str?
+    line = line_of(t, options, site, objects: objects)
+    went: str? @= over(
+        t,
+        options,
+        site,
+        objects: objects,
+        line: line,
+        module: module,
+        s: s,
+        decls: decls,
+        probings: probings
+    )
 
-    # Which library supplies each bound name and each name the runtime calls,
-    # asked of the link (`cli/supplied.hero`, panel 239; defect 2363).
-    line = link_words.link_line(
+    if link_unlanded.asks(t, went: went, unwinds: unwinds, @told)
+        placed = link_unlanded.in_place(
+            t,
+            objects: objects,
+            was: site.object,
+            level: options.level,
+            sanitize: options.sanitize
+        )
+
+        if !placed.is_err()
+            again = over(
+                t,
+                options,
+                site,
+                objects: placed.must(),
+                line: line_of(t, options, site, objects: placed.must()),
+                module: module,
+                s: s,
+                decls: decls,
+                probings: probings
+            )
+
+            match again
+                .ok => went @ again
+                .err e =>
+                    if e.code != link.REFUSED
+                        went @ again
+
+    # A refused link, or a linker that died, asked which library of LLVM
+    # bitcode it stopped at, where it names no file (defect 3413).
+    read = link_bitcode.asked(t, line: line, went)
+
+    # A refused link needing a member this build left out is told that
+    # member, where it stopped and its level (`cli/layer_left.hero`, panel
+    # 272's R3); every other refusal goes on as it came.
+    return layer_left.told_at_link(read, lead: layer_refused.build_lead(s.name), t: t, layer: site.layer)
+
+# The link line over `objects`, which the link's own questions read too.
+function line_of(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str]) -> [str]
+    return link_words.link_line(
         objects: objects,
         level: options.level,
         sanitize: options.sanitize,
@@ -42,9 +95,19 @@ function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.
         link_names: site.link_names,
         layer: site.layer
     )
+
+# One link over `objects`, and which library supplies each bound name and each
+# name the runtime calls, asked of it (`cli/supplied.hero`, panel 239; defect
+# 2363). What the link's judge must know first is a question too, and its failure
+# is the link's: a program nobody could judge is not linked (defect 3545).
+function over(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str], line: [str], module: str, s: source.Source, decls: [ast.Decl], probings: [probing.Probing]) -> str?
+    # The platform layer's archive, so the linker takes the members they call (`cli/layer.hero`).
+    with_layer = strings.with_all(list: objects, more: site.layer)
+    bound = supplied.bindings(s, decls, pkgconfig_words: site.pkgconfig_words)
+    asking = supplied_paired.Asking(decls: decls, s: s, probings: probings)
     declared = supplied_paired.asked_of(t, asking, line: line, bound: bound, pkgconfigs: site.pkgconfig_words)
     judging = supplied.asked(t, line: line, bound: bound, declared: declared, objects: with_layer)?
-    went = link.link_objects(
+    return link.link_objects(
         t,
         objects: objects,
         module: module,
@@ -57,12 +120,3 @@ function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.
         layer: site.layer,
         judging: judging
     )
-
-    # A refused link, or a linker that died, asked which library of LLVM
-    # bitcode it stopped at, where it names no file (defect 3413).
-    read = link_bitcode.asked(t, line: line, went)
-
-    # A refused link needing a member this build left out is told that
-    # member, where it stopped and its level (`cli/layer_left.hero`, panel
-    # 272's R3); every other refusal goes on as it came.
-    return layer_left.told_at_link(read, lead: layer_refused.build_lead(s.name), t: t, layer: site.layer)
