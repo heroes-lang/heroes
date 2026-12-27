@@ -26,6 +26,7 @@ use emit/ffi_lookup
 use emit/ffi_mutable
 use emit/ffi_pointee
 use emit/ffi_site
+use emit/parameter_rule
 use emit/pointer_told
 use emit/probe_reply as probe_reply
 use ir/containers
@@ -286,7 +287,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
         shown @ own
 
     # The caret stands on the parameter, one of several of its line, and the
-    # fix on the type written after it (defect NNN15): the whole declaration
+    # fix on the type written after it (defect 3468): the whole declaration
     # was both, so the guess taken wrote `i32` over the function.
     spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: param)
     span: token.Span @= decls[f.decl].span
@@ -315,9 +316,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
         )
         return ok(d)
     heroes_type = spelled.must().heroes
-    d.notes @ d.notes.push(
-        "spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `" + heroes_type + "`, and convert at the call where the value is known to fit"
-    )
+    d.notes @ d.notes.push("spec § 13: a parameter is declared " + parameter_rule.rule(heroes_type))
 
     # A SECOND note rather than a longer first one: the width rule is
     # the same for every C type, and this says something extra about
@@ -382,7 +381,7 @@ test "the width, the sign and the class, gated by the probe's own line"
     assert d.must().fixes[0].replacement == "i32"
     assert d.must().fixes[0].certainty == .guess
 
-    # Defect NNN15: the caret on the parameter's name, the guess over its type.
+    # Defect 3468: the caret on the parameter's name, the guess over its type.
     assert source.span_text(s, d.must().span) == "x"
     assert source.span_text(s, d.must().fixes[0].span) == "i64"
 

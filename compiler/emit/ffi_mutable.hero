@@ -112,7 +112,14 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
             if freer.owned_parameter(decls, at: f.decl, index: index)
                 if c_type.must() != "const char **"
                     return fail(code: "none", msg: "a marked `@cstr` owns what C writes there")
-                return ok(owned_const(name: name, param: f.slots[f.params[index]].name, span: decls[f.decl].span))
+                cell_name = f.slots[f.params[index]].name
+                cell_spans = spans_of(s, decls, tree, decl: f.decl, param: cell_name)
+                span: token.Span @= decls[f.decl].span
+
+                # On the cell's own name, each of two told (defect 3468).
+                if !cell_spans.is_err()
+                    span @ cell_spans.must().name
+                return ok(owned_const(name: name, param: cell_name, span: span))
             param @ f.slots[f.params[index]].name
             none: [str] = []
             declared @ render.render_ty(c.types, s, decls, f.slots[f.params[index]].ty, none)
@@ -180,7 +187,7 @@ function written_cell(s: source.Source, decls: [ast.Decl], found: ffi_lookup.Dec
 # kept per span, so a declaration's second writable parameter was told only
 # once the first was repaired; its fix replaced the whole declaration with
 # `ptr`, and now replaces the parameter's type, its `lent` with it, which on a
-# `ptr` that counts nothing is refused (defect NNN15). A parameter the route
+# `ptr` that counts nothing is refused (defect 3468). A parameter the route
 # could not name keeps the declaration's span and has no fix.
 function refusal(s: source.Source, name: str, param: str, declared: str, c_type: str, spans: ffi_pointee.ParamSpans?, whole: token.Span) -> diag.Diagnostic
     which: str @= "a parameter"

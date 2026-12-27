@@ -79,7 +79,7 @@ function parameter_spans(s: source.Source, decls: [ast.Decl], tree: ast.Ast, nam
     return fail(code: "none", msg: "no such parameter on an extern of that name")
 
 # A parameter's written type with the marks after it, `cstr lent` and
-# `Db consumes`, which a guess of another type stands over (defect NNN15): a
+# `Db consumes`, which a guess of another type stands over (defect 3468): a
 # number takes none of them and a `ptr` no `lent`, so one left standing is
 # refused at the next build.
 function with_marks(s: source.Source, written: token.Span) -> token.Span
