@@ -24,7 +24,6 @@
 # is, and read from the disk (`fetch/forge_pack.hero`).
 
 use cli/process
-use cli/strings
 use fetch/address
 use fetch/folder_stream
 use fetch/forge_pack
@@ -525,17 +524,12 @@ test "a forge that refuses is told in its own words where they are plain text, c
         loopback.raw("HTTP/1.1 302 Found\r\nLocation: ftp:\u{9b}2J\r\nContent-Length: 0\r\n\r\n", then: loopback.KEEP)
     ]
 
-    # A connection serves nothing after the words read off it. A refusal with
-    # none is read past, and its connection asked again.
+    # A connection whose refusal was read to its end serves the next request,
+    # and one whose refusal was not is asked nothing more.
     conns = [
-        [acts[0]]
-        [acts[1]]
-        [acts[2]]
-        [acts[3]]
+        [acts[0], acts[1], acts[2], acts[3]]
         [acts[4], acts[5]]
-        [acts[6]]
-        [acts[7]]
-        [acts[8]]
+        [acts[6], acts[7], acts[8]]
         [acts[9]]
         [acts[10], acts[11]]
     ]
@@ -548,7 +542,7 @@ test "a forge that refuses is told in its own words where they are plain text, c
 
     for _ in acts
         one = made_packs.said_by(@s, scratch: SCRATCH, at: at, lines: lines)
-        assert strings.starts_with(text: one, prefix: there)
+        assert one.slice(from: 0, to: there.len()) == there
         said @ said.push(one.slice(from: there.len(), to: one.len()))
 
     https_get.ended(@s)
@@ -560,5 +554,5 @@ test "a forge that refuses is told in its own words where they are plain text, c
     assert said.slice(from: 3, to: 10) == [refused, refused, refused, refused, refused, refused, refused]
     assert said[10] == "answered `HTTP/1.1 418 <U+009B>2J" + "y".repeat(177) + "...`"
     assert said[11] == "redirects to `ftp:<U+009B>2J`, and an index is read over `https://` alone"
-    assert served.requests.len() == 12 && served.accepted == 10
+    assert served.requests.len() == 12 && served.accepted == 5
     assert !process.remove_tree(SCRATCH).is_err()

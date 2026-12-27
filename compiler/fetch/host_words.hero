@@ -1,6 +1,6 @@
 # What a host says in its own words, as a message quotes it (defect 3510): the
-# `ERR` line of a public forge (`fetch/forge_tap.hero`), and the plain text it
-# refuses a request with (`fetch/http_body.hero`).
+# `ERR` line of a public forge (`fetch/forge_tap.hero`), and the status line and
+# the plain text any host refuses a request with (`fetch/http_body.hero`).
 #
 # **The words are a stranger's, and are read as hostile**: the first line of
 # them alone, `MOST` characters of it at most; a character a terminal acts on

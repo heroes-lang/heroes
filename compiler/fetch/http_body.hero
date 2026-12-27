@@ -159,28 +159,28 @@ function inside(read: str?, host: str) -> str?
 
 # An answer that is not the file's read to its end, and its status line made
 # what a message quotes (defect 3510): the host's own words, cleaned as such
-# (`fetch/host_words.hero`), and after them what a public forge says in its
-# body where that is plain text, as Azure DevOps says why it refuses. Answers
-# whether the connection may serve another answer; one whose words were taken
-# serves none.
+# (`fetch/host_words.hero`), and after them what the host says in its body
+# where that is plain text, as Azure DevOps says why it refuses. Answers
+# whether the connection may serve another answer.
 #
 # - `c`: the connection.
 # - `h`: the answer's head.
-# - `into`: where a forge's words land, a file whoever asked takes away.
-# - `forge`: whether it is a public forge that answers.
+# - `into`: where the words land, the file asked for, which whoever asked reads
+#   only where it was answered.
 # - `who`: what a message names, the address asked.
-function refused(@c: tls_conn.Conn, @h: http_head.Head, into: str, forge: bool, who: str) -> bool?
+function refused(@c: tls_conn.Conn, @h: http_head.Head, into: str, who: str) -> bool?
     h.line @ "`" + host_words.quoted(h.line) + "`"
 
-    if !forge || !h.plain
+    if !h.plain
         return skipped(@c, h: h)
 
-    if !written(@c, h: h, into: into, cap: PAST_MOST, who: who).is_err()
-        words = host_words.quoted(reading.text_of(into).default(""))
+    if written(@c, h: h, into: into, cap: PAST_MOST, who: who).is_err()
+        return ok(false)
+    words = host_words.quoted(reading.text_of(into).default(""))
 
-        if words.len() > 0
-            h.line @ h.line + ": it says `" + words + "`"
-    return ok(false)
+    if words.len() > 0
+        h.line @ h.line + ": it says `" + words + "`"
+    return ok(!h.closing)
 
 # The body of an answer that is not the file's read past, where its head
 # gives a length under `PAST_MOST`: answers whether the connection may serve

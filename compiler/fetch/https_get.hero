@@ -230,7 +230,7 @@ function once(@s: Session, at: i64, p: https_place.Place, into: str, cap: i64, k
     if h.status == 200
         http_body.written(@s.conns[at], h: h, into: into, cap: cap, who: who)?
     else
-        keep @ http_body.refused(@s.conns[at], @h, into: into, forge: kind != .text && kind != .stream, who: who)?
+        keep @ http_body.refused(@s.conns[at], @h, into: into, who: who)?
 
     # Bytes read past the answer's end, which a client that writes one
     # request at a time never asked for, are no answer of the next request:
@@ -450,6 +450,41 @@ test "got: a 404 alone is an absence: a 403, a 410, a 500, a redirect to no plac
     assert said[5] == ["unreachable", "`" + at + "` answered a redirect that names no place"]
     assert said[6] == ["unreachable", "`127.0.0.1` closed the connection 1 bytes before the end of the body of `" + at + "`"]
     assert served.accepted == 1
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# A stranger's index, or what stands before it, says why as a forge does
+# (defect 3510; `fetch/forge_ask.hero` holds the shapes of what is said).
+test "got: an index's host that refuses is told in its own words where they are plain text, a 404 stays an absence, and the connection serves the next file"
+    if !loopback.available()
+        return
+    assert !process.mkdir_all(SCRATCH).is_err()
+    plain = "Content-Type: text/plain\r\n"
+    slow = "slow down\u{1b}[2J\n"
+    acts = [
+        loopback.answer(status: "403 Forbidden", head: plain, body: loopback.bytes_of(slow), then: loopback.KEEP)
+        loopback.raw(
+            "HTTP/1.1 410 Gone\r\n" + plain + "Transfer-Encoding: chunked\r\n\r\n4\r\ngone\r\n0\r\n\r\n",
+            then: loopback.KEEP
+        )
+        loopback.answer(status: "404 Not Found", head: plain, body: loopback.bytes_of("no"), then: loopback.KEEP)
+        loopback.answer(status: "200 OK", head: plain, body: loopback.bytes_of("yes"), then: loopback.KEEP)
+    ]
+    r = loopback.started(loopback.Script(conns: [acts])).must()
+    s @= begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
+    at = on(r, host: "127.0.0.1", path: "/list")
+    into = SCRATCH + "/list"
+    kinds: [https_request.Kind] = [.text, .stream, .text, .text]
+    said: [[str]] @= []
+
+    for kind in kinds
+        said @ said.push(failed(got(@s, url: at, into: into, cap: 20, kind: kind)))
+
+    ended(@s)
+    assert said[0] == ["unreachable", "`" + at + "` answered `HTTP/1.1 403 Forbidden`: it says `slow down<U+001B>[2J`"]
+    assert said[1] == ["unreachable", "`" + at + "` answered `HTTP/1.1 410 Gone`: it says `gone`"]
+    assert said[2] == ["absent", "`" + at + "` answered 404: the index serves no such file"]
+    assert said[3] == ["ok", ""] && read_file(into).must() == "yes"
+    assert loopback.ended(r).accepted == 1
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "got: a stream's redirects are followed to another host by name, five at the most, and never to http, and a text's none (panel 277's R11)"
