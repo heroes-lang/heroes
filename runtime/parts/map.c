@@ -227,13 +227,20 @@ void hero_map_decref(HeroMapHeader *m) {
 /* The exit's release through the slot (defect 470). */
 void hero_map_release_at(HeroMapHeader *const *slot) { hero_map_decref(*slot); }
 
-/* `hero_array_release_contents`' counterpart — see `drop.c`. */
+/* `hero_array_release_contents`' counterpart — see `drop.c`. The buckets are
+ * walked where a key or a value owns something, and only what does is dropped;
+ * where neither does, `{i64: i64}`, the block goes with no walk (defect 3521,
+ * whose reason stands at the array's). */
 static void hero_map_release_contents(HeroMapHeader *m) {
-    const unsigned char *states = hero_map_states_const(m);
-    for (int64_t i = 0; i < m->cap; i++) {
-        if (states[i] == 0) continue;
-        m->key->drop(hero_map_key_at(m, i));
-        m->val->drop(hero_map_val_at(m, i));
+    const bool keys = m->key->drop != hero_drop_nothing;
+    const bool vals = m->val->drop != hero_drop_nothing;
+    if (keys || vals) {
+        const unsigned char *states = hero_map_states_const(m);
+        for (int64_t i = 0; i < m->cap; i++) {
+            if (states[i] == 0) continue;
+            if (keys) m->key->drop(hero_map_key_at(m, i));
+            if (vals) m->val->drop(hero_map_val_at(m, i));
+        }
     }
     m->key = NULL;
     hero_release_block(m);

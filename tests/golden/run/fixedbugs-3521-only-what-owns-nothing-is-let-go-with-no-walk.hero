@@ -1,0 +1,67 @@
+# Defect 3521: an array or a map whose elements own nothing is let go with no
+# walk over them, and one whose elements own something is walked as before,
+# each element released. How much is walked is counted by
+# `tests/runtime/hero_release_walks.c`; what this program holds is the other
+# half, that nothing owned is let go unwalked: every container below is made,
+# read and let go inside one call, twice, and a block that nobody gave back is
+# what the runtime counts at the exit.
+
+record Point
+    x: i64
+    y: i64
+
+variant Side
+    left
+        by: i64
+    right
+
+record Holder
+    name: str
+    at: Point
+
+function twice(x: i64) -> i64
+    return x * 2
+
+function thrice(x: i64) -> i64
+    return x * 3
+
+# What owns nothing: numbers, a record and a variant of numbers, functions, and
+# a map of them, one grown past its first block.
+function owns_nothing(n: i64) -> i64
+    small: [u8] = [1, 2, 3]
+    points: [Point] @= []
+
+    for i in range(from: 0, to: 40)
+        points @ points.push(Point(x: i, y: n))
+
+    sides: [Side] = [.left(by: n), .right, .left(by: 2)]
+    steps = [twice, thrice]
+    far: {i64: Point} @= {}
+
+    for i in range(from: 0, to: 40)
+        far[i] @ Point(x: i, y: i * n)
+
+    return small.len() + points[39].x + sides.len() + steps[1](n) + far[39].must().y
+
+# What owns something, on one side of a map or on both, and inside a record, an
+# option and an array of arrays.
+function owns_something(n: i64) -> i64
+    words: [str] = ["a" + n.to_str(), "b" + n.to_str()]
+    holders = [Holder(name: "c" + n.to_str(), at: Point(x: 1, y: 2))]
+    rows: [[u8]] = [[1, 2], [3]]
+    by_word: {str: i64} @= {}
+    by_number: {i64: str} @= {}
+    both: {str: [Point]} @= {}
+
+    for i in range(from: 0, to: 9)
+        key = "k" + i.to_str()
+        by_word[key] @ i
+        by_number[i] @ key
+        both[key] @ [Point(x: i, y: n)]
+
+    maybe: [Point?] = [ok(Point(x: n, y: n)), fail(code: "none" + n.to_str(), msg: "no point")]
+    return words[1].len() + holders[0].name.len() + rows[0].len() + by_word["k8"].must() + by_number[8].must().len() + both["k8"].must()[0].x + maybe.len()
+
+function main()
+    for n in range(from: 1, to: 3)
+        print(owns_nothing(n), " ", owns_something(n))

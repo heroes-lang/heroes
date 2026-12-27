@@ -328,16 +328,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct nums));
 }
-static void h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_eq((const struct nums *)hero_a, (const struct nums *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc = {
     sizeof(struct nums),
     h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc_copy,
-    h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc_drop,
+    hero_drop_nothing,
     h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_desc_eq,
     h_fixedbugsafixedarrayelementiswrittenatanydepth_0Nums_hash,
 };
@@ -389,7 +386,7 @@ void h_fixedbugsafixedarrayelementiswrittenatanydepth_main(void) { int64_t h0_k;
     t89 = h3_xs; t116 = h4_ys; hero_array_incref(t89); h4_ys = t89; hero_array_decref(t116);
     t90 = ((__INT64_TYPE__)1); t91 = h0_k; t92 = ((__INT64_TYPE__)70); hero_array_unshare(&(h3_xs)); (*((void)((h3_xs == ((void *)0) || t90 < 0 || t90 >= h3_xs->len) ? hero_panic_index_at(h3_xs, t90, "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 54, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h3_xs) != sizeof(struct nums) ? hero_unreachable() : (void)0), (struct nums *)(void *)(h3_xs + 1) + t90)).a[((uint64_t)(t91) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 54, 5), (int64_t)0) : (t91))] = t92;
     t93 = h3_xs; t94 = ((__INT64_TYPE__)1); t95 = ((void)((t93 == ((void *)0) || t94 < 0 || t94 >= t93->len) ? hero_panic_index_at(t93, t94, "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 55, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t93) != sizeof(struct nums) ? hero_unreachable() : (void)0), ((struct nums const *)(const void *)(t93 + 1))[t94]); t97 = ((__INT64_TYPE__)2); t98 = t95.a[((uint64_t)(t97) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 55, 11), (int64_t)0) : (t97))]; t99 = HERO_STR_LIT(hero_str_20); t100 = h4_ys; t101 = ((__INT64_TYPE__)1); t102 = ((void)((t100 == ((void *)0) || t101 < 0 || t101 >= t100->len) ? hero_panic_index_at(t100, t101, "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 55, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t100) != sizeof(struct nums) ? hero_unreachable() : (void)0), ((struct nums const *)(const void *)(t100 + 1))[t101]); t104 = ((__INT64_TYPE__)2); t105 = t102.a[((uint64_t)(t104) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 55, 28), (int64_t)0) : (t104))]; t106 = HERO_STR_LIT(hero_str_20); t107 = h3_xs; t108 = ((__INT64_TYPE__)0); t109 = ((void)((t107 == ((void *)0) || t108 < 0 || t108 >= t107->len) ? hero_panic_index_at(t107, t108, "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 55, 45) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t107) != sizeof(struct nums) ? hero_unreachable() : (void)0), ((struct nums const *)(const void *)(t107 + 1))[t108]); t111 = ((__INT64_TYPE__)2); t112 = t109.a[((uint64_t)(t111) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.hero", "fixedbugs-a-fixed-array-element-is-written-at-any-depth.main", 55, 45), (int64_t)0) : (t111))]; hero_print_int(t98); hero_print_str(t99); hero_print_int(t105); hero_print_str(t106); hero_print_int(t112); hero_print_end();
-#line 393 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 390 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
     hero_array_release_at(&h3_xs);
     hero_array_release_at(&h4_ys);
     hero_array_release_at(&h5_own5);
@@ -399,12 +396,12 @@ void h_fixedbugsafixedarrayelementiswrittenatanydepth_main(void) { int64_t h0_k;
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 403 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 400 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 408 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 405 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
 }
 
 #line 154 "<heroes library>"
@@ -427,7 +424,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 431 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 428 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);
@@ -455,7 +452,7 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 210
     t47 = h0_out;
-#line 459 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 456 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -480,13 +477,13 @@ hero_bb4:
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
 #line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 484 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 481 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
 #line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 490 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
+#line 487 "fixedbugsafixedarrayelementiswrittenatanydepth.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }

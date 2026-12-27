@@ -272,16 +272,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_deadhandlefieldofacellendedthroughahelper_0Db_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_deadhandlefieldofacellendedthroughahelper_Db));
 }
-static void h_deadhandlefieldofacellendedthroughahelper_0Db_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_deadhandlefieldofacellendedthroughahelper_0Db_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadhandlefieldofacellendedthroughahelper_0Db_eq((const h_deadhandlefieldofacellendedthroughahelper_Db *)hero_a, (const h_deadhandlefieldofacellendedthroughahelper_Db *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadhandlefieldofacellendedthroughahelper_0Db_desc = {
     sizeof(h_deadhandlefieldofacellendedthroughahelper_Db),
     h_deadhandlefieldofacellendedthroughahelper_0Db_desc_copy,
-    h_deadhandlefieldofacellendedthroughahelper_0Db_desc_drop,
+    hero_drop_nothing,
     h_deadhandlefieldofacellendedthroughahelper_0Db_desc_eq,
     h_deadhandlefieldofacellendedthroughahelper_0Db_hash,
 };
@@ -303,7 +300,7 @@ h_0opt_2436b697 h_deadhandlefieldofacellendedthroughahelper_opened(void) {
     t10 = h0_db; t11 = (h_deadhandlefieldofacellendedthroughahelper_Db){.f_handle = t10}; t12 = (h_0opt_2436b697){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_2436b697_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 24
     t7 = HERO_STR_LIT(hero_str_2cb37c54); t8 = HERO_STR_LIT(hero_str_38b9); hero_str_incref(t7); hero_str_incref(t8); t9 = (h_0opt_2436b697){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t7, .hero_msg = t8}}; t15 = h3_own3; h3_own3 = t9; h_0opt_2436b697_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 307 "deadhandlefieldofacellendedthroughahelper.c"
+#line 304 "deadhandlefieldofacellendedthroughahelper.c"
     t13 = h1_ret0;
     h_0opt_2436b697_retain(&t13);
     h_0opt_2436b697_release(hero_slot_escape(&h2_own2));
@@ -316,7 +313,7 @@ h_0opt_2436b697 h_deadhandlefieldofacellendedthroughahelper_opened(void) {
 #line 27 "tests/golden/run/dead-handle-field-of-a-cell-ended-through-a-helper.hero"
 int64_t h_deadhandlefieldofacellendedthroughahelper_closed(h_deadhandlefieldofacellendedthroughahelper_Db *ph0_db) { HERO_NODEBUG cdb *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_db).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-field-of-a-cell-ended-through-a-helper.hero", "dead-handle-field-of-a-cell-ended-through-a-helper.closed", 28, 12}; { hero_handle_alive_at(t1, "the argument `db` of `db_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "db_close", ((void *)0), &hero_here); t2 = db_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db).f_handle == t1) (*ph0_db).f_handle = hero_handle_dead(); } } return t2;
-#line 320 "deadhandlefieldofacellendedthroughahelper.c"
+#line 317 "deadhandlefieldofacellendedthroughahelper.c"
 }
 
 #line 30 "tests/golden/run/dead-handle-field-of-a-cell-ended-through-a-helper.hero"
@@ -324,14 +321,14 @@ void h_deadhandlefieldofacellendedthroughahelper_main(void) { HERO_NODEBUG h_0op
     t1 = h_deadhandlefieldofacellendedthroughahelper_opened(); t13 = h2_own2; h2_own2 = t1; h_0opt_2436b697_release(&t13); t14 = h0_f0; h_0opt_2436b697_retain(&t1); h0_f0 = t1; h_0opt_2436b697_release(&t14); t2 = h0_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h0_f0; t9 = t8.hero_as.hero_ok; h1_db = t9;
     h_deadhandlefieldofacellendedthroughahelper_closed(&h1_db);
     t11 = h1_db.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-field-of-a-cell-ended-through-a-helper.hero", "dead-handle-field-of-a-cell-ended-through-a-helper.main", 33, 11}; hero_handle_alive_at(t11, "the argument `db` of `db_changes`", &hero_here); t12 = db_changes(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_changes"); } hero_print_int(t12); hero_print_end();
-#line 328 "deadhandlefieldofacellendedthroughahelper.c"
+#line 325 "deadhandlefieldofacellendedthroughahelper.c"
     h_0opt_2436b697_release(hero_slot_escape(&h0_f0));
     h_0opt_2436b697_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 31 "tests/golden/run/dead-handle-field-of-a-cell-ended-through-a-helper.hero"
     t6 = h0_f0; t7 = t6.hero_as.hero_err;
-#line 335 "deadhandlefieldofacellendedthroughahelper.c"
+#line 332 "deadhandlefieldofacellendedthroughahelper.c"
     hero_panic_must_at(t7, "dead-handle-field-of-a-cell-ended-through-a-helper.hero", "dead-handle-field-of-a-cell-ended-through-a-helper.main", 31, 15);
     hero_unreachable();
 }

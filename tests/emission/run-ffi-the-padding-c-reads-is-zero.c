@@ -317,16 +317,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_ffithepaddingcreadsiszero_0Cd_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct cd));
 }
-static void h_ffithepaddingcreadsiszero_0Cd_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_ffithepaddingcreadsiszero_0Cd_desc_eq(const void *hero_a, const void *hero_b) {
     return h_ffithepaddingcreadsiszero_0Cd_eq((const struct cd *)hero_a, (const struct cd *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_ffithepaddingcreadsiszero_0Cd_desc = {
     sizeof(struct cd),
     h_ffithepaddingcreadsiszero_0Cd_desc_copy,
-    h_ffithepaddingcreadsiszero_0Cd_desc_drop,
+    hero_drop_nothing,
     h_ffithepaddingcreadsiszero_0Cd_desc_eq,
     h_ffithepaddingcreadsiszero_0Cd_hash,
 };
@@ -357,25 +354,25 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 36 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
 struct cd h_ffithepaddingcreadsiszero_cd_through(struct cd h0_x) { HERO_NODEBUG struct cd t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 361 "ffithepaddingcreadsiszero.c"
+#line 358 "ffithepaddingcreadsiszero.c"
 }
 
 #line 39 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
 struct tp h_ffithepaddingcreadsiszero_tp_through(struct tp h0_x) { HERO_NODEBUG struct tp t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 367 "ffithepaddingcreadsiszero.c"
+#line 364 "ffithepaddingcreadsiszero.c"
 }
 
 #line 42 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
 struct ocd h_ffithepaddingcreadsiszero_ocd_through(struct ocd h0_x) { HERO_NODEBUG struct ocd t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 373 "ffithepaddingcreadsiszero.c"
+#line 370 "ffithepaddingcreadsiszero.c"
 }
 
 #line 45 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
 int32_t h_ffithepaddingcreadsiszero_handed_on(struct cd *ph0_p) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.handed_on", 46, 12}; hero_lend_local_name(ph0_p, "cd_pad", "p"); hero_pad_fill(&(*ph0_p), sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t1 = cd_pad(&(*ph0_p)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cd_pad"); } return t1;
-#line 379 "ffithepaddingcreadsiszero.c"
+#line 376 "ffithepaddingcreadsiszero.c"
 }
 
 #line 48 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
@@ -413,7 +410,7 @@ void h_ffithepaddingcreadsiszero_work(void) {
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 71, 9}; hero_lend_local_name(hero_lend_h3_made, "cd_pad", "p"); hero_pad_fill(&h3_made, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t38 = cd_pad(&h3_made); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cd_pad"); }
 #line 58
     hero_print_bool(t26); hero_print_str(t27); hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_str(t31); hero_print_int(t32); hero_print_str(t33); hero_print_int(t34); hero_print_str(t35); hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_end();
-#line 417 "ffithepaddingcreadsiszero.c"
+#line 414 "ffithepaddingcreadsiszero.c"
     hero_array_release_at(&h2_pairs);
     hero_array_release_at(&h5_own5);
     hero_lend_local_give(hero_lend_h4_handed);
@@ -427,7 +424,7 @@ void h_ffithepaddingcreadsiszero_work(void) {
 void h_ffithepaddingcreadsiszero_main(void) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.main", 75, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     h_ffithepaddingcreadsiszero_work(); return;
-#line 431 "ffithepaddingcreadsiszero.c"
+#line 428 "ffithepaddingcreadsiszero.c"
 }
 HERO_TU_LOCAL _Bool h_ffithepaddingcreadsiszero_0Cd_eq(const struct cd *hero_a, const struct cd *hero_b) {
     if (!(hero_a->c == hero_b->c)) return false;

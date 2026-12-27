@@ -324,16 +324,13 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 static void h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(SA));
 }
-static void h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs151armsaswideastheirunionscompared_0SA_eq((const SA *)hero_a, (const SA *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs151armsaswideastheirunionscompared_0SA_desc = {
     sizeof(SA),
     h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_copy,
-    h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_eq,
     h_fixedbugs151armsaswideastheirunionscompared_0SA_hash,
 };
@@ -358,7 +355,7 @@ void h_fixedbugs151armsaswideastheirunionscompared_main(void) { HeroMapHeader * 
     hero_print_bool(t32); hero_print_str(t33); hero_print_bool(t38); hero_print_str(t39); hero_print_bool(t44); hero_print_end();
 #line 47
     t45 = ((__INT64_TYPE__)257); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 11}; t46 = make_sb(t45); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sb"); } t47 = ((__INT64_TYPE__)257); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 30}; t48 = make_sb(t47); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sb"); } t49 = h_fixedbugs151armsaswideastheirunionscompared_0SB_eq(&t46, &t48); t50 = HERO_STR_LIT(hero_str_20); t51 = ((__UINT64_TYPE__)256); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 52}; t52 = make_sarr(t51); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sarr"); } t53 = ((__UINT64_TYPE__)256); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 73}; t54 = make_sarr(t53); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sarr"); } t55 = h_fixedbugs151armsaswideastheirunionscompared_0SARR_eq(&t52, &t54); hero_print_bool(t49); hero_print_str(t50); hero_print_bool(t55); hero_print_end();
-#line 362 "fixedbugs151armsaswideastheirunionscompared.c"
+#line 359 "fixedbugs151armsaswideastheirunionscompared.c"
     hero_map_release_at(&h0_seen);
     hero_map_release_at(&h1_own1);
     return;

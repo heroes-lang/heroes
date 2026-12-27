@@ -259,16 +259,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(Cell *));
 }
-static void h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_eq((Cell * const *)hero_a, (Cell * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc = {
     sizeof(Cell *),
     h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc_copy,
-    h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc_eq,
     h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_hash,
 };
@@ -293,7 +290,7 @@ void h_fixedbugs419ahandleoveraunioncomparesasanaddress_main(void) { Cell * h0_a
     t32 = h0_a; t33 = HERO_STR_LIT(hero_str_78); hero_str_incref(t33); t34 = (h_fixedbugs419ahandleoveraunioncomparesasanaddress_Held){.f_h = t32, .f_name = t33}; t51 = h5_own5; h5_own5 = t34; h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Held_release(&t51); t35 = h0_a; t36 = HERO_STR_LIT(hero_str_78); hero_str_incref(t36); t37 = (h_fixedbugs419ahandleoveraunioncomparesasanaddress_Held){.f_h = t35, .f_name = t36}; t52 = h6_own6; h6_own6 = t37; h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Held_release(&t52); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-419-a-handle-over-a-union-compares-as-an-address.hero", "fixedbugs-419-a-handle-over-a-union-compares-as-an-address.main", 48, 11}; hero_handle_eq_from(&hero_here); t38 = h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Held_eq(&t34, &t37); hero_handle_eq_from(((void *)0)); } hero_print_bool(t38); hero_print_end();
     t39 = h0_a; t40 = hero_array_new(&h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc, 1); hero_array_push_owned(&t40, &t39); t53 = h7_own7; h7_own7 = t40; hero_array_decref(t53); t41 = h1_b; t42 = hero_array_new(&h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc, 1); hero_array_push_owned(&t42, &t41); t54 = h8_own8; h8_own8 = t42; hero_array_decref(t54); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-419-a-handle-over-a-union-compares-as-an-address.hero", "fixedbugs-419-a-handle-over-a-union-compares-as-an-address.main", 49, 11}; hero_handle_eq_from(&hero_here); t43 = hero_array_eq(t40, t42); hero_handle_eq_from(((void *)0)); } hero_print_bool(t43); hero_print_end();
     t44 = h0_a; t45 = hero_array_new(&h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc, 1); hero_array_push_owned(&t45, &t44); t55 = h9_own9; h9_own9 = t45; hero_array_decref(t55); t46 = h0_a; t47 = hero_array_new(&h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Cell_desc, 1); hero_array_push_owned(&t47, &t46); t56 = h10_own10; h10_own10 = t47; hero_array_decref(t56); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-419-a-handle-over-a-union-compares-as-an-address.hero", "fixedbugs-419-a-handle-over-a-union-compares-as-an-address.main", 50, 11}; hero_handle_eq_from(&hero_here); t48 = hero_array_eq(t45, t47); hero_handle_eq_from(((void *)0)); } hero_print_bool(t48); hero_print_end();
-#line 297 "fixedbugs419ahandleoveraunioncomparesasanaddress.c"
+#line 294 "fixedbugs419ahandleoveraunioncomparesasanaddress.c"
     h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Held_release(hero_slot_escape(&h3_own3));
     h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Held_release(hero_slot_escape(&h4_own4));
     h_fixedbugs419ahandleoveraunioncomparesasanaddress_0Held_release(hero_slot_escape(&h5_own5));

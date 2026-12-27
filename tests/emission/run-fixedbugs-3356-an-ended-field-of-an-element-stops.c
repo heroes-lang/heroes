@@ -264,16 +264,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot));
 }
-static void h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs3356anendedfieldofanelementstops_0Slot_eq((const h_fixedbugs3356anendedfieldofanelementstops_Slot *)hero_a, (const h_fixedbugs3356anendedfieldofanelementstops_Slot *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc = {
     sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot),
     h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc_copy,
-    h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs3356anendedfieldofanelementstops_0Slot_desc_eq,
     h_fixedbugs3356anendedfieldofanelementstops_0Slot_hash,
 };
@@ -296,7 +293,7 @@ void h_fixedbugs3356anendedfieldofanelementstops_main(void) { HeroArrayHeader * 
     t18 = h0_slots; t19 = ((__INT64_TYPE__)0); t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 29, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), ((h_fixedbugs3356anendedfieldofanelementstops_Slot const *)(const void *)(t18 + 1))[t19]); t21 = t20.f_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 29, 11}; hero_handle_alive_at(t21, "the argument `c` of `counter_next`", &hero_here); t22 = counter_next(t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_next"); } hero_print_int(t22); hero_print_end();
     t23 = h0_slots; t24 = ((__INT64_TYPE__)1); t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 30, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), ((h_fixedbugs3356anendedfieldofanelementstops_Slot const *)(const void *)(t23 + 1))[t24]); t26 = t25.f_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 30, 5}; { hero_handle_alive_at(t26, "the argument `c` of `counter_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t26, "counter_close", ((void *)0), &hero_here); (void)counter_close(t26); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_close"); if (hero_handle_ended(t26, hero_life_0_0) && (h0_slots != ((void *)0) && t24 >= 0 && t24 < h0_slots->len) && (*((void)((h0_slots == ((void *)0) || t24 < 0 || t24 >= h0_slots->len) ? hero_panic_index_at(h0_slots, t24, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 30, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_slots) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), (h_fixedbugs3356anendedfieldofanelementstops_Slot *)(void *)(h0_slots + 1) + t24)).f_c == t26) { hero_array_unshare(&(h0_slots)); (*((void)((h0_slots == ((void *)0) || t24 < 0 || t24 >= h0_slots->len) ? hero_panic_index_at(h0_slots, t24, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 30, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_slots) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), (h_fixedbugs3356anendedfieldofanelementstops_Slot *)(void *)(h0_slots + 1) + t24)).f_c = hero_handle_dead(); } } }
     t27 = h1_again; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 31, 5}; { hero_handle_alive_at(t27, "the argument `c` of `counter_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t27, "counter_close", ((void *)0), &hero_here); (void)counter_close(t27); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_close"); if (hero_handle_ended(t27, hero_life_0_0) && h1_again == t27) h1_again = hero_handle_dead(); } }
-#line 300 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 297 "fixedbugs3356anendedfieldofanelementstops.c"
     hero_array_release_at(&h0_slots);
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
@@ -304,17 +301,17 @@ void h_fixedbugs3356anendedfieldofanelementstops_main(void) { HeroArrayHeader * 
 hero_bb2:
 #line 26 "tests/golden/run/fixedbugs-3356-an-ended-field-of-an-element-stops.hero"
     t12 = h0_slots; t13 = ((__INT64_TYPE__)0); t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 26, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), ((h_fixedbugs3356anendedfieldofanelementstops_Slot const *)(const void *)(t12 + 1))[t13]); t15 = t14.f_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 26, 9}; { hero_handle_alive_at(t15, "the argument `c` of `counter_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t15, "counter_close", ((void *)0), &hero_here); (void)counter_close(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_close"); if (hero_handle_ended(t15, hero_life_0_0) && (h0_slots != ((void *)0) && t13 >= 0 && t13 < h0_slots->len) && (*((void)((h0_slots == ((void *)0) || t13 < 0 || t13 >= h0_slots->len) ? hero_panic_index_at(h0_slots, t13, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 26, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_slots) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), (h_fixedbugs3356anendedfieldofanelementstops_Slot *)(void *)(h0_slots + 1) + t13)).f_c == t15) { hero_array_unshare(&(h0_slots)); (*((void)((h0_slots == ((void *)0) || t13 < 0 || t13 >= h0_slots->len) ? hero_panic_index_at(h0_slots, t13, "fixedbugs-3356-an-ended-field-of-an-element-stops.hero", "fixedbugs-3356-an-ended-field-of-an-element-stops.main", 26, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_slots) != sizeof(h_fixedbugs3356anendedfieldofanelementstops_Slot) ? hero_unreachable() : (void)0), (h_fixedbugs3356anendedfieldofanelementstops_Slot *)(void *)(h0_slots + 1) + t13)).f_c = hero_handle_dead(); } } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 308 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 305 "fixedbugs3356anendedfieldofanelementstops.c"
 }
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 313 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 310 "fixedbugs3356anendedfieldofanelementstops.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 318 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 315 "fixedbugs3356anendedfieldofanelementstops.c"
 }
 
 #line 154 "<heroes library>"
@@ -337,7 +334,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 341 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 338 "fixedbugs3356anendedfieldofanelementstops.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);
@@ -365,7 +362,7 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 210
     t47 = h0_out;
-#line 369 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 366 "fixedbugs3356anendedfieldofanelementstops.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -390,13 +387,13 @@ hero_bb4:
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
 #line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 394 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 391 "fixedbugs3356anendedfieldofanelementstops.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
 #line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 400 "fixedbugs3356anendedfieldofanelementstops.c"
+#line 397 "fixedbugs3356anendedfieldofanelementstops.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
