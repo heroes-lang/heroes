@@ -268,8 +268,12 @@ constant LEAST_FILES: i64
 # `rebel-round` at 181555e9a, raised with defect 2588's repair: the platform
 # layer's four doors, `hero_layer_alloc`, `_alloc_zero`, `_grow` and `_free`,
 # each calling the family once inside the single point.
+#
+# **17 -> 16 on 2026-12-27**, a red of this suite's own in round r-dt-five: the
+# buffer a thread keeps was given back in two places, each with a `free` of its
+# own, and since defect 3527 both call `hero_kept_free`, which holds the one.
 constant LEAST_AT_THE_POINT: i64
-    17
+    16
 
 # **6 -> 8 on 2026-11-22**, told by this suite's own `FLOOR` line in lane
 # lane-mailbox (feature 2647; panel 254's S5): a mailbox is a counted queue,
