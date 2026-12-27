@@ -1,2 +1,3 @@
 lending nearly all the room
+called back 1
 !panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, 1 buffer lent to C holding

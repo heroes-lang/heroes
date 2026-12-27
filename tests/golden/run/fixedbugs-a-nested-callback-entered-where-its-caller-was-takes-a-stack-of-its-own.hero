@@ -128,3 +128,9 @@ function main()
         total @ total + lv_try(cb: outer, n: i)
 
     print("nested, sum ", total)
+
+# Re-pinned 2026-12-27, defect 3505: the first stack a thread is given for its
+# callbacks is the thread's own and in no count of the room, so `outer`'s is
+# not told any more, and the abort says 1 stack, `inner`'s own. Were `inner` to
+# go on on `outer`'s stack, no stack would be counted and the abort would name
+# none, so the case still sees what R17 decides.
