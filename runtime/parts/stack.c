@@ -1510,7 +1510,9 @@ static void hero_stack_guard_leave(void) {
  * run out. */
 static _Thread_local void *hero_stack_alt = NULL;
 static _Thread_local size_t hero_stack_alt_size = 0;
-
+/* And the one the thread had before, C's, which it has again once it gives its
+ * own back (defect 3512). */
+static _Thread_local stack_t hero_stack_alt_was;
 
 /* What was installed before us, for SIGSEGV and SIGBUS. */
 static struct sigaction hero_stack_prev_segv;
@@ -2528,7 +2530,7 @@ static void hero_stack_guard_enter(void) {
     ss.ss_sp = mem + page;
     ss.ss_size = size;
     ss.ss_flags = 0;
-    if (sigaltstack(&ss, NULL) != 0) {
+    if (sigaltstack(&ss, &hero_stack_alt_was) != 0) {
         munmap(mem, size + page);
         return;
     }
@@ -2542,16 +2544,20 @@ static void hero_stack_guard_enter(void) {
  * counts none of it and LeakSanitizer on the Linux leg calls a live
  * `sigaltstack` reachable.
  *
- * SS_DISABLE first and `munmap` second, and if the disable fails the mapping is
- * KEPT: unmapping a stack the kernel still holds a pointer to is precisely the
- * corruption design.md §1.12 forbids, and leaking 257 KiB is the cheaper of the
- * two wrongs. */
+ * Taken off first and `munmap` second (`hero_stack_alt_back`), and if the
+ * kernel will not take it off the mapping is KEPT: unmapping a stack the kernel
+ * still holds a pointer to is precisely the corruption design.md §1.12 forbids,
+ * and leaking 257 KiB is the cheaper of the two wrongs. Where C has put another
+ * there since, that one stays. */
 static void hero_stack_guard_leave(void) {
     if (hero_stack_alt == NULL) return;
-    stack_t off;
-    memset(&off, 0, sizeof off);
-    off.ss_flags = SS_DISABLE;
-    if (sigaltstack(&off, NULL) == 0) munmap(hero_stack_alt, hero_stack_alt_size);
+    stack_t now;
+    uintptr_t lo = (uintptr_t)hero_stack_alt;
+    if (sigaltstack(NULL, &now) == 0) {
+        bool ours = (now.ss_flags & SS_DISABLE) == 0 && (uintptr_t)now.ss_sp >= lo &&
+                    (uintptr_t)now.ss_sp < lo + hero_stack_alt_size;
+        if (!ours || hero_stack_alt_back(&hero_stack_alt_was) == 0) munmap(hero_stack_alt, hero_stack_alt_size);
+    }
     hero_stack_alt = NULL;
     hero_stack_alt_size = 0;
     hero_stack_lo = 0;

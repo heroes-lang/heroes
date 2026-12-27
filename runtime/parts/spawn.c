@@ -251,6 +251,10 @@ typedef struct {
      * handler, below), so the end of `main` tells it as ended rather than
      * running. */
     int ended;
+    /* What the thread keeps until it is waited for (`HeroCbLast`,
+     * `parts/cbstack.c`): written by it once it is claimed, given back by its
+     * join after the system's join, which orders the two. */
+    struct HeroCbLast *last;
     /* The thread that holds a language thread's value, by the runtime's own
      * number (`parts/alloc.c`, `hero_this_thread`): its starter, or the last to
      * receive it, HERO_HELD_IN_TRANSIT while a mailbox carries it, 0 once its
@@ -404,6 +408,40 @@ static void hero_spawn_drain(const HeroSpawnSlot *slot) {
  * regions given back and the thread's quarantine of them. */
 static void hero_lend_thread_leave(void);
 static void hero_spawn_leave(HeroSpawnSlot *slot);
+/* `parts/cbstack.c`, later too: what a thread's callbacks hold given back for
+ * good, and the record that stays until the thread is waited for. */
+static void hero_cb_over(void);
+static struct HeroCbLast *hero_cb_last(void);
+static void hero_cb_last_away(struct HeroCbLast *l);
+
+/* A THREAD'S CLAIM GIVEN BACK, and all that came with it, as the thread ends
+ * (defect 3496): every mapping of the runtime's but the decision stack, and
+ * every word of a thread key that names a thread-local, which Darwin gives back
+ * while destructors of C's still run. Called once no handler of the program's
+ * may run on the thread again (`hero_spawn_leave`), and for a thread that ends
+ * past that by its keys (`hero_cb_decide_gone`).
+ *
+ * The alternate stack goes back to the OS with the thread that took it: a slot
+ * is reused (a bound on threads ALIVE, above), so a mapping kept per spawn
+ * would grow without bound in a program that spawns in a loop. And the lend
+ * regions given back are audited, and under the sanitizer the thread's
+ * quarantine of them unmapped, for the same reason; the regions themselves are
+ * the process's (panel 259's R1, `parts/lend_aside.c`). */
+static void hero_thread_over(void) {
+#if !defined(_WIN32)
+    sigset_t was;
+    hero_spawn_hold(&was);
+#endif
+    hero_lend_thread_leave();
+    hero_cb_over();
+    hero_stack_guard_leave();
+#if !defined(_WIN32)
+    /* And its own stack is no longer a claimed thread's, which a jump landing
+     * on it from another thread is refused by (`parts/sigguard.c`). */
+    hero_signal_thread_ended();
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+#endif
+}
 
 #if !defined(_WIN32)
 /* A THREAD C ENDS BEFORE ITS FUNCTION RETURNS (panel 258's R1, provisional,
@@ -465,6 +503,7 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
      * slot left as it ended, ordered before this one by the join that freed
      * the slot (`parts/callback.c`). */
     hero_thread_claim(1 + (size_t)(slot - hero_spawn_slots));
+    slot->last = hero_cb_last();
     /* AND THE STACK GUARD IS CLAIMED HERE TOO, which is the whole of
      * `M-thread-stacks`' door (panel 107). Its bounds and its alternate stack
      * are the calling thread's, so a worker that recurses to the end of its
@@ -571,19 +610,7 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
 #if !defined(_WIN32)
     hero_spawn_drain(slot);
 #endif
-    /* The alternate stack goes back to the OS with the thread that took it: a
-     * slot is reused (a bound on threads ALIVE, above), so a mapping kept per
-     * spawn would grow without bound in a program that spawns in a loop. And
-     * the lend regions given back are audited, and under the sanitizer the
-     * thread's quarantine of them unmapped, for the same reason; the regions
-     * themselves are the process's (panel 259's R1, `parts/lend_aside.c`). */
-    hero_lend_thread_leave();
-    hero_stack_guard_leave();
-#if !defined(_WIN32)
-    /* And its own stack is no longer a claimed thread's, which a jump landing
-     * on it from another thread is refused by (`parts/sigguard.c`). */
-    hero_signal_thread_ended();
-#endif
+    hero_thread_over();
 }
 
 #if defined(_WIN32)
@@ -655,6 +682,7 @@ static int64_t hero_spawn_start(HeroThreadBody body, int64_t arg, size_t bytes, 
     hero_spawn_slots[at].holder = 0;
     hero_spawn_slots[at].answered = 0;
     hero_spawn_slots[at].ended = 0;
+    hero_spawn_slots[at].last = NULL;
     hero_spawn_slots[at].want = bytes > hero_spawn_floor ? bytes : hero_spawn_floor;
     int refused = 0;
 #if defined(_WIN32)
@@ -796,6 +824,7 @@ static int64_t hero_spawn_join(int64_t handle, int kind, const HeroPlace *where)
     pthread_join(hero_spawn_slots[handle].handle, NULL);
     hero_spawn_ready_given_back(&hero_spawn_slots[handle]);
 #endif
+    hero_cb_last_away(hero_spawn_slots[handle].last);
     HERO_SPAWN_TAKE();
     int64_t out = hero_spawn_slots[handle].result;
     int answered = hero_spawn_slots[handle].answered;

@@ -1,0 +1,74 @@
+# fixedbugs, defect 3496, 2026-12-27, lane dt-thread-end: 1,000 threads, one
+# after another, each waited for, and the ranges of memory the process has
+# mapped counted before and after: threads that never call C, that C calls
+# back, that C calls back inside a callback eight deep, and that start a thread
+# of C's own.
+# Symptom, on macOS: four ranges and 8.5 MiB of addresses more a thread, for
+# ever, and with a callback up to three ranges more; a `fork` slower by them.
+# Linux was right.
+# Cause: macOS refuses to put a thread's alternate stack away where the size
+# named is 0, and has given a thread's thread-locals back when the runtime's
+# thread key is, so the size of the decision stack, and what else the thread's
+# record named, was read of a record made anew.
+# Fix: the thread gives back what it holds as its function ends, while its
+# record stands (`hero_thread_over`), all but its decision stack, which whoever
+# waits for it gives back (`hero_cb_last_away`); and it names a size as it puts
+# the alternate stack away.
+# MUST RUN, 0 a line: fewer ranges more than a tenth of the threads, and less
+# than one KiB of addresses a thread.
+extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_ranges() -> i64
+    function f3496_kibibytes() -> i64
+    function f3496_thread_of_c(n: i64) -> i64
+
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_through(cb: (function(i64) -> i64), n: i64) -> i64
+
+constant THREADS: i64
+    1000
+
+function plain(n: i64) -> i64
+    return n + 1
+
+function calls(n: i64) -> i64
+    return f3512_through(cb: plain, n: n)
+
+function nested(n: i64) -> i64
+    if n > 0
+        return f3512_through(cb: nested, n: n - 1) + 1
+
+    return 1
+
+function eight_deep(n: i64) -> i64
+    return nested(8) + n
+
+function one_of_c(n: i64) -> i64
+    return f3496_thread_of_c(n)
+
+function grown(name: str, one: (function(i64) -> i64))
+    sum: i64 @= 0
+
+    for i in range(from: 0, to: 16)
+        sum @ sum + spawn(one, i).must().wait()
+
+    ranges = f3496_ranges()
+    kibibytes = f3496_kibibytes()
+
+    for i in range(from: 0, to: THREADS)
+        sum @ sum + spawn(one, i).must().wait()
+
+    more = max_of(a: f3496_ranges() - ranges, b: 0) * 10 / THREADS
+    mapped = max_of(a: f3496_kibibytes() - kibibytes, b: 0) / THREADS
+    print(name, ": ", more, " ", mapped)
+
+function max_of(a: i64, b: i64) -> i64
+    if a > b
+        return a
+
+    return b
+
+function main()
+    grown(name: "that never call C", one: plain)
+    grown(name: "that C calls back", one: calls)
+    grown(name: "that C calls back eight deep", one: eight_deep)
+    grown(name: "that start one of C's", one: one_of_c)

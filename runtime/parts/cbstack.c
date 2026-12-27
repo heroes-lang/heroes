@@ -1609,6 +1609,21 @@ typedef struct HeroCbThread {
 
 static _Thread_local HeroCbThread hero_cb_thread;
 
+/* WHAT A THREAD KEEPS UNTIL SOMEBODY HAS WAITED FOR IT (defect 3496,
+ * 2026-12-27): its decision stack, which the stub finds however late C calls,
+ * and in a page of its own above that stack's top this record, no thread-local
+ * (Darwin gives those back while C's destructors still run). All else a thread
+ * was given goes back as its function ends (`hero_thread_over`). Whoever waited
+ * for the thread, once it is gone, gives this back (`hero_cb_last_away`); `main`'s
+ * stays while the process does. */
+typedef struct HeroCbLast {
+    HeroCbThread *thread; /* the thread's record while its claim stands, NULL once that is given back */
+    size_t size;          /* the decision stack's usable bytes */
+} HeroCbLast;
+
+/* The calling thread's, NULL where it has no decision stack. */
+static HeroCbLast *hero_cb_last(void) { return (HeroCbLast *)hero_cb_thread.decide_top; }
+
 #if defined(_WIN32)
 /* Windows: the record of the door this thread opened last, read by its
  * switch with no call and no stack (the sequence the stub reads its slot
@@ -3365,18 +3380,21 @@ static void hero_cb_bound_copy(HeroCbDecided *b) {
 #endif
 
 #if defined(_WIN32)
-/* Given back when the thread ends, but never from under the frames standing
- * on it: the system calls a fibre-local index's callback when the process
- * ends too, and a refusal told on the decision stack ends the process from
- * there, so freed then, the stack the exit ran on was gone (this lane's first
- * told refusal on the box: its words, then exit 0xC0000005). */
+/* A thread C ended by `ExitThread`, past `hero_spawn_leave`, gives its claim
+ * back here, but never from under the frames standing on its decision stack:
+ * the system calls a fibre-local index's callback when the process ends too,
+ * and a refusal told there ends the process from there. */
 static void WINAPI hero_cb_decide_gone(void *top) {
-    if (top == NULL) return;
+    if (top == NULL || ((const HeroCbLast *)top)->thread == NULL) return;
     uintptr_t base = (uintptr_t)top - HERO_CB_DECIDE_SIZE - HERO_CB_WIN_LOW;
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     if (here >= base && here < (uintptr_t)top) return;
-    hero_cb_thread_leave(); /* for a thread C ended by `ExitThread`, past `hero_spawn_leave` */
-    VirtualFree((void *)base, 0, MEM_RELEASE);
+    hero_thread_over();
+}
+
+/* The decision stack and the record above it, given back once the thread is gone. */
+static void hero_cb_last_away(HeroCbLast *l) {
+    if (l != NULL) VirtualFree((char *)l - HERO_CB_DECIDE_SIZE - HERO_CB_WIN_LOW, 0, MEM_RELEASE);
 }
 
 /* `parts/thread.c`'s claim: this thread's decision stack, in the system's
@@ -3395,12 +3413,17 @@ static void hero_cb_claimed(void) {
         at = atomic_load(&hero_cb_fls);
     }
     if (hero_cb_thread.decide_top != 0) return;
-    char *map = VirtualAlloc(NULL, HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE, MEM_RESERVE, PAGE_READWRITE);
+    size_t page = hero_page_size();
+    char *map = VirtualAlloc(NULL, HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE + page, MEM_RESERVE, PAGE_READWRITE);
     char *top = map != NULL ? map + HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE : NULL;
-    if (map == NULL || VirtualAlloc(top - HERO_CB_DECIDE_SIZE, HERO_CB_DECIDE_SIZE, MEM_COMMIT, PAGE_READWRITE) == NULL ||
+    if (map == NULL ||
+        VirtualAlloc(top - HERO_CB_DECIDE_SIZE, HERO_CB_DECIDE_SIZE + page, MEM_COMMIT, PAGE_READWRITE) == NULL ||
         !hero_cb_guard_arm((uintptr_t)(top - HERO_CB_DECIDE_SIZE))) {
         hero_cb_refuse("a thread of this program could not be given the stack its callbacks are decided on");
     }
+    HeroCbLast *l = (HeroCbLast *)top;
+    l->thread = &hero_cb_thread;
+    l->size = HERO_CB_DECIDE_SIZE;
     if (!FlsSetValue(at - 1, top)) {
         hero_cb_refuse("the system refused this runtime a fibre-local slot for the stack callbacks are decided on");
     }
@@ -3521,27 +3544,32 @@ static size_t hero_cb_decide_size(void) {
     return (want + page - 1) & ~(page - 1);
 }
 
-/* A thread's decision stack given back when the thread ends: on Darwin the
- * key's value is its top, in Linux the key holds it for this alone; its size
- * is the ending thread's own record's. */
+/* A thread that ended past `hero_spawn_leave` gives its claim back here, `main`
+ * ended by `pthread_exit` the one there is: in Linux as its keys are given back,
+ * its thread-locals standing to the end. On Darwin they are gone by then, so it
+ * is a thread-local's own destructor that does it, which runs before they go
+ * and under `exit` too, where the thread goes on: the system no longer finds a
+ * thread that ends (`pthread_kill` answers 3 there, and 0 under `exit`, read on
+ * this Mac on `main` and on a worker). The key there gives its slot back its
+ * value, which the stub reads for as long as C calls. */
+#if defined(__APPLE__)
+extern void _tlv_atexit(void (*)(void *), void *);
+static void hero_cb_thread_ending(void *top) {
+    if (((const HeroCbLast *)top)->thread != NULL && pthread_kill(pthread_self(), 0) != 0) hero_thread_over();
+}
+static void hero_cb_decide_gone(void *top) { (void)pthread_setspecific(hero_cb_dkey, top); }
+#else
 static void hero_cb_decide_gone(void *top) {
-    hero_cb_thread_leave(); /* for a thread that ended past `hero_spawn_leave`; nothing on Darwin (there) */
-    /* And the table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
-    if (hero_cb_thread.parked != NULL) {
-        size_t bytes = ((size_t)hero_cb_thread.parked_cap * sizeof(HeroCbParked) + hero_page_size() - 1) &
-                       ~(hero_page_size() - 1);
-        munmap(hero_cb_thread.parked, bytes);
-        hero_cb_thread.parked = NULL;
-        hero_cb_thread.parked_cap = 0;
-        hero_cb_thread.parked_used = 0;
-    }
-    /* And the record of the runtime stacks it mapped (defect 3312). */
-    hero_cb_spans_gone(&hero_cb_thread);
-    if (top == NULL) return;
+    if (((const HeroCbLast *)top)->thread != NULL) hero_thread_over();
+}
+#endif
+
+/* The decision stack and the record above it, given back once the thread is gone. */
+static void hero_cb_last_away(HeroCbLast *l) {
+    if (l == NULL) return;
     size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
-    size_t size = hero_cb_thread.decide_size != 0 ? hero_cb_thread.decide_size : HERO_CB_DECIDE_SIZE;
-    munmap((char *)top - size - guard, size + guard);
+    munmap((char *)l - l->size - guard, guard + l->size + page);
 }
 
 static void hero_cb_dkey_make(void) {
@@ -3592,16 +3620,21 @@ static void hero_cb_claimed(void) {
     size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     size_t size = hero_cb_decide_size();
-    char *map = mmap(NULL, guard + size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    char *map = mmap(NULL, guard + size + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED || mprotect(map, guard, PROT_NONE) != 0) {
         hero_cb_refuse("a thread of this program could not be given the stack its callbacks are decided on");
     }
     void *top = map + guard + size;
+    HeroCbLast *l = (HeroCbLast *)top;
+    l->thread = &hero_cb_thread;
+    l->size = size;
     hero_cb_thread.decide_size = size;
     if (pthread_setspecific(hero_cb_dkey, top) != 0) {
         hero_cb_refuse("the system refused this runtime a thread key's slot for the stack callbacks are decided on");
     }
-#if !defined(__APPLE__)
+#if defined(__APPLE__)
+    _tlv_atexit(hero_cb_thread_ending, top);
+#else
     hero_cb_dtop = (uintptr_t)top;
 #endif
     hero_cb_thread.decide_top = (uintptr_t)top;
@@ -6883,9 +6916,9 @@ static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
  * NOT IN THE KEY'S DESTRUCTOR ALONE (`hero_cb_decide_gone`): Darwin has given
  * the thread-locals back before it runs, so the record reads as a thread's that
  * never called back, and nothing was counted (the case of 300 threads, this Mac,
- * refused; Linux arm64, right). The destructor asks again for the threads that
- * end without coming here, C's `ExitThread` and `main` ended by `pthread_exit`;
- * on Darwin the second goes on counted whole. */
+ * refused; Linux arm64, right). The destructor, on Darwin a thread-local's own,
+ * asks again for the threads that end without coming here, C's `ExitThread` and
+ * `main` ended by `pthread_exit`. */
 static void hero_cb_thread_leave(void) {
     HeroCbThread *t = &hero_cb_thread;
     t->newest = NULL;
@@ -6929,6 +6962,39 @@ static void hero_cb_thread_leave(void) {
 #if !defined(_WIN32)
     hero_cb_let_all(&was);
 #endif
+}
+
+/* `hero_thread_over`'s half in this file, every signal held by the mask: what
+ * the thread's callbacks hold given back, and no word left that names it. The
+ * decision stack stays, and its record says that nothing stands behind it. On
+ * Darwin all of it went on standing until 2026-12-27, but the callbacks' own
+ * stacks: the key's destructor, which gave it back, reads the record there
+ * already gone (defect 3496). */
+static void hero_cb_over(void) {
+    HeroCbThread *t = &hero_cb_thread;
+    hero_cb_thread_leave();
+    hero_cb_current = NULL;
+    t->taking = NULL;
+    t->in_place = 0;
+#if !defined(_WIN32)
+    t->hook = NULL;
+    t->any_left = false;
+    /* The table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
+    t->parked_used = 0;
+    if (t->parked != NULL) {
+        size_t page = hero_page_size();
+        munmap(t->parked, ((size_t)t->parked_cap * sizeof(HeroCbParked) + page - 1) & ~(page - 1));
+        t->parked = NULL;
+        t->parked_cap = 0;
+    }
+    /* And the record of the runtime stacks it mapped (defect 3312). */
+    hero_cb_spans_gone(t);
+#endif
+#if defined(HERO_CB_DEFERS)
+    (void)pthread_setspecific(atomic_load_explicit(&hero_cb_hkey, memory_order_relaxed), NULL);
+    hero_cb_held.depth = 0;
+#endif
+    if (hero_cb_last() != NULL) hero_cb_last()->thread = NULL;
 }
 
 /* How many runtime stacks the process mapped, for a run's own counts. */
@@ -7049,6 +7115,10 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
 
 static void hero_cb_in_place_at(uintptr_t at) { (void)at; }
 static void hero_cb_thread_leave(void) {}
+static void hero_cb_over(void) {}
+typedef struct HeroCbLast HeroCbLast;
+static HeroCbLast *hero_cb_last(void) { return NULL; }
+static void hero_cb_last_away(HeroCbLast *l) { (void)l; }
 
 int64_t hero_cb_stacks_count(void) { return 0; }
 

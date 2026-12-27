@@ -409,7 +409,7 @@ static void hero_signal_probe(struct sigaction *probe, HeroSignalInstall install
         install(SIGURG, &before, NULL);
     }
     if (alt) {
-        sigaltstack((was.ss_flags & SS_DISABLE) != 0 ? &(stack_t){.ss_flags = SS_DISABLE} : &was, NULL);
+        (void)hero_stack_alt_back(&was);
         memset(hero_signal_probe_stack, 0, sizeof hero_signal_probe_stack);
     }
 }
@@ -1342,8 +1342,13 @@ static void hero_signal_thread_kept(HeroSignalStack *own) {
     }
 }
 
-/* At the thread's end, its slot given back. */
+/* At the thread's end, its slot given back, and its key's, which names a
+ * thread-local: Darwin gives those back while C's destructors still run, and a
+ * jump of theirs would have read it there (defect 3496). */
 static void hero_signal_thread_ended(void) {
+    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) == 2) {
+        (void)pthread_setspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed), NULL);
+    }
     int i = hero_signal_stack.thread_at - 1;
     if (i < 0 || i >= HERO_SIGNAL_THREADS) return;
     hero_signal_stack.thread_at = 0;
