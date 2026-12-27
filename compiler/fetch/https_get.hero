@@ -30,7 +30,7 @@
 #
 # **What it does not do**, said so a reader does not look for it: no HTTP/2,
 # no cookie and no credential of any kind, from `.netrc` or elsewhere, but a
-# proxy's own, no request but GET.
+# proxy's own, no request but GET and a public forge's one `POST`.
 
 use cli/process
 use cli/strings
@@ -45,8 +45,9 @@ use fetch/proxy_value
 use fetch/reach
 use fetch/tls_conn
 
-# What one request was answered: its status, the status line, where a
-# redirect points, and whether its connection serves another.
+# What one request was answered: its status, the status line, as a message
+# quotes it where the answer is no file (`http_body.refused`), where a redirect
+# points, and whether its connection serves another.
 record Answer
     status: i64
     line: str
@@ -124,7 +125,7 @@ function got(@s: Session, url: str, into: str, cap: i64, kind: https_request.Kin
             )
 
         if !https_request.redirect(answer.status)
-            return fail(code: "unreachable", msg: "`" + at + "` answered `" + answer.line + "`")
+            return fail(code: "unreachable", msg: "`" + at + "` answered " + answer.line)
 
         to = https_place.followed(from: p, location: answer.location, who: at)?
 
@@ -229,7 +230,7 @@ function once(@s: Session, at: i64, p: https_place.Place, into: str, cap: i64, k
     if h.status == 200
         http_body.written(@s.conns[at], h: h, into: into, cap: cap, who: who)?
     else
-        keep @ http_body.skipped(@s.conns[at], h: h)?
+        keep @ http_body.refused(@s.conns[at], @h, into: into, forge: kind != .text && kind != .stream, who: who)?
 
     # Bytes read past the answer's end, which a client that writes one
     # request at a time never asked for, are no answer of the next request:

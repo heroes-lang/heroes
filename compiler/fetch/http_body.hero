@@ -14,10 +14,12 @@
 use cli/process
 use fetch/body_file
 use fetch/byte_stream
+use fetch/host_words
 use fetch/http_head
 use fetch/inflate
 use fetch/loopback
 use fetch/tls_conn
+use module/reading
 
 # The most bytes of an answer that is not the file's, read past so the
 # connection serves the next one; a longer one closes the connection.
@@ -155,6 +157,31 @@ function inside(read: str?, host: str) -> str?
                 return fail(code: "unreachable", msg: "`" + host + "` closed the connection inside a body")
             return fail(code: e.code, msg: e.msg)
 
+# An answer that is not the file's read to its end, and its status line made
+# what a message quotes (defect 3510): the host's own words, cleaned as such
+# (`fetch/host_words.hero`), and after them what a public forge says in its
+# body where that is plain text, as Azure DevOps says why it refuses. Answers
+# whether the connection may serve another answer; one whose words were taken
+# serves none.
+#
+# - `c`: the connection.
+# - `h`: the answer's head.
+# - `into`: where a forge's words land, a file whoever asked takes away.
+# - `forge`: whether it is a public forge that answers.
+# - `who`: what a message names, the address asked.
+function refused(@c: tls_conn.Conn, @h: http_head.Head, into: str, forge: bool, who: str) -> bool?
+    h.line @ "`" + host_words.quoted(h.line) + "`"
+
+    if !forge || !h.plain
+        return skipped(@c, h: h)
+
+    if !written(@c, h: h, into: into, cap: PAST_MOST, who: who).is_err()
+        words = host_words.quoted(reading.text_of(into).default(""))
+
+        if words.len() > 0
+            h.line @ h.line + ": it says `" + words + "`"
+    return ok(false)
+
 # The body of an answer that is not the file's read past, where its head
 # gives a length under `PAST_MOST`: answers whether the connection may serve
 # another answer.
@@ -290,7 +317,8 @@ function landed(body: [u8], gzip: bool, chunked: bool, cap: i64) -> str
         chunked: chunked,
         gzip: gzip,
         closing: false,
-        location: ""
+        location: "",
+        plain: false
     )
     c @= tls_conn.Conn(
         handle: nullptr,

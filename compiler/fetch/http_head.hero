@@ -30,6 +30,8 @@ record Head
     # Whether the connection carries nothing after this answer.
     closing: bool
     location: str
+    # Whether the body is words for a person, `text/plain`.
+    plain: bool
 
 # The most bytes of one line of a head, its end included.
 constant LINE_MOST: i64
@@ -142,7 +144,16 @@ function status_of(status_line: str, who: str) -> Head?
     if status < 100 || status > 599
         return fail(code: "unreachable", msg: "`" + who + "` answered no status: `" + status_line + "`")
     return ok(
-        Head(status: status, line: status_line, length: -1, chunked: false, gzip: false, closing: ten, location: "")
+        Head(
+            status: status,
+            line: status_line,
+            length: -1,
+            chunked: false,
+            gzip: false,
+            closing: ten,
+            location: "",
+            plain: false
+        )
     )
 
 # `h`'s fields read to the head's empty line; for an interim head, read past.
@@ -223,6 +234,8 @@ function taken(h: Head, field: str, who: str) -> Head?
             out.closing @ true
     else if name == "location"
         out.location @ value
+    else if name == "content-type"
+        out.plain @ strings.starts_with(text: lower(value), prefix: "text/plain")
     return ok(out)
 
 # `h` once its fields are read, judged as one framing: a length beside

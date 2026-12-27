@@ -14,6 +14,10 @@
 # as the next is made, where one thread asks for one file; a wave's threads
 # say nothing, and the thread that waits on them does (`fetch/pace.hero`). A
 # wave told to stop asks no more.
+#
+# **What a try failed with is in part the host's own words**, its status line
+# and where it redirects among them, so no character a terminal acts on leaves
+# here in a failure, whichever module wrote it (defect 3510).
 
 use cli/io
 use cli/process
@@ -25,6 +29,7 @@ use fetch/loopback
 use fetch/news
 use fetch/reach
 use fetch/tls_conn
+use shown_char
 
 # `https_get.got`, asked again up to the bounds of `s`: what the last try
 # failed with where none did.
@@ -34,7 +39,7 @@ function got(@s: https_get.Session, url: str, into: str, cap: i64, kind: https_r
     for _ in range(from: 1, to: s.bounds.tries)
         began = clock.now_ms()
 
-        match https_get.got(@s, url: url, into: into, cap: cap, kind: kind)
+        match tried(@s, url: url, into: into, cap: cap, kind: kind)
             .ok _ => return ok()
             .err e =>
                 if s.final || stopped(s.meter, ms: pause)
@@ -45,7 +50,13 @@ function got(@s: https_get.Session, url: str, into: str, cap: i64, kind: https_r
 
         pause @ pause * 3
 
-    return https_get.got(@s, url: url, into: into, cap: cap, kind: kind)
+    return tried(@s, url: url, into: into, cap: cap, kind: kind)
+
+# One try, what it failed with made fit for a terminal.
+function tried(@s: https_get.Session, url: str, into: str, cap: i64, kind: https_request.Kind) -> ()?
+    match https_get.got(@s, url: url, into: into, cap: cap, kind: kind)
+        .ok _  => return ok()
+        .err e => return fail(code: e.code, msg: shown_char.visible(e.msg))
 
 # `ms` milliseconds waited, or fewer where the wave `meter` stands for is told
 # to stop, which is what this answers.
