@@ -108,8 +108,8 @@ static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uint
 static uintptr_t hero_cb_hook_rec(uintptr_t *lo, uintptr_t *hi);
 #endif
 /* And whether the frame whose frame pointer is `fp` is an open door's switch
- * the jump to `target` kept: its own stack pointer at its call is where its C
- * call begins, which may be the target itself (`hero_cb_door_frame`). */
+ * the jump to `target` kept: its own stack pointer at its call stands on C's
+ * stack, where its C call begins, and no jump lands there. */
 static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp);
 
 /* `parts/alloc.c`, later in this unit: the one `malloc` neither counter
@@ -679,17 +679,18 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
         return _URC_NORMAL_STOP;
     }
     /* A door's switch is never the frame the jump lands in, though its own
-     * stack pointer at its call is on the target's stack and may be the
-     * target exactly: its C call begins where C called the callback that
-     * opened it, and where C was handed the trampoline and called the
-     * callback from the frame that saved the jump's target, that is the
-     * target (panel 263's item C, lane cposix: `uwx` on the thread's own
-     * stack kept 11,000 values at every build, the forced unwind stopped at
-     * the switch below every frame of the callback it abandoned). Its frame
-     * is passed over as one below the target, counted among them, so the
-     * stop meets the target's frame at its place (`hero_unwind_stop`), and
-     * kept as no stack pointer: a group that landed at the target is not one
-     * this jump abandons (`hero_unwind_adopt`). */
+     * stack pointer at its call is on the target's stack. Its C call began
+     * where C called the callback that opened it until defect 3520, and where
+     * C was handed the trampoline and called the callback from the frame that
+     * saved the jump's target, that was the target (panel 263's item C, lane
+     * cposix: `uwx` on the thread's own stack kept 11,000 values at every
+     * build, the forced unwind stopped at the switch below every frame of the
+     * callback it abandoned). It begins `HERO_CB_DOOR_APART` bytes lower
+     * since, so the switch is met as any frame below the target is; one that
+     * stood at the target all the same is passed over as one below it,
+     * counted among them, so the stop meets the target's frame at its place
+     * (`hero_unwind_stop`), and kept as no stack pointer: a group that landed
+     * at the target is not one this jump abandons (`hero_unwind_adopt`). */
     bool door = on_target_stack && sp == walk->target && hero_cb_door_frame(walk->target, fp);
     if (!walk->found && door) {
         if (walk->left_n < HERO_UNWIND_LEFT) walk->left[walk->left_n] = 0;

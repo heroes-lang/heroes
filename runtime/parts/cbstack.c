@@ -1183,6 +1183,22 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
  * the door is (`hero_cb_door_open`): past the frame its switch makes there,
  * 32 bytes on AArch64 and 64 on x86-64, with room to spare. */
 #define HERO_CB_DOOR_HERE ((uintptr_t)1024)
+#if !defined(_WIN32)
+/* HOW FAR BELOW C'S STACK POINTER A DOOR'S C CALL BEGINS (defect 3520,
+ * 2026-12-27). An unwinder knows a frame by its stack pointer at its call, and
+ * asks for the frame that catches an exception by that number alone: libgcc's
+ * second pass compares it at every frame it meets, the switch's among them,
+ * and ends the process where a frame of that number does not catch
+ * (`unwind.inc`, `gcc_assert (!match_handler)`); LLVM's libunwind compares it
+ * at every frame with a personality of its own. A door's call began at `c_sp`
+ * itself until this day, so the switch, met first, carried the number of the C
+ * function that called the callback: a C++ library that caught there an
+ * exception thrown under the callback was ended by SIGABRT in Linux, nothing
+ * said, at every level. 16 bytes, the least that keeps the stack pointer
+ * aligned: no frame of C's stands between, so the switch's number is no other
+ * frame's. Windows' call begins 32 lower already (`HERO_CB_WIN_HOME`). */
+#define HERO_CB_DOOR_APART ((uintptr_t)16)
+#endif
 #define HERO_CB_DOOR_ROOM_SANITIZED 64
 #define HERO_CB_DOOR_ROOM_O0 48
 #if defined(_WIN32)
@@ -5282,11 +5298,11 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * extern): the C call is made by `hero_cb_door_switch` at the address this
  * returns, just below where C called the callback (the thunk's frame where C
  * called the thunk) on the stack C entered the callback on, where the
- * callback's own frame would have stood had C run it there; so where C called
- * the callback from the frame that saved a jump's target, the switch's own
- * stack pointer at its call is that target, which R2 never takes for the
- * jump's landing (`hero_cb_door_frame`); `x` is the door's record of the call, its first word the one the switch
- * writes its frame's address into. */
+ * callback's own frame would have stood had C run it there, and
+ * `HERO_CB_DOOR_APART` bytes under it, so that the switch's own stack pointer
+ * at its call, the number an unwinder knows its frame by, is never the one of
+ * the C function that called the callback; `x` is the door's record of the
+ * call, its first word the one the switch writes its frame's address into. */
 void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
     HeroCbThread *t = &hero_cb_thread;
@@ -5325,6 +5341,9 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     }
 #endif
     uintptr_t c_top = e->c_sp & ~(uintptr_t)15;
+#if !defined(_WIN32)
+    c_top -= HERO_CB_DOOR_APART;
+#endif
     uintptr_t room = HERO_CB_DOOR_ROOM;
     if (e->c_lo != 0 && (c_top < e->c_lo || c_top - e->c_lo < room)) {
         hero_cb_told(e->who, c_top > e->c_lo ? c_top - e->c_lo : 0, room, HERO_CB_AT_DOOR);
@@ -5777,10 +5796,12 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
 
 /* Whether `fp` is the frame record of an open door's switch, among the jump
  * to `target`'s kept crossings: R2's walk and stop never take that frame for
- * the one the jump lands in (`parts/unwind.c`), though its own stack pointer
- * at its call is where its C call begins, C's stack pointer where C called the
- * callback that opened the door, and so the target itself where C, handed the
- * trampoline, called the callback from the frame that saved the jump. */
+ * the one the jump lands in (`parts/unwind.c`), whatever its own stack pointer
+ * at its call. Until defect 3520 (2026-12-27) that was C's stack pointer where
+ * C called the callback that opened the door, and so the target itself where
+ * C, handed the trampoline, called the callback from the frame that saved the
+ * jump; it is `HERO_CB_DOOR_APART` bytes under it since, and only a target no
+ * frame of C's saved can be it. */
 __attribute__((unused)) static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp) {
     const HeroCbCrossings *c = &hero_cb_crossings;
     if (c->target != target) return false;
