@@ -19,9 +19,10 @@
 # alone, and the next log read gives them again. Nothing is lost by it, since
 # what they say is believed for the root they make and for nothing else.
 #
-# What a fresh head is held to is `fetch/log_view.hero`'s: these records make
-# it possible to go by the log the program kept where no host answers, or
-# where a host serves an older copy of it.
+# What a fresh head is held to is `fetch/log_view.hero`'s, which holds the kept
+# one to the log it goes by with `held_to_log`: these records make it possible
+# to go by the log the program kept where no host answers, or where a host
+# serves an older copy of it.
 #
 # **Stored by a rename** (`store`): each file written beside its place as
 # `<path>.new`, flushed to the device, then put there, so no reader meets half
@@ -34,6 +35,7 @@ use cli/strings
 use fetch/index_keys
 use fetch/keyring
 use fetch/log_read
+use fetch/logged
 use fetch/made_heads
 use fetch/made_repo
 use module/reading
@@ -113,6 +115,34 @@ function log_of(program: str, text: str, ring: keyring.Keyring) -> Kept?
 # none where no file does, held to nothing.
 function lines_at(program: str) -> [str]
     return log_read.lines_of(reading.text_of(records_of(program)).default(""))
+
+# The head the program kept held to the log gone by, `by` serving it, of
+# `size` records whose first `kept.size` make `root`, empty where they are
+# fewer.
+function held_to_log(kept: Kept, program: str, by: str, size: i64, root: [u8]) -> ()?
+    path = path_of(program)
+
+    if kept.size < 0
+        return ok()
+
+    if kept.size > size
+        return fail(
+            code: "older_head",
+            msg: "the index at `" + by + "` served a head of its log at " + logged.records(size) + ", older than the head at " + logged.records(kept.size) + " this program kept in `" + path + "`, whose records are not beside it: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute"
+        )
+
+    if root == kept.root
+        return ok()
+
+    if kept.size == size
+        return fail(
+            code: "split_view",
+            msg: "the index at `" + by + "` served a head of its log at " + logged.records(size) + " whose root is not the one this program kept at that size in `" + path + "`: two versions of one log, each signed by the index's keys"
+        )
+    return fail(
+        code: "inconsistent_head",
+        msg: "the head of its log at " + logged.records(size) + " the index at `" + by + "` served does not extend the head at " + logged.records(kept.size) + " this program kept in `" + path + "`: the log was rewritten"
+    )
 
 # What a program that kept no head holds.
 function nothing() -> Kept

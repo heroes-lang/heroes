@@ -72,7 +72,8 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
 
     if out_path.len() > 0
         out @ out_path
-    ran = link_start.run(place, program: program, words: words, out: out, err: err_path)
+    went = link_start.run(place, program: program, words: words, out: out, err: err_path)?
+    ran = went.ran
     noise: str @= ""
     written: str @= ""
 
@@ -80,7 +81,7 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
         said_out = read_back.words(out_path)
 
         if !said_out.is_err()
-            written @ link_start.said(place, text: said_out.must())
+            written @ link_start.said(went.place, text: said_out.must())
     printed @ written
 
     # **clang's words are read back where the bytes enter**, by
@@ -100,7 +101,7 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
     captured = read_back.words(err_path)
 
     if !captured.is_err()
-        noise @ link_start.said(place, text: captured.must())
+        noise @ link_start.said(went.place, text: captured.must())
 
     # **Never started is not the same as ran and failed**, and until
     # M-argv-execution this line could not tell them apart: `system()`

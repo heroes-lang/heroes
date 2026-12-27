@@ -133,18 +133,16 @@ function got(at: address.Address, into: str, cap: i64, route: reach.Reach) -> ()
 #   as it stands whichever it is.
 function got_in(@s: https_get.Session, at: address.Address, into: str, cap: i64, kind: https_request.Kind) -> ()?
     if at.local.len() > 0
-        here = local_file.asked(path: at.local, shown: at.shown)
-
-        if here.is_err()
-            too_long(at)?
-            return here
+        too_long(at)?
+        local_file.asked(path: at.local, shown: at.shown)?
         return byte_stream.copied(from: at.local, into: into, cap: cap, shown: at.shown)
     return asked_again.got(@s, url: at.url, into: into, cap: cap, kind: kind)
 
 # A `file://` address this system will not open for its path's length,
 # refused `source_refused` with the whole path, its length and the limit
-# (`cli/path_room.beyond`); nothing where the path fits. Asked before a
-# failure to find the file is read: Windows answers a path past its limit as
+# (`cli/path_room.beyond`); nothing where the path fits. Asked before the
+# file is, or its index's folder, which no question of the machine answers for
+# such a path (`cli/unlooked.hero`): Windows answered a path past its limit as
 # one not found, and `absent` is a judgement of the index, so an index whose
 # folder stood deep enough was told *serves a version it never published*
 # with the file there (measured on the box, 2026-12-22, feature 3223). The

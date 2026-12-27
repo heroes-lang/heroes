@@ -1,0 +1,6 @@
+a block of C's: 200 landed, 0 cleanups ran
+  six calls apart: 200 landed, 0 cleanups ran
+a call back: 200 landed, 0 cleanups ran
+  six calls apart: 200 landed, 0 cleanups ran
+one that ended: 200 landed, 0 cleanups ran
+  six calls apart: 200 landed, 0 cleanups ran

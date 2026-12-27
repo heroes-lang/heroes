@@ -38,6 +38,7 @@ use cli/os_reason
 use cli/shown_answer
 use cli/stands
 use cli/strings
+use cli/unlooked
 
 extern "hero_os.h"
     function hero_run_discard_path() -> str
@@ -237,10 +238,10 @@ function made_dir(path: str) -> ()?
     return ok()
 
 function path_exists(path: str) -> bool
-    return hero_fs_exists(path: path.cstr()) == 1
+    return unlooked.asked(answer: hero_fs_exists(path: path.cstr()), path: path)
 
 function is_directory(path: str) -> bool
-    return hero_fs_is_directory(path: path.cstr()) == 1
+    return unlooked.asked(answer: hero_fs_is_directory(path: path.cstr()), path: path)
 
 function remove_file(path: str) -> ()?
     if hero_fs_remove(path: path.cstr()) != HERO_OS_OK

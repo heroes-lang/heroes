@@ -10,7 +10,8 @@
 # `tlog-tiles` asks, and for the streams, which are files and no coding of
 # one, so that nothing between the host and a client takes a stream for a
 # `gzip` answer and opens it. Any other is `text/plain; charset=utf-8` where
-# its bytes are UTF-8 with no zero byte, never a type read from its name.
+# its bytes are UTF-8 with no zero byte, never a type read from its name. The
+# host may serve it without its `charset` (`is_type`).
 #
 # **Its cache rule is the host's own default**, `public, max-age=0,
 # must-revalidate` with an ETag
@@ -148,6 +149,35 @@ function type_of(key: str, data: [u8]) -> str
         return BINARY
     return TEXT
 
+# Whether an answer whose `Content-Type` is `said` serves a file sent as
+# `content_type`.
+#
+# - `said`: the field's value, "" where the answer has none.
+# - `content_type`: `TEXT` or `BINARY`.
+#
+# **The media type is compared, and not its letters**: in any case, as RFC
+# 9110 § 8.3.1 reads one, and with no parameter but one that was sent. The
+# host gives `text/plain; charset=utf-8` back as `text/plain`, measured
+# 2026-12-27 on the private trial's twelve files of text; a client of the
+# index reads no type at all. A type that is another, or a `charset` that is
+# not the bytes', is a rule of somebody else's between the host and a client.
+function is_type(said: str, content_type: str) -> bool
+    sent = strings.split(s: content_type, sep: ";")
+    given = strings.split(s: strings.to_lower_ascii(said), sep: ";")
+
+    if strings.trim(given[0]) != sent[0]
+        return false
+
+    for at in range(from: 1, to: given.len())
+        one = strings.trim(given[at])
+
+        # A quoted value is the same value, and `;` with nothing after it is
+        # no parameter.
+        if one != "" && (sent.len() < 2 || one != strings.trim(sent[1]) && one != "charset=\"utf-8\"")
+            return false
+
+    return true
+
 # The hash of a file of `data` served as `content_type`.
 #
 # - `data`: its bytes.
@@ -248,6 +278,16 @@ test "the uploader, type_of: text by its bytes and never by its name, a tile and
     assert type_of("kit/1.0.0/list", data: [255, 254]) == BINARY
     assert type_of("_log/tile/0/000.p/1", data: page) == BINARY
     assert type_of("kit/_streams/01/02", data: page) == BINARY
+
+test "the uploader, is_type: a type given back without its charset or in other letters is the one sent, and another type or another charset is not"
+    for said in ["text/plain; charset=utf-8", "text/plain", "text/plain;charset=UTF-8", "Text/Plain ; Charset=\"utf-8\"", "text/plain;"]
+        assert is_type(said: said, content_type: TEXT) && !is_type(said: said, content_type: BINARY)
+
+    for said in ["", ";", "text", "text/html", "text/html; charset=utf-8", "text/plainer", "text/plain; charset=iso-8859-1", "text/plain; charset=", "text/plain; charset=utf-8; format=flowed", "text/plain, text/html"]
+        assert !is_type(said: said, content_type: TEXT)
+
+    assert is_type(said: BINARY, content_type: BINARY) && is_type(said: "Application/Octet-Stream", content_type: BINARY)
+    assert !is_type(said: BINARY, content_type: TEXT) && !is_type(said: BINARY + "; charset=utf-8", content_type: BINARY)
 
 test "the uploader, made and bytes_of: a hash the host takes, another where the bytes or the type are, and a file that changed since refused"
     folder = "build/package_index/selftest-uploader/files"

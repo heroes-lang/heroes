@@ -31,9 +31,9 @@
 # platform's own opening, so a build pays nothing here unless a folder takes
 # more than 767 bytes on this Mac or 3,839 on Linux. **Not asked on
 # Windows**: clang there widens a path past MAX_PATH into the `\\?\` form
-# itself, and the program's own folder fits the 247 a folder may take there
-# or the root is not read (`path_room`); unrun on the box, a question rather
-# than a premise.
+# itself, and in a program's folder of 1,000 characters it wrote an object at
+# 1,067, its `-I` folder there too (clang 23.1.1 on the box, 2026-12-27, defect
+# 3518).
 #
 # **And the environment's folders are asked as the build's are** (defect
 # d-lane-long-folder-1, M-rebel-library step 223a; `cli/room_environment.hero`

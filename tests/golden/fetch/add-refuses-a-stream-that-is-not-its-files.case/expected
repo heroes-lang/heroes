@@ -47,7 +47,7 @@ $ heroes add absent --index file://../../../../../tests/golden/fetch/add-refuses
 exit 1
 stdout:
 stderr:
-error[index_refused]: there is no file `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/absent/_streams/33/482a357f9444b827edee94919096c407a717d5bb8845dcf0b5f0808155a930`, and it holds `absent.hero` of absent 1.0.0: the fault is the host's and not the package's
+error[index_refused]: there is no file `file://../../../../../tests/golden/fetch/add-refuses-a-stream-that-is-not-its-files.case/idx/absent/_streams/33/482a357f9444b827edee94919096c407a717d5bb8845dcf0b5f0808155a930`, and it holds `absent.hero` of absent 1.0.0: the fault is the host's and not the package's; a host between two deployments answers so for a second or two, and the same line may do in a minute
 heroes.toml:
 (none)
 heroes.packages:

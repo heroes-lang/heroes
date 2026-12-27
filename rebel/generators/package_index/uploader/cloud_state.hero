@@ -57,6 +57,8 @@ record State
     served: {str: str}
     # What was served before.
     before: {str: str}
+    # The Worker each address was given to, by the address's name.
+    domains: {str: str}
     # The next number an id or a word is made of.
     next: i64
 
@@ -76,15 +78,16 @@ function empty(folder: str, token: str) -> State
         manifests: {},
         served: {},
         before: {},
+        domains: {},
         next: 1
     )
 
 # What a request is: its kind, a word of the log, and what it is about.
 record Asked
-    # `WORKER`, `MAKE`, `SESSION`, `BUCKET`, `VERSION`, `BACK`, `DEPLOY`, a
-    # client's `READ`, a client's `FORGE`, or `NONE`.
+    # `WORKER`, `MAKE`, `SESSION`, `BUCKET`, `VERSION`, `BACK`, `DEPLOY`,
+    # `HOLDER`, `DOMAIN`, a client's `READ`, a client's `FORGE`, or `NONE`.
     kind: str
-    # The Worker, the version or the path.
+    # The Worker, the version, the address's name or the path.
     detail: str
 
 # What `r` is.
@@ -105,6 +108,15 @@ function asked_of(r: http.Request) -> Asked
 
     if parts.len() == 2 && parts[1] == "workers" && r.method == "POST"
         return Asked(kind: "MAKE", detail: "-")
+
+    if parts.len() == 2 && parts[1] == "domains" && r.method == "GET" && strings.has_prefix(s: r.url.query, prefix: "hostname=")
+        return Asked(
+            kind: "HOLDER",
+            detail: url.unescape(strings.trim_prefix(s: r.url.query, prefix: "hostname=")).default("")
+        )
+
+    if parts.len() == 2 && parts[1] == "domains" && r.method == "PUT" && r.url.query == ""
+        return Asked(kind: "DOMAIN", detail: json.text_at(value_in(r), key: "hostname").default(""))
 
     if parts.len() == 3 && parts[1] == "workers" && r.method == "GET"
         return Asked(kind: "WORKER", detail: parts[2])
@@ -139,7 +151,7 @@ function done(@state: State, a: Asked, r: http.Request) -> http.Response?
         return ok(file_of(state, manifest: state.served, path: a.detail))
 
     if a.kind == "FORGE"
-        return ok(forge_double.answered(bare: state.folder + ".mirror", path: a.detail))
+        return ok(forge_double.answered(bare: state.folder + ".mirror", path: a.detail, query: r.url.query))
 
     if a.kind == "NONE"
         return ok(refusal(status: 404, code: 7_003, said: f"could not route to {r.method} {a.detail}"))
@@ -157,6 +169,12 @@ function done(@state: State, a: Asked, r: http.Request) -> http.Response?
     if a.kind == "SESSION"
         return ok(session(@state, r: r))
 
+    if a.kind == "HOLDER"
+        return ok(reply(200, result: .list(items: held(state, name: a.detail))))
+
+    if a.kind == "DOMAIN"
+        return ok(domain(@state, r: r))
+
     if state.workers[strings.split(s: r.url.path, sep: "/")[6]].is_err()
         return ok(refusal(status: 404, code: 10_007, said: "This Worker does not exist on your account."))
 
@@ -171,6 +189,59 @@ function done(@state: State, a: Asked, r: http.Request) -> http.Response?
             .ok v  => return ok(reply(200, result: v))
             .err _ => return ok(refusal(status: 404, code: 10_222, said: "no such version"))
     return deployment(@state, r: r)
+
+# The addresses named `name`, none or one, as the host lists them: the members
+# its reference gives each, `/api/resources/workers/subresources/domains/`
+# `methods/list/`, read 2026-12-27. **By reading**: no run had asked the host.
+#
+# - `state`: what the server remembers.
+# - `name`: the address's name.
+function held(state: State, name: str) -> [json.Value]
+    match state.domains[name]
+        .err _ => return []
+        .ok worker => return [
+            .object(
+                members: {
+                    "id": .text(v: "id-of-" + name)
+                    "cert_id": .text(v: "certificate-of-" + name)
+                    "enabled": .boolean(v: true)
+                    "hostname": .text(v: name)
+                    "previews_enabled": .boolean(v: false)
+                    "service": .text(v: worker)
+                    "zone_id": .text(v: "id-of-the-zone")
+                    "zone_name": .text(v: strings.split_once(s: name, sep: ".").must().after)
+                }
+            )
+        ]
+
+# An address given to a Worker: refused, by the numbers the pages give, where
+# the Worker is not there or another one has it.
+#
+# - `state`: what the server remembers.
+# - `r`: the request.
+function domain(@state: State, r: http.Request) -> http.Response
+    v = value_in(r)
+    name = json.text_at(v, key: "hostname").default("")
+    worker = json.text_at(v, key: "service").default("")
+    zone = json.text_at(v, key: "zone_name").default("")
+
+    if name == "" || zone == "" || !strings.has_suffix(s: name, suffix: "." + zone)
+        return refusal(status: 400, code: 10_021, said: f"`{name}` is no name of the zone `{zone}`")
+
+    if state.workers[worker].is_err()
+        return refusal(status: 404, code: 10_007, said: "This Worker does not exist on your account.")
+
+    if state.domains[name].default(worker) != worker
+        return refusal(status: 409, code: 100_116, said: "the hostname is another Worker's")
+    state.domains[name] @ worker
+    return reply(200, result: held(state, name: name)[0])
+
+# Whether a client reaches the Worker by the name it asked for.
+#
+# - `state`: what the server remembers.
+# - `r`: the client's request.
+function is_given(state: State, r: http.Request) -> bool
+    return !state.domains[http.value_of(r.headers, name: "Host").default("")].is_err()
 
 # An answer of the API's: its envelope round `result`.
 #
@@ -370,6 +441,14 @@ function deployment(@state: State, r: http.Request) -> http.Response?
 # What a client is answered for `path`: the file and the header fields the
 # pages give by default, or 404.
 #
+# **Its type comes back without its parameters**, as the host's did on
+# 2026-12-27: a part sent as `text/plain; charset=utf-8` was served as
+# `text/plain`, every file of text of the private trial's. The page says a part's
+# type *will be attached when eventually serving the file*
+# (`.../static-assets/direct-upload/`, read that day) and nothing of
+# parameters, so whether the host drops them as a file arrives or as it is
+# served is unread.
+#
 # - `state`: what the server remembers.
 # - `manifest`: what is served.
 # - `path`: the path.
@@ -379,7 +458,7 @@ function file_of(state: State, manifest: {str: str}, path: str) -> http.Response
         .err _ => return http.respond_text(404, text: "Not Found")
 
     b = state.blobs[hash].must()
-    out @= http.respond(200, content_type: b.content_type, body: b.data)
+    out @= http.respond(200, content_type: strings.split(s: b.content_type, sep: ";")[0], body: b.data)
     out.headers @ http.with_header(out.headers, name: "Cache-Control", value: "public, max-age=0, must-revalidate")
     out.headers @ http.with_header(out.headers, name: "ETag", value: f"\"{hash}\"")
     return out

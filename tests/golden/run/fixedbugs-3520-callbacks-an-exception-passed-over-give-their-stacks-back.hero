@@ -1,0 +1,40 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: 5,000 exceptions, each
+# over three callbacks one inside another, on the thread that runs `main` and
+# on three more, all caught.
+# Symptom: each left the stack of its outermost callback held until the program
+# ended, so the program was refused in time, *no room for the stack of a
+# callback*, 32,514 callbacks later on macOS; in Linux it read the record of a
+# call that was gone before that.
+# Cause and fix: as in
+# `fixedbugs-3520-callbacks-an-exception-passed-over-are-closed`.
+# MUST RUN, the peak of memory rising by less than 32 MiB: on macOS the
+# process held 949 MiB at its peak before.
+extern "fixedbugs-3520-thrown.h"
+    function th_catch_above(call: (function(i64) -> i64), n: i64) -> i64
+    function th_through(call: (function(i64) -> i64), n: i64) -> i64
+    function th_raise(n: i64) -> i64
+    function th_rose() -> i64
+
+function nested(n: i64) -> i64
+    if n < 10
+        return th_raise(n)
+
+    return th_through(call: nested, n: n - 10) + 1
+
+function thrown(rounds: i64) -> i64
+    total: i64 @= 0
+
+    for _ in range(from: 0, to: rounds)
+        total @ total + th_catch_above(call: nested, n: 21) - 1000
+
+    return total
+
+function main()
+    print("warmed by ", thrown(200))
+    print("the peak read ", th_rose() >= 0)
+    print("here ", thrown(5000))
+
+    for _ in range(from: 0, to: 3)
+        print("on a thread ", spawn(thrown, 500).must().wait())
+
+    print("rose by less than 32 MiB ", th_rose() < 32768)

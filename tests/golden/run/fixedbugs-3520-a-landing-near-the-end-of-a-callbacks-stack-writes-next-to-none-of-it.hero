@@ -1,0 +1,32 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: a callback whose stack
+# is nearly used up calls C, which throws over it.
+# What passes over it needs next to none of that stack.
+# Symptom, of the defect's first repair alone: *stack exhausted*, exit 134, in a
+# program whose exception C++ caught, 24 KiB before that stack's end, where the
+# program ran right without that repair.
+# Cause: the landing in the runtime's switch moved to the callback's stack, and
+# the unwinder went on from there, its frames below the callback's.
+# Fix: it closes the call and sends the unwind on from C's stack, where the
+# frames of the call that ended stood (`hero_cb_door_switch`,
+# `runtime/parts/cbstack.c`).
+# MUST RUN, less than 8 KiB of the callback's stack written.
+extern "fixedbugs-3520-a-landing-near-the-end-of-a-callbacks-stack.h"
+    function th_catch(call: (function(i64) -> i64), n: i64) -> i64
+    function ne_begins(n: i64) -> i64
+    function ne_raise(n: i64) -> i64
+    function ne_down() -> i64
+    function ne_wrote() -> i64
+
+function sinks(n: i64, down: i64) -> i64
+    if down > 0
+        return sinks(n: n, down: down - 1) + 1
+
+    return ne_raise(n)
+
+function raises(n: i64) -> i64
+    return sinks(n: ne_begins(n), down: 2000)
+
+function main()
+    print("caught ", th_catch(call: raises, n: 41))
+    print("raised more than 40 KiB down ", ne_down() > 40960)
+    print("less than 8 KiB of it written ", ne_wrote() < 8192)

@@ -8,6 +8,7 @@
 use cli/package_reads
 use cli/process
 use cli/strings
+use cli/unlooked
 use emit/ffi_lookup
 use module/reading as file_reading
 
@@ -314,7 +315,7 @@ function tied(own: [str], dir: str, file: str) -> bool
     for other in own
         candidate = other + "/" + base
 
-        if candidate != archive && process.path_exists(candidate) && (key == "" || file_reading.key_of(candidate).default("") != key)
+        if candidate != archive && unlooked.tried(candidate) && (key == "" || file_reading.key_of(candidate).default("") != key)
             return false
 
     return true

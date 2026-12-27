@@ -423,6 +423,18 @@ function windows() -> [Skip]
             name: "fixedbugs-3452-c-s-stack-protector-ending-c-that-keeps-an-address-in-the-frame-register-names-its-heroes-caller",
             why: GS_ENDS_UNHEARD
         )
+        Skip(
+            name: "fixedbugs-3512-a-stack-run-out-in-a-function-c-calls-back-as-its-thread-ends-is-told",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3542-a-recursion-that-builds-and-drops-a-list-at-each-level-names-its-function",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3542-a-recursion-that-makes-a-number-a-text-at-each-level-names-its-function",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1596,6 +1608,14 @@ function unbuildable_on_windows() -> [Skip]
             why: RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3520-an-exception-over-a-callback-c-resumed-on-another-thread-is-refused.hero",
+            why: RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3520-an-exception-over-a-callback-c-resumed-as-its-thread-ends-is-caught.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero",
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
@@ -2026,6 +2046,10 @@ function elsewhere() -> [Skip]
             name: "fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules-on-windows",
             why: STATIC_3177_ELSEWHERE
         )
+        Skip(
+            name: "fixedbugs-3518-a-name-means-in-a-deep-folder-what-it-means-in-a-near-one-on-windows",
+            why: NAMES_READ_BY_WINDOWS
+        )
     ]
 
 # `list` and then `more`.
@@ -2037,8 +2061,11 @@ function with_skips(list: [Skip], more: [Skip]) -> [Skip]
 
     return out
 
+constant NAMES_READ_BY_WINDOWS: str
+    "a last dot or space that falls from a name, a `\\` that separates, a drive's letter and the device `NUL` are Windows' own reading of a path, which a POSIX system takes byte for byte, so what each means in a deep folder is judged there; that a path of any depth is reached is judged everywhere by the two cases beside it (defect 3518)"
+
 constant EACH_WAIT_IS_TOLD_ON_DARWIN: str
-    "of two threads that wait for each other, macOS' `pthread_join` refuses the second with EDEADLK, which POSIX lets a system give and asks of none, and the case's words are the runtime's for it: glibc's and musl's let both wait for ever, in C alone too (glibc 2.41 and Alpine 3.25's musl, Linux arm64, 2026-12-27), so the case would end on Linux by its time; Windows' `WaitForSingleObject`, whose documentation names no such answer, is unrun (defect 3527)"
+    "of two threads that wait for each other, macOS' `pthread_join` refuses the second with EDEADLK, which POSIX lets a system give and asks of none, and the case's words are the runtime's for it: glibc's and musl's let both wait for ever, in C alone too (glibc 2.41 and Alpine 3.25's musl, Linux arm64, 2026-12-27), and so does Windows' `WaitForSingleObject` (the box, C alone, both still waiting after two seconds, the same day), so the case would end elsewhere by its time (defect 3527)"
 
 constant GS_ENDS_UNHEARD: str
     "every unit compiles with `-fstack-protector-strong` since defect 3188, which the MSVC target compiles as `/GS`'s check, `__security_check_cookie`, whose end is the C library's `__fastfail`, a stop no handler of the program's sees (`clang -S --target=x86_64-pc-windows-msvc -fstack-protector-strong` on this Mac, 2026-12-08; the end unrun on the box), so the door's overwritten frame ends the process there without the runtime's words, and the case is judged on the POSIX platforms (defects 3180, 3188)"
@@ -2386,7 +2413,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 55
+    assert windows().len() == 58
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2501,6 +2528,16 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # does not hand the runtime (defect 3180).
     assert shell.exists("tests/golden/run/" + windows()[54].name + ".hero")
 
+    # Defect 3512's stack run out as a thread ends, told there without the
+    # function's name (the box, 2026-12-27).
+    assert shell.exists("tests/golden/run/" + windows()[55].name + ".hero")
+
+    # Defect 3542's two recursions whose deepest frames are the runtime's own
+    # calls of the C library, its allocator's and its formatter's, pinned by the
+    # name Windows' guard does not say.
+    for one in windows().slice(from: 56, to: 58)
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.
     assert shell.exists("tests/golden/run/" + windows()[44].name + ".hero")
@@ -2519,7 +2556,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
 
     # And defect 3177's Windows twin (defect 3210).
     assert shell.exists("tests/golden/unsupported/" + elsewhere()[7].name + ".hero")
-    assert elsewhere().len() == 8
+
+    # And defect 3518's, whose names Windows alone reads so.
+    assert shell.exists("tests/golden/run/" + elsewhere()[8].name + ".hero")
+    assert elsewhere().len() == 9
 
     # And each case judged on Darwin alone is a folder case that exists, or
     # a row the surface table names (panel 245's R3), or, since defect 3196,
@@ -2838,10 +2878,14 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # library set: their headers refused at `sys/mman.h` not found by `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, the header alone, on 2026-12-27
     # (`ALTSTACK_IS_POSIXS`).
+    # Then the one of defect 3520, a callback thrown over on another thread, by
+    # defect 2913's header (`RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS`), and one
+    # thrown over as its thread ends, by defect 3527's
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
     # Then the 11 of defect 3539, a signal handler threads hand each other: their
     # one header is `ucontext.h`'s, as defect 3527's
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 387
+    assert unbuildable_on_windows().len() == 389
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

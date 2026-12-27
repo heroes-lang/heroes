@@ -5,6 +5,7 @@
 # shape, and the fingerprint of the tree a fetch placed.
 
 use bytes
+use cli/given_path
 
 # `sha384-` then 96 lowercase hexadecimal digits, a space, and `sha3-384-`
 # then 96 more, 209 characters: the SHA-384 and the SHA3-384 of a listing of
@@ -69,13 +70,14 @@ function lower_hex(text: str) -> bool
     return text.len() > 0
 
 # A folder's path with its `.` and `..` parts taken out where a part before
-# them answers them, lexically: `a/../b/./c` is `b/c`, and `../x` stays.
+# them answers them, lexically: `a/../b/./c` is `b/c`, and `../x` stays; a path
+# from a root keeps it as this system reads it (`given_path.root`).
 function folded(path: str) -> str
     kept: [str] @= []
-    start: i64 @= 0
-    rooted = path.len() > 0 && path[0] == '/'
+    root = given_path.root(path)
+    start: i64 @= root.len()
 
-    for at in range(from: 0, to: path.len() + 1)
+    for at in range(from: root.len(), to: path.len() + 1)
         if at == path.len() || path[at] == '/'
             part = path.slice(from: start, to: at)
             start @ at + 1
@@ -85,9 +87,7 @@ function folded(path: str) -> str
             else if part.len() > 0 && part != "."
                 kept @ kept.push(part)
 
-    if rooted
-        return "/" + kept.join("/")
-    return kept.join("/")
+    return root + kept.join("/")
 
 ## Tests
 
@@ -122,4 +122,4 @@ test "a catalogue's values are asked their shape, and nothing else"
     assert folded("a/../b/./c") == "b/c"
     assert folded("../x") == "../x"
     assert folded("heroes.packages/k/../../x/") == "x"
-    assert folded("/abs/./y") == "/abs/y"
+    assert folded("/abs/./y") == "/abs/y" && folded("/") == "/" && folded("") == ""

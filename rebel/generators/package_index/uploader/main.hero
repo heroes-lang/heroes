@@ -82,6 +82,7 @@ constant REFUSALS: [str]
         "unsigned"
         "unspoken"
         "unstamped"
+        "unwritable"
     ]
 
 # The word a person types to have it sent.

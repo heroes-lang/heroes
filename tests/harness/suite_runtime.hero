@@ -105,6 +105,13 @@
 # 15. A word each thread has its own of is declared through the macros of
 #    `runtime/parts/own.c`, so where it lives and how long is decided in one
 #    place (defect 3527). `tests/harness/thread_words.hero` carries it.
+# 16. What a library written in C++ throws over the program's callbacks and
+#    catches lands where C++ says, and the program goes on (defect 3520).
+#    `tests/harness/thrown_over.hero` carries it, a skip by name where no C++
+#    compiler or library is.
+# 17. No door of the runtime hands Windows a path by a function that reads it
+#    as it is written, to 259 units: each asks it in the form with no such end
+#    (defect 3518). `tests/harness/narrow_paths.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -118,6 +125,7 @@ use darwin_alone
 use floors
 use layer_compiles
 use layer_slots
+use narrow_paths
 use program_floor
 use release_walks
 use report
@@ -126,6 +134,7 @@ use shell
 use strings
 use swift_floor
 use thread_words
+use thrown_over
 
 constant RUNTIME: str
     "runtime"
@@ -259,8 +268,12 @@ constant LEAST_FILES: i64
 # `rebel-round` at 181555e9a, raised with defect 2588's repair: the platform
 # layer's four doors, `hero_layer_alloc`, `_alloc_zero`, `_grow` and `_free`,
 # each calling the family once inside the single point.
+#
+# **17 -> 16 on 2026-12-27**, a red of this suite's own in round r-dt-five: the
+# buffer a thread keeps was given back in two places, each with a `free` of its
+# own, and since defect 3527 both call `hero_kept_free`, which holds the one.
 constant LEAST_AT_THE_POINT: i64
-    17
+    16
 
 # **6 -> 8 on 2026-11-22**, told by this suite's own `FLOOR` line in lane
 # lane-mailbox (feature 2647; panel 254's S5): a mailbox is a counted queue,
@@ -640,6 +653,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
     search_calls.keep_functions(@r, sources: sources, runtime: RUNTIME, code: code_lines)
+    narrow_paths.keep_long(@r, sources: sources, runtime: RUNTIME, code: code_lines)
     keep_tests_defines(@r, sources: sources)
     thread_words.keep_words(@r, sources: sources, runtime: RUNTIME, code: code_lines, name_of: object_name)
     keep_cups(@r, scratch: scratch)
@@ -674,6 +688,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
     program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
     release_walks.keep_walks(@r, scratch: scratch, runtime: RUNTIME)
+    thrown_over.keep_thrown(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

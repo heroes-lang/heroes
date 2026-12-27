@@ -394,7 +394,11 @@ test "the unit's opening with C's own headers in a group's place compiles clean 
 # `<stddef.h>`, which they include, by clang's own dump. Measured 2026-10-14
 # on this Mac: 192 names, the compiler-engineer's count, ten not of the
 # forms, the `<stdint.h>` types the runtime spells from clang's builtins;
-# every macro `HERO_` or `HEROES_`.
+# every macro `HERO_` or `HEROES_`, and since 2026-12-27 a `hero_` name the
+# guard saves and gives back around the groups, as the two words the unit
+# reads of its thread are: each is written as a variable, and where a
+# function C resumes may stand on another thread it is a macro that asks for
+# the word anew (`HERO_OWN_WORD`, defect 3527).
 test "the runtime's names and macros are of the compiler's own forms or C's own (panel 214's R4)"
     t = toolchain.locate_toolchain(hint: "", fingerprint: "port-words").must()
     words = compiling.probe_words(
@@ -421,10 +425,16 @@ test "the runtime's names and macros are of the compiler's own forms or C's own 
     assert outside.join(" ") == ""
     defined = ["-E", "-dM"]
     clangs_macros = macro_names(order_trial.output(t, words: words, text: clangs_unit, mode: defined).must())
+    guarded: {str: bool} @= {}
+
+    for name in guarded_names.names()
+        if standard_name.starts(text: name, head: "hero_")
+            guarded[name] @ true
+
     stray: [str] @= []
 
     for name in sort(keys(macro_names(order_trial.output(t, words: words, text: runtime_unit, mode: defined).must())))
-        if clangs_macros[name].is_err() && !standard_name.starts(text: name, head: "HERO_") && !standard_name.starts(text: name, head: "HEROES_")
+        if clangs_macros[name].is_err() && !standard_name.starts(text: name, head: "HERO_") && !standard_name.starts(text: name, head: "HEROES_") && guarded[name].is_err()
             stray @ stray.push(name)
 
     assert stray.join(" ") == ""

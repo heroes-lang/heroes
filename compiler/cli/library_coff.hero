@@ -38,6 +38,7 @@ use cli/macho_minos
 use cli/process
 use cli/refused_files
 use cli/strings
+use cli/unlooked
 use emit/ffi_lookup
 
 # The files a refused link for `target` took for `names` from `folders`, the
@@ -131,7 +132,7 @@ function taken(name: str, folders: [str]) -> str?
     for folder in folders
         file = library_held.joined(folder: folder, base: name + ".lib")
 
-        if folder != "" && process.path_exists(file)
+        if folder != "" && unlooked.tried(file)
             return ok(file)
 
     return fail(code: "none", msg: "no folder the build names holds a file for the library")

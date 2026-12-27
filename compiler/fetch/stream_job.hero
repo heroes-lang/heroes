@@ -9,6 +9,7 @@ use fetch/address
 use fetch/folder_stream
 use fetch/https_get
 use fetch/inflate
+use fetch/not_served
 use fetch/stream_coding
 use fetch/transport
 
@@ -31,7 +32,8 @@ record Job
 
 # One job: its stream landed, and written out as its files. A stream of no
 # byte is asked of nobody, what its files hold being known; one the host does
-# not serve is the host's to answer for, never an absence of the package's.
+# not serve is `not_served.CODE`, the host's to answer for, never an absence of
+# the package's.
 #
 # - `s`: the session it is asked on.
 # - `job`: the job.
@@ -44,7 +46,7 @@ function done(@s: https_get.Session, job: Job) -> ()?
         .err e =>
             if e.code == "absent"
                 return fail(
-                    code: "index_refused",
+                    code: not_served.CODE,
                     msg: e.msg + ", and it holds " + folder_stream.named(job.group) + " of " + job.what + folder_stream.BLAME
                 )
             return fail(code: e.code, msg: e.msg)

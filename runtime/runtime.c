@@ -215,6 +215,18 @@
  * panic.c's `hero_abort`. */
 #include "parts/stack_check.c"
 
+/* The platform layer's memory, which `parts/alloc.c` defines below: named
+ * here so the runtime's key covers it and clang checks the definitions
+ * against their declarations (`platform/hero_layer_alloc.h` says why the
+ * layer's members have a header of their own for it). */
+#include "platform/hero_layer_alloc.h"
+/* A path as Windows opens it at any depth (defect 3518): calls.c below, the
+ * runtime's own widening (`parts/codepage.c`) and every member that hands the
+ * system a path ask it, so it comes before them all, and after the memory a
+ * member gives back; empty elsewhere. */
+#include "platform/hero_layer_path.h"
+#include "parts/reach.c"
+
 /* The calls that led to an abort, told beneath its report (panel 253's R5):
  * the frame walk and the names of the two above it. Called by panic.c's
  * `hero_abort`, by place.c's place line and by os.c's `hero_args_set`. */
@@ -303,12 +315,6 @@
  * thread it starts — a thread this runtime made is not a foreign one — and
  * before `alloc.c` because it allocates nothing at all. */
 #include "parts/spawn.c"
-
-/* The platform layer's memory, which `parts/alloc.c` defines below: named
- * here so the runtime's key covers it and clang checks the definitions
- * against their declarations (`platform/hero_layer_alloc.h` says why the
- * layer's members have a header of their own for it). */
-#include "platform/hero_layer_alloc.h"
 
 /* The runtime's own thread number as the platform layer reads it, which
  * `parts/alloc.c` defines below beside the number itself
@@ -411,6 +417,9 @@
  * it UTF-8 (panel 191, defect 238). Before `os.c`, whose `hero_args_set` asks it
  * first; empty elsewhere. */
 #include "parts/codepage.c"
+/* The runtime's own calls that take a path, each in the form Windows opens at
+ * any depth (defect 3518): after the widening above, before every door. */
+#include "parts/named.c"
 
 /* The program's three edges: files, arguments, exit status (M-ffi-ladder). Last,
  * because it needs `str` and nothing needs it. Its declarations live in their own
@@ -495,6 +504,12 @@
  * platform headers it reads, `os.c`, whose `hero_fs_why_code` it sets, and
  * `codepage.c`, whose wide names it takes on Windows; nothing needs it. */
 #include "parts/lock.c"
+
+/* A short name for a folder too deep for MSVC's linker, or for any program to
+ * start in (defect 3518), declared in `hero_compiler.h`: after `reach.c`, whose
+ * form it hands the system, `codepage.c` and `replace.c`, whose `HeroReparseHead`
+ * it writes; nothing needs it. */
+#include "parts/junction.c"
 
 /* What the runtime keeps for a thread the program owns, from its claim until
  * somebody has waited for it (defects 3496, 3512 and 3527): last, because it

@@ -41,7 +41,7 @@ typedef FILE *HeroPourInto;
 static int hero_pour_open(HeroPourInto *to, const char *into, int64_t wait_ms) {
     (void)wait_ms;
     hero_fs_own_ask();
-    *to = fopen(into, "wb");
+    *to = hero_named_stream(into, "wb");
     return *to == NULL ? hero_fs_own_why(HERO_WHY_OPEN) : 0;
 }
 
@@ -412,7 +412,7 @@ int64_t hero_fs_pour(const char *from, const char *into, int64_t wait_ms) {
     hero_fs_why_code = 0;
     HeroPour *p = &hero_pour_kept;
     hero_fs_own_ask();
-    p->in = fopen(from, "rb");
+    p->in = hero_named_stream(from, "rb");
     if (p->in == NULL) return hero_pour_answer(hero_fs_own_why(HERO_WHY_OPEN));
     int why = hero_pour_open(&p->to, into, wait_ms);
     if (why != 0) {

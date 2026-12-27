@@ -93,7 +93,9 @@ void hero_show_child(HeroShow *o, HeroShowFn show, const void *p) {
 /* `, ... N more`, or `... N more` where nothing was shown before it. */
 static void hero_show_more(HeroShow *o, bool after, int64_t more) {
     char text[48];
+    hero_library_enter();
     int n = snprintf(text, sizeof text, "%s... %lld more", after ? ", " : "", (long long)more);
+    hero_library_leave();
     hero_show_put(o, text, (size_t)n);
 }
 
@@ -130,7 +132,9 @@ void hero_show_pointer(HeroShow *o, const void *p) {
         return;
     }
     char text[40];
+    hero_library_enter();
     int n = snprintf(text, sizeof text, "<0x%llx>", (unsigned long long)(uintptr_t)at);
+    hero_library_leave();
     hero_show_put(o, text, (size_t)n);
 }
 

@@ -1,0 +1,72 @@
+# fixedbugs, defect 3518, 2026-12-27, Windows alone (the harness's
+# `platform_skips` says why): a path past 247 units reaches the system behind
+# `\\?\`, where it is read as it stands, no `/`, no `.` and no last dot or
+# space told apart from a name's own bytes, and a device's name is a file's. So
+# it is made whole first, by the system's own reading, and every name means in
+# a folder of 300 characters what it means in one of a few: a last dot and a
+# last space fall, a drive's name and a leading separator are read from where
+# the program stands, and `NUL` is the device wherever this Windows says so.
+#
+# Each line is the near folder's answer and then the deep one's.
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    constant HERO_FS_OTHER: i64
+    function hero_os_pid() -> i64
+    function hero_fs_kind(path: cstr lent) -> i64
+    function hero_fs_exists(path: cstr lent) -> i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_fs_resolved_shown(path: cstr lent, @status: i64, @marks: i64) -> str
+
+constant TEXT: str
+    "found"
+
+function wrote(path: str) -> bool
+    return !write_file(path: path, text: TEXT).is_err()
+
+function reads(path: str) -> bool
+    return read_file(path).default("") == TEXT
+
+function here() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    found = hero_fs_resolved_shown(path: ".".cstr(), status: @status, marks: @marks)
+    assert status == HERO_OS_OK
+    return found
+
+function both(what: str, near: bool, deep: bool)
+    print(f"{what}: {near} {deep}")
+
+function main()
+    root = "fixedbugs-3518-names-" + hero_os_pid().to_str()
+    top = here()
+    near = root + "/near"
+    deep: str @= root
+
+    while top.len() + 1 + deep.len() < 300
+        deep @ deep + "/" + "d".repeat(99)
+
+    print(
+        f"their folders: {hero_fs_mkdir_all(path: near.cstr()) == HERO_OS_OK} {hero_fs_mkdir_all(path: deep.cstr()) == HERO_OS_OK}"
+    )
+    both(what: "a file", near: wrote(near + "/name"), deep: wrote(deep + "/name"))
+    both(what: "with a last dot", near: reads(near + "/name."), deep: reads(deep + "/name."))
+    both(what: "with a last space", near: reads(near + "/name "), deep: reads(deep + "/name "))
+    both(what: "by a backslash", near: reads(near + "\\name"), deep: reads(deep + "\\name"))
+    both(
+        what: "by its drive",
+        near: reads(top.slice(from: 0, to: 2) + near + "/name"),
+        deep: reads(top.slice(from: 0, to: 2) + deep + "/name")
+    )
+    both(
+        what: "from the drive's top",
+        near: reads(top.slice(from: 2, to: top.len()) + "/" + near + "/name"),
+        deep: reads(top.slice(from: 2, to: top.len()) + "/" + deep + "/name")
+    )
+    print(f"the device: {wrote("NUL")} {hero_fs_kind(path: "NUL".cstr()) == HERO_FS_OTHER}")
+    device = near + "/NUL"
+    print(
+        f"its name in both folders is one thing: {hero_fs_kind(path: device.cstr()) == hero_fs_kind(path: (deep + "/NUL").cstr())}"
+    )
+    print(f"removed: {hero_dir_remove_tree(path: root.cstr()) == HERO_OS_OK} {hero_fs_exists(path: root.cstr())}")

@@ -58,6 +58,7 @@ use cli/publish
 use cli/shell_split
 use cli/stand_in
 use cli/supplied_names
+use cli/unlooked
 use emit/ffi_linked
 use module/reading as file_reading
 use parse
@@ -179,7 +180,7 @@ function holds_library(answer: Answer, file: str) -> bool
         if package_reads.lexical(candidate) == archive
             return true
 
-        if key != "" && process.path_exists(candidate) && file_reading.key_of(candidate).default("") == key
+        if key != "" && unlooked.tried(candidate) && file_reading.key_of(candidate).default("") == key
             return true
 
     return false
@@ -208,7 +209,7 @@ function located(file: str, dirs: [str]) -> str
     for dir in dirs
         candidate = dir + "/" + archive
 
-        if process.path_exists(candidate)
+        if unlooked.tried(candidate)
             return candidate
 
     return archive

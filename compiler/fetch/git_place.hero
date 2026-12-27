@@ -14,6 +14,7 @@
 # folder so deep such a file is not found, and git says which.
 
 use cli/path_room
+use cli/process
 
 # What git is told of a repository.
 record Told
@@ -25,7 +26,7 @@ record Told
 
 # What git is told of the repository at `path`, one that is there or not.
 function of(path: str) -> Told
-    if path.len() <= path_room.limit(folder: false) - 40
+    if path.len() <= room()
         return Told(word: "--git-dir=" + path, at: "")
     cut: i64 @= path.len() - 1
 
@@ -36,11 +37,18 @@ function of(path: str) -> Told
         return Told(word: "--git-dir=" + path, at: "")
     return Told(word: "--git-dir=" + path.slice(from: cut + 1, to: path.len()), at: path.slice(from: 0, to: cut))
 
+# The longest `--git-dir` git takes: its own PATH_MAX, 260 where it is built
+# for Windows, whatever longer path `heroes` opens there (defect 3518), less 40.
+function room() -> i64
+    if process.exe_suffix() == ".exe"
+        return 259 - 40
+    return path_room.limit(folder: false) - 40
+
 ## Tests
 
 test "a repository is named by its path, and past what git takes of one by its last part from the folder it stands in (defect 3519)"
     assert of("a/b/git") == Told(word: "--git-dir=a/b/git", at: "")
-    most = path_room.limit(folder: false) - 40
+    most = room()
     folder = "n".repeat(to_u64(most - 4).must())
     assert of(folder + "/git") == Told(word: "--git-dir=" + folder + "/git", at: "")
     assert of(folder + "n/git") == Told(word: "--git-dir=git", at: folder + "n")

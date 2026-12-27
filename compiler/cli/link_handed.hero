@@ -1,0 +1,83 @@
+# A link's line as its caller hands it over, read back from this process's
+# folder, and the name of the linker it starts (design.md §1.12; defect 3518,
+# 2026-12-27). `cli/link_deep.hero` asks both of a line that may pass a limit,
+# before it measures a path of it or copies one.
+
+use cli/link_deep
+use cli/link_folders
+use cli/link_start
+use cli/process
+use cli/publish
+use cli/response_file
+use cli/strings
+
+# The words of `line`, those of its file in the file's place, each path read
+# from this process's folder. **The file's are written from the link's**
+# (`link_folders.given`, `link_start.placed`), `up` before each path that
+# hangs from no root, and what stands on the line beside it is this process's:
+# read as if both were, a program's objects were looked for two folders above
+# its own.
+function from_here(line: [str], up: str) -> [str]
+    out: [str] @= []
+
+    for at in range(from: 0, to: line.len())
+        filed = strings.starts_with(text: line[at], prefix: "@")
+
+        if at > 0 && filed && line[at - 1] == response_file.QUOTING
+            held: [str] @= response_file.opened([response_file.QUOTING, line[at]])
+
+            for one in link_start.named(held, from: 0)
+                if up != "" && strings.starts_with(text: one.path, prefix: up)
+                    held[one.at] @ one.before + one.path.slice(from: up.len(), to: one.path.len())
+
+            out @ strings.with_all(list: out, more: held)
+        else if line[at] != response_file.QUOTING
+            out @ out.push(line[at])
+
+    return out
+
+# Whether the linker of `words` opens a path of any length, as `lld-link` does
+# and `link.exe` does not: clang is asked its name from here, by words it finds
+# each file of.
+function opens_deep(start: str, words: [str]) -> bool?
+    at = start + "/asked.rsp"
+    line = response_file.through(line: words, at: at, keyed: false)?
+    linker = link_folders.linker_of(line, err: start + "/asked.txt")
+    publish.discard(at)
+    return ok(strings.holds(text: linker, needle: "lld"))
+
+## Tests
+
+# A program's link hands its words over in a file written from the link's
+# folder, and what its caller adds beside it as this process reads it; a small
+# link of the compiler's own hands over no file.
+test "a link's words are read back from this process's folder, those of its file and those beside it (defect 3518)"
+    dir = "build/selftest-link-handed"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    p = link_start.Place(start: "build/link-at-1", up: "../.././", through: link_deep.ordinary())
+    line = [
+        "clang"
+        "-O0"
+        "build/tu-1/m.o"
+        "/abs/n.o"
+        "-Wl,/WHOLEARCHIVE:build/layer.lib"
+        "build/layer.lib"
+        "-L"
+        "lib"
+        "-Llib2"
+        "-lb"
+        "-x"
+        "c"
+        "../d.c"
+        "-x"
+        "none"
+        "-Xlinker"
+        "/PDBALTPATH:p.pdb"
+        "-Wl,/MAP:build/p.map"
+    ]
+    filed = response_file.through(line: link_start.placed(p, words: line), at: dir + "/words.rsp", keyed: false).must()
+    assert response_file.opened(filed)[2] == "../.././build/tu-1/m.o"
+    assert from_here(filed.push("-o").push("../.././b.exe"), up: p.up) == line.push("-o").push("../.././b.exe")
+    assert from_here(line, up: p.up) == line
+    assert !process.remove_tree(dir).is_err()

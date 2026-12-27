@@ -91,7 +91,7 @@
 static int64_t hero_file_write_in_place(const char *path, HeroStr text) {
     hero_fs_why_code = 0;
     hero_fs_own_ask();
-    FILE *file = fopen(path, "wb");
+    FILE *file = hero_named_stream(path, "wb");
     if (file == NULL) {
         hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_OPEN);
         return HERO_OS_FAILED;

@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-3537-an-index-whose-host-serves-none-of-its-signed-log-s-records-is-told-what-may-do.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: there is no file `file://../../../../../tests/golden/fetch/fixedbugs-3537-an-index-whose-host-serves-none-of-its-signed-log-s-records-is-told-what-may-do.case/idx/_log/tile/entries/000.p/2`, and the index's signed head of 2 records counts what it holds: nothing was placed; a host between two deployments answers so for a second or two, and the same line may do in a minute
+heroes.toml:
+(none)
+heroes.packages:
+(none)

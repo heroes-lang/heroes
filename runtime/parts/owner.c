@@ -12,7 +12,7 @@
  * (`safe.directory`, git-config(1); panel 270's R2, feature 3222;
  * `hero_compiler.h` declares it and `compiler/fetch/repo_root.hero` binds
  * it). After `os.c`, which defines `hero_fs_why_code`, and `codepage.c`,
- * whose `hero_win_wide` widens a path for Windows.
+ * whose `hero_win_wide_deep` widens a path for Windows.
  *
  * ONLY A CERTAIN YES IS 1. The compiler finds a program's repository itself,
  * so that a consumer of an index starts no `git`, and git refuses a
@@ -73,7 +73,7 @@ static int hero_fs_administrator(HANDLE token, PSID group) {
 int64_t hero_fs_owned_here(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    wchar_t *wide = hero_win_wide(path, NULL);
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
     if (wide == NULL) {
         hero_fs_why_code = -(int64_t)HERO_WHY_NOT_TEXT;
         return -1;

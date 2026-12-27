@@ -2,7 +2,9 @@
 # asked of each in turn until one gives the text the version's sum names, so
 # nothing past it rests on which place answered. **What the signed log holds
 # and a host does not serve, or serves as another, is that host's fault**, and
-# is told so: the package is what its publisher logged.
+# is told so: the package is what its publisher logged. Where no place gives
+# it and one does not serve it, they are all asked once more
+# (`fetch/not_served.hero`, defect 3538).
 #
 # Beside the listing stands `places`, where else the version's bytes are, read
 # on the same connection (`fetch/stream_places.hero`).
@@ -11,6 +13,7 @@ use fetch/address
 use fetch/folder_stream
 use fetch/https_get
 use fetch/listing_read
+use fetch/not_served
 use fetch/place_order
 use fetch/staging
 use fetch/stream_places
@@ -35,6 +38,28 @@ record Served
 # failure before it told as the next place is asked. A failure of this
 # machine's ends the search: the next place would meet it too.
 function asked(@ledger: staging.Ledger, index: address.Address, name: str, version: str, sum: str) -> Served?
+    missing: bool @= false
+    got: Served? @= in_turn(
+        @ledger,
+        index: index,
+        name: name,
+        version: version,
+        sum: sum,
+        missing: @missing,
+        tell: true
+    )
+
+    if got.is_err() && missing && not_served.once_more(@ledger.sources)
+        got @ in_turn(@ledger, index: index, name: name, version: version, sum: sum, missing: @missing, tell: false)
+
+    match got
+        .ok _  => return got
+        .err e => return fail(code: not_served.code_of(e.code), msg: not_served.said(code: e.code, msg: e.msg))
+
+# `asked`, each place once: `missing` is whether one of them does not serve
+# the listing, and no failure of this machine's ended the search; `tell` says
+# each passage to the next, which the second time says nothing new.
+function in_turn(@ledger: staging.Ledger, index: address.Address, name: str, version: str, sum: str, @missing: bool, tell: bool) -> Served?
     turns = place_order.turns(@ledger, index: index)
 
     for at in range(from: 0, to: turns.len())
@@ -44,14 +69,17 @@ function asked(@ledger: staging.Ledger, index: address.Address, name: str, versi
             .ok _ => return got
             .err e =>
                 place_order.failed(@ledger, index: index, n: turns[at], code: e.code, why: e.msg)
+                missing @ e.code != "cannot_place" && (missing || e.code == not_served.CODE)
 
                 if e.code == "cannot_place" || at + 1 == turns.len()
                     return got
-                place_order.told_on(
-                    why: e.msg,
-                    more: 0,
-                    next: place_order.listed(@ledger, index: index)[turns[at + 1]].at.shown
-                )
+
+                if tell
+                    place_order.told_on(
+                        why: e.msg,
+                        more: 0,
+                        next: place_order.listed(@ledger, index: index)[turns[at + 1]].at.shown
+                    )
 
     return fail(code: "absent", msg: "the index `" + index.written + "` stands at no place")
 
@@ -77,7 +105,7 @@ function held(@s: https_get.Session, r: place_order.Reached, name: str, version:
         .err e =>
             if e.code == "absent"
                 return fail(
-                    code: "index_refused",
+                    code: not_served.CODE,
                     msg: e.msg + ", and the index's signed log holds " + name + " " + version + folder_stream.BLAME
                 )
             return fail(code: e.code, msg: e.msg)

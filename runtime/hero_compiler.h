@@ -283,17 +283,18 @@ int64_t hero_fs_flush_made(const char *path);
 /* The path the system holds to its limit when `path` is handed to it, and in
  * `*units` how much of that limit it takes (M-rebel-library step 212a,
  * `parts/fs.c`, bound by `compiler/cli/path_room.hero`). Windows reads a path
- * into this process's folder and judges it whole, at most MAX_PATH UTF-16
- * units with its NUL: the answer is `GetFullPathNameW`'s whole path and its
- * units. A POSIX kernel judges a path as it is handed over, at most PATH_MAX
+ * into this process's folder and judges it whole: the answer is
+ * `GetFullPathNameW`'s whole path and its UTF-16 units, which every other
+ * program there counts. A POSIX kernel judges a path as it is handed over, at most PATH_MAX
  * bytes with its NUL: the answer is `path` and its bytes. `*status` is the
  * shown read's, HERO_OS_OK or HERO_OS_NOT_TEXT and its marks; `*units` is -1,
  * with "", where the system refused the question, `hero_fs_why` saying why. */
 HeroStr hero_path_judged_shown(const char *path, int64_t *units, int64_t *status, int64_t *marks);
 
-/* The most units such a path may take, a file's, and with `folder` nonzero a
- * folder's own, which Windows holds to MAX_PATH less 12: 259 and 247 there,
- * PATH_MAX less one elsewhere for both. */
+/* The most bytes such a path may take, a file's, and with `folder` nonzero a
+ * folder's own, one number on every system since defect 3518: PATH_MAX less
+ * one, and on Windows, whose own 259 and 247 this runtime's doors pass
+ * (`parts/reach.c`), the room it keeps for a path, HERO_FS_PATH_MAX less one. */
 int64_t hero_path_limit(int64_t folder);
 
 /* The most units one part of a path may take, a name between two
@@ -302,5 +303,21 @@ int64_t hero_path_limit(int64_t folder);
  * 212g). A POSIX kernel refuses a longer part with ENAMETOOLONG however
  * short the whole path is. */
 int64_t hero_path_part_limit(void);
+
+/* A short name for `folder` on Windows, a junction to it in the system's
+ * temporary folder, for a program that opens no path past MAX_PATH (defect
+ * 3518, `parts/junction.c`, bound by `compiler/cli/link_deep.hero`): its whole
+ * path and HERO_OS_OK, or "" and HERO_OS_FAILED with `hero_fs_why` saying why,
+ * nothing left behind. Hand it a folder of the compiler's own alone, which
+ * whoever cleans the temporary folder may walk into. HERO_OS_UNSUPPORTED, and
+ * no reason kept, for a folder on a share, by its own spelling or a drive's
+ * letter for one, which no junction leads to; and on every other system, where
+ * no path is so held.
+ *
+ * `hero_junction_removed` takes one off by its own name and leaves what it led
+ * to as it stands; HERO_OS_FAILED where the name is no junction, or the system
+ * refused. */
+HeroStr hero_junction_made(const char *folder, int64_t *status);
+int64_t hero_junction_removed(const char *junction);
 
 #endif

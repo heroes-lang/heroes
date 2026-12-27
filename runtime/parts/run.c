@@ -761,8 +761,10 @@ static wchar_t *hero_run_win_environment(DWORD *failed) {
  * parent's `sub`), so the folder asked is the folder entered. Asked whether it
  * is one, a missing folder is told by the system's own reason (2 or 3) and a
  * file by ERROR_DIRECTORY, 267, the number `CreateProcessW` gives both
- * (measured on the box by panel 248's ffi-pragmatist). NULL where it is not
- * one, `*status` HERO_OS_NO_FOLDER, or HERO_OS_FAILED where the name is not
+ * (measured on the box by panel 248's ffi-pragmatist). One that stands past
+ * the 258 units a process's folder may take, which no form carries further,
+ * is told by ERROR_FILENAME_EXCED_RANGE, 206, where `CreateProcessW` says 267 of it
+ * (defect 3518). NULL where it is not one, `*status` HERO_OS_NO_FOLDER, or HERO_OS_FAILED where the name is not
  * text; `*why` the reason. */
 static wchar_t *hero_run_win_folder(const char *folder, DWORD *why, int64_t *status) {
     wchar_t *wide = hero_win_wide(folder, NULL);
@@ -792,9 +794,13 @@ static wchar_t *hero_run_win_folder(const char *folder, DWORD *why, int64_t *sta
         *status = HERO_OS_NO_FOLDER;
         return NULL;
     }
-    DWORD kind = GetFileAttributesW(whole);
-    if (kind == INVALID_FILE_ATTRIBUTES || (kind & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-        *why = kind == INVALID_FILE_ATTRIBUTES ? GetLastError() : (DWORD)ERROR_DIRECTORY;
+    DWORD kind = hero_named_attributes(folder);
+    DWORD unasked = kind == INVALID_FILE_ATTRIBUTES ? GetLastError() : 0;
+    bool room = hero_path_whole(whole) <= HERO_PATH_FOLDER_MOST;
+    if (unasked != 0 || (kind & FILE_ATTRIBUTE_DIRECTORY) == 0 || !room) {
+        *why = unasked != 0 ? unasked
+               : (kind & FILE_ATTRIBUTE_DIRECTORY) == 0 ? (DWORD)ERROR_DIRECTORY
+                                                        : (DWORD)ERROR_FILENAME_EXCED_RANGE;
         hero_release(whole);
         *status = HERO_OS_NO_FOLDER;
         return NULL;
@@ -2641,8 +2647,8 @@ int64_t hero_run_go(const char *program, const char *in_path,
     /* A named path is a file the child reads; an empty one is the inherited
      * handle, and the paragraph below is why inheriting needs a probe. */
     if (!hero_run_inherits(in_path)) {
-        file_in = CreateFileA(in_path, GENERIC_READ, FILE_SHARE_READ, &inherit,
-                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        file_in = hero_named_opened(in_path, GENERIC_READ, FILE_SHARE_READ, &inherit, OPEN_EXISTING,
+                                    FILE_ATTRIBUTE_NORMAL);
         if (file_in == INVALID_HANDLE_VALUE) {
             hero_run_why_code = (int64_t)GetLastError();
             hero_run_stream_code = 0;
@@ -2672,14 +2678,14 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * answer, which design.md §1.12 refuses. */
     HANDLE out = hero_run_inherits(out_path)
         ? GetStdHandle(STD_OUTPUT_HANDLE)
-        : CreateFileA(out_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE,
-                      &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        : hero_named_opened(out_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, &inherit, CREATE_ALWAYS,
+                            FILE_ATTRIBUTE_NORMAL);
     HANDLE err = INVALID_HANDLE_VALUE;
     if (out != INVALID_HANDLE_VALUE) {
         err = hero_run_inherits(err_path)
             ? GetStdHandle(STD_ERROR_HANDLE)
-            : CreateFileA(err_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE,
-                          &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+            : hero_named_opened(err_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE, &inherit, CREATE_ALWAYS,
+                                FILE_ATTRIBUTE_NORMAL);
     }
     if (out == INVALID_HANDLE_VALUE || err == INVALID_HANDLE_VALUE) {
         /* Asked BEFORE the CloseHandle calls below, which would overwrite it. */
@@ -2713,8 +2719,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
     if (file_in == INVALID_HANDLE_VALUE &&
         (in == NULL || in == INVALID_HANDLE_VALUE ||
          (GetFileType(in) == FILE_TYPE_UNKNOWN && GetLastError() != 0))) {
-        nul_in = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                             &inherit, OPEN_EXISTING, 0, NULL);
+        nul_in = hero_named_opened("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING, 0);
         in = nul_in;
     }
 
@@ -2740,7 +2745,6 @@ int64_t hero_run_go(const char *program, const char *in_path,
      *
      * `hero_run_win_command_line` already puts the program first, because
      * argv[0] is a pushed word like every other. */
-    (void)program;
 
     /* **THE CHILD IS PUT IN A JOB, AND THE JOB IS WHAT DIES.**
      *
@@ -2804,7 +2808,12 @@ int64_t hero_run_go(const char *program, const char *in_path,
     listed.StartupInfo.hStdInput = given[0];
     listed.StartupInfo.hStdOutput = given[1];
     listed.StartupInfo.hStdError = given[2];
-    BOOL started = CreateProcessW(NULL, wide_line, NULL, NULL, TRUE,
+    /* Named beside its line where it is a path no line finds, one past 259
+     * units (`hero_path_program`, parts/reach.c; defect 3518). */
+    wchar_t *typed = hero_win_wide(program, NULL);
+    wchar_t *named_program = typed == NULL ? NULL : hero_path_program(typed);
+    if (typed != NULL) hero_release(typed);
+    BOOL started = CreateProcessW(named_program, wide_line, NULL, NULL, TRUE,
                                   (job != NULL ? CREATE_SUSPENDED : 0) |
                                       (env_block != NULL ? CREATE_UNICODE_ENVIRONMENT : 0) |
                                       (attributes != NULL ? EXTENDED_STARTUPINFO_PRESENT : 0),
@@ -2816,6 +2825,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * cleanup. This is the number the caller wants and the only place it is
      * still true. */
     if (!started) hero_run_why_code = (int64_t)GetLastError();
+    hero_layer_free(named_program);
     hero_run_win_streams_free(attributes, given);
     /* A folder removed between the question above and the launch is still
      * the folder's refusal: `CreateProcessW` answers ERROR_DIRECTORY for it. */

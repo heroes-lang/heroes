@@ -1,0 +1,1 @@
+add json --index file://../../../../../tests/golden/fetch/fixedbugs-3537-an-index-whose-host-serves-none-of-its-signed-log-s-records-is-told-what-may-do.case/idx -C <work>/app

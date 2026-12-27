@@ -13,12 +13,20 @@
 # host spreads it over its places
 # (`.../static-assets/direct-upload/`), so what is read back is asked again
 # after each of `waits`, and what one place answers is no proof of another.
+#
+# **A name just given is another wait** (`awaited`), of its record and its
+# certificate, and it is not asked before it is given: whoever looks a name up
+# before it is there is told so for as long as the zone says, half an hour for
+# `heroes-lang.org` (its SOA record, read 2026-12-25), and a resolver between
+# repeats it.
 
 use <package_index>/origin
 use <rebel>/fs
 use <rebel>/http
 use <rebel>/strings
 use <rebel>/time
+use <signer>/owed
+use <signer>/tiles
 
 use files
 
@@ -37,6 +45,9 @@ record Address
     # The milliseconds waited before each time what was not yet served is
     # asked again.
     waits: [i64]
+    # The milliseconds waited before each time a name just given is asked,
+    # the first time too.
+    born: [i64]
 
 # What an address serves for a file of this index.
 variant Seen
@@ -54,7 +65,9 @@ variant Seen
     # Its bytes written to the file's place on this machine, unjudged.
     written
 
-# The address `at`, its waits over two minutes in all.
+# The address `at`, its waits two minutes in all, and forty for a name just
+# given: the half hour a resolver may repeat that it is not there, and what
+# the certificate takes before.
 #
 # - `at`: the address.
 #
@@ -63,12 +76,51 @@ function made(at: str) -> Address?
     loopback = strings.has_prefix(s: at, prefix: "http://127.0.0.1:")
     secure = strings.has_prefix(s: at, prefix: "https://") && at.len() > 8
 
-    if !loopback && !secure || strings.has_suffix(s: at, suffix: "/") || strings.contains_any(s: at, set: "?#@ ")
+    if !loopback && !secure || strings.contains_any(s: host_of(at), set: "/?#@ ")
         return fail(
             code: "usage",
             msg: f"the address `{at}` is not `https://` and a host, with no `/`, query or account at its end"
         )
-    return ok(Address(at: at, waits: [1_000, 2_000, 4_000, 8_000, 15_000, 30_000, 60_000]))
+    born: [i64] @= [30_000, 30_000]
+
+    for _ in range(from: 0, to: 39)
+        born @ born.push(60_000)
+
+    return ok(Address(at: at, waits: [1_000, 2_000, 4_000, 8_000, 15_000, 30_000, 60_000], born: born))
+
+# The host's name in the address `at`, with a port where it has one.
+#
+# - `at`: the address.
+function host_of(at: str) -> str
+    return strings.trim_prefix(s: strings.trim_prefix(s: at, prefix: "https://"), prefix: "http://")
+
+# Waits until the address, a name just given, answers for the log's head: its
+# record, its certificate and the Worker behind it are there. What it answers
+# is `read_back`'s to judge.
+#
+# - `a`: the address.
+#
+# Fails `unserved` where it does not after the last of `born`.
+function awaited(a: Address) -> ()?
+    said @= ""
+
+    for at in range(from: 0, to: a.born.len())
+        time.sleep(time.milliseconds(a.born[at]))
+
+        match got(a, key: f"{owed.LOG}/{tiles.CHECKPOINT}")
+            .err e => said @ e.msg
+            .ok r =>
+                if r.status == 200
+                    return ok()
+                said @ f"it answers {r.status}"
+
+        if at + 1 < a.born.len()
+            print(f"{a.at} is not served yet ({said}): asked again in {a.born[at + 1] / 1_000} s")
+
+    return fail(
+        code: "unserved",
+        msg: f"{a.at} does not serve the index yet: {said}. The host says it is this Worker's, and a resolver near this machine may still repeat that it is not there; the mirror holds this index already, and the same command goes on from here"
+    )
 
 # What the address answers for `key`.
 #
@@ -111,7 +163,7 @@ function seen(a: Address, f: files.File) -> Seen?
         return ok(.odd(said: f"it is served as the coding `{coding}` of another file"))
     content_type = http.value_of(r.headers, name: "Content-Type").default("")
 
-    if content_type != f.content_type
+    if !files.is_type(said: content_type, content_type: f.content_type)
         return ok(.odd(said: f"its type is `{content_type}` and not `{f.content_type}`"))
     return ok(.same)
 
@@ -283,27 +335,37 @@ function each(s: Share, one: (function(Address, files.File) -> Seen?)) -> End
 # - `a`: the address.
 # - `every`: the files.
 #
-# Fails `unserved` naming the first that is not served so after the last.
+# Fails `unserved` naming the first that is not served so after the last, and
+# what is wrong with it: a file that is not there is the address's to mend, and
+# one whose bytes are right is not.
 function read_back(a: Address, every: [files.File]) -> ()?
     due: [files.File] @= every
     said @= ""
 
+    # Whether each file still due is served byte for byte.
+    intact @= false
+
     for at in range(from: 0, to: a.waits.len() + 1)
         if at > 0
             print(
-                f"{due.len()} files are not served yet, the first {due[0].key}: asked again in {a.waits[at - 1] / 1_000} s"
+                f"{due.len()} files are not served yet as they are here, the first {said}: asked again in {a.waits[at - 1] / 1_000} s"
             )
             time.sleep(time.milliseconds(a.waits[at - 1]))
 
         match survey(a, every: due)
-            .err e => said @ e.msg
+            .err e =>
+                said @ e.msg
+                intact @ false
             .ok answers =>
                 left: [files.File] @= []
+                intact @ true
 
                 for i in range(from: 0, to: due.len())
                     wrong = told(answers[i])
 
                     if wrong != ""
+                        intact @ intact && is_intact(answers[i])
+
                         if left.len() == 0
                             said @ f"{a.at}/{due[i].key}: {wrong}"
                         left @ left.push(due[i])
@@ -313,6 +375,11 @@ function read_back(a: Address, every: [files.File]) -> ()?
         if due.len() == 0
             return nothing_else(a)
 
+    if intact
+        return fail(
+            code: "unserved",
+            msg: f"{said}; {due.len()} of {every.len()} files are served byte for byte and not as they were sent: a rule of the address's zone on the host's dashboard, or the host itself, changes what is said of them. The domain is right, and the mirror holds this index already; the same command asks again"
+        )
     return fail(
         code: "unserved",
         msg: f"{said}; {due.len()} of {every.len()} files were deployed and are not served there: is `{a.at}` this Worker's custom domain on the host's dashboard? The mirror holds this index already; the same command asks again"
@@ -328,6 +395,17 @@ function told(s: Seen) -> str
         .written => return ""
         .odd o   => return o.said
         .other o => return f"it answers {o.data.len()} other bytes"
+
+# Whether `s` is the right bytes with something of the answer wrong.
+#
+# - `s`: what the address serves.
+function is_intact(s: Seen) -> bool
+    match s
+        .odd _   => return true
+        .absent  => return false
+        .same    => return false
+        .other _ => return false
+        .written => return false
 
 # Holds a path nobody published to a 404, which is what a client goes on
 # from: a host that answered it with a page would stop every one of them. The
@@ -351,8 +429,9 @@ function nothing_else(a: Address) -> ()?
 ## Tests
 
 test "the uploader, made: an address held to its shape"
-    assert made("https://index.heroes-lang.org").must().waits.len() == 7
+    index = made("https://index.heroes-lang.org").must()
+    assert index.waits.len() == 7 && index.born.len() == 41 && host_of(index.at) == "index.heroes-lang.org"
     assert !made("http://127.0.0.1:80").is_err()
 
-    for at in ["", "https://", "http://index.heroes-lang.org", "https://a.example/", "https://a.example?x", "https://u@a.example", "file:///x"]
+    for at in ["", "https://", "http://index.heroes-lang.org", "https://a.example/", "https://a.example/b", "https://a.example?x", "https://u@a.example", "file:///x"]
         assert made(at).is_err()

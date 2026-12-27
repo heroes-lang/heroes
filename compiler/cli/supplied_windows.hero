@@ -47,6 +47,7 @@ use bytes
 use cli/process
 use cli/strings
 use cli/supplied_names
+use cli/unlooked
 
 # A Windows linker's map (`/MAP`): the file of each of `names` among its
 # `Publics by Value`, a library's object or DLL written `<library>.lib(<it>)`
@@ -189,7 +190,7 @@ function resolved_in(dirs: [str], named: [str]) -> [str]
         for dir in dirs
             path = dir + "/" + name + ".lib"
 
-            if process.path_exists(path)
+            if unlooked.tried(path)
                 out @ out.push(path)
                 break
 

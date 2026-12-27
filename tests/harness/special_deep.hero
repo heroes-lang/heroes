@@ -1,0 +1,202 @@
+# A program in a deep folder is built, started, run and tested on Windows
+# (defect 3518, asked of the compiler by `suite_special.hero`).
+#
+# **WHAT IT HOLDS.** Windows reads a path as it is written to 259 characters, a
+# folder it makes to 247, and starts a program in one to 258. The names of a
+# build stand a good way below a program's folder: one of 185 characters was
+# refused at the first move that passed the limit, with *the operating system's
+# own reason is 3* for a reason, on 2026-12-27. The runtime and the compiler
+# ask every path in the form that has no such end since
+# (`runtime/parts/reach.c`), and MSVC's linker, which has none, is started
+# through a short name (`compiler/cli/link_deep.hero`).
+#
+# **EACH DEPTH IS ONE OF THE SYSTEM'S LIMITS, OR A STEP PAST IT**:
+#
+# - 185, where the defect stood: the first name of a build past 259;
+# - 215, where the folder of a build's units passes 247;
+# - 244, where every name of a build passes 259 and the folder itself can still
+#   be stood in, `build/main.exe` at 259 among them;
+# - 262 and 400, past what any process is started in, so the compiler stands
+#   where this harness does and is given the program by its whole path.
+#
+# The compiler's own tests hold the rest: the names a link is given at each
+# length, what is said where no short name can be made, and what is left behind.
+#
+# **WINDOWS ALONE**, named as skipped elsewhere: a POSIX kernel takes a path of
+# PATH_MAX as it is handed over, a folder of 400 among them, and none of the
+# numbers above is one of its own.
+
+use report
+use shell
+use strings
+
+# What the program prints: the bytes of a file it writes and reads beside its
+# source, by a name of its own folder's or by its whole path.
+constant SAID: str
+    "3518 deep"
+
+# How deep the program's folder is, in characters, and whether the compiler is
+# started in it.
+record Depth
+    characters: i64
+    stood_in: bool
+
+function depths() -> [Depth]
+    return [
+        Depth(characters: 185, stood_in: true)
+        Depth(characters: 215, stood_in: true)
+        Depth(characters: 244, stood_in: true)
+        Depth(characters: 262, stood_in: false)
+        Depth(characters: 400, stood_in: false)
+    ]
+
+function a_program_in_a_deep_folder_is_built_and_runs(@r: report.Report, scratch: str, compiler: str)
+    label = "special/a program in a folder of 185 to 400 characters is built, started, run and tested on Windows (defect 3518)"
+
+    if shell.exe_suffix() != ".exe"
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  the limits it stands at, 247, 258 and 259 characters of a whole path, are Windows' own; a path of PATH_MAX is handed to a POSIX kernel as it is"
+        )
+        return
+    wrong: [str] @= []
+
+    for one in depths()
+        said = deep_said(scratch: scratch, compiler: compiler, one: one)
+
+        if said.len() > 0
+            wrong @ wrong.push("  a folder of " + one.characters.to_str() + " characters: " + said)
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# "" where the program in a folder of `one`'s depth is built and does what it
+# says, else the first thing that went wrong.
+function deep_said(scratch: str, compiler: str, one: Depth) -> str
+    top = slashed(shell.whole_path(scratch)) + "/deep-3518"
+    folder = filled(top: top, characters: one.characters)
+
+    if folder.len() == 0
+        return "the net's own folder leaves it no room: " + top
+    start: str @= ""
+    source: str @= folder + "/main.hero"
+    note: str @= folder + "/note.txt"
+
+    if one.stood_in
+        start @ folder
+        source @ "main.hero"
+        note @ "note.txt"
+    made = shell.mkdir_all(folder)
+
+    if made.is_err()
+        return "it cannot be made: " + failure_of(made)
+    laid = write_file(path: folder + "/main.hero", text: program(note))
+
+    if laid.is_err()
+        return "its source cannot be written: " + failure_of(laid)
+
+    built = shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", source],
+        given: runtime_given(),
+        folder: start
+    )
+
+    if built.is_err() || built.must().code != 0
+        return "`build` ended " + shell.ending(built)
+    rows = strings.lines(built.must().err)
+
+    if rows.len() == 0 || !strings.has_prefix(s: rows[0], prefix: "wrote ")
+        return "`build` does not say what it wrote: " + built.must().err
+    binary: str @= strings.trimmed(strings.without_prefix(text: rows[0], prefix: "wrote "))
+
+    if one.stood_in
+        binary @ folder + "/" + binary
+    ran = shell.run_in(scratch: scratch, program: binary, words: [binary], given: [], folder: start)
+
+    if ran.is_err() || ran.must().code != 0 || ran.must().out != SAID + "\n"
+        return "the binary, " + binary + ", ended " + shell.ending(ran)
+    through = shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", source],
+        given: runtime_given(),
+        folder: start
+    )
+
+    if through.is_err() || through.must().code != 0 || through.must().out != SAID + "\n"
+        return "`run` ended " + shell.ending(through)
+    tested = shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "test", source],
+        given: runtime_given(),
+        folder: start
+    )
+
+    if tested.is_err() || tested.must().code != 0
+        return "`test` ended " + shell.ending(tested)
+    return ""
+
+# The tree's runtime, whole, for a compiler started in another folder: one
+# named from this one, or none where the net was given none.
+function runtime_given() -> [shell.Variable]
+    folder = shell.runtime_folder()
+
+    if folder.is_err()
+        return []
+    return [shell.Variable(name: "HEROES_RUNTIME", value: slashed(shell.whole_path(folder.must())))]
+
+# The program: a file written, asked about and read back by `note`, and a test
+# of the same.
+function program(note: str) -> str
+    return "function kept() -> str?\n    write_file(path: \"" + note + "\", text: \"" + SAID + "\")?\n    return read_file(\"" + note + "\")\n\nfunction main()\n    print(kept().must())\n\ntest \"a file of its own folder is written and read\"\n    assert kept().must() == \"" + SAID + "\"\n"
+
+# A folder under `top` whose whole path takes `characters`, in parts of 80 and
+# one of what is left over; "" where `top` leaves no room for a part.
+function filled(top: str, characters: i64) -> str
+    if top.len() + 2 > characters
+        return ""
+    out: str @= top
+
+    while characters - out.len() > 82
+        out @ out + "/" + "d".repeat(80)
+
+    return out + "/" + "d".repeat(to_u64(characters - out.len() - 1).must())
+
+# `path` with `/` where Windows writes its own separator, which a string of the
+# program below would read as an escape.
+function slashed(path: str) -> str
+    out: [str] @= []
+
+    for c in path.chars()
+        if c == "\\"
+            out @ out.push("/")
+        else
+            out @ out.push(c)
+
+    return out.join("")
+
+function failure_of(got: ()?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
+test "a folder of a depth takes exactly that many characters, in parts a name can hold (defect 3518)"
+    for one in depths()
+        folder = filled(top: "C:/w/x", characters: one.characters)
+        assert folder.len() == one.characters && strings.has_prefix(s: folder, prefix: "C:/w/x/d")
+
+    for characters in range(from: 8, to: 300)
+        assert filled(top: "C:/w/x", characters: characters).len() == characters
+
+    assert filled(top: "C:/w/x", characters: 7) == ""
+
+test "the program it builds is one, and says what the check asks (defect 3518)"
+    assert slashed("C:\\w\\é/x") == "C:/w/é/x"
+    text = program("note.txt")
+    assert strings.contains(s: text, substr: "print(kept().must())") && strings.contains(s: text, substr: SAID)

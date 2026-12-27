@@ -9,20 +9,33 @@
 # did not do; and where none did, the run goes by the log the program kept,
 # if it kept one whole. What is refused at once is a contradiction between two
 # of them (`fetch/log_view.hero`), which no other place could settle.
+#
+# **A run about to refuse an index for records its head counts and its place
+# does not serve asks once more** (defect 3537, `fetch/not_served.hero`), from
+# the head. Nothing of the first reading is kept: the second is judged as if
+# it were the first, an older head served whole gone by, and one still without
+# its records refused as it was. Where the log the program kept is gone by, it
+# is asked once more only by who needs a newer one (`fetch/index_log.hero`).
 
+use cli/process
+use cli/strings
 use fetch/address
 use fetch/head_judges
 use fetch/heard_head
 use fetch/index_keys
 use fetch/kept_head
 use fetch/keyring
+use fetch/log_read
 use fetch/log_view
 use fetch/logged
+use fetch/made_log
+use fetch/not_served
 use fetch/place_order
 use fetch/reach
 use fetch/staging
 use fetch/stopped
 use fetch/transport
+use module/fingerprint
 
 # The files a run reads the log through, in its own folder, their names
 # short: what stands there adds to the length of the program's own path,
@@ -33,9 +46,49 @@ constant HEAD: str
 constant BUNDLE: str
     "log-bundle"
 
+# What the places of an index answered, asked in turn once, and the log to go
+# by, where there is one.
+record Round
+    heard: [log_view.Heard]
+    view: log_view.View
+
 # The log of the index at `index`, read from its places and from what the
-# program of the run `ledger` kept.
+# program of the run `ledger` kept; read again, once, where there is none to
+# go by and a place did not serve the records its head counts.
 function read(@ledger: staging.Ledger, index: address.Address) -> logged.Held?
+    first = asked(@ledger, index: index)?
+    counted = withheld(first.heard)
+
+    if first.view.found || counted == 0 || !not_served.once_more(@ledger.sources)
+        return held_by(first, index: index)
+    return again(@ledger, index: index, counted: counted)
+
+# `read` once more, after a head of `counted` records whose place did not
+# serve them: that number is told where the run goes by fewer, and nothing
+# the second reading finds is held to it.
+function again(@ledger: staging.Ledger, index: address.Address, counted: i64) -> logged.Held?
+    held: logged.Held @= held_by(asked(@ledger, index: index)?, index: index)?
+
+    if held.log.size < counted && held.silent.len() == 0
+        held.notes @ held.notes.push(
+            "the index at `" + index.shown + "` first served a signed head of " + logged.records(counted) + " and not the records it counts, and asked again a log of " + held.log.size.to_str() + ", which this run goes by: a host between two deployments answers so for a second or two, and what the newer one publishes or withdraws is read by the same line in a minute"
+        )
+    return ok(held)
+
+# The most records a head of `heard` counts whose place did not serve them, 0
+# where there is none such.
+function withheld(heard: [log_view.Heard]) -> i64
+    most: i64 @= 0
+
+    for one in heard
+        if one.withheld && one.size > most
+            most @ one.size
+
+    return most
+
+# The places of the index at `index` asked in turn, until one says what its
+# log is now, each head held to every rule there is.
+function asked(@ledger: staging.Ledger, index: address.Address) -> Round?
     own = index_keys.shipped()?
     route = transport.reach_of(@ledger, index: index)?
     turns = place_order.turns(@ledger, index: index)
@@ -62,8 +115,15 @@ function read(@ledger: staging.Ledger, index: address.Address) -> logged.Held?
         if view.news && !view.late
             break
 
+    return ok(Round(heard: heard, view: view))
+
+# The log of the index at `index` as the run holds it, the one `r` goes by;
+# the refusal of every head heard where it goes by none.
+function held_by(r: Round, index: address.Address) -> logged.Held?
+    view = r.view
+
     if !view.found
-        return fail(code: heard[0].code, msg: whys(heard) + ending(heard))
+        return fail(code: r.heard[0].code, msg: whys(r.heard) + ending(r.heard))
     held: logged.Held @= logged.unread(index.written)
     held.log @ logged.of(view.lines)
     held.notes @ view.notes
@@ -72,11 +132,12 @@ function read(@ledger: staging.Ledger, index: address.Address) -> logged.Held?
     stopped.refused(index.written, s: stopped.of(held.log, name: "", version: ""))?
 
     if !view.news
-        held.silent_code @ heard[0].code
-        held.silent @ whys(heard)
+        held.silent_code @ r.heard[0].code
+        held.silent @ whys(r.heard)
+        held.counted @ withheld(r.heard)
 
     if view.chosen != log_view.KEPT
-        chosen = heard[view.chosen]
+        chosen = r.heard[view.chosen]
         held.head @ index_keys.to_keep(chosen.written, ring: chosen.ring)?
         held.lines @ view.lines
     return ok(held)
@@ -102,8 +163,9 @@ function whys(heard: [log_view.Heard]) -> str
     return join(each, "; and ")
 
 # What a refusal of all of `heard` ends with: what the first head refused by
-# its keys asks of the reader, since a newer `heroes` may read it, else the
-# first ending there is.
+# its keys asks of the reader, since a newer `heroes` may read it, else what
+# one without its records does, since the same line may do in a minute, else
+# the first ending there is.
 function ending(heard: [log_view.Heard]) -> str
     out: str @= ""
 
@@ -113,6 +175,10 @@ function ending(heard: [log_view.Heard]) -> str
 
         if out.len() == 0
             out @ one.ending
+
+    for one in heard
+        if one.withheld
+            return one.ending
 
     return out
 
@@ -133,3 +199,160 @@ function kept_log(index: address.Address, route: reach.Reach, own: keyring.Keyri
                 text: n.text,
                 ring: head_judges.judging(index: index, route: route, written: n.text, own: own)?
             )
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-log-asked"
+
+# What the fixture's host does while a run waits, each once: the wait it was
+# asked for is written, so a run that waits twice, or not at all, is seen.
+constant WAITS: str
+    "build/selftest-log-asked/waits"
+
+function marked(ms: i64)
+    write_file(path: WAITS, text: read_file(WAITS).default("") + ms.to_str() + "\n").must()
+
+# The records of a log of `n` versions, a line each.
+function records(n: i64) -> [str]
+    out: [str] @= []
+
+    for k in range(from: 0, to: n)
+        out @ out.push(
+            made_log.record_of(name: "json", version: "1." + k.to_str() + ".0", sum: fingerprint.sum_of(k.to_str()))
+        )
+
+    return out
+
+# The place `at` serving a log of `n` records, whole.
+function whole(at: str, n: i64)
+    made_log.logged(idx: SCRATCH + "/" + at, lines: records(n)).must()
+
+function bundle(at: str, n: i64) -> str
+    return SCRATCH + "/" + at + "/" + log_read.LOG + "/" + log_read.bundle_path(n: 0, width: n)
+
+# The place `at` serving a head of 4 records over the files of a head of 3.
+function mixed(at: str)
+    whole(at, n: 3)
+    whole(at, n: 4)
+    process.remove_file(bundle(at, n: 4)).must()
+
+function index_at(at: str) -> address.Address
+    return address.Address(
+        written: "file://../" + at,
+        url: "file:///" + at,
+        local: SCRATCH + "/" + at,
+        shown: "file://../" + at
+    )
+
+function goes_on(ms: i64)
+    marked(ms)
+
+function arrives(ms: i64)
+    marked(ms)
+    whole("idx", n: 4)
+
+function goes_back(ms: i64)
+    marked(ms)
+    whole("idx", n: 3)
+
+# The head of 3 records with the size of 2, which its two keys did not sign.
+function goes_back_badly_signed(ms: i64)
+    goes_back(ms)
+    at = SCRATCH + "/idx/_log/checkpoint"
+    text = read_file(at).must()
+    origin = index_keys.TEST_ORIGIN + "\n"
+    assert strings.starts_with(text: text, prefix: origin + "3\n")
+    write_file(path: at, text: origin + "2" + text.slice(from: origin.len() + 1, to: text.len())).must()
+
+function never(ms: i64)
+    assert ms < 0
+
+# What a run of the program beside it says of the log of `idx`, a place of the
+# user's own asked before it where `mirror` names one: how many records it
+# goes by and its notes, or the refusal.
+function told(mirror: str, wait: (function(i64) -> ())) -> str
+    ledger: staging.Ledger @= staging.begun(SCRATCH + "/app/").must()
+
+    if mirror.len() > 0
+        ledger.sources.mirror @ [index_at(mirror)]
+    ledger.sources.wait @ wait
+    got = read(@ledger, index: index_at("idx"))
+    staging.ended(@ledger)
+
+    match got
+        .ok h  => return h.log.size.to_str() + ": " + h.notes.join(" | ")
+        .err e => return e.code + ": " + e.msg
+
+# The scratch made afresh, its index the mixed one and its program empty.
+function afresh()
+    assert !process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH + "/app/heroes.packages").must()
+    mixed("idx")
+
+constant ENDING: str
+    ": nothing was placed; a host between two deployments answers so for a second or two, and the same line may do in a minute"
+
+# What is said of the records of the place `at`, mixed.
+function gone(at: str) -> str
+    return "there is no file `file://../" + at + "/_log/tile/entries/000.p/4`, and the index's signed head of 4 records counts what it holds"
+
+test "an index that does not serve the records its head counts is asked again once, from its head: whole by then it is gone by, and still without them it is refused (defect 3537)"
+    afresh()
+    assert told(mirror: "", wait: goes_on) == "index_refused: " + gone("idx") + ENDING
+    assert read_file(WAITS).must() == not_served.AGAIN_MS.to_str() + "\n"
+    assert told(mirror: "", wait: arrives) == "4: "
+    assert told(mirror: "", wait: never) == "4: "
+
+test "asked again and back at the head before, which it serves whole, it is gone by and the newer head told; one badly signed is refused as such, and one older than the head kept as older (defect 3537)"
+    afresh()
+    assert told(mirror: "", wait: goes_back) == "3: the index at `file://../idx` first served a signed head of 4 records and not the records it counts, and asked again a log of 3, which this run goes by: a host between two deployments answers so for a second or two, and what the newer one publishes or withdraws is read by the same line in a minute"
+    mixed("idx")
+    assert strings.starts_with(
+        text: told(mirror: "", wait: goes_back_badly_signed),
+        prefix: "head_refused: the index `file://../idx`'s head of its log does not verify by the keys this `heroes` holds ("
+    )
+
+    # The head of 4 kept, its records lost.
+    mixed("idx")
+    kept_head.store(
+        program: SCRATCH + "/app/",
+        text: read_file(SCRATCH + "/idx/_log/checkpoint").must(),
+        lines: []
+    ).must()
+    assert strings.starts_with(
+        text: told(mirror: "", wait: goes_back),
+        prefix: "older_head: the index at `file://../idx` served a head of its log at 3 records, older than the head at 4 records this program kept in "
+    )
+
+test "no run waits that has another place to ask or a kept log to go by, and one whose every place failed asks them all again (defect 3537)"
+    afresh()
+    whole("two", n: 4)
+    assert told(mirror: "two", wait: never) == "4: "
+    process.remove_tree(SCRATCH + "/two").must()
+    mixed("two")
+    whole("idx", n: 4)
+    assert told(mirror: "two", wait: never) == "4: " + gone("two") + "; this run goes by the log the index at `file://../idx` serves, of 4 records"
+
+    # Neither place serves the records, and the index does the second time.
+    mixed("idx")
+    assert strings.starts_with(text: told(mirror: "two", wait: arrives), prefix: "4: ")
+    assert read_file(WAITS).must() == not_served.AGAIN_MS.to_str() + "\n"
+
+    # A place with no log beside one without its records: the words say both.
+    mixed("idx")
+    process.remove_tree(SCRATCH + "/two/_log").must()
+    process.mkdir_all(SCRATCH + "/two/_log").must()
+    assert told(mirror: "two", wait: goes_on) == "no_log: the index `file://../two` serves no head of its log, `_log/checkpoint`; and " + gone("idx") + ENDING
+
+    # What the program kept is gone by, and told, as before.
+    head_of_4 = read_file(SCRATCH + "/idx/_log/checkpoint").must()
+    whole("idx", n: 3)
+    kept_head.store(
+        program: SCRATCH + "/app/",
+        text: read_file(SCRATCH + "/idx/_log/checkpoint").must(),
+        lines: records(3)
+    ).must()
+    write_file(path: SCRATCH + "/idx/_log/checkpoint", text: head_of_4).must()
+    assert told(mirror: "", wait: never) == "3: " + gone("idx") + "; this run goes by the log this program kept, of 3 records"
+    assert !process.remove_tree(SCRATCH).is_err()

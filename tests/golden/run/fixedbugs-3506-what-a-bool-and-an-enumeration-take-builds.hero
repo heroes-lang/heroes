@@ -27,7 +27,7 @@ extern "fixedbugs-3506-what-a-bool-and-an-enumeration-take-builds.h"
     function lib_id(session: Session, data: ptr, name: cstr lent) -> i32
     function lib_sum(@bytes: [u8] counted_by count lent, count: i32, twice: bool) -> i32
 
-extern "math.h"
+extern "math.h" link "m"
     function fabs(x: f64) -> f64
 
 function turned(on: bool) -> bool

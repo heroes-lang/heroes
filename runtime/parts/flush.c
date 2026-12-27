@@ -58,10 +58,10 @@ static DWORD hero_flush_remade(const char *path) {
     memcpy(copy, path, length + 1);
     copy[length - 1] = path[length - 1] == '~' ? '_' : '~';
 
-    HANDLE in = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE in = hero_named_opened(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                                  OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL);
     if (in == INVALID_HANDLE_VALUE) return GetLastError();
-    HANDLE out = CreateFileA(copy, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE out = hero_named_opened(copy, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL);
     if (out == INVALID_HANDLE_VALUE) {
         DWORD refused = GetLastError();
         CloseHandle(in);
@@ -70,8 +70,8 @@ static DWORD hero_flush_remade(const char *path) {
     DWORD why = hero_flush_copied(in, out);
     CloseHandle(in);
     if (!CloseHandle(out) && why == 0) why = GetLastError();
-    if (why == 0 && !MoveFileExA(copy, path, MOVEFILE_REPLACE_EXISTING)) why = GetLastError();
-    if (why != 0) DeleteFileA(copy);
+    if (why == 0 && !hero_named_moved(copy, path, MOVEFILE_REPLACE_EXISTING)) why = GetLastError();
+    if (why != 0) hero_named_deleted(copy);
     return why;
 }
 #endif

@@ -192,7 +192,12 @@ int64_t hero_word_bits(void);
  * `mkdir_all`, an absent file is a successful `remove`. The difference matters
  * because `mkdir`'s errno says EEXIST for a directory that is already there AND
  * for a file sitting where the directory should be, so the runtime asks
- * `hero_fs_is_directory` rather than trusting the code. */
+ * `hero_fs_is_directory` rather than trusting the code.
+ *
+ * `hero_fs_exists` and `hero_fs_is_directory` answer 1, 0, or HERO_FS_UNKNOWN
+ * with `hero_fs_why` set where the system will not look at the path for its
+ * length (defect 3518): that is no answer about what stands there, and a
+ * caller that reads it as 0 says *not there* of a file that is. */
 #define HERO_FS_PATH_MAX 4096
 
 int64_t hero_fs_exists(const char *path);

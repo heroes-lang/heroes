@@ -369,6 +369,7 @@ int64_t hero_disk_last_os_error(void);
 #define HERO_DISK_WHY_SHARED 78
 #define HERO_DISK_WHY_MAPPED 79
 #define HERO_DISK_WHY_REFUSED 80
+#define HERO_DISK_WHY_ENTER_ROOM 81
 
 /* The reason of the last call's failure on this thread, a `HERO_DISK_WHY_*`;
  * 0 after a call that did not fail. */

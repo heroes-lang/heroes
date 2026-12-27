@@ -17,7 +17,7 @@
 # `git clone` of that branch on the Windows box, git's settings its own, exited
 # 128 with `Filename too long` on 135 of them. Windows, its long paths off,
 # opens a file's path of at most 259 UTF-16 units and makes a folder's of at
-# most 247 (`runtime/parts/fs.c`, `hero_path_limit`), the folder the clone
+# most 247 (`runtime/parts/reach.c`), the folder the clone
 # stands in counted. So a tracked path's ceiling is what is left once a clone's
 # folder has its part:
 #

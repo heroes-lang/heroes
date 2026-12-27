@@ -182,7 +182,7 @@ function answered(pkgconfig_flags: [str]) -> [str]
 # but a leading `/`'s, each `..` taking off the part before it, and one that
 # climbs past a relative path's first part kept, since it names a file no
 # directory under the current one holds. An absolute path does not climb
-# past its root, `/` or on Windows a drive's, `C:/` (`head`). **A path
+# past its root, `/` or on Windows a drive's, `C:/`, or a share's (`head`). **A path
 # already so is its own answer, asked of its bytes** (`already`): clang
 # prints most paths that way, and reading each as characters to split it
 # cost the refusal of a header a group reaches about a hundred thousand
@@ -217,20 +217,10 @@ function parted(p: str) -> str
         return "."
     return kept.join("/")
 
-# The root `p` opens with, its separators `/` already, as this system reads
-# it: `/`, and on Windows a drive's, `C:/`, or the current folder of a
-# drive, `C:`; "" for none. Elsewhere `C:` is a part like any other
-# (`given_path.rooted`).
+# The root `p` opens with, its separators `/` already, as this system reads it
+# (`given_path.root`).
 function head(p: str) -> str
-    if p.len() > 0 && p[0] == '/'
-        return "/"
-
-    if !given_path.rooted(p)
-        return ""
-
-    if p.len() > 2 && p[2] == '/'
-        return p.slice(from: 0, to: 3)
-    return p.slice(from: 0, to: 2)
+    return given_path.root(p)
 
 # Whether `path` is lexical as written: not empty, no `\\`, and no part empty,
 # `.` or `..` but the empty one before a leading `/`, asked a byte at a time.
@@ -332,7 +322,10 @@ test "a path is read a part at a time, `..` taking off the part before it and ne
     if windows
         assert lexical("C:/../y.h") == "C:/y.h" && lexical("C:\\x\\..\\..\\y.h") == "C:/y.h" && lexical("C:\\") == "C:/"
         assert lexical("c:x/../../y.h") == "c:../y.h" && head("C:/x") == "C:/" && head("C:x") == "C:"
+        assert lexical("\\\\h\\s\\a\\..\\x.h") == "//h/s/x.h" && lexical("//h/s/x.h") == "//h/s/x.h" && lexical("//h/s/../../x.h") == "//h/s/x.h"
+        assert holds(dir: "//h/s/a", path: "//h/s/a/x.h") && !holds(dir: "/h/s/a", path: "//h/s/a/x.h")
     else
+        assert lexical("//h/s/a/../x.h") == "/h/s/x.h"
         assert lexical("C:/../y.h") == "y.h" && lexical("C:\\x\\..\\..\\y.h") == "y.h" && lexical("C:\\") == "C:"
         assert head("C:/x") == "" && head("C:x") == ""
 

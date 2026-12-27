@@ -37,6 +37,7 @@ use cli/macho_minos
 use cli/process
 use cli/strings
 use cli/supplied_names
+use cli/unlooked
 
 # The names the tokens of one judging stand for, a token's number its index
 # among them, and how many places two members' names both read.
@@ -59,7 +60,7 @@ function archives_of(line: [str], named: [str]) -> [str]
             base = file_name(name)
             path = dir + "/" + base
 
-            if strings.ends_with(text: base, suffix: ".a") && process.path_exists(path) && !supplied_names.named_in(out, name: path)
+            if strings.ends_with(text: base, suffix: ".a") && unlooked.tried(path) && !supplied_names.named_in(out, name: path)
                 out @ out.push(path)
                 real = places.resolved(path)
 

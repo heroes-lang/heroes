@@ -1,0 +1,31 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: an exception passes over
+# 2,000 callbacks, each called by C from the one before, and is caught where C
+# called the first; then the program calls and is called back as before.
+# Symptom, of the defect's first repair alone: 15 seconds of processor for
+# 2,000 callbacks and past 100 for 4,000, where a program without that repair
+# took 0.04 and 0.08.
+# Cause: as each callback ended, every door still open was asked whether it
+# stood under that callback, by a walk of the whole chain it stood under.
+# Fix: the walk ends at the door the callback itself stands under
+# (`hero_cb_entry_passed`, `runtime/parts/cbstack.c`).
+# MUST RUN, within 5 seconds of processor.
+extern "fixedbugs-3520-an-exception-over-thousands-of-nested-callbacks.h"
+    function th_catch(call: (function(i64) -> i64), n: i64) -> i64
+    function th_through_wide(call: (function(i64) -> i64), n: i64) -> i64
+    function th_raise(n: i64) -> i64
+    function th_spent() -> i64
+
+function nested(n: i64) -> i64
+    if n > 0
+        return th_through_wide(call: nested, n: n - 1) + 1
+
+    return th_raise(41)
+
+function quiet(n: i64) -> i64
+    return n * 2
+
+function main()
+    before = th_spent()
+    print("over 2,000: ", th_catch(call: nested, n: 1999))
+    print("at once: ", th_spent() - before < 5000)
+    print("and again: ", th_catch(call: nested, n: 9), " ", th_through_wide(call: quiet, n: 21))

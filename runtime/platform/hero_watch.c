@@ -83,6 +83,7 @@
  * b41-errno-files). */
 #include "hero_layer_reasons.h"
 #include "hero_layer_alloc.h"
+#include "hero_layer_path.h"
 
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -2042,6 +2043,29 @@ static int hero_watch_wide_met(const char *s, size_t len) {
                 : hero_watch_met_own(HERO_WATCH_WHY_NOT_TEXT, ERROR_INVALID_NAME);
 }
 
+/* The path `s` as Windows opens it at any depth (`hero_layer_path.h`; defect
+ * 3518), in a new block, or NULL, the last error saying why where the text
+ * itself is good. */
+static wchar_t *hero_watch_reached(const char *s, size_t len) {
+    wchar_t *wide = hero_watch_wide(s, len);
+    wchar_t *out = wide == NULL ? NULL : hero_path_reached(wide);
+    DWORD code = GetLastError();
+
+    if (wide == NULL) {
+        code = ERROR_NOT_ENOUGH_MEMORY;
+    }
+    hero_layer_free(wide);
+    SetLastError(code);
+    return out;
+}
+
+/* Why `hero_watch_reached` gave no block for a path of text already read, met
+ * at the call that asks what stands there. */
+static int hero_watch_reached_met(DWORD code) {
+    return code == ERROR_FILENAME_EXCED_RANGE ? hero_watch_met(HERO_WATCH_CALL_LOOK, (int)code)
+                                              : hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ERROR_NOT_ENOUGH_MEMORY);
+}
+
 /* UTF-16 of `units` as UTF-8 into a new block, or NULL where it holds what
  * UTF-8 cannot (a lone surrogate). */
 static char *hero_watch_narrow(const wchar_t *s, size_t units, size_t *len) {
@@ -2070,7 +2094,7 @@ static char *hero_watch_narrow(const wchar_t *s, size_t units, size_t *len) {
 /* Whether `rel` now stands as a folder, asked of the disk. */
 static bool hero_watch_now_dir(const hero_watch_state *st, const char *rel, size_t rel_len) {
     char *full = hero_watch_join(st->abs, st->abs_len, '\\', rel, rel_len);
-    wchar_t *wide = full == NULL ? NULL : hero_watch_wide(full, strlen(full));
+    wchar_t *wide = full == NULL ? NULL : hero_watch_reached(full, strlen(full));
     DWORD attributes = wide == NULL ? INVALID_FILE_ATTRIBUTES : GetFileAttributesW(wide);
 
     hero_layer_free(wide);
@@ -2113,10 +2137,15 @@ static void hero_watch_walk_w(hero_watch_state *st, const char *rel, size_t rel_
         size_t here_len = strlen(here);
         char *full = hero_watch_join(st->abs, st->abs_len, '\\', here, here_len);
         char *pattern = full == NULL ? NULL : hero_watch_join(full, strlen(full), '\\', "*", 1);
-        wchar_t *wide = pattern == NULL ? NULL : hero_watch_wide(pattern, strlen(pattern));
+        wchar_t *wide = pattern == NULL ? NULL : hero_watch_reached(pattern, strlen(pattern));
         WIN32_FIND_DATAW found;
         HANDLE h = wide == NULL ? INVALID_HANDLE_VALUE : FindFirstFileExW(wide, FindExInfoBasic, &found, FindExSearchNameMatch, NULL, 0);
 
+        /* A folder whose path could not be made is not read, and that is
+         * told: what it holds is missed. */
+        if (wide == NULL) {
+            hero_watch_tell(st, HERO_WATCH_OVERFLOW, false, NULL, 0, NULL, 0);
+        }
         if (h != INVALID_HANDLE_VALUE) {
             do {
                 const wchar_t *n = found.cFileName;
@@ -2369,9 +2398,12 @@ static DWORD WINAPI hero_watch_windows_loop(LPVOID arg) {
 static int hero_watch_start(hero_watch_state *st) {
     st->dir = INVALID_HANDLE_VALUE;
     st->buffer = hero_layer_alloc(HERO_WATCH_BUFFER);
-    st->abs_w = hero_watch_wide(st->abs, st->abs_len);
-    if (st->buffer == NULL || st->abs_w == NULL) {
+    if (st->buffer == NULL) {
         return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ERROR_NOT_ENOUGH_MEMORY);
+    }
+    st->abs_w = hero_watch_reached(st->abs, st->abs_len);
+    if (st->abs_w == NULL) {
+        return hero_watch_reached_met(GetLastError());
     }
     st->dir = CreateFileW(st->abs_w, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
                           FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL);
@@ -2652,20 +2684,21 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     /* A folder or a file: a file is watched as its folder's entry. */
     bool is_dir = false;
 #if defined(_WIN32)
-    wchar_t *wide = hero_watch_wide(abs, strlen(abs));
+    wchar_t *wide = hero_watch_reached(abs, strlen(abs));
     DWORD attributes = wide == NULL ? INVALID_FILE_ATTRIBUTES : GetFileAttributesW(wide);
 
     if (attributes == INVALID_FILE_ATTRIBUTES) {
-        code = wide == NULL ? ERROR_INVALID_NAME : (int)GetLastError();
-        hero_layer_free(wide);
+        code = (int)GetLastError();
         hero_layer_free(abs);
         hero_watch_end(st);
-        /* `abs` was made of UTF-8 here, so a wide form not made is memory. */
-        if (wide == NULL) {
+        /* `abs` was made of UTF-8 here, so a wide form not made is memory, or
+         * a path past what Windows takes in any form. */
+        if (wide == NULL && code != ERROR_FILENAME_EXCED_RANGE) {
             hero_watch_refused(HERO_WATCH_WHY_LAYER_MEMORY);
         } else {
             hero_watch_failed_at(HERO_WATCH_CALL_LOOK, code);
         }
+        hero_layer_free(wide);
         return NULL;
     }
     is_dir = (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;

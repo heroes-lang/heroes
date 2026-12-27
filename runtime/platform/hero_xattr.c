@@ -31,6 +31,7 @@
 #include "hero_xattr.h"
 
 #include "hero_layer_alloc.h"
+#include "hero_layer_path.h"
 
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
@@ -693,6 +694,35 @@ static bool hero_xattr_widen(const char *text, wchar_t *out, size_t *put) {
     return true;
 }
 
+/* `written`, a path, and `*stream` where it is not NULL, a path and its
+ * stream's name, each as Windows opens it at any depth (`hero_layer_path.h`;
+ * defect 3518) in one block, `*stream` moved into it. `written` is given back
+ * whatever is answered; NULL with the failure set. */
+static wchar_t *hero_xattr_reached(wchar_t *written, wchar_t **stream) {
+    size_t first = hero_path_reach_units(written);
+    size_t second = *stream == NULL ? 0 : hero_path_reach_units(*stream);
+    wchar_t *out = (wchar_t *)hero_layer_alloc_zero(first + second, sizeof(wchar_t));
+
+    if (out == NULL) {
+        hero_layer_free(written);
+        (void)hero_xattr_refused(HERO_XATTR_WHY_LAYER_MEMORY);
+        return NULL;
+    }
+    if (!hero_path_reach(written, out, first) || (second > 0 && !hero_path_reach(*stream, out + first, second))) {
+        DWORD code = GetLastError();
+
+        hero_layer_free(written);
+        hero_layer_free(out);
+        (void)hero_xattr_failed_with(HERO_XATTR_CALL_OPEN, code);
+        return NULL;
+    }
+    hero_layer_free(written);
+    if (second > 0) {
+        *stream = out + first;
+    }
+    return out;
+}
+
 /* `path` as the wide API takes it, and `path:name` where `name` is given, in
  * one block the caller frees; NULL with the failure set. A name holding `:`,
  * `\` or `/` names no stream, so it is refused before the system reads it as
@@ -734,7 +764,7 @@ static wchar_t *hero_xattr_wide(const char *path, const char *name, wchar_t **st
         out[put] = 0;
         *stream = out + from;
     }
-    return out;
+    return hero_xattr_reached(out, stream);
 }
 
 static DWORD hero_xattr_flags(bool follow) {

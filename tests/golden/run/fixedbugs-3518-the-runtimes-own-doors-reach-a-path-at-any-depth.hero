@@ -1,0 +1,162 @@
+# fixedbugs, defect 3518, 2026-12-27: the runtime's own doors, `read_file` and
+# `write_file` among them, asked Windows by functions that read a path as it is
+# written, to 259 units, and a folder it makes to 247; past them a file that
+# stood was *not found*, and a move ended with the system's number 3. Each asks
+# it now in the form with no such limit (`runtime/parts/named.c`), from 248 on.
+# So a file of 246, 247, 248, 259 and 260 characters, whole, and of 300 and
+# 900, is written, read, asked about, staged, replaced, moved, linked and
+# removed, and a folder of each is made, stood in by a file, and removed with
+# what it holds; then one of 300 by its whole name, with `.` and `..` in it,
+# and with a separator twice. The same answers on every system.
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    constant HERO_FS_FILE: i64
+    constant HERO_FS_DIRECTORY: i64
+    constant HERO_FS_ABSENT: i64
+    constant HERO_STAGE_DONE: i64
+    function hero_os_pid() -> i64
+    function hero_fs_why() -> i64
+    function hero_fs_exists(path: cstr lent) -> i64
+    function hero_fs_is_directory(path: cstr lent) -> i64
+    function hero_fs_kind(path: cstr lent) -> i64
+    function hero_fs_links(path: cstr lent) -> i64
+    function hero_fs_identity(path: cstr lent) -> str
+    function hero_fs_writable(path: cstr lent) -> i64
+    function hero_fs_newer_than(path: cstr lent, reference: cstr lent) -> i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_fs_remove(path: cstr lent) -> i64
+    function hero_fs_rename(from: cstr lent, to: cstr lent) -> i64
+    function hero_fs_link(existing: cstr lent, name: cstr lent) -> i64
+    function hero_fs_flush(path: cstr lent) -> i64
+    function hero_file_stage(staged: cstr lent, text: str, like: cstr lent) -> i64
+    function hero_fs_replace(staged: cstr lent, path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_fs_resolved_shown(path: cstr lent, @status: i64, @marks: i64) -> str
+
+constant TEXT: str
+    "found"
+
+function reads(path: str) -> bool
+    return read_file(path).default("") == TEXT
+
+function wrote(path: str) -> bool
+    return !write_file(path: path, text: TEXT).is_err()
+
+function kind(path: str) -> i64
+    return hero_fs_kind(path: path.cstr())
+
+function gone(path: str) -> bool
+    return hero_fs_remove(path: path.cstr()) == HERO_OS_OK && kind(path) == HERO_FS_ABSENT
+
+# This program's folder, whole.
+function here() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    found = hero_fs_resolved_shown(path: ".".cstr(), status: @status, marks: @marks)
+    assert status == HERO_OS_OK
+    return found
+
+# A name below `root` that stands `whole` characters from the top of the
+# volume, in folders of 99 characters: `f` repeated to fill what is left.
+function name_at(root: str, above: i64, whole: i64) -> str
+    path: str @= root
+
+    while whole - above - 1 - path.len() > 130
+        path @ path + "/" + "d".repeat(99)
+
+    return path + "/" + "f".repeat(to_u64(whole - above - 1 - path.len()).must())
+
+function holder(path: str) -> str
+    end: i64 @= path.len() - 1
+
+    while path[end] != '/'
+        end @ end - 1
+
+    return path.slice(from: 0, to: end)
+
+# "" where every door answered well of a file at `path`, or the first that did
+# not and why.
+function file_told(path: str) -> str
+    beside = path.slice(from: 0, to: path.len() - 1) + "z"
+
+    if !wrote(path)
+        return f"not written, why {hero_fs_why()}"
+
+    if !reads(path)
+        return f"not read, why {hero_fs_why()}"
+
+    if hero_fs_exists(path: path.cstr()) != 1 || hero_fs_is_directory(path: path.cstr()) != 0 || kind(path) != HERO_FS_FILE
+        return "not told as a file"
+
+    if hero_fs_writable(path: path.cstr()) != 1 || hero_fs_flush(path: path.cstr()) != HERO_OS_OK
+        return f"not to be written, why {hero_fs_why()}"
+
+    if hero_fs_rename(from: path.cstr(), to: beside.cstr()) != HERO_OS_OK
+        return f"not moved, why {hero_fs_why()}"
+
+    if hero_fs_link(existing: beside.cstr(), name: path.cstr()) != HERO_OS_OK || hero_fs_links(path: path.cstr()) != 2
+        return f"not linked, why {hero_fs_why()}"
+
+    if hero_fs_identity(path: path.cstr()) == "" || hero_fs_identity(path: path.cstr()) != hero_fs_identity(path: beside.cstr())
+        return "the link is another file"
+
+    if hero_fs_newer_than(path: path.cstr(), reference: beside.cstr()) != 0
+        return "one file is newer than itself"
+
+    if !gone(beside)
+        return f"its second name not removed, why {hero_fs_why()}"
+
+    if hero_file_stage(staged: beside.cstr(), text: "staged", like: path.cstr()) != HERO_STAGE_DONE
+        return f"not staged, why {hero_fs_why()}"
+
+    if hero_fs_replace(staged: beside.cstr(), path: path.cstr()) != HERO_OS_OK || read_file(path).default("") != "staged"
+        return f"not replaced, why {hero_fs_why()}"
+
+    if kind(beside) != HERO_FS_ABSENT
+        return "the staged name still stands"
+
+    if !gone(path) || hero_fs_exists(path: path.cstr()) != 0
+        return f"not removed, why {hero_fs_why()}"
+    return ""
+
+function folder_told(path: str) -> str
+    if hero_fs_mkdir_all(path: (path + "/in/it").cstr()) != HERO_OS_OK
+        return f"not made, why {hero_fs_why()}"
+
+    if hero_fs_is_directory(path: path.cstr()) != 1 || kind(path + "/in") != HERO_FS_DIRECTORY
+        return "not told as a folder"
+
+    if !wrote(path + "/in/it/one") || !reads(path + "/in/it/one")
+        return f"a file in it not written, why {hero_fs_why()}"
+
+    if hero_dir_remove_tree(path: path.cstr()) != HERO_OS_OK || kind(path) != HERO_FS_ABSENT
+        return "not removed with what it holds"
+    return ""
+
+function told(what: str, said: str)
+    if said.len() == 0
+        print(what, ": every door answered")
+        return
+    print(what, ": ", said)
+
+function main()
+    root = "fixedbugs-3518-doors-" + hero_os_pid().to_str()
+    top = here()
+
+    for whole in [246, 247, 248, 259, 260, 300, 900]
+        path = name_at(root: root, above: top.len() + 1, whole: whole)
+        print(f"the folders above {whole}: {hero_fs_mkdir_all(path: holder(path).cstr()) == HERO_OS_OK}")
+        told(what: f"a file of {whole}", said: file_told(path))
+        told(what: f"a folder of {whole}", said: folder_told(path))
+
+    deep = name_at(root: root, above: top.len() + 1, whole: 300)
+    print("a file to ask of: ", wrote(deep))
+    print("by its whole name: ", reads(top + "/" + deep))
+    print("with . and ..: ", reads("./" + root + "/../" + deep))
+    print("with a separator twice: ", reads("." + "//" + deep))
+    print(
+        "resolved: ",
+        hero_fs_identity(path: deep.cstr()) == hero_fs_identity(path: (top + "/" + root + "/../" + deep).cstr())
+    )
+    print("removed: ", hero_dir_remove_tree(path: root.cstr()) == HERO_OS_OK && kind(root) == HERO_FS_ABSENT)

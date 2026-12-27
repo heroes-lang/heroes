@@ -6,7 +6,8 @@
 # `<module>.c`, `<module>.deps.txt`, `<module>-<sum>.o` and the object's seal
 # `<module>-<sum>.o.key.txt`, each written first under a private name 12 to
 # 14 characters longer (`publish.private_name`), so a unit's paths grew with
-# the module's name. Windows refuses a whole path past 259 characters
+# the module's name. Windows read a whole path to 259 characters, which this
+# compiler's doors pass since defect 3518 and MSVC's linker does not
 # (`cli/path_room.hero`). Measured on the Windows box (2026-11-26, a folder of
 # 22 characters): a root module named in 160 `m`s built; 180 was refused at
 # `<module>-<sum>.o.key.txt` and 200 at `<module>.c`, both *the operating

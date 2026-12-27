@@ -1192,11 +1192,11 @@ static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *stat
     hero_fs_why_code = 0;
 #if defined(_WIN32)
     (void)ordinary_only;
-    FILE *file = fopen(path, "rb");
+    FILE *file = hero_named_stream(path, "rb");
 #else
     FILE *file = NULL;
     if (!ordinary_only) {
-        file = fopen(path, "rb");
+        file = hero_named_stream(path, "rb");
     } else {
         int fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         if (fd >= 0) {
@@ -1466,7 +1466,9 @@ void hero_write_err(HeroStr text) {
     const char *bytes = hero_str_cstr(text);
     size_t left = (size_t)len;
     while (left > 0) {
+        hero_library_enter();
         size_t put = fwrite(bytes, 1, left, stderr);
+        hero_library_leave();
         if (put == 0) {
             /* Nowhere left to say so: a CLI whose error channel has failed
              * cannot report that its error channel has failed. */
@@ -1520,6 +1522,7 @@ void hero_write_out(HeroStr text) {
     hero_stdout_is_bytes();
     const char *bytes = hero_str_cstr(text);
     size_t left = (size_t)len;
+    hero_library_enter();
 #if defined(_WIN32)
     _lock_file(stdout);
 #else
@@ -1537,6 +1540,7 @@ void hero_write_out(HeroStr text) {
 #else
     funlockfile(stdout);
 #endif
+    hero_library_leave();
 }
 
 /* The truncation is deliberate and is the reason `exit` is not a plain `extern`:

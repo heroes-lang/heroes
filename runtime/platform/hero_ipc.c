@@ -103,6 +103,7 @@
 #include "hero_handle_tag.h"
 /* A channel's block, given back by its stream's close. */
 #include "hero_layer_alloc.h"
+#include "hero_layer_path.h"
 /* The runtime's own number for a thread, a lock's holder's. */
 #include "hero_layer_thread.h"
 /* The one shape of a member's table of the reasons the system gives. */
@@ -346,6 +347,9 @@ static const hero_reason hero_ipc_reasons[] = {
      "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps "
      "for one in a socket's address"},
 #if defined(_WIN32)
+    {HERO_IPC_WHY_PATH_WHOLE, HERO_IPC_AT_LAYER, HERO_IPC_INVALID, true, 0, HERO_REASON_NONE,
+     "the socket's path is longer than the 259 characters Windows takes of a socket's file once it is read from this "
+     "program's folder, which no form of it changes"},
     /* Every stage. */
     {HERO_IPC_WHY_NO_DESCRIPTOR, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ERROR_TOO_MANY_OPEN_FILES, WSAEMFILE,
      "this program holds as many handles as it may open, and the call needed one more (system error {number})"},
@@ -1482,6 +1486,18 @@ static bool hero_ipc_address(const char *name, SOCKADDR_UN *address) {
         return false;
     }
     memcpy(address->sun_path, name, length + 1);
+
+    /* A short name read from a deep folder: Winsock's own answer is that the
+     * folder is not there (3, measured 2026-12-27, defect 3518). At most 107
+     * bytes, so at most as many units; one that is no text is Winsock's to
+     * refuse. */
+    wchar_t wide[sizeof address->sun_path];
+
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, name, -1, wide, (int)(sizeof wide / sizeof wide[0])) != 0 &&
+        hero_path_whole(wide) > HERO_PATH_SOCKET_MOST) {
+        hero_ipc_fail_why(HERO_IPC_WHY_PATH_WHOLE, 0);
+        return false;
+    }
     return true;
 }
 

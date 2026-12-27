@@ -1,0 +1,521 @@
+# A Windows link where a path is past what its linker opens, or its folder
+# past what any program starts in (design.md §1.12, §4.19; defect 3518,
+# 2026-12-27).
+#
+# **Two limits no program of ours sets**, measured on the Windows box with
+# `LongPathsEnabled` 0. MSVC's `link.exe` 14.44 opens no file whose whole path
+# is more than 259 characters, in any spelling, `\\?\` among them, and named
+# from a near folder all the same (LNK1181 an object, LNK1104 an output). And
+# no process starts in a folder of more than 258, so a link started in
+# `<build>/link-at-<pid>` (`cli/link_start.hero`) was started by nobody once
+# a program's folder took about 238, `lld-link`'s too, which opens a path of any
+# length. A program built from a folder of 185 and more was refused, with a
+# number for a reason.
+#
+# **So such a link is started through a junction**, a short name in the
+# system's temporary folder for that same folder of the compiler's
+# (`runtime/parts/junction.c`), which both limits are measured by. Never for
+# the program's own folder: whoever cleans the temporary folder and walks into
+# the junction finds the link's own files and nothing of the author's.
+#
+# **`lld-link` is given its paths whole, and `link.exe` each deep one's copy**:
+# the file is copied into the link's folder, under its own name so that a map
+# and a message name it as they would, and named from the junction; a library
+# folder is given as a folder holding a copy of each of its files, since an
+# object may ask for a library by its own words. Copied and never a second
+# name of the file, which shares its marks and its bytes with whoever may
+# reach it through the junction. What the linker writes, the program, its PDB
+# and the map, it writes there too, and this process moves it to where the line
+# asked, its own calls having no such limit (`runtime/parts/reach.c`).
+#
+# **The junction goes as soon as the linker ends**, before anything is moved,
+# and a link that passes no limit makes none: it is asked the length of its
+# line's longest word and no more. Where none can be made the link is refused,
+# by the path, its length and the limit; so is one whose folder stands on a
+# share, which Windows makes no junction to. **Nor is one made where each path
+# fits whole** and passes the limit only as it is written from the link's
+# folder, `../.././` before it (`link_limits.handed_deep`): the linker is
+# started where it was, and given them whole.
+
+use cli/files as places
+use cli/link_folders
+use cli/link_handed
+use cli/link_limits
+use cli/link_start
+use cli/os_reason
+use cli/path_room
+use cli/process
+use cli/publish
+use cli/response_file
+use cli/strings
+use cli/supplied_alias
+use cli/supplied_shown
+use fetch/byte_stream
+
+extern "hero_compiler.h"
+    function hero_junction_made(folder: cstr lent, @status: i64) -> str
+    function hero_junction_removed(junction: cstr lent) -> i64
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    constant HERO_OS_UNSUPPORTED: i64
+
+# A link's line as its linker reads it, started in `short`: a junction to the
+# link's folder (`junction`), or that folder itself, whole.
+#
+# - `words`: the line, each path from `short` or whole.
+# - `from`, `to`: the folders under the link's own the linker writes in, and
+#   the ones the line asked for.
+# - `spelled`, `stands`: each spelling a linker may write of a path it was
+#   given, and the line's own beside it.
+record Through
+    short: str
+    junction: bool
+    words: [str]
+    from: [str]
+    to: [str]
+    spelled: [str]
+    stands: [str]
+
+# A line being made ready, `t` so far.
+#
+# - `start`: the link's folder, as this process names it, and `under`, as its
+#   linker is given what stands in it.
+# - `copies`: whether the linker is one that opens no deep path.
+# - `folders`: the folders files were copied from, each `<start>/<from_named>`.
+# - `asked`: the libraries the line asks for by name, as files.
+record Making
+    t: Through
+    start: str
+    under: str
+    copies: bool
+    folders: [str]
+    asked: [str]
+
+# `line`, a link's, its first word the program's own name, made ready to start
+# in `p`: none where nothing of it passes a limit after all, its paths whole
+# where they pass one only as they are written from there, and else through a
+# junction; an error where none can be made, or a file of the line's cannot be
+# copied.
+function through(p: link_start.Place, line: [str]) -> Through?
+    words = link_handed.from_here(line, up: p.up)
+    start = path_room.judged(p.start)
+    near = start.characters <= link_limits.STARTED
+    first = link_limits.deep(words)
+
+    if near && first == "" && !link_limits.handed_deep(p, words: words)
+        return ok(ordinary())
+    opens_all = link_handed.opens_deep(start: p.start, words: words)?
+
+    if near && opens_all
+        return ok(ordinary())
+
+    if near && first == ""
+        return made(start: p.start, short: start.whole, words: words, copies: false, opens_all: false)
+    status: i64 @= 0
+    short = hero_junction_made(folder: p.start.cstr(), @status)
+
+    if status != HERO_OS_OK
+        why: str @= ", and no shorter name for the folder it is linked in could be made in the system's temporary folder" + os_reason.because() + ": a shorter folder would fit"
+
+        if status == HERO_OS_UNSUPPORTED
+            why @ UNLED
+        return fail(code: "not_written", msg: unnamed(start: p.start, first: first, near: near, why: why))
+    ready = made(start: p.start, short: short, words: words, copies: first != "" && !opens_all, opens_all: opens_all)
+
+    if ready.is_err()
+        _ = hero_junction_removed(junction: short.cstr())
+        return ready
+    named: Through @= ready.must()
+    named.junction @ true
+    return ok(named)
+
+# A link that passes no limit.
+function ordinary() -> Through
+    return Through(short: "", junction: false, words: [], from: [], to: [], spelled: [], stands: [])
+
+# Why a folder on a share is given no short name, and what fits.
+constant UNLED: str
+    ", and Windows gives no shorter name to a folder on a share: a shorter folder, or one on this machine's own disk, would fit"
+
+# The refusal of a link no short name could be made for, `why` the clause that
+# says so and what would fit.
+function unnamed(start: str, first: str, near: bool, why: str) -> str
+    long: str @= path_room.taken_by(path: first, most: link_limits.LINKED, who: "MSVC's linker takes in a path")
+
+    if !near
+        long @ path_room.taken_by(
+            path: start,
+            most: link_limits.STARTED,
+            who: "Windows takes in the folder a program is started in"
+        )
+    return "the program cannot be linked: " + long + why
+
+# The line's words as a linker started in `short` reads them, their file written
+# in `start`, the link's folder, and what they name copied there where
+# `copies`. **One that opens every path is told `start` as the folder it works
+# in** (`opens_all`): the PDB keeps that folder's name, the names under it and
+# each path as it was given, and a junction's stands for nothing once the link
+# has ended. `link.exe` takes no such word, and its PDB keeps the junction's.
+function made(start: str, short: str, words: [str], copies: bool, opens_all: bool) -> Through?
+    m: Making @= Making(
+        t: ordinary(),
+        start: start,
+        under: short,
+        copies: copies,
+        folders: [],
+        asked: link_folders.asked_by(words)
+    )
+    m.t.short @ short
+
+    if opens_all
+        m.under @ path_room.judged(start).whole
+    given: [str] @= words
+
+    for one in link_start.paths(words)
+        given[one.at] @ one.before + placed(@m, one: one)?
+
+    if opens_all
+        given @ given.push("-Xlinker").push("/pdbsourcepath:" + m.under)
+
+    # The whole of what the junction stands for, after the paths under it.
+    for turned in [short, supplied_shown.swapped(text: short, from: ["\\"], to: ["/"])]
+        m.t.spelled @ m.t.spelled.push(turned)
+        m.t.stands @ m.t.stands.push(start)
+
+    _ = response_file.through(line: given, at: start + "/" + WORDS, keyed: false)?
+    m.t.words @ [words[0], response_file.QUOTING, "@" + WORDS]
+    return ok(m.t)
+
+# The file of the line's words in the link's folder.
+constant WORDS: str
+    "through-words.rsp"
+
+# One path of the line as the linker is given it.
+function placed(@m: Making, one: link_start.Named) -> str?
+    if strings.starts_with(text: one.path, prefix: m.start + "/")
+        given = m.under + one.path.slice(from: m.start.len(), to: one.path.len())
+        remembered(@m, given: given, path: one.path)
+        return ok(given)
+
+    if link_start.itself(one.path)
+        return ok(one.path)
+
+    if !m.copies || one.role == .source || !link_limits.past(one.path, folder: one.role == .folder)
+        whole = path_room.judged(one.path).whole
+        remembered(@m, given: whole, path: one.path)
+        return ok(whole)
+
+    if one.role == .output
+        name = "heroes-" + m.t.from.len().to_str() + "-into"
+        process.mkdir_all(m.start + "/" + name)?
+        m.t.from @ m.t.from.push(m.start + "/" + name)
+        m.t.to @ m.t.to.push(folder_of(one.path))
+        stands_for(@m, name: name, before: before_of(one.path))
+        return ok(name + "/" + last(one.path))
+
+    if one.role == .folder
+        name = from_named(m.folders.len())
+        m.folders @ m.folders.push("")
+        link_folders.filled(dir: m.start + "/" + name, folder: one.path, named: m.asked, apart: true)?
+        stands_for(@m, name: name, before: one.path + "/")
+        return ok(name)
+    return copy_of(@m, path: one.path)
+
+# The file `path` copied into the link's folder, among the ones that stand in
+# its own folder, and the name it has there; with the PDB of its name where one
+# stands beside it, which the linker looks for there.
+function copy_of(@m: Making, path: str) -> str?
+    folder = folder_of(path)
+    name = last(path)
+    at: i64 @= 0
+
+    while at < m.folders.len() && m.folders[at] != folder
+        at @ at + 1
+
+    dir = from_named(at)
+
+    if at == m.folders.len()
+        m.folders @ m.folders.push(folder)
+        stands_for(@m, name: dir, before: before_of(path))
+    given = dir + "/" + name
+
+    if path_room.judged(m.t.short + "/" + given).characters > link_limits.LINKED
+        return fail(
+            code: "not_written",
+            msg: "the program cannot be linked: " + path_room.taken_by(path: path, most: link_limits.LINKED, who: "MSVC's linker takes in a path") + ", and its own name, of " + name.len().to_str() + ", leaves no room for a shorter folder before it: a shorter name would fit"
+        )
+    process.mkdir_all(m.start + "/" + dir)?
+
+    if !process.path_exists(m.start + "/" + given)
+        byte_stream.copied(from: path, into: m.start + "/" + given, cap: supplied_alias.ROOM, shown: path)?
+
+        if stem_of(name).len() > 0 && places.is_file(folder + "/" + stem_of(name) + ".pdb")
+            _ = byte_stream.copied(
+                from: folder + "/" + stem_of(name) + ".pdb",
+                into: m.start + "/" + dir + "/" + stem_of(name) + ".pdb",
+                cap: supplied_alias.ROOM,
+                shown: path
+            ).is_err()
+    return ok(given)
+
+# The link's folder files of the `k`th folder are copied into: no such name
+# begins another, and none is a word a message holds of itself.
+function from_named(k: i64) -> str
+    return "heroes-" + k.to_str() + "-from"
+
+# What a linker may write of `given`, with either of Windows' separators, kept
+# beside the line's own `path`.
+function remembered(@m: Making, given: str, path: str)
+    for one in [given, supplied_shown.swapped(text: given, from: ["/"], to: ["\\"]), supplied_shown.swapped(text: given, from: ["\\"], to: ["/"])]
+        m.t.spelled @ m.t.spelled.push(one)
+        m.t.stands @ m.t.stands.push(path)
+
+# What a linker may write of a file in the link's folder `name`, from there or
+# from the junction, kept beside `before`, what the line has before the file's
+# own name.
+function stands_for(@m: Making, name: str, before: str)
+    for head in ["", m.t.short + "/", m.t.short + "\\"]
+        remembered(@m, given: head + name + "/", path: before)
+
+# What `path` has before its last part, "" for a name alone, cut at either
+# separator, and the folder that is, "." for a name alone.
+function before_of(path: str) -> str
+    return path.slice(from: 0, to: path.len() - last(path).len())
+
+function folder_of(path: str) -> str
+    before = before_of(path)
+
+    if before == ""
+        return "."
+
+    if before.len() > 1
+        return before.slice(from: 0, to: before.len() - 1)
+    return before
+
+function last(path: str) -> str
+    at: i64 @= path.len()
+
+    while at > 0 && path[at - 1] != '/' && path[at - 1] != '\\'
+        at @ at - 1
+
+    return path.slice(from: at, to: path.len())
+
+# `name` before its last `.`, "" where it holds none.
+function stem_of(name: str) -> str
+    at: i64 @= name.len()
+
+    while at > 0 && name[at - 1] != '.'
+        at @ at - 1
+
+    if at < 2
+        return ""
+    return name.slice(from: 0, to: at - 1)
+
+# The junction taken off, and what the linker wrote moved to where the line
+# asked for it: an error names the file that could not be.
+function ended(t: Through) -> ()?
+    if t.junction
+        _ = hero_junction_removed(junction: t.short.cstr()) == HERO_OS_OK
+
+    for k in range(from: 0, to: t.from.len())
+        for name in places.every_name_in(t.from[k])
+            made_ = t.from[k] + "/" + name
+            asked = t.to[k] + "/" + name
+
+            if !process.rename_over(from: made_, to: asked).is_err()
+                continue
+
+            # Another volume's folder takes no rename.
+            went = byte_stream.copied(from: made_, into: asked, cap: supplied_alias.ROOM, shown: asked)
+
+            if went.is_err()
+                return fail(
+                    code: "not_written",
+                    msg: "what the linker wrote could not be written as " + asked + publish.message_of(went)
+                )
+
+    return ok()
+
+# What a linker started through `t` wrote, each path it was given there as the
+# line's own.
+function said(t: Through, text: str) -> str
+    return supplied_shown.swapped(text: text, from: t.spelled, to: t.stands)
+
+## Tests
+
+# A folder of `dir` whose own path is past what `link.exe` opens in every
+# system's measure, each part of it short enough for any.
+function far(dir: str) -> str
+    parts: [str] @= [dir]
+
+    while path_room.judged(parts.join("/")).characters <= link_limits.LINKED
+        parts @ parts.push("deep-3518-".repeat(5))
+
+    return parts.join("/")
+
+# Every kind of path a line names, each past the limit but one: an object, a
+# library's file asked for whole, a folder holding one an object asks for, a
+# source clang reads itself, and the two the linker writes. The junction is a
+# name alone here: what stands for it is read, never opened.
+test "a link's deep files are copied into its folder, and what it writes is moved from there (defect 3518)"
+    dir = "build/selftest-link-deep"
+    _ = process.remove_tree(dir).is_err()
+    away = far(dir + "/program")
+    start = dir + "/link-at"
+    assert !process.mkdir_all(start + "/0").is_err()
+    assert !process.mkdir_all(away + "/lib/inner").is_err()
+    assert !process.mkdir_all(away + "/out").is_err()
+
+    for one in ["/m.obj", "/whole.lib", "/whole.pdb", "/d.c", "/lib/b.lib"]
+        assert !write_file(path: away + one, text: one).is_err()
+
+    assert !write_file(path: dir + "/near.obj", text: "near").is_err()
+    line = [
+        "clang"
+        "-O0"
+        away + "/m.obj"
+        dir + "/near.obj"
+        start + "/0/given.lib"
+        away + "/whole.lib"
+        "-Wl,/WHOLEARCHIVE:" + away + "/whole.lib"
+        "-L"
+        away + "/lib"
+        "-lb"
+        "-x"
+        "c"
+        away + "/d.c"
+        "-x"
+        "none"
+        "-Wl,/MAP:" + away + "/out/p.map"
+        "-Xlinker"
+        "/PDBALTPATH:p.pdb"
+        "-o"
+        away + "/out/p.exe"
+    ]
+    assert link_limits.deep(line) == away + "/m.obj"
+    t = made(start: start, short: "C:\\t\\heroes-link-1-0", words: line, copies: true, opens_all: false).must()
+    assert t.words == ["clang", response_file.QUOTING, "@" + WORDS]
+    given = response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS])
+    whole = path_room.judged(dir + "/near.obj").whole
+    source = path_room.judged(away + "/d.c").whole
+    assert given == ["clang", "-O0", "heroes-0-from/m.obj", whole, "C:\\t\\heroes-link-1-0/0/given.lib", "heroes-0-from/whole.lib", "-Wl,/WHOLEARCHIVE:heroes-0-from/whole.lib", "-L", "heroes-1-from", "-lb", "-x", "c", source, "-x", "none", "-Wl,/MAP:heroes-0-into/p.map", "-Xlinker", "/PDBALTPATH:p.pdb", "-o", "heroes-1-into/p.exe"]
+    assert read_file(start + "/heroes-0-from/m.obj").must() == "/m.obj"
+    assert read_file(start + "/heroes-0-from/whole.pdb").must() == "/whole.pdb"
+    assert read_file(start + "/heroes-1-from/b.lib").must() == "/lib/b.lib"
+    assert !process.path_exists(start + "/heroes-1-from/inner")
+    assert places.names_of(away + "/lib/b.lib") == 1 && places.names_of(away + "/m.obj") == 1
+
+    # What a linker says there is of the line's own files.
+    assert said(t, text: "m.obj : error LNK2019") == "m.obj : error LNK2019"
+    assert said(t, text: "heroes-0-from\\m.obj : error LNK1107") == away + "/m.obj : error LNK1107"
+    assert said(t, text: "'C:\\t\\heroes-link-1-0\\heroes-1-from\\b.lib'") == "'" + away + "/lib/b.lib'"
+    assert said(t, text: "at 'C:\\t\\heroes-link-1-0\\heroes-0-from\\whole.pdb'") == "at '" + away + "/whole.pdb'"
+    assert said(t, text: "C:\\t\\heroes-link-1-0\\0\\given.lib(a.obj)") == start + "/0/given.lib(a.obj)"
+    assert said(t, text: "C:\\t\\heroes-link-1-0\\heroes-1-into\\p.exe") == away + "/out/p.exe"
+
+    # And what it writes goes where the line asked, no file left behind.
+    assert !write_file(path: start + "/heroes-1-into/p.exe", text: "program").is_err()
+    assert !write_file(path: start + "/heroes-1-into/p.pdb", text: "words").is_err()
+    assert !write_file(path: start + "/heroes-0-into/p.map", text: "map").is_err()
+    assert !ended(t).is_err()
+    assert read_file(away + "/out/p.exe").must() == "program"
+    assert read_file(away + "/out/p.pdb").must() == "words"
+    assert read_file(away + "/out/p.map").must() == "map"
+    assert places.every_name_in(start + "/heroes-1-into").len() == 0
+
+    # A linker that opens every path is given them whole, and nothing copied;
+    # so is one started in the link's own folder, its whole name in `short`.
+    assert !process.remove_tree(start).is_err()
+    assert !process.mkdir_all(start).is_err()
+    open = made(start: start, short: "C:\\t\\heroes-link-1-1", words: line, copies: false, opens_all: true).must()
+    assert open.from.len() == 0 && places.every_name_in(start) == [WORDS]
+    seen = response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS])
+    kept = path_room.judged(start).whole
+    assert seen[2] == path_room.judged(away + "/m.obj").whole && seen[4] == kept + "/0/given.lib"
+    assert seen.slice(from: seen.len() - 2, to: seen.len()) == ["-Xlinker", "/pdbsourcepath:" + kept]
+    assert !strings.holds(text: seen.join(" "), needle: "heroes-link")
+    plain = made(
+        start: start,
+        short: kept,
+        words: ["clang", dir + "/near.obj", start + "/0/given.lib"],
+        copies: false,
+        opens_all: false
+    ).must()
+    assert !plain.junction && plain.from.len() == 0 && plain.short == kept
+    assert response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS]) == ["clang", whole, plain.short + "/0/given.lib"]
+    assert said(plain, text: whole + " : error LNK1104: " + plain.short + "/0/given.lib") == dir + "/near.obj : error LNK1104: " + start + "/0/given.lib"
+    assert !ended(plain).is_err() && places.every_name_in(start) == [WORDS]
+    assert !process.remove_tree(dir).is_err()
+
+# A junction leads to its folder, and goes alone: what it led to stands, with
+# every file in it, after it is taken off by its name, and after a walk that
+# removes a tree meets one. One whose folder a killed link's build took with it
+# is taken off by the next. Windows' own, and no other system's.
+test "a short name for a folder goes and leaves every file it led to (defect 3518)"
+    status: i64 @= 0
+    dir = "build/selftest-link-deep-name"
+    _ = process.remove_tree(dir).is_err()
+    target = far(dir) + "/own"
+    assert !process.mkdir_all(target).is_err()
+    assert !write_file(path: target + "/kept.txt", text: "kept").is_err()
+    short = hero_junction_made(folder: target.cstr(), @status)
+
+    if process.exe_suffix() != ".exe"
+        assert short == "" && status != HERO_OS_OK
+        assert !process.remove_tree(dir).is_err()
+        return
+    assert status == HERO_OS_OK
+    assert path_room.judged(short).characters < 248 && strings.holds(text: short, needle: "heroes-link-")
+    assert read_file(short + "/kept.txt").must() == "kept"
+    assert hero_junction_removed(junction: short.cstr()) == HERO_OS_OK
+    assert !process.path_exists(short) && read_file(target + "/kept.txt").must() == "kept"
+
+    # Its name taken off once is no name to take off again, nor is a folder.
+    assert hero_junction_removed(junction: short.cstr()) != HERO_OS_OK
+    assert hero_junction_removed(junction: target.cstr()) != HERO_OS_OK
+    assert read_file(target + "/kept.txt").must() == "kept"
+
+    # A tree's removal that meets one takes the name and not what it leads to.
+    met = hero_junction_made(folder: target.cstr(), @status)
+    assert status == HERO_OS_OK
+    assert !process.remove_tree(met).is_err()
+    assert !process.path_exists(met) && read_file(target + "/kept.txt").must() == "kept"
+
+    # Left by a link killed before its end: its folder gone, the next takes it off.
+    left = hero_junction_made(folder: target.cstr(), @status)
+    assert status == HERO_OS_OK && places.entry(left) == .link
+    assert !process.remove_tree(target).is_err()
+    assert !process.mkdir_all(target).is_err()
+    assert places.entry(left) == .link
+    assert !process.remove_tree(target).is_err()
+    other = dir + "/other"
+    assert !process.mkdir_all(other).is_err()
+    next = hero_junction_made(folder: other.cstr(), @status)
+    assert status == HERO_OS_OK
+    assert places.entry(left) == .absent && places.entry(next) == .link
+    assert hero_junction_removed(junction: next.cstr()) == HERO_OS_OK
+
+    # No name leads to what is no folder.
+    refused = hero_junction_made(folder: (dir + "/none").cstr(), @status)
+    assert refused == "" && status != HERO_OS_OK
+
+    # Nor to a folder on a share, by its own spelling, whether it stands or not.
+    shared = hero_junction_made(folder: "//localhost/heroes-3518$/link-at".cstr(), @status)
+    assert shared == "" && status == HERO_OS_UNSUPPORTED
+    assert !process.remove_tree(dir).is_err()
+
+# A link no short name could be made for is refused by the path, its length and
+# the limit it passes, then why, and never by a number where the reason is ours.
+test "a link in a deep folder of a share is refused by its length, and told what Windows lacks (defect 3518)"
+    away = far("deep")
+    told = unnamed(start: away, first: "", near: false, why: UNLED)
+    assert strings.holds(
+        text: told,
+        needle: " is " + path_room.judged(away).characters.to_str() + " characters, past the 258 Windows takes in the folder a program is started in, and Windows gives no shorter name to a folder on a share: a shorter folder, or one on this machine's own disk, would fit"
+    )
+    linker = unnamed(start: "build/link-at", first: away + "/m.obj", near: true, why: UNLED)
+    assert strings.holds(
+        text: linker,
+        needle: "past the 259 MSVC's linker takes in a path, and Windows gives no shorter name"
+    )

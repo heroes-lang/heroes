@@ -39,6 +39,7 @@ use cli/shadowed
 use cli/shadowed_words
 use cli/stand_in
 use cli/toolchain
+use cli/unlooked
 use diag
 use source
 
@@ -164,7 +165,7 @@ function shipping(reached: [package_units.Reach]) -> [package_units.Reach]
     for reach in reached
         own = package_reads.lexical(reach.place.folder + "/" + reach.header)
 
-        if process.path_exists(own) && !process.is_directory(own)
+        if unlooked.tried_file(own)
             out @ out.push(reach)
 
     return out
