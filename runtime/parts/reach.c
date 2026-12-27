@@ -42,21 +42,21 @@
 /* The units `GetFullPathNameW` asks for `written`, its zero counted, or 0
  * where it is to be handed over as it stands: short both as written and
  * whole, behind `\\?\` already, or nothing the system reads as a path, whose
- * own refusal then follows. */
-static DWORD hero_reach_whole(const wchar_t *written) {
+ * own refusal then follows. `always` asks it of a short one too. */
+static DWORD hero_reach_whole(const wchar_t *written, bool always) {
     if (wcsncmp(written, L"\\\\?\\", 4) == 0 || wcsncmp(written, L"\\??\\", 4) == 0) return 0;
     DWORD size = GetFullPathNameW(written, 0, NULL, NULL);
-    return size <= HERO_REACH_PLAIN + 1 && wcslen(written) <= HERO_REACH_PLAIN ? 0 : size;
+    return !always && size <= HERO_REACH_PLAIN + 1 && wcslen(written) <= HERO_REACH_PLAIN ? 0 : size;
 }
 
 size_t hero_path_reach_units(const wchar_t *written) {
     size_t plain = wcslen(written) + 1;
-    size_t whole = (size_t)hero_reach_whole(written) + HERO_REACH_LEAD;
+    size_t whole = (size_t)hero_reach_whole(written, true) + HERO_REACH_LEAD;
     return whole > plain ? whole : plain;
 }
 
 bool hero_path_deep(const wchar_t *written) {
-    return hero_reach_whole(written) != 0;
+    return hero_reach_whole(written, false) != 0;
 }
 
 /* What `hero_path_reach` answers where no form of a path can be handed over. */
@@ -65,18 +65,11 @@ static bool hero_reach_refused(void) {
     return false;
 }
 
-bool hero_path_reach(const wchar_t *written, wchar_t *out, size_t room) {
-    size_t plain = wcslen(written);
-    if (hero_reach_whole(written) == 0) {
-        if (plain > HERO_REACH_MOST || plain >= room) return hero_reach_refused();
-        memcpy(out, written, (plain + 1) * sizeof *out);
-        return true;
-    }
-    if (room <= HERO_REACH_LEAD) return hero_reach_refused();
-    size_t left = room - HERO_REACH_LEAD;
-    wchar_t *whole = out + HERO_REACH_LEAD;
-    DWORD got = GetFullPathNameW(written, left > HERO_REACH_MOST ? (DWORD)HERO_REACH_MOST : (DWORD)left, whole, NULL);
-    if (got == 0 || got >= left || got >= HERO_REACH_MOST) return hero_reach_refused();
+/* `whole`, a path as the system makes one, a `\` for each `/` and no `.` or
+ * `..` in it, behind the opening its kind takes, into `out`, which `whole` may
+ * stand in from its unit HERO_REACH_LEAD on. No call of the system's: calls.c
+ * asks it in a program that is ending. */
+static bool hero_reach_opened(const wchar_t *whole, wchar_t *out, size_t room) {
     const wchar_t *opening = L"\\\\?\\";
     if (whole[0] == L'\\' && whole[1] == L'\\') {
         /* `\\host` keeps its second `\`, the one after `UNC`. */
@@ -89,10 +82,31 @@ bool hero_path_reach(const wchar_t *written, wchar_t *out, size_t room) {
     }
     size_t lead = wcslen(opening);
     size_t rest = wcslen(whole);
-    if (lead + rest > HERO_REACH_MOST) return hero_reach_refused();
+    if (lead + rest > HERO_REACH_MOST || lead + rest >= room) return hero_reach_refused();
     memcpy(out, opening, lead * sizeof *out);
     memmove(out + lead, whole, (rest + 1) * sizeof *out);
     return true;
+}
+
+/* `hero_path_reach`, and with `always` the longer form of a short path too: a
+ * folder's, whose names are added under it one by one (parts/grown.c). */
+static bool hero_reach_form(const wchar_t *written, wchar_t *out, size_t room, bool always) {
+    size_t plain = wcslen(written);
+    if (hero_reach_whole(written, always) == 0) {
+        if (plain > HERO_REACH_MOST || plain >= room) return hero_reach_refused();
+        memcpy(out, written, (plain + 1) * sizeof *out);
+        return true;
+    }
+    if (room <= HERO_REACH_LEAD) return hero_reach_refused();
+    size_t left = room - HERO_REACH_LEAD;
+    wchar_t *whole = out + HERO_REACH_LEAD;
+    DWORD got = GetFullPathNameW(written, left > HERO_REACH_MOST ? (DWORD)HERO_REACH_MOST : (DWORD)left, whole, NULL);
+    if (got == 0 || got >= left || got >= HERO_REACH_MOST) return hero_reach_refused();
+    return hero_reach_opened(whole, out, room);
+}
+
+bool hero_path_reach(const wchar_t *written, wchar_t *out, size_t room) {
+    return hero_reach_form(written, out, room, false);
 }
 
 wchar_t *hero_path_reached(const wchar_t *written) {

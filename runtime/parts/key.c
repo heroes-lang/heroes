@@ -218,7 +218,7 @@ static void hero_facts_pause(void) {
 static int hero_facts_stat(const char *path, long long *device, unsigned long long *file, long long *size,
                            int64_t *written, int64_t *changed, int64_t *status) {
 #if defined(_WIN32)
-    wchar_t *wide = hero_win_wide(path, NULL);
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
     if (wide == NULL) {
         hero_fs_why_code = (int64_t)GetLastError();
         *status = HERO_OS_FAILED;

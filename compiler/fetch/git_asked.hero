@@ -51,6 +51,14 @@ record Question
     out: str
     most: i64
 
+# The most characters git takes of a folder it works in on Windows, `heroes`'s
+# own paths having no such end there (defect 3518): one of 206 before the
+# staging folder's own part is refused by git itself, `'$GIT_DIR' too big` or a
+# configuration it cannot open, whatever `core.longpaths` says (measured
+# 2026-12-27, git 2.55.0.windows.3).
+constant FOLDER: i64
+    247
+
 # `q` asked of the source `h`, `scratch` being the staging folder. A folder
 # with no room for what a source needs there is told first, by the longest of
 # its paths (`git_batch.folder`): a run whose answer has no room for its file
@@ -58,7 +66,14 @@ record Question
 # room past the system's limit, whatever it is told, for the configuration of
 # a home that is not there (defect 3519).
 function answered(tools: transport.Tools, h: git_handed.Handed, q: Question, scratch: str) -> ()?
-    long = path_room.past(path: git_batch.folder(scratch), folder: true)
+    long: str @= path_room.past(path: git_batch.folder(scratch), folder: true)
+
+    if long.len() == 0
+        long @ path_room.taken_by(
+            path: git_batch.folder(scratch),
+            most: FOLDER,
+            who: "git takes in a folder it works in on Windows"
+        )
 
     if long.len() > 0
         return fail(
@@ -296,7 +311,11 @@ test "a source that sends more than it may is stopped and told by its address, i
 test "a staging folder with no room for a source's files is told by its path before git is asked, never as a git that is not there (defect 3519)"
     root = stage_made()
     h = source_at("file://../src", root: root)
-    most = path_room.limit(folder: true)
+    most: i64 @= path_room.limit(folder: true)
+
+    # git's own, there, from this process's folder on.
+    if process.exe_suffix() == ".exe"
+        most @ FOLDER - path_room.judged(".").characters - 1
 
     # Past a folder's limit by one the split's folder alone has no room on
     # Windows, by two the answer's file has none either.

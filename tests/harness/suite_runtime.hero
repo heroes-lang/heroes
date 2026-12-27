@@ -94,6 +94,9 @@
 #    functions, `(strchr)(text, ':')`, since a C library may write the bare
 #    name as a macro, and one that does had a right program refused its one
 #    file (defect 3451). `tests/harness/search_calls.hero` carries it.
+# 13. No door of the runtime hands Windows a path by a function that reads it
+#    as it is written, to 259 units: each asks it in the form with no such end
+#    (defect 3518). `tests/harness/narrow_paths.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -107,6 +110,7 @@ use darwin_alone
 use floors
 use layer_compiles
 use layer_slots
+use narrow_paths
 use program_floor
 use report
 use search_calls
@@ -623,6 +627,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
     search_calls.keep_functions(@r, sources: sources, runtime: RUNTIME, code: code_lines)
+    narrow_paths.keep_long(@r, sources: sources, runtime: RUNTIME, code: code_lines)
     keep_cups(@r, scratch: scratch)
     swift_floor.keep_floors(@r, scratch: scratch, files: files, runtime: RUNTIME, layer: LAYER)
     layer_compiles.keep_compiles(

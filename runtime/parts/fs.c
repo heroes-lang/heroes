@@ -28,7 +28,6 @@
 #include <errno.h>
 #if defined(_WIN32)
 #include <windows.h>
-#include <direct.h>
 #else
 #include <limits.h>
 #include <sys/stat.h>
@@ -38,6 +37,25 @@
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
 #endif
+
+/* Whether a part of `path` takes more than a name may in any folder
+ * (`hero_path_part_limit` below), counted as the system counts it: the bytes
+ * of UTF-8 a POSIX kernel is handed, and Windows' UTF-16 units. */
+static bool hero_fs_part_past(const char *path) {
+    int64_t most = hero_path_part_limit();
+    int64_t units = 0;
+    for (const unsigned char *at = (const unsigned char *)path; *at != 0; at += 1) {
+#if defined(_WIN32)
+        if (*at == '/' || *at == '\\') units = -1;
+        /* A character of four bytes is two units, any other one. */
+        if ((*at & 0xC0u) != 0x80u) units += *at >= 0xF0u ? 2 : 1;
+#else
+        units = *at == '/' ? 0 : units + 1;
+#endif
+        if (units > most) return true;
+    }
+    return false;
+}
 
 /* Each call below that can fail clears `hero_fs_why_code` on the way in and
  * sets it where it fails; `parts/os.c` defines it and says why it exists. */
@@ -66,6 +84,17 @@ static int hero_fs_is_surrogate(const char *path) {
     return surrogate;
 }
 
+/* `path`, a drive's or a share's whole one behind `\\?\`, spelled without it, in
+ * place; any other as it stands. */
+static const wchar_t *hero_fs_win_plain(wchar_t *path) {
+    if (wcsncmp(path, L"\\\\?\\UNC\\", 8) == 0) {
+        path[6] = L'\\';
+        return path + 6;
+    }
+    if (wcsncmp(path, L"\\\\?\\", 4) == 0 && path[4] != 0 && path[5] == L':' && path[6] != 0) return path + 4;
+    return path;
+}
+
 /* WHERE THE OPEN FILE OR FOLDER `h` STANDS, every link on the way followed,
  * spelled as a program spells a path; NULL with `why` where the system does
  * not say, or past HERO_FS_PATH_MAX. `final` holds the answer.
@@ -85,12 +114,7 @@ static const wchar_t *hero_fs_win_place(HANDLE h, wchar_t final[HERO_FS_PATH_MAX
         *why = got == 0 ? (int64_t)GetLastError() : -(int64_t)ERROR_FILENAME_EXCED_RANGE;
         return NULL;
     }
-    if (wcsncmp(final, L"\\\\?\\UNC\\", 8) == 0) {
-        final[6] = L'\\';
-        return final + 6;
-    }
-    if (got > 6 && wcsncmp(final, L"\\\\?\\", 4) == 0 && final[5] == L':') return final + 4;
-    return final;
+    return hero_fs_win_plain(final);
 }
 
 /* The attributes of what `path` NAMES, every link on the way and at its end
@@ -147,11 +171,18 @@ static const wchar_t *hero_fs_win_place(HANDLE h, wchar_t final[HERO_FS_PATH_MAX
  * names its listing carried back, and a name holding a surrogate standing
  * alone is not UTF-8 there, so a narrow door read it as another and answered
  * *not there* for a file that was (panel 191's R2). Every UTF-8 name is the
- * narrow door's own answer under the code page this runtime carries. */
-static DWORD hero_fs_named_attributes(const char *path) {
-    wchar_t *wide = hero_win_wide(path, NULL);
+ * narrow door's own answer under the code page this runtime carries.
+ *
+ * `*unasked` where the path is past what the system takes in any form, which
+ * is no answer about what stands there (`hero_fs_exists` below). */
+static DWORD hero_fs_named_attributes(const char *path, bool *unasked) {
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
+    *unasked = wide == NULL && GetLastError() == ERROR_FILENAME_EXCED_RANGE;
     if (wide == NULL) return INVALID_FILE_ATTRIBUTES;
     DWORD attrs = GetFileAttributesW(wide);
+    if (attrs == INVALID_FILE_ATTRIBUTES && GetLastError() == ERROR_FILENAME_EXCED_RANGE) {
+        *unasked = !hero_fs_part_past(path);
+    }
     if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_REPARSE_POINT) != 0 &&
         hero_fs_wide_surrogate(wide)) {
         HANDLE h = CreateFileW(wide, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
@@ -172,46 +203,63 @@ static DWORD hero_fs_named_attributes(const char *path) {
 }
 #endif
 
+/* What stands at `path`, a link followed to what it names: 0 nothing, 1 a
+ * directory, 2 anything else, and HERO_FS_UNKNOWN, `hero_fs_why` set, where the
+ * system would not read the path for its length (defect 3518).
+ *
+ * THAT ONE IS NO ANSWER, AND WAS TOLD AS *NOT THERE* until 2026-12-27: a caller
+ * that asks before it writes took a file that stands for one that does not, on
+ * Windows from 260 units, and past 1,023 bytes on macOS and 4,095 on Linux.
+ * Only a refusal of the whole path is one: a part no folder can hold
+ * (`hero_path_part_limit`) names nothing on any system, and stays *not there*. */
+static int64_t hero_fs_stands(const char *path) {
+#if defined(_WIN32)
+    bool unasked = false;
+    DWORD attrs = hero_fs_named_attributes(path, &unasked);
+    if (unasked) hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
+    if (attrs == INVALID_FILE_ATTRIBUTES) return unasked ? HERO_FS_UNKNOWN : 0;
+    return (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0 ? 1 : 2;
+#else
+    struct stat info;
+    if (stat(path, &info) != 0) {
+        if (errno != ENAMETOOLONG || (strlen(path) < PATH_MAX && hero_fs_part_past(path))) return 0;
+        hero_fs_why_code = (int64_t)ENAMETOOLONG;
+        return HERO_FS_UNKNOWN;
+    }
+    return S_ISDIR(info.st_mode) ? 1 : 2;
+#endif
+}
+
 /* Is there a directory at this path, a link followed to what it names? The
  * question `test -d` asked, and the one `mkdir`'s errno cannot answer. */
 int64_t hero_fs_is_directory(const char *path) {
-#if defined(_WIN32)
-    DWORD attrs = hero_fs_named_attributes(path);
-    if (attrs == INVALID_FILE_ATTRIBUTES) return 0;
-    return (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0 ? 1 : 0;
-#else
-    struct stat info;
-    if (stat(path, &info) != 0) return 0;
-    return S_ISDIR(info.st_mode) ? 1 : 0;
-#endif
+    int64_t stands = hero_fs_stands(path);
+    return stands == 2 ? 0 : stands;
 }
 
 /* Is there anything at all at this path, a link followed to what it names?
  * `test -e`: a link to nothing is not there. */
 int64_t hero_fs_exists(const char *path) {
-#if defined(_WIN32)
-    return hero_fs_named_attributes(path) != INVALID_FILE_ATTRIBUTES ? 1 : 0;
-#else
-    struct stat info;
-    return stat(path, &info) == 0 ? 1 : 0;
-#endif
+    int64_t stands = hero_fs_stands(path);
+    return stands == 2 ? 1 : stands;
 }
 
 /* One directory, its parents assumed. HERO_OS_OK if it exists as a directory
  * afterwards, whoever made it. */
 static int64_t hero_fs_mkdir_one(const char *path) {
-    hero_fs_own_ask();
 #if defined(_WIN32)
-    if (_mkdir(path) == 0) return HERO_OS_OK;
+    if (hero_named_folder_made(path)) return HERO_OS_OK;
+    int failure = (int)GetLastError();
 #else
+    hero_fs_own_ask();
     if (mkdir(path, 0777) == 0) return HERO_OS_OK;
-#endif
     /* Kept before the question below, which calls `stat` and may move it. */
     int failure = hero_fs_own_why(HERO_WHY_WRITE);
+#endif
     /* It failed. EEXIST is the same answer for a directory that is already
      * there — which is success — and for a FILE sitting where the directory
      * should be, which is not. Ask the filesystem rather than errno. */
-    if (hero_fs_is_directory(path)) return HERO_OS_OK;
+    if (hero_fs_is_directory(path) == 1) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)failure;
     return HERO_OS_FAILED;
 }
@@ -256,8 +304,8 @@ int64_t hero_fs_newer_than(const char *path, const char *reference) {
 #if defined(_WIN32)
     WIN32_FILE_ATTRIBUTE_DATA a;
     WIN32_FILE_ATTRIBUTE_DATA b;
-    if (!GetFileAttributesExA(path, GetFileExInfoStandard, &a)) return -1;
-    if (!GetFileAttributesExA(reference, GetFileExInfoStandard, &b)) return -1;
+    if (!hero_named_times(path, &a)) return -1;
+    if (!hero_named_times(reference, &b)) return -1;
     return CompareFileTime(&a.ftLastWriteTime, &b.ftLastWriteTime) > 0 ? 1 : 0;
 #else
     struct stat mine;
@@ -431,7 +479,7 @@ static int hero_fs_name_is_directory(const char *path) {
     hero_release(wide);
     return directory;
 #else
-    return hero_fs_is_directory(path) != 0;
+    return hero_fs_is_directory(path) == 1;
 #endif
 }
 
@@ -479,7 +527,7 @@ int64_t hero_fs_remove(const char *path) {
 int64_t hero_fs_rename(const char *from, const char *to) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    if (MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING)) return HERO_OS_OK;
+    if (hero_named_moved(from, to, MOVEFILE_REPLACE_EXISTING)) return HERO_OS_OK;
     /* The one this compiler meets: ERROR_ACCESS_DENIED (5) or
      * ERROR_SHARING_VIOLATION (32) where another process holds `to` open or is
      * running it, which POSIX never refuses. `compiler/cli/publish.hero` is
@@ -507,10 +555,13 @@ int64_t hero_fs_rename(const char *from, const char *to) {
  *     manager's folder of links starts one, answers where it lives, as the
  *     other platforms' answers do (defect 3389; until then the link's own
  *     path, and no runtime was found above it). The path it was loaded by
- *     stands where the system gives no other, and where the other is past the
- *     259 units Windows opens: a program whose own path takes 299, reached
- *     through a short link to its folder, opens the files beside it by the
- *     short path alone (measured on the box, 2026-12-22). Carried back as
+ *     stands where the system gives no other, and where it is within the 259
+ *     units every program opens and the other is past them: MSVC's linker
+ *     reaches the files beside a compiler of 299, started through a short link
+ *     to its folder, by the short path alone (measured on the box,
+ *     2026-12-22). One started from past them, which Windows names behind
+ *     `\\?\`, is spelled without it, as every path of a program's is (defect
+ *     3518). Carried back as
  *     `hero_win_bytes` writes it
  *     (parts/codepage.c): the narrow door answered a surrogate standing alone
  *     as U+FFFD under the UTF-8 code page, a valid path naming another folder,
@@ -537,12 +588,17 @@ HeroStr hero_exe_path_shown(int64_t *status, int64_t *marks) {
     }
     const wchar_t *at = wide;
     wchar_t final[HERO_FS_PATH_MAX];
-    HANDLE h = CreateFileW(wide, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    wchar_t *reached = hero_path_reached(wide);
+    HANDLE h = reached == NULL ? INVALID_HANDLE_VALUE
+                               : CreateFileW(reached, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                                             OPEN_EXISTING, 0, NULL);
+    hero_layer_free(reached);
+    at = hero_fs_win_plain(wide);
     if (h != INVALID_HANDLE_VALUE) {
         int64_t why = 0;
         const wchar_t *place = hero_fs_win_place(h, final, &why);
         CloseHandle(h);
-        if (place != NULL && wcslen(place) < (size_t)MAX_PATH) at = place;
+        if (place != NULL && (wcslen(place) < (size_t)MAX_PATH || wcslen(at) >= (size_t)MAX_PATH)) at = place;
     }
     int64_t length = 0;
     char *bytes = hero_win_bytes(at, &length);
@@ -628,10 +684,10 @@ HeroStr hero_path_judged_shown(const char *path, int64_t *units, int64_t *status
 }
 
 int64_t hero_path_limit(int64_t folder) {
-#if defined(_WIN32)
-    return folder != 0 ? (int64_t)(MAX_PATH - 12 - 1) : (int64_t)(MAX_PATH - 1);
-#else
     (void)folder;
+#if defined(_WIN32)
+    return (int64_t)(HERO_FS_PATH_MAX - 1);
+#else
     return (int64_t)(PATH_MAX - 1);
 #endif
 }

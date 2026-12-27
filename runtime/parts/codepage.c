@@ -161,55 +161,42 @@ static wchar_t *hero_win_wide(const char *name, const wchar_t *suffix) {
     return out;
 }
 
-/* THE LONGEST WHOLE PATH ANY DOOR OF WINDOWS READS AS IT IS WRITTEN, its NUL
- * counted: MAX_PATH, 260, less the 12 a folder's own path is held to
- * (`hero_path_limit`, parts/fs.c). Past it the same name behind `\\?\` is read
- * up to 32,767 units, whatever `LongPathsEnabled` says. */
-#define HERO_WIN_WHOLE_ROOM ((DWORD)(MAX_PATH - 12))
-
-/* The path in `wide`, which this call takes, whole and behind `\\?\`, where
- * Windows reads a path of any length and only as it stands: so the whole path
- * is `GetFullPathNameW`'s, every `/` a `\` and every `..` gone, a share's
- * written `\\?\UNC\host\share`. `wide` itself where the system will not say
- * it whole, and where it is one of `\\?\` or a device's `\\.\` already. */
-static wchar_t *hero_win_verbatim(wchar_t *wide) {
-    DWORD size = GetFullPathNameW(wide, 0, NULL, NULL);
-    if (size == 0) return wide;
-    wchar_t *whole = hero_alloc(((size_t)size + 8) * sizeof *whole);
-    /* Written 8 units in, so the longer of the two openings fits before it. */
-    wchar_t *at = whole + 8;
-    DWORD got = GetFullPathNameW(wide, size, at, NULL);
-    int share = got > 2 && at[0] == L'\\' && at[1] == L'\\';
-    if (got == 0 || got >= size || (share && (at[2] == L'?' || at[2] == L'.'))) {
-        hero_release(whole);
-        return wide;
+/* `wide`, which this call takes, in the form the system opens at any depth
+ * (`hero_reach_form`, parts/reach.c), in scratch memory the caller releases;
+ * `always` as that asks it. NULL and ERROR_FILENAME_EXCED_RANGE where no form of
+ * it can be handed over. */
+static wchar_t *hero_win_reached(wchar_t *wide, bool always) {
+    /* Again where this process's folder moved between the two calls. */
+    for (int tries = 0; tries < 4; tries += 1) {
+        size_t room = hero_path_reach_units(wide);
+        wchar_t *out = hero_alloc(room * sizeof *out);
+        if (hero_reach_form(wide, out, room, always)) {
+            hero_release(wide);
+            return out;
+        }
+        hero_release(out);
+        if (room > HERO_REACH_MOST) break;
     }
-    /* `\\host` keeps its second `\`, the one after `UNC`. */
-    const wchar_t *opening = share ? L"\\\\?\\UNC" : L"\\\\?\\";
-    size_t lead = wcslen(opening);
-    const wchar_t *rest = share ? at + 1 : at;
-    size_t length = wcslen(rest);
-    memcpy(whole, opening, lead * sizeof *whole);
-    memmove(whole + lead, rest, (length + 1) * sizeof *whole);
     hero_release(wide);
-    return whole;
+    SetLastError(ERROR_FILENAME_EXCED_RANGE);
+    return NULL;
 }
 
-/* `hero_win_wide`, for a door that must reach a name however deep it stands:
- * its whole path behind `\\?\` where it is past HERO_WIN_WHOLE_ROOM, and as it
- * is written everywhere else.
+/* `hero_win_wide`, for every door that hands the system a path: the name as
+ * it is written where Windows reads it so, and behind `\\?\` past that,
+ * however deep it stands. NULL, the last error saying why, where the bytes
+ * name nothing or the path is past what the system takes in any form.
  *
- * WHO ASKS IT (defect 3519): the doors a removal goes through, `parts/dir.c`'s
- * walk and `parts/fs.c`'s `hero_fs_remove`. A program this process ran may
- * have written deeper than these doors read, git with `core.longpaths` among
- * them, and there `GetFileAttributesW` answers that nothing is there: the
- * removal said *done* of a file that stood. The doors that open and name a
- * file read a path as it is written still, and say so by its length
- * (`compiler/cli/path_room.hero`). */
+ * WHO ASKS IT: the removal's doors since defect 3519, `parts/dir.c`'s walk and
+ * `parts/fs.c`'s `hero_fs_remove`, for what a program this process ran may have
+ * written deeper than they read, git with `core.longpaths` among them, where
+ * `GetFileAttributesW` answers that nothing is there; and every other since
+ * defect 3518 (`parts/named.c`). A name that is no path of this machine's, an
+ * environment variable's or a value's, is `hero_win_wide`'s. */
 static wchar_t *hero_win_wide_deep(const char *name, const wchar_t *suffix) {
     wchar_t *wide = hero_win_wide(name, suffix);
-    if (wide == NULL || GetFullPathNameW(wide, 0, NULL, NULL) <= HERO_WIN_WHOLE_ROOM) return wide;
-    return hero_win_verbatim(wide);
+    if (wide == NULL || (!hero_path_deep(wide) && wcslen(wide) <= HERO_REACH_MOST)) return wide;
+    return hero_win_reached(wide, false);
 }
 
 /* A wide name as bytes: UTF-8, and a surrogate standing alone, which no UTF-8

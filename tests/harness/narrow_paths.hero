@@ -1,0 +1,227 @@
+# Rule 13 of the runtime suite (`suite_runtime.hero`): no door of the runtime
+# hands Windows a path by a function that reads it as it is written, to 259
+# units (defect 3518).
+#
+# **WHY IT IS A CHECK.** Windows opens a file through `CreateFileA`,
+# `MoveFileExA` or the C library's `fopen` only where its whole path takes 259
+# units, and answers a longer one as a file that is not there. Until
+# 2026-12-27 a door of the runtime called whichever of those it needed, about
+# thirty of them, and a program in a folder of 185 characters did not build:
+# the first name under it past the limit was refused with a number for a
+# reason. A path reaches the system in the one form with no such end now
+# (`runtime/parts/reach.c`), asked by `hero_win_wide_deep` in the runtime's own
+# parts and by `hero_path_reached` in the platform layer. A door written
+# tomorrow with `fopen` would work in every folder a person tries it in, and
+# stop where nobody looks.
+#
+# **WHAT IT REFUSES** is a call, in the runtime's code, of a function that
+# takes a path in bytes, or of the C library's that takes one in Windows'
+# units: it widens nothing, and reads both to 259. `runtime/parts/named.c`
+# holds the two the runtime needs, `fopen` and `_wfopen`, behind the form. The
+# functions of Win32 that take a wide path are not here, since they take the
+# long form as well as the short: what a call of one was handed is not a thing
+# the text says, and the cases of defect 3518 judge it on Windows.
+#
+# **THE TEXT, SO IT HOLDS WINDOWS' ARMS ON EVERY MACHINE**, where no compiler
+# of this one reads them.
+
+use floors
+use report
+use strings
+
+# Win32's that take a path in bytes, the names with neither letter, which a
+# macro makes one or the other, and the C library's of either width.
+constant NARROW: [str]
+    [
+        "CreateFile"
+        "CreateFileA"
+        "GetFileAttributes"
+        "GetFileAttributesA"
+        "GetFileAttributesEx"
+        "GetFileAttributesExA"
+        "SetFileAttributes"
+        "SetFileAttributesA"
+        "DeleteFile"
+        "DeleteFileA"
+        "CreateDirectory"
+        "CreateDirectoryA"
+        "RemoveDirectory"
+        "RemoveDirectoryA"
+        "MoveFile"
+        "MoveFileA"
+        "MoveFileEx"
+        "MoveFileExA"
+        "CopyFile"
+        "CopyFileA"
+        "CopyFileEx"
+        "CopyFileExA"
+        "ReplaceFile"
+        "ReplaceFileA"
+        "CreateHardLink"
+        "CreateHardLinkA"
+        "CreateSymbolicLink"
+        "CreateSymbolicLinkA"
+        "FindFirstFile"
+        "FindFirstFileA"
+        "FindFirstFileEx"
+        "FindFirstFileExA"
+        "GetFullPathName"
+        "GetFullPathNameA"
+        "GetNamedSecurityInfo"
+        "GetNamedSecurityInfoA"
+        "SetNamedSecurityInfo"
+        "SetNamedSecurityInfoA"
+        "GetFileSecurity"
+        "GetFileSecurityA"
+        "SetFileSecurity"
+        "SetFileSecurityA"
+        "fopen"
+        "fopen_s"
+        "freopen"
+        "freopen_s"
+        "_fsopen"
+        "_wfopen"
+        "_wfopen_s"
+        "_wfreopen"
+        "_wfsopen"
+        "_open"
+        "_wopen"
+        "_sopen"
+        "_sopen_s"
+        "_wsopen"
+        "_wsopen_s"
+        "_mkdir"
+        "_wmkdir"
+        "_rmdir"
+        "_wrmdir"
+        "_unlink"
+        "_wunlink"
+        "_access"
+        "_access_s"
+        "_waccess"
+        "_waccess_s"
+        "_stat"
+        "_stat64"
+        "_wstat"
+        "_wstat64"
+    ]
+
+# What asks the long form: the runtime's own widening, and the platform
+# layer's two.
+constant ASKED: [str]
+    ["hero_win_wide_deep", "hero_path_reached", "hero_path_reach"]
+
+# Floor, measured 2026-12-27: the calls of ASKED in the runtime. A run that
+# counts fewer has stopped reading them.
+constant LEAST_ASKED: i64
+    1
+
+# The calls of a text: the line of each of NARROW, and how many of ASKED.
+record Called
+    narrow: [i64]
+    asked: i64
+
+# Every call of NARROW in `sources` but `named.c`'s. `code` blanks a file's
+# comments and its literals, and keeps its lines.
+function keep_long(@r: report.Report, sources: [str], runtime: str, code: (function(str) -> [str]))
+    strays: [str] @= []
+    asked: i64 @= 0
+
+    for path in sources
+        text = read_file(path)
+
+        if text.is_err()
+            report.keep_failure(@r, label: "runtime/paths", detail: "  cannot read " + path)
+            continue
+
+        # Blanking a file is slow, and most name none of them at all.
+        raw = called(text.must())
+
+        if raw.narrow.len() == 0 && raw.asked == 0
+            continue
+        found = called(code(text.must()).join("\n"))
+        rows = strings.lines(text.must())
+        asked @ asked + found.asked
+
+        if path == runtime + "/parts/named.c"
+            continue
+
+        for line in found.narrow
+            strays @ strays.push("    " + path + ":" + line.to_str() + ": " + strings.trimmed(rows[line - 1]))
+
+    if strays.len() > 0
+        report.keep_failure(@r, label: "runtime/paths", detail: told(strays))
+    else
+        report.keep_pass(@r)
+    floors.check(
+        @r,
+        label: "runtime/paths",
+        found: asked,
+        floor: LEAST_ASKED,
+        what: "calls that ask a path in the form Windows opens at any depth"
+    )
+
+function told(strays: [str]) -> str
+    return "  a door of the runtime hands Windows a path as it is written, which it reads to 259 units and answers a longer one as a file that is not there (defect 3518):\n" + strays.join("\n") + "\n  In `runtime/parts/`, call the `hero_named_*` of `runtime/parts/named.c`, or add the one that is missing there; in the platform layer, hand a wide function what `hero_path_reached` answers (`runtime/platform/hero_layer_path.h`)."
+
+# What `code`, C with no comment and no literal, calls of the two lists.
+function called(code: str) -> Called
+    kinds: {str: bool} @= {}
+
+    for name in NARROW
+        kinds[name] @ true
+
+    for name in ASKED
+        kinds[name] @ false
+
+    narrow: [i64] @= []
+    asked: i64 @= 0
+    line: i64 @= 1
+    at: i64 @= 0
+
+    while at < code.len()
+        if !in_word(code[at])
+            if code[at] == '\n'
+                line @ line + 1
+            at @ at + 1
+            continue
+        end: i64 @= at
+
+        while end < code.len() && in_word(code[end])
+            end @ end + 1
+
+        kind = kinds[code.slice(from: at, to: end)]
+
+        if !kind.is_err() && opens_call(code, at: end)
+            if kind.must()
+                narrow @ narrow.push(line)
+            else
+                asked @ asked + 1
+        at @ end
+
+    return Called(narrow: narrow, asked: asked)
+
+# Whether the first byte that is no blank from `at` on opens a call.
+function opens_call(code: str, at: i64) -> bool
+    i: i64 @= at
+
+    while i < code.len() && (code[i] == ' ' || code[i] == '\t' || code[i] == '\n' || code[i] == '\r')
+        i @ i + 1
+
+    return i < code.len() && code[i] == '('
+
+function in_word(b: u8) -> bool
+    return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_' || b >= 128
+
+## Tests
+
+test "a call that hands Windows a path as it is written is found on its line, and a wide one, a longer name or a mention is not (defect 3518)"
+    assert called("h = CreateFileA(path, 0);\nf = fopen (path, mode);\n").narrow == [1, 2]
+    assert called("h = CreateFileW(wide, 0); f = hero_fopen(p); g = fopen; CreateFileAll(p);").narrow.len() == 0
+    assert called("w = hero_win_wide_deep(path, NULL);\nr = hero_path_reached\n(w);").asked == 2
+    assert called("").narrow.len() == 0
+
+test "a door that stops at 259 is told by its line and by what to call instead (defect 3518)"
+    said = told(["    runtime/parts/x.c:7: f = fopen(path, \"rb\");"])
+    assert strings.contains(s: said, substr: "runtime/parts/x.c:7: f = fopen(path")
+    assert strings.contains(s: said, substr: "`hero_named_*`")

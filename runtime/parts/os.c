@@ -1176,11 +1176,11 @@ static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *stat
     hero_fs_why_code = 0;
 #if defined(_WIN32)
     (void)ordinary_only;
-    FILE *file = fopen(path, "rb");
+    FILE *file = hero_named_stream(path, "rb");
 #else
     FILE *file = NULL;
     if (!ordinary_only) {
-        file = fopen(path, "rb");
+        file = hero_named_stream(path, "rb");
     } else {
         int fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         if (fd >= 0) {

@@ -1878,6 +1878,10 @@ function elsewhere() -> [Skip]
             name: "fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules-on-windows",
             why: STATIC_3177_ELSEWHERE
         )
+        Skip(
+            name: "fixedbugs-3518-a-name-means-in-a-deep-folder-what-it-means-in-a-near-one-on-windows",
+            why: NAMES_READ_BY_WINDOWS
+        )
     ]
 
 # `list` and then `more`.
@@ -1888,6 +1892,9 @@ function with_skips(list: [Skip], more: [Skip]) -> [Skip]
         out @ out.push(one)
 
     return out
+
+constant NAMES_READ_BY_WINDOWS: str
+    "a last dot or space that falls from a name, a `\\` that separates, a drive's letter and the device `NUL` are Windows' own reading of a path, which a POSIX system takes byte for byte, so what each means in a deep folder is judged there; that a path of any depth is reached is judged everywhere by the two cases beside it (defect 3518)"
 
 constant GS_ENDS_UNHEARD: str
     "every unit compiles with `-fstack-protector-strong` since defect 3188, which the MSVC target compiles as `/GS`'s check, `__security_check_cookie`, whose end is the C library's `__fastfail`, a stop no handler of the program's sees (`clang -S --target=x86_64-pc-windows-msvc -fstack-protector-strong` on this Mac, 2026-12-08; the end unrun on the box), so the door's overwritten frame ends the process there without the runtime's words, and the case is judged on the POSIX platforms (defects 3180, 3188)"
@@ -2346,7 +2353,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
 
     # And defect 3177's Windows twin (defect 3210).
     assert shell.exists("tests/golden/unsupported/" + elsewhere()[7].name + ".hero")
-    assert elsewhere().len() == 8
+
+    # And defect 3518's, whose names Windows alone reads so.
+    assert shell.exists("tests/golden/run/" + elsewhere()[8].name + ".hero")
+    assert elsewhere().len() == 9
 
     # And each case judged on Darwin alone is a folder case that exists, or
     # a row the surface table names (panel 245's R3), or, since defect 3196,
