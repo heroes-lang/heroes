@@ -1,7 +1,7 @@
 # Defect 3463 (2026-12-24), the other half: each cell of
 # `unsupported/fixedbugs-3463-a-number-s-cell-is-no-number-of-another-kind.hero` declared as its message
-# offers, the handle's line as printed, and a `u8` over C's `bool`, whose two
-# values a byte holds.
+# offers, the handle's line as printed, and a `bool` over C's `bool`: a `u8`
+# stood there until defect 3509, 2026-12-27, since C may read the cell too.
 
 extern "fixedbugs-3463-each-cell-takes-the-type-its-message-names.h"
     record Part tag part
@@ -10,7 +10,7 @@ extern "fixedbugs-3463-each-cell-takes-the-type-its-message-names.h"
     function give_double(@out: f64)
     function give_int(@out: i32)
     function give_wide(@out: i64)
-    function give_flag(@out: u8)
+    function give_flag(@out: bool)
     function no_name() -> cstr
     function give_name(@out: cstr)
     function give_part(@out: Part)
@@ -29,7 +29,7 @@ function main()
     give_int(out: @n)
     w: i64 @= 0
     give_wide(out: @w)
-    b: u8 @= 0
+    b: bool @= false
     give_flag(out: @b)
     print(f"{n} {w} {b}")
     name: cstr @= no_name()
