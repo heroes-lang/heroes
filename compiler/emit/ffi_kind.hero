@@ -1,44 +1,44 @@
-# Two conversions no clang has a word for: a value C turns into a `bool`, and
-# a floating number it turns into an enumeration (design.md §4.19; spec § 13;
-# defect 3506, 2026-12-25). They are not the only ones: a `_BitInt(N)`, a
-# complex number and an `_Atomic` one take a value as silently, measured
-# 2026-12-27, and are defect 3516's.
+# The conversions of a parameter's value no clang has a word for: into a
+# `bool`, an enumeration, a `_BitInt(N)`, a complex number and an `_Atomic`
+# one (design.md §4.19; spec § 13; defects 3506 and 3516, 2026-12-25 and
+# 2026-12-27).
 #
 # `emit/extern_probe.hero` hands each bound function its declared types and
-# reads what clang says of the conversions the call makes. Of these two it
-# says nothing, in C and under `-Weverything`: any integer and any pointer to a
-# `bool`, which keeps whether it is 0 and nothing else of it, and a floating
-# number to an enumeration, which drops the fraction. So `lib_flag(on: 256)`
-# over `bool on` built and C received `true`, and 1.9 over an enumeration
-# arrived as 1.
+# reads what clang says of the conversions the call makes. Of these it says
+# nothing, in C and under `-Weverything`: any integer and any pointer to a
+# `bool`, which keeps whether it is 0 and nothing else of it; a floating number
+# to an enumeration or a `_BitInt(N)`, which drops the fraction; and every
+# number to a complex one or to an `_Atomic(T)`, whatever it loses. So
+# `lib_flag(on: 256)` over `bool on` built and C received `true`, 1.9 over an
+# enumeration arrived as 1, and an `i64` over `_Atomic(int)` was cut.
 #
 # **The header's answer is already in hand.** The pointee check dumps every
 # bound function that has a parameter, once per content of its headers, and
 # clang writes each parameter's type there as it reads it through every
-# typedef (`cli/pointee.hero`, `cli/header_types.hero`). What says `bool` or an
-# enumeration, declared as something clang would let through, gains one line
-# in the check unit, at the author's declaration, and every other parameter
-# none: a binding that is right costs no question, and the program's own C
+# typedef (`cli/pointee.hero`, `cli/header_types.hero`). What clang speaks of
+# gains no line in the check unit: a number of C's own words, a struct, a
+# pointer. So a binding over those costs no question, and the program's own C
 # holds nothing of this.
 #
-# **Clang's text chooses what is asked, and C answers.** A header may call
-# `bool` a type of its own (`typedef enum { false, true } bool;`), so the word
-# is held against `_Bool`; and an unnamed enumeration goes by its typedef's
-# name, which says nothing of its kind, so C is asked whether it is an
-# integer. Clang 23.1.1 writes that one `enum mode_type`, a tag no header has
-# (measured 2026-12-25, where Apple's 21 and 20.1.8 write `mode_type`), so what
-# is told, and asked for its width, is the header's own word. A floating number
-# over a `bool` is the probe's, which clang does speak of.
-# `emit/kind_told.hero` reads the line that failed.
+# **Any other type is asked, and never passed in silence.** Clang's text
+# chooses the question and C answers it (`emit/ffi_given.hero`). A header may
+# call `bool` a type of its own (`typedef enum { false, true } bool;`), so the
+# word is held against `_Bool`; and a name clang reads no further, an unnamed
+# enumeration's typedef or a vector's, says nothing of its kind, so its class
+# is asked: one clang speaks of holds, and one nobody here has heard of is
+# refused. Clang 23.1.1 writes that enumeration `enum mode_type`, a tag no
+# header has (measured 2026-12-25, where Apple's 21 and 20.1.8 write
+# `mode_type`), so what is told, and asked for its width, is the header's own
+# word. `emit/kind_told.hero` reads the line that failed.
 
 use ast
 use check/state
-use check/table
 use checker
 use cli/strings
 use emit/c_text
+use emit/c_type_text
 use emit/externs as emit_externs
-use handles
+use emit/ffi_given
 use ir/containers
 use ir/lower
 use parse
@@ -51,28 +51,33 @@ use source
 constant MARKER: str
     "heroes-ffi-kind "
 
-# What the marker's tail says of the header's type: a `bool`, or an enumeration
-# and after it the header's own word for one, where a line of C can name it.
+# What the marker's tail says of the header's type: a `bool`; an enumeration;
+# or a number C does not convert the value to exactly. After the last two, the
+# header's own word where a line of C can name it, and after a number's the
+# type clang reads through it, past `THROUGH`, where that is another.
 constant BOOL: str
     "bool"
 
 constant ENUMERATION: str
     "enumeration"
 
-# One parameter whose declared type C would convert in silence, were the
-# header's a `bool` or, for a floating number, an enumeration.
+constant NUMBER: str
+    "number"
+
+constant THROUGH: str
+    "|"
+
+# One parameter whose value C converts, were the header's type one clang is
+# silent of.
 record Kind
     name: str
     param: str
     index: i64
-    floating: bool
+    given: ffi_given.Given
     file: str
     line: i64
 
-# Every such parameter of the program's bound functions: each that crosses by
-# value as a number, a `ptr`, a `cstr`, a handle or a callback, and each whose
-# place is handed on, `@` or lent. A `bool` agrees with a `bool`, and a record
-# by value with none of the two, which clang does say.
+# Every such parameter of the program's bound functions.
 function wanted(p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl]) -> [Kind]
     out: [Kind] @= []
 
@@ -82,70 +87,45 @@ function wanted(p: containers.Program, c: state.Checked, s: source.Source, decls
         found = source.locate(s, decls[f.decl].name.start)
 
         for index in range(from: 0, to: f.params.len())
-            slot = f.slots[f.params[index]]
-            floating = is_floating(c, ty: slot.ty) && !handed_on(slot)
-
-            if floating || handed_on(slot) || converts(c, decls, ty: slot.ty)
-                out @ out.push(
+            match ffi_given.given_of(c, decls, f: f, index: index)
+                .ok given => out @ out.push(
                     Kind(
                         name: source.span_text(s, decls[f.decl].name),
-                        param: slot.name,
+                        param: f.slots[f.params[index]].name,
                         index: index,
-                        floating: floating,
+                        given: given,
                         file: found.file,
                         line: found.line
                     )
                 )
+                .err _    => continue
 
     return out
 
-# Whether C is handed the place of the parameter and never its value.
-function handed_on(slot: containers.Slot) -> bool
-    return match slot.kind
-        .param_slot ps                               => ps.mutable
-        .local_slot | .synthetic_slot | .return_slot => false
+# One question: what holds where nothing is lost, and what the line says of the
+# header's type where it does not.
+record Asked
+    holds: str
+    said: str
 
-function is_floating(c: state.Checked, ty: i64) -> bool
-    return match table.get(c.types, ty)
-        .float_ty                                                          => true
-        .int_ty | .bool | .str | .ptr | .cstr | .unit | .named             => false
-        .array | .fixed | .map | .fallible | .function_ty                  => false
-        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
-
-# Whether C converts a value of this type to a `bool` and says nothing.
-function converts(c: state.Checked, decls: [ast.Decl], ty: i64) -> bool
-    return match table.get(c.types, ty)
-        .int_ty | .ptr | .cstr | .function_ty                     => true
-        .named n                                                  => handles.is_handle(decls[n.decl])
-        .float_ty | .bool | .str | .unit | .array | .fixed | .map => false
-        .fallible | .case_ty | .failure | .generic | .error       => false
-        .thread_ty | .mailbox_ty                                  => false
-
-# The check unit's lines: for each parameter whose type in the header is a
-# `bool` or an enumeration, by the dump's own text, the question C answers.
-# `types` is the header's own text for each function's parameters and `sugar`
-# the same through every typedef, empty where the two agree
-# (`cli/header_types.hero`).
+# The check unit's lines, each question under the author's own line. `types`
+# is the header's own text for each function's parameters and `sugar` the same
+# through every typedef, empty where the two agree (`cli/header_types.hero`).
 function lines(kinds: [Kind], types: {str: [str]}, sugar: {str: [str]}) -> [str]
     out: [str] @= []
 
     for one in kinds
-        written = at(types, name: one.name, index: one.index)
-        through: str @= at(sugar, name: one.name, index: one.index)
+        written = c_type_text.bare(at(types, name: one.name, index: one.index))
+        through: str @= c_type_text.bare(at(sugar, name: one.name, index: one.index))
 
         if through.len() == 0
             through @ written
-        kind = bare(through)
-        holds = question(kind, floating: one.floating)
 
-        if holds.len() == 0
-            continue
-        said: str @= BOOL
-
-        if one.floating
-            said @ ENUMERATION + own_word(written: bare(written), through: kind)
-        out @ out.push(c_text.line_directive(at: one.line, file: one.file))
-        out @ out.push("_Static_assert(" + holds + ", \"" + MARKER + one.name + " " + one.param + " " + said + "\");")
+        for asked in questions(one.given, written: written, through: through)
+            out @ out.push(c_text.line_directive(at: one.line, file: one.file))
+            out @ out.push(
+                "_Static_assert(" + asked.holds + ", \"" + MARKER + one.name + " " + one.param + " " + asked.said + "\");"
+            )
 
     return out
 
@@ -156,65 +136,132 @@ function at(texts: {str: [str]}, name: str, index: i64) -> str
         return ""
     return found.must()[index]
 
-# What holds of `kind` where nothing is converted in silence, or empty where
-# its text already says so.
-function question(kind: str, floating: bool) -> str
-    if !floating
-        if kind == "bool" || kind == "_Bool"
-            return "!" + is_bool(kind)
-        return ""
+# What is asked of one parameter, by the header's type as it is written and as
+# clang reads it through every typedef, their qualifiers gone. Two questions
+# only of an `_Atomic(T)` whose `T` may be a `bool` or a number, of which one
+# at most fails.
+function questions(given: ffi_given.Given, written: str, through: str) -> [Asked]
+    held = c_type_text.within(through)
+    word = word_of(written: written, through: through)
+    number = ffi_given.is_number(given)
 
-    if strings.starts_with(text: kind, prefix: "enum ")
+    if held.len() < through.len() && strings.starts_with(text: through, prefix: c_type_text.ATOMIC)
+        return of_atomic(given, held: held, word: word, through: through)
+
+    if held.len() < through.len()
+        if !number
+            return []
+        return [
+            Asked(
+                holds: ffi_given.exact(given, value: "(*(" + held + " *)0)"),
+                said: numbered(word: word, through: through)
+            )
+        ]
+
+    if c_type_text.is_refused(through)
+        return []
+    floating = ffi_given.is_floating(given)
+
+    if !floating && (through == "bool" || through == "_Bool")
+        return [Asked(holds: "!" + is_bool(through), said: BOOL)]
+
+    if !floating && c_type_text.is_bool_vector(through)
+        return [Asked(holds: "!" + is_bool("__typeof__((*(" + word + " *)0)[0])"), said: BOOL)]
+
+    if !number || c_type_text.is_plain(through)
+        return []
+
+    if strings.starts_with(text: through, prefix: "enum ")
+        if !floating
+            return []
+        return [Asked(holds: "0", said: spaced(first: ENUMERATION, word: word))]
+
+    if c_type_text.is_bit_precise(through)
+        if !floating
+            return []
+        return [Asked(holds: "0", said: numbered(word: word, through: through))]
+    said: str @= numbered(word: word, through: through)
+
+    if floating
+        said @ spaced(first: ENUMERATION, word: word)
+    return [Asked(holds: spoken_of(word, floating: floating), said: said)]
+
+# Clang is silent of every conversion to an `_Atomic(T)`, a `bool`'s included,
+# and reads `T` through no typedef, so C is asked which it is.
+function of_atomic(given: ffi_given.Given, held: str, word: str, through: str) -> [Asked]
+    # Of the value, since C gives it none of the type's qualifiers.
+    value = "((void)0, *(" + word + " *)0)"
+    flag = is_bool("__typeof__(" + value + ")")
+    may_be_flag = !c_type_text.is_plain(held) && !c_type_text.is_refused(held) && !c_type_text.named_apart(held)
+    out: [Asked] @= []
+
+    if word.len() == 0
+        if ffi_given.is_number(given)
+            return [Asked(holds: "0", said: NUMBER)]
+        return out
+
+    if c_type_text.is_refused(held)
+        return out
+
+    if may_be_flag
+        out @ out.push(Asked(holds: "!" + flag, said: BOOL))
+
+    if !ffi_given.is_number(given)
+        return out
+    asked: str @= value
+
+    if strings.starts_with(text: held, prefix: c_type_text.COMPLEX)
+        asked @ "(*(" + c_type_text.within(held) + " *)0)"
+    exact: str @= ffi_given.exact(given, value: asked)
+
+    if may_be_flag
+        exact @ flag + " || (" + exact + ")"
+    return out.push(Asked(holds: exact, said: numbered(word: word, through: through)))
+
+# What holds of a name clang reads no further where it speaks of the
+# conversion, or refuses it: a pointer, a floating number, a function, a
+# struct, a union, an array and a vector, by the class C gives each, and of an
+# integer given an integer and a `_BitInt(N)` too.
+function spoken_of(word: str, floating: bool) -> str
+    if word.len() == 0
         return "0"
+    group = ffi_given.class_of("*(" + word + " *)0")
+    kinds: [str] @= ["5", "8", "10", "12", "13", "14", "19"]
 
-    # An integer that C's own words do not name, under a typedef's name.
-    if is_word(kind) && !is_arithmetic(kind)
-        return "__builtin_classify_type(*(" + kind + " *)0) != 1 || " + is_bool(kind)
-    return ""
+    if !floating
+        kinds @ kinds.push("1").push("18")
+    out: [str] @= []
+
+    for kind in kinds
+        out @ out.push(group + " == " + kind)
+
+    if floating
+        return out.push(is_bool(word)).join(" || ")
+    return "!" + is_bool(word) + " && (" + out.join(" || ") + ")"
 
 function is_bool(kind: str) -> str
     return "__builtin_types_compatible_p(" + kind + ", _Bool)"
 
-# A type with none of the qualifiers C drops from a parameter's value.
-function bare(written: str) -> str
-    out: str @= written
-
-    for word in ["const ", "volatile ", "const ", "_Atomic("]
-        if strings.starts_with(text: out, prefix: word)
-            out @ out.slice(from: word.len(), to: out.len())
-
-    if out.len() < written.len() && strings.ends_with(text: out, suffix: ")") && !strings.holds(text: out, needle: "(")
-        return out.slice(from: 0, to: out.len() - 1)
-    return out
-
-# Whether the text is one word: a typedef's name, or one of C's own types.
-function is_word(kind: str) -> bool
-    for i in range(from: 0, to: kind.len())
-        c = kind[i]
-
-        if c == ' ' || c == '*' || c == '(' || c == '['
-            return false
-
-    return kind.len() > 0
-
-# C's own numbers of one word.
-function is_arithmetic(kind: str) -> bool
-    for word in ["int", "float", "double", "char", "short", "long", "unsigned", "signed", "__int128"]
-        if word == kind
-            return true
-
-    return false
-
-# A space and the header's word for its enumeration, or what clang reads it as
-# where the header wrote none a line of C can hold, `__typeof__(x)`. Empty for
-# one with no name at all, which clang writes with its place,
-# `enum (unnamed enum at m.h:3:8)`.
-function own_word(written: str, through: str) -> str
+# The header's word for its type, or what clang reads it as where the header
+# wrote none a line of C can hold, `__typeof__(x)`. Empty for one with no name
+# at all, which clang writes with its place, `enum (unnamed enum at m.h:3:8)`.
+function word_of(written: str, through: str) -> str
     for word in [written, through]
-        if !strings.holds(text: word, needle: "(")
-            return " " + word
+        if word.len() > 0 && !c_type_text.is_nameless(word) && !strings.holds(text: word, needle: "typeof")
+            return word
 
     return ""
+
+function spaced(first: str, word: str) -> str
+    if word.len() == 0
+        return first
+    return first + " " + word
+
+# What a number's line says: its word, and what clang reads through it.
+function numbered(word: str, through: str) -> str
+    if word == through || word.len() == 0
+        return spaced(first: NUMBER, word: word)
+    return NUMBER + " " + word + " " + THROUGH + " " + through
 
 ## Tests
 
@@ -229,63 +276,102 @@ test "each parameter C would convert in silence is asked, and a `bool`, a record
     said: [str] @= []
 
     for one in wanted(low.program, c, s, parsed.decls)
-        assert one.name == "f" && one.file == "t.hero" && one.line == 5 && one.floating == (one.param == "x")
-        said @ said.push(one.index.to_str() + " " + one.param)
+        assert one.name == "f" && one.file == "t.hero" && one.line == 5
 
-    assert said == ["0 n", "1 x", "4 db", "5 cell", "6 hook", "7 name", "8 p"]
+        given = match one.given
+            .integer  => "integer"
+            .floating => "floating"
+            .pointer  => "pointer"
+            .cell     => "cell"
+            .place    => "place"
 
-test "a parameter gains a line where the header's type is a `bool` or an enumeration, and no other"
-    # The dump's text, through every typedef where it differs, whether the
-    # program declares a floating number, and the assertion or none.
-    held = "!__builtin_types_compatible_p(bool, _Bool), \"heroes-ffi-kind f p bool\""
-    known = "0, \"heroes-ffi-kind f p enumeration"
-    rows = [
-        ["bool", "", "", held]
-        ["_Bool", "", "", "!__builtin_types_compatible_p(_Bool, _Bool), \"heroes-ffi-kind f p bool\""]
-        ["cflag_t", "const bool", "", held]
-        ["const flag_t", "const volatile bool", "", held]
-        ["_Atomic(bool)", "", "", held]
-        ["bool", "int", "", ""]
-        ["int", "", "", ""]
-        ["enum shade", "", "", ""]
-        ["bool *", "", "", ""]
-        [
-            "bool"
-            ""
-            "x"
-            "__builtin_classify_type(*(bool *)0) != 1 || __builtin_types_compatible_p(bool, _Bool), \"heroes-ffi-kind f p enumeration bool\""
-        ]
-        ["enum shade", "", "x", known + " enum shade\""]
-        ["shade_t", "const enum shade", "x", known + " shade_t\""]
-        ["_Atomic(enum shade)", "", "x", known + " enum shade\""]
-        [
-            "mode_type"
-            ""
-            "x"
-            "__builtin_classify_type(*(mode_type *)0) != 1 || __builtin_types_compatible_p(mode_type, _Bool), \"heroes-ffi-kind f p enumeration mode_type\""
-        ]
-        ["mode_type", "enum mode_type", "x", known + " mode_type\""]
-        ["typeof (LIGHT)", "enum shade", "x", known + " enum shade\""]
-        ["enum (unnamed enum at m.h:3:8)", "enum (unnamed at m.h:3:8)", "x", known + "\""]
-        ["double", "", "x", ""]
-        ["size_t", "unsigned long", "x", ""]
-        ["struct pt", "", "x", ""]
-        ["float *", "", "x", ""]
-        ["__int128", "", "x", ""]
+        said @ said.push(one.index.to_str() + " " + one.param + " " + given)
+
+    assert said == ["0 n integer", "1 x floating", "4 db pointer", "5 cell cell", "6 hook place", "7 name pointer", "8 p pointer"]
+
+# The lines of one parameter whose type in the header is `written`, which
+# clang reads as `through` where that is not empty.
+function asked_of(given: ffi_given.Given, written: str, through: str) -> [str]
+    kind = Kind(name: "f", param: "p", index: 1, given: given, file: "t.hero", line: 3)
+    types: {str: [str]} = {"f": ["int", written]}
+    sugar: {str: [str]} = {"f": ["", through]}
+    return lines([kind], types: types, sugar: sugar)
+
+function unit_line(claim: str, said: str) -> [str]
+    return [
+        c_text.line_directive(at: 3, file: "t.hero")
+        "_Static_assert(" + claim + ", \"heroes-ffi-kind f p " + said + "\");"
     ]
 
-    for row in rows
-        kind = Kind(name: "f", param: "p", index: 1, floating: row[2] == "x", file: "t.hero", line: 3)
-        types: {str: [str]} = {"f": ["int", row[0]]}
-        sugar: {str: [str]} = {"f": ["", row[1]]}
-        got = lines([kind], types: types, sugar: sugar)
+test "a type clang speaks of gains no line, whatever is declared"
+    given: [ffi_given.Given] = [.integer(kind: .i64), .floating(kind: .f64), .pointer, .cell, .place]
 
-        if row[3] == ""
-            assert got.len() == 0
-        else
-            assert got == [c_text.line_directive(at: 3, file: "t.hero"), "_Static_assert(" + row[3] + ");"]
+    for one in given
+        for kind in ["int", "unsigned long", "double", "long double", "__int128", "_Float16", "struct pt", "union u", "int *", "_Atomic(int) *", "bool *", "void (*)(int)", "_Atomic(struct pt)", "_Atomic(void *)"]
+            assert asked_of(one, written: kind, through: "").len() == 0
+
+        # A `bool` of the header's own, an `int`.
+        assert asked_of(one, written: "bool", through: "int").len() == 0
+
+    # What clang does say over these.
+    assert asked_of(.pointer, written: "_Atomic(enum shade)", through: "").len() == 0
+    assert asked_of(.integer(kind: .i64), written: "enum shade", through: "").len() == 0
+    assert asked_of(.integer(kind: .i64), written: "bits_t", through: "unsigned _BitInt(9)").len() == 0
+    assert asked_of(.pointer, written: "_Complex float", through: "").len() == 0
+    assert asked_of(.pointer, written: "mode_type", through: "").len() == 0
 
     # A function the dump lacks, and a place past the header's last parameter.
-    past = Kind(name: "f", param: "p", index: 2, floating: false, file: "t.hero", line: 3)
+    past = Kind(name: "f", param: "p", index: 2, given: .pointer, file: "t.hero", line: 3)
     assert lines([past], types: {"f": ["int", "bool"]}, sugar: {}).len() == 0
     assert lines([past], types: {}, sugar: {}).len() == 0
+
+test "a `bool` is held against C's own, by any of its words"
+    given: [ffi_given.Given] = [.integer(kind: .u8), .pointer, .cell, .place]
+
+    for one in given
+        assert asked_of(one, written: "bool", through: "") == unit_line(claim: "!__builtin_types_compatible_p(bool, _Bool)", said: "bool")
+        assert asked_of(one, written: "const flag_t", through: "const volatile _Bool") == unit_line(claim: "!__builtin_types_compatible_p(_Bool, _Bool)", said: "bool")
+        assert asked_of(one, written: "_Atomic(flag_t)", through: "")[1] == "_Static_assert(!__builtin_types_compatible_p(__typeof__(((void)0, *(_Atomic(flag_t) *)0)), _Bool), \"heroes-ffi-kind f p bool\");"
+
+    wide = asked_of(.integer(kind: .u8), written: "mask_t", through: "bool __attribute__((ext_vector_type(8)))")
+    assert wide == unit_line(claim: "!__builtin_types_compatible_p(__typeof__((*(mask_t *)0)[0]), _Bool)", said: "bool")
+
+test "a floating number is refused over an enumeration and a `_BitInt(N)`, and a name clang reads no further is asked its class"
+    f64: ffi_given.Given = .floating(kind: .f64)
+    assert asked_of(f64, written: "enum shade", through: "") == unit_line(claim: "0", said: "enumeration enum shade")
+    assert asked_of(f64, written: "shade_t", through: "const enum shade") == unit_line(claim: "0", said: "enumeration shade_t")
+    assert asked_of(f64, written: "mode_type", through: "enum mode_type") == unit_line(claim: "0", said: "enumeration mode_type")
+    assert asked_of(f64, written: "typeof (LIGHT)", through: "enum shade") == unit_line(claim: "0", said: "enumeration enum shade")
+    assert asked_of(f64, written: "enum (unnamed enum at m.h:3:8)", through: "enum (unnamed at m.h:3:8)") == unit_line(claim: "0", said: "enumeration")
+    assert asked_of(f64, written: "enum (unnamed enum at a[1]/m.h:3:8)", through: "") == unit_line(claim: "0", said: "enumeration")
+
+    # `bool` too is a name a header may give an enumeration of its own, and the
+    # question holds over C's, of which clang speaks.
+    assert asked_of(f64, written: "bool", through: "") == unit_line(claim: spoken_of("bool", floating: true), said: "enumeration bool")
+    assert asked_of(f64, written: "bits_t", through: "const _BitInt(9)") == unit_line(claim: "0", said: "number bits_t | _BitInt(9)")
+    assert asked_of(f64, written: "unsigned _BitInt(40)", through: "") == unit_line(claim: "0", said: "number unsigned _BitInt(40)")
+    assert asked_of(f64, written: "mode_type", through: "")[1] == "_Static_assert(" + spoken_of("mode_type", floating: true) + ", \"heroes-ffi-kind f p enumeration mode_type\");"
+    assert asked_of(.integer(kind: .i32), written: "mode_type", through: "")[1] == "_Static_assert(" + spoken_of("mode_type", floating: false) + ", \"heroes-ffi-kind f p number mode_type\");"
+    assert strings.holds(text: spoken_of("m", floating: false), needle: "__builtin_classify_type(*(m *)0) == 18")
+    assert !strings.holds(text: spoken_of("m", floating: true), needle: "== 18")
+
+test "a complex number and an `_Atomic` one are asked whether the value is kept, of the number within"
+    i64: ffi_given.Given = .integer(kind: .i64)
+    whole = ffi_given.exact(i64, value: "(*(float *)0)")
+    assert asked_of(i64, written: "cf_t", through: "_Complex float") == unit_line(claim: whole, said: "number cf_t | _Complex float")
+    assert asked_of(i64, written: "_Atomic(_Complex float)", through: "") == unit_line(claim: whole, said: "number _Atomic(_Complex float)")
+    value = "((void)0, *(ai_t *)0)"
+    assert asked_of(i64, written: "ai_t", through: "const _Atomic(int)") == unit_line(claim: ffi_given.exact(i64, value: value), said: "number ai_t | _Atomic(int)")
+    assert asked_of(.pointer, written: "_Atomic(int)", through: "").len() == 0
+
+    # What `T` is, a typedef hides: a `bool` is told as one, once.
+    hidden = asked_of(i64, written: "_Atomic(byte)", through: "")
+    byte = "((void)0, *(_Atomic(byte) *)0)"
+    flag = "__builtin_types_compatible_p(__typeof__(" + byte + "), _Bool)"
+    assert hidden.len() == 4 && hidden[1] == "_Static_assert(!" + flag + ", \"heroes-ffi-kind f p bool\");"
+    assert hidden[3] == "_Static_assert(" + flag + " || (" + ffi_given.exact(i64, value: byte) + "), \"heroes-ffi-kind f p number _Atomic(byte)\");"
+    assert asked_of(.floating(kind: .f32), written: "_Atomic(byte)", through: "")[1] == hidden[1]
+    assert asked_of(.pointer, written: "_Atomic(byte)", through: "") == [hidden[0], hidden[1]]
+
+    # One no line of C can name is refused.
+    assert asked_of(i64, written: "_Atomic(typeof (x))", through: "") == unit_line(claim: "0", said: "number")

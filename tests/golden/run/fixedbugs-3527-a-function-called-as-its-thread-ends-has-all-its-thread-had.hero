@@ -1,0 +1,65 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: as a thread ends, C calls
+# functions of the program's that need what the runtime keeps for that thread: a
+# comparison of nested lists, which waits its turn in a buffer kept from the
+# thread's own comparison, by a key made before the runtime's and by one made
+# after it; and a node the thread opened, which only the thread that holds it may
+# hand to C.
+# Symptom, on macOS: *a second buffer kept for the life of a thread*, and *a C
+# handle reached the argument ... on a thread that does not hold it*, 134 both.
+# Cause: the buffer's word and the thread's number were thread-locals, which the
+# system had given back by then and handed out again as zeros.
+# Fix: both are in the thread's record (`parts/own.c`).
+# MUST RUN, every answer as while the thread runs.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_at_end_first(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_rounds() -> i64
+    function f3512_answered() -> i64
+
+extern "fixedbugs-3527-c-that-shows-a-node-as-its-thread-ends.h"
+    record F3527Node tag f3527_node
+    function f3527_node_open(n: i64) -> F3527Node acquires f3527_node_close | f3527_node_keep
+    function f3527_node_close(h: F3527Node consumes)
+    function f3527_node_value(h: F3527Node) -> i64
+    function f3527_node_keep(h: F3527Node consumes, cb: (function(F3527Node) -> i64)) -> i64
+    function f3527_node_seen() -> i64
+
+function same(n: i64) -> i64
+    a: [[i64]] = [[n, 1], [2, 3], [4]]
+    b: [[i64]] = [[n, 1], [2, 3], [4]]
+
+    if a == b
+        return 1
+
+    return 1000
+
+function compares(n: i64) -> i64
+    return same(n) + f3512_at_end(cb: same, n: n, rounds: f3512_rounds())
+
+function compares_first(n: i64) -> i64
+    return same(n) + f3512_at_end_first(cb: same, n: n, rounds: f3512_rounds())
+
+function value(h: F3527Node) -> i64
+    return f3527_node_value(h: h)
+
+function opens(n: i64) -> i64
+    h = f3527_node_open(n: n)
+    return value(h) + f3527_node_keep(h: h, cb: value)
+
+function total(body: (function(i64) -> i64)) -> i64
+    sum: i64 @= 0
+
+    for i in range(from: 0, to: 20)
+        sum @ sum + spawn(body, i).must().wait()
+
+    return sum
+
+function main()
+    print("compared ", total(body: compares), ", and as each thread ended ", f3512_answered() / f3512_rounds())
+    print(
+        "by a key made first ",
+        total(body: compares_first),
+        ", and as each thread ended ",
+        f3512_answered() / f3512_rounds()
+    )
+    print("a node ", total(body: opens), ", and as each thread ended ", f3527_node_seen())

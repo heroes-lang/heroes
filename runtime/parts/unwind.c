@@ -284,7 +284,7 @@ typedef struct {
 #endif
 } HeroUnwindThread;
 
-static _Thread_local HeroUnwindThread hero_unwind_this;
+static HERO_THREAD_LOCAL(HeroUnwindThread, hero_unwind_this);
 
 /* A value's bytes, past its header. */
 static void *hero_unwind_bytes(HeroUnwoundValue *v) { return (char *)v + HERO_UNWOUND_HEAD; }
@@ -421,7 +421,7 @@ typedef struct {
     uint64_t next;
     uint64_t end;
 } HeroUnwindEntering;
-static _Thread_local HeroUnwindEntering hero_unwind_entering;
+static HERO_THREAD_LOCAL(HeroUnwindEntering, hero_unwind_entering);
 
 /* The place of the thunk whose code starts at `code`, or -1. */
 static int64_t hero_unwind_place_of(uintptr_t code) {

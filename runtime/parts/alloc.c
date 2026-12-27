@@ -164,7 +164,7 @@ typedef pthread_mutex_t hero_handle_mutex;
 static hero_handle_mutex hero_handle_lock = HERO_HANDLE_MUTEX_INIT;
 
 /* `heroes_runtime.h` says what it holds and who writes it (panel 271's R2). */
-_Thread_local const HeroPlace *hero_entered = NULL;
+HERO_THREAD_EXPORTED(const HeroPlace *, hero_entered);
 
 /* One entry per live address, and beside it the RELEASERS its acquiring mark
  * named, `a|b` (panel 175's route A, landed at panel 176's item 1; defect 075).
@@ -226,18 +226,18 @@ static const void *hero_handle_first_stray = NULL;
  * that asks, and one more for each thread after, never reused, so a thread
  * started after another ended is never taken for it, which a `pthread_t` is
  * on Darwin (the sitting's critic, `deadthread`: three runs of three). The
- * counter is atomic and the number `_Thread_local`, read only by the thread's
- * own code and never inside a key's destructor, where Darwin reads it as 0
- * (`hero_kept_note`, below, says how that was measured). */
+ * counter is atomic and the number the thread's own word (`parts/own.c`), read
+ * by its own code alone and right to its last destructor: a node C showed the
+ * program as its thread ended was refused as another thread's while Darwin read
+ * the number as 0 there (defect 3527). */
 #define HERO_HELD_IN_TRANSIT UINT64_MAX
 static _Atomic uint64_t hero_thread_numbers = 0;
-static _Thread_local uint64_t hero_thread_number = 0;
+static HERO_THREAD_LOCAL(uint64_t, hero_thread_number);
 
 static uint64_t hero_this_thread(void) {
-    if (hero_thread_number == 0) {
-        hero_thread_number = atomic_fetch_add_explicit(&hero_thread_numbers, 1, memory_order_relaxed) + 1;
-    }
-    return hero_thread_number;
+    uint64_t *number = &hero_thread_number;
+    if (*number == 0) *number = atomic_fetch_add_explicit(&hero_thread_numbers, 1, memory_order_relaxed) + 1;
+    return *number;
 }
 
 /* The same number, for the platform layer's members
@@ -661,10 +661,9 @@ void hero_runtime_check_leaks(void) {
  * found set only where a handler the program installed, or a Heroes function
  * it calls, runs on a thread inside the C library's allocator and allocates
  * or gives back: the thread's flag is its own, another thread's never seen.
- * The two frees of a kept buffer stay outside: they run as a thread ends,
- * after Darwin has given its thread-locals back, so the flag would be made
- * anew there, and no handler runs on a thread this runtime started then
- * (defect 2496 holds signals off its end), nor on `main`, which never runs them.
+ * The free of a kept buffer sets it as any other does: made as the thread's
+ * function ends or by whoever waited for the thread, the flag is the one of the
+ * thread that frees (`hero_kept_free`).
  *
  * `volatile` and the two signal fences keep the store before the call: a
  * compiler that knows `malloc` touches only memory of its own could otherwise
@@ -692,7 +691,7 @@ void hero_runtime_check_leaks(void) {
  * unit read it first. */
 #include <signal.h>
 
-static _Thread_local volatile sig_atomic_t hero_alloc_inside = 0;
+static HERO_THREAD_LOCAL(volatile sig_atomic_t, hero_alloc_inside);
 
 /* Whether the code a handler interrupted is inside the allocator, asked by a
  * jump that leaves the handler (`parts/sigguard.c`'s
@@ -1387,7 +1386,7 @@ void hero_handle_lent(const void *h) {
  * comparison's length (`hero_handle_eq_from`) and takes it back after. Per
  * thread, and a comparison calls no code of the program's, so no comparison
  * reads another's place (`compiler/emit/handle_eq.hero`). */
-static _Thread_local const HeroPlace *hero_handle_eq_where = NULL;
+static HERO_THREAD_LOCAL(const HeroPlace *, hero_handle_eq_where);
 
 void hero_handle_eq_from(const HeroPlace *site) { hero_handle_eq_where = site; }
 
@@ -1771,93 +1770,46 @@ int hero_handle_ended(const void *h, uint64_t life) {
  * exit* is the model's own answer: under isolation the buffer is made and used
  * on one thread, so the thread that made it is exactly who can give it back.
  *
- * WHY THE POINTER LIVES IN THE KEY AND NOT IN A `_Thread_local`, which is the
- * whole reason this is 20 lines rather than 2. Panel 111 measured both seats
- * finding the same trap independently: on Darwin arm64 a `_Thread_local` read
- * from INSIDE a `pthread_key_t` destructor reads **0**, because thread-local
- * storage is already torn down when the destructor runs — `worker: live=3` and
- * `destructor: live=0` at the same address, in the sitting's own transcript. So
- * a destructor cannot be handed the buffer by the thread-local that names it.
- * It has to be handed the buffer by the key itself, which is the one thing still
- * alive at that point, and that is what `hero_kept_note` stores.
+ * WHERE THE POINTER LIVES (defect 3527, 2026-12-27). In the thread's own record
+ * (`parts/own.c`), which stands until somebody has waited for the thread. It was
+ * a thread key's until then, on Windows a fibre-local slot's, whose destructor
+ * freed it, because on Darwin arm64 a `_Thread_local` read from inside such a
+ * destructor reads 0 (panel 111: `worker: live=3` and `destructor: live=0` at the
+ * same address). But C's own destructors run beside that one, in no order the
+ * runtime chose, and may call back a function that compares two deep values:
+ * after it on Linux the comparison wrote through the buffer it had freed, and on
+ * Darwin, where the array's word read zero while the key named the buffer, the
+ * check below stopped a correct program. So the buffer is freed as the thread's
+ * function ends, the array's words with it (`hero_eq_thread_leave`), a later
+ * comparison begins it anew, and that one goes with the record.
  *
- * **AND THE ONE SLOT IS A CLAIM, NOT AN ASSUMPTION** (CLAUDE.md §11). The key
- * holds ONE pointer because there is exactly one kept buffer in this runtime,
+ * **AND THE ONE WORD IS A CLAIM, NOT AN ASSUMPTION** (CLAUDE.md §11). It holds
+ * ONE pointer because there is exactly one kept buffer in this runtime,
  * and `hero_grow_kept` has exactly one caller. That is a fact about today which
- * a second caller would quietly break — a thread would free one buffer and
+ * a second caller would quietly break: a thread would free one buffer and
  * abandon the other. So it is asserted rather than trusted: the `old` a caller
  * hands in must be what this thread last noted, and a second kept buffer trips
- * that panic on its first growth instead of leaking in silence.
- *
- * THE TWO PLATFORM SPELLINGS, and neither is a translation of the other.
- * POSIX has `pthread_key_create` with a destructor per key; Windows has no
- * pthreads at all — measured on the box 2026-09-06, `#include <pthread.h>` is
- * `fatal error: 'pthread.h' file not found` under clang targeting MSVC — and
- * answers with fibre-local storage, `FlsAlloc`, whose callback runs on thread
- * exit exactly as the destructor does. Both were run before either was written
- * in. C11's `<threads.h>` would have been one spelling for both and is not
- * available: it is present on Windows and on glibc and **absent from the macOS
- * SDK**, measured the same day, so the portable-looking answer is the one that
- * does not compile here. */
-#if defined(_WIN32)
-#include <windows.h>
-static DWORD hero_kept_slot = FLS_OUT_OF_INDEXES;
-static void WINAPI hero_kept_release(PVOID buffer) {
-    free(buffer);
-}
-static BOOL CALLBACK hero_kept_make(PINIT_ONCE once, PVOID param, PVOID *context) {
-    (void)once;
-    (void)param;
-    (void)context;
-    hero_kept_slot = FlsAlloc(hero_kept_release);
-    if (hero_kept_slot == FLS_OUT_OF_INDEXES) hero_panic("cannot make the thread's kept-buffer slot");
-    return TRUE;
-}
-#else
-#include <pthread.h>
-static pthread_key_t hero_kept_key;
-static void hero_kept_release(void *buffer) {
-    free(buffer);
-}
-static void hero_kept_make(void) {
-    if (pthread_key_create(&hero_kept_key, hero_kept_release) != 0) {
-        hero_panic("cannot make the thread's kept-buffer key");
-    }
-}
-#endif
+ * that panic on its first growth instead of leaking in silence. */
+static HERO_THREAD_KEPT(void *, hero_kept_buffer);
 
-/* Made once for the whole process, on whichever thread grows a kept buffer
- * first. `pthread_once` and `InitOnceExecuteOnce` are the platform spellings and
- * both are correct; this is the one place a plain `_Atomic` flag would not be,
- * because two threads racing here would make two keys and the loser's destructor
- * would never run. */
-static void hero_kept_ready(void) {
-#if defined(_WIN32)
-    static INIT_ONCE once = INIT_ONCE_STATIC_INIT;
-    InitOnceExecuteOnce(&once, hero_kept_make, NULL, NULL);
-#else
-    static pthread_once_t once = PTHREAD_ONCE_INIT;
-    pthread_once(&once, hero_kept_make);
-#endif
+/* `*kept`, a thread's kept buffer, freed: by that thread, or by whoever waited
+ * for it. */
+static void hero_kept_free(void **kept) {
+    void *buffer = *kept;
+    if (buffer == NULL) return;
+    *kept = NULL;
+    volatile sig_atomic_t *inside = hero_alloc_enter();
+    free(buffer);
+    hero_alloc_leave(inside);
 }
 
-/* This thread's kept buffer, as the OS will see it at thread exit. */
+/* This thread's kept buffer, `old` until now. */
 static void hero_kept_note(void *old, void *fresh) {
-    hero_kept_ready();
-#if defined(_WIN32)
-    void *held = FlsGetValue(hero_kept_slot);
-#else
-    void *held = pthread_getspecific(hero_kept_key);
-#endif
-    if (held != old) {
+    if (hero_kept_buffer != old) {
         hero_panic("a second buffer kept for the life of a thread — parts/alloc.c "
-                   "holds one slot per thread, and it is now wrong");
+                   "holds one word per thread, and it is now wrong");
     }
-#if defined(_WIN32)
-    if (!FlsSetValue(hero_kept_slot, fresh)) hero_panic("cannot record a kept buffer");
-#else
-    if (pthread_setspecific(hero_kept_key, fresh) != 0) hero_panic("cannot record a kept buffer");
-#endif
+    hero_kept_buffer = fresh;
 }
 
 static void *hero_grow_kept(void *old, size_t old_bytes, size_t new_bytes) {

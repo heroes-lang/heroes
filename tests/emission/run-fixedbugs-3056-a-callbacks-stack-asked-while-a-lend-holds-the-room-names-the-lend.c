@@ -161,7 +161,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64
 _Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
-HERO_STR_STATIC(hero_str_5a9dc0a0, "never called back");
+HERO_STR_STATIC(hero_str_496ead03, "called back ");
 HERO_STR_STATIC(hero_str_63013f3c, "lending nearly all the room");
 HERO_STR_STATIC(hero_str_fabd39a, "never ");
 
@@ -272,9 +272,9 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs3056acallbackssta
 
 
 #line 19 "tests/golden/run/fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.hero"
-int64_t h_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_back(int64_t h0_n) { hero_thread_guard("fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.back"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_5a9dc0a0); hero_print_str(t1); hero_print_end();
-    t2 = h0_n; t3 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.hero", "fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.back", 21, 12); return t4;
+int64_t h_fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend_back(int64_t h0_n) { hero_thread_guard("fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.back"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_496ead03); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
+    t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.hero", "fixedbugs-3056-a-callbacks-stack-asked-while-a-lend-holds-the-room-names-the-lend.back", 21, 12); return t5;
 #line 279 "fixedbugs3056acallbacksstackaskedwhilealendholdstheroomnamesthelend.c"
 }
 

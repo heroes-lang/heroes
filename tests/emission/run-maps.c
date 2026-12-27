@@ -141,16 +141,13 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 static void h_maps_0Point_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_maps_Point));
 }
-static void h_maps_0Point_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_maps_0Point_desc_eq(const void *hero_a, const void *hero_b) {
     return h_maps_0Point_eq((const h_maps_Point *)hero_a, (const h_maps_Point *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_maps_0Point_desc = {
     sizeof(h_maps_Point),
     h_maps_0Point_desc_copy,
-    h_maps_0Point_desc_drop,
+    hero_drop_nothing,
     h_maps_0Point_desc_eq,
     h_maps_0Point_hash,
 };
@@ -207,7 +204,7 @@ void h_maps_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_e201354
     t245 = h31_i0; t246 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t245, t246, &t247)) hero_panic_overflow_at("maps.hero", "maps.main", 86, 9); h31_i0 = t247; goto hero_bb28; hero_bb31:
 #line 89
     t248 = h27_big; t249 = hero_map_len(t248); t250 = h27_big; t251 = hero_map_keys(t250); t311 = h65_own65; h65_own65 = t251; hero_array_decref(t311); t252 = ((void)(t251 == ((void *)0) ? ((void)hero_array_len(t251), hero_unreachable()) : (void)0), t251->len); t253 = h29_total; hero_print_int(t249); hero_print_int(t252); hero_print_int(t253); hero_print_end();
-#line 211 "maps.c"
+#line 208 "maps.c"
     hero_map_release_at(&h0_m);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_f1));
@@ -268,7 +265,7 @@ void h_maps_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_e201354
 hero_bb32:
 #line 87 "tests/golden/run/maps.hero"
     t240 = h33_f12; t241 = t240.hero_as.hero_ok; h34_r8 = t241; goto hero_bb34; hero_bb33: t242 = ((__INT64_TYPE__)0); h34_r8 = t242; goto hero_bb34; hero_bb34: t243 = h34_r8; if (__builtin_add_overflow(t232, t243, &t244)) hero_panic_overflow_at("maps.hero", "maps.main", 87, 17); h29_total = t244; goto hero_bb30;
-#line 272 "maps.c"
+#line 269 "maps.c"
 }
 HERO_TU_LOCAL _Bool h_maps_0Point_eq(const h_maps_Point *hero_a, const h_maps_Point *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

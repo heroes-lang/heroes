@@ -1,0 +1,7 @@
+error[ffi_parameter_type]: `on` of `lib_flag` is declared `u8`, and the header's `bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-c-s-bool-is-told-by-one-word-whichever-clang-writes.hero:6:24
+    |
+  6 |     function lib_flag(@on: u8) -> i32  #~ ffi_parameter_type
+    |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`

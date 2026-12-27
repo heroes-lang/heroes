@@ -155,6 +155,10 @@
 #  endif
 #endif
 
+/* How a word each thread has its own of is declared (defect 3527): no code, and
+ * first because almost every part below declares one. */
+#include "parts/own.c"
+
 /* Aborting and printing: no dependencies, and everything below may abort. */
 #include "parts/panic.c"
 
@@ -199,6 +203,12 @@
  * function's name (panel 104). Needs only panic.c above it; installed once
  * from hero_args_set, in os.c below. */
 #include "parts/stack.c"
+
+/* Where a fault is told from when C gave the thread an alternate signal stack
+ * of its own, which may hold no report (defect 3508): the runtime's own.
+ * Needs stack.c above it, whose handler calls it, and cbstack.c's switch,
+ * below; asked by siginstall.c and os.c too. */
+#include "parts/stack_apart.c"
 
 /* C's stack protector, which the C library ends in silence on Darwin, told
  * through the runtime (defect 3180): stack.c's walk and writer above it, and
@@ -480,6 +490,11 @@
  * platform headers it reads, `os.c`, whose `hero_fs_why_code` it sets, and
  * `codepage.c`, whose wide names it takes on Windows; nothing needs it. */
 #include "parts/lock.c"
+
+/* What the runtime keeps for a thread the program owns, from its claim until
+ * somebody has waited for it (defects 3496, 3512 and 3527): last, because it
+ * lays out a word of almost every part above. */
+#include "parts/own_record.c"
 
 /* THE PLATFORM LAYER'S FILES, NAMED HERE AND COMPILED ELSEWHERE (panel 234's
  * R6; feature 2295).

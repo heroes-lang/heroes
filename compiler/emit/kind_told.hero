@@ -1,76 +1,102 @@
-# A parameter over a `bool` or an enumeration of the header's that C would
-# convert in silence, told from the check unit's failed line (design.md §4.17,
-# §4.19; spec § 13; defect 3506, 2026-12-25). `emit/ffi_kind.hero` asks, and
-# says which conversions no clang has a word for.
+# A parameter C would convert to the header's type in silence, told from the
+# check unit's failed line (design.md §4.17, §4.19; spec § 13; defects 3506
+# and 3516, 2026-12-25 and 2026-12-27). `emit/ffi_kind.hero` asks, and says
+# which conversions no clang has a word for.
 #
 # **The class is `ffi_parameter_type`**, every other disagreement's of a
 # parameter, and the message is shaped as theirs: what the header has there,
-# and what C would do of the value. An enumeration is a number, so what is
-# told and offered is the one of its width and sign, which the refused round
-# asks (`emit/ffi_converted.hero`).
+# and what C would do of the value. An enumeration is a number, and so is what
+# an `_Atomic` or a complex number holds, so what is told and offered is the
+# one of its width and sign, which the refused round asks
+# (`emit/ffi_converted.hero`).
 #
 # The check is asked before any unit compiles, as an `@` parameter's width is,
 # so a parameter of another width beside this one is told at the next build.
 
 use ast
 use check/state
-use check/table
 use checker
+use cli/strings
 use diag
 use emit/c_spellings
+use emit/c_type_text
 use emit/ffi_converted
+use emit/ffi_given
 use emit/ffi_kind
 use emit/ffi_lookup
 use emit/ffi_mutable
 use emit/ffi_pointee
 use emit/ffi_site
+use emit/parameter_rule
 use ir/containers
 use ir/lower
 use parse
 use resolve
 use source
-use token
 
-# One failed line read: the function, the parameter, and whether the header's
-# type is a `bool` or, by the header's own word where it has one, an
-# enumeration.
+# One failed line read: the function, the parameter, which of the three words
+# of `emit/ffi_kind.hero` it says, the header's own word where it has one, and
+# what clang reads through it, the word again where that is all.
 record Answer
     name: str
     param: str
-    is_bool: bool
+    said: str
     word: str
+    through: str
 
 function answer(line: str) -> Answer?
     if !ffi_lookup.has(text: line, needle: ffi_lookup.FAILED)
         return fail(code: "none", msg: "not an assertion failure")
-    tail = ffi_lookup.after(text: line, marker: ffi_kind.MARKER)?
-    parts = ffi_lookup.words(text: tail)
+    parts = ffi_lookup.words(text: ffi_lookup.after(text: line, marker: ffi_kind.MARKER)?)
 
-    if parts.len() == 3 && parts[2] == ffi_kind.BOOL
-        return ok(Answer(name: parts[0], param: parts[1], is_bool: true, word: ""))
+    if parts.len() < 3
+        return fail(code: "none", msg: "the marker's tail is not ours")
+    said = parts[2]
+    named = said == ffi_kind.ENUMERATION || said == ffi_kind.NUMBER
 
-    if parts.len() < 3 || parts[2] != ffi_kind.ENUMERATION
+    if !named && (said != ffi_kind.BOOL || parts.len() != 3)
         return fail(code: "none", msg: "the marker's tail is not ours")
     word: [str] @= []
+    through: [str] @= []
+    past: bool @= false
 
     for at in range(from: 3, to: parts.len())
-        word @ word.push(parts[at])
+        if parts[at] == ffi_kind.THROUGH
+            past @ true
+        else if past
+            through @ through.push(parts[at])
+        else
+            word @ word.push(parts[at])
 
-    return ok(Answer(name: parts[0], param: parts[1], is_bool: false, word: word.join(" ")))
+    if !past
+        through @ word
+    return ok(Answer(name: parts[0], param: parts[1], said: said, word: word.join(" "), through: through.join(" ")))
 
-# `first` and each enumeration these lines name that a line of C can, once:
-# the types a refused round asks the width of (`cli/header_ask.hero`).
+# `first` and each number these lines name that a line of C can, once: the
+# types a refused round asks the width of (`cli/header_ask.hero`).
 function with_named(first: [str], message: str) -> [str]
     out: [str] @= first
 
     for line in ffi_lookup.lines(text: message)
         match answer(line)
             .ok one =>
-                if one.word.len() > 0 && !holds(out, word: one.word)
-                    out @ out.push(one.word)
+                word = measured(one)
+
+                if word.len() > 0 && !holds(out, word: word)
+                    out @ out.push(word)
             .err _ => continue
 
     return out
+
+# The type whose width and sign say what to declare: a complex number's is the
+# one its two parts have, and a `_BitInt(N)` says its own.
+function measured(one: Answer) -> str
+    if c_type_text.is_bit_precise(one.through)
+        return ""
+
+    if strings.starts_with(text: one.through, prefix: c_type_text.COMPLEX)
+        return c_type_text.within(one.through)
+    return one.word
 
 function holds(list: [str], word: str) -> bool
     for one in list
@@ -90,61 +116,31 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: containers.
         if source.span_text(s, decls[f.decl].name) != said.name || source.file_of(s, start) != at.file || source.file_line_of(s, start) != at.line
             continue
         spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: said.param)?
+        given = given_as(c, decls, f: f, param: said.param)?
         which = "`" + said.param + "` of `" + said.name + "` is declared "
 
-        if said.is_bool
-            handed = handed_as(c, decls, f: f, param: said.param)?
-            return ok(over_bool(s, which: which, param: said.param, handed: handed, spans: spans))
-        return ok(over_enumeration(s, which: which, word: said.word, widths: widths, spans: spans))
+        if said.said == ffi_kind.BOOL
+            return ok(over_bool(s, which: which, param: said.param, given: given, spans: spans))
+        return ok(over_number(s, which: which, one: said, given: given, widths: widths, spans: spans))
 
     return fail(code: "none", msg: "no extern of that name is declared at that line")
 
-# What a call hands C for a parameter: a number, a pointer the program holds,
-# or an address, which is never null, of a cell, a record or a function.
-variant Handed
-    number
-    pointer
-    cell
-    place
-
-function handed_as(c: state.Checked, decls: [ast.Decl], f: containers.Function, param: str) -> Handed?
+function given_as(c: state.Checked, decls: [ast.Decl], f: containers.Function, param: str) -> ffi_given.Given?
     for index in range(from: 0, to: f.params.len())
-        slot = f.slots[f.params[index]]
-
-        if slot.name != param
-            continue
-
-        if written_with_at(decls, decl: f.decl, index: index)
-            return ok(.cell)
-
-        if ffi_kind.handed_on(slot) || table.is_function_ty(c.types, slot.ty)
-            return ok(.place)
-
-        return match table.get(c.types, slot.ty)
-            .int_ty | .float_ty | .bool                                        => ok(.number)
-            .ptr | .cstr | .named | .array | .str | .unit | .fixed | .map      => ok(.pointer)
-            .fallible | .function_ty | .case_ty | .failure | .generic | .error => ok(.pointer)
-            .thread_ty | .mailbox_ty                                           => ok(.pointer)
+        if f.slots[f.params[index]].name == param
+            return ffi_given.given_of(c, decls, f: f, index: index)
 
     return fail(code: "none", msg: "the declaration has no parameter of that name")
 
-# Read from the declaration's `@`, since a record lent read-only is handed on
-# as a cell is and has none.
-function written_with_at(decls: [ast.Decl], decl: i64, index: i64) -> bool
-    return match decls[decl].kind
-        .function_decl fd => index < fd.value.params.len() && fd.value.params[index].mutable
-        .constant_decl | .record_decl | .variant_decl | .test_decl => false
-
 # A `bool` keeps whether the value is 0 or null, and nothing else of it.
-function over_bool(s: source.Source, which: str, param: str, handed: Handed, spans: ffi_pointee.ParamSpans) -> diag.Diagnostic
-    lost = match handed
-        .number  => "C would turn every number but 0 into `true` in silence"
-        .pointer => "C would turn every pointer but a null one into `true` in silence"
-        .cell    => "C would turn the address it is handed into `true` in silence"
-        .place   => "C would turn the address it is handed into `true` in silence"
+function over_bool(s: source.Source, which: str, param: str, given: ffi_given.Given, spans: ffi_pointee.ParamSpans) -> diag.Diagnostic
+    lost = match given
+        .integer | .floating => "C would turn every number but 0 into `true` in silence"
+        .pointer             => "C would turn every pointer but a null one into `true` in silence"
+        .cell | .place       => "C would turn the address it is handed into `true` in silence"
 
-    asked = match handed
-        .number  => "Declare it `bool`, and compare at the call: `n != 0` is what C did with a number"
+    asked = match given
+        .integer | .floating => "Declare it `bool`, and compare at the call: `n != 0` is what C did with a number"
         .pointer => "Declare it `bool`, and compare at the call: whether the pointer is null is what C did with it"
         .cell => "Declare it `" + param + ": bool`, with no `@` there or at the call: the header takes a value, and writes nothing back"
         .place => "Declare it `bool`, and give at the call the value the header asks for"
@@ -159,58 +155,117 @@ function over_bool(s: source.Source, which: str, param: str, handed: Handed, spa
     )
 
     # A guess: what the author meant C to be told is theirs to say.
-    if handed != .cell && stands_alone(s, written: spans.ty)
-        d.fixes @ d.fixes.push(
-            diag.Fix(title: "declare it `bool`", replacement: "bool", span: spans.ty, certainty: .guess)
-        )
+    if given != .cell
+        d.fixes @ d.fixes.push(guess(s, heroes: "bool", spans: spans))
     return d
 
-# An enumeration is an integer, so a floating number loses its fraction.
-function over_enumeration(s: source.Source, which: str, word: str, widths: {str: i64}, spans: ffi_pointee.ParamSpans) -> diag.Diagnostic
-    header: str @= "an enumeration of the header's"
-
-    if word.len() > 0
-        header @ "the header's `" + word + "`" + ffi_converted.sized(widths, word: word)
-    d: diag.Diagnostic @= diag.new_diagnostic(
-        code: "ffi_parameter_type",
-        message: which + "a different kind of number from " + header + " — clang read the header, and C would drop the fraction in silence",
-        span: spans.name
+# The guess stands over the type and every mark after it, of which a number
+# takes none.
+function guess(s: source.Source, heroes: str, spans: ffi_pointee.ParamSpans) -> diag.Fix
+    return diag.Fix(
+        title: "declare it `" + heroes + "`",
+        replacement: heroes,
+        span: ffi_pointee.with_marks(s, written: spans.ty),
+        certainty: .guess
     )
 
-    match ffi_converted.number(widths, word: word)
-        .ok known =>
-            d.notes @ d.notes.push(
-                "spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `" + known.heroes + "`, and convert at the call where the value is known to fit"
-            )
-            platform = c_spellings.at_a_call(word: word, behind: word, heroes: known.heroes)
+# A number over one C does not convert it to exactly.
+function over_number(s: source.Source, which: str, one: Answer, given: ffi_given.Given, widths: {str: i64}, spans: ffi_pointee.ParamSpans) -> diag.Diagnostic
+    word = measured(one)
+    known = ffi_converted.number(widths, word: word)
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_parameter_type",
+        message: which + lost_over(one, given: given, known: known, widths: widths),
+        span: spans.name
+    )
+    heroes: str @= widest(one.through)
+
+    match known
+        .ok number =>
+            heroes @ number.heroes
+            d.notes @ d.notes.push("spec § 13: a parameter is declared " + parameter_rule.rule(heroes))
+
+            # What an `_Atomic` or a complex number holds, by its own word.
+            held = c_type_text.within(word)
+            behind = c_type_text.within(one.through)
+            platform = c_spellings.at_a_call(word: held, behind: behind, heroes: heroes)
 
             if platform != ""
                 d.notes @ d.notes.push(platform)
+        .err _ => d.notes @ d.notes.push(unmeasured(one, held: heroes))
 
-            if stands_alone(s, written: spans.ty)
-                d.fixes @ d.fixes.push(
-                    diag.Fix(
-                        title: "declare it `" + known.heroes + "`",
-                        replacement: known.heroes,
-                        span: spans.ty,
-                        certainty: .guess
-                    )
-                )
-        .err _ => d.notes @ d.notes.push(
-            "spec § 13: a parameter is declared at the header's own width and sign, and an enumeration is an integer, which C holds as an `int` or an `unsigned int` by platform where the header does not choose: `i32` or `u32` here"
+    if strings.starts_with(text: one.through, prefix: c_type_text.COMPLEX)
+        d.notes @ d.notes.push(
+            "a complex number is two, and C makes the one a parameter is given its real part, beside a 0"
         )
 
+    if heroes != ""
+        d.fixes @ d.fixes.push(guess(s, heroes: heroes, spans: spans))
     return d
 
-# Whether a parameter's type is the whole of what is written after its `:`. A
-# mark after it, `lent` or `consumes`, is one a number takes none of, so a type
-# replaced beside it is refused at the next build.
-function stands_alone(s: source.Source, written: token.Span) -> bool
-    for at in range(from: written.end, to: s.text.len())
-        if s.text[at] != ' '
-            return s.text[at] == ',' || s.text[at] == ')' || s.text[at] == '\n' || s.text[at] == '\r' || s.text[at] == '#'
+# What the header has there, and what C would do of the value.
+function lost_over(one: Answer, given: ffi_given.Given, known: c_spellings.Spelling?, widths: {str: i64}) -> str
+    header: str @= "an enumeration of the header's"
 
-    return false
+    if one.said == ffi_kind.NUMBER
+        header @ "a type of the header's with no name"
+
+    if one.word.len() > 0
+        header @ "the header's `" + one.word + "`"
+
+        if one.through != one.word
+            header @ header + " (`" + one.through + "`)"
+
+        if measured(one) == one.word
+            header @ header + ffi_converted.sized(widths, word: one.word)
+
+    into = match known
+        .ok number => number.heroes
+        .err _     => ""
+
+    if !ffi_given.is_floating(given)
+        return "a number C does not convert exactly to " + header + " — clang read the header, and C would convert the value in silence"
+
+    # Only an `f32` is refused over an `f64`, as it is over a `double`.
+    if into == "f64"
+        return "narrower than " + header + " — clang read the header, and the precision the header expects is lost before the call"
+
+    if into == "f32" || c_type_text.is_real(one.through)
+        return "a number C does not convert exactly to " + header + " — clang read the header, and C would convert the value in silence"
+    return "a different kind of number from " + header + " — clang read the header, and C would drop the fraction in silence"
+
+# The widest of this language's numbers a `_BitInt(N)` holds every value of,
+# or empty where it is any other type or too narrow for one.
+function widest(through: str) -> str
+    if !c_type_text.is_bit_precise(through)
+        return ""
+    sign: str @= "i"
+
+    if strings.starts_with(text: through, prefix: "unsigned ")
+        sign @ "u"
+    bits: i64 @= 0
+
+    for at in range(from: 0, to: through.len())
+        if through[at] >= '0' && through[at] <= '9'
+            bits @ bits * 10 + (through[at] - '0').to_i64().must()
+
+    for width in [64, 32, 16, 8]
+        if width <= bits
+            return sign + width.to_str()
+
+    return ""
+
+# What is told where no number of this language is the header's.
+function unmeasured(one: Answer, held: str) -> str
+    if held != ""
+        return "spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. `" + held + "` is the widest number of this language that `" + one.through + "` holds every value of: declare it that, and convert at the call where the value is known to fit"
+
+    if one.said == ffi_kind.ENUMERATION
+        return "spec § 13: a parameter is declared at the header's own width and sign, and an enumeration is an integer, which C holds as an `int` or an `unsigned int` by platform where the header does not choose: `i32` or `u32` here"
+
+    if one.through.len() == 0
+        return "spec § 13: a parameter is declared at the header's own width and sign. Where the header's type has no name, a `static inline` function in a header of the program's own takes a number this language has, and converts"
+    return ffi_converted.note(word: one.through, converts: true)
 
 ## Tests
 
@@ -247,7 +302,7 @@ test "the enumerations a round's lines name are asked once each, and neither a `
     assert with_named(first: ["plain"], message: message) == ["plain", "enum shade", "sign_e"]
     assert with_named(first: ["enum shade"], message: message) == ["enum shade", "sign_e"]
 
-test "each value a `bool` keeps one bit of says what C would do with it, and only a type written alone is replaced"
+test "each value a `bool` keeps one bit of says what C would do with it, and the guess stands over the type and its marks"
     none: {str: i64} = {}
     d = told_of(5, marked: "pick on bool", widths: none).must()
     assert d.message == "`on` of `pick` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence"
@@ -264,11 +319,96 @@ test "each value a `bool` keeps one bit of says what C would do with it, and onl
     assert ffi_lookup.has(text: callback.message, needle: "the address it is handed") && callback.fixes.len() == 1
     assert SHAPES.slice(from: callback.fixes[0].span.start, to: callback.fixes[0].span.end) == "(function() -> ())"
 
-    # A mark after the type is one no `bool` takes, so nothing is offered.
+    # A mark after the type is one no `bool` takes, so it goes with the type.
     seen = told_of(10, marked: "seen on bool", widths: none).must()
-    assert ffi_lookup.has(text: seen.message, needle: "the address it is handed") && seen.fixes.len() == 0
+    assert ffi_lookup.has(text: seen.message, needle: "the address it is handed")
+    assert SHAPES.slice(from: seen.fixes[0].span.start, to: seen.fixes[0].span.end) == "Pair lent"
     marked = told_of(5, marked: "pick out bool", widths: none).must()
-    assert ffi_lookup.has(text: marked.message, needle: "`out` of `pick`") && marked.fixes.len() == 0
+    assert ffi_lookup.has(text: marked.message, needle: "`out` of `pick`")
+    assert SHAPES.slice(from: marked.fixes[0].span.start, to: marked.fixes[0].span.end) == "cstr lent"
+
+test "a number C does not keep is told by what it loses, and offered as the one the header's holds"
+    cut = " — clang read the header, and C would convert the value in silence"
+    fraction = " — clang read the header, and C would drop the fraction in silence"
+    lost = " — clang read the header, and the precision the header expects is lost before the call"
+
+    # `on` is an `i64` and `shade` an `f64`: the parameter, the marker's tail,
+    # the type asked, what is told and what is offered.
+    rows = [
+        [
+            "on"
+            "ai_t | _Atomic(int)"
+            "ai_t"
+            "a number C does not convert exactly to the header's `ai_t` (`_Atomic(int)`), a signed 32-bit integer" + cut
+            "i32"
+        ]
+        [
+            "shade"
+            "_Atomic(int)"
+            "_Atomic(int)"
+            "a different kind of number from the header's `_Atomic(int)`, a signed 32-bit integer" + fraction
+            "i32"
+        ]
+        [
+            "shade"
+            "_Atomic(double)"
+            "_Atomic(double)"
+            "narrower than the header's `_Atomic(double)`, a 64-bit float" + lost
+            "f64"
+        ]
+        [
+            "on"
+            "cf_t | _Complex float"
+            "float"
+            "a number C does not convert exactly to the header's `cf_t` (`_Complex float`)" + cut
+            "f32"
+        ]
+        [
+            "shade"
+            "_Atomic(_Float16)"
+            "_Atomic(_Float16)"
+            "a number C does not convert exactly to the header's `_Atomic(_Float16)`" + cut
+            ""
+        ]
+        [
+            "shade"
+            "bits_t | _BitInt(9)"
+            ""
+            "a different kind of number from the header's `bits_t` (`_BitInt(9)`)" + fraction
+            "i8"
+        ]
+        [
+            "shade"
+            "unsigned _BitInt(40)"
+            ""
+            "a different kind of number from the header's `unsigned _BitInt(40)`" + fraction
+            "u32"
+        ]
+        ["shade", "_BitInt(5)", "", "a different kind of number from the header's `_BitInt(5)`" + fraction, ""]
+    ]
+
+    # What each type answers: its bits and its kind.
+    answers = [33, 33, 67, 35, 16, 0, 0, 0]
+
+    for at in range(from: 0, to: rows.len())
+        row = rows[at]
+        widths: {str: i64} @= {}
+
+        if row[2] != ""
+            widths["%type " + row[2]] @ answers[at]
+        tail = "pick " + row[0] + " number " + row[1]
+        d = told_of(5, marked: tail, widths: widths).must()
+        assert d.message == "`" + row[0] + "` of `pick` is declared " + row[3]
+        assert d.fixes.len() == 0 == (row[4] == "") && d.notes.len() > 0
+
+        if row[4] != ""
+            assert d.fixes[0].replacement == row[4]
+        said = "t.hero:5:1: error: static assertion failed: " + ffi_kind.MARKER + tail
+        asked: [str] @= []
+
+        if row[2] != ""
+            asked @ asked.push(row[2])
+        assert with_named(first: [], message: said) == asked
 
 test "another extern's name, another line and another marker are other readers'"
     none: {str: i64} = {}

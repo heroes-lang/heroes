@@ -271,16 +271,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugsahandlecomparesasanaddress_0Chunk_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(Chunk *));
 }
-static void h_fixedbugsahandlecomparesasanaddress_0Chunk_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugsahandlecomparesasanaddress_0Chunk_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugsahandlecomparesasanaddress_0Chunk_eq((Chunk * const *)hero_a, (Chunk * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugsahandlecomparesasanaddress_0Chunk_desc = {
     sizeof(Chunk *),
     h_fixedbugsahandlecomparesasanaddress_0Chunk_desc_copy,
-    h_fixedbugsahandlecomparesasanaddress_0Chunk_desc_drop,
+    hero_drop_nothing,
     h_fixedbugsahandlecomparesasanaddress_0Chunk_desc_eq,
     h_fixedbugsahandlecomparesasanaddress_0Chunk_hash,
 };
@@ -309,7 +306,7 @@ void h_fixedbugsahandlecomparesasanaddress_main(void) { Chunk * h0_a; Chunk * h1
     t49 = h0_a; t50 = (h_0opt_2e1eec0d){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t49}; t64 = h13_own13; h13_own13 = t50; h_0opt_2e1eec0d_release(&t64); t65 = h3_oa; h_0opt_2e1eec0d_retain(&t50); h3_oa = t50; h_0opt_2e1eec0d_release(&t65);
     t51 = h1_b; t52 = (h_0opt_2e1eec0d){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t51}; t66 = h14_own14; h14_own14 = t52; h_0opt_2e1eec0d_release(&t66); t67 = h4_ob; h_0opt_2e1eec0d_retain(&t52); h4_ob = t52; h_0opt_2e1eec0d_release(&t67);
     t53 = h3_oa; t54 = h4_ob; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handle-compares-as-an-address.hero", "fixedbugs-a-handle-compares-as-an-address.main", 86, 11}; hero_handle_eq_from(&hero_here); t55 = h_0opt_2e1eec0d_eq(&t53, &t54); hero_handle_eq_from(((void *)0)); } hero_print_bool(t55); hero_print_end();
-#line 313 "fixedbugsahandlecomparesasanaddress.c"
+#line 310 "fixedbugsahandlecomparesasanaddress.c"
     h_0opt_2e1eec0d_release(hero_slot_escape(&h3_oa));
     h_0opt_2e1eec0d_release(hero_slot_escape(&h4_ob));
     h_fixedbugsahandlecomparesasanaddress_0Held_release(hero_slot_escape(&h5_own5));

@@ -122,16 +122,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_other_0Value_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_other_Value));
 }
-static void h_other_0Value_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_other_0Value_desc_eq(const void *hero_a, const void *hero_b) {
     return h_other_0Value_eq((const h_other_Value *)hero_a, (const h_other_Value *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_other_0Value_desc = {
     sizeof(h_other_Value),
     h_other_0Value_desc_copy,
-    h_other_0Value_desc_drop,
+    hero_drop_nothing,
     h_other_0Value_desc_eq,
     h_other_0Value_hash,
 };
@@ -139,16 +136,13 @@ HERO_TU_QUIET static const HeroDesc h_other_0Value_desc = {
 static void h_main_0Value_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_main_Value));
 }
-static void h_main_0Value_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_main_0Value_desc_eq(const void *hero_a, const void *hero_b) {
     return h_main_0Value_eq((const h_main_Value *)hero_a, (const h_main_Value *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_main_0Value_desc = {
     sizeof(h_main_Value),
     h_main_0Value_desc_copy,
-    h_main_0Value_desc_drop,
+    hero_drop_nothing,
     h_main_0Value_desc_eq,
     h_main_0Value_hash,
 };
@@ -166,13 +160,13 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 15 "tests/golden/run/fixedbugs-2650-a-generic-calling-map-each-way-round.case/main.hero"
 h_other_Value h_main_to_other(h_main_Value h0_v) { HERO_NODEBUG int64_t t1; HERO_NODEBUG h_other_Value t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v.f_n; t2 = (h_other_Value){.f_n = t1}; return t2;
-#line 170 "main.c"
+#line 164 "main.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-2650-a-generic-calling-map-each-way-round.case/main.hero"
 h_main_Value h_main_of_other(h_other_Value h0_v) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_main_Value t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v.f_n; t2 = ((__INT64_TYPE__)3); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.of_other", 19, 21); t4 = (h_main_Value){.f_n = t3}; return t4;
-#line 176 "main.c"
+#line 170 "main.c"
 }
 
 #line 24 "tests/golden/run/fixedbugs-2650-a-generic-calling-map-each-way-round.case/main.hero"
@@ -180,7 +174,7 @@ void h_main_main(void) { HeroArrayHeader * h0_there = {0}; HeroArrayHeader * h1_
     t1 = ((__INT64_TYPE__)1); t2 = (h_main_Value){.f_n = t1}; t3 = ((__INT64_TYPE__)2); t4 = (h_main_Value){.f_n = t3}; t5 = hero_array_new(&h_main_0Value_desc, 2); hero_array_push_owned(&t5, &t2); hero_array_push_owned(&t5, &t4); t15 = h2_own2; h2_own2 = t5; hero_array_decref(t15); t6 = h_main_to_other; t7 = h_main_0through_1967a4cb(t5, t6); t16 = h3_own3; h3_own3 = t7; hero_array_decref(t16); t17 = h0_there; hero_array_incref(t7); h0_there = t7; hero_array_decref(t17);
     t8 = h0_there; t9 = h_main_of_other; t10 = h_main_0through_1b0cfecd(t8, t9); t18 = h4_own4; h4_own4 = t10; hero_array_decref(t18); t19 = h1_back; hero_array_incref(t10); h1_back = t10; hero_array_decref(t19);
     t11 = h1_back; t12 = ((__INT64_TYPE__)1); t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "main.hero", "main.main", 27, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(h_main_Value) ? hero_unreachable() : (void)0), ((h_main_Value const *)(const void *)(t11 + 1))[t12]); t14 = t13.f_n; hero_print_int(t14); hero_print_end();
-#line 184 "main.c"
+#line 178 "main.c"
     hero_array_release_at(&h0_there);
     hero_array_release_at(&h1_back);
     hero_array_release_at(&h2_own2);
@@ -192,7 +186,7 @@ void h_main_main(void) { HeroArrayHeader * h0_there = {0}; HeroArrayHeader * h1_
 #line 21 "tests/golden/run/fixedbugs-2650-a-generic-calling-map-each-way-round.case/main.hero"
 /* through<Value, Value> */ HERO_TU_LOCAL HeroArrayHeader * h_main_0through_1967a4cb(HeroArrayHeader * h0_xs, h_0fn_d459671 h1_f) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_d459671 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.through", 22, 12}; t3 = h_library_0map_1967a4cb(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 196 "main.c"
+#line 190 "main.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -201,7 +195,7 @@ void h_main_main(void) { HeroArrayHeader * h0_there = {0}; HeroArrayHeader * h1_
 #line 21 "tests/golden/run/fixedbugs-2650-a-generic-calling-map-each-way-round.case/main.hero"
 /* through<Value, Value> */ HERO_TU_LOCAL HeroArrayHeader * h_main_0through_1b0cfecd(HeroArrayHeader * h0_xs, h_0fn_eeaf073 h1_f) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t4; HERO_NODEBUG h_0fn_eeaf073 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = h1_f; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.through", 22, 12}; t3 = h_library_0map_1b0cfecd(t1, t2, &hero_here); } t4 = h2_own2; h2_own2 = t3; hero_array_decref(t4);
-#line 205 "main.c"
+#line 199 "main.c"
     hero_array_incref(t3);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -216,7 +210,7 @@ void h_main_main(void) { HeroArrayHeader * h0_there = {0}; HeroArrayHeader * h1_
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 220 "main.c"
+#line 214 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -237,7 +231,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 241 "main.c"
+#line 235 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

@@ -1,0 +1,22 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a thread receives its own
+# handle from a mailbox and waits for it.
+# Symptom, on macOS: *a thread ended without its answer: C ended it*, where no C
+# had ended anything.
+# Cause: the system's refusal of the wait was not read, and a thread with no
+# answer yet was taken for one C had ended.
+# Fix: a thread asks whether the one it waits for is itself before it waits
+# (`hero_spawn_join`, `parts/spawn.c`).
+# MUST STOP at the wait, in the words that are true of it.
+function works(m: (mailbox (thread i64))) -> i64
+    itself = m.receive(within_ms: -1).must()
+    print("received")
+    return itself.wait()
+
+function main()
+    m: (mailbox (thread i64)) = mailbox()
+    t = spawn(works, m).must()
+    m.send(@t).must()
+
+    # Nothing is ever sent again: `main` waits for the word the thread is told.
+    answers: (mailbox i64) = mailbox()
+    print("never ", answers.receive(within_ms: -1).must())

@@ -37,9 +37,9 @@
  * A premise that was true where it was written and false where it was copied,
  * which is CLAUDE.md §11's exact shape. There is no right number to guess for a
  * directory, so there is no number. */
-static _Thread_local char **hero_dir_names = NULL;
-static _Thread_local int64_t hero_dir_count = 0;
-static _Thread_local int64_t hero_dir_room = 0;
+static HERO_THREAD_LOCAL(char **, hero_dir_names);
+static HERO_THREAD_LOCAL(int64_t, hero_dir_count);
+static HERO_THREAD_LOCAL(int64_t, hero_dir_room);
 
 /* Every name and every block of names every thread's listing holds, so the
  * exit check can tell a listing the program never released from a runtime
@@ -235,7 +235,7 @@ int64_t hero_dir_remove_tree(const char *path) {
      * 2500): a folder on the way that cannot be searched is no answer, and
      * the removal below tells its refusal. */
     if (hero_fs_name_gone(path)) return HERO_OS_OK;
-    if (!hero_fs_is_directory(path)) return hero_fs_remove(path);
+    if (!hero_fs_name_is_directory(path)) return hero_fs_remove(path);
 
     /* The listing is taken WHOLE before anything is deleted. Walking a
      * directory while removing from it is unspecified in POSIX and wrong on
@@ -290,7 +290,7 @@ static int hero_dir_walk(const char *root, const char *prefix, int64_t want,
 #if defined(_WIN32)
     /* Wide, and a name carried back by `hero_win_name_bytes` (parts/codepage.c
      * says why the narrow listing cannot be kept). */
-    wchar_t *pattern = hero_win_wide(root, hero_dir_open_ended(root) ? L"*" : L"\\*");
+    wchar_t *pattern = hero_win_wide_deep(root, hero_dir_open_ended(root) ? L"*" : L"\\*");
     WIN32_FIND_DATAW found;
     HANDLE search = pattern != NULL ? FindFirstFileW(pattern, &found) : INVALID_HANDLE_VALUE;
     if (pattern != NULL) hero_release(pattern);

@@ -1,0 +1,98 @@
+# A rule of the runtime suite (`suite_runtime.hero`, whose list numbers it): an
+# array or a map whose elements own nothing is let go with no walk over them,
+# and one whose elements own something drops each of them once (defect 3521).
+#
+# **WHY IT IS A CHECK.** A walk that calls a `drop` which does nothing changes
+# no answer, no count of live blocks and no byte, so no program's output tells
+# it from none: it was told by a program that held 1,000,000,000 bytes and
+# took seconds to return. A clock would judge the machine's load, so nothing
+# here reads one. `tests/runtime/hero_release_walks.c` writes the container's
+# count over before its last reference goes, to one no walk comes back from,
+# and counts the drops where they are owed; its opening says how.
+#
+# **HOW**: that file and `runtime/runtime.c` compiled and linked as a program
+# is, then run under `SECONDS`, which a release that asks the descriptor never
+# comes near and one that walks always meets.
+
+use report
+use shell
+use strings
+
+# The check, beside the runtime's other C the net alone compiles.
+constant CHECK: str
+    "tests/runtime/hero_release_walks.c"
+
+# What the check says where every release answered what it owed.
+constant RELEASED: str
+    "released"
+
+# The bound on the check's run: a release with no walk ends at once.
+constant SECONDS: i64
+    60
+
+function keep_walks(@r: report.Report, scratch: str, runtime: str)
+    binary = scratch + "/release-walks" + shell.exe_suffix()
+    words = [
+        "clang"
+        "-std=gnu11"
+        "-D_USE_MATH_DEFINES"
+        "-D_CRT_SECURE_NO_WARNINGS"
+        "-I"
+        runtime
+        CHECK
+        runtime + "/runtime.c"
+        "-o"
+        binary
+    ]
+    built = shell.attempted(scratch: scratch, program: "clang", words: words)
+
+    if built.is_err()
+        report.keep_failure(@r, label: "runtime/release", detail: "  clang could not be asked: " + shell.refusal(built))
+        return
+
+    if built.must().code != 0
+        report.keep_failure(
+            @r,
+            label: "runtime/release",
+            detail: "  " + CHECK + " does not compile and link with the runtime, so nothing judges what a release walks (defect 3521). Clang said:\n" + built.must().err
+        )
+        return
+    ran = shell.run_bounded(
+        scratch: scratch,
+        program: binary,
+        words: [binary],
+        seconds: SECONDS,
+        bytes: 0,
+        stdin_path: ""
+    )
+
+    if ran.is_err()
+        report.keep_failure(@r, label: "runtime/release", detail: "  the check could not be run: " + shell.refusal(ran))
+        return
+    told = wrong(ran.must())
+
+    if told == ""
+        report.keep_pass(@r)
+    else
+        report.keep_failure(@r, label: "runtime/release", detail: told)
+
+# What is wrong with the check's run, "" where nothing is.
+function wrong(ran: shell.Run) -> str
+    if ran.code == 0 && strings.trimmed(ran.out) == RELEASED
+        return ""
+
+    if ran.code == 1 && ran.out != ""
+        return "  a release dropped other than what its elements own (defect 3521, `runtime/parts/array.c` and `runtime/parts/map.c`):\n" + ran.out
+    return "  the check ended " + ran.code.to_str() + " and never said `" + RELEASED + "`: a release walked elements that own nothing, whose count the check had written over so that no walk comes back, within " + SECONDS.to_str() + " seconds or at all (defect 3521: `hero_drop_nothing` asked of the descriptor first, in `runtime/parts/array.c` and `runtime/parts/map.c`):\n" + ran.out + ran.err
+
+## Tests
+
+test "a release that walked, one that dropped too few and one that answered are told apart"
+    answered = shell.Run(code: 0, out: "released\n", err: "", started: true, why: 0)
+    assert wrong(answered) == ""
+    few = shell.Run(code: 1, out: "[i64]: 5 owed, 4 seen\n", err: "", started: true, why: 0)
+    assert strings.contains(s: wrong(few), substr: "5 owed, 4 seen")
+    walked = shell.Run(code: 124, out: "", err: "", started: true, why: 0)
+    assert strings.contains(s: wrong(walked), substr: "ended 124")
+    silent = shell.Run(code: 0, out: "", err: "", started: true, why: 0)
+    assert strings.contains(s: wrong(silent), substr: "never said")

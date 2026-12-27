@@ -71,7 +71,7 @@
  * an initialiser starts at zero in each thread — and true on exactly the thread
  * that ran `main`. The whole test is therefore "did anybody claim this thread",
  * which needs no thread identifier and no comparison against one. */
-static _Thread_local bool hero_thread_is_home = false;
+static HERO_THREAD_LOCAL(bool, hero_thread_is_home);
 
 /* `static`, like panel 104's `hero_stack_guard_install`: nothing outside this
  * runtime claims a thread, and the one caller is `hero_args_set` below in the
@@ -83,19 +83,20 @@ static _Thread_local bool hero_thread_is_home = false;
  * Heroes code runs on the thread and, on a worker, while its signals are still
  * held off (`parts/spawn.c`, defect 2496), so the reading is never made inside
  * a signal, where glibc's `pthread_getattr_np` would allocate. */
-/* `parts/cbstack.c`, included later: the thread's decision stack (panel
- * 263's route (b''), P4), mapped here, before any callback can be entered on
- * the thread. */
-static void hero_cb_claimed(void);
+/* `parts/own_record.c`, included last: the record the thread's words live in,
+ * and the thread's decision stack below it (panel 263's route (b''), P4), made
+ * here, before any of those words is written and before any callback can be
+ * entered on the thread. */
+static void hero_own_claim(bool home);
 
 static void hero_thread_claim(size_t count_at) {
+    hero_own_claim(count_at == HERO_CALLBACK_MAIN);
     hero_thread_is_home = true;
     /* And the thread's count of callbacks C called and that have not
      * returned, `count_at` in `parts/callback.c`'s table, which every thread
      * reads (defect 2854). */
     hero_callback_claim(count_at);
-    hero_signal_measure();
-    hero_cb_claimed();
+    hero_signal_claimed();
 }
 
 /* The entry of every function this program may hand to C (panel 111 R4's

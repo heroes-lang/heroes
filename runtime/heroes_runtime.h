@@ -639,7 +639,7 @@ void *hero_cb_door_open(HeroCbDoorSpace *, void *);
 void hero_cb_door_close(HeroCbDoorSpace *);
 void hero_cb_door_switch(void *, void *, void *);
 int64_t hero_cb_stacks_count(void);
-extern _Thread_local void *hero_cb_current;
+/* `hero_cb_current` is declared below, beside `hero_entered`. */
 /* THE VALUE C IS HANDED FOR A BOUND FUNCTION TAKEN AS A VALUE where the
  * program hands C a function (panel 263's R13 item 12): the program's value is
  * the function's adapter, whose call goes through the binding's door, and C is
@@ -1141,7 +1141,80 @@ void hero_c_returned(const HeroPlace *, const char *);
  * always `static const` in the program's C, so the pointer outlives the call.
  * NULL where no such call stands open; a thread `spawn` starts begins with its
  * spawner's (`parts/spawn.c`). */
+
+/* THE TWO WORDS THE PROGRAM'S C READS OF ITS THREAD, `hero_entered` and
+ * `hero_cb_current`, ARE ASKED FOR ANEW EACH TIME, never by the name of a
+ * thread-local (defect 3527). Clang takes a thread-local's address once in a
+ * function and keeps it over every call, and C may suspend the frames of a call
+ * the program made and resume them on another thread: the program went on with
+ * the first thread's words, asked of a callback running there whether it was
+ * inside one, and opened a door no callback stood behind. So the thread is asked
+ * by an `__volatile__` instruction, which clang neither keeps over a call nor
+ * merges with the next (a plain one it does).
+ *
+ * On Linux and Windows the word is a thread-local still, its address worked out
+ * from the thread's own by the instructions clang writes for one in the image
+ * that is run. ON DARWIN IT IS THE SLOT OF A THREAD KEY (`parts/own.c`): the
+ * system gives a thread's thread-locals back while C's destructors still call
+ * back on it, where a slot is part of its own record of the thread and stands
+ * until the last instruction, whoever started the thread. It is reached as
+ * `pthread_getspecific` reaches one, with no call; until the keys are made, at
+ * the program's first line, C's constructors find a thread-local, by a call. */
+#if defined(__APPLE__)
+extern __UINTPTR_TYPE__ hero_cb_current_key; /* 0 until it is made: slot 0 holds the thread itself */
+extern __UINTPTR_TYPE__ hero_entered_key;
+__attribute__((__cold__)) void **hero_cb_current_early(void);
+__attribute__((__cold__)) void **hero_entered_early(void);
+#define HERO_OWN_SLOTS                                                                             \
+    (__extension__({                                                                               \
+        void **hero_slots;                                                                         \
+        __asm__ __volatile__("mrs %0, TPIDRRO_EL0\n\tand %0, %0, #-8" : "=r"(hero_slots));         \
+        hero_slots;                                                                                \
+    }))
+#define HERO_OWN_WORD(type, key, from)                                                             \
+    (*(type *)(void *)(__extension__({                                                             \
+        __UINTPTR_TYPE__ hero_slot = __atomic_load_n(&key, __ATOMIC_RELAXED);                      \
+        void **hero_from = __builtin_expect(hero_slot != 0, 1) ? HERO_OWN_SLOTS : from();          \
+        &hero_from[hero_slot];                                                                     \
+    })))
+#define hero_cb_current HERO_OWN_WORD(void *, hero_cb_current_key, hero_cb_current_early)
+#define hero_entered HERO_OWN_WORD(const HeroPlace *, hero_entered_key, hero_entered_early)
+#elif defined(__linux__) && defined(__aarch64__)
+#define HERO_OWN_WORD(type, word)                                                                  \
+    (*(type *)(__extension__({                                                                     \
+        void *hero_from;                                                                           \
+        __asm__ __volatile__("mrs %0, tpidr_el0\n\tadd %0, %0, :tprel_hi12:" #word                 \
+                             "\n\tadd %0, %0, :tprel_lo12_nc:" #word                               \
+                             : "=r"(hero_from));                                                   \
+        hero_from;                                                                                 \
+    })))
+#elif defined(__linux__) && defined(__x86_64__)
+#define HERO_OWN_WORD(type, word)                                                                  \
+    (*(type *)(__extension__({                                                                     \
+        void *hero_from;                                                                           \
+        __asm__ __volatile__("movq %%fs:0, %0\n\tleaq " #word "@tpoff(%0), %0"                     \
+                             : "=r"(hero_from));                                                   \
+        hero_from;                                                                                 \
+    })))
+#elif defined(_WIN32) && defined(__x86_64__)
+#define HERO_OWN_WORD(type, word)                                                                  \
+    (*(type *)(__extension__({                                                                     \
+        void *hero_from, *hero_slots;                                                              \
+        __asm__ __volatile__("movl _tls_index(%%rip), %k0\n\tmovq %%gs:0x58, %1\n\t"              \
+                             "movq (%1,%0,8), %0\n\tleaq " #word "@SECREL32(%0), %0"              \
+                             : "=&r"(hero_from), "=&r"(hero_slots));                               \
+        hero_from;                                                                                 \
+    })))
+#endif
+#if !defined(HERO_OWN_WORD)
+extern _Thread_local void *hero_cb_current;
 extern _Thread_local const HeroPlace *hero_entered;
+#elif !defined(__APPLE__)
+extern _Thread_local void *hero_cb_current_word;
+extern _Thread_local const HeroPlace *hero_entered_word;
+#define hero_cb_current HERO_OWN_WORD(void *, hero_cb_current_word)
+#define hero_entered HERO_OWN_WORD(const HeroPlace *, hero_entered_word)
+#endif
 
 /* A RUNTIME STRUCT'S MEMBERS ARE REACHED BY THE PROGRAM'S C THROUGH THEIR
  * OFFSETS, NEVER BY NAME (defect d-lane-macro-members2-1, 2026-11-25). A
@@ -1318,6 +1391,15 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(((HeroDesc *)0)->hash), _
 #define HERO_DESC_COPY(desc) (*(void (*const *)(void *, const void *))((const char *)(desc) + HERO_DESC_COPY_AT))
 #define HERO_DESC_EQ(desc) (*(_Bool (*const *)(const void *, const void *))((const char *)(desc) + HERO_DESC_EQ_AT))
 #define HERO_DESC_HASH(desc) (*(__UINT64_TYPE__ (*const *)(const void *))((const char *)(desc) + HERO_DESC_HASH_AT))
+
+/* The `drop` of an element that owns nothing, and the ONE every such descriptor
+ * names, the scalars' in `parts/desc.c` and a generated record's or variant's
+ * that holds nothing counted (`emit/descriptors.hero`): a container whose
+ * elements are dropped by it is let go with no walk (defect 3521,
+ * `parts/array.c`), which a function of the program's own doing the same
+ * nothing would hide. It may be called, and does nothing. Added beside the
+ * declarations above and changing none of them, so `HERO_RUNTIME_ABI` stands. */
+void hero_drop_nothing(void *elem);
 
 /* The scalars and `str`, so the compiler never writes a descriptor for a type it
  * did not declare. `str`'s copy increfs; a scalar's is a plain assignment. */

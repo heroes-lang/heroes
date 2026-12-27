@@ -1,0 +1,27 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: C detaches the thread the
+# program called it on, the program waits for that thread, and C calls the
+# program back as it ends.
+# Symptom, in the repair of defect 3496 that was never released: the system
+# refused the wait at once, nothing read that it had, and the memory the thread
+# stood on was given back under it: 139 at C's call.
+# Cause: the wait's answer was not read.
+# Fix: it is, and where the thread cannot be waited for the program stops there
+# in words, with nothing of the thread's given back (`hero_spawn_unwaited`).
+# MUST STOP at the wait, in the words that are true of it, or, under
+# `--sanitize`, in AddressSanitizer's, which knows the thread was detached.
+extern "fixedbugs-3527-c-that-detaches-the-thread-it-is-called-on.h"
+    function f3527_detaches(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_until_it_ends() -> i64
+    function f3527_let_it_end() -> i64
+
+function adds(n: i64) -> i64
+    return n + 1
+
+function works(n: i64) -> i64
+    return f3527_detaches(cb: adds, n: n)
+
+function main()
+    t = spawn(works, 7).must()
+    print("at its end ", f3527_until_it_ends())
+    print("waited ", t.wait())
+    print("answered as it ended ", f3527_let_it_end())

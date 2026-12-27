@@ -364,16 +364,13 @@ HERO_TU_LOCAL void h_0take_1b9a87(HeroCross *hero_b, void *hero_p);
 static void h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_Point));
 }
-static void h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_eq((const h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_Point *)hero_a, (const h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_Point *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc = {
     sizeof(h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_Point),
     h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc_copy,
-    h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc_drop,
+    hero_drop_nothing,
     h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_desc_eq,
     h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_0Point_hash,
 };
@@ -407,7 +404,7 @@ void h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuild
 
 #line 27 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_arg(void) {
-#line 411 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 408 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(arg), "heroes-ffi-return arg i64");
     _Static_assert(__builtin_constant_p(arg), "heroes-ffi-const arg");
 #pragma clang diagnostic push
@@ -419,7 +416,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 27 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return arg;
-#line 423 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 420 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -437,7 +434,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 28 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_answer(void) {
-#line 441 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 438 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(answer), "heroes-ffi-return answer i64");
     _Static_assert(__builtin_constant_p(answer), "heroes-ffi-const answer");
 #pragma clang diagnostic push
@@ -449,7 +446,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 28 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return answer;
-#line 453 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 450 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -467,7 +464,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 29 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_body(void) {
-#line 471 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 468 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(body), "heroes-ffi-return body i64");
     _Static_assert(__builtin_constant_p(body), "heroes-ffi-const body");
 #pragma clang diagnostic push
@@ -479,7 +476,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 29 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return body;
-#line 483 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 480 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -497,7 +494,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 30 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_run(void) {
-#line 501 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 498 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(run), "heroes-ffi-return run i64");
     _Static_assert(__builtin_constant_p(run), "heroes-ffi-const run");
 #pragma clang diagnostic push
@@ -509,7 +506,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 30 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return run;
-#line 513 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 510 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -527,7 +524,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 31 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_code(void) {
-#line 531 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 528 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(code), "heroes-ffi-return code i64");
     _Static_assert(__builtin_constant_p(code), "heroes-ffi-const code");
 #pragma clang diagnostic push
@@ -539,7 +536,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 31 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return code;
-#line 543 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 540 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -557,7 +554,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 32 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_msg(void) {
-#line 561 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 558 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(msg), "heroes-ffi-return msg i64");
     _Static_assert(__builtin_constant_p(msg), "heroes-ffi-const msg");
 #pragma clang diagnostic push
@@ -569,7 +566,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 32 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return msg;
-#line 573 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 570 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -587,7 +584,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 33 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_copy(void) {
-#line 591 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 588 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(copy), "heroes-ffi-return copy i64");
     _Static_assert(__builtin_constant_p(copy), "heroes-ffi-const copy");
 #pragma clang diagnostic push
@@ -599,7 +596,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 33 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return copy;
-#line 603 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 600 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -617,7 +614,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 34 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_eq(void) {
-#line 621 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 618 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(eq), "heroes-ffi-return eq i64");
     _Static_assert(__builtin_constant_p(eq), "heroes-ffi-const eq");
 #pragma clang diagnostic push
@@ -629,7 +626,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 34 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return eq;
-#line 633 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 630 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -647,7 +644,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 35 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_hash(void) {
-#line 651 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 648 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(hash), "heroes-ffi-return hash i64");
     _Static_assert(__builtin_constant_p(hash), "heroes-ffi-const hash");
 #pragma clang diagnostic push
@@ -659,7 +656,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 35 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return hash;
-#line 663 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 660 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -677,7 +674,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 36 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_size(void) {
-#line 681 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 678 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(size), "heroes-ffi-return size i64");
     _Static_assert(__builtin_constant_p(size), "heroes-ffi-const size");
 #pragma clang diagnostic push
@@ -689,7 +686,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 36 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return size;
-#line 693 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 690 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -707,7 +704,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 37 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_elem(void) {
-#line 711 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 708 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(elem), "heroes-ffi-return elem i64");
     _Static_assert(__builtin_constant_p(elem), "heroes-ffi-const elem");
 #pragma clang diagnostic push
@@ -719,7 +716,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 37 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return elem;
-#line 723 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 720 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -737,7 +734,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 38 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_NULL(void) {
-#line 741 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 738 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(NULL), "heroes-ffi-return NULL i64");
     _Static_assert(__builtin_constant_p(NULL), "heroes-ffi-const NULL");
 #pragma clang diagnostic push
@@ -749,7 +746,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 38 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return NULL;
-#line 753 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 750 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -767,7 +764,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 39 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_bool(void) {
-#line 771 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 768 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(bool), "heroes-ffi-return bool i64");
     _Static_assert(__builtin_constant_p(bool), "heroes-ffi-const bool");
 #pragma clang diagnostic push
@@ -779,7 +776,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 39 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return bool;
-#line 783 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 780 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -797,7 +794,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 40 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT64_C(void) {
-#line 801 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 798 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT64_C), "heroes-ffi-return INT64_C i64");
     _Static_assert(__builtin_constant_p(INT64_C), "heroes-ffi-const INT64_C");
 #pragma clang diagnostic push
@@ -809,7 +806,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 40 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT64_C;
-#line 813 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 810 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -827,7 +824,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 41 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_UINT64_C(void) {
-#line 831 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 828 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(UINT64_C), "heroes-ffi-return UINT64_C i64");
     _Static_assert(__builtin_constant_p(UINT64_C), "heroes-ffi-const UINT64_C");
 #pragma clang diagnostic push
@@ -839,7 +836,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 41 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return UINT64_C;
-#line 843 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 840 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -857,7 +854,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 42 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT8_C(void) {
-#line 861 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 858 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT8_C), "heroes-ffi-return INT8_C i64");
     _Static_assert(__builtin_constant_p(INT8_C), "heroes-ffi-const INT8_C");
 #pragma clang diagnostic push
@@ -869,7 +866,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 42 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT8_C;
-#line 873 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 870 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -887,7 +884,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 43 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT16_C(void) {
-#line 891 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 888 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT16_C), "heroes-ffi-return INT16_C i64");
     _Static_assert(__builtin_constant_p(INT16_C), "heroes-ffi-const INT16_C");
 #pragma clang diagnostic push
@@ -899,7 +896,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 43 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT16_C;
-#line 903 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 900 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -917,7 +914,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 44 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT32_C(void) {
-#line 921 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 918 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT32_C), "heroes-ffi-return INT32_C i64");
     _Static_assert(__builtin_constant_p(INT32_C), "heroes-ffi-const INT32_C");
 #pragma clang diagnostic push
@@ -929,7 +926,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 44 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT32_C;
-#line 933 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 930 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -947,7 +944,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 45 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT8_MIN(void) {
-#line 951 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 948 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT8_MIN), "heroes-ffi-return INT8_MIN i64");
     _Static_assert(__builtin_constant_p(INT8_MIN), "heroes-ffi-const INT8_MIN");
 #pragma clang diagnostic push
@@ -959,7 +956,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 45 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT8_MIN;
-#line 963 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 960 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -977,7 +974,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 46 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT16_MIN(void) {
-#line 981 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 978 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT16_MIN), "heroes-ffi-return INT16_MIN i64");
     _Static_assert(__builtin_constant_p(INT16_MIN), "heroes-ffi-const INT16_MIN");
 #pragma clang diagnostic push
@@ -989,7 +986,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 46 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT16_MIN;
-#line 993 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 990 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -1007,7 +1004,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 47 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT32_MIN(void) {
-#line 1011 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1008 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT32_MIN), "heroes-ffi-return INT32_MIN i64");
     _Static_assert(__builtin_constant_p(INT32_MIN), "heroes-ffi-const INT32_MIN");
 #pragma clang diagnostic push
@@ -1019,7 +1016,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 47 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT32_MIN;
-#line 1023 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1020 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -1037,7 +1034,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 48 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT64_MIN(void) {
-#line 1041 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1038 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(INT64_MIN), "heroes-ffi-return INT64_MIN i64");
     _Static_assert(__builtin_constant_p(INT64_MIN), "heroes-ffi-const INT64_MIN");
 #pragma clang diagnostic push
@@ -1049,7 +1046,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 48 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return INT64_MIN;
-#line 1053 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1050 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -1067,7 +1064,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 
 #line 49 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_fmod(void) {
-#line 1071 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1068 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     _Static_assert(HERO_RET_INT(fmod), "heroes-ffi-return fmod i64");
     _Static_assert(__builtin_constant_p(fmod), "heroes-ffi-const fmod");
 #pragma clang diagnostic push
@@ -1079,7 +1076,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 49 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
     return fmod;
-#line 1083 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1080 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -1098,7 +1095,7 @@ int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbu
 #line 55 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
 int64_t h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_twice(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.twice", 56, 12); return t3;
-#line 1102 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1099 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
 }
 
 #line 58 "tests/golden/run/fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero"
@@ -1108,7 +1105,7 @@ h_0opt_e201354 h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacrolea
     t9 = h0_x; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.half", 61, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.half", 61, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 60
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_52d4a3de); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 1112 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1109 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -1124,7 +1121,7 @@ void h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuild
     t14 = ((__INT64_TYPE__)7); t15 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_half(t14); t131 = h18_own18; h18_own18 = t15; h_0opt_e201354_release(&t131); t132 = h2_s0; h_0opt_e201354_retain(&t15); h2_s0 = t15; h_0opt_e201354_release(&t132); t16 = h2_s0; t17 = t16.hero_tag; switch (t17) { case 0: goto hero_bb4; case 1: goto hero_bb5; default: hero_unreachable(); } hero_bb2:
 #line 64
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 1128 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1125 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     hero_panic_must_at(t9, "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 64, 15);
     hero_unreachable();
 hero_bb3:
@@ -1151,7 +1148,7 @@ hero_bb3:
     t82 = 0x1.ep+2; t83 = 0x1p+1; t84 = hero_f64_rem(t82, t83); hero_print_f64(t84); hero_print_end();
     t85 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_arg(); t86 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_answer(); if (__builtin_add_overflow(t85, t86, &t87)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t88 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_body(); if (__builtin_add_overflow(t87, t88, &t89)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t90 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_run(); if (__builtin_add_overflow(t89, t90, &t91)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t92 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_code(); if (__builtin_add_overflow(t91, t92, &t93)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t94 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_msg(); if (__builtin_add_overflow(t93, t94, &t95)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t96 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_copy(); if (__builtin_add_overflow(t95, t96, &t97)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t98 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_eq(); if (__builtin_add_overflow(t97, t98, &t99)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t100 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_hash(); if (__builtin_add_overflow(t99, t100, &t101)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t102 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_size(); if (__builtin_add_overflow(t101, t102, &t103)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t104 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_elem(); if (__builtin_add_overflow(t103, t104, &t105)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t106 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_NULL(); if (__builtin_add_overflow(t105, t106, &t107)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); t108 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_bool(); if (__builtin_add_overflow(t107, t108, &t109)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 86, 11); hero_print_int(t109); hero_print_end();
     t110 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT64_C(); t111 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_UINT64_C(); if (__builtin_add_overflow(t110, t111, &t112)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t113 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT8_C(); if (__builtin_add_overflow(t112, t113, &t114)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t115 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT16_C(); if (__builtin_add_overflow(t114, t115, &t116)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t117 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT32_C(); if (__builtin_add_overflow(t116, t117, &t118)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t119 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT8_MIN(); if (__builtin_add_overflow(t118, t119, &t120)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t121 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT16_MIN(); if (__builtin_add_overflow(t120, t121, &t122)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t123 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT32_MIN(); if (__builtin_add_overflow(t122, t123, &t124)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t125 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_INT64_MIN(); if (__builtin_add_overflow(t124, t125, &t126)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); t127 = h_fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding_fmod(); if (__builtin_add_overflow(t126, t127, &t128)) hero_panic_overflow_at("fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.hero", "fixedbugs-a-bound-header-macro-over-a-runtime-member-or-a-c-library-macro-leaves-it-building.main", 87, 11); hero_print_int(t128); hero_print_end();
-#line 1155 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
+#line 1152 "fixedbugsaboundheadermacrooveraruntimememberoraclibrarymacroleavesitbuilding.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_s0));
     hero_failure_release(&h4_e);

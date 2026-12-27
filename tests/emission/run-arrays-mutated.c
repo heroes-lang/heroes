@@ -137,16 +137,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_arraysmutated_0Point_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_arraysmutated_Point));
 }
-static void h_arraysmutated_0Point_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_arraysmutated_0Point_desc_eq(const void *hero_a, const void *hero_b) {
     return h_arraysmutated_0Point_eq((const h_arraysmutated_Point *)hero_a, (const h_arraysmutated_Point *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_arraysmutated_0Point_desc = {
     sizeof(h_arraysmutated_Point),
     h_arraysmutated_0Point_desc_copy,
-    h_arraysmutated_0Point_desc_drop,
+    hero_drop_nothing,
     h_arraysmutated_0Point_desc_eq,
     h_arraysmutated_0Point_hash,
 };
@@ -201,7 +198,7 @@ void h_arraysmutated_main(void) { HeroArrayHeader * h0_ns = {0}; HeroArrayHeader
     t124 = h4_gs; t125 = ((__INT64_TYPE__)0); t126 = ((void)((t124 == ((void *)0) || t125 < 0 || t125 >= t124->len) ? hero_panic_index_at(t124, t125, "arrays-mutated.hero", "arrays-mutated.main", 49, 15) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t124) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t124 + 1))[t125]); t127 = ((void)(t126 == ((void *)0) ? ((void)hero_array_len(t126), hero_unreachable()) : (void)0), t126->len); t128 = h4_gs; t129 = ((void)(t128 == ((void *)0) ? ((void)hero_array_len(t128), hero_unreachable()) : (void)0), t128->len); hero_print_int(t127); hero_print_int(t129); hero_print_end();
 #line 53
     t130 = h0_ns; t131 = ((void)(t130 == ((void *)0) ? ((void)hero_array_len(t130), hero_unreachable()) : (void)0), t130->len); hero_print_int(t131); hero_print_end();
-#line 205 "arraysmutated.c"
+#line 202 "arraysmutated.c"
     hero_array_release_at(&h0_ns);
     hero_array_release_at(&h1_ws);
     hero_array_release_at(&h2_ps);

@@ -1,0 +1,31 @@
+# fixedbugs, defect 3512, 2026-12-27, lane dt-thread-end: C calls a function of
+# the program's as its thread ends, and the function has C start coroutines, each
+# suspended for good inside a callback, beside a buffer that takes most of the
+# 1 GiB the callbacks' stacks share.
+# Symptom, cause and fix: as in
+# `fixedbugs-3512-a-function-c-calls-back-as-its-thread-ends-runs`; the call's own
+# stack is in no count, and every other it takes is counted as any thread's.
+# MUST END at the room's bound, in the words
+# `fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks`
+# has: not counted, 6,000 stacks of 4 MiB would be mapped.
+extern "fixedbugs-2913-coroutines-c-never-resumes.h"
+    function held_run_beside(@md: [u8] counted_by 1030000000 lent, cb: (function(i64) -> i64), n: i64) -> i64
+    function held_yield()
+
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+
+function pause(k: i64) -> i64
+    held_yield()
+    return k
+
+function fills(n: i64) -> i64
+    print("called as the thread ended")
+    md: [u8] @= []
+    return held_run_beside(@md, cb: pause, n: 6000) + n
+
+function works(n: i64) -> i64
+    return f3512_at_end(cb: fills, n: n, rounds: 1)
+
+function main()
+    print("answered ", spawn(works, 41).must().wait())

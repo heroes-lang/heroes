@@ -136,16 +136,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugs429amapindexliteraltakesthekeytype_Op));
 }
-static void h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs429amapindexliteraltakesthekeytype_0Op_eq((const h_fixedbugs429amapindexliteraltakesthekeytype_Op *)hero_a, (const h_fixedbugs429amapindexliteraltakesthekeytype_Op *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc = {
     sizeof(h_fixedbugs429amapindexliteraltakesthekeytype_Op),
     h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc_copy,
-    h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs429amapindexliteraltakesthekeytype_0Op_desc_eq,
     h_fixedbugs429amapindexliteraltakesthekeytype_0Op_hash,
 };
@@ -160,7 +157,7 @@ void h_fixedbugs429amapindexliteraltakesthekeytype_main(void) { HeroMapHeader * 
     t17 = h0_names; t18 = ((__UINT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 25, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t17, &t18, &hero_here); if (hero_found == ((void *)0)) { t19 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t19 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t19.hero_as.hero_ok, hero_found); } } t118 = h18_own18; h18_own18 = t19; h_0opt_f87774a_release(&t118); t119 = h2_f1; h_0opt_f87774a_retain(&t19); h2_f1 = t19; h_0opt_f87774a_release(&t119); t20 = h2_f1; t21 = t20.hero_tag; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; if (t23) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 23
     t11 = h1_f0; t12 = t11.hero_as.hero_err;
-#line 164 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 161 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_panic_must_at(t12, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 23, 11);
     hero_unreachable();
 hero_bb3:
@@ -169,7 +166,7 @@ hero_bb3:
     t28 = h0_names; t29 = ((__UINT64_TYPE__)13); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 26, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t28, &t29, &hero_here); if (hero_found == ((void *)0)) { t30 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t30 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t30.hero_as.hero_ok, hero_found); } } t120 = h19_own19; h19_own19 = t30; h_0opt_f87774a_release(&t120); t121 = h3_f2; h_0opt_f87774a_retain(&t30); h3_f2 = t30; h_0opt_f87774a_release(&t121); t31 = h3_f2; t32 = t31.hero_tag; t33 = ((__INT64_TYPE__)0); t34 = t32 == t33; if (t34) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 25
     t24 = h2_f1; t25 = t24.hero_as.hero_err;
-#line 173 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 170 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_panic_must_at(t25, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 25, 11);
     hero_unreachable();
 hero_bb5:
@@ -181,7 +178,7 @@ hero_bb5:
     t57 = h7_h.f_m; t58 = ((__UINT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 30, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t57, &t58, &hero_here); if (hero_found == ((void *)0)) { t59 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t59 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t59.hero_as.hero_ok, hero_found); } } t131 = h24_own24; h24_own24 = t59; h_0opt_f87774a_release(&t131); t132 = h8_f4; h_0opt_f87774a_retain(&t59); h8_f4 = t59; h_0opt_f87774a_release(&t132); t60 = h8_f4; t61 = t60.hero_tag; t62 = ((__INT64_TYPE__)0); t63 = t61 == t62; if (t63) goto hero_bb10; else goto hero_bb11; hero_bb9:
 #line 28
     t49 = h6_f3; t50 = t49.hero_as.hero_err;
-#line 185 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 182 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_panic_must_at(t50, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 28, 11);
     hero_unreachable();
 hero_bb10:
@@ -191,7 +188,7 @@ hero_bb10:
     t71 = h9_ops; t72 = (h_fixedbugs429amapindexliteraltakesthekeytype_Op){.hero_tag = h_fixedbugs429amapindexliteraltakesthekeytype_0Op_tag_plus}; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 32, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t71, &t72, &hero_here); if (hero_found == ((void *)0)) { t73 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t73 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t73.hero_as.hero_ok, hero_found); } } t135 = h26_own26; h26_own26 = t73; h_0opt_f87774a_release(&t135); t136 = h10_f5; h_0opt_f87774a_retain(&t73); h10_f5 = t73; h_0opt_f87774a_release(&t136); t74 = h10_f5; t75 = t74.hero_tag; t76 = ((__INT64_TYPE__)0); t77 = t75 == t76; if (t77) goto hero_bb12; else goto hero_bb13; hero_bb11:
 #line 30
     t64 = h8_f4; t65 = t64.hero_as.hero_err;
-#line 195 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 192 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_panic_must_at(t65, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 30, 11);
     hero_unreachable();
 hero_bb12:
@@ -202,7 +199,7 @@ hero_bb12:
     t92 = h12_wide; t93 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 35, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t92, &t93, &hero_here); if (hero_found == ((void *)0)) { t94 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t94 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t94.hero_as.hero_ok, hero_found); } } t141 = h29_own29; h29_own29 = t94; h_0opt_f87774a_release(&t141); t142 = h13_f7; h_0opt_f87774a_retain(&t94); h13_f7 = t94; h_0opt_f87774a_release(&t142); t95 = h13_f7; t96 = t95.hero_tag; t97 = ((__INT64_TYPE__)0); t98 = t96 == t97; if (t98) goto hero_bb14; else goto hero_bb15; hero_bb13:
 #line 32
     t78 = h10_f5; t79 = t78.hero_as.hero_err;
-#line 206 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 203 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_panic_must_at(t79, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 32, 11);
     hero_unreachable();
 hero_bb14:
@@ -212,7 +209,7 @@ hero_bb14:
     t107 = h14_xs; t108 = ((__INT64_TYPE__)1); t109 = ((void)((t107 == ((void *)0) || t108 < 0 || t108 >= t107->len) ? hero_panic_index_at(t107, t108, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 37, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t107) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t107 + 1))[t108]); hero_print_int(t109); hero_print_end();
     t110 = HERO_STR_LIT(hero_str_1998f2); t145 = h15_s; hero_str_incref(t110); h15_s = t110; hero_str_decref(t145);
     t111 = h15_s; t112 = ((__INT64_TYPE__)2); t113 = ((void)((t111.ptr == ((void *)0) || t112 < 0 || t112 >= t111.len) ? hero_panic_byte_at(t111, t112, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 39, 11) : (void)0), (int64_t)(unsigned char)t111.ptr[t112]); hero_print_int(t113); hero_print_end();
-#line 216 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 213 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_map_release_at(&h0_names);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_f1));
@@ -248,7 +245,7 @@ hero_bb14:
 hero_bb15:
 #line 35 "tests/golden/run/fixedbugs-429-a-map-index-literal-takes-the-key-type.hero"
     t99 = h13_f7; t100 = t99.hero_as.hero_err;
-#line 252 "fixedbugs429amapindexliteraltakesthekeytype.c"
+#line 249 "fixedbugs429amapindexliteraltakesthekeytype.c"
     hero_panic_must_at(t100, "fixedbugs-429-a-map-index-literal-takes-the-key-type.hero", "fixedbugs-429-a-map-index-literal-takes-the-key-type.main", 35, 11);
     hero_unreachable();
 }

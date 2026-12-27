@@ -1,0 +1,20 @@
+panic: stack exhausted in *.down: told
+  on 8192 bytes, a page of no access under them: told whole
+  on 8192 bytes, C's own memory under them: told whole
+  bytes of that memory written: 0
+  on the least the system takes: told whole
+panic: a null pointer was read through, at offset 0x8, called from *.fault: told
+  on 8192 bytes, a page of no access under them: told whole
+  on 8192 bytes, C's own memory under them: told whole
+  bytes of that memory written: 0
+  on the least the system takes: told whole
+panic: an access to memory was refused at address <address>, under *.fault: told
+  on 8192 bytes, a page of no access under them: told whole
+  on 8192 bytes, C's own memory under them: told whole
+  bytes of that memory written: 0
+  on the least the system takes: told whole
+panic: the process is dying of SIGABRT, raised by this process, *and this runtime did not raise it.: told
+  on 8192 bytes, a page of no access under them: told whole
+  on 8192 bytes, C's own memory under them: told whole
+  bytes of that memory written: 0
+  on the least the system takes: told whole

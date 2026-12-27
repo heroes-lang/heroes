@@ -137,7 +137,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #endif
 
 #line 20 "tests/golden/run/fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero"
-_Static_assert(__builtin_classify_type(((Kept *)0)->c) == 1 && sizeof(((Kept *)0)->c) == sizeof(uint8_t) && (_Generic(((Kept *)0)->c, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Kept c");
+_Static_assert(__builtin_classify_type(((Kept *)0)->c) == 1 && sizeof(((Kept *)0)->c) == sizeof(uint8_t) && (_Generic(((Kept *)0)->c, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Kept *)0)->c), _Bool), "heroes-ffi-field Kept c");
 _Static_assert(__builtin_classify_type(((Kept *)0)->n) == 1 && sizeof(((Kept *)0)->n) == sizeof(int64_t) && (_Generic(((Kept *)0)->n, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Kept n");
 #line 143 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
 

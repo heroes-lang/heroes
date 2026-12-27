@@ -117,3 +117,8 @@ function main()
 # program fixes, so the case still pins the words up to `while`; the exact
 # count is pinned where a mailbox orders the threads
 # (`fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned`).
+#
+# Re-pinned 2026-12-27, defect 3505: the first stack a thread is given for its
+# callbacks is the thread's own and in no count of the room, so in this program
+# large values alone hold the room, and the abort says so in its short words
+# (`runtime/parts/frame.c`). No word of the runtime's moved.

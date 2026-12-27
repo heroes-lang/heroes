@@ -1,0 +1,42 @@
+# Defect 3524, 2026-12-27: `set: u8[3]` over a header's `bool set[3]` built,
+# since a `bool` has a `u8`'s byte and sign, and the struct is C's, so an
+# element given 2 was kept as 1. A `bool`'s array takes a `bool`'s alone.
+
+extern "fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h"
+    record flags
+        set: u8[3]  #~ ffi_field_type
+    record signs
+        set: i8[3]  #~ ffi_field_type
+    record owns
+        set: u8[3]  #~ ffi_field_type
+    record threes
+        set: u8[3]  #~ ffi_field_type
+    record inner
+        set: u8[2]  #~ ffi_field_type
+    record outer
+        held: inner
+        n: i32
+    record mixed
+        set: u8[4]  #~ ffi_field_type
+        n: i32
+    record either
+        set: u8[4]  #~ ffi_field_type
+        raw: u8[4]
+        n: i32
+
+    # An enumeration that says `: bool` holds its two values.
+    record answers
+        set: u8[3]  #~ ffi_field_type
+    record answer_one
+        one: u8  #~ ffi_field_type
+    function lib_flags(f: flags) -> i32
+    function lib_outer(o: outer) -> i32
+
+function main()
+    f = flags(set: [2, 4, 7])
+    print(f.set[0], " ", lib_flags(f: f))
+    o = outer(held: inner(set: [2, 4]), n: 1)
+    print(o.held.set[1], " ", lib_outer(o: o))
+    print(signs(set: [2, 4, 7]).set[0], " ", owns(set: [2, 4, 7]).set[0], " ", threes(set: [2, 4, 7]).set[0])
+    print(mixed(set: [2, 4, 7, 1]).set[0], " ", either(set: [2, 4, 7, 1], n: 1).set[0])
+    print(answers(set: [2, 4, 7]).set[0], " ", answer_one(one: 2).one)

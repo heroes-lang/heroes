@@ -1,1 +1,1 @@
-!panic: callbacks C called have not returned, 2 stacks this runtime gave callbacks holding
+!panic: callbacks C called have not returned, 1 stack this runtime gave callbacks holding

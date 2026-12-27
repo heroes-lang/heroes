@@ -506,7 +506,7 @@ static void hero_report_printf(const char *format, ...) {
  * said. Its mark is a thread-local's address, unique to its thread and never
  * 0. On Windows too since its reports go past stderr's lock (defect 2606). */
 static _Atomic uintptr_t hero_report_owner = 0;
-static _Thread_local char hero_report_here;
+static HERO_THREAD_LOCAL(char, hero_report_here);
 
 static void hero_report_latch(void) {
     uintptr_t me = (uintptr_t)&hero_report_here;
@@ -635,7 +635,7 @@ _Noreturn void hero_unreachable(void) {
  * into `/dev/null` (`/usr/bin/time -l`, best of five after the first, this Mac,
  * 2026-11-19): 562,888,637 without the lock and 579,266,753 with it, about 160
  * a `print`, 2.9 %; the sitting's compiler-engineer read about 209. */
-static _Thread_local bool hero_print_open = false;
+static HERO_THREAD_LOCAL(bool, hero_print_open);
 
 static void hero_print_begin(void) {
     if (hero_print_open) return;

@@ -17,9 +17,9 @@
 
 use cli/strings
 use fetch/byte_stream
+use fetch/host_words
 use fetch/http_body
 use fetch/inflate
-use fetch/url_bytes
 
 extern "hero_stream.h" layer
     constant HERO_STREAM_FROM_START: i64
@@ -104,8 +104,8 @@ function begun(k: byte_stream.Sink lent) -> ()?
 
 # A refusal in the host's own words, `line` from `from` on.
 function told(line: [u8], from: i64) -> ()?
-    said = strings.trimmed(line.slice(from: from, to: line.len()).validated_bytes().default("what is not text"))
-    return fail(code: ODD, msg: "it says `" + url_bytes.shown(said) + "`")
+    said = line.slice(from: from, to: line.len()).validated_bytes().default("what is not text")
+    return fail(code: ODD, msg: "it says `" + host_words.quoted(said) + "`")
 
 # The next bytes of `t`, at least one: a pack's stand in the packets of the
 # first band, the second being what a person would read, and the third what the

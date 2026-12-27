@@ -1,0 +1,215 @@
+# Rule 15 of the runtime suite (`suite_runtime.hero`): a word of the runtime
+# that each thread has its own of is declared through `parts/own.c`'s macros,
+# `HERO_THREAD_LOCAL` and its three sisters, never by `_Thread_local` where it
+# stands (defect 3527).
+#
+# **WHY IT IS A CHECK.** Where such a word lives, and how long, is the
+# system's to say, and Darwin says it badly for a program C calls back as its
+# thread ends: it gives the thread's thread-locals back and hands out zeroed
+# ones between two rounds of C's own destructors, so a function that waited
+# inside C while a round passed went on in memory the system had taken back.
+# The macros put every word in memory of the runtime's own; one word declared
+# past them is one that falls back out, in silence, on that system alone.
+#
+# **WHERE**: `runtime.c`, its parts and the headers that stand beside it. The
+# platform layer's members are compiled alone and hold words of their own, a
+# call's last refusal above all, which its next call reads: no function of the
+# runtime's names one.
+
+use floors
+use report
+use strings
+
+constant MACROS: [str]
+    ["HERO_THREAD_LOCAL", "HERO_THREAD_LOCAL_FROM", "HERO_THREAD_EXPORTED", "HERO_THREAD_KEPT"]
+
+# C's, GNU's and C23's words for a thread's own object.
+constant KEYWORDS: [str]
+    ["_Thread_local", "__thread", "thread_local"]
+
+# The macros' home, whose rows are their text.
+constant HOME: str
+    "/parts/own.c"
+
+# The words that stand past the macros, each with its reason, the file as the
+# runtime's folder holds it.
+constant PAST_BY_DECISION: [str]
+    [
+        "/heroes_runtime.h hero_cb_current | the declaration of a word `parts/own.c`'s macro defines, which the program's C reads by this name where no stack is switched"
+        "/heroes_runtime.h hero_entered | the declaration of a word `parts/own.c`'s macro defines, which the program's C reads by this name where no stack is switched"
+        "/heroes_runtime.h hero_cb_current_word | the same word on Linux and Windows, whose address `HERO_OWN_WORD` asks of the thread anew each time"
+        "/heroes_runtime.h hero_entered_word | the same word on Linux and Windows, whose address `HERO_OWN_WORD` asks of the thread anew each time"
+        "/parts/own_record.c hero_own_bare | the record of a thread the program does not own, which has nowhere else to live: a library's thread, and `main` until its claim"
+        "/parts/cbstack.c hero_cb_pend | Windows' alone: the switch of a door reads it in assembly, by its offset in the image's thread-local section"
+        "/parts/cbstack.c hero_cb_dtop | the stub reads it in assembly, by its offset in the executable's thread-local block; Darwin reads a key's slot instead"
+        "/parts/cbstack.c __msan_param_tls | MemorySanitizer's own, declared here and defined there"
+        "/parts/cbstack.c __msan_param_origin_tls | MemorySanitizer's own, declared here and defined there"
+        "/parts/cbstack.c __msan_retval_tls | MemorySanitizer's own, declared here and defined there"
+        "/parts/cbstack.c __msan_retval_origin_tls | MemorySanitizer's own, declared here and defined there"
+    ]
+
+# Floor, measured 2026-12-27: the words declared through the macros, those of
+# every system's arms counted. A run that counts fewer has stopped reading them.
+constant LEAST_WORDS: i64
+    62
+
+# Every per-thread word of `sources` that is the runtime's own. `code` blanks a
+# file's comments and its literals, and keeps its lines; `name_of` reads the
+# name a declaration declares.
+function keep_words(@r: report.Report, sources: [str], runtime: str, code: (function(str) -> [str]), name_of: (function(str) -> str))
+    strays: [str] @= []
+    met: {str: bool} @= {}
+    through: i64 @= 0
+
+    for path in sources
+        if !own_text(path: path, runtime: runtime)
+            continue
+        text = read_file(path)
+
+        if text.is_err()
+            report.keep_failure(@r, label: "runtime/thread words", detail: "  cannot read " + path)
+            continue
+        within = path.slice(from: runtime.len(), to: path.len())
+
+        if within == HOME
+            continue
+        line: i64 @= 0
+
+        for row in code(text.must())
+            line @ line + 1
+
+            if through_a_macro(row)
+                through @ through + 1
+
+            if !past_the_macros(row)
+                continue
+            key = within + " " + name_of(row)
+
+            if decided(key)
+                met[key] @ true
+            else
+                strays @ strays.push("    " + path + ":" + line.to_str() + ": " + strings.trimmed(row))
+
+    if strays.len() > 0
+        report.keep_failure(@r, label: "runtime/thread words", detail: told(strays))
+    else
+        report.keep_pass(@r)
+    stale = unmet(met)
+
+    if stale.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/thread words",
+            detail: "  these entries of `PAST_BY_DECISION` (`tests/harness/thread_words.hero`) name no word of the runtime:\n" + stale.join("\n")
+        )
+    else
+        report.keep_pass(@r)
+    floors.check(
+        @r,
+        label: "runtime/thread words",
+        found: through,
+        floor: LEAST_WORDS,
+        what: "words of a thread's own declared through `parts/own.c`"
+    )
+
+# Whether `path` is the runtime's own text: `runtime.c`, its parts and the
+# headers beside it.
+function own_text(path: str, runtime: str) -> bool
+    if !strings.has_prefix(s: path, prefix: runtime + "/")
+        return false
+    return !strings.has_prefix(s: path, prefix: runtime + "/platform/") && !strings.has_prefix(s: path, prefix: runtime + "/vendor/")
+
+# Does this row of code declare a word through one of the macros?
+function through_a_macro(row: str) -> bool
+    for macro in MACROS
+        if holds_word(row: row, word: macro)
+            return true
+
+    return false
+
+# Does this row of code declare a thread's own object by a keyword of C's?
+function past_the_macros(row: str) -> bool
+    for keyword in KEYWORDS
+        if holds_word(row: row, word: keyword)
+            return true
+
+    return holds_word(row: row, word: "__declspec") && holds_word(row: row, word: "thread")
+
+function decided(key: str) -> bool
+    for entry in PAST_BY_DECISION
+        if entry_name(entry) == key
+            return true
+
+    return false
+
+function entry_name(entry: str) -> str
+    cut = strings.index_of(text: entry, needle: " | ")
+
+    if cut.is_err()
+        return entry
+    return entry.slice(from: 0, to: cut.must())
+
+# The entries nothing in the runtime answered to.
+function unmet(met: {str: bool}) -> [str]
+    out: [str] @= []
+
+    for entry in PAST_BY_DECISION
+        if met[entry_name(entry)].is_err()
+            out @ out.push("    " + entry_name(entry))
+
+    return out
+
+function told(strays: [str]) -> str
+    return "  a word each thread has its own of is declared where it stands, so it lives where the system puts it: Darwin gives such words back, and hands out zeroed ones, while C's destructors still call back on the thread, and a function that waited there goes on in memory the system took back (defect 3527). These are declared so:\n" + strays.join("\n") + "\n  Declare it through `runtime/parts/own.c`, `static HERO_THREAD_LOCAL(int64_t, hero_x);`, or name it in `PAST_BY_DECISION` with the reason it cannot be."
+
+function holds_word(row: str, word: str) -> bool
+    at: i64 @= 0
+
+    while at < row.len()
+        if !in_word(row[at])
+            at @ at + 1
+            continue
+        end: i64 @= at
+
+        while end < row.len() && in_word(row[end])
+            end @ end + 1
+
+        if row.slice(from: at, to: end) == word
+            return true
+        at @ end
+
+    return false
+
+function in_word(b: u8) -> bool
+    return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_' || b >= 128
+
+## Tests
+
+test "a word declared by a keyword of C's is past the macros, and one declared through them is not (defect 3527)"
+    for row in ["static _Thread_local int hero_x = 0;", "extern __thread int hero_x;", "static __declspec(thread) int hero_x;"]
+        assert past_the_macros(row) && !through_a_macro(row)
+
+    for macro in MACROS
+        row = "static " + macro + "(int, hero_x);"
+        assert through_a_macro(row) && !past_the_macros(row)
+
+    # Another word that holds one of theirs, and a thread that is no keyword.
+    assert !past_the_macros("int my_Thread_local = 0; thread = 1;")
+    assert !through_a_macro("MY_HERO_THREAD_LOCAL(int, x);")
+
+test "the text held to it is the runtime's own, never a member of the platform layer (defect 3527)"
+    for path in ["rt/runtime.c", "rt/parts/str.c", "rt/heroes_runtime.h"]
+        assert own_text(path: path, runtime: "rt")
+
+    for path in ["rt/platform/hero_x.c", "rt/vendor/one/one.c", "other/x.c"]
+        assert !own_text(path: path, runtime: "rt")
+
+test "an entry is read up to its reason, and one nothing answers to is told (defect 3527)"
+    assert entry_name("/parts/x.c hero_x | why") == "/parts/x.c hero_x"
+    assert decided("/parts/cbstack.c hero_cb_dtop") && !decided("/parts/cbstack.c hero_cb_dtopp")
+    assert unmet({}).len() == PAST_BY_DECISION.len()
+
+test "the refusal names the word's line and how it is declared (defect 3527)"
+    said = told(["    runtime/parts/x.c:7: static _Thread_local int hero_x;"])
+    assert strings.contains(s: said, substr: "runtime/parts/x.c:7: static _Thread_local int hero_x;")
+    assert strings.contains(s: said, substr: "`static HERO_THREAD_LOCAL(int64_t, hero_x);`")

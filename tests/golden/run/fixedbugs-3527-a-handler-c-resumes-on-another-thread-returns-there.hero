@@ -1,0 +1,39 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a signal handler of C's
+# switches away from the task it interrupted, and C resumes the handler on
+# another thread, where it returns: while the first still runs, and once it is
+# gone.
+# Symptom, with the first thread gone: the end of the handler was written into
+# that thread's record, memory given back when it ended.
+# Cause: what the runtime does after a handler went on with the record it had
+# found before it.
+# Fix: it asks which thread it is on now, and is at another's record only while
+# that thread stands (`hero_signal_ended_elsewhere`, `runtime/parts/sigguard.c`).
+# Linux's alone: macOS refuses such a return, with C alone too
+# (`tests/harness/platform_skips.hero`).
+# MUST RUN, and a function of the program's be called back after it on both.
+extern "fixedbugs-3527-c-that-resumes-a-handler-on-another-thread.h"
+    function f3527_begins_and_waits(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_resumes(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_begins_as_the_thread_ends(n: i64) -> i64
+    function f3527_returns() -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function begins(n: i64) -> i64
+    return f3527_begins_and_waits(cb: next, n: n)
+
+function resumes(n: i64) -> i64
+    return f3527_resumes(cb: next, n: n)
+
+function begins_as_it_ends(n: i64) -> i64
+    return f3527_begins_as_the_thread_ends(n)
+
+function main()
+    _ = f3527_returns()
+    resuming = spawn(resumes, 0).must()
+    began = spawn(begins, 7).must().wait()
+    print("the first thread waiting ", began, ", the other ", resuming.wait())
+
+    gone = spawn(begins_as_it_ends, 7).must().wait()
+    print("the first thread gone ", gone, ", the other ", spawn(resumes, 0).must().wait())

@@ -153,11 +153,20 @@ void hero_array_release_at(HeroArrayHeader *const *slot) { hero_array_decref(*sl
 
 /* The walk `drop.c`'s drainer calls. Releases the elements and then the block,
  * and never recurses: an element that is itself a container sees
- * the drop's flag raised (`parts/drop.c`) and defers. */
+ * the drop's flag raised (`parts/drop.c`) and defers.
+ *
+ * **Elements that own nothing are not walked** (defect 3521, 2026-12-27). Until
+ * then `hero_drop_nothing` was called once an element, some 3 ns each at
+ * `-O2`: letting go of a `[u8]` of 1,000,000,000 bytes took 2.5 to 2.8 seconds
+ * at `-O2` and 4.3 to 7.6 at `-O0`, on a loaded Mac, where taking it and
+ * lending it to C took under one. Asked once an array, of the descriptor and
+ * never of the element's type, which this file does not know. */
 static void hero_array_release_contents(HeroArrayHeader *a) {
-    unsigned char *data = hero_array_data(a);
-    for (int64_t i = 0; i < a->len; i++) {
-        a->elem->drop(data + (size_t)i * a->elem->size);
+    if (a->elem->drop != hero_drop_nothing) {
+        unsigned char *data = hero_array_data(a);
+        for (int64_t i = 0; i < a->len; i++) {
+            a->elem->drop(data + (size_t)i * a->elem->size);
+        }
     }
     a->elem = NULL;
     hero_release_block(a);
@@ -262,22 +271,39 @@ typedef struct {
  * already)"*. Both halves were right, and both are settled at
  * M-isolated-threads step 4.
  *
- * The four are `_Thread_local` now, and the parenthesis — the reason they were
- * not — is answered where it belongs rather than here: `parts/alloc.c` records
- * this thread's kept buffer in a key whose destructor frees it, so the thread
- * that grew the queue is the one that gives it back. That question is the
- * allocator's by §4.20 and by that file's own words, and the array only has to
- * say what it needs. `hero_hash_depth` below was thread-local from the start,
- * because a counter costs nothing to make so. */
-static _Thread_local HeroEqWork *hero_eq_queue = NULL;
-static _Thread_local size_t hero_eq_len = 0;
-static _Thread_local size_t hero_eq_cap = 0;
-static _Thread_local bool hero_eq_running = false;
+ * The four are each thread's own now, and the parenthesis — the reason they
+ * were not — is answered where it belongs rather than here: `parts/alloc.c`
+ * keeps this thread's buffer in the thread's own record, so it is given back as
+ * the thread ends (`hero_eq_thread_leave`). That question is the allocator's by
+ * §4.20 and by that file's own words, and the array only has to say what it
+ * needs. `hero_hash_depth` below was thread-local from the start, because a
+ * counter costs nothing to make so.
+ *
+ * AND ONE WORD, `HeroEqQueue`, WHOSE PLACE A CALL ASKS FOR ONCE (defect 3527,
+ * 2026-12-27): on Darwin each naming of a thread's word looks the thread up, and
+ * two `[[i64]]` of 1,000 rows compared at 44% more instructions while there were
+ * four of them, named at every row. Nothing between moves the thread: an
+ * element's equality and its hash are the compiler's own functions or this
+ * runtime's, and none calls C. */
+typedef struct {
+    HeroEqWork *work;
+    size_t len;
+    size_t cap;
+    bool running;
+} HeroEqQueue;
+static HERO_THREAD_LOCAL(HeroEqQueue, hero_eq_queue);
 
-static void hero_eq_push(const unsigned char *a, const unsigned char *b, const HeroDesc *elem,
+/* The queue given back as the thread's function ends: what C calls back after
+ * that begins it anew (defect 3527). */
+static void hero_eq_thread_leave(void) {
+    hero_eq_queue = (HeroEqQueue){NULL, 0, 0, false};
+    hero_kept_free(&hero_kept_buffer);
+}
+
+static void hero_eq_push(HeroEqQueue *q, const unsigned char *a, const unsigned char *b, const HeroDesc *elem,
                          int64_t len) {
-    if (hero_eq_len == hero_eq_cap) {
-        size_t cap = hero_eq_cap ? hero_eq_cap * 2 : 64;
+    if (q->len == q->cap) {
+        size_t cap = q->cap ? q->cap * 2 : 64;
         /* The guard before the allocation, §4.20's normative sentence: the
          * doubling is what could wrap, and a wrapped size allocates a few bytes
          * and is then written past. `hero_malloc_raw` says "out of memory" for a
@@ -287,15 +313,14 @@ static void hero_eq_push(const unsigned char *a, const unsigned char *b, const H
         /* Through the allocator, never `realloc`: design.md Part 7.13 has one
          * allocation point, and this queue is exactly the state that becomes
          * `_Thread_local` the day threads arrive. */
-        hero_eq_queue = (HeroEqWork *)hero_grow_kept(hero_eq_queue, hero_eq_cap * sizeof(HeroEqWork),
-                                                     cap * sizeof(HeroEqWork));
-        hero_eq_cap = cap;
+        q->work = (HeroEqWork *)hero_grow_kept(q->work, q->cap * sizeof(HeroEqWork), cap * sizeof(HeroEqWork));
+        q->cap = cap;
     }
-    hero_eq_queue[hero_eq_len].a = a;
-    hero_eq_queue[hero_eq_len].b = b;
-    hero_eq_queue[hero_eq_len].elem = elem;
-    hero_eq_queue[hero_eq_len].len = len;
-    hero_eq_len++;
+    q->work[q->len].a = a;
+    q->work[q->len].b = b;
+    q->work[q->len].elem = elem;
+    q->work[q->len].len = len;
+    q->len++;
 }
 
 bool hero_array_eq(const HeroArrayHeader *a, const HeroArrayHeader *b) {
@@ -305,16 +330,17 @@ bool hero_array_eq(const HeroArrayHeader *a, const HeroArrayHeader *b) {
     const unsigned char *da = hero_array_data_const(a);
     const unsigned char *db = hero_array_data_const(b);
     /* A nested call defers and answers provisionally; only the outermost drains. */
-    if (hero_eq_running) {
-        hero_eq_push(da, db, a->elem, a->len);
+    HeroEqQueue *q = &hero_eq_queue;
+    if (q->running) {
+        hero_eq_push(q, da, db, a->elem, a->len);
         return true;
     }
-    hero_eq_running = true;
-    size_t base = hero_eq_len;
-    hero_eq_push(da, db, a->elem, a->len);
+    q->running = true;
+    size_t base = q->len;
+    hero_eq_push(q, da, db, a->elem, a->len);
     bool equal = true;
-    while (equal && hero_eq_len > base) {
-        HeroEqWork work = hero_eq_queue[--hero_eq_len];
+    while (equal && q->len > base) {
+        HeroEqWork work = q->work[--q->len];
         size_t size = work.elem->size;
         for (int64_t i = 0; i < work.len; i++) {
             if (!work.elem->eq(work.a + (size_t)i * size, work.b + (size_t)i * size)) {
@@ -325,8 +351,8 @@ bool hero_array_eq(const HeroArrayHeader *a, const HeroArrayHeader *b) {
     }
     /* Whatever the answer, the queue must come back to where this call found it:
      * an early `false` leaves work behind that belongs to nobody. */
-    hero_eq_len = base;
-    hero_eq_running = false;
+    q->len = base;
+    q->running = false;
     return equal;
 }
 
@@ -389,20 +415,21 @@ static bool hero_eq_array(const void *a, const void *b) {
  * cannot expire in silence. */
 #define HERO_HASH_MAX_DEPTH 128
 
-static _Thread_local int64_t hero_hash_depth = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_hash_depth);
 
 static uint64_t hero_hash_array(const void *elem) {
     const HeroArrayHeader *a = *(const HeroArrayHeader *const *)elem;
     hero_array_require(a);
     uint64_t h = UINT64_C(0xcbf29ce484222325);
-    if (hero_hash_depth >= HERO_HASH_MAX_DEPTH) return h;
-    hero_hash_depth++;
+    int64_t *depth = &hero_hash_depth;
+    if (*depth >= HERO_HASH_MAX_DEPTH) return h;
+    (*depth)++;
     const unsigned char *data = hero_array_data_const(a);
     for (int64_t i = 0; i < a->len; i++) {
         uint64_t one = a->elem->hash(data + (size_t)i * a->elem->size);
         h ^= one;
         h *= UINT64_C(0x100000001b3);
     }
-    hero_hash_depth--;
+    (*depth)--;
     return h;
 }

@@ -12,6 +12,6 @@ error[ffi_parameter_type]: `level` of `pa_level` is declared a different kind of
     |
   5 |     function pa_level(level: f64) -> i32  #~ ffi_parameter_type
     |                       ^^^^^
-  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `i32`, and convert at the call where the value is known to fit
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
   note: `enum level` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
   fix (guess): declare it `i32`
