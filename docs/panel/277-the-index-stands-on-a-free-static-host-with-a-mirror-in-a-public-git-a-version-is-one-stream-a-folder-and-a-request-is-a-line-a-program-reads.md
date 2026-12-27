@@ -385,4 +385,7 @@ folder, where it was one address for each file.
 - (c) The record stays, the bytes go, and `heroes` says so (R18).
 - (d) A program reads a request and a person signs the head (R17).
 - (e) The reader of a public git is tried once against each of the four forges, with no account. Unrun as this is written.
+  **Run on 2026-12-25**, after that sentence, one request a forge: GitHub, GitLab and Codeberg gave every file asked for, and Azure
+  DevOps answered `400 Bad Request`, since it does not speak the second version of git's protocol, the only one the reader wrote.
+  That is defect 3510.
 - (f) `needed_by` stands as `heroes add` writes it.
