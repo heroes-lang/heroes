@@ -110,10 +110,13 @@
 #pragma clang diagnostic ignored "-Wattribute-warning"
 #pragma push_macro("held_run")
 #undef held_run
+#pragma push_macro("held_run_beside")
+#undef held_run_beside
 #pragma push_macro("held_yield")
 #undef held_yield
 #include "heroes_standard.h"
 #pragma pop_macro("held_run")
+#pragma pop_macro("held_run_beside")
 #pragma pop_macro("held_yield")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
@@ -144,6 +147,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_PTR(c) __builtin_types_compatible_p(__typeof__(c), void *)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_INT(held_run((void *)0, (int64_t)0)), "heroes-ffi-return held_run i64");
+_Static_assert(HERO_RET_INT(held_run_beside((void *)0, (void *)0, (int64_t)0)), "heroes-ffi-return held_run_beside i64");
 _Static_assert(HERO_RET_UNIT(held_yield()), "heroes-ffi-return held_yield ()");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
@@ -166,8 +170,9 @@ _Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_N
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_2f372a35, "held ");
+HERO_STR_STATIC(hero_str_fabd39a, "never ");
 
-#line 171 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
+#line 176 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -210,8 +215,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 18 "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero"
+#line 24 "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run(h_0fn_48ac9712 hero_a0, int64_t hero_a1) { (void)(held_run)(hero_a0, hero_a1); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside(uint8_t * hero_a0, h_0fn_48ac9712 hero_a1, int64_t hero_a2) { (void)(held_run_beside)((void *)hero_a0, hero_a1, hero_a2); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
@@ -221,7 +227,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 125
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
+#line 231 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -286,13 +292,29 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913coroutinescne
     hero_cb_door_close(&hero_h);
     return hero_r;
 }
+struct hero_ccx_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside { void *hero_b; uint8_t * hero_a0; h_0fn_48ac9712 hero_a1; int64_t hero_a2; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside *hero_v = (struct hero_ccx_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return held_run_beside((void *)hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside(uint8_t * hero_a0, h_0fn_48ac9712 hero_a1, int64_t hero_a2) {
+    if (hero_cb_current == 0) return held_run_beside((void *)hero_a0, hero_a1, hero_a2);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside hero_v = {0, hero_a0, hero_a1, hero_a2};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
 
 
-#line 21 "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero"
+#line 28 "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero"
 int64_t h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause(int64_t h0_k) { hero_thread_guard("fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.pause"); HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero", "fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.pause", 22, 5}; (void)hero_ccd_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "held_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero", "fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.pause", 29, 5}; (void)hero_ccd_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "held_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
     t1 = h0_k; return t1;
-#line 296 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
+#line 318 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause);
@@ -311,10 +333,15 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause, h_0rcb_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause))(h0_k);
 }
 
-#line 25 "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero"
-void h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_2f372a35); t2 = h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause; t3 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero", "fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.main", 26, 20}; t4 = hero_ccd_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "held_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 318 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
+#line 32 "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero"
+void h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_main(void) { HeroArrayHeader * h0_md = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t5, *t10, *t11; HERO_NODEBUG HeroStr t1, t6; HERO_NODEBUG h_0fn_48ac9712 t2, t7; HERO_NODEBUG int64_t t3, t4, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_2f372a35); t2 = h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause; t3 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero", "fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.main", 33, 20}; t4 = hero_ccd_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "held_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
+    t5 = hero_array_new(&hero_desc_u8, 1); t10 = h1_own1; h1_own1 = t5; hero_array_decref(t10); t11 = h0_md; hero_array_incref(t5); h0_md = t5; hero_array_decref(t11);
+    t6 = HERO_STR_LIT(hero_str_fabd39a); t7 = h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_pause; t8 = ((__INT64_TYPE__)6000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero", "fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.main", 35, 21}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer held_run_beside md 2444 2446 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e4_0 = ((__INT64_TYPE__)1030000000); HERO_NODEBUG void *hero_lend_b4_0 = hero_lend_take_at(h0_md, hero_lend_e4_0, "held_run_beside", "md", &hero_here); t9 = hero_ccd_h_fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks_held_run_beside((void *)hero_lend_b4_0, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "held_run_beside"); hero_unwind_returned(__builtin_frame_address(0)); h0_md = hero_lend_give_at(h0_md, hero_lend_b4_0, hero_lend_e4_0, &hero_here); } } hero_print_str(t6); hero_print_int(t9); hero_print_end();
+#line 342 "fixedbugs2913coroutinescneverresumeseachholdingasuspendedcallbackendattheroomsboundnamingthestacks.c"
+    hero_array_release_at(&h0_md);
+    hero_array_release_at(&h1_own1);
+    return;
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
