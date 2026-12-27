@@ -10,7 +10,7 @@
 # this module carries the header.
 
 extern "math.h" link "m"
-    function sqrt(x: i64) -> i64                    #~ ffi_return_type
+    function sqrt(x: i64) -> i64                    #~ ffi_parameter_type ffi_return_type
 
 function root(x: i64) -> i64
     return sqrt(x: x)
