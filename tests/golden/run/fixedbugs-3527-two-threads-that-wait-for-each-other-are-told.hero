@@ -1,0 +1,34 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: two threads, each sent
+# the other's handle, wait for each other.
+# Symptom, before it was released: *a thread waited for itself*, where neither
+# had; and, before that, *a thread ended without its answer: C ended it*, where
+# no C had ended anything.
+# Cause: the system answers EDEADLK to both waits, and the runtime read it as
+# the first.
+# Fix: which of the two it is, is asked (`hero_spawn_join`, `parts/spawn.c`).
+# macOS' alone: glibc and musl let both wait for ever, in C alone too
+# (`tests/harness/platform_skips.hero`).
+# MUST STOP at the second wait, in the words that are true of it.
+function waits(m: (mailbox (thread i64))) -> i64
+    other = m.receive(within_ms: -1).must()
+    return other.wait()
+
+# A tenth of a second after the other, so that the other waits already.
+function waits_later(m: (mailbox (thread i64))) -> i64
+    other = m.receive(within_ms: -1).must()
+    nothing: (mailbox i64) = mailbox()
+    _ = nothing.receive(within_ms: 100).default(0)
+    return other.wait()
+
+function main()
+    ma: (mailbox (thread i64)) = mailbox()
+    mb: (mailbox (thread i64)) = mailbox()
+    a = spawn(waits, ma).must()
+    b = spawn(waits_later, mb).must()
+    print("each is sent the other")
+    ma.send(@b).must()
+    mb.send(@a).must()
+
+    # Nothing is ever sent again: `main` waits for the word a thread is told.
+    answers: (mailbox i64) = mailbox()
+    print("never ", answers.receive(within_ms: -1).must())

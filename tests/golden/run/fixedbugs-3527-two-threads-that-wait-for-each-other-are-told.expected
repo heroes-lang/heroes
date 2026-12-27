@@ -1,0 +1,2 @@
+each is sent the other
+!panic: a thread waited for one that waits for it, which would wait for ever: of two threads only one can wait for the other to end

@@ -818,12 +818,17 @@ int64_t hero_thread_spawn_sized(HeroThreadBody body, int64_t arg, int64_t bytes,
  * never, and the thread may run still: what the runtime keeps for it is left
  * where it is, since its stack was once unmapped under it here, and its answer
  * is not read, since nothing says it was put. The program stops in words. */
-static _Noreturn void hero_spawn_unwaited(bool itself, const HeroPlace *where) {
-    hero_panic_where(itself ? "a thread waited for itself, which would wait for ever: only another thread can wait "
-                              "for one to end"
-                            : "a thread could not be waited for, because C took it from the program: C detached it "
-                              "(`pthread_detach`), waited for it itself or closed its handle, so nothing says when "
-                              "it has ended or whether its answer is there",
+typedef enum { HERO_UNWAITED_ITSELF, HERO_UNWAITED_EACH_OTHER, HERO_UNWAITED_TAKEN } HeroUnwaited;
+static _Noreturn void hero_spawn_unwaited(HeroUnwaited why, const HeroPlace *where) {
+    hero_panic_where(why == HERO_UNWAITED_ITSELF
+                         ? "a thread waited for itself, which would wait for ever: only another thread can wait "
+                           "for one to end"
+                     : why == HERO_UNWAITED_EACH_OTHER
+                         ? "a thread waited for one that waits for it, which would wait for ever: of two threads only "
+                           "one can wait for the other to end"
+                         : "a thread could not be waited for, because C took it from the program: C detached it "
+                           "(`pthread_detach`), waited for it itself or closed its handle, so nothing says when "
+                           "it has ended or whether its answer is there",
                      where);
 }
 
@@ -859,18 +864,28 @@ static int64_t hero_spawn_join(int64_t handle, int kind, const HeroPlace *where)
     }
     /* WHAT THE THREAD KEPT GOES ONLY WHERE THE SYSTEM SAID IT IS GONE. */
 #if defined(_WIN32)
-    if (GetThreadId(hero_spawn_slots[handle].handle) == GetCurrentThreadId()) hero_spawn_unwaited(true, where);
+    if (GetThreadId(hero_spawn_slots[handle].handle) == GetCurrentThreadId()) {
+        hero_spawn_unwaited(HERO_UNWAITED_ITSELF, where);
+    }
     if (WaitForSingleObject(hero_spawn_slots[handle].handle, INFINITE) != WAIT_OBJECT_0) {
-        hero_spawn_unwaited(false, where);
+        hero_spawn_unwaited(HERO_UNWAITED_TAKEN, where);
     }
     CloseHandle(hero_spawn_slots[handle].handle);
 #else
-    if (hero_own_claimed() != NULL && hero_own_claimed() == hero_spawn_slots[handle].own) hero_spawn_unwaited(true, where);
+    if (hero_own_claimed() != NULL && hero_own_claimed() == hero_spawn_slots[handle].own) {
+        hero_spawn_unwaited(HERO_UNWAITED_ITSELF, where);
+    }
 #if defined(__linux__) && !defined(__GLIBC__)
-    if (detached) hero_spawn_unwaited(false, where);
+    if (detached) hero_spawn_unwaited(HERO_UNWAITED_TAKEN, where);
 #endif
     int refused = pthread_join(hero_spawn_slots[handle].handle, NULL);
-    if (refused != 0) hero_spawn_unwaited(refused == EDEADLK, where);
+    /* EDEADLK is the system's word for a thread that waits for itself, asked
+     * above where threads have records, and for two that wait for each other. */
+    if (refused == EDEADLK) {
+        bool itself = pthread_equal(hero_spawn_slots[handle].handle, pthread_self()) != 0;
+        hero_spawn_unwaited(itself ? HERO_UNWAITED_ITSELF : HERO_UNWAITED_EACH_OTHER, where);
+    }
+    if (refused != 0) hero_spawn_unwaited(HERO_UNWAITED_TAKEN, where);
     hero_spawn_ready_given_back(&hero_spawn_slots[handle]);
 #endif
     hero_own_away(hero_spawn_slots[handle].own);

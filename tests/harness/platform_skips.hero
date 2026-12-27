@@ -1970,6 +1970,9 @@ function with_skips(list: [Skip], more: [Skip]) -> [Skip]
 
     return out
 
+constant EACH_WAIT_IS_TOLD_ON_DARWIN: str
+    "of two threads that wait for each other, macOS' `pthread_join` refuses the second with EDEADLK, which POSIX lets a system give and asks of none, and the case's words are the runtime's for it: glibc's and musl's let both wait for ever, in C alone too (glibc 2.41 and Alpine 3.25's musl, Linux arm64, 2026-12-27), so the case would end on Linux by its time; Windows' `WaitForSingleObject`, whose documentation names no such answer, is unrun (defect 3527)"
+
 constant GS_ENDS_UNHEARD: str
     "every unit compiles with `-fstack-protector-strong` since defect 3188, which the MSVC target compiles as `/GS`'s check, `__security_check_cookie`, whose end is the C library's `__fastfail`, a stop no handler of the program's sees (`clang -S --target=x86_64-pc-windows-msvc -fstack-protector-strong` on this Mac, 2026-12-08; the end unrun on the box), so the door's overwritten frame ends the process there without the runtime's words, and the case is judged on the POSIX platforms (defects 3180, 3188)"
 
@@ -2102,6 +2105,7 @@ function darwin_alone() -> [Skip]
             name: "fixedbugs-3205-a-static-definition-of-a-hook-a-library-offers-is-told",
             why: HOOK_OF_DARWINS_C_LIBRARY
         )
+        Skip(name: "fixedbugs-3527-two-threads-that-wait-for-each-other-are-told", why: EACH_WAIT_IS_TOLD_ON_DARWIN)
     ]
 
 # **An emission that names the platform's own C is that platform's**, blessed
@@ -2448,7 +2452,8 @@ test "every name skipped on Windows is a case or a surface row that exists"
     for one in darwin_alone()
         folder = shell.exists("tests/golden/unsupported/" + one.name + ".case/main.hero")
         flat = shell.exists("tests/golden/unsupported/" + one.name + ".hero")
-        assert folder || flat || strings.contains(s: surface.must(), substr: "row(name: \"" + one.name + "\"")
+        run = shell.exists("tests/golden/run/" + one.name + ".hero")
+        assert folder || flat || run || strings.contains(s: surface.must(), substr: "row(name: \"" + one.name + "\"")
 
     # Two, defect 2447's ten danger cases, whose words are the SDK's, and
     # panel 245's two rows of a library a text stub holds; and since lane
@@ -2460,8 +2465,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # and defect 3197's, which names a library file of the SDK; and since lane
     # b-ffi2 (2026-12-09) defect 3205's two, a hook of the SDK's C library
     # defined `hidden` and `static`; and since lane dt-exe-link (2026-12-23)
-    # defect 3415's, a fourth such row of a library a text stub holds.
-    assert darwin_alone().len() == 25
+    # defect 3415's, a fourth such row of a library a text stub holds; and since
+    # lane dt-resumed (2026-12-27) defect 3527's two threads that wait for each
+    # other, which macOS alone is known to tell.
+    assert darwin_alone().len() == 26
 
     # And the one C alone cannot run on Darwin (defect 3527, 2026-12-27).
     for one in refused_on_darwin()
