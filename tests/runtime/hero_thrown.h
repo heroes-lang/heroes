@@ -14,5 +14,10 @@ int64_t thrown_through(thrown_call_t call, int64_t n);
 int64_t thrown_again(thrown_call_t call, int64_t n);
 /* Calls back, and calls `undo` back as an object of its own is destroyed, on the way out of an exception too. */
 int64_t thrown_undone(thrown_call_t call, thrown_call_t undo, int64_t n);
+/* Calls back from the function `how` names, `apart` plain ones further in, and lands a C `longjmp` of
+ * `thrown_leaps`: 1000 and `n`. 0 is plain, 1 says `noexcept`, 2 catches everything, 3 catches an `int`, 4 calls
+ * twice, the second time where it catches everything. None has an object to destroy, so C++ defines the jump. */
+int64_t thrown_jumped_over(thrown_call_t call, int64_t how, int64_t n, int64_t apart);
+int64_t thrown_leaps(int64_t n);
 /* How many objects of the library's were destroyed since this was last asked. */
 int64_t thrown_destroyed(void);

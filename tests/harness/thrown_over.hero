@@ -1,4 +1,4 @@
-# Rule 15 of the runtime suite (`suite_runtime.hero`): what a library written
+# A rule of the runtime suite (`suite_runtime.hero`): what a library written
 # in C++ throws over the program's callbacks and catches lands where C++ says,
 # and the program goes on (spec section 13, which names an exception among the
 # ways C may leave a callback; defect 3520).
@@ -12,6 +12,11 @@
 # C++ compiler and its library, which compare more than one unwinder's words:
 # a class caught by its base, objects destroyed on the way, one thrown again,
 # and a function of the program's called while an exception is on its way.
+#
+# **And a C jump over C++ functions runs none of them** (defect 3530): one that
+# says `noexcept` ended the program at the unwind this runtime makes under a
+# jump, and one with `catch (...)` caught it, where the C++ function called the
+# program itself, or with six plain calls between it and the jump's target.
 #
 # The library is `tests/runtime/hero_thrown.cpp`, built by `clang++` beside
 # clang, position independent and at `-O2`; the program links it, and the C++
@@ -46,6 +51,7 @@ constant SAID: [str]
         "in one that goes on: 2020, destroyed 3"
         "400 more: 1400, on a thread: 1400"
         "and nothing thrown: 42"
+        "a C jump over five kinds of function, each near and far: 20 of 20"
     ]
 
 constant PROGRAM: [str]
@@ -96,6 +102,27 @@ constant PROGRAM: [str]
         "function returns(n: i64) -> i64"
         "    return n * 2"
         ""
+        "function leaps(n: i64) -> i64"
+        "    kept = f\"kept {n}\""
+        ""
+        "    return thrown_leaps(n) + kept.len()"
+        ""
+        "function by_leaps(n: i64) -> i64"
+        "    kept = f\"kept over {n}\""
+        ""
+        "    return leaps(n) + kept.len()"
+        ""
+        "# The jumps that landed, over each kind of C++ function with 0, 1, 2 and 6 plain ones between it and the landing."
+        "function landed() -> i64"
+        "    right: i64 @= 0"
+        ""
+        "    for how in range(from: 0, to: 5)"
+        "        for apart in [0, 1, 2, 6]"
+        "            if thrown_jumped_over(call: by_leaps, how: how, n: 41, apart: apart) == 1041"
+        "                right @ right + 1"
+        ""
+        "    return right"
+        ""
         "function main()"
         "    print(\"where it called: \", thrown_caught(call: refused, n: 41))"
         "    print(\"one further out: \", thrown_caught_above(call: refused, n: 42))"
@@ -106,6 +133,7 @@ constant PROGRAM: [str]
         "    print(\"in one that goes on: \", thrown_caught(call: goes_on, n: 7), \", destroyed \", thrown_destroyed())"
         "    print(\"400 more: \", rounds(200), \", on a thread: \", spawn(rounds, 200).must().wait())"
         "    print(\"and nothing thrown: \", thrown_caught(call: returns, n: 21))"
+        "    print(\"a C jump over five kinds of function, each near and far: \", landed(), \" of 20\")"
     ]
 
 # The rule: one case of `r`'s for each level.
@@ -198,6 +226,10 @@ function program(cpp: str) -> str
     rows @ rows.push(
         "    function thrown_undone(call: (function(i64) -> i64), undo: (function(i64) -> i64), n: i64) -> i64"
     )
+    rows @ rows.push(
+        "    function thrown_jumped_over(call: (function(i64) -> i64), how: i64, n: i64, apart: i64) -> i64"
+    )
+    rows @ rows.push("    function thrown_leaps(n: i64) -> i64")
     rows @ rows.push("    function thrown_destroyed() -> i64")
     rows @ rows.push("")
 

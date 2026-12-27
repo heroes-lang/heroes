@@ -637,6 +637,10 @@ typedef struct {
     bool found;
     bool passed;
     bool stopped;
+    /* Whether a frame of C's below the target has a language table, and how
+     * many frames were met below the first (`hero_unwind_is_cs`). */
+    bool barred;
+    int bar_at;
     int left_n;
     uintptr_t left[HERO_UNWIND_LEFT];
     /* The frames at and above the target met, the first `HERO_UNWIND_ABOVE`
@@ -669,6 +673,31 @@ static bool hero_unwind_read(const HeroUnwindWalk *walk, uintptr_t fp) {
         }
     }
     return false;
+}
+
+/* NOTHING OF C'S RUNS IN AN UNWIND THIS RUNTIME BEGAN (defect 3530,
+ * 2026-12-27). C jumped, and a jump runs nothing on its way: not a cleanup of
+ * C's own (`__attribute__((cleanup))` in a library built `-fexceptions`, as
+ * Fedora builds every one), not a `catch (...)`, not the end of the program at
+ * a function that says `noexcept`. A forced unwind runs them all. What a
+ * cleanup gave back C gave back again where it landed; one that called the
+ * program back released values this unwind had moved already; a `catch (...)`
+ * caught the jump, which never landed; `noexcept` ended the program, exit 134.
+ * So the unwind ends before the first frame of C's that has a language table,
+ * the only frames an unwinder runs anything in, whatever that table says of
+ * this call, and the jump is made from there, as it always was. What the
+ * program's functions beyond it held stays held, and the exit audit is told
+ * (`missed`). Until this day the unwind ended short of the target by a frame
+ * for each it had landed in, which hid it from a library with few calls above
+ * such a frame: with 6 the last two happened then too.
+ *
+ * C'S FRAMES ARE THOSE ON C'S STACK, the target's; the program's, which a
+ * callback runs, stand on the runtime's (panel 263's route (b'')), and of the
+ * runtime's own two that carry an unwind between them neither runs anything
+ * here (`hero_unwind_over_ours`). */
+static bool hero_unwind_is_cs(struct _Unwind_Context *ctx, bool on_target_stack) {
+    return on_target_stack && _Unwind_GetLanguageSpecificData(ctx) != 0 &&
+           !hero_cb_carries((uintptr_t)_Unwind_GetRegionStart(ctx));
 }
 
 static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void *arg) {
@@ -724,6 +753,10 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
             walk->passed = true;
             return _URC_NORMAL_STOP;
         } else {
+            if (!walk->barred && hero_unwind_is_cs(ctx, on_target_stack)) {
+                walk->barred = true;
+                walk->bar_at = walk->left_n;
+            }
             if (walk->left_n < HERO_UNWIND_LEFT) walk->left[walk->left_n] = sp;
             walk->left_n += 1;
             if (fp == walk->limit || !hero_unwind_read(walk, fp)) {
@@ -1089,14 +1122,14 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     me->env = env;
     me->value = value;
     me->target = target;
-    me->below = walk.left_n;
+    me->below = walk.barred ? walk.bar_at : walk.left_n;
     me->seen = 0;
     me->frame_cfa = 0;
     me->frame_code = 0;
     me->group = g;
     me->frame_tabled = false;
     me->frame_reached = false;
-    me->missed = false;
+    me->missed = walk.barred;
     me->on = 1;
     atomic_fetch_add_explicit(&hero_unwind_running, 1, memory_order_relaxed);
     memset(&me->exception, 0, sizeof me->exception);
