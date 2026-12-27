@@ -316,6 +316,12 @@ and its words are in `tests/harness/musl_skips.hero`:
 - a jump into a context has no route, so the runtime's own answer is *route 1*
   where glibc's and macOS's is 3;
 - OpenSSL is built there without its asynchronous jobs (`OPENSSL_NO_ASYNC`);
+- its library holds no table of how to leave most of its functions, so a stack
+  run out inside `fnmatch`, called by a function of C, is told with no
+  function, at `-O0` and `-O2`, where glibc's and macOS's name the program's
+  (defect 3452's choice; feature 3533 asks for the name). The case is judged
+  there by those fewer words and never skipped: `tests/harness/musl_words.hero`
+  (defect 3536);
 - `sysconf(_SC_ARG_MAX)` answers 131,072 where the kernel takes about 2 MB, so
   a refused line was told a limit it had not met (defect 3405);
 - a bad `free` is a fault inside musl's `free` and not a signal the C library
