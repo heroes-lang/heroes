@@ -507,7 +507,11 @@ test "a short name for a folder goes and leaves every file it led to (defect 351
 
 # A link no short name could be made for is refused by the path, its length and
 # the limit it passes, then why, and never by a number where the reason is ours.
+# Said on Windows alone, as `path_room.taken_by` measures there alone.
 test "a link in a deep folder of a share is refused by its length, and told what Windows lacks (defect 3518)"
+    if process.exe_suffix() != ".exe"
+        return
+
     away = far("deep")
     told = unnamed(start: away, first: "", near: false, why: UNLED)
     assert strings.holds(
