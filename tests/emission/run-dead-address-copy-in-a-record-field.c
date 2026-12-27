@@ -272,16 +272,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_deadaddresscopyinarecordfield_0Db_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_deadaddresscopyinarecordfield_Db));
 }
-static void h_deadaddresscopyinarecordfield_0Db_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_deadaddresscopyinarecordfield_0Db_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadaddresscopyinarecordfield_0Db_eq((const h_deadaddresscopyinarecordfield_Db *)hero_a, (const h_deadaddresscopyinarecordfield_Db *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinarecordfield_0Db_desc = {
     sizeof(h_deadaddresscopyinarecordfield_Db),
     h_deadaddresscopyinarecordfield_0Db_desc_copy,
-    h_deadaddresscopyinarecordfield_0Db_desc_drop,
+    hero_drop_nothing,
     h_deadaddresscopyinarecordfield_0Db_desc_eq,
     h_deadaddresscopyinarecordfield_0Db_hash,
 };
@@ -303,7 +300,7 @@ h_0opt_1946b540 h_deadaddresscopyinarecordfield_opened(void) {
     t10 = h0_db; t11 = (h_deadaddresscopyinarecordfield_Db){.f_handle = t10}; t12 = (h_0opt_1946b540){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_1946b540_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 22
     t7 = HERO_STR_LIT(hero_str_2cb37c54); t8 = HERO_STR_LIT(hero_str_38b9); hero_str_incref(t7); hero_str_incref(t8); t9 = (h_0opt_1946b540){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t7, .hero_msg = t8}}; t15 = h3_own3; h3_own3 = t9; h_0opt_1946b540_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 307 "deadaddresscopyinarecordfield.c"
+#line 304 "deadaddresscopyinarecordfield.c"
     t13 = h1_ret0;
     h_0opt_1946b540_retain(&t13);
     h_0opt_1946b540_release(hero_slot_escape(&h2_own2));
@@ -316,7 +313,7 @@ h_0opt_1946b540 h_deadaddresscopyinarecordfield_opened(void) {
 #line 25 "tests/golden/run/dead-address-copy-in-a-record-field.hero"
 int64_t h_deadaddresscopyinarecordfield_closed(h_deadaddresscopyinarecordfield_Db *ph0_db) { HERO_NODEBUG cdb *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_db).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-record-field.hero", "dead-address-copy-in-a-record-field.closed", 26, 12}; { hero_handle_alive_at(t1, "the argument `db` of `db_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "db_close", ((void *)0), &hero_here); t2 = db_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db).f_handle == t1) (*ph0_db).f_handle = hero_handle_dead(); } } return t2;
-#line 320 "deadaddresscopyinarecordfield.c"
+#line 317 "deadaddresscopyinarecordfield.c"
 }
 
 #line 28 "tests/golden/run/dead-address-copy-in-a-record-field.hero"
@@ -325,14 +322,14 @@ void h_deadaddresscopyinarecordfield_main(void) { HERO_NODEBUG h_0opt_1946b540 h
     t10 = h1_db; h2_kept = t10;
     h_deadaddresscopyinarecordfield_closed(&h1_db);
     t12 = h2_kept.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-record-field.hero", "dead-address-copy-in-a-record-field.main", 32, 11}; hero_handle_alive_at(t12, "the argument `db` of `db_changes`", &hero_here); t13 = db_changes(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_changes"); } hero_print_int(t13); hero_print_end();
-#line 329 "deadaddresscopyinarecordfield.c"
+#line 326 "deadaddresscopyinarecordfield.c"
     h_0opt_1946b540_release(hero_slot_escape(&h0_f0));
     h_0opt_1946b540_release(hero_slot_escape(&h3_own3));
     return;
 hero_bb2:
 #line 29 "tests/golden/run/dead-address-copy-in-a-record-field.hero"
     t6 = h0_f0; t7 = t6.hero_as.hero_err;
-#line 336 "deadaddresscopyinarecordfield.c"
+#line 333 "deadaddresscopyinarecordfield.c"
     hero_panic_must_at(t7, "dead-address-copy-in-a-record-field.hero", "dead-address-copy-in-a-record-field.main", 29, 15);
     hero_unreachable();
 }

@@ -1,0 +1,35 @@
+# Defect 3524, 2026-12-27, the side that must go on building: a byte's field
+# and a byte's array are what they were, an enumeration's over a byte too, and
+# a `bool`'s takes each of C's words for one.
+
+extern "fixedbugs-3524-a-field-over-one-byte-of-c-s-own-kind-builds.h"
+    record bytes
+        raw: u8[3]
+        text: i8[3]
+        low: i8[3]
+        shades: u8[2]
+        shade: u8
+        one: u8
+        set: bool[3]
+        own: bool[2]
+        said: bool[2]
+        answer: bool
+    function lib_sum(b: bytes lent) -> i32
+
+function main()
+    b: bytes @= bytes(
+        raw: [2, 4, 7],
+        text: [104, 105, 0],
+        low: [-1, -2, -3],
+        shades: [1, 200],
+        shade: 200,
+        one: 255,
+        set: [true, false, true],
+        own: [false, true],
+        said: [true, true],
+        answer: true
+    )
+    b.raw[1] @ 250
+    b.set[1] @ true
+    print(b.raw[1], " ", b.text[1], " ", b.low[2], " ", b.shades[1], " ", b.shade, " ", b.one)
+    print(b.set[1], " ", b.own[0], " ", b.said[1], " ", b.answer, " ", lib_sum(b: b))

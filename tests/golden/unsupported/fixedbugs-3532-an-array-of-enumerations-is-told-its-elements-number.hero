@@ -1,0 +1,26 @@
+# Defect 3532, 2026-12-27: a field over an array of an enumeration was refused
+# with no word of the number to declare, where the enumeration alone is told.
+# An array's own bytes say no number, so its first element is asked too.
+
+extern "fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h"
+    record levels
+        set: i64[3]  #~ ffi_field_type
+    record shorts
+        set: i32[2]  #~ ffi_field_type
+    record shades
+        set: i32[4]  #~ ffi_field_type
+    record answers
+        set: u8[2]  #~ ffi_field_type
+    record pairs
+        set: f32[2]  #~ ffi_field_type
+
+    # No array of this language is one of constants, or of arrays.
+    record fixed
+        set: i32[3]  #~ ffi_field_type
+    record grid
+        set: i32[4]  #~ ffi_field_type
+
+function main()
+    print(levels(set: [1, 2, 3]).set[0], " ", shorts(set: [1, 2]).set[0], " ", shades(set: [1, 2, 3, 4]).set[0])
+    print(answers(set: [1, 0]).set[0], " ", pairs(set: [1.5, 2.5]).set[0])
+    print(fixed(set: [1, 2, 3]).set[0], " ", grid(set: [1, 2, 3, 4]).set[0])

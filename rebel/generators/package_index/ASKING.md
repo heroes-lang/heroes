@@ -66,6 +66,9 @@ your name. It only says that two packages have the same publisher.
   it, and programs that already use it go on working and are told.
 - **If a court or a law asks for the files to go**, they go. The line in the log stays, and `heroes` tells
   whoever asks for that package why it stopped.
+- **Your forge may not serve `heroes`.** Your repository is asked once for the version's files, as a program
+  installing it would ask; where it does not give them, as Azure DevOps did not on 2026-12-25, your package is
+  published all the same, from our copy alone.
 - **We keep a copy of your files**, up to 1,000 served files for each package. Past that, a new version waits
   until we have agreed with you where its files stand.
 

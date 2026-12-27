@@ -86,6 +86,9 @@ constant POSIX_FAULTS_ON_WINDOWS: str
 constant POSIX_FORK_ON_WINDOWS: str
     "a child made by `fork`, which goes on in the program and runs out of its stack, is POSIX's: Windows starts a process and never copies one, so the case's header is refused there at `sys/wait.h`, not found (`zig cc` 0.15.2 for `x86_64-windows-gnu` on this Mac, 2026-12-25, the header alone; MSVC's headers, the CI's Windows target, unrun), and built nowhere there; what the Windows guard says of a stack run out is judged by the cases that make no child (defect 3477)"
 
+constant ALTSTACK_IS_POSIXS: str
+    "an alternate signal stack a C library gives a thread by `sigaltstack`, and a child made by `fork` whose last words its parent reads, are POSIX's: the case's header is refused for `x86_64-windows-gnu` at `sys/mman.h`, not found (`zig cc` 0.15.2 on this Mac, 2026-12-27, the header alone; MSVC's headers, the CI's Windows target, unrun), so it is built nowhere there, and there is nothing of it to judge: the runtime's Windows guard is a vectored handler, which the system calls on the thread's own stack (`runtime/parts/stack.c`'s Windows arm) (defect 3508)"
+
 constant HANDLER_BEFORE_IS_POSIXS: str
     "a C library's handler installed before the runtime's with `sigaction`, which gives the signal back to the default or to ignore, is POSIX's: the MSVC target has no `sigaction`, no `siginfo_t` and no SIGBUS, so the case's header is refused there at its handler's `siginfo_t`, *unknown type name 'siginfo_t'* (`ffi_header_refused`, the CI's Windows x86-64 leg, run 48180538197, and the box, 2026-12-09), and built nowhere there; and the runtime's Windows guard is a vectored handler registered last, which a library's own handler does not replace (`runtime/parts/stack.c`'s Windows arm), so the case is judged on the POSIX platforms (defect 3189; defect 3213)"
 
@@ -196,6 +199,9 @@ constant FLOCKFILE_ON_WINDOWS: str
 
 constant SYSV_SWITCH_ON_WINDOWS: str
     "the case's header switches stacks by AArch64 and x86-64 System V assembly of its own, and Windows x64 keeps other registers across a call (`rdi`, `rsi` and `xmm6` to `xmm15` besides), so the header stops itself there with `#error` rather than build a switch that loses them; refused so by `zig cc` 0.15.2 for both Windows targets on 2026-11-25, unrun on the box (lane coroutine-room)"
+
+constant NO_RECORDS_ON_WINDOWS: str
+    "the case's header writes a C function that keeps no frame record in AArch64 and x86-64 System V assembly with its unwind table, and leaves a callback by `sigaction`, `sigsetjmp` and `siglongjmp`, which are POSIX's, so it stops itself on Windows with `#error`, and it is built nowhere there; Windows finds the call a jump is made under by its own unwind tables (`hero_cb_door_unwound`, `runtime/parts/cbstack.c`), and no hook of a jump runs there (read; unrun on the box) (defect 3453)"
 
 constant DOORS_BY_NAME_ON_WINDOWS: str
     "`dlfcn.h`, `dlsym` and the context functions are POSIX's, and the Windows target's C library has no `dlfcn.h`, so the case's header, which asks the names the runtime defines or rewrites of every door by name, is refused at its `#include <dlfcn.h>` (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-11-25, each case's unit as the compiler emits it, under `-I runtime` and the case's folder; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there; Windows's door by name is `GetProcAddress`, and the runtime defines none of the C runtime's names there, so the `longjmp` or `setjmp` it hands out is the one a call by name reaches (read, unrun; defect d-p259-clerk-1)"
@@ -958,6 +964,18 @@ function unbuildable_on_windows() -> [Skip]
             why: SYSV_SWITCH_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3453-a-jump-inside-c-gives-back-no-callback-that-another-coroutine-waits-in.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3453-a-jump-through-c-that-keeps-no-frame-records-gives-its-callbacks-back.hero",
+            why: NO_RECORDS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3474-280-coroutines-waiting-inside-callbacks-at-once-each-come-back-right.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-default-found-leave-its-large-value-alone.hero",
             why: DOORS_BY_NAME_ON_WINDOWS
         )
@@ -1067,6 +1085,10 @@ function unbuildable_on_windows() -> [Skip]
         )
         Skip(
             name: "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3495-threads-whose-c-parked-600-tasks-leave-the-table-of-them.hero",
             why: SYSV_SWITCH_ON_WINDOWS
         )
         Skip(
@@ -1734,6 +1756,22 @@ function unbuildable_on_windows() -> [Skip]
         Skip(
             name: "tests/golden/run/fixedbugs-3408-a-signal-sent-over-a-live-lease-says-nothing-of-it.hero",
             why: POSIX_FAULTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3508-a-fault-on-an-alternate-stack-of-c-s-is-told-whole.hero",
+            why: ALTSTACK_IS_POSIXS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3508-a-handler-c-installed-first-is-called-on-c-s-own-stack.hero",
+            why: ALTSTACK_IS_POSIXS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3508-a-handler-that-waits-on-the-runtime-s-signal-stack-keeps-its-frame.hero",
+            why: ALTSTACK_IS_POSIXS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3508-wherever-c-set-its-alternate-stack-a-fault-is-told.hero",
+            why: ALTSTACK_IS_POSIXS
         )
         Skip(
             name: "tests/golden/run/fixedbugs-3189-a-fault-a-library-declines-to-the-default-is-told.hero",
@@ -2647,7 +2685,19 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # Then the one of defect 3476, a handler's jump out of a callback, by an
     # alarm Windows has not (`ALARM_ON_WINDOWS`); the lane left this count as
     # it was, which the round read on 2026-12-25.
-    assert unbuildable_on_windows().len() == 353
+    # Then the two of defect 3453, a jump inside C beside a waiting coroutine
+    # and one through C without frame records, whose headers stop themselves
+    # there (`SYSV_SWITCH_ON_WINDOWS` and `NO_RECORDS_ON_WINDOWS`), read on
+    # 2026-12-25 and unrun on the box. Then the one of defect 3474, 280
+    # coroutines, by the first of the two headers (`SYSV_SWITCH_ON_WINDOWS`).
+    # Then the one of defect 3495, C's tasks parked on threads that end, whose
+    # header stops itself with `#error` (`SYSV_SWITCH_ON_WINDOWS`; `zig cc`
+    # 0.15.2 for `x86_64-windows-gnu`, the header alone, 2026-12-27).
+    # Then the 4 of defect 3508, a fault on an alternate signal stack a C
+    # library set: their headers refused at `sys/mman.h` not found by `zig cc`
+    # 0.15.2 for `x86_64-windows-gnu`, the header alone, on 2026-12-27
+    # (`ALTSTACK_IS_POSIXS`).
+    assert unbuildable_on_windows().len() == 361
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

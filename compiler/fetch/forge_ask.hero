@@ -8,12 +8,16 @@
 # they came from. A tree's hash says nothing of when it was published, so a
 # history rewritten since is no matter.
 #
-# **It is asked of a public forge, not of any git server.** A server that does
-# not pass the protocol's version on answers `200` and nothing, and a
+# **Not every public forge serves it, and no git server need.** A server that
+# does not pass the protocol's version on answers `200` and nothing, and a
 # repository standing as files on a static host refuses the `POST` (`501`,
-# `405`); each is told and the next place asked. What is known of a forge here
-# comes from the protocol's pages, git's own `upload-pack` and a server of the
-# tests: no real one had been asked by 2026-12-25.
+# `405`); each is told, in its own words where it gives any
+# (`http_body.refused`), and the next place asked. Four forges were asked this
+# very request on 2026-12-25, once each, for one folder: GitHub and Codeberg,
+# at an address without `.git`, and GitLab, at one with it, gave every file;
+# Azure DevOps answered `400`, *The Git protocol sent is not as expected (wants
+# expected.)*, and none. So the index's generator asks a version's git before
+# it names it (`rebel/generators/package_index/forge.hero`, defect 3510).
 #
 # **What comes is bounded by the listing alone** (`most_of`), which the signed
 # log vouches for: the answer is landed under a cap made of it, as a stream
@@ -394,7 +398,7 @@ test "a host that speaks no second protocol, refuses, or stops is told in its ow
         a: loopback.bytes_of(begun),
         b: made_packs.band(which: 3, data: loopback.bytes_of("no \u{1b}[31mmemory\n"))
     )
-    assert made_packs.said_of(SCRATCH, data: stopped, lines: lines) == "it says `no <0x1B>[31mmemory`"
+    assert made_packs.said_of(SCRATCH, data: stopped, lines: lines) == "it says `no <U+001B>[31mmemory`"
     assert made_packs.said_of(SCRATCH, data: made_packs.answer(loopback.bytes_of("PACX" + "0".repeat(20.to_u64().must())), piece: 500), lines: lines) == "it holds no pack of version 2"
     most = most_of(lines).bytes
     endless = made_packs.answer(loopback.bytes_of("0".repeat(most.to_u64().must())), piece: 500)
@@ -468,4 +472,87 @@ test "a forge is asked over TLS by a POST that follows a redirect as a stream do
     assert said[12] == "unreachable: `127.0.0.1` closed the connection 896 bytes before the end of the body of `" + url + "/git-upload-pack`"
     assert said[13].slice(from: 0, to: 30) == "unreachable: `127.0.0.1` sent "
     assert served.requests[0] == "0 POST /kit.git/git-upload-pack HTTP/1.1" && served.requests[11] == "1 POST /new.git/git-upload-pack HTTP/1.1"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# Azure DevOps' answer of 2026-12-25 is the first, framed as it came (defect
+# 3510). A stranger's server writes every word of these.
+test "a forge that refuses is told in its own words where they are plain text, cut short, with nothing a terminal acts on; a page, a body past its bound or cut short, and none are not told"
+    if !loopback.available()
+        return
+    assert !process.remove_tree(SCRATCH).is_err()
+    lines = made_packs.lines_of(SCRATCH + "/made", files: texts())
+    plain = "Content-Type: text/plain; charset=utf-8\r\n"
+    bad = "HTTP/1.1 400 Bad Request\r\n"
+    chunks = "Transfer-Encoding: chunked\r\n\r\n"
+    none: [u8] = []
+    page = "<html>Sign in</html>"
+    acts = [
+        loopback.raw(
+            bad + "content-type: Text/Plain\r\n" + chunks + "45\r\nTF401041: The Git protocol sent is not as expected (wants expected.).\r\n0\r\n\r\n",
+            then: loopback.KEEP
+        )
+        loopback.answer(
+            status: "401 Unauthorized",
+            head: plain,
+            body: loopback.bytes_of("\r\n \u{1b}]0;x\u{7}gone`\u{9b}2J\u{202e}\nmore\n"),
+            then: loopback.KEEP
+        )
+        loopback.answer(
+            status: "403 Forbidden",
+            head: plain,
+            body: loopback.bytes_of("x".repeat(60000)),
+            then: loopback.KEEP
+        )
+        loopback.answer(
+            status: "403 Forbidden",
+            head: plain,
+            body: loopback.bytes_of("x".repeat(65537)),
+            then: loopback.KEEP
+        )
+        loopback.answer(
+            status: "403 Forbidden",
+            head: "Content-Type: text/html\r\n",
+            body: loopback.bytes_of(page),
+            then: loopback.KEEP
+        )
+        loopback.answer(status: "403 Forbidden", head: "", body: loopback.bytes_of(page), then: loopback.CLOSE)
+        loopback.answer(status: "403 Forbidden", head: plain, body: none, then: loopback.KEEP)
+        loopback.answer(status: "403 Forbidden", head: plain, body: [0xff, 0xfe], then: loopback.KEEP)
+        loopback.raw("HTTP/1.1 403 Forbidden\r\n" + plain + "Content-Length: 9\r\n\r\nno", then: loopback.CLOSE)
+        loopback.raw("HTTP/1.1 403 Forbidden\r\n" + plain + "Content-Length: 9\r\n\r\nno", then: loopback.HUSH)
+        loopback.raw("HTTP/1.1 418 \u{9b}2J" + "y".repeat(300) + "\r\nContent-Length: 0\r\n\r\n", then: loopback.KEEP)
+        loopback.raw("HTTP/1.1 302 Found\r\nLocation: ftp:\u{9b}2J\r\nContent-Length: 0\r\n\r\n", then: loopback.KEEP)
+    ]
+
+    # A connection whose refusal was read to its end serves the next request,
+    # and one whose refusal was not is asked nothing more.
+    conns = [
+        [acts[0], acts[1], acts[2], acts[3]]
+        [acts[4], acts[5]]
+        [acts[6], acts[7], acts[8]]
+        [acts[9]]
+        [acts[10], acts[11]]
+    ]
+    r = loopback.started(loopback.Script(conns: conns)).must()
+    s: https_get.Session @= https_get.begun(reach.trusting(loopback.roots()), bounds: loopback.quick())
+    url = "https://127.0.0.1:" + r.port.to_str() + "/kit"
+    at = address.Address(written: url, url: url, local: "", shown: url)
+    there = "unreachable: `" + url + "/git-upload-pack` "
+    said: [str] @= []
+
+    for _ in acts
+        one = made_packs.said_by(@s, scratch: SCRATCH, at: at, lines: lines)
+        assert one.slice(from: 0, to: there.len()) == there
+        said @ said.push(one.slice(from: there.len(), to: one.len()))
+
+    https_get.ended(@s)
+    served = loopback.ended(r)
+    refused = "answered `HTTP/1.1 403 Forbidden`"
+    assert said[0] == "answered `HTTP/1.1 400 Bad Request`: it says `TF401041: The Git protocol sent is not as expected (wants expected.).`"
+    assert said[1] == "answered `HTTP/1.1 401 Unauthorized`: it says `<U+001B>]0;x<U+0007>gone'<U+009B>2J<U+202E>`"
+    assert said[2] == refused + ": it says `" + "x".repeat(200) + "...`"
+    assert said.slice(from: 3, to: 10) == [refused, refused, refused, refused, refused, refused, refused]
+    assert said[10] == "answered `HTTP/1.1 418 <U+009B>2J" + "y".repeat(177) + "...`"
+    assert said[11] == "redirects to `ftp:<U+009B>2J`, and an index is read over `https://` alone"
+    assert served.requests.len() == 12 && served.accepted == 5
     assert !process.remove_tree(SCRATCH).is_err()

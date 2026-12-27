@@ -7222,16 +7222,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(G999));
 }
-static void h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs140externrecordsathousanddeepbuild_0G999_eq((const G999 *)hero_a, (const G999 *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc = {
     sizeof(G999),
     h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc_copy,
-    h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc_eq,
     h_fixedbugs140externrecordsathousanddeepbuild_0G999_hash,
 };
@@ -7242,7 +7239,7 @@ void h_fixedbugs140externrecordsathousanddeepbuild_main(void);
 void h_fixedbugs140externrecordsathousanddeepbuild_main(void) { HeroArrayHeader * h0_xs = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t1, *t2, *t4, *t5; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&h_fixedbugs140externrecordsathousanddeepbuild_0G999_desc, 1); t4 = h1_own1; h1_own1 = t1; hero_array_decref(t4); t5 = h0_xs; hero_array_incref(t1); h0_xs = t1; hero_array_decref(t5);
     t2 = h0_xs; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); hero_print_int(t3); hero_print_end();
-#line 7246 "fixedbugs140externrecordsathousanddeepbuild.c"
+#line 7243 "fixedbugs140externrecordsathousanddeepbuild.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return;

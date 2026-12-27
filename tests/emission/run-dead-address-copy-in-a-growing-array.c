@@ -272,16 +272,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_deadaddresscopyinagrowingarray_0CDb_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(cdb *));
 }
-static void h_deadaddresscopyinagrowingarray_0CDb_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_deadaddresscopyinagrowingarray_0CDb_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadaddresscopyinagrowingarray_0CDb_eq((cdb * const *)hero_a, (cdb * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinagrowingarray_0CDb_desc = {
     sizeof(cdb *),
     h_deadaddresscopyinagrowingarray_0CDb_desc_copy,
-    h_deadaddresscopyinagrowingarray_0CDb_desc_drop,
+    hero_drop_nothing,
     h_deadaddresscopyinagrowingarray_0CDb_desc_eq,
     h_deadaddresscopyinagrowingarray_0CDb_hash,
 };
@@ -289,16 +286,13 @@ HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinagrowingarray_0CDb_desc =
 static void h_deadaddresscopyinagrowingarray_0Db_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_deadaddresscopyinagrowingarray_Db));
 }
-static void h_deadaddresscopyinagrowingarray_0Db_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_deadaddresscopyinagrowingarray_0Db_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadaddresscopyinagrowingarray_0Db_eq((const h_deadaddresscopyinagrowingarray_Db *)hero_a, (const h_deadaddresscopyinagrowingarray_Db *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinagrowingarray_0Db_desc = {
     sizeof(h_deadaddresscopyinagrowingarray_Db),
     h_deadaddresscopyinagrowingarray_0Db_desc_copy,
-    h_deadaddresscopyinagrowingarray_0Db_desc_drop,
+    hero_drop_nothing,
     h_deadaddresscopyinagrowingarray_0Db_desc_eq,
     h_deadaddresscopyinagrowingarray_0Db_hash,
 };
@@ -320,7 +314,7 @@ h_0opt_5553b083 h_deadaddresscopyinagrowingarray_opened(void) {
     t10 = h0_db; t11 = (h_deadaddresscopyinagrowingarray_Db){.f_handle = t10}; t12 = (h_0opt_5553b083){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_5553b083_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 20
     t7 = HERO_STR_LIT(hero_str_2cb37c54); t8 = HERO_STR_LIT(hero_str_38b9); hero_str_incref(t7); hero_str_incref(t8); t9 = (h_0opt_5553b083){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t7, .hero_msg = t8}}; t15 = h3_own3; h3_own3 = t9; h_0opt_5553b083_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 324 "deadaddresscopyinagrowingarray.c"
+#line 318 "deadaddresscopyinagrowingarray.c"
     t13 = h1_ret0;
     h_0opt_5553b083_retain(&t13);
     h_0opt_5553b083_release(hero_slot_escape(&h2_own2));
@@ -333,7 +327,7 @@ h_0opt_5553b083 h_deadaddresscopyinagrowingarray_opened(void) {
 #line 23 "tests/golden/run/dead-address-copy-in-a-growing-array.hero"
 int64_t h_deadaddresscopyinagrowingarray_closed(h_deadaddresscopyinagrowingarray_Db *ph0_db) { HERO_NODEBUG cdb *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_db).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.closed", 24, 12}; { hero_handle_alive_at(t1, "the argument `db` of `db_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "db_close", ((void *)0), &hero_here); t2 = db_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db).f_handle == t1) (*ph0_db).f_handle = hero_handle_dead(); } } return t2;
-#line 337 "deadaddresscopyinagrowingarray.c"
+#line 331 "deadaddresscopyinagrowingarray.c"
 }
 
 #line 26 "tests/golden/run/dead-address-copy-in-a-growing-array.hero"
@@ -342,7 +336,7 @@ void h_deadaddresscopyinagrowingarray_main(void) { HERO_NODEBUG h_0opt_5553b083 
     t10 = h1_db.f_handle; t11 = hero_array_new(&h_deadaddresscopyinagrowingarray_0CDb_desc, 1); hero_array_push_owned(&t11, &t10); t19 = h4_own4; h4_own4 = t11; hero_array_decref(t19); t20 = h2_handles; hero_array_incref(t11); h2_handles = t11; hero_array_decref(t20);
     h_deadaddresscopyinagrowingarray_closed(&h1_db);
     t13 = h2_handles; t14 = ((__INT64_TYPE__)0); t15 = ((void)((t13 == ((void *)0) || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 30, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t13) != sizeof(cdb *) ? hero_unreachable() : (void)0), ((cdb * const *)(const void *)(t13 + 1))[t14]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 30, 11}; hero_handle_alive_at(t15, "the argument `db` of `db_changes`", &hero_here); t16 = db_changes(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_changes"); } hero_print_int(t16); hero_print_end();
-#line 346 "deadaddresscopyinagrowingarray.c"
+#line 340 "deadaddresscopyinagrowingarray.c"
     h_0opt_5553b083_release(hero_slot_escape(&h0_f0));
     hero_array_release_at(&h2_handles);
     h_0opt_5553b083_release(hero_slot_escape(&h3_own3));
@@ -351,7 +345,7 @@ void h_deadaddresscopyinagrowingarray_main(void) { HERO_NODEBUG h_0opt_5553b083 
 hero_bb2:
 #line 27 "tests/golden/run/dead-address-copy-in-a-growing-array.hero"
     t6 = h0_f0; t7 = t6.hero_as.hero_err;
-#line 355 "deadaddresscopyinagrowingarray.c"
+#line 349 "deadaddresscopyinagrowingarray.c"
     hero_panic_must_at(t7, "dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 27, 15);
     hero_unreachable();
 }

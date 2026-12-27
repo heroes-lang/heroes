@@ -1,0 +1,31 @@
+# Defect 3525, 2026-12-27, the side that must go on building: a cell over a
+# `_BitInt(N)` is refused where its bits do not fill its bytes, and one of 8,
+# 16, 32 or 64 is the number of that width and sign.
+
+extern "fixedbugs-3525-a-number-over-a-bitint-that-fills-its-bytes-builds.h"
+    function few_twice(@v: i8)
+    function few_next(@v: u8)
+    function small_twice(@v: i16)
+    function whole_twice(@v: i32)
+    function whole_next(@v: u32)
+    function wide_twice(@v: i64)
+    function wide_next(@v: u64)
+
+function main()
+    few: i8 @= -64
+    few_twice(v: @few)
+    byte: u8 @= 254
+    few_next(v: @byte)
+    small: i16 @= -16384
+    small_twice(v: @small)
+    print(few, " ", byte, " ", small)
+    whole: i32 @= -1073741824
+    whole_twice(v: @whole)
+    count: u32 @= 4294967294
+    whole_next(v: @count)
+    print(whole, " ", count)
+    wide: i64 @= -4611686018427387904
+    wide_twice(v: @wide)
+    total: u64 @= 18446744073709551614
+    wide_next(v: @total)
+    print(wide, " ", total)

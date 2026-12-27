@@ -272,16 +272,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_deadaddresscopyinsideafalliblevalue_0Db_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_deadaddresscopyinsideafalliblevalue_Db));
 }
-static void h_deadaddresscopyinsideafalliblevalue_0Db_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_deadaddresscopyinsideafalliblevalue_0Db_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadaddresscopyinsideafalliblevalue_0Db_eq((const h_deadaddresscopyinsideafalliblevalue_Db *)hero_a, (const h_deadaddresscopyinsideafalliblevalue_Db *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinsideafalliblevalue_0Db_desc = {
     sizeof(h_deadaddresscopyinsideafalliblevalue_Db),
     h_deadaddresscopyinsideafalliblevalue_0Db_desc_copy,
-    h_deadaddresscopyinsideafalliblevalue_0Db_desc_drop,
+    hero_drop_nothing,
     h_deadaddresscopyinsideafalliblevalue_0Db_desc_eq,
     h_deadaddresscopyinsideafalliblevalue_0Db_hash,
 };
@@ -303,7 +300,7 @@ h_0opt_77d4f5ff h_deadaddresscopyinsideafalliblevalue_opened(void) {
     t10 = h0_db; t11 = (h_deadaddresscopyinsideafalliblevalue_Db){.f_handle = t10}; t12 = (h_0opt_77d4f5ff){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_77d4f5ff_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 20
     t7 = HERO_STR_LIT(hero_str_2cb37c54); t8 = HERO_STR_LIT(hero_str_38b9); hero_str_incref(t7); hero_str_incref(t8); t9 = (h_0opt_77d4f5ff){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t7, .hero_msg = t8}}; t15 = h3_own3; h3_own3 = t9; h_0opt_77d4f5ff_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 307 "deadaddresscopyinsideafalliblevalue.c"
+#line 304 "deadaddresscopyinsideafalliblevalue.c"
     t13 = h1_ret0;
     h_0opt_77d4f5ff_retain(&t13);
     h_0opt_77d4f5ff_release(hero_slot_escape(&h2_own2));
@@ -316,7 +313,7 @@ h_0opt_77d4f5ff h_deadaddresscopyinsideafalliblevalue_opened(void) {
 #line 23 "tests/golden/run/dead-address-copy-inside-a-fallible-value.hero"
 int64_t h_deadaddresscopyinsideafalliblevalue_closed(h_deadaddresscopyinsideafalliblevalue_Db *ph0_db) { HERO_NODEBUG cdb *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_db).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-inside-a-fallible-value.hero", "dead-address-copy-inside-a-fallible-value.closed", 24, 12}; { hero_handle_alive_at(t1, "the argument `db` of `db_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "db_close", ((void *)0), &hero_here); t2 = db_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_close"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db).f_handle == t1) (*ph0_db).f_handle = hero_handle_dead(); } } return t2;
-#line 320 "deadaddresscopyinsideafalliblevalue.c"
+#line 317 "deadaddresscopyinsideafalliblevalue.c"
 }
 
 #line 26 "tests/golden/run/dead-address-copy-inside-a-fallible-value.hero"
@@ -327,13 +324,13 @@ void h_deadaddresscopyinsideafalliblevalue_main(void) { h_0opt_77d4f5ff h0_resul
     t12 = h0_result; t26 = h3_f1; h_0opt_77d4f5ff_retain(&t12); h3_f1 = t12; h_0opt_77d4f5ff_release(&t26); t13 = h3_f1; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 28
     t7 = h1_f0; t8 = t7.hero_as.hero_err;
-#line 331 "deadaddresscopyinsideafalliblevalue.c"
+#line 328 "deadaddresscopyinsideafalliblevalue.c"
     hero_panic_must_at(t8, "dead-address-copy-inside-a-fallible-value.hero", "dead-address-copy-inside-a-fallible-value.main", 28, 15);
     hero_unreachable();
 hero_bb3:
 #line 30 "tests/golden/run/dead-address-copy-inside-a-fallible-value.hero"
     t19 = h3_f1; t20 = t19.hero_as.hero_ok; t21 = t20.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-inside-a-fallible-value.hero", "dead-address-copy-inside-a-fallible-value.main", 30, 11}; hero_handle_alive_at(t21, "the argument `db` of `db_changes`", &hero_here); t22 = db_changes(t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "db_changes"); } hero_print_int(t22); hero_print_end();
-#line 337 "deadaddresscopyinsideafalliblevalue.c"
+#line 334 "deadaddresscopyinsideafalliblevalue.c"
     h_0opt_77d4f5ff_release(hero_slot_escape(&h0_result));
     h_0opt_77d4f5ff_release(hero_slot_escape(&h1_f0));
     h_0opt_77d4f5ff_release(hero_slot_escape(&h3_f1));
@@ -342,7 +339,7 @@ hero_bb3:
 hero_bb4:
 #line 30 "tests/golden/run/dead-address-copy-inside-a-fallible-value.hero"
     t17 = h3_f1; t18 = t17.hero_as.hero_err;
-#line 346 "deadaddresscopyinsideafalliblevalue.c"
+#line 343 "deadaddresscopyinsideafalliblevalue.c"
     hero_panic_must_at(t18, "dead-address-copy-inside-a-fallible-value.hero", "dead-address-copy-inside-a-fallible-value.main", 30, 26);
     hero_unreachable();
 }

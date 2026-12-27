@@ -338,16 +338,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct label));
 }
-static void h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_eq((const struct label *)hero_a, (const struct label *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc = {
     sizeof(struct label),
     h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc_copy,
-    h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc_eq,
     h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_hash,
 };
@@ -355,16 +352,13 @@ HERO_TU_QUIET static const HeroDesc h_fixedbugs3461atextcspellsinotherbytesisrea
 static void h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct shelf));
 }
-static void h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_eq((const struct shelf *)hero_a, (const struct shelf *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc = {
     sizeof(struct shelf),
     h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc_copy,
-    h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_desc_eq,
     h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Shelf_hash,
 };
@@ -401,12 +395,12 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 25 "tests/golden/run/fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero"
 const char * h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_LIB_VERSION(void) {
-#line 405 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 399 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     _Static_assert(HERO_RET_CSTR(LIB_VERSION), "heroes-ffi-return LIB_VERSION cstr");
     _Static_assert(__builtin_constant_p(LIB_VERSION), "heroes-ffi-const LIB_VERSION");
 #line 25 "tests/golden/run/fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero"
     return (const char *)LIB_VERSION;
-#line 410 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 404 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -424,7 +418,7 @@ const char * h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_LIB_VERSION
 #line 27 "tests/golden/run/fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero"
 HeroStr h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_text(const char * h0_c) { HERO_NODEBUG h_0opt_f87774a h1_f0 = {0}, h2_own2 = {0}, t2, t3, t7, t9, t11, t12; HERO_NODEBUG const char *t1; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_NODEBUG HeroStr t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.text", 28, 12}; t2 = h_library_validated(t1, &hero_here); } t11 = h2_own2; h2_own2 = t2; h_0opt_f87774a_release(&t11); t12 = h1_f0; h_0opt_f87774a_retain(&t2); h1_f0 = t2; h_0opt_f87774a_release(&t12); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h1_f0; t10 = t9.hero_as.hero_ok;
-#line 428 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 422 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     hero_str_incref(t10);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_own2));
@@ -432,7 +426,7 @@ HeroStr h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_text(const char 
 hero_bb2:
 #line 28 "tests/golden/run/fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero"
     t7 = h1_f0; t8 = t7.hero_as.hero_err;
-#line 436 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 430 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     hero_panic_must_at(t8, "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.text", 28, 12);
     hero_unreachable();
 }
@@ -467,7 +461,7 @@ void h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_main(void) {
     t104 = h0_one; t105 = h5_held; t106 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.main", 50, 18}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t105, &t106, &hero_here); if (hero_found == ((void *)0)) { t107 = (h_0opt_3cc43b6d){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t107 = (h_0opt_3cc43b6d){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_0Label_desc)(&t107.hero_as.hero_ok, hero_found); } } t168 = h41_own41; h41_own41 = t107; h_0opt_3cc43b6d_release(&t168); t169 = h7_f1; h_0opt_3cc43b6d_retain(&t107); h7_f1 = t107; h_0opt_3cc43b6d_release(&t169); t108 = h7_f1; t109 = t108.hero_tag; t110 = ((__INT64_TYPE__)0); t111 = t109 == t110; if (t111) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 49
     t98 = h6_f0; t99 = t98.hero_as.hero_err;
-#line 471 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 465 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     hero_panic_must_at(t99, "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.main", 49, 16);
     hero_unreachable();
 hero_bb7:
@@ -477,7 +471,7 @@ hero_bb7:
     t118 = (const char *)h8_cell.text; t119 = h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_text(t118); t170 = h42_own42; h42_own42 = t119; hero_str_decref(t170); hero_print_str(t119); hero_print_end();
     t120 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.main", 53, 17}; t121 = (const char *)lib_word(t120); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_word"); } h8_cell.text = (__typeof__(h8_cell.text))t121;
     t122 = (const char *)h8_cell.text; t123 = h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_text(t122); t171 = h43_own43; h43_own43 = t123; hero_str_decref(t171); t124 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.main", 54, 48}; t125 = (const char *)lib_word(t124); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_word"); } t126 = (Cell){.text = (__typeof__(((Cell *)0)->text))t125}; t127 = (const char *)t126.text; t128 = h_fixedbugs3461atextcspellsinotherbytesisreadandwritten_text(t127); t172 = h44_own44; h44_own44 = t128; hero_str_decref(t172); t129 = HERO_STR_LIT(hero_str_20); t130 = hero_str_concat(t123, t129); t173 = h45_own45; h45_own45 = t130; hero_str_decref(t173); t131 = hero_str_concat(t130, t128); t174 = h46_own46; h46_own46 = t131; hero_str_decref(t174); hero_print_str(t131); hero_print_end();
-#line 481 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 475 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     hero_array_release_at(&h1_shelves);
     hero_array_release_at(&h2_xs0);
     hero_map_release_at(&h5_held);
@@ -526,7 +520,7 @@ hero_bb7:
 hero_bb8:
 #line 50 "tests/golden/run/fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero"
     t112 = h7_f1; t113 = t112.hero_as.hero_err;
-#line 530 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 524 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     hero_panic_must_at(t113, "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.hero", "fixedbugs-3461-a-text-c-spells-in-other-bytes-is-read-and-written.main", 50, 18);
     hero_unreachable();
 }
@@ -534,12 +528,12 @@ hero_bb8:
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 538 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 532 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 543 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 537 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
 }
 
 #line 154 "<heroes library>"
@@ -562,7 +556,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 566 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
+#line 560 "fixedbugs3461atextcspellsinotherbytesisreadandwritten.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);

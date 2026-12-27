@@ -835,6 +835,15 @@ __attribute__((unused)) static int hero_stack_regfile(void *ctx, HeroStackRegfil
 #endif
 }
 
+/* Whether a handler that returned edited it. The second copy lies in a frame of
+ * this function's own, gone while that handler runs: on an alternate stack of
+ * C's it runs with what the frames above it leave (defect 3508). */
+__attribute__((unused, noinline)) static int hero_stack_regfile_edited(void *ctx, const HeroStackRegfile *before) {
+    HeroStackRegfile after;
+    hero_stack_regfile(ctx, &after);
+    return memcmp(before, &after, sizeof after) != 0;
+}
+
 /* THE NAME OF THE FUNCTION WHOSE BYTES HOLD `addr`, or NULL: every name this
  * file and its neighbours tell is asked here (defect 2371, 2026-11-09). On
  * Linux the executable's own symbol table (`parts/symbols.c`), because
@@ -1215,6 +1224,13 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
 
 #endif
 
+#if !defined(_WIN32)
+/* The lock of the threads that find the room full, free in a child C forks
+ * (`parts/cbstack.c`, defect 3505). Asked for as the program starts: the room may
+ * first be full under a handler, where `pthread_atfork` may not be called. */
+static void hero_cb_full_forked(void);
+#endif
+
 #if defined(__APPLE__)
 /* A CHILD C FORKS KEEPS ITS THREAD'S ALTERNATE STACK (defect 3477, 2026-12-25).
  * macOS takes it away across `fork`: `sigaltstack` in the child answers
@@ -1252,11 +1268,12 @@ static void hero_stack_fork_read(void) {
 
 static void hero_stack_fork_set(void) {
     if (hero_stack_forking.ss_flags == 0) sigaltstack(&hero_stack_forking, NULL);
+    hero_cb_full_forked();
 }
 
 static void hero_stack_fork_keep(void) { (void)pthread_atfork(hero_stack_fork_read, NULL, hero_stack_fork_set); }
 #elif !defined(_WIN32)
-static void hero_stack_fork_keep(void) {}
+static void hero_stack_fork_keep(void) { (void)pthread_atfork(NULL, NULL, hero_cb_full_forked); }
 #endif
 
 #if defined(_WIN32)
@@ -1281,7 +1298,11 @@ static void hero_stack_fork_keep(void) {}
  * filter of last resort keeping quiet once a stop is being told, though no
  * such fault is known on the handler's way.
  *
- * So the handler needs of that stack only its first frame: it takes a stack
+ * So the handler needs of that stack its first frame, below the system's record
+ * and dispatch, which come first and whose room is asked beside this
+ * (`hero_stack_need`, defect 3491; until 2026-12-25 this said its first frame
+ * alone, and the handler was never entered where the record left no room): it
+ * takes a stack
  * the runtime mapped at start (`hero_stack_rescue_make`), points the thread's
  * block at it as a fibre's switch does (`parts/cbstack.c`'s stacks the same
  * way, its offsets read there on the box), and sends the thread on to the
@@ -1304,6 +1325,70 @@ static void hero_stack_fork_keep(void) {}
  * code spent there is the sanitizer's and unrun. */
 #define HERO_STACK_RESCUE_ROOM ((SIZE_T)64 << 10)
 #define HERO_STACK_TEB_DEALLOC 0x1478
+
+/* THE GUARANTEE EVERY THREAD OF THE RUNTIME'S ASKS (`hero_stack_guard_enter`),
+ * and with a page more the guard the system then keeps under such a stack:
+ * read on the box, 69,632 bytes, and 12,288 where none was asked. The runtime
+ * arms the same under the stacks it maps itself (`parts/cbstack.c`,
+ * `hero_cb_guard_arm`). */
+#define HERO_STACK_GUARANTEE ((ULONG)64 << 10)
+
+/* THE GUARANTEE A STACK NEEDS FOR ITS END TO BE TOLD ON THIS MACHINE (defect
+ * 3491, 2026-12-25). The system writes its record of an exception on the stack
+ * that raised it and walks to the first handler below that record, before any
+ * code of the runtime's runs; where the two do not fit the process ends
+ * 0xC0000005 with nothing said. The record holds every register state the
+ * system enabled, so its size is the processor's: 3,392 to 3,440 bytes on the
+ * box (AVX-512), of the 12,288 the system leaves a stack nobody asked a
+ * guarantee for; 11,648 where others measured it with AMX, on GitHub's own
+ * runners (zeronsh/odinlibs, pull request 9), and with the box's dispatch that is
+ * 12,392. No machine this project holds has AMX, so there it is unrun.
+ *
+ * So the need is asked of the machine: the size of a context that holds every
+ * state enabled (`InitializeContext2`; `InitializeContext`, where the system
+ * is older than it), HERO_STACK_BESIDE for what stands beside it, and
+ * HERO_STACK_HANDLERS for the handlers, C's own first in line among them. Read
+ * on the box, the context 3,263 bytes, the record at most 177 more and the
+ * dispatch 744. In whole pages: 8 KiB there, 16 KiB where the context is
+ * 11,567. The system keeps a page beyond what it is asked, so a handler finds
+ * on either what it found on the box with none asked, about 8,000 bytes; and
+ * 8 KiB asked takes nothing of a stack, which ran out at the same byte with it
+ * and without (the box, 2026-12-25), where 16 KiB takes 8 KiB.
+ *
+ * 0, and nothing asked of any stack, until `hero_stack_need_read` has run, and
+ * where the thread's block does not hold the guarantee where this file reads
+ * it, HERO_STACK_TEB_GUARANTEE, held there to what the system answers. */
+#define HERO_STACK_TEB_GUARANTEE 0x1748
+#define HERO_STACK_BESIDE ((DWORD)1024)
+#define HERO_STACK_HANDLERS ((DWORD)3072)
+static _Atomic uint32_t hero_stack_need = 0;
+
+/* The guarantee the running stack has, the thread's or its fibre's: a read,
+ * where the system's own answer is a call. */
+__attribute__((unused)) static inline uint32_t hero_stack_guaranteed(void) {
+    return *(volatile ULONG *)((volatile char *)NtCurrentTeb() + HERO_STACK_TEB_GUARANTEE);
+}
+
+/* Once, as the handler is registered; on x86-64 alone, the one Windows whose
+ * callbacks leave C's stack. */
+static void hero_stack_need_read(void) {
+#if defined(__x86_64__) || defined(_M_X64)
+    typedef BOOL(WINAPI *Sized)(PVOID, DWORD, PCONTEXT *, PDWORD, ULONG64);
+    ULONG said = 0;
+    if (!SetThreadStackGuarantee(&said) || said != hero_stack_guaranteed()) return;
+    HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
+    Sized sized = kernel != NULL ? (Sized)(void *)GetProcAddress(kernel, "InitializeContext2") : NULL;
+    PCONTEXT none = NULL;
+    DWORD length = 0;
+    /* Handed no room, each answers false and the length it wants. */
+    if (sized != NULL) (void)sized(NULL, CONTEXT_ALL | CONTEXT_XSTATE, &none, &length, GetEnabledXStateFeatures());
+    if (length == 0) (void)InitializeContext(NULL, CONTEXT_ALL | CONTEXT_XSTATE, &none, &length);
+    if (length < sizeof(CONTEXT)) length = sizeof(CONTEXT);
+    DWORD page = (DWORD)hero_page_size();
+    DWORD need = (length + HERO_STACK_BESIDE + HERO_STACK_HANDLERS + page - 1) & ~(page - 1);
+    atomic_store_explicit(&hero_stack_need, need, memory_order_release);
+#endif
+}
 
 /* The rescue stack's base is the process's and crosses threads, so it is
  * `_Atomic` (defect 3351, 2026-12-21): written once, by
@@ -1372,6 +1457,27 @@ __attribute__((no_sanitize("address"))) static bool hero_stack_rescue_to(EXCEPTI
     return false;
 #endif
 }
+#endif
+
+#if !defined(_WIN32)
+/* A FAULT, AND WHAT IS LEFT TO DO OF IT ONCE IT WAS JUDGED (defect 3508). The
+ * handler before ours is called on the stack the kernel delivered the signal
+ * on, C's own, and the report is told on the runtime's; so the judging ends
+ * where that handler is to be asked, says in `ask` how, and is made again with
+ * `asked` set where it declined. Nothing of the runtime's stands on its own
+ * signal stack while C's handler runs, which may leave by a jump. */
+enum { HERO_STACK_ASK_NOBODY, HERO_STACK_ASK_RECOVERS, HERO_STACK_ASK_TAKES };
+typedef struct {
+    int signum;
+    siginfo_t *si;
+    void *ctx;
+    int ask, asked;
+} HeroStackFault;
+
+/* WHERE A REPORT IS TOLD FROM (defect 3508, `parts/stack_apart.c`, included
+ * next): `tell(fault)` run on the runtime's own signal stack where this
+ * handler stands on one of C's, and 1; 0, nothing run, anywhere else. */
+static int hero_stack_apart(void (*tell)(void *), HeroStackFault *fault);
 #endif
 
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
@@ -1469,7 +1575,7 @@ __attribute__((no_sanitize("address"))) static LONG WINAPI hero_stack_asan_veh(E
 }
 
 static void hero_stack_guard_enter(void) {
-    ULONG guarantee = 64 * 1024;
+    ULONG guarantee = HERO_STACK_GUARANTEE;
     SetThreadStackGuarantee(&guarantee);
 }
 
@@ -1478,6 +1584,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_need_read();
     hero_stack_rescue_make();
     AddVectoredExceptionHandler(0, hero_stack_asan_veh);
 }
@@ -1508,6 +1615,8 @@ static void hero_stack_guard_leave(void) {
 static _Thread_local void *hero_stack_alt = NULL;
 static _Thread_local size_t hero_stack_alt_size = 0;
 
+/* A signal stack's room; the why of the size is `hero_stack_guard_enter`'s. */
+#define HERO_STACK_ALT_BYTES ((size_t)256 * 1024)
 
 /* What was installed before us, for SIGSEGV and SIGBUS. */
 static struct sigaction hero_stack_prev_segv;
@@ -1616,7 +1725,7 @@ static void hero_stack_held(sigset_t *set) {
     sigdelset(set, SIGTRAP);
 }
 
-static void hero_stack_retake(int signum, struct sigaction *prev) {
+__attribute__((noinline)) static void hero_stack_retake(int signum, struct sigaction *prev) {
     struct sigaction now;
     if (sigaction(signum, NULL, &now) != 0) return;
     if ((now.sa_flags & SA_SIGINFO) != 0) return;
@@ -1647,6 +1756,12 @@ static void hero_stack_prior_mask(int signum, const struct sigaction *prev, void
     if ((prev->sa_flags & SA_NODEFER) == 0) sigaddset(out, signum);
 }
 
+/* Whether a saved disposition is a function, and no default or ignore. */
+static bool hero_stack_runs_code(const struct sigaction *prev) {
+    if ((prev->sa_flags & SA_SIGINFO) != 0 && prev->sa_sigaction != NULL) return true;
+    return prev->sa_handler != SIG_DFL && prev->sa_handler != SIG_IGN && prev->sa_handler != NULL;
+}
+
 /* The handler that was there before us, called with what the kernel gave us:
  * 1 where it is a function and was called, and it returned; 0 where the saved
  * disposition is the default or ignore, and there is nobody to call. The one
@@ -1655,9 +1770,8 @@ static void hero_stack_prior_mask(int signum, const struct sigaction *prev, void
  * (`hero_stack_retake` above). */
 static int hero_stack_call_prior(int signum, siginfo_t *si, void *ctx) {
     struct sigaction *prev = signum == SIGBUS ? &hero_stack_prev_bus : &hero_stack_prev_segv;
-    bool info = (prev->sa_flags & SA_SIGINFO) != 0 && prev->sa_sigaction != NULL;
-    bool plain = !info && prev->sa_handler != SIG_DFL && prev->sa_handler != SIG_IGN && prev->sa_handler != NULL;
-    if (!info && !plain) return 0;
+    bool info = (prev->sa_flags & SA_SIGINFO) != 0;
+    if (!hero_stack_runs_code(prev)) return 0;
     sigset_t its, ours;
     hero_stack_prior_mask(signum, prev, ctx, &its);
     pthread_sigmask(SIG_SETMASK, &its, &ours);
@@ -1741,10 +1855,7 @@ static int hero_stack_foreign(uintptr_t sp) {
 static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
     HeroStackRegfile before;
     if (!hero_stack_regfile(ctx, &before)) return 0;
-    if (!hero_stack_call_prior(signum, si, ctx)) return 0;
-    HeroStackRegfile after;
-    hero_stack_regfile(ctx, &after);
-    return memcmp(&before, &after, sizeof before) != 0;
+    return hero_stack_call_prior(signum, si, ctx) && hero_stack_regfile_edited(ctx, &before);
 }
 
 /* WHAT RAISED THE SIGNAL, ASKED BEFORE ANY ARM READS ITS ADDRESS (defect 3187,
@@ -1925,9 +2036,13 @@ static pid_t hero_stack_sender(const siginfo_t *si) {
  * SIGSEGV began) ends the process by its signal as before, so no line is
  * written into the middle of another; and a fault after the runtime's own
  * report, which `hero_abort` ends, adds nothing to it. */
-static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t pc, uintptr_t fp, uintptr_t sp,
-                               uintptr_t lr, int raised) {
-    if (hero_stack_call_prior(signum, si, ctx)) return;
+static void hero_stack_pass_on(HeroStackFault *f, uintptr_t pc, uintptr_t fp, uintptr_t sp, uintptr_t lr, int raised) {
+    int signum = f->signum;
+    siginfo_t *si = f->si;
+    if (!f->asked && hero_stack_runs_code(signum == SIGBUS ? &hero_stack_prev_bus : &hero_stack_prev_segv)) {
+        f->ask = HERO_STACK_ASK_TAKES;
+        return;
+    }
     if (!atomic_load(&hero_stack_telling) && !hero_runtime_spoke) {
         hero_stack_tell_first();
         const char *who = hero_stack_blame(pc, fp, sp, lr);
@@ -2309,7 +2424,23 @@ static bool hero_stack_ran_out_of(uintptr_t addr, uintptr_t sp, uintptr_t pc, ui
     return true;
 }
 
-static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
+/* Whether the handler before us is to be asked of a fault an arm names by its
+ * address alone (defect 2558, `hero_stack_foreign` above), said in `f`. */
+static int hero_stack_asks(HeroStackFault *f, uintptr_t sp) {
+    if (f->asked || !hero_stack_foreign(sp)) return 0;
+    if (!hero_stack_runs_code(f->signum == SIGBUS ? &hero_stack_prev_bus : &hero_stack_prev_segv)) return 0;
+    f->ask = HERO_STACK_ASK_RECOVERS;
+    return 1;
+}
+
+/* The fault told, which ends the process, or what is still to be asked of it.
+ * Never made part of its caller, whose frame lies on C's stack under the
+ * handler of C's it calls. */
+__attribute__((noinline)) static void hero_stack_judge(void *fault) {
+    HeroStackFault *f = (HeroStackFault *)fault;
+    siginfo_t *si = f->si;
+    void *ctx = f->ctx;
+    f->ask = HERO_STACK_ASK_NOBODY;
     uintptr_t addr = (uintptr_t)si->si_addr;
     uintptr_t pc, fp, sp, lr;
     hero_stack_regs(ctx, &pc, &fp, &sp, &lr);
@@ -2319,7 +2450,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
      * `hero_stack_raised` above). */
     int raised = hero_stack_raised(si, ctx, pc);
     if (raised != HERO_RAISED_ACCESS) {
-        hero_stack_pass_on(signum, si, ctx, pc, fp, sp, lr, raised);
+        hero_stack_pass_on(f, pc, fp, sp, lr, raised);
         return;
     }
     uintptr_t lo = 0, hi = 0;
@@ -2380,7 +2511,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
      * measure a handler installed before this one is asked first, and may take
      * the call as its own (defect 2558, `hero_stack_foreign` above). */
     if (pc == 0) {
-        if (hero_stack_foreign(sp) && hero_stack_prior_recovered(signum, si, ctx)) return;
+        if (hero_stack_asks(f, sp)) return;
         hero_stack_tell_first();
         hero_stack_say(HERO_NULL_CALL_SAID);
         hero_abort();
@@ -2471,7 +2602,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
         hero_abort();
     }
     if ((unsigned long long)addr < HERO_NULL_WINDOW) {
-        if (hero_stack_foreign(sp) && hero_stack_prior_recovered(signum, si, ctx)) return;
+        if (hero_stack_asks(f, sp)) return;
         hero_stack_tell_first();
         const char *who = hero_stack_blame(pc, fp, sp, lr);
         int access = hero_null_access(ctx);
@@ -2488,7 +2619,23 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
                                                   : "\n" HERO_NULL_USE_TAIL);
         hero_abort();
     }
-    hero_stack_pass_on(signum, si, ctx, pc, fp, sp, lr, HERO_RAISED_ACCESS);
+    hero_stack_pass_on(f, pc, fp, sp, lr, HERO_RAISED_ACCESS);
+}
+
+/* The handler: the fault judged where a report has its room, the handler
+ * before ours asked here, on the stack the kernel chose, and what it declined
+ * judged again. */
+static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
+    HeroStackFault f = {signum, si, ctx, HERO_STACK_ASK_NOBODY, 0};
+    for (;;) {
+        if (!hero_stack_apart(hero_stack_judge, &f)) hero_stack_judge(&f);
+        if (f.ask == HERO_STACK_ASK_NOBODY || f.asked) return;
+        if (f.ask == HERO_STACK_ASK_TAKES ? hero_stack_call_prior(signum, si, ctx)
+                                          : hero_stack_prior_recovered(signum, si, ctx)) {
+            return;
+        }
+        f.asked = 1;
+    }
 }
 
 /* PER THREAD, and nothing here belongs to the process: the bounds are the
@@ -2524,23 +2671,23 @@ static void hero_stack_guard_enter(void) {
      * no signal stack is the lesser wrong: its overflow ends the program
      * unreported instead of a handler writing past the memory it was given. */
     size_t page = hero_page_size();
-    size_t size = 256 * 1024;
-    char *mem = mmap(NULL, size + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    char *mem =
+        mmap(NULL, HERO_STACK_ALT_BYTES + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (mem == MAP_FAILED) return;
     if (mprotect(mem, page, PROT_NONE) != 0) {
-        munmap(mem, size + page);
+        munmap(mem, HERO_STACK_ALT_BYTES + page);
         return;
     }
     stack_t ss;
     ss.ss_sp = mem + page;
-    ss.ss_size = size;
+    ss.ss_size = HERO_STACK_ALT_BYTES;
     ss.ss_flags = 0;
     if (sigaltstack(&ss, NULL) != 0) {
-        munmap(mem, size + page);
+        munmap(mem, HERO_STACK_ALT_BYTES + page);
         return;
     }
     hero_stack_alt = mem;
-    hero_stack_alt_size = size + page;
+    hero_stack_alt_size = HERO_STACK_ALT_BYTES + page;
 }
 
 /* Given back by the thread that took it, because 257 KiB per spawn that is
@@ -2558,8 +2705,11 @@ static void hero_stack_guard_leave(void) {
     stack_t off;
     memset(&off, 0, sizeof off);
     off.ss_flags = SS_DISABLE;
-    if (sigaltstack(&off, NULL) == 0) munmap(hero_stack_alt, hero_stack_alt_size);
+    void *mem = hero_stack_alt;
+    /* Named by nobody before it is unmapped, since a report moves to it
+     * (defect 3508). */
     hero_stack_alt = NULL;
+    if (sigaltstack(&off, NULL) == 0) munmap(mem, hero_stack_alt_size);
     hero_stack_alt_size = 0;
     hero_stack_lo = 0;
     hero_stack_hi = 0;
@@ -2804,7 +2954,7 @@ static LONG WINAPI hero_stack_last_chance(EXCEPTION_POINTERS *ep) {
  * page to run the handler in, which was enough for this message today and is
  * not a promise the OS makes. */
 static void hero_stack_guard_enter(void) {
-    ULONG guarantee = 64 * 1024;
+    ULONG guarantee = HERO_STACK_GUARANTEE;
     SetThreadStackGuarantee(&guarantee);
 }
 
@@ -2815,6 +2965,7 @@ static void hero_stack_guard_install(void) {
     if (done) return;
     done = 1;
     hero_stack_guard_enter();
+    hero_stack_need_read();
     hero_stack_rescue_make();
     AddVectoredExceptionHandler(0, hero_stack_veh);
     hero_stack_prev_filter = SetUnhandledExceptionFilter(hero_stack_last_chance);

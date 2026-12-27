@@ -1,0 +1,16 @@
+# Added 2026-12-27, defect 3508, a shape beside its repair: a handler of C's
+# entered on the signal stack the runtime made for the thread switches away and
+# waits there; C then sets an alternate stack of its own, 8,192 bytes, and
+# recovers 200 faults by the handler it installed before the runtime's. The
+# runtime judges each fault on a signal stack of its own, never on the one the
+# handler waits on, whose bytes are that handler's: another is mapped for the
+# fault. With that check taken out the handler's frame was written over on Linux
+# x86-64, emulated, as C's stack protector told; on Linux arm64 the case is
+# right without it, and on both it is right on the runtime before the repair.
+extern "fixedbugs-3508-a-handler-that-waits-on-the-runtime-s-stack.h"
+    function heroes_waited(times: i64) -> i64
+    function heroes_stood(of: i64) -> i64
+
+function main()
+    print("bytes of the waiting handler's frame changed: ", heroes_waited(times: 200))
+    print("faults recovered on C's stack: ", heroes_stood(of: 0))

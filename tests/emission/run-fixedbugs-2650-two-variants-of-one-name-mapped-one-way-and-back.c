@@ -164,16 +164,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_other_0Shape_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_other_Shape));
 }
-static void h_other_0Shape_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_other_0Shape_desc_eq(const void *hero_a, const void *hero_b) {
     return h_other_0Shape_eq((const h_other_Shape *)hero_a, (const h_other_Shape *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_other_0Shape_desc = {
     sizeof(h_other_Shape),
     h_other_0Shape_desc_copy,
-    h_other_0Shape_desc_drop,
+    hero_drop_nothing,
     h_other_0Shape_desc_eq,
     h_other_0Shape_hash,
 };
@@ -181,16 +178,13 @@ HERO_TU_QUIET static const HeroDesc h_other_0Shape_desc = {
 static void h_main_0Shape_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_main_Shape));
 }
-static void h_main_0Shape_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_main_0Shape_desc_eq(const void *hero_a, const void *hero_b) {
     return h_main_0Shape_eq((const h_main_Shape *)hero_a, (const h_main_Shape *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_main_0Shape_desc = {
     sizeof(h_main_Shape),
     h_main_0Shape_desc_copy,
-    h_main_0Shape_desc_drop,
+    hero_drop_nothing,
     h_main_0Shape_desc_eq,
     h_main_0Shape_hash,
 };
@@ -214,7 +208,7 @@ h_other_Shape h_main_to_other(h_main_Shape h0_s) { HERO_NODEBUG h_main_Shape h1_
     t8 = h1_s0; t9 = t8.hero_as.hero_c_square; h4_q = t9; t10 = h4_q.f_side; t11 = (h_other_Shape){.hero_tag = h_other_0Shape_tag_square, .hero_as.hero_c_square = {.f_side = t10}};
 #line 19
     h2_r0 = t11; goto hero_bb1;
-#line 218 "main.c"
+#line 212 "main.c"
 }
 
 #line 23 "tests/golden/run/fixedbugs-2650-two-variants-of-one-name-mapped-one-way-and-back.case/main.hero"
@@ -227,7 +221,7 @@ h_main_Shape h_main_of_other(h_other_Shape h0_s) { HERO_NODEBUG h_other_Shape h1
     t10 = h1_s0; t11 = t10.hero_as.hero_c_square; h4_q = t11; t12 = h4_q.f_side; t13 = (h_main_Shape){.hero_tag = h_main_0Shape_tag_square, .hero_as.hero_c_square = {.f_side = t12}};
 #line 24
     h2_r0 = t13; goto hero_bb1;
-#line 231 "main.c"
+#line 225 "main.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2650-two-variants-of-one-name-mapped-one-way-and-back.case/main.hero"
@@ -240,7 +234,7 @@ int64_t h_main_size(h_main_Shape h0_s) { HERO_NODEBUG h_main_Shape h1_s0, t1, t2
     t7 = h1_s0; t8 = t7.hero_as.hero_c_square; h4_q = t8; t9 = h4_q.f_side;
 #line 29
     h2_r0 = t9; goto hero_bb1;
-#line 244 "main.c"
+#line 238 "main.c"
 }
 
 #line 33 "tests/golden/run/fixedbugs-2650-two-variants-of-one-name-mapped-one-way-and-back.case/main.hero"
@@ -249,7 +243,7 @@ void h_main_main(void) { HeroArrayHeader * h0_mine = {0}; HeroArrayHeader * h1_t
     t6 = h0_mine; t7 = h_main_to_other; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 35, 13}; t8 = h_library_0map_44c68bc2(t6, t7, &hero_here); } t23 = h4_own4; h4_own4 = t8; hero_array_decref(t23); t24 = h1_there; hero_array_incref(t8); h1_there = t8; hero_array_decref(t24);
     t9 = h1_there; t10 = h_main_of_other; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 36, 12}; t11 = h_library_0map_68972753(t9, t10, &hero_here); } t25 = h5_own5; h5_own5 = t11; hero_array_decref(t25); t26 = h2_back; hero_array_incref(t11); h2_back = t11; hero_array_decref(t26);
     t12 = h2_back; t13 = ((__INT64_TYPE__)0); t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "main.hero", "main.main", 37, 16) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(h_main_Shape) ? hero_unreachable() : (void)0), ((h_main_Shape const *)(const void *)(t12 + 1))[t13]); t15 = h_main_size(t14); t16 = h2_back; t17 = ((__INT64_TYPE__)1); t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "main.hero", "main.main", 37, 32) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(h_main_Shape) ? hero_unreachable() : (void)0), ((h_main_Shape const *)(const void *)(t16 + 1))[t17]); t19 = h_main_size(t18); if (__builtin_add_overflow(t15, t19, &t20)) hero_panic_overflow_at("main.hero", "main.main", 37, 11); hero_print_int(t20); hero_print_end();
-#line 253 "main.c"
+#line 247 "main.c"
     hero_array_release_at(&h0_mine);
     hero_array_release_at(&h1_there);
     hero_array_release_at(&h2_back);
@@ -268,7 +262,7 @@ void h_main_main(void) { HeroArrayHeader * h0_mine = {0}; HeroArrayHeader * h1_t
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 272 "main.c"
+#line 266 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -289,7 +283,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 293 "main.c"
+#line 287 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

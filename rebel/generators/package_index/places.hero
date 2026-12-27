@@ -10,7 +10,8 @@
 #     git <address> <tree> <commit>
 #
 # the index's own streams first, then the public git the version was taken
-# from. **The git is named by the hash of the folder's TREE**, which says the
+# from, where that gave the whole version to a client that asked it
+# (`forge.hero`, which writes the file). **The git is named by the hash of the folder's TREE**, which says the
 # folder's content and stays the same when a repository's history is written
 # again, as this project's was once; the commit stands beside it for a person
 # to read, and a reader may not depend on it.
@@ -48,7 +49,20 @@ record Git
 #
 # - `git`: the git it stands in too.
 function text_of(git: Git) -> str
-    return f"{HERE}git {git.address} {git.tree} {git.commit}\n"
+    return HERE + line_of(git) + "\n"
+
+# The line that names `git`, its end taken away.
+#
+# - `git`: the git.
+function line_of(git: Git) -> str
+    return f"git {git.address} {git.tree} {git.commit}"
+
+# `git` at another address of the same repository.
+#
+# - `git`: the git.
+# - `address`: the address.
+function at(git: Git, address: str) -> Git
+    return Git(address: address, tree: git.tree, commit: git.commit)
 
 # Writes `text` as the places of the version whose folder is `folder`, unless
 # it has a file of them already.

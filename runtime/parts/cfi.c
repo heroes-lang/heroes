@@ -71,9 +71,13 @@
  * index and entries where they lie in memory, each read inside the part of a
  * loadable, readable segment its file fills, as it reads the executable's file.
  *
+ * AN OBJECT LOADED LATER, by a `dlopen` of the program's, is the loader's to
+ * locate. A fault's report does not ask it. A jump's hook does (defect 3453,
+ * `hero_cfi_row_now`), as it asks which door C jumps from under: a plugin's
+ * own copy of a library is such an object.
+ *
  * WHERE IT DOES NOT ANSWER: an address outside the executable and the objects
- * found as the program began: one loaded later, by a `dlopen` of the
- * program's, is the loader's to locate, which a handler may not ask; an object
+ * found as the program began, asked by a fault's report; an object
  * the loader does not name (the vDSO) or whose `dlopen` does not answer the
  * object found; a function no frame description covers, as a
  * routine of assembly written without `.cfi_*` directives may be, whose
@@ -599,6 +603,65 @@ static int hero_own_cfi_row(uintptr_t pc, int caller, HeroCfiRow *row) {
         return hero_cfi_row_in(&object, (uint64_t)(at - o->bias), row);
     }
     return 0;
+}
+
+/* THE ROW AT `pc` ASKED BY A JUMP'S HOOK (defect 3453): as above, and of an
+ * object loaded since the program began too, whose table is read only while
+ * C's frames of that object stand on the stack the hook climbs, so it is
+ * mapped. glibc from 2.35 answers which object holds an address with no lock
+ * and inside a handler as well (`_dl_find_object`, which GCC's unwinder asks).
+ * Every other C library is asked by `dl_iterate_phdr`, which waits on the
+ * loader's lock, so only where no handler this runtime knows of stands
+ * (`in_handler`): a handler may have interrupted the thread that holds it. */
+#if defined(__GLIBC__) && defined(__GLIBC_PREREQ)
+#if __GLIBC_PREREQ(2, 35)
+#define HERO_CFI_FINDS 1
+#endif
+#endif
+#if !defined(HERO_CFI_FINDS)
+typedef struct {
+    uintptr_t at;
+    HeroCfiObject found;
+} HeroCfiAsked;
+
+static int hero_cfi_object_holding(struct dl_phdr_info *info, size_t size, void *data) {
+    (void)size;
+    HeroCfiAsked *asked = (HeroCfiAsked *)data;
+    uintptr_t bias = (uintptr_t)info->dlpi_addr;
+    if (bias == 0 || asked->at < bias || !hero_cfi_holds(info->dlpi_phdr, info->dlpi_phnum, asked->at - bias)) return 0;
+    asked->found = (HeroCfiObject){info->dlpi_name, bias, info->dlpi_phdr, (size_t)info->dlpi_phnum};
+    return 1;
+}
+#endif
+
+__attribute__((unused)) static int hero_cfi_row_now(uintptr_t pc, int caller, bool in_handler, HeroCfiRow *row) {
+    if (hero_own_cfi_row(pc, caller, row)) return 1;
+    uintptr_t at = pc - (caller ? 1u : 0u);
+    HeroCfiObject o = {NULL, 0, NULL, 0};
+#if defined(HERO_CFI_FINDS)
+    (void)in_handler;
+    struct dl_find_object found = {0}; /* zeroed for MemorySanitizer, which does not see the library write it */
+    if (_dl_find_object((void *)at, &found) != 0 || found.dlfo_link_map == NULL) return 0;
+    /* Its program headers, where its file's header, mapped first, says. */
+    uintptr_t from = (uintptr_t)found.dlfo_map_start, to = (uintptr_t)found.dlfo_map_end;
+    if (to <= from || to - from < sizeof(ElfW(Ehdr))) return 0;
+    const ElfW(Ehdr) *head = (const ElfW(Ehdr) *)from;
+    if (memcmp(head->e_ident, ELFMAG, SELFMAG) != 0 || head->e_phentsize != sizeof(ElfW(Phdr)) ||
+        head->e_phoff > to - from || (to - from - head->e_phoff) / sizeof(ElfW(Phdr)) < head->e_phnum) {
+        return 0;
+    }
+    o.bias = (uintptr_t)found.dlfo_link_map->l_addr;
+    o.segments = (const ElfW(Phdr) *)(from + head->e_phoff);
+    o.segment_count = head->e_phnum;
+#else
+    if (in_handler) return 0;
+    HeroCfiAsked asked = {at, {NULL, 0, NULL, 0}};
+    if (dl_iterate_phdr(hero_cfi_object_holding, &asked) == 0) return 0;
+    o = asked.found;
+#endif
+    if (o.bias == 0 || at < o.bias || !hero_cfi_holds(o.segments, o.segment_count, at - o.bias)) return 0;
+    HeroCfiImage object = {(const unsigned char *)o.bias, 0, o.segments, o.segment_count, o.bias, 1};
+    return hero_cfi_row_in(&object, (uint64_t)(at - o.bias), row);
 }
 
 /* The row at `target`, an address the image's headers give, from its table. */

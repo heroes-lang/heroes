@@ -153,11 +153,20 @@ void hero_array_release_at(HeroArrayHeader *const *slot) { hero_array_decref(*sl
 
 /* The walk `drop.c`'s drainer calls. Releases the elements and then the block,
  * and never recurses: an element that is itself a container sees
- * the drop's flag raised (`parts/drop.c`) and defers. */
+ * the drop's flag raised (`parts/drop.c`) and defers.
+ *
+ * **Elements that own nothing are not walked** (defect 3521, 2026-12-27). Until
+ * then `hero_drop_nothing` was called once an element, some 3 ns each at
+ * `-O2`: letting go of a `[u8]` of 1,000,000,000 bytes took 2.5 to 2.8 seconds
+ * at `-O2` and 4.3 to 7.6 at `-O0`, on a loaded Mac, where taking it and
+ * lending it to C took under one. Asked once an array, of the descriptor and
+ * never of the element's type, which this file does not know. */
 static void hero_array_release_contents(HeroArrayHeader *a) {
-    unsigned char *data = hero_array_data(a);
-    for (int64_t i = 0; i < a->len; i++) {
-        a->elem->drop(data + (size_t)i * a->elem->size);
+    if (a->elem->drop != hero_drop_nothing) {
+        unsigned char *data = hero_array_data(a);
+        for (int64_t i = 0; i < a->len; i++) {
+            a->elem->drop(data + (size_t)i * a->elem->size);
+        }
     }
     a->elem = NULL;
     hero_release_block(a);

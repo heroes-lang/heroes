@@ -249,16 +249,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_1slotsslot_0Slot_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(Slot *));
 }
-static void h_1slotsslot_0Slot_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_1slotsslot_0Slot_desc_eq(const void *hero_a, const void *hero_b) {
     return h_1slotsslot_0Slot_eq((Slot * const *)hero_a, (Slot * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_1slotsslot_0Slot_desc = {
     sizeof(Slot *),
     h_1slotsslot_0Slot_desc_copy,
-    h_1slotsslot_0Slot_desc_drop,
+    hero_drop_nothing,
     h_1slotsslot_0Slot_desc_eq,
     h_1slotsslot_0Slot_hash,
 };
@@ -274,7 +271,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 void h_main_main(void) { HeroArrayHeader * h0_kept = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *h2_own2 = {0}, *t3, *t5, *t6, *t8, *t9, *t10; HERO_NODEBUG int64_t t1, t2, t7; HERO_NODEBUG h_0fn_2c653cfd t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4); t2 = ((__INT64_TYPE__)5); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t8 = h1_own1; h1_own1 = t3; hero_array_decref(t8); t4 = h_1slotsslot_open; { HERO_NODEBUG static const HeroPlace hero_entry = {"main.hero", "main.main", 8, 12}; HERO_NODEBUG const HeroPlace *hero_was = hero_entered; hero_entered = &hero_entry; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 8, 12}; t5 = h_library_0map_18e2831(t3, t4, &hero_here); } hero_entered = hero_was; } t9 = h2_own2; h2_own2 = t5; hero_array_decref(t9); t10 = h0_kept; hero_array_incref(t5); h0_kept = t5; hero_array_decref(t10);
     t6 = h0_kept; t7 = ((void)(t6 == ((void *)0) ? ((void)hero_array_len(t6), hero_unreachable()) : (void)0), t6->len); hero_print_int(t7); hero_print_end();
-#line 278 "main.c"
+#line 275 "main.c"
     hero_array_release_at(&h0_kept);
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
@@ -284,20 +281,20 @@ void h_main_main(void) { HeroArrayHeader * h0_kept = {0}; HERO_NODEBUG HeroArray
 #line 9 "tests/golden/run/place-a-life-begun-by-a-function-map-calls-names-the-call-of-map.case/slots/slot.hero"
 Slot * h_1slotsslot_open(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG Slot *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.open", 10, 12}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_acquired_at(t2, "slot_close", &hero_here); } return t2;
-#line 288 "main.c"
+#line 285 "main.c"
 }
 
 #line 12 "tests/golden/run/place-a-life-begun-by-a-function-map-calls-names-the-call-of-map.case/slots/slot.hero"
 int64_t h_1slotsslot_value(Slot * h0_s) { HERO_NODEBUG Slot *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.value", 13, 12}; hero_handle_alive_at(t1, "the argument `s` of `slot_value`", &hero_here); t2 = slot_value(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } return t2;
-#line 294 "main.c"
+#line 291 "main.c"
 }
 
 #line 16 "tests/golden/run/place-a-life-begun-by-a-function-map-calls-names-the-call-of-map.case/slots/slot.hero"
 int64_t h_1slotsslot_kept_open(int64_t h0_n) { Slot * h1_s; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot *t2, *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.kept_open", 17, 9}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h1_s = t2;
     t3 = h1_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<slots>/slot.hero", "slot.kept_open", 18, 12}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = slot_value(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } return t4;
-#line 301 "main.c"
+#line 298 "main.c"
 }
 
 #line 36 "<heroes library>"
@@ -309,7 +306,7 @@ int64_t h_1slotsslot_kept_open(int64_t h0_n) { Slot * h1_s; HERO_NODEBUG int64_t
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 313 "main.c"
+#line 310 "main.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

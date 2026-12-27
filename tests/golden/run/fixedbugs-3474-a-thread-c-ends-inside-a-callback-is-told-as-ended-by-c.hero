@@ -1,0 +1,29 @@
+# fixedbugs, defect 3474, 2026-12-27, lane dt-win-room: C ends the thread inside
+# a function it called back, and nobody waits for the thread. The program is
+# stopped as `main` returns, by spec section 13, in the words of
+# `fixedbugs-2754-a-thread-c-ends-and-nobody-waits-for-is-told-as-ended-by-c`.
+# Symptom: *a null pointer was read through*, in the runtime, as the thread
+# ended; Linux alone, on the first repair of this defect.
+# Cause: glibc ends a thread by unwinding it, and what it runs on the callback's
+# stack writes over the record of the call C was in, which the runtime then read
+# to count that stack.
+# Fix: a thread that ends counts its stacks by their own records and reads none
+# of its calls' (`hero_cb_thread_leave`, `runtime/parts/cbstack.c`).
+extern "fixedbugs-2754-thread-end.h"
+    function te_nap(ms: i64)
+    function te_end_after(ms: i64)
+
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+
+function ends(n: i64) -> i64
+    te_end_after(ms: 0)
+    return n
+
+function worker(n: i64) -> i64
+    return f3419_through(cb: ends, n: n)
+
+function main()
+    t = spawn(worker, 7).must()
+    te_nap(ms: 200)
+    print("main returns without waiting for ", [t].len(), " thread")

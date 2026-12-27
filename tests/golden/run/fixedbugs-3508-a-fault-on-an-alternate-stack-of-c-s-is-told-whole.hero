@@ -1,0 +1,66 @@
+# Fixed 2026-12-25, defect 3508: a C library gave the thread an alternate
+# signal stack of its own, of 8,192 bytes, and the program ended at exit 139
+# with nothing said as its stack ran out, as C read through null, touched
+# memory of no access or aborted: the runtime told a fault from whatever stack
+# the kernel had delivered it on, and the kernel's record and the report need
+# 9,000 to 10,500 bytes there (Linux arm64, `-O2`); where C's
+# own memory lay under its stack the report was told and that memory written.
+# The report is now told from the signal stack the runtime made for the thread
+# (`runtime/parts/stack_apart.c`), and C's keeps the kernel's record.
+# Each fault is told once with no alternate stack of C's and then on one, in a
+# child process, and the two compared byte for byte, the ending with them: a
+# page of no access right under the stack, C's own memory there, which must
+# stand as C left it, and the least the system takes. The function is not asked
+# for in an abort's words: under AddressSanitizer on Linux none is named there,
+# as none was before the repair.
+extern "fixedbugs-3508-an-alternate-stack-of-c-s.h"
+    function heroes_child(from: i64, bytes: i64, how: i64) -> i64
+    function heroes_first(words: cstr lent) -> cstr
+    function heroes_again() -> cstr
+    function heroes_written() -> i64
+    function heroes_null(at: i64) -> i64
+    function heroes_refused(at: i64) -> i64
+    function heroes_abort(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+
+    return down(n + 1) + 1
+
+function fault(what: i64) -> i64
+    if what == 0
+        return down(1)
+
+    if what == 1
+        return heroes_null(at: 1)
+
+    if what == 2
+        return heroes_refused(at: 1)
+
+    return heroes_abort(n: 1)
+
+function child(what: i64, bytes: i64, how: i64)
+    if heroes_child(from: 0, bytes: bytes, how: how) == 1
+        print(fault(what: what))
+        exit(code: 9)
+
+function again(what: i64, bytes: i64, how: i64) -> str
+    child(what: what, bytes: bytes, how: how)
+    return heroes_again().validated().must()
+
+function main()
+    words = [
+        "panic: stack exhausted in *.down"
+        "panic: a null pointer was read through, at offset 0x8, called from *.fault"
+        "panic: an access to memory was refused at address <address>, under *.fault"
+        "panic: the process is dying of SIGABRT, raised by this process, *and this runtime did not raise it."
+    ]
+
+    for what in range(from: 0, to: 4)
+        child(what: what, bytes: 0, how: 0)
+        print(words[what], ": ", heroes_first(words: words[what].cstr()).validated().must())
+        print("  on 8192 bytes, a page of no access under them: ", again(what: what, bytes: 8192, how: 0))
+        print("  on 8192 bytes, C's own memory under them: ", again(what: what, bytes: 8192, how: 1))
+        print("  bytes of that memory written: ", heroes_written())
+        print("  on the least the system takes: ", again(what: what, bytes: 2048, how: 2))

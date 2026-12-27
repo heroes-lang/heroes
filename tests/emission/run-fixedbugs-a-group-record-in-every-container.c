@@ -141,10 +141,10 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #endif
 
 #line 35 "tests/golden/run/fixedbugs-a-group-record-in-every-container.hero"
-_Static_assert(__builtin_classify_type(((Color *)0)->r) == 1 && sizeof(((Color *)0)->r) == sizeof(uint8_t) && (_Generic(((Color *)0)->r, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Color r");
-_Static_assert(__builtin_classify_type(((Color *)0)->g) == 1 && sizeof(((Color *)0)->g) == sizeof(uint8_t) && (_Generic(((Color *)0)->g, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Color g");
-_Static_assert(__builtin_classify_type(((Color *)0)->b) == 1 && sizeof(((Color *)0)->b) == sizeof(uint8_t) && (_Generic(((Color *)0)->b, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Color b");
-_Static_assert(__builtin_classify_type(((Color *)0)->a) == 1 && sizeof(((Color *)0)->a) == sizeof(uint8_t) && (_Generic(((Color *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Color a");
+_Static_assert(__builtin_classify_type(((Color *)0)->r) == 1 && sizeof(((Color *)0)->r) == sizeof(uint8_t) && (_Generic(((Color *)0)->r, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Color *)0)->r), _Bool), "heroes-ffi-field Color r");
+_Static_assert(__builtin_classify_type(((Color *)0)->g) == 1 && sizeof(((Color *)0)->g) == sizeof(uint8_t) && (_Generic(((Color *)0)->g, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Color *)0)->g), _Bool), "heroes-ffi-field Color g");
+_Static_assert(__builtin_classify_type(((Color *)0)->b) == 1 && sizeof(((Color *)0)->b) == sizeof(uint8_t) && (_Generic(((Color *)0)->b, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Color *)0)->b), _Bool), "heroes-ffi-field Color b");
+_Static_assert(__builtin_classify_type(((Color *)0)->a) == 1 && sizeof(((Color *)0)->a) == sizeof(uint8_t) && (_Generic(((Color *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Color *)0)->a), _Bool), "heroes-ffi-field Color a");
 #line 149 "fixedbugsagrouprecordineverycontainer.c"
 
 #line 34 "tests/golden/run/fixedbugs-a-group-record-in-every-container.hero"
@@ -275,16 +275,13 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 static void h_fixedbugsagrouprecordineverycontainer_0Color_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(Color));
 }
-static void h_fixedbugsagrouprecordineverycontainer_0Color_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugsagrouprecordineverycontainer_0Color_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugsagrouprecordineverycontainer_0Color_eq((const Color *)hero_a, (const Color *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugsagrouprecordineverycontainer_0Color_desc = {
     sizeof(Color),
     h_fixedbugsagrouprecordineverycontainer_0Color_desc_copy,
-    h_fixedbugsagrouprecordineverycontainer_0Color_desc_drop,
+    hero_drop_nothing,
     h_fixedbugsagrouprecordineverycontainer_0Color_desc_eq,
     h_fixedbugsagrouprecordineverycontainer_0Color_hash,
 };
@@ -320,7 +317,7 @@ void h_fixedbugsagrouprecordineverycontainer_main(void) { Color h0_a; Color h1_b
     t51 = h6_keyed; t52 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 61, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t51, &t52, &hero_here); if (hero_found == ((void *)0)) { t53 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t53 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t53.hero_as.hero_ok, hero_found); } } t79 = h14_own14; h14_own14 = t53; h_0opt_e201354_release(&t79); t80 = h7_f1; h_0opt_e201354_retain(&t53); h7_f1 = t53; h_0opt_e201354_release(&t80); t54 = h7_f1; t55 = t54.hero_tag; t56 = ((__INT64_TYPE__)0); t57 = t55 == t56; if (t57) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 58
     t42 = h5_f0; t43 = t42.hero_as.hero_err;
-#line 324 "fixedbugsagrouprecordineverycontainer.c"
+#line 321 "fixedbugsagrouprecordineverycontainer.c"
     hero_panic_must_at(t43, "fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 58, 11);
     hero_unreachable();
 hero_bb3:
@@ -331,7 +328,7 @@ hero_bb3:
     t64 = h8_maybe; t83 = h9_f2; h_0opt_31fbd75_retain(&t64); h9_f2 = t64; h_0opt_31fbd75_release(&t83); t65 = h9_f2; t66 = t65.hero_tag; t67 = ((__INT64_TYPE__)1); t68 = t66 == t67; hero_print_bool(t68); hero_print_end();
 #line 68
     t69 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 68, 11}; t70 = ColorToInt(t69); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ColorToInt"); } hero_print_int(t70); hero_print_end();
-#line 335 "fixedbugsagrouprecordineverycontainer.c"
+#line 332 "fixedbugsagrouprecordineverycontainer.c"
     hero_array_release_at(&h3_xs);
     hero_map_release_at(&h4_m);
     h_0opt_31fbd75_release(hero_slot_escape(&h5_f0));
@@ -349,7 +346,7 @@ hero_bb3:
 hero_bb4:
 #line 61 "tests/golden/run/fixedbugs-a-group-record-in-every-container.hero"
     t58 = h7_f1; t59 = t58.hero_as.hero_err;
-#line 353 "fixedbugsagrouprecordineverycontainer.c"
+#line 350 "fixedbugsagrouprecordineverycontainer.c"
     hero_panic_must_at(t59, "fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 61, 11);
     hero_unreachable();
 }

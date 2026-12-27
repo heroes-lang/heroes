@@ -1,0 +1,45 @@
+# Fixed 2026-12-25, defect 3508, what its repair owes: the runtime tells a
+# fault from a signal stack of its own, and a handler a C library installed
+# before the runtime's, for faults the library makes on purpose and recovers,
+# is still called on the alternate stack C gave the thread, 8,192 bytes, which
+# the system still names the thread's, with the signals held and the context C
+# would have had with no runtime there: 200 faults recovered by a jump and 200
+# by the context. Called on the runtime's stack, a handler that asks the system
+# where it stands is told it stands on none, and one more signal it lets in
+# begins at the top of C's, over the first's record. Then the program's own
+# recursion runs its stack out and is told, where it ended at exit 139 with
+# nothing said (Linux arm64, `-O2`).
+extern "fixedbugs-3508-a-handler-of-c-s-there-first.h"
+    function heroes_child(from: i64, bytes: i64, how: i64) -> i64
+    function heroes_first(words: cstr lent) -> cstr
+    function heroes_again() -> cstr
+    function heroes_recover(times: i64, steps: i64) -> i64
+    function heroes_stood(of: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+
+    return down(n + 1) + 1
+
+function recovered(steps: i64)
+    print("recovered: ", heroes_recover(times: 200, steps: steps))
+    print("  on C's stack: ", heroes_stood(of: 0))
+    print("  that stack the thread's own to the system: ", heroes_stood(of: 1))
+    print("  with C's signals held and no other: ", heroes_stood(of: 2))
+    print("  with the fault's own context: ", heroes_stood(of: 3))
+
+function child(bytes: i64, recover: bool)
+    if heroes_child(from: 0, bytes: bytes, how: 0) == 1
+        if recover
+            recovered(steps: 0)
+            recovered(steps: 1)
+
+        print(down(1))
+        exit(code: 9)
+
+function main()
+    child(bytes: 0, recover: false)
+    print("the stack run out: ", heroes_first(words: "panic: stack exhausted in *.down".cstr()).validated().must())
+    child(bytes: 8192, recover: true)
+    print("on C's own alternate stack: ", heroes_again().validated().must())

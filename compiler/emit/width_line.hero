@@ -25,17 +25,33 @@ use emit/ffi_pointee
 # `(float)-1` is below zero as `(int32_t)-1` is, and both are 32 bits, so
 # `@f: i32` against `float *` built, and C's `0.5` was read as 1056964608 at
 # exit 0. `__builtin_classify_type` reads 8 for a float of any width.
+#
+# **Nor are they the whole of a `bool`** (defects 3464 and 3509), an unsigned
+# byte as a `uint8_t` is. It holds two values: C may write any other through a
+# number's pointer, and a program that lends its `u8` cell hands C a byte that
+# need not be one of the two, which C's `bool` reads as no value at all. So
+# each takes itself alone, and the word told for the header's is `bool`.
+#
+# **Nor do a number's bits always fill its bytes** (defect 3525): a
+# `_BitInt(9)` has an `i16`'s two bytes and its sign, and holds none of an
+# `i16`'s values past 255, so 300 written there was read as -212. Its top bit
+# is asked of every type, by arithmetic, which every other number has but a
+# `bool`, asked apart: the line stands first, since no width is the one to
+# declare there.
 function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
     c_type = pointee_ask.value(asked)
     declared = pointee_ask.c_type(asked.declared)
+    flag = is_bool(c_type)
     same: str @= "sizeof(" + c_type + ") == sizeof(" + declared + ") && " + unsigned(c_type) + " == " + unsigned(declared) + " && " + floating(c_type) + " == " + floating(declared)
 
-    # A `bool` holds two values, and C may write any other through a number's
-    # pointer, so its cell is C's own `bool` alone (defect 3464).
     if asked.declared == "_Bool"
-        same @ "__builtin_types_compatible_p(" + c_type + ", _Bool)"
+        same @ flag
+    else if declared == "uint8_t"
+        same @ same + " && !" + flag
     named = asked.name + " " + asked.param + " " + asked.declared + " "
-    out: [str] @= []
+    out: [str] @= [
+        "_Static_assert(" + flag + " || (" + c_type + ")(1ULL << ((sizeof(" + c_type + ") * 8 - 1) & 63)) != 0, \"" + ffi_pointee.NAMED_MARKER + named + ffi_pointee.UNFILLED + " - " + header_type + "\");"
+    ]
     sized: [str] @= []
 
     for bits in [8, 16, 32, 64, 128]
@@ -44,7 +60,7 @@ function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
 
         for kind in kinds(c_type, bits: bits)
             out @ out.push(
-                "_Static_assert(!(!(" + same + ") && " + is_bits + " && " + kind[1] + "), \"" + ffi_pointee.NAMED_MARKER + named + kind[0] + bits.to_str() + " " + kind[2] + " " + header_type + "\");"
+                "_Static_assert(!(!(" + same + ") && " + is_bits + " && " + kind[1] + "), \"" + ffi_pointee.NAMED_MARKER + named + kind[0] + " " + kind[2] + " " + header_type + "\");"
             )
 
     # The plain one fails only at a width none of the five names, so a wrong
@@ -54,7 +70,7 @@ function width_assertions(asked: pointee_ask.Pointee, header_type: str) -> str
     )
     return out.join(" ")
 
-# What a number `bits` wide is, a row each: its Heroes letter, C's condition
+# What a number `bits` wide is, a row each: its Heroes word, C's condition
 # for it, and `long` where the type under the header's word is C's `long`,
 # whose width is each platform's (defect 3344: zlib's `uLongf` says neither
 # its width nor whose choice it is), `-` elsewhere.
@@ -62,17 +78,22 @@ function kinds(c_type: str, bits: i64) -> [[str]]
     whole = "!" + floating(c_type) + " && "
     signed = whole + "!" + unsigned(c_type)
     natural = whole + unsigned(c_type)
-    float = ["f", floating(c_type), "-"]
+    size = bits.to_str()
+    float = ["f" + size, floating(c_type), "-"]
+
+    if bits == 8
+        flag = is_bool(c_type)
+        return [["i8", signed, "-"], ["u8", natural + " && !" + flag, "-"], ["bool", flag, "-"], float]
 
     if bits != 32 && bits != 64
-        return [["i", signed, "-"], ["u", natural, "-"], float]
+        return [["i" + size, signed, "-"], ["u" + size, natural, "-"], float]
     long = "__builtin_types_compatible_p(" + c_type + ", long)"
     unsigned_long = "__builtin_types_compatible_p(" + c_type + ", unsigned long)"
     return [
-        ["i", signed + " && !" + long, "-"]
-        ["i", long, "long"]
-        ["u", natural + " && !" + unsigned_long, "-"]
-        ["u", unsigned_long, "long"]
+        ["i" + size, signed + " && !" + long, "-"]
+        ["i" + size, long, "long"]
+        ["u" + size, natural + " && !" + unsigned_long, "-"]
+        ["u" + size, unsigned_long, "long"]
         float
     ]
 
@@ -81,6 +102,9 @@ function unsigned(c_type: str) -> str
 
 function floating(c_type: str) -> str
     return "(__builtin_classify_type(*(" + c_type + " *)0) == 8)"
+
+function is_bool(c_type: str) -> str
+    return "__builtin_types_compatible_p(" + c_type + ", _Bool)"
 
 ## Tests
 
@@ -111,20 +135,46 @@ test "the question names the header's number on the line that fails, and a plain
         text: written,
         needle: "sizeof(hero_of_1_getline) * 8 == 64 && __builtin_types_compatible_p(hero_of_1_getline, unsigned long)), \"heroes-ffi-pointee-named getline n int32_t u64 long size_t\");"
     )
-    flag = width_assertions(
-        pointee_ask.Pointee(
-            name: "ready",
-            param: "p",
-            index: 0,
-            declared: "_Bool",
-            file: "t.hero",
-            line: 2,
-            depth: false
-        ),
-        header_type: "unsigned char"
-    )
+    flag = width_assertions(cell_of("_Bool"), header_type: "unsigned char")
     assert ffi_lookup.has(
         text: flag,
         needle: "_Static_assert(!(!(__builtin_types_compatible_p(hero_of_0_ready, _Bool)) && sizeof(hero_of_0_ready) * 8 == 8 && !"
     )
     assert ffi_lookup.has(text: flag, needle: "\"heroes-ffi-pointee-named ready p _Bool u8 - unsigned char\");")
+
+# The cell `p` of `ready`, declared a C type.
+function cell_of(declared: str) -> pointee_ask.Pointee
+    return pointee_ask.Pointee(
+        name: "ready",
+        param: "p",
+        index: 0,
+        declared: declared,
+        file: "t.hero",
+        line: 2,
+        depth: false
+    )
+
+test "a `bool` holds two values, so no byte stands for it, and its own word is told"
+    byte = width_assertions(cell_of("uint8_t"), header_type: "bool")
+    ours = "__builtin_types_compatible_p(hero_of_0_ready, _Bool)"
+    assert ffi_lookup.has(
+        text: byte,
+        needle: "== 8) == (__builtin_classify_type(*(uint8_t *)0) == 8) && !" + ours + ") && "
+    )
+    assert ffi_lookup.has(
+        text: byte,
+        needle: "sizeof(hero_of_0_ready) * 8 == 8 && " + ours + "), \"heroes-ffi-pointee-named ready p uint8_t bool - bool\");"
+    )
+    assert ffi_lookup.has(
+        text: byte,
+        needle: "((hero_of_0_ready)-1 > 0) && !" + ours + "), \"heroes-ffi-pointee-named ready p uint8_t u8 - bool\");"
+    )
+
+    # The first line of all, of whatever is declared.
+    filled = "_Static_assert(" + ours + " || (hero_of_0_ready)(1ULL << ((sizeof(hero_of_0_ready) * 8 - 1) & 63)) != 0, \"heroes-ffi-pointee-named ready p "
+    assert ffi_lookup.has(text: byte, needle: filled + "uint8_t unfilled - bool\");")
+
+    # No other number has a `bool`'s byte and sign, so its line asks nothing more.
+    wide = width_assertions(cell_of("int8_t"), header_type: "bool")
+    assert !ffi_lookup.has(text: wide, needle: "== 8) && !" + ours + ") && ")
+    assert ffi_lookup.has(text: wide, needle: "\"heroes-ffi-pointee-named ready p int8_t bool - bool\");")

@@ -279,16 +279,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct point));
 }
-static void h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_eq((const struct point *)hero_a, (const struct point *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc = {
     sizeof(struct point),
     h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc_copy,
-    h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc_eq,
     h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_hash,
 };
@@ -308,7 +305,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 int64_t h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_sum_of(HeroArrayHeader * h0_source) { HeroArrayHeader * h1_held = {0}; HERO_NODEBUG h_0opt_fbbb698 h2_f0 = {0}, h3_own3 = {0}, t4, t5, t9, t11, t15, t16; HERO_NODEBUG HeroArrayHeader *t1, *t2, *t14; HERO_NODEBUG int64_t t3, t6, t7, t13; HERO_NODEBUG _Bool t8; HERO_NODEBUG HeroFailure t10; HERO_NODEBUG uint64_t t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_source; t14 = h1_held; hero_array_incref(t1); h1_held = t1; hero_array_decref(t14);
     t2 = h0_source; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); if (t3 >= 0LL) { t4 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t3}; } else { t4 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t15 = h3_own3; h3_own3 = t4; h_0opt_fbbb698_release(&t15); t16 = h2_f0; h_0opt_fbbb698_retain(&t4); h2_f0 = t4; h_0opt_fbbb698_release(&t16); t5 = h2_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h2_f0; t12 = t11.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.hero", "fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.sum_of", 15, 12}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const unsigned char *)0), void), "heroes-ffi-buffer summed source 349 355 u8 const unsigned char *"); HERO_NODEBUG int64_t hero_lend_e3_0 = hero_lend_count_u64_at((uint64_t)(t12), "summed", "source", &hero_here); HERO_NODEBUG void *hero_lend_b3_0 = hero_lend_take_at(h1_held, hero_lend_e3_0, "summed", "source", &hero_here); t13 = summed((void *)hero_lend_b3_0, t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "summed"); h1_held = hero_lend_give_at(h1_held, hero_lend_b3_0, hero_lend_e3_0, &hero_here); } }
-#line 312 "fixedbugs3455anarrayconlyreadsislentasitsmessagesays.c"
+#line 309 "fixedbugs3455anarrayconlyreadsislentasitsmessagesays.c"
     hero_array_release_at(&h1_held);
     h_0opt_fbbb698_release(hero_slot_escape(&h2_f0));
     h_0opt_fbbb698_release(hero_slot_escape(&h3_own3));
@@ -316,7 +313,7 @@ int64_t h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_sum_of(HeroArrayH
 hero_bb2:
 #line 15 "tests/golden/run/fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.hero"
     t9 = h2_f0; t10 = t9.hero_as.hero_err;
-#line 320 "fixedbugs3455anarrayconlyreadsislentasitsmessagesays.c"
+#line 317 "fixedbugs3455anarrayconlyreadsislentasitsmessagesays.c"
     hero_panic_must_at(t10, "fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.hero", "fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.sum_of", 15, 37);
     hero_unreachable();
 }
@@ -328,7 +325,7 @@ void h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_main(void) { HeroArr
     t10 = ((__UINT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.hero", "fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.main", 20, 11}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const int32_t *)0), signed char) && sizeof(signed char) == sizeof(int32_t)) || (__builtin_types_compatible_p(__typeof__(*(const int32_t *)0), short) && sizeof(short) == sizeof(int32_t)) || (__builtin_types_compatible_p(__typeof__(*(const int32_t *)0), int) && sizeof(int) == sizeof(int32_t)) || (__builtin_types_compatible_p(__typeof__(*(const int32_t *)0), long) && sizeof(long) == sizeof(int32_t)) || (__builtin_types_compatible_p(__typeof__(*(const int32_t *)0), long long) && sizeof(long long) == sizeof(int32_t)), "heroes-ffi-buffer widest source 417 423 i32 const int32_t *"); HERO_NODEBUG int64_t hero_lend_e8_0 = hero_lend_count_u64_at((uint64_t)(t10), "widest", "source", &hero_here); HERO_NODEBUG void *hero_lend_b8_0 = hero_lend_take_at(h0_numbers, hero_lend_e8_0, "widest", "source", &hero_here); t11 = widest((void *)hero_lend_b8_0, t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "widest"); h0_numbers = hero_lend_give_at(h0_numbers, hero_lend_b8_0, hero_lend_e8_0, &hero_here); } } hero_print_int(t11); hero_print_end();
     t12 = ((__INT64_TYPE__)1); t13 = ((__INT64_TYPE__)0); t14 = (struct point){.x = t12, .y = t13}; t15 = ((__INT64_TYPE__)8); t16 = ((__INT64_TYPE__)0); t17 = (struct point){.x = t15, .y = t16}; t18 = hero_array_new(&h_fixedbugs3455anarrayconlyreadsislentasitsmessagesays_0Point_desc, 2); hero_array_push_owned(&t18, &t14); hero_array_push_owned(&t18, &t17); t23 = h4_own4; h4_own4 = t18; hero_array_decref(t23); t24 = h1_points; hero_array_incref(t18); h1_points = t18; hero_array_decref(t24);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.hero", "fixedbugs-3455-an-array-c-only-reads-is-lent-as-its-message-says.main", 22, 11}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const struct point *)0), struct point) && sizeof(struct point) == sizeof(struct point)), "heroes-ffi-buffer reach points 485 491 Point const struct point *"); HERO_NODEBUG int64_t hero_lend_e17_0 = ((__INT64_TYPE__)2); HERO_NODEBUG void *hero_lend_b17_0 = hero_lend_take_at(h1_points, hero_lend_e17_0, "reach", "points", &hero_here); hero_pad_fill(hero_lend_b17_0, sizeof(struct point), (size_t)hero_lend_e17_0, hero_pad_g_0, hero_pad_n_0); t19 = reach((void *)hero_lend_b17_0); if (hero_c_watched != 0) hero_c_returned(&hero_here, "reach"); h1_points = hero_lend_give_at(h1_points, hero_lend_b17_0, hero_lend_e17_0, &hero_here); } } hero_print_int(t19); hero_print_end();
-#line 332 "fixedbugs3455anarrayconlyreadsislentasitsmessagesays.c"
+#line 329 "fixedbugs3455anarrayconlyreadsislentasitsmessagesays.c"
     hero_array_release_at(&h0_numbers);
     hero_array_release_at(&h1_points);
     hero_array_release_at(&h2_own2);

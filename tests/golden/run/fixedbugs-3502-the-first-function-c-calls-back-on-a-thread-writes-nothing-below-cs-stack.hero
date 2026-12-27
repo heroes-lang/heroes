@@ -1,0 +1,103 @@
+# fixedbugs, defect 3502, 2026-12-25, lane dt-win-room: a thread's function
+# calls C, which calls a recursive function of the program's on a stack of
+# 128 KiB of C's own. The recursion takes more than that.
+# Symptom: the first such call on a thread `spawn` started wrote into C's own
+# memory below that stack, 983,507 bytes at `-O0` here, with nothing said; the
+# same call in `main` wrote none. Since v0.7.0.
+# Cause: a function C calls back runs on a stack of the runtime's. A thread's
+# own function runs where it is, and a mark left for it was taken by the next
+# function C called; `spawn` calls the thread's function straight, so the
+# first one C called back took it (`runtime/parts/cbstack.c`, `in_place`).
+# Fix: the mark is where that function is called from, so that call alone
+# takes it (`hero_spawn_body`, `runtime/parts/spawn.c`).
+# MUST RUN, nothing written, by every way a thread is started. Its first call
+# from C takes one stack of the runtime's, which is what Windows shows of it.
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+    function hero_thread_spawn_sized(body: (function(i64) -> i64), arg: i64, bytes: i64, @why: i64) -> i64
+    function hero_thread_spawn_str(body: (function(str) -> str), arg: str) -> i64
+    function hero_thread_join_str(handle: i64) -> str
+
+extern "fixedbugs-3502-c-with-a-small-stack-on-a-thread.h"
+    function f3502_run(call: (function(i64) -> i64), n: i64) -> i64
+    function f3502_written() -> i64
+    function f3502_stacks(call: (function(i64) -> i64), n: i64) -> i64
+
+constant DEEP: i64
+    8000
+
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+# The same answer with no recursion: `main`'s own stack may be small.
+function told(n: i64) -> i64
+    answer: i64 @= 1
+
+    for i in range(from: 1, to: n + 1)
+        answer @ (answer * 3 + i) % 1000003
+
+    return answer
+
+# How many bytes of C's own the call wrote, or -1 where its answer is wrong.
+function first(n: i64) -> i64
+    if f3502_run(call: sums, n: n) != told(n)
+        return -1
+
+    return f3502_written()
+
+function no_c(n: i64) -> i64
+    return sums(n) - told(n)
+
+function stacks(n: i64) -> i64
+    return f3502_stacks(call: told, n: n)
+
+# The thread's own function, and then C's to call.
+function both(n: i64) -> i64
+    if n < 0
+        return first(-n)
+
+    return f3502_run(call: both, n: -n) + f3502_written()
+
+function inside(n: i64) -> i64
+    return f3502_run(call: sums, n: n)
+
+function nested(n: i64) -> i64
+    if f3502_run(call: inside, n: n) != told(n)
+        return -1
+
+    return f3502_written()
+
+function waits(n: i64) -> i64
+    return spawn(first, n).must().wait() + first(n)
+
+function starts(n: i64) -> i64
+    return spawn(first, n).must().wait()
+
+function from_a_callback(n: i64) -> i64
+    return f3502_run(call: starts, n: n) + f3502_written()
+
+function of_text(word: str) -> str
+    return word + first(DEEP).to_str()
+
+function main()
+    why: i64 @= 0
+    print("in main ", first(DEEP))
+    print("a thread's first call from C ", spawn(first, DEEP).must().wait())
+    print("the stacks it took ", spawn(stacks, 1).must().wait())
+    print("a thread that never calls C ", spawn(no_c, DEEP).must().wait())
+    print("a thread's function C calls too ", spawn(both, DEEP).must().wait())
+    print("a call from C inside another ", spawn(nested, DEEP).must().wait())
+    print("a thread that waits for another ", spawn(waits, DEEP).must().wait())
+    print("a thread a function C called starts ", spawn(from_a_callback, DEEP).must().wait())
+    print("by the runtime's door ", hero_thread_join(handle: hero_thread_spawn(body: first, arg: DEEP)))
+    print("the stacks it took ", hero_thread_join(handle: hero_thread_spawn(body: stacks, arg: 1)))
+    print("by it, a function C calls too ", hero_thread_join(handle: hero_thread_spawn(body: both, arg: DEEP)))
+    print("by its door of a str ", hero_thread_join_str(handle: hero_thread_spawn_str(body: of_text, arg: "")))
+
+    # The thread's own function runs where it is: 256 MiB, and a depth that needs them.
+    big = hero_thread_spawn_sized(body: sums, arg: 1000000, bytes: 268435456, why: @why)
+    print("a million calls deep on a thread of 256 MiB ", hero_thread_join(handle: big))

@@ -1,0 +1,23 @@
+# DEFECT 3491, beside it: a stack that cannot keep the room is left as it was.
+#
+# A callback C calls from a fibre of 64 KiB it has used to within 20,000, 24,000,
+# 28,000 and 34,000 bytes of its end, and one C calls from a block it allocated
+# and named as the stack by hand. Each runs and
+# answers; C's own frame around the call holds what it held; and C writes the
+# whole of its block again. A guarantee asked of the system from another stack
+# makes guard pages of C's live frames on the first, and asked on the second
+# makes them inside C's block, where C's next write ended the program,
+# 0x80000001.
+extern "fixedbugs-3491-a-fibre-c-made.h"
+    function fm_on(cb: (function(i64) -> i64), n: i64, left: i64) -> i64
+    function fm_on_a_block(cb: (function(i64) -> i64), n: i64) -> i64
+
+function thrice(n: i64) -> i64
+    return n * 3
+
+function main()
+    print(fm_on(cb: thrice, n: 1, left: 20000))
+    print(fm_on(cb: thrice, n: 2, left: 24000))
+    print(fm_on(cb: thrice, n: 3, left: 28000))
+    print(fm_on(cb: thrice, n: 4, left: 34000))
+    print(fm_on_a_block(cb: thrice, n: 5))

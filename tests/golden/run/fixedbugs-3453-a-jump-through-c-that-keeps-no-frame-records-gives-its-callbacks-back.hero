@@ -1,0 +1,33 @@
+# fixedbugs, defect 3453, 2026-12-25, lane dt-win-room: a library built without
+# frame records calls the program, whose callback calls the library back, and
+# the library leaves by C's `siglongjmp` over the callback, 300 times: by an
+# error of its own, over two callbacks one inside the other, and out of a
+# signal's handler. Correct C, by spec section 13; Lua's `lua_error`, called
+# from a Heroes function, is the first shape.
+# Symptom: on Linux the second shape held the outer callback's stack for good,
+# and the program stopped with the room for stacks full; the first gave its
+# own back by a guess, the newest open call into C. The third was not reached.
+# Cause: the jump's hook found the call a jump is made under by C's frame
+# records alone (`hero_cb_from`, `runtime/parts/cbstack.c`).
+# Fix: where the records reach none, C's own unwind tables are climbed
+# (`hero_cb_from_tables`, `parts/cfi.c`).
+# MUST RUN, every callback left 300 times.
+extern "fixedbugs-3453-a-jump-through-c-that-keeps-no-frame-records-gives-its-callbacks-back.h"
+    function nr_protected(call: (function(i64) -> i64), n: i64) -> i64
+    function nr_through(call: (function(i64) -> i64), n: i64) -> i64
+    function nr_error(n: i64) -> i64
+    function nr_interrupted(n: i64) -> i64
+
+function fails(n: i64) -> i64
+    return nr_error(n) + 1
+
+function nested(n: i64) -> i64
+    return nr_through(call: fails, n: n) + 1
+
+function interrupted(n: i64) -> i64
+    return nr_interrupted(n) + 1
+
+function main()
+    print("left by an error ", nr_protected(call: fails, n: 300))
+    print("left over two ", nr_protected(call: nested, n: 300))
+    print("left by a signal ", nr_protected(call: interrupted, n: 300))

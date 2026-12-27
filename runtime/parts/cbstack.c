@@ -74,7 +74,7 @@
  *
  * WHAT THE RUNTIME'S OWN DOORS DO NOT DO. A body `hero_thread_spawn` runs is
  * entered in place on the stack the runtime made for its thread (`parts/spawn.c`
- * asks `hero_cb_in_place_next` first), so the compiler keeps its 256 MiB
+ * says where to `hero_cb_in_place_at` first), so the compiler keeps its 256 MiB
  * threads. A thread this program did not start, a call the signal's delivery
  * made, and an entry made while Heroes code already runs on a runtime stack run
  * in place: the question refuses the first two, as before this route.
@@ -1151,9 +1151,6 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
  * `held.hero`, 64 KiB coroutines). */
 #define HERO_CB_SIZE_FLOOR ((size_t)64 << 10)
 #define HERO_CB_SIZE_UNSEEN ((size_t)8 << 20)
-/* How many open doors the nesting question compares a frame with, newest
- * first. */
-#define HERO_CB_DOORS_ASKED 16
 /* How many stacks carved above a door's C call a thread keeps C's left
  * frames on in its own record (`hero_cb_park`); past them the table moves to
  * a mapping of its own and grows, and nothing is forgotten while it stands
@@ -1227,7 +1224,8 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 #if defined(_WIN32)
 /* WINDOWS' STACKS ARE THE SYSTEM'S SHAPE (panel 263's R13 item 15). A runtime
  * stack, and a thread's decision stack, is a reservation whose top part is
- * committed with a PAGE_GUARD page below it and the rest reserved, as a
+ * committed with PAGE_GUARD pages below it (`hero_cb_guard_arm`) and the rest
+ * reserved, as a
  * thread's own stack is; while frames run on it the thread information
  * block's StackBase, StackLimit and DeallocationStack name it, so the system
  * commits it a page at a time as it grows and raises EXCEPTION_STACK_OVERFLOW
@@ -1300,29 +1298,99 @@ static void hero_cb_tib_set(HeroCbTib t) {
  * pointer: the machine frame's own, one above the saved rbp. */
 #define HERO_CB_WIN_RECORD_C_SP 4
 #endif
+#if defined(_WIN32)
+/* THE GUARD UNDER A STACK OF THIS RUNTIME'S IS AS DEEP AS THE ONE THE SYSTEM
+ * KEEPS UNDER A THREAD'S (defect 3492, 2026-12-25): the guarantee this runtime
+ * asks and a page, 69,632 bytes, which the system itself arms again below each
+ * page such a stack grows by. Until this day it was one page. The system
+ * writes an exception's record below the stack pointer that raised it, and a
+ * record that reaches past the guard lands in memory only reserved: the
+ * process then ends 0xC0000005, no handler asked. On a processor with AMX the
+ * record is 11,648 bytes (`parts/stack.c`, `hero_stack_need`), so a fault a
+ * handler would have answered was fatal within 7,552 bytes of the lowest one
+ * committed, and AddressSanitizer on Windows takes one for every page of its
+ * shadow it first touches. Counted on the box at `--sanitize -O0`, clang
+ * 20.1.8: 176 such faults in the case of a nested callback entered where its
+ * caller was, 512 in defect 2752's of two threads, the two the CI's runners
+ * lost. That AMX is what ended them there is an inference, no machine this
+ * project holds having it.
+ *
+ * A guard touched deep is no fault: the system commits down to the page
+ * touched and arms a new guard below it (the box: four guard pages first
+ * touched 9,000 bytes down, the limit then 12,288 bytes lower and 69,632 of
+ * guard under it).
+ *
+ * Arms the guard whose top is `top`, a page's first byte: the pages committed
+ * where they were only reserved, and pages already committed made the guard's,
+ * as `SetThreadStackGuarantee` does with this same call. False where the
+ * system commits no memory for it. */
+#define HERO_CB_WIN_GUARD ((uintptr_t)HERO_STACK_GUARANTEE + hero_page_size())
+_Static_assert(HERO_STACK_GUARANTEE <= HERO_CB_WIN_LOW / 2, "the guard under a stack of the least size lies in what is reserved below it");
+static bool hero_cb_guard_arm(uintptr_t top) {
+    return VirtualAlloc((void *)(top - HERO_CB_WIN_GUARD), HERO_CB_WIN_GUARD, MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD) !=
+           NULL;
+}
+#endif
 /* How many free stacks a thread keeps; one more is unmapped. */
 #define HERO_CB_SPARES 4
-/* The registry the stack guard reads, lock-free. */
+/* The registry the stack guard reads, lock-free: the slots of one part of it,
+ * the first the program's own, each next one mapped where every slot is taken
+ * (`hero_cb_register`). */
 #define HERO_CB_REGISTRY 8192
+typedef struct HeroCbSlot {
+    _Atomic uintptr_t lo;
+    _Atomic uintptr_t hi;
+} HeroCbSlot;
+/* WHETHER A STACK'S BYTES ARE IN THE ROOM'S COUNT (defect 3505; the block above
+ * `hero_cb_room_bytes`): beside its slot, in memory never unmapped, so that a
+ * thread that finds the room full may read it of every other thread's. Never
+ * read of a thread's own first stack, which is not counted. Two threads' words
+ * share no line of the processor's cache. */
+#define HERO_CB_STANDS 0u /* counted: a callback stands on it. Its thread's alone to change */
+#define HERO_CB_IDLE 1u   /* counted: no callback stands on it. Any thread may take it out of the count */
+#define HERO_CB_AWAY 2u   /* idle, and out of the count until its thread takes it for a callback again */
+#if defined(__APPLE__)
+#define HERO_CB_LINE 128
+#else
+#define HERO_CB_LINE 64
+#endif
+typedef struct HeroCbPlace {
+    _Alignas(HERO_CB_LINE) _Atomic uint32_t state;
+} HeroCbPlace;
+typedef struct HeroCbRegistry {
+    HeroCbSlot at[HERO_CB_REGISTRY];
+    HeroCbPlace place[HERO_CB_REGISTRY];
+    _Atomic uint32_t used;
+    struct HeroCbRegistry *_Atomic more;
+} HeroCbRegistry;
+
+struct HeroCbDoor;
 
 typedef struct HeroCbStack {
     char *map;
-    size_t map_size;
-    size_t counted; /* what it holds of the room: its usable bytes and its record's page (R11) */
+    size_t given;   /* the bytes above `lo` given back to the system while its callback waits in C, 0 while it runs
+                     * (`hero_cb_count_anew`) */
+    size_t counted; /* what it holds of the room: its usable bytes less `given`, and its record's page (R11) */
     uintptr_t lo; /* the lowest usable byte; the guard lies below */
     uintptr_t hi;
-    uintptr_t deep; /* where the last door opened on it was opened from: every door on it stands above */
-    int registry_at;
-    int saved; /* a save point made while a callback's frames on it were the thread's innermost (`hero_cb_saving`) */
+    uintptr_t deep; /* every door on it stands above: where the last door opened on it was opened from, or the lowest
+                     * byte the deepest of them keeps, where it was counted again since */
     struct HeroCbStack *next_spare;
+    int saved; /* a save point made while a callback's frames on it were the thread's innermost (`hero_cb_saving`) */
+    size_t map_size;
+    HeroCbRegistry *part; /* the part of the registry it stands in, and its slot there */
+    HeroCbSlot *slot;
+    HeroCbPlace *place;
+    struct HeroCbStack *next_mine; /* every stack its thread mapped and has not unmapped (`HeroCbThread.mine`) */
+    struct HeroCbStack *prev_mine;
+    struct HeroCbStack *next_found; /* `hero_cb_count_anew`'s own, NULL outside it */
+    struct HeroCbDoor *deepest;
 #if defined(_WIN32)
     HeroCbTib tib; /* the block's stack fields for it where an entry takes it fresh (`hero_cb_stack_tib`) */
 #endif
 } HeroCbStack;
 
 _Static_assert(__builtin_offsetof(HeroCbStack, deep) == HERO_CB_STACK_DEEP, "a door's return reads its stack here");
-
-struct HeroCbDoor;
 
 /* One callback entered from C onto a runtime stack, written at the top of
  * its frames there. */
@@ -1479,8 +1547,10 @@ typedef struct HeroCbThread {
     HeroCbStack *spares;
     int spare_count;
     HeroCbStack *retired; /* free past the spares, unmapped once the thread stands on none of them */
-    bool in_place;
+    uintptr_t in_place; /* the stack pointer this thread's own function is called from, 0 for none (defect 3502) */
     int64_t held; /* stacks this thread mapped and holds, spares included */
+    HeroCbStack *mine; /* those stacks */
+    HeroCbStack *first; /* the first of them, its own, outside the room's count while the thread lives (defect 3505) */
     uintptr_t decide_top; /* this thread's decision stack's top, 0 where it has none */
     size_t decide_size;   /* and its usable bytes (`hero_cb_decide_size`) */
     HeroCbStack *taking;  /* the stack a decision took, until its entry is the thread's current one (`hero_cb_take`) */
@@ -1555,9 +1625,12 @@ __attribute__((used, noinline, visibility("hidden"))) void *hero_cb_door_pending
 #endif
 
 /* Every runtime stack mapped, for the guard's handler: `[lo, hi)`, zero where
- * free. Written by the thread that maps or unmaps, read inside a signal. */
-static _Atomic uintptr_t hero_cb_registry_lo[HERO_CB_REGISTRY];
-static _Atomic uintptr_t hero_cb_registry_hi[HERO_CB_REGISTRY];
+ * free. Written by the thread that maps or unmaps, read inside a signal and by
+ * other threads, at any instant, while it grows too: no part is ever moved,
+ * copied or unmapped, and one added is mapped whole, zeroed, before the one
+ * atomic store that names it after the last (`hero_cb_register`), so a reader
+ * finds the parts it knew where they were, and the new one empty or not yet. */
+static HeroCbRegistry hero_cb_registry;
 static _Atomic int64_t hero_cb_stacks_made = 0;
 static _Atomic int64_t hero_cb_stacks_mapped = 0;
 
@@ -1575,13 +1648,70 @@ static _Noreturn void hero_cb_refuse(const char *why) {
  * memory behind them: counted, 144 KiB of each 400 KiB stack of a 256 KiB
  * coroutine's, they refused the 7,282nd callback left suspended where the base
  * ran 9,000 (lane bpp's `held.hero`). The decision stacks, one per thread, are
- * the threads' own and not the room's. `hero_cb_room_bytes` is what the
+ * the threads' own and not the room's, and so is one stack for callbacks each
+ * (below). `hero_cb_room_bytes` is what the
  * stacks hold of the room now, which the room's abort names wherever it is
- * not 0 (`parts/frame.c`, `hero_frame_exhausted`). */
+ * not 0 (`parts/frame.c`, `hero_frame_exhausted`).
+ *
+ * AND WHILE A CALLBACK WAITS IN C, WHAT IT HOLDS, NOT WHAT IT COULD (defect
+ * 3474, 2026-12-25). C may leave a callback inside a call it made for good, by
+ * a jump this runtime cannot place, and until then each held 8 MiB of the room
+ * on a thread's own stack, so the 128th was refused, where it held two or
+ * three pages of memory: 400 such jumps, which v0.6.0 ran, stopped, and so did
+ * 200 coroutines waiting at once, a correct program. So when the room is full
+ * every stack whose callbacks all wait in C gives the system back the pages
+ * below the deepest of them and is counted without those
+ * (`hero_cb_count_anew`), and it is counted whole again before a callback runs
+ * on it, C's call returned, one nested on it called, or the stack taken anew
+ * (`hero_cb_whole_again`): so the room bounds the memory these stacks hold at
+ * every instant, as it did. No guess is made of which callbacks C left: C may
+ * return into any. A program the room was never full for does none of it, and
+ * is refused nothing it was not refused before, since a stack counts at most
+ * what it did.
+ *
+ * ONE STACK A THREAD IS THE THREAD'S OWN, AND NOT COUNTED (defect 3505,
+ * 2026-12-25; the coordinator's ruling), as the stack the thread runs on is
+ * not: the first it maps (`HeroCbThread.first`), whether a callback stands on it
+ * or none does. The room bounds what a program piles up by callbacks inside
+ * callbacks and callbacks left, and one stack a thread is bounded by the
+ * threads, which the system bounds. Counted, 127 threads alive that had each
+ * called back once filled the room with no callback standing, and on Windows,
+ * where a thread of `spawn`'s has 64 MiB and so has its callbacks' stack, 15
+ * did. Where C leaves the callback on it by a jump nobody hears it stays the
+ * thread's own, and the next counts; as the thread ends it is counted like the
+ * others it leaves (`hero_cb_thread_leave`).
+ *
+ * WHAT ELSE STANDS IDLE COUNTS UNTIL THE ROOM IS FULL, then not. A thread keeps
+ * the stacks of its ended callbacks, one for each size C's stack left them, and
+ * can give them back only as it calls back again or ends. So a thread that
+ * finds the room full takes every idle stack of the program out of the count
+ * (`hero_cb_idle_uncounted`), and a thread that takes such a one again for a
+ * callback counts it first, or is refused as for a new one
+ * (`hero_cb_count_again`). It stays mapped and its own thread's: nothing but its
+ * bytes in the count is another thread's to touch, by one compare-and-swap of
+ * its word, so no step of either can leave the other a stack that is gone. What
+ * idle stacks hold outside the count is four a thread at most, and those its
+ * coroutines ended since it last called back.
+ *
+ * WHAT THE COUNT HOLDS AT EVERY STEP (`hero_frame_held`): the bytes of every
+ * stack a callback stands on but one a thread, of every value and of every
+ * lend, and it is never past the room, but by what a thread left as it ended,
+ * after which no ask fits until that much is given back. It may hold more than
+ * they do, never less: a stack's bytes before it is mapped and after it is
+ * unmapped, an idle one's, and one taken again whose bytes the thread that
+ * uncounted it has not taken out yet, counted twice for that moment. An ask
+ * that does not fit adds nothing (`hero_frame_room_try`), and one is refused
+ * only once no such moment can be the reason: `hero_cb_room_among`.
+ *
+ * `hero_cb_whole_bytes` is every stack mapped at its whole size, which bounds
+ * the walks of the records on them (`hero_cb_most`) whatever they are counted
+ * at. */
 static _Atomic size_t hero_cb_room_bytes = 0;
+static _Atomic int64_t hero_cb_stacks_counted = 0;
+static _Atomic size_t hero_cb_whole_bytes = 0;
 
 static size_t hero_cb_room_held(void) { return atomic_load_explicit(&hero_cb_room_bytes, memory_order_relaxed); }
-static int64_t hero_cb_room_stacks(void) { return atomic_load_explicit(&hero_cb_stacks_mapped, memory_order_relaxed); }
+static int64_t hero_cb_room_stacks(void) { return atomic_load_explicit(&hero_cb_stacks_counted, memory_order_relaxed); }
 
 /* The callbacks unreturned and the stacks' part, in panel 263's R13 words,
  * then the buffers lent to C and the large values, each where it holds
@@ -1589,38 +1719,76 @@ static int64_t hero_cb_room_stacks(void) { return atomic_load_explicit(&hero_cb_
  * `hero_frame_room_parts`, defect 3056): until then a stack refused while
  * lends held the room named the stacks alone, and said *while 0 callbacks C
  * called have not returned, 0 stacks this runtime gave callbacks holding 0
- * bytes of it* where none did, which `hero_frame_exhausted` never says. */
-static _Noreturn void hero_cb_room_full(size_t asked) {
-    int64_t left = hero_callbacks_unfinished();
+ * bytes of it* where none did, which `hero_frame_exhausted` never says.
+ *
+ * AND WHERE CALLBACKS HOLD IT, NO STACK IS SAID TO BE EXHAUSTED (defect 3474):
+ * none is. The words were *stack exhausted* of a program whose stacks stood
+ * almost empty, C having left thousands of callbacks by a jump of its own
+ * instructions, and a reader went looking for a recursion. They say how many
+ * have not returned, what their stacks hold, and which of C's jumps leave one
+ * behind, the one thing the reader can change. */
+#define HERO_CB_LEFT_WORDS                                                                                        \
+    ". A callback waiting inside C holds its stack, and so does one C left for good where this runtime cannot "   \
+    "tell: by a jump of C's own instructions, by a jump with C between the call and its jump that keeps no "      \
+    "frame records and carries no unwind tables, or in a coroutine C never resumes"
+
+/* `, while N callbacks C called have not returned, S stacks this runtime gave
+ * callbacks holding B bytes`, either half where there is any. */
+static void hero_cb_left_words(char *out, size_t size, int64_t left, const char *of) {
     size_t held = hero_cb_room_held();
     int64_t stacks = hero_cb_room_stacks();
-    char tail[128];
-    tail[0] = '\0';
+    size_t at = 0;
+    out[0] = '\0';
     if (left > 0) {
-        snprintf(tail, sizeof tail, ", while %lld callback%s C called %s not returned", (long long)left,
-                 left == 1 ? "" : "s", left == 1 ? "has" : "have");
+        int put = snprintf(out, size, ", while %lld callback%s C called %s not returned", (long long)left,
+                           left == 1 ? "" : "s", left == 1 ? "has" : "have");
+        if (put > 0) at = (size_t)put < size ? (size_t)put : size - 1;
     }
-    char mapped[128];
-    mapped[0] = '\0';
     if (held > 0) {
-        snprintf(mapped, sizeof mapped, ", %lld stack%s this runtime gave callbacks holding %llu bytes of it",
-                 (long long)stacks, stacks == 1 ? "" : "s", (unsigned long long)held);
+        snprintf(out + at, size - at, ", %lld stack%s this runtime gave callbacks holding %llu bytes%s",
+                 (long long)stacks, stacks == 1 ? "" : "s", (unsigned long long)held, of);
     }
+}
+
+static _Noreturn void hero_cb_room_full(size_t asked) {
+    int64_t left = hero_callbacks_unfinished();
+    char tail[256];
+    hero_cb_left_words(tail, sizeof tail, left, " of it");
     char parts[256];
     hero_frame_room_parts(parts, sizeof parts, HERO_ROOM_ASK_STACK, asked);
-    const char *const said[] = {"panic: stack exhausted: the room large values, buffers lent to C and the stacks this "
-                                "runtime gives callbacks C calls take is full, 1 GiB for the whole program",
-                                tail, mapped, parts};
+    const char *const said[] = {left > 0 ? "panic: no room for the stack of a callback: what large values, buffers "
+                                           "lent to C and the stacks this runtime gives callbacks C calls share is "
+                                           "full, 1 GiB for the whole program"
+                                         : "panic: stack exhausted: the room large values, buffers lent to C and the "
+                                           "stacks this runtime gives callbacks C calls take is full, 1 GiB for the "
+                                           "whole program",
+                                tail, parts, left > 0 ? HERO_CB_LEFT_WORDS : ""};
     hero_signal_stop(said, sizeof said / sizeof said[0]);
 }
 
-static bool hero_cb_room_try(size_t bytes) {
-    size_t before = atomic_fetch_add(&hero_frame_held, bytes);
-    if (before > HERO_FRAME_ROOM - bytes) {
-        atomic_fetch_sub(&hero_frame_held, bytes);
-        return false;
-    }
-    return true;
+/* And where the system refuses the stack before the room is full: a program
+ * whose C leaves callbacks for ever meets Linux's bound on the mappings of a
+ * process first (`vm.max_map_count`, 65,530 by default), and is told the same
+ * two facts. */
+static _Noreturn void hero_cb_no_stack(const char *why) {
+    int64_t left = hero_callbacks_unfinished();
+    char tail[256];
+    hero_cb_left_words(tail, sizeof tail, left, "");
+    const char *const said[] = {"panic: a callback C called could not be given a stack: ", why, tail,
+                                left > 0 ? HERO_CB_LEFT_WORDS : ""};
+    hero_signal_stop(said, sizeof said / sizeof said[0]);
+}
+
+/* A stack's bytes, which the room already holds, said to be a stack's in the
+ * room's words; and a stack's bytes taken out of the room. */
+static void hero_cb_count_in(const HeroCbStack *s) {
+    atomic_fetch_add_explicit(&hero_cb_room_bytes, s->counted, memory_order_relaxed);
+    atomic_fetch_add_explicit(&hero_cb_stacks_counted, 1, memory_order_relaxed);
+}
+static void hero_cb_count_out(size_t counted) {
+    atomic_fetch_sub_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
+    atomic_fetch_sub_explicit(&hero_cb_stacks_counted, 1, memory_order_relaxed);
+    hero_frame_room_free(counted);
 }
 
 /* EVERY WALK OF THESE LISTS ENDS (lane route-sig's question, lane route-sig2).
@@ -1634,22 +1802,25 @@ static bool hero_cb_room_try(size_t bytes) {
  * suspected of `nest-CA`'s 7 h 37 min). So each walk counts its steps against
  * what the records can hold, read when it begins: an open door's record lies
  * in its door's frame on a runtime stack (`hero_cb_door_open` links no other),
- * and every runtime stack's bytes are the room's (`hero_cb_room_bytes`), so the
+ * and every runtime stack's bytes are counted whole while it is mapped
+ * (`hero_cb_whole_bytes`), so the
  * thread's open doors are at most those bytes over a door's space; a spare or a
  * retired stack is a stack mapped, counted in `hero_cb_stacks_mapped`. A walk
  * past its bound has met a record twice, and stops the program in words that
  * name the walk, through the one stop every refusal of a signal ends by: never
  * a hang. The walks bounded by construction stay as they were: the frame
  * records climbed upward inside one range (`hero_cb_reached_in`,
- * `hero_cb_from`) and the doors asked or kept by a fixed count
- * (`HERO_CB_DOORS_ASKED`, `HERO_CB_CROSSINGS`); an abort's own walk across the
- * stacks (`hero_cb_walk_crosses`) ends at its bound and crosses nothing more,
- * since the program is already stopping. */
+ * `hero_cb_from`, `hero_cb_park`) and the doors an unwind crosses by, kept to
+ * a fixed count past which it unwinds nothing (`HERO_CB_CROSSINGS`); an
+ * abort's own walk across the stacks (`hero_cb_walk_crosses`) ends at its
+ * bound and crosses nothing more, since the program is already stopping. No
+ * walk that asks which door C runs under asks the newest few: until defect
+ * 3453 two did, the newest 16 (`hero_cb_door_of`). */
 #define HERO_CB_WALK_DOORS 1
 #define HERO_CB_WALK_STACKS 2
 static uint64_t hero_cb_most(int kind) {
-    if (kind == HERO_CB_WALK_STACKS) return (uint64_t)hero_cb_room_stacks();
-    return (uint64_t)(hero_cb_room_held() / sizeof(HeroCbDoorSpace));
+    if (kind == HERO_CB_WALK_STACKS) return (uint64_t)atomic_load_explicit(&hero_cb_stacks_mapped, memory_order_relaxed);
+    return (uint64_t)(atomic_load_explicit(&hero_cb_whole_bytes, memory_order_relaxed) / sizeof(HeroCbDoorSpace));
 }
 
 static _Noreturn void hero_cb_walked_past(const char *what, int kind, uint64_t most) {
@@ -1670,22 +1841,58 @@ static _Noreturn void hero_cb_walked_past(const char *what, int kind, uint64_t m
         if (++(steps) > (most)) hero_cb_walked_past((what), (kind), (most));                                      \
     } while (0)
 
+/* EVERY STACK HAS A SLOT (defect 3474). There were 8,192, and a stack mapped
+ * past them stood in none, so a callback that ran out of it was not told so.
+ * That took stacks of 64 KiB (13,107 of them on this Mac, `held.hero`'s
+ * coroutines) until a waiting stack was counted by what it holds; now any
+ * program that keeps enough of them. Stopping there would refuse such a
+ * program, so the registry grows by a part of as many slots, mapped once and
+ * kept. Called with every signal but a fault's held, as the stack is mapped. */
 static void hero_cb_register(HeroCbStack *s) {
-    s->registry_at = -1;
-    for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
-        uintptr_t none = 0;
-        if (atomic_compare_exchange_strong(&hero_cb_registry_lo[i], &none, s->lo)) {
-            atomic_store(&hero_cb_registry_hi[i], s->hi);
-            s->registry_at = i;
-            return;
+    HeroCbRegistry *r = &hero_cb_registry;
+    for (;;) {
+        if (atomic_load_explicit(&r->used, memory_order_relaxed) < HERO_CB_REGISTRY) {
+            for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
+                uintptr_t none = 0;
+                if (atomic_compare_exchange_strong(&r->at[i].lo, &none, s->lo)) {
+                    atomic_store(&r->at[i].hi, s->hi);
+                    atomic_fetch_add_explicit(&r->used, 1, memory_order_relaxed);
+                    s->part = r;
+                    s->slot = &r->at[i];
+                    s->place = &r->place[i];
+                    return;
+                }
+            }
         }
+        HeroCbRegistry *more = atomic_load(&r->more);
+        if (more == NULL) {
+#if defined(_WIN32)
+            void *made = VirtualAlloc(NULL, sizeof(HeroCbRegistry), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
+            void *made = mmap(NULL, sizeof(HeroCbRegistry), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+            if (made == MAP_FAILED) made = NULL;
+#endif
+            if (made == NULL) hero_cb_no_stack("the system mapped no memory for the record of it");
+            if (atomic_compare_exchange_strong(&r->more, &more, (HeroCbRegistry *)made)) {
+                more = (HeroCbRegistry *)made;
+            } else {
+                /* another thread's came first */
+#if defined(_WIN32)
+                VirtualFree(made, 0, MEM_RELEASE);
+#else
+                munmap(made, sizeof(HeroCbRegistry));
+#endif
+            }
+        }
+        r = more;
     }
 }
 
 static void hero_cb_unregister(HeroCbStack *s) {
-    if (s->registry_at < 0) return;
-    atomic_store(&hero_cb_registry_hi[s->registry_at], 0);
-    atomic_store(&hero_cb_registry_lo[s->registry_at], 0);
+    atomic_store(&s->place->state, HERO_CB_STANDS); /* as the next stack in the slot must find it */
+    atomic_store(&s->slot->hi, 0);
+    atomic_store(&s->slot->lo, 0);
+    atomic_fetch_sub_explicit(&s->part->used, 1, memory_order_relaxed);
 }
 
 #if !defined(_WIN32)
@@ -1708,9 +1915,7 @@ static void hero_cb_unregister(HeroCbStack *s) {
  * the stacks no other record of the thread names while the thread stands on
  * them: one whose callback a jump suspended through a save point and a later
  * jump resumed, no callback current; one given back to the spares or the
- * retired list as its entry ends, before the stub leaves it; and one mapped
- * while the registry's slots were all taken, which `hero_cb_register` leaves
- * in none of them.
+ * retired list as its entry ends, before the stub leaves it.
  *
  * WHOLE AT EVERY INSTRUCTION A HANDLER MAY READ IT. Changed by the thread
  * alone, as it maps a stack and as it unmaps its retired ones, each with
@@ -1825,8 +2030,9 @@ static void hero_cb_spans_drop_retired(HeroCbThread *t) {
     hero_cb_spans_put(t, next);
 }
 
-/* And every version given back as the thread ends (`hero_cb_decide_gone`),
- * the record named by none first. */
+/* And every version given back as the thread ends (`hero_cb_thread_leave`,
+ * with the signals held), the record named by none first. A stack mapped after
+ * that, by what a key's destructor calls back, begins a record anew. */
 static void hero_cb_spans_gone(HeroCbThread *t) {
     HeroCbSpans *live = t->spans, *next = t->spans_next, *old = t->spans_old;
     t->spans = NULL;
@@ -1864,85 +2070,6 @@ static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t here) {
         if (want < HERO_CB_SIZE_FLOOR) want = HERO_CB_SIZE_FLOOR;
     }
     return want;
-}
-
-__attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t want) {
-    size_t page = hero_page_size();
-    size_t size = (want + page - 1) & ~(page - 1);
-    size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
-    /* AND A GUARD ABOVE IT TOO. The system maps a runtime stack where it
-     * likes, and in Linux arm64 that was directly below the 512 KiB block C
-     * had `malloc`ed for its coroutine (glibc maps a block that large on its
-     * own), so C's own recursion under a callback (shape D, `-O0` n 6,000)
-     * ran off the block's bottom into the runtime stack's top and the
-     * runner's frames, and the program ended in a false `a null pointer was
-     * read through`, where the base, with nothing mapped there, was told
-     * `stack exhausted in c_deep` (lane bpp, 217f). A page of no access above
-     * the stack's record stops such a write at its first byte, and the guard
-     * tells it as the coroutine's stack running out, as the base did. */
-    size_t counted = size + page;
-#if defined(_WIN32)
-    /* Reserved whole: the growth below, the usable size, the record's page
-     * and the guard above; committed: the stack's top part, a PAGE_GUARD page
-     * below it, and the record's page. */
-    size_t whole = HERO_CB_WIN_LOW + size + page + guard;
-    if (!hero_cb_room_try(counted)) hero_cb_room_full(counted);
-    char *map = VirtualAlloc(NULL, whole, MEM_RESERVE, PAGE_READWRITE);
-    if (map == NULL) {
-        hero_frame_room_free(counted);
-        hero_cb_refuse("a callback C called could not be given a stack: the system reserved no memory for it");
-    }
-    char *top = map + HERO_CB_WIN_LOW + size;
-    size_t first = HERO_CB_WIN_COMMIT < size ? HERO_CB_WIN_COMMIT : size;
-    if (VirtualAlloc(top - first, first + page, MEM_COMMIT, PAGE_READWRITE) == NULL ||
-        VirtualAlloc(top - first - page, page, MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD) == NULL) {
-        VirtualFree(map, 0, MEM_RELEASE);
-        hero_frame_room_free(counted);
-        hero_cb_refuse("a callback C called could not be given a stack: the system committed no memory for it");
-    }
-    HeroCbStack *s = (HeroCbStack *)top;
-    s->map = map;
-    s->map_size = whole;
-    s->counted = counted;
-    atomic_fetch_add_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
-    s->lo = (uintptr_t)(map + HERO_CB_WIN_LOW);
-    s->hi = (uintptr_t)top;
-    s->tib.base = (uintptr_t)top;
-    s->tib.limit = (uintptr_t)(top - first);
-    s->tib.dealloc = (uintptr_t)map;
-#else
-    size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
-    if (!hero_cb_room_try(counted)) hero_cb_room_full(counted);
-    char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-    if (map == MAP_FAILED) {
-        hero_frame_room_free(counted);
-        hero_cb_refuse("a callback C called could not be given a stack: the system mapped no memory for it");
-    }
-    if (mprotect(map, guard, PROT_NONE) != 0 || mprotect(map + whole - guard, guard, PROT_NONE) != 0) {
-        munmap(map, whole);
-        hero_frame_room_free(counted);
-        hero_cb_refuse("a callback C called could not be given a stack: the system placed no guard around it");
-    }
-    HeroCbStack *s = (HeroCbStack *)(map + whole - guard - page);
-    s->map = map;
-    s->map_size = whole;
-    s->counted = counted;
-    atomic_fetch_add_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
-    s->lo = (uintptr_t)(map + guard);
-    s->hi = (uintptr_t)(map + whole - guard - page);
-#endif
-    s->next_spare = NULL;
-    s->deep = s->hi;
-    hero_cb_register(s);
-#if !defined(_WIN32)
-    /* And in the thread's own record, by which a nested handler finds it
-     * (defect 3312): called only inside `hero_cb_take`'s hold. */
-    hero_cb_spans_add(t, s->lo, s->hi);
-#endif
-    t->held += 1;
-    atomic_fetch_add(&hero_cb_stacks_made, 1);
-    atomic_fetch_add(&hero_cb_stacks_mapped, 1);
-    return s;
 }
 
 /* WHAT A SIGNAL'S HANDLER MAY FIND HALF DONE, AND A JUMP OUT OF IT GIVES BACK
@@ -1983,6 +2110,440 @@ static void hero_cb_let_all(const sigset_t *was) {
 }
 #endif
 
+/* THE LOWEST BYTE OF ITS RUNTIME STACK A CALLBACK WAITING IN C KEEPS: what the
+ * door's switch keeps there, below the record that is the door's identity
+ * (`HERO_CB_DOOR_BELOW`), or on Windows, where the identity is a place on C's
+ * stack, the stack pointer the switch left. Below it the stack is free while C
+ * runs: a callback nested under the door begins there. */
+static uintptr_t hero_cb_door_keeps(const HeroCbDoor *d) {
+#if defined(_WIN32)
+    return d->r_back;
+#else
+    return *d->rec_at - HERO_CB_DOOR_BELOW;
+#endif
+}
+
+/* The bytes of `s` below `low`, a page's first, given back to the system, which
+ * hands them out again empty where frames reach them; false where it will not
+ * (memory the program locked, say), and the stack goes on counted as it was.
+ * Darwin takes them by a mark on the pages, taken off again as the stack is
+ * counted whole (`hero_cb_whole_again`), and splits no mapping. On Windows the
+ * page at `low` becomes the first of the guard the stack grows by, the rest of
+ * it below as under a stack just mapped (`hero_cb_guard_arm`), before what lies
+ * below the guard is decommitted. */
+static bool hero_cb_pages_away(const HeroCbStack *s, uintptr_t low) {
+#if defined(_WIN32)
+    MEMORY_BASIC_INFORMATION m;
+    if (VirtualQuery((const void *)low, &m, sizeof m) == 0) return false;
+    if (m.State != MEM_COMMIT || (m.Protect & PAGE_GUARD) != 0) return true; /* never reached, or its guard already */
+    uintptr_t top = low + hero_page_size();
+    if (!hero_cb_guard_arm(top)) return false;
+    if (!VirtualFree(s->map, top - HERO_CB_WIN_GUARD - (uintptr_t)s->map, MEM_DECOMMIT)) {
+        hero_cb_refuse("the system would not take back memory of a stack whose callback waits in C");
+    }
+    return true;
+#elif defined(__APPLE__)
+    return madvise((void *)s->lo, low - s->lo, MADV_FREE_REUSABLE) == 0;
+#else
+    return madvise((void *)s->lo, low - s->lo, MADV_DONTNEED) == 0;
+#endif
+}
+
+/* EVERY STACK OF THIS THREAD WHOSE CALLBACKS ALL WAIT IN C COUNTED BY WHAT IT
+ * HOLDS (defect 3474, the block above `hero_cb_room_bytes`): from the lowest
+ * byte its deepest open door keeps, rounded down to a page, to its top. True
+ * where the room gained by it. Called with every signal but a fault's held.
+ *
+ * THE DEEPEST DOOR, NOT THE ONE C RUNS UNDER. A stack may hold several, and
+ * those of callbacks C jumped over unheard stand below that one, still linked:
+ * counted from the running one, their records came back zero and cut the
+ * thread's list of doors in two.
+ *
+ * A STACK A CALLBACK RUNS ON IS LEFT ALONE. It has no open door, or its deepest
+ * door names the callback nested under it that has opened none (`occupant`),
+ * whose frames lie below; one a signal interrupted, and whose handler left by
+ * a switch, stands the same. So is the stack `at` lies on, the caller's own.
+ *
+ * AND NOTHING IS DONE WHILE A HANDLER STANDS, nor from the signals' own stack,
+ * nor while a door is half open: the handler may have interrupted this file's
+ * code opening or closing a door, whose frames lie below a record that reads as
+ * a waiting callback's. The room is then full in the words it was. (A handler
+ * C installed by the system call itself, on a stack of its own, is one this
+ * runtime cannot see: on the callback's stack `at` shows it.)
+ *
+ * `HERO_CB_TEST_WHOLE` IS THE TESTS': NO PROGRAM IS EVER BUILT WITH IT. Only a
+ * copy of the runtime made to be tested may define it, by hand today, and the
+ * `runtime` suite refuses it in this one. It leaves every stack counted whole: a
+ * program that must give its callbacks' stacks back then stops at the 129th it
+ * does not, as it did until this defect, where a program's own runtime now
+ * carries thousands. */
+#if !defined(_WIN32)
+static bool hero_cb_in_handler(void);
+static bool hero_cb_on_alt(uintptr_t at);
+#endif
+__attribute__((noinline)) static bool hero_cb_count_anew(HeroCbThread *t, uintptr_t at) {
+#if defined(HERO_CB_TEST_WHOLE)
+    (void)at;
+    if (t != NULL) return false;
+#endif
+    if (t->newest == NULL) return false;
+#if !defined(_WIN32)
+    if (hero_cb_in_handler() || hero_cb_on_alt(at)) return false;
+#endif
+    size_t page = hero_page_size();
+    HeroCbStack *found = NULL;
+    bool half = false, gained = false;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (HeroCbDoor *d = t->newest; d != NULL; d = d->older) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        HeroCbStack *s = d->owner->stack;
+        if (*d->rec_at == (uintptr_t)d) half = true;
+        if (s == t->first) continue;   /* in no count */
+        if (s->given != 0) continue; /* counted so already, and nothing has run on it since */
+        if (s->deepest == NULL) {
+            s->next_found = found;
+            found = s;
+            s->deepest = d;
+        } else if (hero_cb_door_keeps(d) < hero_cb_door_keeps(s->deepest)) {
+            s->deepest = d;
+        }
+    }
+    while (found != NULL) {
+        HeroCbStack *s = found;
+        const HeroCbDoor *d = s->deepest;
+        found = s->next_found;
+        s->next_found = NULL;
+        s->deepest = NULL;
+        uintptr_t keep = hero_cb_door_keeps(d);
+        if (half || d->occupant != NULL || (at >= s->lo && at < s->hi) || keep <= s->lo || keep > s->hi) continue;
+        uintptr_t low = keep & ~(uintptr_t)(page - 1);
+#if defined(_WIN32)
+        /* What the mapping committed at the top stays so (an entry is written there with the block naming another
+         * stack, `hero_cb_decide`), and a page of the guard below, its others under `low` uncounted as a fresh
+         * stack's are. */
+        if (low > s->hi - HERO_CB_WIN_COMMIT) low = s->hi - HERO_CB_WIN_COMMIT;
+        low -= page;
+#endif
+        if (low <= s->lo || !hero_cb_pages_away(s, low)) continue;
+        s->given = low - s->lo;
+        s->counted -= s->given;
+        if (s->deep < keep) s->deep = keep;
+        atomic_fetch_sub_explicit(&hero_cb_room_bytes, s->given, memory_order_relaxed);
+        hero_frame_room_free(s->given);
+        gained = true;
+    }
+#if defined(_WIN32)
+    /* And the lowest byte committed, in every record that says it. */
+    steps = 0;
+    for (HeroCbDoor *d = gained ? t->newest : NULL; d != NULL; d = d->older) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        HeroCbEntry *e = d->owner;
+        if (e->stack->given == 0) continue;
+        uintptr_t limit = e->stack->lo + e->stack->given + page;
+        if (e->r_tib.limit < limit) e->r_tib.limit = limit;
+        if (e->stack->tib.limit < limit) e->stack->tib.limit = limit;
+    }
+#endif
+    return gained;
+}
+
+/* THE COUNTED STACKS A THREAD KEEPS FOR CALLBACKS TO COME, GIVEN BACK (defect
+ * 3495): the spares and the retired ones, no callback on any of them. An entry
+ * unmaps the retired alone, and only an entry did: 280 coroutines waiting inside
+ * callbacks, each run to its end in turn, enter none, and the ended ones held the
+ * room the waiting ones needed to run on. As the thread ends (`all`) its own
+ * uncounted stack goes with them. Asked with signals held; whether any went.
+ *
+ * NONE THE THREAD STANDS ON: a stack is given at its entry's end, on that very
+ * stack (`hero_cb_give`), and a handler may have come between that and the way
+ * off it. So nothing is done while a handler stands, nor on the signals' own
+ * stack, nor where `at`, or this frame, lies on one of them. */
+static void hero_cb_unmap_retired(HeroCbThread *t);
+static bool hero_cb_idle_away(HeroCbThread *t, uintptr_t at, bool all) {
+    if (t->spares == NULL && t->retired == NULL) return false;
+#if !defined(_WIN32)
+    if (hero_cb_in_handler() || hero_cb_on_alt(at)) return false;
+#endif
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
+    for (int kept = 0; kept < 2; kept += 1) {
+        for (const HeroCbStack *k = kept == 0 ? t->spares : t->retired; k != NULL; k = k->next_spare) {
+            HERO_CB_STEP(steps, most, "this thread's idle stacks", HERO_CB_WALK_STACKS);
+            if ((at >= k->lo && at < k->hi) || (here >= k->lo && here < k->hi)) return false;
+        }
+    }
+    HeroCbStack *kept = NULL;
+    while (t->spares != NULL) {
+        HeroCbStack *s = t->spares;
+        t->spares = s->next_spare;
+        t->spare_count -= 1;
+        if (s == t->first && !all) {
+            kept = s;
+            continue;
+        }
+        s->next_spare = t->retired;
+        t->retired = s;
+    }
+    if (kept != NULL) {
+        kept->next_spare = NULL;
+        t->spares = kept;
+        t->spare_count = 1;
+    }
+    if (t->retired == NULL) return false;
+    hero_cb_unmap_retired(t);
+    return true;
+}
+
+/* THE THREADS THAT FIND THE ROOM FULL, ONE AT A TIME: what one takes out of the
+ * count no other finds gone and is refused by. No callback waits for it but one
+ * that takes a stack again that was taken out of the count, and that only until
+ * the thread that took it out is done with its record. */
+static hero_aside_mutex hero_cb_full_lock = HERO_ASIDE_LOCK_INIT;
+#if !defined(_WIN32)
+/* A process forked while another of its threads held it has no thread to drop it
+ * (`hero_stack_fork_keep`, `parts/stack.c`). */
+static void hero_cb_full_forked(void) {
+    static const hero_aside_mutex fresh = HERO_ASIDE_LOCK_INIT;
+    memcpy(&hero_cb_full_lock, &fresh, sizeof fresh);
+}
+#endif
+static void hero_cb_full_wait(void) {
+    hero_aside_take(&hero_cb_full_lock);
+    hero_aside_drop(&hero_cb_full_lock);
+}
+
+/* A stack said idle, once its callback has ended or was left; and whether one
+ * its thread takes again, or unmaps, is still counted, as it then is until the
+ * thread says it idle again. */
+static inline void hero_cb_say_idle(const HeroCbStack *s) {
+    if (atomic_load_explicit(&s->place->state, memory_order_relaxed) == HERO_CB_STANDS) {
+        atomic_store_explicit(&s->place->state, HERO_CB_IDLE, memory_order_release);
+    }
+}
+static inline bool hero_cb_counted_still(const HeroCbStack *s) {
+    uint32_t was = HERO_CB_IDLE;
+    return atomic_compare_exchange_strong_explicit(&s->place->state, &was, HERO_CB_STANDS, memory_order_acquire,
+                                                   memory_order_acquire) ||
+           was == HERO_CB_STANDS;
+}
+
+/* Every idle stack of the program taken out of the count, the lock held;
+ * whether there was one. Its record is read after its word was won and before
+ * the lock is dropped, which its thread waits for before it writes the record or
+ * unmaps it. */
+static bool hero_cb_idle_uncounted(void) {
+    bool any = false;
+    for (HeroCbRegistry *r = &hero_cb_registry; r != NULL; r = atomic_load(&r->more)) {
+        if (atomic_load_explicit(&r->used, memory_order_relaxed) == 0) continue;
+        for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
+            uint32_t was = HERO_CB_IDLE;
+            if (atomic_load_explicit(&r->place[i].state, memory_order_relaxed) != HERO_CB_IDLE ||
+                !atomic_compare_exchange_strong(&r->place[i].state, &was, HERO_CB_AWAY)) {
+                continue;
+            }
+            hero_cb_count_out(((const HeroCbStack *)atomic_load(&r->at[i].hi))->counted);
+            any = true;
+        }
+    }
+    return any;
+}
+
+/* `bytes` of a room that is full, once it holds nothing it need not, the lock
+ * held: the program's idle stacks out of the count, then this thread's waiting
+ * ones counted anew. Refused only where, HERO_CB_LOOKS times one after another,
+ * neither gained anything and no stack was mapped meanwhile. One look may miss a
+ * stack: what it gains another thread may take, end its callback on and leave
+ * idle before `bytes` are asked again, and one may be left idle behind the look
+ * while another it had still to come to is taken. Refused too after
+ * HERO_CB_LOOKS_MOST looks that lost what they gained to other threads: the room
+ * was full at each, and a program that goes on starting threads would hold this
+ * one here for good. */
+#define HERO_CB_LOOKS 64
+#define HERO_CB_LOOKS_MOST 4096
+static bool hero_cb_room_among(HeroCbThread *t, size_t bytes, uintptr_t at) {
+    int still = 0;
+    for (int looks = 0; still < HERO_CB_LOOKS && looks < HERO_CB_LOOKS_MOST; looks += 1) {
+        int64_t made = atomic_load(&hero_cb_stacks_made);
+        bool gained = hero_cb_idle_uncounted();
+        if (hero_frame_room_try(bytes)) return true;
+        if (hero_cb_count_anew(t, at)) gained = true;
+        still = gained || atomic_load(&hero_cb_stacks_made) != made ? 0 : still + 1;
+    }
+    return false;
+}
+
+/* `bytes` of the room for a stack of this thread's, or for a value: where there
+ * is not that much, its own idle stacks unmapped, then as above. Signals held;
+ * `at` as above. */
+static bool hero_cb_room_for(HeroCbThread *t, size_t bytes, uintptr_t at) {
+    if (hero_frame_room_try(bytes)) return true;
+    if (bytes > HERO_FRAME_ROOM) return false; /* a thread's stack may be larger than the whole room */
+    if (hero_cb_idle_away(t, at, false) && hero_frame_room_try(bytes)) return true;
+    hero_aside_take(&hero_cb_full_lock);
+    bool held = hero_cb_room_among(t, bytes, at);
+    hero_aside_drop(&hero_cb_full_lock);
+    return held;
+}
+
+/* AN IDLE STACK ANOTHER THREAD TOOK OUT OF THE COUNT COUNTED AGAIN, before a
+ * callback runs on it, or the program stops here in the room's words; what C's
+ * call left in `errno` kept, as below. */
+__attribute__((noinline, cold)) static void hero_cb_count_again(HeroCbThread *t, HeroCbStack *s) {
+#if defined(_WIN32)
+    DWORD last = GetLastError();
+#else
+    int last = errno;
+    sigset_t was;
+    hero_cb_hold_all(&was);
+#endif
+    hero_cb_full_wait();
+    if (!hero_cb_room_for(t, s->counted, s->lo)) hero_cb_room_full(s->counted);
+    hero_cb_count_in(s);
+    atomic_store(&s->place->state, HERO_CB_STANDS);
+#if defined(_WIN32)
+    SetLastError(last);
+#else
+    hero_cb_let_all(&was);
+    errno = last;
+#endif
+}
+
+/* A STACK COUNTED BY WHAT IT HOLDS COUNTED WHOLE AGAIN, before a callback runs
+ * on it: the room it may need is the room's again, or the program stops here in
+ * the room's words. Without this 250 coroutines that waited, ran 60,000 calls
+ * deep and waited again held 1,587 MiB, counted at a few pages each (the attack
+ * on this design, `co`, this Mac). What C's call left in `errno`, or as
+ * Windows's last error, is the program's to read, and is kept. */
+__attribute__((noinline, cold)) static void hero_cb_whole_again(HeroCbThread *t, HeroCbStack *s) {
+#if defined(_WIN32)
+    DWORD last = GetLastError();
+#else
+    int last = errno;
+    sigset_t was;
+    hero_cb_hold_all(&was);
+#endif
+    size_t given = s->given;
+    if (!hero_cb_room_for(t, given, s->lo)) hero_cb_room_full(given);
+    atomic_fetch_add_explicit(&hero_cb_room_bytes, given, memory_order_relaxed);
+#if defined(__APPLE__)
+    (void)madvise((void *)s->lo, given, MADV_FREE_REUSE);
+#endif
+    s->counted += given;
+    s->given = 0;
+#if defined(_WIN32)
+    SetLastError(last);
+#else
+    hero_cb_let_all(&was);
+    errno = last;
+#endif
+}
+
+/* `parts/frame.c`'s question where a large value or a lend finds the room full:
+ * whether `bytes` of it are held after all. */
+__attribute__((noinline, cold)) static bool hero_cb_make_room(size_t bytes) {
+    if (atomic_load_explicit(&hero_cb_stacks_mapped, memory_order_relaxed) == 0) return false;
+#if !defined(_WIN32)
+    sigset_t was;
+    hero_cb_hold_all(&was);
+#endif
+    bool held = hero_cb_room_for(&hero_cb_thread, bytes, (uintptr_t)__builtin_frame_address(0));
+#if !defined(_WIN32)
+    hero_cb_let_all(&was);
+#endif
+    return held;
+}
+
+__attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t want, uintptr_t at) {
+    size_t page = hero_page_size();
+    size_t size = (want + page - 1) & ~(page - 1);
+    size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
+    /* AND A GUARD ABOVE IT TOO. The system maps a runtime stack where it
+     * likes, and in Linux arm64 that was directly below the 512 KiB block C
+     * had `malloc`ed for its coroutine (glibc maps a block that large on its
+     * own), so C's own recursion under a callback (shape D, `-O0` n 6,000)
+     * ran off the block's bottom into the runtime stack's top and the
+     * runner's frames, and the program ended in a false `a null pointer was
+     * read through`, where the base, with nothing mapped there, was told
+     * `stack exhausted in c_deep` (lane bpp, 217f). A page of no access above
+     * the stack's record stops such a write at its first byte, and the guard
+     * tells it as the coroutine's stack running out, as the base did. */
+    size_t counted = size + page;
+    bool own = t->first == NULL; /* the thread's first, in no count */
+#if defined(_WIN32)
+    /* Reserved whole: the growth below, the usable size, the record's page
+     * and the guard above; committed: the stack's top part, the guard the
+     * system grows it by below that, and the record's page. */
+    size_t whole = HERO_CB_WIN_LOW + size + page + guard;
+    if (!own && !hero_cb_room_for(t, counted, at)) hero_cb_room_full(counted);
+    char *map = VirtualAlloc(NULL, whole, MEM_RESERVE, PAGE_READWRITE);
+    if (map == NULL) {
+        if (!own) hero_frame_room_free(counted);
+        hero_cb_no_stack("the system reserved no memory for it");
+    }
+    char *top = map + HERO_CB_WIN_LOW + size;
+    size_t first = HERO_CB_WIN_COMMIT < size ? HERO_CB_WIN_COMMIT : size;
+    if (VirtualAlloc(top - first, first + page, MEM_COMMIT, PAGE_READWRITE) == NULL ||
+        !hero_cb_guard_arm((uintptr_t)(top - first))) {
+        VirtualFree(map, 0, MEM_RELEASE);
+        if (!own) hero_frame_room_free(counted);
+        hero_cb_no_stack("the system committed no memory for it");
+    }
+    HeroCbStack *s = (HeroCbStack *)top;
+    s->map = map;
+    s->map_size = whole;
+    s->counted = counted;
+    s->lo = (uintptr_t)(map + HERO_CB_WIN_LOW);
+    s->hi = (uintptr_t)top;
+    s->tib.base = (uintptr_t)top;
+    s->tib.limit = (uintptr_t)(top - first);
+    s->tib.dealloc = (uintptr_t)map;
+#else
+    size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
+    if (!own && !hero_cb_room_for(t, counted, at)) hero_cb_room_full(counted);
+    char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (map == MAP_FAILED) {
+        if (!own) hero_frame_room_free(counted);
+        hero_cb_no_stack("the system mapped no memory for it");
+    }
+    if (mprotect(map, guard, PROT_NONE) != 0 || mprotect(map + whole - guard, guard, PROT_NONE) != 0) {
+        munmap(map, whole);
+        if (!own) hero_frame_room_free(counted);
+        hero_cb_no_stack("the system placed no guard around it");
+    }
+    HeroCbStack *s = (HeroCbStack *)(map + whole - guard - page);
+    s->map = map;
+    s->map_size = whole;
+    s->counted = counted;
+    s->lo = (uintptr_t)(map + guard);
+    s->hi = (uintptr_t)(map + whole - guard - page);
+#endif
+    atomic_fetch_add_explicit(&hero_cb_whole_bytes, counted, memory_order_relaxed);
+    s->given = 0;
+    s->next_spare = NULL;
+    s->next_found = NULL;
+    s->deepest = NULL;
+    s->deep = s->hi;
+    hero_cb_register(s);
+    if (own) {
+        t->first = s;
+    } else {
+        hero_cb_count_in(s);
+    }
+    s->prev_mine = NULL;
+    s->next_mine = t->mine;
+    if (t->mine != NULL) t->mine->prev_mine = s;
+    t->mine = s;
+#if !defined(_WIN32)
+    /* And in the thread's own record, by which a nested handler finds it
+     * (defect 3312): called only inside `hero_cb_take`'s hold. */
+    hero_cb_spans_add(t, s->lo, s->hi);
+#endif
+    t->held += 1;
+    atomic_fetch_add(&hero_cb_stacks_made, 1);
+    atomic_fetch_add(&hero_cb_stacks_mapped, 1);
+    return s;
+}
+
 /* A spare of at least `size` usable bytes, else a new one of `size` rounded
  * up to a page, named
  * the decision's (`HeroCbThread.taking`) before it leaves the spares, so a
@@ -1995,26 +2556,29 @@ static void hero_cb_let_all(const sigset_t *was) {
  * would hold its entry there deep below what was committed, or, read by its
  * top, give the callback more room than C did and a nested callback another
  * choice than a fresh stack's. */
-static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
+static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size, uintptr_t at) {
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     size_t page = hero_page_size();
     size_t fits = (size + page - 1) & ~(page - 1);
-    for (HeroCbStack **at = &t->spares; *at != NULL; at = &(*at)->next_spare) {
+    for (HeroCbStack **link = &t->spares; *link != NULL; link = &(*link)->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
-        HeroCbStack *s = *at;
+        HeroCbStack *s = *link;
         if (s->hi - s->lo != fits) continue;
         t->taking = s;
         HERO_CB_ORDER();
-        *at = s->next_spare;
+        *link = s->next_spare;
         t->spare_count -= 1;
         s->saved = 0;
+        if (s != t->first && __builtin_expect(!hero_cb_counted_still(s), 0)) hero_cb_count_again(t, s);
+        /* A jump may give back a stack counted by what it held, and as a spare it holds no more. */
+        if (__builtin_expect(s->given != 0, 0)) hero_cb_whole_again(t, s);
         return s;
     }
 #if !defined(_WIN32)
     sigset_t was;
     hero_cb_hold_all(&was);
 #endif
-    HeroCbStack *s = hero_cb_map(t, size);
+    HeroCbStack *s = hero_cb_map(t, size, at);
     s->saved = 0;
     t->taking = s;
 #if !defined(_WIN32)
@@ -2037,6 +2601,7 @@ static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
  * net +9 on Darwin arm64 (panel 263, the author's word on the cost, again,
  * 2026-12-02). Its four callers are each a callback's end or a jump's. */
 __attribute__((always_inline)) static inline void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
+    if (s != t->first) hero_cb_say_idle(s);
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
@@ -2072,7 +2637,17 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
         HeroCbStack *s = t->retired;
         t->retired = s->next_spare;
         size_t whole = s->map_size;
-        size_t counted = s->counted; /* the record lies inside the mapping */
+        size_t counted = s->counted, given = s->given; /* the record lies inside the mapping */
+        bool in = false;
+        if (s == t->first) {
+            t->first = NULL;
+        } else {
+            in = hero_cb_counted_still(s);
+            if (!in) hero_cb_full_wait();
+        }
+        if (s->next_mine != NULL) s->next_mine->prev_mine = s->prev_mine;
+        if (s->prev_mine != NULL) s->prev_mine->next_mine = s->next_mine;
+        if (t->mine == s) t->mine = s->next_mine;
         hero_cb_unregister(s);
 #if defined(_WIN32)
         (void)whole;
@@ -2080,8 +2655,8 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
 #else
         munmap(s->map, whole);
 #endif
-        hero_frame_room_free(counted);
-        atomic_fetch_sub_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
+        if (in) hero_cb_count_out(counted);
+        atomic_fetch_sub_explicit(&hero_cb_whole_bytes, counted + given, memory_order_relaxed);
         t->held -= 1;
         atomic_fetch_sub(&hero_cb_stacks_mapped, 1);
     }
@@ -2152,14 +2727,16 @@ __attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
  * abort's calls, `parts/calls.c`) and for the stack guard's handler, inside a
  * signal (`parts/stack.c`, `hero_stack_ran_out_of`): atomic loads alone. */
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
-    for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
-        uintptr_t l = atomic_load_explicit(&hero_cb_registry_lo[i], memory_order_relaxed);
-        if (l == 0) continue;
-        uintptr_t h = atomic_load_explicit(&hero_cb_registry_hi[i], memory_order_relaxed);
-        if (at >= l && at < h) {
-            *lo = l;
-            *hi = h;
-            return true;
+    for (HeroCbRegistry *r = &hero_cb_registry; r != NULL; r = atomic_load(&r->more)) {
+        for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
+            uintptr_t l = atomic_load_explicit(&r->at[i].lo, memory_order_relaxed);
+            if (l == 0) continue;
+            uintptr_t h = atomic_load_explicit(&r->at[i].hi, memory_order_relaxed);
+            if (at >= l && at < h) {
+                *lo = l;
+                *hi = h;
+                return true;
+            }
         }
     }
     return false;
@@ -2266,10 +2843,35 @@ static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
 }
 #endif
 
+/* THE OPEN DOOR WHOSE SWITCH'S FRAME RECORD STANDS AT `rec`, among ALL this
+ * thread's, NULL where none does (defect 3453, 2026-12-25). The newest 16 were
+ * asked until then, as if C ran under one of the last doors opened. C that
+ * keeps coroutines runs under any: with 16 waiting, the one resumed stands
+ * under the 17th newest or an older one, a `longjmp` it made within its own
+ * frames found no door, and `hero_cb_jumped` judged it by the newest, another
+ * coroutine's, whose live stack went to the spares and to the next callback
+ * (`panic: a null pointer was read through`, 16 and 20 coroutines, right at
+ * 15, this Mac at `-O0` and `-O2`). Asked first whether `rec` lies on a
+ * runtime stack of this thread's, by halves (`hero_cb_mine_of`), so the doors
+ * are walked only for a word that can be such a record. */
+__attribute__((unused)) static HeroCbDoor *hero_cb_door_of(HeroCbThread *t, uintptr_t rec) {
+#if !defined(_WIN32)
+    uintptr_t lo = 0, hi = 0;
+    if (!hero_cb_mine_of(rec, &lo, &hi)) return NULL;
+#endif
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (HeroCbDoor *d = t->newest; d != NULL; d = d->older) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        if (*d->rec_at == rec) return d;
+    }
+    return NULL;
+}
+
 /* THE NESTING QUESTION, BY THE FRAME'S IDENTITY. The frame records above `fp`
  * are climbed inside C's known range, each above the one before, until one
- * links to the frame record of an open door's switch, among the newest: the
- * door the frame stands under. That record is on the runtime's stack, and C's
+ * links to the frame record of an open door's switch, the newest's or any
+ * other's, which stands outside that range: the door the frame stands under.
+ * That record is on the runtime's stack, and C's
  * first frame under a door links to it whether or not the C between keeps
  * frame records, since the switch hands C x29 naming it. A walk that leaves
  * the range or goes down answers none, the safe direction: the callback takes
@@ -2281,25 +2883,21 @@ static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * record, whose first word that same pointer is.
  *
  * Never inlined (lane costcut, step 238a): asked only where a door is open,
- * its array of the doors asked made every decision a frame the stack
- * protector guards where the C compiler guards one by default (Darwin's), the
- * guard's word written and checked on every callback C called with no door
- * open. */
+ * the array of the doors it asked until defect 3453 made every decision a
+ * frame the stack protector guards where the C compiler guards one by default
+ * (Darwin's), the guard's word written and checked on every callback C called
+ * with no door open; its words are still none of a decision's with none. */
 __attribute__((unused, noinline)) static HeroCbDoor *hero_cb_reached_from(HeroCbThread *t, uintptr_t next,
                                                                           uintptr_t below, uintptr_t lo,
                                                                           uintptr_t hi) {
-    HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
-    int n = 0;
-    for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
-    if (n == 0) return NULL;
+    HeroCbDoor *newest = t->newest;
+    if (newest == NULL) return NULL;
     uintptr_t fp = below;
     for (;;) {
-        for (int i = 0; i < n; i += 1) {
-            if (*asked[i]->rec_at == next) return asked[i];
-        }
-        if (next <= fp) return NULL;
+        if (*newest->rec_at == next) return newest;
+        if (next < lo || next >= hi) return hero_cb_door_of(t, next);
+        if (next <= fp || hi - next < 2 * sizeof(uintptr_t) || (next & (sizeof(uintptr_t) - 1)) != 0) return NULL;
         fp = next;
-        if (fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) return NULL;
         next = hero_stack_word(fp);
     }
 }
@@ -2308,13 +2906,6 @@ __attribute__((unused, noinline)) static HeroCbDoor *hero_cb_reached_from(HeroCb
 __attribute__((unused)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
     if (fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) return NULL;
     return hero_cb_reached_from(t, hero_stack_word(fp), fp, lo, hi);
-}
-
-/* From a callback's own entry: its record's first word, above C's stack
- * pointer where it called the trampoline or the thunk (`HeroCbEntry.frame`). */
-__attribute__((unused)) static HeroCbDoor *hero_cb_reached_e(HeroCbThread *t, const struct HeroCbEntry *e, uintptr_t lo,
-                                                            uintptr_t hi) {
-    return hero_cb_reached_from(t, (uintptr_t)e->frame, e->c_sp - 1, lo, hi);
 }
 
 #if !defined(_WIN32)
@@ -2785,6 +3376,7 @@ static void WINAPI hero_cb_decide_gone(void *top) {
     uintptr_t base = (uintptr_t)top - HERO_CB_DECIDE_SIZE - HERO_CB_WIN_LOW;
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     if (here >= base && here < (uintptr_t)top) return;
+    hero_cb_thread_leave(); /* for a thread C ended by `ExitThread`, past `hero_spawn_leave` */
     VirtualFree((void *)base, 0, MEM_RELEASE);
 }
 
@@ -2804,11 +3396,10 @@ static void hero_cb_claimed(void) {
         at = atomic_load(&hero_cb_fls);
     }
     if (hero_cb_thread.decide_top != 0) return;
-    size_t page = hero_page_size();
     char *map = VirtualAlloc(NULL, HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE, MEM_RESERVE, PAGE_READWRITE);
     char *top = map != NULL ? map + HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE : NULL;
     if (map == NULL || VirtualAlloc(top - HERO_CB_DECIDE_SIZE, HERO_CB_DECIDE_SIZE, MEM_COMMIT, PAGE_READWRITE) == NULL ||
-        VirtualAlloc(top - HERO_CB_DECIDE_SIZE - page, page, MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD) == NULL) {
+        !hero_cb_guard_arm((uintptr_t)(top - HERO_CB_DECIDE_SIZE))) {
         hero_cb_refuse("a thread of this program could not be given the stack its callbacks are decided on");
     }
     if (!FlsSetValue(at - 1, top)) {
@@ -2826,6 +3417,79 @@ static HeroCbTib hero_cb_decide_tib(const void *b) {
     t.limit = t.base - HERO_CB_DECIDE_SIZE;
     t.dealloc = t.limit - HERO_CB_WIN_LOW;
     return t;
+}
+
+/* A STACK C MADE KEEPS ROOM FOR ITS END TO BE TOLD, ONCE A CALLBACK HAS BEEN
+ * ENTERED FROM IT (defect 3491, 2026-12-25). A fibre C made has no guarantee,
+ * since nobody asked one on it, and on a processor with AMX what the system
+ * leaves such a stack is less than its record of the overflow and its
+ * dispatch: C recursing off the end of one, under a callback, ended 0xC0000005
+ * with nothing said, `parts/stack.c`'s handler never entered (the CI over
+ * 4d602494d, defect 3319's own case, `-O0`; that the runner had AMX is an
+ * inference). So the first callback entered from a stack with a smaller
+ * guarantee than this machine needs (`hero_stack_need`) asks it there, and the
+ * system arms the deeper guard below what the stack has committed; the
+ * callback's runtime stack, the same fibre's, runs with it too. Later entries
+ * read one word and compare it.
+ *
+ * ASKED WITH THE STACK POINTER ON C'S STACK, the block naming it, as the
+ * system's page has it, never from the decision stack. Where the stack has
+ * grown to within the guarantee of its end, `SetThreadStackGuarantee` holds
+ * the guard's place to the stack pointer it is called with: on the box, asked
+ * from another stack while C stood 18,000 to 24,500 bytes above its fibre's
+ * end, it answered yes and made guard pages of C's live frames; asked on C's it
+ * refused and changed nothing.
+ *
+ * A STACK LEFT AS IT WAS, no guarantee asked and nothing refused, the callback
+ * running all the same: one with less below C than the guard and two pages for
+ * the call; and one that is not the system's shape, its lowest page only
+ * reserved, at the base of its reservation, since the system would arm its guard
+ * inside a block C allocated and named by hand (on the box C's next write
+ * there ended the program, 0x80000001). A block whose named limit is its own
+ * first byte is known without asking the system anything.
+ *
+ * NEVER GIVEN BACK. The system lowers no guarantee once asked, and C running
+ * out of its fibre after the callback has returned is told as well. It is the
+ * fibre's, which carries it across `SwitchToFiber`, and ends with it; the
+ * thread's own, 64 KiB, stands as it did (read on the box). C loses none of
+ * its stack to it where the need is 8 KiB, and 8 KiB where it is 16 (`hero_stack_need`). */
+BOOL hero_cb_ask_there(uintptr_t sp, ULONG *bytes, BOOL(WINAPI *ask)(PULONG));
+__asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_ask_there) "\n" HERO_CB_TYPE(hero_cb_ask_there)
+        HERO_CB_SYM(hero_cb_ask_there) ":\n"
+        ".seh_proc " HERO_CB_SYM(hero_cb_ask_there) "\n"
+        "pushq %rbx\n"
+        ".seh_pushreg %rbx\n"
+        "movq %rsp, %rbx\n"
+        ".seh_setframe %rbx, 0\n"
+        ".seh_endprologue\n"
+        "leaq -32(%rcx), %rsp\n"
+        "movq %rdx, %rcx\n"
+        "callq *%r8\n"
+        "leaq 0(%rbx), %rsp\n"
+        "popq %rbx\n"
+        "retq\n"
+        ".seh_endproc\n");
+
+__attribute__((noinline, cold)) static void hero_cb_ask_need(HeroCbDecided *b, uint32_t need) {
+    HeroCbTib c = b->c_tib;
+    uintptr_t page = hero_page_size(), sp = b->c_sp;
+    uintptr_t guard = need + page > 3 * page ? need + page : 3 * page; /* what the system arms for it, three pages the least */
+    if (sp < c.limit || sp >= c.base || c.limit <= c.dealloc || sp - c.dealloc < guard + 2 * page) return;
+    /* What C's call left as the last error is the program's to read. */
+    DWORD last = GetLastError();
+    MEMORY_BASIC_INFORMATION m;
+    if (VirtualQuery((const void *)c.dealloc, &m, sizeof m) != 0 && m.State == MEM_RESERVE &&
+        (uintptr_t)m.AllocationBase == c.dealloc) {
+        ULONG bytes = need;
+        hero_cb_tib_set(c);
+        /* Below the return address C's call left, which the way back writes again. */
+        (void)hero_cb_ask_there((sp - 16) & ~(uintptr_t)15, &bytes, SetThreadStackGuarantee);
+        /* The limit as the asking left it: lower where the call grew the
+         * stack, higher where the guard was armed over pages C had used. */
+        b->c_tib.limit = hero_cb_tib_limit();
+        hero_cb_tib_set(hero_cb_decide_tib(b));
+    }
+    SetLastError(last);
 }
 
 /* And a runtime stack's, where an entry takes it fresh: its top, the lowest
@@ -2862,17 +3526,7 @@ static size_t hero_cb_decide_size(void) {
  * key's value is its top, in Linux the key holds it for this alone; its size
  * is the ending thread's own record's. */
 static void hero_cb_decide_gone(void *top) {
-    /* And the table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
-    if (hero_cb_thread.parked != NULL) {
-        size_t bytes = ((size_t)hero_cb_thread.parked_cap * sizeof(HeroCbParked) + hero_page_size() - 1) &
-                       ~(hero_page_size() - 1);
-        munmap(hero_cb_thread.parked, bytes);
-        hero_cb_thread.parked = NULL;
-        hero_cb_thread.parked_cap = 0;
-        hero_cb_thread.parked_used = 0;
-    }
-    /* And the record of the runtime stacks it mapped (defect 3312). */
-    hero_cb_spans_gone(&hero_cb_thread);
+    hero_cb_thread_leave(); /* for a thread that ended past `hero_spawn_leave`; nothing on Darwin (there) */
     if (top == NULL) return;
     size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
@@ -3493,10 +4147,13 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     void *frame = (void *)b->c_sp;
     void *ret = (void *)b->lr;
     uintptr_t c_top = b->c_sp;
-    if (t->in_place || *current != NULL) {
-        t->in_place = false;
+    if (*current != NULL) return NULL;
+    if (c_top == t->in_place) {
+        t->in_place = 0;
         return NULL;
     }
+    uint32_t need = atomic_load_explicit(&hero_stack_need, memory_order_acquire);
+    if (__builtin_expect(hero_stack_guaranteed() < need, 0)) hero_cb_ask_need(b, need);
 #else
     /* WHO CALLED THE STUB (panel 263's item C on POSIX, lane cposix): where C
      * was handed the trampoline itself (`HeroCbDesc.hero_direct`), C, with its
@@ -3561,8 +4218,8 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #elif defined(HERO_SIG_REBIND)
     hero_rebind_ranges_seen(t->own, b->c_sp);
 #endif
-    if (t->in_place) {
-        t->in_place = false;
+    if (c_top == t->in_place) {
+        t->in_place = 0;
         return NULL;
     }
     /* IN PLACE ONLY WHERE THE CURRENT CALLBACK RUNS (defect d-lane-sigdoor-1).
@@ -3641,11 +4298,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * door's frame on C's stack). On x86-64 the thunk's frame copied below
      * the entry must fit there too: under System V an aggregate C passes in
      * memory is copied whole, any size. */
-#if defined(_WIN32)
-    uintptr_t below = under != NULL ? under->r_back : 0;
-#else
-    uintptr_t below = under != NULL ? *under->rec_at - HERO_CB_DOOR_BELOW : 0;
-#endif
+    uintptr_t below = under != NULL ? hero_cb_door_keeps(under) : 0;
     if (under != NULL && below - under->owner->stack->lo < here - lo) under = NULL;
 #if !defined(__aarch64__)
     if (under != NULL && below - under->owner->stack->lo < copied + 2 * sizeof(HeroCbEntry) + HERO_CB_RECORD_BYTES) {
@@ -3659,9 +4312,10 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     if (under != NULL) {
         s = under->owner->stack;
         top = below; /* below the door's switch frame the runtime stack is free while C runs */
+        if (__builtin_expect(s->given != 0, 0)) hero_cb_whole_again(t, s);
     } else {
         size_t want = hero_cb_size_wanted(known, lo, here);
-        s = hero_cb_take(t, want);
+        s = hero_cb_take(t, want, here);
         top = s->hi;
         /* THE ROOM WANTED, TO THE BYTE (panel 263's R17): the entry stands
          * where it ends, less than a page below the top of a stack mapped or
@@ -4784,6 +5438,9 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
      * since has left one. */
     if (d->occupant != NULL) hero_cb_abandon_under(d, true);
     hero_cb_unlink(d);
+    /* The callback runs on from here: its stack counted whole again where the
+     * room was full while it waited (defect 3474). */
+    if (__builtin_expect(d->owner->stack->given != 0, 0)) hero_cb_whole_again(d->thread, d->owner->stack);
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* The signals held since the switch's stack pointer left C's stack given
      * back, the switch told and the door closed. */
@@ -4799,8 +5456,8 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
  * until one returns into a door (`hero_cb_door_back`): its frame is the
  * machine frame the door's switch wrote above `top`, which names the door,
  * and the callback stands under that door where the door is one of this
- * thread's newest open ones and its switch wrote that `top` as its
- * identity. Bounded by C's known range, read upward
+ * thread's open ones, any of them (defect 3453), and its switch wrote that
+ * `top` as its identity. Bounded by C's known range, read upward
  * from the callback's caller, and by a count of frames; a walk that leaves
  * the range, finds no unwind data where a return address should be, or runs
  * out answers none, the safe direction. Never inlined, as POSIX's walk is not
@@ -4813,10 +5470,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
 void hero_cb_door_back(void);
 __attribute__((noinline)) static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b,
                                                                  uintptr_t hi) {
-    HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
-    int n = 0;
-    for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
-    if (n == 0) return NULL;
+    if (t->newest == NULL) return NULL;
     const uintptr_t *w = (const uintptr_t *)b;
     CONTEXT ctx;
     memset(&ctx, 0, sizeof ctx);
@@ -4840,10 +5494,12 @@ __attribute__((noinline)) static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t
             uintptr_t top = (uintptr_t)ctx.Rsp + HERO_CB_WIN_HOME;
             if (top + 32 > hi) return NULL;
             HeroCbDoor *named = *(HeroCbDoor *const *)(top + HERO_CB_WIN_FRAME_DOOR);
-            for (int i = 0; i < n; i += 1) {
-                if (asked[i] == named && *named->rec_at == top) return named;
+            const HeroCbDoor *d = t->newest;
+            uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+            for (; d != NULL && d != named; d = d->older) {
+                HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
             }
-            return NULL;
+            return d != NULL && *named->rec_at == top ? named : NULL;
         }
         PVOID data = NULL;
         DWORD64 established = 0;
@@ -5310,7 +5966,12 @@ __attribute__((unused)) static void hero_cb_saving(uintptr_t at) {
 #define HERO_CB_FROM_DOOR 1
 #define HERO_CB_FROM_DECISION 2
 #define HERO_CB_FROM_ENTRY 3
-#define HERO_CB_WALK_STEPS 4096
+/* How many times the climb may leave one stack for another before it meets a
+ * record of this runtime's. A handler's stack and the stack it interrupted
+ * are two; each climb inside one only goes up, so it ends with the stack and
+ * is counted by nothing: counted, 4,096 frames in all, C deeper than that
+ * under its door was found under none (defect 3453). */
+#define HERO_CB_WALK_CROSSED 64
 typedef struct {
     int kind;
     HeroCbDoor *door;
@@ -5318,27 +5979,63 @@ typedef struct {
     const HeroCbDecided *decided; /* from a decision: the stub's frame, which names where C called */
 } HeroCbFrom;
 
+/* THE RECORDS A CLIMB MEETS ON THE RUNTIME STACK `[lo, hi)`, the open doors'
+ * switches' or, `entries`, the callbacks' own below their entries: the lowest
+ * at or above `from` stands at `at`, `hi` where none does, `door` the open door
+ * it was read of. Found in one pass of all the thread's doors and kept while
+ * the climb stands below it, so a climb past thousands of frames walks the
+ * doors once for each such record it passes and not once a frame. */
+typedef struct {
+    bool entries;
+    uintptr_t lo;
+    uintptr_t hi;
+    uintptr_t from;
+    uintptr_t at;
+    HeroCbDoor *door;
+} HeroCbMet;
+
+/* Whether a record of `m`'s kind stands at `at`. */
+static bool hero_cb_met(HeroCbThread *t, HeroCbMet *m, uintptr_t at) {
+    if (at < m->lo || at >= m->hi) {
+        if (!hero_cb_mine_of(at, &m->lo, &m->hi)) return false;
+        m->from = m->hi;
+    }
+    if (at < m->from || at > m->at) {
+        m->from = at;
+        m->at = m->hi;
+        m->door = NULL;
+        uintptr_t cur = (uintptr_t)hero_cb_current;
+        if (m->entries && cur != 0 && cur - HERO_CB_RECORD_BYTES >= at && cur - HERO_CB_RECORD_BYTES < m->at) {
+            m->at = cur - HERO_CB_RECORD_BYTES;
+        }
+        uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+        for (HeroCbDoor *d = t->newest; d != NULL; d = d->older) {
+            HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+            uintptr_t rec = m->entries ? (uintptr_t)d->owner - HERO_CB_RECORD_BYTES : *d->rec_at;
+            if (rec >= at && rec < m->at) {
+                m->at = rec;
+                m->door = d;
+            }
+        }
+    }
+    return at == m->at;
+}
+
 /* The stack holding `at` among those a walk may read: the decision stack, a
- * runtime stack a standing callback holds, C's (`hero_cb_c_range`), or the
+ * runtime stack of this thread's (`hero_cb_mine_of`: all of them, where those
+ * of the newest 16 doors' callbacks were asked until defect 3453), C's
+ * (`hero_cb_c_range`), or the
  * alternate stack registered now, where a handler installed with `SA_ONSTACK`
  * runs (defect d-lane-sigdoor-1: read nowhere, a jump out of such a handler
  * that interrupted a callback's door found nothing, and the door's next C call
  * ran over C's live frames, this Mac and Linux arm64 at `-O0`). */
-static bool hero_cb_walk_stack(HeroCbThread *t, HeroCbEntry *const *who, int n, uintptr_t at, uintptr_t *lo,
-                               uintptr_t *hi) {
+static bool hero_cb_walk_stack(HeroCbThread *t, uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     if (t->decide_top != 0 && at < t->decide_top && at >= t->decide_top - t->decide_size) {
         *lo = t->decide_top - t->decide_size;
         *hi = t->decide_top;
         return true;
     }
-    for (int i = 0; i < n; i += 1) {
-        const HeroCbStack *s = who[i]->stack;
-        if (at >= s->lo && at < s->hi) {
-            *lo = s->lo;
-            *hi = s->hi;
-            return true;
-        }
-    }
+    if (hero_cb_mine_of(at, lo, hi)) return true;
     if (hero_cb_c_range(at, lo, hi)) return true;
 #if defined(HERO_SIG_WRAPS)
     return hero_sig_alt_now(lo, hi) && at >= *lo && at < *hi;
@@ -5349,50 +6046,191 @@ static bool hero_cb_walk_stack(HeroCbThread *t, HeroCbEntry *const *who, int n, 
 #endif
 }
 
-static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {
-    HeroCbFrom f = {HERO_CB_FROM_NONE, NULL, NULL, NULL};
-    HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
-    HeroCbEntry *who[HERO_CB_DOORS_ASKED + 1];
-    int doors = 0, n = 0;
-    if (hero_cb_current != NULL) who[n++] = (HeroCbEntry *)hero_cb_current;
-    for (HeroCbDoor *d = t->newest; d != NULL && doors < HERO_CB_DOORS_ASKED; d = d->older) {
-        asked[doors++] = d;
-        if (n == 0 || who[n - 1] != d->owner) who[n++] = d->owner;
+/* Whether `at`, what a frame's register holds, is one of this runtime's own
+ * records, and which: an open door's switch's, the stub's on the decision
+ * stack, or a callback's below its entry. */
+static bool hero_cb_known(HeroCbThread *t, HeroCbMet *doors, HeroCbMet *entries, uintptr_t at, HeroCbFrom *f) {
+    if (hero_cb_met(t, doors, at)) {
+        f->kind = HERO_CB_FROM_DOOR;
+        f->door = doors->door;
+        return true;
     }
-    uintptr_t decided = t->decide_top != 0 ? t->decide_top - HERO_CB_DECIDED_BYTES : 0;
+    /* The stub's frame and an entry's record are told by their places before
+     * the chain's end is: where C was handed the trampoline the first word of
+     * either is C's own frame pointer, 0 at the outermost frame of a stack C
+     * keeps no records on. */
+    if (t->decide_top != 0 && at == t->decide_top - HERO_CB_DECIDED_BYTES) {
+        f->kind = HERO_CB_FROM_DECISION;
+        f->decided = (const HeroCbDecided *)at;
+        return true;
+    }
+    if (hero_cb_met(t, entries, at)) {
+        HeroCbEntry *e = (HeroCbEntry *)(at + HERO_CB_RECORD_BYTES);
+        if (hero_stack_word(at) == (uintptr_t)e->frame) {
+            f->kind = HERO_CB_FROM_ENTRY;
+            f->entry = e;
+            return true;
+        }
+    }
+    return false;
+}
+
+/* The climb by the frame records, from the one at `fp`. */
+static HeroCbFrom hero_cb_from_records(HeroCbThread *t, uintptr_t fp) {
+    HeroCbFrom f = {HERO_CB_FROM_NONE, NULL, NULL, NULL};
+    HeroCbMet doors = {.entries = false}, entries = {.entries = true};
     uintptr_t lo = 0, hi = 0;
-    for (int step = 0; step < HERO_CB_WALK_STEPS; step += 1) {
-        if ((fp < lo || fp >= hi) && !hero_cb_walk_stack(t, who, n, fp, &lo, &hi)) return f;
-        if ((fp & (sizeof(uintptr_t) - 1)) != 0 || fp + 2 * sizeof(uintptr_t) > hi) return f;
+    for (int crossed = 0;;) {
+        if (hero_cb_known(t, &doors, &entries, fp, &f)) return f;
+        if (fp < lo || fp >= hi) {
+            if (crossed == HERO_CB_WALK_CROSSED || !hero_cb_walk_stack(t, fp, &lo, &hi)) return f;
+            crossed += 1;
+        }
+        if ((fp & (sizeof(uintptr_t) - 1)) != 0 || hi - fp < 2 * sizeof(uintptr_t)) return f;
         uintptr_t next = hero_stack_word(fp);
-        for (int i = 0; i < doors; i += 1) {
-            if (*asked[i]->rec_at == next) {
-                f.kind = HERO_CB_FROM_DOOR;
-                f.door = asked[i];
-                return f;
-            }
-        }
-        /* The stub's frame and an entry's record are told by their places
-         * before the chain's end is: where C was handed the trampoline the
-         * first word of either is C's own frame pointer, 0 at the outermost
-         * frame of a stack C keeps no records on. */
-        if (fp == decided) {
-            f.kind = HERO_CB_FROM_DECISION;
-            f.decided = (const HeroCbDecided *)fp;
-            return f;
-        }
-        for (int i = 0; i < n; i += 1) {
-            if (fp == (uintptr_t)who[i] - HERO_CB_RECORD_BYTES && next == (uintptr_t)who[i]->frame) {
-                f.kind = HERO_CB_FROM_ENTRY;
-                f.entry = who[i];
-                return f;
-            }
-        }
         if (next == 0) return f;
         if (next >= lo && next < hi && next <= fp) return f;
         fp = next;
     }
+}
+
+#if defined(HERO_CFI)
+/* AND THE CLIMB BY THE TABLES, where the records reach none (defect 3453): C
+ * built without frame records holds anything in the frame register, a
+ * distribution's libraries on x86-64 above all, so the chain above breaks at
+ * its first function that used it, and a `longjmp` such a library makes over a
+ * callback, as Lua's `lua_error` does over the Heroes function it called,
+ * was judged by a guess until this defect. The table its own link wrote says
+ * where each frame kept that register (`parts/cfi.c`), so the register is
+ * followed exactly, frame by frame, until it names a record of this runtime's.
+ *
+ * From C running at `pc`, a return address, its stack pointer `sp` and its
+ * frame register `fp`. It stops, with none, where the landing `target` is
+ * reached before any record, since a jump within one C call passes no door;
+ * at a frame no table describes, C on a coroutine's stack begun by a library's
+ * own assembly among them; and where the stack ends. A signal's delivery is
+ * passed by the context the kernel kept above the handler's frames: its return
+ * address is the one the runtime learned (`hero_signal_returns`), and that
+ * context begins where the handler's first frame does on x86-64, past the
+ * `siginfo_t` on AArch64. Rows are kept by return address, as
+ * `hero_stack_up_through_c` keeps them and for its reason. */
+#define HERO_CB_ROWS 8
+#if defined(__aarch64__)
+#define HERO_CB_DELIVERED_CONTEXT sizeof(siginfo_t)
+#else
+#define HERO_CB_DELIVERED_CONTEXT ((size_t)0)
+#endif
+static bool hero_cb_delivered(uintptr_t pc) {
+    uintptr_t back = pc ^ HERO_SIGNAL_MASK;
+    uintptr_t plain = atomic_load_explicit(&hero_signal_returns[0], memory_order_acquire);
+    return plain != 0 && (back == plain || back == atomic_load_explicit(&hero_signal_returns[1], memory_order_relaxed));
+}
+
+static HeroCbFrom hero_cb_from_tables(HeroCbThread *t, uintptr_t pc, uintptr_t sp, uintptr_t fp, uintptr_t target) {
+    HeroCbFrom f = {HERO_CB_FROM_NONE, NULL, NULL, NULL};
+    HeroCbMet doors = {.entries = false}, entries = {.entries = true};
+    uintptr_t lo = 0, hi = 0, tlo = 0, thi = 0, lr = 0;
+    if (!hero_cb_walk_stack(t, sp, &lo, &hi)) return f;
+    bool lands = target != 0 && hero_cb_walk_stack(t, target - 1, &tlo, &thi);
+    bool in_handler = true;
+#if defined(HERO_SIG_WRAPS)
+    in_handler = t->own == NULL || hero_sig_standing(t->own);
+#endif
+    HeroStackRowRead read[HERO_CB_ROWS];
+    for (int k = 0; k < HERO_CB_ROWS; k += 1) read[k].at = 0;
+    HeroCfiRow row;
+    bool called = true; /* `pc` is a return address, and not where a signal stopped its frame */
+    for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i += 1) {
+        if (hero_cb_known(t, &doors, &entries, fp, &f)) return f;
+        if (lands && lo == tlo && hi == thi && sp >= target) return f;
+        if (called && hero_cb_delivered(pc)) {
+            uintptr_t kept = sp + HERO_CB_DELIVERED_CONTEXT;
+            if (kept < sp || kept > hi || hi - kept < offsetof(ucontext_t, uc_mcontext) + sizeof(mcontext_t)) return f;
+            hero_stack_regs((void *)kept, &pc, &fp, &sp, &lr);
+            if (!hero_cb_walk_stack(t, sp, &lo, &hi)) return f;
+            called = false;
+            continue;
+        }
+        HeroStackRowRead *r = &read[(pc ^ (pc >> 5)) & (HERO_CB_ROWS - 1)];
+        if (!called) {
+            if (!hero_cfi_row_now(pc, 0, in_handler, &row)) return f;
+        } else {
+            if (r->at != pc) {
+                r->at = pc;
+                r->ok = hero_cfi_row_now(pc, 1, in_handler, &r->row);
+            }
+            if (!r->ok) return f;
+            row = r->row;
+        }
+        if (!hero_stack_c_step(&row, &pc, &sp, &fp, &lr, !called, lo, hi)) return f;
+        called = true;
+    }
     return f;
+}
+
+/* Where the function whose frame record is at `here`, the jump's own entry
+ * into this runtime, made the call that leads to this one: the return address
+ * the record below it holds, on the chain of the runtime's own frames, each of
+ * which keeps one, across the hook's switch too (`hero_cb_hook_switch`). */
+__attribute__((noinline)) static uintptr_t hero_cb_called_at(uintptr_t here) {
+    uintptr_t fp = (uintptr_t)__builtin_frame_address(0);
+    for (int i = 0; i < HERO_CB_WALK_CROSSED && fp != 0; i += 1) {
+        uintptr_t next = hero_stack_word(fp);
+        if (next == here) return hero_stack_unsigned(hero_stack_word(fp + sizeof(uintptr_t)));
+        fp = next;
+    }
+    return 0;
+}
+#endif
+
+/* Where the jump to `target` made from the frame at `here` is made from: by
+ * the records, then by the tables. */
+static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t here, uintptr_t target) {
+    HeroCbFrom f = hero_cb_from_records(t, here);
+#if defined(HERO_CFI)
+    if (f.kind == HERO_CB_FROM_NONE) {
+        /* Out of the runtime's own function first, whose frame register
+         * `here` is: only by a row that finds its caller from that register,
+         * its stack pointer being unknown here. */
+        uintptr_t pc = hero_cb_called_at(here), sp = here, fp = here, lr = 0, lo = 0, hi = 0;
+        HeroCfiRow row;
+        if (pc != 0 && hero_cb_walk_stack(t, here, &lo, &hi) && hero_own_cfi_row(pc, 1, &row) &&
+            row.cfa_reg == HERO_CFI_FP && hero_stack_c_step(&row, &pc, &sp, &fp, &lr, 0, lo, hi)) {
+            f = hero_cb_from_tables(t, pc, sp, fp, target);
+        }
+    }
+#else
+    (void)target;
+#endif
+    return f;
+}
+
+/* THE DOOR A CALLBACK WAS CALLED UNDER, asked of C's frames above it while they
+ * stand, by the records and then by the tables: `frame` the first word of its
+ * record, `ret` the return address into C, `c_sp` the lowest byte of C's stack
+ * in use there and `top` C's stack pointer where it called (`HeroCbEntry`); the
+ * two are one where C was handed the trampoline, and `frame` is then C's own
+ * frame register, else the thunk's record, whose first word that is. */
+static HeroCbDoor *hero_cb_called_under(HeroCbThread *t, uintptr_t frame, uintptr_t ret, uintptr_t c_sp, uintptr_t top,
+                                        uintptr_t lo, uintptr_t hi, uintptr_t target) {
+    if (t->newest == NULL) return NULL;
+    HeroCbDoor *up = hero_cb_reached_from(t, frame, c_sp - 1, lo, hi);
+#if defined(HERO_CFI)
+    if (up == NULL) {
+        HeroCbFrom f = hero_cb_from_tables(t, ret, top, top == c_sp ? frame : hero_stack_word(frame), target);
+        if (f.kind == HERO_CB_FROM_DOOR) up = f.door;
+    }
+#else
+    (void)ret;
+    (void)top;
+    (void)target;
+#endif
+    return up;
+}
+
+static HeroCbDoor *hero_cb_up_of(HeroCbThread *t, const HeroCbEntry *e, uintptr_t lo, uintptr_t hi, uintptr_t target) {
+    if (e->under != NULL) return e->under;
+    return hero_cb_called_under(t, (uintptr_t)e->frame, (uintptr_t)e->ret, e->c_sp, e->top, lo, hi, target);
 }
 
 /* Whether `target` lands at or above `top`, the top of what a callback holds
@@ -5491,9 +6329,10 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
          * 20,000 were asked (the lane's shapes 11 and 2, this Mac; the same
          * on the thread's own stack ran right). The door it stands under
          * is found as the decision found its nesting, by the frame records
-         * above where C called it on this same stack, and the walk goes on
-         * from there while the landing lies above it. */
-        if (up == NULL) up = hero_cb_reached_e(t, e, lo, hi);
+         * above where C called it on this same stack, or by C's tables where
+         * they reach none (`hero_cb_called_under`, defect 3453), and the walk
+         * goes on from there while the landing lies above it. */
+        if (up == NULL) up = hero_cb_up_of(t, e, lo, hi, target);
         hero_cb_abandon_entry(t, e);
         d = up;
     }
@@ -5660,6 +6499,18 @@ __attribute__((no_sanitize("address"))) static uint32_t hero_cb_parked_room(Hero
     return cap;
 }
 
+/* And the table as the thread ends (`hero_cb_thread_leave`, with the signals
+ * held): its mapping given back where it had grown into one, no slot kept. */
+static void hero_cb_parked_gone(HeroCbThread *t) {
+    HeroCbParked *grown = t->parked;
+    size_t page = hero_page_size();
+    size_t bytes = ((size_t)t->parked_cap * sizeof(HeroCbParked) + page - 1) & ~(page - 1);
+    t->parked = NULL;
+    t->parked_cap = 0;
+    t->parked_used = 0;
+    if (grown != NULL) munmap(grown, bytes);
+}
+
 /* AND C'S FRAMES LEFT ON A STACK CARVED ABOVE A DOOR'S C CALL: a fibre
  * parked by C itself, its function called back and returned (the same
  * defect's shapes). With no callback current, C running at `here`, at or
@@ -5695,8 +6546,11 @@ __attribute__((no_sanitize("address"))) static void hero_cb_park(HeroCbThread *t
         uintptr_t lo = 0, hi = 0;
         if (o == NULL || here < d->c_top || !hero_cb_c_range(d->c_top, &lo, &hi) || here >= hi) continue;
         uintptr_t fp = (uintptr_t)o->frame, below = o->c_sp - 1;
-        for (int step = 0; step < HERO_CB_WALK_STEPS && top == 0; step += 1) {
-            if (fp <= below || fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) break;
+        while (top == 0) {
+            if (fp <= below || fp < lo || fp >= hi || hi - fp < 2 * sizeof(uintptr_t) ||
+                (fp & (sizeof(uintptr_t) - 1)) != 0) {
+                break;
+            }
             if (fp > here) top = fp;
             below = fp;
             fp = HERO_RECORD_WORD((const uintptr_t *)fp, 0);
@@ -5789,7 +6643,7 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target, bo
         if (cur >= s->lo && cur < s->hi) hero_cb_current = NULL;
         return;
     }
-    HeroCbDoor *up = above ? (e->under != NULL ? e->under : hero_cb_reached_e(t, e, lo, hi)) : NULL;
+    HeroCbDoor *up = above ? hero_cb_up_of(t, e, lo, hi, target) : NULL;
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* Landing on C's stack it was entered from, that stack's fake stack is the
      * one its entry kept, the newest kept of it (defect d-lane-route-sig2-3). */
@@ -5819,8 +6673,9 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target, bo
  * landing passes over (`hero_cb_passed`); from a callback's own frames, or the
  * decision that made it current, that callback and what lies beyond it
  * (`hero_cb_leaves`); from a decision with no callback current yet, the stack
- * it took. A jump whose landing the walk cannot place gives nothing back, and
- * what it abandoned stays held, counted, as the end of the program reads it. */
+ * it took. A jump whose landing the walk cannot place, or made under no door
+ * it finds (defect 3453), gives nothing back, and what it abandoned stays
+ * held, counted, as the end of the program reads it. */
 __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t here) {
     HeroCbThread *t = &hero_cb_thread;
     hero_cb_decide_restore(t);
@@ -5849,7 +6704,7 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
     t->jump_land_hi = 0;
 #endif
     if (target != 0) {
-        HeroCbFrom f = hero_cb_from(t, here);
+        HeroCbFrom f = hero_cb_from(t, here, target);
         /* A LANDING THAT SWITCHES BACK INTO FRAMES A JUMP LEFT, a door's C
          * call or C's own on a stack carved above one (`hero_cb_resumes`,
          * defect d-lane-ci14-triage-3), lands on another stack than the one
@@ -5926,7 +6781,9 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
                 hero_cb_land_on(t, b->fake_c, lo, hi);
 #endif
                 hero_cb_taken_back(t);
-                HeroCbDoor *up = t->newest != NULL ? hero_cb_reached_from(t, b->fp, b->c_sp - 1, lo, hi) : NULL;
+                uintptr_t top = hero_cb_decided_top(b);
+                uintptr_t ret = top == b->c_sp ? b->lr : hero_stack_word(b->fp + sizeof(uintptr_t));
+                HeroCbDoor *up = hero_cb_called_under(t, b->fp, ret, b->c_sp, top, lo, hi, target);
                 if (up != NULL) hero_cb_passed(t, up, target, lo, hi);
             }
         } else if (hero_cb_current != NULL) {
@@ -5945,20 +6802,20 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
 #endif
             if (!back && hero_cb_lands_above(e->top, target, &lo, &hi)) hero_cb_leaves(t, e, target, false);
         } else if (t->newest != NULL) {
-            /* And with no callback current, a door's C call running: a landing
-             * on C's stack that call runs on, at or above its top, leaves it
-             * for good whoever jumps; one anywhere else, as before. */
-            HeroCbDoor *d = t->newest;
-            uintptr_t lo = 0, hi = 0, tlo = 0, thi = 0;
-            bool known = hero_cb_c_range(d->c_top, &lo, &hi);
-            if (!back && known && target >= d->c_top && hero_cb_c_range(target - 1, &tlo, &thi) && tlo == lo &&
-                thi == hi) {
-#if defined(HERO_CB_ASAN)
-                t->jump_sure = hero_cb_jump_sure(t, here, d, lo);
-#endif
-                hero_cb_passed(t, d, target, lo, hi);
-            }
-            /* A fibre C parks above a door's call, kept (`hero_cb_park`). */
+            /* AND WITH NO CALLBACK CURRENT, MADE UNDER NO DOOR EITHER CLIMB
+             * FOUND (defect 3453): NOTHING IS GIVEN BACK. Until then the newest
+             * door was taken for the one the jump was made under, and a landing
+             * above its C call gave its callback back: with C under no door, as
+             * a scheduler `main` called that jumps within its own frames while
+             * a coroutine it copied out waits inside a callback, that callback
+             * was alive. What is left here of C that is under a door is C that
+             * neither keeps frame records nor is described by a table, or runs
+             * on a stack of its own begun by such C: what its jump abandons is
+             * held, counted, as what a jump nobody hears leaves (defect 3474),
+             * until C returns through an older door over it
+             * (`hero_cb_abandon_under`). A stop in words at worst, and never a
+             * live callback's frames written over. A fibre C parks above a
+             * door's call is kept (`hero_cb_park`). */
             hero_cb_park(t, target, here);
         }
     }
@@ -5991,8 +6848,8 @@ int64_t hero_cb_test_cycle(int64_t which) {
     HeroCbThread *t = &hero_cb_thread;
     if (which == 1) {
         HeroCbDoor *d = t->newest;
-        for (int i = 0; d != NULL && d->older != NULL && i < HERO_CB_DOORS_ASKED; i += 1) d = d->older;
-        if (d == NULL || d->older != NULL) return 0;
+        while (d != NULL && d->older != NULL) d = d->older;
+        if (d == NULL) return 0;
         d->older = d;
         return 1;
     }
@@ -6049,8 +6906,91 @@ __attribute__((unused)) static void hero_cb_saving(uintptr_t at) { (void)at; }
 #endif
 
 /* `parts/spawn.c`: the body the runtime's own thread runs is entered where it
- * is. */
-static void hero_cb_in_place_next(void) { hero_cb_thread.in_place = true; }
+ * is, the one entry C's stack pointer stands at `at` for. */
+static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
+
+/* `parts/spawn.c`: A THREAD THE RUNTIME STARTED ENDS, its record still its own
+ * (defect 3474). Its idle stacks are given back, which no other thread can use
+ * (defect 3495). The stacks of callbacks C left waiting stay held, since this
+ * runtime cannot tell that C keeps no way back into them; none can run again, a
+ * callback resumed on another thread being refused, and no other thread may
+ * count them anew, so they are counted by what they hold here: whole, the 129th
+ * thread to leave one was refused. The thread's own, in no count while it lived,
+ * is counted with them (defect 3505), past the room where it must: no ask is
+ * refused as a thread ends, the next one is.
+ *
+ * NO DOOR IS READ, only each stack's own record, at its top, and the place its
+ * last door was opened from (`deep`): a thread ended by C's `pthread_exit` under
+ * a callback is unwound by glibc, whose landings run the callbacks' clean-ups on
+ * their runtime stacks and write over the doors below them, which still stood
+ * linked, and the walk of them read a null owner (Linux arm64, 3 runs of 3). A
+ * C++ exception caught over a callback leaves the same behind it, on a thread
+ * that goes on and ends as any. So the thread's list of doors ends here: no
+ * call returns to one, and what a key's destructor calls back reads none.
+ *
+ * AND THE THREAD'S OWN TABLES, each a mapping outside its thread-locals: the
+ * record of the stacks it mapped (`HeroCbThread.spans`, defect 3312) and the
+ * stacks C parked where they grew past the first 64 (`parked`), whether the
+ * thread still holds a stack or none. Given back in the key's destructor alone,
+ * each thread C had called back left 32 KiB of them on Darwin for good, and one
+ * whose callback C left 16 (4,000 threads, one after another, 125 MiB).
+ *
+ * NOT IN THE KEY'S DESTRUCTOR ALONE (`hero_cb_decide_gone`): Darwin has given
+ * the thread-locals back before it runs, so the record reads as a thread's that
+ * never called back, and nothing was counted (the case of 300 threads, this Mac,
+ * refused; Linux arm64, right). The destructor asks again for the threads that
+ * end without coming here, C's `ExitThread` and `main` ended by `pthread_exit`;
+ * on Darwin the second goes on counted whole. */
+static void hero_cb_thread_leave(void) {
+    HeroCbThread *t = &hero_cb_thread;
+    t->newest = NULL;
+#if defined(_WIN32)
+    if (t->mine == NULL) return;
+#else
+    if (t->mine == NULL && t->spans == NULL && t->parked == NULL) return;
+#endif
+    uintptr_t at = (uintptr_t)__builtin_frame_address(0);
+    uintptr_t page = hero_page_size();
+#if defined(_WIN32)
+    bool may = true;
+#else
+    sigset_t was;
+    hero_cb_hold_all(&was);
+    bool may = !hero_cb_in_handler() && !hero_cb_on_alt(at);
+#endif
+    (void)hero_cb_idle_away(t, at, true);
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
+    for (HeroCbStack *s = t->mine; s != NULL; s = s->next_mine) {
+        HERO_CB_STEP(steps, most, "this thread's stacks", HERO_CB_WALK_STACKS);
+        bool own = s == t->first;
+        if (!own && atomic_load(&s->place->state) != HERO_CB_STANDS) continue;
+        uintptr_t low = s->deep & ~(page - 1);
+#if defined(_WIN32)
+        if (low > s->hi - HERO_CB_WIN_COMMIT) low = s->hi - HERO_CB_WIN_COMMIT; /* as `hero_cb_count_anew` */
+        low -= page;
+#endif
+        size_t given = 0;
+        if (may && s->given == 0 && low > s->lo && low <= s->hi && !(at >= s->lo && at < s->hi) &&
+            hero_cb_pages_away(s, low)) {
+            given = low - s->lo;
+            s->given = given;
+            s->counted -= given;
+        }
+        if (own) {
+            t->first = NULL;
+            atomic_fetch_add(&hero_frame_held, s->counted);
+            hero_cb_count_in(s);
+        } else if (given != 0) {
+            atomic_fetch_sub_explicit(&hero_cb_room_bytes, given, memory_order_relaxed);
+            hero_frame_room_free(given);
+        }
+    }
+#if !defined(_WIN32)
+    hero_cb_spans_gone(t);
+    hero_cb_parked_gone(t);
+    hero_cb_let_all(&was);
+#endif
+}
 
 /* How many runtime stacks the process mapped, for a run's own counts. */
 int64_t hero_cb_stacks_count(void) { return atomic_load(&hero_cb_stacks_made); }
@@ -6168,12 +7108,20 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
     return false;
 }
 
-static void hero_cb_in_place_next(void) {}
+static void hero_cb_in_place_at(uintptr_t at) { (void)at; }
+static void hero_cb_thread_leave(void) {}
 
 int64_t hero_cb_stacks_count(void) { return 0; }
 
 static size_t hero_cb_room_held(void) { return 0; }
+static bool hero_cb_make_room(size_t bytes) {
+    (void)bytes;
+    return false;
+}
 static int64_t hero_cb_room_stacks(void) { return 0; }
+#if !defined(_WIN32)
+static void hero_cb_full_forked(void) {}
+#endif
 
 
 #endif

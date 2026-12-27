@@ -2,7 +2,7 @@
 # files, published into an index as `write` publishes one, the lines of the
 # four legs beside it. **It goes through `publishing.written`**, never by a
 # layout of its own, so what the signer's tests sign is what the generator
-# writes.
+# writes; its `places` name the index's own copy, which is all there is of it.
 
 use <rebel>/fs
 use <tablekit>/tablekit
@@ -10,6 +10,7 @@ use <tablekit>/tablekit
 use builds
 use listing
 use packages
+use places
 use publishing
 
 # Who publishes every version made here.
@@ -53,4 +54,5 @@ function published(index: str, name: str, version: str, root: str) -> str?
 
     if publishing.written(index: index, asked: [one], terms: terms)? != tablekit.DONE
         return fail(code: "differs", msg: f"{index} does not take {name} {version}")
+    places.kept(folder: f"{index}/{name}/{version}", text: places.HERE)?
     return ok(sum)
