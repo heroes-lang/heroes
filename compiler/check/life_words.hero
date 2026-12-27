@@ -19,6 +19,7 @@ use check/freer_marks
 use check/lend_landing
 use check/moved_calls as calls
 use diag
+use module/placed
 use resolved
 use source
 use token
@@ -144,11 +145,19 @@ function wrapper_note(name: str, word: LifeWord) -> str
         return start + "takes the handle as `@" + word.at + ": " + word.ty + " consumes` and calls `" + name + "` by name: it is a value, and its type says `consumes`"
     return start + "takes the handle as `@" + word.at + ": " + word.ty + "` and calls `" + name + "` by name: it is a value, and neither its signature nor its type says `consumes`, since this call may leave the handle alive"
 
+# The mark speaks for its own package (`check/freer_marks.hero`, defect 3459),
+# so a package's is told as that package's, by the name the program's
+# catalogue gives it, and never as a word about the program.
 function freer_as_value(s: source.Source, name: str, mark: token.Span, span: token.Span) -> diag.Diagnostic
     written = source.span_text(s, mark)
+    package = placed.entry_of(source.module_at(s, mark.start))
+    where: str @= "this program"
+
+    if package.len() > 0
+        where @ "the package `" + package + "`"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "life_word_as_value",
-        message: "`" + name + "` is what frees an `owned` string in this program, so the compiler already calls it, and a call through a value would free the string twice: such a function is no value (§ 9, § 13)",
+        message: "`" + name + "` is what frees an `owned` string in " + where + ", so the compiler already calls it, and a call through a value would free the string twice: such a function is no value (§ 9, § 13)",
         span: span
     )
     d.notes @ d.notes.push(

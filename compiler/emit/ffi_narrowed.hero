@@ -22,6 +22,7 @@ use emit/callback_told
 use emit/ctype
 use emit/extern_probe
 use emit/ffi_asked
+use emit/ffi_converted
 use emit/ffi_lookup
 use emit/ffi_mutable
 use emit/ffi_pointee
@@ -36,79 +37,13 @@ use resolve
 use source
 use token
 
-# What clang calls a silent narrowing, and what it calls a silent
-# change of sign. Both are the same defect — a parameter declared as
-# something the header does not say — and one class, because the
-# repair is one sentence: declare it at the header's own width AND
-# signedness. Measured on curl, where the two arrived a day apart
-# from the same cause. NARROWED also carries the sub-32 narrowings
-# (i64 against short, i16 against char): the probe block's
-# -Wimplicit-int-conversion error uses the same message text as the
-# global -Werror=shorten-64-to-32, so the family needed no new needle,
-# only the pragma that makes it fire (panel 092's queued half).
-constant NARROWED: str
-    "implicit conversion loses integer precision"
-
-constant RESIGNED: str
-    "implicit conversion changes signedness"
-
-# The float family, silent until the probe block's pragma made each an
-# error (panel 092's queued half, landed with its adjacent shapes).
-# Four directions, three needles — the fourth, an integer where the
-# header holds a float, is MAY_LOSE because clang writes "implicit
-# conversion from 'X' to 'Y' may lose precision" with no family word
-# to anchor on.
-constant PROMOTED: str
-    "implicit conversion increases floating-point precision"
-
-constant DEMOTED: str
-    "implicit conversion loses floating-point precision"
-
-constant TRUNCATES: str
-    "implicit conversion turns floating-point number into integer"
-
-constant MAY_LOSE: str
-    " may lose precision"
-
-# The CLASS mismatch — a wider family that was falling through to
-# exit 2 until panel 071. Seven shapes measured; clang phrases them
-# two ways and both contain this string, which the two width strings
-# do not, so the families never overlap.
-constant MISMATCHED: str
-    " to parameter of "
-
-# Which family a clang line belongs to, by its own words. The specific
-# needles are measured pairwise disjoint; the two that anchor on less
-# than a family word — MAY_LOSE and the broad MISMATCHED — go last, so
-# neither gets first refusal on a line a sibling names outright.
-function family(line: str) -> str?
-    if ffi_lookup.has(text: line, needle: NARROWED)
-        return ok(NARROWED)
-
-    if ffi_lookup.has(text: line, needle: DEMOTED)
-        return ok(DEMOTED)
-
-    if ffi_lookup.has(text: line, needle: PROMOTED)
-        return ok(PROMOTED)
-
-    if ffi_lookup.has(text: line, needle: TRUNCATES)
-        return ok(TRUNCATES)
-
-    if ffi_lookup.has(text: line, needle: RESIGNED)
-        return ok(RESIGNED)
-
-    if ffi_lookup.has(text: line, needle: MAY_LOSE)
-        return ok(MAY_LOSE)
-
-    if ffi_lookup.has(text: line, needle: MISMATCHED)
-        return ok(MISMATCHED)
-    return fail(code: "none", msg: "not a conversion line")
-
 # A parameter declared wider than the header's, which C narrows in
 # silence. The declaration is found by LINE, and the offending
 # parameter by COLUMN, rebuilt from probe_line — the same string the
 # emitter wrote, recomputed rather than read back out of clang's echo.
-function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: containers.Program, c: state.Checked, names: ctype.Names, line: str, word_bits: i64) -> diag.Diagnostic?
+# `widths` is what the refused round answered of each type clang named that
+# the table has no row for (`emit/ffi_converted.hero`).
+function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: containers.Program, c: state.Checked, names: ctype.Names, line: str, widths: {str: i64}, word_bits: i64) -> diag.Diagnostic?
     # `discards qualifiers` belongs to ffi_mutable and this must not
     # take it (found by the golden corpus the hour this matcher
     # widened): clang's text for a cstr handed to a char * contains
@@ -118,19 +53,10 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     # types convert, that one whether C may WRITE through the pointer.
     if ffi_lookup.has(text: line, needle: ffi_lookup.DISCARDS)
         return fail(code: "none", msg: "the mutable class owns this line")
-    sorted = family(line)
-
-    if sorted.is_err()
-        return fail(code: "none", msg: "not a conversion line")
-    kind = sorted.must()
-    at = ffi_site.location(s, line: line)
-
-    if at.is_err()
-        return fail(code: "none", msg: "no usable location")
-    c_type = ffi_site.last_quoted(at.must().rest)
-
-    if c_type.is_err()
-        return fail(code: "none", msg: "no header type on the line")
+    read = ffi_converted.read(s, line: line)?
+    kind = read.kind
+    at = read.at
+    c_type = read.c_type
 
     # The diagnostic fires whether or not the type has a Heroes
     # spelling, and only the Fix consults the table (panel 071's
@@ -138,21 +64,30 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     # misses is right for a width and catastrophic for a class — the
     # types with no Heroes name are exactly the interesting ones, 356
     # of 1159 entry points by panel 052's count.
-    spelled = c_spellings.spelling(c_type: c_type.must(), word_bits: word_bits)
+    # An enumeration has no row and a width all the same, the platform's or
+    # the header's choice, which the round was asked.
+    spelled: c_spellings.Spelling? @= c_spellings.spelling(c_type: c_type, word_bits: word_bits)
+    sized: str @= ""
+
+    if spelled.is_err()
+        spelled @ ffi_converted.number(widths, word: c_type)
+
+        if !spelled.is_err()
+            sized @ ffi_converted.sized(widths, word: c_type)
     what: str @= "a different kind of thing from"
 
-    if kind == NARROWED || kind == DEMOTED
+    if kind == ffi_converted.NARROWED || kind == ffi_converted.DEMOTED
         what @ "wider than"
 
-    if kind == RESIGNED
+    if kind == ffi_converted.RESIGNED
         what @ "a different sign from"
 
-    if kind == PROMOTED
+    if kind == ffi_converted.PROMOTED
         what @ "narrower than"
 
-    if kind == TRUNCATES || kind == MAY_LOSE
+    if kind == ffi_converted.TRUNCATES || kind == ffi_converted.MAY_LOSE
         what @ "a different kind of number from"
-    found = ffi_site.extern_at_line(p, s, decls, file: at.must().file, at_line: at.must().line)
+    found = ffi_site.extern_at_line(p, s, decls, file: at.file, at_line: at.line)
 
     if found.is_err()
         return fail(code: "none", msg: "no extern is declared at that line")
@@ -190,7 +125,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     index: i64 @= 0
 
     for column in columns
-        if column == at.must().col && index < f.params.len()
+        if column == at.col && index < f.params.len()
             param @ f.slots[f.params[index]].name
             which @ "`" + param + "`"
 
@@ -227,8 +162,8 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
                 refused: callback_told.Refused(
                     at: found.must(),
                     index: callback,
-                    c_type: c_type.must(),
-                    named: ffi_site.last_named(at.must().rest).default(c_type.must())
+                    c_type: c_type,
+                    named: ffi_site.last_named(at.rest).default(c_type)
                 ),
                 word_bits: word_bits
             )
@@ -243,16 +178,16 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     # values a mantissa cannot hold.
     consequence: str @= "and C would convert the value in silence"
 
-    if kind == MISMATCHED
+    if kind == ffi_converted.MISMATCHED
         consequence @ "and the two do not convert"
 
-    if kind == PROMOTED
+    if kind == ffi_converted.PROMOTED
         consequence @ "and the precision the header expects is lost before the call"
 
-    if kind == TRUNCATES
+    if kind == ffi_converted.TRUNCATES
         consequence @ "and C would drop the fraction in silence"
 
-    if kind == MAY_LOSE
+    if kind == ffi_converted.MAY_LOSE
         consequence @ "and C would round large values in silence"
 
     # **THE MARK IS THE MISTAKE, NOT THE DECLARATION** (panel 116, and it is the
@@ -267,11 +202,11 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     if !mark.is_err()
         bad: diag.Diagnostic @= diag.new_diagnostic(
             code: "ffi_freer_type",
-            message: "`" + name + "` cannot free a string: the header takes `" + c_type.must() + "`, and a freer for an `owned` `cstr` is handed the string's own bytes",
+            message: "`" + name + "` cannot free a string: the header takes `" + c_type + "`, and a freer for an `owned` `cstr` is handed the string's own bytes",
             span: mark.must()
         )
         bad.notes @ bad.notes.push(
-            "spec § 13: the compiler calls this function for you, so it is checked against the header the way your own call would be — and `" + c_type.must() + "` is not what a string is"
+            "spec § 13: the compiler calls this function for you, so it is checked against the header the way your own call would be — and `" + c_type + "` is not what a string is"
         )
         bad.notes @ bad.notes.push(
             "name the function that frees THIS string — `free` for `strdup`, `sqlite3_free` for SQLite's own — or drop the `owned` mark and free it yourself"
@@ -280,8 +215,8 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
 
     # The header's own word where the table answers it, `size_t` and never the
     # `unsigned long` behind it, which is another word on another platform.
-    own = ffi_site.last_named(at.must().rest).default(c_type.must())
-    shown: str @= c_type.must()
+    own = ffi_site.last_named(at.rest).default(c_type)
+    shown: str @= c_type
 
     if !c_spellings.spelling(c_type: own, word_bits: word_bits).is_err()
         shown @ own
@@ -296,14 +231,14 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
         span @ spans.must().name
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_parameter_type",
-        message: which + " of `" + name + "` is declared " + what + " the header's `" + shown + "` — clang read the header, " + consequence,
+        message: which + " of `" + name + "` is declared " + what + " the header's `" + shown + "`" + sized + " — clang read the header, " + consequence,
         span: span
     )
 
     if spelled.is_err()
         # A pointer no word of this language's holds is a handle, or, C's
         # to write through a cell, one in it (panel 278's R1).
-        typed = ffi_asked.Typed(spelled: own, canonical: c_type.must())
+        typed = ffi_asked.Typed(spelled: own, canonical: c_type)
 
         if param != "" && pointer_told.is_typed(typed)
             return ok(pointer_told.parameter(d, s, decls, tree, decl: f.decl, param: param, typed: typed))
@@ -311,9 +246,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
         # No Heroes spelling, and the diagnostic still lands: the note
         # says what the reader must do instead of naming a type that
         # does not exist.
-        d.notes @ d.notes.push(
-            "spec § 13: a parameter is declared as what the header says. `" + c_type.must() + "` has no name in this language — if it is a struct, declare it as a `record` inside this same `extern` group and the header owns its layout"
-        )
+        d.notes @ d.notes.push(ffi_converted.note(word: c_type, converts: kind != ffi_converted.MISMATCHED))
         return ok(d)
     heroes_type = spelled.must().heroes
     d.notes @ d.notes.push("spec § 13: a parameter is declared " + parameter_rule.rule(heroes_type))
@@ -321,7 +254,7 @@ function parameter_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: 
     # A SECOND note rather than a longer first one: the width rule is
     # the same for every C type, and this says something extra about
     # THIS one — that the answer above is this target's.
-    platform = c_spellings.at_a_call(word: own, behind: c_type.must(), heroes: heroes_type)
+    platform = c_spellings.at_a_call(word: own, behind: c_type, heroes: heroes_type)
 
     if platform != ""
         d.notes @ d.notes.push(platform)
@@ -374,7 +307,7 @@ test "the width, the sign and the class, gated by the probe's own line"
         arguments: arguments
     )
     line = "t.hero:2:" + columns[0].to_str() + ": error: implicit conversion loses integer precision: 'int64_t' to 'int'"
-    d = parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: line, word_bits: 64)
+    d = parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: line, widths: {}, word_bits: 64)
     assert d.must().code == "ffi_parameter_type"
     assert d.must().message == "`x` of `narrow` is declared wider than the header's `int` — clang read the header, and C would convert the value in silence"
     assert d.must().fixes.len() == 1
@@ -388,16 +321,36 @@ test "the width, the sign and the class, gated by the probe's own line"
     # The class mismatch: no Heroes spelling for the quoted type, the
     # diagnostic lands anyway, no fix is invented.
     mism = "t.hero:2:" + columns[0].to_str() + ": error: passing 'HeroStr' to parameter of type 'Vector2'"
-    k = parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: mism, word_bits: 64)
+    k = parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: mism, widths: {}, word_bits: 64)
     assert k.must().message == "`x` of `narrow` is declared a different kind of thing from the header's `Vector2` — clang read the header, and the two do not convert"
     assert k.must().fixes.len() == 0
 
     # The mutable class owns qualifiers, and a line at no extern's own
     # line stays the compiler's.
     quals = "t.hero:2:9: warning: passing 'const char *' to parameter of type 'char *' discards qualifiers"
-    assert parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: quals, word_bits: 64).is_err()
+    assert parameter_width(
+        s,
+        parsed.decls,
+        parsed.tree,
+        low.program,
+        c,
+        names,
+        line: quals,
+        widths: {},
+        word_bits: 64
+    ).is_err()
     stray = "t.hero:5:9: error: implicit conversion loses integer precision: 'int64_t' to 'int'"
-    assert parameter_width(s, parsed.decls, parsed.tree, low.program, c, names, line: stray, word_bits: 64).is_err()
+    assert parameter_width(
+        s,
+        parsed.decls,
+        parsed.tree,
+        low.program,
+        c,
+        names,
+        line: stray,
+        widths: {},
+        word_bits: 64
+    ).is_err()
 
 test "the float family: four directions, each with its own sentence"
     text = "extern \"m.h\"\n    function narrow(x: i64) -> i64\n\nfunction main()\n    print(narrow(x: 1))\n"
@@ -437,6 +390,7 @@ test "the float family: four directions, each with its own sentence"
         c,
         names,
         line: head + "implicit conversion increases floating-point precision: 'float' to 'double'",
+        widths: {},
         word_bits: 64
     )
     assert prom.must().message == "`x` of `narrow` is declared narrower than the header's `double` — clang read the header, and the precision the header expects is lost before the call"
@@ -452,6 +406,7 @@ test "the float family: four directions, each with its own sentence"
         c,
         names,
         line: head + "implicit conversion loses floating-point precision: 'double' to 'float'",
+        widths: {},
         word_bits: 64
     )
     assert demo.must().message == "`x` of `narrow` is declared wider than the header's `float` — clang read the header, and C would convert the value in silence"
@@ -466,6 +421,7 @@ test "the float family: four directions, each with its own sentence"
         c,
         names,
         line: head + "implicit conversion turns floating-point number into integer: 'double' to 'int'",
+        widths: {},
         word_bits: 64
     )
     assert trun.must().message == "`x` of `narrow` is declared a different kind of number from the header's `int` — clang read the header, and C would drop the fraction in silence"
@@ -481,6 +437,7 @@ test "the float family: four directions, each with its own sentence"
         c,
         names,
         line: head + "implicit conversion from 'int64_t' (aka 'long long') to 'double' may lose precision",
+        widths: {},
         word_bits: 64
     )
     assert lose.must().message == "`x` of `narrow` is declared a different kind of number from the header's `double` — clang read the header, and C would round large values in silence"

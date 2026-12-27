@@ -16,9 +16,12 @@
  * hand it on, it passes the overflow on where it stands, defect 3252's shape.
  * Neither that handler nor the function it raises from is instrumented by
  * ASan: instrumented, the handler, first in line, ended the program
- * 0xC0000005 with nothing said even where it only returned (the box,
+ * 0xC0000005 with nothing said even where it handed nothing on (the box,
  * `--sanitize -O0`, 3 runs of 3), and not instrumented the runtime's line
- * was said, 3 of 3 at `--sanitize -O0` and at `--sanitize -O2`.
+ * was said, 3 of 3 at `--sanitize -O0` and at `--sanitize -O2`. What ends it
+ * is the read through `ep`, and C alone ends the same way: an instrumented
+ * handler that reads nothing and returns is told (defect 3339, 2026-12-25,
+ * corrected here, where this said *even where it only returned*).
  * On POSIX the handler runs on the thread's alternate stack, so the half
  * below is defect 3252's: a stack of 256 KiB `mmap`'d with a page of no
  * access below it, run by `makecontext`. `fr_run` switches to the stack C

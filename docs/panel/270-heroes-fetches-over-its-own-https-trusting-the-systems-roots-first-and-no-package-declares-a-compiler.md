@@ -528,3 +528,7 @@ and not a convenience, and its words need no repair before they ship. **The spec
 needs changed no answer**, only how sure the reader was (2 of 5 in all six without the sentence; 4 in five and 3 in one
 with it), so the spec-warden's objection to a sentence, provisional on this scoring, stands: § 1 owes none. What six
 sessions an arm cannot carry, the invented word in task 1's package among it, is in the report.
+
+**Corrected underneath, 2026-12-25, by panel 277**, ratified by the author that day on decision 3480. R1's first condition, the
+rate and the 30 seconds and the redirects, is 277's R11. R3, one address for each file, with the author's *4c*, is 277's R2:
+a version is one compressed stream a folder. R2 stands: whoever uses an index needs no `git`.

@@ -1,0 +1,25 @@
+# Fixed 2026-12-25, defect 3452: a null pointer read inside a function of C
+# that no frame description covers, and that keeps in the frame register an
+# address of its own room, was told `called from main.under`, a function that
+# had returned, where `leaf` had called. The report's walk
+# (`runtime/parts/stack.c`'s `hero_stack_blame_in`) took the register for a
+# frame record's address and read there the record an earlier call had left.
+# Where the executable's table does not describe the frame, no record is read
+# since, and the report names no function: the line form (`!panic line:`),
+# which a name after the offset does not meet.
+extern "fixedbugs-3452-a-register-kept-as-any-other.h"
+    function heroes_deep() -> i64
+    function heroes_mark(n: i64) -> i64
+    function heroes_reads(n: i64) -> i64
+
+function under(left: i64) -> i64
+    if left == 0
+        return heroes_mark(n: left) + 1
+    return under(left: left - 1) + 1
+
+function leaf(n: i64) -> i64
+    return heroes_reads(n: n) + 1
+
+function main()
+    print("before")
+    print(leaf(n: under(left: heroes_deep()) - 100))

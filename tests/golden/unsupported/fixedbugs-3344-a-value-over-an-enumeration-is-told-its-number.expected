@@ -1,0 +1,52 @@
+error[ffi_parameter_type]: `level` of `lib_level` is declared wider than the header's `enum level`, a signed 32-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.hero:7:24
+    |
+  7 |     function lib_level(level: i64) -> i32  #~ ffi_parameter_type
+    |                        ^^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `level_t` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `mode` of `lib_mode` is declared a different sign from the header's `mode_type`, a signed 32-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.hero:8:23
+    |
+  8 |     function lib_mode(mode: u32) -> i32  #~ ffi_parameter_type
+    |                       ^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `mode_type` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `mode` of `lib_mode_again` is declared a different kind of thing from the header's `mode_type`, a signed 32-bit integer — clang read the header, and the two do not convert
+  at tests/golden/unsupported/fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.hero:9:29
+    |
+  9 |     function lib_mode_again(mode: ptr) -> i32  #~ ffi_parameter_type
+    |                             ^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `mode_type` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `small` of `lib_small` is declared wider than the header's `enum small`, an unsigned 8-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.hero:10:24
+     |
+  10 |     function lib_small(small: i32) -> i32  #~ ffi_parameter_type
+     |                        ^^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `u8`, and convert at the call where the value is known to fit
+  note: `enum small` is `u8` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `u8`
+
+error[ffi_parameter_type]: `small` of `lib_small_held` is declared a different sign from the header's `enum small`, an unsigned 8-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.hero:11:29
+     |
+  11 |     function lib_small_held(small: i8) -> i32  #~ ffi_parameter_type
+     |                             ^^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `u8`, and convert at the call where the value is known to fit
+  note: `enum small` is `u8` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `u8`
+
+error[ffi_parameter_type]: `flag` of `lib_flag` is declared a different kind of number from the header's `bool` — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.hero:12:23
+     |
+  12 |     function lib_flag(flag: f64) -> i32  #~ ffi_parameter_type
+     |                       ^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `bool`, and convert at the call where the value is known to fit
+  fix (guess): declare it `bool`

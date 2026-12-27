@@ -214,8 +214,8 @@ function with_types(types: {str: str}) -> Asked
 # extern is not asked about: no line of the library is a line the author can
 # be told about (`emit/ffi_site.hero`'s `location` refuses one).
 # `struct_tags` is what the rounds learned, so a call's zero of a handle is
-# spelled as theirs was.
-function unit(p: containers.Program, s: source.Source, decls: [ast.Decl], c: state.Checked, struct_tags: {str: bool}, headers: [str], records: {i64: bool}?) -> str
+# spelled as theirs was; `named` the types a refused parameter was told of.
+function unit(p: containers.Program, s: source.Source, decls: [ast.Decl], c: state.Checked, struct_tags: {str: bool}, headers: [str], records: {i64: bool}?, named: [str]) -> str
     out: [str] @= guarded_names.reserved_around(c_text.includes(headers))
 
     names = ctype.with_functions(
@@ -299,7 +299,7 @@ function unit(p: containers.Program, s: source.Source, decls: [ast.Decl], c: sta
                         index @ index + 1
             .constant_decl | .function_decl | .variant_decl | .test_decl => continue
 
-    for line in field_asked.questions(names, s, decls, records: records)
+    for line in field_asked.questions(names, s, decls, records: records, named: named)
         typings @ typings.push(line)
 
     for line in typings
@@ -346,7 +346,8 @@ test "the unit says each extern's call again at its line, and asks whether it is
         c,
         struct_tags: no_tags,
         headers: emit_externs.headers(low.program, s, parsed.decls),
-        records: every
+        records: every,
+        named: []
     )
     assert ffi_lookup.has(text: got, needle: "#include <errno.h>\n")
 
@@ -403,7 +404,8 @@ test "the unit says each extern's call again at its line, and asks whether it is
         c,
         struct_tags: learned,
         headers: emit_externs.headers(low.program, s, parsed.decls),
-        records: every
+        records: every,
+        named: []
     )
     assert ffi_lookup.has(text: past, needle: "(void)(errno)(); }")
     assert ffi_lookup.has(text: past, needle: "hero_r = (strerror)((int32_t)0);")
@@ -426,7 +428,8 @@ test "a record's tag is asked whether it is a type name, and `void` is not asked
         c,
         struct_tags: no_tags,
         headers: emit_externs.headers(low.program, s, parsed.decls),
-        records: every
+        records: every,
+        named: []
     )
     assert ffi_lookup.has(
         text: got,

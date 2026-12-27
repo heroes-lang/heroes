@@ -1,6 +1,6 @@
 # Panel 278: where a program names what a pointer points at, nothing takes the name away; a C type whose width the platform decides is chosen by its values; and two packages may each bind one C type
 
-**Status: provisional, author ratification pending.** Convened by the coordinator of M-delivered-toolchain on the author's
+**Status: ratified by the author's reading on 2026-12-25** (§ Author's verdict); provisional until then. Convened by the coordinator of M-delivered-toolchain on the author's
 ruling of 2026-12-23 that the milestone's minor defects are repaired before it closes: four of them, 3344 to 3347, touch
 the text of the language, and 3434 joined while it sat. A full panel. The coordinator ruled each open point on 2026-12-24
 at 18:15 and the open doors after 18:24; a subagent wrote this page, the specification's words and design.md's from the
@@ -221,8 +221,13 @@ included? *Yes*. (c) Does C's `long` stay without a name of its own? *Yes*.
 
 ## Author's verdict
 
-**Pending.** A yes ratifies R1 to R8, each ruling § What it overturns names, and the recommendations (a) to (c). What the author may turn:
+**Pending** until 2026-12-25. The decision issue is https://github.com/heroes-lang/heroes/issues/3485. A yes ratifies R1 to R8, each ruling § What it overturns names, and the recommendations (a) to (c). What the author may turn:
 any *Conservative* above.
+
+**Ratified by the author's reading, 2026-12-25** (the coordinator's `date` read 23:19:04 as the answer was being applied), on decision 3485, in
+the author's words, meant as: *yes to 3480, 3485, 3330 and to the disk*, given to the recommendations (a) to (c). So R1 to R8 stand as written.
+(a) A field C takes NULL at is a `ptr` or a handle, and panel 269's *or field* is given up by name. (b) `ptr` over a typed pointer is refused
+at all four doors, programs that build today included. (c) C's `long` has no name of its own.
 
 ## Corrected underneath, 2026-12-24 21:36: the ffi seat's script has run on Windows
 

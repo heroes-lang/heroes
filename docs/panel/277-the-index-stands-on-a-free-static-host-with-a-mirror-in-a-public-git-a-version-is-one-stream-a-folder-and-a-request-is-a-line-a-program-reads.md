@@ -1,6 +1,6 @@
 # Panel 277: the index stands on a free static host with a mirror in a public git, a version is one compressed stream a folder, every record of the log is read, and a request is a line a program reads
 
-**Status: provisional, author ratification pending.** Convened by the coordinator of M-delivered-toolchain on the author's
+**Status: ratified by the author's reading on 2026-12-25** (§ Author's verdict); provisional until then. Convened by the coordinator of M-delivered-toolchain on the author's
 question of 2026-12-23: where the package index stands so that nothing is ever spent, and how a version reaches it. Seats:
 the compiler-engineer, the ffi-pragmatist, the historian (advisory), and the completeness critic twice. The coordinator
 ruled each open point on 2026-12-24, R1 to R20 below, first at 17:48 and again after the run of § R16; a subagent wrote
@@ -370,5 +370,19 @@ Windows before the next place is asked. What R3 asks of a large repository: the 
 
 ## Author's verdict
 
-**Pending.** A yes ratifies R1 to R20, R16 as not adopted, each ruling § What it overturns names, and the recommendations
+**Pending** until 2026-12-25. The decision issue is https://github.com/heroes-lang/heroes/issues/3480. A yes ratifies R1 to R20, R16 as not adopted, each ruling § What it overturns names, and the recommendations
 (a) to (d). What the author may turn: any *Conservative* above; the user's place as a variable, or in place of ours (R5).
+
+**Ratified by the author's reading, 2026-12-25** (the coordinator's `date` read 23:19:04 as the answer was being applied), on
+decision 3480, in the author's words, meant as: *yes to 3480, 3485, 3330 and to the disk*, given to the recommendations (a)
+to (f) as they were put again that evening. So R1 to R20 stand as written, R16 as not adopted, and each ruling § What it
+overturns names is turned, the author's own of 2026-12-20 on 3224 among them, said to them in the same words: one stream a
+folder, where it was one address for each file.
+
+- (a) Cloudflare R2 is given up by name. The two buckets, both empty, are the coordinator's to delete; the subscription is
+  the author's to end.
+- (b) The mirror is `heroes-lang/index`, for good, since 0.8.0 holds the name. The author makes the repository.
+- (c) The record stays, the bytes go, and `heroes` says so (R18).
+- (d) A program reads a request and a person signs the head (R17).
+- (e) The reader of a public git is tried once against each of the four forges, with no account. Unrun as this is written.
+- (f) `needed_by` stands as `heroes add` writes it.
