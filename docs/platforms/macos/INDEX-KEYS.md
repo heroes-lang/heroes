@@ -197,9 +197,13 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    other is given `gh`'s own credential by `gh auth setup-git`.
 
 3. `read -rs T && HEROES_INDEX_TOKEN=$T build/uploader upload build/index ./heroes <account>; unset T`
-   waits for the host's token, shows nothing as you paste it, and gives it to this one program. It is a
-   Cloudflare token that may do one thing, `Workers Scripts Edit`, on the one account; never write it in a
-   command or a file. `<account>` is the account's id, 32 digits on Cloudflare's dashboard.
+   waits for the host's token, shows nothing as you paste it, and gives it to this one program. **Make it for
+   this one publication**, on Cloudflare's dashboard: Manage account, Account API tokens, Create token, Start
+   from scratch, Entire Account, the one permission `Workers Scripts`, `Edit`, and under Token expiration
+   `7 days`, since a token with no end date has no end. That permission is not the index's alone: with it
+   anybody may change or delete every Worker of the account, and give or take away their addresses. Never
+   write it in a command or a file, and delete it on the same page when the upload has ended. `<account>` is
+   the account's id, 32 digits on the same dashboard.
    It reads everything first, and says what it found and what it will do: how much of each limit is left,
    what the mirror lacks, what the address lacks. **Nothing is sent until you type `publish`.** Then it
    pushes the mirror, `https://github.com/heroes-lang/index`, by your own `git`, reads it back, and only then

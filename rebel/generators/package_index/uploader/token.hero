@@ -9,11 +9,21 @@
 # uploader starts, `git` and the compiler, is started by `without`, whose
 # environment lacks the variable.
 #
-# **What it may do is one thing**, `Workers Scripts Write` on the one
-# account, which every request of `deploy.hero` accepts
-# (`developers.cloudflare.com/api/`, read 2026-12-24): no zone, no billing, no
-# DNS, so the worst a lost one does is another deployment, which the client's
-# signed head refuses.
+# **It has one permission, and that one is every Worker of the account**:
+# `Workers Scripts Write`, which every request of `deploy.hero` accepts. By
+# the host's reference (`developers.cloudflare.com/api/resources/workers/`,
+# read 2026-12-27) whoever holds it reads, replaces and deletes any Worker
+# there and not the index's alone, sets its secrets, and gives an address of
+# the account's zones to a Worker or takes it away, the name's DNS record and
+# certificate made with it. No other record of a zone, no route and no billing
+# is in it. So a lost one may stop the index, or serve other files at its
+# address, which the client's signed head refuses, and may do as much to
+# whatever else the account runs.
+#
+# **So it is made for one publication, with an end date of days**, and deleted
+# once that has ended: a token has no end where nobody gives it one
+# (`/fundamentals/api/how-to/restrict-tokens/`), and a person publishes one
+# thing at a time.
 #
 # Nothing here prints it, and `scrubbed` cuts it out of whatever a server
 # says.
