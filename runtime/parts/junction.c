@@ -165,8 +165,16 @@ static DWORD hero_junction_set(const wchar_t *path, const wchar_t *target) {
     return why;
 }
 
-/* Whether `path` leads to the folder `target` names: a mount point is made to
- * a share's folder as to any other, and leads nowhere. */
+/* Whether `whole`, a path made whole, stands on a share: by its own spelling,
+ * or by the letter of a drive that is one. A mount point is made to such a
+ * folder as to any other, and leads nowhere. */
+static int hero_junction_shared(const wchar_t *whole) {
+    if (whole[0] == L'\\') return 1;
+    wchar_t top[4] = {whole[0], L':', L'\\', 0};
+    return whole[1] == L':' && GetDriveTypeW(top) == DRIVE_REMOTE;
+}
+
+/* Whether `path` leads to the folder `target` names. */
 static int hero_junction_leads(const wchar_t *path, const wchar_t *target) {
     BY_HANDLE_FILE_INFORMATION one;
     BY_HANDLE_FILE_INFORMATION two;
@@ -181,8 +189,9 @@ static int hero_junction_leads(const wchar_t *path, const wchar_t *target) {
 }
 
 /* A junction to the folder `target` made in the temporary one, its path in
- * `path`: 0, or the system's reason, nothing left behind. */
-static DWORD hero_junction_new(const wchar_t *target, wchar_t path[MAX_PATH + 1]) {
+ * `path`: 0, or the system's reason, nothing left behind. `*shared` is 1 where
+ * the reason is none of the system's: `target` stands on a share. */
+static DWORD hero_junction_new(const wchar_t *target, wchar_t path[MAX_PATH + 1], int *shared) {
     size_t units = hero_junction_folder(path);
     if (units == 0) {
         DWORD none = GetLastError();
@@ -207,8 +216,12 @@ static DWORD hero_junction_new(const wchar_t *target, wchar_t path[MAX_PATH + 1]
     wchar_t *whole = hero_alloc(room * sizeof *whole);
     DWORD got = GetFullPathNameW(target, (DWORD)room, whole, NULL);
     DWORD why = got == 0 ? GetLastError() : got >= room ? (DWORD)ERROR_FILENAME_EXCED_RANGE : 0;
-    if (why == 0 && whole[0] == L'\\') why = ERROR_NOT_SUPPORTED;
-    if (why == 0) why = hero_junction_set(path, whole);
+    /* One written with the prefix keeps it when it is made whole. */
+    const wchar_t *plain = whole;
+    if (why == 0 && wcsncmp(whole, L"\\\\?\\", 4) == 0 && whole[4] != 0 && whole[5] == L':') plain += 4;
+    *shared = why == 0 && hero_junction_shared(plain);
+    if (*shared) why = ERROR_NOT_SUPPORTED;
+    if (why == 0) why = hero_junction_set(path, plain);
     hero_release(whole);
     if (why == 0) {
         wchar_t *reached = hero_path_reached(target);
@@ -231,8 +244,13 @@ HeroStr hero_junction_made(const char *folder, int64_t *status) {
         return hero_str_from_bytes("", 0);
     }
     wchar_t path[MAX_PATH + 1];
-    DWORD why = hero_junction_new(target, path);
+    int shared = 0;
+    DWORD why = hero_junction_new(target, path, &shared);
     hero_release(target);
+    if (shared) {
+        *status = HERO_OS_UNSUPPORTED;
+        return hero_str_from_bytes("", 0);
+    }
     if (why != 0) {
         hero_fs_why_code = (int64_t)why;
         return hero_str_from_bytes("", 0);

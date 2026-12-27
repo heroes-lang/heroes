@@ -309,8 +309,10 @@ int64_t hero_path_part_limit(void);
  * 3518, `parts/junction.c`, bound by `compiler/cli/link_deep.hero`): its whole
  * path and HERO_OS_OK, or "" and HERO_OS_FAILED with `hero_fs_why` saying why,
  * nothing left behind. Hand it a folder of the compiler's own alone, which
- * whoever cleans the temporary folder may walk into. HERO_OS_UNSUPPORTED on
- * every other system, where no path is so held.
+ * whoever cleans the temporary folder may walk into. HERO_OS_UNSUPPORTED, and
+ * no reason kept, for a folder on a share, by its own spelling or a drive's
+ * letter for one, which no junction leads to; and on every other system, where
+ * no path is so held.
  *
  * `hero_junction_removed` takes one off by its own name and leaves what it led
  * to as it stands; HERO_OS_FAILED where the name is no junction, or the system

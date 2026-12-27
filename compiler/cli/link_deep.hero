@@ -31,10 +31,11 @@
 # **The junction goes as soon as the linker ends**, before anything is moved,
 # and a link that passes no limit makes none: it is asked the length of its
 # line's longest word and no more. Where none can be made the link is refused,
-# by the path, its length and the limit. **Nor is one made where each path fits
-# whole** and passes the limit only as it is written from the link's folder,
-# `../.././` before it (`link_limits.handed_deep`): the linker is started where
-# it was, and given them whole.
+# by the path, its length and the limit; so is one whose folder stands on a
+# share, which Windows makes no junction to. **Nor is one made where each path
+# fits whole** and passes the limit only as it is written from the link's
+# folder, `../.././` before it (`link_limits.handed_deep`): the linker is
+# started where it was, and given them whole.
 
 use cli/files as places
 use cli/link_folders
@@ -57,6 +58,7 @@ extern "hero_compiler.h"
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
+    constant HERO_OS_UNSUPPORTED: i64
 
 # A link's line as its linker reads it, started in `short`: a junction to the
 # link's folder (`junction`), or that folder itself, whole.
@@ -114,10 +116,11 @@ function through(p: link_start.Place, line: [str]) -> Through?
     short = hero_junction_made(folder: p.start.cstr(), @status)
 
     if status != HERO_OS_OK
-        return fail(
-            code: "not_written",
-            msg: unnamed(start: p.start, first: first, near: near, why: os_reason.because())
-        )
+        why: str @= ", and no shorter name for the folder it is linked in could be made in the system's temporary folder" + os_reason.because() + ": a shorter folder would fit"
+
+        if status == HERO_OS_UNSUPPORTED
+            why @ UNLED
+        return fail(code: "not_written", msg: unnamed(start: p.start, first: first, near: near, why: why))
     ready = made(start: p.start, short: short, words: words, copies: first != "" && !opens_all, opens_all: opens_all)
 
     if ready.is_err()
@@ -131,8 +134,12 @@ function through(p: link_start.Place, line: [str]) -> Through?
 function ordinary() -> Through
     return Through(short: "", junction: false, words: [], from: [], to: [], spelled: [], stands: [])
 
+# Why a folder on a share is given no short name, and what fits.
+constant UNLED: str
+    ", and Windows gives no shorter name to a folder on a share: a shorter folder, or one on this machine's own disk, would fit"
+
 # The refusal of a link no short name could be made for, `why` the clause that
-# says what the system answered.
+# says so and what would fit.
 function unnamed(start: str, first: str, near: bool, why: str) -> str
     long: str @= path_room.taken_by(path: first, most: link_limits.LINKED, who: "MSVC's linker takes in a path")
 
@@ -142,7 +149,7 @@ function unnamed(start: str, first: str, near: bool, why: str) -> str
             most: link_limits.STARTED,
             who: "Windows takes in the folder a program is started in"
         )
-    return "the program cannot be linked: " + long + ", and no shorter name for the folder it is linked in could be made in the system's temporary folder" + why + ": a shorter folder would fit"
+    return "the program cannot be linked: " + long + why
 
 # The line's words as a linker started in `short` reads them, their file written
 # in `start`, the link's folder, and what they name copied there where
@@ -492,4 +499,23 @@ test "a short name for a folder goes and leaves every file it led to (defect 351
     # No name leads to what is no folder.
     refused = hero_junction_made(folder: (dir + "/none").cstr(), @status)
     assert refused == "" && status != HERO_OS_OK
+
+    # Nor to a folder on a share, by its own spelling, whether it stands or not.
+    shared = hero_junction_made(folder: "//localhost/heroes-3518$/link-at".cstr(), @status)
+    assert shared == "" && status == HERO_OS_UNSUPPORTED
     assert !process.remove_tree(dir).is_err()
+
+# A link no short name could be made for is refused by the path, its length and
+# the limit it passes, then why, and never by a number where the reason is ours.
+test "a link in a deep folder of a share is refused by its length, and told what Windows lacks (defect 3518)"
+    away = far("deep")
+    told = unnamed(start: away, first: "", near: false, why: UNLED)
+    assert strings.holds(
+        text: told,
+        needle: " is " + path_room.judged(away).characters.to_str() + " characters, past the 258 Windows takes in the folder a program is started in, and Windows gives no shorter name to a folder on a share: a shorter folder, or one on this machine's own disk, would fit"
+    )
+    linker = unnamed(start: "build/link-at", first: away + "/m.obj", near: true, why: UNLED)
+    assert strings.holds(
+        text: linker,
+        needle: "past the 259 MSVC's linker takes in a path, and Windows gives no shorter name"
+    )

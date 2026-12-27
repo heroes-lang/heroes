@@ -16,6 +16,11 @@
 # skipped by name, and so is it on a system whose paths know no share. A share
 # of another machine is unrun.
 #
+# **A DEEP FOLDER THERE IS REFUSED, AND SAID**: a link past Windows' own limits
+# goes through a short name (`compiler/cli/link_deep.hero`), which Windows
+# makes to no folder on a share, so `build` ends 2, by the path, its length, the
+# limit and that reason (defect 3518).
+#
 # git refuses a repository on a share for its owner unless the person trusts
 # it, and `heroes` says so as git does (defect 3424), so the compiler is given
 # a configuration that does.
@@ -24,6 +29,7 @@ use fetch_sources
 use report
 use shell
 use special_deep
+use strings
 
 constant LABEL: str
     "special/a program on a share takes a source of its own repository and is built there on Windows (defects 3528 and 3529)"
@@ -51,7 +57,10 @@ function a_program_on_a_share_takes_its_repositorys_source(@r: report.Report, sc
             detail: "  this user does not reach the machine's own share of " + disk + ", `" + share + "`"
         )
         return
-    said = share_said(scratch: scratch, compiler: compiler, disk: disk, share: share)
+    said: str @= share_said(scratch: scratch, compiler: compiler, disk: disk, share: share)
+
+    if said.len() == 0
+        said @ deep_said(scratch: scratch, compiler: compiler, share: share)
 
     if said.len() > 0
         report.keep_failure(@r, label: LABEL, detail: "  " + said)
@@ -123,6 +132,38 @@ function share_said(scratch: str, compiler: str, disk: str, share: str) -> str
 
         if ran.is_err() || ran.must().code != 0 || ran.must().out != "3529 shared\n"
             return binary + " ended " + shell.ending(ran)
+
+    return ""
+
+# "" where a program in a folder of the share 244 characters deep, past what a
+# link starts in there, is refused by that length and what Windows lacks.
+function deep_said(scratch: str, compiler: str, share: str) -> str
+    folder = special_deep.filled(top: share + "/deep", characters: 244)
+
+    if folder.len() == 0
+        return "the net's own folder leaves it no room: " + share
+    made = shell.mkdir_all(folder)
+
+    if made.is_err()
+        return "it cannot be made: " + special_deep.failure_of(made)
+    laid = write_file(path: folder + "/main.hero", text: "function main()\n    print(\"3518 shared\")\n")
+
+    if laid.is_err()
+        return "its source cannot be written: " + special_deep.failure_of(laid)
+    built = shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", "main.hero"],
+        given: special_deep.runtime_given(),
+        folder: folder
+    )
+
+    if built.is_err() || built.must().code != 2
+        return "`build` in a folder of 244 characters of the share ended " + shell.ending(built)
+
+    for part in [" characters, past the 258 Windows takes in the folder a program is started in, ", "Windows gives no shorter name to a folder on a share"]
+        if !strings.contains(s: built.must().err, substr: part)
+            return "`build` in a folder of 244 characters of the share does not say `" + part + "`: " + built.must().err
 
     return ""
 
