@@ -185,27 +185,9 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
 
     if into.len() > 0
         return link_output.poured(stage: stage, inner: inner, into: into, binary: binary)
-    wrote = process.files_under(stage)
-
-    if wrote.is_err()
-        _ = link_room.cleared(stage)
-        return fail(code: "not_written", msg: "cannot read what the linker wrote in " + stage)
-
-    for made in wrote.must()
-        # Where the linker made a directory, a `.dSYM` being a tree, it is
-        # made beside the binary as well.
-        relative = made.slice(from: stage.len() + 1, to: made.len())
-        target = link_output.published_as(binary: at, inner: inner, module: room.stem, relative: relative)
-
-        if publish.base_of(relative) != relative
-            process.mkdir_all(publish.beside(path: target, name: "."))?
-        published = publish.publish(staged: made, path: target, keyed: keyed)
-
-        if published.is_err()
-            _ = link_room.cleared(stage)
-            return fail(code: units.failure_code(published), msg: units.failure_note(published))
-
+    laid = link_output.laid(stage: stage, inner: inner, module: room.stem, at: at, keyed: keyed)
     _ = link_room.cleared(stage)
+    laid?
     return ok(binary)
 
 # A refused link's code (defect 443): `clang` is a compile clang refused, and a

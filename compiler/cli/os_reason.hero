@@ -26,9 +26,12 @@
 extern "hero_os.h"
     function hero_fs_why() -> i64
     function hero_run_line_refused(why: i64) -> str
+    function hero_run_exe_suffix() -> str
 
-# The numbers this system gives a path that cannot be followed, from its own
-# `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect 3087).
+# The numbers Linux and macOS give a path that cannot be followed, each from
+# its own `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect
+# 3087). Windows' `errno.h` has them too, and there they are C's names and never
+# a reason the system gives (`unreached`).
 extern "errno.h"
     constant ENOTDIR: i64
     constant ELOOP: i64
@@ -103,7 +106,17 @@ function found_way(found: str, why: i64) -> str
 # until then: a clang opening `#!/etc/hosts/sh` was *not found — install a C
 # toolchain*.
 function needs_unreached(why: i64) -> bool
-    return why == 2 || why == ENOTDIR || why == ELOOP || why == ENAMETOOLONG
+    return unreached(why: why, windows: hero_run_exe_suffix() == ".exe")
+
+# The same of a system named. **On Windows a start's reason is Windows' own
+# number, and none of C's three names one** (defect 3471): its 20 is a device
+# that is not there and its 38 the end of a file, and neither is a path that
+# runs through a file or a name too long. Its 2 is a file not found, as
+# everywhere.
+function unreached(why: i64, windows: bool) -> bool
+    if why == 2
+        return true
+    return !windows && (why == ENOTDIR || why == ELOOP || why == ENAMETOOLONG)
 
 # The way out of a start whose file is there and whose interpreter's or
 # loader's path cannot be followed, `why` saying how.
@@ -130,3 +143,23 @@ test "a reason is told as the system's, the runtime's, or as none kept, and 0 is
     # the reason a refusal tells is read on the line after its own call.
     _ = hero_fs_why()
     assert because() == ": " + told(hero_fs_why())
+
+# DEFECT 3471: the three numbers a path that cannot be followed has on Linux and
+# macOS are C's names on Windows, where a start's reason is Windows' own number,
+# so there each is the machine refusing the file.
+test "a path a program needs that cannot be followed is told by C's numbers on Linux and macOS alone (defect 3471)"
+    here = hero_run_exe_suffix() == ".exe"
+
+    for why in [ENOTDIR, ELOOP, ENAMETOOLONG]
+        assert unreached(why: why, windows: false)
+        assert !unreached(why: why, windows: true)
+        assert needs_unreached(why) == !here
+
+        if here
+            assert found_way(found: "tool", why: why) == found_refused("tool")
+        else
+            assert found_way(found: "tool", why: why) == found_unfollowed(found: "tool", why: why)
+
+    assert unreached(why: 2, windows: true) && unreached(why: 2, windows: false)
+    assert found_way(found: "tool", why: 2) == found_missing("tool")
+    assert !unreached(why: 5, windows: true) && !unreached(why: 13, windows: false)

@@ -1,0 +1,212 @@
+# What clang says of a value C converts on its way to a parameter: the line
+# read, and the number behind a type this language has no word for (design.md
+# §4.17, §4.19; spec § 13). `emit/ffi_narrowed.hero` tells the declaration.
+#
+# **C converts a number, and never a struct** (2026-12-25, beside defect
+# 3344). Where the table of C's spellings has no row for the header's type,
+# the diagnostic said that the type *has no name in this language, if it is a
+# struct, declare it as a `record`*. An enumeration is the type it said it of
+# most, and clang had just said that C converts it: nothing named the number
+# the program must write. A result, a field and a callback over the same
+# enumeration were told right.
+#
+# **Its width is asked, as a field's is** (`emit/field_asked.hero`, whose
+# questions a record's own type is asked by): an enumeration is as wide and as
+# signed as its platform or its header chooses, an attribute that packs it or
+# a value past an `int` among the choices, and its name says neither. The
+# refused round asks each type `unspelled` finds, and the answer is told as a
+# word of the table is.
+
+use cli/strings
+use emit/c_spellings
+use emit/ffi_field_told
+use emit/ffi_lookup
+use emit/ffi_site
+use emit/ffi_typedef_kind
+use emit/field_asked
+use source
+
+# What clang calls a silent narrowing, and what it calls a silent
+# change of sign. Both are the same defect — a parameter declared as
+# something the header does not say — and one class, because the
+# repair is one sentence: declare it at the header's own width AND
+# signedness. Measured on curl, where the two arrived a day apart
+# from the same cause. NARROWED also carries the sub-32 narrowings
+# (i64 against short, i16 against char): the probe block's
+# -Wimplicit-int-conversion error uses the same message text as the
+# global -Werror=shorten-64-to-32, so the family needed no new needle,
+# only the pragma that makes it fire (panel 092's queued half).
+constant NARROWED: str
+    "implicit conversion loses integer precision"
+
+constant RESIGNED: str
+    "implicit conversion changes signedness"
+
+# The float family, silent until the probe block's pragma made each an
+# error (panel 092's queued half, landed with its adjacent shapes).
+# Four directions, three needles — the fourth, an integer where the
+# header holds a float, is MAY_LOSE because clang writes "implicit
+# conversion from 'X' to 'Y' may lose precision" with no family word
+# to anchor on.
+constant PROMOTED: str
+    "implicit conversion increases floating-point precision"
+
+constant DEMOTED: str
+    "implicit conversion loses floating-point precision"
+
+constant TRUNCATES: str
+    "implicit conversion turns floating-point number into integer"
+
+constant MAY_LOSE: str
+    " may lose precision"
+
+# The CLASS mismatch — a wider family that was falling through to
+# exit 2 until panel 071. Seven shapes measured; clang phrases them
+# two ways and both contain this string, which the two width strings
+# do not, so the families never overlap.
+constant MISMATCHED: str
+    " to parameter of "
+
+# Which family a clang line belongs to, by its own words. The specific
+# needles are measured pairwise disjoint; the two that anchor on less
+# than a family word — MAY_LOSE and the broad MISMATCHED — go last, so
+# neither gets first refusal on a line a sibling names outright.
+function family(line: str) -> str?
+    if ffi_lookup.has(text: line, needle: NARROWED)
+        return ok(NARROWED)
+
+    if ffi_lookup.has(text: line, needle: DEMOTED)
+        return ok(DEMOTED)
+
+    if ffi_lookup.has(text: line, needle: PROMOTED)
+        return ok(PROMOTED)
+
+    if ffi_lookup.has(text: line, needle: TRUNCATES)
+        return ok(TRUNCATES)
+
+    if ffi_lookup.has(text: line, needle: RESIGNED)
+        return ok(RESIGNED)
+
+    if ffi_lookup.has(text: line, needle: MAY_LOSE)
+        return ok(MAY_LOSE)
+
+    if ffi_lookup.has(text: line, needle: MISMATCHED)
+        return ok(MISMATCHED)
+    return fail(code: "none", msg: "not a conversion line")
+
+# What a clang line about a value C converts says: its family, the place in
+# the program's own files it points at, and the type the header gives there.
+record Converted
+    kind: str
+    at: ffi_site.Located
+    c_type: str
+
+# The line read, or none where it says no such thing of this program. A line
+# about a qualifier dropped reads as one of these: it is `emit/ffi_mutable.hero`'s,
+# and names a pointer.
+function read(s: source.Source, line: str) -> Converted?
+    sorted = family(line)
+
+    if sorted.is_err()
+        return fail(code: "none", msg: "not a conversion line")
+    kind = sorted.must()
+    at = ffi_site.location(s, line: line)
+
+    if at.is_err()
+        return fail(code: "none", msg: "no usable location")
+    c_type = ffi_site.last_quoted(at.must().rest)
+
+    if c_type.is_err()
+        return fail(code: "none", msg: "no header type on the line")
+    return ok(Converted(kind: kind, at: at.must(), c_type: c_type.must()))
+
+# The types clang named in `message` at a parameter of this program's whose
+# width is asked: each the table has no row for that a line of C can name, once,
+# in clang's order. A pointer is `emit/pointer_told.hero`'s, and a type with no
+# name is written with its place in parentheses, which no line of C can say.
+function unspelled(s: source.Source, message: str, word_bits: i64) -> [str]
+    out: [str] @= []
+    seen: {str: bool} @= {}
+
+    for line in ffi_lookup.lines(text: message)
+        match read(s, line: line)
+            .ok line_of =>
+                word = line_of.c_type
+
+                if seen[word].is_err() && nameable(word) && c_spellings.spelling(c_type: word, word_bits: word_bits).is_err()
+                    seen[word] @ true
+                    out @ out.push(word)
+            .err _ => continue
+
+    return out
+
+function nameable(word: str) -> bool
+    for at in range(from: 0, to: word.len())
+        if word[at] == '*' || word[at] == '(' || word[at] == '['
+            return false
+
+    return word.len() > 0
+
+# The Heroes number a parameter over `word` is declared as, where the round
+# answered its width and one has it.
+function number(widths: {str: i64}, word: str) -> c_spellings.Spelling?
+    heroes = ffi_typedef_kind.number_of(widths[field_asked.SELF + word]?)?
+    return ok(c_spellings.Spelling(heroes: heroes, caveat: fail(code: "none", msg: "said by its position")))
+
+# The width and sign answered of `word`, as a field's are said, after a comma.
+function sized(widths: {str: i64}, word: str) -> str
+    return ffi_field_told.measured(widths[field_asked.SELF + word].default(0))
+
+# What is told where no width was answered: `converts` is whether C converts a
+# number to the type, so a number it is, or refuses what the program gives.
+function note(word: str, converts: bool) -> str
+    if converts && strings.starts_with(text: word, prefix: "enum ")
+        return "spec § 13: a parameter is declared at the header's own width and sign. `" + word + "` is an enumeration, which C holds as an `int` or an `unsigned int` by platform: `i32` or `u32` here"
+
+    if converts
+        return "spec § 13: a parameter is declared at the header's own width and sign, and `" + word + "` is a number this language has no word for: a `static inline` function in a header of the program's own takes a number it has, and converts"
+    return "spec § 13: a parameter is declared as what the header says. `" + word + "` has no name in this language — if it is a struct, declare it as a `record` inside this same `extern` group and the header owns its layout"
+
+## Tests
+
+test "the types a parameter's line names are asked once each, but one with a row, a pointer and one with no name"
+    text = "extern \"m.h\"\n    function f(x: i64)\n\nfunction main()\n    f(x: 1)\n"
+    s = source.new_source(name: "t.hero", text: text)
+    narrowed = ": error: implicit conversion loses integer precision: 'int64_t' (aka 'long long') to "
+    rows = [
+        "t.hero:2:9" + narrowed + "'shade_t' (aka 'enum shade')"
+        "t.hero:2:19" + narrowed + "'enum shade'"
+        "t.hero:2:9" + narrowed + "'plain'"
+        "t.hero:2:9" + narrowed + "'int'"
+        "t.hero:2:9" + narrowed + "'enum (unnamed enum at m.h:3:8)'"
+        "t.hero:2:9: error: passing 'HeroStr' to parameter of incompatible type 'struct pt'"
+        "t.hero:2:9: error: passing 'int64_t' to parameter of incompatible type 'struct opaque *'"
+        "m.h:2:9" + narrowed + "'enum other'"
+    ]
+    assert unspelled(s, message: rows.join("\n"), word_bits: 64) == ["enum shade", "plain", "struct pt"]
+    assert unspelled(s, message: "", word_bits: 64) == []
+
+test "a type the round measured is the number of its width and sign, and one it did not is told by what C does with it"
+    widths: {str: i64} = {
+        "%type enum shade": 34
+        "%type enum small": 10
+        "%type _Bool": 12
+        "%type struct pt": 32
+        "%type __int128": 128
+    }
+    assert number(widths, word: "enum shade").must().heroes == "u32" && sized(widths, word: "enum shade") == ", an unsigned 32-bit integer"
+    assert number(widths, word: "enum small").must().heroes == "u8"
+    assert number(widths, word: "_Bool").must().heroes == "bool" && sized(widths, word: "_Bool") == ""
+
+    for word in ["struct pt", "__int128", "enum other"]
+        assert number(widths, word: word).is_err()
+
+    assert ffi_lookup.has(
+        text: note(word: "enum (unnamed enum at m.h:3:8)", converts: true),
+        needle: "is an enumeration, which C holds as"
+    )
+    assert ffi_lookup.has(
+        text: note(word: "__int128", converts: true),
+        needle: "is a number this language has no word for"
+    )
+    assert ffi_lookup.has(text: note(word: "struct pt", converts: false), needle: "declare it as a `record`")

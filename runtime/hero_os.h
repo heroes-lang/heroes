@@ -219,19 +219,22 @@ int64_t hero_fs_newer_than(const char *path, const char *reference);
 int64_t hero_fs_rename(const char *from, const char *to);
 
 /* The operating system's OWN number for why the last `hero_fs_rename`,
- * `hero_fs_mkdir_all`, `hero_fs_remove` or `hero_file_write` on this thread
- * failed: `errno` where a C call failed, `GetLastError()` where a Win32 one did,
- * and 0 after one that succeeded. `hero_run_why`'s counterpart for the files a
- * build writes (defect 134): a publish that failed said *cannot publish* and
- * nothing else, where the number separates a full disk, a read-only directory
- * and a file another process holds open. `parts/os.c` holds it.
+ * `hero_fs_mkdir_all`, `hero_fs_remove`, `hero_file_read` or `hero_file_write`
+ * on this thread failed: `errno` on POSIX, and on Windows `GetLastError()`'s,
+ * for a failed call of the C library's too, whose `errno` is another set of
+ * numbers (defects 3439 and 3471); and 0 after one that succeeded.
+ * `hero_run_why`'s counterpart for the files a build writes (defect 134): a
+ * publish that failed said *cannot publish* and nothing else, where the number
+ * separates a full disk, a read-only directory and a file another process holds
+ * open. `parts/os.c` holds it.
  *
  * **Below zero it is the runtime's own reason**, the negation of the number
  * the system gives for that reason: a path refused before any system call
- * (empty, or past HERO_FS_PATH_MAX), a link's chain past forty or its target
- * not UTF-8, a name the wide API cannot be handed. No system answers below
- * zero, so the sign alone says whose reason it is; until defect 346 these
- * were set as the system's own numbers, and told as the system's. */
+ * (empty, past HERO_FS_PATH_MAX, or a name holding a NUL), a link's chain past
+ * forty or its target not UTF-8, a name the wide API cannot be handed. No
+ * system answers below zero, so the sign alone says whose reason it is; until
+ * defect 346 these were set as the system's own numbers, and told as the
+ * system's. */
 int64_t hero_fs_why(void);
 
 /* REPLACING A FILE WHOSE NAME THE AUTHOR GAVE, WHOLE OR NOT AT ALL (defect

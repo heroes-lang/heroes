@@ -351,3 +351,11 @@ that the difference is not academic. So:
 
 This is the same stance the Windows document takes toward its own box, one
 compiler version apart instead of one machine apart.
+
+And **a fault inside a run of `push` instructions, on the x86-64 machine, is a
+fact about Rosetta** (measured 2026-12-25, C alone, four `push`es, a handler on
+an alternate stack): where the second, third or fourth touches the page of no
+access under a stack, the process dies of SIGSEGV and the handler is never
+entered; the first, a lone `push`, a `call` and a store are delivered, and qemu
+10.0.13 delivers all four. So a stack that runs out there in silence is asked
+of qemu or of the CI before it is believed.
