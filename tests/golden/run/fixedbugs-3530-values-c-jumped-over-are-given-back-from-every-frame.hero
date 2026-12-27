@@ -7,6 +7,10 @@
 # the runtime counted both askings, so it took itself to have arrived early.
 # Fix: a frame is counted when it is not the one last asked about
 # (`hero_unwind_stop`, `runtime/parts/unwind.c`).
+# The shapes run inside a callback of C's own, so that what a jump collects is
+# given back as each call returns wherever the end of a stack cannot be read:
+# in Linux x86-64, emulated, it waits for the program's end where `main` or a
+# thread's own function made the call, before the fix and after it alike.
 # MUST RUN, the peak of memory rising by less than 2 MiB in each shape.
 extern "fixedbugs-3530-values-c-jumped-over-are-given-back-from-every-frame.h"
     function f3530_until_jumped(call: (function(i64) -> i64), n: i64) -> i64
@@ -57,10 +61,13 @@ function jumped(call: (function(i64) -> i64), many: i64) -> i64
 
     return total
 
-function threaded(many: i64) -> i64
+function under_c(many: i64) -> i64
     return jumped(call: seven, many: many)
 
-function main()
+function threaded(many: i64) -> i64
+    return f3530_through(call: under_c, n: many) - 1
+
+function shapes(n: i64) -> i64
     print("warmed ", jumped(call: twenty, many: 50), " ", jumped(call: three_under, many: 50))
     print("the peak read ", f3530_rose() >= 0)
     print("one call ", jumped(call: one, many: 1000), " ", f3530_rose() < 2048)
@@ -69,3 +76,7 @@ function main()
     print("four callbacks ", jumped(call: three_under, many: 1000), " ", f3530_rose() < 2048)
     print("texts, and a map ", jumped(call: several, many: 1000), " ", f3530_rose() < 2048)
     print("on a thread ", spawn(threaded, 1000).must().wait(), " ", f3530_rose() < 2048)
+    return n
+
+function main()
+    print("and C went on ", f3530_through(call: shapes, n: 41))
