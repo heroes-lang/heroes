@@ -124,7 +124,7 @@ test "a header's constant returns on its own line, and closes on the generated f
     assert written.len() == 2
     assert strings.holds(
         text: got,
-        needle: "#line 3 \"t.hero\"\n    static struct sqlite3 * hero_constant_value = NO_DB;\n#line "
+        needle: "#line 3 \"t.hero\"\n    static sqlite3 * hero_constant_value = NO_DB;\n#line "
     )
     assert strings.holds(text: got, needle: "#line 4 \"t.hero\"\n    return LIMIT;\n#line ")
-    assert strings.holds(text: got, needle: " \"t.c\"\n}\n")
+    assert strings.holds(text: got, needle: " \"t.c\"\n    return hero_constant_value;\n}\n")
