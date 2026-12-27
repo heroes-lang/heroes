@@ -126,7 +126,7 @@ _Static_assert(sizeof(void *) <= sizeof(HeroRefcount),
  * (`hero_drop_drain_from_array`), and the answer is false. */
 static inline __attribute__((always_inline)) bool hero_drop_defer_array(HeroArrayHeader *a) {
     HeroDropLists *lists = &hero_drop;
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     bool deferred = lists->running;
     if (deferred) {
         HeroArrayHeader *next = lists->arrays;
@@ -142,7 +142,7 @@ static inline __attribute__((always_inline)) bool hero_drop_defer_array(HeroArra
 /* The same, for a map (`hero_drop_drain_from_map`). */
 static inline __attribute__((always_inline)) bool hero_drop_defer_map(HeroMapHeader *m) {
     HeroDropLists *lists = &hero_drop;
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     bool deferred = lists->running;
     if (deferred) {
         HeroMapHeader *next = lists->maps;
@@ -160,7 +160,7 @@ static inline __attribute__((always_inline)) bool hero_drop_defer_map(HeroMapHea
  * comes next on this thread drives a drain of its own. */
 static inline __attribute__((always_inline)) void hero_drop_step(HeroArrayHeader **a, HeroMapHeader **m) {
     HeroDropLists *lists = &hero_drop;
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     HeroArrayHeader *array = lists->arrays;
     HeroMapHeader *map = NULL;
     if (array != NULL) {

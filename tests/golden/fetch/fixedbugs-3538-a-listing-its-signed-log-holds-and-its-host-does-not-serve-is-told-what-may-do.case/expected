@@ -1,0 +1,9 @@
+$ heroes add json --index file://../../../../../tests/golden/fetch/fixedbugs-3538-a-listing-its-signed-log-holds-and-its-host-does-not-serve-is-told-what-may-do.case/idx -C <work>/app
+exit 1
+stdout:
+stderr:
+error[index_refused]: there is no file `file://../../../../../tests/golden/fetch/fixedbugs-3538-a-listing-its-signed-log-holds-and-its-host-does-not-serve-is-told-what-may-do.case/idx/json/1.4.2/list`, and the index's signed log holds json 1.4.2: the fault is the host's and not the package's; a host between two deployments answers so for a second or two, and the same line may do in a minute
+heroes.toml:
+(none)
+heroes.packages:
+(none)

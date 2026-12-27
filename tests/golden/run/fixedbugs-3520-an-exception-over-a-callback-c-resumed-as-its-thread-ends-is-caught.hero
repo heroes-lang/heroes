@@ -1,0 +1,63 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: a callback waits inside
+# C on a coroutine, its thread ends, C resumes it there from the destructor of a
+# thread key, and it throws. C catches it and calls the program again, twice
+# nested, on that same thread: in the first round of the destructors and in the
+# last, on threads whose function returned and on one C ended.
+# Where C ends the thread, no list of the runtime's names the call the callback
+# waited in any more (defect 3527), so what passes over it closes nothing: the
+# callback's stack stays held, and nothing that is gone is read after it.
+# MUST RUN, to the wait for the thread C ended, which is told. POSIX's contexts
+# alone, so skipped by name on Windows (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3520-a-callback-thrown-over-as-its-thread-ends.h"
+    function xe_start(call: (function(i64) -> i64), after: (function(i64) -> i64), n: i64, round: i64) -> i64
+    function xe_waits_and_raises(n: i64) -> i64
+    function xe_answered(n: i64) -> i64
+    function th_through(call: (function(i64) -> i64), n: i64) -> i64
+    function f3527_exit(n: i64) -> i64
+    function f3527_rounds() -> i64
+
+function dives(n: i64, down: i64) -> i64
+    kept = f"held at {down} of {n}"
+
+    if down > 0
+        return dives(n: n, down: down - 1) + kept.len()
+
+    return xe_waits_and_raises(n) + kept.len()
+
+function waits(n: i64) -> i64
+    return dives(n: n, down: 24)
+
+function doubled(n: i64) -> i64
+    return n * 2
+
+function called_again(n: i64) -> i64
+    return th_through(call: doubled, n: n)
+
+function first_round(n: i64) -> i64
+    return xe_start(call: waits, after: called_again, n: n, round: 1)
+
+function last_round(n: i64) -> i64
+    return xe_start(call: waits, after: called_again, n: n, round: f3527_rounds())
+
+function ended_by_c(n: i64) -> i64
+    return f3527_exit(first_round(n))
+
+function ended_by_c_last(n: i64) -> i64
+    return f3527_exit(last_round(n))
+
+function told(name: str, body: (function(i64) -> i64))
+    waited: i64 @= 0
+
+    for i in range(from: 0, to: 10)
+        waited @ waited + spawn(body, i).must().wait()
+
+    print(name, ": waited ", waited, ", answered ", xe_answered(10))
+
+function main()
+    told(name: "the first round", body: first_round)
+    told(name: "the last round", body: last_round)
+    first = spawn(ended_by_c, 7).must()
+    print("one C ended: ", xe_answered(1))
+    last = spawn(ended_by_c_last, 8).must()
+    print("and in the last round: ", xe_answered(1))
+    print("waited ", first.wait() + last.wait())

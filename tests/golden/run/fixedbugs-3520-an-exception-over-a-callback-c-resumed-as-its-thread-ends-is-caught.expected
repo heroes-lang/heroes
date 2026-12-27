@@ -1,0 +1,5 @@
+the first round: waited 45, answered 10145
+the last round: waited 45, answered 10145
+one C ended: 1022
+and in the last round: 1025
+!panic: a thread ended without its answer: C ended it

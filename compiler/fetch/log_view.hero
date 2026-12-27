@@ -19,7 +19,9 @@
 #
 # **A head whose records cannot be read is no head to go by**, whoever signed
 # it: the next longest is taken, and why this one was not is told, or is the
-# refusal where there is no other.
+# refusal where there is no other. One whose place does not serve them is
+# marked apart (`Heard.withheld`), since it is asked again before it is the
+# refusal (`fetch/log_asked.hero`, defect 3537).
 
 use cli/process
 use fetch/address
@@ -31,6 +33,7 @@ use fetch/logged
 use fetch/made_heads
 use fetch/made_log
 use fetch/made_streams
+use fetch/not_served
 use fetch/reach
 use verify/note
 use verify/vectors
@@ -51,6 +54,10 @@ record Heard
     code: str
     why: str
     ending: str
+
+    # Whether it is not gone by since its place does not serve a file of
+    # records it counts.
+    withheld: bool
 
 # The log a run goes by.
 record View
@@ -105,8 +112,12 @@ function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, into: str) 
     while best != KEPT && chosen == KEPT
         match log_read.whole(index: heard[best].place, route: heard[best].route, into: into, size: heard[best].size, root: heard[best].root, have: kept.lines, at: sizes)
             .err e =>
-                heard[best].code @ e.code
+                heard[best].code @ not_served.code_of(e.code)
                 heard[best].why @ e.msg
+
+                if e.code == not_served.CODE
+                    heard[best].ending @ ": nothing was placed" + not_served.MAY_DO
+                    heard[best].withheld @ true
                 best @ longest(heard, past: held)
             .ok w =>
                 chosen @ best
@@ -120,7 +131,7 @@ function agreed(@heard: [Heard], kept: kept_head.Kept, program: str, into: str) 
 
     if chosen != KEPT
         by @ heard[chosen].place.shown
-    held_to_kept(kept, program: program, by: by, size: held, root: roots[heard.len()])?
+    kept_head.held_to_log(kept, program: program, by: by, size: held, root: roots[heard.len()])?
     notes: [str] @= []
     news: bool @= false
     newest: i64 @= KEPT
@@ -166,34 +177,6 @@ function longest(heard: [Heard], past: i64) -> i64
             size @ heard[at].size
 
     return best
-
-# The head the program kept held to the log gone by, `by` serving it, of
-# `size` records whose first `kept.size` make `root`, empty where they are
-# fewer.
-function held_to_kept(kept: kept_head.Kept, program: str, by: str, size: i64, root: [u8]) -> ()?
-    path = kept_head.path_of(program)
-
-    if kept.size < 0
-        return ok()
-
-    if kept.size > size
-        return fail(
-            code: "older_head",
-            msg: "the index at `" + by + "` served a head of its log at " + logged.records(size) + ", older than the head at " + logged.records(kept.size) + " this program kept in `" + path + "`, whose records are not beside it: a log only grows, so a cache in front of the index most likely served an old copy; try again in a minute"
-        )
-
-    if root == kept.root
-        return ok()
-
-    if kept.size == size
-        return fail(
-            code: "split_view",
-            msg: "the index at `" + by + "` served a head of its log at " + logged.records(size) + " whose root is not the one this program kept at that size in `" + path + "`: two versions of one log, each signed by the index's keys"
-        )
-    return fail(
-        code: "inconsistent_head",
-        msg: "the head of its log at " + logged.records(size) + " the index at `" + by + "` served does not extend the head at " + logged.records(kept.size) + " this program kept in `" + path + "`: the log was rewritten"
-    )
 
 # The head `one`, which is not the beginning of the log gone by, of `size`
 # records: the program's own, or another place's.
@@ -251,7 +234,8 @@ function served(at: str, text: str, fork: bool, ring: keyring.Keyring) -> Heard?
             root: h.root,
             code: "",
             why: "",
-            ending: ""
+            ending: "",
+            withheld: false
         )
     )
 
@@ -271,7 +255,8 @@ function silent(at: str) -> Heard
         root: [],
         code: "unreachable",
         why: "`file://../" + at + "` did not answer",
-        ending: ": nothing was placed"
+        ending: ": nothing was placed",
+        withheld: false
     )
 
 # What a program keeps: the head `text` and, where `whole`, its records.
@@ -321,6 +306,13 @@ function went(b: Before, heard: [Heard], ring: keyring.Keyring) -> str
             if v.notes.len() > 0
                 return "kept " + size
             return "same " + size
+
+# Whether the head of the first of `heard` is marked as one whose place does
+# not serve its records, once held to what the program keeps.
+function marked(b: Before, heard: [Heard], ring: keyring.Keyring) -> bool
+    asked: [Heard] @= heard
+    _ = agreed(@asked, kept: kept_as(b, ring: ring).must(), program: "app/", into: SCRATCH + "/bundle").must()
+    return asked[0].withheld
 
 # The log gone by, or, where there is none, why the first head is not.
 function view_of(b: Before, heard: [Heard], ring: keyring.Keyring) -> View?
@@ -409,10 +401,13 @@ test "a head whose records are not served is not gone by: the kept log is, told,
     assert went(holding("head-9"), heard: [one], ring: ring) == "kept 9"
     assert said_of(view_of(holding("head-9"), heard: [one], ring: ring)) == changed + "; this run goes by the log this program kept, of 9 records"
     assert !view_of(holding("head-9"), heard: [one], ring: ring).must().news
+    assert !marked(none(), heard: [one], ring: ring)
     process.remove_file(path).must()
+    assert marked(none(), heard: [one], ring: ring) && !marked(none(), heard: [silent("one")], ring: ring)
     gone = "there is no file `file://../idx/_log/tile/entries/000.p/20`, and the index's signed head of 20 records counts what it holds"
     assert went(none(), heard: [one], ring: ring) == "index_refused"
-    assert said_of(view_of(none(), heard: [one], ring: ring)) == gone
+    assert said_of(view_of(none(), heard: [one], ring: ring)) == gone + ": nothing was placed" + not_served.MAY_DO
+    assert said_of(view_of(holding("head-9"), heard: [one], ring: ring)) == gone + "; this run goes by the log this program kept, of 9 records"
 
 test "of two places the longer log is gone by, a second a record behind or the same is no fault, and two that disagree are refused (panel 277's R8)"
     ring = made_heads.ring_old()

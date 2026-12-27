@@ -168,7 +168,14 @@ static void hero_jmp_across(const HeroSignalStack *own, uintptr_t t) {
  * were gone, so a watchdog's jump back to C's loop out of a callback's own
  * frames, an end by panel 262's R1, was read as a jump elsewhere and the next
  * callback refused (lane r264's gate, three of lane-route's run cases). */
+#if defined(HERO_CFI)
+static void hero_alloc_jumped(void); /* `parts/alloc.c`, included later */
+#endif
+
 static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
+#if defined(HERO_CFI)
+    hero_alloc_jumped();
+#endif
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || env == NULL) {
         hero_sig_range_moved(own, here, 0);
@@ -224,6 +231,9 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
  * the runtime saw; any other target is a jump. The target judged, 0 where
  * none was. */
 __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
+#if defined(HERO_CFI)
+    hero_alloc_jumped();
+#endif
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || ucp == NULL) {
         hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);

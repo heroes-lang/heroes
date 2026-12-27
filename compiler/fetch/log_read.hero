@@ -33,6 +33,7 @@ use fetch/https_get
 use fetch/log_records
 use fetch/logged
 use fetch/made_streams
+use fetch/not_served
 use fetch/pace
 use fetch/reach
 use fetch/tls_conn
@@ -177,15 +178,15 @@ function not_records(index: address.Address, path: str, width: i64) -> [str]?
     )
 
 # The bytes the index serves at `path`, a file its head of `size` records
-# needs: one it does not serve is the host's to answer for, never an absence
-# of the package's.
+# needs: one it does not serve is `not_served.CODE`, the host's to answer for,
+# never an absence of the package's.
 function served(@s: https_get.Session, index: address.Address, path: str, into: str, cap: i64, size: i64) -> [u8]?
     match transport.got_in(@s, at: address.under(index, inside: path), into: into, cap: cap, kind: .text)
         .ok _ => return byte_stream.bytes_of(into)
         .err e =>
             if e.code == "absent"
                 return fail(
-                    code: "index_refused",
+                    code: not_served.CODE,
                     msg: e.msg + ", and the index's signed head of " + logged.records(size) + " counts what it holds"
                 )
             return fail(code: e.code, msg: e.msg)
@@ -379,7 +380,7 @@ test "a log is read whole over its bundles, and one a record short, added to, ch
         assert told(size: size, root: root, have: []) == shape
 
     process.remove_file(SCRATCH + "/idx/" + path).must()
-    assert told(size: size, root: root, have: []) == "index_refused: there is no file `file://../idx/" + path + "`, and the index's signed head of 259 records counts what it holds"
+    assert told(size: size, root: root, have: []) == "not_served: there is no file `file://../idx/" + path + "`, and the index's signed head of 259 records counts what it holds"
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "the bundles a program holds are not asked for again, and where the log is another one it is read whole (panel 277's R8)"
@@ -397,11 +398,11 @@ test "the bundles a program holds are not asked for again, and where the log is 
     assert told(size: size, root: root, have: lines.slice(from: 0, to: WIDTH + 9)) == "513"
     assert strings.starts_with(
         text: told(size: size, root: root, have: lines.slice(from: 0, to: WIDTH - 1)),
-        prefix: "index_refused: there is no file "
+        prefix: "not_served: there is no file "
     )
     assert strings.starts_with(
         text: told(size: size, root: root, have: wrong),
-        prefix: "index_refused: there is no file "
+        prefix: "not_served: there is no file "
     )
 
     # A head of fewer records than are held asks for its own last bundle alone.

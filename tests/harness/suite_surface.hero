@@ -264,7 +264,10 @@ function warning_told_once(scratch: str, compiler: str, @r: report.Report)
 # Linux the walk lost it and the line its recursion, until the runtime read
 # the executable's own symbol table there (defect 2371,
 # `runtime/parts/symbols.c`); its instance is told with its hash, which names
-# the type it was made for.
+# the type it was made for. `printed` prints at each level, so the stack runs
+# out inside the C library, called by the runtime's own printer: musl's holds no
+# table of how to leave its functions, and the name was lost there until the
+# printer said from which of its frames it called (defect 3542).
 record Told
     file: str
     posix: [str]
@@ -300,6 +303,7 @@ function recursion_rows() -> [Told]
             ],
             origin: "defect 2371"
         )
+        Told(file: "printed", posix: ["panic: stack exhausted in printed.down"], origin: "defect 3542")
     ]
 
 function recursion_named(scratch: str, compiler: str, @r: report.Report)

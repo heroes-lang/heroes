@@ -1,0 +1,51 @@
+# fixedbugs, defect 3530, 2026-12-27, lane dt-cpp-over: C jumps over callbacks
+# and over functions of its own that have cleanups: one frees a block the
+# library frees where it lands, one calls the program back, one has ended.
+# Symptom: those cleanups ran, so a block was freed twice, exit 133 or 134, and
+# values the unwind had moved were released again under a call back, exit 134.
+# Before the defect's first repair, `0e84f2e33`, with six plain calls between
+# the function and the jump's target; after it with none, too.
+# Cause: the runtime unwinds the program's functions before C's jump is made,
+# and a forced unwind runs the cleanups of every function it passes, C's too.
+# Fix: that unwind ends before the first function of C's that has a table of
+# its own (`hero_unwind_is_cs`, `runtime/parts/unwind.c`).
+# MUST RUN, no cleanup of C's among what runs.
+extern "fixedbugs-3530-a-jump-over-cs-own-cleanups-runs-none-of-them.h"
+    function c3530_until_jumped(which: i64, call: (function(i64) -> i64), undo: (function(i64) -> i64), n: i64, apart: i64) -> i64
+    function c3530_jump(n: i64) -> i64
+    function c3530_cleanups() -> i64
+
+function dives(n: i64, down: i64) -> i64
+    kept = f"held at {down} of {n}"
+
+    if down > 0
+        return dives(n: n, down: down - 1) + kept.len()
+
+    return c3530_jump(n) + kept.len()
+
+function by_three(n: i64) -> i64
+    return dives(n: n, down: 3)
+
+function undo(n: i64) -> i64
+    words = "undone ".repeat(300) + n.to_str()
+    list = [words, "and " + words]
+    return list.len()
+
+# The jumps that landed of `many`, and the cleanups that ran.
+function jumped(which: i64, apart: i64, many: i64) -> str
+    landed: i64 @= 0
+    ran: i64 @= 0
+
+    for i in range(from: 0, to: many)
+        if c3530_until_jumped(which: which, call: by_three, undo: undo, n: i, apart: apart) == 1000 + i
+            landed @ landed + 1
+        ran @ ran + c3530_cleanups()
+
+    return f"{landed} landed, {ran} cleanups ran"
+
+function main()
+    names = ["a block of C's", "a call back", "one that ended"]
+
+    for which in range(from: 0, to: 3)
+        print(names[which], ": ", jumped(which: which, apart: 0, many: 200))
+        print("  six calls apart: ", jumped(which: which, apart: 6, many: 200))
