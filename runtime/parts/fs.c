@@ -59,7 +59,7 @@ static int hero_fs_wide_surrogate(const wchar_t *wide) {
  * (parts/codepage.c): a name whose UTF-8 passes 260 bytes failed the narrow
  * call and read as no link at all. */
 static int hero_fs_is_surrogate(const char *path) {
-    wchar_t *wide = hero_win_wide(path, NULL);
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
     if (wide == NULL) return 0;
     int surrogate = hero_fs_wide_surrogate(wide);
     hero_release(wide);
@@ -410,7 +410,7 @@ static int64_t hero_fs_remove_wide(const wchar_t *wide) {
  * `hero_fs_remove_wide` above does. */
 static int hero_fs_name_gone(const char *path) {
 #if defined(_WIN32)
-    wchar_t *wide = hero_win_wide(path, NULL);
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
     if (wide == NULL) return 0;
     int gone = !hero_fs_wide_exists(wide);
     hero_release(wide);
@@ -421,12 +421,27 @@ static int hero_fs_name_gone(const char *path) {
 #endif
 }
 
+/* Whether a folder stands at `path`, which is no link: `hero_dir_remove_tree`
+ * has removed one already. Asked of the name on Windows, however deep. */
+static int hero_fs_name_is_directory(const char *path) {
+#if defined(_WIN32)
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
+    if (wide == NULL) return 0;
+    int directory = hero_fs_wide_is_directory(wide);
+    hero_release(wide);
+    return directory;
+#else
+    return hero_fs_is_directory(path) != 0;
+#endif
+}
+
 int64_t hero_fs_remove(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    /* Wide, as `hero_fs_named_attributes` above says why. Bytes that name
-     * nothing are a refusal, never the *not there* that is success here. */
-    wchar_t *wide = hero_win_wide(path, NULL);
+    /* Wide, as `hero_fs_named_attributes` above says why, and however deep
+     * (`hero_win_wide_deep`). Bytes that name nothing are a refusal, never the
+     * *not there* that is success here. */
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
     if (wide == NULL) {
         hero_fs_why_code = -(int64_t)ERROR_NO_UNICODE_TRANSLATION;
         return HERO_OS_FAILED;

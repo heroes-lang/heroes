@@ -161,6 +161,57 @@ static wchar_t *hero_win_wide(const char *name, const wchar_t *suffix) {
     return out;
 }
 
+/* THE LONGEST WHOLE PATH ANY DOOR OF WINDOWS READS AS IT IS WRITTEN, its NUL
+ * counted: MAX_PATH, 260, less the 12 a folder's own path is held to
+ * (`hero_path_limit`, parts/fs.c). Past it the same name behind `\\?\` is read
+ * up to 32,767 units, whatever `LongPathsEnabled` says. */
+#define HERO_WIN_WHOLE_ROOM ((DWORD)(MAX_PATH - 12))
+
+/* The path in `wide`, which this call takes, whole and behind `\\?\`, where
+ * Windows reads a path of any length and only as it stands: so the whole path
+ * is `GetFullPathNameW`'s, every `/` a `\` and every `..` gone, a share's
+ * written `\\?\UNC\host\share`. `wide` itself where the system will not say
+ * it whole, and where it is one of `\\?\` or a device's `\\.\` already. */
+static wchar_t *hero_win_verbatim(wchar_t *wide) {
+    DWORD size = GetFullPathNameW(wide, 0, NULL, NULL);
+    if (size == 0) return wide;
+    wchar_t *whole = hero_alloc(((size_t)size + 8) * sizeof *whole);
+    /* Written 8 units in, so the longer of the two openings fits before it. */
+    wchar_t *at = whole + 8;
+    DWORD got = GetFullPathNameW(wide, size, at, NULL);
+    int share = got > 2 && at[0] == L'\\' && at[1] == L'\\';
+    if (got == 0 || got >= size || (share && (at[2] == L'?' || at[2] == L'.'))) {
+        hero_release(whole);
+        return wide;
+    }
+    /* `\\host` keeps its second `\`, the one after `UNC`. */
+    const wchar_t *opening = share ? L"\\\\?\\UNC" : L"\\\\?\\";
+    size_t lead = wcslen(opening);
+    const wchar_t *rest = share ? at + 1 : at;
+    size_t length = wcslen(rest);
+    memcpy(whole, opening, lead * sizeof *whole);
+    memmove(whole + lead, rest, (length + 1) * sizeof *whole);
+    hero_release(wide);
+    return whole;
+}
+
+/* `hero_win_wide`, for a door that must reach a name however deep it stands:
+ * its whole path behind `\\?\` where it is past HERO_WIN_WHOLE_ROOM, and as it
+ * is written everywhere else.
+ *
+ * WHO ASKS IT (defect 3519): the doors a removal goes through, `parts/dir.c`'s
+ * walk and `parts/fs.c`'s `hero_fs_remove`. A program this process ran may
+ * have written deeper than these doors read, git with `core.longpaths` among
+ * them, and there `GetFileAttributesW` answers that nothing is there: the
+ * removal said *done* of a file that stood. The doors that open and name a
+ * file read a path as it is written still, and say so by its length
+ * (`compiler/cli/path_room.hero`). */
+static wchar_t *hero_win_wide_deep(const char *name, const wchar_t *suffix) {
+    wchar_t *wide = hero_win_wide(name, suffix);
+    if (wide == NULL || GetFullPathNameW(wide, 0, NULL, NULL) <= HERO_WIN_WHOLE_ROOM) return wide;
+    return hero_win_verbatim(wide);
+}
+
 /* A wide name as bytes: UTF-8, and a surrogate standing alone, which no UTF-8
  * can carry, as the three bytes its value would take, so the shown read names
  * it by its bytes (defect 239's `not UTF-8: rename it`) and never as another

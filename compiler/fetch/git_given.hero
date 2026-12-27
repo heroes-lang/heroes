@@ -26,7 +26,12 @@
 # is what was received, which the bound reads; and `gc.auto=0` with
 # `maintenance.auto=false`, since git ends a fetch by starting `git
 # maintenance run --auto` in the repository it fetched into, a process that
-# would outlive the run in a folder about to be removed.
+# would outlive the run in a folder about to be removed; and
+# `core.longpaths=true`, Git for Windows' own, which every other git reads
+# past: with it git opens a path of any length there, where it stopped at
+# Windows' 259, and what it writes of a pack takes 105 of them after the
+# program's folder, 129 for a source whose objects are named in SHA-256
+# (defect 3519).
 #
 # The environment: `GIT_ALLOW_PROTOCOL=https:file`, which git asks before any
 # `protocol.*` setting, a user's `protocol.ext.allow=always` among them;
@@ -54,7 +59,7 @@ constant PROTOCOLS: str
 function settings(git: str) -> [str]
     out: [str] @= [git]
 
-    for one in ["protocol.allow=never", "protocol.https.allow=always", "protocol.file.allow=always", "http.sslVerify=true", "http.followRedirects=false", "http.lowSpeedLimit=1", "http.lowSpeedTime=60", "transfer.fsckObjects=true", "fetch.unpackLimit=1", "gc.auto=0", "maintenance.auto=false"]
+    for one in ["protocol.allow=never", "protocol.https.allow=always", "protocol.file.allow=always", "http.sslVerify=true", "http.followRedirects=false", "http.lowSpeedLimit=1", "http.lowSpeedTime=60", "transfer.fsckObjects=true", "fetch.unpackLimit=1", "gc.auto=0", "maintenance.auto=false", "core.longpaths=true"]
         out @ out.push("-c")
         out @ out.push(one)
 

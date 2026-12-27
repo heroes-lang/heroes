@@ -1,0 +1,48 @@
+# How git is told which repository it works on, however deep the program
+# stands (defect 3519; design.md §1.12): the path in `--git-dir`, and where
+# git takes no path so long, the folder's name alone, git started in the
+# folder it stands in.
+#
+# **git's own limit is under the system's**: it refuses a `--git-dir` past
+# PATH_MAX less 40, `'$GIT_DIR' too big` (its `setup.c`), 220 bytes on
+# Windows, where a program's folder of 173 put a staging folder's repository
+# past it (measured 2026-12-27, git 2.55.0.windows.3), and 984 on macOS.
+#
+# **Only there does git stand anywhere but where `heroes` does**: a person's
+# configuration and environment may name a file from the folder the command is
+# typed in, `GIT_SSL_CAINFO=ca.pem`, and git reads it from its own. In a
+# folder so deep such a file is not found, and git says which.
+
+use cli/path_room
+
+# What git is told of a repository.
+record Told
+    # The word, before git's own verb.
+    word: str
+
+    # The folder git is started in, "" for this process's own.
+    at: str
+
+# What git is told of the repository at `path`, one that is there or not.
+function of(path: str) -> Told
+    if path.len() <= path_room.limit(folder: false) - 40
+        return Told(word: "--git-dir=" + path, at: "")
+    cut: i64 @= path.len() - 1
+
+    while cut >= 0 && path[cut] != '/'
+        cut @ cut - 1
+
+    if cut <= 0
+        return Told(word: "--git-dir=" + path, at: "")
+    return Told(word: "--git-dir=" + path.slice(from: cut + 1, to: path.len()), at: path.slice(from: 0, to: cut))
+
+## Tests
+
+test "a repository is named by its path, and past what git takes of one by its last part from the folder it stands in (defect 3519)"
+    assert of("a/b/git") == Told(word: "--git-dir=a/b/git", at: "")
+    most = path_room.limit(folder: false) - 40
+    folder = "n".repeat(to_u64(most - 4).must())
+    assert of(folder + "/git") == Told(word: "--git-dir=" + folder + "/git", at: "")
+    assert of(folder + "n/git") == Told(word: "--git-dir=git", at: folder + "n")
+    whole = "n".repeat(to_u64(most + 1).must())
+    assert of(whole) == Told(word: "--git-dir=" + whole, at: "")
