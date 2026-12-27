@@ -18,6 +18,7 @@
 # panel 216's probe's does (defect 2147), so a warm build asks nothing and a
 # header edited since is asked again.
 
+use cli/clang_asked
 use cli/clang_tree
 use cli/digest
 use cli/kept as kept_answers
@@ -149,8 +150,9 @@ function dumped(dir: str, one: value_run.Unit, base: str) -> clang_tree.Tree?
     dump = read_back.words(out)
     publish.discard(out)
     publish.discard(errors)
+    clang_asked.begun(ran, what: "dumping the probe of module `" + one.module + "`'s header constants")?
 
-    if !ran.started || ran.code != 0 || dump.is_err()
+    if ran.code != 0 || dump.is_err()
         return fail(
             code: "broken",
             msg: "internal error: clang did not dump the probe of module `" + one.module + "`'s header constants: " + value_told.first_error(said_by_clang)

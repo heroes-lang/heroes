@@ -52,6 +52,7 @@ function of_build(build: str, runtime: str) -> Answer?
             return ok(Answer(said: answered, key: key_of(words: asked, said: answered), floor_words: stated))
     words = asked_words()
     said = clang_floor.identity(build_dir: build, runtime: runtime, words: words)
+    begun(said)?
     refused = floor_refused.told(said)
 
     if refused != ""
@@ -63,6 +64,18 @@ function of_build(build: str, runtime: str) -> Answer?
             floor_words: macos_floor.clang_words(said.default(""))
         )
     )
+
+# The failure of an answer Windows' loader kept from being asked (defect 3541),
+# ok for any other. The build stops there and the same line may work when typed
+# again: gone on, it took clang to name no target, so linked as for no Windows,
+# and kept its objects under the key every silent clang shares.
+function begun(said: str?) -> ()?
+    match said
+        .ok => return ok()
+        .err e =>
+            if e.code == clang_floor.UNBEGUN
+                return fail(code: e.code, msg: e.msg)
+            return ok()
 
 # clang's answer for the same build made for macOS `version` (defect 3383),
 # asked anew with that floor's word, so what is read from it is that macOS's.
@@ -97,6 +110,19 @@ function text_of(said: str?) -> str
         .err e   => return "unanswered|" + e.msg + environment.env_written(name: "CCC_OVERRIDE_OPTIONS")
 
 ## Tests
+
+test "a build whose first question Windows ended at the loader stops there, and one of a clang that is not there goes on (defect 3541)"
+    ended: str? = fail(code: clang_floor.UNBEGUN, msg: "the loader's words")
+
+    match begun(ended)
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "the loader's words"
+
+    absent: str? = fail(code: "none", msg: "clang could not be started")
+    assert !begun(absent).is_err()
+    assert !begun(ok("Ubuntu clang version 18.1.3")).is_err()
 
 # Where clang compiles for no macOS its answer names no floor, so a build is
 # never made again for one: the failure says what clang named. On a Mac the

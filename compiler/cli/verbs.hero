@@ -21,6 +21,7 @@ use cli/files
 use cli/given_path
 use cli/input
 use cli/io
+use cli/os_reason
 use cli/placed_files
 use cli/process
 use cli/produce
@@ -151,8 +152,10 @@ function run_run(path: str, s: source.Source, inv: argv.Invocation, t: toolchain
         )
         return .diagnostics_exit
 
+    # A program Windows ended before its first instruction among them (defect
+    # 3541): nothing was said of it, and its number was this command's status.
     if !ran.started
-        io.eprint(text: "error: cannot execute " + made.must().binary)
+        io.eprint(text: "error: " + os_reason.unexecuted(program: made.must().binary, why: ran.why))
         return .failed_exit
 
     # **The decode used to live here and it is the runtime's now.** It
@@ -256,7 +259,7 @@ function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchai
         )
         abort_calls.tell(file: calls, binary: made.must().binary, s: s)
         outcome = test_outcome.of(ended_at_zero: one.started && one.code == 0, told: file_reading.text_of(told))
-        ending = test_outcome.how_ended(started: one.started, code: one.code, signal: one.signal)
+        ending = test_outcome.how_ended(one)
         print(test_outcome.line(outcome, title: title, ending: ending))
 
         match outcome

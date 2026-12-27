@@ -34,7 +34,10 @@
 # at all is not this module's: it exits 0 as it did, which R4 keeps until the
 # census of the files it would turn red is taken.
 
+use cli/clang_asked
 use cli/doctor_asks
+use cli/os_reason
+use cli/process
 use cli/strings
 
 # SIGABRT, one number on every POSIX system: the runtime's own stop and C's
@@ -89,24 +92,26 @@ function after(ending: str) -> str
         return ""
     return ": " + ending
 
-# How a test's process ended, on the system this compiler runs on.
-function how_ended(started: bool, code: i64, signal: i64) -> str
-    return how_ended_on(started: started, code: code, signal: signal, apple: doctor_asks.apple_system())
+# How a test's process ended, on the system this compiler runs on, or why it
+# did not start: a test Windows ended before its first instruction, a library
+# of the program's missing, *died of exception 0xC0000135* until defect 3541,
+# of which it had run none.
+function how_ended(ran: process.Ran) -> str
+    if !ran.started
+        return "did not start: " + os_reason.told(ran.why)
+    return how_ended_on(code: ran.code, signal: ran.signal, apple: doctor_asks.apple_system())
 
-# How a test's process ended, in words, or "" where it aborted: `started`
-# whether it started, `code` its status, `signal` what ended it when it did
-# not end itself (`process.Ran`), a POSIX signal's number or, on Windows, the
-# exception a crashed process exits with, its status too; `apple` whether
-# the system is Apple's, whose numbers for some signals are not Linux's.
-function how_ended_on(started: bool, code: i64, signal: i64, apple: bool) -> str
-    if !started
-        return "did not start"
-
+# How a test's process that started ended, in words, or "" where it aborted:
+# `code` its status, `signal` what ended it when it did not end itself
+# (`process.Ran`), a POSIX signal's number or, on Windows, the exception a
+# crashed process exits with, its status too; `apple` whether the system is
+# Apple's, whose numbers for some signals are not Linux's.
+function how_ended_on(code: i64, signal: i64, apple: bool) -> str
     if signal == SIGABRT || code == ABORT_WINDOWS
         return ""
 
     if code >= 0x80000000
-        return "died of exception " + hex(code)
+        return "died of exception " + os_reason.status(code)
 
     if signal > 0
         return "died of " + signal_named(signal: signal, apple: apple)
@@ -144,22 +149,6 @@ function shared_name(signal: i64) -> str
         14 => "SIGALRM"
         15 => "SIGTERM"
         _  => ""
-
-# A status as Windows writes an exception's: `0x` and eight hexadecimal
-# digits, upper case.
-function hex(code: i64) -> str
-    digits = "0123456789ABCDEF"
-    out: str @= ""
-    value: i64 @= code
-    count: i64 @= 0
-
-    while count < 8
-        d = value % 16
-        out @ digits.slice(from: d, to: d + 1) + out
-        value @ value / 16
-        count @ count + 1
-
-    return "0x" + out
 
 # What a run says once every test it selected ended: its last line, and
 # whether it is green.
@@ -217,24 +206,36 @@ test "each outcome's line names the test, a skip its reason, and a failure how i
 
 # Defect 3256: every failure read `FAIL "<title>"` alone, however it ended.
 test "a failed test's ending is said, and an abort's on either system is not (defect 3256)"
-    assert how_ended_on(started: true, code: 134, signal: 6, apple: true) == ""
-    assert how_ended_on(started: true, code: 3221226505, signal: 3221226505, apple: false) == ""
-    assert how_ended_on(started: true, code: 139, signal: 11, apple: false) == "died of SIGSEGV (signal 11)"
-    assert how_ended_on(started: true, code: 137, signal: 9, apple: true) == "died of SIGKILL (signal 9)"
-    assert how_ended_on(started: true, code: 3221225477, signal: 3221225477, apple: false) == "died of exception 0xC0000005"
-    assert how_ended_on(started: true, code: 2147483651, signal: 0, apple: false) == "died of exception 0x80000003"
+    assert how_ended_on(code: 134, signal: 6, apple: true) == ""
+    assert how_ended_on(code: 3221226505, signal: 3221226505, apple: false) == ""
+    assert how_ended_on(code: 139, signal: 11, apple: false) == "died of SIGSEGV (signal 11)"
+    assert how_ended_on(code: 137, signal: 9, apple: true) == "died of SIGKILL (signal 9)"
+    assert how_ended_on(code: 3221225477, signal: 3221225477, apple: false) == "died of exception 0xC0000005"
+    assert how_ended_on(code: 2147483651, signal: 0, apple: false) == "died of exception 0x80000003"
 
     # SIGBUS by each system's number, the other's read as a number alone.
-    assert how_ended_on(started: true, code: 138, signal: 10, apple: true) == "died of SIGBUS (signal 10)"
-    assert how_ended_on(started: true, code: 135, signal: 7, apple: false) == "died of SIGBUS (signal 7)"
-    assert how_ended_on(started: true, code: 138, signal: 10, apple: false) == "died of signal 10"
-    assert how_ended_on(started: true, code: 135, signal: 7, apple: true) == "died of signal 7"
+    assert how_ended_on(code: 138, signal: 10, apple: true) == "died of SIGBUS (signal 10)"
+    assert how_ended_on(code: 135, signal: 7, apple: false) == "died of SIGBUS (signal 7)"
+    assert how_ended_on(code: 138, signal: 10, apple: false) == "died of signal 10"
+    assert how_ended_on(code: 135, signal: 7, apple: true) == "died of signal 7"
 
     # A status of 128 and more a test chose is an exit, its signal 0 says so.
-    assert how_ended_on(started: true, code: 139, signal: 0, apple: false) == "exited 139"
-    assert how_ended_on(started: true, code: 77, signal: 0, apple: true) == "exited 77"
-    assert how_ended_on(started: true, code: 0, signal: 0, apple: false) == "exited 0, and the file this run names for a skip held no skip or could not be read"
-    assert how_ended_on(started: false, code: -1, signal: 0, apple: false) == "did not start"
+    assert how_ended_on(code: 139, signal: 0, apple: false) == "exited 139"
+    assert how_ended_on(code: 77, signal: 0, apple: true) == "exited 77"
+    assert how_ended_on(code: 0, signal: 0, apple: false) == "exited 0, and the file this run names for a skip held no skip or could not be read"
+
+# Defect 3541: a test that did not start is told so with the reason, the
+# loader's own on Windows among them, never as one that died.
+test "a test that did not start is told so by its reason, a library Windows could not find among them (defect 3541)"
+    never = "did not start: "
+    assert how_ended(clang_asked.ended_by(0xc0000135)) == never + "Windows ended it before its first instruction (0xC0000135: a library it needs is not there)"
+    assert how_ended(clang_asked.ended_by(0xc0000142)) == never + "Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready)"
+    assert how_ended(clang_asked.ended_by(0xc0000005)) == "died of exception 0xC0000005"
+    assert how_ended(clang_asked.ended_by(0xc0000409)) == ""
+    gone: process.Ran @= clang_asked.ended_by(0)
+    gone.started @ false
+    gone.why @ 13
+    assert how_ended(gone) == never + "the operating system's own reason is 13"
 
 test "a run where every test skipped fails, and a skip beside a pass does not"
     assert verdict(ran: 1, failed: 0, skipped: 1) == Verdict(said: "1 test, skipped: it did not run its subject", green: false)

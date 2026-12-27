@@ -50,7 +50,7 @@ function files(git: str, bare: str, commit: str, scratch: str, what: str) -> Lis
     e = git_run.ended(r)
 
     if !e.ran.started
-        return fail(code: "no_git", msg: git_run.no_git_said(git))
+        return fail(code: "no_git", msg: git_run.no_git_said(git, why: e.ran.why))
 
     if e.outgrew
         return fail(

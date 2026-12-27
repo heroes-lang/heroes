@@ -224,7 +224,7 @@ function root_of(tools: Tools, folder: str, scratch: str) -> address.Root?
             return ok(address.unnamed(asked: walked.why, git_said: reason(asked)))
 
         if code_of(asked) == "no_git"
-            return ok(address.no_git(walked.why))
+            return ok(address.no_git(asked: walked.why, way: git_run.way_in(said: reason(asked), git: tools.git)))
         return fail(code: code_of(asked), msg: reason(asked))
     lines = parts(read_back.words(out).default(""))
 
