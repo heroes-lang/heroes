@@ -1,0 +1,22 @@
+# fixedbugs, defect 3505, 2026-12-27, lane dt-win-room: a thread of 2 GiB calls
+# C, which calls it back once, and that callback's stack is the thread's own and
+# in no count. Then C calls back from below 70,000 bytes, and that one needs a
+# stack of its own size, near 2 GiB, counted against a room of 1 GiB.
+# Symptom: it was given, and exit 0: a bound that lets by what is twice its size.
+# Cause: the room less the bytes asked, unsigned, wraps where they are more than
+# the room, and every count is under what it wraps to (`runtime/parts/cbstack.c`).
+# Fix: the bytes are held against the room less what it holds, which cannot wrap
+# (`hero_frame_room_try`, `runtime/parts/frame.c`).
+# The pin ends before the bytes the platform's page and frames move.
+extern "fixedbugs-3505-c-whose-callbacks-stand-at-three-depths.h"
+    function f3505_in_turn(cb: (function(i64) -> i64), turns: i64) -> i64
+
+function same(n: i64) -> i64
+    return n
+
+function calls_c(turns: i64) -> i64
+    return f3505_in_turn(cb: same, turns: turns)
+
+function main()
+    print("one callback ", spawn_sized(calls_c, 0, bytes: 2147483648).must().wait())
+    print("two ", spawn_sized(calls_c, 1, bytes: 2147483648).must().wait())

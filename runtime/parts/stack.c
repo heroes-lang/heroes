@@ -1161,6 +1161,13 @@ static const char *hero_stack_blame(uintptr_t pc, uintptr_t fp, uintptr_t sp, ui
 
 #endif
 
+#if !defined(_WIN32)
+/* The lock of the threads that find the room full, free in a child C forks
+ * (`parts/cbstack.c`, defect 3505). Asked for as the program starts: the room may
+ * first be full under a handler, where `pthread_atfork` may not be called. */
+static void hero_cb_full_forked(void);
+#endif
+
 #if defined(__APPLE__)
 /* A CHILD C FORKS KEEPS ITS THREAD'S ALTERNATE STACK (defect 3477, 2026-12-25).
  * macOS takes it away across `fork`: `sigaltstack` in the child answers
@@ -1198,11 +1205,12 @@ static void hero_stack_fork_read(void) {
 
 static void hero_stack_fork_set(void) {
     if (hero_stack_forking.ss_flags == 0) sigaltstack(&hero_stack_forking, NULL);
+    hero_cb_full_forked();
 }
 
 static void hero_stack_fork_keep(void) { (void)pthread_atfork(hero_stack_fork_read, NULL, hero_stack_fork_set); }
 #elif !defined(_WIN32)
-static void hero_stack_fork_keep(void) {}
+static void hero_stack_fork_keep(void) { (void)pthread_atfork(NULL, NULL, hero_cb_full_forked); }
 #endif
 
 #if defined(_WIN32)
