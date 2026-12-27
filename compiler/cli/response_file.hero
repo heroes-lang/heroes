@@ -65,6 +65,52 @@ function through(line: [str], at: str, keyed: bool) -> [str]?
     publish.write_whole(path: at, text: text_of(line), keyed: keyed)?
     return ok(["clang", QUOTING, "@" + at])
 
+# `line`, one `through` made or one in no file, with the words of its file in
+# the file's place: what the program it starts reads. A file that cannot be
+# read stands as it was named, which clang then says.
+function opened(line: [str]) -> [str]
+    out: [str] @= []
+
+    for at in range(from: 0, to: line.len())
+        if line[at] == QUOTING && at + 1 < line.len() && strings.starts_with(text: line[at + 1], prefix: "@")
+            continue
+
+        if at == 0 || line[at - 1] != QUOTING || !strings.starts_with(text: line[at], prefix: "@")
+            out @ out.push(line[at])
+            continue
+        text = reading.text_of(line[at].slice(from: 1, to: line[at].len()))
+
+        if text.is_err()
+            out @ out.push(QUOTING).push(line[at])
+        else
+            out @ strings.with_all(list: out, more: words_in(text.must()))
+
+    return out
+
+# The words of a text `text_of` wrote: each in double quotes, a backslash
+# before a byte that is itself.
+function words_in(text: str) -> [str]
+    out: [str] @= []
+    parts: [str] @= []
+    within: bool @= false
+    from: i64 @= 0
+    at: i64 @= 0
+
+    while at < text.len()
+        if text[at] == '"'
+            if within
+                out @ out.push(parts.push(text.slice(from: from, to: at)).join(""))
+                parts @ []
+            within @ !within
+            from @ at + 1
+        else if text[at] == '\\' && within
+            parts @ parts.push(text.slice(from: from, to: at))
+            from @ at + 1
+            at @ at + 1
+        at @ at + 1
+
+    return out
+
 # **A link's words, in a file in the binary's home** (`link_output.binary_home`,
 # defect 583). The home is named by every one of those words, so the file's
 # path and its bytes are the line's alone, it is keyed, and six builds of one
@@ -170,6 +216,19 @@ function quoted(word: str) -> str
     return parts.join("")
 
 ## Tests
+
+# What `opened` answers of a line is the line, a path of `@` read as clang
+# reads it: from the file `through` wrote, whatever bytes a word holds.
+test "a line's file is read back as the words it was written from (defect 3518)"
+    dir = "build/selftest-response-opened"
+    assert !process.mkdir_all(dir).is_err()
+    line = ["clang", "-O0", "a b", "", "q\"uo\\te\\", "two\nlines", "café", "-o", "x"]
+    run = through(line: line, at: dir + "/w.rsp", keyed: false).must()
+    assert opened(run.push("-lz")) == line.push("-lz")
+    assert opened(line) == line
+    absent = ["clang", QUOTING, "@" + dir + "/none.rsp"]
+    assert opened(absent) == absent
+    assert !process.remove_tree(dir).is_err()
 
 test "a word is written in double quotes with a backslash before each backslash and each quote (defect 583)"
     assert quoted("build/tu-0/a.o") == "\"build/tu-0/a.o\""

@@ -62,10 +62,10 @@ function reached(@ledger: staging.Ledger, index: address.Address, n: i64) -> Rea
 
     if p.silent >= SILENT_MOST
         return fail(code: "unreachable", msg: p.said + ", and nothing more was asked there in this run")
+    transport.too_long(p.at)?
     nowhere = places.folder_said(p.at)
 
     if nowhere.len() > 0
-        transport.too_long(p.at)?
         return fail(code: "absent", msg: nowhere)
     order = turns(@ledger, index: index)
     route = reach.waited(transport.reach_of(@ledger, index: p.at)?, followed: order[order.len() - 1] != n)

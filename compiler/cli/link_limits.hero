@@ -1,0 +1,95 @@
+# The two limits a Windows link meets that no program of ours sets, and
+# whether a line passes one (design.md §1.12; defect 3518, 2026-12-27): how
+# long a path MSVC's `link.exe` opens, and how deep a folder any program starts
+# in. What is done of a line that passes one is `cli/link_deep.hero`'s, which
+# says how each was measured.
+#
+# **An ordinary link is asked its longest word and no more** (`may_pass`): the
+# length of each path, whole, is a question of the system's for each, and a
+# link of a few hundred words pays none of them.
+
+use cli/files as places
+use cli/link_start
+use cli/path_room
+use cli/process
+use cli/strings
+use module/reading
+
+# The most characters of a whole path `link.exe` opens.
+constant LINKED: i64
+    259
+
+# The most characters of a folder a program starts in.
+constant STARTED: i64
+    258
+
+# Whether the link of `words` started in `start` may pass a limit: the folder's
+# own length, and the longest a path of the line can come to, its words' file
+# read as it stands. No on every system but Windows, and a yes is asked of each
+# path (`deep`), since a word may be no path, or a whole one.
+function may_pass(start: str, words: [str]) -> bool
+    if start == "" || process.exe_suffix() != ".exe"
+        return false
+
+    if path_room.judged(start).characters > STARTED
+        return true
+    room = LINKED - path_room.judged(".").characters - 1
+
+    for word in words
+        if strings.starts_with(text: word, prefix: "@")
+            if longest_row(reading.text_of(word.slice(from: 1, to: word.len())).default("")) > room
+                return true
+        else if word.len() > room
+            return true
+
+    return false
+
+# The bytes of the longest line of `text`, never fewer than its characters.
+function longest_row(text: str) -> i64
+    most: i64 @= 0
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len() + 1)
+        if at == text.len() || text[at] == '\n'
+            if at - from > most
+                most @ at - from
+            from @ at + 1
+
+    return most
+
+# The first path of `words` past what `link.exe` opens, "" where each fits.
+function deep(words: [str]) -> str
+    for one in link_start.paths(words)
+        if one.role != .source && past(one.path, folder: one.role == .folder)
+            return one.path
+
+    return ""
+
+# Whether `path`, or a file of the folder it names, is past what `link.exe`
+# opens.
+function past(path: str, folder: bool) -> bool
+    units = path_room.judged(path).characters
+
+    if !folder || units > LINKED
+        return units > LINKED
+
+    if units + 256 <= LINKED
+        return false
+
+    for name in places.every_name_in(path)
+        if units + 1 + name.len() > LINKED
+            return true
+
+    return false
+
+## Tests
+
+# A line no path of which passes a limit is left as it was, and asks nothing.
+test "a link that passes no limit is given no other name (defect 3518)"
+    assert !may_pass(start: "", words: ["clang", "x".repeat(4000)])
+    assert longest_row("") == 0 && longest_row("ab\nabcd\nabc") == 4 && longest_row("ab\nabcde") == 5
+    assert deep(["clang", "m.obj", "-L", "lib", "-Xlinker", "y".repeat(300), "-o", "p.exe"]) == ""
+
+    if process.exe_suffix() == ".exe"
+        assert !may_pass(start: "build", words: ["clang", "m.obj", "-o", "p.exe"])
+        assert may_pass(start: "build", words: ["clang", "m.obj", "-o", "p".repeat(255)])

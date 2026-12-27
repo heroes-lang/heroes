@@ -7,7 +7,7 @@
 
 use ast
 use cli/compiling
-use cli/process
+use cli/unlooked
 use emit/clang_place
 use emit/externs as emit_externs
 use source
@@ -150,7 +150,7 @@ function beside_program(under: compiling.Compiling, header: str) -> bool
 
     if dir == ""
         dir @ "."
-    return process.path_exists(dir + "/" + header)
+    return unlooked.tried(dir + "/" + header)
 
 ## Tests
 

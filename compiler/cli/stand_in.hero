@@ -18,6 +18,7 @@ use cli/process
 use cli/publish
 use cli/shadowed_library
 use cli/strings
+use cli/unlooked
 
 # One file of a named folder read in the library's place: the path clang
 # listed, the folder that held it, and the name the library's header has
@@ -211,7 +212,7 @@ function twin(others: [str], name: str) -> bool
     at: i64 @= 1
 
     while at < others.len()
-        if process.path_exists(others[at] + "/" + name)
+        if unlooked.tried(others[at] + "/" + name)
             return true
         at @ at + 1
 

@@ -105,11 +105,16 @@ function linker(t: toolchain.Toolchain, line: [str]) -> str
     if carried_line.is_err()
         publish.discard(words_at)
         return ""
-    run = carried_line.must()
-    ran = process.run(program: run[0], words: run.push("-###"), out: process.discard(), err: err)
+    name = linker_of(carried_line.must(), err: err)
+    publish.discard(words_at)
+    return name
+
+# The name of the program `line`, one ready to run, starts to link, clang's
+# words written to `err`, removed.
+function linker_of(line: [str], err: str) -> str
+    ran = process.run(program: line[0], words: line.push("-###"), out: process.discard(), err: err)
     said_ = read_back.words(err)
     publish.discard(err)
-    publish.discard(words_at)
 
     if !ran.started || ran.code != 0 || said_.is_err()
         return ""
@@ -133,11 +138,8 @@ function linker_in(answer: str) -> str
 function made(place: link_start.Place, line: [str]) -> Given?
     values = supplied_names.valued(line)
     out: Given @= Given(line: line, place: place, spelled: [], folders: [])
-    named: [str] @= []
+    named = asked_by(line)
     count: i64 @= 0
-
-    for at in supplied_names.library_places(line)
-        named @ named.push(line[at].slice(from: 2, to: line[at].len()) + ".lib")
 
     for at in supplied_alias.folder_places(line)
         folder = supplied_alias.folder_at(line, at: at)
@@ -146,7 +148,7 @@ function made(place: link_start.Place, line: [str]) -> Given?
             continue
         dir = place.start + "/" + count.to_str()
 
-        match filled(dir: dir, folder: folder, named: named)
+        match filled(dir: dir, folder: folder, named: named, apart: false)
             .err e =>
                 link_start.done(place)
                 return fail(
@@ -169,6 +171,15 @@ function made(place: link_start.Place, line: [str]) -> Given?
     out.line @ link_start.placed(place, words: out.line)
     return ok(out)
 
+# The libraries `line` asks for by name, each as the file the linker opens.
+function asked_by(line: [str]) -> [str]
+    out: [str] @= []
+
+    for at in supplied_names.library_places(line)
+        out @ out.push(line[at].slice(from: 2, to: line[at].len()) + ".lib")
+
+    return out
+
 # How a linker may write `dir`: as the line gave it or from its root, each
 # with either of Windows' separators.
 function spellings(dir: str) -> [str]
@@ -190,8 +201,9 @@ function spellings(dir: str) -> [str]
 # there is no such folder, which holds no library either way. A file that
 # cannot be given is left out, unless it is one the line names (`named`, in
 # any case, as Windows reads a name), whose loss would be told as the machine
-# lacking it.
-function filled(dir: str, folder: str, named: [str]) -> ()?
+# lacking it. With `apart` each is a copy, never a second name (`cli/link_deep.hero`,
+# defect 3518).
+function filled(dir: str, folder: str, named: [str], apart: bool) -> ()?
     process.mkdir_all(dir)?
 
     for name in places.every_name_in(folder)
@@ -199,7 +211,7 @@ function filled(dir: str, folder: str, named: [str]) -> ()?
 
         if !places.is_file(place)
             continue
-        went = file_given(place: place, name: dir + "/" + name)
+        went = file_given(place: place, name: dir + "/" + name, apart: apart)
 
         if went.is_err() && names_it(named, name: name)
             return went
@@ -210,14 +222,14 @@ function filled(dir: str, folder: str, named: [str]) -> ()?
 # way followed, or a copy where its volume or its owner refuses one. **A
 # read-only file is copied**: removing one clears its attribute first
 # (`runtime/parts/fs.c`, defect 2350), which the file's names share, so the
-# author's own would be left writable.
-function file_given(place: str, name: str) -> ()?
+# author's own would be left writable. So is every file where `apart`.
+function file_given(place: str, name: str, apart: bool) -> ()?
     target: str @= place
 
     if places.entry(place) == .link
         target @ places.resolved(place)?
 
-    if places.mode_of(target) != READ_ONLY && !places.second_name(existing: target, name: name).is_err()
+    if !apart && places.mode_of(target) != READ_ONLY && !places.second_name(existing: target, name: name).is_err()
         return ok()
     return byte_stream.copied(from: target, into: name, cap: supplied_alias.ROOM, shown: place)
 

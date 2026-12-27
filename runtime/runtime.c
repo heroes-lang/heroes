@@ -490,6 +490,12 @@
  * `codepage.c`, whose wide names it takes on Windows; nothing needs it. */
 #include "parts/lock.c"
 
+/* A short name for a folder too deep for MSVC's linker, or for any program to
+ * start in (defect 3518), declared in `hero_compiler.h`: after `reach.c`, whose
+ * form it hands the system, `codepage.c` and `replace.c`, whose `HeroReparseHead`
+ * it writes; nothing needs it. */
+#include "parts/junction.c"
+
 /* THE PLATFORM LAYER'S FILES, NAMED HERE AND COMPILED ELSEWHERE (panel 234's
  * R6; feature 2295).
  *

@@ -64,6 +64,7 @@ use cli/shadowed_library
 use cli/shadowed_quoted
 use cli/stand_in
 use cli/strings
+use cli/unlooked
 use emit/c_text
 use emit/clang_place
 use emit/macro_guard
@@ -185,7 +186,7 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
         path = package_reads.lexical(written)
         folder = stand_in.finder(path: path, named: named, others: others)
 
-        if folder.len() > 0 && seen[path].is_err() && process.path_exists(written)
+        if folder.len() > 0 && seen[path].is_err() && unlooked.tried(written)
             name = stand_in.relative(path: path, dir: folder)
 
             if !read

@@ -46,6 +46,7 @@ use cli/link_report
 use cli/process
 use cli/refused_files
 use cli/strings
+use cli/unlooked
 use emit/ffi_lookup
 use module/reading
 
@@ -128,14 +129,14 @@ function taken(name: str, folders: [str], target: str) -> str?
 
 # Whether a linker opens `file` as a file: what it names, every link on the
 # way and at its end followed as a linker's open follows them, is there and
-# is no directory. `process.path_exists` and `process.is_directory` ask
-# exactly that on every platform since defect 2491, a link to nothing and a
-# loop of links reading as nothing there; until then Windows asked a link
-# itself, so a link to nothing was a file there and the folder's archive
-# after it was passed over (the box's leg of defect 2487, 2026-11-12, this
-# module's test), and this asked the place `files.resolved` walks to.
+# is no directory. `unlooked.tried_file` asks exactly that on every platform
+# since defect 2491, a link to nothing and a loop of links reading as nothing
+# there; until then Windows asked a link itself, so a link to nothing was a
+# file there and the folder's archive after it was passed over (the box's leg
+# of defect 2487, 2026-11-12, this module's test), and this asked the place
+# `files.resolved` walks to.
 function opens(file: str) -> bool
-    return process.path_exists(file) && !process.is_directory(file)
+    return unlooked.tried_file(file)
 
 # The files a target's linker searches a folder for, for `-l<name>`, in its
 # order: ld64's four, and GNU ld's and `ld.lld`'s two (each order measured

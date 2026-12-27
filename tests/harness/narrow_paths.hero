@@ -114,7 +114,7 @@ constant ASKED: [str]
 # Floor, measured 2026-12-27: the calls of ASKED in the runtime. A run that
 # counts fewer has stopped reading them.
 constant LEAST_ASKED: i64
-    1
+    49
 
 # The calls of a text: the line of each of NARROW, and how many of ASKED.
 record Called

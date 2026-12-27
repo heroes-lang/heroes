@@ -352,7 +352,8 @@ test "a folder is counted as clang joins a name to it (d-lane-win-paths-1)"
 # runs in (M-rebel-library step 223c): Windows counts that folder in a
 # relative path, and the CI's runner, in `D:\a\heroes\heroes`, could not
 # make the folder of 241 bytes (the Windows leg of `5c5afd489`), a whole of
-# 260 with the 19 its folder adds, past the 247 a folder may take there.
+# 260 with the 19 its folder adds, past the 247 a folder took there until
+# defect 3518.
 test "a folder made to stand in another's place takes the bytes asked (d-lane-win-paths-1)"
     base = "build/selftest-search-room-made"
     assert !process.remove_tree(base).is_err()
@@ -379,7 +380,7 @@ test "a folder made to stand in another's place takes the bytes asked (d-lane-wi
     # Fewer bytes than its start takes: the start, the fewest it can.
     assert made(base: base, tag: "few", bytes: 3).must() == base + "/few"
 
-    # The first four fit wherever the system reads this tree's own folders,
-    # 247 on Windows and more elsewhere; past them, what the system takes.
+    # The first four fit wherever the system reads this tree's own folders;
+    # past them, what the system takes.
     assert asked >= 4
     assert !process.remove_tree(base).is_err()

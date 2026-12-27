@@ -76,6 +76,7 @@ use cli/shadowed_words
 use cli/stand_in
 use cli/strings
 use cli/toolchain
+use cli/unlooked
 use diag
 use emit/externs as emit_externs
 use source
@@ -215,7 +216,7 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
         found @ stand_in.shadows(paths: paths, named: named, others: others)
 
     for one in found
-        runtime = process.path_exists(t.runtime + "/" + one.named)
+        runtime = unlooked.tried(t.runtime + "/" + one.named)
         origin = environment[one.folder].default(
             places[one.folder].default(compilers[one.folder].default(shadowed_words.Origin(kind: "", name: "")))
         )

@@ -9,7 +9,7 @@
  * and why there is one way; this file says where each number comes from.
  *
  * WHAT WINDOWS READS OF A PATH AS IT IS WRITTEN, measured 2026-12-27 on
- * Windows 11 with `LongPathsEnabled` 0 (1 is unrun), each call at a path of
+ * Windows Server 2025 with `LongPathsEnabled` 0 (1 is unrun), each call at a path of
  * 200 to 32,766 units, whole: a file is opened, moved, linked and asked about
  * to 259, and past it the answer is *not found*; a folder is made to 247 and
  * refused 206 from 248. Behind `\\?\` every one of them took 32,760.

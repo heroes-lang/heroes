@@ -12,12 +12,14 @@
 # refused the staged output, `LNK1104: cannot open file`, and `lld-link`,
 # the box's own, wrote it, which the runtime's rename then refused with 3;
 # `link.exe` writes 259 characters of whole path and refuses 260
-# (`runtime/parts/fs.c`). So the folder is named by this process's id and
+# (`cli/link_limits.hero`). So the folder is named by this process's id and
 # number alone, `link.<pid>-<n>.tmp` beside the binary, and holds the
 # program's name once, the module's own, which a linker's message names; and
 # where even that would pass the limit, it holds the longest beginning of
 # the module's name that fits. What the linker wrote is published under the
-# binary's own name all the same (`link_output.published_as`).
+# binary's own name all the same (`link_output.published_as`). **The limit is
+# this compiler's on every system since defect 3518** (`cli/path_room.hero`):
+# `link.exe`'s own is met by a short name (`cli/link_deep.hero`).
 #
 # **And the folder made is asked whether a file can be made in it** (defect
 # 3439, 2026-12-24), before the linker is started. A folder can let a folder be

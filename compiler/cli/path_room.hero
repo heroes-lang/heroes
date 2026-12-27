@@ -75,7 +75,9 @@ function judged(path: str) -> Judged
         return Judged(whole: path, units: path.len(), characters: units)
     return Judged(whole: whole, units: whole.len(), characters: units)
 
-# The most a path may take: a file's, or with `folder` a folder's own.
+# The most a path may take: a file's, or with `folder` a folder's own, which
+# Windows held to 247 where a file's took 259 until defect 3518, and which is
+# one number on every system since.
 function limit(folder: bool) -> i64
     if folder
         return hero_path_limit(folder: 1)

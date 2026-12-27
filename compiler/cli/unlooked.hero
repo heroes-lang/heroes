@@ -9,6 +9,13 @@
 # difference but to stop, so it stops here, told by the path's length and the
 # limit, at exit 2: the tool cannot go on.
 #
+# **But where a search tries a name**, a folder somebody named before a file's
+# own name, a path past the limit is one the program the search is made for
+# opens no more than this one does: it finds nothing there and goes on to the
+# next folder, and so does this one (`tried`). A `--library` folder of 1,018
+# bytes on this Mac, no room left in it for a library's name, is passed over by
+# the link, and the program builds (measured 2026-12-27).
+#
 # Its own module, since the words are `cli/path_room`'s and the door above them
 # is `cli/process`'s.
 
@@ -18,6 +25,8 @@ use cli/path_room
 
 extern "hero_os.h"
     constant HERO_FS_UNKNOWN: i64
+    function hero_fs_exists(path: cstr lent) -> i64
+    function hero_fs_is_directory(path: cstr lent) -> i64
 
 # The runtime's `answer` about what stands at `path`, 1 or 0, as a `bool`. The
 # reason is read first, since `beyond` asks the system again.
@@ -26,6 +35,15 @@ function asked(answer: i64, path: str) -> bool
         return answer == 1
     io.eprint(text: "error: " + told(path: path, why: os_reason.because()))
     exit(code: 2)
+
+# Whether something stands at `path`, a name a search tries, its links
+# followed.
+function tried(path: str) -> bool
+    return hero_fs_exists(path: path.cstr()) == 1
+
+# Whether that is no folder.
+function tried_file(path: str) -> bool
+    return tried(path) && hero_fs_is_directory(path: path.cstr()) == 0
 
 function told(path: str, why: str) -> str
     long = path_room.beyond(path)
@@ -42,4 +60,7 @@ test "an answer about a path is read as it is, and a path past the limit is told
     said = told(path: long, why: ": no matter")
     assert said == "the system will not say what stands at a path this long: " + path_room.beyond(long)
     assert path_room.beyond(long).len() > 0
+    assert !tried(long) && !tried_file(long)
+    assert tried("runtime") && !tried_file("runtime")
+    assert tried_file("runtime/runtime.c") && !tried("runtime/none.c")
     assert told(path: "a/b", why: ": why") == "the system will not say what stands at a/b: why"

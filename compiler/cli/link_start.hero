@@ -30,6 +30,8 @@
 use cli/at_word
 use cli/environment
 use cli/files as places
+use cli/link_deep
+use cli/link_limits
 use cli/process
 use cli/process_names
 use cli/publish
@@ -42,14 +44,17 @@ constant WHOLE: str
     "-Wl,/WHOLEARCHIVE:"
 
 # Where a link is started, "" for this process's own folder, and what a
-# relative path of this process's has before it there.
+# relative path of this process's has before it there; and `through`, what the
+# program started there last was given through a short name for the folder
+# (`cli/link_deep.hero`), nothing where it needed none.
 record Place
     start: str
     up: str
+    through: link_deep.Through
 
 # This process's folder.
 function here() -> Place
-    return Place(start: "", up: "")
+    return Place(start: "", up: "", through: link_deep.ordinary())
 
 # Where a link starts, made under `build`: this process's folder but for
 # MSVC's linkers, `msvc` (`link_flags.msvc`).
@@ -61,7 +66,7 @@ function of(msvc: bool, build: str) -> Place?
 # A folder holding no library, made under `build`, which `done` removes.
 function made(build: str) -> Place?
     start = process_names.folder(build + "/link-at")?
-    return ok(Place(start: start, up: up_from(start)?))
+    return ok(Place(start: start, up: up_from(start)?, through: link_deep.ordinary()))
 
 # What a relative path of this process's has before it, read in `start`: one
 # `../` for each folder of `start`, or this process's folder whole where
@@ -92,53 +97,92 @@ function placed(p: Place, words: [str]) -> [str]
     return strings.with_all(list: [words[0]], more: after(p, words: words.slice(from: 1, to: words.len())))
 
 # Words that stand after the program's name, or after a line's others: each
-# relative path this process's line names, a `-L`, `-F` or `-o` one's, the
-# file of its words, the map's and each file standing alone, written from
-# `p`'s folder.
+# relative path this process's line names (`named`) written from `p`'s folder.
 function after(p: Place, words: [str]) -> [str]
     if p.start == ""
         return words
-    out: [str] @= []
-    flag: str @= ""
+    out: [str] @= words
 
-    for word in words
-        if one_of(["-L", "-F", "-o"], word: flag)
-            out @ out.push(path(p, word: word))
-            flag @ ""
-        else if flag != ""
-            out @ out.push(word)
-            flag @ ""
-        else if strings.starts_with(text: word, prefix: WHOLE)
-            out @ out.push(asked_whole(p, words: words, word: word))
-        else
-            out @ out.push(alone(p, word: word))
-
-            if one_of(["-L", "-F", "-o", "-framework", "-x", "-Xlinker", "-Xclang", "-target"], word: word)
-                flag @ word
+    for one in named(words, from: 0)
+        out[one.at] @ one.before + path(p, word: one.path)
 
     return out
 
-# A word that is no other's value.
-function alone(p: Place, word: str) -> str
-    for prefix in ["@", "-Wl,/MAP:", "-L", "-F"]
-        if strings.starts_with(text: word, prefix: prefix) && word.len() > prefix.len()
-            return prefix + path(p, word: word.slice(from: prefix.len(), to: word.len()))
+# What a path of a line's is to its link: a folder searched for libraries, a
+# file the linker reads, a file clang itself reads, or one the linker writes.
+variant Role
+    folder
+    input
+    source
+    output
 
-    if strings.starts_with(text: word, prefix: "-")
-        return word
-    return path(p, word: word)
+# One path of a line: where its word stands, what the word holds before it, a
+# joined flag's letters, and what it is to the link.
+record Named
+    at: i64
+    before: str
+    path: str
+    role: Role
 
-# The word of `words` that asks for a library whole. Its value is a file of
-# this process's where the line gives that file as a word too, as the platform
-# layer's archive is linked, and otherwise the library's name as the linker
-# spells it, `a.lib` for a program's `-la` (`cli/supplied_lines.hero`), which
-# no folder of this process's comes before.
-function asked_whole(p: Place, words: [str], word: str) -> str
-    library = word.slice(from: WHOLE.len(), to: word.len())
+# Every path `line` names, its first word the program's own name.
+function paths(line: [str]) -> [Named]
+    return named(line, from: 1)
 
-    if one_of(words, word: library)
-        return WHOLE + path(p, word: library)
-    return word
+# Every path `words` name from the one at `from`: a `-L`, `-F` or `-o` one's,
+# the file of its words, the map's, each file standing alone, and a library's
+# asked for whole. That one is a file of this process's where the line gives
+# the file as a word too, as the platform layer's archive is linked, and
+# otherwise the library's name as the linker spells it, `a.lib` for a program's
+# `-la` (`cli/supplied_lines.hero`), which no folder of this process's comes
+# before.
+function named(words: [str], from: i64) -> [Named]
+    out: [Named] @= []
+    flag: str @= ""
+    language: bool @= false
+
+    for at in range(from: from, to: words.len())
+        word = words[at]
+        asked = flag
+        flag @ ""
+
+        if one_of(["-L", "-F"], word: asked)
+            out @ out.push(Named(at: at, before: "", path: word, role: .folder))
+        else if asked == "-o"
+            out @ out.push(Named(at: at, before: "", path: word, role: .output))
+        else if asked == "-x"
+            language @ word != "none"
+        else if asked != ""
+            continue
+        else if strings.starts_with(text: word, prefix: WHOLE)
+            library = word.slice(from: WHOLE.len(), to: word.len())
+
+            if one_of(words, word: library)
+                out @ out.push(Named(at: at, before: WHOLE, path: library, role: .input))
+        else if joined(word: word, prefix: "@")
+            out @ out.push(cut(at: at, word: word, prefix: "@", role: .source))
+        else if joined(word: word, prefix: "-Wl,/MAP:")
+            out @ out.push(cut(at: at, word: word, prefix: "-Wl,/MAP:", role: .output))
+        else if joined(word: word, prefix: "-L")
+            out @ out.push(cut(at: at, word: word, prefix: "-L", role: .folder))
+        else if joined(word: word, prefix: "-F")
+            out @ out.push(cut(at: at, word: word, prefix: "-F", role: .folder))
+        else if !strings.starts_with(text: word, prefix: "-")
+            role: Role @= .input
+
+            if language
+                role @ .source
+            out @ out.push(Named(at: at, before: "", path: word, role: role))
+        else if one_of(["-L", "-F", "-o", "-framework", "-x", "-Xlinker", "-Xclang", "-target"], word: word)
+            flag @ word
+
+    return out
+
+# Whether `word` is `prefix` with a path joined to it.
+function joined(word: str, prefix: str) -> bool
+    return strings.starts_with(text: word, prefix: prefix) && word.len() > prefix.len()
+
+function cut(at: i64, word: str, prefix: str, role: Role) -> Named
+    return Named(at: at, before: prefix, path: word.slice(from: prefix.len(), to: word.len()), role: role)
 
 # `word`, a path this process reads, as the program started in `p` reads it: a
 # path from a drive's or a share's root is itself, and so is a device named
@@ -146,12 +190,17 @@ function asked_whole(p: Place, words: [str], word: str) -> str
 # device under a folder, `dir/NUL`, is reached through that folder as a file
 # is, and so is given from `p` like one.
 function path(p: Place, word: str) -> str
-    if p.start == "" || word == "" || rooted(word) || bare(word) && places.is_special(word)
+    if p.start == "" || rooted(word) || itself(word)
         return word
 
     if drive_of(word)
         return places.resolved(word).default(word)
     return p.up + word
+
+# Whether `word` is the same from every folder: no path at all, or a device
+# named alone.
+function itself(word: str) -> bool
+    return word == "" || bare(word) && places.is_special(word)
 
 # Whether `word` names no folder.
 function bare(word: str) -> bool
@@ -175,20 +224,44 @@ function one_of(list: [str], word: str) -> bool
 
     return false
 
+# What a program started in a place answered, and that place, which reads
+# back what it wrote (`said`).
+record Went
+    ran: process.Ran
+    place: Place
+
 # `program` run in `p` with `words`, whose relative paths are this process's;
-# `out` and `err` are too, as the runtime reads them.
-function run(p: Place, program: str, words: [str], out: str, err: str) -> process.Ran
+# `out` and `err` are too, as the runtime reads them. An error where a path of
+# the line's passes what its linker opens and none can be made short
+# (`cli/link_deep.hero`), or what it wrote could not be moved from there.
+function run(p: Place, program: str, words: [str], out: str, err: str) -> Went?
     if p.start == ""
-        return process.run(program: program, words: words, out: out, err: err)
-    return process.run_fed(
-        folder: p.start,
+        return ok(Went(ran: process.run(program: program, words: words, out: out, err: err), place: p))
+    at: Place @= p
+
+    if link_limits.may_pass(start: p.start, words: words)
+        at.through @ link_deep.through(start: p.start, line: words)?
+    line: [str] @= at.through.words
+    folder: str @= at.through.short
+
+    if folder == ""
+        line @ placed(p, words: words)
+        folder @ p.start
+    else
+        at.up @ places.resolved(".")? + "/./"
+    ran = process.run_fed(
+        folder: folder,
         program: program,
-        words: placed(p, words: words),
+        words: line,
         input: "",
         out: out,
         err: err,
-        given: variables(p, held: environment.env("LIB").default(""))
+        given: variables(at, held: environment.env("LIB").default(""))
     )
+
+    if at.through.short != ""
+        link_deep.ended(at.through)?
+    return ok(Went(ran: ran, place: at))
 
 # What a small link of the compiler's own answered, a probe's or `doctor`'s,
 # and what it wrote on its errors.
@@ -201,11 +274,11 @@ record Linked
 # there for the C runtime's own. Its errors go to `err`, removed.
 function linked(line: [str], msvc: bool, build: str, err: str) -> Linked?
     p = of(msvc: msvc, build: build)?
-    ran = run(p, program: line[0], words: line, out: process.discard(), err: err)
+    went = run(p, program: line[0], words: line, out: process.discard(), err: err)
     done(p)
     written = read_back.words(err).default("")
     publish.discard(err)
-    return ok(Linked(ran: ran, said: said(p, text: written)))
+    return ok(Linked(ran: went?.ran, said: said(went?.place, text: written)))
 
 # `LIB`, the folders MSVC's linkers search after the line's, `held` its
 # value, given again where one of them is relative: the linker reads it in the
@@ -232,7 +305,8 @@ function said(p: Place, text: str) -> str
     if p.start == ""
         return text
     turned = supplied_shown.swapped(text: p.up, from: ["/"], to: ["\\"])
-    return at_word.said(supplied_shown.swapped(text: text, from: [p.up, turned], to: ["", ""]))
+    own = link_deep.said(p.through, text: text)
+    return at_word.said(supplied_shown.swapped(text: own, from: [p.up, turned], to: ["", ""]))
 
 # The folder `p` made, removed.
 function done(p: Place)
@@ -244,7 +318,11 @@ function done(p: Place)
 # Every kind of word a Windows link's line holds, and the words beside them
 # that are no path: a flag's value of another kind, a name the PDB keeps.
 test "a link started in a folder of its own names each of its files from there, and no other word (defect 3398)"
-    p = Place(start: "build/link-at.1-2.tmp", up: up_from("build/link-at.1-2.tmp").must())
+    p = Place(
+        start: "build/link-at.1-2.tmp",
+        up: up_from("build/link-at.1-2.tmp").must(),
+        through: link_deep.ordinary()
+    )
     assert p.up == "../.././"
     line = [
         "clang"
@@ -300,7 +378,7 @@ test "a link started in a folder of its own names each of its files from there, 
     # 'build/layer-....lib'*).
     asked = ["build/layer.lib", "-Wl,/WHOLEARCHIVE:build/layer.lib", "/abs/a.lib", "-Wl,/WHOLEARCHIVE:/abs/a.lib"]
     assert after(p, words: asked) == ["../.././build/layer.lib", "-Wl,/WHOLEARCHIVE:../.././build/layer.lib", "/abs/a.lib", "-Wl,/WHOLEARCHIVE:/abs/a.lib"]
-    named = [
+    left = [
         "-lb"
         "-lsub/a"
         "-Wl,/WHOLEARCHIVE:b.lib"
@@ -309,7 +387,7 @@ test "a link started in a folder of its own names each of its files from there, 
         "-Wl,/WHOLEARCHIVE:"
         "-Wl,/WHOLEARCHIVE"
     ]
-    assert after(p, words: named) == named
+    assert after(p, words: left) == left
     assert after(here(), words: asked) == asked
     none: [str] = []
     assert placed(p, words: none) == none
@@ -320,7 +398,7 @@ test "a folder a link starts in is as deep as its path says, and what a linker s
     whole = places.resolved(".").must() + "/./"
     assert up_from("a/../x").must() == whole
     assert up_from("/a/x").must() == whole
-    p = Place(start: "build/x", up: "../.././")
+    p = Place(start: "build/x", up: "../.././", through: link_deep.ordinary())
     assert said(p, text: "..\\..\\.\\bad\\a.lib : fatal error LNK1107") == "bad\\a.lib : fatal error LNK1107"
     assert said(p, text: "lld-link: error: ../.././bad\\a.lib: unknown file type") == "lld-link: error: bad\\a.lib: unknown file type"
     assert said(p, text: "../.././../../lib\\a.lib") == "../../lib\\a.lib"
@@ -331,7 +409,7 @@ test "a folder a link starts in is as deep as its path says, and what a linker s
 # `LIB` may name a folder from where `heroes` runs, `.` among them, and is
 # given again only then.
 test "a relative folder of LIB is given from where the link starts (defect 3398)"
-    p = Place(start: "build/x", up: "../.././")
+    p = Place(start: "build/x", up: "../.././", through: link_deep.ordinary())
     assert variables(p, held: "").len() == 0
     assert variables(p, held: "/sdk/lib;/crt/lib").len() == 0
     given = variables(p, held: "/sdk/lib;.;own/lib;")
@@ -346,21 +424,9 @@ test "a program started in a link's folder reads its words there, and nothing of
     assert !write_file(path: dir + "/unit.c", text: "int main(void) { return 0; }\n").is_err()
     p = made(dir).must()
     assert process.path_exists(p.start) && places.every_name_in(p.start).len() == 0
-    ran = run(
-        p,
-        program: "clang",
-        words: ["clang", "-fsyntax-only", dir + "/unit.c"],
-        out: process.discard(),
-        err: dir + "/said.txt"
-    )
+    ran = run(p, program: "clang", words: ["clang", "-fsyntax-only", dir + "/unit.c"], out: process.discard(), err: dir + "/said.txt").must().ran
     assert ran.started && ran.code == 0
-    absent = run(
-        p,
-        program: "clang",
-        words: ["clang", "-fsyntax-only", dir + "/none.c"],
-        out: process.discard(),
-        err: dir + "/said.txt"
-    )
+    absent = run(p, program: "clang", words: ["clang", "-fsyntax-only", dir + "/none.c"], out: process.discard(), err: dir + "/said.txt").must().ran
     assert absent.started && absent.code != 0
     assert strings.holds(text: said(p, text: read_file(dir + "/said.txt").must()), needle: "'" + dir + "/none.c'")
     done(p)

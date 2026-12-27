@@ -16,6 +16,7 @@ use expectation
 use report
 use shell
 use spec_text
+use special_deep
 use special_environment
 use special_groups
 use special_told_once
@@ -39,6 +40,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     special_groups.a_groups_own_headers_build(@r, scratch: scratch, compiler: compiler)
     special_told_once.a_refusal_is_told_once(@r, scratch: scratch, compiler: compiler)
     special_walks.the_walks_of_the_callbacks_lists_end(@r, scratch: scratch, compiler: compiler)
+    special_deep.a_program_in_a_deep_folder_is_built_and_runs(@r, scratch: scratch, compiler: compiler)
     one_bad_argument_does_not_kill_the_other_two(@r, scratch: scratch, compiler: compiler)
     an_example_tells_an_argument_that_is_not_text_as_a_usage_error(@r, scratch: scratch, compiler: compiler)
     return ok(r)
