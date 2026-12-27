@@ -22,6 +22,7 @@ extern "hero_os.h"
     function hero_run_arg(word: str)
     function hero_run_env(name: str, value: str)
     function hero_run_unset(name: str)
+    function hero_run_dir(folder: str)
     function hero_run_limit_folder(folder: str, bytes: i64)
     function hero_run_outgrew() -> i64
     function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
@@ -37,8 +38,11 @@ record Asked
     given: [process.Variable]
     kept: [str]
 
+    # The folder it is started in, "" for this process's own.
+    at: str
+
     # The files its input is read from and its output and errors go to, ""
-    # for this process's own.
+    # for this process's own; each read here, wherever it is started.
     input: str
     out: str
     err: str
@@ -69,6 +73,8 @@ function run(a: Asked) -> Ended
     for one in a.given
         hero_run_env(name: one.name, value: one.value)
 
+    if a.at.len() > 0
+        hero_run_dir(folder: a.at)
     hero_run_limit_folder(folder: a.folder, bytes: a.most)
     status: i64 @= 0
     code = hero_run_go(
@@ -97,6 +103,7 @@ function git(words: [str], given: [process.Variable], kept: [str], most: i64) ->
             words: strings.with_all(list: ["git"], more: words),
             given: given,
             kept: kept,
+            at: "",
             input: process.discard(),
             out: SCRATCH + "/out.txt",
             err: SCRATCH + "/err.txt",
@@ -137,3 +144,14 @@ test "a program that writes past its bound is ended and said to have, one within
     )
     assert endless.ran.started && endless.ran.code == 124 && endless.outgrew
     assert !process.remove_tree(SCRATCH).is_err()
+
+# The repository's `HEAD` stands past the 259 characters Windows reads a path
+# in, where git writes it behind `\\?\` and its length was read as none.
+test "what a program writes deeper than a path is read in counts too, and is removed (defect 3519)"
+    _ = process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH).must()
+    deep = SCRATCH + "/" + "d".repeat(120) + "/" + "e".repeat(120)
+    made = ["-c", "core.longpaths=true", "init", "-q", "--bare", "--template=", "--", deep]
+    assert git(words: made, given: [], kept: [], most: 10).outgrew
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert !process.path_exists(SCRATCH)
