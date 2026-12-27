@@ -2171,11 +2171,11 @@ static bool hero_cb_pages_away(const HeroCbStack *s, uintptr_t low) {
  * runtime cannot see: on the callback's stack `at` shows it.)
  *
  * `HERO_CB_TEST_WHOLE` IS THE TESTS': NO PROGRAM IS EVER BUILT WITH IT. Only a
- * copy of the runtime the `special` suite makes defines it
- * (`tests/harness/special_given_back.hero`), and the `runtime` suite refuses it
- * in this one. It leaves every stack counted whole: a program that must give
- * its callbacks' stacks back then stops at the 129th it does not, as it did
- * until this defect, where a program's own runtime now carries thousands. */
+ * copy of the runtime made to be tested may define it, by hand today, and the
+ * `runtime` suite refuses it in this one. It leaves every stack counted whole: a
+ * program that must give its callbacks' stacks back then stops at the 129th it
+ * does not, as it did until this defect, where a program's own runtime now
+ * carries thousands. */
 #if !defined(_WIN32)
 static bool hero_cb_in_handler(void);
 static bool hero_cb_on_alt(uintptr_t at);
