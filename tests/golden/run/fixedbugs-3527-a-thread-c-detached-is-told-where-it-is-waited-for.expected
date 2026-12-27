@@ -1,0 +1,3 @@
+at its end 0
+!sanitizer: Joining already joined thread
+!panic: a thread could not be waited for, because C took it from the program: C detached it (`pthread_detach`), waited for it itself or closed its handle, so nothing says when it has ended or whether its answer is there

@@ -1,0 +1,5 @@
+three, while it runs: waited 45, answered 30, a tenth of a range more a thread 0, 16 KiB more 0
+two, as it ends: waited 45, answered 20, a tenth of a range more a thread 0, 16 KiB more 0
+three, as it ends: waited 45, answered 30, a tenth of a range more a thread 0, 16 KiB more 0
+one inside another, while it runs: waited 45, answered 140, a tenth of a range more a thread 0, 16 KiB more 0
+one inside another, as it ends: waited 45, answered 140, a tenth of a range more a thread 0, 16 KiB more 0

@@ -1,0 +1,133 @@
+# fixedbugs, defect 3512, 2026-12-27, lane dt-thread-end: a thread of `spawn`
+# gives C a function of the program's, and C calls it as the thread ends, from
+# a thread key's destructor, as POSIX lets it, or from a thread-local's. The
+# key is made before `main` or after it, the destructor sets it again until the
+# system stops calling, the function builds text, recurses, has C call back
+# again, starts a thread, or is left by C's `longjmp`. A correct program.
+# Symptom: in Linux SIGSEGV, exit 139; on macOS refused, *ran on a thread this
+# program did not start*, which it did start, and with the key made before
+# `main` *a null pointer was read through*. Since v0.7.0.
+# Cause: as a thread ended the runtime gave back the stack a callback is
+# decided on and left the word that names it, and macOS gives a thread's
+# thread-locals back before any key's destructor runs, the runtime's own record
+# of the thread with them (`runtime/parts/cbstack.c`).
+# Fix: a thread that ends gives back all it holds and forgets it; a call C makes
+# after that finds the thread among those this program started, and is given all
+# a callback needs for as long as it runs.
+# MUST RUN, every call's answer right, and with no signal held that the thread
+# did not hold.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_at_end_first(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_at_end_local(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_at_end_jumping(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3512_throw()
+    function f3512_held() -> i64
+    function f3512_rounds() -> i64
+    function f3512_answered() -> i64
+    function f3512_called() -> i64
+
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+# What `sums` answers, with no recursion.
+function told(n: i64) -> i64
+    answer: i64 @= 1
+
+    for i in range(from: 1, to: n + 1)
+        answer @ (answer * 3 + i) % 1000003
+
+    return answer
+
+# 1 where everything the program does here came out right.
+function cleans(n: i64) -> i64
+    text: [str] @= []
+
+    for i in range(from: 0, to: 20)
+        text @ text.push("thread " + n.to_str() + " step " + i.to_str())
+
+    if f3512_through(cb: sums, n: 2000) != told(2000)
+        return 1000
+
+    if text[19] != "thread " + n.to_str() + " step 19"
+        return 1000
+
+    return 1 + f3512_held()
+
+function leaves(n: i64) -> i64
+    text = "left by C " + n.to_str()
+
+    if text.len() > 0
+        f3512_throw()
+
+    return 1
+
+function starts(n: i64) -> i64
+    return spawn(cleans, n).must().wait()
+
+function starts_one_that_ends_so(n: i64) -> i64
+    return spawn(with_a_key, n).must().wait() - n + 1
+
+function same(n: i64) -> i64
+    return n
+
+function with_a_key(n: i64) -> i64
+    return f3512_at_end(cb: cleans, n: n, rounds: 1)
+
+function with_a_key_made_first(n: i64) -> i64
+    return f3512_at_end_first(cb: cleans, n: n, rounds: 1)
+
+function with_a_thread_local(n: i64) -> i64
+    return f3512_at_end_local(cb: cleans, n: n, rounds: 1)
+
+function every_round(n: i64) -> i64
+    first = f3512_at_end_first(cb: cleans, n: n, rounds: f3512_rounds())
+    return f3512_at_end(cb: cleans, n: first, rounds: f3512_rounds())
+
+function after_a_callback(n: i64) -> i64
+    return f3512_at_end(cb: cleans, n: f3512_through(cb: same, n: n), rounds: 1)
+
+function that_c_leaves(n: i64) -> i64
+    return f3512_at_end_jumping(cb: leaves, n: n, rounds: f3512_rounds())
+
+function that_starts_a_thread(n: i64) -> i64
+    return f3512_at_end(cb: starts, n: n, rounds: 1)
+
+function that_starts_one_that_ends_so(n: i64) -> i64
+    return f3512_at_end(cb: starts_one_that_ends_so, n: n, rounds: 1)
+
+# `threads` of them, one after another and then all at once: each is waited for,
+# and C's calls number `calls` a thread and answer `each` a call.
+function ended(name: str, one: (function(i64) -> i64), threads: i64, calls: i64, each: i64)
+    wrong: i64 @= 0
+
+    for i in range(from: 0, to: threads)
+        if spawn(one, i).must().wait() != i
+            wrong @ wrong + 1
+
+    alive: [(thread i64)] @= []
+
+    for i in range(from: 0, to: threads)
+        alive @ alive.push(spawn(one, i).must())
+
+    for t in alive
+        wrong @ wrong + t.wait()
+
+    wrong @ wrong - threads * (threads - 1) / 2
+    called = f3512_called() - 2 * threads * calls
+    answered = f3512_answered() - 2 * threads * calls * each
+    print(name, ": ", wrong, " ", called, " ", answered)
+
+function main()
+    ended(name: "a key", one: with_a_key, threads: 20, calls: 1, each: 1)
+    ended(name: "a key made before main", one: with_a_key_made_first, threads: 20, calls: 1, each: 1)
+    ended(name: "a thread-local", one: with_a_thread_local, threads: 20, calls: 1, each: 1)
+    ended(name: "both keys, set again every round", one: every_round, threads: 20, calls: 2 * f3512_rounds(), each: 1)
+    ended(name: "after a callback of the thread's", one: after_a_callback, threads: 20, calls: 1, each: 1)
+    ended(name: "left by C's jump, every round", one: that_c_leaves, threads: 20, calls: f3512_rounds(), each: 1000)
+    ended(name: "starting a thread", one: that_starts_a_thread, threads: 20, calls: 1, each: 1)
+    ended(name: "starting one that ends so", one: that_starts_one_that_ends_so, threads: 20, calls: 2, each: 1)

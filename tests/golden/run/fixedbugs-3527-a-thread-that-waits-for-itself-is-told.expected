@@ -1,0 +1,2 @@
+received
+!panic: a thread waited for itself, which would wait for ever: only another thread can wait for one to end

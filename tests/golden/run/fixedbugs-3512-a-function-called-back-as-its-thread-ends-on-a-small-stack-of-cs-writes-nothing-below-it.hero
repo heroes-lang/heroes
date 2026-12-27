@@ -1,0 +1,38 @@
+# fixedbugs, defect 3512, 2026-12-27, lane dt-thread-end: as its thread ends C
+# calls a function of the program's on a stack of 128 KiB of C's own, and the
+# function recurses past that. It runs on a stack of the runtime's, as any
+# function C calls back does (defect 3502).
+# Symptom, cause and fix: as in
+# `fixedbugs-3512-a-function-c-calls-back-as-its-thread-ends-runs`.
+# MUST RUN, nothing written below C's stack, which C counts.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends-on-a-small-stack.h"
+    function f3512_small_at_end(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3512_small_answered() -> i64
+    function f3512_small_wrote() -> i64
+
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+# The same answer with no recursion.
+function told(n: i64) -> i64
+    answer: i64 @= 1
+
+    for i in range(from: 1, to: n + 1)
+        answer @ (answer * 3 + i) % 1000003
+
+    return answer
+
+function works(n: i64) -> i64
+    return f3512_small_at_end(cb: sums, n: n)
+
+function main()
+    for i in range(from: 0, to: 10)
+        kept = spawn(works, 8000).must().wait()
+
+        if f3512_small_answered() != told(kept)
+            print("a wrong answer on thread ", i)
+
+    print("written below ", f3512_small_wrote())

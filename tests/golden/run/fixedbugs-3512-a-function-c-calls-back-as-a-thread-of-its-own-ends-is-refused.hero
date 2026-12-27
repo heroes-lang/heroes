@@ -1,0 +1,21 @@
+# fixedbugs, defect 3512, 2026-12-27, lane dt-thread-end: C starts a thread of
+# its own, and calls a function of the program's as that one ends. The program
+# did not start it, so the function is refused there, as it is while such a
+# thread runs. The refusal's words were said of a thread the program had
+# started too, by `fixedbugs-3512-a-function-c-calls-back-as-its-thread-ends-runs`.
+# MUST BE REFUSED, in the words that are true of it.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_on_a_thread_of_c(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3512_answered() -> i64
+
+function cleans(n: i64) -> i64
+    return n + 1
+
+function works(n: i64) -> i64
+    return f3512_at_end(cb: cleans, n: n, rounds: 1)
+
+function main()
+    started = spawn(works, 41).must().wait()
+    print("on a thread of the program's ", started, " ", f3512_answered())
+    print("on a thread of C's ", f3512_on_a_thread_of_c(cb: cleans, n: 1))

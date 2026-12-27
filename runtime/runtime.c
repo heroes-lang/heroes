@@ -155,6 +155,10 @@
 #  endif
 #endif
 
+/* How a word each thread has its own of is declared (defect 3527): no code, and
+ * first because almost every part below declares one. */
+#include "parts/own.c"
+
 /* Aborting and printing: no dependencies, and everything below may abort. */
 #include "parts/panic.c"
 
@@ -501,6 +505,11 @@
  * form it hands the system, `codepage.c` and `replace.c`, whose `HeroReparseHead`
  * it writes; nothing needs it. */
 #include "parts/junction.c"
+
+/* What the runtime keeps for a thread the program owns, from its claim until
+ * somebody has waited for it (defects 3496, 3512 and 3527): last, because it
+ * lays out a word of almost every part above. */
+#include "parts/own_record.c"
 
 /* THE PLATFORM LAYER'S FILES, NAMED HERE AND COMPILED ELSEWHERE (panel 234's
  * R6; feature 2295).

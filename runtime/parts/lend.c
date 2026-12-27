@@ -173,8 +173,8 @@ static void hero_lend_aside_audit(const char *when);
  * page and 8 MiB on a 16 KiB one, and no memory: their pages are released. */
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
 #define HERO_LEND_QUARANTINE 256
-static _Thread_local HeroLendRegion *hero_lend_retired = NULL;
-static _Thread_local int64_t hero_lend_retired_next = 0;
+static HERO_THREAD_KEPT(HeroLendRegion *, hero_lend_retired);
+static HERO_THREAD_LOCAL(int64_t, hero_lend_retired_next);
 #endif
 
 /* THE TABLE IS BRACKETED AS THE ALLOCATOR IS (panel 247's R2, defect 2494;
@@ -203,7 +203,7 @@ static _Thread_local int64_t hero_lend_retired_next = 0;
  * only reads, and is asked inside a fault, so it is not bracketed. A thread's
  * end (`hero_lend_thread_leave`) runs with its signals held off (defect 2496)
  * and is not either, but for the audit it asks. */
-static _Thread_local volatile sig_atomic_t hero_lend_inside = 0;
+static HERO_THREAD_LOCAL(volatile sig_atomic_t, hero_lend_inside);
 
 /* Whether the code a handler interrupted is inside the table, asked by a jump
  * that leaves the handler (`parts/sigguard.c`'s `hero_signal_jump_checked`,
@@ -973,20 +973,26 @@ __attribute__((unused)) static void hero_lend_tell(const HeroLendFault *f, void 
     say("  state the extent it writes, or name the sibling that tells it how many.\n");
 }
 
-/* A thread's end, with its alternate stack: the regions given back audited,
- * and under the sanitizer the thread's quarantine given back. The regions
+/* A thread's end: the regions given back audited, and under the sanitizer the
+ * thread's quarantine given back, which whoever waits for the thread does again
+ * for what C's destructors lent after that (`hero_own_away`). The regions
  * themselves are the process's and stay (`parts/lend_aside.c`). */
+#if defined(HERO_LEND_QUARANTINE)
+static void hero_lend_quarantine_away(HeroLendRegion *retired) {
+    if (retired == NULL) return;
+    for (int64_t i = 0; i < HERO_LEND_QUARANTINE; i++) {
+        HeroLendRegion *r = &retired[i];
+        if (r->base != NULL) hero_lend_unmap(r->base, r->room + r->guard);
+    }
+    hero_lend_unmap((char *)retired, (size_t)HERO_LEND_QUARANTINE * sizeof(HeroLendRegion));
+}
+#endif
 static void hero_lend_thread_leave(void) {
     hero_lend_audit_given("found when its thread ended");
 #if defined(HERO_LEND_QUARANTINE)
-    if (hero_lend_retired != NULL) {
-        for (int64_t i = 0; i < HERO_LEND_QUARANTINE; i++) {
-            HeroLendRegion *r = &hero_lend_retired[i];
-            if (r->base != NULL) hero_lend_unmap(r->base, r->room + r->guard);
-        }
-        hero_lend_unmap((char *)hero_lend_retired, (size_t)HERO_LEND_QUARANTINE * sizeof(HeroLendRegion));
-    }
+    HeroLendRegion *retired = hero_lend_retired;
     hero_lend_retired = NULL;
     hero_lend_retired_next = 0;
+    hero_lend_quarantine_away(retired);
 #endif
 }

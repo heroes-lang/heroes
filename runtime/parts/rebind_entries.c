@@ -15,12 +15,9 @@
 
 #if defined(__APPLE__)
 
-/* The claimed thread's record through the thread key, never a thread-local
- * access; NULL on a thread nothing claimed, where the thunk refuses anyway. */
-static HeroSignalStack *hero_rebind_own(void) {
-    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2) return NULL;
-    return pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed));
-}
+/* The claimed thread's record, never a thread-local access; NULL on a thread
+ * nothing claimed, where the thunk refuses anyway. */
+static HeroSignalStack *hero_rebind_own(void) { return hero_signal_own_now(); }
 
 /* THE STACKS `makecontext` HANDS OUT (rule 7): each context's stack, read from
  * the context the program hands `makecontext` (the C library reads and zeroes
@@ -1164,8 +1161,14 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
         mine = entered.mine;
         lost = entered.lost;
     }
+    uint64_t who = own != NULL ? own->who : 0;
     catcher(sig, info, context);
-    if (own != NULL) hero_rebind_ended(own, mine, lost);
+    /* C may have switched away from the handler and resumed it on another
+     * thread (defect 3527), whose record holds nothing of it, and where macOS
+     * refuses the return below: with C alone `__sigreturn` answers -1 there and
+     * the C library's own trampoline traps, 3 runs of 3 (2026-12-27). */
+    HeroSignalStack *now = hero_signal_own_anew();
+    if (now != NULL && now->who == who) hero_rebind_ended(own, mine, lost);
     __sigreturn(context, HERO_REBIND_RETURN_FLAVOR, token);
     __builtin_trap();
 }

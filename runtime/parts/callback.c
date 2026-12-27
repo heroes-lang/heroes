@@ -113,10 +113,10 @@ static _Atomic int64_t hero_callback_counts[HERO_CALLBACK_THREADS];
 
 /* This thread's count in the table; NULL on a thread the program did not
  * start, whose callback is refused before its body runs. */
-static _Thread_local _Atomic int64_t *hero_callback_mine = NULL;
+static HERO_THREAD_LOCAL(_Atomic int64_t *, hero_callback_mine);
 
 /* The thread claims its count, `at` in the table, before any Heroes code runs
- * on it (`hero_thread_claim`, `parts/thread.c`). */
+ * on it (`hero_thread_claim`, `parts/thread.c`), and has it until it is gone. */
 static void hero_callback_claim(size_t at) { hero_callback_mine = &hero_callback_counts[at]; }
 
 /* One more, or one less, on this thread's count: its own thread is the only

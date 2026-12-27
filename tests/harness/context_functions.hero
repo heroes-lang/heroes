@@ -121,7 +121,7 @@ function called_by(name: str) -> bool
 # the four: under it, cases were renamed or lost and their names left here;
 # well past it, the list grew and the number is raised on purpose.
 constant LEAST: i64
-    211
+    224
 
 # What the form says of a case below that passes with nothing given.
 constant NEEDLESS: str
@@ -332,6 +332,17 @@ constant CALLERS: [str]
         "fixedbugs-3319-a-stack-run-out-is-told-with-a-kibibyte-of-it-left-to-the-handler"
         "fixedbugs-3327-a-coroutines-stack-c-ran-out-of-under-anothers-callback-names-no-function"
         "fixedbugs-3327-a-stack-c-switched-to-itself-run-out-under-a-callback-names-no-function"
+        "fixedbugs-3512-callbacks-waiting-inside-one-made-as-its-thread-ends-are-counted-in-the-room"
+        "fixedbugs-3527-a-callback-resumed-on-another-thread-after-its-own-ended-is-refused"
+        "fixedbugs-3527-a-callback-that-waited-inside-c-goes-on-as-its-thread-ends"
+        "fixedbugs-3527-a-callback-that-waits-again-as-its-thread-ends-leaves-what-it-holds-and-no-more"
+        "fixedbugs-3527-a-handler-c-resumes-on-another-thread-and-back-returns-where-it-began"
+        "fixedbugs-3527-a-handler-c-resumes-on-another-thread-leaves-by-a-jump-there"
+        "fixedbugs-3527-a-handler-c-resumes-on-another-thread-returns-there"
+        "fixedbugs-3527-a-stack-run-out-after-a-handler-of-another-thread-returned-there-is-told"
+        "fixedbugs-3527-a-thread-c-resumes-on-another-between-two-calls-asks-that-one-its-words"
+        "fixedbugs-3527-c-before-main-and-in-a-child-of-a-thread-finds-the-runtimes-words"
+        "fixedbugs-3527-callbacks-c-interleaves-as-a-thread-ends-have-each-a-stack-of-its-own"
         "fixedbugs-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held"
         "fixedbugs-a-c-jump-made-where-a-helper-once-carved-a-coroutines-stack-gives-back-what-the-callback-held"
         "fixedbugs-a-c-longjmp-over-a-callback-inside-a-coroutine-gives-its-room-back"
@@ -415,7 +426,8 @@ test "a case stopped at a context function is told to be named, and only where i
     assert !unnamed(name: CALLERS[0], said: stopped)
     assert !unnamed(name: "fixedbugs-no-such-case", said: "panic: integer overflow")
 
-# Whether a header the case `name` binds holds the name of one of the four.
+# Whether a header the case `name` binds holds the name of one of the four, or
+# one it includes from beside itself does.
 function names_one(name: str) -> bool
     dir: str @= "tests/golden/run/"
     source: str @= dir + name + ".hero"
@@ -425,17 +437,28 @@ function names_one(name: str) -> bool
         source @ dir + "main.hero"
 
     for row in strings.lines(read_file(source).must())
-        if !strings.has_prefix(s: row, prefix: "extern \"")
-            continue
-        rest = row.slice(from: 8, to: row.len())
-        header = strings.split_on(text: rest, byte: 34)[0]
-        text = read_file(dir + header)
+        if strings.has_prefix(s: row, prefix: "extern \"") && holds_one(dir: dir, header: quoted(row), left: 8)
+            return true
 
-        if text.is_err()
-            continue
+    return false
 
-        for f in ["getcontext", "setcontext", "swapcontext", "makecontext"]
-            if strings.contains(s: text.must(), substr: f)
-                return true
+# What stands between the first two quotes of `row`, which holds two.
+function quoted(row: str) -> str
+    return strings.split_on(text: row, byte: 34)[1]
+
+# The question of one header, which includes others `left` deep at the most.
+function holds_one(dir: str, header: str, left: i64) -> bool
+    text = read_file(dir + header)
+
+    if text.is_err() || left == 0
+        return false
+
+    for f in ["getcontext", "setcontext", "swapcontext", "makecontext"]
+        if strings.contains(s: text.must(), substr: f)
+            return true
+
+    for row in strings.lines(text.must())
+        if strings.has_prefix(s: row, prefix: "#include \"") && holds_one(dir: dir, header: quoted(row), left: left - 1)
+            return true
 
     return false

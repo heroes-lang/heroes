@@ -231,6 +231,18 @@ static void hero_jmp_observe(HeroSignalStack *own);
 /* `parts/signest.c`, below: the floor a nest of handlers stops at. */
 static void hero_signal_nest_floor(const HeroSignalStack *own, int sig, uintptr_t handler, uintptr_t me);
 
+/* A HANDLER RETURNS WITH THE ALTERNATE STACK OF THE THREAD IT RETURNS ON (defect
+ * 3527, its second reader's finding, 2026-12-27). Linux writes the thread's into
+ * the frame as the signal arrives and `rt_sigreturn` puts that one back, so a
+ * handler begun on another thread would leave this one the stack mapped for
+ * that thread, which whoever waits for it unmaps: the next fault here would have
+ * no stack to be told on, and the program would end with nothing said. The frame
+ * is given what this thread has now. */
+static void hero_sig_alt_here(void *context) {
+    stack_t here;
+    if (context != NULL && sigaltstack(NULL, &here) == 0) ((ucontext_t *)context)->uc_stack = here;
+}
+
 /* What the kernel runs for every handler a program's C installed: the entry
  * pushed (no prune by this wrapper's own frame, rule 5), the handler called as
  * the program asked, the entry dropped with every entry pushed after it that
@@ -311,12 +323,20 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
         hero_signal_mark_from(own, mine, context);
         pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
+    uint64_t who = own != NULL ? own->who : 0;
     if ((flags & SA_SIGINFO) != 0) {
         ((hero_sig_info_fn)h)(sig, info, context);
     } else {
         ((hero_sig_handler_fn)h)(sig);
     }
-    if (own != NULL) {
+    /* C may have switched away from the handler and resumed it on another
+     * thread (defect 3527), whose record holds nothing of it. */
+    HeroSignalStack *now = hero_signal_own_anew();
+    if (now == NULL || now->who != who) {
+        hero_signal_ended_elsewhere(own, who, mine);
+        /* Two threads of C's own have no record to be told apart by, and their stacks are C's. */
+        if (own != NULL || now != NULL) hero_sig_alt_here(context);
+    } else {
         /* AND THE RETURN'S HOLD IS GIVEN BACK BY THE KERNEL'S RETURN FROM THE
          * HANDLER, NEVER HERE (defect 3044): `rt_sigreturn` sets the mask the
          * signal interrupted from the context, in one step with this frame's

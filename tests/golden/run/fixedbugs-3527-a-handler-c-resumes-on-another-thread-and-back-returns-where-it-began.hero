@@ -1,0 +1,28 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a signal handler of C's
+# switches away from the task it interrupted; C resumes the handler on another
+# thread, where it switches away again, and then on its own, where it returns.
+# It ran right before the repair too, on macOS, and guards that a handler which
+# comes back is taken off the record of the thread it began on, and only there.
+# Until then the first thread's note of the switch it was making was cleared by
+# the other's return, which went on with the record it had found before it.
+# Fix: as in `fixedbugs-3527-a-handler-c-resumes-on-another-thread-leaves-by-a-jump-there`.
+# MUST RUN, and a function of the program's be called back after it on both.
+extern "fixedbugs-3527-c-that-resumes-a-handler-on-another-thread.h"
+    function f3527_begins_and_waits(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_resumes(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_goes_back() -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function begins(n: i64) -> i64
+    return f3527_begins_and_waits(cb: next, n: n)
+
+function resumes(n: i64) -> i64
+    return f3527_resumes(cb: next, n: n)
+
+function main()
+    _ = f3527_goes_back()
+    resuming = spawn(resumes, 0).must()
+    began = spawn(begins, 7).must().wait()
+    print("where it began ", began, ", between ", resuming.wait())

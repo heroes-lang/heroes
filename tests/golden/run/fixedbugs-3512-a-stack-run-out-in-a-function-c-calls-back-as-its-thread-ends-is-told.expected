@@ -1,0 +1,3 @@
+called as the thread ended
+!sanitizer: stack-overflow
+!panic: stack exhausted in fixedbugs-3512-a-stack-run-out-in-a-function-c-calls-back-as-its-thread-ends-is-told.deeper

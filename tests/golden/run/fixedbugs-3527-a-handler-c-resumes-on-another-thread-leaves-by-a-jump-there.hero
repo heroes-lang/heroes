@@ -1,0 +1,34 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a signal handler of C's
+# switches away from the task it interrupted, the thread ends, and C resumes the
+# handler on another thread, where it leaves by a jump back into its task.
+# It ran right before the repair too, on macOS, the end of the switch written
+# in silence into memory the ended thread had given back; it guards that nothing
+# is written there, which now would be into closed pages.
+# Cause: what the runtime does after a `swapcontext` went on with the record it
+# had found before it.
+# Fix: it asks which thread it is on now (`hero_signal_own_anew`,
+# `runtime/parts/sigguard.c`).
+# MUST RUN, and a function of the program's be called back after it.
+extern "fixedbugs-3527-c-that-resumes-a-handler-on-another-thread.h"
+    function f3527_resumes(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_begins_as_the_thread_ends(n: i64) -> i64
+    function f3527_jumps() -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function resumes(n: i64) -> i64
+    return f3527_resumes(cb: next, n: n)
+
+function begins_as_it_ends(n: i64) -> i64
+    return f3527_begins_as_the_thread_ends(n)
+
+function main()
+    _ = f3527_jumps()
+    print(
+        "begun by ",
+        spawn(begins_as_it_ends, 7).must().wait(),
+        ", ended on another ",
+        spawn(resumes, 0).must().wait()
+    )
+    print("begun by ", spawn(begins_as_it_ends, 8).must().wait(), ", ended on this one ", f3527_resumes(cb: next, n: 1))
