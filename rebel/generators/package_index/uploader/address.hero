@@ -111,7 +111,7 @@ function seen(a: Address, f: files.File) -> Seen?
         return ok(.odd(said: f"it is served as the coding `{coding}` of another file"))
     content_type = http.value_of(r.headers, name: "Content-Type").default("")
 
-    if content_type != f.content_type
+    if !files.is_type(said: content_type, content_type: f.content_type)
         return ok(.odd(said: f"its type is `{content_type}` and not `{f.content_type}`"))
     return ok(.same)
 
@@ -283,27 +283,37 @@ function each(s: Share, one: (function(Address, files.File) -> Seen?)) -> End
 # - `a`: the address.
 # - `every`: the files.
 #
-# Fails `unserved` naming the first that is not served so after the last.
+# Fails `unserved` naming the first that is not served so after the last, and
+# what is wrong with it: a file that is not there is the address's to mend, and
+# one whose bytes are right is not.
 function read_back(a: Address, every: [files.File]) -> ()?
     due: [files.File] @= every
     said @= ""
 
+    # Whether each file still due is served byte for byte.
+    intact @= false
+
     for at in range(from: 0, to: a.waits.len() + 1)
         if at > 0
             print(
-                f"{due.len()} files are not served yet, the first {due[0].key}: asked again in {a.waits[at - 1] / 1_000} s"
+                f"{due.len()} files are not served yet as they are here, the first {said}: asked again in {a.waits[at - 1] / 1_000} s"
             )
             time.sleep(time.milliseconds(a.waits[at - 1]))
 
         match survey(a, every: due)
-            .err e => said @ e.msg
+            .err e =>
+                said @ e.msg
+                intact @ false
             .ok answers =>
                 left: [files.File] @= []
+                intact @ true
 
                 for i in range(from: 0, to: due.len())
                     wrong = told(answers[i])
 
                     if wrong != ""
+                        intact @ intact && is_intact(answers[i])
+
                         if left.len() == 0
                             said @ f"{a.at}/{due[i].key}: {wrong}"
                         left @ left.push(due[i])
@@ -313,6 +323,11 @@ function read_back(a: Address, every: [files.File]) -> ()?
         if due.len() == 0
             return nothing_else(a)
 
+    if intact
+        return fail(
+            code: "unserved",
+            msg: f"{said}; {due.len()} of {every.len()} files are served byte for byte and not as they were sent: a rule of the address's zone on the host's dashboard, or the host itself, changes what is said of them. The domain is right, and the mirror holds this index already; the same command asks again"
+        )
     return fail(
         code: "unserved",
         msg: f"{said}; {due.len()} of {every.len()} files were deployed and are not served there: is `{a.at}` this Worker's custom domain on the host's dashboard? The mirror holds this index already; the same command asks again"
@@ -328,6 +343,17 @@ function told(s: Seen) -> str
         .written => return ""
         .odd o   => return o.said
         .other o => return f"it answers {o.data.len()} other bytes"
+
+# Whether `s` is the right bytes with something of the answer wrong.
+#
+# - `s`: what the address serves.
+function is_intact(s: Seen) -> bool
+    match s
+        .odd _   => return true
+        .absent  => return false
+        .same    => return false
+        .other _ => return false
+        .written => return false
 
 # Holds a path nobody published to a 404, which is what a client goes on
 # from: a host that answered it with a page would stop every one of them. The

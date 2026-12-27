@@ -212,6 +212,7 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | `refused: unread:` | the `heroes` you named does not take the index, and says why |
    | `refused: unserved:` and `public` | the mirror is private: open it in its settings on GitHub |
    | `refused: unserved:` and `custom domain` | the first time, the address is given to the Worker by hand: on the dashboard, the Worker `heroes-index`, Settings, Domains & Routes, `index.heroes-lang.org`. Then the same line again |
+   | `refused: unserved:` and `its type` or `the coding` | the files are there byte for byte, and something between the host and a client changes what is said of them: a rule of the zone `heroes-lang.org`, most often. Take it off, and the same line again |
    | `refused: costly:` | the Worker was given something that is counted, and could be charged. Nothing was deployed: take away on the dashboard what it names |
    | `error: credentials:` | the token is not set, was cut in the paste, or is not one of this account's |
    | `error: unanswered:` | one of the two places did not answer. The same line again, later |

@@ -256,6 +256,31 @@ test "the uploader, read_back: a place still on the version before is asked agai
         .ok _  => assert false
         .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "other bytes")
 
+    # The right bytes as another type are no fault of the domain's, and the
+    # words say so; one file missing beside them is.
+    cloud_double.again(
+        r,
+        faults: [cloud_double.Fault(kind: "READ", at: 0, how: .typed(content_type: "text/html"))]
+    ).must()
+
+    match address.read_back(p.address, every: every)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "unserved" && strings.contains(s: e.msg, substr: ": its type is `text/html` and not `")
+            assert strings.contains(s: e.msg, substr: "a rule of the address's zone") && !strings.contains(s: e.msg, substr: "custom domain")
+
+    cloud_double.again(
+        r,
+        faults: [
+            cloud_double.Fault(kind: "READ", at: 3 * every.len(), how: .refused(status: 404))
+            cloud_double.Fault(kind: "READ", at: 0, how: .typed(content_type: "text/plain; charset=iso-8859-1"))
+        ]
+    ).must()
+
+    match address.read_back(p.address, every: every)
+        .ok _  => assert false
+        .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "custom domain")
+
     # The last two requests are of paths nobody published, the stamp the
     # second.
     for at in [1, 2]

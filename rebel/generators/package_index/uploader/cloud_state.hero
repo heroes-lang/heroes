@@ -370,6 +370,14 @@ function deployment(@state: State, r: http.Request) -> http.Response?
 # What a client is answered for `path`: the file and the header fields the
 # pages give by default, or 404.
 #
+# **Its type comes back without its parameters**, as the host's did on
+# 2026-12-27: a part sent as `text/plain; charset=utf-8` was served as
+# `text/plain`, every file of text of the private trial's. The page says a part's
+# type *will be attached when eventually serving the file*
+# (`.../static-assets/direct-upload/`, read that day) and nothing of
+# parameters, so whether the host drops them as a file arrives or as it is
+# served is unread.
+#
 # - `state`: what the server remembers.
 # - `manifest`: what is served.
 # - `path`: the path.
@@ -379,7 +387,7 @@ function file_of(state: State, manifest: {str: str}, path: str) -> http.Response
         .err _ => return http.respond_text(404, text: "Not Found")
 
     b = state.blobs[hash].must()
-    out @= http.respond(200, content_type: b.content_type, body: b.data)
+    out @= http.respond(200, content_type: strings.split(s: b.content_type, sep: ";")[0], body: b.data)
     out.headers @ http.with_header(out.headers, name: "Cache-Control", value: "public, max-age=0, must-revalidate")
     out.headers @ http.with_header(out.headers, name: "ETag", value: f"\"{hash}\"")
     return out
