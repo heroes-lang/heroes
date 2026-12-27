@@ -1,0 +1,70 @@
+error[ffi_field_type]: `flags.set` is `bool[3]` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:7:9
+    |
+  7 |         set: u8[3]  #~ ffi_field_type
+    |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `flags` this way
+  fix (guess): declare `set` with `bool[3]`
+
+error[ffi_field_type]: `signs.set` is `bool[3]` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `i8[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:9:9
+    |
+  9 |         set: i8[3]  #~ ffi_field_type
+    |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `signs` this way
+  fix (guess): declare `set` with `bool[3]`
+
+error[ffi_field_type]: `owns.set` is `flag_t[3]` (`bool[3]`) in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:11:9
+     |
+  11 |         set: u8[3]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `owns` this way
+  fix (guess): declare `set` with `bool[3]`
+
+error[ffi_field_type]: `threes.set` is `three_t` (`bool[3]`) in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:13:9
+     |
+  13 |         set: u8[3]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `threes` this way
+  fix (guess): declare `set` with `bool[3]`
+
+error[ffi_field_type]: `inner.set` is `bool[2]` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:15:9
+     |
+  15 |         set: u8[2]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `inner` this way
+  fix (guess): declare `set` with `bool[2]`
+
+error[ffi_field_type]: `mixed.set` is `bool[4]` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[4]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:20:9
+     |
+  20 |         set: u8[4]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `mixed` this way
+  fix (guess): declare `set` with `bool[4]`
+
+error[ffi_field_type]: `either.set` is `bool[4]` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[4]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:23:9
+     |
+  23 |         set: u8[4]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `either` this way
+  fix (guess): declare `set` with `bool[4]`
+
+error[ffi_field_type]: `answers.set` is `enum answer[3]` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:29:9
+     |
+  29 |         set: u8[3]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `answers` this way
+
+error[ffi_field_type]: `answer_one.one` is `enum answer` in `fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.h`, not `u8` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3524-a-number-s-field-over-a-bool-s-array-is-refused.hero:31:9
+     |
+  31 |         one: u8  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `one`, or name the header that spells `answer_one` this way
+  fix (guess): declare `one` with `bool`
