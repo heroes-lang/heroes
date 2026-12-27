@@ -1,0 +1,14 @@
+# Defect 3542, 2026-12-27: `print` at every level of a recursion, so that the
+# runtime's own call of the C library's `printf` is the deepest frame there is.
+# musl's library holds no table of how to leave its functions, and since defect
+# 3452 the report's climb guesses nothing there, so this was told with no name
+# on Alpine; the runtime now says from which of its frames it called
+# (`runtime/parts/panic.c`'s `hero_library_enter`).
+function down(n: i64) -> i64
+    if n < 0
+        return 0
+    print(n)
+    return 1 + down(n + 1)
+
+function main()
+    print(down(0))

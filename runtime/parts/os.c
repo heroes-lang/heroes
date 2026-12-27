@@ -1466,7 +1466,9 @@ void hero_write_err(HeroStr text) {
     const char *bytes = hero_str_cstr(text);
     size_t left = (size_t)len;
     while (left > 0) {
+        hero_library_enter();
         size_t put = fwrite(bytes, 1, left, stderr);
+        hero_library_leave();
         if (put == 0) {
             /* Nowhere left to say so: a CLI whose error channel has failed
              * cannot report that its error channel has failed. */
@@ -1520,6 +1522,7 @@ void hero_write_out(HeroStr text) {
     hero_stdout_is_bytes();
     const char *bytes = hero_str_cstr(text);
     size_t left = (size_t)len;
+    hero_library_enter();
 #if defined(_WIN32)
     _lock_file(stdout);
 #else
@@ -1537,6 +1540,7 @@ void hero_write_out(HeroStr text) {
 #else
     funlockfile(stdout);
 #endif
+    hero_library_leave();
 }
 
 /* The truncation is deliberate and is the reason `exit` is not a plain `extern`:

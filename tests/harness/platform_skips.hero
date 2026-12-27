@@ -427,6 +427,14 @@ function windows() -> [Skip]
             name: "fixedbugs-3512-a-stack-run-out-in-a-function-c-calls-back-as-its-thread-ends-is-told",
             why: FRAME_NAMED_ON_WINDOWS
         )
+        Skip(
+            name: "fixedbugs-3542-a-recursion-that-builds-and-drops-a-list-at-each-level-names-its-function",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3542-a-recursion-that-makes-a-number-a-text-at-each-level-names-its-function",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -2357,7 +2365,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 56
+    assert windows().len() == 58
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2475,6 +2483,12 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # Defect 3512's stack run out as a thread ends, told there without the
     # function's name (the box, 2026-12-27).
     assert shell.exists("tests/golden/run/" + windows()[55].name + ".hero")
+
+    # Defect 3542's two recursions whose deepest frames are the runtime's own
+    # calls of the C library, its allocator's and its formatter's, pinned by the
+    # name Windows' guard does not say.
+    for one in windows().slice(from: 56, to: 58)
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.

@@ -637,6 +637,28 @@ _Noreturn void hero_unreachable(void) {
  * a `print`, 2.9 %; the sitting's compiler-engineer read about 209. */
 static HERO_THREAD_LOCAL(bool, hero_print_open);
 
+/* WHERE THIS RUNTIME CALLED THE C LIBRARY FROM TO WRITE OR TO FORMAT, on Linux
+ * (defect 3542, 2026-12-27): the frame of the function that called, 0 where
+ * none is inside. The allocator's bracket says the same of its own calls
+ * (`parts/alloc.c`), and refuses to be opened twice, which a handler that
+ * prints inside a `print` may do; so this is a word beside it and refuses
+ * nothing. A stack that ran out in musl's `printf` was told with no name in 20
+ * runs of 20, `print(n)` or `n.to_str()` at each level (Alpine 3.25.0 arm64):
+ * the climb now goes on from here (`parts/stack.c`'s
+ * `hero_stack_out_of_library`). The call that ends clears it, a handler's
+ * inside another's call too, which costs that one its name and nothing else. */
+#if defined(__linux__)
+static HERO_THREAD_LOCAL(_Atomic(uintptr_t), hero_library_from);
+#define hero_library_enter()                                                                                    \
+    (atomic_store_explicit(&hero_library_from, (uintptr_t)__builtin_frame_address(0), memory_order_relaxed), \
+     atomic_signal_fence(memory_order_seq_cst))
+#define hero_library_leave() \
+    (atomic_signal_fence(memory_order_seq_cst), atomic_store_explicit(&hero_library_from, 0, memory_order_relaxed))
+#else
+#define hero_library_enter() ((void)0)
+#define hero_library_leave() ((void)0)
+#endif
+
 static void hero_print_begin(void) {
     if (hero_print_open) return;
 #if defined(_WIN32)
@@ -648,19 +670,26 @@ static void hero_print_begin(void) {
 }
 
 void hero_print_int(int64_t v) {
+    hero_library_enter();
     hero_print_begin();
     printf("%lld", (long long)v);
+    hero_library_leave();
 }
 /* See `hero_uint_to_str`: `u64` above 2^63 prints negative through the signed one. */
 void hero_print_uint(uint64_t v) {
+    hero_library_enter();
     hero_print_begin();
     printf("%llu", (unsigned long long)v);
+    hero_library_leave();
 }
 void hero_print_bool(bool v) {
+    hero_library_enter();
     hero_print_begin();
     fputs(v ? "true" : "false", stdout);
+    hero_library_leave();
 }
 void hero_print_end(void) {
+    hero_library_enter();
     hero_print_begin();
     putchar('\n');
     hero_print_open = false;
@@ -669,6 +698,7 @@ void hero_print_end(void) {
 #else
     funlockfile(stdout);
 #endif
+    hero_library_leave();
 }
 
 /* A SPAN ENDS WITH ITS THREAD, WHATEVER OPENED IT (defect 2605, found beside
