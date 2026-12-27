@@ -1,0 +1,85 @@
+error[ffi_parameter_type]: `c` of `lib_both` is declared narrower than the header's `double` — clang read the header, and the precision the header expects is lost before the call
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:19:17
+     |
+  19 |                 c: f32,  #~ ffi_parameter_type
+     |                 ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f64`, and convert at the call where the value is known to fit
+  fix (guess): declare it `f64`
+
+error[ffi_parameter_type]: `b` of `lib_both` is declared a different sign from the header's `uint32_t` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:18:17
+     |
+  18 |                 b: i32,  #~ ffi_parameter_type
+     |                 ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `u32`, and convert at the call where the value is known to fit
+  fix (guess): declare it `u32`
+
+error[ffi_parameter_type]: `a` of `lib_both` is declared wider than the header's `int32_t` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:17:17
+     |
+  17 |                 a: i64,  #~ ffi_parameter_type
+     |                 ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `name` of `lib_kept` is declared a different kind of thing from the header's `const char *` — clang read the header, and the two do not convert
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:22:23
+     |
+  22 |     function lib_kept(name: i64, n: i32) -> i32  #~ ffi_parameter_type
+     |                       ^^^^
+  note: spec § 13: a parameter is declared as what the header says: declare it `cstr`
+  fix (guess): declare it `cstr`
+
+error[ffi_parameter_type]: `a` of `lib_met` is declared a different kind of thing from the header's `const struct node *` — clang read the header, and the two do not convert
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:24:17
+     |
+  24 |                 a: Other,  #~ ffi_parameter_type
+     |                 ^
+  note: spec § 13: a parameter is declared as what the header says, and a pointer is a handle, whose type says what it points at, or a `ptr`, which C converts: `a` is `Node` here, the handle this program has over it; or `ptr`
+
+error[ffi_parameter_type]: `b` of `lib_met` is declared a different kind of thing from the header's `const struct other *` — clang read the header, and the two do not convert
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:25:17
+     |
+  25 |                 b: Node  #~ ffi_parameter_type
+     |                 ^
+  note: spec § 13: a parameter is declared as what the header says, and a pointer is a handle, whose type says what it points at, or a `ptr`, which C converts: `b` is `Other` here, the handle this program has over it; or `ptr`
+
+error[ffi_callback_type]: `then` of `lib_called` is not the callback the header declares — clang read the header, and it says `void (*)(int, unsigned int, double)`
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:29:17
+     |
+  29 |                 then: (function(at: i32, size: u32, part: f32) -> ()),  #~ ffi_callback_type
+     |                 ^^^^
+  note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
+  note: its parameter 3 is `double` in the header, `f64` here
+  fix (guess): declare `then` as `then: (function(at: i32, size: u32, part: f64) -> ())`
+
+error[ffi_parameter_type]: `times` of `lib_called` is declared wider than the header's `uint8_t` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:30:17
+     |
+  30 |                 times: i32  #~ ffi_parameter_type
+     |                 ^^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `u8`, and convert at the call where the value is known to fit
+  fix (guess): declare it `u8`
+
+error[ffi_callback_type]: `first` of `lib_called` is not the callback the header declares — clang read the header, and it says `void (*)(int, unsigned int, double)`
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:28:17
+     |
+  28 |                 first: (function(at: i64, size: u32, part: f64) -> ()),  #~ ffi_callback_type
+     |                 ^^^^^
+  note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
+  note: its parameter 1 is `int` in the header, `i32` here
+  fix (guess): declare `first` as `first: (function(at: i32, size: u32, part: f64) -> ())`
+
+error[ffi_owned_const_cell]: `first` of `lib_lent` is marked `owned`, and the header says `const char **` — C hands back bytes it asks the caller not to change, which is how a C function lends a string, not how it gives one
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:33:18
+     |
+  33 |                 @first: cstr owned lib_free,  #~ ffi_owned_const_cell
+     |                  ^^^^^
+  note: if the library keeps the string, drop `owned` and read the `cstr` while it is valid; if its documentation says the caller frees it anyway, drop `owned` and call the freer yourself on the `cstr` the cell holds
+
+error[ffi_owned_const_cell]: `then` of `lib_lent` is marked `owned`, and the header says `const char **` — C hands back bytes it asks the caller not to change, which is how a C function lends a string, not how it gives one
+  at tests/golden/unsupported/fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.hero:34:18
+     |
+  34 |                 @then: cstr owned lib_free  #~ ffi_owned_const_cell
+     |                  ^^^^
+  note: if the library keeps the string, drop `owned` and read the `cstr` while it is valid; if its documentation says the caller frees it anyway, drop `owned` and call the freer yourself on the `cstr` the cell holds

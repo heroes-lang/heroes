@@ -23,9 +23,9 @@ error[ffi_return_type]: `lib_id` returns `uint64_t` in `fixedbugs-3344-a-value-o
   fix (guess): declare the result `u64`
 
 error[ffi_parameter_type]: `at` of `lib_after` is declared a different sign from the header's `int64_t` — clang read the header, and C would convert the value in silence
-  at tests/golden/unsupported/fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.hero:12:5
+  at tests/golden/unsupported/fixedbugs-3344-a-value-of-a-width-c-fixes-by-name-is-told-no-platform-s.hero:12:24
      |
   12 |     function lib_after(at: u64) -> i32  #~ ffi_parameter_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `i64`, and convert at the call where the value is known to fit
+     |                        ^^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i64`, and convert at the call where the value is known to fit
   fix (guess): declare it `i64`

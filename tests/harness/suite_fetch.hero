@@ -99,7 +99,11 @@
 # environment of the person running the suite: `GIT_CEILING_DIRECTORIES` set
 # there sends the walk to git, and the case is red. **A case whose git takes
 # the repository for another user's is one of its own too** (`OWNER`, defect
-# 3424), since the refusal it reads names that repository.
+# 3424), since the refusal it reads names that repository; **and so is one
+# whose git reads a configuration of the case's own** (`own_repository`,
+# defect 3517): the checkout may be another user's, as a container's is, and
+# trusted by a `safe.directory` of the machine's configuration alone, which
+# such a case does not read, so git refused it there.
 #
 # **A case whose commands or `before.toml` name `<https>` is served over TLS
 # on the loopback** (feature 3227): its folder is served by
@@ -771,15 +775,29 @@ function hex_run(text: str, from: i64) -> bool
 
     return from + 16 == text.len() || !(text[from + 16] >= '0' && text[from + 16] <= '9' || text[from + 16] >= 'a' && text[from + 16] <= 'f')
 
+# Whether the case in `dir` is a repository of its own, made by whoever runs
+# the suite, so that nothing of the checkout is asked: it hides git (defect
+# 3420), has git take its repository for another user's (defect 3424), writes
+# that repository's configuration, or gives git another configuration than the
+# machine's, which may be what trusts the checkout (defect 3517).
+function own_repository(dir: str) -> bool
+    if shell.exists(dir + "/git-host") || shell.exists(dir + "/repoconfig")
+        return true
+
+    for name in ["PATH", OWNER, "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"]
+        if sets(dir: dir, name: name)
+            return true
+
+    return false
+
 # The case's scratch folder: the program's folder with its own files and its
 # catalogue, a `local/` beside it, and each git source made a repository and
-# tagged; itself a repository where the case hides git (defect 3420) or has
-# git take it for another user's (defect 3424).
+# tagged; itself a repository where `own_repository` says so.
 function made_work(scratch: str, dir: str, work: str) -> ()?
     shell.remove_tree(work)?
     shell.mkdir_all(work + "/app")?
 
-    if sets_path(dir) || sets(dir: dir, name: OWNER) || shell.exists(dir + "/repoconfig")
+    if own_repository(dir)
         fetch_sources.git(scratch: scratch, at: work, words: ["init", "-q", "--template="])?
 
     if shell.is_directory(dir + "/app")
@@ -1080,6 +1098,24 @@ test "a case served git sources has its configuration written where git reads it
     assert read_file(work + "/home/.gitconfig").must() == NO_HELPER + "[http]\n\tversion = HTTP/1.1\n"
     named = configured([], home: home, system: true)
     assert named.len() == 4 && named[3].name == "GIT_CONFIG_SYSTEM" && named[3].value == home + "/system"
+    assert !shell.remove_tree(scratch).is_err()
+
+test "a case whose git reads a configuration of its own is a repository of its own, and one that reads the machine's stands in the checkout's (defect 3517)"
+    scratch = shell.own_scratch()
+
+    for held in [["git-host", "kit serves\n"], ["environment", "GIT_CONFIG_GLOBAL=<work>/none\n"], ["environment", "GIT_CONFIG_NOSYSTEM=1\n"], ["environment", "PATH=<work>\n"], ["environment", OWNER + "=1\n"], ["repoconfig", ""]]
+        dir = scratch + "/own.case"
+        assert !shell.remove_tree(dir).is_err() && !shell.mkdir_all(dir).is_err()
+        assert !write_file(path: dir + "/" + held[0], text: held[1]).is_err()
+        assert !made_work(scratch: scratch, dir: dir, work: scratch + "/own").is_err()
+        assert shell.is_directory(scratch + "/own/.git")
+        assert shell.is_directory(scratch + "/own/app") && !shell.exists(scratch + "/own/app/.git")
+
+    dir = scratch + "/theirs.case"
+    assert !shell.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/environment", text: "GIT_DEFAULT_HASH=sha256\n").is_err()
+    assert !made_work(scratch: scratch, dir: dir, work: scratch + "/theirs").is_err()
+    assert !shell.exists(scratch + "/theirs/.git")
     assert !shell.remove_tree(scratch).is_err()
 
 test "a note of how much has come is left out of a transcript, and no other line, however near"

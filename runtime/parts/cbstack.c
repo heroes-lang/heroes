@@ -2066,8 +2066,9 @@ static void hero_cb_spans_drop_retired(HeroCbThread *t) {
     hero_cb_spans_put(t, next);
 }
 
-/* And every version given back as the thread ends (`hero_cb_decide_gone`),
- * the record named by none first. */
+/* And every version given back as the thread ends (`hero_cb_thread_leave`,
+ * with the signals held), the record named by none first. A stack mapped after
+ * that, by what a key's destructor calls back, begins a record anew. */
 static void hero_cb_spans_gone(HeroCbThread *t) {
     HeroCbSpans *live = t->spans, *next = t->spans_next, *old = t->spans_old;
     t->spans = NULL;
@@ -2207,11 +2208,11 @@ static bool hero_cb_pages_away(const HeroCbStack *s, uintptr_t low) {
  * runtime cannot see: on the callback's stack `at` shows it.)
  *
  * `HERO_CB_TEST_WHOLE` IS THE TESTS': NO PROGRAM IS EVER BUILT WITH IT. Only a
- * copy of the runtime the `special` suite makes defines it
- * (`tests/harness/special_given_back.hero`), and the `runtime` suite refuses it
- * in this one. It leaves every stack counted whole: a program that must give
- * its callbacks' stacks back then stops at the 129th it does not, as it did
- * until this defect, where a program's own runtime now carries thousands. */
+ * copy of the runtime made to be tested may define it, by hand today, and the
+ * `runtime` suite refuses it in this one. It leaves every stack counted whole: a
+ * program that must give its callbacks' stacks back then stops at the 129th it
+ * does not, as it did until this defect, where a program's own runtime now
+ * carries thousands. */
 #if !defined(_WIN32)
 static bool hero_cb_in_handler(void);
 static bool hero_cb_on_alt(uintptr_t at);
@@ -6102,6 +6103,52 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
     return false;
 }
 
+#if defined(HERO_CFI)
+/* ON LINUX THE SAME WALK CLIMBS C'S FRAMES BY THE TABLES (defect 3452,
+ * 2026-12-25; `parts/calls.c`), so it needs of C what a table's row starts
+ * from, and an entry kept it: the return address into C, C's stack pointer
+ * where it called, and C's frame register, which is C's to use as it likes and
+ * so is never read as a record's address; where C was handed the thunk the
+ * register is the first word of the thunk's record. The stack is the one that
+ * stack pointer stands on. */
+static bool hero_cb_walk_range(uintptr_t at, uintptr_t tlo, uintptr_t thi, uintptr_t *lo, uintptr_t *hi) {
+    if (thi > tlo && at >= tlo && at < thi) {
+        *lo = tlo;
+        *hi = thi;
+        return true;
+    }
+    return hero_cb_bounds_of(at, lo, hi) || hero_cb_c_range(at, lo, hi);
+}
+
+static bool hero_cb_walk_left(const HeroCbEntry *e, HeroCallsAt *at, uintptr_t tlo, uintptr_t thi) {
+    if (at->reg != (uintptr_t)e - HERO_CB_RECORD_BYTES) return false;
+    if (e->c_hi > e->c_lo && e->c_sp >= e->c_lo && e->c_sp < e->c_hi) {
+        at->lo = e->c_lo;
+        at->hi = e->c_hi;
+    } else if (!hero_cb_walk_range(e->c_sp, tlo, thi, &at->lo, &at->hi)) {
+        return false;
+    }
+    at->pc = (uintptr_t)e->ret;
+    at->sp = e->top;
+    at->reg = e->top == e->c_sp ? (uintptr_t)e->frame : hero_stack_word((uintptr_t)e->frame);
+    at->sp_known = true;
+    return true;
+}
+
+static bool hero_cb_walk_entered(HeroCallsAt *at, uintptr_t tlo, uintptr_t thi) {
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current; e != NULL && steps++ < most;
+         e = (const HeroCbEntry *)e->prev_current) {
+        if (hero_cb_walk_left(e, at, tlo, thi)) return true;
+    }
+    steps = 0;
+    for (const HeroCbDoor *d = hero_cb_thread.newest; d != NULL && steps++ < most; d = d->older) {
+        if (hero_cb_walk_left(d->owner, at, tlo, thi)) return true;
+    }
+    return false;
+}
+#endif
+
 /* WHAT A JUMP ABANDONS OF ONE CALLBACK (defect d-lane-sig5-1): the doors
  * whose records lie in its frames, closed, newest first; any door whose
  * nested callback stood there, emptied; the thread's current entry, where it
@@ -6731,6 +6778,18 @@ __attribute__((no_sanitize("address"))) static uint32_t hero_cb_parked_room(Hero
     return cap;
 }
 
+/* And the table as the thread ends (`hero_cb_thread_leave`, with the signals
+ * held): its mapping given back where it had grown into one, no slot kept. */
+static void hero_cb_parked_gone(HeroCbThread *t) {
+    HeroCbParked *grown = t->parked;
+    size_t page = hero_page_size();
+    size_t bytes = ((size_t)t->parked_cap * sizeof(HeroCbParked) + page - 1) & ~(page - 1);
+    t->parked = NULL;
+    t->parked_cap = 0;
+    t->parked_used = 0;
+    if (grown != NULL) munmap(grown, bytes);
+}
+
 /* AND C'S FRAMES LEFT ON A STACK CARVED ABOVE A DOOR'S C CALL: a fibre
  * parked by C itself, its function called back and returned (the same
  * defect's shapes). With no callback current, C running at `here`, at or
@@ -7150,6 +7209,13 @@ static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
  * that goes on and ends as any. So the thread's list of doors ends here: no
  * call returns to one, and what a key's destructor calls back reads none.
  *
+ * AND THE THREAD'S OWN TABLES, each a mapping outside its thread-locals: the
+ * record of the stacks it mapped (`HeroCbThread.spans`, defect 3312) and the
+ * stacks C parked where they grew past the first 64 (`parked`), whether the
+ * thread still holds a stack or none. Given back in the key's destructor alone,
+ * each thread C had called back left 32 KiB of them on Darwin for good, and one
+ * whose callback C left 16 (4,000 threads, one after another, 125 MiB).
+ *
  * NOT IN THE KEY'S DESTRUCTOR ALONE (`hero_cb_decide_gone`): Darwin has given
  * the thread-locals back before it runs, so the record reads as a thread's that
  * never called back, and nothing was counted (the case of 300 threads, this Mac,
@@ -7159,7 +7225,11 @@ static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
 static void hero_cb_thread_leave(void) {
     HeroCbThread *t = &hero_cb_thread;
     t->newest = NULL;
+#if defined(_WIN32)
     if (t->mine == NULL) return;
+#else
+    if (t->mine == NULL && t->spans == NULL && t->parked == NULL) return;
+#endif
     uintptr_t at = (uintptr_t)__builtin_frame_address(0);
     uintptr_t page = hero_page_size();
 #if defined(_WIN32)
@@ -7197,25 +7267,13 @@ static void hero_cb_thread_leave(void) {
         }
     }
 #if !defined(_WIN32)
+    hero_cb_spans_gone(t);
+    hero_cb_parked_gone(t);
     hero_cb_let_all(&was);
 #endif
 }
 
 #if !defined(_WIN32)
-/* The two tables of a thread's record that are mappings: of parked stacks,
- * where it grew into one (`hero_cb_parked_room`), and of the runtime stacks it
- * mapped (defect 3312). */
-static void hero_cb_tables_away(HeroCbThread *t) {
-    t->parked_used = 0;
-    if (t->parked != NULL) {
-        size_t page = hero_page_size();
-        munmap(t->parked, ((size_t)t->parked_cap * sizeof(HeroCbParked) + page - 1) & ~(page - 1));
-        t->parked = NULL;
-        t->parked_cap = 0;
-    }
-    hero_cb_spans_gone(t);
-}
-
 /* A JUMP LEFT THE CALL C MADE AS THE THREAD ENDS (`hero_cb_visit`), nothing
  * standing now but C: the claim made for it is gone from here on, what it held
  * said to the record that outlives the thread. Nothing is given back yet, the
@@ -7236,16 +7294,17 @@ static void hero_cb_left_away(HeroCbLast *l) {
     if (!l->left) return;
     l->left = false;
     (void)hero_cb_idle_away(&l->as_left, (uintptr_t)__builtin_frame_address(0), true);
-    hero_cb_tables_away(&l->as_left);
+    hero_cb_spans_gone(&l->as_left);
+    hero_cb_parked_gone(&l->as_left);
     if (l->alt != NULL) munmap(l->alt, l->alt_size);
 }
 #endif
 
 /* `hero_thread_over`'s half in this file: what the thread's callbacks hold given
  * back, and no word left that names it. The decision stack stays, and its record
- * says that nothing stands behind it. On Darwin all of it went on standing until
- * 2026-12-27, but the callbacks' own stacks: the key's destructor, which gave it
- * back, reads the record there already gone (defect 3496). */
+ * says that nothing stands behind it. On Darwin that one stood for good until
+ * 2026-12-27: the key's destructor, which gave it back, reads the thread's record
+ * there already gone (defect 3496). */
 static void hero_cb_over(const void *before) {
     HeroCbThread *t = &hero_cb_thread;
     hero_cb_thread_leave();
@@ -7255,7 +7314,6 @@ static void hero_cb_over(const void *before) {
 #if !defined(_WIN32)
     t->hook = NULL;
     t->any_left = false;
-    hero_cb_tables_away(t);
 #endif
 #if defined(HERO_CB_DEFERS)
     (void)pthread_setspecific(atomic_load_explicit(&hero_cb_hkey, memory_order_relaxed), NULL);

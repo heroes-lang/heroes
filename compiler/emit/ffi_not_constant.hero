@@ -1,0 +1,71 @@
+# What a header names and no constant is, told (design.md §4.2, §4.17, §4.19;
+# defects 2101, 3469): a value clang does not fold, and the function of the
+# program's own that reaches it. Three readers tell it: a scalar's assertion
+# (`emit/ffi_declared.hero`), and a record's or a pointer's static initialiser
+# (`emit/ffi_value.hero`).
+
+use diag
+use emit/clang_place
+use emit/ffi_lookup
+
+# What clang says where a value is not one it folds, of an object of static
+# storage (C11 § 6.7.9 p4), as the accessor's `static const` local is: the
+# constness a scalar's `__builtin_constant_p` asks, which answers 0 for every
+# struct (panel 063), asked of a record by C's own rule (panel 221).
+constant NOT_FOLDED: str
+    "not a compile-time constant"
+
+# The refusal of a value clang does not fold, a scalar's `__builtin_constant_p`
+# or the static initialiser of a record or a pointer (C11 § 6.7.9 p4,
+# `emit/record_constant.hero`); `body` is the function the note offers, which
+# for a record declares the value first, since C takes a brace list only as an
+# initialiser.
+function told(found: ffi_lookup.Declared, name: str, body: str) -> diag.Diagnostic
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_not_constant",
+        message: "`" + found.header + "` has `" + name + "`, but not as a constant — clang cannot read its value while compiling",
+        span: found.span
+    )
+
+    # The note's last sentence said *reached through an `extern function` that
+    # returns it* until defect 152 (2026-10-02), which reads as `function
+    # errno() -> i32`, the declaration that defect is about: what returns it is
+    # a C function of the program's own, and the header's type is not one this
+    # assertion learns, so the author writes it. It said *`X` is an object or a
+    # macro that expands to one — reading it twice could give two answers* until
+    # defect 2101 (2026-10-17) brought statement expressions here: false of
+    # `({ int x = 3; x; })`, which gives one answer and is no object.
+    d.notes @ d.notes.push(
+        "a `constant` names one value forever (spec § 4), and clang reads `" + name + "` as something computed each time it is read, an object, a call or a statement expression it does not fold, so nothing holds two reads of it to one answer: the mutable global spec § 4 forbids. A value computed in C is reached through a function of the program's own that returns it, written in a header beside this file and bound by `extern` naming that header like any function: `static inline <its C type> hero_" + name + "(void) { " + body + " }`"
+    )
+    return d
+
+# The body offered for a pointer to an object C writes in place,
+# `&(struct node){7}` or `(int[]){1, 2}`, as the header's line spells it.
+# Inside a function that object ends when the function returns, so the
+# accessor's `return` of one was clang's error over the generated C, exit 2,
+# and a function of the program's own returning the same value is refused as
+# well (defect 3469): the one offered declares the object `static`.
+function kept(quoted: str) -> str?
+    if !clang_place.offset_of(text: quoted, needle: "({").is_err()
+        return fail(code: "none", msg: "a statement expression")
+
+    if clang_place.offset_of(text: quoted, needle: "){").is_err() && clang_place.offset_of(text: quoted, needle: ") {").is_err()
+        return fail(code: "none", msg: "no literal")
+    value: str @= "value"
+
+    if !clang_place.offset_of(text: quoted, needle: "&").is_err()
+        value @ "&value"
+    return ok("static <the literal's type> value = <the literal's braces>; return " + value + ";")
+
+## Tests
+
+test "an object a header writes in place is kept `static`, by its line; a call, a cast and a statement expression are not one (defect 3469)"
+    one = "static <the literal's type> value = <the literal's braces>; return &value;"
+    assert kept("#define LIB_SPARE (&(struct node){7})").must() == one
+    assert kept("#define LIB_SPARE & (struct node) {7}").must() == one
+    assert kept("#define LIB_ROWS ((struct node[]){{1}, {2}})").must() == "static <the literal's type> value = <the literal's braces>; return value;"
+    assert kept("#define LIB_PICKED (&lib_table[lib_at])").is_err()
+    assert kept("#define LIB_MADE lib_made()").is_err()
+    assert kept("#define LIB_ASKED ({ if (lib_at) { lib_turn(); } lib_now; })").is_err()
+    assert kept("").is_err()

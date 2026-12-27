@@ -1,0 +1,22 @@
+# Fixed 2026-12-25, defect 3452, the walk's other end: the fault is in a
+# function of C the executable's table describes, called from one it does not,
+# which keeps in the frame register an address of its own room. The walk
+# stepped out of the first by the table, and at the second went on from that
+# register as if it named a frame record, to `under`, which had returned. It
+# stops there since, and the report names no function.
+extern "fixedbugs-3452-a-register-kept-as-any-other.h"
+    function heroes_deep() -> i64
+    function heroes_mark(n: i64) -> i64
+    function heroes_reads_between(n: i64) -> i64
+
+function under(left: i64) -> i64
+    if left == 0
+        return heroes_mark(n: left) + 1
+    return under(left: left - 1) + 1
+
+function leaf(n: i64) -> i64
+    return heroes_reads_between(n: n) + 1
+
+function main()
+    print("before")
+    print(leaf(n: under(left: heroes_deep()) - 100))

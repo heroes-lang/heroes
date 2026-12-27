@@ -1,0 +1,45 @@
+# Defect 3506, 2026-12-25: C converts any number and any pointer to a `bool`,
+# and a floating number to an enumeration, and clang has no word for either,
+# so a parameter declared so built and C received another value than the
+# program gave: `lib_flag(on: 256)` is `true`, `lib_level(level: 1.9)` is 1.
+
+extern "fixedbugs-3506-a-value-c-turns-into-a-bool-or-an-enumeration-in-silence-is-refused.h"
+    record Session tag session
+    function lib_open() -> Session
+
+    # A `bool` in the header, by each of its words, and what a program may
+    # hand over it.
+    function lib_flag(on: i64) -> i32  #~ ffi_parameter_type
+    function lib_flag_named(on: i32) -> i32  #~ ffi_parameter_type
+    function lib_flag_const(on: u32) -> i32  #~ ffi_parameter_type
+    function lib_flag_byte(on: u8) -> i32  #~ ffi_parameter_type
+    function lib_flag_small(on: i8) -> i32  #~ ffi_parameter_type
+    function lib_flag_pointer(on: ptr) -> i32  #~ ffi_parameter_type
+    function lib_flag_text(on: cstr lent) -> i32  #~ ffi_parameter_type
+    function lib_flag_handle(on: Session) -> i32  #~ ffi_parameter_type
+    function lib_flag_cell(@on: i64) -> i32  #~ ffi_parameter_type
+    function lib_flag_bytes(@on: [u8] counted_by 2 lent) -> i32  #~ ffi_parameter_type
+    function lib_flag_call(on: (function() -> ())) -> i32  #~ ffi_parameter_type
+
+    # An enumeration, by its typedef's name, by its own, packed and unnamed.
+    function lib_level(level: f64) -> i32  #~ ffi_parameter_type
+    function lib_level_half(level: f32) -> i32  #~ ffi_parameter_type
+    function lib_small(small: f64) -> i32  #~ ffi_parameter_type
+    function lib_mode(mode: f64) -> i32  #~ ffi_parameter_type
+
+    # One right and two wrong, and one wrong beside one clang does speak of.
+    function lib_three(count: i32, on: i32, level: f64) -> i32  #~ ffi_parameter_type ffi_parameter_type
+    function lib_after(count: i64, on: i64) -> i32  #~ ffi_parameter_type
+
+function told()
+    print("told")
+
+function main()
+    cell: i64 @= 0
+    bytes: [u8] @= [1, 2]
+    print(lib_flag(on: 256), lib_flag_named(on: 256), lib_flag_const(on: 256))
+    print(lib_flag_byte(on: 4), lib_flag_small(on: 4), lib_flag_pointer(on: nullptr))
+    print(lib_flag_text(on: "a".cstr()), lib_flag_handle(on: lib_open()), lib_flag_cell(on: @cell))
+    print(lib_flag_bytes(on: @bytes), lib_flag_call(on: told))
+    print(lib_level(level: 1.9), lib_level_half(level: 1.5), lib_small(small: 1.9), lib_mode(mode: 1.9))
+    print(lib_three(count: 1, on: 2, level: 1.9), lib_after(count: 1, on: 2))

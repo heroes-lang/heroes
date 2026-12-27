@@ -49,6 +49,7 @@ use emit/ffi_tag
 use emit/ffi_unavailable
 use emit/ffi_unit
 use emit/ffi_value
+use emit/kind_told
 use ir/containers
 use ir/lower
 use parse
@@ -274,10 +275,27 @@ function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl]
 
         if !pkg.is_err()
             found @ ffi_lookup.add_once(found, d: pkg.must())
-        width = ffi_narrowed.parameter_width(s, decls, tree, p, c, names, line: line, word_bits: word_bits)
+        width = ffi_narrowed.parameter_width(
+            s,
+            decls,
+            tree,
+            p,
+            c,
+            names,
+            line: line,
+            widths: asked.widths,
+            word_bits: word_bits
+        )
 
         if !width.is_err()
             found @ ffi_lookup.add_once(found, d: width.must())
+
+        # A `bool` or an enumeration C converts to with no word from clang, the
+        # check unit's own marker line (defect 3506).
+        kind = kind_told.told(s, decls, tree, p, c, line: line, widths: asked.widths)
+
+        if !kind.is_err()
+            found @ ffi_lookup.add_once(found, d: kind.must())
 
         # A `cstr`'s pointer the header lets C write: the pointee check's answer
         # (defect 411), then clang's phrase about the probe's call.
