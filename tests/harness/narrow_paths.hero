@@ -1,6 +1,6 @@
-# Rule 13 of the runtime suite (`suite_runtime.hero`): no door of the runtime
-# hands Windows a path by a function that reads it as it is written, to 259
-# units (defect 3518).
+# A rule of the runtime suite (`suite_runtime.hero`, whose list numbers it): no
+# door of the runtime hands Windows a path by a function that reads it as it is
+# written, to 259 units (defect 3518).
 #
 # **WHY IT IS A CHECK.** Windows opens a file through `CreateFileA`,
 # `MoveFileExA` or the C library's `fopen` only where its whole path takes 259
