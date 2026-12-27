@@ -1,0 +1,42 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a signal handler of C's
+# begins on a thread that ends, C resumes it on another, where it returns, and
+# that one runs its stack out.
+# Symptom: the program ended with nothing said of the stack.
+# Cause: Linux gives a thread, as a handler returns on it, the alternate signal
+# stack of the thread the handler began on, whose memory had been given back
+# when that thread was waited for, so the fault had no stack to be told on.
+# Fix: the handler returns with the stack of the thread it returns on
+# (`hero_sig_alt_here`, `runtime/parts/siginstall.c`).
+# Linux's alone: macOS refuses such a return, with C alone too
+# (`tests/harness/platform_skips.hero`).
+# MUST STOP, the stack that ran out named.
+extern "fixedbugs-3527-c-that-resumes-a-handler-on-another-thread.h"
+    function f3527_resumes(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_begins_as_the_thread_ends(n: i64) -> i64
+    function f3527_returns() -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function deeper(n: i64) -> i64
+    if n < 0
+        return 0
+    return deeper(n + 1) + 1
+
+function begins_as_it_ends(n: i64) -> i64
+    return f3527_begins_as_the_thread_ends(n)
+
+# Waits to be told that the first thread is gone, its own signal stack beside
+# the first one's until then.
+function resumes(gone: (mailbox i64)) -> i64
+    got = f3527_resumes(cb: next, n: gone.receive(within_ms: -1).must())
+    print("resumed ", got)
+    return deeper(got)
+
+function main()
+    _ = f3527_returns()
+    gone: (mailbox i64) = mailbox()
+    resuming = spawn(resumes, gone).must()
+    print("begun by ", spawn(begins_as_it_ends, 7).must().wait())
+    gone.send(0).must()
+    print("deep ", resuming.wait())

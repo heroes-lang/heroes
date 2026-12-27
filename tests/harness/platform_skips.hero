@@ -1629,6 +1629,10 @@ function unbuildable_on_windows() -> [Skip]
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-stack-run-out-after-a-handler-of-another-thread-returned-there-is-told.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-3527-a-thread-c-resumes-on-another-between-two-calls-asks-that-one-its-words.hero",
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
@@ -2009,6 +2013,10 @@ function refused_on_darwin() -> [Skip]
     return [
         Skip(
             name: "fixedbugs-3527-a-handler-c-resumes-on-another-thread-returns-there",
+            why: HANDLER_RETURNS_ELSEWHERE_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-3527-a-stack-run-out-after-a-handler-of-another-thread-returned-there-is-told",
             why: HANDLER_RETURNS_ELSEWHERE_ON_DARWIN
         )
     ]
@@ -2470,11 +2478,11 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # other, which macOS alone is known to tell.
     assert darwin_alone().len() == 26
 
-    # And the one C alone cannot run on Darwin (defect 3527, 2026-12-27).
+    # And the two C alone cannot run on Darwin (defect 3527, 2026-12-27).
     for one in refused_on_darwin()
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
-    assert refused_on_darwin().len() == 1
+    assert refused_on_darwin().len() == 2
 
 # On a machine that is not Windows nothing is skipped by name but the cases
 # whose words are Windows' alone, and on Windows those are judged.
@@ -2754,11 +2762,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # whose header stops itself with `#error` (`SYSV_SWITCH_ON_WINDOWS`; `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, the header alone, 2026-12-27). Then the
     # one of defect 3512, by the header of defect 2913's coroutines, which is
-    # `ucontext.h`'s (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). Then twelve of defect
-    # 3527, 2026-12-27: ten whose headers are `ucontext.h`'s or `sigaction`'s
+    # `ucontext.h`'s (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). Then thirteen of defect
+    # 3527, 2026-12-27: eleven whose headers are `ucontext.h`'s or `sigaction`'s
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`), and two whose C starts or detaches a
     # thread by `pthread.h` (`PTHREAD_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 371
+    assert unbuildable_on_windows().len() == 372
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

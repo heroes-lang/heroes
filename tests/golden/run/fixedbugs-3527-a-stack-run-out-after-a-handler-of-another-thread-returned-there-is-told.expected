@@ -1,0 +1,4 @@
+begun by 7
+resumed 112
+!sanitizer: stack-overflow
+!panic: stack exhausted in fixedbugs-3527-a-stack-run-out-after-a-handler-of-another-thread-returned-there-is-told.deeper
