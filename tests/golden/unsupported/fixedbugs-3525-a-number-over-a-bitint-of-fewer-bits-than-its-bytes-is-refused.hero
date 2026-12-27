@@ -1,0 +1,24 @@
+# Defect 3525, 2026-12-27: a `_BitInt(9)` has an `i16`'s two bytes and its
+# sign, so `@v: i16` over `_BitInt(9) *` built, and 300 written there was read
+# as -212. No number of this language is one of fewer bits than its bytes
+# have, so none is offered, for a cell of another width either.
+
+extern "fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.h"
+    function lib_bits(@v: i16) -> i32  #~ ffi_parameter_type
+    function lib_own(@v: i16) -> i32  #~ ffi_parameter_type
+    function lib_count(@v: u16) -> i32  #~ ffi_parameter_type
+    function lib_few(@v: i8) -> i32  #~ ffi_parameter_type
+    function lib_one(@v: bool) -> i32  #~ ffi_parameter_type
+    function lib_three(@v: i32) -> i32  #~ ffi_parameter_type
+    function lib_five(@v: i64) -> i32  #~ ffi_parameter_type
+    function lib_wide(@v: i32) -> i32  #~ ffi_parameter_type
+
+function main()
+    x: i16 @= 300
+    count: u16 @= 600
+    few: i8 @= 100
+    one: bool @= true
+    print(lib_bits(v: @x), lib_own(v: @x), lib_count(v: @count), lib_few(v: @few), lib_one(v: @one))
+    three: i32 @= 16777216
+    five: i64 @= 1099511627776
+    print(lib_three(v: @three), lib_five(v: @five), lib_wide(v: @three))

@@ -141,7 +141,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #endif
 
 #line 12 "tests/golden/run/fixedbugs-582-a-record-bound-from-a-packing-header-keeps-the-header-s-layout.hero"
-_Static_assert(__builtin_classify_type(((Packed582 *)0)->a) == 1 && sizeof(((Packed582 *)0)->a) == sizeof(uint8_t) && (_Generic(((Packed582 *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Packed582 a");
+_Static_assert(__builtin_classify_type(((Packed582 *)0)->a) == 1 && sizeof(((Packed582 *)0)->a) == sizeof(uint8_t) && (_Generic(((Packed582 *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Packed582 *)0)->a), _Bool), "heroes-ffi-field Packed582 a");
 _Static_assert(__builtin_classify_type(((Packed582 *)0)->b) == 1 && sizeof(((Packed582 *)0)->b) == sizeof(int64_t) && (_Generic(((Packed582 *)0)->b, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Packed582 b");
 #line 147 "fixedbugs582arecordboundfromapackingheaderkeepstheheaderslayout.c"
 

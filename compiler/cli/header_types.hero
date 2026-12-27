@@ -175,7 +175,7 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
     for line in ffi_past_prototype.lines(wanted, open: open)
         lines @ lines.push(line)
 
-    # The two conversions no clang has a word for (`emit/ffi_kind.hero`).
+    # The conversions no clang has a word for (`emit/ffi_kind.hero`).
     for line in kinds
         lines @ lines.push(line)
 

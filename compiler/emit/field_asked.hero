@@ -19,6 +19,12 @@
 # A field the header lacks, or a bit-field, which `sizeof` refuses, answers
 # nothing, and the field's diagnostic says what it always said.
 #
+# **And a field's first element, its width and kind** (defect 3532,
+# 2026-12-27): an array's own say how many bytes it has and no number, and an
+# enumeration's array was refused with no word of the number to declare. What
+# is no array answers nothing, and a pointer's is what it points at, so the
+# answer is read of an array alone (`emit/ffi_field.hero`).
+#
 # **And the record's own type, the same two questions** (defect 2514,
 # 2026-11-13): the word the record names its C type by, its tag, or its own
 # name where it has none, asked as `*(word *)0`, so a record named after a
@@ -45,7 +51,12 @@ constant WIDTH: str
 constant SELF: str
     "%type "
 
-# The two questions of every field of a group record of the program's own
+# The key of a field's first element, before the field's own; no record's name
+# begins with `%`.
+constant ELEMENT: str
+    "%element "
+
+# The questions of every field of a group record of the program's own
 # files `records` holds (`emit_externs.held`), each named `<record> <field>`
 # after its prefix, and of the record's own type, named `SELF` and its word;
 # then of each of `named`, the types clang named at a parameter this language
@@ -61,7 +72,9 @@ function questions(names: ctype.Names, s: source.Source, decls: [ast.Decl], reco
                     for field in rec.fields
                         member = mangle.field_of(foreign: true, name: source.span_text(s, field.name))
                         place = "((" + ctype.of(names, decl: at) + " *)0)->" + member
-                        out @ pair(out, asked: source.span_text(s, decl.name) + " " + member, place: place)
+                        asked = source.span_text(s, decl.name) + " " + member
+                        out @ pair(out, asked: asked, place: place)
+                        out @ sized(out, asked: ELEMENT + asked, place: place + "[0]")
 
                     word: str @= source.span_text(s, decl.name)
 
@@ -89,7 +102,11 @@ function pair(out: [str], asked: str, place: str) -> [str]
     grown: [str] @= out
     grown @ grown.push(c_text.line_directive(at: 1, file: FIELD + asked))
     grown @ grown.push(typing(given: place, n: grown.len()))
-    grown @ grown.push(c_text.line_directive(at: 1, file: WIDTH + asked))
+    return sized(grown, asked: asked, place: place)
+
+# `out` with the question of the width and kind of `place` after it.
+function sized(out: [str], asked: str, place: str) -> [str]
+    grown = out.push(c_text.line_directive(at: 1, file: WIDTH + asked))
     return grown.push(typing(given: "(char (*)[" + sizing(place) + "])0", n: grown.len()))
 
 # A question whose answer is the type clang names for `given`.

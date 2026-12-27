@@ -158,9 +158,15 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
             # The LENGTH needs no separate conjunct any more: it is inside every
             # association as `(*)[N]`, so a right element at a wrong count lands
             # on `default: 0` like anything else.
+            #
+            # **And a `bool` is no number's element** (defect 3524, 2026-12-27),
+            # though it has a `u8`'s byte and sign: the struct is C's, so 2
+            # written to an element of `bool set[3]` was kept as 1, in silence.
             rows: [str] @= []
 
             for c_int in assert_spelling.C_INTEGER_TYPES
+                if c_int == "_Bool"
+                    continue
                 rows @ rows.push(
                     c_int + " (*)[" + fixed_len.to_str() + "]: (sizeof(" + c_int + ") == sizeof(" + elem.must() + ") && (((" + c_int + ")-1 < 0) == ((" + elem.must() + ")-1 < 0)))"
                 )
@@ -255,12 +261,18 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
     if is_int
         spelling = widths.int_c_type(int_kind)
         declared: str @= "0"
+        apart: str @= ""
 
         if !widths.int_signed(int_kind)
             declared @ "1"
+
+        # C classes a `bool` apart from a number, and an enumeration that says
+        # `: bool` with the numbers, though it holds a `bool`'s two values.
+        if spelling == "uint8_t"
+            apart @ " && !__builtin_types_compatible_p(__typeof__(" + place + "), _Bool)"
         return ok(
             [
-                "_Static_assert(__builtin_classify_type(" + place + ") == 1 && sizeof(" + place + ") == sizeof(" + spelling + ") && (" + assert_spelling.unsignedness_of(place: place) + " == " + declared + "), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+                "_Static_assert(__builtin_classify_type(" + place + ") == 1 && sizeof(" + place + ") == sizeof(" + spelling + ") && (" + assert_spelling.unsignedness_of(place: place) + " == " + declared + ")" + apart + ", \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
             ]
         )
     found = assert_spelling.c_spelling(c, names, ty: ty)
@@ -312,7 +324,7 @@ test "a cstr field accepts every spelling C gives a string, not just const char 
     assert !strings.holds(text: got, needle: "&((Probe *)0)->name")
 
 test "the four branches: pointer, char array, integer by width+sign, float by identity"
-    text = "extern \"m.h\"\n    record Probe\n        p: ptr\n        name: u8[4]\n        count: i64\n        ratio: f32\n\nfunction touch(x: Probe)\n    _ = x\n\nfunction main()\n    print(1)\n"
+    text = "extern \"m.h\"\n    record Probe\n        p: ptr\n        name: u8[4]\n        count: i64\n        ratio: f32\n        first: u8\n\nfunction touch(x: Probe)\n    _ = x\n\nfunction main()\n    print(1)\n"
     parsed = parse.parse(text)
     s = source.new_source(name: "t.hero", text: text)
     out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
@@ -340,6 +352,16 @@ test "the four branches: pointer, char array, integer by width+sign, float by id
     assert name_lines.len() == 2
     assert strings.holds(text: name_lines[0], needle: "\"heroes-ffi-flex Probe name\"")
     assert strings.holds(text: name_lines[1], needle: "\"heroes-ffi-field Probe name\"")
+
+    # Eleven of C's twelve integer types: a `bool` is no number's element, and
+    # an enumeration over one no `u8`.
+    assert strings.holds(text: name_lines[1], needle: "unsigned char (*)[4]: ")
+    assert !strings.holds(text: name_lines[1], needle: "_Bool")
+    first_line = assertions(c, names, s, c_type: "Probe", hero_name: "Probe", field: fields[4]).must()[0]
+    assert strings.holds(
+        text: first_line,
+        needle: "default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((Probe *)0)->first), _Bool), \"heroes-ffi-field Probe first\""
+    )
 
     for one in name_lines
         assert !strings.holds(text: one, needle: "\n")
