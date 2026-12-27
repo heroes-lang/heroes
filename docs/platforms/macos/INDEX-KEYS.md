@@ -189,16 +189,27 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | any other `refused:` | the index and its log disagree, and nothing was signed. Upload nothing, and read what it names |
 
 2. `./heroes build rebel/generators/package_index/uploader/main.hero -o build/uploader`
-   prints `wrote build/uploader`.
+   prints `wrote build/uploader`. Once on each machine, before the first upload:
+   `git push --dry-run https://github.com/heroes-lang/index HEAD:refs/heads/none`
+   sends nothing, and prints a line that ends in `[new branch]` and `HEAD -> none` where your `git` may write
+   the mirror. Anybody reads it, and writing it asks who you are: a `git` that reaches GitHub by ssh is told
+   to push that way by `git config --global url.git@github.com:.pushInsteadOf https://github.com/`, and any
+   other is given `gh`'s own credential by `gh auth setup-git`.
 
 3. `read -rs T && HEROES_INDEX_TOKEN=$T build/uploader upload build/index ./heroes <account>; unset T`
-   waits for the host's token, shows nothing as you paste it, and gives it to this one program. It is a
-   Cloudflare token that may do one thing, `Workers Scripts Edit`, on the one account; never write it in a
-   command or a file. `<account>` is the account's id, 32 digits on Cloudflare's dashboard.
+   waits for the host's token, shows nothing as you paste it, and gives it to this one program. **Make it for
+   this one publication**, on Cloudflare's dashboard: Manage account, Account API tokens, Create token, Start
+   from scratch, Entire Account, the one permission `Workers Scripts`, `Edit`, and under Token expiration
+   `7 days`, since a token with no end date has no end. That permission is not the index's alone: with it
+   anybody may change or delete every Worker of the account, and give or take away their addresses. Never
+   write it in a command or a file, and delete it on the same page when the upload has ended. `<account>` is
+   the account's id, 32 digits on the same dashboard.
    It reads everything first, and says what it found and what it will do: how much of each limit is left,
    what the mirror lacks, what the address lacks. **Nothing is sent until you type `publish`.** Then it
    pushes the mirror, `https://github.com/heroes-lang/index`, by your own `git`, reads it back, and only then
-   deploys the folder, which every client sees in one instant, and reads each file back. It ends
+   deploys the folder, which every client sees in one instant, and reads each file back. The first time, it
+   also has the host serve the Worker at the index's address, and waits for that name to answer: some
+   minutes, and forty at most. It ends
    `https://index.heroes-lang.org serves each of the 2155 files`, with your number, or, where there is nothing
    to do, `the mirror and https://index.heroes-lang.org hold this index already`. **Never push to the mirror or
    deploy by hand.** If it stops, whatever stopped it, type the same line again.
@@ -206,12 +217,16 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | it prints | do |
    |---|---|
    | `refused: missing:`, `refused: behind:` or `refused: differs:` | `build/index` lacks, or changes, what was published: an older copy, most often. § 7 step 4's line, into another folder, and the generator's `write` again over it |
+   | `refused: unwritable:` | your `git` may read the mirror and not write it. Nothing was sent: step 2's last lines, and then the same line again |
    | `refused: taken:` | another machine is publishing. When it has ended, § 7 step 4 as above |
    | `refused: limit:` | the folder is past what a free place holds. Nothing was sent, and it says which |
    | `refused: unstamped:` or `refused: unsigned:` | the folder is not one `write` wrote, or its head is not signed by the index's own keys: a rehearsal's, most often |
    | `refused: unread:` | the `heroes` you named does not take the index, and says why |
    | `refused: unserved:` and `public` | the mirror is private: open it in its settings on GitHub |
-   | `refused: unserved:` and `custom domain` | the first time, the address is given to the Worker by hand: on the dashboard, the Worker `heroes-index`, Settings, Domains & Routes, `index.heroes-lang.org`. Then the same line again |
+   | `refused: unserved:` and `custom domain` | the address does not reach the Worker. Where a line above says `the host did not give`, it says why, and the address is given by hand: on the dashboard, the Worker `heroes-index`, Settings, Domains & Routes, Add, Custom Domain, `index.heroes-lang.org`. Then the same line again |
+   | `refused: unserved:` and `does not serve the index yet` | the name was given and does not answer from here. The same line again, later |
+   | `refused: refused:` and `is served by the Worker` | the address is another Worker's. Nothing was sent, and nothing takes it from there but a person, on the dashboard |
+   | `refused: unserved:` and `its type` or `the coding` | the files are there byte for byte, and something between the host and a client changes what is said of them: a rule of the zone `heroes-lang.org`, most often. Take it off, and the same line again |
    | `refused: costly:` | the Worker was given something that is counted, and could be charged. Nothing was deployed: take away on the dashboard what it names |
    | `error: credentials:` | the token is not set, was cut in the paste, or is not one of this account's |
    | `error: unanswered:` | one of the two places did not answer. The same line again, later |

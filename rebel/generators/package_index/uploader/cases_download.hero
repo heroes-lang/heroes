@@ -41,7 +41,7 @@ test "the uploader, download: from the mirror and from the address the folder co
     p = upload.Places(
         mirror: bare,
         forge: forge_double.forge_of(r.address),
-        address: address.Address(at: r.address, waits: [1, 1]),
+        address: address.Address(at: r.address, waits: [1, 1], born: [1, 1]),
         host: api.Host(
             api: r.api,
             account: cloud_state.ACCOUNT,
