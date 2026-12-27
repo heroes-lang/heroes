@@ -1,0 +1,63 @@
+error[ffi_parameter_type]: `v` of `lib_bits` is declared `i16`, and the header's `_BitInt(9) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:7:24
+    |
+  7 |     function lib_bits(@v: i16) -> i32  #~ ffi_parameter_type
+    |                        ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `_BitInt(9)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_own` is declared `i16`, and the header's `const bits_t *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:8:23
+    |
+  8 |     function lib_own(@v: i16) -> i32  #~ ffi_parameter_type
+    |                       ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `const bits_t` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_count` is declared `u16`, and the header's `unsigned _BitInt(9) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:9:25
+    |
+  9 |     function lib_count(@v: u16) -> i32  #~ ffi_parameter_type
+    |                         ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `unsigned _BitInt(9)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_few` is declared `i8`, and the header's `_BitInt(5) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:10:23
+     |
+  10 |     function lib_few(@v: i8) -> i32  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `_BitInt(5)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_one` is declared `bool`, and the header's `unsigned _BitInt(1) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:11:23
+     |
+  11 |     function lib_one(@v: bool) -> i32  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `unsigned _BitInt(1)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_three` is declared `i32`, and the header's `_BitInt(24) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:12:25
+     |
+  12 |     function lib_three(@v: i32) -> i32  #~ ffi_parameter_type
+     |                         ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `_BitInt(24)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_five` is declared `i64`, and the header's `_BitInt(40) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:13:24
+     |
+  13 |     function lib_five(@v: i64) -> i32  #~ ffi_parameter_type
+     |                        ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `_BitInt(40)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place
+
+error[ffi_parameter_type]: `v` of `lib_wide` is declared `i32`, and the header's `_BitInt(9) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3525-a-number-over-a-bitint-of-fewer-bits-than-its-bytes-is-refused.hero:14:24
+     |
+  14 |     function lib_wide(@v: i32) -> i32  #~ ffi_parameter_type
+     |                        ^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`
+  note: `_BitInt(9)` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place

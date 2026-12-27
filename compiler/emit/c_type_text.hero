@@ -7,7 +7,9 @@
 # `emit/kind_told.hero` its words. A name clang reads no further is none of
 # these, and no answer here is one about it: the asker puts it to C.
 
+use bytes
 use cli/strings
+use emit/c_words
 use emit/ffi_lookup
 
 constant ATOMIC: str
@@ -121,6 +123,38 @@ function bare(written: str) -> str
 
     return out
 
+# The type as it is told to a reader: C's `bool` by the one word. For the same
+# parameter clang writes `bool *` or `_Bool *` by what else the header holds,
+# not by the word the header wrote (measured on Apple's 21, 2026-12-27). Only
+# told: a line of C keeps clang's own word, since a header that includes no
+# `<stdbool.h>` has no `bool`.
+function told(kind: str) -> str
+    out: [str] @= []
+    from: i64 @= 0
+    word = "_Bool"
+
+    while true
+        found = bytes.locate(text: kind, needle: word, from: from)
+
+        if found.is_err()
+            break
+        at = found.must()
+        past = at + word.len()
+
+        # A name that only holds the letters, `my_Bool` or `_Boolean`, is its
+        # own.
+        if at > 0 && in_name(kind[at - 1]) || past < kind.len() && in_name(kind[past])
+            out @ out.push(kind.slice(from: from, to: past))
+        else
+            out @ out.push(kind.slice(from: from, to: at)).push("bool")
+        from @ past
+
+    return out.push(kind.slice(from: from, to: kind.len())).join("")
+
+# Whether the byte is one of a name of C's, which may hold any above ASCII.
+function in_name(b: u8) -> bool
+    return c_words.in_word(b) || b >= 128
+
 ## Tests
 
 test "a type is read by its own words, and a typedef's name by none"
@@ -151,3 +185,8 @@ test "what stands within an `_Atomic` or a complex number is read without its qu
     assert within("_Atomic(int) *") == "_Atomic(int) *" && within("int") == "int"
     assert is_real("_Atomic(_Complex float)") && is_real("long double") && !is_real("_Atomic(int)")
     assert bare("const volatile int") == "int" && bare("volatile const int") == "int" && bare("constant") == "constant"
+
+test "C's `bool` is told by one word, whichever clang wrote, and a name that holds its letters stands"
+    assert told("_Bool") == "bool" && told("bool *") == "bool *" && told("const _Bool") == "const bool"
+    assert told("_Atomic(_Bool)") == "_Atomic(bool)" && told("void (*)(_Bool, _Bool *)") == "void (*)(bool, bool *)"
+    assert told("my_Bool") == "my_Bool" && told("_Boolean_t *") == "_Boolean_t *" && told("é_Bool") == "é_Bool" && told("") == ""

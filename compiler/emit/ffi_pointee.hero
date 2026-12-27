@@ -25,6 +25,7 @@ use checker
 use cli/pointee_ask
 use diag
 use emit/c_spellings
+use emit/c_type_text
 use emit/ffi_lookup
 use parse
 use resolve
@@ -102,6 +103,11 @@ function with_marks(s: source.Source, written: token.Span) -> token.Span
 constant NAMED_MARKER: str
     "heroes-ffi-pointee-named "
 
+# What stands for the Heroes word where the header's number is one whose bits
+# do not fill its bytes, a `_BitInt(9)`: no type of this language is it.
+constant UNFILLED: str
+    "unfilled"
+
 # `heroes-ffi-pointee <name> <param> <declared C type> <header type…>`
 # failed: the header's parameter points at something of another width or
 # sign than the `@` parameter declares. The header type may be several
@@ -160,7 +166,11 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
         span: at
     )
 
-    if pointee_ask.of_elements(parts[2])
+    if heroes_type == "bool"
+        d.notes @ d.notes.push(
+            "spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell"
+        )
+    else if pointee_ask.of_elements(parts[2])
         d.notes @ d.notes.push(
             "spec § 13: a buffer's element is a number of the width and sign the header's pointee has, as an `@` number is — `[u64]` where it says `size_t *`, `[i32]` where it says `int *`"
         )
@@ -169,7 +179,7 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
             "spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own width and sign — `u64` where it says `size_t *`, `i32` where it says `int *`"
         )
 
-    if !is_number(heroes_type)
+    if heroes_type != "bool" && !is_number(heroes_type)
         d.notes @ d.notes.push(
             "`" + header_type + "` is a number no type of this language holds: a `static inline` function in a header of the program's own, which takes the nearest that does and converts, is bound in its place"
         )
@@ -199,14 +209,22 @@ function pointee_width(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line:
         )
     return ok(d)
 
-# What the header's number is that the declared C type is not: a float where
-# it is an integer, or the reverse, else another width or sign.
+# What the header's number is that the declared C type is not: one of fewer
+# bits than its bytes have, a `bool`, or a number where the program declares
+# one, a float where it is an integer, or the reverse, else another width or
+# sign.
 function differs(declared: str, heroes_type: str) -> str
     declares_float = declared == "float" || declared == "double"
     is_float = heroes_type.len() > 0 && heroes_type[0] == 'f'
 
+    if heroes_type == UNFILLED
+        return "an integer of fewer bits than its bytes have"
+
     if declared == "_Bool"
         return "a number, which holds more than `true` and `false`"
+
+    if heroes_type == "bool"
+        return "a `bool`, which holds `true` and `false` alone"
 
     if declares_float && !is_float
         return "an integer"
@@ -235,12 +253,13 @@ function bits_of(word: str) -> i64?
         return fail(code: "none", msg: "no number's word")
     return ffi_lookup.number(word.slice(from: 1, to: word.len()))
 
-# clang ends the line with the message's closing quote on some
-# platforms and not on others; the header type never ends in one.
+# The last word of a marker's line, the header's type or a number, as it is
+# told. Clang ends the line with the message's closing quote on some platforms
+# and not on others; neither ends in one.
 function trim_quote(text: str) -> str
     if text.len() > 0 && (text[text.len() - 1] == '"' || text[text.len() - 1] == '\'')
-        return text.slice(from: 0, to: text.len() - 1)
-    return text
+        return c_type_text.told(text.slice(from: 0, to: text.len() - 1))
+    return c_type_text.told(text)
 
 # Where the `@` that marks a parameter sits: backwards from the name over
 # spaces, in this source. The AST keeps no span for it (`ast.Param` is a
@@ -339,6 +358,27 @@ test "the marker's tail is read into the parameter's own diagnostic, with the he
     )
     assert wide.must().fixes.len() == 0
     assert ffi_lookup.has(text: wide.must().notes[1], needle: "no type of this language holds")
+
+test "a header's `bool` is told as one, and offered, whatever number is declared"
+    text = "extern \"m.h\"\n    function ready(@on: u8) -> i64\n\nfunction main()\n    print(1)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    line = "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-named ready on uint8_t bool - bool"
+    d = pointee_width(s, parsed.decls, parsed.tree, line: line, word_bits: 64).must()
+    assert d.message == "`on` of `ready` is declared `u8`, and the header's `bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects"
+    assert d.fixes.len() == 1 && d.fixes[0].replacement == "bool" && d.fixes[0].certainty == .guess
+    assert d.notes.len() == 1 && ffi_lookup.has(text: d.notes[0], needle: "lend it a `bool` cell")
+
+    # Clang's other word for it is told as the header's.
+    own = "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-named ready on uint8_t bool - const _Bool"
+    said = pointee_width(s, parsed.decls, parsed.tree, line: own, word_bits: 64).must()
+    assert ffi_lookup.has(text: said.message, needle: "the header's `const bool *` points at a `bool`")
+
+    # A number of fewer bits than its bytes have, which no word declares.
+    few = "t.hero:2:5: error: static assertion failed due to requirement 'x': heroes-ffi-pointee-named ready on uint8_t unfilled - unsigned _BitInt(7)"
+    e = pointee_width(s, parsed.decls, parsed.tree, line: few, word_bits: 64).must()
+    assert e.message == "`on` of `ready` is declared `u8`, and the header's `unsigned _BitInt(7) *` points at an integer of fewer bits than its bytes have — clang read the header, and C writes back exactly the bytes the header expects"
+    assert e.fixes.len() == 0 && ffi_lookup.has(text: e.notes[1], needle: "no type of this language holds")
 
 test "a guess stands over the written type and every mark after it"
     rows = [
