@@ -7,10 +7,14 @@
  * nobody gave back is still counted, and so is every mapping of the runtime's.
  * UNDER A SANITIZER ALL OF IT READS 0, and the threads are a tenth: it maps for each thread that ended and keeps what
  * is freed as it likes (on macOS, in plain C, a thread that starts one leaves 57 KiB, and ranges of its tables are split
- * with no byte more). What those builds ask is that nothing given back is read again. */
+ * with no byte more). What those builds ask is that nothing given back is read again.
+ * UNDER GUARD MALLOC THE MEMORY OF ITS OWN READS 0 (macOS, `libgmalloc` in `DYLD_INSERT_LIBRARIES`): it puts each block
+ * on pages of its own and keeps an account of every one there ever was, which is no block in use, so 300 threads that
+ * left nothing read 1 KiB a thread in 3 runs of 3, and 16 in one (2026-12-27). What is mapped is asked there too. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #if defined(_WIN32)
 #include <windows.h>
 #include <psapi.h>
@@ -105,6 +109,8 @@ static int64_t f3496_held(void) {
     if (!K32GetProcessMemoryInfo(GetCurrentProcess(), &m, sizeof m)) abort();
     return (int64_t)(m.PagefileUsage >> 10);
 #elif defined(__APPLE__)
+    const char *put_in = getenv("DYLD_INSERT_LIBRARIES");
+    if (put_in != NULL && strstr(put_in, "libgmalloc") != NULL) return 0;
     task_vm_info_data_t i;
     mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
     if (task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&i, &count) != KERN_SUCCESS) abort();

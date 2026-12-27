@@ -595,12 +595,29 @@ function sanitizer_unmet(e: Expectation, err: str, code: i64) -> str?
             "must be caught by the sanitiser saying `" + e.sanitizer.must() + "`, and it said:\n" + err
         )
 
-    if code != SANITIZER_EXITS && code != stop_status.ABORT_POSIX
+    if !died_of_its_report(err: err, code: code)
         return ok(
             "must end as the sanitiser ends a run it reports, exit " + SANITIZER_EXITS.to_str() + " (Linux, Windows) or " + stop_status.ABORT_POSIX.to_str() + " (Darwin, its abort), and ended with " + stop_status.named(code) + ": its report was said and then the process died otherwise (defect 3255)\n  its stderr was:\n" + err
         )
 
     return fail(code: "met", msg: "the sanitiser said what the case demands")
+
+# Whether `code` is a death of the sanitiser's own, after it reported.
+#
+# **Darwin has two, since 2026-12-27**: its `abort` sends SIGABRT to the thread
+# that calls it, and falls on a trap of its own where that does not arrive. The
+# system turns a thread's signals off before its keys' destructors run, so a
+# report made there ends at 133. Ten lines of C with nothing of this project's
+# say so: `abort()` in a key's destructor, 133, 3 runs of 3; in the thread's own
+# function, 134. The case that came upon it is defect 3512's, a stack run out in
+# a function C calls back as its thread ends, 10 runs of 10. It is taken for the
+# sanitiser's death only after `==ABORTING`, the last line of a report, said once
+# there is nothing left to do but abort: a trap in the middle of one is not.
+function died_of_its_report(err: str, code: i64) -> bool
+    if code == stop_status.TRAP_POSIX
+        return strings.contains(s: err, substr: "==ABORTING")
+
+    return code == SANITIZER_EXITS || code == stop_status.ABORT_POSIX
 
 # AddressSanitizer's `exitcode`, which ends a run it reports where it does
 # not abort (Linux and Windows; Darwin aborts).
@@ -756,6 +773,12 @@ test "the sanitiser verdict asks for the text and the sanitiser's own death"
     assert !sanitizer_unmet(e, err: said, code: 3221225477).is_err()
     assert !sanitizer_unmet(e, err: said, code: 0).is_err()
     assert strings.contains(s: sanitizer_unmet(e, err: said, code: 139).must(), substr: "and ended with 139")
+
+    # Darwin's `abort` in a thread that is ending: its own trap, after the
+    # report's last line, and never before it.
+    assert sanitizer_unmet(e, err: said + "\n==7==ABORTING\n", code: 133).is_err()
+    assert !sanitizer_unmet(e, err: said, code: 133).is_err()
+    assert !sanitizer_unmet(e, err: "==7==ABORTING\n", code: 133).is_err()
 
     # A case that declares nothing is not judged this way at all.
     assert sanitizer_unmet(split("1\n").must(), err: "anything", code: 0).is_err()

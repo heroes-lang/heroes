@@ -51,6 +51,10 @@ record Promise
 constant ABORT_POSIX: i64
     134
 
+# A trap's death on POSIX: 128 and SIGTRAP's 5.
+constant TRAP_POSIX: i64
+    133
+
 # `abort()` on Windows: the C runtime's `__fastfail`, STATUS_STACK_BUFFER_OVERRUN.
 constant ABORT_WINDOWS: i64
     0xc0000409
@@ -83,7 +87,7 @@ function promised(err: str) -> Promise?
         return ok(
             Promise(
                 said: "one of the deaths a report of leases still live is said under, which it does not name",
-                statuses: [ABORT_POSIX, 133, 132, ABORT_WINDOWS, 0xc0000374, 0xc000001d, 0xc0000096, 0x80000003]
+                statuses: [ABORT_POSIX, TRAP_POSIX, 132, ABORT_WINDOWS, 0xc0000374, 0xc000001d, 0xc0000096, 0x80000003]
             )
         )
     return ok(abort_promised())
@@ -162,7 +166,7 @@ function death_promised(words: str) -> Promise?
         return ok(Promise(said: "the death its report names, SIGILL", statuses: [132]))
 
     if name == "SIGTRAP"
-        return ok(Promise(said: "the death its report names, SIGTRAP", statuses: [133]))
+        return ok(Promise(said: "the death its report names, SIGTRAP", statuses: [TRAP_POSIX]))
 
     if name == "exception" && strings.has_prefix(s: words, prefix: "exception 0x")
         number = hex_number(words.slice(from: 12, to: words.len()))

@@ -82,6 +82,14 @@ function between(n: i64) -> i64
 function between_here(n: i64) -> i64
     return f3527_between(waits: waits, second: second, after: after, n: n, here: 1)
 
+# A count that fell is no leak: the system gives back what it had mapped for
+# itself when it likes (-2 of the first line in 1 run of the net's, 2026-12-27).
+function at_least_0(n: i64) -> i64
+    if n < 0
+        return 0
+
+    return n
+
 function told(name: str, body: (function(i64) -> i64), threads: i64)
     waited: i64 @= 0
 
@@ -95,7 +103,7 @@ function told(name: str, body: (function(i64) -> i64), threads: i64)
     for i in range(from: 0, to: threads)
         _ = spawn(body, i).must().wait()
 
-    more = (f3496_ranges() - ranges) * 10 / threads
+    more = at_least_0(f3496_ranges() - ranges) * 10 / threads
     print(
         name,
         ": waited ",
@@ -105,7 +113,7 @@ function told(name: str, body: (function(i64) -> i64), threads: i64)
         ", a tenth of a range more a thread ",
         more,
         ", 16 KiB more ",
-        (f3496_kibibytes() - kib) / 16 / threads
+        at_least_0(f3496_kibibytes() - kib) / 16 / threads
     )
     _ = f3527_answered()
 
