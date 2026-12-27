@@ -798,7 +798,10 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
          * stack still, where the call began: is this frame a door's
          * (`hero_cb_door_known`)? Then the way back above, the stack pointer
          * below every frame a callback C jumped over left on this stack, the
-         * door closed (`hero_cb_door_passed`); and the unwind sent on */
+         * door closed (`hero_cb_door_passed`); and the unwind sent on, the
+         * word kept here given back first, so that an unwinder which asks
+         * about this frame again finds it where it stood (defect 3530,
+         * `hero_unwind_stop`) */
         HERO_CB_LOCAL(hero_cb_door_pad) ":\n"
         "str x0, [sp, #-16]!\n"
         "mov x0, x29\n"
@@ -825,7 +828,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "mov x0, x9\n"
         "bl " HERO_CB_SYM(hero_cb_door_passed) "\n"
         "6:\n"
-        "ldr x0, [sp]\n"
+        "ldr x0, [sp], #16\n"
         "bl " HERO_CB_SYM(_Unwind_Resume) "\n"
         "brk #1\n"
         ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_door_switch) HERO_CB_TABLE(hero_cb_door, hero_cb_door_switch));
@@ -989,6 +992,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "callq " HERO_CB_SYM(hero_cb_door_passed) "\n"
         "6:\n"
         "movq 0(%rsp), %rdi\n"
+        "addq $16, %rsp\n"
         "callq " HERO_CB_SYM(_Unwind_Resume) "@PLT\n"
         "ud2\n"
         ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_door_switch) HERO_CB_TABLE(hero_cb_door, hero_cb_door_switch));
@@ -4890,7 +4894,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         HERO_CB_HELD("add x14, sp, #8\n")
         "cbnz x0, 5f\n"
         HERO_CB_HELD(HERO_CB_LET("x14"))
-        "ldr x0, [sp]\n"
+        "ldr x0, [sp], #16\n"
         "bl " HERO_CB_SYM(_Unwind_Resume) "\n"
         "brk #1\n"
         "5:\n"
@@ -5164,6 +5168,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "jnz 5f\n"
         HERO_CB_HELD(HERO_CB_LET("8(%rsp)"))
         "movq 0(%rsp), %rdi\n"
+        "addq $16, %rsp\n"
         "callq " HERO_CB_SYM(_Unwind_Resume) "@PLT\n"
         "ud2\n"
         "5:\n"

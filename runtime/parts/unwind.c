@@ -264,11 +264,14 @@ typedef struct {
     int value;
     uintptr_t target;
     /* How many frames the walk met below the target, and how many the stop
-     * has been asked about: the stop knows the target's frame by its stack
-     * pointer and by its place in the walk, never by an order of addresses
-     * (`hero_unwind_stop`). */
+     * has been asked about, each counted once: the stop knows the target's
+     * frame by its stack pointer and by its place in the walk, never by an
+     * order of addresses (`hero_unwind_stop`). And the one it was asked about
+     * last, by its stack pointer and its function. */
     int below;
     int seen;
+    uintptr_t frame_cfa;
+    uintptr_t frame_code;
     HeroUnwoundGroup *group;
     /* The frame the unwind last walked: whether it has cleanups (a language
      * table), whether one of its marks ran, and whether a frame with cleanups
@@ -345,14 +348,8 @@ void hero_unwind_framed(void) {
 #if !defined(_WIN32)
 /* Whether the unwind that landed in a door's switch or in the stub is this
  * runtime's own (defect 3520): the jump's hook closed the doors and gave the
- * stacks back before it began, so the landing has nothing to do. The unwinder
- * asks the stop about a frame it landed in once more as it goes on, and the
- * walk met these two once, so the second asking is not counted. */
-static bool hero_unwind_over_ours(void) {
-    if (!hero_unwind_this.on) return false;
-    hero_unwind_this.seen -= 1;
-    return true;
-}
+ * stacks back before it began, so the landing has nothing to do. */
+static bool hero_unwind_over_ours(void) { return hero_unwind_this.on != 0; }
 #endif
 
 /* A frame the unwind leaves holding what it does not release. */
@@ -833,6 +830,21 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
     (void)exception;
     (void)param;
     HeroUnwindThread *me = &hero_unwind_this;
+    uintptr_t cfa = (uintptr_t)_Unwind_GetCFA(ctx);
+    uintptr_t code = (uintptr_t)_Unwind_GetRegionStart(ctx);
+    /* A FRAME THE UNWIND LANDED IN IS ASKED ABOUT AGAIN, and is the one asked
+     * about last: its cleanups run in the frame itself, whose last call sends
+     * the unwind on from there, and the unwinder begins at the frame that
+     * called it. The walk met it once, so it is counted once, and what its
+     * marks said stands until the next frame. Counted at every asking (defect
+     * 3530, 2026-12-27), every frame with cleanups was counted twice, the
+     * unwind ended short of the target, and the values of the frames it had not
+     * come to, the callback's own first, were held for good and forgiven at the
+     * exit: 353 bytes a jump over seven calls on this Mac. Two frames of one
+     * function that calls itself stand at two stack pointers. */
+    if ((actions & _UA_END_OF_STACK) == 0 && cfa == me->frame_cfa && code == me->frame_code) return _URC_NO_REASON;
+    me->frame_cfa = cfa;
+    me->frame_code = code;
     /* The frame walked before this one is done: where it had cleanups and no
      * mark of it ran, its call had no landing pad (a callee C's header
      * declares `nothrow`, compiled as a call that cannot unwind) and what it
@@ -846,7 +858,6 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
      * callback runs on, that order stopped an unwind at its first frame (panel
      * 263's compiler-engineer, `fu/fu.c`, 0 of 3 slots released). */
     me->seen += 1;
-    uintptr_t cfa = (uintptr_t)_Unwind_GetCFA(ctx);
     bool there = cfa == me->target && !hero_cb_door_frame(me->target, (uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP));
     if ((actions & _UA_END_OF_STACK) != 0 || there || me->seen > me->below) {
         int jump = me->kind;
@@ -857,8 +868,7 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
         hero_unwind_go(jump, env, value);
     }
     /* the two of this runtime's hold nothing of the program's */
-    me->frame_tabled =
-        _Unwind_GetLanguageSpecificData(ctx) != 0 && !hero_cb_carries((uintptr_t)_Unwind_GetRegionStart(ctx));
+    me->frame_tabled = _Unwind_GetLanguageSpecificData(ctx) != 0 && !hero_cb_carries(code);
     me->frame_reached = false;
     return _URC_NO_REASON;
 }
@@ -1081,6 +1091,8 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     me->target = target;
     me->below = walk.left_n;
     me->seen = 0;
+    me->frame_cfa = 0;
+    me->frame_code = 0;
     me->group = g;
     me->frame_tabled = false;
     me->frame_reached = false;
