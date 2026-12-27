@@ -1,10 +1,14 @@
 # fixedbugs, defect 3496, 2026-12-27, lane dt-thread-end: 300 threads, one after
 # another, each of which has 600 tasks of C's parked at once above a function C
 # calls back, past what the runtime's record of a thread holds in place, so the
-# table of them is a mapping of its own (`parked`, `runtime/parts/cbstack.c`).
-# What the process has mapped, and what it holds of its own, is counted after 4
-# threads and after 300 more.
-# Symptom, on macOS: seven ranges more a thread, the table one of them.
+# table of them is a mapping of its own (`parked`, `runtime/parts/cbstack.c`);
+# then 300 whose tasks C runs as the thread ends, from a thread key's destructor
+# (defect 3512), where the table, and the record of the thread's stacks beside
+# it, are made a second time. What the process has mapped, and what it holds of
+# its own, is counted after 4 threads and after 300 more.
+# Symptom, on macOS: seven ranges more a thread, the table one of them; and the
+# second 300 refused, as in
+# `fixedbugs-3512-a-function-c-calls-back-as-its-thread-ends-runs`.
 # Cause and fix: as in
 # `fixedbugs-3496-threads-that-ended-leave-no-stack-mapped`.
 # MUST RUN, 0 a line: fewer ranges more than a tenth of the threads, and less
@@ -18,6 +22,10 @@ extern "fixedbugs-3496-what-is-mapped.h"
     function f3496_ranges() -> i64
     function f3496_kibibytes() -> i64
     function f3496_held() -> i64
+
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_answered() -> i64
 
 constant THREADS: i64
     300
@@ -36,13 +44,19 @@ function body(n: i64) -> i64
 function parks(n: i64) -> i64
     return fm_host(body: body, n: n)
 
+function at_its_end(n: i64) -> i64
+    return f3512_at_end(cb: parks, n: n, rounds: 1)
+
 # `threads` of them, `each` what one answers over its own number, and how many
-# answered wrong.
-function run_of(one: (function(i64) -> i64), threads: i64, each: i64) -> i64
+# were wrong: of what they answered, and of what C's calls as they ended did.
+function run_of(one: (function(i64) -> i64), threads: i64, each: i64, ends: i64) -> i64
     wrong: i64 @= 0
 
     for i in range(from: 0, to: threads)
         if spawn(one, i).must().wait() != each + i
+            wrong @ wrong + 1
+
+        if ends > 0 && f3512_answered() != ends + i
             wrong @ wrong + 1
 
     return wrong
@@ -53,16 +67,17 @@ function at_least_0(n: i64) -> i64
 
     return n
 
-function grown(name: str, one: (function(i64) -> i64), each: i64)
-    wrong = run_of(one: one, threads: 4, each: each)
+function grown(name: str, one: (function(i64) -> i64), each: i64, ends: i64)
+    wrong = run_of(one: one, threads: 4, each: each, ends: ends)
     ranges = f3496_ranges()
     kibibytes = f3496_kibibytes()
     held = f3496_held()
-    print(name, ": wrong ", wrong + run_of(one: one, threads: THREADS, each: each))
+    print(name, ": wrong ", wrong + run_of(one: one, threads: THREADS, each: each, ends: ends))
     print("  ranges more ", at_least_0(f3496_ranges() - ranges) * 10 / THREADS)
     print("  KiB of addresses a thread ", at_least_0(f3496_kibibytes() - kibibytes) / THREADS)
     print("  KiB of its own a thread ", at_least_0(f3496_held() - held) / THREADS)
 
 function main()
     answer = fm_tasks() * (fm_tasks() - 1)
-    grown(name: "as the thread runs", one: parks, each: answer)
+    grown(name: "as the thread runs", one: parks, each: answer, ends: 0)
+    grown(name: "as the thread ends", one: at_its_end, each: 0, ends: answer)

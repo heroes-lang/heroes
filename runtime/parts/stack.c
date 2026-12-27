@@ -1493,6 +1493,13 @@ static void hero_stack_guard_install(void) {
     hero_stack_fork_keep();
 }
 #endif
+#if !defined(_WIN32)
+/* The sanitizer's alternate stack is its own to give back. */
+__attribute__((unused)) static void *hero_stack_alt_held(size_t *size) {
+    *size = 0;
+    return NULL;
+}
+#endif
 static void hero_stack_guard_leave(void) {
 #if !defined(_WIN32)
     hero_stack_walk_lo = 0;
@@ -2562,6 +2569,13 @@ static void hero_stack_guard_leave(void) {
     hero_stack_alt_size = 0;
     hero_stack_lo = 0;
     hero_stack_hi = 0;
+}
+
+/* The mapping of this thread's alternate stack, NULL for none: whoever waits
+ * for a thread that could not give it back does (`HeroCbLast`, `parts/cbstack.c`). */
+__attribute__((unused)) static void *hero_stack_alt_held(size_t *size) {
+    *size = hero_stack_alt_size;
+    return hero_stack_alt;
 }
 
 /* ONCE PER PROCESS: the two dispositions, which `sigaction` sets for every

@@ -1342,19 +1342,24 @@ static void hero_signal_thread_kept(HeroSignalStack *own) {
     }
 }
 
-/* At the thread's end, its slot given back, and its key's, which names a
- * thread-local: Darwin gives those back while C's destructors still run, and a
- * jump of theirs would have read it there (defect 3496). */
-static void hero_signal_thread_ended(void) {
-    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) == 2) {
-        (void)pthread_setspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed), NULL);
-    }
+/* At the thread's end, its slot given back. */
+static void hero_signal_thread_slot(void) {
     int i = hero_signal_stack.thread_at - 1;
     if (i < 0 || i >= HERO_SIGNAL_THREADS) return;
     hero_signal_stack.thread_at = 0;
     atomic_store(&hero_signal_threads_lo[i], 0);
     atomic_store(&hero_signal_threads_hi[i], 0);
     atomic_store(&hero_signal_threads_taken[i], 0);
+}
+
+/* And its key's, which names a thread-local: Darwin gives those back while C's
+ * destructors still run, and a jump of theirs would have read it there (defect
+ * 3496). */
+static void hero_signal_thread_ended(void) {
+    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) == 2) {
+        (void)pthread_setspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed), NULL);
+    }
+    hero_signal_thread_slot();
 }
 
 /* Whether `at` lies on the own stack of a claimed thread other than the one

@@ -314,15 +314,18 @@ static pthread_mutex_t hero_spawn_lock = PTHREAD_MUTEX_INITIALIZER;
  *
  * `pthread_sigmask` fails only for a `how` it does not know, and the mask it
  * would leave unset is the one restored later, so a failure stops here. */
+static void hero_spawn_held(sigset_t *held) {
+    sigfillset(held);
+    sigdelset(held, SIGSEGV);
+    sigdelset(held, SIGBUS);
+    sigdelset(held, SIGILL);
+    sigdelset(held, SIGTRAP);
+    sigdelset(held, SIGFPE);
+    sigdelset(held, SIGSYS);
+}
 static void hero_spawn_hold(sigset_t *before) {
     sigset_t held;
-    sigfillset(&held);
-    sigdelset(&held, SIGSEGV);
-    sigdelset(&held, SIGBUS);
-    sigdelset(&held, SIGILL);
-    sigdelset(&held, SIGTRAP);
-    sigdelset(&held, SIGFPE);
-    sigdelset(&held, SIGSYS);
+    hero_spawn_held(&held);
     if (pthread_sigmask(SIG_BLOCK, &held, before) != 0) {
         hero_panic("internal error: the signals a thread's start holds off could not be held");
     }
@@ -410,16 +413,18 @@ static void hero_lend_thread_leave(void);
 static void hero_spawn_leave(HeroSpawnSlot *slot);
 /* `parts/cbstack.c`, later too: what a thread's callbacks hold given back for
  * good, and the record that stays until the thread is waited for. */
-static void hero_cb_over(void);
+static void hero_cb_over(const void *before);
 static struct HeroCbLast *hero_cb_last(void);
 static void hero_cb_last_away(struct HeroCbLast *l);
 
 /* A THREAD'S CLAIM GIVEN BACK, and all that came with it, as the thread ends
  * (defect 3496): every mapping of the runtime's but the decision stack, and
  * every word of a thread key that names a thread-local, which Darwin gives back
- * while destructors of C's still run. Called once no handler of the program's
- * may run on the thread again (`hero_spawn_leave`), and for a thread that ends
- * past that by its keys (`hero_cb_decide_gone`).
+ * while destructors of C's still run. Called with every signal but a fault's
+ * held, which the thread's end goes on holding: once its function is over
+ * (`hero_spawn_leave`), or, for a thread that ends past that, from its keys
+ * (`hero_cb_past`). `before` is the mask the thread had, a `sigset_t`, NULL where
+ * it is known already.
  *
  * The alternate stack goes back to the OS with the thread that took it: a slot
  * is reused (a bound on threads ALIVE, above), so a mapping kept per spawn
@@ -427,19 +432,14 @@ static void hero_cb_last_away(struct HeroCbLast *l);
  * regions given back are audited, and under the sanitizer the thread's
  * quarantine of them unmapped, for the same reason; the regions themselves are
  * the process's (panel 259's R1, `parts/lend_aside.c`). */
-static void hero_thread_over(void) {
-#if !defined(_WIN32)
-    sigset_t was;
-    hero_spawn_hold(&was);
-#endif
+static void hero_thread_over(const void *before) {
     hero_lend_thread_leave();
-    hero_cb_over();
+    hero_cb_over(before);
     hero_stack_guard_leave();
 #if !defined(_WIN32)
     /* And its own stack is no longer a claimed thread's, which a jump landing
      * on it from another thread is refused by (`parts/sigguard.c`). */
     hero_signal_thread_ended();
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
 #endif
 }
 
@@ -582,6 +582,7 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
     /* A print span the body left open is given back before anything else
      * ends, so stdout's lock never outlives its holder (`parts/panic.c`). */
     hero_print_thread_leave();
+    const void *had = NULL;
 #if !defined(_WIN32)
     /* AND THE SIGNALS ARE HELD OFF AGAIN BEFORE ANY OF IT IS GIVEN BACK, the
      * other end of the start's window and the same cause (defect 2496): a
@@ -594,7 +595,9 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
      * refused as a thread the program did not start on this Mac, and 0 of 50
      * with it. The thread ends holding them, and a signal sent to the process
      * meanwhile goes to one that does not. */
-    hero_spawn_hold(NULL);
+    sigset_t before;
+    hero_spawn_hold(&before);
+    had = &before;
 #endif
     /* Here, and not where the thread's keys are given back: Darwin has taken
      * its thread-locals away by then (defect 3474). */
@@ -610,7 +613,7 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
 #if !defined(_WIN32)
     hero_spawn_drain(slot);
 #endif
-    hero_thread_over();
+    hero_thread_over(had);
 }
 
 #if defined(_WIN32)
