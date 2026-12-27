@@ -1,0 +1,81 @@
+# fixedbugs, defect 3505, 2026-12-25, lane dt-win-room: 200 threads alive at
+# once, each calls C, which calls the program back; every callback has returned
+# or C has jumped out of it, and at most 100 stand at any moment. A correct
+# program.
+# Symptom: *stack exhausted*, 1 GiB for the whole program, where the 128th
+# thread first called back, with no callback standing.
+# Cause: a thread keeps the stacks of its ended callbacks for the next ones,
+# and no other thread could give them back (`runtime/parts/cbstack.c`).
+# Fix: a thread that finds the room full unmaps every stack of the program no
+# callback stands on, whichever thread keeps it (`hero_cb_idle_away`).
+# MUST RUN, three times: the first call back; one more after the others have
+# taken a thread's idle stacks; and callbacks C jumps out of.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_try(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_throw()
+
+extern "fixedbugs-3505-c-whose-threads-wait-for-one-another.h"
+    function f3505_meet(n: i64)
+    function f3505_enter()
+    function f3505_leave()
+
+constant THREADS: i64
+    200
+
+function sums(n: i64) -> i64
+    if n > 0
+        return sums(n - 1) + n
+
+    return 0
+
+function throws(n: i64) -> i64
+    if n > 0
+        return throws(n - 1)
+
+    f3419_throw()
+    return 0
+
+# C answers with the callback's 5050 and 100 of its own.
+function called(times: i64) -> i64
+    right: i64 @= 0
+
+    for _ in range(from: 0, to: times)
+        f3505_enter()
+        right @ right + f3419_through(cb: sums, n: 100) / 5150
+        f3505_leave()
+
+    return right
+
+function jumped(times: i64) -> i64
+    right: i64 @= 0
+
+    for _ in range(from: 0, to: times)
+        f3505_enter()
+        right @ right + f3419_try(cb: throws, n: 100) / 1000
+        f3505_leave()
+
+    return right
+
+# Every thread is alive until all have done as much.
+function serves(n: i64) -> i64
+    first = called(n)
+    f3505_meet(THREADS)
+    again = called(n)
+    f3505_meet(THREADS)
+    left = jumped(n)
+    f3505_meet(THREADS)
+    return first * 10000 + again * 100 + left
+
+function main()
+    begun: [(thread i64)] @= []
+    right: i64 @= 0
+
+    for _ in range(from: 0, to: THREADS)
+        begun @ begun.push(spawn(serves, 3).must())
+
+    for t in begun
+        if t.wait() == 30303
+            right @ right + 1
+
+    print("threads served ", right)

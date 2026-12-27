@@ -78,7 +78,9 @@ static int64_t hero_spawn_str_run(int64_t number) {
     HeroThreadBodyStr body = in->body;
     HeroStr arg = hero_str_from_bytes(in->bytes, in->len);
     hero_free_raw(in);
+    hero_cb_in_place_at(hero_spawn_sp()); /* as `hero_spawn_body` does */
     HeroStr answer = body(arg);
+    hero_cb_in_place_at(0);
     hero_str_decref(arg);
     HeroSpawnStrBox *out = hero_spawn_str_box(NULL, answer);
     hero_str_decref(answer);

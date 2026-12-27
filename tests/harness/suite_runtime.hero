@@ -98,6 +98,10 @@
 #    over them, and one whose elements own something drops each once (defect
 #    3521): `tests/runtime/hero_release_walks.c`, compiled with the runtime
 #    and run. `tests/harness/release_walks.hero` carries it.
+# 14. No file of the runtime defines a word that is the tests' alone
+#    (`HERO_CB_TEST_HOOKS`, `HERO_CB_TEST_WHOLE`; defect 3474): a copy the
+#    `special` suite makes defines one at its head, and a program built with
+#    one would carry a test's door, or a bound its own runtime has not.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -333,6 +337,8 @@ constant SHARED_BY_DECISION: [str]
         "runtime/parts/unwind.c hero_unwind_groups | the groups of values C jumps abandoned, waiting for the call holding each catch to return (panel 258's R2), shared on purpose and read and written only under `hero_unwind_lock`: a group made by a jump on one thread is released where the catch's call returns, and what still waits is released at the program's end on the main thread, so a per-thread list would never release another thread's; a group is unlinked under the lock and released outside it. `hero_unwind_waiting`, `_Atomic`, says whether any waits without taking the lock"
         "runtime/parts/unwind.c hero_unwind_places | for each thunk's code, where its mark lies from its frame pointer (panel 258's R2, step 214d), the same in every activation of that code on every thread, so the process's: appended under `hero_unwind_lock`, each entry written before the `_Atomic` count `hero_unwind_places_n` publishes it with a release, and read without the lock only below that count, read with an acquire; an entry is never changed once published"
         "runtime/parts/cbstack.c hero_cb_dkey | the POSIX key of the stacks callbacks are decided on (panel 263's route (b''), P4), `hero_kept_key`'s shape: written ONCE, inside `pthread_once` (`hero_cb_dkey_once`), before any thread is given a decision stack, and only read afterwards, by the claim and by the stub, which on Darwin reads the thread's slot of that key from the thread pointer with no call; its destructor gives a thread's decision stack back when the thread ends"
+        "runtime/parts/cbstack.c hero_cb_registry | every runtime stack mapped, for the guard's handler and an abort's walk, the program's own part and those added after it (defect 3474): every word a reader takes is `_Atomic`, a slot is claimed by one compare-and-swap and a part named by another once it is mapped whole and zeroed, and no part is ever moved or unmapped, so a handler or another thread reads it at any instant"
+        "runtime/parts/cbstack.c hero_cb_full_lock | the lock that has the threads that find the callbacks' room full make room one at a time (defect 3505), so that what one takes out of the count no other finds gone and is refused by; `hero_aside_mutex`, `pthread_mutex_t` on POSIX and `SRWLOCK` on Windows, both statically initialisable. Being shared is what a lock IS, and the platform owns its safety, as `hero_spawn_lock`'s entry says; a forked child, whose copy a thread it has not may hold, starts it afresh (`hero_cb_full_forked`)"
         "runtime/parts/cbstack.c hero_cb_dkey_once | the once-guard over making that key, `pthread_once_t`: being shared is its entire job and the platform owns its synchronisation, as `parts/alloc.c`'s `once`"
         "runtime/parts/spawn.c hero_spawn_slots | SHARED ON PURPOSE AND GUARDED BY A LOCK — it said THE ONE OBJECT until 2026-09-15, when the handle set below became the second and the claim stopped being true. Not waiting for a repair. It is the table of running threads, and it cannot be any of the three other answers: a spawned thread may itself spawn, so two threads choose a slot at the same moment, and choosing one is a read-then-write over several fields rather than one counter — the shape an atomic cannot make single, which is `cow.c`'s shape and the reason panel 113 left that open. Here the answer is a mutex because here the runtime owns both sides of it (design.md Part 7.13; panels 111, 113, 114)"
         "runtime/parts/spawn.c hero_spawn_lock | the mutex that guards the table above, one per platform arm — `pthread_mutex_t` on POSIX, `SRWLOCK` on Windows, which has no pthreads at all. Being shared is what a lock IS, and the platform owns its safety"
@@ -628,6 +634,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
     search_calls.keep_functions(@r, sources: sources, runtime: RUNTIME, code: code_lines)
+    keep_tests_defines(@r, sources: sources)
     keep_cups(@r, scratch: scratch)
     swift_floor.keep_floors(@r, scratch: scratch, files: files, runtime: RUNTIME, layer: LAYER)
     layer_compiles.keep_compiles(
@@ -1649,6 +1656,42 @@ function keep_environment(@r: report.Report, sources: [str])
     else
         report.keep_pass(@r)
 
+# Rule 14: a word that is the tests' alone, defined nowhere in the runtime.
+function keep_tests_defines(@r: report.Report, sources: [str])
+    strays: [str] @= []
+
+    for path in sources
+        text = read_file(path)
+
+        if text.is_err()
+            strays @ strays.push("    cannot read " + path)
+            continue
+
+        for row in code_lines(text.must())
+            if defines_a_tests_word(row)
+                strays @ strays.push("    " + path + ": " + strings.trimmed(row))
+
+    if strays.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/tests' defines",
+            detail: "  a word only a copy the tests build may define is defined in the runtime every program carries:\n" + strays.join("\n")
+        )
+        return
+    report.keep_pass(@r)
+
+# Does this row define a word opening with `HERO_CB_TEST_`? A row that asks
+# whether one is defined does not.
+function defines_a_tests_word(row: str) -> bool
+    said = strings.words(row)
+
+    if said.len() > 1 && said[0] == "#define"
+        return strings.has_prefix(s: said[1], prefix: "HERO_CB_TEST_")
+
+    if said.len() > 2 && said[0] == "#" && said[1] == "define"
+        return strings.has_prefix(s: said[2], prefix: "HERO_CB_TEST_")
+    return false
+
 # Does this row of code call one of `ENVIRONMENT_WRITERS`?
 function writes_environment(row: str) -> bool
     for name in ENVIRONMENT_WRITERS
@@ -2374,6 +2417,16 @@ test "a write of the environment is found in its function, and prose or a longer
     assert enclosing_function(code_lines("(void)setenv(\"A\", \"1\", 1);\n"), at: 0) == ""
     assert decided_writer("runtime/parts/calls.c hero_calls_channel")
     assert !decided_writer("runtime/platform/hero_ui_gtk.c hero_ui_gtk_session_watch")
+
+test "a row that defines a word of the tests' is found however it is spaced, and one that asks for it or defines another is not (defect 3474)"
+    rows = code_lines(
+        "#define HERO_CB_TEST_WHOLE 1\n  #  define   HERO_CB_TEST_HOOKS\n#if defined(HERO_CB_TEST_WHOLE)\n#ifdef HERO_CB_TEST_WHOLE\n#undef HERO_CB_TEST_WHOLE\n#define HERO_CB_SPARES 4\n/* #define HERO_CB_TEST_WHOLE */\n#define\n#\n"
+    )
+    assert defines_a_tests_word(rows[0])
+    assert defines_a_tests_word(rows[1])
+
+    for at in range(from: 2, to: rows.len())
+        assert !defines_a_tests_word(rows[at])
 
 # Panel 266's R1: a leg with no CUPS header is told as that, red, with the
 # package that carries it; a header that disagrees is told as the copies'.

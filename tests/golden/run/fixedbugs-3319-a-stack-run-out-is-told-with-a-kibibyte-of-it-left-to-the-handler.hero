@@ -9,10 +9,10 @@
 # room ended 0xC0000005 with nothing said on the box too, the runner's death,
 # the system unable to push the second fault's record. The handler now
 # sends the thread on to a stack the runtime mapped at start and tells the
-# stop there (`runtime/parts/stack.c`, `hero_stack_rescue_to`), so it needs
-# only its first frame of the stack that ran out. The header leaves it a
-# kibibyte of it on any machine (its comment says how); POSIX runs defect
-# 3252's shape, the handler there on the alternate stack.
+# stop there (`runtime/parts/stack.c`, `hero_stack_rescue_to`): of the stack
+# that ran out it needs its first frame, below the system's record (defect
+# 3491). The header leaves it a kibibyte of it on any machine (its comment
+# says how); POSIX runs defect 3252's shape, the handler on the alternate one.
 
 extern "fixedbugs-3319-the-room-left.h"
     function fr_run(cb: (function(i64) -> i64), n: i64) -> i64

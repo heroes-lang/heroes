@@ -1,0 +1,12 @@
+the stack run out: told
+recovered: 200
+  on C's stack: 200
+  that stack the thread's own to the system: 200
+  with C's signals held and no other: 200
+  with the fault's own context: 200
+recovered: 200
+  on C's stack: 200
+  that stack the thread's own to the system: 200
+  with C's signals held and no other: 200
+  with the fault's own context: 200
+on C's own alternate stack: told whole

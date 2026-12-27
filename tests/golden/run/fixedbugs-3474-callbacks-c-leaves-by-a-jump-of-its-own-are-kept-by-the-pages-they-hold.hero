@@ -1,0 +1,59 @@
+# fixedbugs, defect 3474, 2026-12-25, lane dt-win-room: C calls the program
+# back and jumps out of the callback by a few instructions of its own, more
+# than 128 times. Correct C, by spec section 13: from `main`'s own call, and
+# inside one call a callback of the program's makes, each callback there 200
+# calls deep as C leaves it; then on two threads, one after the other, and a
+# callback that returns.
+# Symptom: *stack exhausted*, at the 129th, on every platform since v0.7.0.
+# Cause: the runtime cannot hear such a jump, so it keeps the callback's stack,
+# and counted each as large as the room C's stack had left, 8 MiB on the
+# thread's own, of the 1 GiB it bounds them by (`runtime/parts/cbstack.c`).
+# Fix: when the room is full, a stack whose callbacks wait in C gives back the
+# pages below the deepest of them and is counted without those.
+# MUST RUN, and the callbacks after it answer.
+extern "fixedbugs-3474-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_mark(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_leap()
+    function kept_loop(cb: (function(i64) -> i64), n: i64) -> i64
+
+function leaps(n: i64) -> i64
+    f3419_leap()
+    return n
+
+# Leaves from `n` calls further down.
+function dives(n: i64) -> i64
+    if n > 0
+        return (dives(n - 1) * 3 + n) % 1000003
+
+    f3419_leap()
+    return 1
+
+function dives_200(n: i64) -> i64
+    return dives(200) + n
+
+function in_one_call(n: i64) -> i64
+    return kept_loop(cb: dives_200, n: n)
+
+function sums(n: i64) -> i64
+    if n > 0
+        return (sums(n - 1) * 3 + n) % 1000003
+
+    return 1
+
+function on_a_thread(n: i64) -> i64
+    return kept_loop(cb: leaps, n: n)
+
+function main()
+    left: i64 @= 0
+
+    for i in range(from: 0, to: 400)
+        left @ left + f3419_mark(cb: leaps, n: i) / 1000
+
+    print("left from main ", left)
+
+    # The callback's own answer, and 400, which C adds to it.
+    print("left inside one call ", f3419_through(cb: in_one_call, n: 400) - 400)
+    print("left on a thread ", spawn(on_a_thread, 200).must().wait())
+    print("left on another ", spawn(on_a_thread, 200).must().wait())
+    print("a callback after ", f3419_through(cb: sums, n: 200))
