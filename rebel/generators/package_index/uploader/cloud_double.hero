@@ -18,6 +18,9 @@
 # default header fields the pages give. The folder it is started with holds
 # the same files at every instant, so a client reads it through `file://`.
 #
+# **An address no Worker was given is no name at all**: a client's request to it
+# is answered nothing, as a name with no record is.
+#
 # **It is the forge of the mirror too**, for a client that has no credential
 # (`forge_double.hero`): below `/forge/` it answers from the bare repository
 # beside its folder, `<folder>.mirror`.
@@ -61,6 +64,9 @@ variant How
     # A client's `GET` answered with this type for the file's own.
     typed
         content_type: str
+    # Nothing done, answered 200 with this JSON for its `result`.
+    given
+        result: str
     # A version read back with these members beside its own.
     changed
         members: str
@@ -233,6 +239,9 @@ variant Sent
 function answered(setup: Setup, @state: cloud_state.State, @wrong: Wrong, r: http.Request) -> Sent?
     a = cloud_state.asked_of(r)
 
+    if a.kind == "READ" && !cloud_state.is_given(state, r: r)
+        return ok(silent(setup, a: a))
+
     match fault_of(@wrong, kind: a.kind)
         .err _ => return ok(told(setup, a: a, sent: cloud_state.done(@state, a: a, r: r)?))
         .ok how =>
@@ -278,6 +287,7 @@ function answered(setup: Setup, @state: cloud_state.State, @wrong: Wrong, r: htt
                     out @= cloud_state.done(@state, a: a, r: r)?
                     out.headers @ http.with_header(out.headers, name: "Content-Type", value: t.content_type)
                     return ok(told(setup, a: a, sent: out))
+                .given g => return ok(told(setup, a: a, sent: cloud_state.reply(200, result: json.parse(g.result)?)))
                 .changed c =>
                     whole @= json.members_of(state.versions[a.detail]?)?
                     more = json.members_of(json.parse(c.members)?)?

@@ -198,7 +198,9 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    It reads everything first, and says what it found and what it will do: how much of each limit is left,
    what the mirror lacks, what the address lacks. **Nothing is sent until you type `publish`.** Then it
    pushes the mirror, `https://github.com/heroes-lang/index`, by your own `git`, reads it back, and only then
-   deploys the folder, which every client sees in one instant, and reads each file back. It ends
+   deploys the folder, which every client sees in one instant, and reads each file back. The first time, it
+   also has the host serve the Worker at the index's address, and waits for that name to answer: some
+   minutes, and forty at most. It ends
    `https://index.heroes-lang.org serves each of the 2155 files`, with your number, or, where there is nothing
    to do, `the mirror and https://index.heroes-lang.org hold this index already`. **Never push to the mirror or
    deploy by hand.** If it stops, whatever stopped it, type the same line again.
@@ -211,7 +213,9 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | `refused: unstamped:` or `refused: unsigned:` | the folder is not one `write` wrote, or its head is not signed by the index's own keys: a rehearsal's, most often |
    | `refused: unread:` | the `heroes` you named does not take the index, and says why |
    | `refused: unserved:` and `public` | the mirror is private: open it in its settings on GitHub |
-   | `refused: unserved:` and `custom domain` | the first time, the address is given to the Worker by hand: on the dashboard, the Worker `heroes-index`, Settings, Domains & Routes, `index.heroes-lang.org`. Then the same line again |
+   | `refused: unserved:` and `custom domain` | the address does not reach the Worker. Where a line above says `the host did not give`, it says why, and the address is given by hand: on the dashboard, the Worker `heroes-index`, Settings, Domains & Routes, Add, Custom Domain, `index.heroes-lang.org`. Then the same line again |
+   | `refused: unserved:` and `does not serve the index yet` | the name was given and does not answer from here. The same line again, later |
+   | `refused: refused:` and `is served by the Worker` | the address is another Worker's. Nothing was sent, and nothing takes it from there but a person, on the dashboard |
    | `refused: unserved:` and `its type` or `the coding` | the files are there byte for byte, and something between the host and a client changes what is said of them: a rule of the zone `heroes-lang.org`, most often. Take it off, and the same line again |
    | `refused: costly:` | the Worker was given something that is counted, and could be charged. Nothing was deployed: take away on the dashboard what it names |
    | `error: credentials:` | the token is not set, was cut in the paste, or is not one of this account's |

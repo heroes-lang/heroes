@@ -17,6 +17,7 @@ use address
 use api
 use cloud_double
 use cloud_state
+use deploy
 use fixture_index
 use folder
 use forge_double
@@ -55,7 +56,7 @@ function places(r: cloud_double.Running lent, name: str) -> upload.Places
     return upload.Places(
         mirror: fs.to_abs(f"{HOME}/{name}.mirror").must(),
         forge: forge_double.forge_of(r.address),
-        address: address.Address(at: r.address, waits: [1, 1]),
+        address: address.Address(at: r.address, waits: [1, 1], born: [1, 1]),
         host: api.Host(
             api: r.api,
             account: cloud_state.ACCOUNT,
@@ -97,6 +98,18 @@ function asked(log: [str], kind: str) -> i64
 
     return out
 
+# Where in `log` the first line that opens with `kind` stands, its length
+# where none does.
+#
+# - `log`: the server's log.
+# - `kind`: the kind.
+function place_of(log: [str], kind: str) -> i64
+    for at in range(from: 0, to: log.len())
+        if strings.has_prefix(s: log[at], prefix: kind + " ")
+            return at
+
+    return log.len()
+
 ## Tests
 
 test "the uploader, sent: a first publication and a second, each place holding the folder byte for byte, and nothing left to send after"
@@ -109,20 +122,30 @@ test "the uploader, sent: a first publication and a second, each place holding t
     assert said.len() == 4 && !upload.level(plan)
     assert strings.has_prefix(s: said[1], prefix: f"1. the mirror {p.mirror} is empty: ")
     assert strings.has_prefix(s: said[2], prefix: "2. the Worker `heroes-index-selftest` is not there")
-    assert strings.has_suffix(s: said[3], suffix: " and every file is read back") && strings.contains(s: said[3], substr: "serves a head of 0 records")
+    assert strings.has_suffix(s: said[3], suffix: " and every file is read back") && strings.contains(s: said[3], substr: "is no Worker's yet")
 
-    # Reading asked for nothing to be written.
-    for line in cloud_double.log_of(r)
-        assert strings.has_prefix(s: line, prefix: "READ ") || strings.has_prefix(s: line, prefix: "WORKER ")
+    # Reading asked for nothing to be written, and nothing of an address that
+    # is not there.
+    host_name = address.host_of(r.address)
+    assert cloud_double.log_of(r) == ["WORKER heroes-index-selftest 404", f"HOLDER {host_name} 200"]
 
     assert tip(p) == ""
     upload.sent(plan).must()
     assert fixture_index.files_of(HOME + "/host") == fixture_index.files_of(index)
+
+    # The address was given once, after the deployment, and asked by nobody
+    # before.
+    log = cloud_double.log_of(r)
+    given = place_of(log, kind: "DOMAIN")
+    assert asked(log, kind: "DOMAIN") == 1 && log[given] == f"DOMAIN {host_name} 200"
+    assert place_of(log, kind: "DEPLOY") + 1 == given && place_of(log, kind: "READ") == given + 1
     assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
     fixture_index.second(index)
     again = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
     assert upload.told(again).len() == 3 && again.there && !upload.level(again)
+    assert strings.contains(s: upload.told(again)[2], substr: "serves a head of 4 records")
     upload.sent(again).must()
+    assert asked(cloud_double.log_of(r), kind: "DOMAIN") == 0
     assert fixture_index.files_of(HOME + "/host") == fixture_index.files_of(index)
     assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
     cloud_double.stopped(@r).must()
@@ -161,6 +184,113 @@ test "the uploader, sent: stopped after each request in turn, a client is given 
         send(index, p: p).must()
         assert fixture_index.files_of(held) == after && tip(p) == commit
         cloud_double.stopped(@r).must()
+
+test "the uploader, sent: a first publication stopped at each request, or refused its address, is ended by the same command, and an address another Worker has is never taken"
+    index = HOME + "/born"
+    held = HOME + "/born-host"
+    kinds = ["MAKE", "SESSION", "VERSION", "DEPLOY", "DOMAIN", "READ"]
+
+    for kind in kinds
+        r @= host("born-host")
+        p = places(r, name: "born-host")
+        fixture_index.first(index)
+        plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+        cloud_double.again(r, faults: [cloud_double.Fault(kind: kind, at: 1, how: .last)]).must()
+        assert upload.sent(plan).is_err()
+        cloud_double.again(r, faults: []).must()
+        send(index, p: p).must()
+        assert fixture_index.files_of(held) == fixture_index.files_of(index)
+
+        # What was given before the stop is not given again.
+        given = asked(cloud_double.log_of(r), kind: "DOMAIN")
+
+        assert given == if kind == "DOMAIN" || kind == "READ"
+            0
+        else
+            1
+        cloud_double.stopped(@r).must()
+
+    r @= host("born-host")
+    p = places(r, name: "born-host")
+    host_name = address.host_of(r.address)
+    fixture_index.first(index)
+
+    # The host refuses the address: everything is deployed, and it ends as it
+    # did before the host was ever asked.
+    plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "DOMAIN", at: 1, how: .refused(status: 403))]).must()
+
+    match upload.sent(plan)
+        .ok _  => assert false
+        .err e => assert e.code == "unserved" && strings.contains(s: e.msg, substr: "is `" + r.address + "` this Worker's custom domain on the host's dashboard?")
+
+    assert fixture_index.files_of(held) == fixture_index.files_of(index)
+
+    # The name's first answer is not the index's yet.
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "READ", at: 1, how: .refused(status: 522))]).must()
+    send(index, p: p).must()
+    assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
+
+    # The same address, asked for by another Worker's publication.
+    theirs @= p
+    theirs.host.worker @ "another-selftest"
+    fixture_index.second(index)
+    _ = cloud_double.log_of(r)
+
+    match upload.planned(folder.whole(index).must(), p: theirs, compiler: "")
+        .ok _  => assert false
+        .err e => assert e.code == "refused" && strings.contains(s: e.msg, substr: "is served by the Worker `heroes-index-selftest` and not by `another-selftest`")
+
+    deploy.made(theirs.host).must()
+    assert deploy.attached(theirs.host, hostname: host_name).is_err()
+    assert deploy.holder(p.host, hostname: host_name) == .ours
+    cloud_double.stopped(@r).must()
+
+test "the uploader, sent: a host that says nothing its reference gives of who has the address stops no publication, the first or another"
+    index = HOME + "/unsaid"
+    each: [cloud_double.How] = [
+        .refused(status: 403)
+        .refused(status: 404)
+        .late
+        .given(result: "null")
+        .given(result: "{\"items\":[]}")
+        .given(result: "[{\"hostname\":\"another.example.org\",\"service\":\"another\"}]")
+    ]
+
+    for how in each
+        r @= host("unsaid-host")
+        p = places(r, name: "unsaid-host")
+        fixture_index.first(index)
+        always = [cloud_double.Fault(kind: "HOLDER", at: 0, how: how)]
+        cloud_double.again(r, faults: always).must()
+        plan = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+        said = upload.told(plan)
+        assert said.len() == 5 && strings.has_prefix(s: said[4], prefix: "4. who has that address the host does not say (")
+        upload.sent(plan).must()
+        assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
+
+        # The address answers, and nothing more is asked about it.
+        fixture_index.second(index)
+        again = upload.planned(folder.whole(index).must(), p: p, compiler: "").must()
+        assert upload.told(again).len() == 3
+        _ = cloud_double.log_of(r)
+        upload.sent(again).must()
+        assert asked(cloud_double.log_of(r), kind: "DOMAIN") == 0
+        assert fixture_index.files_of(HOME + "/unsaid-host") == fixture_index.files_of(index)
+        cloud_double.stopped(@r).must()
+
+    # An address another Worker has is not taken where the host did not say so
+    # either: the request that gives it is refused.
+    r @= host("unsaid-host")
+    p = places(r, name: "unsaid-host")
+    theirs @= p.host
+    theirs.worker @ "another-selftest"
+    deploy.made(theirs).must()
+    deploy.attached(theirs, hostname: address.host_of(r.address)).must()
+    fixture_index.first(index)
+    cloud_double.again(r, faults: [cloud_double.Fault(kind: "HOLDER", at: 0, how: .refused(status: 403))]).must()
+    assert deploy.attached(p.host, hostname: address.host_of(r.address)).is_err()
+    cloud_double.stopped(@r).must()
 
 test "the uploader, sent: a mirror its owner left private stops everything before the host is written"
     index = HOME + "/private"
@@ -222,15 +352,20 @@ test "the uploader, planned: what was published is held to by each place alone, 
 
     assert refused(copy, p: p) == "behind"
     silent @= p
-    silent.address @ address.Address(at: "http://127.0.0.1:1", waits: [])
+    silent.address @ address.Address(at: "http://127.0.0.1:1", waits: [], born: [])
+
+    # An address no Worker has says nothing, and neither does one that is the
+    # Worker's and does not answer.
+    assert refused(index, p: silent) == "unknown" && tip(p) == ""
+    deploy.attached(p.host, hostname: "127.0.0.1:1").must()
     assert refused(index, p: silent) == "unknown" && tip(p) == ""
     send(index, p: p).must()
 
     # The address gone, the mirror whole: the mirror says it.
     assert refused(copy, p: silent) == "missing"
     plan = upload.planned(folder.whole(index).must(), p: silent, compiler: "").must()
-    assert upload.silent(plan.standing) && !upload.level(plan)
-    assert strings.contains(s: upload.told(plan)[2], substr: "held to the mirror alone")
+    assert !upload.answered(plan.standing) && !upload.level(plan)
+    assert strings.contains(s: upload.told(plan)[2], substr: "does not answer (") && strings.contains(s: upload.told(plan)[2], substr: "held to the mirror alone")
     cloud_double.stopped(@r).must()
 
 test "the uploader, read_back: a place still on the version before is asked again, and other bytes or a page for a missing path are never taken"

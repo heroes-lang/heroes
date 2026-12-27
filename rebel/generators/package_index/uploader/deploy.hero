@@ -15,7 +15,17 @@
 # 4. `POST .../workers/workers/<name>/versions`, a version of those files
 #    that serves nobody (`versioned`), read back by `GET` (`harmless`);
 # 5. `POST .../workers/scripts/<name>/deployments`, that version for every
-#    client (`deployed`).
+#    client (`deployed`);
+# 6. `PUT .../workers/domains`, the index's address served by the Worker, where
+#    no Worker has it yet (`attached`), which `GET .../workers/domains` says
+#    before anything is sent (`holder`).
+#
+# **The sixth needs nothing of the zone's from the token**: the reference
+# (`/api/resources/workers/subresources/domains/methods/update/`) gives
+# *Workers Scripts Write* as enough for it, and on 2026-12-27 a token of that
+# alone gave the private trial its address, answered 200. The host makes the
+# name's DNS record and its certificate itself
+# (`/workers/configuration/routing/custom-domains/`, read that day).
 #
 # **A client sees one instant, the fifth**: before it the host serves the
 # index before, whole, and after it the one after, whole. So nothing here
@@ -25,9 +35,10 @@
 # **Every request may land twice.** A session names files and changes
 # nothing; a file is kept under the hash of its own bytes; a second version is
 # one more that serves nobody; a second deployment of a version is the same
-# state; a Worker that is there already is found by the `GET`. So a run cut
-# short is run again whole, no state kept on this machine, and the host says
-# in `buckets` what it still lacks.
+# state; a Worker that is there already is found by the `GET`; an address the
+# Worker has already is the Worker's still, by the page, which refuses
+# another's alone. So a run cut short is run again whole, no state kept on
+# this machine, and the host says in `buckets` what it still lacks.
 #
 # **The manifest is the whole of what will be served**: a path of the version
 # before that it does not name is gone. What keeps a published path is asked
@@ -43,6 +54,7 @@
 use <rebel>/bytes
 use <rebel>/http
 use <rebel>/json
+use <rebel>/strings
 
 use api
 use files
@@ -322,6 +334,77 @@ function deployed(h: api.Host, id: str) -> ()?
     _ = api.called(h, c: api.with_value(method: "POST", path: f"{workers_of(h)}/scripts/{h.worker}/deployments", value: .object(members: {"strategy": .text(v: "percentage"), "versions": .list(items: [whole])}))?)?
     return ok()
 
+# Who has an address, as the host says.
+variant Holder
+    # No Worker of the account.
+    nobody
+    # This one.
+    ours
+    # Another one.
+    other
+        worker: str
+    # The host did not say, or not as its reference does: what came.
+    unsaid
+        said: str
+
+# Who has the address `hostname`. **It never fails**: a publication went on
+# before this was asked, and goes on where the answer is another than the one
+# the reference gives, `enabled`, `hostname` and `service` in a list
+# (`/api/resources/workers/subresources/domains/methods/list/`, read
+# 2026-12-27). It was written by that page: no run had asked it of the host.
+#
+# - `h`: the host.
+# - `hostname`: the address's name, `index.heroes-lang.org`.
+function holder(h: api.Host, hostname: str) -> Holder
+    match api.called(h, c: api.bare(method: "GET", path: f"{workers_of(h)}/domains?hostname={hostname}"))
+        .ok r  => return holder_in(r.result, hostname: hostname, worker: h.worker)
+        .err e => return .unsaid(said: e.msg)
+
+# Who has `hostname`, by the list `v` the host answered.
+#
+# - `v`: the answer's `result`.
+# - `hostname`: the address's name.
+# - `worker`: this Worker's name.
+function holder_in(v: json.Value, hostname: str, worker: str) -> Holder
+    strange: Holder = .unsaid(said: "the host answered of its custom domains, and not as its reference says")
+
+    every = match json.items_of(v)
+        .ok items => items
+        .err _    => return strange
+
+    if every.len() == 0
+        return .nobody
+
+    for one in every
+        if json.text_at(one, key: "hostname").default("") == hostname
+            named = json.text_at(one, key: "service").default("")
+
+            if named == ""
+                return strange
+
+            if named != worker
+                return .other(worker: named)
+
+            if !json.bool_at(one, key: "enabled").default(true)
+                return .unsaid(said: "the host has it as this Worker's and turned off")
+            return .ours
+
+    return strange
+
+# Has the host serve the Worker at `hostname`, the zone what follows the
+# name's first label: a name further below is one the zone's own certificate
+# does not cover. An address another Worker has is never taken from it: that
+# takes a word of the request's own, which is not said.
+#
+# - `h`: the host.
+# - `hostname`: the address's name.
+#
+# Fails as `api.called` fails.
+function attached(h: api.Host, hostname: str) -> ()?
+    zone = strings.split_once(s: hostname, sep: ".")?.after
+    _ = api.called(h, c: api.with_value(method: "PUT", path: workers_of(h) + "/domains", value: .object(members: {"hostname": .text(v: hostname), "service": .text(v: h.worker), "zone_name": .text(v: zone)}))?)?
+    return ok()
+
 ## Tests
 
 # The version whose JSON is `text`, as `counted` reads it.
@@ -349,3 +432,24 @@ test "the uploader, counted: a version of files alone is let through, and each t
 # `inside` between an object's braces.
 function s_braced(inside: str) -> str
     return "{" + inside + "}"
+
+test "the uploader, holder_in: the host's list says who has an address, and any other answer says nothing"
+    row = "{\"id\":\"a\",\"cert_id\":\"b\",\"enabled\":true,\"hostname\":\"i.example.org\",\"service\":\"ours\",\"zone_id\":\"c\",\"zone_name\":\"example.org\"}"
+    other = strings.replace_all(s: row, old: "ours", new: "theirs")
+    beside = strings.replace_all(s: row, old: "i.example", new: "j.example")
+    assert held_by("[]") == .nobody && held_by("[" + row + "]") == .ours && held_by("[" + beside + "," + row + "]") == .ours
+    assert held_by("[" + other + "]") == .other(worker: "theirs")
+    off = strings.replace_all(s: row, old: "true", new: "false")
+    nameless = strings.replace_all(s: row, old: "service", new: "script")
+
+    # A list that holds another name alone was not asked by the name.
+    for text in ["null", "{}", "\"ours\"", "[[]]", "[null]", "[" + beside + "]", "[" + off + "]", "[" + nameless + "]"]
+        match held_by(text)
+            .unsaid _ => _ = 0
+            .nobody   => assert false
+            .ours     => assert false
+            .other _  => assert false
+
+# Who has the address `i.example.org` by the JSON `text`, asked by `ours`.
+function held_by(text: str) -> Holder
+    return holder_in(json.parse(text).must(), hostname: "i.example.org", worker: "ours")
