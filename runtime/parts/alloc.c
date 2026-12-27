@@ -235,10 +235,9 @@ static _Atomic uint64_t hero_thread_numbers = 0;
 static HERO_THREAD_LOCAL(uint64_t, hero_thread_number);
 
 static uint64_t hero_this_thread(void) {
-    if (hero_thread_number == 0) {
-        hero_thread_number = atomic_fetch_add_explicit(&hero_thread_numbers, 1, memory_order_relaxed) + 1;
-    }
-    return hero_thread_number;
+    uint64_t *number = &hero_thread_number;
+    if (*number == 0) *number = atomic_fetch_add_explicit(&hero_thread_numbers, 1, memory_order_relaxed) + 1;
+    return *number;
 }
 
 /* The same number, for the platform layer's members

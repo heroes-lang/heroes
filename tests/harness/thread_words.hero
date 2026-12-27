@@ -51,7 +51,7 @@ constant PAST_BY_DECISION: [str]
 # Floor, measured 2026-12-27: the words declared through the macros, those of
 # every system's arms counted. A run that counts fewer has stopped reading them.
 constant LEAST_WORDS: i64
-    65
+    62
 
 # Every per-thread word of `sources` that is the runtime's own. `code` blanks a
 # file's comments and its literals, and keeps its lines; `name_of` reads the

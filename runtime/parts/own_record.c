@@ -49,9 +49,9 @@
 #define HERO_OWN_GUARDS(X) X(hero_stack_alt_was)
 #endif
 #define HERO_OWN_REST(X) \
-    X(hero_thread_number) X(hero_alloc_inside) X(hero_handle_eq_where) X(hero_eq_queue) X(hero_eq_len)      \
-    X(hero_eq_cap) X(hero_eq_running) X(hero_hash_depth) X(hero_drop) X(hero_callback_mine) X(hero_cb_held) \
-    X(hero_cb_crossings) X(hero_dir_names) X(hero_dir_count) X(hero_dir_room) X(hero_lend_inside)           \
+    X(hero_thread_number) X(hero_alloc_inside) X(hero_handle_eq_where) X(hero_eq_queue) X(hero_hash_depth)  \
+    X(hero_drop) X(hero_callback_mine) X(hero_cb_held) X(hero_cb_crossings) X(hero_dir_names)               \
+    X(hero_dir_count) X(hero_dir_room) X(hero_lend_inside)                                                  \
     X(hero_mail_dropping) X(hero_mail_marking) X(hero_exit_asked) X(hero_exit_status) X(hero_fs_why_code)   \
     X(hero_report_here) X(hero_print_open) X(hero_pour_kept) X(hero_run_words) X(hero_run_count)            \
     X(hero_run_room) X(hero_run_line) X(hero_run_line_counted) X(hero_run_line_most) X(hero_run_line_alone) \
