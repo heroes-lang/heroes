@@ -687,7 +687,7 @@ void hero_runtime_check_leaks(void) {
  * one (defect 3153, `parts/drop.c`), and a handler's drop that lands between
  * two of them is not stopped: its block is linked in whole and the drain
  * gives it back. */
-/* AND ON LINUX THE FLAG SAYS WHERE (defect MUS1, 2026-12-27): the frame of the
+/* AND ON LINUX THE FLAG SAYS WHERE (defect 3542, 2026-12-27): the frame of the
  * function of this runtime that opened the bracket, any other value than 0
  * being as good a flag. musl's library holds no table of how to leave its
  * functions, so a stack that ran out inside its `malloc` was told `panic:
@@ -696,7 +696,7 @@ void hero_runtime_check_leaks(void) {
  * 3.25.0 arm64). That frame's record is this runtime's, which always keeps
  * one, and it stands while the bracket is open, so the climb goes on from it
  * and reads no register the library may have used otherwise (defect 3452;
- * `parts/stack.c`'s `hero_stack_out_of_allocator`). `HERO_ALLOC_NOWHERE` is a
+ * `parts/stack.c`'s `hero_stack_out_of_library`). `HERO_ALLOC_NOWHERE` is a
  * bracket open with no frame to name. A lock-free atomic, relaxed, is the
  * other type C lets a handler read, and as wide as an address. */
 typedef _Atomic(uintptr_t) HeroAllocInside;
@@ -718,6 +718,7 @@ static uintptr_t hero_alloc_frame(void) { return atomic_load_explicit(&hero_allo
  * bracket stays open and names no frame from here. */
 static void hero_alloc_jumped(void) {
     if (hero_alloc_frame() != 0) atomic_store_explicit(&hero_alloc_inside, HERO_ALLOC_NOWHERE, memory_order_relaxed);
+    atomic_store_explicit(&hero_library_from, 0, memory_order_relaxed); /* and where another call was made (`parts/panic.c`) */
 }
 #else
 #define HERO_ALLOC_HERE HERO_ALLOC_NOWHERE

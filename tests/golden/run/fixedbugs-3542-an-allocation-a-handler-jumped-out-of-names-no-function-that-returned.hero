@@ -1,4 +1,4 @@
-# Defect MUS1, 2026-12-27, the shape beside it: the frame the allocator's
+# Defect 3542, 2026-12-27, the shape beside it: the frame the allocator's
 # bracket names stands only while the call it brackets does, and a handler no
 # route of the runtime saw begin can jump out of that call and leave the
 # bracket open (defect 2873). `under` calls C that is left so, 100 calls deep;
@@ -9,7 +9,7 @@
 # (`runtime/parts/alloc.c`'s `hero_alloc_jumped`), and the report names no
 # function: the line form (`!panic line:`), which a name after the offset does
 # not meet.
-extern "fixedbugs-MUS1-an-allocation-a-handler-jumped-out-of.h"
+extern "fixedbugs-3542-an-allocation-a-handler-jumped-out-of.h"
     function heroes_deep() -> i64
     function heroes_leaves(n: i64) -> i64
     function heroes_reads(n: i64) -> i64

@@ -1,4 +1,4 @@
-# Defect MUS1, 2026-12-27: a stack that ran out while the runtime was inside
+# Defect 3542, 2026-12-27: a stack that ran out while the runtime was inside
 # the C library's allocator was told `panic: stack exhausted` and no function
 # on Linux with musl, whose library holds no table of how to leave its
 # functions, since defect 3452's repair stopped the report from guessing there.

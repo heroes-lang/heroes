@@ -1,4 +1,4 @@
-/* The header of defect MUS1's case of a stale frame (2026-12-27): a give-back
+/* The header of defect 3542's case of a stale frame (2026-12-27): a give-back
  * to the C library's allocator, 100 calls deep, that a handler jumps out of,
  * so the bracket the runtime opened around it is never closed and the frame it
  * names is gone; then a routine of C no table describes, called from higher

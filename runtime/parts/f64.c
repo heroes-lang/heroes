@@ -226,14 +226,18 @@ static int hero_f32_render(char *buf, size_t cap, float v) {
 
 void hero_print_f32(float v) {
     char buf[40];
+    hero_library_enter();
     (void)hero_f32_render(buf, sizeof buf, v);
     hero_print_begin();
     fputs(buf, stdout);
+    hero_library_leave();
 }
 
 HeroStr hero_f32_to_str(float v) {
     char buf[40];
+    hero_library_enter();
     int n = hero_f32_render(buf, sizeof buf, v);
+    hero_library_leave();
     HeroStr r = hero_str_alloc(n);
     memcpy((char *)(void *)(uintptr_t)r.ptr, buf, (size_t)n);
     return r;
@@ -241,14 +245,18 @@ HeroStr hero_f32_to_str(float v) {
 
 void hero_print_f64(double v) {
     char buf[40];
+    hero_library_enter();
     (void)hero_f64_render(buf, sizeof buf, v);
     hero_print_begin();
     fputs(buf, stdout);
+    hero_library_leave();
 }
 
 HeroStr hero_f64_to_str(double v) {
     char buf[40];
+    hero_library_enter();
     int n = hero_f64_render(buf, sizeof buf, v);
+    hero_library_leave();
     HeroStr r = hero_str_alloc(n);
     memcpy((char *)(void *)(uintptr_t)r.ptr, buf, (size_t)n);
     return r;
@@ -268,7 +276,9 @@ double hero_f32_to_f64(float v) { return (double)v; }
 
 HeroStr hero_int_to_str(int64_t v) {
     char buf[24];
+    hero_library_enter();
     int n = snprintf(buf, sizeof buf, "%lld", (long long)v);
+    hero_library_leave();
     HeroStr r = hero_str_alloc(n);
     memcpy((char *)(void *)(uintptr_t)r.ptr, buf, (size_t)n);
     return r;
@@ -280,7 +290,9 @@ HeroStr hero_int_to_str(int64_t v) {
  * six narrow widths widen losslessly and go on using `hero_int_to_str`. */
 HeroStr hero_uint_to_str(uint64_t v) {
     char buf[24];
+    hero_library_enter();
     int n = snprintf(buf, sizeof buf, "%llu", (unsigned long long)v);
+    hero_library_leave();
     HeroStr r = hero_str_alloc(n);
     memcpy((char *)(void *)(uintptr_t)r.ptr, buf, (size_t)n);
     return r;

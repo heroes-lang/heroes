@@ -1080,22 +1080,26 @@ enum { HERO_STACK_C_NONE, HERO_STACK_C_BARE, HERO_STACK_C_PART, HERO_STACK_C_FOU
  * BARE frame, a leaf's caller standing nowhere else.
  *
  * SAVE WHERE THE RUNTIME ITSELF CALLED THE LIBRARY AND SAYS FROM WHERE (defect
- * MUS1, 2026-12-27): its allocator's bracket holds the frame that opened it
- * (`parts/alloc.c`), which stands as long as the bracket is open. So a climb
- * that ends inside `malloc`, in a library with no table, goes on from there,
- * by a record of the runtime's own and none of C's. Read once a climb, and
+ * 3542, 2026-12-27): its allocator's bracket holds the frame that opened it
+ * (`parts/alloc.c`), and the word beside its printers the frame of the one
+ * that called (`parts/panic.c`), which stand as long as the call is inside. So
+ * a climb that ends in `malloc` or `printf`, in a library with no table, goes
+ * on from there, by a record of the runtime's own and none of C's. Read once a climb, and
  * only where that frame lies above where the climb stands and on the same
  * stack: a callback on a stack of its own, or a coroutine a handler switched
  * to, finds it elsewhere and names nobody by it. */
 #if defined(HERO_CFI)
 static uintptr_t hero_alloc_frame(void); /* `parts/alloc.c`, included later */
 
-/* From the bracket's frame to its caller's registers: the return address and
+/* From that frame to its caller's registers: the return address and
  * the frame register its record keeps. The caller's stack pointer is not in a
  * record, so `*sp` is only the lowest it can be, and the caller's row is
  * followed only where it starts from the frame register. */
-static int hero_stack_out_of_allocator(uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintptr_t lo, uintptr_t hi) {
+static int hero_stack_out_of_library(uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintptr_t lo, uintptr_t hi) {
     uintptr_t at = hero_alloc_frame(), up = 0, ra = 0;
+    uintptr_t other = atomic_load_explicit(&hero_library_from, memory_order_relaxed);
+    /* Both inside, a handler's call within another's: the one made last. */
+    if (at < *sp || (other >= *sp && other < at)) at = other;
     if (at < *sp || !hero_stack_c_word(at, lo, hi, &up) || !hero_stack_c_word(at + 8, lo, hi, &ra) || ra == 0) return 0;
     *pc = ra;
     *sp = at + 16;
@@ -1111,13 +1115,13 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
     HeroCfiRow row;
     uintptr_t at_fp = *fp;
     /* `stopped` is a frame a fault or a signal stopped where it was, and no
-     * return address; `asked`, the allocator's bracket was read, once a
+     * return address; `asked`, the runtime's own call was read, once a
      * climb; `landed`, the climb stands at the return address it gave, whose
      * frame's stack pointer is not known. */
     int stopped = 1, asked = 0, landed = 0;
     if (!hero_own_cfi_row(pc, 0, &row)) {
         asked = 1;
-        if (!hero_stack_out_of_allocator(&pc, &sp, &at_fp, lo, hi)) return HERO_STACK_C_BARE;
+        if (!hero_stack_out_of_library(&pc, &sp, &at_fp, lo, hi)) return HERO_STACK_C_BARE;
         landed = 1;
     }
     HeroStackRowRead read[HERO_STACK_ROWS];
@@ -1162,10 +1166,10 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
                 continue;
             }
         }
-        /* No table here: the runtime's own call of the allocator, or the end. */
+        /* No table here: the runtime's own call of the library, or the end. */
         if (asked) break;
         asked = 1;
-        if (!hero_stack_out_of_allocator(&pc, &sp, &at_fp, lo, hi)) break;
+        if (!hero_stack_out_of_library(&pc, &sp, &at_fp, lo, hi)) break;
         landed = 1;
     }
     *fp = at_fp;

@@ -1,3 +1,0 @@
-before
-!sanitizer: stack-overflow
-!panic: stack exhausted in fixedbugs-MUS1-a-recursion-that-builds-and-drops-a-list-at-each-level-names-its-function.down

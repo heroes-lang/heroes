@@ -1,0 +1,17 @@
+# Defect 3542, 2026-12-27, the shape beside the allocator's: the runtime calls
+# the C library to format a number too, and a stack that ran out inside musl's
+# `snprintf` was told `panic: stack exhausted` and no function, 20 runs of 20 at
+# each level. `down` makes a whole number and a float into text at every level.
+# The runtime says from which of its frames it called
+# (`runtime/parts/panic.c`'s `hero_library_enter`), and the report's climb goes
+# on from that one. `print`, the same, is `printed` of the surface suite's
+# `recursion521`, whose lines are too many to be kept here. Windows' guard names
+# no function (`tests/harness/platform_skips.hero`).
+function down(n: i64, x: f64) -> i64
+    if n < 0
+        return 0
+    return n.to_str().len() + x.to_str().len() + down(n: n + 1, x: x + 0.1)
+
+function main()
+    print("before")
+    print(down(n: 0, x: 1.5))
