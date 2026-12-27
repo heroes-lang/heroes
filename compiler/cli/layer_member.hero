@@ -29,6 +29,7 @@ use cli/deps
 use cli/digest
 use cli/files
 use cli/layer_refused
+use cli/lone_needs
 use cli/opening
 use cli/process
 use cli/publish
@@ -93,7 +94,7 @@ function object(t: toolchain.Toolchain, member: str, name: str, rule: str?, word
 
     # What the member needs from outside it, asked while its object stands
     # (defect 2489, `cli/supplied.hero`).
-    for needed in supplied_kept.alone_needs(t, object: archived, what: "asking which names the platform layer's " + name + " needs")
+    for needed in lone_needs.alone_needs(t, object: archived, what: "asking which names the platform layer's " + name + " needs")?
         needs @ needs.push(name + "\t" + needed)
 
     if rule.is_err() || !opening.covers(rule, listed: rows) || !stood.held(rows, since: since, memo: memo) || !stood.held(rule.must(), since: since, memo: memo)

@@ -183,6 +183,13 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         _ = link_room.cleared(stage)
         return fail(code: link_code(linked), msg: said)
 
+    # Nothing is written of a program clang was not asked every question of.
+    asked = os_reason.all_asked()
+
+    if asked.is_err()
+        _ = link_room.cleared(stage)
+        asked?
+
     if into.len() > 0
         return link_output.poured(stage: stage, inner: inner, into: into, binary: binary)
     laid = link_output.laid(stage: stage, inner: inner, module: room.stem, at: at, keyed: keyed)
@@ -805,3 +812,54 @@ test "a library that needs another links in every order its words are written in
         assert ran.started && ran.code == 0
 
     assert !process_names.given_back(dir).is_err()
+
+# DEFECT 3545: a program is written only where clang was asked
+# every question of it. The same line links before a clang did not start and
+# writes nothing after, whichever question it was, at an author's `-o` and
+# under `build/`, and its private folder is gone. A reason of 35 is a launch
+# macOS had no room for.
+test "no binary is written of a program clang was not asked every question of (defect 3545)"
+    dir = "build/selftest-link-unasked"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-unasked").must()
+    t.build @ dir
+    assert !write_file(path: dir + "/main.c", text: "int main(void) { return 0; }\n").is_err()
+    made = process.run(
+        program: "clang",
+        words: ["clang", "-c", dir + "/main.c", "-o", dir + "/main.o"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made.started && made.code == 0
+    none: [str] = []
+
+    for name in ["before", "after", ""]
+        output: str? @= fail(code: "none", msg: "no -o")
+
+        if name != ""
+            output @ ok(dir + "/" + name)
+
+        if name == "after"
+            os_reason.unanswered(35)
+        went = link_objects(
+            t,
+            objects: [dir + "/main.o"],
+            module: "unasked",
+            output: output,
+            level: "-O0",
+            sanitize: false,
+            search_library: none,
+            pkgconfig_flags: none,
+            link_names: none,
+            layer: none,
+            judging: supplied.nothing()
+        )
+
+        match went
+            .ok    => assert name == "before"
+            .err e => assert name != "before" && e.code == "not_started" && strings.holds(text: e.msg, needle: "the operating system's own reason is 35")
+
+    assert process.path_exists(dir + "/before" + process.exe_suffix())
+    assert !process.path_exists(dir + "/after" + process.exe_suffix())
+    assert !process.remove_tree(dir).is_err()

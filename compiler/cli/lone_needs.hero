@@ -1,0 +1,247 @@
+# What one object needs from outside it, asked by linking it alone (design.md
+# §4.19, §1.12; defects 2489, 2501 and 2510): the runtime's, each member's of the
+# platform layer, and a unit's a refused link folded. The link takes no library,
+# so its refusal names every name the object lacks, and those names are what the
+# real link's suppliers are judged against (`cli/supplied.hero`).
+#
+# Split out of `cli/supplied_kept.hero` on 2026-12-27, past CLAUDE.md §11's 300
+# lines: that file keeps what the probes of a program's libraries answered, and
+# this asks one object, whatever the program names.
+
+use cli/author_file
+use cli/clang_asked
+use cli/link_flags
+use cli/link_folds
+use cli/process
+use cli/publish
+use cli/strings
+use cli/supplied_names
+use cli/supplied_probe
+use cli/toolchain
+use emit/ffi_build
+use module/reading as file_reading
+
+# The names the runtime's object needs from outside it (`object_needs`).
+# Measured by the sitting on this Mac: 142 names, `nm -u`'s, and `main`,
+# which is the program's.
+function runtime_needs(t: toolchain.Toolchain, objects: [str]) -> [str]?
+    nothing: [str] = []
+    runtime: str @= ""
+
+    for object in objects
+        if strings.starts_with(text: supplied_names.base_of(object), prefix: "runtime-")
+            runtime @ object
+
+    if runtime == ""
+        return ok(nothing)
+    return object_needs(t, object: runtime, what: "asking which names the runtime needs")
+
+# The names `object` needs from outside it (`alone_needs`), asked once per
+# object and kept beside it under `build/` by `kept_name`, so a warm build
+# asks nothing again. Kept under a name of its own since defect 2501, when a
+# lone link under `ld.lld` was found told twenty names and no more, so a
+# list an older compiler kept is never read as whole.
+function object_needs(t: toolchain.Toolchain, object: str, what: str) -> [str]?
+    needs_at = t.build + "/supplied-alone-" + kept_name(object) + ".txt"
+    cached = file_reading.text_of(needs_at)
+
+    if !cached.is_err()
+        return ok(supplied_names.byte_lines(text: cached.must(), needles: [], stops: []))
+    out = alone_needs(t, object: object, what: what)?
+
+    if out.len() > 0
+        _ = author_file.rewrite(path: needs_at, text: out.join("\n") + "\n").is_err()
+    return ok(out)
+
+# The name `object`'s needs are kept by: its folder's name and its own. A
+# unit's object is `tu-<key>/unit-<16>-<sum>.o` (`cli/units.hero`), the key
+# naming its C and the sum the headers its compile read, so an edit that
+# reads the same headers keeps the file's name in a new folder (measured
+# 2026-11-13), and a list kept by that name alone answered for the edit: a
+# module that no longer needed a folded name was said to, and the reading
+# could not place it, `internal error` at exit 2. The runtime's object
+# carries its key in its own name (`toolchain.runtime_object`).
+function kept_name(object: str) -> str
+    folder = publish.beside(path: object, name: "")
+
+    if folder.len() == 0
+        return publish.base_of(object)
+    return publish.base_of(folder.slice(from: 0, to: folder.len() - 1)) + "-" + publish.base_of(object)
+
+# The names `object` needs from outside it: the object linked alone with no
+# library, every name the link calls undefined read back (`needs_in`); none
+# where that link links, and a failure where it judged nothing (`refusal_of`).
+# The runtime's object and each member of the platform layer are asked so
+# (`cli/layer.hero`).
+function alone_needs(t: toolchain.Toolchain, object: str, what: str) -> [str]?
+    base = publish.private_name(t.build + "/supplied-needs")
+    words = strings.with_all(list: alone_words(t), more: t.floor_words)
+    line = ["clang", "-nostdlib", object, "-o", base + process.exe_suffix()]
+    run = supplied_probe.run_words(strings.with_all(list: line, more: words))
+    said = lone_said(run: run, what: what, base: base)
+    publish.discard(base + process.exe_suffix())
+    return ok(needs_in(said?))
+
+# What the lone link `run` said where it did not link, its two streams in one
+# text (`clang_asked`'s refusal, stdout before stderr); "" where it linked, and
+# a failure where it judged nothing. Its files are `base`'s, removed before it
+# answers.
+#
+# **Both streams, since defect 2510**: MSVC's link.exe, the CI's Windows
+# linker, writes `error LNK2019: unresolved external symbol` on stdout (defect
+# 644, measured on the Windows box 2026-10-11), and this link's stdout went
+# nowhere, so on the CI's leg of 2026-11-13 every member of the platform layer
+# was recorded as needing nothing and the runtime's needs were none. The real
+# link reads it there already (`link_warning.run_link`), as the probes do.
+function lone_said(run: [str], what: str, base: str) -> str?
+    err_path = base + ".err.txt"
+    out_path = base + ".out.txt"
+    said = lone_words(run: run, what: what, err_path: err_path, out_path: out_path)
+    publish.discard(err_path)
+    publish.discard(out_path)
+    return said
+
+# `lone_said`'s words, its files left where they are.
+function lone_words(run: [str], what: str, err_path: str, out_path: str) -> str?
+    first = refusal_of(clang_asked.asked(program: run[0], words: run, what: what, err_path: err_path, out_path: out_path))?
+
+    # A linker that stopped at its limit of errors, `ld.lld` and `lld-link`
+    # at twenty, is asked again with the flag its own words name (defect
+    # 2501): the runtime's needs under `ld.lld` were their first twenty.
+    limit = link_folds.cut_flag_in(supplied_names.byte_lines(text: first, needles: [], stops: []))
+
+    if limit == ""
+        return ok(first)
+    again = clang_asked.asked(
+        program: run[0],
+        words: run.push("-Wl," + limit),
+        what: what,
+        err_path: err_path,
+        out_path: out_path
+    )
+    _ = refusal_of(again)?
+    return ok(link_folds.again_words(first: first, again: again))
+
+# The words a link refused with, "" where it linked, and the failure of one
+# that never ran or whose linker died, which names nothing the object needs and
+# denies nothing (defect 3545): read as words, it was a list of no name,
+# and a member of the platform layer was kept as needing none.
+function refusal_of(answer: str?) -> str?
+    match answer
+        .ok => return ok("")
+        .err e =>
+            if e.code == "clang"
+                return ok(e.msg)
+            return fail(code: e.code, msg: e.msg)
+
+# Every name a lone link's words `said` call undefined
+# (`ffi_build.undefined_symbol`), each once in the order first said, `main`
+# left out, which is the program's.
+function needs_in(said: str) -> [str]
+    out: [str] @= []
+    seen: {str: bool} @= {}
+
+    for line in supplied_names.byte_lines(text: said, needles: [], stops: [])
+        name = ffi_build.undefined_symbol(line)
+
+        if name.is_err() || name.must() == "main" || !seen[name.must()].is_err()
+            continue
+        seen[name.must()] @ true
+        out @ out.push(name.must())
+
+    return out
+
+# What a Windows link of the runtime's object alone needs to name every name
+# it lacks: lld-link and link.exe stop at *subsystem must be defined* before
+# any, and lld-link at twenty errors (measured on the Windows box, 2026-11-09:
+# 104 names by both once these are given; link.exe ignores the error limit
+# with a warning, LNK4044).
+#
+# **And no library the object names itself** (defect 2510): `-nostdlib` keeps
+# clang's own libraries off the line, and a COFF object still names one in
+# its `.drectve`, `/DEFAULTLIB:ws2_32.lib` from the sockets member's `#pragma
+# comment(lib)` and `advapi32.lib` from the runtime's, which both linkers
+# read, so the link was not alone: lld-link 22.1.8 on this Mac (2026-11-13)
+# told `socket` and `WSAGetLastError` only under `/NODEFAULTLIB`, and with no
+# `ws2_32.lib` on the machine it stopped at *could not open* and told no name
+# at all. `/NODEFAULTLIB` takes every such library off, on link.exe as on
+# lld-link. An ELF object's `.deplibs`, which `ld.lld` reads, is written by
+# the same pragma, which the runtime and the members write only under
+# `_WIN32` (read 2026-11-13).
+function alone_words(t: toolchain.Toolchain) -> [str]
+    none: [str] = []
+
+    if !link_flags.msvc(t.target)
+        return none
+    return ["-Wl,/SUBSYSTEM:CONSOLE", "-Wl,/ENTRY:main", "-Wl,/errorlimit:0", "-Wl,/NODEFAULTLIB"]
+
+## Tests
+
+# Defect 2501: an object's needs are read from where `object_needs` keeps
+# them, by its folder's name and its own, so a warm build links nothing
+# alone; one module's object under two unit keys is kept apart, and a
+# record under the runtime's old name is not read.
+test "an object's needs are kept by its folder and its name and read back with no link (defect 2501)"
+    dir = "build/selftest-object-needs-2501"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "object-needs-test").must()
+    t.build @ dir
+    object = "build/tu-1/main-0a1b2c3d4e5f6789.o"
+    assert kept_name(object) == "tu-1-main-0a1b2c3d4e5f6789.o"
+    assert kept_name(object) != kept_name("build/tu-2/main-0a1b2c3d4e5f6789.o")
+    assert kept_name("main.o") == "main.o"
+    assert !author_file.rewrite(path: dir + "/supplied-alone-tu-1-main-0a1b2c3d4e5f6789.o.txt", text: "base2501\nputs\n").is_err()
+    assert object_needs(t, object: object, what: "a test").must() == ["base2501", "puts"]
+    runtime = "build/runtime-1-2.o"
+    assert !author_file.rewrite(path: dir + "/supplied-alone-build-runtime-1-2.o.txt", text: "printf\n").is_err()
+    assert !author_file.rewrite(path: dir + "/supplied-needs-runtime-1-2.o.txt", text: "stale\n").is_err()
+    assert runtime_needs(t, objects: ["build/tu-1/main-0a1b2c3d4e5f6789.o", runtime]).must() == ["printf"]
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 2510: a lone link's words are read on stdout as on stderr, since
+# MSVC's link.exe, the CI's Windows linker, writes its refusals there. Asked
+# of clang's preprocessor, which writes a file's text on stdout and its
+# `#error` on stderr and exits 1 wherever this compiler runs: link.exe's two
+# lines are read, its import `__imp_socket` as `socket` and its entry `main`
+# left out. And an MSVC target's lone link takes no library its objects name.
+test "a lone link's refusal is read on stdout as on stderr, link.exe's words among them, and takes no library an object names (defect 2510)"
+    dir = "build/selftest-lone-said-2510"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    said_c = dir + "/said.c"
+    assert !write_file(path: said_c, text: "hero_net.o : error LNK2019: unresolved external symbol __imp_socket referenced in function hero_net_open\nLINK : error LNK2001: unresolved external symbol main\n#error the link refused\n").is_err()
+    said = lone_said(run: ["clang", "-E", "-P", said_c], what: "a test's lone link", base: dir + "/lone").must()
+    assert strings.holds(text: said, needle: "the link refused")
+    assert needs_in(said) == ["socket"]
+    assert !process.path_exists(dir + "/lone.out.txt") && !process.path_exists(dir + "/lone.err.txt")
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "lone-said-test").must()
+    t.target @ "x86_64-pc-windows-msvc"
+    assert alone_words(t) == ["-Wl,/SUBSYSTEM:CONSOLE", "-Wl,/ENTRY:main", "-Wl,/errorlimit:0", "-Wl,/NODEFAULTLIB"]
+    t.target @ "x86_64-unknown-linux-gnu"
+    assert alone_words(t).len() == 0
+    assert !process.remove_tree(dir).is_err()
+
+# DEFECT 3545, at its answers made by hand, so every platform
+# judges it: a link that refused gives its words, one that linked none, and one
+# that never ran, or whose linker died, is a failure and never a list of no
+# name. Then a program nobody has, asked as `alone_needs` asks.
+test "a lone link that judged nothing is a failure, never an object that needs nothing (defect 3545)"
+    assert refusal_of(ok("a warning")).must() == ""
+    assert refusal_of(fail(code: "clang", msg: "undefined symbol: puts")).must() == "undefined symbol: puts"
+
+    for code in ["not_started", "crashed"]
+        match refusal_of(fail(code: code, msg: "why"))
+            .ok    => assert false
+            .err e => assert e.code == code && e.msg == "why"
+
+    dir = "build/selftest-lone-unasked"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+
+    match lone_said(run: ["heroes-no-such-clang", "x.o"], what: "a test's lone link", base: dir + "/lone")
+        .ok    => assert false
+        .err e => assert e.code == "not_started" && strings.starts_with(text: e.msg, prefix: "clang could not be started, so a test's lone link did not run; ")
+
+    assert !process.path_exists(dir + "/lone.out.txt") && !process.path_exists(dir + "/lone.err.txt")
+    assert !process.remove_tree(dir).is_err()

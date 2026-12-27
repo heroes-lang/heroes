@@ -28,6 +28,9 @@ extern "hero_os.h"
     function hero_run_line_refused(why: i64) -> str
     function hero_run_exe_suffix() -> str
 
+extern "hero_compiler.h"
+    function hero_run_unasked(why: i64) -> i64
+
 # The numbers Linux and macOS give a path that cannot be followed, each from
 # its own `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect
 # 3087). Windows' `errno.h` has them too, and there they are C's names and never
@@ -128,6 +131,50 @@ function built_told(why: i64, joint: str) -> str
     if unbegun(why) == ""
         return told(why)
     return told(why) + joint + program_way(why)
+
+# **A question clang was never started for has no answer, and nothing is
+# written after one** (defect 3545, 2026-12-27). A build asks clang
+# many questions of a program before and beside compiling it, and the askers of
+# most read a clang that did not start as one that refused nothing: the check
+# of a group record's layout did, so a construction leaving out a field would be
+# built and told as right. So `process.run_fed`, which starts every clang, hands
+# the reason here, and what writes asks `all_asked` first: every file kept under
+# a key (`cli/publish.hero`), so no later build is served what this one did not
+# ask, every binary (`cli/link.hero`) and the C of `--emit-c`
+# (`cli/artifact.hero`). Whatever stopped the start: a file clang's words go to
+# that could not be opened left the question unasked as a missing clang does.
+function unanswered(why: i64)
+    if why == 0
+        _ = hero_run_unasked(why: UNKEPT)
+        return
+    _ = hero_run_unasked(why: why)
+
+# What a start that kept no reason is remembered by, 0 being every question
+# asked: no system numbers a reason so.
+constant UNKEPT: i64
+    9223372036854775807
+
+# `ok` where every clang this process started a question with did start.
+function all_asked() -> ()?
+    return asked_but(hero_run_unasked(why: 0))
+
+# The failure of a build one of whose questions clang was not started for, by
+# the reason `why`; `ok` for 0, where each was asked.
+function asked_but(why: i64) -> ()?
+    if why == 0
+        return ok()
+    way: str @= "the same line may work when typed again; where it never does, `heroes doctor` says what this machine has"
+    kept: i64 @= why
+
+    if unbegun(why) != ""
+        way @ tool_way(why: why, tool: "clang")
+
+    if why == UNKEPT
+        kept @ 0
+    return fail(
+        code: "not_started",
+        msg: "clang could not be started for one of the questions this build asks of the program, so whether it is right is not known and it was not written; " + told(kept) + ".\n  " + way
+    )
 
 # What `heroes run` says of the program it built where it did not start.
 function unexecuted(program: str, why: i64) -> str
@@ -277,3 +324,34 @@ test "a program that ran is what it was, whatever ended it, and so is a launch t
     assert status(0x80000003) == "0x80000003"
     assert status(0x7fffffff) == "2147483647"
     assert status(1) == "1"
+
+# DEFECT 3545: a build passed a check its clang never started
+# for. The reason is kept for the process and the first stands; each test is a
+# process of its own (`verbs.run_test`), so no other reads this one's.
+test "a clang that did not start is remembered, and what is written after asks first (defect 3545)"
+    assert !all_asked().is_err()
+    unanswered(0xc0000142)
+    unanswered(13)
+
+    match all_asked()
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang could not be started for one of the questions this build asks of the program, so whether it is right is not known and it was not written; Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready).\n  the same line may work when typed again; where it never does, look at `clang`'s own installation"
+
+    match asked_but(35)
+        .ok    => assert false
+        .err e => assert e.msg == "clang could not be started for one of the questions this build asks of the program, so whether it is right is not known and it was not written; the operating system's own reason is 35.\n  the same line may work when typed again; where it never does, `heroes doctor` says what this machine has"
+
+# The shapes beside it: a start that kept no reason, a 0, is remembered as one
+# all the same, and one the runtime refused is told as the runtime's.
+test "a clang that did not start and kept no reason is remembered all the same (defect 3545)"
+    unanswered(0)
+
+    match all_asked()
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang could not be started for one of the questions this build asks of the program, so whether it is right is not known and it was not written; no reason was kept.\n  the same line may work when typed again; where it never does, `heroes doctor` says what this machine has"
+
+    assert asked_but(-22).is_err()

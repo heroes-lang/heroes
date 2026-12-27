@@ -2381,6 +2381,26 @@ int64_t hero_run_serial(void) {
     return ++hero_run_serial_next;
 }
 
+/* WHY A CLANG THIS PROCESS NEEDED AN ANSWER OF DID NOT START
+ * (`hero_compiler.h`, defect 3545, 2026-12-27), kept for the
+ * process. The compiler asks clang many questions of one program, and the
+ * askers of most read a clang that did not start as one that refused nothing,
+ * so a program no check had passed was written and told as right. After such a
+ * start nothing may be written, so that is asked where files are written
+ * (`compiler/cli/publish.hero`, `compiler/cli/link.hero`), once, whatever each
+ * asker makes of its own silence.
+ *
+ * Here for the reason the serial above is, and one value of the process rather
+ * than of a thread, since the thread that writes need not be the one that
+ * asked. The first reason stands: it is the one that began the rest. */
+static _Atomic int64_t hero_run_unasked_why = 0;
+
+int64_t hero_run_unasked(int64_t why) {
+    int64_t none = 0;
+    if (why != 0) atomic_compare_exchange_strong(&hero_run_unasked_why, &none, why);
+    return atomic_load(&hero_run_unasked_why);
+}
+
 /* The operating system's reason for the last refusal to start a child, held
  * until the next `hero_run_go` clears it. `hero_os.h` carries what it is for;
  * what it is NOT is a second status: 0 here means either that the child started

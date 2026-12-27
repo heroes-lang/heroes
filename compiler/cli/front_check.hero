@@ -53,10 +53,11 @@ function key_text(tu_text: str) -> str
 # The front end's verdict on `c_file` under `line`, the unit's own words,
 # asked after the unit's compile, which refused with `compiled` (`""` where it
 # compiled): clang's refusal, carried as a compile's is, where every error it
-# reports that the compile did not is the region's; nothing otherwise, the
-# compile deciding. The compile's own errors stand in either verdict: under
-# the target's meaning they are what the base refused the unit by (the 2072
-# case's constancy and type assertions, measured on the box).
+# reports that the compile did not is the region's, or why clang judged
+# nothing; ok otherwise, the compile deciding. The compile's own errors stand
+# in either verdict: under the target's meaning they are what the base refused
+# the unit by (the 2072 case's constancy and type assertions, measured on the
+# box).
 function refused(line: [str], c_file: str, tu_text: str, err_path: str, compiled: str) -> ()?
     asked = toolchain.asked_of_clang(
         line: strings.with_all(list: line, more: FRONT).push(c_file),
@@ -67,7 +68,10 @@ function refused(line: [str], c_file: str, tu_text: str, err_path: str, compiled
     match asked
         .ok => return ok()
         .err e =>
-            if region_only(said: e.msg, own: own_files(c_file: c_file, tu_text: tu_text), known: compiled)
+            # A front end that never ran or died passed nothing (defect 3545):
+            # read as a pass, the object was published under its key, and every
+            # later build was served it unread.
+            if e.code != "clang" || region_only(said: e.msg, own: own_files(c_file: c_file, tu_text: tu_text), known: compiled)
                 return fail(code: e.code, msg: e.msg)
             return ok()
 
@@ -215,6 +219,19 @@ test "a header's own error, alone or beside the region's, leaves the verdict to 
     mixed = two_accessors("#include \"hdr.h\"\n")
     assert !publish.write_whole(path: dir + "/mixed.c", text: mixed, keyed: false).is_err()
     assert !refused(line: ["clang", "-std=gnu11", "-fwrapv"], c_file: dir + "/mixed.c", tu_text: mixed, err_path: dir + "/mixed.txt", compiled: "").is_err()
+
+# DEFECT 3545: a front end that never ran, here since the file
+# its errors go to stands in a folder that is not there, passed the unit, whose
+# object was then kept. It is a failure, told as what it is.
+test "a front end that never ran passes no unit (defect 3545)"
+    match refused(line: ["clang", "-std=gnu11", "-fwrapv"], c_file: "build/w.c", tu_text: region_text(), err_path: "build/selftest-no-such-directory/front.txt", compiled: "")
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert strings.starts_with(
+                text: e.msg,
+                prefix: "clang was not started: the file its errors go to, `build/selftest-no-such-directory/front.txt`, could not be opened; "
+            )
 
 test "only errors at the unit's own lines naming the region's warnings are the region's"
     own = own_files(c_file: "b/w.c", tu_text: "#line 4 \"C:\\\\w\\\\m.hero\"\nint x;\n#line 9 \"b/w.c\"\n")

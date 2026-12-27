@@ -11,6 +11,7 @@
 # (`Judging`, `traced`, `folders`), that one for the two functions here.
 
 use cli/link_flags
+use cli/os_reason
 use cli/publish
 use cli/stood
 use cli/strings
@@ -162,7 +163,8 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
         more: supplied_unsettled.lines(j, unsettled: unsettled, taken: first, found: found)
     )
 
-    if fresh
+    # Kept by a writer of its own, so the question `publish` asks is asked here.
+    if fresh && !os_reason.all_asked().is_err()
         supplied_kept.keep(path: at, p: probes, opened: opened, since: since)
 
     if found.len() == 0 && paired.len() == 0

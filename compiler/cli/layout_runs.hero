@@ -17,6 +17,7 @@
 
 use ast
 use check/state
+use cli/clang_asked
 use cli/digest
 use cli/kept
 use cli/pointee
@@ -54,7 +55,17 @@ record Asking
     # file stood still since (`stood.kept_if_held`).
     vouched: stood.Vouched
 
-# clang's record-layout dump for the unit, or absent when it did not compile.
+# What the screen and the check unit are run for, as a message says it.
+constant WHAT: str
+    "checking the header's layout of the group records"
+
+# The code of a dump that did not compile.
+constant UNREAD: str
+    "unread"
+
+# clang's record-layout dump for the unit: `UNREAD` when it did not compile,
+# and `clang_asked.judged`'s failure where clang never ran or died, which
+# answers nothing.
 function dump(a: Asking, dump_text: str) -> str?
     dump_c = pointee.unit_path(dir: a.dir, stem: "dump", text: dump_text)
     publish.write_whole(path: dump_c, text: dump_text, keyed: true)?
@@ -69,11 +80,13 @@ function dump(a: Asking, dump_text: str) -> str?
     # <file>:5:32)`, the file as clang was given it: read back as the screen
     # is (defect 337), the same byte written the same way at every mention.
     dumped_text = read_back.words(out_path)
+    noise = read_back.words(err_path).default("")
     publish.discard(out_path)
     publish.discard(err_path)
+    clang_asked.judged(ran, noise: noise, what: "reading the layout of the group records")?
 
-    if !ran.started || ran.code != 0 || dumped_text.is_err()
-        return fail(code: "unread", msg: "the dump did not compile")
+    if ran.code != 0 || dumped_text.is_err()
+        return fail(code: UNREAD, msg: "the dump did not compile")
     return ok(dumped_text.must())
 
 # The dump of `dump_text`'s records: read from where it was kept, under the
@@ -117,7 +130,7 @@ function judged(a: Asking, sum: str, text: str) -> ()?
     # tell, as the pointee check's is (defect 248).
     checked = toolchain.asked_of_clang(
         line: line,
-        what: "checking the header's layout of the group records",
+        what: WHAT,
         err_path: err_path
     )
     publish.discard(err_path)

@@ -42,6 +42,8 @@ function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.
         link_names: site.link_names,
         layer: site.layer
     )
+    declared = supplied_paired.asked_of(t, asking, line: line, bound: bound, pkgconfigs: site.pkgconfig_words)
+    judging = supplied.asked(t, line: line, bound: bound, declared: declared, objects: with_layer)?
     went = link.link_objects(
         t,
         objects: objects,
@@ -53,13 +55,7 @@ function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.
         pkgconfig_flags: site.pkgconfig_flags,
         link_names: site.link_names,
         layer: site.layer,
-        judging: supplied.asked(
-            t,
-            line: line,
-            bound: bound,
-            declared: supplied_paired.asked_of(t, asking, line: line, bound: bound, pkgconfigs: site.pkgconfig_words),
-            objects: with_layer
-        )
+        judging: judging
     )
 
     # A refused link, or a linker that died, asked which library of LLVM

@@ -103,32 +103,44 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
     if !captured.is_err()
         noise @ link_start.said(went.place, text: captured.must())
 
+    if ran.code != 0 && !apart
+        noise @ written + noise
+
     # **Its own code, too** (defect 134): it said `clang`, the code of a
     # refusal, so the caller worded a clang that never ran as clang refusing
     # the generated C. `clang` below means clang ran and exited non-zero.
-    begun(ran, what: what)?
+    judged(ran, noise: noise, what: what)?
 
     if ran.code == 0
         return ok(noise)
+    return fail(code: "clang", msg: refusal(what: what, code: ran.code, noise: noise))
 
-    if !apart
-        noise @ written + noise
+# A clang that did not start, or died, as the failure of `what`; ok where it
+# came to an end of its own, whatever it answered. `noise` is what it said. A
+# caller that starts clang itself and reads its words asks this before them,
+# since the silence of a clang that judged nothing is no answer.
+#
+# **A C COMPILER THAT DIED REFUSED NOTHING** (defect 170, 2026-10-03), and
+# it says so in one of two ways: Apple clang 21 catches its own compiler's
+# death and its driver says *failed due to signal*; Debian clang 22.1.8 on
+# Linux arm64 died whole, by the signal itself, and wrote nothing. Either
+# way the C was never judged, which is neither this compiler's mistake nor
+# the author's, so it is neither `internal error` nor clang's crash report,
+# whose files and backtrace speak to clang's own developers. Said here,
+# once, in this compiler's words.
+function judged(ran: process.Ran, noise: str, what: str) -> ()?
+    begun(ran, what: what)?
+
+    if ran.code == 0
+        return ok()
     died: str @= clang_died.died_by(noise)
 
-    # **A C COMPILER THAT DIED REFUSED NOTHING** (defect 170, 2026-10-03), and
-    # it says so in one of two ways: Apple clang 21 catches its own compiler's
-    # death and its driver says *failed due to signal*; Debian clang 22.1.8 on
-    # Linux arm64 died whole, by the signal itself, and wrote nothing. Either
-    # way the C was never judged, which is neither this compiler's mistake nor
-    # the author's, so it is neither `internal error` nor clang's crash report,
-    # whose files and backtrace speak to clang's own developers. Said here,
-    # once, in this compiler's words.
     if died.len() == 0 && ran.signal != 0
         died @ clang_died.ending(ran.signal)
 
     if died.len() > 0
         return fail(code: "crashed", msg: stopped(what: what, died: died, linker: clang_died.at_link(noise)))
-    return fail(code: "clang", msg: refusal(what: what, code: ran.code, noise: noise))
+    return ok()
 
 # A clang that did not start as the failure of `what`, ok where it did: asked
 # first by every caller whose own words are about the C clang read.

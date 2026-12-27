@@ -185,6 +185,13 @@ int64_t hero_apple_system(void);
  * until then, on a Windows prompt that has none. */
 HeroStr hero_compiled_architecture(void);
 
+/* Why a clang this process needed an answer of did not start: the reason is
+ * handed as `why`, the first one handed is kept, and every call answers the
+ * one kept, 0 where none was. Handing 0 asks alone. It is the process's,
+ * whichever thread asks, and nothing clears it (defect 3545,
+ * `parts/run.c`, bound by `compiler/cli/os_reason.hero`). */
+int64_t hero_run_unasked(int64_t why);
+
 /* The binary32 nearest a decimal's value, read once in the C locale
  * (`parts/f32-literal.c`, bound by `compiler/emit/literal.hero`, defect 2276): what an
  * `f32` literal holds. A double narrowed to a float rounds twice, and at a

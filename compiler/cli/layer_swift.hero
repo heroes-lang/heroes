@@ -66,9 +66,9 @@ use cli/files
 use cli/frozen
 use cli/layer_swift_run
 use cli/link_flags
+use cli/lone_needs
 use cli/macos_floor
 use cli/strings
-use cli/supplied_kept
 use cli/swift_floor
 use cli/swift_runtime
 use cli/toolchain
@@ -161,7 +161,7 @@ function json_text(text: str) -> str
 
 # What the members came to: each object, in the members' order, the rows of
 # every file their compiles read, and what each needs from outside it, as
-# `<member>\t<name>` (`supplied_kept.alone_needs`, defect 2489), so the names
+# `<member>\t<name>` (`lone_needs.alone_needs`, defect 2489), so the names
 # a Swift member calls are judged as a C member's are; and the words a link
 # of those objects carries beside the archive (`swift_runtime.link_words`).
 record Built
@@ -269,7 +269,7 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
         built.objects @ built.objects.push(archived)
         built.rows @ built.rows.push(rows.must())
 
-        for needed in supplied_kept.alone_needs(t, object: object, what: "asking which names the platform layer's " + name + " needs")
+        for needed in lone_needs.alone_needs(t, object: object, what: "asking which names the platform layer's " + name + " needs")?
             built.needs @ built.needs.push(name + "\t" + needed)
 
     return ok(built)
