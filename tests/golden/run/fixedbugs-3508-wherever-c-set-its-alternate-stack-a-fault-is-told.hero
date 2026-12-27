@@ -1,0 +1,84 @@
+# Fixed 2026-12-25, defect 3508, the shapes beside the one filed: an alternate
+# signal stack of 8,192 bytes C set inside a callback, on two spawned threads
+# and on a thread C made, which has no signal stack of the runtime's to move
+# to and is given one as the fault is taken; one the kernel takes away while a
+# handler runs (`SS_AUTODISARM`, Linux's), where asked which stack the thread
+# stands on it answers none; and one C took away again, by giving the one
+# before it back or by leaving the thread none. Every one but the last two was
+# silent at exit 139 (Linux arm64, `-O0` and `-O2`). Each is compared with the same
+# fault told with no alternate stack of C's; on the thread C made, on one of
+# 256 KiB.
+extern "fixedbugs-3508-an-alternate-stack-of-c-s.h"
+    function heroes_child(from: i64, bytes: i64, how: i64) -> i64
+    function heroes_first(words: cstr lent) -> cstr
+    function heroes_again() -> cstr
+    function heroes_set(n: i64) -> i64
+    function heroes_null(at: i64) -> i64
+    function heroes_calls(cb: (function(i64) -> i64), n: i64) -> i64
+    function heroes_thread(n: i64) -> i64
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+
+    return down(n + 1) + 1
+
+function worker(n: i64) -> i64
+    return down(heroes_set(n: n))
+
+function two(n: i64) -> i64
+    one = spawn(worker, n).must()
+    other = spawn(worker, n).must()
+    return one.wait() + other.wait()
+
+function fault(where: i64) -> i64
+    if where == 0
+        return down(1)
+
+    if where == 1
+        return heroes_calls(cb: down, n: 1)
+
+    if where == 2
+        return two(1)
+
+    if where == 3
+        return heroes_thread(n: 1)
+
+    return heroes_null(at: 1)
+
+function child(where: i64, bytes: i64, how: i64)
+    from: i64 @= 0
+
+    if where > 0 && where < 4
+        from @ 1
+
+    if heroes_child(from: from, bytes: bytes, how: how) == 1
+        print(fault(where: where))
+        exit(code: 9)
+
+function first(where: i64, bytes: i64, how: i64, words: str) -> str
+    child(where: where, bytes: bytes, how: how)
+    return heroes_first(words: words.cstr()).validated().must()
+
+function again(where: i64, how: i64) -> str
+    child(where: where, bytes: 8192, how: how)
+    return heroes_again().validated().must()
+
+function main()
+    ran_out = "panic: stack exhausted in *.down"
+    print("a callback runs its stack out: ", first(where: 1, bytes: 0, how: 0, words: ran_out))
+    print("  C's set inside it: ", again(where: 1, how: 0))
+    print("two threads run theirs out: ", first(where: 2, bytes: 0, how: 0, words: ran_out))
+    print("  C's set on each: ", again(where: 2, how: 0))
+    print(
+        "a null read on a thread C made: ",
+        first(where: 3, bytes: 262144, how: 0, words: "panic: a null pointer was read through, at offset 0x8")
+    )
+    print("  C's set there: ", again(where: 3, how: 0))
+    print("main runs its stack out: ", first(where: 0, bytes: 0, how: 0, words: ran_out))
+    print("  C's taken away by the kernel while a handler runs: ", again(where: 0, how: 3))
+    print("  C's set, and the one before it given back: ", again(where: 0, how: 4))
+    print(
+        "a null read once C left the thread no alternate stack: ",
+        first(where: 4, bytes: 8192, how: 5, words: "panic: a null pointer was read through, at offset 0x8*")
+    )

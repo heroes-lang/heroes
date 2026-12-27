@@ -194,16 +194,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_Q));
 }
-static void h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc_eq(const void *hero_a, const void *hero_b) {
     return h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_eq((const h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_Q *)hero_a, (const h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_Q *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc = {
     sizeof(h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_Q),
     h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc_copy,
-    h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc_drop,
+    hero_drop_nothing,
     h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_desc_eq,
     h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_0Q_hash,
 };
@@ -218,7 +215,7 @@ void h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_main(void);
 #line 31 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
 int64_t h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_size(h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_S h0_s) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s.f_n; return t1;
-#line 222 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 219 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
 }
 
 #line 34 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
@@ -231,7 +228,7 @@ int64_t h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_value(h_func
     t7 = ((__INT64_TYPE__)0);
 #line 35
     h2_r0 = t7; goto hero_bb1;
-#line 235 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 232 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
 }
 
 #line 39 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
@@ -241,7 +238,7 @@ h_0opt_2033221b h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_down
     t7 = h0_q.f_n; t8 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero", "function-type-marks-handlers-of-their-own-records-the-shapes-beside.down", 42, 20); t10 = h0_q.f_next; t11 = (h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_Q){.f_n = t9, .f_next = t10}; t12 = (h_0opt_2033221b){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_2033221b_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 41
     t4 = HERO_STR_LIT(hero_str_1073a930); t5 = HERO_STR_LIT(hero_str_1f0f6b66); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_2033221b){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t15 = h3_own3; h3_own3 = t6; h_0opt_2033221b_release(&t15); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 245 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 242 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
     t13 = h1_ret0;
     h_0opt_2033221b_retain(&t13);
     h_0opt_2033221b_release(hero_slot_escape(&h2_own2));
@@ -252,13 +249,13 @@ h_0opt_2033221b h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_down
 #line 44 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
 int64_t h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_of_b(h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_B h0_b) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.f_k; return t1;
-#line 256 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 253 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
 }
 
 #line 47 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
 int64_t h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_of_a(h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_A h0_a) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_k; return t1;
-#line 262 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 259 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
 }
 
 #line 50 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
@@ -280,14 +277,14 @@ void h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_main(void) { h_
     t44 = h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_of_b; t45 = ((__INT64_TYPE__)1); t46 = (h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_A){.f_g = t44, .f_k = t45}; h7_a = t46;
     t47 = h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_of_a; t48 = ((__INT64_TYPE__)2); t49 = (h_functiontypemarkshandlersoftheirownrecordstheshapesbeside_B){.f_f = t47, .f_k = t48}; h8_b = t49;
     t50 = h7_a; t51 = t50.f_g; t52 = h8_b; t53 = t51(t52); t54 = h8_b; t55 = t54.f_f; t56 = h7_a; t57 = t55(t56); if (__builtin_add_overflow(t53, t57, &t58)) hero_panic_overflow_at("function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero", "function-type-marks-handlers-of-their-own-records-the-shapes-beside.main", 64, 11); hero_print_int(t58); hero_print_end();
-#line 284 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 281 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
     h_0opt_2033221b_release(hero_slot_escape(&h6_f0));
     h_0opt_2033221b_release(hero_slot_escape(&h9_own9));
     return;
 hero_bb5:
 #line 61 "tests/golden/run/function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero"
     t39 = h6_f0; t40 = t39.hero_as.hero_err;
-#line 291 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
+#line 288 "functiontypemarkshandlersoftheirownrecordstheshapesbeside.c"
     hero_panic_must_at(t40, "function-type-marks-handlers-of-their-own-records-the-shapes-beside.hero", "function-type-marks-handlers-of-their-own-records-the-shapes-beside.main", 61, 11);
     hero_unreachable();
 }

@@ -243,16 +243,13 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 static void h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct fixedbugs_2316_held));
 }
-static void h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_eq((const struct fixedbugs_2316_held *)hero_a, (const struct fixedbugs_2316_held *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc = {
     sizeof(struct fixedbugs_2316_held),
     h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc_copy,
-    h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_desc_eq,
     h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_0Held_hash,
 };
@@ -286,7 +283,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2316apartialrecordinanoptionret
     struct fixedbugs_2316_held *const hero_big_h1_h = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t2 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct fixedbugs_2316_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h1_h = t2; hero_pad_fill(&h1_h, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = h1_h.first; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_h); return t3;
-#line 290 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
+#line 287 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
 }
 #undef h1_h
 #undef t2
@@ -298,7 +295,7 @@ h_0opt_e201354 h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestio
     t7 = h0_n; t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t10 = h2_own2; h2_own2 = t8; h_0opt_e201354_release(&t10); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 19
     t4 = HERO_STR_LIT(hero_str_2cc761e); t5 = HERO_STR_LIT(hero_str_e5ff7da); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t11 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t11); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 302 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
+#line 299 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
     t9 = h1_ret0;
     h_0opt_e201354_retain(&t9);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -338,7 +335,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316apartialrecordinanoptionreturn
     t18 = h1_out; t19 = *(h_0opt_5fa67f06 *)__builtin_memset(&t19, 0, sizeof t19); t19.hero_tag = ((__INT64_TYPE__)0); t19.hero_as.hero_ok = t18; t23 = h5_own5; h5_own5 = t19; h_0opt_5fa67f06_release(&t23); h3_ret0 = t19; goto hero_bb3; hero_bb2:
 #line 25
     t13 = h2_f0; t14 = t13.hero_as.hero_err; hero_failure_retain(&t14); t15 = *(h_0opt_5fa67f06 *)__builtin_memset(&t15, 0, sizeof t15); t15.hero_tag = ((__INT64_TYPE__)1); t15.hero_as.hero_err = t14; t24 = h6_own6; h6_own6 = t15; h_0opt_5fa67f06_release(&t24); h3_ret0 = t15; goto hero_bb3; hero_bb3:
-#line 342 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
+#line 339 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
     t20 = h3_ret0;
     h_0opt_5fa67f06_retain(&t20);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -407,7 +404,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316apartialrecordinanoptionreturn
     HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_h0_f0 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); __builtin_memset(hero_big_h0_f0, 0, sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_h1_f1 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); __builtin_memset(hero_big_h1_f1, 0, sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_h2_own2 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); __builtin_memset(hero_big_h2_own2, 0, sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_h3_own3 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); __builtin_memset(hero_big_h3_own3, 0, sizeof(h_0opt_5fa67f06)); HERO_NODEBUG int64_t t1, t4, t5, t11, t12, t15, t16; HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t2 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t3 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG _Bool t6, t17; HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t7 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG HeroFailure t8; HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t9 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t10 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t13 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t14 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t18 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t19 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t20 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_NODEBUG h_0opt_5fa67f06 *const hero_big_t21 = (h_0opt_5fa67f06 *)hero_frame_take(sizeof(h_0opt_5fa67f06)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_make(&t2, t1); t18 = h2_own2; h2_own2 = t2; h_0opt_5fa67f06_release(&t18); t19 = h0_f0; h_0opt_5fa67f06_retain(&t2); h0_f0 = t2; h_0opt_5fa67f06_release(&t19); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h0_f0; t10 = t9.hero_as.hero_ok; t11 = t10.first; hero_print_int(t11); hero_print_end();
     t12 = ((__INT64_TYPE__)-1); h_fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns_make(&t13, t12); t20 = h3_own3; h3_own3 = t13; h_0opt_5fa67f06_release(&t20); t21 = h1_f1; h_0opt_5fa67f06_retain(&t13); h1_f1 = t13; h_0opt_5fa67f06_release(&t21); t14 = h1_f1; t15 = t14.hero_tag; t16 = ((__INT64_TYPE__)1); t17 = t15 == t16; hero_print_bool(t17); hero_print_end();
-#line 411 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
+#line 408 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
     h_0opt_5fa67f06_release(hero_slot_escape(&h0_f0));
     h_0opt_5fa67f06_release(hero_slot_escape(&h1_f1));
     h_0opt_5fa67f06_release(hero_slot_escape(&h2_own2));
@@ -431,7 +428,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316apartialrecordinanoptionreturn
 hero_bb2:
 #line 29 "tests/golden/run/fixedbugs-2316-a-partial-record-in-an-option-returned-past-an-early-question-mark-runs.hero"
     t7 = h0_f0; t8 = t7.hero_as.hero_err;
-#line 435 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
+#line 432 "fixedbugs2316apartialrecordinanoptionreturnedpastanearlyquestionmarkruns.c"
     hero_panic_must_at(t8, "fixedbugs-2316-a-partial-record-in-an-option-returned-past-an-early-question-mark-runs.hero", "fixedbugs-2316-a-partial-record-in-an-option-returned-past-an-early-question-mark-runs.main", 29, 11);
     hero_unreachable();
 }

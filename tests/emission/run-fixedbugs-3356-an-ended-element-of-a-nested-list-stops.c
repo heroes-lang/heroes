@@ -258,16 +258,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(counter *));
 }
-static void h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs3356anendedelementofanestedliststops_0Counter_eq((counter * const *)hero_a, (counter * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc = {
     sizeof(counter *),
     h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc_copy,
-    h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs3356anendedelementofanestedliststops_0Counter_desc_eq,
     h_fixedbugs3356anendedelementofanestedliststops_0Counter_hash,
 };
@@ -290,7 +287,7 @@ void h_fixedbugs3356anendedelementofanestedliststops_main(void) { HeroArrayHeade
     t18 = h0_rows; t19 = ((__INT64_TYPE__)0); t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 26, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t18 + 1))[t19]); t21 = ((__INT64_TYPE__)0); t22 = ((void)((t20 == ((void *)0) || t21 < 0 || t21 >= t20->len) ? hero_panic_index_at(t20, t21, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 26, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t20) != sizeof(counter *) ? hero_unreachable() : (void)0), ((counter * const *)(const void *)(t20 + 1))[t21]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 26, 11}; hero_handle_alive_at(t22, "the argument `c` of `counter_next`", &hero_here); t23 = counter_next(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_next"); } hero_print_int(t23); hero_print_end();
     t24 = h0_rows; t25 = ((__INT64_TYPE__)0); t26 = ((void)((t24 == ((void *)0) || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t24) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t24 + 1))[t25]); t27 = ((__INT64_TYPE__)1); t28 = ((void)((t26 == ((void *)0) || t27 < 0 || t27 >= t26->len) ? hero_panic_index_at(t26, t27, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t26) != sizeof(counter *) ? hero_unreachable() : (void)0), ((counter * const *)(const void *)(t26 + 1))[t27]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5}; { hero_handle_alive_at(t28, "the argument `c` of `counter_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t28, "counter_close", ((void *)0), &hero_here); (void)counter_close(t28); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_close"); if (hero_handle_ended(t28, hero_life_0_0) && (h0_rows != ((void *)0) && t25 >= 0 && t25 < h0_rows->len) && ((*((void)((h0_rows == ((void *)0) || t25 < 0 || t25 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t25, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t25)) != ((void *)0) && t27 >= 0 && t27 < (*((void)((h0_rows == ((void *)0) || t25 < 0 || t25 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t25, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t25))->len) && (*(counter * *)hero_array_at_mut_at((*((void)((h0_rows == ((void *)0) || t25 < 0 || t25 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t25, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t25)), t27, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5)) == t28) { hero_array_unshare(&(h0_rows)); hero_array_unshare(&((*((void)((h0_rows == ((void *)0) || t25 < 0 || t25 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t25, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t25)))); (*(counter * *)hero_array_at_mut_at((*((void)((h0_rows == ((void *)0) || t25 < 0 || t25 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t25, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t25)), t27, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 27, 5)) = hero_handle_dead(); } } }
     t29 = h1_again; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 28, 5}; { hero_handle_alive_at(t29, "the argument `c` of `counter_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t29, "counter_close", ((void *)0), &hero_here); (void)counter_close(t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_close"); if (hero_handle_ended(t29, hero_life_0_0) && h1_again == t29) h1_again = hero_handle_dead(); } }
-#line 294 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 291 "fixedbugs3356anendedelementofanestedliststops.c"
     hero_array_release_at(&h0_rows);
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
@@ -299,17 +296,17 @@ void h_fixedbugs3356anendedelementofanestedliststops_main(void) { HeroArrayHeade
 hero_bb2:
 #line 23 "tests/golden/run/fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero"
     t11 = h0_rows; t12 = ((__INT64_TYPE__)0); t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t11 + 1))[t12]); t14 = ((__INT64_TYPE__)0); t15 = ((void)((t13 == ((void *)0) || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t13) != sizeof(counter *) ? hero_unreachable() : (void)0), ((counter * const *)(const void *)(t13 + 1))[t14]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9}; { hero_handle_alive_at(t15, "the argument `c` of `counter_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t15, "counter_close", ((void *)0), &hero_here); (void)counter_close(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_close"); if (hero_handle_ended(t15, hero_life_0_0) && (h0_rows != ((void *)0) && t12 >= 0 && t12 < h0_rows->len) && ((*((void)((h0_rows == ((void *)0) || t12 < 0 || t12 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t12, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t12)) != ((void *)0) && t14 >= 0 && t14 < (*((void)((h0_rows == ((void *)0) || t12 < 0 || t12 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t12, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t12))->len) && (*(counter * *)hero_array_at_mut_at((*((void)((h0_rows == ((void *)0) || t12 < 0 || t12 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t12, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t12)), t14, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9)) == t15) { hero_array_unshare(&(h0_rows)); hero_array_unshare(&((*((void)((h0_rows == ((void *)0) || t12 < 0 || t12 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t12, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t12)))); (*(counter * *)hero_array_at_mut_at((*((void)((h0_rows == ((void *)0) || t12 < 0 || t12 >= h0_rows->len) ? hero_panic_index_at(h0_rows, t12, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h0_rows) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h0_rows + 1) + t12)), t14, "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.hero", "fixedbugs-3356-an-ended-element-of-a-nested-list-stops.main", 23, 9)) = hero_handle_dead(); } } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 303 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 300 "fixedbugs3356anendedelementofanestedliststops.c"
 }
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 308 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 305 "fixedbugs3356anendedelementofanestedliststops.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 313 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 310 "fixedbugs3356anendedelementofanestedliststops.c"
 }
 
 #line 154 "<heroes library>"
@@ -332,7 +329,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 336 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 333 "fixedbugs3356anendedelementofanestedliststops.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);
@@ -360,7 +357,7 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 210
     t47 = h0_out;
-#line 364 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 361 "fixedbugs3356anendedelementofanestedliststops.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -385,13 +382,13 @@ hero_bb4:
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
 #line 206
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 389 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 386 "fixedbugs3356anendedelementofanestedliststops.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
 #line 208 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 395 "fixedbugs3356anendedelementofanestedliststops.c"
+#line 392 "fixedbugs3356anendedelementofanestedliststops.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }

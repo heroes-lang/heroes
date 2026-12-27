@@ -17,6 +17,7 @@ use cli/process
 use cli/strings
 use fetch/git_bounds
 use fetch/git_given
+use fetch/git_place
 use fetch/git_quoted
 
 # A run asked for.
@@ -30,6 +31,10 @@ record Run
     # process's it does not hold beside those no run does.
     given: [process.Variable]
     kept: [str]
+
+    # The folder it is started in, "" for this process's own
+    # (`fetch/git_place.hero`).
+    at: str
 
     # The files its input is read from and its answer goes to.
     input: str
@@ -47,20 +52,29 @@ record Run
     # is git's or the machine's.
     failed_as: str
 
-# git with `words` on a repository of the staging folder `scratch`, or on this
-# machine alone, its answer in the file `out`.
+# git with `words` on this machine alone, its answer in the file `out`, and
+# `scratch` the staging folder.
 function own(git: str, words: [str], out: str, scratch: str) -> Run
     return Run(
         git: git,
         words: words,
         given: [],
         kept: [],
+        at: "",
         input: "",
         out: out,
         scratch: scratch,
         most: git_bounds.VERSION,
         failed_as: "git_failed"
     )
+
+# `r` on the repository at `repository`, however deep it stands.
+function on(r: Run, repository: str) -> Run
+    told = git_place.of(repository)
+    out: Run @= r
+    out.at @ told.at
+    out.words @ strings.with_all(list: [told.word], more: r.words)
+    return out
 
 # The file under `scratch` git's error stream goes to.
 function said_path(scratch: str) -> str
@@ -79,6 +93,7 @@ function ended(r: Run) -> bounded_run.Ended
             words: strings.with_all(list: git_given.settings(r.git), more: r.words),
             given: given,
             kept: strings.with_all(list: git_given.KEPT, more: r.kept),
+            at: r.at,
             input: r.input,
             out: r.out,
             err: said_path(r.scratch),

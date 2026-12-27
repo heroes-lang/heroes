@@ -1,0 +1,36 @@
+# fixedbugs, defect 3474, 2026-12-25, lane dt-win-room: 300 threads, one after
+# another, each calls C, which calls the program back and jumps out of the
+# callback by a few instructions of its own; then the thread ends. Correct C,
+# by spec section 13.
+# Symptom: *stack exhausted*, at the 129th thread.
+# Cause: as in `fixedbugs-3474-callbacks-c-leaves-by-a-jump-of-its-own-are-kept-by-the-pages-they-hold`,
+# and here the thread that could count its own stacks by what they hold is
+# gone before the room is full.
+# Fix: a thread counts them so as it ends, while its own record still stands:
+# on macOS that record is gone when the thread's keys are given back.
+# MUST RUN, every thread's answer 1000.
+extern "fixedbugs-3419-callbacks.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_mark(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_leap()
+
+function leaps(n: i64) -> i64
+    f3419_leap()
+    return n
+
+function returns(n: i64) -> i64
+    return n
+
+# Two callbacks: until defect 3502 the first C called on a thread `spawn`
+# started ran on C's own stack and held none.
+function on_a_thread(n: i64) -> i64
+    first = f3419_through(cb: returns, n: n)
+    return f3419_mark(cb: leaps, n: first)
+
+function main()
+    left: i64 @= 0
+
+    for i in range(from: 0, to: 300)
+        left @ left + spawn(on_a_thread, i).must().wait() / 1000
+
+    print("threads whose callback C left ", left)

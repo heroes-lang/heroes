@@ -430,8 +430,35 @@ static void hero_spawn_ended_unanswered(void *p) {
 
 /* The body the runtime's own door runs is entered on the stack the runtime
  * made for its thread, never switched (panel 263's critic, `sum600.hero`;
- * `parts/cbstack.c`, included later). */
-static void hero_cb_in_place_next(void);
+ * `parts/cbstack.c`, included later): `at` is the stack pointer that body is
+ * called from, 0 once it has returned. */
+static void hero_cb_in_place_at(uintptr_t at);
+/* What a thread's callbacks hold, as it ends (the same file). */
+static void hero_cb_thread_leave(void);
+
+/* This function's own stack pointer, which every call it makes is made from. */
+static inline __attribute__((always_inline)) uintptr_t hero_spawn_sp(void) {
+    uintptr_t sp = 0;
+#if defined(__aarch64__)
+    __asm__ volatile("mov %0, sp" : "=r"(sp));
+#elif defined(__x86_64__)
+    __asm__ volatile("movq %%rsp, %0" : "=r"(sp));
+#endif
+    return sp;
+}
+
+/* THE THREAD'S OWN FUNCTION, CALLED (defect 3502), told by where it is called
+ * from, and by nothing else: until then the next entry was run in place,
+ * whoever made it, and the language's `spawn`, whose function is called
+ * straight, left that to the first function C called back, which ran on C's
+ * stack, however small, and wrote below it. No tail call: the line after the
+ * body's keeps this frame under it. */
+static __attribute__((noinline)) int64_t hero_spawn_body(HeroThreadBody body, int64_t arg) {
+    hero_cb_in_place_at(hero_spawn_sp());
+    int64_t answer = body(arg);
+    hero_cb_in_place_at(0);
+    return answer;
+}
 
 static void hero_spawn_enter(HeroSpawnSlot *slot) {
     /* The slot's own count of callbacks, which the thread before it in this
@@ -498,9 +525,8 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
 #if !defined(_WIN32)
     pthread_cleanup_push(hero_spawn_ended_unanswered, slot);
 #endif
-    hero_cb_in_place_next();
     hero_entered = slot->entered;
-    slot->result = slot->body(slot->arg);
+    slot->result = hero_spawn_body(slot->body, slot->arg);
 #if !defined(_WIN32)
     pthread_cleanup_pop(0);
 #endif
@@ -531,6 +557,9 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
      * meanwhile goes to one that does not. */
     hero_spawn_hold(NULL);
 #endif
+    /* Here, and not where the thread's keys are given back: Darwin has taken
+     * its thread-locals away by then (defect 3474). */
+    hero_cb_thread_leave();
     /* FINISHED, AND NOT YET JOINED (panel 251's R2): the program's function
      * has returned, so the end of `main` tells this thread as finished rather
      * than running. Under the table's lock, as every write of `state` is, and

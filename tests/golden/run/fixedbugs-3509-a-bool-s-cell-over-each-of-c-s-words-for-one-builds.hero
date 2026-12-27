@@ -1,0 +1,29 @@
+# Defect 3509, 2026-12-27, the side that must go on building: a `bool`'s cell
+# over each word C has for one, and a byte's number over a byte.
+
+extern "fixedbugs-3509-a-bool-s-cell-over-each-of-c-s-words-for-one-builds.h"
+    function lib_flag(@on: bool)
+    function lib_read(@on: bool) -> i32
+    function lib_seen(@on: bool)
+    function lib_own(@on: bool)
+    function lib_atomic(@on: bool)
+    function lib_answer(@on: bool)
+    function lib_byte(@n: u8)
+    function lib_shade(@n: u8)
+
+function main()
+    on: bool @= false
+    lib_flag(on: @on)
+    print(on, " ", lib_read(on: @on))
+    lib_seen(on: @on)
+    print(on)
+    lib_own(on: @on)
+    print(on)
+    lib_atomic(on: @on)
+    print(on)
+    lib_answer(on: @on)
+    byte: u8 @= 254
+    lib_byte(n: @byte)
+    shade: u8 @= 1
+    lib_shade(n: @shade)
+    print(on, " ", byte, " ", shade)

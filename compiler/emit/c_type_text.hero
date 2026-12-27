@@ -1,0 +1,192 @@
+# What clang's own text of a C type says of it, by its words alone: a type a
+# number is refused by, one of C's own numbers, an `_Atomic(T)` or a complex
+# number and what stands within (design.md §4.19; defect 3516, 2026-12-27).
+#
+# The text is the one clang writes of a declaration it has read, never the
+# header's: `emit/ffi_kind.hero` chooses its question by it, and
+# `emit/kind_told.hero` its words. A name clang reads no further is none of
+# these, and no answer here is one about it: the asker puts it to C.
+
+use bytes
+use cli/strings
+use emit/c_words
+use emit/ffi_lookup
+
+constant ATOMIC: str
+    "_Atomic("
+
+constant COMPLEX: str
+    "_Complex "
+
+# The type within an `_Atomic(T)` or a complex number, the text itself for any
+# other: `_Atomic(int) *` is a pointer, and ends as one.
+function within(text: str) -> str
+    if strings.starts_with(text: text, prefix: ATOMIC) && strings.ends_with(text: text, suffix: ")")
+        return bare(text.slice(from: ATOMIC.len(), to: text.len() - 1))
+
+    if strings.starts_with(text: text, prefix: COMPLEX)
+        return text.slice(from: COMPLEX.len(), to: text.len())
+    return text
+
+# Whether the text says what the type is, and no `bool`: an enumeration, a
+# complex number or a `_BitInt(N)`.
+function named_apart(kind: str) -> bool
+    return strings.starts_with(text: kind, prefix: "enum ") || strings.starts_with(text: kind, prefix: COMPLEX) || is_bit_precise(kind)
+
+# Whether C refuses a number there outright, and says so: a struct, a union, a
+# pointer, an array, a block.
+function is_refused(kind: str) -> bool
+    if strings.starts_with(text: kind, prefix: "struct ") || strings.starts_with(text: kind, prefix: "union ")
+        return true
+
+    for i in range(from: past_place(kind), to: kind.len())
+        if kind[i] == '*' || kind[i] == '[' || kind[i] == '^'
+            return true
+
+    return false
+
+# Whether clang writes the type by its place, having no name for it,
+# `enum (unnamed enum at m.h:3:8)`.
+function is_nameless(kind: str) -> bool
+    return strings.holds(text: kind, needle: "(unnamed") || strings.holds(text: kind, needle: "(anonymous")
+
+# Where a type's own marks begin again past such a place: a folder's name may
+# hold any of them, `a[1]/m.h`, and is no part of the type.
+function past_place(kind: str) -> i64
+    past: i64 @= 0
+
+    if !is_nameless(kind)
+        return past
+
+    for i in range(from: 1, to: kind.len())
+        if kind[i] == ')' && kind[i - 1] >= '0' && kind[i - 1] <= '9'
+            past @ i + 1
+
+    return past
+
+# Whether the type is one of C's own words for a number, whose every
+# conversion clang speaks of.
+function is_plain(kind: str) -> bool
+    for word in ffi_lookup.words(text: kind)
+        if !listed(NUMBERS, word: word)
+            return false
+
+    return true
+
+constant NUMBERS: [str]
+    [
+        "int"
+        "char"
+        "short"
+        "long"
+        "unsigned"
+        "signed"
+        "__int128"
+        "float"
+        "double"
+        "_Float16"
+        "__bf16"
+        "__fp16"
+        "__float128"
+        "__ibm128"
+    ]
+
+# Whether the type is, or holds within, one of C's floating numbers.
+function is_real(kind: str) -> bool
+    for word in ffi_lookup.words(text: within(within(kind)))
+        if listed(["float", "double", "_Float16", "__bf16", "__fp16", "__float128", "__ibm128"], word: word)
+            return true
+
+    return false
+
+function listed(list: [str], word: str) -> bool
+    for one in list
+        if one == word
+            return true
+
+    return false
+
+function is_bit_precise(kind: str) -> bool
+    return strings.starts_with(text: kind, prefix: "_BitInt(") || strings.starts_with(text: kind, prefix: "unsigned _BitInt(")
+
+# A vector of `bool`, of which each element is given the value.
+function is_bool_vector(kind: str) -> bool
+    return strings.starts_with(text: kind, prefix: "bool __attribute__((") || strings.starts_with(text: kind, prefix: "_Bool __attribute__((")
+
+# A type with none of the qualifiers C drops from a parameter's value.
+function bare(written: str) -> str
+    out: str @= written
+
+    for word in ["const ", "volatile ", "const "]
+        if strings.starts_with(text: out, prefix: word)
+            out @ out.slice(from: word.len(), to: out.len())
+
+    return out
+
+# The type as it is told to a reader: C's `bool` by the one word. For the same
+# parameter clang writes `bool *` or `_Bool *` by what else the header holds,
+# not by the word the header wrote (measured on Apple's 21, 2026-12-27). Only
+# told: a line of C keeps clang's own word, since a header that includes no
+# `<stdbool.h>` has no `bool`.
+function told(kind: str) -> str
+    out: [str] @= []
+    from: i64 @= 0
+    word = "_Bool"
+
+    while true
+        found = bytes.locate(text: kind, needle: word, from: from)
+
+        if found.is_err()
+            break
+        at = found.must()
+        past = at + word.len()
+
+        # A name that only holds the letters, `my_Bool` or `_Boolean`, is its
+        # own.
+        if at > 0 && in_name(kind[at - 1]) || past < kind.len() && in_name(kind[past])
+            out @ out.push(kind.slice(from: from, to: past))
+        else
+            out @ out.push(kind.slice(from: from, to: at)).push("bool")
+        from @ past
+
+    return out.push(kind.slice(from: from, to: kind.len())).join("")
+
+# Whether the byte is one of a name of C's, which may hold any above ASCII.
+function in_name(b: u8) -> bool
+    return c_words.in_word(b) || b >= 128
+
+## Tests
+
+test "a type is read by its own words, and a typedef's name by none"
+    for kind in ["struct pt", "union u", "int *", "bool[3]", "void (^)(int)", "_Atomic(int) *"]
+        assert is_refused(kind)
+
+    for kind in ["int", "unsigned long", "_Atomic(int)", "_Complex double", "enum shade", "mode_type"]
+        assert !is_refused(kind)
+
+    # A folder's name is no mark of the type's, and one past the place is.
+    assert !is_refused("enum (unnamed enum at a[1]/m*.h:3:8)") && !is_refused("enum (anonymous at x (2)/^.h:3:8)")
+    assert is_refused("enum (unnamed enum at a/m.h:3:8) *") && is_refused("enum (unnamed enum at a[1]/m.h:3:8)[2]")
+
+    for kind in ["int", "unsigned long long", "__int128", "long double", "_Float16"]
+        assert is_plain(kind) && !named_apart(kind)
+
+    for kind in ["bool", "_Bool", "_Atomic(int)", "_BitInt(9)", "enum shade", "mode_type"]
+        assert !is_plain(kind)
+
+    for kind in ["enum shade", "_Complex float", "_BitInt(9)", "unsigned _BitInt(40)"]
+        assert named_apart(kind)
+
+    assert !named_apart("byte") && !named_apart("bool")
+    assert is_bool_vector("bool __attribute__((ext_vector_type(8)))") && !is_bool_vector("bool")
+
+test "what stands within an `_Atomic` or a complex number is read without its qualifiers, and a pointer to one is no such type"
+    assert within("_Atomic(const int)") == "int" && within("_Complex float") == "float"
+    assert within("_Atomic(int) *") == "_Atomic(int) *" && within("int") == "int"
+    assert is_real("_Atomic(_Complex float)") && is_real("long double") && !is_real("_Atomic(int)")
+    assert bare("const volatile int") == "int" && bare("volatile const int") == "int" && bare("constant") == "constant"
+
+test "C's `bool` is told by one word, whichever clang wrote, and a name that holds its letters stands"
+    assert told("_Bool") == "bool" && told("bool *") == "bool *" && told("const _Bool") == "const bool"
+    assert told("_Atomic(_Bool)") == "_Atomic(bool)" && told("void (*)(_Bool, _Bool *)") == "void (*)(bool, bool *)"
+    assert told("my_Bool") == "my_Bool" && told("_Boolean_t *") == "_Boolean_t *" && told("é_Bool") == "é_Bool" && told("") == ""

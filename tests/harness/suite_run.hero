@@ -55,6 +55,7 @@ use expectation
 use floors
 use freed_bytes
 use musl_skips
+use musl_words
 use platform_skips
 use report
 use shell
@@ -146,6 +147,10 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
                     detail: "  " + item.expected + " is not a readable expectation — an ending must be `!panic: <message>` or `!exit: <code>`, and a sanitiser line before it must be `!sanitizer: <text it must say>`"
                 )
             else
+                # What the case is held to on this machine: its own words, but
+                # where its C library leaves the report fewer
+                # (`musl_words.hero`, defect 3536).
+                here = musl_words.held(scratch: scratch, name: item.name, want: want.must())
                 failed_before = r.failed
                 skips_before = r.skips.len()
                 took = one_case(
@@ -153,7 +158,7 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
                     compiler: compiler,
                     binaries: binaries,
                     item: item,
-                    want: want.must(),
+                    want: here.want,
                     functions: functions,
                     r: @r
                 )
@@ -165,6 +170,9 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
                 # its first run, and told where its name goes.
                 if r.failed > failed_before && !functions.own && context_functions.unnamed(name: item.name, said: r.failures[r.failures.len() - 1])
                     report.keep_note(@r, label: "run/" + item.name, detail: context_functions.TO_NAME)
+
+                if here.note != ""
+                    report.keep_note(@r, label: "run/" + item.name, detail: here.note)
 
                 again = musl_skips.fallen(scratch: scratch, name: item.name)
 

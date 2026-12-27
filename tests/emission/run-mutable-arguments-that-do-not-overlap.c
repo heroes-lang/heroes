@@ -122,16 +122,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_mutableargumentsthatdonotoverlap_0P_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_mutableargumentsthatdonotoverlap_P));
 }
-static void h_mutableargumentsthatdonotoverlap_0P_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_mutableargumentsthatdonotoverlap_0P_desc_eq(const void *hero_a, const void *hero_b) {
     return h_mutableargumentsthatdonotoverlap_0P_eq((const h_mutableargumentsthatdonotoverlap_P *)hero_a, (const h_mutableargumentsthatdonotoverlap_P *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_mutableargumentsthatdonotoverlap_0P_desc = {
     sizeof(h_mutableargumentsthatdonotoverlap_P),
     h_mutableargumentsthatdonotoverlap_0P_desc_copy,
-    h_mutableargumentsthatdonotoverlap_0P_desc_drop,
+    hero_drop_nothing,
     h_mutableargumentsthatdonotoverlap_0P_desc_eq,
     h_mutableargumentsthatdonotoverlap_0P_hash,
 };
@@ -143,7 +140,7 @@ void h_mutableargumentsthatdonotoverlap_main(void);
 void h_mutableargumentsthatdonotoverlap_shift(int64_t *ph0_a, int64_t *ph1_b) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_a); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("mutable-arguments-that-do-not-overlap.hero", "mutable-arguments-that-do-not-overlap.shift", 21, 9); (*ph0_a) = t3;
     t4 = (*ph1_b); t5 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("mutable-arguments-that-do-not-overlap.hero", "mutable-arguments-that-do-not-overlap.shift", 22, 9); (*ph1_b) = t6; return;
-#line 147 "mutableargumentsthatdonotoverlap.c"
+#line 144 "mutableargumentsthatdonotoverlap.c"
 }
 
 #line 24 "tests/golden/run/mutable-arguments-that-do-not-overlap.hero"
@@ -188,7 +185,7 @@ void h_mutableargumentsthatdonotoverlap_main(void) { h_mutableargumentsthatdonot
     h_mutableargumentsthatdonotoverlap_shift(&h6_u, &h7_v);
     t61 = h6_u; hero_print_int(t61); hero_print_end();
     t62 = h7_v; hero_print_int(t62); hero_print_end();
-#line 192 "mutableargumentsthatdonotoverlap.c"
+#line 189 "mutableargumentsthatdonotoverlap.c"
     hero_array_release_at(&h2_xs);
     hero_array_release_at(&h3_ys);
     hero_array_release_at(&h5_ps);

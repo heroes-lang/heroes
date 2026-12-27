@@ -161,16 +161,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugsoptionpayloaddescriptor_0Block_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugsoptionpayloaddescriptor_Block));
 }
-static void h_fixedbugsoptionpayloaddescriptor_0Block_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugsoptionpayloaddescriptor_0Block_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugsoptionpayloaddescriptor_0Block_eq((const h_fixedbugsoptionpayloaddescriptor_Block *)hero_a, (const h_fixedbugsoptionpayloaddescriptor_Block *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugsoptionpayloaddescriptor_0Block_desc = {
     sizeof(h_fixedbugsoptionpayloaddescriptor_Block),
     h_fixedbugsoptionpayloaddescriptor_0Block_desc_copy,
-    h_fixedbugsoptionpayloaddescriptor_0Block_desc_drop,
+    hero_drop_nothing,
     h_fixedbugsoptionpayloaddescriptor_0Block_desc_eq,
     h_fixedbugsoptionpayloaddescriptor_0Block_hash,
 };
@@ -209,7 +206,7 @@ void h_fixedbugsoptionpayloaddescriptor_main(void) { h_fixedbugsoptionpayloaddes
     t21 = ((__INT64_TYPE__)1); t22 = (h_fixedbugsoptionpayloaddescriptor_Block){.f_n = t21}; t23 = (h_0opt_4dbf93f0){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t22}; t44 = h14_own14; h14_own14 = t23; h_0opt_4dbf93f0_release(&t44); h_0opt_4dbf93f0_retain(&t23); t24 = (h_fixedbugsoptionpayloaddescriptor_Node){.hero_tag = h_fixedbugsoptionpayloaddescriptor_0Node_tag_branch, .hero_as.hero_c_branch = {.f_otherwise = t23}}; t45 = h15_own15; h15_own15 = t24; h_fixedbugsoptionpayloaddescriptor_0Node_release(&t45); t46 = h5_d; h_fixedbugsoptionpayloaddescriptor_0Node_retain(&t24); h5_d = t24; h_fixedbugsoptionpayloaddescriptor_0Node_release(&t46);
     t25 = h4_c; t26 = h5_d; t27 = h_fixedbugsoptionpayloaddescriptor_0Node_eq(&t25, &t26); hero_print_bool(t27); hero_print_end();
     t28 = h4_c; t29 = h0_a; t30 = h_fixedbugsoptionpayloaddescriptor_0Node_eq(&t28, &t29); hero_print_bool(t30); hero_print_end();
-#line 213 "fixedbugsoptionpayloaddescriptor.c"
+#line 210 "fixedbugsoptionpayloaddescriptor.c"
     h_fixedbugsoptionpayloaddescriptor_0Node_release(hero_slot_escape(&h0_a));
     h_fixedbugsoptionpayloaddescriptor_0Node_release(hero_slot_escape(&h1_b));
     h_fixedbugsoptionpayloaddescriptor_0Held_release(hero_slot_escape(&h2_h));

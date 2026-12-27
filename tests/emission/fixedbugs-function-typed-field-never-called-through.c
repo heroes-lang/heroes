@@ -159,16 +159,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_functiontypedfieldnevercalledthrough_0Direct_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_functiontypedfieldnevercalledthrough_Direct));
 }
-static void h_functiontypedfieldnevercalledthrough_0Direct_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_functiontypedfieldnevercalledthrough_0Direct_desc_eq(const void *hero_a, const void *hero_b) {
     return h_functiontypedfieldnevercalledthrough_0Direct_eq((const h_functiontypedfieldnevercalledthrough_Direct *)hero_a, (const h_functiontypedfieldnevercalledthrough_Direct *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_functiontypedfieldnevercalledthrough_0Direct_desc = {
     sizeof(h_functiontypedfieldnevercalledthrough_Direct),
     h_functiontypedfieldnevercalledthrough_0Direct_desc_copy,
-    h_functiontypedfieldnevercalledthrough_0Direct_desc_drop,
+    hero_drop_nothing,
     h_functiontypedfieldnevercalledthrough_0Direct_desc_eq,
     h_functiontypedfieldnevercalledthrough_0Direct_hash,
 };
@@ -180,13 +177,13 @@ void h_functiontypedfieldnevercalledthrough_main(void);
 #line 54 "tests/golden/fixedbugs/function-typed-field-never-called-through.hero"
 int64_t h_functiontypedfieldnevercalledthrough_twice(int64_t h0_v) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-typed-field-never-called-through.hero", "function-typed-field-never-called-through.twice", 55, 12); return t3;
-#line 184 "functiontypedfieldnevercalledthrough.c"
+#line 181 "functiontypedfieldnevercalledthrough.c"
 }
 
 #line 57 "tests/golden/fixedbugs/function-typed-field-never-called-through.hero"
 HeroStr h_functiontypedfieldnevercalledthrough_shout(HeroStr h0_a) { HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = HERO_STR_LIT(hero_str_21); t3 = hero_str_concat(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
-#line 190 "functiontypedfieldnevercalledthrough.c"
+#line 187 "functiontypedfieldnevercalledthrough.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     return t3;
@@ -200,7 +197,7 @@ void h_functiontypedfieldnevercalledthrough_main(void) { __attribute__((__unused
     t11 = h_functiontypedfieldnevercalledthrough_shout; t12 = (h_functiontypedfieldnevercalledthrough_Either){.hero_tag = h_functiontypedfieldnevercalledthrough_0Either_tag_one, .hero_as.hero_c_one = {.f_f = t11}}; h3_either = t12;
 #line 73
     t17 = HERO_STR_LIT(hero_str_572f22bc); hero_print_str(t17); hero_print_end();
-#line 204 "functiontypedfieldnevercalledthrough.c"
+#line 201 "functiontypedfieldnevercalledthrough.c"
     h_functiontypedfieldnevercalledthrough_0Outer_release(hero_slot_escape(&h1_outer));
     h_functiontypedfieldnevercalledthrough_0Held_release(hero_slot_escape(&h2_held));
     h_functiontypedfieldnevercalledthrough_0Outer_release(hero_slot_escape(&h4_own4));

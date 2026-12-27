@@ -11,6 +11,7 @@
 use cli/strings
 use fetch/byte_stream
 use fetch/git_given
+use fetch/git_place
 
 extern "hero_proc.h" layer
     record Proc tag hero_proc
@@ -31,14 +32,16 @@ extern "hero_proc.h" layer
 constant MOST: i64
     65536
 
-# What the program `git` answers `words` with, after the settings every run
-# is given; a failure where it does not start or exits otherwise than 0, its
-# words never git's.
-function answer(git: str, words: [str]) -> [u8]?
+# What the program `git` answers `words` with, on the repository at
+# `repository`, there or not, after the settings every run is given; a failure
+# where it does not start or exits otherwise than 0, its words never git's.
+function answer(git: str, repository: str, words: [str]) -> [u8]?
+    told = git_place.of(repository)
     settings = git_given.settings(git)
 
     # The start writes the program's own name, the first of them, itself.
-    arguments: [u8] @= packed(strings.with_all(list: settings.slice(from: 1, to: settings.len()), more: words))
+    said = strings.with_all(list: settings.slice(from: 1, to: settings.len()), more: [told.word])
+    arguments: [u8] @= packed(strings.with_all(list: said, more: words))
     nothing: [u8] @= []
     p = hero_proc_start(
         program: git.cstr(),
@@ -47,7 +50,7 @@ function answer(git: str, words: [str]) -> [u8]?
         environment_kind: HERO_PROC_ENV_PARENT,
         environment: @nothing,
         environment_count: 0,
-        folder: "".cstr(),
+        folder: told.at.cstr(),
         input_kind: HERO_PROC_STDIO_NOTHING,
         input: nullptr,
         output_kind: HERO_PROC_STDIO_PIPE,
@@ -111,11 +114,11 @@ function packed(words: [str]) -> [u8]
 ## Tests
 
 test "git's answer is read whole, one it refuses is none, and a program that is not there gives none"
-    said = answer(git: "git", words: ["rev-parse", "--git-path", "x"])
-    assert !said.is_err()
-    assert said.must().len() > 1
-    assert answer(git: "git", words: ["rev-parse", "--verify", "-q", "refs/no/such"]).is_err()
-    assert answer(git: "heroes-no-such-git", words: ["version"]).is_err()
+    none = "build/selftest-fetch-git-piped-none"
+    said = answer(git: "git", repository: none, words: ["config", "--default", "x", "--get", "heroes.nothing"])
+    assert said.must() == ['x', '\n']
+    assert answer(git: "git", repository: none, words: ["config", "--get", "heroes.nothing"]).is_err()
+    assert answer(git: "heroes-no-such-git", repository: none, words: ["version"]).is_err()
 
 test "the words of a start are their bytes, each ended by a zero byte"
     assert packed(["a", "", "bc"]) == ['a', 0, 0, 'b', 'c', 0]

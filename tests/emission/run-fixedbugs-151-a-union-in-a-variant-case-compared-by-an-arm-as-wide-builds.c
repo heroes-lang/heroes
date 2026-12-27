@@ -271,16 +271,13 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 static void h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V));
 }
-static void h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_eq((const h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V *)hero_a, (const h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc = {
     sizeof(h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V),
     h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc_copy,
-    h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc_eq,
     h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_hash,
 };
@@ -297,7 +294,7 @@ void h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_main(void) { 
     t14 = h1_b; t15 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.hero", "fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.main", 23, 5}; hero_map_set_at(&(h2_m), &t14, &t15, &hero_here); }
     t16 = h0_a; t17 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.hero", "fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.main", 24, 5}; hero_map_set_at(&(h2_m), &t16, &t17, &hero_here); }
     t18 = h2_m; t19 = hero_map_len(t18); hero_print_int(t19); hero_print_end();
-#line 301 "fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds.c"
+#line 298 "fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds.c"
     hero_map_release_at(&h2_m);
     hero_map_release_at(&h3_own3);
     return;

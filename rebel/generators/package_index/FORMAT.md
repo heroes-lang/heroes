@@ -176,10 +176,16 @@ known, or known with words of another shape, is skipped, and words after a kind'
 - `git <address> <tree> <commit>`: a public git's `https://` address; the hash of the **tree** of the folder holding the
   version's files, 40 or 64 lowercase hexadecimal digits; and the commit it was published from, for a person to read. The
   0.8.0 client asks for that tree whole, whatever part of the version it needs, in one `POST` of git's protocol version 2 to
-  `<address>/git-upload-pack`, with no `git` and nothing of the person's, and holds every file to the listing. **Any public
-  forge, not any git server**: one that does not pass the protocol's version on answers `200` and nothing, and a repository
-  standing on a static host refuses the `POST` (`501`); each is told, and the next place asked. No real forge had been asked
-  by 2026-12-25: this is said from the protocol, git's own server and a server of the tests.
+  `<address>/git-upload-pack`, with no `git` and nothing of the person's, and holds every file to the listing. **Not every
+  public forge serves it, and no git server need**: one that does not pass the protocol's version on answers `200` and nothing,
+  and a repository standing on a static host refuses the `POST` (`501`); each is told, and the next place asked. Four forges
+  were asked once each on 2026-12-25, for one folder and with no account. GitHub and Codeberg, at an address without `.git`,
+  and GitLab, at one with it, gave every file, right to the byte; Azure DevOps answered `400` and *The Git protocol sent is
+  not as expected (wants expected.)*, and gave none. GitLab at an address without `.git` was not asked.
+
+**The generator asks before it writes a `git` line**, each version's git once, with the client's own reader: at the address
+given, no `/` at its end, and where that does not give every file, with `.git` after it. The form that gave them is the one
+written; where neither did, the file names `here` alone, and whoever publishes is told why.
 
 ```example/index/kit/1.0.0/places
 here

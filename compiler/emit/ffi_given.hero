@@ -1,0 +1,125 @@
+# What a call hands C for a parameter, and what C is asked of it: whether it
+# converts that to the header's type exactly (design.md §4.19; spec § 13;
+# defect 3516, 2026-12-27). `emit/ffi_kind.hero` chooses the parameters asked.
+#
+# **The rule is clang's own, of a type that stands bare**, since clang says
+# nothing of it over an `_Atomic(T)` or a complex number: an integer over an
+# integer that holds its every value, an integer over a floating type at least
+# twice as wide, whose digits hold them all, and a floating number over one as
+# wide, or an `f64` over a `long double`. Held to what clang does say of `int`,
+# `float` and the rest, each against every number a program declares, on Apple's
+# 21 and on 23.1.1 on Windows, 2026-12-27.
+#
+# Asked by constants alone, `sizeof` and the class clang gives a value, so the
+# line is one the check unit's reader knows by its marker, and no function of
+# the header's is called.
+
+use ast
+use check/state
+use check/table
+use handles
+use ir/containers
+use widths
+
+# What the program hands over: a number, a pointer it holds, or an address,
+# which is never null, of a cell, a record or a function.
+variant Given
+    integer
+        kind: widths.IntKind
+    floating
+        kind: widths.FloatKind
+    pointer
+    cell
+    place
+
+# What the parameter at `index` is given, or none where C converts nothing: a
+# `bool`, which every number holds, and a record by value, which clang does
+# speak of.
+function given_of(c: state.Checked, decls: [ast.Decl], f: containers.Function, index: i64) -> Given?
+    slot = f.slots[f.params[index]]
+
+    if written_with_at(decls, decl: f.decl, index: index)
+        return ok(.cell)
+
+    if handed_on(slot)
+        return ok(.place)
+
+    match table.get(c.types, slot.ty)
+        .int_ty ik   => return ok(.integer(kind: ik.kind))
+        .float_ty fk => return ok(.floating(kind: fk.kind))
+        .ptr | .cstr => return ok(.pointer)
+        .function_ty => return ok(.place)
+        .named n =>
+            if handles.is_handle(decls[n.decl])
+                return ok(.pointer)
+        .bool | .str | .unit | .array | .fixed | .map | .fallible => assert true
+        .case_ty | .failure | .generic | .error                   => assert true
+        .thread_ty | .mailbox_ty                                  => assert true
+
+    return fail(code: "none", msg: "C converts nothing of it")
+
+# Whether C is handed the place of the parameter and never its value.
+function handed_on(slot: containers.Slot) -> bool
+    return match slot.kind
+        .param_slot ps                               => ps.mutable
+        .local_slot | .synthetic_slot | .return_slot => false
+
+# Read from the declaration's `@`, since a record lent read-only is handed on
+# as a cell is and has none.
+function written_with_at(decls: [ast.Decl], decl: i64, index: i64) -> bool
+    return match decls[decl].kind
+        .function_decl fd => index < fd.value.params.len() && fd.value.params[index].mutable
+        .constant_decl | .record_decl | .variant_decl | .test_decl => false
+
+function is_floating(given: Given) -> bool
+    return match given
+        .floating                            => true
+        .integer | .pointer | .cell | .place => false
+
+function is_number(given: Given) -> bool
+    return match given
+        .integer | .floating      => true
+        .pointer | .cell | .place => false
+
+# What holds where C converts `given` to the type of `value` exactly, `value`
+# an expression of it whose qualifiers are gone. A type of another class than
+# a number's converts nothing exactly: a vector, a complex number.
+function exact(given: Given, value: str) -> str
+    group = class_of(value)
+    size = "sizeof(" + value + ")"
+
+    match given
+        .floating fk =>
+            bytes = widths.float_bits(fk.kind) / 8
+
+            if bytes == 8
+                return group + " == 8 && " + size + " >= 8"
+            return group + " == 8 && " + size + " == " + bytes.to_str()
+        .integer ik =>
+            bytes = (widths.int_bits(ik.kind) / 8).to_str()
+            real = group + " == 8 ? " + size + " > " + bytes + " : " + group + " == 1 && " + size
+
+            # The sign, asked of an `int` where the value is no integer: a
+            # complex number has no `<`, and the line must still be C.
+            own = "(__typeof__(__builtin_choose_expr(" + group + " == 1, " + value + ", 0)))"
+
+            if widths.int_signed(ik.kind)
+                return real + " >= " + bytes + " && " + own + "-1 < " + own + "0"
+            return real + " >= " + bytes + " && (" + size + " > " + bytes + " || " + own + "-1 > " + own + "0)"
+        .pointer | .cell | .place => return "0"
+
+# The class clang gives a value, 1 an integer or an enumeration, 8 a real
+# floating number, the numbers GCC's `typeclass.h` gave them.
+function class_of(value: str) -> str
+    return "__builtin_classify_type(" + value + ")"
+
+## Tests
+
+test "a number is asked by its class, its bytes and its sign, and a pointer converts to none"
+    assert exact(.floating(kind: .f64), value: "v") == "__builtin_classify_type(v) == 8 && sizeof(v) >= 8"
+    assert exact(.floating(kind: .f32), value: "v") == "__builtin_classify_type(v) == 8 && sizeof(v) == 4"
+    own = "(__typeof__(__builtin_choose_expr(__builtin_classify_type(v) == 1, v, 0)))"
+    real = "__builtin_classify_type(v) == 8 ? sizeof(v) > 2 : __builtin_classify_type(v) == 1 && sizeof(v)"
+    assert exact(.integer(kind: .i16), value: "v") == real + " >= 2 && " + own + "-1 < " + own + "0"
+    assert exact(.integer(kind: .u16), value: "v") == real + " >= 2 && (sizeof(v) > 2 || " + own + "-1 > " + own + "0)"
+    assert exact(.pointer, value: "v") == "0" && exact(.cell, value: "v") == "0" && exact(.place, value: "v") == "0"

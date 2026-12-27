@@ -114,12 +114,23 @@ function rfind(text: str, needle: str) -> i64?
 # at every offset was most of what a lone link's words cost to read, by a
 # sample of a cold build on this Mac).
 function locate(text: str, needle: str, from: i64) -> i64?
+    return locate_before(text: text, needle: needle, from: from, limit: text.len())
+
+# The same, standing whole before `limit`, and never read past it (defect
+# 3523). A caller that knows where its answer must stand, one declaration of
+# clang's dump, and asks `locate` for it instead, reads to the end of the text
+# each time the answer is no, which costs the square of the declarations.
+function locate_before(text: str, needle: str, from: i64, limit: i64) -> i64?
     if needle.len() == 0 || from < 0
         return fail(code: "none", msg: "nothing to find")
+    stop: i64 @= limit
+
+    if stop > text.len()
+        stop @ text.len()
     first = needle[0]
     index: i64 @= from
 
-    while index + needle.len() <= text.len()
+    while index + needle.len() <= stop
         if text[index] == first && bytes_at(text: text, at: index, needle: needle)
             return ok(index)
         index @ index + 1
@@ -178,3 +189,15 @@ test "a needle is located by its first byte, then the rest, as every offset answ
     assert locate(text: text, needle: "abd", from: 0).is_err()
     assert locate(text: text, needle: "", from: 0).is_err()
     assert locate(text: "", needle: "a", from: 0).is_err()
+
+# Defect 3523: the bound is where the search ends, a needle that would cross
+# it included, and a bound past the text's end is the text's end.
+test "a needle is located before a bound, whole, and never past it (defect 3523)"
+    text = "é ab ab"
+    assert locate_before(text: text, needle: "ab", from: 0, limit: 5).must() == 3
+    assert locate_before(text: text, needle: "ab", from: 0, limit: 4).is_err()
+    assert locate_before(text: text, needle: "ab", from: 4, limit: 7).is_err()
+    assert locate_before(text: text, needle: "ab", from: 4, limit: 8).must() == 6
+    assert locate_before(text: text, needle: "ab", from: 4, limit: 100).must() == 6
+    assert locate_before(text: text, needle: "ab", from: 0, limit: 0).is_err()
+    assert locate_before(text: text, needle: "", from: 0, limit: 8).is_err()

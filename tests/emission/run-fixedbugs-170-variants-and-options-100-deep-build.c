@@ -3270,16 +3270,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs170variantsandoptions100deepbuild_0R0_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugs170variantsandoptions100deepbuild_R0));
 }
-static void h_fixedbugs170variantsandoptions100deepbuild_0R0_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs170variantsandoptions100deepbuild_0R0_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs170variantsandoptions100deepbuild_0R0_eq((const h_fixedbugs170variantsandoptions100deepbuild_R0 *)hero_a, (const h_fixedbugs170variantsandoptions100deepbuild_R0 *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs170variantsandoptions100deepbuild_0R0_desc = {
     sizeof(h_fixedbugs170variantsandoptions100deepbuild_R0),
     h_fixedbugs170variantsandoptions100deepbuild_0R0_desc_copy,
-    h_fixedbugs170variantsandoptions100deepbuild_0R0_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs170variantsandoptions100deepbuild_0R0_desc_eq,
     h_fixedbugs170variantsandoptions100deepbuild_0R0_hash,
 };
@@ -5091,7 +5088,7 @@ void h_fixedbugs170variantsandoptions100deepbuild_main(void) { HeroArrayHeader *
     t1 = hero_array_new(&h_fixedbugs170variantsandoptions100deepbuild_0R99_desc, 1); t7 = h1_own1; h1_own1 = t1; hero_array_decref(t7); t8 = h0_xs; hero_array_incref(t1); h0_xs = t1; hero_array_decref(t8);
     t2 = h0_xs; t3 = ((void)(t2 == ((void *)0) ? ((void)hero_array_len(t2), hero_unreachable()) : (void)0), t2->len); hero_print_int(t3); hero_print_end();
     t4 = h0_xs; t5 = h0_xs; t6 = hero_array_eq(t4, t5); hero_print_bool(t6); hero_print_end();
-#line 5095 "fixedbugs170variantsandoptions100deepbuild.c"
+#line 5092 "fixedbugs170variantsandoptions100deepbuild.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_own1);
     return;

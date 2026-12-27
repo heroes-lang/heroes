@@ -30,7 +30,10 @@ anything but what is written here, stop.
    ```
 
    It prints `wrote`, the version and its sum. Where it refuses, it says what to do, and nothing is lost:
-   mend it and type the line again.
+   mend it and type the line again. Last, it asks each new version's git for its files over the network, GitHub for
+   Rebel's, so step 1's push comes first. A line saying that a version *is published with the index's own copy alone*,
+   and why, stops nothing: go on. To ask that git again, delete `build/index/<name>/<version>/places` and type the
+   line again.
 
 5. **Sign.** `INDEX-KEYS.md` § 5, step 1. Look at the Mac's date first: the day it says is signed too. The Mac asks
    for your finger or your password, once.
@@ -49,7 +52,7 @@ anything but what is written here, stop.
    ```
 
 **To rehearse**, before the first time or after a change to these programs: in step 4 write `rehearse` for
-`write` and `build/trial` for `build/index`. Then either try the signing, with keys to throw away:
+`write` and `build/trial` for `build/index`; it asks the versions' gits too. Then either try the signing, with keys to throw away:
 
 ```
 build/signer/signer keys build/trial-keys rehearsal.invalid/_log 5 software

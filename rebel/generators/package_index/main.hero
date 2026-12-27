@@ -81,6 +81,11 @@
 # each version it publishes or holds; and it writes each version's
 # record, every release tag of this repository asked that the record does
 # not name yet, its compiler built under `build/` by git, tar and clang.
+# **Last, it asks a git**: each version with no `places` yet is asked whole,
+# once, of the public git it stands in, this repository's own of GitHub among
+# them, and the file names that git only where it gave every file
+# (`forge.hero`); where it did not, the line printed says why, and the
+# version is published all the same.
 # `rehearse` does all that `write` does, into a folder stamped as a
 # rehearsal's (`origin.hero`), which the index's keys never sign.
 # `check` writes the index of the
@@ -115,6 +120,7 @@ use <tablekit>/tablekit
 
 use builds
 use client
+use forge
 use leg
 use origin
 use publishing
@@ -151,8 +157,17 @@ function run(words: [str]) -> i64?
         else
             origin.REHEARSAL
         origin.stamped(index: words[2], origin: for_log)?
+        way = forge.public_way()?
         terms = publishing.Terms(guarded: true, releases: releases.every_release()?, builds: builds.given_of(words[3])?)
-        return publishing.written(index: words[2], asked: asked, terms: terms)
+        code = publishing.written(index: words[2], asked: asked, terms: terms)?
+
+        if code != tablekit.DONE
+            return ok(code)
+
+        for line in forge.placed(index: words[2], asked: asked, way: way)?
+            print(line)
+
+        return ok(code)
 
     scratch = if words[0] == "build"
         LEG_SCRATCH

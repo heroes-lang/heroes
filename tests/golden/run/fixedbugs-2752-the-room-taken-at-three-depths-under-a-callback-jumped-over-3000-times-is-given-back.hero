@@ -118,3 +118,8 @@ function main()
 # promises such a program. So this loop now ends at that bound's abort,
 # which says how many callbacks C called have not returned, and the case's
 # `.expected` was changed by hand that day to pin it.
+#
+# Re-pinned 2026-12-27, defect 3505: the first stack a thread is given for its
+# callbacks is the thread's own and in no count of the room, so in this program
+# large values alone hold the room, and the abort says so in its short words
+# (`runtime/parts/frame.c`). No word of the runtime's moved.

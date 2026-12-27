@@ -1,8 +1,9 @@
-# Panel 277's R3: any public forge is a place of a version's bytes, and not
-# any git server. One that does not pass the protocol's version on answers
-# `200` and nothing, a repository standing on a host of files `501`, a private
-# one `401`, one that is not there `404`, and one that does not hold the tree
-# says so; each is told once and the next is asked, the index's own copy last.
+# Panel 277's R3: a public forge is a place of a version's bytes where it
+# serves the client, and not every git server does. One that does not pass the
+# protocol's version on answers `200` and nothing, a repository standing on a
+# host of files `501`, a private one `401`, one that is not there `404`, and one
+# that does not hold the tree says so; each is told once and the next is asked,
+# the index's own copy last.
 index = "<https>/idx"
 
 [dependencies.json]

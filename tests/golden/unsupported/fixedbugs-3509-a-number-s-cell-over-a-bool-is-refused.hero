@@ -1,0 +1,24 @@
+# Defect 3509, 2026-12-27: a header's `bool` has a `u8`'s byte and sign, so
+# `@on: u8` over `bool *` built, and C read a `bool` that held 4, a value it
+# does not have. A cell of another width was told `u8` for it. A `bool` alone
+# is what a pointer to one takes, and what is told.
+
+extern "fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.h"
+    function lib_flag(@on: u8) -> i32  #~ ffi_parameter_type
+    function lib_read(@on: u8) -> i32  #~ ffi_parameter_type
+    function lib_seen(@on: u8) -> i32  #~ ffi_parameter_type
+    function lib_own(@on: u8) -> i32  #~ ffi_parameter_type
+    function lib_atomic(@on: u8) -> i32  #~ ffi_parameter_type
+    function lib_answer(@on: u8) -> i32  #~ ffi_parameter_type
+    function lib_sign(@on: i8) -> i32  #~ ffi_parameter_type
+    function lib_wide(@on: i64) -> i32  #~ ffi_parameter_type
+    function lib_part(@on: f32) -> i32  #~ ffi_parameter_type
+
+function main()
+    x: u8 @= 4
+    print(lib_flag(on: @x), lib_read(on: @x), lib_seen(on: @x), lib_own(on: @x), lib_atomic(on: @x))
+    print(lib_answer(on: @x))
+    sign: i8 @= 4
+    wide: i64 @= 4
+    part: f32 @= 4.0
+    print(lib_sign(on: @sign), lib_wide(on: @wide), lib_part(on: @part))

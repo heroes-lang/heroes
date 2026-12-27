@@ -312,16 +312,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugs396abuffercfills_0Pair_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(struct pair));
 }
-static void h_fixedbugs396abuffercfills_0Pair_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs396abuffercfills_0Pair_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs396abuffercfills_0Pair_eq((const struct pair *)hero_a, (const struct pair *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs396abuffercfills_0Pair_desc = {
     sizeof(struct pair),
     h_fixedbugs396abuffercfills_0Pair_desc_copy,
-    h_fixedbugs396abuffercfills_0Pair_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs396abuffercfills_0Pair_desc_eq,
     h_fixedbugs396abuffercfills_0Pair_hash,
 };
@@ -474,7 +471,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 20 "tests/golden/run/fixedbugs-396-a-buffer-c-fills.hero"
 int64_t h_fixedbugs396abuffercfills_DIGEST_LEN(void) {
-#line 478 "fixedbugs396abuffercfills.c"
+#line 475 "fixedbugs396abuffercfills.c"
     _Static_assert(HERO_RET_INT(DIGEST_LEN), "heroes-ffi-return DIGEST_LEN i64");
     _Static_assert(__builtin_constant_p(DIGEST_LEN), "heroes-ffi-const DIGEST_LEN");
 #pragma clang diagnostic push
@@ -486,7 +483,7 @@ int64_t h_fixedbugs396abuffercfills_DIGEST_LEN(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-396-a-buffer-c-fills.hero"
     return DIGEST_LEN;
-#line 490 "fixedbugs396abuffercfills.c"
+#line 487 "fixedbugs396abuffercfills.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -507,7 +504,7 @@ __attribute__((__no_sanitize__("address"))) void h_fixedbugs396abuffercfills_inn
     t1 = hero_array_new(&hero_desc_u8, 1); t10 = h1_own1; h1_own1 = t1; hero_array_decref(t10); t11 = h0_other; hero_array_incref(t1); h0_other = t1; hero_array_decref(t11);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.inner", 39, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer digest32 md 1272 1274 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)32); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h0_other, hero_lend_e0_0, "digest32", "md", &hero_here); (void)hero_ccd_h_fixedbugs396abuffercfills_digest32((void *)hero_lend_b0_0); if (hero_c_watched != 0) hero_c_returned(&hero_here, "digest32"); hero_unwind_returned(__builtin_frame_address(0)); h0_other = hero_lend_give_at(h0_other, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } }
     t3 = HERO_STR_LIT(hero_str_42ff5603); t4 = h0_other; t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); t6 = HERO_STR_LIT(hero_str_20); t7 = h0_other; t8 = ((__INT64_TYPE__)31); t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.inner", 40, 39) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t7 + 1))[t8]); hero_print_str(t3); hero_print_int(t5); hero_print_str(t6); hero_print_int(t9); hero_print_end();
-#line 511 "fixedbugs396abuffercfills.c"
+#line 508 "fixedbugs396abuffercfills.c"
     hero_array_release_at(&h0_other);
     hero_array_release_at(&h1_own1);
     return;
@@ -602,7 +599,7 @@ void h_fixedbugs396abuffercfills_main(void) { HeroArrayHeader * h0_md = {0}; Her
     t168 = h10_late; t169 = ((void)(t168 == ((void *)0) ? ((void)hero_array_len(t168), hero_unreachable()) : (void)0), t168->len); t170 = HERO_STR_LIT(hero_str_20); t171 = h10_late; t172 = ((__INT64_TYPE__)15); t173 = ((void)((t171 == ((void *)0) || t172 < 0 || t172 >= t171->len) ? hero_panic_index_at(t171, t172, "fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.main", 111, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t171) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t171 + 1))[t172]); hero_print_int(t169); hero_print_str(t170); hero_print_int(t173); hero_print_end();
     t174 = hero_array_new(&hero_desc_u8, 1); t208 = h25_own25; h25_own25 = t174; hero_array_decref(t208); t209 = h11_big; hero_array_incref(t174); h11_big = t174; hero_array_decref(t209);
     t175 = ((__UINT64_TYPE__)16777216); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.main", 113, 11}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(void *)0), void), "heroes-ffi-buffer fill_void buf 1332 1335 u8 void *"); HERO_NODEBUG int64_t hero_lend_e127_0 = hero_lend_count_u64_at((uint64_t)(t175), "fill_void", "buf", &hero_here); HERO_NODEBUG void *hero_lend_b127_0 = hero_lend_take_at(h11_big, hero_lend_e127_0, "fill_void", "buf", &hero_here); t176 = hero_ccd_h_fixedbugs396abuffercfills_fill_void((void *)hero_lend_b127_0, t175); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill_void"); hero_unwind_returned(__builtin_frame_address(0)); h11_big = hero_lend_give_at(h11_big, hero_lend_b127_0, hero_lend_e127_0, &hero_here); } } t177 = HERO_STR_LIT(hero_str_20); t178 = h11_big; t179 = ((void)(t178 == ((void *)0) ? ((void)hero_array_len(t178), hero_unreachable()) : (void)0), t178->len); t180 = HERO_STR_LIT(hero_str_20); t181 = h11_big; t182 = ((__INT64_TYPE__)16777215); t183 = ((void)((t181 == ((void *)0) || t182 < 0 || t182 >= t181->len) ? hero_panic_index_at(t181, t182, "fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.main", 113, 62) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t181) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t181 + 1))[t182]); hero_print_int(t176); hero_print_str(t177); hero_print_int(t179); hero_print_str(t180); hero_print_int(t183); hero_print_end();
-#line 606 "fixedbugs396abuffercfills.c"
+#line 603 "fixedbugs396abuffercfills.c"
     hero_array_release_at(&h0_md);
     hero_array_release_at(&h1_before);
     hero_array_release_at(&h2_named);
