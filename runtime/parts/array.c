@@ -263,9 +263,9 @@ typedef struct {
  * M-isolated-threads step 4.
  *
  * The four are `_Thread_local` now, and the parenthesis — the reason they were
- * not — is answered where it belongs rather than here: `parts/alloc.c` records
- * this thread's kept buffer in a key whose destructor frees it, so the thread
- * that grew the queue is the one that gives it back. That question is the
+ * not — is answered where it belongs rather than here: `parts/alloc.c` keeps
+ * this thread's buffer in the thread's own record, so it is given back as the
+ * thread ends (`hero_eq_thread_leave`). That question is the
  * allocator's by §4.20 and by that file's own words, and the array only has to
  * say what it needs. `hero_hash_depth` below was thread-local from the start,
  * because a counter costs nothing to make so. */
@@ -273,6 +273,16 @@ static HERO_THREAD_LOCAL(HeroEqWork *, hero_eq_queue);
 static HERO_THREAD_LOCAL(size_t, hero_eq_len);
 static HERO_THREAD_LOCAL(size_t, hero_eq_cap);
 static HERO_THREAD_LOCAL(bool, hero_eq_running);
+
+/* The queue given back as the thread's function ends: what C calls back after
+ * that begins it anew (defect 3527). */
+static void hero_eq_thread_leave(void) {
+    hero_eq_queue = NULL;
+    hero_eq_len = 0;
+    hero_eq_cap = 0;
+    hero_eq_running = false;
+    hero_kept_free(&hero_kept_buffer);
+}
 
 static void hero_eq_push(const unsigned char *a, const unsigned char *b, const HeroDesc *elem,
                          int64_t len) {

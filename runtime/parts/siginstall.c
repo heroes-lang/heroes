@@ -261,12 +261,18 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
         hero_signal_mark_from(own, mine, context);
         pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
+    uint64_t who = own != NULL ? own->who : 0;
     if ((flags & SA_SIGINFO) != 0) {
         ((hero_sig_info_fn)h)(sig, info, context);
     } else {
         ((hero_sig_handler_fn)h)(sig);
     }
-    if (own != NULL) {
+    /* C may have switched away from the handler and resumed it on another
+     * thread (defect 3527), whose record holds nothing of it. */
+    HeroSignalStack *now = hero_signal_own_anew();
+    if (now == NULL || now->who != who) {
+        hero_signal_ended_elsewhere(own, who, mine);
+    } else {
         /* AND THE RETURN'S HOLD IS GIVEN BACK BY THE KERNEL'S RETURN FROM THE
          * HANDLER, NEVER HERE (defect 3044): `rt_sigreturn` sets the mask the
          * signal interrupted from the context, in one step with this frame's

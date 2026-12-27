@@ -251,10 +251,10 @@ typedef struct {
      * handler, below), so the end of `main` tells it as ended rather than
      * running. */
     int ended;
-    /* What the thread keeps until it is waited for (`HeroCbLast`,
-     * `parts/cbstack.c`): written by it once it is claimed, given back by its
-     * join after the system's join, which orders the two. */
-    struct HeroCbLast *last;
+    /* What the runtime keeps for the thread until it is waited for (`HeroOwn`,
+     * `parts/own.c`): written by it once it is claimed, given back by its join
+     * after the system's join, which orders the two. */
+    HeroOwn *own;
     /* The thread that holds a language thread's value, by the runtime's own
      * number (`parts/alloc.c`, `hero_this_thread`): its starter, or the last to
      * receive it, HERO_HELD_IN_TRANSIT while a mailbox carries it, 0 once its
@@ -264,14 +264,20 @@ typedef struct {
     /* The signal mask of the thread that started this one, as it was before
      * the start held the signals off (defect 2496): what POSIX says a new
      * thread inherits, which the new thread takes once it is the program's
-     * own. Written before the thread exists, read by it once, and the slot is
-     * not reused before the thread is joined. */
+     * own. Written before the thread exists and read by it; on Darwin the
+     * thread writes here, as its function ends, the mask it then had, and takes
+     * it again on its way out (`hero_spawn_mask_back`). The slot is not reused
+     * before the thread is joined. */
     sigset_t mask;
     /* 1 once the new thread has its claim, its stack guard and that mask, and
      * the start returns only then (defect 2496, `hero_spawn_await`), under the
      * slot's own lock and condition, made at each start and given back at its
      * join. */
     int ready;
+#if defined(__linux__) && !defined(__GLIBC__)
+    /* C had detached the thread as its function ended (`hero_spawn_detached`). */
+    bool detached;
+#endif
     pthread_mutex_t ready_lock;
     pthread_cond_t ready_cond;
 #endif
@@ -380,23 +386,24 @@ static void hero_spawn_ready_given_back(HeroSpawnSlot *slot) {
  * a worker that ends as `main` sends, 300 runs of 200 signals on this Mac lost
  * 17 of 60,000 with the end's hold alone, and 1 and then 0 of 60,000 in two
  * readings with what follows. So once the
- * end holds them, every signal pending here that this thread's own mask lets
- * through is let through once more, while its claim, its room and its stack
- * guard all still stand, and the hold is taken again, until none is pending.
- * A program's own held signals stay held, being outside that mask; the rounds
- * are bounded, since a storm that outlasts them only coalesces into signals
- * the kernel already counts as one. */
-static void hero_spawn_drain(const HeroSpawnSlot *slot) {
+ * end holds them, every signal pending here that the thread's mask at its
+ * function's end, `before`, lets through is let through once more, and the hold
+ * is taken again, until none is pending. A program's own held signals stay
+ * held, being outside that mask; the rounds are bounded, since a storm that
+ * outlasts them only coalesces into signals the kernel already counts as one.
+ * Darwin's alone: elsewhere the thread takes its mask back as it ends
+ * (`hero_spawn_leave`), and what was pending with it. */
+__attribute__((unused)) static void hero_spawn_drain(const sigset_t *before) {
     for (int round = 0; round < 64; round += 1) {
         sigset_t pending;
         int any = 0;
 
         if (sigpending(&pending) != 0) return;
         for (int sig = 1; sig < NSIG && !any; sig += 1) {
-            any = sigismember(&pending, sig) == 1 && sigismember(&slot->mask, sig) == 0;
+            any = sigismember(&pending, sig) == 1 && sigismember(before, sig) == 0;
         }
         if (!any) return;
-        pthread_sigmask(SIG_SETMASK, &slot->mask, NULL);
+        pthread_sigmask(SIG_SETMASK, before, NULL);
         hero_spawn_hold(NULL);
     }
 }
@@ -407,41 +414,13 @@ static void hero_spawn_drain(const HeroSpawnSlot *slot) {
  * must let a Heroes function run on it. Claiming before the body and not inside
  * it is deliberate — the body is the author's Heroes function and it must not
  * have to know that any of this exists. */
-/* `parts/lend.c`, later in this translation unit: the audit of the lend
- * regions given back and the thread's quarantine of them. */
-static void hero_lend_thread_leave(void);
-static void hero_spawn_leave(HeroSpawnSlot *slot);
-/* `parts/cbstack.c`, later too: what a thread's callbacks hold given back for
- * good, and the record that stays until the thread is waited for. */
-static void hero_cb_over(const void *before);
-static struct HeroCbLast *hero_cb_last(void);
-static void hero_cb_last_away(struct HeroCbLast *l);
-
-/* A THREAD'S CLAIM GIVEN BACK, and all that came with it, as the thread ends
- * (defect 3496): every mapping of the runtime's but the decision stack, and
- * every word of a thread key that names a thread-local, which Darwin gives back
- * while destructors of C's still run. Called with every signal but a fault's
- * held, which the thread's end goes on holding: once its function is over
- * (`hero_spawn_leave`), or, for a thread that ends past that, from its keys
- * (`hero_cb_past`). `before` is the mask the thread had, a `sigset_t`, NULL where
- * it is known already.
- *
- * The alternate stack goes back to the OS with the thread that took it: a slot
- * is reused (a bound on threads ALIVE, above), so a mapping kept per spawn
- * would grow without bound in a program that spawns in a loop. And the lend
- * regions given back are audited, and under the sanitizer the thread's
- * quarantine of them unmapped, for the same reason; the regions themselves are
- * the process's (panel 259's R1, `parts/lend_aside.c`). */
-static void hero_thread_over(const void *before) {
-    hero_lend_thread_leave();
-    hero_cb_over(before);
-    hero_stack_guard_leave();
-#if !defined(_WIN32)
-    /* And its own stack is no longer a claimed thread's, which a jump landing
-     * on it from another thread is refused by (`parts/sigguard.c`). */
-    hero_signal_thread_ended();
-#endif
-}
+/* `parts/own_record.c`, later in this translation unit: what a thread whose
+ * function is over can need no more given back, its claim standing, C having
+ * ended it where `by_c`; and all the rest, by whoever waited for it, once the
+ * system says it is gone. */
+static void hero_thread_over(bool by_c);
+static void hero_own_away(HeroOwn *own);
+static void hero_spawn_leave(HeroSpawnSlot *slot, bool by_c);
 
 #if !defined(_WIN32)
 /* A THREAD C ENDS BEFORE ITS FUNCTION RETURNS (panel 258's R1, provisional,
@@ -462,7 +441,7 @@ static void hero_thread_over(const void *before) {
 static void hero_spawn_ended_unanswered(void *p) {
     HeroSpawnSlot *slot = (HeroSpawnSlot *)p;
     slot->ended = 1;
-    hero_spawn_leave(slot);
+    hero_spawn_leave(slot, true);
 }
 #endif
 
@@ -471,8 +450,6 @@ static void hero_spawn_ended_unanswered(void *p) {
  * `parts/cbstack.c`, included later): `at` is the stack pointer that body is
  * called from, 0 once it has returned. */
 static void hero_cb_in_place_at(uintptr_t at);
-/* What a thread's callbacks hold, as it ends (the same file). */
-static void hero_cb_thread_leave(void);
 
 /* This function's own stack pointer, which every call it makes is made from. */
 static inline __attribute__((always_inline)) uintptr_t hero_spawn_sp(void) {
@@ -503,7 +480,7 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
      * slot left as it ended, ordered before this one by the join that freed
      * the slot (`parts/callback.c`). */
     hero_thread_claim(1 + (size_t)(slot - hero_spawn_slots));
-    slot->last = hero_cb_last();
+    slot->own = hero_own_claimed();
     /* AND THE STACK GUARD IS CLAIMED HERE TOO, which is the whole of
      * `M-thread-stacks`' door (panel 107). Its bounds and its alternate stack
      * are the calling thread's, so a worker that recurses to the end of its
@@ -570,38 +547,50 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
     pthread_cleanup_pop(0);
 #endif
     slot->answered = 1;
-    hero_spawn_leave(slot);
+    hero_spawn_leave(slot, false);
 }
 
-/* WHAT A THREAD'S END GIVES BACK, whether its function returned or C ended it
- * (panel 258's R1). */
-static void hero_spawn_leave(HeroSpawnSlot *slot) {
+#if defined(__linux__) && !defined(__GLIBC__)
+/* Whether C detached the thread of `slot`, asked before the system's join,
+ * which musl ends the process in for a detached thread, with nothing said. Of a
+ * thread whose function is not over, under the table's lock, which that thread
+ * takes before it ends (`hero_spawn_leave`), so it is there to be asked; one
+ * past that said it itself. One C detaches after this is past asking. */
+static bool hero_spawn_detached(pthread_t thread) {
+    pthread_attr_t attr;
+    int state = PTHREAD_CREATE_JOINABLE;
+    if (pthread_getattr_np(thread, &attr) != 0) return false;
+    (void)pthread_attr_getdetachstate(&attr, &state);
+    pthread_attr_destroy(&attr);
+    return state == PTHREAD_CREATE_DETACHED;
+}
+#endif
+
+/* A THREAD'S FUNCTION IS OVER, whether it returned or C ended it (`by_c`,
+ * panel 258's R1). The thread is not: C's destructors run on it yet, and what
+ * they call back finds its claim, its stack's guard and its words standing, as
+ * before (`parts/own_record.c`). */
+static void hero_spawn_leave(HeroSpawnSlot *slot, bool by_c) {
     /* What callbacks of this thread never finished (a C jump over their frames,
      * defect 2704) stays in the slot's count, which every reader sums
      * (`parts/callback.c`): nothing is moved at a thread's end. */
     /* A print span the body left open is given back before anything else
      * ends, so stdout's lock never outlives its holder (`parts/panic.c`). */
     hero_print_thread_leave();
-    const void *had = NULL;
 #if !defined(_WIN32)
-    /* AND THE SIGNALS ARE HELD OFF AGAIN BEFORE ANY OF IT IS GIVEN BACK, the
-     * other end of the start's window and the same cause (defect 2496): a
-     * handler run between the three calls below would find its thread's large
-     * values' room half freed, its lend regions unmapped or its alternate
-     * stack gone, and one run after this function returns, while the C
-     * library ends the thread, reads the claim as a thread-local Darwin has
-     * already given back and made anew at zero. Measured with a worker that
-     * ends as `main` sends its signal: with no hold here 2 runs of 50 were
-     * refused as a thread the program did not start on this Mac, and 0 of 50
-     * with it. The thread ends holding them, and a signal sent to the process
-     * meanwhile goes to one that does not. */
+    /* THE SIGNALS ARE HELD WHILE IT GIVES BACK what it does, a handler finding
+     * none of it half given. And on Darwin until the system sends this thread
+     * no more (defect 2496): it moves a signal sent to the process onto one
+     * thread that lets it through, and drops it with that thread, so whatever
+     * came before the hold is handled here (`hero_spawn_drain`) and nothing
+     * comes after it. The mask goes back to what the function left as soon as
+     * no signal can be lost by it, for C's destructors to run with: here where
+     * the system keeps such a signal for the process, or where C ended the
+     * thread, which on Darwin is sent none by then; and else on the thread's way
+     * out (`hero_spawn_trampoline`). */
     sigset_t before;
     hero_spawn_hold(&before);
-    had = &before;
 #endif
-    /* Here, and not where the thread's keys are given back: Darwin has taken
-     * its thread-locals away by then (defect 3474). */
-    hero_cb_thread_leave();
     /* FINISHED, AND NOT YET JOINED (panel 251's R2): the program's function
      * has returned, so the end of `main` tells this thread as finished rather
      * than running. Under the table's lock, as every write of `state` is, and
@@ -609,17 +598,45 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
      * would wait for the lock it interrupted. */
     HERO_SPAWN_TAKE();
     slot->state = 2;
-    HERO_SPAWN_DROP();
-#if !defined(_WIN32)
-    hero_spawn_drain(slot);
+#if defined(__linux__) && !defined(__GLIBC__)
+    slot->detached = hero_spawn_detached(pthread_self());
 #endif
-    hero_thread_over(had);
+    HERO_SPAWN_DROP();
+#if defined(__APPLE__)
+    if (!by_c) hero_spawn_drain(&before);
+#endif
+    hero_thread_over(by_c);
+#if defined(__APPLE__)
+    if (!by_c) {
+        slot->mask = before;
+        return;
+    }
+#endif
+#if !defined(_WIN32)
+    pthread_sigmask(SIG_SETMASK, &before, NULL);
+#endif
 }
 
 #if defined(_WIN32)
 static DWORD WINAPI hero_spawn_trampoline(LPVOID p) {
     hero_spawn_enter((HeroSpawnSlot *)p);
     return 0;
+}
+#elif defined(__APPLE__)
+/* THE MASK GIVEN BACK ONCE NO SIGNAL CAN BE LOST BY IT. `pthread_exit` has the
+ * kernel send this thread no signal more, then runs the cleanup handlers, then
+ * the destructors (this Mac, `pthread_kill` of the thread itself answering
+ * ESRCH in both, and 20,000 signals sent while threads ended so, none lost). So
+ * the thread ends by it rather than by returning, which does the same with no
+ * handler between. */
+static void hero_spawn_mask_back(void *before) { pthread_sigmask(SIG_SETMASK, (const sigset_t *)before, NULL); }
+static void *hero_spawn_trampoline(void *p) {
+    HeroSpawnSlot *slot = (HeroSpawnSlot *)p;
+    hero_spawn_enter(slot);
+    pthread_cleanup_push(hero_spawn_mask_back, &slot->mask);
+    pthread_exit(NULL);
+    pthread_cleanup_pop(0);
+    return NULL;
 }
 #else
 static void *hero_spawn_trampoline(void *p) {
@@ -685,7 +702,7 @@ static int64_t hero_spawn_start(HeroThreadBody body, int64_t arg, size_t bytes, 
     hero_spawn_slots[at].holder = 0;
     hero_spawn_slots[at].answered = 0;
     hero_spawn_slots[at].ended = 0;
-    hero_spawn_slots[at].last = NULL;
+    hero_spawn_slots[at].own = NULL;
     hero_spawn_slots[at].want = bytes > hero_spawn_floor ? bytes : hero_spawn_floor;
     int refused = 0;
 #if defined(_WIN32)
@@ -794,6 +811,22 @@ int64_t hero_thread_spawn_sized(HeroThreadBody body, int64_t arg, int64_t bytes,
                             (uintptr_t)__builtin_return_address(0));
 }
 
+/* A THREAD NOBODY CAN WAIT FOR (defect 3496; a reader's second finding,
+ * 2026-12-27). C may take a thread of the program's from it, by
+ * `pthread_detach`, `CloseHandle` or a wait of its own, and a thread that was
+ * sent its own handle may wait for itself. The system then answers at once, or
+ * never, and the thread may run still: what the runtime keeps for it is left
+ * where it is, since its stack was once unmapped under it here, and its answer
+ * is not read, since nothing says it was put. The program stops in words. */
+static _Noreturn void hero_spawn_unwaited(bool itself, const HeroPlace *where) {
+    hero_panic_where(itself ? "a thread waited for itself, which would wait for ever: only another thread can wait "
+                              "for one to end"
+                            : "a thread could not be waited for, because C took it from the program: C detached it "
+                              "(`pthread_detach`), waited for it itself or closed its handle, so nothing says when "
+                              "it has ended or whether its answer is there",
+                     where);
+}
+
 /* Waiting is where the two undefined behaviours of C become named panics, and
  * a third that this runtime would otherwise commit itself: a thread joined by
  * the door of the other kind (`kind`, the door asking). The checks read the
@@ -806,6 +839,10 @@ static int64_t hero_spawn_join(int64_t handle, int kind, const HeroPlace *where)
     HERO_SPAWN_TAKE();
     int state = hero_spawn_slots[handle].state;
     int started = hero_spawn_slots[handle].kind;
+#if defined(__linux__) && !defined(__GLIBC__)
+    bool detached = hero_spawn_slots[handle].detached ||
+                    (state == 1 && hero_spawn_detached(hero_spawn_slots[handle].handle));
+#endif
     HERO_SPAWN_DROP();
 
     if (state == 0) {
@@ -820,17 +857,23 @@ static int64_t hero_spawn_join(int64_t handle, int kind, const HeroPlace *where)
                        : "a thread `hero_thread_spawn` started was joined by `hero_thread_join_str`, which would "
                          "read its `i64` answer as a `str`: join it with `hero_thread_join`");
     }
+    /* WHAT THE THREAD KEPT GOES ONLY WHERE THE SYSTEM SAID IT IS GONE. */
 #if defined(_WIN32)
-    bool gone = WaitForSingleObject(hero_spawn_slots[handle].handle, INFINITE) == WAIT_OBJECT_0;
+    if (GetThreadId(hero_spawn_slots[handle].handle) == GetCurrentThreadId()) hero_spawn_unwaited(true, where);
+    if (WaitForSingleObject(hero_spawn_slots[handle].handle, INFINITE) != WAIT_OBJECT_0) {
+        hero_spawn_unwaited(false, where);
+    }
     CloseHandle(hero_spawn_slots[handle].handle);
 #else
-    bool gone = pthread_join(hero_spawn_slots[handle].handle, NULL) == 0;
+    if (hero_own_claimed() != NULL && hero_own_claimed() == hero_spawn_slots[handle].own) hero_spawn_unwaited(true, where);
+#if defined(__linux__) && !defined(__GLIBC__)
+    if (detached) hero_spawn_unwaited(false, where);
+#endif
+    int refused = pthread_join(hero_spawn_slots[handle].handle, NULL);
+    if (refused != 0) hero_spawn_unwaited(refused == EDEADLK, where);
     hero_spawn_ready_given_back(&hero_spawn_slots[handle]);
 #endif
-    /* WHAT THE THREAD KEPT GOES ONLY WHERE THE SYSTEM SAID IT IS GONE (defect
-     * 3496): a thread C detached, or one that waits for itself, is refused the
-     * wait and runs still, on the very stack this would unmap. */
-    if (gone) hero_cb_last_away(hero_spawn_slots[handle].last);
+    hero_own_away(hero_spawn_slots[handle].own);
     HERO_SPAWN_TAKE();
     int64_t out = hero_spawn_slots[handle].result;
     int answered = hero_spawn_slots[handle].answered;

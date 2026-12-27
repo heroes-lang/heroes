@@ -1,6 +1,6 @@
 # Rule 14 of the runtime suite (`suite_runtime.hero`): a word of the runtime
 # that each thread has its own of is declared through `parts/own.c`'s macros,
-# `HERO_THREAD_LOCAL` and its two sisters, never by `_Thread_local` where it
+# `HERO_THREAD_LOCAL` and its three sisters, never by `_Thread_local` where it
 # stands (defect 3527).
 #
 # **WHY IT IS A CHECK.** Where such a word lives, and how long, is the
@@ -21,7 +21,7 @@ use report
 use strings
 
 constant MACROS: [str]
-    ["HERO_THREAD_LOCAL", "HERO_THREAD_LOCAL_FROM", "HERO_THREAD_EXPORTED"]
+    ["HERO_THREAD_LOCAL", "HERO_THREAD_LOCAL_FROM", "HERO_THREAD_EXPORTED", "HERO_THREAD_KEPT"]
 
 # C's, GNU's and C23's words for a thread's own object.
 constant KEYWORDS: [str]
@@ -35,8 +35,11 @@ constant HOME: str
 # runtime's folder holds it.
 constant PAST_BY_DECISION: [str]
     [
-        "/heroes_runtime.h hero_cb_current | the declaration of a word `parts/own.c`'s macro defines, which the program's C reads by this name"
-        "/heroes_runtime.h hero_entered | the declaration of a word `parts/own.c`'s macro defines, which the program's C reads by this name"
+        "/heroes_runtime.h hero_cb_current | the declaration of a word `parts/own.c`'s macro defines, which the program's C reads by this name where no stack is switched"
+        "/heroes_runtime.h hero_entered | the declaration of a word `parts/own.c`'s macro defines, which the program's C reads by this name where no stack is switched"
+        "/heroes_runtime.h hero_cb_current_word | the same word on Linux and Windows, whose address `HERO_OWN_WORD` asks of the thread anew each time"
+        "/heroes_runtime.h hero_entered_word | the same word on Linux and Windows, whose address `HERO_OWN_WORD` asks of the thread anew each time"
+        "/parts/own_record.c hero_own_bare | the record of a thread the program does not own, which has nowhere else to live: a library's thread, and `main` until its claim"
         "/parts/cbstack.c hero_cb_pend | Windows' alone: the switch of a door reads it in assembly, by its offset in the image's thread-local section"
         "/parts/cbstack.c hero_cb_dtop | the stub reads it in assembly, by its offset in the executable's thread-local block; Darwin reads a key's slot instead"
         "/parts/cbstack.c __msan_param_tls | MemorySanitizer's own, declared here and defined there"
@@ -48,7 +51,7 @@ constant PAST_BY_DECISION: [str]
 # Floor, measured 2026-12-27: the words declared through the macros, those of
 # every system's arms counted. A run that counts fewer has stopped reading them.
 constant LEAST_WORDS: i64
-    64
+    65
 
 # Every per-thread word of `sources` that is the runtime's own. `code` blanks a
 # file's comments and its literals, and keeps its lines; `name_of` reads the
@@ -186,7 +189,8 @@ test "a word declared by a keyword of C's is past the macros, and one declared t
     for row in ["static _Thread_local int hero_x = 0;", "extern __thread int hero_x;", "static __declspec(thread) int hero_x;"]
         assert past_the_macros(row) && !through_a_macro(row)
 
-    for row in ["static HERO_THREAD_LOCAL(int, hero_x);", "HERO_THREAD_EXPORTED(void *, hero_x);", "static HERO_THREAD_LOCAL_FROM(int, hero_x, -1);"]
+    for macro in MACROS
+        row = "static " + macro + "(int, hero_x);"
         assert through_a_macro(row) && !past_the_macros(row)
 
     # Another word that holds one of theirs, and a thread that is no keyword.

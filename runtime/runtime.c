@@ -485,6 +485,11 @@
  * `codepage.c`, whose wide names it takes on Windows; nothing needs it. */
 #include "parts/lock.c"
 
+/* What the runtime keeps for a thread the program owns, from its claim until
+ * somebody has waited for it (defects 3496, 3512 and 3527): last, because it
+ * lays out a word of almost every part above. */
+#include "parts/own_record.c"
+
 /* THE PLATFORM LAYER'S FILES, NAMED HERE AND COMPILED ELSEWHERE (panel 234's
  * R6; feature 2295).
  *

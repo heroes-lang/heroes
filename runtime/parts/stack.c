@@ -1567,14 +1567,7 @@ static void hero_stack_guard_install(void) {
     hero_stack_fork_keep();
 }
 #endif
-#if !defined(_WIN32)
-/* The sanitizer's alternate stack is its own to give back. */
-__attribute__((unused)) static void *hero_stack_alt_held(size_t *size) {
-    *size = 0;
-    return NULL;
-}
-#endif
-static void hero_stack_guard_leave(void) {
+__attribute__((unused)) static void hero_stack_guard_leave(void) {
 #if !defined(_WIN32)
     hero_stack_walk_lo = 0;
     hero_stack_walk_hi = 0;
@@ -1589,8 +1582,8 @@ static void hero_stack_guard_leave(void) {
  * half of why the guard could not speak on a worker: even with the bounds
  * right, the handler had nowhere to run that was not the stack which had just
  * run out. */
-static HERO_THREAD_LOCAL(void *, hero_stack_alt);
-static HERO_THREAD_LOCAL(size_t, hero_stack_alt_size);
+static HERO_THREAD_KEPT(void *, hero_stack_alt);
+static HERO_THREAD_KEPT(size_t, hero_stack_alt_size);
 /* And the one the thread had before, C's, which it has again once it gives its
  * own back (defect 3512). */
 static HERO_THREAD_LOCAL(stack_t, hero_stack_alt_was);
@@ -2629,7 +2622,10 @@ static void hero_stack_guard_enter(void) {
     hero_stack_alt_size = size + page;
 }
 
-/* Given back by the thread that took it, because 257 KiB per spawn that is
+/* WHERE NO STACK IS SWITCHED; elsewhere whoever waited for the thread gives it
+ * back, so that C's destructors have it too (`hero_own_away`,
+ * `parts/own_record.c`; defect 3512). Given back by the thread that took it,
+ * because 257 KiB per spawn that is
  * never returned is a leak nothing in this project can see: it is the kernel's
  * mapping, not one of this runtime's blocks, so `hero_runtime_check_leaks()`
  * counts none of it and LeakSanitizer on the Linux leg calls a live
@@ -2640,7 +2636,7 @@ static void hero_stack_guard_enter(void) {
  * still holds a pointer to is precisely the corruption design.md §1.12 forbids,
  * and leaking 257 KiB is the cheaper of the two wrongs. Where C has put another
  * there since, that one stays. */
-static void hero_stack_guard_leave(void) {
+__attribute__((unused)) static void hero_stack_guard_leave(void) {
     if (hero_stack_alt == NULL) return;
     stack_t now;
     uintptr_t lo = (uintptr_t)hero_stack_alt;
@@ -2653,13 +2649,6 @@ static void hero_stack_guard_leave(void) {
     hero_stack_alt_size = 0;
     hero_stack_lo = 0;
     hero_stack_hi = 0;
-}
-
-/* The mapping of this thread's alternate stack, NULL for none: whoever waits
- * for a thread that could not give it back does (`HeroCbLast`, `parts/cbstack.c`). */
-__attribute__((unused)) static void *hero_stack_alt_held(size_t *size) {
-    *size = hero_stack_alt_size;
-    return hero_stack_alt;
 }
 
 /* ONCE PER PROCESS: the two dispositions, which `sigaction` sets for every
@@ -2905,7 +2894,7 @@ static void hero_stack_guard_enter(void) {
     SetThreadStackGuarantee(&guarantee);
 }
 
-static void hero_stack_guard_leave(void) {}
+__attribute__((unused)) static void hero_stack_guard_leave(void) {}
 
 static void hero_stack_guard_install(void) {
     static int done = 0;
