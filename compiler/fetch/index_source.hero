@@ -369,14 +369,14 @@ function marked(ms: i64)
 
 # How many times a run waited since this was last asked.
 function waits() -> i64
-    many = read_file(WAITS).default("").len()
+    many = reading.text_of(WAITS).default("").len()
     _ = process.remove_file(WAITS).is_err()
     return many
 
 # Where the index serves the stream of the listing's last file, read off the
 # listing, which stands.
 function stream_at() -> str
-    lines = listing_read.lines_of_listing(read_file(LIST).must()).must()
+    lines = listing_read.lines_of_listing(reading.text_of(LIST).must()).must()
     return SCRATCH + "/idx/json/" + folder_stream.groups_of([lines[lines.len() - 1]])[0].address
 
 function list_back(ms: i64)
@@ -390,7 +390,7 @@ function stream_back(ms: i64)
 # The same places with other bytes, their form a listing's and a stream's.
 function another_list(ms: i64)
     marked(ms)
-    text = read_file(AWAY).must()
+    text = reading.text_of(AWAY).must()
     write_file(path: LIST, text: text.slice(from: 0, to: text.len() - 5) + "hexo\n").must()
 
 function another_stream(ms: i64)

@@ -261,7 +261,7 @@ function goes_back(ms: i64)
 function goes_back_badly_signed(ms: i64)
     goes_back(ms)
     at = SCRATCH + "/idx/_log/checkpoint"
-    text = read_file(at).must()
+    text = reading.text_of(at).must()
     origin = index_keys.TEST_ORIGIN + "\n"
     assert strings.starts_with(text: text, prefix: origin + "3\n")
     write_file(path: at, text: origin + "2" + text.slice(from: origin.len() + 1, to: text.len())).must()
