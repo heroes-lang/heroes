@@ -110,9 +110,11 @@ constant BOOL_SPOKEN: [str]
         "compiler/emit/callback_reading.hero"
         "compiler/emit/callback_told.hero"
         "compiler/emit/ffi_field_told.hero"
+        "compiler/emit/ffi_kind.hero"
         "compiler/emit/ffi_result.hero"
         "compiler/emit/ffi_typedef_kind.hero"
         "compiler/emit/handle_offer.hero"
+        "compiler/emit/kind_told.hero"
         "compiler/emit/printing.hero"
     ]
 

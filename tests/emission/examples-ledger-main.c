@@ -1999,8 +1999,9 @@ ledger_destructor * h_dbsqlite_SQLITE_TRANSIENT(void) {
 #line 2000 "main.c"
     _Static_assert(HERO_RET_RECORD(SQLITE_TRANSIENT, ledger_destructor *), "heroes-ffi-return SQLITE_TRANSIENT Destructor");
 #line 57 "examples/ledger/db/sqlite.hero"
-    return SQLITE_TRANSIENT;
+    static ledger_destructor * hero_constant_value = SQLITE_TRANSIENT;
 #line 2004 "main.c"
+    return hero_constant_value;
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -2024,7 +2025,7 @@ h_0opt_e405689 h_dbsqlite_cell_at(sqlite3_stmt * h0_statement, int32_t h1_column
     t21 = h2_kind; t22 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t21}; t106 = h13_own13; h13_own13 = t22; h_0opt_e201354_release(&t106); t107 = h4_f1; h_0opt_e201354_retain(&t22); h4_f1 = t22; h_0opt_e201354_release(&t107); t23 = h4_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb7; else goto hero_bb8; hero_bb2:
 #line 182
     t12 = h3_f0; t13 = t12.hero_as.hero_ok; t14 = h_dbsqlite_SQLITE_INTEGER(); t15 = t13 == t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t10 = h3_f0; t11 = t10.hero_as.hero_err;
-#line 2028 "main.c"
+#line 2029 "main.c"
     hero_panic_must_at(t11, "db/sqlite.hero", "sqlite.cell_at", 182, 8);
     hero_unreachable();
 hero_bb4:
@@ -2034,7 +2035,7 @@ hero_bb4:
     t38 = h2_kind; t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t38}; t110 = h16_own16; h16_own16 = t39; h_0opt_e201354_release(&t110); t111 = h5_f2; h_0opt_e201354_retain(&t39); h5_f2 = t39; h_0opt_e201354_release(&t111); t40 = h5_f2; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb12; else goto hero_bb13; hero_bb7:
 #line 185
     t29 = h4_f1; t30 = t29.hero_as.hero_ok; t31 = h_dbsqlite_SQLITE_FLOAT(); t32 = t30 == t31; if (t32) goto hero_bb9; else goto hero_bb10; hero_bb8: t27 = h4_f1; t28 = t27.hero_as.hero_err;
-#line 2038 "main.c"
+#line 2039 "main.c"
     hero_panic_must_at(t28, "db/sqlite.hero", "sqlite.cell_at", 185, 8);
     hero_unreachable();
 hero_bb9:
@@ -2044,7 +2045,7 @@ hero_bb9:
     t87 = h2_kind; t88 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t87}; t114 = h19_own19; h19_own19 = t88; h_0opt_e201354_release(&t114); t115 = h10_f6; h_0opt_e201354_retain(&t88); h10_f6 = t88; h_0opt_e201354_release(&t115); t89 = h10_f6; t90 = t89.hero_tag; t91 = ((__INT64_TYPE__)0); t92 = t90 == t91; if (t92) goto hero_bb24; else goto hero_bb25; hero_bb12:
 #line 188
     t46 = h5_f2; t47 = t46.hero_as.hero_ok; t48 = h_dbsqlite_SQLITE_TEXT(); t49 = t47 == t48; if (t49) goto hero_bb14; else goto hero_bb15; hero_bb13: t44 = h5_f2; t45 = t44.hero_as.hero_err;
-#line 2048 "main.c"
+#line 2049 "main.c"
     hero_panic_must_at(t45, "db/sqlite.hero", "sqlite.cell_at", 188, 8);
     hero_unreachable();
 hero_bb14:
@@ -2061,13 +2062,13 @@ hero_bb14:
     hero_str_incref(t59); hero_str_incref(t74); t75 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t59, .hero_msg = t74}}; t125 = h25_own25; h25_own25 = t75; h_0opt_e405689_release(&t125); h11_ret0 = t75; goto hero_bb28; hero_bb20:
 #line 197
     t67 = h8_f4; t68 = t67.hero_as.hero_err;
-#line 2065 "main.c"
+#line 2066 "main.c"
     hero_panic_must_at(t68, "db/sqlite.hero", "sqlite.cell_at", 197, 34);
     hero_unreachable();
 hero_bb21:
 #line 199 "examples/ledger/db/sqlite.hero"
     t83 = h9_f5; t84 = t83.hero_as.hero_ok; hero_str_incref(t84); t85 = (h_dbsqlite_Cell){.hero_tag = h_dbsqlite_0Cell_tag_text_cell, .hero_as.hero_c_text_cell = {.f_value = t84}}; t126 = h26_own26; h26_own26 = t85; h_dbsqlite_0Cell_release(&t126); h_dbsqlite_0Cell_retain(&t85); t86 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t85}; t127 = h27_own27; h27_own27 = t86; h_0opt_e405689_release(&t127); h11_ret0 = t86; goto hero_bb28; hero_bb22: t81 = h9_f5; t82 = t81.hero_as.hero_err;
-#line 2071 "main.c"
+#line 2072 "main.c"
     hero_panic_must_at(t82, "db/sqlite.hero", "sqlite.cell_at", 199, 37);
     hero_unreachable();
 hero_bb23:
@@ -2075,13 +2076,13 @@ hero_bb23:
     t101 = (h_dbsqlite_Cell){.hero_tag = h_dbsqlite_0Cell_tag_blob_cell}; t128 = h28_own28; h28_own28 = t101; h_dbsqlite_0Cell_release(&t128); h_dbsqlite_0Cell_retain(&t101); t102 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t101}; t129 = h29_own29; h29_own29 = t102; h_0opt_e405689_release(&t129); h11_ret0 = t102; goto hero_bb28; hero_bb24:
 #line 201
     t95 = h10_f6; t96 = t95.hero_as.hero_ok; t97 = h_dbsqlite_SQLITE_NULL(); t98 = t96 == t97; if (t98) goto hero_bb26; else goto hero_bb27; hero_bb25: t93 = h10_f6; t94 = t93.hero_as.hero_err;
-#line 2079 "main.c"
+#line 2080 "main.c"
     hero_panic_must_at(t94, "db/sqlite.hero", "sqlite.cell_at", 201, 8);
     hero_unreachable();
 hero_bb26:
 #line 202 "examples/ledger/db/sqlite.hero"
     t99 = (h_dbsqlite_Cell){.hero_tag = h_dbsqlite_0Cell_tag_null_cell}; t130 = h30_own30; h30_own30 = t99; h_dbsqlite_0Cell_release(&t130); h_dbsqlite_0Cell_retain(&t99); t100 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t99}; t131 = h31_own31; h31_own31 = t100; h_0opt_e405689_release(&t131); h11_ret0 = t100; goto hero_bb28; hero_bb27: goto hero_bb23; hero_bb28:
-#line 2085 "main.c"
+#line 2086 "main.c"
     t103 = h11_ret0;
     h_0opt_e405689_retain(&t103);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -2133,7 +2134,7 @@ h_0opt_24dfc0bb h_dbsqlite_opened(void) {
     t21 = HERO_STR_LIT(hero_str_2cb37c54); t22 = h2_reason; hero_str_incref(t21); hero_str_incref(t22); t23 = (h_0opt_24dfc0bb){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t21, .hero_msg = t22}}; t33 = h8_own8; h8_own8 = t23; h_0opt_24dfc0bb_release(&t33); h4_ret0 = t23; goto hero_bb6; hero_bb5:
 #line 271
     t16 = h3_f0; t17 = t16.hero_as.hero_err; hero_failure_retain(&t17); t18 = (h_0opt_24dfc0bb){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t17}; t34 = h9_own9; h9_own9 = t18; h_0opt_24dfc0bb_release(&t34); h4_ret0 = t18; goto hero_bb6; hero_bb6:
-#line 2137 "main.c"
+#line 2138 "main.c"
     t27 = h4_ret0;
     h_0opt_24dfc0bb_retain(&t27);
     hero_str_release_at(&h2_reason);
@@ -2155,7 +2156,7 @@ h_0opt_a8ea2 h_dbsqlite_closed(h_dbsqlite_Db *ph0_db) { HERO_NODEBUG h_0opt_a8ea
     t11 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t13 = h2_own2; h2_own2 = t11; h_0opt_a8ea2_release(&t13); h1_ret0 = t11; goto hero_bb4; hero_bb2:
 #line 285
     t5 = HERO_STR_LIT(hero_str_2a12ae19); t6 = HERO_STR_LIT(hero_str_4e70f6e6); t7 = (*ph0_db); t8 = h_dbsqlite_why(t7); t14 = h3_own3; h3_own3 = t8; hero_str_decref(t14); t9 = hero_str_concat(t6, t8); t15 = h4_own4; h4_own4 = t9; hero_str_decref(t15); hero_str_incref(t5); hero_str_incref(t9); t10 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t9}}; t16 = h5_own5; h5_own5 = t10; h_0opt_a8ea2_release(&t16); h1_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2159 "main.c"
+#line 2160 "main.c"
     t12 = h1_ret0;
     h_0opt_a8ea2_retain(&t12);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -2179,7 +2180,7 @@ h_0opt_a8ea2 h_dbsqlite_run(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
 #line 311
     t17 = h4_owned0; t18 = (void *)(char *)t17; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.run", 311, 8}; (void)sqlite3_free(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_free"); } goto hero_bb3; hero_bb3: t19 = h5_owned1; t45 = h2_problem; h_0opt_f87774a_retain(&t19); h2_problem = t19; h_0opt_f87774a_release(&t45); t20 = h_dbsqlite_SQLITE_OK(); t21 = t10 != t20; if (t21) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t22 = HERO_STR_LIT(hero_str_27d8ba8f); t23 = h1_sql; t24 = HERO_STR_LIT(hero_str_1dce); t25 = hero_str_concat(t23, t24); t46 = h12_own12; h12_own12 = t25; hero_str_decref(t46); t26 = h2_problem; t47 = h6_f0; h_0opt_f87774a_retain(&t26); h6_f0 = t26; h_0opt_f87774a_release(&t47); t27 = h6_f0; t28 = t27.hero_tag; t29 = ((__INT64_TYPE__)0); t30 = t28 == t29; if (t30) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: t31 = h6_f0; t32 = t31.hero_as.hero_ok; t48 = h7_r0; hero_str_incref(t32); h7_r0 = t32; hero_str_decref(t48); goto hero_bb8; hero_bb7: t33 = h0_db; t34 = h_dbsqlite_why(t33); t49 = h13_own13; h13_own13 = t34; hero_str_decref(t49); t50 = h7_r0; hero_str_incref(t34); h7_r0 = t34; hero_str_decref(t50); goto hero_bb8; hero_bb8: t35 = h7_r0; t36 = hero_str_concat(t25, t35); t51 = h14_own14; h14_own14 = t36; hero_str_decref(t51); hero_str_incref(t22); hero_str_incref(t36); t37 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t22, .hero_msg = t36}}; t52 = h15_own15; h15_own15 = t37; h_0opt_a8ea2_release(&t52); h8_ret0 = t37; goto hero_bb9; hero_bb9:
-#line 2183 "main.c"
+#line 2184 "main.c"
     t39 = h8_ret0;
     h_0opt_a8ea2_retain(&t39);
     h_0opt_f87774a_release(hero_slot_escape(&h2_problem));
@@ -2201,14 +2202,14 @@ h_0opt_a8ea2 h_dbsqlite_run(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
 #line 317 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_changed(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t10, t12, t13; HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t5, t6, t11; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_db.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.changed", 318, 19}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_changes`", &hero_here); t2 = sqlite3_changes(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_changes"); } t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t2}; t12 = h2_own2; h2_own2 = t3; h_0opt_e201354_release(&t12); t13 = h1_f0; h_0opt_e201354_retain(&t3); h1_f0 = t3; h_0opt_e201354_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok;
-#line 2205 "main.c"
+#line 2206 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t11;
 hero_bb2:
 #line 318 "examples/ledger/db/sqlite.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 2212 "main.c"
+#line 2213 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.changed", 318, 12);
     hero_unreachable();
 }
@@ -2226,7 +2227,7 @@ h_0opt_791f9719 h_dbsqlite_prepared(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
     t18 = h2_statement; t19 = (h_dbsqlite_Statement){.f_handle = t18}; t20 = (h_0opt_791f9719){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t19}; t22 = h4_own4; h4_own4 = t20; h_0opt_791f9719_release(&t22); h3_ret0 = t20; goto hero_bb4; hero_bb2:
 #line 326
     t10 = HERO_STR_LIT(hero_str_3c5efe11); t11 = h1_sql; t12 = HERO_STR_LIT(hero_str_1dce); t13 = hero_str_concat(t11, t12); t23 = h5_own5; h5_own5 = t13; hero_str_decref(t23); t14 = h0_db; t15 = h_dbsqlite_why(t14); t24 = h6_own6; h6_own6 = t15; hero_str_decref(t24); t16 = hero_str_concat(t13, t15); t25 = h7_own7; h7_own7 = t16; hero_str_decref(t25); hero_str_incref(t10); hero_str_incref(t16); t17 = (h_0opt_791f9719){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t16}}; t26 = h8_own8; h8_own8 = t17; h_0opt_791f9719_release(&t26); h3_ret0 = t17; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2230 "main.c"
+#line 2231 "main.c"
     t21 = h3_ret0;
     h_0opt_791f9719_retain(&t21);
     h_0opt_791f9719_release(hero_slot_escape(&h4_own4));
@@ -2242,7 +2243,7 @@ h_0opt_791f9719 h_dbsqlite_prepared(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
 #line 329 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_finalized(h_dbsqlite_Statement *ph0_statement) { HERO_NODEBUG sqlite3_stmt *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_statement).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.finalized", 330, 12}; { hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_finalize`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "sqlite3_finalize", ((void *)0), &hero_here); t2 = sqlite3_finalize(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_finalize"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_statement).f_handle == t1) (*ph0_statement).f_handle = hero_handle_dead(); } } return t2;
-#line 2246 "main.c"
+#line 2247 "main.c"
 }
 
 #line 334 "examples/ledger/db/sqlite.hero"
@@ -2252,7 +2253,7 @@ h_0opt_a8ea2 h_dbsqlite_reset(h_dbsqlite_Statement h0_statement) { HERO_NODEBUG 
     t8 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t10 = h2_own2; h2_own2 = t8; h_0opt_a8ea2_release(&t10); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 336
     t5 = HERO_STR_LIT(hero_str_130c12cb); t6 = HERO_STR_LIT(hero_str_50669c1f); hero_str_incref(t5); hero_str_incref(t6); t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t6}}; t11 = h3_own3; h3_own3 = t7; h_0opt_a8ea2_release(&t11); h1_ret0 = t7; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2256 "main.c"
+#line 2257 "main.c"
     t9 = h1_ret0;
     h_0opt_a8ea2_retain(&t9);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -2273,7 +2274,7 @@ h_0opt_70720e79 h_dbsqlite_stepped(h_dbsqlite_Statement h0_statement) { int64_t 
     t13 = HERO_STR_LIT(hero_str_67ab43f7); t14 = HERO_STR_LIT(hero_str_2196020e); t15 = h1_code; t16 = hero_int_to_str(t15); t21 = h4_own4; h4_own4 = t16; hero_str_decref(t21); t17 = hero_str_concat(t14, t16); t22 = h5_own5; h5_own5 = t17; hero_str_decref(t22); hero_str_incref(t13); hero_str_incref(t17); t18 = (h_0opt_70720e79){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t13, .hero_msg = t17}}; t23 = h6_own6; h6_own6 = t18; h_0opt_70720e79_release(&t23); h2_ret0 = t18; goto hero_bb7; hero_bb5:
 #line 362
     t11 = (h_dbsqlite_Step){.hero_tag = h_dbsqlite_0Step_tag_stepped_done}; t12 = (h_0opt_70720e79){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t24 = h7_own7; h7_own7 = t12; h_0opt_70720e79_release(&t24); h2_ret0 = t12; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 2277 "main.c"
+#line 2278 "main.c"
     t19 = h2_ret0;
     h_0opt_70720e79_retain(&t19);
     h_0opt_70720e79_release(hero_slot_escape(&h3_own3));
@@ -2291,13 +2292,13 @@ h_0opt_a8ea2 h_dbsqlite_bind_int(h_dbsqlite_Statement h0_statement, int64_t h1_a
     t22 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t26 = h6_own6; h6_own6 = t22; h_0opt_a8ea2_release(&t26); h4_ret0 = t22; goto hero_bb6; hero_bb2:
 #line 370
     t10 = h3_f0; t11 = t10.hero_as.hero_ok; t12 = h2_value; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.bind_int", 370, 8}; hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_bind_int64`", &hero_here); t13 = sqlite3_bind_int64(t1, t11, t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_bind_int64"); } t14 = h_dbsqlite_SQLITE_OK(); t15 = t13 != t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t8 = h3_f0; t9 = t8.hero_as.hero_err;
-#line 2295 "main.c"
+#line 2296 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.bind_int", 370, 64);
     hero_unreachable();
 hero_bb4:
 #line 371 "examples/ledger/db/sqlite.hero"
     t16 = HERO_STR_LIT(hero_str_2af3bac7); t17 = HERO_STR_LIT(hero_str_c1fb544); t18 = h1_at; t19 = hero_int_to_str(t18); t27 = h7_own7; h7_own7 = t19; hero_str_decref(t27); t20 = hero_str_concat(t17, t19); t28 = h8_own8; h8_own8 = t20; hero_str_decref(t28); hero_str_incref(t16); hero_str_incref(t20); t21 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t16, .hero_msg = t20}}; t29 = h9_own9; h9_own9 = t21; h_0opt_a8ea2_release(&t29); h4_ret0 = t21; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 2301 "main.c"
+#line 2302 "main.c"
     t23 = h4_ret0;
     h_0opt_a8ea2_retain(&t23);
     h_0opt_e1f4933_release(hero_slot_escape(&h3_f0));
@@ -2316,13 +2317,13 @@ h_0opt_a8ea2 h_dbsqlite_bind_float(h_dbsqlite_Statement h0_statement, int64_t h1
     t22 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t26 = h6_own6; h6_own6 = t22; h_0opt_a8ea2_release(&t26); h4_ret0 = t22; goto hero_bb6; hero_bb2:
 #line 375
     t10 = h3_f0; t11 = t10.hero_as.hero_ok; t12 = h2_value; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.bind_float", 375, 8}; hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_bind_double`", &hero_here); t13 = sqlite3_bind_double(t1, t11, t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_bind_double"); } t14 = h_dbsqlite_SQLITE_OK(); t15 = t13 != t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t8 = h3_f0; t9 = t8.hero_as.hero_err;
-#line 2320 "main.c"
+#line 2321 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.bind_float", 375, 65);
     hero_unreachable();
 hero_bb4:
 #line 376 "examples/ledger/db/sqlite.hero"
     t16 = HERO_STR_LIT(hero_str_2af3bac7); t17 = HERO_STR_LIT(hero_str_48bfcb92); t18 = h1_at; t19 = hero_int_to_str(t18); t27 = h7_own7; h7_own7 = t19; hero_str_decref(t27); t20 = hero_str_concat(t17, t19); t28 = h8_own8; h8_own8 = t20; hero_str_decref(t28); hero_str_incref(t16); hero_str_incref(t20); t21 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t16, .hero_msg = t20}}; t29 = h9_own9; h9_own9 = t21; h_0opt_a8ea2_release(&t29); h4_ret0 = t21; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 2326 "main.c"
+#line 2327 "main.c"
     t23 = h4_ret0;
     h_0opt_a8ea2_retain(&t23);
     h_0opt_e1f4933_release(hero_slot_escape(&h3_f0));
@@ -2351,7 +2352,7 @@ h_0opt_a8ea2 h_dbsqlite_bind_text(h_dbsqlite_Statement h0_statement, int64_t h1_
     t18 = h5_rc; t19 = h_dbsqlite_SQLITE_OK(); t20 = t18 != t19; if (t20) goto hero_bb4; else goto hero_bb5; hero_bb2:
 #line 391
     t10 = h4_f0; t11 = t10.hero_as.hero_err;
-#line 2355 "main.c"
+#line 2356 "main.c"
     hero_panic_must_at(t11, "db/sqlite.hero", "sqlite.bind_text", 391, 17);
     hero_unreachable();
 hero_bb3:
@@ -2359,7 +2360,7 @@ hero_bb3:
     t27 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t31 = h8_own8; h8_own8 = t27; h_0opt_a8ea2_release(&t31); h6_ret0 = t27; goto hero_bb6; hero_bb4:
 #line 399
     t21 = HERO_STR_LIT(hero_str_2af3bac7); t22 = HERO_STR_LIT(hero_str_b9d2e31); t23 = h1_at; t24 = hero_int_to_str(t23); t32 = h9_own9; h9_own9 = t24; hero_str_decref(t32); t25 = hero_str_concat(t22, t24); t33 = h10_own10; h10_own10 = t25; hero_str_decref(t33); hero_str_incref(t21); hero_str_incref(t25); t26 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t21, .hero_msg = t25}}; t34 = h11_own11; h11_own11 = t26; h_0opt_a8ea2_release(&t34); h6_ret0 = t26; goto hero_bb6; hero_bb5: goto hero_bb3; hero_bb6:
-#line 2363 "main.c"
+#line 2364 "main.c"
     t28 = h6_ret0;
     h_0opt_a8ea2_retain(&t28);
     h_0opt_e1f4933_release(hero_slot_escape(&h4_f0));
@@ -2374,14 +2375,14 @@ hero_bb3:
 #line 404 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_columns(h_dbsqlite_Statement h0_statement) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t10, t12, t13; HERO_NODEBUG sqlite3_stmt *t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t5, t6, t11; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_statement.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.columns", 405, 19}; hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_column_count`", &hero_here); t2 = sqlite3_column_count(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_column_count"); } t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t2}; t12 = h2_own2; h2_own2 = t3; h_0opt_e201354_release(&t12); t13 = h1_f0; h_0opt_e201354_retain(&t3); h1_f0 = t3; h_0opt_e201354_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok;
-#line 2378 "main.c"
+#line 2379 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t11;
 hero_bb2:
 #line 405 "examples/ledger/db/sqlite.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 2385 "main.c"
+#line 2386 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.columns", 405, 12);
     hero_unreachable();
 }
@@ -2389,7 +2390,7 @@ hero_bb2:
 #line 412 "examples/ledger/db/sqlite.hero"
 h_0opt_e405689 h_dbsqlite_cell(h_dbsqlite_Statement h0_statement, int64_t h1_column) { HERO_NODEBUG h_0opt_e1f4933 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t10, t13, t14; HERO_NODEBUG h_0opt_e405689 h4_own4 = {0}, t12, t15; HERO_NODEBUG sqlite3_stmt *t1; HERO_NODEBUG int64_t t2, t5, t6; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_NODEBUG int32_t t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_statement.f_handle; t2 = h1_column; if (t2 >= -2147483648LL && t2 <= 2147483647LL) { t3 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t2}; } else { t3 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t13 = h3_own3; h3_own3 = t3; h_0opt_e1f4933_release(&t13); t14 = h2_f0; h_0opt_e1f4933_retain(&t3); h2_f0 = t3; h_0opt_e1f4933_release(&t14); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h2_f0; t11 = t10.hero_as.hero_ok; t12 = h_dbsqlite_cell_at(t1, t11); t15 = h4_own4; h4_own4 = t12; h_0opt_e405689_release(&t15);
-#line 2393 "main.c"
+#line 2394 "main.c"
     h_0opt_e405689_retain(&t12);
     h_0opt_e1f4933_release(hero_slot_escape(&h2_f0));
     h_0opt_e1f4933_release(hero_slot_escape(&h3_own3));
@@ -2398,7 +2399,7 @@ h_0opt_e405689 h_dbsqlite_cell(h_dbsqlite_Statement h0_statement, int64_t h1_col
 hero_bb2:
 #line 413 "examples/ledger/db/sqlite.hero"
     t8 = h2_f0; t9 = t8.hero_as.hero_err;
-#line 2402 "main.c"
+#line 2403 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.cell", 413, 57);
     hero_unreachable();
 }
@@ -2406,7 +2407,7 @@ hero_bb2:
 #line 417 "examples/ledger/db/sqlite.hero"
 h_0opt_e201354 h_dbsqlite_integer_of(h_dbsqlite_Cell h0_c) { HERO_NODEBUG h_dbsqlite_Cell h1_s0 = {0}, t1, t2, t4, t21; HERO_NODEBUG h_0opt_e201354 h2_r0 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t7, t10, t13, t16, t19, t20, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31; h_dbsqlite_0Cell_c_integer_cell h3_i; HERO_NODEBUG int64_t t3, t6; HERO_NODEBUG h_dbsqlite_0Cell_c_integer_cell t5; HERO_NODEBUG HeroStr t8, t9, t11, t12, t14, t15, t17, t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t21 = h1_s0; h_dbsqlite_0Cell_retain(&t1); h1_s0 = t1; h_dbsqlite_0Cell_release(&t21); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; case 4: goto hero_bb6; default: hero_unreachable(); } hero_bb1: t20 = h2_r0;
-#line 2410 "main.c"
+#line 2411 "main.c"
     h_0opt_e201354_retain(&t20);
     h_dbsqlite_0Cell_release(hero_slot_escape(&h1_s0));
     h_0opt_e201354_release(hero_slot_escape(&h2_r0));
@@ -2437,13 +2438,13 @@ hero_bb2:
     t17 = HERO_STR_LIT(hero_str_7cdc496a); t18 = HERO_STR_LIT(hero_str_2d082dd); hero_str_incref(t17); hero_str_incref(t18); t19 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t17, .hero_msg = t18}}; t30 = h8_own8; h8_own8 = t19; h_0opt_e201354_release(&t30);
 #line 418
     t31 = h2_r0; h_0opt_e201354_retain(&t19); h2_r0 = t19; h_0opt_e201354_release(&t31); goto hero_bb1;
-#line 2441 "main.c"
+#line 2442 "main.c"
 }
 
 #line 425 "examples/ledger/db/sqlite.hero"
 h_0opt_f87774a h_dbsqlite_text_of(h_dbsqlite_Cell h0_c) { HERO_NODEBUG h_dbsqlite_Cell h1_s0 = {0}, t1, t2, t4, t8, t13, t25; HERO_NODEBUG h_0opt_f87774a h2_r0 = {0}, h6_own6 = {0}, h8_own8 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, t7, t12, t17, t20, t23, t24, t27, t28, t30, t31, t33, t34, t35, t36, t37, t38; h_dbsqlite_0Cell_c_text_cell h3_t = {0}; h_dbsqlite_0Cell_c_integer_cell h4_i; h_dbsqlite_0Cell_c_float_cell h5_f; HERO_NODEBUG HeroStr h7_own7 = {0}, h9_own9 = {0}, t6, t11, t16, t18, t19, t21, t22, t29, t32; HERO_NODEBUG int64_t t3, t10; HERO_NODEBUG h_dbsqlite_0Cell_c_text_cell t5, t26; HERO_NODEBUG h_dbsqlite_0Cell_c_integer_cell t9; HERO_NODEBUG h_dbsqlite_0Cell_c_float_cell t14; HERO_NODEBUG double t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t25 = h1_s0; h_dbsqlite_0Cell_retain(&t1); h1_s0 = t1; h_dbsqlite_0Cell_release(&t25); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb3; case 1: goto hero_bb4; case 2: goto hero_bb2; case 3: goto hero_bb5; case 4: goto hero_bb6; default: hero_unreachable(); } hero_bb1: t24 = h2_r0;
-#line 2447 "main.c"
+#line 2448 "main.c"
     h_0opt_f87774a_retain(&t24);
     h_dbsqlite_0Cell_release(hero_slot_escape(&h1_s0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_r0));
@@ -2477,13 +2478,13 @@ hero_bb2:
     t21 = HERO_STR_LIT(hero_str_7cdc496a); t22 = HERO_STR_LIT(hero_str_2d082dd); hero_str_incref(t21); hero_str_incref(t22); t23 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t21, .hero_msg = t22}}; t37 = h12_own12; h12_own12 = t23; h_0opt_f87774a_release(&t37);
 #line 426
     t38 = h2_r0; h_0opt_f87774a_retain(&t23); h2_r0 = t23; h_0opt_f87774a_release(&t38); goto hero_bb1;
-#line 2481 "main.c"
+#line 2482 "main.c"
 }
 
 #line 436 "examples/ledger/db/sqlite.hero"
 HeroStr h_dbsqlite_why(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_f87774a h1_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG HeroStr h2_r0 = {0}, t9, t10, t11, t14, t15; HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG const char *t2; HERO_NODEBUG int64_t t5, t6; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_db.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.why", 437, 12}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_errmsg`", &hero_here); t2 = (const char *)sqlite3_errmsg(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_errmsg"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.why", 437, 12}; t3 = h_library_validated(t2, &hero_here); } t12 = h3_own3; h3_own3 = t3; h_0opt_f87774a_release(&t12); t13 = h1_f0; h_0opt_f87774a_retain(&t3); h1_f0 = t3; h_0opt_f87774a_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h1_f0; t9 = t8.hero_as.hero_ok; t14 = h2_r0; hero_str_incref(t9); h2_r0 = t9; hero_str_decref(t14); goto hero_bb3; hero_bb2: t10 = HERO_STR_LIT(hero_str_62a614f6); t15 = h2_r0; hero_str_incref(t10); h2_r0 = t10; hero_str_decref(t15); goto hero_bb3; hero_bb3: t11 = h2_r0;
-#line 2487 "main.c"
+#line 2488 "main.c"
     hero_str_incref(t11);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_r0);
@@ -2494,7 +2495,7 @@ HeroStr h_dbsqlite_why(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_f87774a h1_f0 
 #line 12 "examples/ledger/report/lines.hero"
 HeroStr h_reportlines_BALANCE_HEADING(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3a42ef76);
-#line 2498 "main.c"
+#line 2499 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -2509,7 +2510,7 @@ HeroArrayHeader * h_reportlines_book_lines(HeroArrayHeader * h0_entries, HeroArr
     t47 = h4_i0; t48 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t47, t48, &t49)) hero_panic_overflow_at("report/lines.hero", "lines.book_lines", 20, 9); h4_i0 = t49; goto hero_bb1; hero_bb4:
 #line 26
     t50 = h2_out;
-#line 2513 "main.c"
+#line 2514 "main.c"
     hero_array_incref(t50);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -2539,13 +2540,13 @@ hero_bb5:
     t23 = HERO_STR_LIT(hero_str_1080); t24 = h5_e.f_id; t25 = hero_int_to_str(t24); t60 = h11_own11; h11_own11 = t25; hero_str_decref(t60); t26 = ((__INT64_TYPE__)3); t27 = h_reportlines_wide(t25, t26); t61 = h12_own12; h12_own12 = t27; hero_str_decref(t61); t28 = hero_str_concat(t23, t27); t62 = h13_own13; h13_own13 = t28; hero_str_decref(t62); t29 = h5_e.f_account; t30 = ((__INT64_TYPE__)9); t31 = h_reportlines_wide(t29, t30); t63 = h14_own14; h14_own14 = t31; hero_str_decref(t63); t32 = hero_str_concat(t28, t31); t64 = h15_own15; h15_own15 = t32; hero_str_decref(t64); t33 = h8_kind; t34 = ((__INT64_TYPE__)9); t35 = h_reportlines_wide(t33, t34); t65 = h16_own16; h16_own16 = t35; hero_str_decref(t65); t36 = hero_str_concat(t32, t35); t66 = h17_own17; h17_own17 = t36; hero_str_decref(t66); t37 = h5_e.f_memo; t38 = ((__INT64_TYPE__)17); t39 = h_reportlines_wide(t37, t38); t67 = h18_own18; h18_own18 = t39; hero_str_decref(t67); t40 = hero_str_concat(t36, t39); t68 = h19_own19; h19_own19 = t40; hero_str_decref(t68); t41 = h5_e.f_amount; t42 = h_bookentry_shown(t41); t69 = h20_own20; h20_own20 = t42; hero_str_decref(t69); t43 = ((__INT64_TYPE__)10); t44 = h_reportlines_right(t42, t43); t70 = h21_own21; h21_own21 = t44; hero_str_decref(t70); t45 = hero_str_concat(t40, t44); t71 = h22_own22; h22_own22 = t45; hero_str_decref(t71);
 #line 22
     hero_array_push_owned(&h2_out, &t45); goto hero_bb3;
-#line 2543 "main.c"
+#line 2544 "main.c"
 }
 
 #line 28 "examples/ledger/report/lines.hero"
 HeroStr h_reportlines_balance_line(h_bookentry_Balance h0_b, HeroStr h1_kind) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, t1, t3, t4, t6, t7, t9, t11, t12, t14, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26; HERO_NODEBUG int64_t t2, t5, t8, t10, t15; HERO_NODEBUG h_bookentry_Amount t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.f_account; t2 = ((__INT64_TYPE__)9); t3 = h_reportlines_wide(t1, t2); t18 = h2_own2; h2_own2 = t3; hero_str_decref(t18); t4 = h1_kind; t5 = ((__INT64_TYPE__)9); t6 = h_reportlines_wide(t4, t5); t19 = h3_own3; h3_own3 = t6; hero_str_decref(t19); t7 = hero_str_concat(t3, t6); t20 = h4_own4; h4_own4 = t7; hero_str_decref(t20); t8 = h0_b.f_entries; t9 = hero_int_to_str(t8); t21 = h5_own5; h5_own5 = t9; hero_str_decref(t21); t10 = ((__INT64_TYPE__)7); t11 = h_reportlines_right(t9, t10); t22 = h6_own6; h6_own6 = t11; hero_str_decref(t22); t12 = hero_str_concat(t7, t11); t23 = h7_own7; h7_own7 = t12; hero_str_decref(t23); t13 = h0_b.f_total; t14 = h_bookentry_shown(t13); t24 = h8_own8; h8_own8 = t14; hero_str_decref(t24); t15 = ((__INT64_TYPE__)11); t16 = h_reportlines_right(t14, t15); t25 = h9_own9; h9_own9 = t16; hero_str_decref(t25); t17 = hero_str_concat(t12, t16); t26 = h10_own10; h10_own10 = t17; hero_str_decref(t26);
-#line 2549 "main.c"
+#line 2550 "main.c"
     hero_str_incref(t17);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -2567,7 +2568,7 @@ HeroStr h_reportlines_wide(HeroStr h0_text, int64_t h1_to) { HERO_NODEBUG h_0opt
 #line 35
     t5 = h0_text; t6 = HERO_STR_LIT(hero_str_20); t7 = hero_str_concat(t5, t6); t28 = h5_own5; h5_own5 = t7; hero_str_decref(t28); h3_ret0 = t7; goto hero_bb6; hero_bb3: goto hero_bb1; hero_bb4:
     t21 = h2_f0; t22 = t21.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"report/lines.hero", "lines.wide", 36, 19}; t23 = hero_str_repeat_at(t9, t22, &hero_here); } t29 = h6_own6; h6_own6 = t23; hero_str_decref(t29); t24 = hero_str_concat(t8, t23); t30 = h7_own7; h7_own7 = t24; hero_str_decref(t30); h3_ret0 = t24; goto hero_bb6; hero_bb5: t19 = h2_f0; t20 = t19.hero_as.hero_err;
-#line 2571 "main.c"
+#line 2572 "main.c"
     hero_panic_must_at(t20, "report/lines.hero", "lines.wide", 36, 31);
     hero_unreachable();
 hero_bb6:
@@ -2589,7 +2590,7 @@ HeroStr h_reportlines_right(HeroStr h0_text, int64_t h1_to) { HERO_NODEBUG h_0op
 #line 43
     t5 = HERO_STR_LIT(hero_str_20); t6 = h0_text; t7 = hero_str_concat(t5, t6); t28 = h5_own5; h5_own5 = t7; hero_str_decref(t28); h3_ret0 = t7; goto hero_bb6; hero_bb3: goto hero_bb1; hero_bb4:
     t20 = h2_f0; t21 = t20.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"report/lines.hero", "lines.right", 44, 12}; t22 = hero_str_repeat_at(t8, t21, &hero_here); } t29 = h6_own6; h6_own6 = t22; hero_str_decref(t29); t23 = h0_text; t24 = hero_str_concat(t22, t23); t30 = h7_own7; h7_own7 = t24; hero_str_decref(t30); h3_ret0 = t24; goto hero_bb6; hero_bb5: t18 = h2_f0; t19 = t18.hero_as.hero_err;
-#line 2593 "main.c"
+#line 2594 "main.c"
     hero_panic_must_at(t19, "report/lines.hero", "lines.right", 44, 24);
     hero_unreachable();
 hero_bb6:
@@ -2606,7 +2607,7 @@ hero_bb6:
 #line 12 "examples/ledger/strings.hero"
 _Bool h_strings_contains(HeroStr h0_s, HeroStr h1_substr) { HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t9, t10; HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG int64_t t5, t6; HERO_NODEBUG _Bool t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h1_substr; t3 = h_strings_first_at(t1, t2); t9 = h3_own3; h3_own3 = t3; h_0opt_e201354_release(&t9); t10 = h2_f0; h_0opt_e201354_retain(&t3); h2_f0 = t3; h_0opt_e201354_release(&t10); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)1); t7 = t5 == t6; t8 = !t7;
-#line 2610 "main.c"
+#line 2611 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t8;
@@ -2624,7 +2625,7 @@ h_0opt_e201354 h_strings_first_at(HeroStr h0_s, HeroStr h1_part) { int64_t h2_at
     t15 = h2_at; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("strings.hero", "strings.first_at", 24, 14); h2_at = t17; goto hero_bb1; hero_bb5:
 #line 23
     t13 = h2_at; t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t29 = h7_own7; h7_own7 = t14; h_0opt_e201354_release(&t29); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 2628 "main.c"
+#line 2629 "main.c"
     t25 = h3_ret0;
     h_0opt_e201354_retain(&t25);
     hero_str_release_at(&h4_own4);
@@ -2646,19 +2647,19 @@ _Bool h_strings_holds_at(HeroStr h0_s, HeroStr h1_part, int64_t h2_at) { int64_t
     t16 = h3_i; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("strings.hero", "strings.holds_at", 36, 13); h3_i = t18; goto hero_bb1; hero_bb5:
 #line 35
     t15 = false; h4_ret0 = t15; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 2650 "main.c"
+#line 2651 "main.c"
     t20 = h4_ret0;
     return t20;
 }
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 2657 "main.c"
+#line 2658 "main.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 2662 "main.c"
+#line 2663 "main.c"
 }
 
 #line 154 "<heroes library>"
@@ -2681,7 +2682,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 2685 "main.c"
+#line 2686 "main.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);
@@ -2705,7 +2706,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 238
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 2709 "main.c"
+#line 2710 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -2717,7 +2718,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 2721 "main.c"
+#line 2722 "main.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
