@@ -44,15 +44,18 @@ use strings
 
 # Why a case or a surface row named `name` is not judged on this machine, or
 # absent where it is: on Windows, a shape its C cannot hold; anywhere else, a
-# case whose words are the Windows target's alone; and off Darwin, a shape only
-# Apple's clang reads (`darwin_alone`).
+# case whose words are the Windows target's alone; off Darwin, a shape only
+# Apple's clang reads (`darwin_alone`); and on Darwin, one the system refuses C
+# alone (`refused_on_darwin`).
 function reason(name: str) -> str?
     named: [Skip] @= elsewhere()
 
     if shell.exe_suffix() == ".exe"
         named @ windows()
 
-    if !shell.exists(freed_bytes.DARWIN)
+    if shell.exists(freed_bytes.DARWIN)
+        named @ with_skips(list: named, more: refused_on_darwin())
+    else
         named @ with_skips(list: named, more: darwin_alone())
 
     for one in named
@@ -160,6 +163,9 @@ constant POSIX_JUMP_SHAPES_ON_WINDOWS: str
 
 constant POSIX_CONTEXT_SHAPES_ON_WINDOWS: str
     "the case's header binds POSIX's `ucontext_t`, `getcontext`, `makecontext`, `swapcontext`, `setcontext` or `sigaction`, none of C11's (C11 7.13 and 7.14 hold `setjmp` and `signal` alone, read), so the Windows target's headers or link refuse it; inferred from the headers and unrun on the box, whose first run decides (panel 255's R3, defect 2702)"
+
+constant PTHREAD_DETACH_ON_WINDOWS: str
+    "the case's header detaches the thread it is called on by `pthread_detach` and calls back from a `pthread_key_create` key's destructor, POSIX's both and not C11's, so the Windows target's C, whose library has no `pthread.h`, refuses the header; inferred from the headers and unrun on the box, whose first run decides, and what C does there in its place, closing a handle it was never given, is no shape of this one (defect 3527)"
 
 constant SIGJMP_BUF_ON_WINDOWS: str
     "`sigjmp_buf`, `sigsetjmp` and `siglongjmp` are POSIX's and not C11's (C11 7.13 holds `jmp_buf`, `setjmp` and `longjmp` alone, read), and the Windows target's C refuses the case's header at its first `sigjmp_buf`, an unknown type name (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-11-25, each case's unit as the compiler emits it, under `-I runtime` and the case's folder; MSVC's headers, the CI's Windows target, unrun for defect 2522's cases, and read for `fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused`: `ffi_header_refused`, *unknown type name 'sigjmp_buf'; did you mean 'jmp_buf'?* at its header's line 15, the CI's Windows x86-64 leg, run 46373339147 at `b6e6d241e`, 2026-11-30), so it is built nowhere there; the jump out of a handler it asks about is the POSIX route's (defect 2522; defect 2811; lane winemit)"
@@ -1595,6 +1601,46 @@ function unbuildable_on_windows() -> [Skip]
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-callback-resumed-on-another-thread-after-its-own-ended-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-callback-that-waited-inside-c-goes-on-as-its-thread-ends.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-callback-that-waits-again-as-its-thread-ends-leaves-what-it-holds-and-no-more.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-function-called-from-a-handler-taken-as-its-thread-ends-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-handler-c-resumes-on-another-thread-and-back-returns-where-it-began.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-handler-c-resumes-on-another-thread-leaves-by-a-jump-there.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-handler-c-resumes-on-another-thread-returns-there.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-thread-c-resumes-on-another-between-two-calls-asks-that-one-its-words.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-callbacks-c-interleaves-as-a-thread-ends-have-each-a-stack-of-its-own.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3527-a-thread-c-detached-is-told-where-it-is-waited-for.hero",
+            why: PTHREAD_DETACH_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero",
             why: COUNTING_CANARY_ON_WINDOWS
         )
@@ -1942,6 +1988,19 @@ constant TENTATIVE_IS_COMMON_ON_APPLES: str
 
 constant TEXT_STUB_IS_APPLES: str
     "the folder `--library` names holds library `z` as a `.tbd`, a text stub Apple's linker reads as a library, so a tree that holds no binary carries a library of its own; GNU ld and lld-link read no `.tbd` and take the platform's `libz` beside it (measured on this Mac, 2026-11-11, at panel 245's landing; the other linkers' reading is their documented file types, unrun), so the shape, a library half a folder the build names holds, is judged on Darwin, and a header half the build names is judged everywhere (defect 2448)"
+
+constant HANDLER_RETURNS_ELSEWHERE_ON_DARWIN: str
+    "macOS takes a signal handler's return only on the thread the handler began on: resumed on another by `swapcontext`, with C alone and no Heroes runtime, `__sigreturn` answers -1 and the C library's `_sigtramp` traps, SIGTRAP, exit 133 at `-O0` and `-O2` (this Mac, macOS 27.2, 2026-12-27), so no program returns there and the case is judged on Linux; the handler that goes back first, and the one that leaves by a jump, are judged here too (defect 3527)"
+
+# The cases whose C the system refuses on Darwin, with no runtime of Heroes'
+# there, skipped on that machine alone.
+function refused_on_darwin() -> [Skip]
+    return [
+        Skip(
+            name: "fixedbugs-3527-a-handler-c-resumes-on-another-thread-returns-there",
+            why: HANDLER_RETURNS_ELSEWHERE_ON_DARWIN
+        )
+    ]
 
 # The cases whose shape only Apple's clang or the SDK holds, skipped on every
 # other machine by name, and four surface rows.
@@ -2396,6 +2455,12 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # defect 3415's, a fourth such row of a library a text stub holds.
     assert darwin_alone().len() == 25
 
+    # And the one C alone cannot run on Darwin (defect 3527, 2026-12-27).
+    for one in refused_on_darwin()
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
+    assert refused_on_darwin().len() == 1
+
 # On a machine that is not Windows nothing is skipped by name but the cases
 # whose words are Windows' alone, and on Windows those are judged.
 test "a name is judged where its platform's C holds its shape"
@@ -2409,6 +2474,7 @@ test "a name is judged where its platform's C holds its shape"
     assert reason("fixedbugs-2371-a-generic-instance-whose-room-is-full-is-named").is_err() == !on_windows
     assert reason(elsewhere()[2].name).is_err() == on_windows
     assert reason(darwin_alone()[0].name).is_err() == shell.exists(freed_bytes.DARWIN)
+    assert reason(refused_on_darwin()[0].name).is_err() == !shell.exists(freed_bytes.DARWIN)
     assert reason("fixedbugs-562-another-case").is_err()
 
 # Each program Windows cannot build is a file that exists, named by the path
@@ -2673,8 +2739,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # whose header stops itself with `#error` (`SYSV_SWITCH_ON_WINDOWS`; `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, the header alone, 2026-12-27). Then the
     # one of defect 3512, by the header of defect 2913's coroutines, which is
-    # `ucontext.h`'s (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 359
+    # `ucontext.h`'s (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). Then ten of defect
+    # 3527, 2026-12-27: nine whose headers are `ucontext.h`'s or `sigaction`'s
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`), and one that detaches its thread by
+    # `pthread_detach` (`PTHREAD_DETACH_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 369
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

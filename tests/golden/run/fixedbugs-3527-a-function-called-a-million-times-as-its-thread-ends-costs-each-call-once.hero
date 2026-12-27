@@ -1,0 +1,22 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: as a thread ends, C calls
+# a function of the program's a million times.
+# Symptom, in the repair of defect 3512 that was never released, on macOS: each
+# call registered the thread's claim with the system again, which runs such a
+# list by recursion, so 200,000 calls took 11.9 s and a million had not ended in
+# 180 s.
+# Cause: a call made there had a claim of its own.
+# Fix: the thread's one claim stands. A million take 0.03 s at -O2.
+# MUST RUN, and within the time a case is given.
+extern "fixedbugs-3527-c-that-calls-many-times-as-a-thread-ends.h"
+    function f3527_calls_at_end(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_calls_answered() -> i64
+
+function one(n: i64) -> i64
+    return n - n + 1
+
+function works(n: i64) -> i64
+    return f3527_calls_at_end(cb: one, n: n)
+
+function main()
+    print("waited ", spawn(works, 1000000).must().wait())
+    print("answered ", f3527_calls_answered())

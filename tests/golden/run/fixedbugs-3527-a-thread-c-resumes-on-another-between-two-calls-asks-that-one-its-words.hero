@@ -1,0 +1,36 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a function of the program's
+# calls C in a loop; inside one call C suspends its thread's frames, runs another
+# function of the program's on the thread, and resumes the frames on a thread of
+# its own, where the loop makes its next call.
+# Symptom, at -O2, on macOS and on Linux: *a null pointer was read through*, 134,
+# in the next call. At -O0 right.
+# Cause: the call asks its thread whether a function C called back runs there,
+# and clang took the address of that word once, before the loop: it was the first
+# thread's, where one did run, so a door was opened for a function that was not
+# there. The second cause of the defect, by itself.
+# Fix: the program's C asks the thread for the word's place anew each time
+# (`HERO_OWN_WORD`, `runtime/heroes_runtime.h`).
+# MUST RUN, every call answered.
+extern "fixedbugs-3527-c-that-resumes-a-thread-on-another.h"
+    function f3527_moves(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3527_held(n: i64) -> i64
+    function f3527_moved_answer() -> i64
+
+function held(n: i64) -> i64
+    return f3527_held(n)
+
+# Runs on the first thread while the frames of `loops` run on the other: it
+# waits in the program's own code, so the thread's word says it runs.
+function waits(n: i64) -> i64
+    return spawn(held, n).must().wait() + 1
+
+function loops(n: i64) -> i64
+    sum: i64 @= 0
+
+    for i in range(from: 0, to: n)
+        sum @ sum + f3527_moves(cb: waits, n: i)
+
+    return sum
+
+function main()
+    print("calls answered ", spawn(loops, 6).must().wait(), ", the function meanwhile ", f3527_moved_answer())

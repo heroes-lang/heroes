@@ -1,0 +1,20 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: as a thread ends, C takes
+# a trap, and its handler calls a function of the program's.
+# Symptom, in the repair of defect 3512 that was never released: the function
+# ran, inside a signal's handler.
+# Cause: the thread's record of the handlers C is inside of had gone with its
+# claim, and a call made there began one that said none.
+# Fix: the record stands until somebody has waited for the thread.
+# MUST BE REFUSED, in the words it is refused in while the thread runs.
+extern "fixedbugs-3527-c-that-calls-back-from-a-trap-as-a-thread-ends.h"
+    function f3527_trap_at_end(cb: (function(i64) -> i64), n: i64) -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len()
+
+function works(n: i64) -> i64
+    return f3527_trap_at_end(cb: called, n: n)
+
+function main()
+    print("waited ", spawn(works, 41).must().wait())

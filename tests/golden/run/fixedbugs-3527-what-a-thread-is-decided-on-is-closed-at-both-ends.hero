@@ -1,0 +1,21 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: the memory the runtime
+# keeps for a thread, the stack its callbacks are decided on and the thread's
+# record above it, asked of the system from that thread.
+# Symptom, in the repair of defect 3512 that was never released: nothing closed
+# stood above the record, the next block C mapped lay right against it, and a
+# coroutine of C's that ran past the end of its own block wrote over what every
+# callback follows: 139 at an address of C's bytes, 2 to 3 runs in 10. This case
+# read it there in some runs and not in others, as the system placed the blocks.
+# Cause: the record's page was mapped past the stack's top, with a guard below
+# alone.
+# Fix: a guard above it too, as every stack of a callback has.
+# MUST SAY that such memory stands, and that none of it has a neighbour the
+# program can reach.
+extern "fixedbugs-3527-what-a-thread-is-decided-on-is-closed-at-both-ends.h"
+    function f3527_decided_on(beside: i64) -> i64
+
+function works(n: i64) -> i64
+    return n + f3527_decided_on(beside: 0) * 1000 + f3527_decided_on(beside: 1)
+
+function main()
+    print("stands, and beside nothing: ", spawn(works, 0).must().wait())

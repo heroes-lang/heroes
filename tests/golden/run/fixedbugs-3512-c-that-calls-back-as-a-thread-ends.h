@@ -4,6 +4,8 @@
  * destructor of a C++ `thread_local`, as the C library runs one; and, on Windows, whose word for all of them is `FlsAlloc`,
  * a fibre-local index in place of each. A key's destructor may set its key again and is then called in the next round,
  * `f3512_rounds` of them. */
+#ifndef F3512_CALLS_BACK_AS_A_THREAD_ENDS
+#define F3512_CALLS_BACK_AS_A_THREAD_ENDS
 #include <setjmp.h>
 #include <stdatomic.h>
 #include <stdint.h>
@@ -31,9 +33,9 @@ static _Thread_local jmp_buf f3512_env;
 
 /* Calls `cb(n)` with values of its own standing across the call. */
 static __attribute__((noinline)) int64_t f3512_through(f3512_cb cb, int64_t n) {
-    volatile int64_t kept[4] = {n, n + 1, n + 2, n + 3};
+    volatile int64_t kept[4] = {n, n ^ 1, n ^ 2, n ^ 3}; /* of any `n`, the largest too */
     int64_t answer = cb(n);
-    if (kept[0] != n || kept[1] != n + 1 || kept[2] != n + 2 || kept[3] != n + 3) abort();
+    if (kept[0] != n || kept[1] != (n ^ 1) || kept[2] != (n ^ 2) || kept[3] != (n ^ 3)) abort();
     return answer;
 }
 
@@ -210,3 +212,4 @@ static int64_t f3512_at_end_local(f3512_cb cb, int64_t n, int64_t rounds) {
 /* What the calls made as threads ended answered in all, and how many there were, since last asked. */
 static int64_t f3512_answered(void) { return atomic_exchange_explicit(&f3512_sum, 0, memory_order_seq_cst); }
 static int64_t f3512_called(void) { return atomic_exchange_explicit(&f3512_count, 0, memory_order_seq_cst); }
+#endif
