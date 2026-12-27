@@ -68,7 +68,7 @@ typedef struct {
     bool running;
 } HeroDropLists;
 
-static _Thread_local HeroDropLists hero_drop = {NULL, NULL, false};
+static HERO_THREAD_LOCAL(HeroDropLists, hero_drop);
 
 _Static_assert(sizeof(void *) <= sizeof(HeroRefcount),
                "the pending link is stored in a doomed block's dead refcount field");

@@ -98,6 +98,9 @@
 #    (`HERO_CB_TEST_HOOKS`, `HERO_CB_TEST_WHOLE`; defect 3474): a copy the
 #    `special` suite makes defines one at its head, and a program built with
 #    one would carry a test's door, or a bound its own runtime has not.
+# 14. A word each thread has its own of is declared through the macros of
+#    `runtime/parts/own.c`, so where it lives and how long is decided in one
+#    place (defect 3527). `tests/harness/thread_words.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -117,6 +120,7 @@ use search_calls
 use shell
 use strings
 use swift_floor
+use thread_words
 
 constant RUNTIME: str
     "runtime"
@@ -630,6 +634,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     keep_environment(@r, sources: every)
     search_calls.keep_functions(@r, sources: sources, runtime: RUNTIME, code: code_lines)
     keep_tests_defines(@r, sources: sources)
+    thread_words.keep_words(@r, sources: sources, runtime: RUNTIME, code: code_lines, name_of: object_name)
     keep_cups(@r, scratch: scratch)
     swift_floor.keep_floors(@r, scratch: scratch, files: files, runtime: RUNTIME, layer: LAYER)
     layer_compiles.keep_compiles(
@@ -788,6 +793,12 @@ function keep_shared_state(@r: report.Report, sources: [str])
             several = declarators(found.text)
 
             for one in several
+                # Through `parts/own.c`'s macros, which read as a function's
+                # prototype, and are one thread's each (rule 14).
+                if thread_words.through_a_macro(one)
+                    total @ total + 1
+                    continue
+
                 if !declares_object(one)
                     continue
                 total @ total + 1

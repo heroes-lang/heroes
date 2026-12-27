@@ -76,9 +76,9 @@
  * launching one through these calls met the same panic. The list holds one
  * pointer more than its words, for the NULL `hero_run_go` ends it with, and is
  * given back with them by `hero_run_reset`. */
-static _Thread_local char **hero_run_words = NULL;
-static _Thread_local int64_t hero_run_count = 0;
-static _Thread_local int64_t hero_run_room = 0;
+static HERO_THREAD_LOCAL(char **, hero_run_words);
+static HERO_THREAD_LOCAL(int64_t, hero_run_count);
+static HERO_THREAD_LOCAL(int64_t, hero_run_room);
 
 /* Every block of pointers every thread's lists hold, the words' and the
  * variables', counted apart so the exit check tells a list left standing by
@@ -116,15 +116,15 @@ static char **hero_run_room_for(char **list, int64_t count, int64_t *room) {
  * and Windows' limit on it. */
 #if defined(_WIN32)
 #define HERO_RUN_WIN_LINE_MOST 32767
-static _Thread_local int64_t hero_run_line_words = 0;
-static _Thread_local int64_t hero_run_line_size = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_line_words);
+static HERO_THREAD_LOCAL(int64_t, hero_run_line_size);
 #else
-static _Thread_local hero_launch_line hero_run_line = {0, 0, 0, 0};
+static HERO_THREAD_LOCAL(hero_launch_line, hero_run_line);
 /* What the system counted, and its limits, read as it refused the line; 0
  * after any other launch. */
-static _Thread_local int64_t hero_run_line_counted = 0;
-static _Thread_local int64_t hero_run_line_most = 0;
-static _Thread_local int64_t hero_run_line_alone = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_line_counted);
+static HERO_THREAD_LOCAL(int64_t, hero_run_line_most);
+static HERO_THREAD_LOCAL(int64_t, hero_run_line_alone);
 #endif
 
 /* A list's block given back, its room none. */
@@ -165,9 +165,9 @@ static int64_t hero_run_words_held_at_exit(void) {
  * being far above any launch (the net's largest stages six)*, a premise about
  * the callers of the kind the words' bound died of, where the system's own
  * bound is the bytes of the words and the environment together. */
-static _Thread_local char **hero_run_variables = NULL;
-static _Thread_local int64_t hero_run_variable_count = 0;
-static _Thread_local int64_t hero_run_variable_room = 0;
+static HERO_THREAD_LOCAL(char **, hero_run_variables);
+static HERO_THREAD_LOCAL(int64_t, hero_run_variable_count);
+static HERO_THREAD_LOCAL(int64_t, hero_run_variable_room);
 
 /* Every pair every thread's launch holds, told apart from the words at exit
  * (defect 573's rule): a variable staged and never given back is the
@@ -186,7 +186,7 @@ static int64_t hero_run_variables_held_at_exit(void) {
  * could start a child in no folder but this one, and the net reached for
  * `/usr/bin/env -C`, which Windows has not. Held apart from the variables at
  * exit, so a folder left staged is told as one. */
-static _Thread_local char *hero_run_folder = NULL;
+static HERO_THREAD_LOCAL(char *, hero_run_folder);
 static _Atomic int64_t hero_run_folders_held = 0;
 
 static int64_t hero_run_folders_held_at_exit(void) {
@@ -212,11 +212,11 @@ typedef struct HeroRunWatch {
     int64_t from;
 } HeroRunWatch;
 
-static _Thread_local HeroRunWatch hero_run_watched = {NULL, 0, 0};
+static HERO_THREAD_LOCAL(HeroRunWatch, hero_run_watched);
 
 /* Whether the last child outgrew the folder it was given: cleared by every
  * `hero_run_go`, thread-local as the why is. */
-static _Thread_local int64_t hero_run_outgrew_code = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_outgrew_code);
 
 int64_t hero_run_outgrew(void) {
     return hero_run_outgrew_code;
@@ -271,7 +271,7 @@ static bool hero_run_has_outgrown(const HeroRunWatch *watch) {
  * last launch has given back what it held, the words included), and counted
  * apart at exit as the folder is. Windows' search never sets it: a file there
  * that cannot start is refused by its own number, never by 2. */
-static _Thread_local char *hero_run_found_path = NULL;
+static HERO_THREAD_LOCAL(char *, hero_run_found_path);
 static _Atomic int64_t hero_run_found_held = 0;
 
 static int64_t hero_run_found_held_at_exit(void) {
@@ -2294,7 +2294,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
  *
  * Zero means no limit, which is the default and what every existing caller
  * gets. */
-static _Thread_local int64_t hero_run_limit_seconds = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_limit_seconds);
 
 void hero_run_limit(int64_t seconds) {
     hero_run_limit_seconds = seconds > 0 ? seconds : 0;
@@ -2326,7 +2326,7 @@ static int64_t hero_run_limit_ms(int64_t seconds) {
  * reaches a second child. Windows keeps no ceiling on the size a process may
  * write, so there the answer is 0 and the case says it did not run. */
 #if !defined(_WIN32)
-static _Thread_local int64_t hero_run_write_limit = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_write_limit);
 #endif
 
 int64_t hero_run_limit_writes(int64_t bytes) {
@@ -2380,7 +2380,7 @@ int64_t hero_run_serial(void) {
  * what it is NOT is a second status: 0 here means either that the child started
  * or that the failure was this runtime's own, and `*status` is what separates
  * those two. Thread-local for the same reason the limit is. */
-static _Thread_local int64_t hero_run_why_code = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_why_code);
 
 int64_t hero_run_why(void) {
     return hero_run_why_code;
@@ -2396,7 +2396,7 @@ int64_t hero_run_why(void) {
  * NTSTATUS's error range (0xC0000000 and above), and that code is the answer
  * there, unrun on the box. 0 where the child exited by itself or the watchdog
  * ended it; cleared by every `hero_run_go`. Thread-local, as the why is. */
-static _Thread_local int64_t hero_run_signal_code = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_run_signal_code);
 
 int64_t hero_run_signal(void) {
     return hero_run_signal_code;
@@ -2407,7 +2407,7 @@ int64_t hero_run_signal(void) {
  * HERO_OS_NO_STREAM, the file being the path it was handed for that stream and
  * `hero_run_why` the system's refusal of it; -1 otherwise. Cleared by every
  * `hero_run_go`, thread-local as the why is. */
-static _Thread_local int64_t hero_run_stream_code = -1;
+static HERO_THREAD_LOCAL_FROM(int64_t, hero_run_stream_code, -1);
 
 int64_t hero_run_stream(void) {
     return hero_run_stream_code;

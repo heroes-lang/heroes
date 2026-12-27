@@ -155,6 +155,10 @@
 #  endif
 #endif
 
+/* How a word each thread has its own of is declared (defect 3527): no code, and
+ * first because almost every part below declares one. */
+#include "parts/own.c"
+
 /* Aborting and printing: no dependencies, and everything below may abort. */
 #include "parts/panic.c"
 

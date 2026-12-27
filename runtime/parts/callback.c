@@ -113,7 +113,7 @@ static _Atomic int64_t hero_callback_counts[HERO_CALLBACK_THREADS];
 
 /* This thread's count in the table; NULL on a thread the program did not
  * start, whose callback is refused before its body runs. */
-static _Thread_local _Atomic int64_t *hero_callback_mine = NULL;
+static HERO_THREAD_LOCAL(_Atomic int64_t *, hero_callback_mine);
 
 /* The thread claims its count, `at` in the table, before any Heroes code runs
  * on it (`hero_thread_claim`, `parts/thread.c`). */

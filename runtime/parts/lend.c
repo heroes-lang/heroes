@@ -173,8 +173,8 @@ static void hero_lend_aside_audit(const char *when);
  * page and 8 MiB on a 16 KiB one, and no memory: their pages are released. */
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
 #define HERO_LEND_QUARANTINE 256
-static _Thread_local HeroLendRegion *hero_lend_retired = NULL;
-static _Thread_local int64_t hero_lend_retired_next = 0;
+static HERO_THREAD_LOCAL(HeroLendRegion *, hero_lend_retired);
+static HERO_THREAD_LOCAL(int64_t, hero_lend_retired_next);
 #endif
 
 /* THE TABLE IS BRACKETED AS THE ALLOCATOR IS (panel 247's R2, defect 2494;
@@ -203,7 +203,7 @@ static _Thread_local int64_t hero_lend_retired_next = 0;
  * only reads, and is asked inside a fault, so it is not bracketed. A thread's
  * end (`hero_lend_thread_leave`) runs with its signals held off (defect 2496)
  * and is not either, but for the audit it asks. */
-static _Thread_local volatile sig_atomic_t hero_lend_inside = 0;
+static HERO_THREAD_LOCAL(volatile sig_atomic_t, hero_lend_inside);
 
 /* Whether the code a handler interrupted is inside the table, asked by a jump
  * that leaves the handler (`parts/sigguard.c`'s `hero_signal_jump_checked`,

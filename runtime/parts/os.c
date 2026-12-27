@@ -792,8 +792,8 @@ static void hero_lease_crash_install(void) {
  * shape does not hold it back: a C probe of it on the box, stdout unbuffered as
  * `hero_streams_survive_abort` sets it there, ended at `exit` at once, 0, with
  * a thread blocked writing into an unread pipe (2026-11-19). */
-static _Thread_local bool hero_exit_asked = false;
-static _Thread_local int hero_exit_status = 0;
+static HERO_THREAD_LOCAL(bool, hero_exit_asked);
+static HERO_THREAD_LOCAL(int, hero_exit_status);
 static _Atomic int hero_exit_end_set = 0;
 
 static void hero_exit_end(void) {
@@ -904,7 +904,7 @@ const char *hero_args_raw(int64_t index) {
  * (`parts/write.c`). Thread-local for the reason
  * `hero_run_why_code` is: two threads' failures are two answers. */
 #include <errno.h>
-static _Thread_local int64_t hero_fs_why_code = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_fs_why_code);
 
 int64_t hero_fs_why(void) {
     return hero_fs_why_code;

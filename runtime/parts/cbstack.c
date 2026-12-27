@@ -133,7 +133,7 @@
  * where Heroes code runs on the stack C gave it (the thread's own, before
  * any switch) or where C runs. The door per extern reads it
  * (`heroes_runtime.h`). */
-_Thread_local void *hero_cb_current = NULL;
+HERO_THREAD_EXPORTED(void *, hero_cb_current);
 
 /* THE VALUES C IS HANDED FOR BOUND FUNCTIONS TAKEN AS VALUES
  * (`heroes_runtime.h`'s `HeroCbValues`, every target): each unit's list of its
@@ -217,7 +217,7 @@ _Static_assert(__builtin_offsetof(HeroCbHeld, depth) == 0, "the stubs count the 
 /* The key whose slot names the thread's record, read by the stubs with no call
  * (`HERO_CB_HOLD`), as the decision stack's key is; made with that key, once. */
 static __attribute__((used)) _Atomic pthread_key_t hero_cb_hkey = 0;
-static _Thread_local HeroCbHeld hero_cb_held;
+static HERO_THREAD_LOCAL(HeroCbHeld, hero_cb_held);
 /* The signals a hold on Darwin still holds by the mask: every signal but a
  * fault's whose action the runtime's install has not given its trampoline
  * (`hero_cb_held_seen`), since a handler the trampoline never enters cannot
@@ -1607,7 +1607,7 @@ typedef struct HeroCbThread {
 #endif
 } HeroCbThread;
 
-static _Thread_local HeroCbThread hero_cb_thread;
+static HERO_THREAD_LOCAL(HeroCbThread, hero_cb_thread);
 
 /* WHAT A THREAD KEEPS UNTIL SOMEBODY HAS WAITED FOR IT (defect 3496,
  * 2026-12-27): its decision stack, which the stub finds however late C calls,
@@ -5997,7 +5997,7 @@ typedef struct {
     uintptr_t c_lo[HERO_CB_CROSSINGS];
     uintptr_t c_hi[HERO_CB_CROSSINGS];
 } HeroCbCrossings;
-static _Thread_local HeroCbCrossings hero_cb_crossings;
+static HERO_THREAD_LOCAL(HeroCbCrossings, hero_cb_crossings);
 
 static void hero_cb_keep_crossings(HeroCbThread *t, uintptr_t target) {
     HeroCbCrossings *c = &hero_cb_crossings;

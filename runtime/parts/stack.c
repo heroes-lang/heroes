@@ -453,7 +453,7 @@ __attribute__((unused)) static void hero_stack_hex(uintptr_t v, char buf[HERO_HE
  * itself, which would hang the process: it goes on and ends it, as before. */
 _Static_assert(ATOMIC_INT_LOCK_FREE == 2, "the told flag is read in a signal handler, which C11 allows only of a lock-free atomic object");
 static _Atomic int hero_stack_told = 0;
-static _Thread_local _Atomic int hero_stack_telling = 0;
+static HERO_THREAD_LOCAL(_Atomic int, hero_stack_telling);
 
 /* WHETHER THE STOP IS A FAULT'S, TOLD FROM WINDOWS' VECTORED HANDLER: such a stop
  * walks no call (`parts/calls.c`), as on POSIX, where the handler runs on the
@@ -640,8 +640,8 @@ __attribute__((unused)) static void hero_stack_say_heroes_name(const char *sym) 
  * HERO_STACK_WINDOW` wraps to a huge address no fault is above — so an
  * unclaimed thread's fault takes exactly the route it took before this file
  * existed, which is what a guard that cannot see the stack should do. */
-static _Thread_local uintptr_t hero_stack_lo = 0;
-static _Thread_local uintptr_t hero_stack_hi = 0;
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_lo);
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_hi);
 
 /* THE BOUNDS THE ABORT'S WALK READS UNDER THE SANITIZER (panel 253's R5,
  * `parts/calls.c`). There the guard yields and `lo` and `hi` above stay zero,
@@ -650,8 +650,8 @@ static _Thread_local uintptr_t hero_stack_hi = 0;
  * `hero_stack_guard_enter` below on the same two doors; elsewhere it reads the
  * guard's. */
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
-static _Thread_local uintptr_t hero_stack_walk_lo = 0;
-static _Thread_local uintptr_t hero_stack_walk_hi = 0;
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_walk_lo);
+static HERO_THREAD_LOCAL(uintptr_t, hero_stack_walk_hi);
 #endif
 
 /* The calling thread's stack is `hero_stack_measure`'s, in
@@ -1251,7 +1251,7 @@ static void hero_cb_full_forked(void);
  * by `posix_spawn` or `vfork`, whose child runs no such handler and may do
  * nothing but become another program. A full list of fork handlers
  * (`ENOMEM`) leaves the child as macOS makes it. */
-static _Thread_local stack_t hero_stack_forking;
+static HERO_THREAD_LOCAL(stack_t, hero_stack_forking);
 
 static void hero_stack_fork_read(void) {
     if (sigaltstack(NULL, &hero_stack_forking) != 0) hero_stack_forking.ss_flags = SS_DISABLE;
@@ -1589,11 +1589,11 @@ static void hero_stack_guard_leave(void) {
  * half of why the guard could not speak on a worker: even with the bounds
  * right, the handler had nowhere to run that was not the stack which had just
  * run out. */
-static _Thread_local void *hero_stack_alt = NULL;
-static _Thread_local size_t hero_stack_alt_size = 0;
+static HERO_THREAD_LOCAL(void *, hero_stack_alt);
+static HERO_THREAD_LOCAL(size_t, hero_stack_alt_size);
 /* And the one the thread had before, C's, which it has again once it gives its
  * own back (defect 3512). */
-static _Thread_local stack_t hero_stack_alt_was;
+static HERO_THREAD_LOCAL(stack_t, hero_stack_alt_was);
 
 /* What was installed before us, for SIGSEGV and SIGBUS. */
 static struct sigaction hero_stack_prev_segv;

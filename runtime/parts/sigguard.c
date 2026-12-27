@@ -676,7 +676,7 @@ typedef struct {
 #endif
 } HeroSignalStack;
 
-static _Thread_local HeroSignalStack hero_signal_stack;
+static HERO_THREAD_LOCAL(HeroSignalStack, hero_signal_stack);
 
 /* The fourth question's four answers: no handler stands; one stands that
  * this runtime saw begin and no jump since passed over; one stands that a

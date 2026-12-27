@@ -164,7 +164,7 @@ typedef pthread_mutex_t hero_handle_mutex;
 static hero_handle_mutex hero_handle_lock = HERO_HANDLE_MUTEX_INIT;
 
 /* `heroes_runtime.h` says what it holds and who writes it (panel 271's R2). */
-_Thread_local const HeroPlace *hero_entered = NULL;
+HERO_THREAD_EXPORTED(const HeroPlace *, hero_entered);
 
 /* One entry per live address, and beside it the RELEASERS its acquiring mark
  * named, `a|b` (panel 175's route A, landed at panel 176's item 1; defect 075).
@@ -231,7 +231,7 @@ static const void *hero_handle_first_stray = NULL;
  * (`hero_kept_note`, below, says how that was measured). */
 #define HERO_HELD_IN_TRANSIT UINT64_MAX
 static _Atomic uint64_t hero_thread_numbers = 0;
-static _Thread_local uint64_t hero_thread_number = 0;
+static HERO_THREAD_LOCAL(uint64_t, hero_thread_number);
 
 static uint64_t hero_this_thread(void) {
     if (hero_thread_number == 0) {
@@ -692,7 +692,7 @@ void hero_runtime_check_leaks(void) {
  * unit read it first. */
 #include <signal.h>
 
-static _Thread_local volatile sig_atomic_t hero_alloc_inside = 0;
+static HERO_THREAD_LOCAL(volatile sig_atomic_t, hero_alloc_inside);
 
 /* Whether the code a handler interrupted is inside the allocator, asked by a
  * jump that leaves the handler (`parts/sigguard.c`'s
@@ -1387,7 +1387,7 @@ void hero_handle_lent(const void *h) {
  * comparison's length (`hero_handle_eq_from`) and takes it back after. Per
  * thread, and a comparison calls no code of the program's, so no comparison
  * reads another's place (`compiler/emit/handle_eq.hero`). */
-static _Thread_local const HeroPlace *hero_handle_eq_where = NULL;
+static HERO_THREAD_LOCAL(const HeroPlace *, hero_handle_eq_where);
 
 void hero_handle_eq_from(const HeroPlace *site) { hero_handle_eq_where = site; }
 

@@ -71,7 +71,7 @@
  * an initialiser starts at zero in each thread — and true on exactly the thread
  * that ran `main`. The whole test is therefore "did anybody claim this thread",
  * which needs no thread identifier and no comparison against one. */
-static _Thread_local bool hero_thread_is_home = false;
+static HERO_THREAD_LOCAL(bool, hero_thread_is_home);
 
 /* `static`, like panel 104's `hero_stack_guard_install`: nothing outside this
  * runtime claims a thread, and the one caller is `hero_args_set` below in the

@@ -343,7 +343,7 @@ typedef struct {
     size_t left;
 } HeroPour;
 
-static _Thread_local HeroPour hero_pour_kept;
+static HERO_THREAD_LOCAL(HeroPour, hero_pour_kept);
 
 /* What a pour that ended with `why`, the system's number or 0, answers. */
 static int64_t hero_pour_answer(int why) {

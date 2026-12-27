@@ -269,10 +269,10 @@ typedef struct {
  * allocator's by §4.20 and by that file's own words, and the array only has to
  * say what it needs. `hero_hash_depth` below was thread-local from the start,
  * because a counter costs nothing to make so. */
-static _Thread_local HeroEqWork *hero_eq_queue = NULL;
-static _Thread_local size_t hero_eq_len = 0;
-static _Thread_local size_t hero_eq_cap = 0;
-static _Thread_local bool hero_eq_running = false;
+static HERO_THREAD_LOCAL(HeroEqWork *, hero_eq_queue);
+static HERO_THREAD_LOCAL(size_t, hero_eq_len);
+static HERO_THREAD_LOCAL(size_t, hero_eq_cap);
+static HERO_THREAD_LOCAL(bool, hero_eq_running);
 
 static void hero_eq_push(const unsigned char *a, const unsigned char *b, const HeroDesc *elem,
                          int64_t len) {
@@ -389,7 +389,7 @@ static bool hero_eq_array(const void *a, const void *b) {
  * cannot expire in silence. */
 #define HERO_HASH_MAX_DEPTH 128
 
-static _Thread_local int64_t hero_hash_depth = 0;
+static HERO_THREAD_LOCAL(int64_t, hero_hash_depth);
 
 static uint64_t hero_hash_array(const void *elem) {
     const HeroArrayHeader *a = *(const HeroArrayHeader *const *)elem;
