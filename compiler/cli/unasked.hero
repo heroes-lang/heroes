@@ -11,6 +11,7 @@
 # a key (`cli/publish.hero`), so no later build is served what this one did not
 # ask, every binary (`cli/link.hero`), the C of `--emit-c`
 # (`cli/artifact.hero`) and the probes' answers (`cli/supplied_verdict.hero`).
+# A clang that died of its question left it unanswered as well (`died`).
 #
 # **What a question is asked of is written all the same**, its C and the file of
 # clang's words (`publish.Keyed`): they rest on no answer, and without them a
@@ -24,6 +25,7 @@
 # (`hero_run_unasked`, `runtime/hero_compiler.h`).
 
 use cli/clang_asked
+use cli/clang_died
 use cli/process
 use cli/strings
 
@@ -37,6 +39,42 @@ extern "hero_compiler.h"
 function heard(ran: process.Ran)
     if !ran.started
         remembered(clang_asked.unstarted(ran, what: "one of the questions this build asks of it"))
+
+# The same of a clang that started and judged nothing, having died
+# (`unjudged`), and of the questions started by `process.run` alone, whose askers
+# read its silence themselves. A compile, a link and a probe are asked through
+# `cli/clang_asked.hero`, which fails each that died; a member of the platform
+# layer whose compile died is left out of its build and stops none (panel 272's
+# R1), so its death is not one of these.
+function died(ran: process.Ran)
+    if !unjudged(ran, windows: process.exe_suffix() == ".exe")
+        return
+    how: str @= "it exited " + ran.code.to_str()
+
+    if ran.signal != 0
+        how @ clang_died.ending(ran.signal)
+    remembered(
+        clang_asked.stopped(what: "one of the questions this build asks of clang", died: how, linker: false)
+    )
+
+# Whether a clang that started came to an end that is no answer, read from
+# LLVM's `driver.cpp` (2026-12-27): a signal or an exception; 70, a fatal error
+# of its own; on a POSIX system a code past 128, the signal that ended the
+# compile under the driver; 3 on Windows, an abort's. An answer is 0 or 1.
+#
+# **One death it does not see**: a driver that first writes a copy of the C it
+# died on answers 1 for it, as for a refusal, but where it ends by the signal
+# itself.
+function unjudged(ran: process.Ran, windows: bool) -> bool
+    if !ran.started
+        return false
+
+    if ran.signal != 0 || ran.code == 70
+        return true
+
+    if windows
+        return ran.code == 3
+    return ran.code > 128
 
 # `why` kept as this process's reason, but where one stands.
 function remembered(why: str)
@@ -101,6 +139,29 @@ test "a clang that did not start is remembered with its reason, the first of the
 
     assert blameless(code: "failed", msg: "words").is_err()
     assert untold(refused: "clang refused the generated C", said: "x.c:1:1: error: y").must() == "clang refused the generated C, and whose mistake that is could not be asked: " + words + "\nx.c:1:1: error: y"
+
+# A clang that died of a question judged nothing either. The ends by hand, so
+# every platform judges them all: LLVM's `driver.cpp` hands each on, and a linker
+# of MSVC's under a Windows clang exits 1120, a refusal.
+test "a clang that died of a question is remembered, and one that answered or refused is not (defect 3545)"
+    ran: process.Ran @= clang_asked.ended_by(0)
+    assert ran.started && !unjudged(ran, windows: false) && !unjudged(ran, windows: true)
+    ran.code @ 1
+    assert !unjudged(ran, windows: false) && !unjudged(ran, windows: true)
+    ran.code @ 1120
+    assert !unjudged(ran, windows: true)
+    ran.code @ 3
+    assert unjudged(ran, windows: true) && !unjudged(ran, windows: false)
+    ran.code @ 254
+    assert unjudged(ran, windows: false) && !unjudged(ran, windows: true)
+    died(clang_asked.ended_by(0))
+    assert !all_asked().is_err()
+    ran.code @ 70
+    died(ran)
+
+    match all_asked()
+        .ok    => assert false
+        .err e => assert e.msg == "whether this program is right is not known, so nothing was written of it: one of the questions this build asks of clang stopped: clang died on the C instead of judging it (it exited 70), so nothing in it was refused"
 
 # THE SHAPE BESIDE IT: a file clang's words go to that could not be opened left
 # the question unasked too, and is told as that file, never as clang.

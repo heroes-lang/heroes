@@ -101,17 +101,18 @@ record Ran
 # a platform word and this file is not allowed to know what platform it
 # is on.
 #
-# **This paragraph said `discards` until 2026-09-21**, twenty-five lines
-# above a second one that said the opposite and was right
-# (`hero_run_inherits` in `runtime/parts/run.c` treats the empty path as
-# inherit). `run_clang` passed `out: ""` for it, so clang inherited the
-# TEST HARNESS's own capture handle whenever the compiler ran under the
-# net — and a clang that outlived its parent then held that file, which
-# is defect 074 and which `tests/harness/shell.hero` had recorded as an
-# orphan `clang.exe` a month earlier without anybody connecting the two
-# (panel 174, route F).
+# **This paragraph said `discards` until 2026-09-21** (`hero_run_inherits` in
+# `runtime/parts/run.c` inherits). `run_clang` passed `out: ""` for it, so clang
+# held the TEST HARNESS's capture file under the net after its parent had gone:
+# defect 074, the orphan `clang.exe` of `tests/harness/shell.hero` (panel 174).
+# **A clang that died of a question asked here is remembered** (defect 3545):
+# its askers read the silence themselves, and most as no refusal.
 function run(program: str, words: [str], out: str, err: str) -> Ran
-    return run_given(program: program, words: words, out: out, err: err, given: [])
+    ran = run_given(program: program, words: words, out: out, err: err, given: [])
+
+    if program == "clang"
+        unasked.died(ran)
+    return ran
 
 # A variable a program this compiler starts is given, and no other process
 # (panel 242's R6, ratified 2026-11-10; `hero_run_env` in
