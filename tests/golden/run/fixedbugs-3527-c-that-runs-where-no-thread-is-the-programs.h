@@ -57,6 +57,10 @@ static void f3527_child_ends(void *p) {
     if (write(f3527_child_says, &says, 1) != 1) _exit(2);
 }
 static int64_t f3527_child_once(int64_t n) { return f3527_child_call(n); }
+/* The child's last thread gone, C calls `exit` for it, and what stands to run there was the parent's: LeakSanitizer's
+ * search for one, which on musl writes that a thread the child never had was not suspended. A child of a process with
+ * threads ends by `_exit`, the one of the two POSIX lets it call; asked last, this runs first. */
+static void f3527_child_gone(void) { _exit(0); }
 /* What the function answers in a child of the thread that calls, once as called and once as the child's thread ends. */
 static int64_t f3527_in_a_child(f3527_child_cb cb, int64_t n) {
     int ends[2];
@@ -71,6 +75,7 @@ static int64_t f3527_in_a_child(f3527_child_cb cb, int64_t n) {
         if (write(ends[1], &says, 1) != 1) _exit(2);
         pthread_key_t key;
         if (pthread_key_create(&key, f3527_child_ends) != 0 || pthread_setspecific(key, &f3527_child_says) != 0) _exit(3);
+        if (atexit(f3527_child_gone) != 0) _exit(4);
         pthread_exit(NULL);
     }
     close(ends[1]);

@@ -77,7 +77,7 @@ static F3512Kept *f3512_keep(f3512_cb cb, int64_t n, int64_t rounds, int64_t how
 }
 
 #if defined(_WIN32)
-static DWORD f3512_first_key, f3512_later_key;
+static DWORD f3512_first_key, f3512_later_key, f3512_local_key;
 static INIT_ONCE f3512_once = INIT_ONCE_STATIC_INIT;
 /* Windows calls an index's callback once as the thread ends. */
 static int64_t f3512_rounds(void) { return 1; }
@@ -90,6 +90,7 @@ static BOOL CALLBACK f3512_make(PINIT_ONCE once, PVOID a, PVOID *b) {
     (void)a;
     (void)b;
     f3512_later_key = FlsAlloc(f3512_gone);
+    f3512_local_key = FlsAlloc(f3512_gone);
     return TRUE;
 }
 static int64_t f3512_kept_in(DWORD key, F3512Kept *k) {
@@ -99,7 +100,7 @@ static int64_t f3512_kept_in(DWORD key, F3512Kept *k) {
 static void f3512_keys(void) { InitOnceExecuteOnce(&f3512_once, f3512_make, NULL, NULL); }
 static int64_t f3512_kept_local(F3512Kept *k) {
     f3512_keys();
-    return f3512_kept_in(f3512_later_key, k);
+    return f3512_kept_in(f3512_local_key, k);
 }
 static int64_t f3512_held(void) { return 0; }
 static __attribute__((noinline)) int64_t f3512_exit(int64_t n) {
@@ -120,7 +121,7 @@ static int64_t f3512_on_a_thread_of_c(f3512_cb cb, int64_t n) {
     return f3512_sum;
 }
 #else
-static pthread_key_t f3512_first_key, f3512_later_key;
+static pthread_key_t f3512_first_key, f3512_later_key, f3512_local_key;
 static pthread_once_t f3512_once = PTHREAD_ONCE_INIT;
 #if defined(PTHREAD_DESTRUCTOR_ITERATIONS)
 static int64_t f3512_rounds(void) { return PTHREAD_DESTRUCTOR_ITERATIONS; }
@@ -153,18 +154,19 @@ static void f3512_later_gone(void *k) {
 __attribute__((constructor)) static void f3512_before_main(void) {
     if (pthread_key_create(&f3512_first_key, f3512_first_gone) != 0) abort();
 }
+static void f3512_local_gone(void *k) {
+    while (f3512_again((F3512Kept *)k)) {
+    }
+}
 static void f3512_make(void) {
     if (pthread_key_create(&f3512_later_key, f3512_later_gone) != 0) abort();
+    if (pthread_key_create(&f3512_local_key, f3512_local_gone) != 0) abort();
 }
 static int64_t f3512_kept_in(pthread_key_t key, F3512Kept *k) {
     if (pthread_setspecific(key, k) != 0) abort();
     return k->n;
 }
 static void f3512_keys(void) { pthread_once(&f3512_once, f3512_make); }
-static void f3512_local_gone(void *k) {
-    while (f3512_again((F3512Kept *)k)) {
-    }
-}
 /* What a C++ compiler writes for a `thread_local` with a destructor. */
 #if defined(__APPLE__)
 extern void _tlv_atexit(void (*)(void *), void *);
@@ -183,7 +185,7 @@ static int64_t f3512_kept_local(F3512Kept *k) {
         return n;
     }
     f3512_keys(); /* a C library that has none: musl's C++ library keeps them in a key of its own */
-    return f3512_kept_in(f3512_later_key, k);
+    return f3512_kept_in(f3512_local_key, k);
 }
 #endif
 /* How many of the signals a program handles this thread holds off where C stands, none where the sanitizer does. */

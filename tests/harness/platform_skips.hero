@@ -423,6 +423,10 @@ function windows() -> [Skip]
             name: "fixedbugs-3452-c-s-stack-protector-ending-c-that-keeps-an-address-in-the-frame-register-names-its-heroes-caller",
             why: GS_ENDS_UNHEARD
         )
+        Skip(
+            name: "fixedbugs-3512-a-stack-run-out-in-a-function-c-calls-back-as-its-thread-ends-is-told",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1994,7 +1998,7 @@ function with_skips(list: [Skip], more: [Skip]) -> [Skip]
     return out
 
 constant EACH_WAIT_IS_TOLD_ON_DARWIN: str
-    "of two threads that wait for each other, macOS' `pthread_join` refuses the second with EDEADLK, which POSIX lets a system give and asks of none, and the case's words are the runtime's for it: glibc's and musl's let both wait for ever, in C alone too (glibc 2.41 and Alpine 3.25's musl, Linux arm64, 2026-12-27), so the case would end on Linux by its time; Windows' `WaitForSingleObject`, whose documentation names no such answer, is unrun (defect 3527)"
+    "of two threads that wait for each other, macOS' `pthread_join` refuses the second with EDEADLK, which POSIX lets a system give and asks of none, and the case's words are the runtime's for it: glibc's and musl's let both wait for ever, in C alone too (glibc 2.41 and Alpine 3.25's musl, Linux arm64, 2026-12-27), and so does Windows' `WaitForSingleObject` (the box, C alone, both still waiting after two seconds, the same day), so the case would end elsewhere by its time (defect 3527)"
 
 constant GS_ENDS_UNHEARD: str
     "every unit compiles with `-fstack-protector-strong` since defect 3188, which the MSVC target compiles as `/GS`'s check, `__security_check_cookie`, whose end is the C library's `__fastfail`, a stop no handler of the program's sees (`clang -S --target=x86_64-pc-windows-msvc -fstack-protector-strong` on this Mac, 2026-12-08; the end unrun on the box), so the door's overwritten frame ends the process there without the runtime's words, and the case is judged on the POSIX platforms (defects 3180, 3188)"
@@ -2338,7 +2342,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 55
+    assert windows().len() == 56
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2452,6 +2456,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # Defect 3452's report of the stack protector's end, which Windows' target
     # does not hand the runtime (defect 3180).
     assert shell.exists("tests/golden/run/" + windows()[54].name + ".hero")
+
+    # Defect 3512's stack run out as a thread ends, told there without the
+    # function's name (the box, 2026-12-27).
+    assert shell.exists("tests/golden/run/" + windows()[55].name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.
