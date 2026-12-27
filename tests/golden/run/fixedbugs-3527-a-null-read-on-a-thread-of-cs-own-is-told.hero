@@ -1,0 +1,12 @@
+# fixedbugs, defect 3527, 2026-12-27, lane dt-resumed: a thread a C library
+# started for itself reads through a null pointer.
+# Guards that what tells a fault finds its words on a thread the runtime never
+# claimed: since defect 3527's repair they are found by a slot of the thread's
+# own, which is empty there (`hero_own_else`, `parts/own_record.c`).
+# MUST STOP told, as on a thread of the program's.
+extern "fixedbugs-3527-c-whose-own-thread-reads-null.h"
+    function f3527_own_thread_reads(n: i64) -> i64
+
+function main()
+    print("asked")
+    print("read ", f3527_own_thread_reads(1))
