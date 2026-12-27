@@ -2382,23 +2382,39 @@ int64_t hero_run_serial(void) {
 }
 
 /* WHY A CLANG THIS PROCESS NEEDED AN ANSWER OF DID NOT START
- * (`hero_compiler.h`, defect 3545, 2026-12-27), kept for the
- * process. The compiler asks clang many questions of one program, and the
- * askers of most read a clang that did not start as one that refused nothing,
- * so a program no check had passed was written and told as right. After such a
- * start nothing may be written, so that is asked where files are written
+ * (`hero_compiler.h`, defect 3545, 2026-12-27), kept for the process. The
+ * compiler asks clang many questions of one program, and the askers of most read
+ * a clang that did not start as one that refused nothing, so a program no check
+ * had passed was written and told as right. After such a start nothing that rests
+ * on answers may be written, so that is asked where files are written
  * (`compiler/cli/publish.hero`, `compiler/cli/link.hero`), once, whatever each
  * asker makes of its own silence.
  *
  * Here for the reason the serial above is, and one value of the process rather
- * than of a thread, since the thread that writes need not be the one that
- * asked. The first reason stands: it is the one that began the rest. */
-static _Atomic int64_t hero_run_unasked_why = 0;
+ * than of a thread, since the thread that writes need not be the one that asked.
+ * **The first reason stands**, the one that began the rest: a copy is made whole
+ * and then put in the one empty place, so no thread reads half of one, and a
+ * second is given back. The one kept is never freed: it is the process's own, as
+ * long as it lives, so neither the blocks' count nor the scratch's holds it. */
+typedef struct hero_run_reason {
+    int64_t length;
+    char said[];
+} hero_run_reason;
 
-int64_t hero_run_unasked(int64_t why) {
-    int64_t none = 0;
-    if (why != 0) atomic_compare_exchange_strong(&hero_run_unasked_why, &none, why);
-    return atomic_load(&hero_run_unasked_why);
+static _Atomic(hero_run_reason *) hero_run_unasked_first = NULL;
+
+HeroStr hero_run_unasked(HeroStr why) {
+    int64_t length = hero_str_len(why);
+    if (length > 0 && atomic_load(&hero_run_unasked_first) == NULL) {
+        hero_run_reason *copy = hero_malloc_raw(sizeof *copy + (size_t)length);
+        copy->length = length;
+        memcpy(copy->said, why.ptr, (size_t)length);
+        hero_run_reason *none = NULL;
+        if (!atomic_compare_exchange_strong(&hero_run_unasked_first, &none, copy)) hero_free_raw(copy);
+    }
+    const hero_run_reason *first = atomic_load(&hero_run_unasked_first);
+    if (first == NULL) return hero_str_from_bytes("", 0);
+    return hero_str_from_bytes(first->said, first->length);
 }
 
 /* The operating system's reason for the last refusal to start a child, held

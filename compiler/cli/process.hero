@@ -27,14 +27,14 @@
 # signal decodes to zero, reading as success. `Ran.started` is that distinction,
 # and every caller must ask it before reading `code` (panel 098 condition 3).
 #
-# Panel 033 R5 is still why the wrappers exist: an extern is never
-# callable across a module boundary, so these are the route every other
-# module takes.
+# Panel 033 R5 is still why the wrappers exist: an extern is never callable
+# across a module boundary, so these are the route every other module takes.
 
 use cli/os_reason
 use cli/shown_answer
 use cli/stands
 use cli/strings
+use cli/unasked
 use cli/unlooked
 
 extern "hero_os.h"
@@ -161,9 +161,9 @@ function run_fed(folder: str, program: str, words: [str], input: str, out: str, 
     ran = ran_of(code: code, status: status, input: input, out: out, err: err)
     hero_run_reset()
 
-    # A question of clang's nobody answered (`os_reason.unanswered`).
-    if !ran.started && program == "clang"
-        os_reason.unanswered(ran.why)
+    # Whether a question of clang's was asked at all (`cli/unasked.hero`).
+    if program == "clang"
+        unasked.heard(ran)
     return ran
 
 # The `Ran` of the launch just made, from its answers and its paths, the rest
@@ -546,21 +546,21 @@ test "a program ended by the number of Windows' loader is read as one that did n
     crashed = run(program: "cmd", words: ["cmd", "/d", "/c", "exit", "-1073741819"], out: discard(), err: discard())
     assert crashed.started && crashed.signal == 0xc0000005 && crashed.code == 0xc0000005
 
-# DEFECT 3545: a clang that did not start is remembered,
-# whatever its caller makes of it, and another program that did not is not: its
-# caller tells it, and no check of the author's program is asked of it.
+# DEFECT 3545: a clang that did not start is remembered, whatever its caller
+# makes of it, and another program that did not is not: its caller tells it, and
+# no check of the author's program is asked of it.
 test "a clang that did not start is remembered, and another program's start is not (defect 3545)"
     absent = run(program: "heroes-no-such-program", words: ["heroes-no-such-program"], out: discard(), err: discard())
-    assert !absent.started && !os_reason.all_asked().is_err()
+    assert !absent.started && !unasked.all_asked().is_err()
     ran = run(program: "clang", words: ["clang", "--version"], out: discard(), err: discard())
-    assert ran.started && !os_reason.all_asked().is_err()
-    unasked = run(
+    assert ran.started && !unasked.all_asked().is_err()
+    unopened = run(
         program: "clang",
         words: ["clang", "--version"],
         out: "build/selftest-no-such-directory/out",
         err: discard()
     )
-    assert !unasked.started && os_reason.all_asked().is_err()
+    assert !unopened.started && unasked.all_asked().is_err()
 
 # DEFECT 3471: on Windows a read, a write in place and a folder made kept C's
 # number and called it the system's, and the runtime's own refusals were

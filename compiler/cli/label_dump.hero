@@ -49,7 +49,7 @@ function dump(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
     dir = t.build + "/renamed"
     process.mkdir_all(dir)?
     unit = dir + "/renamed-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     said = publish.private_name(dir + "/renamed-stdout.txt")
 
     # The probe's words, every package's search among them, in a file by the

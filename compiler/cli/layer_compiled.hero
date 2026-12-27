@@ -126,17 +126,19 @@ function compiled(t: toolchain.Toolchain, reach: str, rules: [str], members: [st
     # linker, for this build alone.
     held = left.len() == 0 && stood.held(rows.join("\n"), since: since, memo: memo) && stood.held(reach, since: since, memo: memo)
     path: str @= publish.private_name(stem) + suffix
+    keyed: publish.Keyed @= .no
 
     if held
+        keyed @ .answer
         path @ stem + "-" + listing.slice(from: 0, to: 16) + suffix
     served.seal(staged: staged, object: path)?
 
     # The records first: an archive that stands has its members' needs, its
     # link words and the members it left out.
-    publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: held)?
-    swift_runtime.keep(path, words: in_swift.search, keyed: held)?
+    publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: keyed)?
+    swift_runtime.keep(path, words: in_swift.search, keyed: keyed)?
     layer_left.write(archive: path, left: left, whole: every)?
-    publish.publish(staged: staged, path: path, keyed: held)?
+    publish.publish(staged: staged, path: path, keyed: keyed)?
     return ok(Archived(path: path, listing: listing, covered: covered, held: held, left: left))
 
 # The object an archive no member compiled for holds, `NONE` its one name,

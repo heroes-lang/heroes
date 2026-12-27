@@ -132,7 +132,7 @@ function published_as(binary: str, inner: str, module: str, relative: str) -> st
 # The author's names are asked, never those under `build/`, which are this
 # compiler's own. What answered can still change before it is replaced, so a
 # refusal after the first names what is already new.
-function laid(stage: str, inner: str, module: str, at: str, keyed: bool) -> ()?
+function laid(stage: str, inner: str, module: str, at: str, keyed: publish.Keyed) -> ()?
     wrote = process.files_under(stage)
 
     if wrote.is_err()
@@ -143,7 +143,7 @@ function laid(stage: str, inner: str, module: str, at: str, keyed: bool) -> ()?
         target = target_of(file: file, stage: stage, inner: inner, module: module, at: at)
 
         if target != at
-            if !keyed
+            if keyed == .no
                 asked(target: target, binary: at)?
             made @ made.push(file)
 
@@ -181,7 +181,7 @@ function target_of(file: str, stage: str, inner: str, module: str, at: str) -> s
 
 # One file put in its place, and where the linker made a directory, a `.dSYM`
 # being a tree, the directory made beside the binary as well.
-function placed_at(staged: str, target: str, tree: bool, keyed: bool) -> ()?
+function placed_at(staged: str, target: str, tree: bool, keyed: publish.Keyed) -> ()?
     if tree
         process.mkdir_all(publish.beside(path: target, name: "."))?
     return publish.publish(staged: staged, path: target, keyed: keyed)
@@ -317,7 +317,7 @@ test "a binary is replaced only where every file its link leaves beside it can b
     planted(dir, tree: false)
     assert !process.mkdir_all(at + ".pdb").is_err()
     told = "cannot write " + at + ".pdb: a directory is there; " + at + ".pdb is untouched, and " + at + " is untouched"
-    assert reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false)) == told
+    assert reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: .no)) == told
     assert read_file(at).must() == "old"
     assert !process.remove_tree(at + ".pdb").is_err()
 
@@ -326,7 +326,7 @@ test "a binary is replaced only where every file its link leaves beside it can b
     assert !write_file(path: at + ".pdb", text: "old names").is_err()
     assert !files.set_mode(path: at + ".pdb", mode: 292).is_err()
     refused = files.writable(at + ".pdb").is_err()
-    locked = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false))
+    locked = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: .no))
     assert !files.set_mode(path: at + ".pdb", mode: 420).is_err()
 
     # Root writes it all the same.
@@ -344,7 +344,7 @@ test "a binary is replaced only where every file its link leaves beside it can b
     planted(dir, tree: false)
     assert !process.remove_file(at).is_err()
     assert !process.mkdir_all(at).is_err()
-    late = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false))
+    late = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: .no))
     assert strings.starts_with(text: late, prefix: "cannot publish " + at + ": ")
     assert strings.ends_with(text: late, suffix: "; already replaced by this build's: " + at + ".pdb")
     assert read_file(at + ".pdb").must() == "new names"
@@ -352,7 +352,7 @@ test "a binary is replaced only where every file its link leaves beside it can b
 
     # And where nothing is in the way, both are the new program's.
     planted(dir, tree: true)
-    assert reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false)) == "ok"
+    assert reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: .no)) == "ok"
     assert read_file(at).must() == "new"
     assert read_file(at + ".pdb").must() == "new names"
     assert read_file(at + ".dSYM/Contents/one").must() == "new tree"
@@ -362,7 +362,7 @@ test "a binary is replaced only where every file its link leaves beside it can b
     assert !process.remove_tree(at + ".dSYM").is_err()
     assert !process.remove_file(at).is_err()
     assert !write_file(path: at + ".dSYM", text: "mine").is_err()
-    told_tree = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: false))
+    told_tree = reason(laid(stage: dir + "/stage", inner: "m.exe", module: "m", at: at, keyed: .no))
     assert strings.holds(text: told_tree, needle: "a file stands at `" + at + ".dSYM`, where a folder is made")
     assert strings.ends_with(text: told_tree, suffix: ", and " + at + " was not created")
     assert !process.path_exists(at)

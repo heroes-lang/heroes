@@ -259,7 +259,7 @@ test "a row clang writes whole is spelled as the folder of the search whose plac
     dir = "build/selftest-stand-in-placed"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir + "/inc/sub").is_err()
-    assert !publish.write_whole(path: dir + "/inc/data.bin", text: "Z", keyed: true).is_err()
+    assert !publish.write_whole(path: dir + "/inc/data.bin", text: "Z", keyed: .question).is_err()
     whole = files.resolved(dir).must()
     here = files.resolved(".").must()
     got = placed(

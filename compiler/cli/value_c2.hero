@@ -132,7 +132,7 @@ function canary_read(qs: [value_init.Question]) -> str?
 # the text's own line marks (`value_text.presumed`).
 function dumped(dir: str, one: value_run.Unit, base: str) -> clang_tree.Tree?
     base_i = publish.private_name(dir + "/base.i")
-    publish.write_whole(path: base_i, text: base, keyed: false)?
+    publish.write_whole(path: base_i, text: base, keyed: .no)?
     out = publish.private_name(dir + "/dump.json")
     errors = publish.private_name(dir + "/dump-errors.txt")
     words = strings.with_all(

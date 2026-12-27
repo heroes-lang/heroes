@@ -97,7 +97,7 @@ function compiled(t: toolchain.Toolchain, tu_text: str, object: str, under: comp
     zero.sanitize @ false
     c_file = publish.private_name(publish.beside(path: object, name: "held.c"))
     ir_path = publish.private_name(publish.beside(path: object, name: "held.ll"))
-    publish.write_whole(path: c_file, text: tu_text, keyed: false)?
+    publish.write_whole(path: c_file, text: tu_text, keyed: .no)?
     words = strings.with_all(list: compiling.unit_words(zero), more: flags.unwind_words(tu_text))
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: t.build + "/words")
     ran = process.run(

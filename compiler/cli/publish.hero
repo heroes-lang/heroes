@@ -38,15 +38,16 @@
 # there IS this file, so it is kept and the staged copy thrown away. Where
 # it is not, an author's `-o` naming a place rather than a content, nothing
 # is assumed and the failure is reported with the path and the operating
-# system's reason. Which destinations are keyed is the caller's to say,
-# because only the caller knows what the name was derived from.
+# system's reason. Which destinations are keyed is the caller's to say
+# (`Keyed`), because only the caller knows what the name was derived from.
 #
 # **A keyed file is never replaced by its own bytes** (`renamed_into`).
 #
-# **And none is written once a clang this process needed did not start**
-# (`os_reason.all_asked`, defect 3545): its bytes, or the verdict it
-# holds, may rest on a question nobody answered, and a key names no such thing,
-# so every later build would be served it as one that was.
+# **And one that rests on answers is written only where every question was
+# asked** (`unasked.all_asked`, defect 3545): once a clang this process needed did
+# not start, its bytes, or the verdict it holds, may rest on a question nobody
+# answered, and a key names no such thing, so every later build would be served
+# it as one that was. What a question is asked of rests on none, and is written.
 #
 # THE AUTHOR'S OWN FILE, which an `-o` or an in-place verb names, is
 # rewritten through a private name of this module's, by
@@ -58,7 +59,24 @@ use cli/path_room
 use cli/process
 use cli/process_names
 use cli/strings
+use cli/unasked
 use module/reading as file_reading
+
+# What a file's name says of its bytes, which every writer says of its own.
+#
+# There is no default: a file a later build is served, taken for one that rests
+# on nothing, would be the defect again (3545), and a question's C taken for an
+# answer would leave the author's mistake untold.
+variant Keyed
+    # Nothing: a place, an author's `-o` or a name of this process's own. What
+    # stands there is no copy of these bytes.
+    no
+    # All of them, and they rest on no answer of clang's: the C a question is
+    # asked of, and the words a program is handed.
+    question
+    # What they rest on, clang's answers among it: an object, a record, a kept
+    # verdict, a binary under `build/`.
+    answer
 
 # A name for `path` that no other process, and no other call in this one,
 # will ever ask for. The last part of the path keeps at most NAME_KEPT bytes
@@ -136,9 +154,9 @@ function name_room(path: str, cut: i64, suffix: str) -> i64
 # `write_file` emptied it: a private name a killed build left behind is this
 # process's own name only by a pid used again, so it is passed over for the
 # next, a few times and no more.
-function write_whole(path: str, text: str, keyed: bool) -> ()?
-    if keyed
-        os_reason.all_asked()?
+function write_whole(path: str, text: str, keyed: Keyed) -> ()?
+    if keyed == .answer
+        unasked.all_asked()?
     staged: str @= private_name(path)
     made: ()? @= files.stage(staged: staged, text: text, like: "")
     tries: i64 @= 1
@@ -165,10 +183,10 @@ constant STAGE_TRIES: i64
 # turns into `ld: unknown file type` at every later link (planted on this
 # Mac). The flush is `write_whole`'s stage's, asked of a path
 # (`files.flush`); a power cut itself is not run on any machine here.
-function publish(staged: str, path: str, keyed: bool) -> ()?
-    asked = os_reason.all_asked()
+function publish(staged: str, path: str, keyed: Keyed) -> ()?
+    asked = unasked.all_asked()
 
-    if keyed && asked.is_err()
+    if keyed == .answer && asked.is_err()
         discard(staged)
         return asked
 
@@ -181,8 +199,8 @@ function publish(staged: str, path: str, keyed: bool) -> ()?
 # a file there with these bytes standing as another build's copy, and one with
 # other bytes, or no second name, renamed over as before (defect 2142: MSVC's
 # linker refused an object replaced under it, 5 times in 1,200 builds).
-function renamed_into(staged: str, path: str, keyed: bool) -> ()?
-    if keyed && (!files.second_name(existing: staged, name: path).is_err() || same_bytes(one: staged, other: path))
+function renamed_into(staged: str, path: str, keyed: Keyed) -> ()?
+    if keyed != .no && (!files.second_name(existing: staged, name: path).is_err() || same_bytes(one: staged, other: path))
         discard(staged)
         return ok()
 
@@ -202,11 +220,11 @@ function same_bytes(one: str, other: str) -> bool
 # FILE is there, which is another build's copy of these bytes, whatever the
 # platform's number for its refusal. A directory there is no artifact. The
 # reason is read before the throwing away, which asks the system again.
-function not_published(staged: str, path: str, keyed: bool) -> ()?
+function not_published(staged: str, path: str, keyed: Keyed) -> ()?
     why = os_reason.because()
     discard(staged)
 
-    if keyed && process.path_exists(path) && !process.is_directory(path)
+    if keyed != .no && process.path_exists(path) && !process.is_directory(path)
         return ok()
     return fail(code: "not_written", msg: "cannot publish " + path + why)
 
@@ -276,7 +294,7 @@ test "a publish replaces what was there with the whole of what was written, and 
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/target", text: "OLD").is_err()
-    assert !write_whole(path: dir + "/target", text: "NEW", keyed: false).is_err()
+    assert !write_whole(path: dir + "/target", text: "NEW", keyed: .no).is_err()
     assert read_file(dir + "/target").must() == "NEW"
     assert process.files_under(dir).must() == [dir + "/target"]
 
@@ -298,7 +316,7 @@ test "a private name a killed build left behind is passed over and never written
 
     left = target + "." + process_names.own_id() + "-" + (serial + 1).to_str() + ".tmp"
     assert !write_file(path: left, text: "LEFT BY A KILLED BUILD").is_err()
-    assert !write_whole(path: target, text: "NEW", keyed: true).is_err()
+    assert !write_whole(path: target, text: "NEW", keyed: .answer).is_err()
     assert read_file(target).must() == "NEW"
     assert read_file(left).must() == "LEFT BY A KILLED BUILD"
 
@@ -314,7 +332,7 @@ test "a file another process wrote is flushed and published whole, and nothing t
     assert !write_file(path: dir + "/app.o", text: "EARLIER").is_err()
     staged = private_name(dir + "/app.o")
     assert !write_file(path: staged, text: "WHAT CLANG WROTE").is_err()
-    assert !publish(staged: staged, path: dir + "/app.o", keyed: false).is_err()
+    assert !publish(staged: staged, path: dir + "/app.o", keyed: .no).is_err()
     assert read_file(dir + "/app.o").must() == "WHAT CLANG WROTE"
     assert !process.path_exists(staged)
     gone = files.flush(dir + "/nothing.o")
@@ -335,7 +353,7 @@ test "a keyed destination another build published is kept"
     assert !process.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/artifact", text: "THEIRS").is_err()
     staged = private_name(dir + "/artifact")
-    assert !publish(staged: staged, path: dir + "/artifact", keyed: true).is_err()
+    assert !publish(staged: staged, path: dir + "/artifact", keyed: .answer).is_err()
     assert read_file(dir + "/artifact").must() == "THEIRS"
 
 # **A keyed file is never replaced by its own bytes** (defect 2142): the file
@@ -346,12 +364,12 @@ test "a keyed file with these bytes stands, one with other bytes is replaced, an
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
     path = dir + "/artifact"
-    assert !write_whole(path: path, text: "SAME", keyed: true).is_err()
+    assert !write_whole(path: path, text: "SAME", keyed: .answer).is_err()
     assert read_file(path).must() == "SAME"
     assert !files.second_name(existing: path, name: dir + "/witness").is_err()
-    assert !write_whole(path: path, text: "SAME", keyed: true).is_err()
+    assert !write_whole(path: path, text: "SAME", keyed: .answer).is_err()
     assert files.names_of(path) == 2
-    assert !write_whole(path: path, text: "OTHER", keyed: true).is_err()
+    assert !write_whole(path: path, text: "OTHER", keyed: .answer).is_err()
     assert read_file(path).must() == "OTHER"
     assert files.names_of(path) == 1
     assert read_file(dir + "/witness").must() == "SAME"
@@ -391,7 +409,7 @@ test "an author's destination is never kept that way: the failure names it and s
     assert !process.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/app", text: "EARLIER").is_err()
     staged = private_name(dir + "/app")
-    said = failure_of(publish(staged: staged, path: dir + "/app", keyed: false))
+    said = failure_of(publish(staged: staged, path: dir + "/app", keyed: .no))
     assert strings.holds(
         text: said,
         needle: "not_written: cannot publish " + dir + "/app: the operating system's own reason is "
@@ -406,12 +424,12 @@ test "a directory where a keyed file belongs is no artifact, and is reported, an
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir + "/artifact").is_err()
     assert !write_file(path: dir + "/artifact/inside", text: "x").is_err()
-    said = failure_of(write_whole(path: dir + "/artifact", text: "MINE", keyed: true))
+    said = failure_of(write_whole(path: dir + "/artifact", text: "MINE", keyed: .answer))
     assert strings.holds(text: said, needle: "cannot publish " + dir + "/artifact")
     assert process.files_under(dir).must() == [dir + "/artifact/inside"]
 
 test "a write that cannot happen names the path and the operating system's reason"
-    said = failure_of(write_whole(path: "build/selftest-publish-none/deeper/x.c", text: "int x;", keyed: true))
+    said = failure_of(write_whole(path: "build/selftest-publish-none/deeper/x.c", text: "int x;", keyed: .answer))
     assert strings.holds(
         text: said,
         needle: "not_written: cannot write build/selftest-publish-none/deeper/x.c: the operating system's own reason is "
@@ -519,25 +537,27 @@ test "a folder that cannot be made is told by the reason its own mkdir gave (def
     assert !files.set_mode(path: dir + "/shut", mode: 0o755).is_err()
     assert !process.remove_tree(dir).is_err()
 
-# DEFECT 3545: what a build keeps under a key after a clang it
-# needed did not start rests on a question nobody answered, and every later
-# build would be served it. Neither writer keeps it, and each says why; a file
-# that is not keyed, the C a question is asked of among them, is written as it
-# was. Each test is a process of its own, so no other reads this one's reason.
-test "nothing is kept under a key once a clang this process needed did not start (defect 3545)"
+# DEFECT 3545: what a build keeps under a key after a clang it needed did not
+# start rests on a question nobody answered, and every later build would be served
+# it. Neither writer keeps it, and each says why; the C a question is asked of and
+# a file at a place are written as they were. Each test is a process of its own,
+# so no other reads this one's reason.
+test "nothing that rests on answers is kept once a clang this process needed did not start, and a question's own C is (defect 3545)"
     dir = "build/selftest-publish-unasked"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
-    assert !write_whole(path: dir + "/before", text: "1", keyed: true).is_err()
-    os_reason.unanswered(35)
-    refused = write_whole(path: dir + "/kept", text: "1", keyed: true)
+    assert !write_whole(path: dir + "/before", text: "1", keyed: .answer).is_err()
+    unasked.remembered("the first reason")
+    refused = write_whole(path: dir + "/kept", text: "1", keyed: .answer)
     assert code_said(refused) == "not_started"
-    assert strings.holds(text: message_of(refused), needle: "the operating system's own reason is 35")
+    assert strings.ends_with(text: message_of(refused), suffix: ": the first reason")
     assert !process.path_exists(dir + "/kept")
     assert !write_file(path: dir + "/staged", text: "1").is_err()
-    assert code_said(publish(staged: dir + "/staged", path: dir + "/kept", keyed: true)) == "not_started"
+    assert code_said(publish(staged: dir + "/staged", path: dir + "/kept", keyed: .answer)) == "not_started"
     assert !process.path_exists(dir + "/kept") && !process.path_exists(dir + "/staged")
-    assert !write_whole(path: dir + "/asked.c", text: "1", keyed: false).is_err()
+    assert !write_whole(path: dir + "/asked.c", text: "1", keyed: .question).is_err()
+    assert !write_whole(path: dir + "/placed", text: "1", keyed: .no).is_err()
+    assert read_file(dir + "/asked.c").must() == "1" && read_file(dir + "/placed").must() == "1"
     assert !process.remove_tree(dir).is_err()
 
 function code_said(failed: ()?) -> str

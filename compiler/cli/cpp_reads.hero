@@ -89,7 +89,7 @@ function c_stops(build: str, words: [str], header: str) -> Stop?
         return fail(code: "unasked", msg: "no folder for the reading")
     unit = dir + "/empty.c"
 
-    if publish.write_whole(path: unit, text: "", keyed: true).is_err()
+    if publish.write_whole(path: unit, text: "", keyed: .question).is_err()
         return fail(code: "unasked", msg: "no unit for the reading")
     none: [str] = []
     as_cpp = stop(dir: dir, words: cpp_found.as_cpp(words), language: "c++", header: header, unit: unit, types: none)?
@@ -141,7 +141,7 @@ record Reading
 function stop(dir: str, words: [str], language: str, header: str, unit: str, types: [str]) -> Reading?
     names = declared(dir: dir, language: language)
 
-    if publish.write_whole(path: names, text: "", keyed: true).is_err()
+    if publish.write_whole(path: names, text: "", keyed: .question).is_err()
         return fail(code: "unasked", msg: "no file for the names")
     lines: [str] @= []
     seen: [Stop] @= []
@@ -170,7 +170,7 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str, typ
             lines @ lines.push(declaration.must() + "\n")
             typed @ with_type(typed, declaration: declaration.must())
 
-            if publish.write_whole(path: names, text: lines.join(""), keyed: true).is_err()
+            if publish.write_whole(path: names, text: lines.join(""), keyed: .question).is_err()
                 return fail(code: "unasked", msg: "no file for the names")
             seen @ seen.push(here)
         else if !stand_in(dir: dir, name: missing.must())
@@ -314,7 +314,7 @@ function stand_in(dir: str, name: str) -> bool
 
     if process.mkdir_all(path.slice(from: 0, to: cut)).is_err()
         return false
-    return !publish.write_whole(path: path, text: "", keyed: true).is_err()
+    return !publish.write_whole(path: path, text: "", keyed: .question).is_err()
 
 # A stack less the `<built-in>` step `-include` puts above the header.
 function from_header(steps: [clang_place.Place]) -> [clang_place.Place]

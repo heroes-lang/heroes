@@ -100,7 +100,7 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], listed: List
     out: {str: i64} @= {}
     unit = base + "/room.c"
 
-    if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
+    if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: listed.text, keyed: .question).is_err()
         return out
     units = strings.with_all(list: [unit], more: listed.inputs)
     guesses: {str: i64} @= {}
@@ -251,7 +251,7 @@ function linked(from: str, to: str) -> ()?
     if !files.second_name(existing: from, name: to).is_err()
         return ok()
     text = file_reading.text_of(from)?
-    return publish.write_whole(path: to, text: text, keyed: true)
+    return publish.write_whole(path: to, text: text, keyed: .question)
 
 # The longest folder at `folder`'s place that leaves room, the others short,
 # found by halving between the short one, which lists, and `folder`'s own

@@ -178,7 +178,7 @@ function preprocessed(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
     dir = t.build + "/defined"
     process.mkdir_all(dir)?
     unit = dir + "/defined-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out_at = publish.private_name(dir + "/library.i")
     line = response_file.carried(
         line: strings.with_all(list: ["clang", "-fno-color-diagnostics"], more: probe.words),

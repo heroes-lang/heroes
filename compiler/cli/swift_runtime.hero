@@ -142,7 +142,7 @@ function kept_at(made: str) -> str
 
 # `words` kept beside the archive at `made`, published as its needs are
 # (`publish.write_whole`, keyed where the archive is).
-function keep(made: str, words: [str], keyed: bool) -> ()?
+function keep(made: str, words: [str], keyed: publish.Keyed) -> ()?
     return publish.write_whole(path: kept_at(made), text: words.join("\n"), keyed: keyed)
 
 # The link words kept beside the archive at `made`, its empty lines none;
@@ -186,9 +186,9 @@ test "a link for an older macOS searches swiftc's back-deployment folder, a newe
     assert !process.mkdir_all(folder).is_err()
     made = folder + "/layer-0.a"
     assert kept(made).is_err()
-    assert !keep(made, words: [], keyed: false).is_err()
+    assert !keep(made, words: [], keyed: .no).is_err()
     assert kept(made).must().len() == 0
-    assert !keep(made, words: ["-L/x y/macosx"], keyed: false).is_err()
+    assert !keep(made, words: ["-L/x y/macosx"], keyed: .no).is_err()
     assert kept(made).must() == ["-L/x y/macosx"]
     assert linked(made).must() == [made, "-L/x y/macosx"]
     t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()

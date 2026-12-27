@@ -81,7 +81,7 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
     own = publish.private_name(named)
     c_file = own + ".c"
     object = own + ".o"
-    publish.write_whole(path: c_file, text: source_text, keyed: false)?
+    publish.write_whole(path: c_file, text: source_text, keyed: .no)?
     made = process.run(
         program: "clang",
         words: strings.with_all(

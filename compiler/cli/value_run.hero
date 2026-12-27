@@ -91,7 +91,7 @@ record Unit
 function preprocessed(dir: str, one: Unit, defines: bool) -> str?
     process.mkdir_all(dir)?
     unit = dir + "/" + unit_names.c_name(one.module)
-    publish.write_whole(path: unit, text: value_probe.unit_text(one.text), keyed: true)?
+    publish.write_whole(path: unit, text: value_probe.unit_text(one.text), keyed: .question)?
     i_path = publish.private_name(dir + "/unit.i")
     head: [str] @= ["clang", "-E"]
 
@@ -160,7 +160,7 @@ function leave_out(target: str) -> [str]
 # `probe.i` published over the copy the other's clang held open, reason 5.
 function compiled(dir: str, one: Unit, text: str, level: str) -> str?
     probe_i = publish.private_name(dir + "/probe.i")
-    publish.write_whole(path: probe_i, text: text, keyed: false)?
+    publish.write_whole(path: probe_i, text: text, keyed: .no)?
     object = publish.private_name(dir + "/probe.o")
     words = strings.with_all(
         list: strings.with_all(list: ["clang", "-x", "cpp-output"], more: one.words),
@@ -216,7 +216,7 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
         more: strings.with_all(list: ["-g0", object, "-x", "c", driver_c, "-x", "none", runtime], more: layer_words)
     )
     line @ strings.with_all(list: line, more: leave_out(t.target))
-    publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: false)?
+    publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: .no)?
     errors = publish.private_name(dir + "/link-errors.txt")
     line @ line.push("-o").push(binary)
     linked = link_start.linked(line, msvc: link_flags.msvc(t.target), build: t.build, err: errors)

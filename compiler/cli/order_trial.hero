@@ -211,7 +211,7 @@ function written(t: toolchain.Toolchain, text: str) -> str?
     dir = t.build + "/order"
     process.mkdir_all(dir)?
     unit = dir + "/order-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     return ok(unit)
 
 ## Tests

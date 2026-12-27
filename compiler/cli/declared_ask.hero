@@ -88,7 +88,7 @@ function said_of(t: toolchain.Toolchain, words: [str], text: str, kind: str) -> 
     dir = t.build + "/declared"
     process.mkdir_all(dir)?
     unit = dir + "/" + kind + "-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     err = publish.private_name(dir + "/said.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang", "-fsyntax-only"], more: words), dir: dir)
     ran = process.run(program: "clang", words: line.push(unit), out: process.discard(), err: err)
@@ -129,7 +129,7 @@ function listed(t: toolchain.Toolchain, words: [str], text: str) -> [str]?
     dir = t.build + "/declared"
     process.mkdir_all(dir)?
     unit = dir + "/listed-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     depfile = publish.private_name(dir + "/listed.d")
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
     ran = process.run(

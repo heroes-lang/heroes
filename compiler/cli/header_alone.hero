@@ -51,7 +51,7 @@ function compiles(t: toolchain.Toolchain, under: compiling.Compiling, headers: [
         return false
     unit = dir + "/alone-" + digest.digest(text) + ".c"
 
-    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
+    if publish.write_whole(path: unit, text: text, keyed: .question).is_err()
         return false
     line = response_file.carried(
         line: strings.with_all(list: ["clang", "-fsyntax-only"], more: compiling.probe_words(under)),

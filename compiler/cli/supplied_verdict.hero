@@ -11,7 +11,6 @@
 # (`Judging`, `traced`, `folders`), that one for the two functions here.
 
 use cli/link_flags
-use cli/os_reason
 use cli/publish
 use cli/stood
 use cli/strings
@@ -29,6 +28,7 @@ use cli/supplied_unsettled
 use cli/supplied_versions
 use cli/supplied_windows
 use cli/toolchain
+use cli/unasked
 
 # The verdict once the real link linked, read from what it said (both its
 # streams) and its map, with the probes' answers, kept or asked.
@@ -121,14 +121,14 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
 
     if asking.len() > 0 && j.named.len() < 2
         probes @ supplied_kept.kept(path: at, opened: opened).default(probes)
-    unasked: [str] @= []
+    owed: [str] @= []
 
     for b in asking
         if probes.platform[b.name].is_err()
-            unasked @ unasked.push(b.name)
+            owed @ owed.push(b.name)
 
-    if unasked.len() > 0
-        answered = supplied_platform.platform(t, line: j.line, names: unasked)
+    if owed.len() > 0
+        answered = supplied_platform.platform(t, line: j.line, names: owed)
 
         if !answered.is_err()
             # ORDER: none, each answer is written into a map, whose order
@@ -164,7 +164,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
     )
 
     # Kept by a writer of its own, so the question `publish` asks is asked here.
-    if fresh && !os_reason.all_asked().is_err()
+    if fresh && !unasked.all_asked().is_err()
         supplied_kept.keep(path: at, p: probes, opened: opened, since: since)
 
     if found.len() == 0 && paired.len() == 0

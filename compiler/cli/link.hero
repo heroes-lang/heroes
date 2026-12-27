@@ -25,6 +25,7 @@ use cli/response_file
 use cli/strings
 use cli/supplied
 use cli/toolchain
+use cli/unasked
 use cli/units
 use module/reading as file_reading
 
@@ -107,7 +108,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
     # `-o` that is a link: that one is written through to the file it names
     # and stays a link (defect 136), where the rename used to replace it.
     at: str @= binary
-    keyed: bool @= true
+    keyed: publish.Keyed @= .answer
 
     if !output.is_err()
         binary @ output.must()
@@ -122,7 +123,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         # directory that is not there, which is the author's to make, since
         # the stage below would make it and the linker never did.
         at @ author_file.landing_for(binary)?
-        keyed @ false
+        keyed @ .no
 
     # Something that is no file, `-o /dev/null`, `NUL`, a pipe, cannot be
     # renamed over and nothing can be made beside it: the program is linked
@@ -184,7 +185,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         return fail(code: link_code(linked), msg: said)
 
     # Nothing is written of a program clang was not asked every question of.
-    asked = os_reason.all_asked()
+    asked = unasked.all_asked()
 
     if asked.is_err()
         _ = link_room.cleared(stage)
@@ -813,11 +814,12 @@ test "a library that needs another links in every order its words are written in
 
     assert !process_names.given_back(dir).is_err()
 
-# DEFECT 3545: a program is written only where clang was asked
-# every question of it. The same line links before a clang did not start and
-# writes nothing after, whichever question it was, at an author's `-o` and
-# under `build/`, and its private folder is gone. A reason of 35 is a launch
-# macOS had no room for.
+# DEFECT 3545: a program is written only where clang was asked every question of
+# it. The same line links before a clang did not start and writes nothing after,
+# whichever question it was, at an author's `-o` and under `build/`, and its
+# private folder is gone. The words the link is handed rest on no answer and are
+# written either way, so at the author's `-o`, which is no keyed name, it is the
+# question asked after the link that stops it, and nothing before.
 test "no binary is written of a program clang was not asked every question of (defect 3545)"
     dir = "build/selftest-link-unasked"
     assert !process.remove_tree(dir).is_err()
@@ -841,7 +843,7 @@ test "no binary is written of a program clang was not asked every question of (d
             output @ ok(dir + "/" + name)
 
         if name == "after"
-            os_reason.unanswered(35)
+            unasked.remembered("the first reason")
         went = link_objects(
             t,
             objects: [dir + "/main.o"],
@@ -858,7 +860,7 @@ test "no binary is written of a program clang was not asked every question of (d
 
         match went
             .ok    => assert name == "before"
-            .err e => assert name != "before" && e.code == "not_started" && strings.holds(text: e.msg, needle: "the operating system's own reason is 35")
+            .err e => assert name != "before" && e.code == "not_started" && strings.ends_with(text: e.msg, suffix: ": the first reason")
 
     assert process.path_exists(dir + "/before" + process.exe_suffix())
     assert !process.path_exists(dir + "/after" + process.exe_suffix())

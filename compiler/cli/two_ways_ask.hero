@@ -103,7 +103,7 @@ function listed(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
 function listing(dir: str, text: str, words: [str]) -> str?
     process.mkdir_all(dir)?
     path = dir + "/listed-" + digest.digest(text) + ".c"
-    publish.write_whole(path: path, text: text, keyed: true)?
+    publish.write_whole(path: path, text: text, keyed: .question)?
     said = publish.private_name(dir + "/listed-stdout.txt")
     line = response_file.carried(
         line: strings.with_all(list: ["clang", "-fsyntax-only", "-Xclang", "-ast-list"], more: words),
@@ -222,7 +222,7 @@ function overloads_in(said: str) -> {str: bool}
 function asked_of(dir: str, text: str, words: [str]) -> str?
     process.mkdir_all(dir)?
     path = dir + "/two-ways-" + digest.digest(text) + ".c"
-    publish.write_whole(path: path, text: text, keyed: true)?
+    publish.write_whole(path: path, text: text, keyed: .question)?
     err = publish.private_name(dir + "/two-ways-stderr.txt")
     line = response_file.carried(
         line: strings.with_all(

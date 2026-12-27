@@ -45,7 +45,7 @@ constant SEAL: str
 
 # `text` published at `path`, sealed, under the keyed rule `publish` keeps.
 function write(path: str, text: str) -> ()?
-    return publish.write_whole(path: path, text: sealed(text), keyed: true)
+    return publish.write_whole(path: path, text: sealed(text), keyed: .answer)
 
 # The text a writer kept at `path`, or none: no file, one that would not read,
 # or one that is not whole as its seal says.

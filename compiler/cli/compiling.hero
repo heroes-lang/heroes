@@ -259,7 +259,7 @@ function reads_text(build: str, words: [str], text: str, @memo: {str: str}) -> s
     dir = build + "/reads"
     process.mkdir_all(dir)?
     unit = dir + "/reads-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
     none: [str] = []
     return opening.reached(

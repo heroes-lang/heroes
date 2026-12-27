@@ -68,7 +68,7 @@ constant UNREAD: str
 # answers nothing.
 function dump(a: Asking, dump_text: str) -> str?
     dump_c = pointee.unit_path(dir: a.dir, stem: "dump", text: dump_text)
-    publish.write_whole(path: dump_c, text: dump_text, keyed: true)?
+    publish.write_whole(path: dump_c, text: dump_text, keyed: .question)?
     out_path = publish.private_name(a.dir + "/dump.txt")
     err_path = publish.private_name(a.dir + "/dump-stderr.txt")
     line: [str] @= ["clang", "-fsyntax-only", "-Xclang", "-fdump-record-layouts"]
@@ -120,7 +120,7 @@ function judged(a: Asking, sum: str, text: str) -> ()?
             return ok()
         return fail(code: "clang", msg: known.must())
     check_c = pointee.unit_path(dir: a.dir, stem: "check", text: text)
-    publish.write_whole(path: check_c, text: text, keyed: true)?
+    publish.write_whole(path: check_c, text: text, keyed: .question)?
     err_path = publish.private_name(a.dir + "/check-stderr.txt")
     line: [str] @= ["clang", "-fsyntax-only", "-ferror-limit=0"]
     line @ searched(a, line: line)

@@ -250,7 +250,7 @@ function asked(build: str, runtime: str) -> {str: str}?
     process.mkdir_all(dir)?
     text = "#include \"" + UNIT + "\"\n"
     unit = dir + "/prefix-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out = publish.private_name(dir + "/dump.json")
     err = publish.private_name(dir + "/said.txt")
     head = strings.with_all(

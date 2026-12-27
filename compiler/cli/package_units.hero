@@ -278,7 +278,7 @@ function said_by(build: str, words: [str], text: str) -> str
         return ""
     unit = dir + "/listed-" + digest.digest(text) + ".c"
 
-    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
+    if publish.write_whole(path: unit, text: text, keyed: .question).is_err()
         return ""
     err = publish.private_name(dir + "/missing.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)

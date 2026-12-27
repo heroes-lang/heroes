@@ -1,0 +1,102 @@
+# A question of clang's nobody answered, and what is written after one
+# (design.md §1.12, §4.19; defect 3545, 2026-12-27).
+#
+# **A question clang was never started for has no answer, and nothing that
+# rests on answers is written after one.** A build asks clang many questions of
+# a program before and beside compiling it, and the askers of most read a clang
+# that did not start as one that refused nothing: the check of a group record's
+# layout did, so a construction leaving out a field would be built and told as
+# right. So `process.run_fed`, which starts every clang of the compiler's, hands
+# each to `heard`, and what writes asks `all_asked` first: every file kept under
+# a key (`cli/publish.hero`), so no later build is served what this one did not
+# ask, every binary (`cli/link.hero`), the C of `--emit-c`
+# (`cli/artifact.hero`) and the probes' answers (`cli/supplied_verdict.hero`).
+#
+# **What a question is asked of is written all the same**, its C and the file of
+# clang's words (`publish.Keyed`): they rest on no answer, and without them a
+# later question, the one that names the author's mistake among them, could not
+# be asked of a clang that starts again.
+#
+# **The reason kept is what happened, in words** (`clang_asked.unstarted`): a
+# file under `build/` that clang's words go to and could not be opened, on a full
+# disk, say, is told as that file and never as clang. The language has no mutable
+# global, so the runtime keeps them, the process's first and no other
+# (`hero_run_unasked`, `runtime/hero_compiler.h`).
+
+use cli/clang_asked
+use cli/process
+use cli/strings
+
+extern "hero_compiler.h"
+    function hero_run_unasked(why: str) -> str
+
+# What a launch of clang's leaves for what is written after it: nothing where it
+# started, the reason where it did not. **Asked of `clang` by that name alone**,
+# so every start of clang's names it, and none stands behind another program,
+# `env` among them (`link_start.plain_words`).
+function heard(ran: process.Ran)
+    if !ran.started
+        remembered(clang_asked.unstarted(ran, what: "one of the questions this build asks of it"))
+
+# `why` kept as this process's reason, but where one stands.
+function remembered(why: str)
+    _ = hero_run_unasked(why: why)
+
+# `ok` where every clang this process asked a question of did start.
+function all_asked() -> ()?
+    why = hero_run_unasked(why: "")
+
+    if why == ""
+        return ok()
+    return fail(
+        code: "not_started",
+        msg: "whether this program is right is not known, so nothing was written of it: " + why
+    )
+
+# The failure of a build clang refused, `refused`, whose mistake no reader told,
+# where a question of the readers' was never answered: clang's words `said`, and
+# never *internal error*, which blames this compiler for an answer nobody gave.
+# Absent where every question was.
+function untold(refused: str, said: str) -> str?
+    why = hero_run_unasked(why: "")
+
+    if why == ""
+        return fail(code: "none", msg: "every question was answered")
+    return ok(refused + ", and whose mistake that is could not be asked: " + why + "\n" + said)
+
+## Tests
+
+# The reason is kept for the process and the first stands; each test is a
+# process of its own (`verbs.run_test`), so no other reads this one's.
+test "a clang that did not start is remembered with its reason, the first of them, and what is written after asks first (defect 3545)"
+    assert !all_asked().is_err() && untold(refused: "refused", said: "words").is_err()
+    heard(clang_asked.ended_by(0))
+    heard(clang_asked.ended_by(0xc0000005))
+    assert !all_asked().is_err()
+    heard(clang_asked.ended_by(0xc0000142))
+    heard(clang_asked.ended_by(0xc0000135))
+    words = "clang could not be started, so one of the questions this build asks of it did not run; Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready).\n  clang read nothing, so nothing was refused: the same line may work when typed again; where it never does, look at `clang`'s own installation"
+
+    match all_asked()
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "whether this program is right is not known, so nothing was written of it: " + words
+
+    assert untold(refused: "clang refused the generated C", said: "x.c:1:1: error: y").must() == "clang refused the generated C, and whose mistake that is could not be asked: " + words + "\nx.c:1:1: error: y"
+
+# THE SHAPE BESIDE IT: a file clang's words go to that could not be opened left
+# the question unasked too, and is told as that file, never as clang.
+test "a question unasked since the file of clang's words could not be opened is told by that file (defect 3545)"
+    at = "build/selftest-no-such-directory/said.txt"
+    ran = process.run(program: "clang", words: ["clang", "--version"], out: process.discard(), err: at)
+    assert !ran.started && ran.stream == 2
+
+    match all_asked()
+        .ok => assert false
+        .err e =>
+            assert strings.starts_with(
+                text: e.msg,
+                prefix: "whether this program is right is not known, so nothing was written of it: clang was not started: the file its errors go to, `" + at + "`, could not be opened; the operating system's own reason is "
+            )
+            assert strings.ends_with(text: e.msg, suffix: ", so one of the questions this build asks of it did not run")

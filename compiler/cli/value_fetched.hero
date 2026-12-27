@@ -171,7 +171,7 @@ function where(q: value_init.Question) -> str
 # private name removed once clang has run (`value_c2.dumped`'s reason).
 function asked_of_clang(dir: str, one: value_run.Unit, text: str) -> str?
     file = publish.private_name(dir + "/judged.i")
-    publish.write_whole(path: file, text: text, keyed: false)?
+    publish.write_whole(path: file, text: text, keyed: .no)?
     err = publish.private_name(dir + "/judged-said.txt")
     words = strings.with_all(
         list: strings.with_all(list: ["clang", "-x", "cpp-output"], more: one.words),

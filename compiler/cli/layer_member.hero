@@ -104,9 +104,9 @@ function object(t: toolchain.Toolchain, member: str, name: str, rule: str?, word
     staged = publish.private_name(kept)
     files.second_name(existing: archived, name: staged)?
     served.seal(staged: staged, object: kept)?
-    publish.write_whole(path: supplied_kept.layer_needs_path(kept), text: needs.join("\n"), keyed: true)?
-    publish.publish(staged: staged, path: kept, keyed: true)?
-    publish.write_whole(path: stem + ".deps.txt", text: listing, keyed: true)?
+    publish.write_whole(path: supplied_kept.layer_needs_path(kept), text: needs.join("\n"), keyed: .answer)?
+    publish.publish(staged: staged, path: kept, keyed: .answer)?
+    publish.write_whole(path: stem + ".deps.txt", text: listing, keyed: .answer)?
     return ok(Member(object: archived, rows: rows, needs: needs))
 
 # The message `got` carries where it is a member's failure

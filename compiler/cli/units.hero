@@ -177,7 +177,7 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
     # there is these bytes. It was written in place until defect 134, and
     # a clang could read it while another build truncated it.
     c_file = dir + "/" + unit_names.c_name(module)
-    publish.write_whole(path: c_file, text: tu_text, keyed: true)?
+    publish.write_whole(path: c_file, text: tu_text, keyed: .question)?
 
     # **Clang's three outputs are this compile's alone** (defects 057 and
     # 134). They were one name per directory, `<m>.o.tmp`, `<m>.d` and
@@ -273,7 +273,7 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
     # build compiles the unit again.
     if !stood.held(rows.must(), since: since, memo: memo) || !stood.held(reach.default(""), since: since, memo: memo)
         moved = publish.private_name(dir + "/" + unit_names.stem_of(module)) + ".o"
-        publish.publish(staged: staged, path: moved, keyed: false)?
+        publish.publish(staged: staged, path: moved, keyed: .no)?
         return ok(moved)
     listing = deps.pointer_text(rows.must())
     sum = listing.slice(from: 0, to: 16)
@@ -296,7 +296,7 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
     # The seal is of what clang wrote, taken before the object is published
     # and published before the record (defect 443).
     served.seal(staged: staged, object: object)?
-    publish.publish(staged: staged, path: object, keyed: true)?
+    publish.publish(staged: staged, path: object, keyed: .answer)?
     kept.write(path: unit_names.warnings_of(dir: dir, sum: sum), text: said)?
 
     # Keyed in the one sense a record can be: any record another build
@@ -305,7 +305,7 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
     # (`opening.covers`): otherwise the key cannot see all it depends on, and
     # the object serves this build alone.
     if opening.covers(reach, listed: rows.must())
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
     return ok(object)
 
 function failure_note(failed: ()?) -> str

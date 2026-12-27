@@ -79,7 +79,7 @@ function reading(build: str, words: [str], name: str) -> str
     text = "#include <" + name + ">\n"
     unit = dir + "/found-" + digest.digest(text) + ".c"
 
-    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
+    if publish.write_whole(path: unit, text: text, keyed: .question).is_err()
         return ""
     kept = as_cpp(words)
     not_found = "'" + name + "' file not found"
@@ -140,7 +140,7 @@ function among_system(build: str, words: [str], name: str) -> bool
     text = "#include <" + name + ">\n"
     unit = dir + "/found-" + digest.digest(text) + ".c"
 
-    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
+    if publish.write_whole(path: unit, text: text, keyed: .question).is_err()
         return false
     out_at = publish.private_name(dir + "/found-out.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)

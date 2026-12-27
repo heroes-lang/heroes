@@ -65,12 +65,12 @@ use cli/layer_beside
 use cli/layer_carried
 use cli/layer_first
 use cli/one_file
-use cli/os_reason
 use cli/pointee_ask
 use cli/probe_checks
 use cli/probing
 use cli/settled
 use cli/toolchain
+use cli/unasked
 use diag
 use emit
 use emit/externs as emit_externs
@@ -195,7 +195,7 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
     text @ text + layer_carried.text(carried, back: macro_guard.taken_back(saves.bound))
 
     # Nothing is written of a program clang was not asked every question of.
-    os_reason.all_asked()?
+    unasked.all_asked()?
 
     if options.output.is_err()
         io.print_artifact(text: text)

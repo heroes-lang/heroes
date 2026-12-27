@@ -221,7 +221,7 @@ function probe_words(target: str, line: [str], names: [str], trace: bool, map_pa
         )
     else if !link_flags.msvc(target)
         words @ words.push("-Wl,-t")
-    carried = response_file.through(line: words, at: at, keyed: false)?
+    carried = response_file.through(line: words, at: at, keyed: .no)?
     return ok(run_words(strings.with_all(list: carried, more: ["-o", binary])))
 
 # One probe link of `line`, into private names it removes; with `trace`, each

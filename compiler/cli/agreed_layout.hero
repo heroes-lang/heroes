@@ -240,7 +240,7 @@ function listed_reading(a: Asking, headers: [str], words: [str], wanted: [i64], 
         return was
     process.mkdir_all(dir)?
     unit = pointee.unit_path(dir: dir, stem: "dump", text: text)
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out_path = publish.private_name(dir + "/dump-out.txt")
     line: [str] @= response_file.carried(
         line: strings.with_all(list: ["clang", "-fsyntax-only", "-Xclang", "-fdump-record-layouts"], more: words),

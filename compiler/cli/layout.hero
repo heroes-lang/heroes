@@ -127,7 +127,7 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
             return answered(a, p, wanted: wanted, sum: known.must(), said: screen.must(), @laid)
     process.mkdir_all(dir)?
     screen_c = pointee.unit_path(dir: dir, stem: "screen", text: screen_text)
-    publish.write_whole(path: screen_c, text: screen_text, keyed: true)?
+    publish.write_whole(path: screen_c, text: screen_text, keyed: .question)?
     depfile = publish.private_name(dir + "/screen.d")
     err_path = publish.private_name(dir + "/screen-stderr.txt")
     line: [str] @= layout_runs.searched(a, line: ["clang", "-fsyntax-only", "-ferror-limit=0"])
@@ -171,7 +171,7 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
     verdict = answered(a, p, wanted: wanted, sum: sum, said: said.must(), @laid)
 
     if held
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
     return verdict
 
 # From what the screen said: the records it could not vouch for, their
@@ -274,7 +274,7 @@ function refused_opaque(a: layout_runs.Asking, opaque: [layout_text.Asked]) -> (
     text = layout_screen.type_unit(a.headers, wanted: opaque)
     process.mkdir_all(a.dir)?
     unit = pointee.unit_path(dir: a.dir, stem: "type", text: text)
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out_path = publish.private_name(a.dir + "/type.json")
     line: [str] @= [
         "clang"

@@ -283,16 +283,16 @@ function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
     # the build in hand alone, by its private name.
     if !stood.held(rows.must(), since: since, memo: memo) || !stood.held(reach.default(""), since: since, memo: memo)
         moved = publish.private_name(stem) + ".o"
-        publish.publish(staged: staged, path: moved, keyed: false)?
+        publish.publish(staged: staged, path: moved, keyed: .no)?
         return ok(moved)
     listing = deps.pointer_text(rows.must())
     object = stem + "-" + listing.slice(from: 0, to: 16) + ".o"
     served.seal(staged: staged, object: object)?
-    publish.publish(staged: staged, path: object, keyed: true)?
+    publish.publish(staged: staged, path: object, keyed: .answer)?
 
     # Recorded only where the reach holds every file the compile read.
     if opening.covers(reach, listed: rows.must())
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
     return ok(object)
 
 ## Tests

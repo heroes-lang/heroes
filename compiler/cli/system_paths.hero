@@ -84,7 +84,7 @@ function searched(t: toolchain.Toolchain, words: [str]) -> [str]
         return none
     empty = dir + "/empty.c"
 
-    if publish.write_whole(path: empty, text: "", keyed: true).is_err()
+    if publish.write_whole(path: empty, text: "", keyed: .question).is_err()
         return none
     err = publish.private_name(dir + "/said.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang", "-E", "-v"], more: words), dir: dir)

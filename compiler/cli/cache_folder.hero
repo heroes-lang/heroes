@@ -63,7 +63,7 @@ function fresh(build: str)
     private = publish.private_name(build)
     file = private + "/" + NAME
 
-    if process.mkdir_all(private).is_err() || publish.write_whole(path: file, text: IGNORED, keyed: false).is_err()
+    if process.mkdir_all(private).is_err() || publish.write_whole(path: file, text: IGNORED, keyed: .no).is_err()
         _ = process.remove_tree(private).is_err()
         return
 

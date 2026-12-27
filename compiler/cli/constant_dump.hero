@@ -176,7 +176,7 @@ function values(build: str, words: [str], opening: str, asked: [Asked]) -> [Read
     process.mkdir_all(dir)?
     text = text_of(opening, asked: asked)
     unit = dir + "/dump-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out = publish.private_name(dir + "/dump.json")
     err = publish.private_name(dir + "/said.txt")
     head = strings.with_all(list: strings.with_all(list: ["clang"], more: words), more: STRICT)

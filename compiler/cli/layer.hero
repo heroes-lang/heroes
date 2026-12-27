@@ -130,7 +130,7 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     # Recorded only where the reach holds every file the C compiles read, and
     # where every file named stood still (`cli/stood.hero`, defect 3129).
     if built.held && opening.covers(reach, listed: built.covered)
-        publish.write_whole(path: listed, text: built.listing, keyed: true)?
+        publish.write_whole(path: listed, text: built.listing, keyed: .answer)?
     return swift_runtime.linked(built.path)
 
 ## Tests

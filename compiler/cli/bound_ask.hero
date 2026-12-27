@@ -112,7 +112,7 @@ function preprocessed(t: toolchain.Toolchain, probe: compiling.Probe, text: str,
     dir = t.build + "/meaning"
     process.mkdir_all(dir)?
     path = dir + "/meaning-" + digest.digest(text) + ".c"
-    publish.write_whole(path: path, text: text, keyed: true)?
+    publish.write_whole(path: path, text: text, keyed: .question)?
     out = publish.private_name(dir + "/meaning-stdout.txt")
     line = response_file.carried(
         line: strings.with_all(list: strings.with_all(list: ["clang"], more: mode), more: probe.words),

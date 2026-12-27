@@ -190,7 +190,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     # compiled from there, so a copy another build put there is these
     # bytes; clang's outputs are this check's alone.
     dump_c = unit_path(dir: dir, stem: "dump", text: dump_text)
-    publish.write_whole(path: dump_c, text: dump_text, keyed: true)?
+    publish.write_whole(path: dump_c, text: dump_text, keyed: .question)?
     depfile = publish.private_name(dir + "/dump.d")
     dump_json = publish.private_name(dir + "/dump.json")
     err_path = publish.private_name(dir + "/dump-stderr.txt")
@@ -253,7 +253,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
         kinds: kinds
     )
     check_c = unit_path(dir: dir, stem: "check", text: check_text)
-    publish.write_whole(path: check_c, text: check_text, keyed: true)?
+    publish.write_whole(path: check_c, text: check_text, keyed: .question)?
     check_err = publish.private_name(dir + "/check-stderr.txt")
     check_line: [str] @= response_file.carried(
         line: strings.with_all(list: ["clang", "-fsyntax-only"], more: words),
@@ -288,7 +288,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     if stood.held(rows.must(), since: since, memo: memo) && stood.held(probe.read.must(), since: since, memo: memo)
         kept.write(path: dump_of(dir: dir, sum: sum), text: json.must())?
         kept.write(path: verdict_path(dir: dir, sum: sum, check_text: check_text), text: said)?
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
 
     if checked.is_err()
         return fail(code: "clang", msg: said)
