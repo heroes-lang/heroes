@@ -1,0 +1,16 @@
+error[ffi_parameter_type]: `level` of `lib_level` is declared wider than the header's `enum level`, a signed 32-bit integer — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3506-an-integer-of-another-width-over-an-enumeration-stays-refused.hero:7:5
+    |
+  7 |     function lib_level(level: i64) -> i32  #~ ffi_parameter_type
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `level_t` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `on` of `lib_own` is declared wider than the header's `int` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3506-an-integer-of-another-width-over-an-enumeration-stays-refused.hero:8:5
+    |
+  8 |     function lib_own(on: i64) -> i32  #~ ffi_parameter_type
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `i32`, and convert at the call where the value is known to fit
+  fix (guess): declare it `i32`

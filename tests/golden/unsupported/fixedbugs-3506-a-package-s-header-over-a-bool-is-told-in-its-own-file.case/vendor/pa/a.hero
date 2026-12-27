@@ -1,0 +1,8 @@
+# The package `pa`'s one module, wrong about both its header's functions.
+
+extern "pa.h"
+    function pa_flag(on: i64) -> i32  #~ ffi_parameter_type
+    function pa_level(level: f64) -> i32  #~ ffi_parameter_type
+
+function one() -> i32
+    return pa_flag(on: 256) + pa_level(level: 1.9)

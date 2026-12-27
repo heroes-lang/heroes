@@ -76,6 +76,7 @@ use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/externs as emit_externs
+use emit/ffi_kind
 use emit/ffi_lookup
 use emit/ffi_past_prototype
 use emit/ffi_read_only
@@ -104,6 +105,11 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
 
     if wanted.len() == 0
         return ok()
+
+    # And the parameters C would convert to a `bool` or an enumeration in
+    # silence (defect 3506). The key holds none of them: they are asked of the
+    # same dump, and the verdict is named by the unit's text, which holds them.
+    converted = ffi_kind.wanted(p, c, s, decls)
 
     # Headers that do not preprocess: the build's own compile says so on the
     # author's line, and this check has nothing to add.
@@ -155,6 +161,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
         if !kept_json.is_err()
             types = header_types.types_of(kept_json.must(), wanted)
             sugar = header_types.sugar_of(kept_json.must(), wanted)
+            kinds = ffi_kind.lines(converted, types: types, sugar: sugar)
             open = ffi_past_prototype.variadic_of(
                 json: kept_json.must(),
                 wanted,
@@ -166,7 +173,14 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
                 verdict_path(
                     dir: dir,
                     sum: known.must(),
-                    check_text: header_types.check_unit(headers, wanted, types: types, sugar: sugar, open: open)
+                    check_text: header_types.check_unit(
+                        headers: headers,
+                        wanted,
+                        types: types,
+                        sugar: sugar,
+                        open: open,
+                        kinds: kinds
+                    )
                 )
             )
 
@@ -234,7 +248,8 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     sugar = header_types.sugar_of(json.must(), wanted)
     open = ffi_past_prototype.variadic_of(json: json.must(), wanted, types: types, prefix: header_types.PREFIX)
     answered @ header_types.answered(wanted, types: types, sugar: sugar)
-    check_text = header_types.check_unit(headers, wanted, types: types, sugar: sugar, open: open)
+    kinds = ffi_kind.lines(converted, types: types, sugar: sugar)
+    check_text = header_types.check_unit(headers: headers, wanted, types: types, sugar: sugar, open: open, kinds: kinds)
     check_c = unit_path(dir: dir, stem: "check", text: check_text)
     publish.write_whole(path: check_c, text: check_text, keyed: true)?
     check_err = publish.private_name(dir + "/check-stderr.txt")
