@@ -12,11 +12,15 @@
 # written through `/tmp` where git answers `/private/tmp` is refused as
 # outside, the safe direction.
 #
-# Windows writes an absolute path with a drive, `C:/…`, and git answers a root
-# so; the drive is kept as the path's root here. Unrun on Windows: every
-# measurement of this file is this Mac's.
+# Windows writes an absolute path with a drive, `C:/…`, or with a share,
+# `//host/share/…`, and git answers a root so; each is kept as the path's root
+# here. **A share's is Windows' alone**: `//a/b` is `/a/b` on macOS and Linux.
+# Until 2026-12-27 its two `/` were made one there too, so a program standing
+# on a share was told that every `file://` source of its own repository stood
+# outside it (defect 3528).
 
 use cli/files
+use cli/given_path
 use cli/process
 use cli/strings
 use fetch/url_bytes
@@ -27,15 +31,25 @@ function drive_lettered(path: str) -> bool
 
 # `path` made whole as text: its empty and `.` parts dropped and each `..`
 # taking the part before it. A `..` with nothing before it would climb above
-# the root, `/` or a drive, and is refused, as a path that is not absolute is.
+# the root, `/`, a drive or a share, and is refused, as a path that is not
+# absolute is.
 function normalised(path: str) -> str?
+    return whole(path, shares: process.exe_suffix() == ".exe")
+
+# `normalised` where `//host/share` is a root (`shares`), and where it is not.
+function whole(path: str, shares: bool) -> str?
     head: str @= "/"
     body: str @= path
+    shared = shares && strings.starts_with(text: path, prefix: "//") && !strings.starts_with(text: path, prefix: "///")
+    end = given_path.share_end(path)
 
     if drive_lettered(path)
         head @ path.slice(from: 0, to: 3)
         body @ path.slice(from: 3, to: path.len())
-    else if !strings.starts_with(text: path, prefix: "/")
+    else if shared && end > 0
+        head @ path.slice(from: 0, to: end) + "/"
+        body @ path.slice(from: end, to: path.len())
+    else if shared || !strings.starts_with(text: path, prefix: "/")
         return fail(code: "source_refused", msg: "names `" + path + "`, which is no absolute path")
     kept: [str] @= []
 
@@ -100,6 +114,26 @@ test "a path is made whole as text, and a `..` above its root is refused"
     assert normalised("C:/..").is_err()
     assert normalised("r/app").is_err()
     assert parts_of("a//b") == ["a", "", "b"]
+
+# The root git answers for a folder of a share holds its host and the share's
+# name, as it holds a drive (defect 3528, measured on the Windows box).
+test "a share's host and name are its path's root on Windows, and two slashes are one everywhere else (defect 3528)"
+    top = "//localhost/c$/w/app"
+    assert whole(top + "/../idx//./x/", shares: true).must() == "//localhost/c$/w/idx/x"
+    assert within(path: whole(top + "/sub/../src", shares: true).must(), top: top)
+    assert whole("//host/share", shares: true).must() == "//host/share/"
+    assert whole("//host/share/a/..", shares: true).must() == "//host/share/"
+    assert within(path: whole("//host/share/a", shares: true).must(), top: "//host/share/")
+    assert whole("//host/share/..", shares: true).is_err()
+    assert whole("//?/C:/a/../b", shares: true).must() == "//?/C:/b"
+
+    for none in ["//host", "//host/", "//host//share", "//host/../share", "//../share/a", "//", "//./"]
+        assert whole(none, shares: true).is_err()
+
+    assert whole("///r//x", shares: true).must() == "/r/x" && whole("C:/r/../x", shares: true).must() == "C:/x"
+    assert whole("//localhost/c$/../x", shares: false).must() == "/localhost/x"
+    assert whole("//r", shares: false).must() == "/r" && whole("//", shares: false).must() == "/"
+    assert url_of("//host/share/a b") == "file:////host/share/a%20b"
 
 test "inside the root is the root itself or a path under it, never a sibling sharing its prefix"
     assert within(path: "/r/repo", top: "/r/repo")

@@ -1,0 +1,172 @@
+# A program whose folder stands on a Windows share, `//host/share` (defects
+# 3528 and 3529, asked of the compiler by `suite_special.hero`).
+#
+# **WHAT IT HOLDS.** A path on Windows may open with a machine and a share's
+# name in a drive's place, and until 2026-12-27 two readers of it did not: a
+# `file://` source of the program's own repository was refused as outside it,
+# the path made whole having lost one of its two `/`
+# (`compiler/fetch/local_path.hero`), and no folder could be made under a
+# share written with `/`, `//host` having been asked for as the first one
+# (`runtime/parts/fs.c`), the one a build makes beside its binary among them.
+# So a program there takes a source of its repository, named by `-C` and stood
+# in, and is built with `-o` beside its source.
+#
+# **THE MACHINE'S OWN SHARE**, `//localhost/c$`, which Windows gives each drive
+# and opens to an administrator: where this user cannot reach it, the check is
+# skipped by name, and so is it on a system whose paths know no share. A share
+# of another machine is unrun.
+#
+# **A DEEP FOLDER THERE IS REFUSED, AND SAID**: a link past Windows' own limits
+# goes through a short name (`compiler/cli/link_deep.hero`), which Windows
+# makes to no folder on a share, so `build` ends 2, by the path, its length, the
+# limit and that reason (defect 3518).
+#
+# git refuses a repository on a share for its owner unless the person trusts
+# it, and `heroes` says so as git does (defect 3424), so the compiler is given
+# a configuration that does.
+
+use fetch_sources
+use report
+use shell
+use special_deep
+use strings
+
+constant LABEL: str
+    "special/a program on a share takes a source of its own repository and is built there on Windows (defects 3528 and 3529)"
+
+function a_program_on_a_share_takes_its_repositorys_source(@r: report.Report, scratch: str, compiler: str)
+    if shell.exe_suffix() != ".exe"
+        report.keep_skip(
+            @r,
+            label: LABEL,
+            detail: "  `//host/share` opens a path on Windows alone; elsewhere it is `/host/share`"
+        )
+        return
+    disk = special_deep.slashed(shell.whole_path(scratch)) + "/share-3528"
+    share = shared(disk)
+    laid = laid_out(scratch: scratch, disk: disk)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: LABEL, detail: "  " + special_deep.failure_of(laid))
+        return
+
+    if share.len() == 0 || !shell.is_directory(share)
+        report.keep_skip(
+            @r,
+            label: LABEL,
+            detail: "  this user does not reach the machine's own share of " + disk + ", `" + share + "`"
+        )
+        return
+    said: str @= share_said(scratch: scratch, compiler: compiler, disk: disk, share: share)
+
+    if said.len() == 0
+        said @ deep_said(scratch: scratch, compiler: compiler, share: share)
+
+    if said.len() > 0
+        report.keep_failure(@r, label: LABEL, detail: "  " + said)
+        return
+    report.keep_pass(@r)
+
+# `disk`, a whole path with its drive, as the machine's own share names it; ""
+# where it names none.
+function shared(disk: str) -> str
+    if disk.len() < 3 || disk[1] != ':' || disk[2] != '/'
+        return ""
+    return "//localhost/" + disk.slice(from: 0, to: 1) + "$" + disk.slice(from: 2, to: disk.len())
+
+# A repository at `disk` holding two programs and a package's source, itself a
+# repository, tagged.
+function laid_out(scratch: str, disk: str) -> ()?
+    for folder in ["/named", "/stood", "/source"]
+        shell.mkdir_all(disk + folder)?
+
+    for folder in ["/named", "/stood"]
+        write_file(path: disk + folder + "/main.hero", text: "function main()\n    print(\"3529 shared\")\n")?
+
+    write_file(path: disk + "/source/load.hero", text: "function load() -> i64\n    return 3528\n")?
+    write_file(path: disk + "/trusted", text: "[safe]\n\tdirectory = *\n")?
+    fetch_sources.committed(scratch: scratch, at: disk + "/source", format: "", tags: ["v1"])?
+    return fetch_sources.git(scratch: scratch, at: disk, words: fetch_sources.made_in(""))
+
+# "" where each program takes the source and is built, else the first thing
+# that went wrong.
+function share_said(scratch: str, compiler: str, disk: str, share: str) -> str
+    trusting: [shell.Variable] @= special_deep.runtime_given()
+    trusting @ trusting.push(shell.Variable(name: "GIT_CONFIG_GLOBAL", value: disk + "/trusted"))
+    trusting @ trusting.push(shell.Variable(name: "GIT_CONFIG_NOSYSTEM", value: "1"))
+
+    for stood in [false, true]
+        app: str @= share + "/named"
+        named: [str] @= ["-C", app]
+        start: str @= ""
+
+        if stood
+            app @ share + "/stood"
+            named @ []
+            start @ app
+        added = shell.run_in(
+            scratch: scratch,
+            program: compiler,
+            words: shell.both(first: [compiler, "add", "file://../source", "--tag", "v1"], second: named),
+            given: trusting,
+            folder: start
+        )
+
+        if added.is_err() || added.must().code != 0
+            return "`add file://../source --tag v1` in " + app + " ended " + shell.ending(added)
+
+        if !shell.is_directory(app + "/heroes.packages")
+            return "`add` placed nothing in " + app
+        binary = app + "/out.exe"
+        built = shell.run_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "build", app + "/main.hero", "-o", binary],
+            given: special_deep.runtime_given(),
+            folder: start
+        )
+
+        if built.is_err() || built.must().code != 0
+            return "`build -o " + binary + "` ended " + shell.ending(built)
+        ran = shell.run(scratch: scratch, program: binary, words: [binary])
+
+        if ran.is_err() || ran.must().code != 0 || ran.must().out != "3529 shared\n"
+            return binary + " ended " + shell.ending(ran)
+
+    return ""
+
+# "" where a program in a folder of the share 244 characters deep, past what a
+# link starts in there, is refused by that length and what Windows lacks.
+function deep_said(scratch: str, compiler: str, share: str) -> str
+    folder = special_deep.filled(top: share + "/deep", characters: 244)
+
+    if folder.len() == 0
+        return "the net's own folder leaves it no room: " + share
+    made = shell.mkdir_all(folder)
+
+    if made.is_err()
+        return "it cannot be made: " + special_deep.failure_of(made)
+    laid = write_file(path: folder + "/main.hero", text: "function main()\n    print(\"3518 shared\")\n")
+
+    if laid.is_err()
+        return "its source cannot be written: " + special_deep.failure_of(laid)
+    built = shell.run_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "build", "main.hero"],
+        given: special_deep.runtime_given(),
+        folder: folder
+    )
+
+    if built.is_err() || built.must().code != 2
+        return "`build` in a folder of 244 characters of the share ended " + shell.ending(built)
+
+    for part in [" characters, past the 258 Windows takes in the folder a program is started in, ", "Windows gives no shorter name to a folder on a share"]
+        if !strings.contains(s: built.must().err, substr: part)
+            return "`build` in a folder of 244 characters of the share does not say `" + part + "`: " + built.must().err
+
+    return ""
+
+test "a path of a drive is named by the machine's own share of it, and no other path is (defects 3528 and 3529)"
+    assert shared("C:/w/x") == "//localhost/C$/w/x"
+    assert shared("/w/x") == "" && shared("//host/share/x") == "" && shared("C:") == ""

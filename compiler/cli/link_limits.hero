@@ -1,0 +1,146 @@
+# The two limits a Windows link meets that no program of ours sets, and
+# whether a line passes one (design.md §1.12; defect 3518, 2026-12-27): how
+# long a path MSVC's `link.exe` opens, and how deep a folder any program starts
+# in. What is done of a line that passes one is `cli/link_deep.hero`'s, which
+# says how each was measured.
+#
+# **A path is as long as the linker is handed it, before anything folds it**
+# (measured there with `link.exe`, 2026-12-27: from a program's folder of 185
+# characters the binary, 235 whole, was `../.././build/...` from the link's
+# folder of 210, and was not opened). So each path is asked twice: whole, which
+# is what no other spelling of it is shorter than, and as it is handed over.
+#
+# **An ordinary link is asked its longest word and no more** (`may_pass`): the
+# length of each path, whole, is a question of the system's for each, and a
+# link of a few hundred words pays none of them. A line naming a folder of
+# libraries pays them all, since what is opened there is named by the objects.
+
+use cli/files as places
+use cli/link_deep
+use cli/link_start
+use cli/path_room
+use cli/process
+use cli/strings
+use module/reading
+
+# The most characters of a whole path `link.exe` opens.
+constant LINKED: i64
+    259
+
+# The most characters of a folder a program starts in.
+constant STARTED: i64
+    258
+
+# Whether the link of `words` started in `p` may pass a limit: the folder's own
+# length, and the longest a path of the line can come to as it is handed over,
+# its words' file read as it stands. No on every system but Windows, and a yes
+# is asked of each path (`deep`, `handed_deep`), since a word may be no path,
+# or a whole one.
+function may_pass(p: link_start.Place, words: [str]) -> bool
+    if p.start == "" || process.exe_suffix() != ".exe"
+        return false
+    start = path_room.judged(p.start).characters
+    return start > STARTED || passes_with(room: LINKED - start - 1 - p.up.len(), words: words)
+
+# Whether a word of `words`, or a row of their file, is longer than `room`, or
+# one names a folder of libraries.
+function passes_with(room: i64, words: [str]) -> bool
+    for word in words
+        if strings.starts_with(text: word, prefix: "@")
+            text = reading.text_of(word.slice(from: 1, to: word.len())).default("")
+
+            if longest_row(text) > room || strings.holds(text: text, needle: "\"-L")
+                return true
+        else if word.len() > room || strings.starts_with(text: word, prefix: "-L")
+            return true
+
+    return false
+
+# The bytes of the longest line of `text`, never fewer than its characters.
+function longest_row(text: str) -> i64
+    most: i64 @= 0
+    from: i64 @= 0
+
+    for at in range(from: 0, to: text.len() + 1)
+        if at == text.len() || text[at] == '\n'
+            if at - from > most
+                most @ at - from
+            from @ at + 1
+
+    return most
+
+# The first path of `words` past what `link.exe` opens however it is spelled,
+# "" where each fits.
+function deep(words: [str]) -> str
+    for one in link_start.paths(words)
+        if one.role != .source && past(one.path, folder: one.role == .folder)
+            return one.path
+
+    return ""
+
+# Whether a path of `words` is past it as a linker started in `p` is handed it.
+function handed_deep(p: link_start.Place, words: [str]) -> bool
+    start = path_room.judged(p.start).characters
+
+    for one in link_start.paths(words)
+        given = link_start.path(p, word: one.path)
+        units: i64 @= given.len()
+
+        if !link_start.rooted(given)
+            units @ start + 1 + units
+
+        if one.role != .source && !link_start.itself(one.path) && takes_more(units: units, path: one.path, folder: one.role == .folder)
+            return true
+
+    return false
+
+# Whether `path`, or a file of the folder it names, is past what `link.exe`
+# opens, whole.
+function past(path: str, folder: bool) -> bool
+    return takes_more(units: path_room.judged(path).characters, path: path, folder: folder)
+
+# Whether `path`, which takes `units` where it is read, is past it, or a file of
+# the folder it names is.
+function takes_more(units: i64, path: str, folder: bool) -> bool
+    if !folder || units > LINKED
+        return units > LINKED
+
+    for name in places.every_name_in(path)
+        if units + 1 + name.len() > LINKED
+            return true
+
+    return false
+
+## Tests
+
+# A line no path of which passes a limit is left as it was, and asks nothing.
+test "a link that passes no limit is given no other name (defect 3518)"
+    assert !may_pass(link_start.here(), words: ["clang", "x".repeat(4000)])
+    assert longest_row("") == 0 && longest_row("ab\nabcd\nabc") == 4 && longest_row("ab\nabcde") == 5
+    assert deep(["clang", "m.obj", "-L", "lib", "-Xlinker", "y".repeat(300), "-o", "p.exe"]) == ""
+    assert !passes_with(room: 10, words: ["clang", "build/m.o"]) && passes_with(room: 8, words: ["clang", "build/m.o"])
+    assert passes_with(room: 99, words: ["clang", "-Llib"]) && passes_with(room: 99, words: ["clang", "-L", "lib"])
+    p = link_start.Place(start: "build", up: ".././", through: link_deep.ordinary())
+    assert may_pass(p, words: ["clang", "m.obj", "-o", "p".repeat(255)]) == (process.exe_suffix() == ".exe")
+    assert !may_pass(p, words: ["clang", "m.obj", "-o", "p.exe"])
+
+# What decides is the path as it is handed over, `../.././` before it from the
+# link's folder, and one more character than fits is told apart from the last
+# that does; a folder of libraries by the longest name in it.
+test "a path is measured as its linker is handed it, before it is folded (defect 3518)"
+    dir = "build/selftest-link-limits"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/lib").is_err()
+    assert !write_file(path: dir + "/lib/" + "n".repeat(40) + ".lib", text: "").is_err()
+    p = link_start.Place(start: "build", up: ".././", through: link_deep.ordinary())
+    room = LINKED - path_room.judged("build").characters - 1 - p.up.len()
+
+    if room > dir.len() + 60
+        fits = "o".repeat(to_u64(room).must())
+        assert !handed_deep(p, words: ["clang", fits]) && handed_deep(p, words: ["clang", fits + "o"])
+        assert !handed_deep(p, words: ["clang", "-x", "c", fits + "o"]) && deep(["clang", fits + "o"]) == ""
+        assert !handed_deep(p, words: ["clang", "-L", dir + "/lib"])
+    assert takes_more(units: LINKED - 44, path: dir + "/lib", folder: true)
+    assert !takes_more(units: LINKED - 45, path: dir + "/lib", folder: true)
+    assert handed_deep(p, words: ["clang", "/" + "o".repeat(259)]) && !handed_deep(p, words: ["clang", "/" + "o".repeat(258)])
+    assert !process.remove_tree(dir).is_err()

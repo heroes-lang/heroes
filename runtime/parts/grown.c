@@ -91,7 +91,8 @@ static int64_t hero_grown_bytes(const char *folder) {
     /* Behind `\\?\`, since the child may write deeper than a path is read
      * without it, and a file whose length is not read is one no bound holds
      * (defect 3519). */
-    wide = hero_win_verbatim(wide);
+    wide = hero_win_reached(wide, true);
+    if (wide == NULL) return 0;
     hero_grown_walk(wide, HERO_GROWN_DEPTH, &sum);
     hero_release(wide);
     return sum;

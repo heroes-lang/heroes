@@ -35,6 +35,58 @@ function rooted(path: str) -> bool
 function drive_first(path: str) -> bool
     return path.len() >= 2 && (path[0] >= 'a' && path[0] <= 'z' || path[0] >= 'A' && path[0] <= 'Z') && path[1] == ':'
 
+# The root `p` opens with, its separators `/` already, as this system reads it:
+# `/`; on Windows a drive's, `C:/`, the current folder of a drive, `C:`, or a
+# share's, `//host/share/`, whose two `/` a path made whole a part at a time
+# would make one, naming another file (defect 3528); "" for none. Elsewhere `C:`
+# is a part like any other, and `//a` is `/a`.
+function root(p: str) -> str
+    return root_by(p, windows: process.exe_suffix() == ".exe")
+
+function root_by(p: str, windows: bool) -> str
+    end: i64 @= 0
+
+    if windows
+        end @ share_end(p)
+
+        if end == 0 && drive_first(p)
+            end @ 2
+
+    if end > 0 && end < p.len() && p[end] == '/'
+        end @ end + 1
+
+    if end == 0 && p.len() > 0 && p[0] == '/'
+        end @ 1
+    return p.slice(from: 0, to: end)
+
+# Where the share `p` opens with ends, its separators `/` already: past its
+# host and its own name, `//host/share`, or 0 where it opens with none.
+function share_end(p: str) -> i64
+    if p.len() < 5 || p[0] != '/' || p[1] != '/'
+        return 0
+    host = part_end(p, from: 2)
+
+    if host + 1 >= p.len()
+        return 0
+    end = part_end(p, from: host + 1)
+
+    if no_name(p.slice(from: 2, to: host)) || no_name(p.slice(from: host + 1, to: end))
+        return 0
+    return end
+
+# Where the part of `p` that opens at `from` ends.
+function part_end(p: str, from: i64) -> i64
+    at: i64 @= from
+
+    while at < p.len() && p[at] != '/'
+        at @ at + 1
+
+    return at
+
+# Whether a part names no machine and no share.
+function no_name(part: str) -> bool
+    return part == "" || part == "." || part == ".."
+
 # Where `path`, given from `folder` ("" for the current one, else a folder
 # ending with `/`), is read: `path` itself where it is rooted.
 function read_from(folder: str, path: str) -> str
@@ -108,6 +160,20 @@ test "a rooted path is read as written, any other from the program's folder, and
         assert last_part("C:\\x\\lib") == "lib"
     else
         assert last_part("C:\\x\\lib") == "C:\\x\\lib"
+
+# A share's host and name are Windows' root, as a drive is (defect 3528).
+test "a path's root is the system's own: a slash, and on Windows a drive or a share with its name (defect 3528)"
+    for p in ["//host/share/a", "//host/share//a"]
+        assert root_by(p, windows: true) == "//host/share/" && root_by(p, windows: false) == "/"
+
+    assert root_by("//host/share", windows: true) == "//host/share" && share_end("//?/C:/a") == 6
+    assert root_by("C:/x", windows: true) == "C:/" && root_by("c:x", windows: true) == "c:" && root_by("C:", windows: true) == "C:"
+    assert root_by("C:/x", windows: false) == "" && root_by("/x", windows: false) == "/" && root_by("a/b", windows: true) == ""
+
+    for none in ["//host", "//host/", "//host//a", "//./a", "//../s/a", "//h/..", "///a/b", "//", "/", "/a/b"]
+        assert share_end(none) == 0 && root_by(none, windows: true) == "/"
+
+    assert root_by("", windows: true) == "" && root("/x") == "/"
 
 # A name with no folder is started as this folder's file, never searched for
 # on `PATH`; one naming its folder, or rooted, as written (defect 3104).

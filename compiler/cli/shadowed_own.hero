@@ -59,6 +59,7 @@ use cli/shadowed_words
 use cli/strings
 use cli/system_paths
 use cli/toolchain
+use cli/unlooked
 use diag
 use emit/externs as emit_externs
 use emit/pkgconfig_headers
@@ -310,7 +311,7 @@ function read_of(t: toolchain.Toolchain, one: probing.Probing, pairs: [shadowed_
 # a link to one; a link to nothing and a directory of the name are passed
 # over (measured with clang on this Mac, 2026-11-21, `shipping`'s question).
 function holds_file(path: str) -> bool
-    return process.path_exists(path) && !process.is_directory(path)
+    return unlooked.tried_file(path)
 
 # Whether `a` and `b` name one file as the file system resolves each, every
 # link followed and the Mac's case folded to the file's own; a place that

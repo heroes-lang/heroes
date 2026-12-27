@@ -316,7 +316,7 @@ static int hero_dir_walk(const char *root, const char *prefix, int64_t want,
             is_dir = 0;
             if (follow) {
                 if (hero_dir_join(child, room, root, name) < 0) { ok = 0; break; }
-                is_dir = hero_fs_is_directory(child) != 0;
+                is_dir = hero_fs_is_directory(child) == 1;
             }
         }
 #else
@@ -331,7 +331,7 @@ static int hero_dir_walk(const char *root, const char *prefix, int64_t want,
         const char *name = entry->d_name;
         if (!hero_dir_keep(name)) continue;
         if (hero_dir_join(child, room, root, name) < 0) { ok = 0; break; }
-        int is_dir = (follow || !hero_dir_is_link(child)) && hero_fs_is_directory(child) != 0;
+        int is_dir = (follow || !hero_dir_is_link(child)) && hero_fs_is_directory(child) == 1;
 #endif
         int wanted = is_dir ? (want == HERO_DIR_DIRECTORIES)
                             : (want == HERO_DIR_FILES);

@@ -216,12 +216,13 @@ extern IMAGE_DOS_HEADER __ImageBase;
 static wchar_t hero_calls_file[4096];
 
 static void hero_calls_channel(void) {
-    DWORD n = GetEnvironmentVariableW(L"" HERO_CALLS_VARIABLE, hero_calls_file, 4096);
-    if (n == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND) {
-        hero_calls_file[0] = 0;
-        return;
-    }
-    if (n == 0 || n >= 4096) hero_calls_file[0] = 0;
+    static wchar_t named[4096];
+    DWORD n = GetEnvironmentVariableW(L"" HERO_CALLS_VARIABLE, named, 4096);
+    hero_calls_file[0] = 0;
+    if (n == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND) return;
+    /* Made here in the form that opens at any depth (parts/reach.c), so a
+     * report asks the system for no path's whole name as the program ends. */
+    if (n > 0 && n < 4096 && !hero_path_reach(named, hero_calls_file, 4096)) hero_calls_file[0] = 0;
     /* Out of the C library's copy and the process's own block, which
      * `parts/run.c` hands a child (`GetEnvironmentStringsW`). */
     (void)_wputenv_s(L"" HERO_CALLS_VARIABLE, L"");
@@ -248,8 +249,14 @@ static const UNICODE_STRING *hero_calls_image_path(void) {
     return path;
 }
 
-/* A file opened for reading, or INVALID_HANDLE_VALUE. */
+/* A file opened for reading, by its whole path, the system's own or one beside
+ * it, at any depth; or INVALID_HANDLE_VALUE. */
 static HANDLE hero_calls_open_read(const wchar_t *path) {
+    static wchar_t reached[32768];
+    if (wcslen(path) > HERO_REACH_PLAIN) {
+        if (!hero_reach_opened(path, reached, sizeof reached / sizeof reached[0])) return INVALID_HANDLE_VALUE;
+        path = reached;
+    }
     return CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
                        FILE_ATTRIBUTE_NORMAL, NULL);
 }

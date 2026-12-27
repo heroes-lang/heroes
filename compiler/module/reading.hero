@@ -862,25 +862,31 @@ test "a file standing past the system's limit is never told as no file there (de
     assert spelling.listing_of(folder: deep + "/s/", kind: 0).must() == [name]
     assert !spelling.unlisted_file(file)
 
-    match key_of(file)
-        .ok    => assert false
-        .err e => assert e.code == "read_failed" && e.msg == told
+    # Windows opens it since defect 3518, whatever the room the runtime keeps
+    # for a path it writes itself; a POSIX kernel opens none past its limit.
+    if process.exe_suffix() == ".exe"
+        assert text_of(file).must() == "int x;\n" && source_text(file).must().text == "int x;\n"
+        assert key_of(file).must() == keyed(file).must().key
+    else
+        match key_of(file)
+            .ok    => assert false
+            .err e => assert e.code == "read_failed" && e.msg == told
 
-    match keyed(file)
-        .ok    => assert false
-        .err e => assert e.code == "read_failed" && e.msg == told
+        match keyed(file)
+            .ok    => assert false
+            .err e => assert e.code == "read_failed" && e.msg == told
 
-    match text_of(file)
-        .ok    => assert false
-        .err e => assert e.code == "read_failed" && e.msg == told
+        match text_of(file)
+            .ok    => assert false
+            .err e => assert e.code == "read_failed" && e.msg == told
 
-    match source_text(file)
-        .ok    => assert false
-        .err e => assert e.code == "read_failed" && e.msg == told
+        match source_text(file)
+            .ok    => assert false
+            .err e => assert e.code == "read_failed" && e.msg == told
 
-    match bytes_kept(file)
-        .ok    => assert false
-        .err e => assert e.code == "read_failed" && e.msg == told
+        match bytes_kept(file)
+            .ok    => assert false
+            .err e => assert e.code == "read_failed" && e.msg == told
 
     # Windows' answer, asked of this file as Windows gives it.
     assert told_unread(path: file, status: HERO_OS_NOT_FOUND) == Unread(code: "read_failed", msg: told)

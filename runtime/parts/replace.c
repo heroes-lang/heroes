@@ -195,7 +195,7 @@ typedef struct {
  * read: its reparse point refused, of a kind neither link is, holding no
  * name, or one longer than HERO_FS_PATH_MAX. */
 static int hero_fs_win_hop(char current[HERO_FS_PATH_MAX]) {
-    wchar_t *wide = hero_win_wide(current, NULL);
+    wchar_t *wide = hero_win_wide_deep(current, NULL);
     if (wide == NULL) return 0;
     HANDLE h = CreateFileW(wide, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
                            FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, NULL);
@@ -326,7 +326,7 @@ static int hero_fs_win_text_chain(const char *path, char current[HERO_FS_PATH_MA
  * as POSIX's `lstat` fails with ENOENT. Anything else, something there or a
  * name the system will not look at, is no such answer. */
 static int hero_fs_win_nothing_at(const char *name) {
-    wchar_t *wide = hero_win_wide(name, NULL);
+    wchar_t *wide = hero_win_wide_deep(name, NULL);
     if (wide == NULL) return 0;
     DWORD attrs = GetFileAttributesW(wide);
     /* Read before `hero_release`, which may move the last error. */
@@ -395,8 +395,7 @@ HeroStr hero_fs_landing(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
     if (!hero_fs_is_surrogate(path)) return hero_fs_found_path(path);
-    HANDLE h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    HANDLE h = hero_named_asked(path);
     if (h == INVALID_HANDLE_VALUE) {
         DWORD e = GetLastError();
         char current[HERO_FS_PATH_MAX];
@@ -571,8 +570,7 @@ HeroStr hero_fs_resolved_shown(const char *path, int64_t *status, int64_t *marks
     for (;;) {
         hero_fs_unslashed(pending);
 #if defined(_WIN32)
-        HANDLE h = CreateFileA(pending, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                               OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        HANDLE h = hero_named_asked(pending);
         if (h != INVALID_HANDLE_VALUE) {
             /* A device has no folders: `NUL` answers as it is written. */
             if (GetFileType(h) != FILE_TYPE_DISK) {
@@ -701,8 +699,7 @@ HeroStr hero_fs_identity(const char *path) {
     char text[96];
     int written = -1;
 #if defined(_WIN32)
-    HANDLE h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    HANDLE h = hero_named_asked(path);
     if (h == INVALID_HANDLE_VALUE) {
         hero_fs_why_code = (int64_t)GetLastError();
         return hero_str_from_bytes("", 0);
@@ -743,8 +740,7 @@ int64_t hero_fs_kind(const char *path) {
     /* Opened for no access at all, which asks nothing of the file's own
      * permissions: a handle's type is what tells `NUL` from a file, where the
      * attributes do not. */
-    HANDLE h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    HANDLE h = hero_named_asked(path);
     if (h == INVALID_HANDLE_VALUE) {
         DWORD e = GetLastError();
         if (e == ERROR_FILE_NOT_FOUND || e == ERROR_PATH_NOT_FOUND) return HERO_FS_ABSENT;
@@ -789,8 +785,7 @@ int64_t hero_fs_kind(const char *path) {
 int64_t hero_fs_special(const char *path) {
 #if defined(_WIN32)
     if (hero_fs_is_surrogate(path)) return HERO_FS_OTHER;
-    HANDLE h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    HANDLE h = hero_named_asked(path);
     if (h == INVALID_HANDLE_VALUE) return HERO_FS_OTHER;
     DWORD type = GetFileType(h);
     CloseHandle(h);
@@ -812,8 +807,7 @@ int64_t hero_fs_special(const char *path) {
 int64_t hero_fs_links(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    HANDLE h = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    HANDLE h = hero_named_asked(path);
     if (h == INVALID_HANDLE_VALUE) {
         hero_fs_why_code = (int64_t)GetLastError();
         return -1;
@@ -841,8 +835,8 @@ int64_t hero_fs_links(const char *path) {
 int64_t hero_fs_writable(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    HANDLE h = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE h = hero_named_opened(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL);
     if (h == INVALID_HANDLE_VALUE) {
         hero_fs_why_code = (int64_t)GetLastError();
         return 0;
@@ -1125,7 +1119,7 @@ static int64_t hero_stage_fill(int fd, HeroStr text, const char *like) {
  * wide, as every question about a name the author gave is (parts/codepage.c). */
 static int64_t hero_stage_security(const char *like, PSECURITY_DESCRIPTOR *out) {
     *out = NULL;
-    wchar_t *wide = hero_win_wide(like, NULL);
+    wchar_t *wide = hero_win_wide_deep(like, NULL);
     if (wide == NULL) {
         hero_fs_why_code = (int64_t)GetLastError();
         return HERO_STAGE_OWNER;
@@ -1180,7 +1174,7 @@ int64_t hero_file_stage(const char *staged, HeroStr text, const char *like) {
         if (asked != HERO_STAGE_DONE) return asked;
     }
     SECURITY_ATTRIBUTES sa = {sizeof sa, sd, FALSE};
-    wchar_t *wide = hero_win_wide(staged, NULL);
+    wchar_t *wide = hero_win_wide_deep(staged, NULL);
     if (wide == NULL) {
         hero_fs_why_code = (int64_t)GetLastError();
         if (sd != NULL) hero_release(sd);
@@ -1217,18 +1211,18 @@ int64_t hero_file_stage(const char *staged, HeroStr text, const char *like) {
         /* The attributes a file carries besides its bytes, the ones a caller
          * may set. Read-only is not among them: a read-only file was refused
          * before anything was written. */
-        DWORD attrs = GetFileAttributesA(like);
+        DWORD attrs = hero_named_attributes(like);
         DWORD kept = attrs == INVALID_FILE_ATTRIBUTES ? 0
                      : attrs & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE |
                                 FILE_ATTRIBUTE_NOT_CONTENT_INDEXED);
-        if (kept != 0 && !SetFileAttributesA(staged, kept)) {
+        if (kept != 0 && !hero_named_attributes_set(staged, kept)) {
             hero_fs_why_code = (int64_t)GetLastError();
             step = HERO_STAGE_MODE;
         }
     }
     if (step != HERO_STAGE_DONE) {
         int64_t why = hero_fs_why_code;
-        DeleteFileA(staged);
+        hero_named_deleted(staged);
         hero_fs_why_code = why;
     }
     return step;
@@ -1323,7 +1317,7 @@ static void hero_fs_sync_directory_of(const char *path) {
  * its place (measured on the box, 2026-11-28, the compiler's own test of step
  * 218e). */
 static wchar_t *hero_fs_backup_name(const char *staged) {
-    wchar_t *named = hero_win_wide(staged, NULL);
+    wchar_t *named = hero_win_wide_deep(staged, NULL);
     if (named == NULL) return NULL;
     size_t units = wcslen(named);
     if (units > 4 && wcscmp(named + units - 4, L".tmp") == 0) {
@@ -1333,12 +1327,12 @@ static wchar_t *hero_fs_backup_name(const char *staged) {
         return named;
     }
     hero_release(named);
-    return hero_win_wide(staged, L".bak");
+    return hero_win_wide_deep(staged, L".bak");
 }
 
 static int64_t hero_fs_replace_windows(const char *staged, const char *path) {
-    wchar_t *from = hero_win_wide(staged, NULL);
-    wchar_t *to = hero_win_wide(path, NULL);
+    wchar_t *from = hero_win_wide_deep(staged, NULL);
+    wchar_t *to = hero_win_wide_deep(path, NULL);
     wchar_t *backup = hero_fs_backup_name(staged);
     int64_t answer = HERO_OS_FAILED;
     if (from == NULL || to == NULL || backup == NULL) {
@@ -1394,11 +1388,13 @@ int64_t hero_fs_replace(const char *staged, const char *path) {
  * four rights more, and a list that denied one of the six refused a flush that
  * had no use for it (defect 3472). */
 static HANDLE hero_fs_flushing(const char *path) {
-    HANDLE h = CreateFileA(path, FILE_WRITE_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                           NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE h = hero_named_opened(path, FILE_WRITE_DATA | SYNCHRONIZE,
+                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                                 FILE_ATTRIBUTE_NORMAL);
     if (h != INVALID_HANDLE_VALUE || GetLastError() != ERROR_ACCESS_DENIED) return h;
-    return CreateFileA(path, FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                       NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    return hero_named_opened(path, FILE_APPEND_DATA | SYNCHRONIZE,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
+                             FILE_ATTRIBUTE_NORMAL);
 }
 #endif
 
@@ -1462,7 +1458,7 @@ int64_t hero_fs_flush(const char *path) {
 int64_t hero_file_unstage(const char *staged) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    if (DeleteFileA(staged) || GetLastError() == ERROR_FILE_NOT_FOUND) return HERO_OS_OK;
+    if (hero_named_deleted(staged) || GetLastError() == ERROR_FILE_NOT_FOUND) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
 #else
@@ -1499,7 +1495,7 @@ int64_t hero_file_unstage(const char *staged) {
 int64_t hero_fs_mode(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    DWORD attrs = GetFileAttributesA(path);
+    DWORD attrs = hero_named_attributes(path);
     if (attrs == INVALID_FILE_ATTRIBUTES) {
         hero_fs_why_code = (int64_t)GetLastError();
         return -1;
@@ -1521,14 +1517,14 @@ int64_t hero_fs_mode(const char *path) {
 int64_t hero_fs_set_mode(const char *path, int64_t mode) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    DWORD attrs = GetFileAttributesA(path);
+    DWORD attrs = hero_named_attributes(path);
     if (attrs == INVALID_FILE_ATTRIBUTES) {
         hero_fs_why_code = (int64_t)GetLastError();
         return HERO_OS_FAILED;
     }
     DWORD wanted = (mode & 0222) == 0 ? (attrs | FILE_ATTRIBUTE_READONLY) : (attrs & ~(DWORD)FILE_ATTRIBUTE_READONLY);
     if (wanted == 0) wanted = FILE_ATTRIBUTE_NORMAL;
-    if (SetFileAttributesA(path, wanted)) return HERO_OS_OK;
+    if (hero_named_attributes_set(path, wanted)) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
 #else
@@ -1542,11 +1538,11 @@ int64_t hero_fs_set_mode(const char *path, int64_t mode) {
 #endif
 }
 
-/* A second name, `name`, for the file at `existing`: `link`, `CreateHardLinkA`. */
+/* A second name, `name`, for the file at `existing`: `link`, `CreateHardLinkW`. */
 int64_t hero_fs_link(const char *existing, const char *name) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    if (CreateHardLinkA(name, existing, NULL)) return HERO_OS_OK;
+    if (hero_named_twice(existing, name)) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
 #else
@@ -1620,7 +1616,7 @@ static int hero_fs_link_names_directory(const char *target, const char *name) {
     if (folder + length + 1 > sizeof probe) return 0;
     memcpy(probe, name, folder);
     memcpy(probe + folder, target, length + 1);
-    return hero_fs_is_directory(probe) != 0;
+    return hero_fs_is_directory(probe) == 1;
 }
 #endif
 int64_t hero_fs_symlink(const char *target, const char *name) {
@@ -1635,7 +1631,7 @@ int64_t hero_fs_symlink(const char *target, const char *name) {
     for (size_t i = 0; i <= length; i += 1) written[i] = target[i] == '/' ? '\\' : target[i];
     DWORD flags = SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
     if (hero_fs_link_names_directory(written, name)) flags |= SYMBOLIC_LINK_FLAG_DIRECTORY;
-    if (CreateSymbolicLinkA(name, written, flags)) return HERO_OS_OK;
+    if (hero_named_linked(name, written, flags)) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
 #else
@@ -1686,7 +1682,7 @@ int64_t hero_fs_deny_delete(const char *path) {
 int64_t hero_fs_flagged(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    DWORD attrs = GetFileAttributesA(path);
+    DWORD attrs = hero_named_attributes(path);
     if (attrs == INVALID_FILE_ATTRIBUTES) {
         hero_fs_why_code = (int64_t)GetLastError();
         return -1;
@@ -1719,8 +1715,8 @@ int64_t hero_fs_flagged(const char *path) {
 int64_t hero_fs_set_flag(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    DWORD attrs = GetFileAttributesA(path);
-    if (attrs != INVALID_FILE_ATTRIBUTES && SetFileAttributesA(path, attrs | FILE_ATTRIBUTE_HIDDEN)) return HERO_OS_OK;
+    DWORD attrs = hero_named_attributes(path);
+    if (attrs != INVALID_FILE_ATTRIBUTES && hero_named_attributes_set(path, attrs | FILE_ATTRIBUTE_HIDDEN)) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
 #elif defined(__APPLE__)

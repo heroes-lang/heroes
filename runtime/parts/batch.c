@@ -81,7 +81,7 @@ static int64_t hero_batch_size(const char *s, size_t n) {
 /* `size` bytes of `in` copied into a new file at `path`, through `chunk`. */
 static int hero_batch_copied(FILE *in, const char *path, int64_t size, char *chunk) {
     hero_fs_own_ask();
-    FILE *out = fopen(path, "wb");
+    FILE *out = hero_named_stream(path, "wb");
     if (out == NULL) {
         hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_OPEN);
         return HERO_BATCH_IO;

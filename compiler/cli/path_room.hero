@@ -11,6 +11,18 @@
 # whole path on Windows, which judges a path whole, and the path as handed
 # over elsewhere, which a POSIX kernel judges as handed.
 #
+# **On Windows the limit is this compiler's own** (defect 3518, 2026-12-27).
+# The system reads a path as it is written to 259 characters, and the runtime
+# hands it every path in the form that has no such end
+# (`runtime/parts/reach.c`), so what bounds one is the room the runtime keeps
+# for it, 4,095 bytes, Linux's own number: of the whole path, which it writes
+# where it asks where a file stands, and of the path as it was handed over.
+# Until that day the words were the system's, 259 for a file and 247 for a
+# folder, and a program in a folder of 185 could not be built. What another
+# program takes is asked beside it, by who starts that program (`taken_by`):
+# MSVC's linker 259 characters, git 247 for the folder it works in, any
+# program 258 for the one it starts in.
+#
 # **And a path a program names is asked the same before its failure is read**
 # (step 212g): a source the system will not open for its length was told
 # *that file is not there* on Windows, which answers such a path as one not
@@ -31,12 +43,14 @@ extern "hero_os.h"
     constant HERO_OS_OK: i64
     constant HERO_OS_NOT_TEXT: i64
 
-# A path as the system judges it: `whole` the path it holds to its limit,
-# and `units` how much of the limit that takes, -1 where the system refused
-# the question, which is no answer and never a refusal of the path.
+# A path as it is judged: `whole` the path held to the limit, `units` how much
+# of the limit that takes, -1 where the system refused the question, which is
+# no answer and never a refusal of the path, and `characters` the whole path's
+# UTF-16 units on Windows, which other programs count there, `units` elsewhere.
 record Judged
     whole: str
     units: i64
+    characters: i64
 
 function judged(path: str) -> Judged
     units: i64 @= -1
@@ -45,13 +59,25 @@ function judged(path: str) -> Judged
     whole = hero_path_judged_shown(path: path.cstr(), units: @units, status: @status, marks: @marks)
 
     if status == HERO_OS_NOT_TEXT
-        return Judged(whole: shown_answer.written_value(answer: whole, marks: marks), units: units)
+        return Judged(whole: shown_answer.written_value(answer: whole, marks: marks), units: units, characters: units)
 
+    if process.exe_suffix() != ".exe"
+        return Judged(whole: whole, units: units, characters: units)
+
+    # A path the system cannot make whole for its length is past the limit by
+    # what is written of it alone.
     if status != HERO_OS_OK
-        return Judged(whole: path, units: -1)
-    return Judged(whole: whole, units: units)
+        if path.len() > limit(folder: false)
+            return Judged(whole: path, units: path.len(), characters: path.len())
+        return Judged(whole: path, units: -1, characters: -1)
 
-# The most a path may take: a file's, or with `folder` a folder's own.
+    if path.len() > whole.len()
+        return Judged(whole: path, units: path.len(), characters: units)
+    return Judged(whole: whole, units: whole.len(), characters: units)
+
+# The most a path may take: a file's, or with `folder` a folder's own, which
+# Windows held to 247 where a file's took 259 until defect 3518, and which is
+# one number on every system since.
 function limit(folder: bool) -> i64
     if folder
         return hero_path_limit(folder: 1)
@@ -90,19 +116,31 @@ function past(path: str, folder: bool) -> str
 
     if j.units < 0 || j.units <= most
         return ""
-    return said(whole: j.whole, units: j.units, most: most, folder: folder, windows: process.exe_suffix() == ".exe")
+    return said(whole: j.whole, units: j.units, most: most, windows: process.exe_suffix() == ".exe")
 
-# The clause, in the measure the system counts: Windows counts the UTF-16
-# units of the whole path, at most MAX_PATH with the closing NUL, and a
-# folder's 12 fewer, room for a file's short name in it; a POSIX kernel
-# counts the bytes handed to it, at most PATH_MAX with the NUL.
-function said(whole: str, units: i64, most: i64, folder: bool, windows: bool) -> str
+# The clause, in the bytes either side counts: a POSIX kernel those handed to
+# it, at most PATH_MAX with the closing NUL, and on Windows this compiler the
+# whole path's.
+function said(whole: str, units: i64, most: i64, windows: bool) -> str
     if !windows
         return whole + " is " + units.to_str() + " bytes, past the " + most.to_str() + " a path handed to this system may take (PATH_MAX, " + (most + 1).to_str() + " with its closing NUL)"
+    return whole + " is " + units.to_str() + " bytes, past the " + most.to_str() + " `heroes` takes in a path on Windows"
 
-    if folder
-        return whole + " is " + units.to_str() + " characters, past the " + most.to_str() + " Windows takes in a folder's path (MAX_PATH less the 12 a file's short name in it needs, with its closing NUL)"
-    return whole + " is " + units.to_str() + " characters, past the " + most.to_str() + " Windows takes in a path (MAX_PATH, " + (most + 1).to_str() + " with its closing NUL)"
+# Where `path` is whole more than the `most` characters `who` takes on Windows,
+# the clause that says so; "" where it fits, on every other system, and where
+# the system would not answer. For a path another program is given, which this
+# compiler opens at any depth and that one does not.
+function taken_by(path: str, most: i64, who: str) -> str
+    if process.exe_suffix() != ".exe"
+        return ""
+    j = judged(path)
+
+    if j.characters <= most
+        return ""
+    return taken_said(whole: j.whole, characters: j.characters, most: most, who: who)
+
+function taken_said(whole: str, characters: i64, most: i64, who: str) -> str
+    return whole + " is " + characters.to_str() + " characters, past the " + most.to_str() + " " + who
 
 # Where the system would refuse to open `path` for its length, the clause
 # that says why and what would fit: the whole path past the limit (`past`),
@@ -205,7 +243,14 @@ test "a path is judged as the system judges it, whole on Windows and as handed e
     if process.exe_suffix() == ".exe"
         assert plain.units > "build/a-file".len()
         assert strings.ends_with(text: plain.whole, suffix: "\\build\\a-file")
-        assert limit(folder: false) == 259 && limit(folder: true) == 247
+        assert limit(folder: false) == 4095 && limit(folder: true) == 4095
+        assert judged("build/é").units == judged("build/e").units + 1
+        assert judged("build/é").characters == judged("build/e").characters
+
+        # Written long and short whole: the bytes handed over are held too.
+        assert judged("./".repeat(3000) + "x").units == 6001
+        assert judged("./".repeat(3000) + "x").characters == judged("x").characters
+        assert judged("n/".repeat(20000)).units == 40000
     else
         assert plain.units == "build/a-file".len() && plain.whole == "build/a-file"
         assert limit(folder: false) >= 1023 && limit(folder: true) == limit(folder: false)
@@ -215,12 +260,11 @@ test "a path is judged as the system judges it, whole on Windows and as handed e
     too_long = "build/" + "n".repeat(to_u64(limit(folder: false)).must())
     told = past(path: too_long, folder: false)
     assert told.len() > 0
-    assert strings.ends_with(text: told, suffix: "with its closing NUL)")
+    assert strings.holds(text: told, needle: " bytes, past the " + limit(folder: false).to_str() + " ")
 
 test "the clause names the path, its length and the limit in the system's own measure (d-windows-ci-6-1)"
-    assert said(whole: "C:\\w\\x.exe", units: 262, most: 259, folder: false, windows: true) == "C:\\w\\x.exe is 262 characters, past the 259 Windows takes in a path (MAX_PATH, 260 with its closing NUL)"
-    assert said(whole: "C:\\w\\d", units: 250, most: 247, folder: true, windows: true) == "C:\\w\\d is 250 characters, past the 247 Windows takes in a folder's path (MAX_PATH less the 12 a file's short name in it needs, with its closing NUL)"
-    assert said(whole: "a/b", units: 1030, most: 1023, folder: false, windows: false) == "a/b is 1030 bytes, past the 1023 a path handed to this system may take (PATH_MAX, 1024 with its closing NUL)"
+    assert said(whole: "C:\\w\\x.exe", units: 4100, most: 4095, windows: true) == "C:\\w\\x.exe is 4100 bytes, past the 4095 `heroes` takes in a path on Windows"
+    assert said(whole: "a/b", units: 1030, most: 1023, windows: false) == "a/b is 1030 bytes, past the 1023 a path handed to this system may take (PATH_MAX, 1024 with its closing NUL)"
 
 # A part is held to the system's own limit, 255 on the three platforms (the
 # premise `beyond`'s words rest on, asserted so a system holding a name to
@@ -231,30 +275,32 @@ test "a name past what one part of a path takes is told in the system's measure,
     assert most == 255
     windows = process.exe_suffix() == ".exe"
     at_most = "build/" + "n".repeat(255) + "/x"
-    over = "build/" + "n".repeat(256) + "/x"
+    longer = "build/" + "n".repeat(256) + "/x"
     assert part_past(at_most) == ""
 
     if windows
-        assert part_past(over) == over + " holds a name of 256 characters, past the 255 Windows takes in one name of a path"
+        assert part_past(longer) == longer + " holds a name of 256 characters, past the 255 Windows takes in one name of a path"
 
-        # Here the whole path is past MAX_PATH first, and told as that.
-        assert strings.ends_with(
-            text: beyond(over),
-            suffix: "with its closing NUL): a shorter folder, or a shorter name, would fit"
-        )
         assert part_past("n".repeat(200) + "\\" + "n".repeat(200)) == ""
     else
-        assert part_past(over) == over + " holds a name of 256 bytes, past the 255 one name in a path may take on this system (NAME_MAX)"
-        assert beyond(over) == part_past(over) + ": a shorter name would fit"
+        assert part_past(longer) == longer + " holds a name of 256 bytes, past the 255 one name in a path may take on this system (NAME_MAX)"
         assert part_past("n".repeat(200) + "\\" + "n".repeat(200)).len() > 0
+    assert beyond(longer) == part_past(longer) + ": a shorter name would fit"
     assert beyond("build/a-file") == ""
     assert units_of(text: "aé", windows: true) == 2 && units_of(text: "aé", windows: false) == 3
     assert units_of(text: "a😀", windows: true) == 3 && units_of(text: "a😀", windows: false) == 5
 
-test "a folder the system refuses for its length is told by its length, and another refusal by the system's own reason (feature 3223)"
-    over = "build/selftest-path-room/" + "n".repeat(256)
+# What another program takes is told in its own measure, and only on Windows.
+test "a path past what another program takes is told by its length and that program's limit (defect 3518)"
+    assert taken_said(whole: "C:\\w\\x.obj", characters: 262, most: 259, who: "MSVC's linker takes in a path") == "C:\\w\\x.obj is 262 characters, past the 259 MSVC's linker takes in a path"
+    assert taken_by(path: "build/a-file", most: 259, who: "git takes") == ""
+    long = taken_by(path: "build/" + "n".repeat(300), most: 259, who: "git takes")
+    assert long == "" == (process.exe_suffix() != ".exe")
 
-    match made_folder(over)
+test "a folder the system refuses for its length is told by its length, and another refusal by the system's own reason (feature 3223)"
+    longer = "build/selftest-path-room/" + "n".repeat(256)
+
+    match made_folder(longer)
         .ok _  => assert false
         .err e => assert e.code == "mkdir_failed" && strings.holds(text: e.msg, needle: ", past the ") && !strings.holds(text: e.msg, needle: "reason is")
 

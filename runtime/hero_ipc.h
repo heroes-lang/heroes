@@ -488,6 +488,7 @@ int64_t hero_ipc_last_os_error(void);
 #define HERO_IPC_WHY_REMOVE_BUSY 61
 #define HERO_IPC_WHY_REMOVE_REFUSED 62
 #define HERO_IPC_WHY_SHUT_DOWN 63
+#define HERO_IPC_WHY_PATH_WHOLE 64
 
 /* The reason of the last call's failure on this thread, a `HERO_IPC_WHY_*`
  * (above); 0 where the last call did not fail, or failed for a reason no row

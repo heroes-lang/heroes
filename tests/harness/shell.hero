@@ -1438,10 +1438,18 @@ function no_compiler_anywhere() -> str
     return "no compiler found: set HEROES_COMPILER, or build one at " + CANDIDATES.join(" / ")
 
 function exists(path: str) -> bool
-    return hero_fs_exists(path: path.cstr()) == 1
+    return looked_at(answer: hero_fs_exists(path: path.cstr()), path: path)
 
 function is_directory(path: str) -> bool
-    return hero_fs_is_directory(path: path.cstr()) == 1
+    return looked_at(answer: hero_fs_is_directory(path: path.cstr()), path: path)
+
+# A path the system will not look at for its length is no name where nothing
+# stands (defect 3518): a check that went on would judge an answer nobody gave.
+function looked_at(answer: i64, path: str) -> bool
+    if answer < 0
+        print("the net cannot go on: the system will not look at a path of " + path.len().to_str() + " bytes: " + path)
+        exit(code: 2)
+    return answer == 1
 
 function mkdir_all(path: str) -> ()?
     if hero_fs_mkdir_all(path: path.cstr()) != 0

@@ -138,7 +138,7 @@ hero_lock *hero_lock_take(const char *path, int64_t fresh, int64_t *status) {
     hero_lock *lock = hero_lock_block(path);
     hero_fs_why_code = 0;
 #if defined(_WIN32)
-    wchar_t *wide = hero_win_wide(path, NULL);
+    wchar_t *wide = hero_win_wide_deep(path, NULL);
     if (wide == NULL) {
         hero_fs_why_code = -(int64_t)ERROR_NO_UNICODE_TRANSLATION;
         *status = HERO_OS_FAILED;
@@ -250,7 +250,7 @@ int64_t hero_lock_drop(hero_lock *lock, int64_t keep) {
         if (keep == 0) {
             /* Removed while still held: the name goes, or waits marked until
              * this handle closes, which a later open reads as held. */
-            wchar_t *wide = hero_win_wide(lock->path, NULL);
+            wchar_t *wide = hero_win_wide_deep(lock->path, NULL);
             if (wide == NULL) {
                 hero_fs_why_code = -(int64_t)ERROR_NO_UNICODE_TRANSLATION;
                 answer = HERO_OS_FAILED;

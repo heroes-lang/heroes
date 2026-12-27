@@ -27,6 +27,7 @@ use cli/process
 use cli/publish
 use cli/shell_split
 use cli/strings
+use cli/unlooked
 use emit/ffi_build
 use module/reading
 use not_text
@@ -236,7 +237,7 @@ function pc_found(dirs: [str], pkgconfig: str, uninstalled: bool) -> bool
         for name in names
             path = dir + "/" + name
 
-            if process.path_exists(path: path) && !process.is_directory(path: path)
+            if unlooked.tried_file(path)
                 return true
 
     return false

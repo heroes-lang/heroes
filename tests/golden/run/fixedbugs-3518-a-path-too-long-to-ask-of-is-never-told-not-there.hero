@@ -1,0 +1,35 @@
+# Defect 3518, 2026-12-27: `hero_fs_exists` and `hero_fs_is_directory`
+# answered 0, *not there*, for a path the system would not read for its length,
+# so a compiler that asked one before it wrote took a file that stands for one
+# that does not. Each platform has such a length: a whole path of 1,024 bytes
+# on macOS, 4,096 on Linux, and on Windows 260 units until that day and 32,765
+# since. The answer is now -1, with a reason kept.
+#
+# A NAME of more than 255 is another thing: no folder can hold it, so 0 is the
+# truth of it, and so it stays.
+extern "hero_os.h"
+    function hero_fs_exists(path: cstr lent) -> i64
+    function hero_fs_is_directory(path: cstr lent) -> i64
+    function hero_fs_why() -> i64
+
+function repeated(text: str, times: i64) -> str
+    out: str @= ""
+
+    for _ in range(from: 0, to: times)
+        out @ out + text
+
+    return out
+
+function told(what: str, path: str)
+    print(f"{what} {hero_fs_exists(path: path.cstr())} {hero_fs_is_directory(path: path.cstr())}")
+
+function main()
+    folder = repeated(text: "d", times: 99) + "/"
+    told(what: "here:", path: ".")
+    told(what: "a name nothing has:", path: "no-such-name-here")
+    told(what: "a name of 300:", path: repeated(text: "n", times: 300))
+    told(what: "a path of 33,100:", path: repeated(text: folder, times: 331))
+    print(f"a reason is kept: {hero_fs_why() != 0}")
+
+    # Written long and naming a place that stands: `./././.`, which is `.`.
+    told(what: "a long path to here:", path: repeated(text: "./", times: 16550) + ".")

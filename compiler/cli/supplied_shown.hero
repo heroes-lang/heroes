@@ -19,6 +19,7 @@
 use bytes
 use cli/process
 use cli/supplied_names
+use cli/unlooked
 use module/reading as file_reading
 
 # The one name a note gives the definition in `file`, whichever answer named
@@ -42,7 +43,7 @@ function shown(file: str, dirs: [str]) -> str
         if candidate == archive
             return plain
 
-        if archive == base && process.path_exists(candidate)
+        if archive == base && unlooked.tried(candidate)
             return candidate + member
 
         if key != "" && file_reading.key_of(candidate).default("") == key

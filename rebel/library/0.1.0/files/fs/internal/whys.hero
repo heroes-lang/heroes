@@ -222,6 +222,12 @@ function owed_of(why: i64, number: i64) -> whys_walk.Owed
     if why == hero_disk.HERO_DISK_WHY_NAME_ROOM
         return whys_walk.Owed(code: codes.LIMIT, words: "a name in the folder is longer than this layer holds")
 
+    if why == hero_disk.HERO_DISK_WHY_ENTER_ROOM
+        return whys_walk.Owed(
+            code: codes.INVALID,
+            words: "the folder's whole path is longer than the 258 characters Windows takes of the folder a program works in, though the folder is there"
+        )
+
     # A path.
     if why == hero_disk.HERO_DISK_WHY_NOTHING
         return whys_walk.Owed(
