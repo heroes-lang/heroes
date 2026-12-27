@@ -109,6 +109,7 @@ function writable_pointee(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p:
                 )
             return ok(
                 ffi_mutable.refusal(
+                    s,
                     name: parts[0],
                     param: parts[1],
                     declared: declared,
@@ -228,7 +229,12 @@ function not_bytes(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: contai
 
     if !spans.is_err()
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "declare it `ptr`", replacement: "ptr", span: spans.must().ty, certainty: .guess)
+            diag.Fix(
+                title: "declare it `ptr`",
+                replacement: "ptr",
+                span: ffi_pointee.with_marks(s, written: spans.must().ty),
+                certainty: .guess
+            )
         )
     return ok(d)
 
@@ -312,7 +318,7 @@ test "the header's answer names the parameter and the type the call hands it to 
     assert d.must().fixes[0].replacement == "ptr"
     assert d.must().fixes[0].certainty == .guess
     assert source.span_text(s, d.must().span) == "md"
-    assert source.span_text(s, d.must().fixes[0].span) == "cstr"
+    assert source.span_text(s, d.must().fixes[0].span) == "cstr lent"
 
     # clang's echo of the unit's line carries the marker and is no failure; a
     # line at a file this compilation does not own, the library's among them,
@@ -466,7 +472,7 @@ test "a lend that crosses cast is asked for a byte, and a pointer to none is tol
     d = not_bytes(s, parsed.decls, parsed.tree, low.program, line: line)
     assert d.must().code == "ffi_parameter_type"
     assert source.span_text(s, d.must().span) == "p"
-    assert source.span_text(s, d.must().fixes[0].span) == "cstr"
+    assert source.span_text(s, d.must().fixes[0].span) == "cstr lent"
     assert not_bytes(
         s,
         parsed.decls,

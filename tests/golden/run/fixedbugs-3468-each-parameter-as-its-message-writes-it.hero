@@ -1,0 +1,31 @@
+# Defect 3468 (2026-12-25): each parameter its neighbour under `unsupported/`
+# is refused at, declared as its message writes it.
+
+extern "fixedbugs-3468-each-parameter-as-its-message-writes-it.h"
+    record Node tag node
+    record Other tag other
+    function lib_node() -> Node
+    function lib_other() -> Other
+    function lib_both(a: i32, b: u32, c: f64, d: cstr lent) -> i32
+    function lib_kept(name: cstr lent, n: i32) -> i32
+    function lib_met(a: Node, b: Other) -> i32
+    function lib_called(first: (function(at: i32, size: u32, part: f64) -> ()), then: (function(at: i32, size: u32, part: f64) -> ()), times: u8)
+    function lib_text() -> cstr
+    function lib_lent(@first: cstr, @then: cstr)
+
+function on_first(at: i32, size: u32, part: f64)
+    print("first ", at, " ", size, " ", part)
+
+function on_then(at: i32, size: u32, part: f64)
+    print("then ", at, " ", size, " ", part)
+
+function main()
+    text = "a"
+    print(lib_both(a: 1, b: 2, c: 3.0, d: text.cstr()))
+    print(lib_kept(name: text.cstr(), n: 2))
+    print(lib_met(a: lib_node(), b: lib_other()))
+    lib_called(first: on_first, then: on_then, times: 3)
+    first: cstr @= lib_text()
+    then: cstr @= lib_text()
+    lib_lent(first: @first, then: @then)
+    print(first.validated().default("?"), " ", then.validated().default("?"))

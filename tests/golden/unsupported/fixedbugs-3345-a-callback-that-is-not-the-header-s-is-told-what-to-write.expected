@@ -1,17 +1,17 @@
 error[ffi_callback_type]: `update` of `saved` is not the callback the header declares — clang read the header, and it says `bool (*)(unsigned char *, unsigned int, void *)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:13:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:13:20
      |
   13 |     function saved(update: (function(bytes: ptr, size: u32, context: ptr) -> bool), context: ptr) -> bool  #~ ffi_call…
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                    ^^^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 1 is `unsigned char *` in the header, `Uint8T` here, a handle: `record Uint8T tag uint8_t`, with no fields, in this group
   note: the callback whole, with those lines written: `update: (function(bytes: Uint8T, size: u32, context: ptr) -> bool)`
 
 error[ffi_callback_type]: `pair` of `paired` is not the callback the header declares — clang read the header, and it says `void (*)(unsigned char *, unsigned char *)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:14:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:14:21
      |
   14 |     function paired(pair: (function(key: ptr, value: ptr) -> ()))  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                     ^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 1 is `unsigned char *` in the header, `PairedKey` here, a handle: `typedef unsigned char paired_key;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record PairedKey tag paired_key`, with no fields, in a group over that header
   note: its parameter 2 is `unsigned char *` in the header, `PairedValue` here, a handle: `typedef unsigned char paired_value;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record PairedValue tag paired_value`, with no fields, in a group over that header
@@ -19,10 +19,10 @@ error[ffi_callback_type]: `pair` of `paired` is not the callback the header decl
   note: the callback whole, with those lines written: `pair: (function(key: PairedKey, value: PairedValue) -> ())`
 
 error[ffi_callback_type]: `compare` of `compared` is not the callback the header declares — clang read the header, and it says `int (*)(const void *, const void *)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:15:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:15:23
      |
   15 |     function compared(compare: (function(left: ptr, right: ptr) -> i32)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                       ^^^^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 1 is `const void *` in the header, `ComparedLeft` here, a handle: `typedef const void compared_left;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record ComparedLeft tag compared_left`, with no fields, in a group over that header
   note: its parameter 2 is `const void *` in the header, `ComparedRight` here, a handle: `typedef const void compared_right;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record ComparedRight tag compared_right`, with no fields, in a group over that header
@@ -30,64 +30,64 @@ error[ffi_callback_type]: `compare` of `compared` is not the callback the header
   note: the callback whole, with those lines written: `compare: (function(left: ComparedLeft, right: ComparedRight) -> i32)`
 
 error[ffi_callback_type]: `box` of `boxed` is not the callback the header declares — clang read the header, and it says `int (*)(struct box *)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:16:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:16:20
      |
   16 |     function boxed(box: (function(ptr) -> i32)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                    ^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 1 is `box_t *` in the header, `BoxT` here, a handle: `record BoxT tag box_t`, with no fields, in this group
   note: the callback whole, with those lines written: `box: (function(BoxT) -> i32)`
 
 error[ffi_callback_type]: `row` of `rowed` is not the callback the header declares — clang read the header, and it says `int (*)(int, char **)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:17:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:17:20
      |
   17 |     function rowed(row: (function(n: i32, values: ptr) -> i32)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                    ^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 2 is `char **` in the header, `RowedValues` here, a handle: `typedef char *rowed_values;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record RowedValues tag rowed_values`, with no fields, in a group over that header
   note: the callback whole, with those lines written: `row: (function(n: i32, values: RowedValues) -> i32)`
 
 error[ffi_callback_type]: `make` of `made` is not the callback the header declares — clang read the header, and it says `const unsigned char *(*)(int)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:18:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:18:19
      |
   18 |     function made(make: (function(i32) -> ptr)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                   ^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its result is `const unsigned char *` in the header, `MadeMakeResult` here, a handle: `typedef const unsigned char made_make_result;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record MadeMakeResult tag made_make_result`, with no fields, in a group over that header
   note: the callback whole, with those lines written: `make: (function(i32) -> MadeMakeResult)`
 
 error[ffi_callback_type]: `name` of `named` is not the callback the header declares — clang read the header, and it says `const char *(*)(int)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:19:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:19:20
      |
   19 |     function named(name: (function(i32) -> ptr)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                    ^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its result is `const char *` in the header, `NamedNameResult` here, a handle: `typedef const char named_name_result;` in a header of the program's own that includes `fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.h`, and `record NamedNameResult tag named_name_result`, with no fields, in a group over that header
   note: the callback whole, with those lines written: `name: (function(i32) -> NamedNameResult)`
 
 error[ffi_callback_type]: `count` of `counted` is not the callback the header declares — clang read the header, and it says `int (*)(short, unsigned char)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:20:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:20:22
      |
   20 |     function counted(count: (function(n: i64, of: i64) -> i32)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                      ^^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 1 is `int16_t` in the header, `i16` here
   note: its parameter 2 is `uint8_t` in the header, `u8` here
   fix (guess): declare `count` as `count: (function(n: i16, of: u8) -> i32)`
 
 error[ffi_callback_type]: `hold` of `held` is not the callback the header declares — clang read the header, and it says `int (*)(struct box)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:21:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:21:19
      |
   21 |     function held(hold: (function(it: ptr) -> i32)) -> i32  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                   ^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: its parameter 1 is `struct box` in the header, a struct by value, which is a `record` of this group with its fields
 
 error[ffi_callback_type]: `ring` of `rung` is not the callback the header declares — clang read the header, and it says `void (*)(int, void *)`
-  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:22:5
+  at tests/golden/unsupported/fixedbugs-3345-a-callback-that-is-not-the-header-s-is-told-what-to-write.hero:22:19
      |
   22 |     function rung(ring: (function(times: i32) -> ()))  #~ ffi_callback_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                   ^^^^
   note: spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void
   note: the header's callback takes 2 parameters, and this one 1 parameter
   fix (guess): declare `ring` as `ring: (function(i32, ptr) -> ())`

@@ -1,9 +1,9 @@
 error[ffi_parameter_type]: `x` of `narrow` is declared wider than the header's `int` — clang read the header, and C would convert the value in silence
-  at tests/golden/unsupported/fixedbugs-2143-a-value-only-the-probe-sees-in-a-second-refused-unit-is-told.hero:19:5
+  at tests/golden/unsupported/fixedbugs-2143-a-value-only-the-probe-sees-in-a-second-refused-unit-is-told.hero:19:21
      |
   19 |     function narrow(x: i64) -> i32  #~ ffi_parameter_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `i32`, and convert at the call where the value is known to fit
+     |                     ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
   fix (guess): declare it `i32`
 
 error[ffi_unknown_name]: `fixedbugs-2128-values.h` declares no `K_NONE` — clang read the header and could not find it

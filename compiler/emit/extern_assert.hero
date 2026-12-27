@@ -54,8 +54,8 @@ function extern_assertions(@w: writer.Writer, p: containers.Program, c: state.Ch
         return
 
     # The macro family, and ONE RULE for every integer width (defect 144,
-    # 2026-10-01): spec § 13's *a result may be wider than C's* means a
-    # declared result that holds every value of C's type, panel 092's
+    # 2026-10-01): spec § 13's *any integer type that holds every value of
+    # C's type* is what a result or a constant may be, panel 092's
     # lossless widening. A signed result takes a signed C integer no wider
     # and an unsigned one strictly narrower; an unsigned result takes an
     # unsigned one no wider and never a signed one; `_Bool`, whose width is

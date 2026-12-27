@@ -1,0 +1,10 @@
+# Beside defect 3506, 2026-12-27: a header whose `bool` is a `typedef int` of
+# its own takes an integer and keeps it whole, 256 here, so it is declared the
+# `i32` it is, and no question is asked of the word.
+
+extern "fixedbugs-3506-a-header-s-own-bool-is-the-int-it-says.h"
+    function lib_own(on: i32) -> i32
+    function lib_answer(on: i32) -> i32
+
+function main()
+    print(lib_own(on: 256), " ", lib_own(on: 0), " ", lib_answer(on: -1))

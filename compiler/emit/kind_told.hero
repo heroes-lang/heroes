@@ -1,0 +1,279 @@
+# A parameter over a `bool` or an enumeration of the header's that C would
+# convert in silence, told from the check unit's failed line (design.md §4.17,
+# §4.19; spec § 13; defect 3506, 2026-12-25). `emit/ffi_kind.hero` asks, and
+# says which conversions no clang has a word for.
+#
+# **The class is `ffi_parameter_type`**, every other disagreement's of a
+# parameter, and the message is shaped as theirs: what the header has there,
+# and what C would do of the value. An enumeration is a number, so what is
+# told and offered is the one of its width and sign, which the refused round
+# asks (`emit/ffi_converted.hero`).
+#
+# The check is asked before any unit compiles, as an `@` parameter's width is,
+# so a parameter of another width beside this one is told at the next build.
+
+use ast
+use check/state
+use check/table
+use checker
+use diag
+use emit/c_spellings
+use emit/ffi_converted
+use emit/ffi_kind
+use emit/ffi_lookup
+use emit/ffi_mutable
+use emit/ffi_pointee
+use emit/ffi_site
+use ir/containers
+use ir/lower
+use parse
+use resolve
+use source
+use token
+
+# One failed line read: the function, the parameter, and whether the header's
+# type is a `bool` or, by the header's own word where it has one, an
+# enumeration.
+record Answer
+    name: str
+    param: str
+    is_bool: bool
+    word: str
+
+function answer(line: str) -> Answer?
+    if !ffi_lookup.has(text: line, needle: ffi_lookup.FAILED)
+        return fail(code: "none", msg: "not an assertion failure")
+    tail = ffi_lookup.after(text: line, marker: ffi_kind.MARKER)?
+    parts = ffi_lookup.words(text: tail)
+
+    if parts.len() == 3 && parts[2] == ffi_kind.BOOL
+        return ok(Answer(name: parts[0], param: parts[1], is_bool: true, word: ""))
+
+    if parts.len() < 3 || parts[2] != ffi_kind.ENUMERATION
+        return fail(code: "none", msg: "the marker's tail is not ours")
+    word: [str] @= []
+
+    for at in range(from: 3, to: parts.len())
+        word @ word.push(parts[at])
+
+    return ok(Answer(name: parts[0], param: parts[1], is_bool: false, word: word.join(" ")))
+
+# `first` and each enumeration these lines name that a line of C can, once:
+# the types a refused round asks the width of (`cli/header_ask.hero`).
+function with_named(first: [str], message: str) -> [str]
+    out: [str] @= first
+
+    for line in ffi_lookup.lines(text: message)
+        match answer(line)
+            .ok one =>
+                if one.word.len() > 0 && !holds(out, word: one.word)
+                    out @ out.push(one.word)
+            .err _ => continue
+
+    return out
+
+function holds(list: [str], word: str) -> bool
+    for one in list
+        if one == word
+            return true
+
+    return false
+
+# The declaration told, or none where the line is another reader's.
+function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: containers.Program, c: state.Checked, line: str, widths: {str: i64}) -> diag.Diagnostic?
+    said = answer(line)?
+    at = ffi_site.location(s, line: line)?
+
+    for f in p.functions
+        start = decls[f.decl].name.start
+
+        if source.span_text(s, decls[f.decl].name) != said.name || source.file_of(s, start) != at.file || source.file_line_of(s, start) != at.line
+            continue
+        spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: said.param)?
+        which = "`" + said.param + "` of `" + said.name + "` is declared "
+
+        if said.is_bool
+            handed = handed_as(c, decls, f: f, param: said.param)?
+            return ok(over_bool(s, which: which, param: said.param, handed: handed, spans: spans))
+        return ok(over_enumeration(s, which: which, word: said.word, widths: widths, spans: spans))
+
+    return fail(code: "none", msg: "no extern of that name is declared at that line")
+
+# What a call hands C for a parameter: a number, a pointer the program holds,
+# or an address, which is never null, of a cell, a record or a function.
+variant Handed
+    number
+    pointer
+    cell
+    place
+
+function handed_as(c: state.Checked, decls: [ast.Decl], f: containers.Function, param: str) -> Handed?
+    for index in range(from: 0, to: f.params.len())
+        slot = f.slots[f.params[index]]
+
+        if slot.name != param
+            continue
+
+        if written_with_at(decls, decl: f.decl, index: index)
+            return ok(.cell)
+
+        if ffi_kind.handed_on(slot) || table.is_function_ty(c.types, slot.ty)
+            return ok(.place)
+
+        return match table.get(c.types, slot.ty)
+            .int_ty | .float_ty | .bool                                        => ok(.number)
+            .ptr | .cstr | .named | .array | .str | .unit | .fixed | .map      => ok(.pointer)
+            .fallible | .function_ty | .case_ty | .failure | .generic | .error => ok(.pointer)
+            .thread_ty | .mailbox_ty                                           => ok(.pointer)
+
+    return fail(code: "none", msg: "the declaration has no parameter of that name")
+
+# Read from the declaration's `@`, since a record lent read-only is handed on
+# as a cell is and has none.
+function written_with_at(decls: [ast.Decl], decl: i64, index: i64) -> bool
+    return match decls[decl].kind
+        .function_decl fd => index < fd.value.params.len() && fd.value.params[index].mutable
+        .constant_decl | .record_decl | .variant_decl | .test_decl => false
+
+# A `bool` keeps whether the value is 0 or null, and nothing else of it.
+function over_bool(s: source.Source, which: str, param: str, handed: Handed, spans: ffi_pointee.ParamSpans) -> diag.Diagnostic
+    lost = match handed
+        .number  => "C would turn every number but 0 into `true` in silence"
+        .pointer => "C would turn every pointer but a null one into `true` in silence"
+        .cell    => "C would turn the address it is handed into `true` in silence"
+        .place   => "C would turn the address it is handed into `true` in silence"
+
+    asked = match handed
+        .number  => "Declare it `bool`, and compare at the call: `n != 0` is what C did with a number"
+        .pointer => "Declare it `bool`, and compare at the call: whether the pointer is null is what C did with it"
+        .cell => "Declare it `" + param + ": bool`, with no `@` there or at the call: the header takes a value, and writes nothing back"
+        .place => "Declare it `bool`, and give at the call the value the header asks for"
+
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_parameter_type",
+        message: which + "a different kind of thing from the header's `bool` — clang read the header, and " + lost,
+        span: spans.name
+    )
+    d.notes @ d.notes.push(
+        "spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. " + asked
+    )
+
+    # A guess: what the author meant C to be told is theirs to say.
+    if handed != .cell && stands_alone(s, written: spans.ty)
+        d.fixes @ d.fixes.push(
+            diag.Fix(title: "declare it `bool`", replacement: "bool", span: spans.ty, certainty: .guess)
+        )
+    return d
+
+# An enumeration is an integer, so a floating number loses its fraction.
+function over_enumeration(s: source.Source, which: str, word: str, widths: {str: i64}, spans: ffi_pointee.ParamSpans) -> diag.Diagnostic
+    header: str @= "an enumeration of the header's"
+
+    if word.len() > 0
+        header @ "the header's `" + word + "`" + ffi_converted.sized(widths, word: word)
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_parameter_type",
+        message: which + "a different kind of number from " + header + " — clang read the header, and C would drop the fraction in silence",
+        span: spans.name
+    )
+
+    match ffi_converted.number(widths, word: word)
+        .ok known =>
+            d.notes @ d.notes.push(
+                "spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `" + known.heroes + "`, and convert at the call where the value is known to fit"
+            )
+            platform = c_spellings.at_a_call(word: word, behind: word, heroes: known.heroes)
+
+            if platform != ""
+                d.notes @ d.notes.push(platform)
+
+            if stands_alone(s, written: spans.ty)
+                d.fixes @ d.fixes.push(
+                    diag.Fix(
+                        title: "declare it `" + known.heroes + "`",
+                        replacement: known.heroes,
+                        span: spans.ty,
+                        certainty: .guess
+                    )
+                )
+        .err _ => d.notes @ d.notes.push(
+            "spec § 13: a parameter is declared at the header's own width and sign, and an enumeration is an integer, which C holds as an `int` or an `unsigned int` by platform where the header does not choose: `i32` or `u32` here"
+        )
+
+    return d
+
+# Whether a parameter's type is the whole of what is written after its `:`. A
+# mark after it, `lent` or `consumes`, is one a number takes none of, so a type
+# replaced beside it is refused at the next build.
+function stands_alone(s: source.Source, written: token.Span) -> bool
+    for at in range(from: written.end, to: s.text.len())
+        if s.text[at] != ' '
+            return s.text[at] == ',' || s.text[at] == ')' || s.text[at] == '\n' || s.text[at] == '\r' || s.text[at] == '#'
+
+    return false
+
+## Tests
+
+constant SHAPES: str
+    "extern \"m.h\"\n    record Db tag db\n    record Pair tag pair\n        a: i32\n    function pick(shade: f64, on: i64, out: cstr lent)\n    function flag(on: ptr)\n    function cell(@on: i64)\n    function hold(on: Db)\n    function hook(on: (function() -> ()))\n    function seen(on: Pair lent)\n\nfunction main()\n    print(1)\n"
+
+# One failed line of clang's, told of `SHAPES`.
+function told_of(line: i64, marked: str, widths: {str: i64}) -> diag.Diagnostic?
+    parsed = parse.parse(SHAPES)
+    s = source.new_source(name: "t.hero", text: SHAPES)
+    out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
+    c: state.Checked = checker.check(parsed.tree, out, s, parsed.decls)
+    assert c.diagnostics.len() == 0
+    low = lower.lower(parsed.tree, out, c, s, parsed.decls)
+    said = "t.hero:" + line.to_str() + ":1: error: static assertion failed due to requirement '0': " + ffi_kind.MARKER + marked
+    return told(s, parsed.decls, parsed.tree, low.program, c, line: said, widths: widths)
+
+test "a floating number over an enumeration is told the number of its width, on the parameter"
+    d = told_of(5, marked: "pick shade enumeration shade_t", widths: {"%type shade_t": 34}).must()
+    assert d.code == "ffi_parameter_type"
+    assert d.message == "`shade` of `pick` is declared a different kind of number from the header's `shade_t`, an unsigned 32-bit integer — clang read the header, and C would drop the fraction in silence"
+    assert SHAPES.slice(from: d.span.start, to: d.span.end) == "shade"
+    assert d.fixes.len() == 1 && d.fixes[0].replacement == "u32" && d.fixes[0].certainty == .guess
+    assert SHAPES.slice(from: d.fixes[0].span.start, to: d.fixes[0].span.end) == "f64"
+    assert d.notes.len() == 2 && ffi_lookup.has(text: d.notes[1], needle: "`shade_t` is `u32` on this machine")
+
+    # A width nobody answered still names the type, and guesses nothing.
+    unknown = told_of(5, marked: "pick shade enumeration", widths: {}).must()
+    assert unknown.fixes.len() == 0 && ffi_lookup.has(text: unknown.notes[0], needle: "`i32` or `u32` here")
+
+test "the enumerations a round's lines name are asked once each, and neither a `bool` nor one with no name"
+    said = "t.hero:5:1: error: static assertion failed: " + ffi_kind.MARKER
+    message = said + "pick shade enumeration enum shade\n" + said + "pick shade enumeration enum shade\n" + said + "pick on bool\n" + said + "pick shade enumeration\n" + said + "pick shade enumeration sign_e\nplain\n"
+    assert with_named(first: ["plain"], message: message) == ["plain", "enum shade", "sign_e"]
+    assert with_named(first: ["enum shade"], message: message) == ["enum shade", "sign_e"]
+
+test "each value a `bool` keeps one bit of says what C would do with it, and only a type written alone is replaced"
+    none: {str: i64} = {}
+    d = told_of(5, marked: "pick on bool", widths: none).must()
+    assert d.message == "`on` of `pick` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence"
+    assert d.fixes.len() == 1 && d.fixes[0].replacement == "bool"
+    pointer = told_of(6, marked: "flag on bool", widths: none).must()
+    assert ffi_lookup.has(text: pointer.message, needle: "the header's `bool`") && pointer.fixes.len() == 1
+    assert ffi_lookup.has(text: pointer.message, needle: "every pointer but a null one into `true`")
+    handle = told_of(8, marked: "hold on bool", widths: none).must()
+    assert ffi_lookup.has(text: handle.message, needle: "every pointer but a null one into `true`")
+    cell = told_of(7, marked: "cell on bool", widths: none).must()
+    assert ffi_lookup.has(text: cell.message, needle: "the address it is handed") && cell.fixes.len() == 0
+    assert ffi_lookup.has(text: cell.notes[0], needle: "Declare it `on: bool`, with no `@`")
+    callback = told_of(9, marked: "hook on bool", widths: none).must()
+    assert ffi_lookup.has(text: callback.message, needle: "the address it is handed") && callback.fixes.len() == 1
+    assert SHAPES.slice(from: callback.fixes[0].span.start, to: callback.fixes[0].span.end) == "(function() -> ())"
+
+    # A mark after the type is one no `bool` takes, so nothing is offered.
+    seen = told_of(10, marked: "seen on bool", widths: none).must()
+    assert ffi_lookup.has(text: seen.message, needle: "the address it is handed") && seen.fixes.len() == 0
+    marked = told_of(5, marked: "pick out bool", widths: none).must()
+    assert ffi_lookup.has(text: marked.message, needle: "`out` of `pick`") && marked.fixes.len() == 0
+
+test "another extern's name, another line and another marker are other readers'"
+    none: {str: i64} = {}
+    assert told_of(5, marked: "other on bool", widths: none).is_err()
+    assert told_of(6, marked: "pick on bool", widths: none).is_err()
+    assert told_of(5, marked: "pick gone bool", widths: none).is_err()
+    assert told_of(5, marked: "pick on shade", widths: none).is_err()
+    assert answer("t.hero:5:1: error: static assertion failed: heroes-ffi-pointee f p int32_t bool").is_err()

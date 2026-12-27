@@ -59,16 +59,24 @@ record Told
 function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, c: state.Checked, names: ctype.Names, refused: Refused, word_bits: i64) -> diag.Diagnostic
     f = refused.at.f
     slot = f.slots[f.params[refused.index]]
+    spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: slot.name)
+
+    # The caret stands on the parameter, as a number's does: of two callbacks
+    # in one declaration both are told, one diagnostic being kept per span
+    # (defect 3468).
+    span: token.Span @= decls[f.decl].span
+
+    if !spans.is_err()
+        span @ spans.must().name
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_callback_type",
         message: "`" + slot.name + "` of `" + refused.at.name + "` is not the callback the header declares — clang read the header, and it says `" + refused.c_type + "`",
-        span: decls[f.decl].span
+        span: span
     )
     d.notes @ d.notes.push(
         "spec § 13: a callback is declared with the header's own parameter and result types — each number at its width and sign, `ptr` for `void *` alone, `cstr` for `const char *`, a handle for any other pointer, and `()` where the header says void"
     )
     words = callback_variant.split(refused.c_type)
-    spans = ffi_mutable.spans_of(s, decls, tree, decl: f.decl, param: slot.name)
 
     if words.is_err() || spans.is_err()
         return d
