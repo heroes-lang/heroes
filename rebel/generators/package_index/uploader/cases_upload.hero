@@ -11,6 +11,7 @@
 # that takes nothing; `cases_folder.hero` asks a compiler.
 
 use <rebel>/fs
+use <rebel>/lists
 use <rebel>/strings
 
 use address
@@ -306,6 +307,42 @@ test "the uploader, sent: a mirror its owner left private stops everything befor
 
     log = cloud_double.log_of(r)
     assert asked(log, kind: "FORGE") == log.len() && log.len() == 3
+    cloud_double.stopped(@r).must()
+
+test "the uploader, planned: a mirror this machine's git reads and may not write is refused before a word is asked for, and one that is level is not asked"
+    index = HOME + "/unwritable"
+    r @= host("unwritable-host")
+    p = places(r, name: "unwritable-host")
+    fixture_index.first(index)
+
+    # A setting of the receiving side alone, which `git` refuses to read: the
+    # mirror is read as before, and a push ends there.
+    setting = ["config", "receive.denyDeletes"]
+    _ = mirror.ran(work: p.mirror, words: lists.concat(xs: setting, then: ["maybe"]), input: "").must()
+
+    match upload.planned(folder.whole(index).must(), p: p, compiler: "")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "unwritable" && strings.contains(s: e.msg, substr: "Nothing was sent. Where your `git` reaches GitHub by ssh, `git config --global url.git@github.com:.pushInsteadOf https://github.com/`")
+
+    assert tip(p) == "" && cloud_double.log_of(r).len() == 0
+    _ = mirror.ran(work: p.mirror, words: lists.concat(xs: setting, then: ["false"]), input: "").must()
+    send(index, p: p).must()
+    _ = mirror.ran(work: p.mirror, words: lists.concat(xs: setting, then: ["maybe"]), input: "").must()
+    assert upload.level(upload.planned(folder.whole(index).must(), p: p, compiler: "").must())
+
+    # A forge that asks who is there, as GitHub does for a push alone. The
+    # name in the address keeps this machine's own credentials out of it.
+    m @= mirror.opened(url: p.mirror, index: index).must()
+    change @= mirror.compared(m, whole: folder.whole(index).must()).must()
+    m.url @ strings.replace_all(s: p.forge.repository, old: "http://", new: "http://nobody:nothing@")
+    mirror.may_write(m, change: change).must()
+    change.new @ 1
+
+    match mirror.may_write(m, change: change)
+        .ok _  => assert false
+        .err e => assert e.code == "unwritable" && strings.contains(s: e.msg, substr: "Authentication failed")
+
     cloud_double.stopped(@r).must()
 
 test "the uploader, sent: another machine that writes the mirror while this one deploys stops the deployment"

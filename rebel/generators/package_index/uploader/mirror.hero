@@ -10,6 +10,13 @@
 # attributes, filters and hooks (`SETTINGS`). Every file goes in as a plain
 # file.
 #
+# **That `git` may read the mirror and not write it**: anybody reads a public
+# repository, and a push to an `https://` address asks for a credential, which
+# a machine that reaches GitHub by ssh alone has none of (defect 3514). So the
+# push is asked for with `--dry-run` before a person's word is (`may_write`),
+# and no `git` here stops at a terminal to ask for a name and a password,
+# which GitHub takes from nobody.
+#
 # **Nothing is checked out and nothing is guessed.** A repository of its own
 # beside the index, `<index>.mirror`, made again by each run, is given the
 # mirror's last commit alone, and a tree is made of this folder's files.
@@ -190,6 +197,40 @@ function compared(m: Mirror, whole: folder.Folder) -> Change?
 
     return ok(Change(tree: tree, new: new, changed: changed))
 
+# Whether the mirror holds this folder already.
+#
+# - `m`: the mirror.
+# - `change`: what the folder changes of it.
+function is_level(m: Mirror, change: Change) -> bool
+    return m.tip != "" && change.new == 0 && change.changed == 0
+
+# Holds the person's own `git` to being able to push `change`, where there is
+# something to push: the same push, signed in and compared with the branch as
+# it will be, and sending nothing.
+#
+# - `m`: the mirror.
+# - `change`: what the folder changes of it.
+#
+# Fails `unwritable` with what `git` said and how it is given what it lacks,
+# and `taken` where another machine wrote the mirror since it was read.
+function may_write(m: Mirror, change: Change) -> ()?
+    if is_level(m, change: change)
+        return ok()
+    commit = committed(m, change: change, said: "a push asked for and not made")?
+
+    match ran(work: m.work, words: ["push", "--dry-run", "--quiet", m.url, f"{commit}:refs/heads/{BRANCH}"], input: "")
+        .ok _ => return ok()
+        .err e =>
+            if tip_of(m.url).default(m.tip) != m.tip
+                return fail(
+                    code: "taken",
+                    msg: f"the mirror {m.url} was written by another machine since it was read; nothing was sent: run the same command again, and it is compared with what stands there now"
+                )
+            return fail(
+                code: "unwritable",
+                msg: f"this machine's `git` reads the mirror {m.url} and may not write it: {e.msg}. Nothing was sent. Where your `git` reaches GitHub by ssh, `git config --global url.git@github.com:.pushInsteadOf https://github.com/` sends every push that way and leaves the reads as they are; where it does not, `gh auth setup-git` gives it the credential `gh` has"
+            )
+
 # The mirror brought to `change`, and read back: the commit it is at.
 #
 # - `m`: the mirror.
@@ -199,12 +240,26 @@ function compared(m: Mirror, whole: folder.Folder) -> Change?
 # Fails `taken` where another machine wrote it since it was read, and
 # `unanswered` where it was not written or does not give back this folder.
 function brought(m: Mirror, change: Change, said: str) -> str?
-    commit = if m.tip != "" && change.new == 0 && change.changed == 0
+    commit = if is_level(m, change: change)
         m.tip
     else
         pushed(m, change: change, said: said)?
     given_back(m, commit: commit, tree: change.tree)?
     return ok(commit)
+
+# A commit of `change` made in this run's own repository: its name.
+#
+# - `m`: the mirror.
+# - `change`: what the folder changes of it.
+# - `said`: the commit's message.
+#
+# Fails `unanswered` with what `git` said.
+function committed(m: Mirror, change: Change, said: str) -> str?
+    words @= ["commit-tree", change.tree, "-m", said]
+
+    if m.tip != ""
+        words @ lists.concat(xs: words, then: ["-p", m.tip])
+    return ok(strings.trim(ran(work: m.work, words: words, input: "")?))
 
 # A commit of `change` pushed: its name.
 #
@@ -214,11 +269,7 @@ function brought(m: Mirror, change: Change, said: str) -> str?
 #
 # Fails as `brought` does.
 function pushed(m: Mirror, change: Change, said: str) -> str?
-    words @= ["commit-tree", change.tree, "-m", said]
-
-    if m.tip != ""
-        words @ lists.concat(xs: words, then: ["-p", m.tip])
-    commit = strings.trim(ran(work: m.work, words: words, input: "")?)
+    commit = committed(m, change: change, said: said)?
 
     match ran(work: m.work, words: ["push", "--quiet", m.url, f"{commit}:refs/heads/{BRANCH}"], input: "")
         .ok _ => return ok(commit)
@@ -338,6 +389,9 @@ function started(work: str, tree: str, words: [str], input: str) -> [u8]?
         c @ process.with_env_removed(c, name: name)
 
     c @ process.with_env(c, name: "GIT_ATTR_NOSYSTEM", value: "1")
+
+    # A name asked for at the terminal is one more thing nobody was told of.
+    c @ process.with_env(c, name: "GIT_TERMINAL_PROMPT", value: "0")
 
     for who in ["AUTHOR", "COMMITTER"]
         c @ process.with_env(

@@ -1,7 +1,8 @@
 # The mirror as a forge answers a client with no credential, for the
 # uploader's cases (feature 3223; panel 277's R4): the two addresses
 # `../FORMAT.md` § The mirror gives, answered from a bare repository on this
-# machine by the `git` that is here. What GitHub alone can say, above all how
+# machine by the `git` that is here. A push it answers as GitHub answers one
+# with no credential it knows, 401 and `Basic`. What GitHub alone can say, above all how
 # soon it serves a commit it was just given, is the private trial's.
 
 use <rebel>/fs
@@ -26,7 +27,13 @@ function forge_of(address: str) -> forge.Forge
 #
 # - `bare`: the repository.
 # - `path`: the path, below `UNDER`.
-function answered(bare: str, path: str) -> http.Response
+# - `query`: the query, `service=git-receive-pack` for a push.
+function answered(bare: str, path: str, query: str) -> http.Response
+    if query == "service=git-receive-pack"
+        no @= http.respond_text(401, text: "")
+        no.headers @ http.with_header(no.headers, name: "WWW-Authenticate", value: "Basic realm=\"GitHub\"")
+        return no
+
     if path == "index.git/info/refs"
         match read_file(f"{bare}/refs/heads/{mirror.BRANCH}")
             .err _ => return http.respond_text(200, text: "001e# service=git-upload-pack\n0000")

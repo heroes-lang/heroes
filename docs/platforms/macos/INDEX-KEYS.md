@@ -189,7 +189,12 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | any other `refused:` | the index and its log disagree, and nothing was signed. Upload nothing, and read what it names |
 
 2. `./heroes build rebel/generators/package_index/uploader/main.hero -o build/uploader`
-   prints `wrote build/uploader`.
+   prints `wrote build/uploader`. Once on each machine, before the first upload:
+   `git push --dry-run https://github.com/heroes-lang/index HEAD:refs/heads/none`
+   sends nothing, and prints a line that ends in `[new branch]` and `HEAD -> none` where your `git` may write
+   the mirror. Anybody reads it, and writing it asks who you are: a `git` that reaches GitHub by ssh is told
+   to push that way by `git config --global url.git@github.com:.pushInsteadOf https://github.com/`, and any
+   other is given `gh`'s own credential by `gh auth setup-git`.
 
 3. `read -rs T && HEROES_INDEX_TOKEN=$T build/uploader upload build/index ./heroes <account>; unset T`
    waits for the host's token, shows nothing as you paste it, and gives it to this one program. It is a
@@ -208,6 +213,7 @@ LMS one, is a stick that has failed or a key that has signed somewhere: § 7, *A
    | it prints | do |
    |---|---|
    | `refused: missing:`, `refused: behind:` or `refused: differs:` | `build/index` lacks, or changes, what was published: an older copy, most often. § 7 step 4's line, into another folder, and the generator's `write` again over it |
+   | `refused: unwritable:` | your `git` may read the mirror and not write it. Nothing was sent: step 2's last lines, and then the same line again |
    | `refused: taken:` | another machine is publishing. When it has ended, § 7 step 4 as above |
    | `refused: limit:` | the folder is past what a free place holds. Nothing was sent, and it says which |
    | `refused: unstamped:` or `refused: unsigned:` | the folder is not one `write` wrote, or its head is not signed by the index's own keys: a rehearsal's, most often |

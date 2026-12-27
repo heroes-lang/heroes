@@ -151,7 +151,7 @@ function done(@state: State, a: Asked, r: http.Request) -> http.Response?
         return ok(file_of(state, manifest: state.served, path: a.detail))
 
     if a.kind == "FORGE"
-        return ok(forge_double.answered(bare: state.folder + ".mirror", path: a.detail))
+        return ok(forge_double.answered(bare: state.folder + ".mirror", path: a.detail, query: r.url.query))
 
     if a.kind == "NONE"
         return ok(refusal(status: 404, code: 7_003, said: f"could not route to {r.method} {a.detail}"))

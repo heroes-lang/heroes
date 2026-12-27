@@ -6,7 +6,8 @@
 # **Read and held, nothing written anywhere but beside the index**: the
 # folder whole, by the page of its format; the limits of the two places; the
 # folder as a client reads it; the mirror, every path of which must be in the
-# folder; the address, the same; the token's shape, and the Worker.
+# folder, and which this machine's `git` must be able to write; the address,
+# the same; the token's shape, and the Worker.
 #
 # **The order of what is sent is R4's**: the mirror is written and read back,
 # then read as a client reads it, and only then does the host serve the new
@@ -114,6 +115,7 @@ function planned(whole: folder.Folder, p: Places, compiler: str) -> Plan?
         trial_read.read(compiler, f: whole)?
     m = mirror.opened(url: p.mirror, index: whole.index)?
     change = mirror.compared(m, whole: whole)?
+    mirror.may_write(m, change: change)?
 
     there = deploy.found(p.host)?
     holder = deploy.holder(p.host, hostname: address.host_of(p.address.at))
