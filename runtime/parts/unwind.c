@@ -267,10 +267,11 @@ typedef struct {
      * has been asked about, each counted once: the stop knows the target's
      * frame by its stack pointer and by its place in the walk, never by an
      * order of addresses (`hero_unwind_stop`). And the one it was asked about
-     * last, by its stack pointer and its function. */
+     * last, by its stack pointer, or its frame register where it is one of
+     * this runtime's two, and its function. */
     int below;
     int seen;
-    uintptr_t frame_cfa;
+    uintptr_t frame_at;
     uintptr_t frame_code;
     HeroUnwoundGroup *group;
     /* The frame the unwind last walked: whether it has cleanups (a language
@@ -874,9 +875,12 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
      * unwind ended short of the target, and the values of the frames it had not
      * come to, the callback's own first, were held for good and forgiven at the
      * exit: 353 bytes a jump over seven calls on this Mac. Two frames of one
-     * function that calls itself stand at two stack pointers. */
-    if ((actions & _UA_END_OF_STACK) == 0 && cfa == me->frame_cfa && code == me->frame_code) return _URC_NO_REASON;
-    me->frame_cfa = cfa;
+     * function that calls itself stand at two stack pointers. The runtime's own
+     * two are told by their frame register: the door's switch sends the unwind
+     * on from another stack than the one it landed on (`hero_cb_ours_from`). */
+    uintptr_t at = hero_cb_carries(code) ? (uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP) : cfa;
+    if ((actions & _UA_END_OF_STACK) == 0 && at == me->frame_at && code == me->frame_code) return _URC_NO_REASON;
+    me->frame_at = at;
     me->frame_code = code;
     /* The frame walked before this one is done: where it had cleanups and no
      * mark of it ran, its call had no landing pad (a callee C's header
@@ -1124,7 +1128,7 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     me->target = target;
     me->below = walk.barred ? walk.bar_at : walk.left_n;
     me->seen = 0;
-    me->frame_cfa = 0;
+    me->frame_at = 0;
     me->frame_code = 0;
     me->group = g;
     me->frame_tabled = false;
