@@ -1,0 +1,54 @@
+# Beside defect 3506, 2026-12-25: what a parameter over a `bool` or an
+# enumeration takes, and what stands beside one. The question asked of each
+# parameter (`emit/kind_probe.hero`) says nothing of any of these: a `bool`
+# over a `bool`, over an `int` and over an enumeration, whose two values C
+# converts exactly, an integer no wider than the header's, `BOOL`, which is an
+# `int`, and the pointers, records, callbacks and floating numbers of a header.
+
+extern "fixedbugs-3506-what-a-bool-and-an-enumeration-take-builds.h"
+    record Session tag session
+    record Pair tag pair
+        a: i32
+        on: bool
+        level: i32
+    function lib_flag(on: bool) -> i32
+    function lib_flag_named(on: bool) -> i32
+    function lib_windows(on: i32) -> i32
+    function lib_number(on: bool) -> i32
+    function lib_level(level: i32) -> i32
+    function lib_level_narrow(level: i8) -> i32
+    function lib_small(small: u8) -> i32
+    function lib_half(value: f64) -> f64
+    function lib_pair(pair: Pair, on: bool) -> i32
+    function lib_fill(@on: bool, @level: i32)
+    function lib_ask(f: (function(bool) -> bool), on: bool) -> i32
+    function lib_rank(f: (function(i32) -> i32)) -> i32
+    function lib_open() -> Session
+    function lib_id(session: Session, data: ptr, name: cstr lent) -> i32
+    function lib_sum(@bytes: [u8] counted_by count lent, count: i32, twice: bool) -> i32
+
+extern "math.h"
+    function fabs(x: f64) -> f64
+
+function turned(on: bool) -> bool
+    return !on
+
+function doubled(level: i32) -> i32
+    return level * 2
+
+function main()
+    on: bool @= false
+    level: i32 @= 5
+    bytes: [u8] @= [1, 2, 3]
+    lib_fill(on: @on, level: @level)
+    print(lib_flag(on: true), " ", lib_flag_named(on: false), " ", lib_windows(on: 256), " ", lib_number(on: true))
+    print(lib_level(level: -1), " ", lib_level_narrow(level: 1), " ", lib_small(small: 200), " ", lib_half(value: 3.0))
+    print(lib_pair(pair: Pair(a: 3, on: true, level: 1), on: true), " ", on, " ", level)
+    print(
+        lib_ask(f: turned, on: false),
+        " ",
+        lib_rank(f: doubled),
+        " ",
+        lib_id(session: lib_open(), data: nullptr, name: "a".cstr())
+    )
+    print(lib_sum(bytes: @bytes, count: 3, twice: true), " ", fabs(x: -1.5))

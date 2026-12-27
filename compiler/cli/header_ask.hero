@@ -29,6 +29,7 @@ use emit/ffi_answer
 use emit/ffi_asked
 use emit/ffi_converted
 use emit/ffi_lookup
+use emit/kind_told
 use library_source
 use source
 
@@ -53,7 +54,10 @@ use source
 # every unit's headers: the ones that do not hold a word answer nothing of it.
 function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, struct_tags: {str: bool}, asking: [probing.Probing], message: str) -> [Answer]
     out: [Answer] @= []
-    named = ffi_converted.unspelled(s, message: message, word_bits: io.word_bits())
+    named = kind_told.with_named(
+        first: ffi_converted.unspelled(s, message: message, word_bits: io.word_bits()),
+        message: message
+    )
 
     for one in asking
         text = ffi_asked.unit(

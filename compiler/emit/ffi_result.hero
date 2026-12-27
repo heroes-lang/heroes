@@ -156,10 +156,10 @@ function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tr
 #
 # **A platform's width is answered for every platform**: the table answers
 # `long` and `size_t` with this machine's word and a caveat naming it, which
-# a parameter needs, held to the header's own width; a result and a constant
-# may be wider (spec § 13), so their 64-bit word of the same sign holds the
-# value on a 32-bit `long` and a 64-bit one alike, and the message is the
-# same on every platform.
+# a parameter needs; a result and a constant may be any integer type that
+# holds every value of C's (spec § 13), so the 64-bit word of the same sign
+# holds the value on a 32-bit `long` and a 64-bit one alike, and the message
+# is the same on every platform.
 function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, word_bits: i64) -> c_spellings.Spelling?
     none: str? = fail(code: "none", msg: "no caveat")
 
@@ -172,7 +172,7 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
         if !row.is_err()
             wide = row.must().heroes.slice(from: 0, to: 1) + "64"
             caveat: str? = ok(
-                "`" + word + "` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be wider than C's: `" + wide + "` holds every value of it on both"
+                "`" + word + "` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be any integer type that holds every value of C's: `" + wide + "` holds them on both"
             )
             return ok(c_spellings.Spelling(heroes: wide, caveat: caveat))
 
@@ -338,7 +338,7 @@ test "a platform's width is answered with the word that holds it on every platfo
             word_bits: bits
         ).must()
         assert signed.heroes == "i64"
-        assert signed.caveat.must() == "`long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be wider than C's: `i64` holds every value of it on both"
+        assert signed.caveat.must() == "`long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be any integer type that holds every value of C's: `i64` holds them on both"
         assert declaring(s, parsed.decls, typed: ffi_asked.Typed(spelled: "size_t", canonical: "unsigned long"), word_bits: bits).must().heroes == "u64"
 
     assert declaring(s, parsed.decls, typed: ffi_asked.Typed(spelled: "int32_t", canonical: "int"), word_bits: 64).must().caveat.is_err()
