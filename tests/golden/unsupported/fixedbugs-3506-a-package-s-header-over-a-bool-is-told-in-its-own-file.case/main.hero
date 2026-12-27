@@ -1,0 +1,8 @@
+# Defect 3506 in a package, 2026-12-25: its module declares a number over its
+# header's `bool` and a floating one over its enumeration, and each is told in
+# the package's own file, the enumeration's width asked of the package's own
+# header, which this module never reads.
+use <pa>/a
+
+function main()
+    print(a.one())

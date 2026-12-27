@@ -75,9 +75,9 @@ function given(git: str, address: str, nowhere: str) -> [process.Variable]
 # The settings of `CARRIED` the user's configuration holds for `address`, as
 # `GIT_CONFIG_PARAMETERS` holds settings.
 function carried(git: str, address: str, nowhere: str) -> str
-    here = ["--git-dir=" + nowhere, "config", "-z"]
+    here = ["config", "-z"]
     held = settings_in(
-        git_piped.answer(git: git, words: strings.with_all(list: here, more: ["--get-urlmatch", "http", address])).default(
+        git_piped.answer(git: git, repository: nowhere, words: strings.with_all(list: here, more: ["--get-urlmatch", "http", address])).default(
             []
         )
     )
@@ -92,6 +92,7 @@ function carried(git: str, address: str, nowhere: str) -> str
             value @ text_of(
                 git_piped.answer(
                     git: git,
+                    repository: nowhere,
                     words: strings.with_all(list: here, more: ["--type=path", "--get-urlmatch", name, address])
                 )
             )

@@ -37,11 +37,14 @@ constant FOLDER: str
 # where git's answer goes, and `what` names the source and its tag.
 function files(git: str, bare: str, commit: str, scratch: str, what: str) -> Listed?
     out = scratch + "/listing.txt"
-    r: git_run.Run @= git_run.own(
-        git: git,
-        words: ["--git-dir=" + bare, "ls-tree", "-r", "-t", "-z", "--full-tree", "--", commit],
-        out: out,
-        scratch: scratch
+    r: git_run.Run @= git_run.on(
+        git_run.own(
+            git: git,
+            words: ["ls-tree", "-r", "-t", "-z", "--full-tree", "--", commit],
+            out: out,
+            scratch: scratch
+        ),
+        repository: bare
     )
     r.most @ git_bounds.NAMES
     e = git_run.ended(r)

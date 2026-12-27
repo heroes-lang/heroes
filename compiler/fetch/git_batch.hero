@@ -36,6 +36,14 @@ extern "hero_os.h"
     constant HERO_OS_FAILED: i64
     constant HERO_OS_NOT_TEXT: i64
 
+# The folder of `scratch` an answer is split into. Its path is the one that
+# leaves the least of the system's limit, a folder's being held to 12
+# characters fewer than a file's on Windows: where it fits, so does every file
+# a git source has `heroes` or git put in `scratch`, `batch-answer.bin` the
+# longest of their names (`fetch/git_asked.hero` asks it before it asks git).
+function folder(scratch: str) -> str
+    return scratch + "/batch"
+
 # The blobs `oids` names in the repository at `bare` written to `paths`, the
 # k-th object to the k-th path, every folder on the way already made.
 # `scratch` is the staging folder: it holds the question, the answer and its
@@ -45,13 +53,11 @@ function written(git: str, bare: str, oids: [str], paths: [str], scratch: str) -
         return ok()
     asked = scratch + "/batch-asked.txt"
     answer = scratch + "/batch-answer.bin"
-    split = scratch + "/batch"
+    split = folder(scratch)
     placing(write_file(path: asked, text: join(oids, "\n") + "\n"))?
-    r: git_run.Run @= git_run.own(
-        git: git,
-        words: ["--git-dir=" + bare, "cat-file", "--batch"],
-        out: answer,
-        scratch: scratch
+    r: git_run.Run @= git_run.on(
+        git_run.own(git: git, words: ["cat-file", "--batch"], out: answer, scratch: scratch),
+        repository: bare
     )
     r.input @ asked
 

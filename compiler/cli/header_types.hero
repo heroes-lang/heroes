@@ -78,7 +78,7 @@ function dump_unit(headers: [str], wanted: [pointee_ask.Pointee]) -> str
 # the author's own line. `(T)-1 > 0` is the sign of an integer type in
 # C11 arithmetic, and a float's pointee is told from an integer's of its size
 # by its class (`emit/width_line.hero`).
-function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: [str]}, sugar: {str: [str]}, open: {str: i64}) -> str
+function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: [str]}, sugar: {str: [str]}, open: {str: i64}, kinds: [str]) -> str
     lines: [str] @= guarded_names.reserved_around(c_text.includes(headers))
 
     for one in answered(wanted, types: types, sugar: sugar)
@@ -181,6 +181,10 @@ function check_unit(headers: [str], wanted: [pointee_ask.Pointee], types: {str: 
     # A lend past a variadic header's `...` has no type to be asked of, and
     # is refused at its declaration (`emit/ffi_past_prototype.hero`).
     for line in ffi_past_prototype.lines(wanted, open: open)
+        lines @ lines.push(line)
+
+    # The two conversions no clang has a word for (`emit/ffi_kind.hero`).
+    for line in kinds
         lines @ lines.push(line)
 
     return lines.join("\n") + "\n"
@@ -398,7 +402,7 @@ test "the check unit asserts width and sign at the author's line, with the marke
     types["open"] @ ["struct sqlite3 **"]
     headers: [str] = ["stdio.h", "math.h"]
     none: {str: [str]} = {}
-    unit = check_unit(headers, wanted, types: types, sugar: none, open: {})
+    unit = check_unit(headers: headers, wanted, types: types, sugar: none, open: {}, kinds: [])
     assert unit.slice(from: 0, to: 106) == "#include \"heroes_reserved_open.h\"\n#include <stdio.h>\n#include <math.h>\n#include \"heroes_reserved_close.h\"\n"
     assert bytes.locate(text: unit, needle: "#line 2 \"t.hero\"", from: 0).must() > 0
     assert bytes.locate(text: unit, needle: "typedef __typeof__(*(size_t *restrict)0) hero_at_1_getline;\n#line 2 \"t.hero\"\n", from: 0).must() > 0
@@ -454,5 +458,5 @@ test "an @ cell is asked what its parameter points at, a pointer the header name
     assert got.len() == 2
     assert got[0].header_type == "float" && got[0].whole == "float *"
     assert got[1].header_type == "int[4]" && got[1].whole == "int (*)[4]"
-    unit = check_unit(["m.h"], wanted, types: types, sugar: sugar, open: {})
+    unit = check_unit(headers: ["m.h"], wanted, types: types, sugar: sugar, open: {}, kinds: [])
     assert bytes.locate(text: unit, needle: "typedef __typeof__(*(int (*)[4])0) hero_at_1_mix;", from: 0).must() > 0

@@ -121,22 +121,23 @@ function consequence(s: source.Source, tree: ast.Ast, decls: [ast.Decl], d: diag
         return false
 
     for decl in decls
-        if decl.span != d.span
-            continue
-
         match decl.kind
             .function_decl fd =>
                 if fd.value.header.is_err()
-                    return false
+                    continue
+                whole = decl.span == d.span
 
-                if d.code == "ffi_return_type"
+                if whole && d.code == "ffi_return_type"
                     return !refused[written(s, tree, ty: fd.value.result)].is_err()
+
+                # A parameter is told on its own name (defect 3468), or on the
+                # declaration, named in the message, where it has none to show.
                 named = parameter_named(d.message)
 
                 for param in fd.value.params
-                    if !named.is_err() && source.span_text(s, param.name) == named.must()
+                    if param.name == d.span || whole && !named.is_err() && source.span_text(s, param.name) == named.must()
                         return !refused[written(s, tree, ty: param.ty)].is_err()
-            .constant_decl | .record_decl | .variant_decl | .test_decl => return false
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
 
     return false
 
@@ -169,15 +170,16 @@ test "a record refused at its tag takes its functions' parameter and result mess
     param = diag.new_diagnostic(
         code: "ffi_parameter_type",
         message: "`p` of `use_tagged` is declared a different kind of thing from the header's `struct tagged_s *`",
-        span: decls[1].span
+        span: parameter(decls, at: 0)
     )
     other = diag.new_diagnostic(
         code: "ffi_parameter_type",
         message: "`n` of `use_tagged` is declared wider than the header's `int`",
-        span: decls[1].span
+        span: parameter(decls, at: 1)
     )
+    unplaced = diag.new_diagnostic(code: "ffi_parameter_type", message: param.message, span: decls[1].span)
     result = diag.new_diagnostic(code: "ffi_return_type", message: "`give` returns `tagged_t`", span: decls[2].span)
-    kept = without_consequences(s, parsed.tree, decls, found: [tag, param, other, result])
+    kept = without_consequences(s, parsed.tree, decls, found: [tag, param, unplaced, other, result])
     assert kept.len() == 2
     assert kept[0].code == "ffi_unknown_tag"
     assert kept[1].message == other.message
@@ -189,6 +191,14 @@ test "the parameter a message names is read as the message writes it"
     assert parameter_named("`p` of `f` is declared ...").must() == "p"
     assert parameter_named("a parameter of `f` is declared ...").is_err()
     assert parameter_named("`f` does not return `i64`").is_err()
+
+# The name of the second declaration's parameter `at`.
+function parameter(decls: [ast.Decl], at: i64) -> token.Span
+    match decls[1].kind
+        .function_decl fd                                          => return fd.value.params[at].name
+        .constant_decl | .record_decl | .variant_decl | .test_decl => return decls[1].span
+
+    return decls[1].span
 
 function record_tag(decls: [ast.Decl]) -> token.Span
     match decls[0].kind

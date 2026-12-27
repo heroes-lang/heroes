@@ -1,0 +1,53 @@
+# Defect 3468 (2026-12-25): a parameter declared at another width, sign or
+# kind than the header's was told on the whole declaration, and one diagnostic
+# is kept per span, so of the three wrong here one was told, the next once that
+# one was repaired. Each is told on its own name, as defect 428 told a second
+# writable `cstr`: a number, a handle of another tag, a callback, and a cell
+# marked `owned` over a text the header lends. The edit each fix holds replaces
+# the type and the marks after it, where it replaced the declaration
+# (`compiler/emit/ffi_pointee.hero`'s test). Its neighbour under `run/` holds
+# each as its message writes it.
+
+extern "fixedbugs-3468-each-parameter-of-a-wrong-width-is-told-where-it-stands.h"
+    record Node tag node
+    record Other tag other
+    function lib_node() -> Node
+    function lib_other() -> Other
+    function lib_both(
+                a: i64,  #~ ffi_parameter_type
+                b: i32,  #~ ffi_parameter_type
+                c: f32,  #~ ffi_parameter_type
+                d: cstr lent
+            ) -> i32
+    function lib_kept(name: i64, n: i32) -> i32  #~ ffi_parameter_type
+    function lib_met(
+                a: Other,  #~ ffi_parameter_type
+                b: Node  #~ ffi_parameter_type
+            ) -> i32
+    function lib_called(
+                first: (function(at: i64, size: u32, part: f64) -> ()),  #~ ffi_callback_type
+                then: (function(at: i32, size: u32, part: f32) -> ()),  #~ ffi_callback_type
+                times: i32  #~ ffi_parameter_type
+            )
+    function lib_lent(
+                @first: cstr owned lib_free,  #~ ffi_owned_const_cell
+                @then: cstr owned lib_free  #~ ffi_owned_const_cell
+            )
+    function lib_free(text: cstr)
+
+function on_first(at: i64, size: u32, part: f64)
+    print(at, " ", size, " ", part)
+
+function on_then(at: i32, size: u32, part: f32)
+    print(at, " ", size, " ", part)
+
+function main()
+    text = "a"
+    print(lib_both(a: 1, b: 2, c: 3.0, d: text.cstr()))
+    print(lib_kept(name: 1, n: 2))
+    print(lib_met(a: lib_other(), b: lib_node()))
+    lib_called(first: on_first, then: on_then, times: 3)
+    one: str? @= fail(code: "none", msg: "nothing yet")
+    two: str? @= fail(code: "none", msg: "nothing yet")
+    lib_lent(first: @one, then: @two)
+    print(one.is_err(), two.is_err())

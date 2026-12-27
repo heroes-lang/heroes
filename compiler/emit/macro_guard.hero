@@ -526,8 +526,10 @@ test "the reserved pair saves and gives back the reserved list, inside the guard
 # type may carry after a pointer (`emit/lend_type.hero` reads them off), and
 # the import prefix of a Windows linker's complaint, link.exe's `__imp_` and
 # lld-link's `__declspec(dllimport)` (`emit/ffi_build.hero`, defect 2398),
-# and the parameter list of a variadic macro, which `emit/c_words.hero` names
-# to leave out of what it reads.
+# the 128-bit integer a parameter's type may be, which is C's own word and no
+# enumeration's (`emit/ffi_kind.hero`, defect 3506), and the parameter list of
+# a variadic macro, which `emit/c_words.hero` names to leave out of what it
+# reads.
 test "every reserved name the emitter writes and the runtime's headers write is in the reserved list (defect 2333)"
     listed: {str: bool} @= {}
 
@@ -541,6 +543,7 @@ test "every reserved name the emitter writes and the runtime's headers write is 
         "_Nullable_result"
         "__declspec"
         "__imp_"
+        "__int128"
         "__restrict"
         "__restrict__"
         "__VA_ARGS__"

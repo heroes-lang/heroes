@@ -486,8 +486,9 @@ lib_done_type * h_fixedbugs3456apointerchandsoverisahandle_LIB_DONE(void) {
 #line 487 "fixedbugs3456apointerchandsoverisahandle.c"
     _Static_assert(HERO_RET_RECORD(LIB_DONE, lib_done_type *), "heroes-ffi-return LIB_DONE LibDoneType");
 #line 24 "tests/golden/run/fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero"
-    return LIB_DONE;
+    static lib_done_type * hero_constant_value = LIB_DONE;
 #line 491 "fixedbugs3456apointerchandsoverisahandle.c"
+    return hero_constant_value;
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -536,7 +537,7 @@ void h_fixedbugs3456apointerchandsoverisahandle_main(void) {
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero", "fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.main", 70, 5}; hero_lend_local_name(hero_lend_h13_text, "lib_text", "out"); (void)lib_text(&h13_text); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_text"); }
     t60 = h13_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero", "fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.main", 71, 11}; t61 = h_library_validated(t60, &hero_here); } t74 = h15_own15; h15_own15 = t61; h_0opt_f87774a_release(&t74); t75 = h14_f0; h_0opt_f87774a_retain(&t61); h14_f0 = t61; h_0opt_f87774a_release(&t75); t62 = h14_f0; t63 = t62.hero_tag; t64 = ((__INT64_TYPE__)0); t65 = t63 == t64; if (t65) goto hero_bb17; else goto hero_bb18; hero_bb17: t68 = h14_f0; t69 = t68.hero_as.hero_ok; hero_print_str(t69); hero_print_end();
     t70 = ((void *)0); t71 = ((void *)0); t72 = (struct note){.text = t70, .label = t71}; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero", "fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.main", 72, 11}; hero_handle_alive_at(t72.text, "the argument `n` of `lib_noted`, at `.text`", &hero_here); hero_handle_alive_at(t72.label, "the argument `n` of `lib_noted`, at `.label`", &hero_here); t73 = lib_noted(t72); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_noted"); } hero_print_int(t73); hero_print_end();
-#line 540 "fixedbugs3456apointerchandsoverisahandle.c"
+#line 541 "fixedbugs3456apointerchandsoverisahandle.c"
     h_0opt_f87774a_release(hero_slot_escape(&h14_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h15_own15));
     hero_lend_local_give(hero_lend_h13_text);
@@ -548,7 +549,7 @@ void h_fixedbugs3456apointerchandsoverisahandle_main(void) {
 hero_bb18:
 #line 71 "tests/golden/run/fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero"
     t66 = h14_f0; t67 = t66.hero_as.hero_err;
-#line 552 "fixedbugs3456apointerchandsoverisahandle.c"
+#line 553 "fixedbugs3456apointerchandsoverisahandle.c"
     hero_panic_must_at(t67, "fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.hero", "fixedbugs-3456-a-pointer-c-hands-over-is-a-handle.main", 71, 11);
     hero_unreachable();
 }
@@ -560,12 +561,12 @@ hero_bb18:
 
 #line 123 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 564 "fixedbugs3456apointerchandsoverisahandle.c"
+#line 565 "fixedbugs3456apointerchandsoverisahandle.c"
 }
 
 #line 124 "<heroes library>"
 int64_t h_library_HERO_STR_NULL(void) { return HERO_STR_NULL;
-#line 569 "fixedbugs3456apointerchandsoverisahandle.c"
+#line 570 "fixedbugs3456apointerchandsoverisahandle.c"
 }
 
 #line 154 "<heroes library>"
@@ -588,7 +589,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h7_own7; h7_own7 = t17; h_0opt_f87774a_release(&t22); h4_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 161
     t12 = HERO_STR_LIT(hero_str_4a05a740); t13 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t12); hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t13}}; t23 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t23); h4_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 592 "fixedbugs3456apointerchandsoverisahandle.c"
+#line 593 "fixedbugs3456apointerchandsoverisahandle.c"
     t18 = h4_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h3_text);

@@ -114,7 +114,7 @@ function offered(tools: transport.Tools, at: address.Address, scratch: str) -> H
 # configuration is read, the program's among them. And as the home of a git
 # that reads no user's (`fetch/git_unnamed.hero`).
 function nowhere(scratch: str) -> str
-    return scratch + "/nowhere"
+    return scratch + "/none"
 
 # `at` with no account of the user's in its address.
 function plain(at: address.Address) -> Handed
@@ -258,7 +258,7 @@ test "a source no account may be offered to is asked by a git with no home, no h
         assert found
 
     # The folder as its system writes it, a `\` between two names on Windows.
-    assert h.given[0].name == "HOME" && strings.ends_with(text: git_folder.slashed(h.given[0].value), suffix: "/build/nowhere")
+    assert h.given[0].name == "HOME" && strings.ends_with(text: git_folder.slashed(h.given[0].value), suffix: "/build/none")
     assert h.kept == git_unnamed.KEPT
     asked: Handed @= h
     asked.entry @ "kit"
