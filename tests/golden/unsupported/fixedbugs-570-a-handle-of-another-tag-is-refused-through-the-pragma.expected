@@ -1,6 +1,6 @@
 error[ffi_parameter_type]: `p` of `take_a` is declared a different kind of thing from the header's `struct a *` — clang read the header, and the two do not convert
-  at tests/golden/unsupported/fixedbugs-570-a-handle-of-another-tag-is-refused-through-the-pragma.hero:18:5
+  at tests/golden/unsupported/fixedbugs-570-a-handle-of-another-tag-is-refused-through-the-pragma.hero:18:21
      |
   18 |     function take_a(p: B) -> i32  #~ ffi_parameter_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                     ^
   note: spec § 13: a parameter is declared as what the header says, and a pointer is a handle, whose type says what it points at, or a `ptr`, which C converts: `p` is `A` here, the handle this program has over it; or `ptr`

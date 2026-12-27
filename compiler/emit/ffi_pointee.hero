@@ -20,6 +20,7 @@
 # markers stay here, beside the width's.
 
 use ast
+use bytes
 use checker
 use cli/pointee_ask
 use diag
@@ -76,6 +77,24 @@ function parameter_spans(s: source.Source, decls: [ast.Decl], tree: ast.Ast, nam
             .constant_decl | .record_decl | .variant_decl | .test_decl => continue
 
     return fail(code: "none", msg: "no such parameter on an extern of that name")
+
+# A parameter's written type with the marks after it, `cstr lent` and
+# `Db consumes`, which a guess of another type stands over (defect 3468): a
+# number takes none of them and a `ptr` no `lent`, so one left standing is
+# refused at the next build.
+function with_marks(s: source.Source, written: token.Span) -> token.Span
+    end: i64 @= written.end
+
+    for i in range(from: written.end, to: s.text.len())
+        c = s.text[i]
+
+        if c == ',' || c == ')' || c == '#' || c == '\n' || c == '\r'
+            return token.Span(start: written.start, end: end)
+
+        if c != ' '
+            end @ i + 1
+
+    return token.Span(start: written.start, end: end)
 
 # The width line's companions' marker (2026-10-07, found on the Windows box
 # by batch 13's pre-leg; `emit/width_line.hero` writes them): no prefix of
@@ -320,6 +339,20 @@ test "the marker's tail is read into the parameter's own diagnostic, with the he
     )
     assert wide.must().fixes.len() == 0
     assert ffi_lookup.has(text: wide.must().notes[1], needle: "no type of this language holds")
+
+test "a guess stands over the written type and every mark after it"
+    rows = [
+        ["(s: cstr lent, n: i32)", "cstr", "cstr lent"]
+        ["(db: Db consumes)", "Db", "Db consumes"]
+        ["(n: i64)", "i64", "i64"]
+        ["(n: i64 # how many", "i64", "i64"]
+    ]
+
+    for row in rows
+        s = source.new_source(name: "t.hero", text: row[0])
+        start = bytes.locate(text: row[0], needle: row[1], from: 0).must()
+        found = with_marks(s, written: token.Span(start: start, end: start + row[1].len()))
+        assert source.span_text(s, found) == row[2]
 
 test "the @ is found backwards over the spaces the grammar allows, and its absence means no fix"
     text = "extern \"h.h\"\n    function f(@   a: i32, b: i32) -> i32\n\nfunction main()\n    print(1)\n"

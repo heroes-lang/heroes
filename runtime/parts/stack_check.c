@@ -40,7 +40,12 @@
  * and the Heroes frame it ran under, by the walk the other reports make,
  * bounded by the thread's stack; the frame records of the function whose guard
  * failed may be overwritten too, and a record that leads off the stack ends
- * the walk with no name. The shapes that change a guard are named by example
+ * the walk with no name. On Linux the walk leaves the C function that called
+ * this one by the call frame information, from this function's own frame
+ * (defect 3452, 2026-12-25): it took C's frame register for a record's address,
+ * and C that keeps none may hold anything there, so a report read `under
+ * main.under`, which had returned, where `main.leaf` had called that C (Linux
+ * arm64, 3 runs of 3 at `-O0` and at `-O2`). The shapes that change a guard are named by example
  * (panel 173's rule, said for the lease line), since a stack switched under a
  * running function changes one too (`parts/sigguard.c`, defect 2871). Then the
  * runtime's own end, `hero_abort`: SIGABRT, exit 134, the status C's own gave,
@@ -82,7 +87,11 @@ __attribute__((visibility("hidden"), noreturn, noinline, no_stack_protector, use
 #endif
     uintptr_t fp = (uintptr_t)__builtin_frame_address(0);
     uintptr_t lr = (uintptr_t)__builtin_return_address(0);
-    const char *who = hi == 0 ? NULL : hero_stack_blame_in(0, fp, 0, lr, lo, hi);
+    uintptr_t pc = 0, sp = 0;
+#if defined(HERO_CFI)
+    HERO_STACK_HERE(pc, sp);
+#endif
+    const char *who = hi == 0 ? NULL : hero_stack_blame_in(pc, fp, sp, lr, lo, hi);
     hero_stack_say("panic: C's stack protector found a C function's stack overwritten");
     if (who != NULL) {
         hero_stack_say(", under ");

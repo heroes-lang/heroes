@@ -1,0 +1,37 @@
+# Defect 3469 (2026-12-25): a header's variable held as a constant of a
+# handle's type was taken, and read one node before the library moved it and
+# another after, while the same variable as a `ptr` was refused. A constant
+# names one value for ever (spec § 4): a variable is refused, whatever its
+# qualifiers, a macro over one, a call, a cell a variable picks, an object of
+# each thread's own, one another file fills and `stdout`. So is a literal
+# written in place, whose object ends with the function that reads it: it was
+# clang's own error, exit 2, and its message offers an object that stays. A
+# number is told its type alone.
+
+extern "stdio.h"
+    record File tag FILE
+    constant stdout: File  #~ ffi_not_constant
+
+extern "fixedbugs-3469-nodes.h"
+    record Node tag node
+    record View tag node_view
+    constant lib_now: Node  #~ ffi_not_constant
+    constant lib_view: View  #~ ffi_not_constant
+    constant lib_watched: Node  #~ ffi_not_constant
+    constant lib_register: Node  #~ ffi_not_constant
+    constant lib_memory: ptr  #~ ffi_not_constant
+    constant lib_elsewhere: Node  #~ ffi_not_constant
+    constant LIB_NOW: Node  #~ ffi_not_constant
+    constant LIB_MADE: Node  #~ ffi_not_constant
+    constant LIB_PICKED: Node  #~ ffi_not_constant
+    constant LIB_MINE: Node  #~ ffi_not_constant
+    constant LIB_HELD: Node  #~ ffi_not_constant
+    constant LIB_SPARE: Node  #~ ffi_not_constant
+    constant LIB_ROWS: Node  #~ ffi_not_constant
+    constant lib_count: Node  #~ ffi_constant_type
+    constant LIB_FIRST: Node
+
+function main()
+    print(stdout == nullptr, lib_view == nullptr, lib_watched == lib_register)
+    print(lib_memory == nullptr, lib_elsewhere == LIB_NOW, lib_now == LIB_NOW, LIB_MADE == LIB_PICKED)
+    print(LIB_MINE == LIB_HELD, LIB_SPARE == LIB_ROWS, lib_count == LIB_FIRST)

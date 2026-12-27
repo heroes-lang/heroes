@@ -138,19 +138,18 @@ function return_argument(names: ctype.Names, c: state.Checked, ty: i64) -> str
 
     return ""
 
-# Whether a result type can be asked __builtin_constant_p — FALSE for a
-# struct, and the hole that leaves is written down rather than absorbed
-# (panel 063 condition 1): the builtin answers 0 for every struct on
-# this toolchain, compound literal included, so asking would newly
-# refuse raylib's 26 CLITERAL(Color) macros that bind and run today.
-# The cost: §4.2's back door (a struct accessor over a mutable global)
-# stays open, and an auditor sees a type assertion where there were
-# none — the test that fires when the premise dies is named in the
-# bootstrap's suite.
+# Whether a result type is asked __builtin_constant_p: FALSE for a struct
+# and for a pointer. The builtin answers 0 for every struct on this
+# toolchain, compound literal included, so asking would refuse raylib's 26
+# CLITERAL(Color) macros that bind and run (panel 063 condition 1), and 0
+# for `&object`, a constant address. Both are asked by the initialiser of
+# the static object their accessor builds (`emit/record_constant.hero`;
+# panel 221 for a struct, defect 3469 for a pointer).
 function asks_for_a_value(c: state.Checked, ty: i64) -> bool
     return match table.get(c.types, ty)
         .named                                                             => false
-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => true
+        .ptr                                                               => false
+        .int_ty | .float_ty | .bool | .str | .cstr | .unit                 => true
         .array | .fixed | .map | .fallible | .function_ty                  => true
         .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => true
 
@@ -319,6 +318,7 @@ test "the spelling table: widths, the bare cstr zero, the struct pair"
     assert return_argument(names, c, ty: int_id) == ""
     assert !asks_for_a_value(c, ty: color)
     assert asks_for_a_value(c, ty: int_id)
+    assert !asks_for_a_value(c, ty: table.lookup(c.types, .ptr).default(color))
     cstr_id = table.lookup(c.types, .cstr)
 
     if !cstr_id.is_err()
