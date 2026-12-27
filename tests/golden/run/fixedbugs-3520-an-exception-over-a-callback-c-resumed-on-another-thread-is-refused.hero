@@ -1,0 +1,32 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: C calls the program back
+# on a coroutine, suspends it inside a call the program made, and resumes it on
+# a thread of its own, where that call throws over the callback.
+# Symptom: C caught it and went on, and the first thread's next callback read
+# the record of a call that was gone: exit 134 at a null address, or 139.
+# Cause: the landing asked this thread's own open calls whether the frame it
+# landed in was one of them; it was the first thread's, so nothing was done.
+# Fix: such a frame is known by the record its own stack keeps, and refused in
+# the words a return there is refused in (`hero_cb_door_elsewhere`,
+# `runtime/parts/cbstack.c`; defect 2913's R16).
+# MUST ABORT, in those words. POSIX's contexts alone, so skipped by name on
+# Windows (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-3520-a-callback-thrown-over-on-another-thread.h"
+    function xt_run(f: (function(i64) -> i64)) -> i64
+    function xt_waits_and_raises(n: i64) -> i64
+    function th_through(call: (function(i64) -> i64), n: i64) -> i64
+
+function dives(n: i64, down: i64) -> i64
+    if down > 0
+        return dives(n: n, down: down - 1) + 1
+
+    return xt_waits_and_raises(n)
+
+function waits(n: i64) -> i64
+    return dives(n: n, down: 24)
+
+function quiet(n: i64) -> i64
+    return n * 2
+
+function main()
+    print("caught on the other thread: ", xt_run(f: waits))
+    print("and again: ", th_through(call: quiet, n: 21))

@@ -108,9 +108,15 @@ static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uint
 static uintptr_t hero_cb_hook_rec(uintptr_t *lo, uintptr_t *hi);
 #endif
 /* And whether the frame whose frame pointer is `fp` is an open door's switch
- * the jump to `target` kept: its own stack pointer at its call is where its C
- * call begins, which may be the target itself (`hero_cb_door_frame`). */
+ * the jump to `target` kept: its own stack pointer at its call stands on C's
+ * stack, where its C call begins, and no jump lands there. */
 static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp);
+/* And whether the function that begins at `code` is one of the two that carry
+ * an unwind between C's stack and a callback's: the door's switch, or the
+ * stub (defect 3520). */
+#if !defined(_WIN32)
+static bool hero_cb_carries(uintptr_t code);
+#endif
 
 /* `parts/alloc.c`, later in this unit: the one `malloc` neither counter
  * weighs, so the list's own memory is no block of the program's. */
@@ -258,11 +264,14 @@ typedef struct {
     int value;
     uintptr_t target;
     /* How many frames the walk met below the target, and how many the stop
-     * has been asked about: the stop knows the target's frame by its stack
-     * pointer and by its place in the walk, never by an order of addresses
-     * (`hero_unwind_stop`). */
+     * has been asked about, each counted once: the stop knows the target's
+     * frame by its stack pointer and by its place in the walk, never by an
+     * order of addresses (`hero_unwind_stop`). And the one it was asked about
+     * last, by its stack pointer and its function. */
     int below;
     int seen;
+    uintptr_t frame_cfa;
+    uintptr_t frame_code;
     HeroUnwoundGroup *group;
     /* The frame the unwind last walked: whether it has cleanups (a language
      * table), whether one of its marks ran, and whether a frame with cleanups
@@ -335,6 +344,13 @@ void hero_unwind_framed(void) {
     if (!hero_unwind_this.on) return;
     hero_unwind_this.frame_reached = true;
 }
+
+#if !defined(_WIN32)
+/* Whether the unwind that landed in a door's switch or in the stub is this
+ * runtime's own (defect 3520): the jump's hook closed the doors and gave the
+ * stacks back before it began, so the landing has nothing to do. */
+static bool hero_unwind_over_ours(void) { return hero_unwind_this.on != 0; }
+#endif
 
 /* A frame the unwind leaves holding what it does not release. */
 void hero_unwind_held(void) {
@@ -621,6 +637,10 @@ typedef struct {
     bool found;
     bool passed;
     bool stopped;
+    /* Whether a frame of C's below the target has a language table, and how
+     * many frames were met below the first (`hero_unwind_is_cs`). */
+    bool barred;
+    int bar_at;
     int left_n;
     uintptr_t left[HERO_UNWIND_LEFT];
     /* The frames at and above the target met, the first `HERO_UNWIND_ABOVE`
@@ -655,6 +675,31 @@ static bool hero_unwind_read(const HeroUnwindWalk *walk, uintptr_t fp) {
     return false;
 }
 
+/* NOTHING OF C'S RUNS IN AN UNWIND THIS RUNTIME BEGAN (defect 3530,
+ * 2026-12-27). C jumped, and a jump runs nothing on its way: not a cleanup of
+ * C's own (`__attribute__((cleanup))` in a library built `-fexceptions`, as
+ * Fedora builds every one), not a `catch (...)`, not the end of the program at
+ * a function that says `noexcept`. A forced unwind runs them all. What a
+ * cleanup gave back C gave back again where it landed; one that called the
+ * program back released values this unwind had moved already; a `catch (...)`
+ * caught the jump, which never landed; `noexcept` ended the program, exit 134.
+ * So the unwind ends before the first frame of C's that has a language table,
+ * the only frames an unwinder runs anything in, whatever that table says of
+ * this call, and the jump is made from there, as it always was. What the
+ * program's functions beyond it held stays held, and the exit audit is told
+ * (`missed`). Until this day the unwind ended short of the target by a frame
+ * for each it had landed in, which hid it from a library with few calls above
+ * such a frame: with 6 the last two happened then too.
+ *
+ * C'S FRAMES ARE THOSE ON C'S STACK, the target's; the program's, which a
+ * callback runs, stand on the runtime's (panel 263's route (b'')), and of the
+ * runtime's own two that carry an unwind between them neither runs anything
+ * here (`hero_unwind_over_ours`). */
+static bool hero_unwind_is_cs(struct _Unwind_Context *ctx, bool on_target_stack) {
+    return on_target_stack && _Unwind_GetLanguageSpecificData(ctx) != 0 &&
+           !hero_cb_carries((uintptr_t)_Unwind_GetRegionStart(ctx));
+}
+
 static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void *arg) {
     HeroUnwindWalk *walk = (HeroUnwindWalk *)arg;
     uintptr_t sp = (uintptr_t)_Unwind_GetCFA(ctx);
@@ -679,17 +724,18 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
         return _URC_NORMAL_STOP;
     }
     /* A door's switch is never the frame the jump lands in, though its own
-     * stack pointer at its call is on the target's stack and may be the
-     * target exactly: its C call begins where C called the callback that
-     * opened it, and where C was handed the trampoline and called the
-     * callback from the frame that saved the jump's target, that is the
-     * target (panel 263's item C, lane cposix: `uwx` on the thread's own
-     * stack kept 11,000 values at every build, the forced unwind stopped at
-     * the switch below every frame of the callback it abandoned). Its frame
-     * is passed over as one below the target, counted among them, so the
-     * stop meets the target's frame at its place (`hero_unwind_stop`), and
-     * kept as no stack pointer: a group that landed at the target is not one
-     * this jump abandons (`hero_unwind_adopt`). */
+     * stack pointer at its call is on the target's stack. Its C call began
+     * where C called the callback that opened it until defect 3520, and where
+     * C was handed the trampoline and called the callback from the frame that
+     * saved the jump's target, that was the target (panel 263's item C, lane
+     * cposix: `uwx` on the thread's own stack kept 11,000 values at every
+     * build, the forced unwind stopped at the switch below every frame of the
+     * callback it abandoned). It begins `HERO_CB_DOOR_APART` bytes lower
+     * since, so the switch is met as any frame below the target is; one that
+     * stood at the target all the same is passed over as one below it,
+     * counted among them, so the stop meets the target's frame at its place
+     * (`hero_unwind_stop`), and kept as no stack pointer: a group that landed
+     * at the target is not one this jump abandons (`hero_unwind_adopt`). */
     bool door = on_target_stack && sp == walk->target && hero_cb_door_frame(walk->target, fp);
     if (!walk->found && door) {
         if (walk->left_n < HERO_UNWIND_LEFT) walk->left[walk->left_n] = 0;
@@ -707,6 +753,10 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
             walk->passed = true;
             return _URC_NORMAL_STOP;
         } else {
+            if (!walk->barred && hero_unwind_is_cs(ctx, on_target_stack)) {
+                walk->barred = true;
+                walk->bar_at = walk->left_n;
+            }
             if (walk->left_n < HERO_UNWIND_LEFT) walk->left[walk->left_n] = sp;
             walk->left_n += 1;
             if (fp == walk->limit || !hero_unwind_read(walk, fp)) {
@@ -813,6 +863,21 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
     (void)exception;
     (void)param;
     HeroUnwindThread *me = &hero_unwind_this;
+    uintptr_t cfa = (uintptr_t)_Unwind_GetCFA(ctx);
+    uintptr_t code = (uintptr_t)_Unwind_GetRegionStart(ctx);
+    /* A FRAME THE UNWIND LANDED IN IS ASKED ABOUT AGAIN, and is the one asked
+     * about last: its cleanups run in the frame itself, whose last call sends
+     * the unwind on from there, and the unwinder begins at the frame that
+     * called it. The walk met it once, so it is counted once, and what its
+     * marks said stands until the next frame. Counted at every asking (defect
+     * 3530, 2026-12-27), every frame with cleanups was counted twice, the
+     * unwind ended short of the target, and the values of the frames it had not
+     * come to, the callback's own first, were held for good and forgiven at the
+     * exit: 353 bytes a jump over seven calls on this Mac. Two frames of one
+     * function that calls itself stand at two stack pointers. */
+    if ((actions & _UA_END_OF_STACK) == 0 && cfa == me->frame_cfa && code == me->frame_code) return _URC_NO_REASON;
+    me->frame_cfa = cfa;
+    me->frame_code = code;
     /* The frame walked before this one is done: where it had cleanups and no
      * mark of it ran, its call had no landing pad (a callee C's header
      * declares `nothrow`, compiled as a call that cannot unwind) and what it
@@ -826,7 +891,6 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
      * callback runs on, that order stopped an unwind at its first frame (panel
      * 263's compiler-engineer, `fu/fu.c`, 0 of 3 slots released). */
     me->seen += 1;
-    uintptr_t cfa = (uintptr_t)_Unwind_GetCFA(ctx);
     bool there = cfa == me->target && !hero_cb_door_frame(me->target, (uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP));
     if ((actions & _UA_END_OF_STACK) != 0 || there || me->seen > me->below) {
         int jump = me->kind;
@@ -836,7 +900,8 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
         hero_unwind_finish(me);
         hero_unwind_go(jump, env, value);
     }
-    me->frame_tabled = _Unwind_GetLanguageSpecificData(ctx) != 0;
+    /* the two of this runtime's hold nothing of the program's */
+    me->frame_tabled = _Unwind_GetLanguageSpecificData(ctx) != 0 && !hero_cb_carries(code);
     me->frame_reached = false;
     return _URC_NO_REASON;
 }
@@ -1057,12 +1122,14 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     me->env = env;
     me->value = value;
     me->target = target;
-    me->below = walk.left_n;
+    me->below = walk.barred ? walk.bar_at : walk.left_n;
     me->seen = 0;
+    me->frame_cfa = 0;
+    me->frame_code = 0;
     me->group = g;
     me->frame_tabled = false;
     me->frame_reached = false;
-    me->missed = false;
+    me->missed = walk.barred;
     me->on = 1;
     atomic_fetch_add_explicit(&hero_unwind_running, 1, memory_order_relaxed);
     memset(&me->exception, 0, sizeof me->exception);

@@ -1,0 +1,38 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: threads one after
+# another, each with one callback, over which its one C call throws; C catches
+# it, and the thread ends.
+# Symptom: the callback's stack stayed held until the program ended, so after
+# 40,000 such threads on macOS a value of 32 KiB was refused.
+# Cause and fix: as in
+# `fixedbugs-3520-callbacks-an-exception-passed-over-are-closed`.
+# MUST RUN, the peak of memory rising by less than 32 MiB: 4,000 such
+# threads raised it by 256,080 KiB on macOS before.
+extern "fixedbugs-3520-thrown.h"
+    function th_catch_above(call: (function(i64) -> i64), n: i64) -> i64
+    function th_raise(n: i64) -> i64
+    function th_rose() -> i64
+    function th_threads(n: i64) -> i64
+
+function refused(n: i64) -> i64
+    return th_raise(n)
+
+function worker(n: i64) -> i64
+    return th_catch_above(call: refused, n: n) - 1000
+
+function threads(many: i64) -> i64
+    total: i64 @= 0
+
+    for i in range(from: 0, to: many)
+        total @ total + spawn(worker, i).must().wait() - i
+
+    return total
+
+function main()
+    print("warmed by ", threads(200))
+    print("the peak read ", th_rose() >= 0)
+    print("4,000 threads ", threads(th_threads(4000)))
+    rose = th_rose()
+    print("rose by less than 32 MiB ", rose < 32768)
+
+    if rose >= 32768
+        print(rose, " KiB")

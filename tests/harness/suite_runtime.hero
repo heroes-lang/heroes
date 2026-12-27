@@ -105,6 +105,10 @@
 # 15. A word each thread has its own of is declared through the macros of
 #    `runtime/parts/own.c`, so where it lives and how long is decided in one
 #    place (defect 3527). `tests/harness/thread_words.hero` carries it.
+# 16. What a library written in C++ throws over the program's callbacks and
+#    catches lands where C++ says, and the program goes on (defect 3520).
+#    `tests/harness/thrown_over.hero` carries it, a skip by name where no C++
+#    compiler or library is.
 # 17. No door of the runtime hands Windows a path by a function that reads it
 #    as it is written, to 259 units: each asks it in the form with no such end
 #    (defect 3518). `tests/harness/narrow_paths.hero` carries it.
@@ -130,6 +134,7 @@ use shell
 use strings
 use swift_floor
 use thread_words
+use thrown_over
 
 constant RUNTIME: str
     "runtime"
@@ -677,6 +682,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
     program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
     release_walks.keep_walks(@r, scratch: scratch, runtime: RUNTIME)
+    thrown_over.keep_thrown(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

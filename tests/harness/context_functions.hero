@@ -333,6 +333,8 @@ constant CALLERS: [str]
         "fixedbugs-3327-a-coroutines-stack-c-ran-out-of-under-anothers-callback-names-no-function"
         "fixedbugs-3327-a-stack-c-switched-to-itself-run-out-under-a-callback-names-no-function"
         "fixedbugs-3512-callbacks-waiting-inside-one-made-as-its-thread-ends-are-counted-in-the-room"
+        "fixedbugs-3520-an-exception-over-a-callback-c-resumed-as-its-thread-ends-is-caught"
+        "fixedbugs-3520-an-exception-over-a-callback-c-resumed-on-another-thread-is-refused"
         "fixedbugs-3527-a-callback-resumed-on-another-thread-after-its-own-ended-is-refused"
         "fixedbugs-3527-a-callback-that-waited-inside-c-goes-on-as-its-thread-ends"
         "fixedbugs-3527-a-callback-that-waits-again-as-its-thread-ends-leaves-what-it-holds-and-no-more"

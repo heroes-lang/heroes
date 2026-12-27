@@ -1,0 +1,20 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: C calls the program
+# back and catches, in that same function, what the program's own C call threw
+# over the callback, as a C++ library does.
+# Symptom: in Linux arm64 the process ended by `SIGABRT` with nothing said; on
+# macOS it was right.
+# Cause: the C call a callback makes began at the stack pointer of the function
+# that catches, and libgcc knows a frame by that number, so it took this
+# runtime's frame for the one that catches.
+# Fix: the call begins 16 bytes further down (`HERO_CB_DOOR_APART`,
+# `runtime/parts/cbstack.c`).
+# MUST RUN.
+extern "fixedbugs-3520-thrown.h"
+    function th_catch(call: (function(i64) -> i64), n: i64) -> i64
+    function th_raise(n: i64) -> i64
+
+function refused(n: i64) -> i64
+    return th_raise(n)
+
+function main()
+    print("caught ", th_catch(call: refused, n: 41))
