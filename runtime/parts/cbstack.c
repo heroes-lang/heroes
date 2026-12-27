@@ -5219,7 +5219,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "6:\n"
         "callq *(%r11)\n"
         HERO_CB_BACK("")
-        ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_enter_s));
+        ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_enter_s) HERO_CB_TABLE(hero_cb_runner, hero_cb_enter_s));
 #elif defined(__x86_64__) && defined(_WIN32)
 /* THE STUB ON WINDOWS x64 (panel 263's R13 item 15), the System V stub's
  * steps in Microsoft's convention: the arguments in rcx, rdx, r8, r9 and xmm0
