@@ -31,10 +31,14 @@
 # **The junction goes as soon as the linker ends**, before anything is moved,
 # and a link that passes no limit makes none: it is asked the length of its
 # line's longest word and no more. Where none can be made the link is refused,
-# by the path, its length and the limit.
+# by the path, its length and the limit. **Nor is one made where each path fits
+# whole** and passes the limit only as it is written from the link's folder,
+# `../.././` before it (`link_limits.handed_deep`): the linker is started where
+# it was, and given them whole.
 
 use cli/files as places
 use cli/link_folders
+use cli/link_handed
 use cli/link_limits
 use cli/link_start
 use cli/os_reason
@@ -54,15 +58,17 @@ extern "hero_compiler.h"
 extern "hero_os.h"
     constant HERO_OS_OK: i64
 
-# A link's line as its linker reads it through the junction `short`.
+# A link's line as its linker reads it, started in `short`: a junction to the
+# link's folder (`junction`), or that folder itself, whole.
 #
-# - `words`: the line, each path from the junction or whole.
+# - `words`: the line, each path from `short` or whole.
 # - `from`, `to`: the folders under the link's own the linker writes in, and
 #   the ones the line asked for.
 # - `spelled`, `stands`: each spelling a linker may write of a path it was
 #   given, and the line's own beside it.
 record Through
     short: str
+    junction: bool
     words: [str]
     from: [str]
     to: [str]
@@ -71,46 +77,59 @@ record Through
 
 # A line being made ready, `t` so far.
 #
-# - `start`: the link's folder, as this process names it.
+# - `start`: the link's folder, as this process names it, and `under`, as its
+#   linker is given what stands in it.
 # - `copies`: whether the linker is one that opens no deep path.
 # - `folders`: the folders files were copied from, each `<start>/<from_named>`.
 # - `asked`: the libraries the line asks for by name, as files.
 record Making
     t: Through
     start: str
+    under: str
     copies: bool
     folders: [str]
     asked: [str]
 
 # `line`, a link's, its first word the program's own name, made ready to start
-# through a junction to `start`: none where nothing of it passes a limit after
-# all, and an error where no junction can be made, or a file of the line's
-# cannot be copied.
-function through(start: str, line: [str]) -> Through?
-    words = response_file.opened(line)
-    near = path_room.judged(start).characters <= link_limits.STARTED
+# in `p`: none where nothing of it passes a limit after all, its paths whole
+# where they pass one only as they are written from there, and else through a
+# junction; an error where none can be made, or a file of the line's cannot be
+# copied.
+function through(p: link_start.Place, line: [str]) -> Through?
+    words = link_handed.from_here(line, up: p.up)
+    start = path_room.judged(p.start)
+    near = start.characters <= link_limits.STARTED
     first = link_limits.deep(words)
 
-    if near && first == ""
+    if near && first == "" && !link_limits.handed_deep(p, words: words)
         return ok(ordinary())
-    opens_all = strings.holds(text: link_folders.linker_of(line, err: start + "/asked.txt"), needle: "lld")
+    opens_all = link_handed.opens_deep(start: p.start, words: words)?
 
     if near && opens_all
         return ok(ordinary())
+
+    if near && first == ""
+        return made(start: p.start, short: start.whole, words: words, copies: false, opens_all: false)
     status: i64 @= 0
-    short = hero_junction_made(folder: start.cstr(), @status)
+    short = hero_junction_made(folder: p.start.cstr(), @status)
 
     if status != HERO_OS_OK
-        return fail(code: "not_written", msg: unnamed(start: start, first: first, near: near, why: os_reason.because()))
-    ready = made(start: start, short: short, words: words, copies: first != "" && !opens_all)
+        return fail(
+            code: "not_written",
+            msg: unnamed(start: p.start, first: first, near: near, why: os_reason.because())
+        )
+    ready = made(start: p.start, short: short, words: words, copies: first != "" && !opens_all, opens_all: opens_all)
 
     if ready.is_err()
         _ = hero_junction_removed(junction: short.cstr())
-    return ready
+        return ready
+    named: Through @= ready.must()
+    named.junction @ true
+    return ok(named)
 
 # A link that passes no limit.
 function ordinary() -> Through
-    return Through(short: "", words: [], from: [], to: [], spelled: [], stands: [])
+    return Through(short: "", junction: false, words: [], from: [], to: [], spelled: [], stands: [])
 
 # The refusal of a link no short name could be made for, `why` the clause that
 # says what the system answered.
@@ -125,21 +144,32 @@ function unnamed(start: str, first: str, near: bool, why: str) -> str
         )
     return "the program cannot be linked: " + long + ", and no shorter name for the folder it is linked in could be made in the system's temporary folder" + why + ": a shorter folder would fit"
 
-# The line's words through the junction `short` to `start`, their file written
-# in `start`, and what they name copied there where `copies`.
-function made(start: str, short: str, words: [str], copies: bool) -> Through?
+# The line's words as a linker started in `short` reads them, their file written
+# in `start`, the link's folder, and what they name copied there where
+# `copies`. **One that opens every path is told `start` as the folder it works
+# in** (`opens_all`): the PDB keeps that folder's name, the names under it and
+# each path as it was given, and a junction's stands for nothing once the link
+# has ended. `link.exe` takes no such word, and its PDB keeps the junction's.
+function made(start: str, short: str, words: [str], copies: bool, opens_all: bool) -> Through?
     m: Making @= Making(
         t: ordinary(),
         start: start,
+        under: short,
         copies: copies,
         folders: [],
         asked: link_folders.asked_by(words)
     )
     m.t.short @ short
+
+    if opens_all
+        m.under @ path_room.judged(start).whole
     given: [str] @= words
 
     for one in link_start.paths(words)
         given[one.at] @ one.before + placed(@m, one: one)?
+
+    if opens_all
+        given @ given.push("-Xlinker").push("/pdbsourcepath:" + m.under)
 
     # The whole of what the junction stands for, after the paths under it.
     for turned in [short, supplied_shown.swapped(text: short, from: ["\\"], to: ["/"])]
@@ -156,9 +186,8 @@ constant WORDS: str
 
 # One path of the line as the linker is given it.
 function placed(@m: Making, one: link_start.Named) -> str?
-    # One under the link's folder is read through the junction.
     if strings.starts_with(text: one.path, prefix: m.start + "/")
-        given = m.t.short + one.path.slice(from: m.start.len(), to: one.path.len())
+        given = m.under + one.path.slice(from: m.start.len(), to: one.path.len())
         remembered(@m, given: given, path: one.path)
         return ok(given)
 
@@ -279,7 +308,8 @@ function stem_of(name: str) -> str
 # The junction taken off, and what the linker wrote moved to where the line
 # asked for it: an error names the file that could not be.
 function ended(t: Through) -> ()?
-    _ = hero_junction_removed(junction: t.short.cstr()) == HERO_OS_OK
+    if t.junction
+        _ = hero_junction_removed(junction: t.short.cstr()) == HERO_OS_OK
 
     for k in range(from: 0, to: t.from.len())
         for name in places.every_name_in(t.from[k])
@@ -310,12 +340,12 @@ function said(t: Through, text: str) -> str
 # A folder of `dir` whose own path is past what `link.exe` opens in every
 # system's measure, each part of it short enough for any.
 function far(dir: str) -> str
-    out: str @= dir
+    parts: [str] @= [dir]
 
-    while path_room.judged(out).characters <= link_limits.LINKED
-        out @ out + "/" + "deep-3518-".repeat(5)
+    while path_room.judged(parts.join("/")).characters <= link_limits.LINKED
+        parts @ parts.push("deep-3518-".repeat(5))
 
-    return out
+    return parts.join("/")
 
 # Every kind of path a line names, each past the limit but one: an object, a
 # library's file asked for whole, a folder holding one an object asks for, a
@@ -357,7 +387,7 @@ test "a link's deep files are copied into its folder, and what it writes is move
         away + "/out/p.exe"
     ]
     assert link_limits.deep(line) == away + "/m.obj"
-    t = made(start: start, short: "C:\\t\\heroes-link-1-0", words: line, copies: true).must()
+    t = made(start: start, short: "C:\\t\\heroes-link-1-0", words: line, copies: true, opens_all: false).must()
     assert t.words == ["clang", response_file.QUOTING, "@" + WORDS]
     given = response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS])
     whole = path_room.judged(dir + "/near.obj").whole
@@ -387,12 +417,28 @@ test "a link's deep files are copied into its folder, and what it writes is move
     assert read_file(away + "/out/p.map").must() == "map"
     assert places.every_name_in(start + "/heroes-1-into").len() == 0
 
-    # A linker that opens every path is given them whole, and nothing copied.
+    # A linker that opens every path is given them whole, and nothing copied;
+    # so is one started in the link's own folder, its whole name in `short`.
     assert !process.remove_tree(start).is_err()
     assert !process.mkdir_all(start).is_err()
-    open = made(start: start, short: "C:\\t\\heroes-link-1-1", words: line, copies: false).must()
+    open = made(start: start, short: "C:\\t\\heroes-link-1-1", words: line, copies: false, opens_all: true).must()
     assert open.from.len() == 0 && places.every_name_in(start) == [WORDS]
-    assert response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS])[2] == path_room.judged(away + "/m.obj").whole
+    seen = response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS])
+    kept = path_room.judged(start).whole
+    assert seen[2] == path_room.judged(away + "/m.obj").whole && seen[4] == kept + "/0/given.lib"
+    assert seen.slice(from: seen.len() - 2, to: seen.len()) == ["-Xlinker", "/pdbsourcepath:" + kept]
+    assert !strings.holds(text: seen.join(" "), needle: "heroes-link")
+    plain = made(
+        start: start,
+        short: kept,
+        words: ["clang", dir + "/near.obj", start + "/0/given.lib"],
+        copies: false,
+        opens_all: false
+    ).must()
+    assert !plain.junction && plain.from.len() == 0 && plain.short == kept
+    assert response_file.opened(["clang", response_file.QUOTING, "@" + start + "/" + WORDS]) == ["clang", whole, plain.short + "/0/given.lib"]
+    assert said(plain, text: whole + " : error LNK1104: " + plain.short + "/0/given.lib") == dir + "/near.obj : error LNK1104: " + start + "/0/given.lib"
+    assert !ended(plain).is_err() && places.every_name_in(start) == [WORDS]
     assert !process.remove_tree(dir).is_err()
 
 # A junction leads to its folder, and goes alone: what it led to stands, with

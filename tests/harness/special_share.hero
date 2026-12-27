@@ -7,8 +7,9 @@
 # the path made whole having lost one of its two `/`
 # (`compiler/fetch/local_path.hero`), and no folder could be made under a
 # share written with `/`, `//host` having been asked for as the first one
-# (`runtime/parts/fs.c`). So a program there takes a source of its repository,
-# named by `-C` and stood in, and is built into a folder that is not there yet.
+# (`runtime/parts/fs.c`), the one a build makes beside its binary among them.
+# So a program there takes a source of its repository, named by `-C` and stood
+# in, and is built with `-o` beside its source.
 #
 # **THE MACHINE'S OWN SHARE**, `//localhost/c$`, which Windows gives each drive
 # and opens to an administrator: where this user cannot reach it, the check is
@@ -25,7 +26,7 @@ use shell
 use special_deep
 
 constant LABEL: str
-    "special/a program on a share takes a source of its own repository and is built into a new folder there on Windows (defects 3528 and 3529)"
+    "special/a program on a share takes a source of its own repository and is built there on Windows (defects 3528 and 3529)"
 
 function a_program_on_a_share_takes_its_repositorys_source(@r: report.Report, scratch: str, compiler: str)
     if shell.exe_suffix() != ".exe"
@@ -107,7 +108,7 @@ function share_said(scratch: str, compiler: str, disk: str, share: str) -> str
 
         if !shell.is_directory(app + "/heroes.packages")
             return "`add` placed nothing in " + app
-        binary = app + "/new/inner/out.exe"
+        binary = app + "/out.exe"
         built = shell.run_in(
             scratch: scratch,
             program: compiler,

@@ -239,8 +239,8 @@ function run(p: Place, program: str, words: [str], out: str, err: str) -> Went?
         return ok(Went(ran: process.run(program: program, words: words, out: out, err: err), place: p))
     at: Place @= p
 
-    if link_limits.may_pass(start: p.start, words: words)
-        at.through @ link_deep.through(start: p.start, line: words)?
+    if link_limits.may_pass(p, words: words)
+        at.through @ link_deep.through(p, line: words)?
     line: [str] @= at.through.words
     folder: str @= at.through.short
 
