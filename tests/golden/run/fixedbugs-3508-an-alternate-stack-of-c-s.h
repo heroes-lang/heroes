@@ -7,7 +7,10 @@
  * takes them. `how` says what lies under it: 0, a page of no access; 1, 64 KiB
  * of C's own memory, marked; 2, the rest of its page, 512 bytes or more, for
  * the least the system takes, where the kernel's own record may leave less than
- * a function's frame. Or how C set it: 3, `SS_AUTODISARM` where the system has
+ * a function's frame; no less than that record has on this processor and 384
+ * bytes (`heroes_recorded`), since x86-64's takes 2,048 where the record of a
+ * processor with wider registers does not fit, and ends the process there with
+ * no handler run. Or how C set it: 3, `SS_AUTODISARM` where the system has
  * it; 4, set and then the one before given back; 5, set and then disabled,
  * the fault then told on the thread's own stack with its calls. That child may
  * open no file, or its calls would go into the one `heroes run` reads of its
@@ -25,8 +28,9 @@
  * AddressSanitizer the fault is the sanitizer's to tell, on whatever stack C
  * set, and takes more than C's: C sets 256 KiB there, and what is read and
  * compared is the kind of error the sanitizer names. Under MemorySanitizer the
- * runtime tells its own, and a refused access is the sanitizer's handler's,
- * there before the runtime's: C sets 256 KiB for that one, as it does for a
+ * runtime tells its own but two, a refused access and a null read on a thread
+ * C made, which the sanitizer's handler, there before the runtime's, is asked
+ * first and takes: C sets 256 KiB for those (`heroes_roomy`), as it does for a
  * handler of its own (`HEROES_HANDLED`), which is instrumented there. */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
@@ -66,6 +70,35 @@ static int64_t heroes_how;
 static int heroes_pipe[2];
 static pid_t heroes_pid;
 
+/* What the kernel's own record of a signal takes of an alternate stack on this
+ * processor: the lower of the two addresses a handler is given, on a stack of
+ * 256 KiB. Read, since Linux's `AT_MINSIGSTKSZ` is not said by every kernel. */
+static char *volatile heroes_record;
+static void heroes_records(int sig, siginfo_t *si, void *context) {
+    (void)sig;
+    heroes_record = (char *)si < (char *)context ? (char *)si : (char *)context;
+}
+static inline size_t heroes_recorded(void) {
+    static size_t known;
+    size_t size = (size_t)256 << 10;
+    struct sigaction sa, had;
+    stack_t ss, was;
+    if (known != 0) return known;
+    memset(&ss, 0, sizeof ss);
+    memset(&sa, 0, sizeof sa);
+    ss.ss_size = size;
+    ss.ss_sp = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    sa.sa_sigaction = heroes_records;
+    sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    if (ss.ss_sp == MAP_FAILED || sigaltstack(&ss, &was) != 0) return 0;
+    if (sigaction(SIGURG, &sa, &had) == 0 && raise(SIGURG) == 0 && sigaction(SIGURG, &had, NULL) == 0) {
+        known = (size_t)((char *)ss.ss_sp + size - heroes_record);
+    }
+    sigaltstack(&was, NULL);
+    munmap(ss.ss_sp, size);
+    return known;
+}
+
 /* The memory of an alternate stack of `bytes`, or of the fewest the system
  * takes, shared so that the parent reads what the child left of it. */
 static inline int64_t heroes_map(int64_t bytes) {
@@ -74,6 +107,7 @@ static inline int64_t heroes_map(int64_t bytes) {
 #if defined(HEROES_ASAN) || (defined(HEROES_MSAN) && defined(HEROES_HANDLED))
     if (heroes_size < (size_t)256 << 10) heroes_size = (size_t)256 << 10;
 #endif
+    while (heroes_how == 2 && heroes_size < heroes_recorded() + 384) heroes_size *= 2;
     for (; heroes_size <= (size_t)1 << 24; heroes_size *= 2) {
         heroes_under = heroes_how == 1 ? HEROES_UNDER : 0;
         if (heroes_how == 2) heroes_under = 512 + (page - (heroes_size + 512) % page) % page;
@@ -209,8 +243,9 @@ static inline int64_t heroes_written(void) {
 }
 
 __attribute__((noinline)) static int64_t heroes_null(int64_t at) { return *(volatile int64_t *)(uintptr_t)(at * 8); }
-__attribute__((noinline)) static int64_t heroes_refused(int64_t at) {
-    char *map = mmap(NULL, 65536, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
+/* Under MemorySanitizer, in place of C's alternate stack one of 256 KiB, where
+ * the fault is asked of the sanitizer's handler first. */
+static inline void heroes_roomy(void) {
 #if defined(HEROES_MSAN)
     stack_t more;
     memset(&more, 0, sizeof more);
@@ -218,6 +253,10 @@ __attribute__((noinline)) static int64_t heroes_refused(int64_t at) {
     more.ss_sp = mmap(NULL, more.ss_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (heroes_size != 0 && sigaltstack(&more, NULL) != 0) _exit(95);
 #endif
+}
+__attribute__((noinline)) static int64_t heroes_refused(int64_t at) {
+    char *map = mmap(NULL, 65536, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    heroes_roomy();
     return ((volatile char *)map)[at];
 }
 __attribute__((noinline)) static int64_t heroes_abort(int64_t n) {
@@ -234,6 +273,7 @@ static inline int64_t heroes_calls(heroes_cb cb, int64_t n) {
 /* A thread C makes, which sets C's alternate stack and reads through null. */
 static void *heroes_body(void *n) {
     heroes_set(0);
+    heroes_roomy();
     return (void *)(intptr_t)heroes_null((int64_t)(intptr_t)n);
 }
 static inline int64_t heroes_thread(int64_t n) {
