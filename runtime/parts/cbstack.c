@@ -795,37 +795,23 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "ldp q2, q3, [sp, #48]\n"
         "b 9b\n"
         /* an unwind passes over the C call, what it unwinds in x0. On C's
-         * stack still, where the call began: is this frame a door's
-         * (`hero_cb_door_known`)? Then the way back above, the stack pointer
-         * below every frame a callback C jumped over left on this stack, the
-         * door closed (`hero_cb_door_passed`); and the unwind sent on, the
-         * word kept here given back first, so that an unwinder which asks
-         * about this frame again finds it where it stood (defect 3530,
+         * stack, where the call began and every frame below has ended: is
+         * this frame a door's (`hero_cb_door_known`)? Then the door is closed
+         * (`hero_cb_door_passed`) and the unwind sent on, both from here. The
+         * unwinder's own frames are never put on the callback's stack, which
+         * may have a page left below this door: until 2026-12-27 the landing
+         * moved there first, and a program whose exception C++ caught ended
+         * in *stack exhausted* within some 24 KiB of its end. The word kept
+         * here is given back first, so that an unwinder which asks about this
+         * frame again finds it where it stood (defect 3530,
          * `hero_unwind_stop`) */
         HERO_CB_LOCAL(hero_cb_door_pad) ":\n"
         "str x0, [sp, #-16]!\n"
         "mov x0, x29\n"
         "bl " HERO_CB_SYM(hero_cb_door_known) "\n"
         "cbz x0, 6f\n"
-        "ldr x0, [sp]\n"
-        "mov x19, x29\n"
-        HERO_CB_HELD("mov x10, x0\nldr x9, [x19, #24]\nadd x9, x9, #" HERO_CB_STR(HERO_CB_DOOR_MASK) "\n"
-                     HERO_CB_HOLD("x9") "mov x0, x10\n")
-        "ldr x9, [x19, #24]\n"
-        "mov x10, x19\n"
-        "ldr x11, [x9, #" HERO_CB_STR(HERO_CB_DOOR_OCCUPANT) "]\n"
-        "cbz x11, 5f\n"
-        "ldr x11, [x9]\n"
-        "ldr x11, [x11, #" HERO_CB_STR(HERO_CB_ENTRY_STACK) "]\n"
-        "ldr x11, [x11, #" HERO_CB_STR(HERO_CB_STACK_DEEP) "]\n"
-        "cmp x11, x19\n"
-        "csel x10, x11, x19, lo\n"
-        "5:\n"
-        "sub x10, x10, #16\n"
-        "and x10, x10, #-16\n"
-        "mov sp, x10\n"
-        "str x0, [sp]\n"
-        "mov x0, x9\n"
+        HERO_CB_HELD("ldr x9, [x29, #24]\nadd x9, x9, #" HERO_CB_STR(HERO_CB_DOOR_MASK) "\n" HERO_CB_HOLD("x9"))
+        "ldr x0, [x29, #24]\n"
         "bl " HERO_CB_SYM(hero_cb_door_passed) "\n"
         "6:\n"
         "ldr x0, [sp], #16\n"
@@ -970,25 +956,8 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "callq " HERO_CB_SYM(hero_cb_door_known) "\n"
         "testq %rax, %rax\n"
         "jz 6f\n"
-        "movq 0(%rsp), %rax\n"
-        "leaq -8(%rbp), %rbx\n"
-        HERO_CB_HELD("movq %rax, %r8\nmovq -8(%rbx), %rcx\n"
-                     HERO_CB_HOLD(HERO_CB_STR(HERO_CB_DOOR_MASK) "(%rcx)") "movq %r8, %rax\n")
-        "movq -8(%rbx), %rcx\n"
-        "leaq -40(%rbx), %r10\n"
-        "cmpq $0, " HERO_CB_STR(HERO_CB_DOOR_OCCUPANT) "(%rcx)\n"
-        "je 5f\n"
-        "movq (%rcx), %r11\n"
-        "movq " HERO_CB_STR(HERO_CB_ENTRY_STACK) "(%r11), %r11\n"
-        "movq " HERO_CB_STR(HERO_CB_STACK_DEEP) "(%r11), %r11\n"
-        "cmpq %r10, %r11\n"
-        "cmovbq %r11, %r10\n"
-        "5:\n"
-        "subq $16, %r10\n"
-        "andq $-16, %r10\n"
-        "movq %r10, %rsp\n"
-        "movq %rax, 0(%rsp)\n"
-        "movq %rcx, %rdi\n"
+        HERO_CB_HELD("movq -16(%rbp), %rcx\n" HERO_CB_HOLD(HERO_CB_STR(HERO_CB_DOOR_MASK) "(%rcx)"))
+        "movq -16(%rbp), %rdi\n"
         "callq " HERO_CB_SYM(hero_cb_door_passed) "\n"
         "6:\n"
         "movq 0(%rsp), %rdi\n"
@@ -5672,8 +5641,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
  * callback does not run on, so its stack is not counted whole again, which
  * may stop the program where the room is full; and the frames the unwind is
  * about to leave on the runtime stack are unpoisoned with those C left, since
- * the unwinder's own stand over them next. Called on the runtime stack, below
- * the switch's frame. */
+ * the landings of the program's own functions stand over them next. */
 #if defined(HERO_CB_MSAN)
 #define hero_cb_door_known hero_cb_door_known_c
 #define hero_cb_door_passed hero_cb_door_passed_c
@@ -5690,6 +5658,10 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
  * went on; so does one of a door in no list, whose callback C had left
  * (`hero_cb_door_open`), and one of this runtime's own unwind. Called on C's
  * stack, where the door's call began, and every frame below has ended. */
+/* The room an unwinder's own frames are given on C's stack where none has just
+ * run there. */
+#define HERO_CB_PASS_ROOM ((uintptr_t)16 << 10)
+
 __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) uintptr_t hero_cb_door_known(
     uintptr_t frame) {
     if (hero_unwind_over_ours()) return 0;
@@ -5701,7 +5673,10 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) ui
     return 0;
 }
 
-__attribute__((used, noinline, visibility("hidden"))) void hero_cb_door_passed(HeroCbDoor *d) {
+/* Called on C's stack too, below the call the unwind passed over: the bytes
+ * under this frame are nobody's, and what the frames C left there kept from
+ * the sanitizer is given back with the callback's. */
+__attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) void hero_cb_door_passed(HeroCbDoor *d) {
     HeroCbEntry *e = d->owner;
     if (d->thread != &hero_cb_thread) hero_cb_moved(e->who);
 #if defined(HERO_CB_ASAN)
@@ -5713,6 +5688,8 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_door_passed(H
     d->thread->passing = e;
     hero_cb_unpoison(e->stack->lo, (uintptr_t)e);
 #if defined(HERO_CB_ASAN)
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0) - sizeof(uintptr_t) * 2;
+    hero_cb_unpoison(e->c_lo != 0 && e->c_lo < here ? e->c_lo : here - HERO_CB_PASS_ROOM, here);
     hero_cb_let_slot(&d->mask);
 #endif
 }
@@ -5724,10 +5701,6 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_door_passed(H
 #else
 #define HERO_CB_RECORD_WHAT 3
 #endif
-/* The room an unwinder's own frames are given on C's stack where none has just
- * run there. */
-#define HERO_CB_PASS_ROOM ((uintptr_t)16 << 10)
-
 /* Whether `e` is the callback a door was opened by, or one that one stands
  * under. */
 static bool hero_cb_nested_in(const HeroCbDoor *d, const HeroCbEntry *e, uint64_t most) {
