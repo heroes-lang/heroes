@@ -175,8 +175,9 @@ static void hero_frame_room_parts(char *out, size_t size, int asker, size_t aske
  * room, and how many there are. */
 static size_t hero_cb_room_held(void);
 static int64_t hero_cb_room_stacks(void);
-/* And whether counting the stacks whose callbacks wait in C by what they hold gained any of the room (defect 3474). */
-static bool hero_cb_make_room(void);
+/* And whether `bytes` of a full room are held after all, once what no callback needs is out of its count (defects 3474
+ * and 3505). */
+static bool hero_cb_make_room(size_t bytes);
 
 /* THE ROOM'S WORDS NAME WHAT HOLDS IT (panel 263's R13 item 5, the spec-warden's
  * third finding): wherever a stack this runtime gives callbacks holds bytes of
@@ -244,19 +245,26 @@ static _Noreturn void hero_frame_exhausted(void *caller, int asker, size_t asked
 #endif
 }
 
+/* `bytes` more held against the bound where they fit it; where they do not,
+ * nothing is held, not even for a moment. Added first and taken back, the bytes
+ * of an ask that failed stood in the count until the thread that made it ran
+ * again, and another's, which fitted, was refused by them (found in reading,
+ * defect 3505's round: three threads that each asked 32 KiB, beside one whose
+ * stacks held the room but for 48 KiB, this Mac). */
+static bool hero_frame_room_try(size_t bytes) {
+    size_t held = atomic_load_explicit(&hero_frame_held, memory_order_relaxed);
+    while (held <= HERO_FRAME_ROOM && bytes <= HERO_FRAME_ROOM - held) {
+        if (atomic_compare_exchange_weak(&hero_frame_held, &held, held + bytes)) return true;
+    }
+    return false;
+}
+
 /* `bytes` more held against the bound, or the abort, `caller` naming the
  * function that asked and `asker` what it asked for (a `HERO_ROOM_ASK_*`);
  * and `bytes` given back. */
 static void hero_frame_room_hold(size_t bytes, void *caller, int asker) {
-    if (bytes > HERO_FRAME_ROOM) hero_frame_exhausted(caller, asker, bytes);
-    size_t before = atomic_fetch_add(&hero_frame_held, bytes);
-    if (before <= HERO_FRAME_ROOM - bytes) return;
-    atomic_fetch_sub(&hero_frame_held, bytes);
-    if (hero_cb_make_room()) {
-        before = atomic_fetch_add(&hero_frame_held, bytes);
-        if (before <= HERO_FRAME_ROOM - bytes) return;
-        atomic_fetch_sub(&hero_frame_held, bytes);
-    }
+    if (hero_frame_room_try(bytes)) return;
+    if (bytes <= HERO_FRAME_ROOM && hero_cb_make_room(bytes)) return;
     hero_frame_exhausted(caller, asker, bytes);
 }
 

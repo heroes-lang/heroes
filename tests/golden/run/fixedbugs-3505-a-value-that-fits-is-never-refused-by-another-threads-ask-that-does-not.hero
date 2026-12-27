@@ -1,0 +1,97 @@
+# fixedbugs, defect 3505, 2026-12-27, lane dt-win-room: a thread of 400 MiB calls
+# C, which calls it back from three depths in turn, so each callback needs another
+# stack than those kept, near 400 MiB of the room's 1 GiB, and every second time
+# there is room for it only once they are given back. Another thread takes and
+# gives values of 32 KiB all the while, which always fit. A correct program.
+# Symptom: *stack exhausted* in the thread of the values, while the words named
+# less than the room holds.
+# Cause: an ask that did not fit was added to the count and taken back, and the
+# other thread's was refused by it in between (`runtime/parts/cbstack.c`,
+# `runtime/parts/frame.c`).
+# Fix: an ask adds its bytes only where they fit (`hero_frame_room_try`).
+# MUST RUN.
+extern "fixedbugs-3505-c-whose-callbacks-stand-at-three-depths.h"
+    function f3505_in_turn(cb: (function(i64) -> i64), turns: i64) -> i64
+    function f3505_done()
+    function f3505_is_done() -> i64
+
+record Row
+    a: i64
+    b: i64
+    c: i64
+    d: i64
+    e: i64
+    f: i64
+    g: i64
+    h: i64
+
+record Block
+    a: Row
+    b: Row
+    c: Row
+    d: Row
+    e: Row
+    f: Row
+    g: Row
+    h: Row
+
+record Page
+    a: Block
+    b: Block
+    c: Block
+    d: Block
+    e: Block
+    f: Block
+    g: Block
+    h: Block
+
+record Large
+    a: Page
+    b: Page
+    c: Page
+    d: Page
+    e: Page
+    f: Page
+    g: Page
+    h: Page
+
+function large(n: i64) -> Large
+    row = Row(a: n, b: n, c: n, d: n, e: n, f: n, g: n, h: n)
+    block = Block(a: row, b: row, c: row, d: row, e: row, f: row, g: row, h: row)
+    page = Page(a: block, b: block, c: block, d: block, e: block, f: block, g: block, h: block)
+    return Large(a: page, b: page, c: page, d: page, e: page, f: page, g: page, h: page)
+
+# Its value's room is taken at every call and given back at its return, and the
+# value written one time in 64, so that the asks come close together.
+function read(n: i64) -> i64
+    if n % 64 == 0
+        value = large(n)
+        return value.h.h.h.h
+
+    return n
+
+function same(n: i64) -> i64
+    return n
+
+function called_back(turns: i64) -> i64
+    answered = f3505_in_turn(cb: same, turns: turns)
+    f3505_done()
+    return answered
+
+# How many of its values read back wrong.
+function takes_values(first: i64) -> i64
+    turn: i64 @= first
+    wrong: i64 @= 0
+
+    while f3505_is_done() == 0
+        if read(turn) != turn
+            wrong @ wrong + 1
+        turn @ turn + 1
+
+    return wrong
+
+function main()
+    values = spawn(takes_values, 1).must()
+    callbacks = spawn_sized(called_back, 20000, bytes: 419430400).must()
+    print("callbacks answered ", callbacks.wait())
+    print("values wrong ", values.wait())
