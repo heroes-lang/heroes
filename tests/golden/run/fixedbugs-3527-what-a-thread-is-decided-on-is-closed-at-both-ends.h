@@ -3,6 +3,9 @@
  * asked of the system: the stack a thread's callbacks are decided on, with what the runtime keeps for the thread above
  * it, is such a range, and a block of C's that ran over its end must meet closed pages before it (defect 3527). macOS
  * and Linux say it; elsewhere, and under a sanitizer, which maps as it likes, both read what a right answer reads. */
+#if !defined(_GNU_SOURCE)
+#define _GNU_SOURCE 1 /* glibc and musl declare `pthread_getattr_np` only under it */
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

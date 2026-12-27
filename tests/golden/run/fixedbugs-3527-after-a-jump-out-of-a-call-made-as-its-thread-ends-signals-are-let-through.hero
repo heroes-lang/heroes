@@ -12,14 +12,14 @@ extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
     function f3512_rounds() -> i64
     function f3512_called() -> i64
     function f3512_answered() -> i64
-    function f3512_held() -> i64
 
 extern "fixedbugs-3527-c-that-jumps-once.h"
     function f3527_jumps_once()
+    function f3527_held() -> i64
 
 function held(n: i64) -> i64
     f3527_jumps_once()
-    return f3512_held() + n - n
+    return f3527_held() + n - n
 
 function works(n: i64) -> i64
     return f3512_at_end_jumping(cb: held, n: n, rounds: f3512_rounds())
