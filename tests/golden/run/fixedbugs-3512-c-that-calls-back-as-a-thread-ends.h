@@ -24,6 +24,7 @@ typedef struct F3512Kept {
     int64_t n;
     int64_t rounds; /* calls still to come */
     int64_t how;    /* one of F3512_* */
+    int64_t round;  /* of its key's destructor, begun */
 } F3512Kept;
 enum { F3512_CALLED = 0, F3512_JUMPED = 1 };
 
@@ -71,6 +72,7 @@ static F3512Kept *f3512_keep(f3512_cb cb, int64_t n, int64_t rounds, int64_t how
     k->n = n;
     k->rounds = rounds;
     k->how = how;
+    k->round = 0;
     return k;
 }
 
@@ -125,10 +127,27 @@ static int64_t f3512_rounds(void) { return PTHREAD_DESTRUCTOR_ITERATIONS; }
 #else
 static int64_t f3512_rounds(void) { return _POSIX_THREAD_DESTRUCTOR_ITERATIONS; }
 #endif
+/* AddressSanitizer leaves a thread in the last round of its destructors, and on Linux holds every signal off itself from
+ * there on: a thread of C alone reads 21 of the first 31 held then, and none before (run, 2026-12-27). */
+#if defined(__linux__) && defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define F3512_ROUND_KEPT 1
+#endif
+#endif
+#if defined(F3512_ROUND_KEPT)
+static _Thread_local int64_t f3512_round = 0;
+static void f3512_round_begins(F3512Kept *k) { f3512_round = k->round += 1; }
+static int f3512_sanitizer_holds(void) { return f3512_round >= f3512_rounds(); }
+#else
+static void f3512_round_begins(F3512Kept *k) { k->round += 1; }
+static int f3512_sanitizer_holds(void) { return 0; }
+#endif
 static void f3512_first_gone(void *k) {
+    f3512_round_begins((F3512Kept *)k);
     if (f3512_again((F3512Kept *)k)) pthread_setspecific(f3512_first_key, k);
 }
 static void f3512_later_gone(void *k) {
+    f3512_round_begins((F3512Kept *)k);
     if (f3512_again((F3512Kept *)k)) pthread_setspecific(f3512_later_key, k);
 }
 __attribute__((constructor)) static void f3512_before_main(void) {
@@ -167,11 +186,12 @@ static int64_t f3512_kept_local(F3512Kept *k) {
     return f3512_kept_in(f3512_later_key, k);
 }
 #endif
-/* How many of the signals a program handles this thread holds off where C stands. */
+/* How many of the signals a program handles this thread holds off where C stands, none where the sanitizer does. */
 static int64_t f3512_held(void) {
     static const int of[] = {SIGHUP, SIGINT, SIGTERM, SIGUSR1, SIGUSR2, SIGALRM, SIGCHLD, SIGPIPE};
     sigset_t now;
     int64_t held = 0;
+    if (f3512_sanitizer_holds()) return 0;
     if (pthread_sigmask(SIG_BLOCK, NULL, &now) != 0) abort();
     for (unsigned i = 0; i < sizeof of / sizeof of[0]; i++) held += sigismember(&now, of[i]) == 1;
     return held;
