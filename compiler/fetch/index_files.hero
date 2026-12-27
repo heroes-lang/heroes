@@ -22,7 +22,9 @@
 # **A stream a place does not give whole is the next place's to give**
 # (panel 277's R3), and the ones it gave stand: so a version is placed where
 # its places hold it between them. A place that failed is asked after the
-# others for the rest of the version, and each passage is said.
+# others for the rest of the version, and each passage is said. Where none
+# gives a stream and one does not serve it, they are all asked once more for
+# what is still to come (`fetch/not_served.hero`, defect 3538).
 #
 # **A part's stream is written beside the tree, and only the files the walk
 # takes are moved into it**: a folder's stream holds every file of the folder,
@@ -37,6 +39,7 @@ use fetch/folder_stream
 use fetch/forge_wave
 use fetch/inflate
 use fetch/listing_read
+use fetch/not_served
 use fetch/pace
 use fetch/place_order
 use fetch/reach
@@ -143,14 +146,32 @@ function placed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pac
 # the last place failed with, where a stream is still to come.
 function landed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, @order: [stream_places.Source], groups: [folder_stream.Group], tree: str) -> ()?
     left: [folder_stream.Group] @= groups
-    asked = order
+    missing: bool @= false
 
     for g in groups
         way.total @ way.total + g.bytes
 
+    got: wave.Ran @= in_turn(@ledger, p, @way, v: v, @order, @left, tree: tree, missing: @missing, tell: true)
+
+    if got.left.len() > 0 && missing && not_served.once_more(@ledger.sources)
+        got @ in_turn(@ledger, p, @way, v: v, @order, @left, tree: tree, missing: @missing, tell: false)
+
+    if got.left.len() == 0
+        return ok()
+    return fail(code: not_served.code_of(got.code), msg: not_served.said(code: got.code, msg: got.msg))
+
+# The streams `left` of `v` asked of each place of `order` once, `left` those
+# still to come after it: what the last place asked ended with. `missing` is
+# whether one of them does not serve a stream, and no failure of this
+# machine's ended the search; `tell` says each passage to the next, which the
+# second time says nothing new.
+function in_turn(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pace, v: Version, @order: [stream_places.Source], @left: [folder_stream.Group], tree: str, @missing: bool, tell: bool) -> wave.Ran
+    asked = order
+    got: wave.Ran @= wave.Ran(left: [], code: "", msg: "")
+
     for at in range(from: 0, to: asked.len())
         last = at + 1 == asked.len()
-        got = round(@ledger, p, @way, v: v, source: asked[at], groups: left, tree: tree, last: last)
+        got @ round(@ledger, p, @way, v: v, source: asked[at], groups: left, tree: tree, last: last)
 
         if got.left.len() == 0
             order @ asked.slice(from: at, to: asked.len())
@@ -158,19 +179,22 @@ function landed(@ledger: staging.Ledger, p: fetch_pool.Pool lent, @way: pace.Pac
             for one in asked.slice(from: 0, to: at)
                 order @ order.push(one)
 
-            return ok()
-
-        if last || got.code == "cannot_place"
-            return fail(code: got.code, msg: got.msg)
-        place_order.told_on(why: got.msg, more: got.left.len() - 1, next: asked[at + 1].at.shown)
+            return got
         rest: [folder_stream.Group] @= []
 
         for n in got.left
             rest @ rest.push(left[n])
 
         left @ rest
+        missing @ got.code != "cannot_place" && (missing || got.code == not_served.CODE)
 
-    return ok()
+        if last || got.code == "cannot_place"
+            return got
+
+        if tell
+            place_order.told_on(why: got.msg, more: got.left.len() - 1, next: asked[at + 1].at.shown)
+
+    return got
 
 # The streams `groups` asked of one place, `source`, the `last` or not; every
 # one left where it cannot be asked.

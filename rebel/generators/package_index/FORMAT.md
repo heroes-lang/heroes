@@ -31,7 +31,8 @@ own making: a stream is a file, not a coding of one.
 *Fresh* means that a cache asks the host again each time (`Cache-Control: no-cache`); the rest may be kept for ever. A file goes
 up before the file that names it: streams, `list`, the log's tiles, `checkpoint`. There is no `files/` folder: streams alone.
 A host that changes deployment may serve the new `checkpoint` and then, for a second or two, the files of the one before, so a
-client that has nowhere else to ask and finds no file its signed head counts asks once more, from `checkpoint`, two seconds later.
+client that has nowhere else to ask and finds no file its signed head counts asks once more, from `checkpoint`, two seconds later;
+so it asks once more for a `list` or a stream of a version the log holds, one such wait for all it places.
 
 ## A listing and its `sum`
 
