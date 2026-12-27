@@ -718,3 +718,9 @@ sitting's:
 
 A reading, not by delegation. Unbuilt as this is written: the spare, and the Enclave's question at each signature. The
 rule on the test keys is built on lane dt-keys and not merged.
+
+**Corrected underneath, 2026-12-25, by panel 277**, ratified by the author that day on decision 3480. R2's line of the listing
+takes the stream a folder is served as (277's R2). R5 keeps its rule, a version placed only where the log holds it, and reads
+every record of the log where it asked for one at a time (277's R8). R8's *a fresh head older than the kept one is refused* is
+turned: an older head goes on and is told, and two heads that disagree are refused (277's R8). The three kinds of record of
+decision 3394 are read under 277's R9 and R12.

@@ -1,0 +1,13 @@
+# The package's second module, which hands the freer on as well.
+use a
+
+extern "stdlib.h"
+    function calloc(count: u64, size: u64) -> ptr
+    function free(p: ptr)
+
+function hand(done: (function(ptr) -> ()), block: ptr)
+    done(block)
+
+function room() -> i64
+    hand(free, calloc(count: 1, size: 8))  #~ life_word_as_value
+    return a.copied("abc").len()

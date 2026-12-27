@@ -14,6 +14,7 @@
 use cli/compile
 use cli/compiling
 use cli/input
+use cli/io
 use cli/probing
 use cli/process
 use cli/publish
@@ -26,7 +27,9 @@ use cli/units
 use cli/unswitch_ask
 use emit/ffi_answer
 use emit/ffi_asked
+use emit/ffi_converted
 use emit/ffi_lookup
+use emit/kind_told
 use library_source
 use source
 
@@ -45,8 +48,16 @@ use source
 # be a struct's tag in one package's header and a typedef in another's
 # (defect 3434), so the reader of a refused unit takes the answers of its own
 # modules (`of`), and never the program's as one.
-function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, struct_tags: {str: bool}, asking: [probing.Probing]) -> [Answer]
+#
+# `message` is what clang said of the round, whose types this language has no
+# word for are asked their width with the rest (`emit/ffi_converted.hero`), of
+# every unit's headers: the ones that do not hold a word answer nothing of it.
+function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, struct_tags: {str: bool}, asking: [probing.Probing], message: str) -> [Answer]
     out: [Answer] @= []
+    named = kind_told.with_named(
+        first: ffi_converted.unspelled(s, message: message, word_bits: io.word_bits()),
+        message: message
+    )
 
     for one in asking
         text = ffi_asked.unit(
@@ -56,7 +67,8 @@ function ask(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, st
             art.checked,
             struct_tags: struct_tags,
             headers: one.headers,
-            records: ok(one.records)
+            records: ok(one.records),
+            named: named
         )
         answer: ffi_asked.Asked @= asked_of(t, text: text, under: one.under)
 
@@ -147,7 +159,7 @@ function asked_all(t: toolchain.Toolchain, art: compile.Artifact, s: source.Sour
         pkgconfig_words: no_words,
         by_header: no_words
     )
-    return of(ask(t, art, s, struct_tags: struct_tags, asking: planned.probings), asking: planned.probings)
+    return of(ask(t, art, s, struct_tags: struct_tags, asking: planned.probings, message: ""), asking: planned.probings)
 
 # The defect's own declaration, asked of the real `errno.h`: what is said
 # again lands on the declaration's line, and `errno` is no value. `BUFSIZ`,

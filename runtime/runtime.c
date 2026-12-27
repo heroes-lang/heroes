@@ -469,6 +469,9 @@
  * 136). After `fs.c`, whose platform arm it shares a reason with, and `os.c`,
  * whose `hero_fs_why_code` it sets. */
 #include "parts/replace.c"
+/* A file another process made for this one, on the device before its name is
+ * (defect 3472): after `replace.c`, whose `hero_fs_flush` it asks first. */
+#include "parts/flush.c"
 
 /* A program or a text handed to what an `-o` names and is no file, a device
  * or a FIFO (defect 3414): after `os.c`, whose `hero_fs_why_code` it sets. */

@@ -1,0 +1,4 @@
+# The catalogue of the case beside it: one package that marks `free` and
+# hands it on as a value in both of its modules.
+[dependencies.pa]
+path = "vendor/pa"

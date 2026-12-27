@@ -1,0 +1,29 @@
+# The rule a parameter of another width, sign or kind than the header's is
+# told (spec § 13, design.md §4.17, §4.19; defect 3468), split from
+# `emit/ffi_narrowed.hero`, which finds it.
+
+# What a parameter is declared at, by the Heroes type the header's is: a
+# number at its width and sign, or as a type C converts exactly. The spec's own
+# example of that, `i16` against int, stands where the header's is an integer
+# an `i16` fits: a `size_t` takes none, nor a `char`, to which nothing narrower
+# converts either. A text and a `void *` have no width at all.
+function rule(heroes_type: str) -> str
+    if heroes_type == "cstr" || heroes_type == "ptr"
+        return "as what the header says: declare it `" + heroes_type + "`"
+
+    exact = match heroes_type
+        "i32" | "i64"                 => ", or as a type C converts exactly, `i16` against int"
+        "i16" | "u16" | "u32" | "u64" => ", or as a type C converts exactly"
+        _                             => ""
+
+    return "at the header's own width and sign" + exact + ". Declare it `" + heroes_type + "`, and convert at the call where the value is known to fit"
+
+## Tests
+
+test "a parameter's rule is the one its header's type can follow"
+    fits = ", and convert at the call where the value is known to fit"
+    assert rule("i32") == "at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`" + fits
+    assert rule("u64") == "at the header's own width and sign, or as a type C converts exactly. Declare it `u64`" + fits
+    assert rule("i8") == "at the header's own width and sign. Declare it `i8`" + fits
+    assert rule("f64") == "at the header's own width and sign. Declare it `f64`" + fits
+    assert rule("cstr") == "as what the header says: declare it `cstr`"

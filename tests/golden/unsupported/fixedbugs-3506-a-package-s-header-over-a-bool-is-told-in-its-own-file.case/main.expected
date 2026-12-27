@@ -1,0 +1,17 @@
+note: the package `pa` is read from the folder `tests/golden/unsupported/fixedbugs-3506-a-package-s-header-over-a-bool-is-told-in-its-own-file.case/vendor/pa/`, a `path` entry of the catalogue: unverified, no fingerprint holds it
+error[ffi_parameter_type]: `on` of `pa_flag` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3506-a-package-s-header-over-a-bool-is-told-in-its-own-file.case/vendor/pa/a.hero:4:22
+    |
+  4 |     function pa_flag(on: i64) -> i32  #~ ffi_parameter_type
+    |                      ^^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: `n != 0` is what C did with a number
+  fix (guess): declare it `bool`
+
+error[ffi_parameter_type]: `level` of `pa_level` is declared a different kind of number from the header's `enum level`, a signed 32-bit integer — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3506-a-package-s-header-over-a-bool-is-told-in-its-own-file.case/vendor/pa/a.hero:5:23
+    |
+  5 |     function pa_level(level: f64) -> i32  #~ ffi_parameter_type
+    |                       ^^^^^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `i32`, and convert at the call where the value is known to fit
+  note: `enum level` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
+  fix (guess): declare it `i32`

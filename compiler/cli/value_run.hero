@@ -37,6 +37,7 @@ use cli/value_layer
 use cli/value_told
 use emit/ffi_lookup
 use emit/probe_cut
+use emit/probe_run
 use emit/value_probe
 
 # The runtime's child runner with its two limits, which `cli/process.run`
@@ -261,14 +262,14 @@ function runs_of(binary: str, dir: str, total: i64) -> [str]?
         if !ended.started
             return fail(code: "not_started", msg: unstarted(ended: ended, binary: binary))
 
-        for one in value_probe.disagreeing(out)
+        for one in probe_run.disagreeing(out)
             findings @ findings.push("disagree " + one.to_str())
 
-        if value_probe.finished(out) && ended.code == 0
+        if probe_run.finished(out) && ended.code == 0
             break
-        last = value_probe.last_index(out)
+        last = probe_run.last_index(out)
 
-        if last.is_err() || last.must() < start || !value_probe.is_trap(ended.signal)
+        if last.is_err() || last.must() < start || !probe_run.is_trap(out: out, code: ended.code, signal: ended.signal)
             findings @ findings.push("death " + death_words(ended))
             break
         findings @ findings.push("trap " + last.must().to_str())
@@ -381,3 +382,37 @@ test "a run of the probe that did not start is told by its reason, never as a de
     match refused
         .ok    => assert false
         .err e => assert e.code == "not_started" && strings.starts_with(text: e.msg, prefix: probe + " was not started: the file its output goes to, `" + dir + "/run.txt")
+
+# Defect 3494: a probe that traps ends by its own status, killed by nothing,
+# so no system takes it for a program that crashed and keeps a report of it.
+# The driver as the compiler writes it, beside a dispatcher of four calls: the
+# undefined canary, the defined one, a second trap behind half a line of the
+# header's own, and an `exit` of the very status a trap leaves with, which is
+# the header's death and no trap. A trap the header's code gave back to the
+# system is `emit/probe_run.hero`'s test, since it would leave a report here.
+test "a probe that traps leaves by its own status and is killed by nothing, and an exit of that status is no trap (defect 3494)"
+    dir = "build/selftest-value-run-3494"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    status = probe_run.TRAPPED_STATUS.to_str()
+    calls = [
+        "{ (void)!printf(\"half a line\"); fflush(stdout); return hero_probe_canary_undefined(); }"
+        "exit(" + status + ");"
+    ]
+    text = "#include <stdio.h>\n#include <stdlib.h>\n" + value_probe.dispatcher(calls)
+    assert !write_file(path: dir + "/probe.c", text: text).is_err()
+    assert !write_file(path: dir + "/driver.c", text: value_probe.driver(4)).is_err()
+    binary = dir + "/probe" + process.exe_suffix()
+    words = strings.with_all(
+        list: strings.with_all(list: ["clang", "-O0"], more: checks()),
+        more: [dir + "/probe.c", dir + "/driver.c", "-o", binary]
+    )
+    made = process.run(program: "clang", words: words, out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+
+    for start in [0, 2]
+        ended = bounded(program: binary, words: [binary, start.to_str()], out: dir + "/run.txt")
+        assert ended.started && ended.signal == 0 && ended.code == probe_run.TRAPPED_STATUS
+
+    assert runs_of(binary: binary, dir: dir, total: 4).must() == ["trap 0", "trap 2", "death it exited " + status + " before it finished"]
+    assert !process.remove_tree(dir).is_err()

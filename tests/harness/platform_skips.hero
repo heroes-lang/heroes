@@ -413,6 +413,10 @@ function windows() -> [Skip]
             why: POINTERS_ARE_POSIXS
         )
         Skip(name: "fixedbugs-3344-a-typedef-of-c-s-long-is-told-as-long", why: LONG_IS_THE_PLATFORMS)
+        Skip(
+            name: "fixedbugs-3452-c-s-stack-protector-ending-c-that-keeps-an-address-in-the-frame-register-names-its-heroes-caller",
+            why: GS_ENDS_UNHEARD
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1081,6 +1085,10 @@ function unbuildable_on_windows() -> [Skip]
         )
         Skip(
             name: "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3495-threads-whose-c-parked-600-tasks-leave-the-table-of-them.hero",
             why: SYSV_SWITCH_ON_WINDOWS
         )
         Skip(
@@ -2243,7 +2251,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 54
+    assert windows().len() == 55
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -2353,6 +2361,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
 
     # Defect 3344's typedef of C's `long`, whose width is each platform's.
     assert shell.exists("tests/golden/unsupported/" + windows()[53].name + ".hero")
+
+    # Defect 3452's report of the stack protector's end, which Windows' target
+    # does not hand the runtime (defect 3180).
+    assert shell.exists("tests/golden/run/" + windows()[54].name + ".hero")
 
     # Defect 3321's malformed table, an offset of 2^63 a rule negates,
     # which the runtime reads in ELF's call frame information alone.
@@ -2668,11 +2680,14 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # there (`SYSV_SWITCH_ON_WINDOWS` and `NO_RECORDS_ON_WINDOWS`), read on
     # 2026-12-25 and unrun on the box. Then the one of defect 3474, 280
     # coroutines, by the first of the two headers (`SYSV_SWITCH_ON_WINDOWS`).
+    # Then the one of defect 3495, C's tasks parked on threads that end, whose
+    # header stops itself with `#error` (`SYSV_SWITCH_ON_WINDOWS`; `zig cc`
+    # 0.15.2 for `x86_64-windows-gnu`, the header alone, 2026-12-27).
     # Then the 4 of defect 3508, a fault on an alternate signal stack a C
     # library set: their headers refused at `sys/mman.h` not found by `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, the header alone, on 2026-12-27
     # (`ALTSTACK_IS_POSIXS`).
-    assert unbuildable_on_windows().len() == 360
+    assert unbuildable_on_windows().len() == 361
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

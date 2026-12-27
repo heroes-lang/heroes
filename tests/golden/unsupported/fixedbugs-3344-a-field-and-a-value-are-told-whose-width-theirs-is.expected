@@ -26,19 +26,19 @@ error[ffi_field_type]: `Row.room` is `size_t` in `fixedbugs-3344-a-field-and-a-v
   fix (guess): declare `room` with `u64`
 
 error[ffi_parameter_type]: `n` of `lib_keep` is declared wider than the header's `unsigned int` — clang read the header, and C would convert the value in silence
-  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:13:5
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:13:23
      |
   13 |     function lib_keep(n: i64) -> i32  #~ ffi_parameter_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `u32`, and convert at the call where the value is known to fit
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `u32`, and convert at the call where the value is known to fit
   note: `lib_count` is `u32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A parameter may be narrower than C's, which converts it exactly, so a type that holds its values and fits in each platform's builds on all of them
   fix (guess): declare it `u32`
 
 error[ffi_parameter_type]: `n` of `lib_room` is declared a different sign from the header's `size_t` — clang read the header, and C would convert the value in silence
-  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:14:5
+  at tests/golden/unsupported/fixedbugs-3344-a-field-and-a-value-are-told-whose-width-theirs-is.hero:14:23
      |
   14 |     function lib_room(n: i64) -> i32  #~ ffi_parameter_type
-     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  note: spec § 13: a result may be wider than C's, and a parameter is declared at the header's own width and sign. Declare it `u64`, and convert at the call where the value is known to fit
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. Declare it `u64`, and convert at the call where the value is known to fit
   note: `size_t` is the pointer's width: 64 bits on every 64-bit platform, Windows among them, and 32 on a 32-bit one
   fix (guess): declare it `u64`

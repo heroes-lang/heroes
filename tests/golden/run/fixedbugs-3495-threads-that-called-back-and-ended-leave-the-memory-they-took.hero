@@ -1,0 +1,69 @@
+# fixedbugs, defect 3495, 2026-12-27, lane dt-win-room, found by a reader of
+# the lane (dt-cb-reader): threads one after another, each waited for. 4,000
+# are never called back; 4,000 call C, which calls the program back once and
+# returns; and C leaves the callback of 2,000 by a few instructions of its own.
+# Correct programs, and each answered right.
+# Symptom: on macOS each of the second left 32 KiB held until the program
+# ended, 125 MiB of them, and each of the third 16 KiB more than its callback
+# holds; nothing said.
+# Cause: the thread's record of the stacks it was given stands in mappings of
+# its own, unmapped only by the destructor of the thread's key, which on macOS
+# runs once the thread-locals that name them are gone (`runtime/parts/cbstack.c`).
+# Fix: the thread gives them back itself as it ends (`hero_cb_thread_leave`).
+# MUST RUN, the peak of memory rising by less than 8 KiB for each thread called
+# back, and for each thread C left a callback on by what that callback holds. The
+# peak is read in the plain builds alone (the header says why).
+extern "fixedbugs-3495-threads-that-called-back-and-ended-leave-the-memory-they-took.h"
+    function f3419_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_mark(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3419_leap()
+    function left_threads(n: i64) -> i64
+    function left_rose() -> i64
+    function left_holds() -> i64
+
+function same(n: i64) -> i64
+    return n
+
+function leaps(n: i64) -> i64
+    f3419_leap()
+    return n
+
+function never_called_back(n: i64) -> i64
+    return n + n
+
+function called_back(n: i64) -> i64
+    return f3419_through(cb: same, n: n)
+
+function left_one(n: i64) -> i64
+    return f3419_mark(cb: leaps, n: n)
+
+function main()
+    ended: i64 @= 0
+    warm = left_threads(n: 200)
+
+    for _ in range(from: 0, to: warm)
+        ended @ ended + spawn(never_called_back, 4).must().wait() / 8
+        ended @ ended + spawn(called_back, 4).must().wait() / 8
+        ended @ ended + spawn(left_one, 4).must().wait() / 1000
+
+    print("warmed ", ended == 3 * warm, ", the peak read ", left_rose() < 1000000)
+    many = left_threads(n: 4000)
+    ended @ 0
+
+    for _ in range(from: 0, to: many)
+        ended @ ended + spawn(never_called_back, 4).must().wait() / 8
+
+    print("never called back ", ended == many, ", its memory given back ", left_rose() < 8 * many)
+    ended @ 0
+
+    for _ in range(from: 0, to: many)
+        ended @ ended + spawn(called_back, 4).must().wait() / 8
+
+    print("called back ", ended == many, ", its memory given back ", left_rose() < 8 * many)
+    fewer = left_threads(n: 2000)
+    ended @ 0
+
+    for _ in range(from: 0, to: fewer)
+        ended @ ended + spawn(left_one, 4).must().wait() / 1000
+
+    print("left by a jump ", ended == fewer, ", the rest given back ", left_rose() < fewer * left_holds())

@@ -1662,16 +1662,22 @@ test "fixedbugs: a stream's file that cannot be opened is named, never told as a
 # Defect 2860: a run the runtime refused before it asked the system carries
 # its reason negated, as the compiler's `cli/os_reason` reads it, and the net
 # told it as the system's number. A start with no word is refused so on every
-# system, before any process is asked, so no script is needed.
+# system, before any process is asked, so no script is needed: 22 to Linux and
+# macOS and 87 to Windows, each system's own name for a thing asked wrongly
+# (defect 3471).
 test "fixedbugs: a run the runtime refused itself is told as the runtime's, never as the system's number (defect 2860)"
     scratch = own_scratch()
     assert !mkdir_all(scratch).is_err()
+    asked: i64 @= 22
+
+    if exe_suffix() == ".exe"
+        asked @ 87
 
     match run(scratch: scratch, program: "/bin/sh", words: [])
         .ok _ => assert false
         .err e =>
             assert e.code == "not_started"
-            assert e.msg == "/bin/sh could not be started, so it has no exit code; the runtime refused it before the system was asked, for the reason the system numbers 22"
+            assert e.msg == "/bin/sh could not be started, so it has no exit code; the runtime refused it before the system was asked, for the reason the system numbers " + asked.to_str()
 
     assert reason_told(13) == "the operating system's own reason is 13"
     assert reason_told(-22) == "the runtime refused it before the system was asked, for the reason the system numbers 22"

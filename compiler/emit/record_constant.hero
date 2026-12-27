@@ -47,7 +47,14 @@
 #
 # A HANDLE is a pointer, which `__typeof__` takes and C converts more freely
 # than it compares (any object pointer initialises a `void *`), so a handle's
-# constant keeps the return assertion and `return NAME;`.
+# constant, and a `ptr`'s, keeps the return assertion. Whether its value is a
+# constant is asked as a record's is, by the initialiser of a `static` object
+# (C11 6.7.9p4): `__builtin_constant_p` answers 0 of `&object`, a constant
+# address, so a `ptr` over one was refused, and a handle, asked nothing, took
+# a header's variable for a constant that changed while the program ran
+# (defect 3469). Clang takes `(T *)0`, `(T *)-1`, `&object`, `table + 1` and a
+# function; it refuses a variable, a call and `stdout`, told
+# `ffi_not_constant` by `emit/ffi_value.hero`.
 
 use ast
 use check/state
@@ -100,6 +107,21 @@ function is_record_value(c: state.Checked, decls: [ast.Decl], f: containers.Func
     return match table.get(c.types, f.result)
         .named n                                                           => !handles.is_handle(decls[n.decl])
         .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => false
+        .array | .fixed | .map | .fallible | .function_ty                  => false
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
+
+# Whether `f` is a group constant whose value is a pointer, a handle of the
+# group or a `ptr`, asked for in a static initialiser too. A `cstr` is not one
+# here: the address of a text the header's code writes over is constant, and
+# what it reads is not.
+function is_pointer_value(c: state.Checked, decls: [ast.Decl], f: containers.Function) -> bool
+    if !emit_externs.is_extern_constant(decls, f)
+        return false
+
+    return match table.get(c.types, f.result)
+        .named n                                                           => handles.is_handle(decls[n.decl])
+        .ptr                                                               => true
+        .int_ty | .float_ty | .bool | .str | .cstr | .unit                 => false
         .array | .fixed | .map | .fallible | .function_ty                  => false
         .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
 

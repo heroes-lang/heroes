@@ -1,0 +1,32 @@
+# Kept 2026-12-25, defect 3330, from the attack on panel 273's route (e): at
+# every level of `down`'s recursion `quiet` calls a routine of C that no frame
+# description covers, and returns, and `leaf` enters the same routine at a
+# label past its saves, where the stack ends. A report that found the caller
+# by reading the routine's first instructions said `stack exhausted in
+# main.quiet`, whose calls had all returned. This one names no function.
+extern "c-entered-past-its-saves.h"
+    function heroes_deep() -> i64
+    function heroes_word() -> i64
+    function heroes_routine(at: i64) -> i64
+    function heroes_enters(n: i64) -> i64
+
+function quiet(at: i64) -> i64
+    return heroes_routine(at: at) + 1
+
+function under(at: i64, left: i64) -> i64
+    if left == 0
+        return quiet(at: at) + 1
+    return under(at: at, left: left - 1) + 1
+
+function leaf(n: i64) -> i64
+    return heroes_enters(n: n) + 1
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = leaf(n: under(at: heroes_word(), left: heroes_deep()))
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))

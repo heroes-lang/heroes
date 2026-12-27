@@ -1,0 +1,16 @@
+# Defect 3344's sibling, 2026-12-25: a parameter whose type in the header is
+# an enumeration was told that the type has no name in this language, and to
+# be declared a `record` if it is a struct. It is a number, as a result, a
+# field and a callback over it were told, and its width and sign are asked.
+
+extern "fixedbugs-3344-a-value-over-an-enumeration-is-told-its-number.h"
+    function lib_level(level: i64) -> i32  #~ ffi_parameter_type
+    function lib_mode(mode: u32) -> i32  #~ ffi_parameter_type
+    function lib_mode_again(mode: ptr) -> i32  #~ ffi_parameter_type
+    function lib_small(small: i32) -> i32  #~ ffi_parameter_type
+    function lib_small_held(small: i8) -> i32  #~ ffi_parameter_type
+    function lib_flag(flag: f64) -> i32  #~ ffi_parameter_type
+
+function main()
+    print(lib_level(level: 1), " ", lib_mode(mode: 1), " ", lib_mode_again(mode: nullptr))
+    print(lib_small(small: 1), " ", lib_small_held(small: 1), " ", lib_flag(flag: 1.0))

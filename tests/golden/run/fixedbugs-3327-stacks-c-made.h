@@ -16,15 +16,22 @@
  *
  * `heroes_under` does the last on a stack placed right under the one the
  * thread runs on, a page between them, where that place is free (Linux's
- * main thread), and anywhere else where it is not. `keep` 0: C that keeps no
- * frame record and that no table describes, so the frame register still names
- * the frame that switched as the stack runs out.
+ * main thread), and anywhere else where it is not. The thread's own is as deep
+ * as its limit lets it grow, which glibc answers and musl does not: musl gives
+ * what is mapped so far, 132 KiB, and a stack placed under that lies inside
+ * the thread's own, another shape. `keep` 0: C that keeps no frame record and
+ * that no table describes, so the frame register still names the frame that
+ * switched as the stack runs out.
  *
  * `heroes_told` runs one of the last two in a child process and reads what the
- * child said: 0 where its report names no function, 1 where it names one, and
- * a negative number where the child did not die of it. In a child, because the
- * system decides the signal it dies of, and the address in the report is no
- * run's twice. */
+ * child said, and 0 is one report alone: the access refused, told by the
+ * runtime with no function named, or, where a sanitizer's own handler tells the
+ * fault in the runtime's place, its report of a stack that ran out. 1 where a
+ * function is named. -1 where there is no child or it ended well, -3 where
+ * nobody told the fault, -4 where the child was stopped by something else, as
+ * musl's lack of `getcontext` stops it before any stack runs out. In a child,
+ * because the system decides the signal it dies of, and the address in the
+ * report is no run's twice. */
 #if defined(__APPLE__)
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE 1
@@ -36,6 +43,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
 #include <ucontext.h>
 #include <unistd.h>
@@ -130,6 +138,12 @@ static inline int64_t heroes_under(int64_t keep) {
     if (pthread_getattr_np(pthread_self(), &attr) == 0) {
         pthread_attr_getstack(&attr, &lo, &size);
         pthread_attr_destroy(&attr);
+#if !defined(__GLIBC__)
+        struct rlimit most;
+        if (getrlimit(RLIMIT_STACK, &most) == 0 && most.rlim_cur != RLIM_INFINITY && most.rlim_cur > size) {
+            lo = (char *)lo + size - most.rlim_cur;
+        }
+#endif
         at = (char *)lo - (size_t)sysconf(_SC_PAGESIZE);
     }
 #endif
@@ -151,6 +165,7 @@ static inline int64_t heroes_split(void) {
     return 1;
 }
 
+#define HEROES_REFUSED "panic: an access to memory was refused at address "
 static inline int64_t heroes_told(void) {
     static char said[1 << 16];
     size_t n = 0;
@@ -161,14 +176,22 @@ static inline int64_t heroes_told(void) {
     said[n] = '\0';
     close(heroes_said[0]);
     if (waitpid(heroes_child, &status, 0) != heroes_child || (WIFEXITED(status) && WEXITSTATUS(status) == 0)) return -1;
+    char *line = strstr(said, "panic: ");
+    if (line == NULL) {
+        /* AddressSanitizer's guard stands in place of the runtime's. Under
+         * MemorySanitizer the runtime's stands, and hands a fault on no stack
+         * it knows to the handler that was there before it, the sanitizer's;
+         * a stack it takes for its own it tells itself, by a `panic: `. */
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
-    /* the sanitizer's own report of the same fault, in place of the runtime's */
-    return strstr(said, "AddressSanitizer") != NULL ? 0 : -2;
+        if (strstr(said, "AddressSanitizer: stack-overflow") != NULL) return 0;
+#elif __has_feature(memory_sanitizer)
+        if (strstr(said, "MemorySanitizer: stack-overflow") != NULL) return 0;
 #endif
 #endif
-    char *line = strstr(said, "panic: ");
-    if (line == NULL) return -3;
+        return -3;
+    }
     line[strcspn(line, "\n")] = '\0';
-    return strstr(line, " in ") != NULL || strstr(line, ", under ") != NULL;
+    if (strstr(line, "stack exhausted in ") != NULL || strstr(line, ", under ") != NULL) return 1;
+    return strncmp(line, HEROES_REFUSED, sizeof HEROES_REFUSED - 1) == 0 ? 0 : -4;
 }

@@ -32,6 +32,7 @@
 # Every refusal is the input's, exit 1 (`fetch/told.hero`), and names the
 # first name refused.
 
+use cli/strings
 use escape
 use fetch/name_forms
 use module/fingerprint
@@ -118,7 +119,8 @@ function is_device(part: str) -> bool
         if name == one
             return true
 
-    if name.len() < 4 || name.slice(from: 0, to: 3) != "com" && name.slice(from: 0, to: 3) != "lpt"
+    # Never by the first three bytes sliced: they may split a character.
+    if !strings.starts_with(text: name, prefix: "com") && !strings.starts_with(text: name, prefix: "lpt")
         return false
     port = name.slice(from: 3, to: name.len())
     return port.len() == 1 && port[0] >= '0' && port[0] <= '9' || port == "¹" || port == "²" || port == "³"
@@ -283,6 +285,11 @@ test "a name one system cannot hold is refused on every one: a character, an end
         assert name_said(one) == "`" + one + "` has a part that is the name of a device on Windows, whatever follows its first dot, and no file there"
 
     for one in ["console.txt", "com10", "com", "nul-a", "a.nul", ".con", "com1a.txt", "comx", "lpt⁴", "a b.txt", ".hidden"]
+        assert name_said(one) == ""
+
+    # A letter of two bytes, or of three, across the third byte of a name:
+    # until 2026-12-25 the panic of a slice that splits it.
+    for one in ["abé", "caé.hero", "co¹", "a€.txt", "lpé/x.hero", "comé", "é", "日本.hero"]
         assert name_said(one) == ""
 
     assert name_said("n".repeat(255)) == ""
