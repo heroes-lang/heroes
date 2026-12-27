@@ -7,6 +7,7 @@
 # `replaced` finds the names a header defines and tells them, this module
 # asks.
 
+use cli/clang_asked
 use cli/compile
 use cli/digest
 use cli/hook_offered
@@ -92,35 +93,40 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
         err: process.discard()
     )
     publish.discard(c_file)
+    what = "the object that asks the link who supplies " + names.join(", ")
+    judged = clang_asked.judged(made, noise: "", what: "compiling " + what)
 
-    if !made.started || made.code != 0
+    if judged.is_err() || made.code != 0
         publish.discard(object)
-        return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
-    heard = supplied_platform.platform_heard(
+        judged?
+        return fail(code: "failed", msg: "clang did not compile " + what)
+    answer = supplied_platform.platform_heard(
         t,
         line: probe_line(t, options, site, objects: others.push(object)),
         names: names
     )
     publish.discard(object)
 
-    if heard.is_err()
+    # A link that judged nothing goes up as it came, no refusal (defect 3545).
+    if supplied_platform.refused(answer)
         return fail(code: "failed", msg: "the link that asks who supplies " + names.join(", ") + " was refused")
+    heard = answer?
     apple = link_flags.apple(t.target)
     answered = supplied_read.taken(
-        said: heard.must().said,
-        listing: heard.must().listing,
+        said: heard.said,
+        listing: heard.listing,
         apple: apple,
         msvc: link_flags.msvc(t.target),
         names: names
     )
-    files = hook_offered.files_read(printed: heard.must().printed, listing: heard.must().listing, apple: apple)
+    files = hook_offered.files_read(printed: heard.printed, listing: heard.listing, apple: apple)
     rows: [str] @= []
 
     for name in names
         file = answered[name].default("")
         offered: str @= ""
 
-        if file != "" && file != SYNTHESIZED && hook_offered.offered(t, name: name, supplier: file, files: files)
+        if file != "" && file != SYNTHESIZED && hook_offered.offered(t, name: name, supplier: file, files: files)?
             offered @ OFFERED
         rows @ rows.push(name + "\t" + file + "\t" + offered)
 

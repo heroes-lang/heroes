@@ -55,12 +55,10 @@ use cli/supplied_windows
 use cli/toolchain
 use module/reading
 
-# What one probe link said: whether it linked, or its linker died, its words
-# (both streams where it linked, its refusal's where it did not), what it
-# printed, and its map.
+# What one probe link said: whether it linked, its words (both streams where it
+# linked, its refusal's where it did not), what it printed, and its map.
 record Probe
     linked: bool
-    died: bool
     said: str
     printed: str
     listing: str
@@ -105,14 +103,21 @@ function none() -> Probes
 # holds a byte the linker's words cannot carry, and every member name the
 # readers would cut is read against its file's members** (defects 3372 and
 # 3387): each file named is the program's own path at last (`named_back`).
-function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Probes
-    out: Probes @= none()
-
+# A failure where a probe judged nothing (`probe`): what the libraries supply
+# is not known then, and no part of an answer is one (defect 3545).
+function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Probes?
     if named.len() < 2
-        return out
+        return ok(none())
+    a = supplied_answer.aliased(t, line: line, named: named)
+    out = through(t, line: line, names: names, named: named, a: a)
+    supplied_alias.done(a)
+    return out
+
+# `probed`, through the aliases `a`, which its caller gives back.
+function through(t: toolchain.Toolchain, line: [str], names: [str], named: [str], a: supplied_alias.Aliases) -> Probes?
+    out: Probes @= none()
     apple = link_flags.apple(t.target)
     msvc = link_flags.msvc(t.target)
-    a = supplied_answer.aliased(t, line: line, named: named)
     seen_line = supplied_alias.line_of(line, a: a)
     archives = supplied_members.archives_of(line: seen_line, named: named)
     arch = supplied_members.arch_of(t.target)
@@ -124,7 +129,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
     )
     h: supplied_members.Held @= supplied_members.empty()
     second = supplied_answer.held_probe(
-        probe(t, line: supplied_lines.reversed(seen_line), names: names, tag: "reversed", trace: true),
+        probe(t, line: supplied_lines.reversed(seen_line), names: names, tag: "reversed", trace: true)?,
         archives: archives,
         arch: arch,
         apple: apple,
@@ -151,17 +156,17 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
         out.refused @ supplied_answer.dups_of(said: second.said, archives: archives, arch: arch, thin: thin, h: h)
 
     if !seen
-        supplied_alias.done(a)
-        return supplied_answer.named_back(out, h: h, thin: thin, a: a)
+        return ok(supplied_answer.named_back(out, h: h, thin: thin, a: a))
     none_traced: [str] = []
+    heard = probe(
+        t,
+        line: supplied_lines.whole_line(seen_line, apple: apple, msvc: msvc),
+        names: none_traced,
+        tag: "whole",
+        trace: false
+    )
     whole = supplied_answer.held_probe(
-        probe(
-            t,
-            line: supplied_lines.whole_line(seen_line, apple: apple, msvc: msvc),
-            names: none_traced,
-            tag: "whole",
-            trace: false
-        ),
+        heard?,
         archives: archives,
         arch: arch,
         apple: apple,
@@ -174,8 +179,7 @@ function probed(t: toolchain.Toolchain, line: [str], names: [str], named: [str])
 
     if !whole.linked
         out.dups @ supplied_answer.dups_of(said: whole.said, archives: archives, arch: arch, thin: thin, h: h)
-    supplied_alias.done(a)
-    return supplied_answer.named_back(out, h: h, thin: thin, a: a)
+    return ok(supplied_answer.named_back(out, h: h, thin: thin, a: a))
 
 function with_new(list: [str], more: [str]) -> [str]
     out: [str] @= list
@@ -217,23 +221,22 @@ function probe_words(target: str, line: [str], names: [str], trace: bool, map_pa
     return ok(strings.with_all(list: carried, more: ["-o", binary]))
 
 # One probe link of `line`, into private names it removes; with `trace`, each
-# name traced; every file it opened listed. A file of its words that cannot
-# be written is answered as a link that could not run is, refused with the
-# reason (`clang_asked.answered`). **It reads the folders the program's own
-# link reads, started where that one is** (`cli/link_folders.hero`, defect 3397;
-# `cli/link_start.hero`, defect 3398).
-function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trace: bool) -> Probe
+# name traced; every file it opened listed. **It reads the folders the
+# program's own link reads, started where that one is** (`cli/link_folders.hero`,
+# defect 3397; `cli/link_start.hero`, defect 3398).
+#
+# **A refusal is an answer, and a probe that judged nothing is a failure**
+# (defect 3545): clang that did not start, a linker that died, folders or a
+# file of its words that could not be made. Each was a refusal naming no
+# library, which every reader took for one that found nothing, and it was kept.
+function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trace: bool) -> Probe?
     base = publish.private_name(t.build + "/supplied-" + tag)
     binary = base + process.exe_suffix()
     map_path = base + ".map"
     err_path = base + ".err.txt"
     out_path = base + ".out.txt"
     words_path = base + ".rsp"
-    given = link_folders.given(t, line: line)
-
-    if given.is_err()
-        return Probe(linked: false, died: false, said: failure_of_given(given), printed: "", listing: "")
-    folders = given.must()
+    folders = link_folders.given(t, line: line)?
     run = probe_words(
         target: t.target,
         line: folders.line,
@@ -247,10 +250,10 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
     if run.is_err()
         publish.discard(words_path)
         link_folders.done(folders)
-        return Probe(linked: false, died: false, said: failure_of(run), printed: "", listing: "")
+        _ = run?
     printed: str @= ""
     asked = clang_asked.answered(
-        program: run.must()[0],
+        program: "clang",
         words: run.must(),
         what: "asking the link which library supplies each name",
         err_path: err_path,
@@ -270,38 +273,28 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
     publish.discard_linked(binary)
     link_folders.done(folders)
     listed = link_folders.said(folders, text: printed)
+    msvc = link_flags.msvc(t.target)
+    return answer_of(asked, listed: listed, listing: map_read, folders: folders, msvc: msvc)
 
+# What a probe answered, from its link's answer `asked`, what it printed,
+# `listed`, and the map it wrote, `listing`.
+function answer_of(asked: str?, listed: str, listing: str, folders: link_folders.Given, msvc: bool) -> Probe?
     match asked
-        .ok said => return Probe(
-            linked: true,
-            died: false,
-            said: listed + link_folders.said(folders, text: said),
-            printed: listed,
-            listing: map_read
-        )
-        .err e => return Probe(
-            linked: false,
-            died: e.code == "crashed",
-            said: supplied_windows.refusal(
-                said: link_folders.said(folders, text: e.msg),
+        .ok said => return ok(
+            Probe(
+                linked: true,
+                said: listed + link_folders.said(folders, text: said),
                 printed: listed,
-                msvc: link_flags.msvc(t.target)
-            ),
-            printed: listed,
-            listing: ""
+                listing: listing
+            )
         )
+        .err e =>
+            said = link_folders.said(folders, text: e.msg)
 
-# What a link's folders that could not be made said.
-function failure_of_given(made: link_folders.Given?) -> str
-    match made
-        .ok    => return ""
-        .err e => return e.msg
-
-# What a run's words that could not be made said.
-function failure_of(made: [str]?) -> str
-    match made
-        .ok    => return ""
-        .err e => return e.msg
+            if e.code != "clang"
+                return fail(code: e.code, msg: said)
+            refused = supplied_windows.refusal(said: said, printed: listed, msvc: msvc)
+            return ok(Probe(linked: false, said: refused, printed: listed, listing: ""))
 
 ## Tests
 
@@ -362,8 +355,36 @@ test "a probe of more objects and names than a line may hold carries them in a f
     t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     t.build @ dir + "/build"
     assert !process.mkdir_all(t.build).is_err()
-    heard = probe(t, line: crowded, names: names, tag: "selftest", trace: true)
+    heard = probe(t, line: crowded, names: names, tag: "selftest", trace: true).must()
     assert !heard.linked
     assert strings.holds(text: heard.said, needle: "none-4999.o")
     assert process.files_under(t.build).must() == []
     assert !process.remove_tree(dir).is_err()
+
+# DEFECT 3545: a probe whose clang did not start, whose linker died or whose
+# folders or words could not be made was a refusal naming no library, which
+# passed the program and was kept. At its answers made by hand, so every
+# platform judges it, then a probe whose words have no folder to stand in.
+test "a probe that judged nothing is a failure, and a refusal is an answer (defect 3545)"
+    here = link_folders.Given(line: [], place: link_start.here(), spelled: [], folders: [])
+    linked = answer_of(ok("words"), listed: "listed\n", listing: "a map", folders: here, msvc: false).must()
+    assert linked.linked && linked.said == "listed\nwords" && linked.listing == "a map"
+    refused = answer_of(
+        fail(code: "clang", msg: "duplicate symbol: pick"),
+        listed: "listed\n",
+        listing: "a map",
+        folders: here,
+        msvc: false
+    ).must()
+    assert !refused.linked && refused.said == "duplicate symbol: pick" && refused.listing == ""
+
+    for code in ["not_started", "crashed", "not_written"]
+        match answer_of(fail(code: code, msg: "why"), listed: "", listing: "", folders: here, msvc: false)
+            .ok    => assert false
+            .err e => assert e.code == code && e.msg == "why"
+
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "probe-test").must()
+    t.build @ "build/selftest-probe-nowhere/none"
+    assert probe(t, line: ["clang", "x.o"], names: [], tag: "selftest", trace: false).is_err()
+    assert probed(t, line: ["clang", "x.o", "-la", "-lb"], names: ["pick"], named: ["a", "b"]).is_err()
+    assert !probed(t, line: ["clang", "x.o", "-la"], names: ["pick"], named: ["a"]).must().reversed

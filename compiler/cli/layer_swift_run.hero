@@ -83,7 +83,7 @@ function swift(line: [str], folder: str, what: str) -> ()?
         )
 
     if ran.code != 0
-        return fail(code: "clang", msg: what + " failed: swiftc exited " + ran.code.to_str() + "\n" + told)
+        return fail(code: "clang", msg: what + " failed: swiftc exited " + os_reason.status(ran.code) + "\n" + told)
     return ok()
 
 # The member's own C header held to the one `swiftc` wrote: a unit including

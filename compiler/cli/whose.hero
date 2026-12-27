@@ -33,6 +33,7 @@ use cli/sysroot_refused
 use cli/system_paths
 use cli/told_failure
 use cli/toolchain
+use cli/unasked
 use cli/unit_decls
 use diag
 use emit/ffi
@@ -265,12 +266,15 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
     # (`units.tu_object`), the fused test unit's included. A link the linker
     # refused is not C clang refused (defect 443).
     if code == link.REFUSED
-        return Reading(
-            told: none,
-            verdict: fail(code: "failed", msg: "the linker refused the objects clang compiled"),
-            internal: supplied_words.unmarked(message)
-        )
-    return Reading(told: none, verdict: fail(code: "failed", msg: refused), internal: message)
+        return unread(refused: "the linker refused the objects clang compiled", said: supplied_words.unmarked(message))
+    return unread(refused: refused, said: message)
+
+# A refusal no reader told, `refused` in clang's words `said`: this compiler's,
+# and nobody's where a question of the readers' was never answered (defect 3545).
+function unread(refused: str, said: str) -> Reading
+    match unasked.untold(refused: refused, said: said)
+        .ok why => return Reading(told: [], verdict: fail(code: "failed", msg: why), internal: "")
+        .err    => return Reading(told: [], verdict: fail(code: "failed", msg: refused), internal: said)
 
 # A refusal that is the author's, told by `tell`.
 function authors(told: [diag.Diagnostic], msg: str) -> Reading
@@ -355,3 +359,13 @@ test "a probe's finding at a span the refusal tells is dropped, and one elsewher
     assert out.len() == 2
     assert out[0].message == "the refusal's words"
     assert out[1].message == "another constant"
+
+# DEFECT 3545: a refusal whose readers could not ask clang was told as this
+# compiler's own. The reason is the process's, and each test is one of its own.
+test "a refusal no reader told is the compiler's own, and nobody's where a question was never answered (defect 3545)"
+    mine = unread(refused: "clang refused the generated C", said: "x.c:1:1: error: y")
+    assert mine.internal == "x.c:1:1: error: y" && failure_message(mine.verdict) == "clang refused the generated C"
+    unasked.remembered("the reason")
+    nobodys = unread(refused: "clang refused the generated C", said: "x.c:1:1: error: y")
+    assert nobodys.internal == "" && failure_code(nobodys.verdict) == "failed"
+    assert failure_message(nobodys.verdict) == "clang refused the generated C, and whose mistake that is could not be asked: the reason\nx.c:1:1: error: y"

@@ -32,7 +32,27 @@ use cli/unasked
 
 # The verdict once the real link linked, read from what it said (both its
 # streams) and its map, with the probes' answers, kept or asked.
+#
+# **A question of the probes' that judged nothing is the failure of the link it
+# judges** (defect 3545): the program linked, and who supplies its names is not
+# known. A linker that died of a probe is told under a code of its own, UNJUDGED,
+# since `crashed` is the program's own link dying to the readers of a refused one
+# (`cli/link_elsewhere.hero`, `cli/link_bitcode.hero`, `cli/deep_types.hero`).
 function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> ()?
+    return of_question(verdict(t, j: j, said: said))
+
+function of_question(judged: ()?) -> ()?
+    match judged
+        .ok => return ok()
+        .err e =>
+            if e.code == "crashed"
+                return fail(code: UNJUDGED, msg: e.msg)
+            return fail(code: e.code, msg: e.msg)
+
+constant UNJUDGED: str
+    "unjudged"
+
+function verdict(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> ()?
     if !j.asked
         return ok()
     listing = supplied_read.map_at(j.map_path)
@@ -43,7 +63,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
     # The link's own answer, its member names held and, where a folder of
     # the line holds a byte its words cannot carry, asked again through the
     # folders' aliases (defect 3372).
-    answer = supplied_answer.of_link(t, said: said, listing: listing, line: j.line, names: names, named: j.named)
+    answer = supplied_answer.of_link(t, said: said, listing: listing, line: j.line, names: names, named: j.named)?
     first = answer.taken
 
     # A header and a library of two releases (panel 245's Q3, P1): judged
@@ -75,7 +95,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
             .ok k =>
                 probes @ k
             .err =>
-                probes @ supplied_probe.probed(t, line: j.line, names: names, named: j.named)
+                probes @ supplied_probe.probed(t, line: j.line, names: names, named: j.named)?
                 fresh @ true
 
     found: [str] @= strings.with_all(
@@ -128,15 +148,17 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
             owed @ owed.push(b.name)
 
     if owed.len() > 0
-        answered = supplied_platform.platform(t, line: j.line, names: owed)
+        match supplied_platform.platform(t, line: j.line, names: owed)
+            .ok answered =>
+                # ORDER: none, each answer is written into a map, whose order
+                # nothing reads.
+                for name in keys(answered)
+                    probes.platform[name] @ answered[name].must()
 
-        if !answered.is_err()
-            # ORDER: none, each answer is written into a map, whose order
-            # nothing reads.
-            for name in keys(answered.must())
-                probes.platform[name] @ answered.must()[name].must()
-
-            fresh @ true
+                fresh @ true
+            .err e =>
+                if e.code != supplied_platform.REFUSED
+                    return fail(code: e.code, msg: e.msg)
 
     found @ supplied_judged.platform_kept(
         found,
@@ -287,3 +309,22 @@ function unread_lines(bound: [supplied_judged.Bound], dups: [supplied_read.Dupli
             )
 
     return out
+
+## Tests
+
+# DEFECT 3545: a linker that died of a probe is not the program's own link
+# dying, which is asked for again and blamed on a library of bitcode; the
+# verdict's own refusal and a clang that did not start go up as they came.
+test "a probe's linker that died is told under a code of its own, and every other failure as it came (defect 3545)"
+    judged: ()? = ok()
+    assert !of_question(judged).is_err()
+
+    for code in ["crashed", "not_started", "clang_link"]
+        told: str @= code
+
+        if code == "crashed"
+            told @ UNJUDGED
+
+        match of_question(fail(code: code, msg: "why"))
+            .ok    => assert false
+            .err e => assert e.msg == "why" && e.code == told

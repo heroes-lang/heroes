@@ -232,7 +232,10 @@ function carried(t: toolchain.Toolchain, j: Judging, message: str) -> str
     if !j.asked
         return message
     publish.discard(j.map_path)
-    probes = supplied_probe.probed(t, line: j.line, names: traced(j), named: j.named)
+
+    # A probe that judged nothing adds no word to a refusal that stands on its
+    # own: nothing is written of it, and nothing of the probes' is kept.
+    probes = supplied_probe.probed(t, line: j.line, names: traced(j), named: j.named).default(supplied_probe.none())
     found: [str] @= supplied_verdict.probes_found(j, p: probes)
     found @ strings.with_all(
         list: found,

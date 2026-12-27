@@ -41,6 +41,7 @@ use cli/supplied
 use cli/swift_floor
 use cli/told_failure
 use cli/toolchain
+use cli/unasked
 use emit/externs as emit_externs
 use parse
 use source
@@ -101,6 +102,11 @@ function for_build(t: toolchain.Toolchain, level: str, sanitize: bool, s: source
                     _ = compile.leave(stop.must(), stage_name: "the C library's headers")?
 
             if e.code == "clang"
+                # Nobody's where a question before it was never answered.
+                untold = unasked.untold(refused: "the platform layer did not compile", said: e.msg)
+
+                if !untold.is_err()
+                    return fail(code: "failed", msg: untold.must())
                 io.eprint(text: "internal error: the platform layer did not compile\n" + e.msg)
                 return fail(code: told_failure.CODE, msg: "no platform layer")
             return fail(code: "failed", msg: e.msg)

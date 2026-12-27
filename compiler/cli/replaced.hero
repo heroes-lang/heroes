@@ -91,18 +91,22 @@ use cli/supplied_names
 use cli/told_failure
 use cli/toolchain
 use cli/two_ways
+use cli/unasked
 use cli/value_run
 use diag
 use source
 
 # The verdict before the link: `ok()` where no name is the link's elsewhere,
 # the diagnostics staged where one is, the compiler's own failure where the
-# probe could not be linked.
+# probe was refused, and nobody's where a question was never answered
+# (`unasked.blameless`).
 function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, units: [value_run.Unit], objects: [str]) -> ()?
     found = told(t, options, s, decls: art.decls, site, probings: planned.probings, units: units, objects: objects)
 
     match found
         .err e =>
+            unasked.blameless(code: e.code, msg: e.msg)?
+
             # Told here, the build's one error (defect 3236).
             io.eprint(text: "internal error: " + e.msg)
             return fail(

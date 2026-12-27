@@ -64,12 +64,28 @@ function untold(refused: str, said: str) -> str?
         return fail(code: "none", msg: "every question was answered")
     return ok(refused + ", and whose mistake that is could not be asked: " + why + "\n" + said)
 
+# `ok` where the failure of `code` and `msg` may be this compiler's own, and the
+# failure to hand on where it is not: a question before it was never answered, or
+# what clang started died of it. *Internal error* blames this compiler for both.
+function blameless(code: str, msg: str) -> ()?
+    all_asked()?
+
+    if code == "crashed"
+        return fail(code: "failed", msg: msg)
+    return ok()
+
 ## Tests
 
 # The reason is kept for the process and the first stands; each test is a
 # process of its own (`verbs.run_test`), so no other reads this one's.
 test "a clang that did not start is remembered with its reason, the first of them, and what is written after asks first (defect 3545)"
     assert !all_asked().is_err() && untold(refused: "refused", said: "words").is_err()
+    assert !blameless(code: "failed", msg: "words").is_err()
+
+    match blameless(code: "crashed", msg: "words")
+        .ok    => assert false
+        .err e => assert e.code == "failed" && e.msg == "words"
+
     heard(clang_asked.ended_by(0))
     heard(clang_asked.ended_by(0xc0000005))
     assert !all_asked().is_err()
@@ -83,6 +99,7 @@ test "a clang that did not start is remembered with its reason, the first of the
             assert e.code == "not_started"
             assert e.msg == "whether this program is right is not known, so nothing was written of it: " + words
 
+    assert blameless(code: "failed", msg: "words").is_err()
     assert untold(refused: "clang refused the generated C", said: "x.c:1:1: error: y").must() == "clang refused the generated C, and whose mistake that is could not be asked: " + words + "\nx.c:1:1: error: y"
 
 # THE SHAPE BESIDE IT: a file clang's words go to that could not be opened left

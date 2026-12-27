@@ -61,6 +61,7 @@
 # there, unrun.
 
 use cli/clang_added
+use cli/clang_asked
 use cli/compiling
 use cli/files
 use cli/input
@@ -216,7 +217,7 @@ function link_in(t: toolchain.Toolchain, s: source.Source, values: {str: str}, w
 function bare(words: [str], values: {str: str}, by: root_named.Naming) -> ()?
     place = files.resolved(room_measure.core(by.read))
 
-    if place.is_err() || accepted(words, under: root_named.given(root_named.placed(values, by: by, folder: place.must()), appended: "", sdk: false))
+    if place.is_err() || accepted(words, under: root_named.given(root_named.placed(values, by: by, folder: place.must()), appended: "", sdk: false))?
         return fail(code: "room", msg: "the place the SDK resolves to holds what the job reads")
     return ok()
 
@@ -229,28 +230,29 @@ function bare(words: [str], values: {str: str}, by: root_named.Naming) -> ()?
 function relieved(words: [str], values: {str: str}, by: root_named.Naming, chooser: str) -> str?
     sdk = values[room_sysroot.SDKROOT].default("").len() > 0
 
-    if accepted(words, under: root_named.given(values, appended: "", sdk: false))
+    if accepted(words, under: root_named.given(values, appended: "", sdk: false))?
         return fail(code: "another", msg: "clang accepts the SDK the environment names")
 
     if by.variable == room_sysroot.SDKROOT
-        if accepted(words, under: root_named.given(values, appended: "", sdk: true))
+        if accepted(words, under: root_named.given(values, appended: "", sdk: true))?
             return ok("with `" + room_sysroot.SDKROOT + "` empty it reads the SDK " + chooser + " chooses itself")
         return fail(code: "another", msg: "clang refuses the SDK it chooses too")
     without = "without that `" + by.flag + "`"
 
-    if accepted(words, under: root_named.given(values, appended: root_named.UNROOTED, sdk: false))
+    if accepted(words, under: root_named.given(values, appended: root_named.UNROOTED, sdk: false))?
         if sdk
             return ok(without + " it reads the SDK `" + room_sysroot.SDKROOT + "` names")
         return ok(without + " it reads the SDK " + chooser + " chooses itself")
 
-    if sdk && accepted(words, under: root_named.given(values, appended: root_named.UNROOTED, sdk: true))
+    if sdk && accepted(words, under: root_named.given(values, appended: root_named.UNROOTED, sdk: true))?
         return ok(
             without + ", and with `" + room_sysroot.SDKROOT + "` empty, it reads the SDK " + chooser + " chooses itself"
         )
     return fail(code: "another", msg: "clang refuses the SDK it chooses too")
 
-# Whether clang accepts `words`, given the variables `under`.
-function accepted(words: [str], under: [process.Variable]) -> bool
+# Whether clang accepts `words`, given the variables `under`; a failure where it
+# did not start, so no SDK is blamed for a silence (defect 3545).
+function accepted(words: [str], under: [process.Variable]) -> bool?
     ran = process.run_given(
         program: "clang",
         words: words,
@@ -258,7 +260,8 @@ function accepted(words: [str], under: [process.Variable]) -> bool
         err: process.discard(),
         given: under
     )
-    return ran.started && ran.code == 0
+    clang_asked.begun(ran, what: "asking whether clang accepts a system root")?
+    return ok(ran.code == 0)
 
 # **Where clang reads the platform's files, as a sentence says it**: under
 # the folder `by` names, who named it and what it holds there, or its length

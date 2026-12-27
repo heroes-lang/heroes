@@ -85,7 +85,10 @@ record Launched
 # and every question asked of a clang so ended read its silence as an answer.
 # So the launch is read here, once, for every program the compiler starts
 # (`process.ran_of`): not started, its `why` the status, which `told` words. A
-# POSIX system ends no program by such a number.
+# POSIX system ends no program by such a number. **A program that ran and exits
+# with such a status by its own choice, a shell handing on its child's, reads the
+# same**: Windows answers one number for both, and no other of its words tells
+# them apart.
 function launched(started: bool, code: i64, signal: i64, why: i64) -> Launched
     if started && unbegun(signal) != ""
         return Launched(started: false, code: -1, signal: 0, why: signal)

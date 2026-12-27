@@ -9,10 +9,14 @@
 # refusal of the runtime itself.
 #
 # **A MEMBER THAT DOES NOT COMPILE HERE IS LEFT OUT OF THAT BUILD ALONE**
-# (panel 272's R1): every failure of a member's own compile, clang's or
-# `swiftc`'s refusal, a compiler that died on it or could not start, goes up
-# as the member's (`of`), and `cli/layer_compiled.hero` leaves the member out
-# of the archive this build links, keeping nothing of it past the build. A
+# (panel 272's R1): clang's or `swiftc`'s refusal of a member, and a compiler
+# that died on it, go up as the member's (`of`), and `cli/layer_compiled.hero`
+# leaves the member out of the archive this build links, keeping nothing of it
+# past the build. **A compiler that could not start is no longer one of them**
+# (defect 3545, 2026-12-27): R1 counted it among the member's failures, and
+# after a question nobody answered nothing is kept or written
+# (`cli/unasked.hero`), so the build that would leave the member out could not
+# end. It stops with that failure as it came, the member's name in it. A
 # program whose link needs nothing of it builds and runs; one whose link needs
 # a name only a member left out names is told here (`needed`, asked by
 # `cli/layer_left.hero` at the link). Until 2026-12-11 a member refused here
@@ -46,15 +50,15 @@ constant CODE: str
     "member"
 
 # `failed`, the compile of `member` at `level`, as it goes up: as it came
-# where it compiled or failed otherwise; where the program `by` names, `clang`
-# or `swiftc`, refused it, died on it or could not start (panel 272's R1, its
-# two corners), code `CODE`, its first line `by`, the member's path and the
-# level, a tab between each, and its words after.
+# where it compiled or failed otherwise, a compiler that could not start among
+# them (defect 3545); where the program `by` names, `clang` or `swiftc`, refused
+# it or died on it (panel 272's R1), code `CODE`, its first line `by`, the
+# member's path and the level, a tab between each, and its words after.
 function of(failed: ()?, member: str, by: str, level: str) -> ()?
     match failed
         .ok => return ok()
         .err e =>
-            if e.code == "clang" || e.code == "crashed" || e.code == "not_started"
+            if e.code == "clang" || e.code == "crashed"
                 return fail(code: CODE, msg: by + "\t" + member + "\t" + level + "\n" + e.msg)
             return fail(code: e.code, msg: e.msg)
 
@@ -292,14 +296,14 @@ test "a link needing names while several members are left out lists each member 
     # Apple clang 21 said it on this Mac (2026-12-11).
     assert stopped(note: "compiling the platform layer's hero_audio_coreaudio failed:\n<inline asm>:1:1: error: unknown directive\n    1 | .linker_optoin \"-framework\", \"AudioToolbox\"\n      | ^\n1 error generated.\n", by: "clang") == "clang stopped in the member's inline assembly, at its line 1: unknown directive"
 
-# Every failure of a member's own compile is the member's, so the archive
-# leaves it out (panel 272's R1, its corners): clang's refusal, a clang that
-# died or could not start; any other failure goes up as it came.
-test "a member's refusal, death or unstarted compile goes up as the member's, and any other failure as it came (panel 272's R1)"
+# A refusal of a member and a clang that died on it are the member's, so the
+# archive leaves it out (panel 272's R1); any other failure goes up as it came,
+# a clang that could not start among them (defect 3545), whose build stops.
+test "a member's refusal or a compiler's death on it goes up as the member's, and any other failure as it came, one that never started included (panel 272's R1, defect 3545)"
     compiled: ()? = ok()
     assert !of(compiled, member: "m.c", by: "clang", level: "-O0").is_err()
 
-    for code in ["clang", "crashed", "not_started"]
+    for code in ["clang", "crashed"]
         failed: ()? = fail(code: code, msg: "compiling the platform layer's m failed:\nwords\n")
 
         match of(failed, member: "runtime/platform/m.c", by: "clang", level: "-O2")
@@ -308,6 +312,17 @@ test "a member's refusal, death or unstarted compile goes up as the member's, an
                 assert e.code == CODE
                 assert e.msg == "clang\truntime/platform/m.c\t-O2\ncompiling the platform layer's m failed:\nwords\n"
                 assert parts(e.msg).level == "-O2" && parts(e.msg).by == "clang"
+
+    unstarted: ()? = fail(
+        code: "not_started",
+        msg: "clang could not be started, so compiling the platform layer's m did not run"
+    )
+
+    match of(unstarted, member: "runtime/platform/m.c", by: "clang", level: "-O2")
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang could not be started, so compiling the platform layer's m did not run"
 
     other: ()? = fail(code: "failed", msg: "xcrun could not be started")
 

@@ -38,25 +38,44 @@ record Answer
     unsettled: [supplied_read.Duplicate]
 
 # The answer of the program's own link, which said `said` and wrote the map
-# `listing`, of `line`, tracing `names`, for the library names `named`.
-function of_link(t: toolchain.Toolchain, said: str, listing: str, line: [str], names: [str], named: [str]) -> Answer
+# `listing`, of `line`, tracing `names`, for the library names `named`; a
+# failure where the link through its folders' aliases judged nothing.
+function of_link(t: toolchain.Toolchain, said: str, listing: str, line: [str], names: [str], named: [str]) -> Answer?
     if supplied_alias.needed(line, target: t.target)
-        again = written(t, line: line, names: names, named: named)
+        match written(t, line: line, names: names, named: named)
+            .ok again => return ok(again)
+            .err e =>
+                if e.code != UNALIASED
+                    return fail(code: e.code, msg: e.msg)
+    return ok(
+        read(t, said: said, listing: listing, line: line, names: names, named: named, a: supplied_alias.none())
+    )
 
-        if !again.is_err()
-            return again.must()
-    return read(t, said: said, listing: listing, line: line, names: names, named: named, a: supplied_alias.none())
+# The code of a line that has no link through aliases to read: they could not
+# be made, or that link was refused.
+constant UNALIASED: str
+    "unaliased"
 
 # The same answer asked of a link of `line` through its folders' aliases; an
-# error where they cannot be made or that link does not link, the program's
-# own then read as it is.
+# error where they cannot be made or that link does not link, UNALIASED, the
+# program's own then read as it is, and the probe's own where it judged nothing
+# (`supplied_probe.probe`), which the program's own words do not make up for:
+# the readers cannot read them (defect 3545).
 function written(t: toolchain.Toolchain, line: [str], names: [str], named: [str]) -> Answer?
-    a = supplied_alias.made(build: t.build, line: line, named: named, apple: link_flags.apple(t.target))?
-    heard = supplied_probe.probe(t, line: supplied_alias.line_of(line, a: a), names: names, tag: "written", trace: true)
+    made = supplied_alias.made(build: t.build, line: line, named: named, apple: link_flags.apple(t.target))
+
+    if made.is_err()
+        return fail(code: UNALIASED, msg: "")
+    a = made.must()
+    went = supplied_probe.probe(t, line: supplied_alias.line_of(line, a: a), names: names, tag: "written", trace: true)
+
+    if went.is_err()
+        supplied_alias.done(a)
+    heard = went?
 
     if !heard.linked
         supplied_alias.done(a)
-        return fail(code: "refused", msg: heard.said)
+        return fail(code: UNALIASED, msg: heard.said)
     out = read(t, said: heard.said, listing: heard.listing, line: line, names: names, named: named, a: a)
     supplied_alias.done(a)
     return ok(out)
@@ -166,10 +185,9 @@ function held_probe(p: supplied_probe.Probe, archives: [str], arch: str, apple: 
     said = supplied_thin.written(p.said, t: thin)
 
     if archives.len() == 0
-        return supplied_probe.Probe(linked: p.linked, died: p.died, said: said, printed: p.printed, listing: p.listing)
+        return supplied_probe.Probe(linked: p.linked, said: said, printed: p.printed, listing: p.listing)
     return supplied_probe.Probe(
         linked: p.linked,
-        died: p.died,
         said: supplied_lld.held(
             text: supplied_members.held(text: said, archives: archives, arch: arch, mapped: false, h: @h),
             archives: archives,

@@ -82,22 +82,24 @@ function unasked() -> Needs
     return Needs(calls: {}, unread: none, asked: false)
 
 # The libraries' needs, asked where `wanted` (`layer_bound.wanted`), of one
-# link; `names` are the names the layer's headers declare.
-function asked(t: toolchain.Toolchain, s: source.Source, decls: [ast.Decl], linking: Linking, names: {str: str}, wanted: bool) -> Needs
+# link; `names` are the names the layer's headers declare. A failure where that
+# link judged nothing (`supplied_probe.probe`), which is not a library that
+# calls none of them.
+function asked(t: toolchain.Toolchain, s: source.Source, decls: [ast.Decl], linking: Linking, names: {str: str}, wanted: bool) -> Needs?
     if !wanted
-        return unasked()
+        return ok(unasked())
     libs = library_needs.names_of(s, decls, linked: linking.pkgconfig_flags)
 
     if libs.len() == 0
-        return unasked()
+        return ok(unasked())
     line = needs_line(t, linking: linking)
-    heard: supplied_probe.Probe @= supplied_probe.probe(t, line: line, names: [], tag: "layer-needs", trace: false)
+    heard: supplied_probe.Probe @= supplied_probe.probe(t, line: line, names: [], tag: "layer-needs", trace: false)?
     cut = link_folds.cut_flag(heard.said)
 
     # A linker that stopped at its count of errors is asked again with the
     # word that lifts it (`cli/link_folds.hero`, defect 2501).
     if !heard.linked && cut.len() > 0
-        heard @ supplied_probe.probe(t, line: line.push("-Wl," + cut), names: [], tag: "layer-needs", trace: false)
+        heard @ supplied_probe.probe(t, line: line.push("-Wl," + cut), names: [], tag: "layer-needs", trace: false)?
     opened = supplied_probe.files_of(heard: heard, line: line, named: libs, msvc: link_flags.msvc(t.target))
     out: Needs @= Needs(calls: {}, unread: [], asked: true)
 
@@ -112,7 +114,7 @@ function asked(t: toolchain.Toolchain, s: source.Source, decls: [ast.Decl], link
             out.unread @ out.unread.push(lib)
 
     if heard.linked
-        return out
+        return ok(out)
 
     # An object of a thin library file is named by its path there, and is the
     # library's (`cli/supplied_thin.hero`, defect 3387).
@@ -128,7 +130,7 @@ function asked(t: toolchain.Toolchain, s: source.Source, decls: [ast.Decl], link
         if !strings_hold(had, one: one.symbol)
             out.calls[lib] @ had.push(one.symbol)
 
-    return out
+    return ok(out)
 
 # The link of every library of the program's loaded whole, with no object of
 # the program's and no layer, unresolved names left to be reported: GNU ld's
@@ -292,4 +294,4 @@ test "the libraries' link loads each whole, with no object of the program's and 
     assert needs_line(t, linking: linking) == ["clang", "-Wl,-reproducible", "-L", "lib", "-lnow", "-Wl,-all_load"]
     t.target @ "x86_64-pc-windows-msvc"
     assert needs_line(t, linking: linking) == ["clang", "-Wl,/Brepro", "-L", "lib", "-lnow", "-Wl,/WHOLEARCHIVE:now.lib", "-Wl,/errorlimit:0"]
-    assert !asked(t, source.new_source(name: "m.hero", text: ""), [], linking: linking, names: {}, wanted: false).asked
+    assert !asked(t, source.new_source(name: "m.hero", text: ""), [], linking: linking, names: {}, wanted: false).must().asked

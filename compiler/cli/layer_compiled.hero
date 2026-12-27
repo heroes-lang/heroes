@@ -15,11 +15,14 @@
 # compiler's words as `cli/layer_refused.hero` carries them, is kept beside
 # the archive this build links (`cli/layer_left.hero`), and a link that needs
 # a name of it is told that failure at exit 2 as the machine's; a program
-# whose link needs none of it builds and runs. **An archive that left a member
-# out is never published under a key** (`held` is false, a private name), so
-# nothing a failure made outlives the build that made it: a header changed
-# between the reach and the compile, a disk that filled, a `clang` that died
-# for a reason no key holds, each is asked again by the next build. Where no
+# whose link needs none of it builds and runs. A member whose compile could not
+# start stops the build with that failure instead, since nothing is kept or
+# written after a question nobody answered (defect 3545, `cli/unasked.hero`),
+# this archive included. **An archive that left a member out is never published
+# under a key** (`held` is false, a private name), so nothing a failure made
+# outlives the build that made it: a header changed between the reach and the
+# compile, a disk that filled, a `clang` that died for a reason no key holds,
+# each is asked again by the next build. Where no
 # member compiles, the archive holds one object defining nothing a program
 # names (`NONE`), so the link and the telling stand as they do for one member
 # left out, *no member of the layer compiles here* among the words.

@@ -56,18 +56,22 @@ use cli/stood
 use cli/told_failure
 use cli/toolchain
 use cli/two_ways
+use cli/unasked
 use cli/value_run
 use diag
 use source
 
 # The round's verdict: `ok()` where no declaration is held twice, the
 # diagnostics staged where one is, the compiler's own failure where a unit
-# could not be read again.
+# could not be read again, and nobody's where a question was never answered
+# (`unasked.blameless`).
 function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, units: [value_run.Unit]) -> ()?
     found = told(t, options, art, s, site, planned: planned, units: units)
 
     match found
         .err e =>
+            unasked.blameless(code: e.code, msg: e.msg)?
+
             # Told here, the build's one error (defect 3236).
             io.eprint(text: "internal error: " + e.msg)
             return fail(code: told_failure.CODE, msg: "reading what each unit holds is the compiler's own failure")
