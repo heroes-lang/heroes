@@ -333,7 +333,7 @@ test "ran: a wave on eight threads lands every stream's files held to their line
     lone: stream_job.Job @= wrong[30]
     lone.index @ 0
     none = ran(p, @v, place: "here", jobs: [lone], on: false)
-    assert none.code == "index_refused" && none.left == [0]
+    assert none.code == "not_served" && none.left == [0]
     assert none.msg == "there is no file `nowhere`, and it holds `f30/a` and one more file of kit 1.0.0" + folder_stream.BLAME
 
     assert closed(@p) == 0

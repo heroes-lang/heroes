@@ -57,6 +57,10 @@ record Held
     silent_code: str
     silent: str
 
+    # The records of the longest head whose place did not serve them, where
+    # that is a reason why; 0 where it is none (`fetch/not_served.hero`).
+    counted: i64
+
     # What the run has to say of the choice, a note each, until it has said it.
     notes: [str]
 
@@ -78,6 +82,7 @@ function unread(index: str) -> Held
         why: "",
         silent_code: "",
         silent: "",
+        counted: 0,
         notes: [],
         head: "",
         lines: [],

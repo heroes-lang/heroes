@@ -29,6 +29,8 @@
 # (`fetch/staging.hero`), so what the disk holds is what the sum names. **A
 # listing or a file that is missing or another than the log's sum names is the
 # host's fault**, and is told so: the package is what its publisher logged.
+# One that is missing at every place is asked for once more before it is told
+# (`fetch/not_served.hero`, defect 3538).
 
 use cli/process
 use cli/strings
@@ -42,6 +44,7 @@ use fetch/made_index
 use fetch/made_log
 use fetch/made_repo
 use fetch/made_streams
+use fetch/not_served
 use fetch/places
 use fetch/staging
 use fetch/transport
@@ -199,15 +202,19 @@ test "an index lists a package's versions with their sums, and places a version 
     assert !process.remove_tree(SCRATCH).is_err()
 
 # What `fetched` says of the entry `e` of the program at `program`, its
-# index's log read afresh.
+# index's log read afresh, a wait passing at once.
 function told(e: catalogue.Entry, root: address.Root, index: str, program: str) -> str
     ledger: staging.Ledger @= staging.begun(program).must()
+    ledger.sources.wait @ at_once
     got = fetched(@ledger, e: e, program: program, root: root, index: index, listed: [])
     staging.ended(@ledger)
 
     match got
         .ok at  => return at
         .err e2 => return e2.code + ": " + e2.msg
+
+function at_once(ms: i64)
+    assert ms == not_served.AGAIN_MS
 
 test "a version the index's log does not hold is told what it holds and the verb, or the version its sum names, never this machine's path (defect 2525, panel 277's R13)"
     m = index_made()
@@ -265,7 +272,7 @@ test "a version the log holds whose listing the host does not serve, or serves a
         needle: "`, and the index's signed log and the catalogue's `sum` say `" + m.sum + "`, so nothing was fetched" + folder_stream.BLAME
     )
     process.remove_file(at).must()
-    assert told(e, root: m.root, index: "file://../idx", program: app) == "index_refused: there is no file `file://../idx/json/1.4.2/list`, and the index's signed log holds json 1.4.2" + folder_stream.BLAME
+    assert told(e, root: m.root, index: "file://../idx", program: app) == "index_refused: there is no file `file://../idx/json/1.4.2/list`, and the index's signed log holds json 1.4.2" + folder_stream.BLAME + not_served.MAY_DO
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a listing whose sum is not the entry's fetches no file, and a file the index changed is named and places nothing"
@@ -340,4 +347,127 @@ test "a listing naming a place above the package, out of order or twice is refus
     staging.ended(@ledger)
     assert !process.path_exists(SCRATCH + "/app/escaped.txt")
     assert !process.path_exists(SCRATCH + "/escaped.txt")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# The listing of `json` 1.4.2 where the index serves it, and where what a case
+# takes out of the index waits to be put back.
+constant LIST: str
+    "build/selftest-fetch-index/idx/json/1.4.2/list"
+
+constant AWAY: str
+    "build/selftest-fetch-index/away"
+
+# A byte for each wait a run asked for, so one that waits twice, or not at
+# all, is seen.
+constant WAITS: str
+    "build/selftest-fetch-index/waits"
+
+function marked(ms: i64)
+    assert ms == not_served.AGAIN_MS
+    write_file(path: WAITS, text: read_file(WAITS).default("") + ".").must()
+
+# How many times a run waited since this was last asked.
+function waits() -> i64
+    many = read_file(WAITS).default("").len()
+    _ = process.remove_file(WAITS).is_err()
+    return many
+
+# Where the index serves the stream of the listing's last file, read off the
+# listing, which stands.
+function stream_at() -> str
+    lines = listing_read.lines_of_listing(read_file(LIST).must()).must()
+    return SCRATCH + "/idx/json/" + folder_stream.groups_of([lines[lines.len() - 1]])[0].address
+
+function list_back(ms: i64)
+    marked(ms)
+    process.rename_over(from: AWAY, to: LIST).must()
+
+function stream_back(ms: i64)
+    marked(ms)
+    process.rename_over(from: AWAY, to: stream_at()).must()
+
+# The same places with other bytes, their form a listing's and a stream's.
+function another_list(ms: i64)
+    marked(ms)
+    text = read_file(AWAY).must()
+    write_file(path: LIST, text: text.slice(from: 0, to: text.len() - 5) + "hexo\n").must()
+
+function another_stream(ms: i64)
+    marked(ms)
+    changed: [u8] = ['D', 'e', 'e', 'p', '\n']
+    made_streams.written(path: stream_at(), data: made_streams.member(changed)).must()
+
+function never(ms: i64)
+    assert ms < 0
+
+# What one run that fetches `json` 1.4.2 `times` times says the last time, the
+# index doing `wait` while it waits, a place of the user's own that holds
+# nothing asked first where `own`; nothing placed before it.
+function given(m: Made, wait: (function(i64) -> ()), own: bool, times: i64) -> str
+    app = SCRATCH + "/app/"
+    assert !process.remove_tree(app + "heroes.packages").is_err()
+    ledger: staging.Ledger @= staging.begun(app).must()
+    ledger.sources.wait @ wait
+    said: str @= ""
+
+    if own
+        process.mkdir_all(SCRATCH + "/own").must()
+        ledger.sources.mirror @ [address.judged("file://../own", root: m.root).must()]
+
+    for _ in range(from: 0, to: times)
+        match fetched(@ledger, e: entry(name: "json", version: "1.4.2", sum: m.sum), program: app, root: m.root, index: "file://../idx", listed: [])
+            .ok at => said @ fingerprint.of(at).must()
+            .err e => said @ e.code + ": " + e.msg
+
+    staging.ended(@ledger)
+    return said
+
+test "a listing or a stream the signed log holds and no place serves is asked for once more, and placed where it is there by then (defect 3538)"
+    m = index_made()
+
+    for own in [false, true]
+        process.rename_over(from: LIST, to: AWAY).must()
+        assert given(m, wait: list_back, own: own, times: 1) == m.sum && waits() == 1
+        process.rename_over(from: stream_at(), to: AWAY).must()
+        assert given(m, wait: stream_back, own: own, times: 1) == m.sum && waits() == 1
+
+    # A place that serves neither, and one after it that does: no wait.
+    assert given(m, wait: never, own: true, times: 1) == m.sum
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "what is never served is refused as the index's after one wait, however many files are missing and however often a run asks (defect 3538)"
+    m = index_made()
+    stream = stream_at()
+    process.rename_over(from: stream, to: AWAY).must()
+    shown = "file://../idx" + stream.slice(from: (SCRATCH + "/idx").len(), to: stream.len())
+    assert given(m, wait: marked, own: false, times: 1) == "index_refused: there is no file `" + shown + "`, and it holds `sub/note.txt` of json 1.4.2" + folder_stream.BLAME + not_served.MAY_DO
+    assert waits() == 1
+    assert !process.remove_tree(SCRATCH + "/idx/json/_streams").is_err()
+    assert strings.starts_with(
+        text: given(m, wait: marked, own: false, times: 3),
+        prefix: "index_refused: there is no file `file://../idx/json/_streams/"
+    )
+    assert waits() == 1
+    process.remove_file(LIST).must()
+    assert given(m, wait: marked, own: false, times: 3) == "index_refused: there is no file `file://../idx/json/1.4.2/list`, and the index's signed log holds json 1.4.2" + folder_stream.BLAME + not_served.MAY_DO
+    assert waits() == 1
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "what is served at the second asking is held to the same sum: other bytes are refused as such and nothing is placed (defect 3538)"
+    m = index_made()
+    process.rename_over(from: LIST, to: AWAY).must()
+    assert strings.starts_with(
+        text: given(m, wait: another_list, own: false, times: 1),
+        prefix: "sum_mismatch: the listing of json 1.4.2 at the index `file://../idx` sums to `sha384-"
+    )
+    assert waits() == 1
+    process.rename_over(from: AWAY, to: LIST).must()
+    process.rename_over(from: stream_at(), to: AWAY).must()
+    got = given(m, wait: another_stream, own: false, times: 1)
+    assert strings.starts_with(text: got, prefix: "sum_mismatch: `file://../idx/json/_streams/")
+    assert strings.holds(
+        text: got,
+        needle: "serves another `sub/note.txt` of json 1.4.2 than the one its listing names, "
+    )
+    assert waits() == 1 && !process.path_exists(SCRATCH + "/app/heroes.packages")
     assert !process.remove_tree(SCRATCH).is_err()
