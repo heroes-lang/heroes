@@ -1,0 +1,59 @@
+# fixedbugs, defect 3495, 2026-12-27, lane dt-win-room, found by a reader of
+# the lane (dt-cb-reader): 400 threads one after another, each waited for; C on
+# each carves 600 coroutines above the function it calls back, has each call
+# the program back once, and parks it. A correct program, and it answered right.
+# Symptom: on macOS each thread left 64 KiB held until the program ended, half
+# of them the table of the stacks C parked; nothing said.
+# Cause: past 64 the table grows into a mapping of its own, unmapped only by the
+# destructor of the thread's key, as the record of the thread's stacks was (the
+# case beside it, `fixedbugs-3495-threads-that-called-back-and-ended-leave-the-memory-they-took`).
+# Fix: the thread gives it back itself as it ends (`hero_cb_thread_leave`,
+# `runtime/parts/cbstack.c`).
+# MUST RUN, the peak of memory rising by less than 16 KiB for each such thread:
+# with the record alone given back, 25 to 32. The peak is read in the plain
+# builds alone (`fixedbugs-3495-threads-that-called-back-and-ended-leave-the-memory-they-took.h`).
+extern "fixedbugs-tasks-parked-past-64.h"
+    function fm_host(body: (function(i64) -> i64), n: i64) -> i64
+    function fm_step(k: i64, f: (function(i64) -> i64), n: i64) -> i64
+    function fm_tasks() -> i64
+
+extern "fixedbugs-3495-threads-that-called-back-and-ended-leave-the-memory-they-took.h"
+    function left_threads(n: i64) -> i64
+    function left_rose() -> i64
+
+function twice(n: i64) -> i64
+    return n + n
+
+function parks_every_task(n: i64) -> i64
+    sum: i64 @= 0
+
+    for k in range(from: 0, to: fm_tasks())
+        sum @ sum + fm_step(k: k, f: twice, n: n)
+
+    return sum
+
+function hosts(n: i64) -> i64
+    return fm_host(body: parks_every_task, n: n)
+
+function main()
+    ended: i64 @= 0
+    warm = left_threads(n: 50)
+
+    for _ in range(from: 0, to: warm)
+        ended @ ended + spawn(hosts, 4).must().wait() / 4800
+        ended @ ended + spawn(twice, 4).must().wait() / 8
+
+    print("warmed ", ended == 2 * warm, ", the peak read ", left_rose() < 1000000)
+    many = left_threads(n: 400)
+    ended @ 0
+
+    for _ in range(from: 0, to: many)
+        ended @ ended + spawn(twice, 4).must().wait() / 8
+
+    print("parked nothing ", ended == many, ", its memory given back ", left_rose() < 16 * many)
+    ended @ 0
+
+    for _ in range(from: 0, to: many)
+        ended @ ended + spawn(hosts, 4).must().wait() / 4800
+
+    print("parked 600 each ", ended == many, ", the table given back ", left_rose() < 16 * many)

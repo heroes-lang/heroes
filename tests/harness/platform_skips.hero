@@ -1085,6 +1085,10 @@ function unbuildable_on_windows() -> [Skip]
             why: SYSV_SWITCH_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3495-threads-whose-c-parked-600-tasks-leave-the-table-of-them.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero",
             why: SYSV_SWITCH_ON_WINDOWS
         )
@@ -2657,7 +2661,10 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # there (`SYSV_SWITCH_ON_WINDOWS` and `NO_RECORDS_ON_WINDOWS`), read on
     # 2026-12-25 and unrun on the box. Then the one of defect 3474, 280
     # coroutines, by the first of the two headers (`SYSV_SWITCH_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 356
+    # Then the one of defect 3495, C's tasks parked on threads that end, whose
+    # header stops itself with `#error` (`SYSV_SWITCH_ON_WINDOWS`; `zig cc`
+    # 0.15.2 for `x86_64-windows-gnu`, the header alone, 2026-12-27).
+    assert unbuildable_on_windows().len() == 357
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

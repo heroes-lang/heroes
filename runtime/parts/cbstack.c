@@ -2030,8 +2030,9 @@ static void hero_cb_spans_drop_retired(HeroCbThread *t) {
     hero_cb_spans_put(t, next);
 }
 
-/* And every version given back as the thread ends (`hero_cb_decide_gone`),
- * the record named by none first. */
+/* And every version given back as the thread ends (`hero_cb_thread_leave`,
+ * with the signals held), the record named by none first. A stack mapped after
+ * that, by what a key's destructor calls back, begins a record anew. */
 static void hero_cb_spans_gone(HeroCbThread *t) {
     HeroCbSpans *live = t->spans, *next = t->spans_next, *old = t->spans_old;
     t->spans = NULL;
@@ -3526,17 +3527,6 @@ static size_t hero_cb_decide_size(void) {
  * is the ending thread's own record's. */
 static void hero_cb_decide_gone(void *top) {
     hero_cb_thread_leave(); /* for a thread that ended past `hero_spawn_leave`; nothing on Darwin (there) */
-    /* And the table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
-    if (hero_cb_thread.parked != NULL) {
-        size_t bytes = ((size_t)hero_cb_thread.parked_cap * sizeof(HeroCbParked) + hero_page_size() - 1) &
-                       ~(hero_page_size() - 1);
-        munmap(hero_cb_thread.parked, bytes);
-        hero_cb_thread.parked = NULL;
-        hero_cb_thread.parked_cap = 0;
-        hero_cb_thread.parked_used = 0;
-    }
-    /* And the record of the runtime stacks it mapped (defect 3312). */
-    hero_cb_spans_gone(&hero_cb_thread);
     if (top == NULL) return;
     size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
@@ -6509,6 +6499,18 @@ __attribute__((no_sanitize("address"))) static uint32_t hero_cb_parked_room(Hero
     return cap;
 }
 
+/* And the table as the thread ends (`hero_cb_thread_leave`, with the signals
+ * held): its mapping given back where it had grown into one, no slot kept. */
+static void hero_cb_parked_gone(HeroCbThread *t) {
+    HeroCbParked *grown = t->parked;
+    size_t page = hero_page_size();
+    size_t bytes = ((size_t)t->parked_cap * sizeof(HeroCbParked) + page - 1) & ~(page - 1);
+    t->parked = NULL;
+    t->parked_cap = 0;
+    t->parked_used = 0;
+    if (grown != NULL) munmap(grown, bytes);
+}
+
 /* AND C'S FRAMES LEFT ON A STACK CARVED ABOVE A DOOR'S C CALL: a fibre
  * parked by C itself, its function called back and returned (the same
  * defect's shapes). With no callback current, C running at `here`, at or
@@ -6926,6 +6928,13 @@ static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
  * that goes on and ends as any. So the thread's list of doors ends here: no
  * call returns to one, and what a key's destructor calls back reads none.
  *
+ * AND THE THREAD'S OWN TABLES, each a mapping outside its thread-locals: the
+ * record of the stacks it mapped (`HeroCbThread.spans`, defect 3312) and the
+ * stacks C parked where they grew past the first 64 (`parked`), whether the
+ * thread still holds a stack or none. Given back in the key's destructor alone,
+ * each thread C had called back left 32 KiB of them on Darwin for good, and one
+ * whose callback C left 16 (4,000 threads, one after another, 125 MiB).
+ *
  * NOT IN THE KEY'S DESTRUCTOR ALONE (`hero_cb_decide_gone`): Darwin has given
  * the thread-locals back before it runs, so the record reads as a thread's that
  * never called back, and nothing was counted (the case of 300 threads, this Mac,
@@ -6935,7 +6944,11 @@ static void hero_cb_in_place_at(uintptr_t at) { hero_cb_thread.in_place = at; }
 static void hero_cb_thread_leave(void) {
     HeroCbThread *t = &hero_cb_thread;
     t->newest = NULL;
+#if defined(_WIN32)
     if (t->mine == NULL) return;
+#else
+    if (t->mine == NULL && t->spans == NULL && t->parked == NULL) return;
+#endif
     uintptr_t at = (uintptr_t)__builtin_frame_address(0);
     uintptr_t page = hero_page_size();
 #if defined(_WIN32)
@@ -6973,6 +6986,8 @@ static void hero_cb_thread_leave(void) {
         }
     }
 #if !defined(_WIN32)
+    hero_cb_spans_gone(t);
+    hero_cb_parked_gone(t);
     hero_cb_let_all(&was);
 #endif
 }
