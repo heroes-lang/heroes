@@ -123,6 +123,7 @@ extern "hero_ipc.h" layer
     constant HERO_IPC_WHY_REMOVE_BUSY: i64
     constant HERO_IPC_WHY_REMOVE_REFUSED: i64
     constant HERO_IPC_WHY_SHUT_DOWN: i64
+    constant HERO_IPC_WHY_PATH_WHOLE: i64
     # What a wait's `within_ms` takes for no bound.
     constant HERO_IPC_FOREVER: i64
     # Where a channel's name lives: a path, Linux's abstract space, a

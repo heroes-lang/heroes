@@ -27,6 +27,7 @@
 #include "hero_acl.h"
 
 #include "hero_layer_alloc.h"
+#include "hero_layer_path.h"
 
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
@@ -1365,6 +1366,26 @@ static wchar_t *hero_acl_wide(const char *text) {
     return out;
 }
 
+/* The path `path` as Windows opens it at any depth (`hero_layer_path.h`;
+ * defect 3518), in a block the caller gives back; NULL with the failure set,
+ * met at `call`. */
+static wchar_t *hero_acl_path(const char *path, int64_t call) {
+    wchar_t *wide = hero_acl_wide(path);
+    wchar_t *out;
+    DWORD code;
+
+    if (wide == NULL) {
+        return NULL;
+    }
+    out = hero_path_reached(wide);
+    code = GetLastError();
+    hero_layer_free(wide);
+    if (out == NULL) {
+        (void)hero_acl_failed_with(call, code);
+    }
+    return out;
+}
+
 /* A wide text as bytes into `out`, UTF-8 and a lone surrogate as the three
  * bytes its value would take, zero-terminated; false where `room` is short. */
 static bool hero_acl_narrow(const wchar_t *wide, char *out, size_t room) {
@@ -1481,7 +1502,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
     if (path == NULL || path[0] == 0 || (buffer == NULL && count > 0)) {
         return hero_acl_refused(path == NULL || path[0] == 0 ? HERO_ACL_WHY_EMPTY : HERO_ACL_WHY_ARGUMENT);
     }
-    wide = hero_acl_wide(path);
+    wide = hero_acl_path(path, HERO_ACL_CALL_READ);
     if (wide == NULL) {
         return -1;
     }
@@ -1636,7 +1657,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     what = DACL_SECURITY_INFORMATION |
            (parsed.protected_ ? PROTECTED_DACL_SECURITY_INFORMATION : UNPROTECTED_DACL_SECURITY_INFORMATION);
     hero_layer_free(parsed.entries);
-    wide = code == ERROR_SUCCESS ? hero_acl_wide(path) : NULL;
+    wide = code == ERROR_SUCCESS ? hero_acl_path(path, HERO_ACL_CALL_WRITE) : NULL;
     if (code == ERROR_SUCCESS && wide == NULL) {
         hero_layer_free(acl);
         return -1;

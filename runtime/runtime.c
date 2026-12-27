@@ -294,6 +294,12 @@
  * against their declarations (`platform/hero_layer_alloc.h` says why the
  * layer's members have a header of their own for it). */
 #include "platform/hero_layer_alloc.h"
+/* A path as Windows opens it at any depth (defect 3518): the runtime's own
+ * widening (`parts/codepage.c`) and every member that hands the system a path
+ * ask it, so it comes before both, and after the memory a member gives
+ * back; empty elsewhere. */
+#include "platform/hero_layer_path.h"
+#include "parts/reach.c"
 
 /* The runtime's own thread number as the platform layer reads it, which
  * `parts/alloc.c` defines below beside the number itself

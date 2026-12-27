@@ -176,6 +176,7 @@ extern "hero_disk.h" layer
     constant HERO_DISK_WHY_SHARED: i64
     constant HERO_DISK_WHY_MAPPED: i64
     constant HERO_DISK_WHY_REFUSED: i64
+    constant HERO_DISK_WHY_ENTER_ROOM: i64
     function hero_disk_last_why() -> i64
     function hero_disk_whys() -> i64
     function hero_disk_why_at(row: i64) -> i64

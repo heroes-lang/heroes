@@ -26,8 +26,8 @@
  * suite's rule 1): every buffer is on the caller's stack and of a fixed
  * size, which is why a path has a longest length, `HERO_DISK_PATH_MOST`,
  * the same on every platform, refused before any system call. The most a
- * door holds is two paths as Windows takes them and one reparse buffer,
- * under 40 KB.
+ * door holds is two paths as Windows takes them, the two a link's target is
+ * looked for through and one it is widened in, under 60 KB.
  *
  * WHAT A FAILURE IS: the system's number, read at once after the call that
  * failed, and the reason it is at the call that met it, a row of one table
@@ -52,9 +52,11 @@
  * listing's. Anything else is `HERO_DISK_NOT_TEXT`. `MultiByteToWideChar`
  * is not asked: with its strict flag it refuses those three bytes, and
  * without it, it replaces what it cannot read. Every call is the wide one,
- * `...W`. A path is handed over as written, so one longer than `MAX_PATH`
- * is the system's to refuse unless the process is made long-path aware:
- * this file adds no `\\?\`.
+ * `...W`, handed the path in the form Windows opens at any depth
+ * (`hero_layer_path.h`; defect 3518): until 2026-12-27 it was handed over as
+ * written, and a file past 259 units was told *not found*. Two stand apart:
+ * the folder `hero_disk_enter` moves to, which Windows holds to 258 in every
+ * form, and the text of a link, which is the caller's.
  *
  * WHAT IS UNRUN: the `_WIN32` arm was compiled on no Windows machine by its
  * writer (2026-11-15); its calls are `CreateFileW`,
@@ -86,6 +88,7 @@
 
 /* Round 4's maps are the one handle this member issues, and carry its tag. */
 #include "hero_handle_tag.h"
+#include "hero_layer_path.h"
 
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
@@ -208,6 +211,9 @@ static const hero_reason hero_disk_reasons[] = {
     HERO_DISK_TOLD(REPARSE_MALFORMED, OTHER, "the link's data the system answered is cut short or malformed"),
     HERO_DISK_TOLD(TEMP_ROOM, LIMIT, "the temporary folder's path is longer than this layer holds"),
     HERO_DISK_TOLD(NAME_ROOM, LIMIT, "a name in the folder is longer than this layer holds"),
+    HERO_DISK_TOLD(ENTER_ROOM, INVALID,
+                   "the folder's whole path is longer than the 258 characters Windows takes of the folder a program "
+                   "works in, though the folder is there"),
     /* Windows refuses a folder handed to a file's call as access denied,
      * or not at all where the call would replace it, so this arm asks the
      * path what it is and names the reason itself, with no number of the
@@ -580,8 +586,12 @@ static uint64_t hero_disk_put(void *buffer, uint64_t count, uint64_t needed, int
 
 #if defined(_WIN32)
 
-/* A path as the wide API takes it, with a listing's `\*` and its zero. */
-#define HERO_DISK_WIDE (HERO_DISK_PATH_MOST + 4)
+/* A path as it is written, with a listing's `\*` and its zero. */
+#define HERO_DISK_WRITTEN (HERO_DISK_PATH_MOST + 4)
+/* The same as the wide API takes it (`hero_path_reach`): whole, behind this
+ * process's folder, at most 258 units and a separator, and the opening of the
+ * form with no limit, 8. */
+#define HERO_DISK_WIDE (HERO_DISK_WRITTEN + 268)
 /* A name is asked about while others read, write, rename or remove it. */
 #define HERO_DISK_SHARE (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
 /* 1970-01-01 in Windows' count of 100 ns since 1601-01-01. */
@@ -633,11 +643,11 @@ static int32_t hero_disk_char_at(const unsigned char *s, size_t *at) {
     return (int32_t)c;
 }
 
-/* `path` into `out`, `HERO_DISK_WIDE` units, as the wide API takes it, with
- * `suffix` after it; false with the failure set where it is no path or its
- * bytes are no text (the opening comment says which bytes are). A path of
- * n bytes is at most n units, so it fits with a suffix of two. */
-static bool hero_disk_wide(const char *path, const wchar_t *suffix, wchar_t *out) {
+/* `path` into `out`, `HERO_DISK_WRITTEN` units, wide and otherwise as it is
+ * written, with `suffix` after it; false with the failure set where it is no
+ * path or its bytes are no text (the opening comment says which bytes are). A
+ * path of n bytes is at most n units, so it fits with a suffix of two. */
+static bool hero_disk_written(const char *path, const wchar_t *suffix, wchar_t *out) {
     const unsigned char *s = (const unsigned char *)path;
     size_t at = 0;
     size_t put = 0;
@@ -665,6 +675,21 @@ static bool hero_disk_wide(const char *path, const wchar_t *suffix, wchar_t *out
         out[put++] = *suffix++;
     }
     out[put] = 0;
+    return true;
+}
+
+/* `path` and `suffix` into `out`, `HERO_DISK_WIDE` units, as the wide API
+ * opens them at any depth; false with the failure set. */
+static bool hero_disk_wide(const char *path, const wchar_t *suffix, wchar_t *out) {
+    wchar_t written[HERO_DISK_WRITTEN];
+
+    if (!hero_disk_written(path, suffix, written)) {
+        return false;
+    }
+    if (!hero_path_reach(written, out, HERO_DISK_WIDE)) {
+        (void)hero_disk_failed(HERO_DISK_CALL_LOOK);
+        return false;
+    }
     return true;
 }
 
@@ -1026,6 +1051,36 @@ int64_t hero_disk_scan(const char *path, void *buffer, uint64_t count) {
     return (int64_t)needed;
 }
 
+/* A link's target as the caller wrote it: `hero_disk_symlink` hands Windows
+ * one past what it takes in a link behind `\\?\`, which is the form's and no
+ * part of the target. Any other link's is told as it stands. `*text` moved to
+ * where the target begins, how many units it holds answered; one unit past
+ * them is ours to end it with. */
+static size_t hero_disk_target_told(WCHAR **text, size_t units) {
+    static const WCHAR unc[] = L"\\\\?\\UNC\\";
+    size_t lead = sizeof unc / sizeof unc[0] - 1;
+    WCHAR *whole = *text;
+    bool share = units > lead && wcsncmp(whole, unc, lead) == 0;
+    /* A share's `\\host` takes its first `\` where the `C` of `UNC` stands. */
+    WCHAR *plain = whole + (share ? lead - 2 : 4);
+
+    if (!share && (units < 7 || wcsncmp(whole, unc, 4) != 0 || whole[5] != L':' || whole[6] != L'\\')) {
+        return units;
+    }
+    whole[units] = 0;
+    if (share) {
+        plain[0] = L'\\';
+    }
+    if (!hero_path_deep(plain)) {
+        if (share) {
+            plain[0] = L'C';
+        }
+        return units;
+    }
+    *text = plain;
+    return units - (size_t)(plain - whole);
+}
+
 int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
     wchar_t wide[HERO_DISK_WIDE];
     /* The reparse data, in units so that the names inside it, which stand
@@ -1035,10 +1090,10 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
      * link and a junction alike the substitute name's offset and length and
      * the print name's, two bytes each, a symbolic link's flags of four,
      * and the names. */
-    WCHAR data[MAXIMUM_REPARSE_DATA_BUFFER_SIZE / sizeof(WCHAR)];
+    WCHAR data[MAXIMUM_REPARSE_DATA_BUFFER_SIZE / sizeof(WCHAR) + 1];
     char target[HERO_DISK_PATH_MOST + 1];
     const unsigned char *raw = (const unsigned char *)data;
-    const WCHAR *text;
+    WCHAR *text;
     DWORD got = 0;
     DWORD tag = 0;
     USHORT offset = 0;
@@ -1058,7 +1113,7 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
     if (h == INVALID_HANDLE_VALUE) {
         return hero_disk_failed(HERO_DISK_CALL_LINK_TARGET);
     }
-    if (!DeviceIoControl(h, FSCTL_GET_REPARSE_POINT, NULL, 0, data, (DWORD)sizeof data, &got, NULL)) {
+    if (!DeviceIoControl(h, FSCTL_GET_REPARSE_POINT, NULL, 0, data, MAXIMUM_REPARSE_DATA_BUFFER_SIZE, &got, NULL)) {
         return hero_disk_failed_closing(HERO_DISK_CALL_LINK_TARGET, h);
     }
     (void)CloseHandle(h);
@@ -1092,6 +1147,7 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
         text += 4;
         units -= 4;
     }
+    units = hero_disk_target_told(&text, units);
     length = hero_disk_narrow(text, units, target, sizeof target);
     if (length < 0) {
         return hero_disk_refused(HERO_DISK_WHY_LINK_ROOM);
@@ -1158,13 +1214,17 @@ int64_t hero_disk_set_length(const char *path, int64_t length) {
 }
 
 int64_t hero_disk_enter(const char *path) {
+    wchar_t written[HERO_DISK_WRITTEN];
     wchar_t wide[HERO_DISK_WIDE];
 
     hero_disk_clear();
-    if (!hero_disk_wide(path, NULL, wide)) {
+    if (!hero_disk_written(path, NULL, written) || !hero_disk_wide(path, NULL, wide)) {
         return -1;
     }
-    if (!SetCurrentDirectoryW(wide)) {
+    /* As written, since Windows holds a process's folder to 258 units, the
+     * separator it adds after it counted apart, and to four fewer behind
+     * `\\?\` (measured 2026-12-27, defect 3518). */
+    if (!SetCurrentDirectoryW(written)) {
         /* What stands at the path says whether it was no directory, rather
          * than the number, as in `hero_disk_scan`. */
         DWORD code = GetLastError();
@@ -1173,6 +1233,9 @@ int64_t hero_disk_enter(const char *path) {
         if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
             (void)hero_disk_failed_why(HERO_DISK_WHY_NOT_A_FOLDER, (int64_t)code);
             return -1;
+        }
+        if (code == ERROR_FILENAME_EXCED_RANGE && attributes != INVALID_FILE_ATTRIBUTES) {
+            return hero_disk_refused(HERO_DISK_WHY_ENTER_ROOM);
         }
         return hero_disk_failed_with(HERO_DISK_CALL_ENTER, (int64_t)code);
     }
@@ -1902,9 +1965,12 @@ int64_t hero_disk_link(const char *existing, const char *name) {
 /* Whether `target`, as a link at `name` will read it, names a directory
  * now, every link on the way followed: a relative target is read from the
  * folder holding `name`, that folder being `name`'s part up to its last
- * separator, or its drive's `X:` where it names a drive and no folder. */
+ * separator, or its drive's `X:` where it names a drive and no folder. Both
+ * as they are written: a target's `..` is read behind `name`'s folder, and
+ * the form with no limit reads none. */
 static bool hero_disk_names_directory(const wchar_t *target, const wchar_t *name) {
-    wchar_t probe[2 * HERO_DISK_WIDE];
+    wchar_t probe[2 * HERO_DISK_WRITTEN];
+    wchar_t wide[2 * HERO_DISK_WRITTEN + 268];
     BY_HANDLE_FILE_INFORMATION info;
     size_t folder = 0;
     size_t length = wcslen(target);
@@ -1927,7 +1993,10 @@ static bool hero_disk_names_directory(const wchar_t *target, const wchar_t *name
     }
     memcpy(probe, name, folder * sizeof(wchar_t));
     memcpy(probe + folder, target, (length + 1) * sizeof(wchar_t));
-    h = hero_disk_open(probe, FILE_READ_ATTRIBUTES, true);
+    if (!hero_path_reach(probe, wide, sizeof wide / sizeof wide[0])) {
+        return false;
+    }
+    h = hero_disk_open(wide, FILE_READ_ATTRIBUTES, true);
     if (h == INVALID_HANDLE_VALUE) {
         return false;
     }
@@ -1936,13 +2005,37 @@ static bool hero_disk_names_directory(const wchar_t *target, const wchar_t *name
     return asked && (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
-int64_t hero_disk_symlink(const char *target, const char *name) {
-    wchar_t text[HERO_DISK_WIDE];
+/* The link itself. Its text is the caller's: a relative target of any length
+ * is stored as it is, and so is a whole one Windows takes; a whole one past
+ * that was refused 87 as written and is taken behind `\\?\` (measured
+ * 2026-12-27, defect 3518), which `hero_disk_link_target` leaves out again. */
+static int64_t hero_disk_symlink_made(const wchar_t *text, const char *name, DWORD flags) {
     wchar_t to[HERO_DISK_WIDE];
+    wchar_t whole[HERO_DISK_WIDE];
+    bool rooted = (text[0] == L'\\' && text[1] == L'\\') || (text[0] != 0 && text[1] == L':' && text[2] == L'\\');
+
+    if (!hero_disk_wide(name, NULL, to)) {
+        return -1;
+    }
+    if (rooted) {
+        if (!hero_path_reach(text, whole, HERO_DISK_WIDE)) {
+            return hero_disk_failed(HERO_DISK_CALL_SYMLINK);
+        }
+        text = whole;
+    }
+    if (!CreateSymbolicLinkW(to, text, flags)) {
+        return hero_disk_failed(HERO_DISK_CALL_SYMLINK);
+    }
+    return 0;
+}
+
+int64_t hero_disk_symlink(const char *target, const char *name) {
+    wchar_t text[HERO_DISK_WRITTEN];
+    wchar_t to[HERO_DISK_WRITTEN];
     DWORD flags = SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
 
     hero_disk_clear();
-    if (!hero_disk_target_ok(target) || !hero_disk_wide(target, NULL, text) || !hero_disk_wide(name, NULL, to)) {
+    if (!hero_disk_target_ok(target) || !hero_disk_written(target, NULL, text) || !hero_disk_written(name, NULL, to)) {
         return -1;
     }
     for (size_t i = 0; text[i] != 0; i += 1) {
@@ -1953,10 +2046,7 @@ int64_t hero_disk_symlink(const char *target, const char *name) {
     if (hero_disk_names_directory(text, to)) {
         flags |= SYMBOLIC_LINK_FLAG_DIRECTORY;
     }
-    if (!CreateSymbolicLinkW(to, text, flags)) {
-        return hero_disk_failed(HERO_DISK_CALL_SYMLINK);
-    }
-    return 0;
+    return hero_disk_symlink_made(text, name, flags);
 }
 
 /* The read-only mark of what `path` names, or of the link itself unless

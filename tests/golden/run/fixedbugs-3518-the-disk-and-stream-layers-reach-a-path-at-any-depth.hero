@@ -1,0 +1,224 @@
+# fixedbugs, defect 3518, 2026-12-27: Windows reads a path as it is written to
+# 259 units, and a folder it makes to 247, so past them the platform layer
+# answered *not found* for a file that stood. Each path is handed over now in
+# the form with no such limit (`runtime/platform/hero_layer_path.h`), from 248
+# on. So a folder and a file of 246, 247, 248, 259 and 260 characters, whole,
+# are made, written, read, listed, moved and removed, and of 300 and 900, by
+# their relative name; then one of 300 by its whole name, with `.` and `..` in
+# it, and with a separator twice. The same answers on every system, a POSIX
+# one taking 1,023 bytes and more of the name it is handed.
+
+extern "hero_disk.h" layer
+    constant HERO_DISK_FACT_SIZE: i64
+    function hero_disk_facts(path: cstr lent, @numbers: [i64] counted_by n lent, n: u64) -> i64
+    function hero_disk_same(first: cstr lent, second: cstr lent) -> i64
+    function hero_disk_make_folder(path: cstr lent, permission: i64) -> i64
+    function hero_disk_remove(path: cstr lent) -> i64
+    function hero_disk_rename(from: cstr lent, to: cstr lent) -> i64
+    function hero_disk_replace(from: cstr lent, to: cstr lent) -> i64
+    function hero_disk_link(existing: cstr lent, name: cstr lent) -> i64
+    function hero_disk_scan(path: cstr lent, @buffer: [u8] counted_by n lent, n: u64) -> i64
+    function hero_disk_set_length(path: cstr lent, length: i64) -> i64
+    function hero_disk_space(path: cstr lent, @available_bytes: i64, @free_bytes: i64, @total_bytes: i64) -> i64
+    function hero_disk_last_why() -> i64
+
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    constant HERO_STREAM_ACCESS_READ: i64
+    constant HERO_STREAM_ACCESS_CREATE: i64
+    function hero_stream_open(path: cstr lent, access: i64, perm: i64) -> Stream acquires hero_stream_close
+    function hero_stream_read(s: Stream, @buffer: [u8] counted_by n lent, n: u64) -> i64
+    function hero_stream_write(s: Stream, @data: [u8] counted_by n lent, n: u64) -> i64
+    function hero_stream_close(s: Stream consumes) -> i64
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_os_pid() -> i64
+    function hero_fs_resolved_shown(path: cstr lent, @status: i64, @marks: i64) -> str
+
+constant TEXT: str
+    "found"
+
+function made(path: str) -> bool
+    return hero_disk_make_folder(path: path.cstr(), permission: 0o755) == 0
+
+function gone(path: str) -> bool
+    return hero_disk_remove(path: path.cstr()) == 0
+
+function wrote(path: str) -> bool
+    s = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_CREATE, perm: 0o644)
+
+    if s == nullptr
+        return false
+    data: [u8] @= []
+
+    for at in range(from: 0, to: TEXT.len())
+        data @ data.push(TEXT[at])
+
+    count = hero_stream_write(s, data: @data, n: data.len().to_u64().must())
+    return hero_stream_close(s) == 0 && count == TEXT.len()
+
+function reads(path: str) -> bool
+    s = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if s == nullptr
+        return false
+    data: [u8] @= []
+
+    for _ in range(from: 0, to: 64)
+        data @ data.push(0)
+
+    count = hero_stream_read(s, buffer: @data, n: 64)
+    closed = hero_stream_close(s)
+
+    if closed != 0 || count != TEXT.len()
+        return false
+
+    for at in range(from: 0, to: TEXT.len())
+        if data[at] != TEXT[at]
+            return false
+
+    return true
+
+function size(path: str) -> i64
+    numbers: [i64] @= []
+
+    for _ in range(from: 0, to: 16)
+        numbers @ numbers.push(-1)
+
+    if hero_disk_facts(path: path.cstr(), numbers: @numbers, n: 16) < 0
+        return -1
+    return numbers[HERO_DISK_FACT_SIZE]
+
+# How many bytes the listing of `path` takes, -1 where it is not read.
+function listed(path: str) -> i64
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: 4096)
+        room @ room.push(0)
+
+    return hero_disk_scan(path: path.cstr(), buffer: @room, n: 4096)
+
+# This program's folder, whole.
+function here() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    found = hero_fs_resolved_shown(path: ".".cstr(), status: @status, marks: @marks)
+    assert status == HERO_OS_OK
+    return found
+
+# A name below `root` that stands `whole` characters from the top of the
+# volume, the folders on the way made: `last` repeated to fill what is left.
+function name_at(root: str, above: i64, whole: i64, last: str) -> str
+    path: str @= root
+
+    while whole - above - 1 - path.len() > 130
+        path @ path + "/" + "d".repeat(99)
+        _ = made(path)
+
+    return path + "/" + last.repeat(to_u64(whole - above - 1 - path.len()).must())
+
+# The folders `name_at` made for `path` below `root`, the deepest first.
+function cleared(root: str, path: str) -> bool
+    done: bool @= true
+
+    for at in range(from: 0, to: path.len() - root.len())
+        end = path.len() - 1 - at
+
+        if end > root.len() && path[end] == '/'
+            done @ gone(path.slice(from: 0, to: end)) && done
+
+    return done
+
+# Every door by path, asked of a file of that length and of its folder. ""
+# where each answered well, or the first that did not and why.
+function file_told(path: str) -> str
+    beside = path.slice(from: 0, to: path.len() - 1) + "z"
+    available: i64 @= 0
+    free: i64 @= 0
+    total: i64 @= 0
+
+    if !wrote(path)
+        return "not written"
+
+    if !reads(path)
+        return "not read"
+
+    if size(path) != TEXT.len()
+        return f"its size {size(path)}, why {hero_disk_last_why()}"
+
+    if hero_disk_same(first: path.cstr(), second: path.cstr()) != 1
+        return f"not itself, why {hero_disk_last_why()}"
+
+    if hero_disk_rename(from: path.cstr(), to: beside.cstr()) != 0
+        return f"not moved, why {hero_disk_last_why()}"
+
+    if hero_disk_link(existing: beside.cstr(), name: path.cstr()) != 0
+        return f"not linked, why {hero_disk_last_why()}"
+
+    if hero_disk_same(first: path.cstr(), second: beside.cstr()) != 1
+        return "the link is another file"
+
+    if !gone(path) || hero_disk_replace(from: beside.cstr(), to: path.cstr()) != 0
+        return f"not replaced, why {hero_disk_last_why()}"
+
+    if hero_disk_set_length(path: path.cstr(), length: 2) != 0 || size(path) != 2
+        return f"not cut, why {hero_disk_last_why()}"
+
+    if hero_disk_space(path: path.cstr(), available_bytes: @available, free_bytes: @free, total_bytes: @total) != 0 || total <= 0
+        return f"no room told, why {hero_disk_last_why()}"
+
+    if !gone(path)
+        return f"not removed, why {hero_disk_last_why()}"
+
+    if size(path) != -1
+        return "still there"
+    return ""
+
+function folder_told(path: str) -> str
+    if !made(path)
+        return f"not made, why {hero_disk_last_why()}"
+
+    if listed(path) != 0
+        return f"listed {listed(path)}, why {hero_disk_last_why()}"
+
+    if !wrote(path + "/one") || !reads(path + "/one")
+        return "a file in it not written"
+
+    if listed(path) <= 0
+        return f"a file in it not listed, why {hero_disk_last_why()}"
+
+    if !gone(path + "/one") || !gone(path)
+        return f"not removed, why {hero_disk_last_why()}"
+    return ""
+
+function told(what: str, said: str)
+    if said.len() == 0
+        print(what, ": every door answered")
+        return
+    print(what, ": ", said)
+
+function main()
+    root = "fixedbugs-3518-disk-" + hero_os_pid().to_str()
+    top = here()
+    above = top.len() + 1
+    print("the folder of it all: ", made(root))
+
+    for whole in [246, 247, 248, 259, 260, 300, 900]
+        file = name_at(root: root, above: above, whole: whole, last: "f")
+        told(what: f"a file of {whole}", said: file_told(file))
+        told(what: f"a folder of {whole}", said: folder_told(file))
+
+        if !cleared(root: root, path: file)
+            print("its folders stand still")
+
+    deep = name_at(root: root, above: above, whole: 300, last: "f")
+    print("a file to ask of: ", wrote(deep))
+    print("by its whole name: ", reads(top + "/" + deep))
+    print("with . and ..: ", reads("./" + root + "/../" + deep))
+    print("with a separator twice: ", reads("." + "//" + deep))
+    print(
+        "they are one file: ",
+        hero_disk_same(first: deep.cstr(), second: (top + "/" + root + "/../" + deep).cstr()) == 1
+    )
+    print("removed: ", gone(deep) && cleared(root: root, path: deep) && gone(root))

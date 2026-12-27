@@ -139,6 +139,7 @@
 /* A start's lists (defect 3271), and the limit and the measure E2BIG's words
  * tell (defect 3405). */
 #include "hero_layer_alloc.h"
+#include "hero_layer_path.h"
 #include "hero_layer_launch.h"
 
 /* The tag that keeps this table's handles apart from every other member's
@@ -256,7 +257,6 @@ _Static_assert(HERO_PROC_INPUT == HERO_STREAM_STD_IN && HERO_PROC_OUTPUT == HERO
  * most three bytes of UTF-8. */
 #define HERO_PROC_LINE_UNITS 32767
 #define HERO_PROC_LINE_BYTES (3 * HERO_PROC_LINE_UNITS)
-#define HERO_PROC_FOLDER_UNITS 4096
 /* Room for an attribute list of one attribute, which takes far less. */
 #define HERO_PROC_ATTRIBUTE_BYTES 1024
 /* The exit code of a process `hero_proc_kill` ended. */
@@ -573,8 +573,8 @@ static const hero_proc_reason hero_proc_reasons[] = {
                   "\"{folder}\" is no folder a child can work in: it is not this user's to enter (system error "
                   "{number})"),
     HERO_PROC_ROW(FOLDER_LONG, FOLDER, ERROR_FILENAME_EXCED_RANGE, NOT_A_DIRECTORY, true,
-                  "\"{folder}\" is no folder a child can work in: it is longer than this layer or Windows takes "
-                  "(system error {number})"),
+                  "\"{folder}\" is no folder a child can work in: its whole path is longer than the 258 characters "
+                  "Windows takes of the folder a program works in (system error {number})"),
     HERO_PROC_ROW(FOLDER_REFUSED, FOLDER, HERO_PROC_ANY, NOT_A_DIRECTORY, true,
                   "\"{folder}\" is no folder a child can work in (system error {number})"),
 
@@ -2143,27 +2143,67 @@ static bool hero_proc_block(const unsigned char *environment, uint64_t count, ui
     return true;
 }
 
+/* `path`, UTF-8, wide and otherwise as it is written, in a block the caller
+ * gives back; NULL, the last error saying why. */
+static wchar_t *hero_proc_path(const char *path) {
+    int units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
+    wchar_t *out = units <= 0 ? NULL : hero_layer_alloc((size_t)units * sizeof *out);
+
+    if (out == NULL) {
+        if (units > 0) {
+            SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        }
+        return NULL;
+    }
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, out, units) != units) {
+        hero_layer_free(out);
+        return NULL;
+    }
+    return out;
+}
+
+/* What stands at `path`, however deep (`hero_layer_path.h`; defect 3518);
+ * INVALID_FILE_ATTRIBUTES, the last error saying why. */
+static DWORD hero_proc_attributes(const wchar_t *path) {
+    wchar_t *reached = hero_path_reached(path);
+    DWORD is = reached == NULL ? INVALID_FILE_ATTRIBUTES : GetFileAttributesW(reached);
+    DWORD code = GetLastError();
+
+    hero_layer_free(reached);
+    SetLastError(code);
+    return is;
+}
+
 /* Whether `program` is a path, a `\` or a `/` in it, that names a folder:
  * `CreateProcessW` answers `ERROR_ACCESS_DENIED` for one as for a file this
  * user may not run, so the start asks (defect 3088). A name is searched by
  * the system, which tries `.exe`, and is never asked. The path is read from
  * this process's folder, as `CreateProcessW` reads the program's. */
 static bool hero_proc_names_folder(const char *program) {
-    wchar_t path[HERO_PROC_FOLDER_UNITS];
-
     if ((strchr)(program, '\\') == NULL && (strchr)(program, '/') == NULL) {
         return false;
     }
-    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, program, -1, path, HERO_PROC_FOLDER_UNITS) <= 0) {
-        return false;
-    }
-    DWORD is = GetFileAttributesW(path);
+    wchar_t *path = hero_proc_path(program);
+    DWORD is = path == NULL ? INVALID_FILE_ATTRIBUTES : hero_proc_attributes(path);
 
+    hero_layer_free(path);
     return is != INVALID_FILE_ATTRIBUTES && (is & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
+/* The program named beside the line where the line alone would not find it, a
+ * path past 259 units (`hero_path_program`); NULL otherwise. The line keeps
+ * its first word as it was given. */
+static wchar_t *hero_proc_named(const char *program) {
+    wchar_t *path = hero_proc_path(program);
+    wchar_t *named = path == NULL ? NULL : hero_path_program(path);
+
+    hero_layer_free(path);
+    return named;
+}
+
 /* What a start holds of the heap while it is made (defect 3271): the line's
- * bytes and its units, as long as Windows' line, and the block of variables,
+ * bytes and its units, as long as Windows' line, the block of variables, the
+ * program where it is named beside the line, and the folder,
  * each NULL until taken and given back by `hero_proc_launch` whatever the
  * start answered. Until that day the first two stood on the calling thread's
  * stack, 160 KiB of it. */
@@ -2171,6 +2211,8 @@ typedef struct {
     char *line_bytes;
     wchar_t *line;
     wchar_t *block;
+    wchar_t *named;
+    wchar_t *folder;
 } hero_proc_held;
 
 /* `hero_proc_launch` with the line's room taken. */
@@ -2180,7 +2222,6 @@ static bool hero_proc_launch_held(hero_proc_held *held, hero_proc_slot *slot, co
                                   const char *folder, const int64_t kinds[3], hero_stream *const given[3]) {
     char *line_bytes = held->line_bytes;
     wchar_t *line = held->line;
-    wchar_t folder_units[HERO_PROC_FOLDER_UNITS];
     union {
         void *aligned;
         unsigned char bytes[HERO_PROC_ATTRIBUTE_BYTES];
@@ -2205,7 +2246,7 @@ static bool hero_proc_launch_held(hero_proc_held *held, hero_proc_slot *slot, co
 
     /* The line: the program's name first, as every word. No application
      * name is handed beside it, so the system's own search runs and tries
-     * `.exe`. */
+     * `.exe`, but for a path too long for that search (`hero_proc_named`). */
     bool fits = hero_proc_quote(program, line_bytes, HERO_PROC_LINE_BYTES, &at);
 
     for (uint64_t k = 0; k < words && fits; k += 1) {
@@ -2228,11 +2269,15 @@ static bool hero_proc_launch_held(hero_proc_held *held, hero_proc_slot *slot, co
     /* The folder, asked here whether it is one, so its refusal is never
      * read as a missing program's. */
     if (folder[0] != '\0') {
-        if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, folder, -1, folder_units, HERO_PROC_FOLDER_UNITS) <= 0) {
-            hero_proc_fail_text(HERO_PROC_WHY_FOLDER_LONG);
+        held->folder = hero_proc_path(folder);
+        if (held->folder == NULL) {
+            DWORD code = GetLastError();
+
+            hero_proc_fail_why(code == ERROR_NOT_ENOUGH_MEMORY ? HERO_PROC_WHY_NO_MEMORY : HERO_PROC_WHY_TEXT,
+                               (int64_t)code);
             return false;
         }
-        DWORD is = GetFileAttributesW(folder_units);
+        DWORD is = hero_proc_attributes(held->folder);
 
         if (is == INVALID_FILE_ATTRIBUTES) {
             hero_proc_failed_at(HERO_PROC_AT_FOLDER, (int64_t)GetLastError());
@@ -2242,8 +2287,15 @@ static bool hero_proc_launch_held(hero_proc_held *held, hero_proc_slot *slot, co
             hero_proc_fail_why(HERO_PROC_WHY_FOLDER_FILE, (int64_t)ERROR_DIRECTORY);
             return false;
         }
-        where = folder_units;
+        /* Asked once it is known to stand: Windows answers `ERROR_DIRECTORY`
+         * for one past its limit, which would say it is no folder. */
+        if (hero_path_whole(held->folder) > HERO_PATH_FOLDER_MOST) {
+            hero_proc_fail_why(HERO_PROC_WHY_FOLDER_LONG, (int64_t)ERROR_FILENAME_EXCED_RANGE);
+            return false;
+        }
+        where = held->folder;
     }
+    held->named = hero_proc_named(program);
     if (given_environment && !hero_proc_block(environment, environment_count, variables, &held->block)) {
         return false;
     }
@@ -2296,7 +2348,7 @@ static bool hero_proc_launch_held(hero_proc_held *held, hero_proc_slot *slot, co
     }
     /* With no stream to hand on the child inherits no handle at all. Read
      * on the very next line: every call below may reset the last error. */
-    if (failed == 0 && !CreateProcessW(NULL, line, NULL, NULL, count > 0 ? TRUE : FALSE, flags,
+    if (failed == 0 && !CreateProcessW(held->named, line, NULL, NULL, count > 0 ? TRUE : FALSE, flags,
                                        given_environment ? held->block : NULL, where, &startup.StartupInfo,
                                        &made)) {
         failed = GetLastError();
@@ -2337,7 +2389,7 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
                              const int64_t kinds[3], hero_stream *const given[3], int64_t group) {
     /* Always the parent's: the start refused every other kind before. */
     (void)group;
-    hero_proc_held held = {NULL, NULL, NULL};
+    hero_proc_held held = {NULL, NULL, NULL, NULL, NULL};
     bool started = false;
 
     /* What a line or a block it cannot hold is told by. */
@@ -2354,6 +2406,8 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     hero_layer_free(held.line_bytes);
     hero_layer_free(held.line);
     hero_layer_free(held.block);
+    hero_layer_free(held.named);
+    hero_layer_free(held.folder);
     return started;
 }
 

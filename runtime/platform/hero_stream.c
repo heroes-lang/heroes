@@ -96,8 +96,8 @@
  * WINDOWS, ALL OF IT UNRUN ON THE MACHINE THIS WAS WRITTEN ON: `CreateFileW`
  * with every sharing right, so another program may open, rename and remove
  * an open file as on POSIX; the path from UTF-8 by `MultiByteToWideChar`,
- * which refuses bytes that are no UTF-8, into a buffer on the stack, 32,768
- * units, the longest path the system takes; `HERO_STREAM_ACCESS_WRITE` as
+ * which refuses bytes that are no UTF-8, then in the form Windows opens at
+ * any depth (`hero_layer_path.h`); `HERO_STREAM_ACCESS_WRITE` as
  * `OPEN_ALWAYS` then `SetEndOfFile`, so a file already there keeps its
  * attributes as it keeps its permissions on POSIX, where `CREATE_ALWAYS`
  * would replace them and refuse a hidden file; `HERO_STREAM_ACCESS_APPEND`
@@ -114,6 +114,11 @@
  * (2026-11-16): `HERO_HANDLE_TAG_STREAM`. */
 #include "hero_handle_tag.h"
 
+/* A path in the form Windows opens at any depth, and the memory it is made
+ * in (defect 3518). */
+#include "hero_layer_alloc.h"
+#include "hero_layer_path.h"
+
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
 #include "hero_layer_reasons.h"
@@ -125,8 +130,6 @@
 #include <windows.h>
 typedef HANDLE hero_stream_fd;
 #define HERO_STREAM_NO_FD INVALID_HANDLE_VALUE
-/* The longest path the wide calls take, in UTF-16 units, its end included. */
-#define HERO_STREAM_PATH_MOST 32768
 #else
 #include <errno.h>
 #include <fcntl.h>
@@ -987,27 +990,37 @@ static bool hero_stream_is_file(const hero_stream_use *use, int64_t otherwise) {
 #define HERO_STREAM_APPEND_ALONE (FILE_GENERIC_WRITE & ~(DWORD)FILE_WRITE_DATA)
 #define HERO_STREAM_APPEND_RIGHTS (HERO_STREAM_APPEND_ALONE | FILE_READ_DATA | FILE_READ_ATTRIBUTES)
 
-static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, hero_stream_fd *out, int64_t *kind) {
-    wchar_t wide[HERO_STREAM_PATH_MOST];
-    DWORD rights = 0;
-    DWORD creation = 0;
-
-    /* Windows has no permission bits: a file created takes its folder's. */
-    (void)perm;
+/* `path` as Windows opens it at any depth, in a block the caller gives back;
+ * NULL, the last error saying why. Until defect 3518 it stood as written on
+ * the calling thread's stack, 64 KiB of it, and past 259 units it was told
+ * *not found*. */
+static wchar_t *hero_stream_reached(const char *path) {
     int units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
 
     if (units <= 0) {
-        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, hero_stream_os_code());
-        return false;
+        return NULL;
     }
-    if (units > HERO_STREAM_PATH_MOST) {
-        hero_stream_refused(HERO_STREAM_WHY_PATH_LONG, ERROR_FILENAME_EXCED_RANGE);
-        return false;
+    wchar_t *written = hero_layer_alloc((size_t)units * sizeof *written);
+
+    if (written == NULL) {
+        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        return NULL;
     }
-    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, units) != units) {
-        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, hero_stream_os_code());
-        return false;
-    }
+    wchar_t *out = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, written, units) == units
+                       ? hero_path_reached(written)
+                       : NULL;
+    DWORD code = GetLastError();
+
+    hero_layer_free(written);
+    SetLastError(code);
+    return out;
+}
+
+/* `hero_stream_open_fd` with the path made. */
+static bool hero_stream_open_reached(const wchar_t *wide, int64_t access, hero_stream_fd *out, int64_t *kind) {
+    DWORD rights = 0;
+    DWORD creation = 0;
+
     switch (access) {
     case HERO_STREAM_ACCESS_READ:
         rights = GENERIC_READ;
@@ -1071,6 +1084,21 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
     }
     *out = h;
     return true;
+}
+
+static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, hero_stream_fd *out, int64_t *kind) {
+    wchar_t *wide = hero_stream_reached(path);
+
+    /* Windows has no permission bits: a file created takes its folder's. */
+    (void)perm;
+    if (wide == NULL) {
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, hero_stream_os_code());
+        return false;
+    }
+    bool opened = hero_stream_open_reached(wide, access, out, kind);
+
+    hero_layer_free(wide);
+    return opened;
 }
 #else
 static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, hero_stream_fd *out, int64_t *kind) {

@@ -1039,6 +1039,7 @@ function owed_whys_windows() -> [i64]
     return [
         hero_ipc.HERO_IPC_WHY_NAME_ROOM
         hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        hero_ipc.HERO_IPC_WHY_PATH_WHOLE
         hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
         hero_ipc.HERO_IPC_WHY_NO_MEMORY
         hero_ipc.HERO_IPC_WHY_NO_RESOURCES
@@ -1099,6 +1100,9 @@ function owed_code_windows(why: i64) -> str
         return "invalid"
 
     if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_WHOLE
         return "invalid"
 
     if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
@@ -1241,6 +1245,9 @@ function owed_words_windows(why: i64, number: i64) -> str
 
     if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
         return "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps for one in a socket's address"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_WHOLE
+        return "the socket's path is longer than the 259 characters Windows takes of a socket's file once it is read from this program's folder, which no form of it changes"
 
     if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
         return f"this program holds as many handles as it may open, and the call needed one more (system error {number})"

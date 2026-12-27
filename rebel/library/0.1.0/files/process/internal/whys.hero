@@ -1279,7 +1279,7 @@ function walked_windows(why: i64, place: str) -> bool
             why: why,
             number: n,
             code: codes.NOT_A_DIRECTORY,
-            words: f"\"/d\" is no folder a child can work in: it is longer than this layer or Windows takes (system error {n})"
+            words: f"\"/d\" is no folder a child can work in: its whole path is longer than the 258 characters Windows takes of the folder a program works in (system error {n})"
         )
 
     if why == hero_proc.HERO_PROC_WHY_FOLDER_REFUSED
