@@ -455,8 +455,9 @@ test "a private name keeps to the system's limit on a path, cutting the name's e
 # reason its own `mkdir` gave, read on the line after it and carried in its
 # failure, never by a question asked since (the link told `-o
 # app/main.hero/b` *the operating system's own reason is 0*): under a file, a
-# FIFO and a link that loops, a name taken (17 on every system); past the
-# length of a name, the system's own number and nothing said to stand; and in
+# FIFO and a link that loops, a name taken (17 to Linux and macOS and 183 to
+# Windows, whose own number it is since defect 3471); past the length of a
+# name, the system's own number and nothing said to stand; and in
 # a folder this user may not write, 13, where the system refuses it (root
 # writes one, and Windows keeps no read-only folder). The shapes git cannot
 # hold; the fetch form holds the link's words for a file and a loop.
@@ -473,7 +474,11 @@ test "a folder that cannot be made is told by the reason its own mkdir gave (def
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/file", text: "x\n").is_err()
-    taken = ": " + os_reason.told(17) + "; "
+    stands: i64 @= 17
+
+    if process.exe_suffix() == ".exe"
+        stands @ 183
+    taken = ": " + os_reason.told(stands) + "; "
     assert message_of(process.made_dir(dir + "/file/b")) == taken + "a file stands at `" + dir + "/file`, where a folder is made: rename it to keep it, or remove it"
     fifo = process.run(
         program: "mkfifo",
