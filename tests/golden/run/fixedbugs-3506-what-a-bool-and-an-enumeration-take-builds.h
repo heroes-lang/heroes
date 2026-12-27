@@ -6,7 +6,7 @@
 typedef int BOOL;
 typedef bool flag_t;
 typedef enum level { LEVEL_LOW = -1, LEVEL_HIGH = 1 } level_t;
-enum __attribute__((packed)) small { SMALL_NONE, SMALL_FULL = 200 };
+enum small : unsigned char { SMALL_NONE, SMALL_FULL = 200 };
 struct pair { int32_t a; bool on; enum level level; };
 struct session { int id; };
 
