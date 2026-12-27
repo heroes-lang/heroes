@@ -5723,6 +5723,17 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_door_passed(H
  * run there. */
 #define HERO_CB_PASS_ROOM ((uintptr_t)16 << 10)
 
+/* Whether `e` is the callback a door was opened by, or one that one stands
+ * under. */
+static bool hero_cb_nested_in(const HeroCbDoor *d, const HeroCbEntry *e, uint64_t most) {
+    uint64_t nested = 0;
+    for (const HeroCbEntry *o = d->owner; o != NULL; o = o->under != NULL ? o->under->owner : NULL) {
+        HERO_CB_STEP(nested, most + 1, "the doors a callback is nested under", HERO_CB_WALK_DOORS);
+        if (o == e) return true;
+    }
+    return false;
+}
+
 /* AND OF A CALLBACK, WHAT ITS RETURN DOES (`hero_cb_left`): its stack given
  * back, and C's told next. The unwinder's frames go on from where this frame
  * stands, so no frame of theirs may stand on the stack given back, which the
@@ -5743,7 +5754,17 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_door_passed(H
  * so what is still linked of this callback's, or of one under it, is closed
  * here. And the frame may be no callback's (`hero_cb_door_known`): then it is
  * the current one of this thread's nowhere, nor the owner of an open door, no
- * word of it is read or written, and the unwind goes on. */
+ * word of it is read or written, and the unwind goes on.
+ *
+ * IT GOES ON TOO WHERE THIS CALL DOES NOT STAND ON THE CALLBACK'S OWN STACK,
+ * below its record, though the frame is the callback's: the walk that brought
+ * it here lost a frame on the way, and the record would be written over this
+ * call's own. Interrupted at the runner's eighth instruction, its frame made
+ * and nothing called yet, macOS's unwinder took the runner for a function with
+ * none, landed here once with the runner's frame for the callback's and once
+ * more with the callback's and C's stack pointer, and this function returned
+ * into the word it had just written over its return address: 5 processes of
+ * 2,000 at `-O2`, every one interrupted there and none that was not. */
 __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) uintptr_t hero_cb_entry_passed(
     uintptr_t *rec, void *what) {
     if (hero_unwind_over_ours()) return 0;
@@ -5752,21 +5773,21 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) ui
      * (`hero_cb_left`), on C's stack as every return is. */
     HeroCbThread *t = &hero_cb_thread;
     bool known = hero_cb_current == e || t->passing == e;
-    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), asked = 0, steps = 0;
+    for (const HeroCbDoor *d = t->newest; !known && d != NULL; d = d->older) {
+        HERO_CB_STEP(asked, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        known = hero_cb_nested_in(d, e, most);
+    }
+    if (!known) return 0;
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+    if (here < e->stack->lo || here >= (uintptr_t)rec) return 0;
     for (HeroCbDoor *d = t->newest, *older = NULL; d != NULL; d = older) {
         HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
         older = d->older;
-        uint64_t nested = 0;
-        for (const HeroCbEntry *o = d->owner; o != NULL; o = o->under != NULL ? o->under->owner : NULL) {
-            HERO_CB_STEP(nested, most + 1, "the doors a callback is nested under", HERO_CB_WALK_DOORS);
-            if (o != e) continue;
-            known = true;
-            d->occupant = NULL;
-            hero_cb_unlink(d);
-            break;
-        }
+        if (!hero_cb_nested_in(d, e, most)) continue;
+        d->occupant = NULL;
+        hero_cb_unlink(d);
     }
-    if (!known) return 0;
     hero_cb_unpoison(e->stack->lo, (uintptr_t)rec);
     bool room = e->thread != t || t->passing == e || e->c_lo == 0 ||
                 (e->c_sp >= e->c_lo && e->c_sp - e->c_lo >= HERO_CB_PASS_ROOM);
