@@ -1,0 +1,27 @@
+# fixedbugs, defect 3512, 2026-12-27, lane dt-thread-end: C calls back as a
+# thread ends while the program lends C all but 3.6 MiB of the 1 GiB its
+# callbacks' stacks share, so no stack of 8 MiB fits in what is left.
+# Symptom, cause and fix: as in
+# `fixedbugs-3512-a-function-c-calls-back-as-its-thread-ends-runs`; the call has
+# the thread's own stack for callbacks, in no count, as the thread's first
+# callback has (defect 3505).
+# MUST RUN: the callback of the thread as it runs, and the one as it ends.
+extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
+    function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
+    function f3512_through(cb: (function(i64) -> i64), n: i64) -> i64
+    function f3512_through_beside(@md: [u8] counted_by 1070000000 lent, cb: (function(i64) -> i64), n: i64) -> i64
+    function f3512_answered() -> i64
+
+function plain(n: i64) -> i64
+    return n + 1
+
+function works(n: i64) -> i64
+    return f3512_at_end(cb: plain, n: f3512_through(cb: plain, n: n), rounds: 1)
+
+function starts(n: i64) -> i64
+    return spawn(works, n).must().wait()
+
+function main()
+    md: [u8] @= []
+    print("waited for ", f3512_through_beside(@md, cb: starts, n: 41))
+    print("answered as it ended ", f3512_answered())

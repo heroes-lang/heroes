@@ -37,6 +37,13 @@ static __attribute__((noinline)) int64_t f3512_through(f3512_cb cb, int64_t n) {
     return answer;
 }
 
+/* The same while the program lends C `md`: all but 3.6 MiB of what its large values, the buffers it lends and the stacks
+ * of its callbacks share, 1 GiB, so no such stack fits in what is left. */
+static __attribute__((noinline)) int64_t f3512_through_beside(unsigned char *md, f3512_cb cb, int64_t n) {
+    md[0] = 1;
+    return f3512_through(cb, n);
+}
+
 /* C's own jump out of the callback that calls this, to the place its thread's end called it from. */
 static __attribute__((noinline)) void f3512_throw(void) { longjmp(f3512_env, 1); }
 

@@ -821,13 +821,16 @@ static int64_t hero_spawn_join(int64_t handle, int kind, const HeroPlace *where)
                          "read its `i64` answer as a `str`: join it with `hero_thread_join`");
     }
 #if defined(_WIN32)
-    WaitForSingleObject(hero_spawn_slots[handle].handle, INFINITE);
+    bool gone = WaitForSingleObject(hero_spawn_slots[handle].handle, INFINITE) == WAIT_OBJECT_0;
     CloseHandle(hero_spawn_slots[handle].handle);
 #else
-    pthread_join(hero_spawn_slots[handle].handle, NULL);
+    bool gone = pthread_join(hero_spawn_slots[handle].handle, NULL) == 0;
     hero_spawn_ready_given_back(&hero_spawn_slots[handle]);
 #endif
-    hero_cb_last_away(hero_spawn_slots[handle].last);
+    /* WHAT THE THREAD KEPT GOES ONLY WHERE THE SYSTEM SAID IT IS GONE (defect
+     * 3496): a thread C detached, or one that waits for itself, is refused the
+     * wait and runs still, on the very stack this would unmap. */
+    if (gone) hero_cb_last_away(hero_spawn_slots[handle].last);
     HERO_SPAWN_TAKE();
     int64_t out = hero_spawn_slots[handle].result;
     int answered = hero_spawn_slots[handle].answered;
