@@ -126,13 +126,14 @@ static const char *hero_signal_name(int sig) {
     }
 }
 
-/* The handlers this thread is inside and has not returned from: the record's
- * entries standing, and those it had no slot for. */
+/* The handlers this thread is inside and has not returned from: the entries of
+ * those it runs or began, and those counted in one of them. Two reads where it is
+ * inside none, as at every handler no other stands under. */
 static int hero_signal_standing(const HeroSignalStack *own) {
-    int n = own->lost;
-    for (int i = 0; i < own->depth; i += 1) {
-        if (hero_signal_entry(own, i) != NULL) n += 1;
-    }
+    int n = 0;
+    uint64_t number = 0;
+    if (own->listed == own->emptied) return 0;
+    HERO_HANDLERS_OF(i, own->who, true, &number) n += 1 + atomic_load(&hero_handlers[i].inner);
     return n;
 }
 

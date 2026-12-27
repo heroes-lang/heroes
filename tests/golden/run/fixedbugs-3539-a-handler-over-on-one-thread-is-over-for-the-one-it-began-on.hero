@@ -1,7 +1,8 @@
 # fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler
 # of C's parks the task it interrupted, another thread goes on with it, and the
 # handler ends there by a jump, or parks again, comes back and ends where it
-# began; the first thread waits meanwhile, or has ended.
+# began; the first thread waits meanwhile, or has ended, its handler begun in a
+# destructor of C's.
 # Symptom: the next function C called back on the first thread was refused, *was
 # called while a signal handler of C's ... had switched to another context*,
 # exit 134, on macOS and Linux, though the handler was over.
@@ -9,8 +10,8 @@
 # began on, which no other thread's jump reached; and a landing by `swapcontext`
 # marked as switched away the very handler it had just resumed, so the jump that
 # left it, on its own thread too, passed it over.
-# Fix: one table of the process holds every handler, a thread lists the ones it
-# began and the one it runs, and a handler is over on every list at once
+# Fix: one table of the process holds every handler, with the thread it began on
+# and the one that runs it, so one that is over is over for both
 # (`runtime/parts/sighandlers.c`).
 # MUST RUN, every plan: the answers are 1 for each call the plan makes.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
@@ -40,15 +41,15 @@ function main()
     # It ends on the other thread, by each jump.
     for handler in ["pj", "pl", "ps"]
         together(threads: "A+ B+ Ac Bc", handler: handler)
-        one_after_the_other(threads: "A+ B+ Bc", handler: handler)
+        one_after_the_other(threads: "Ae B+ Bc", handler: handler)
 
     # It parks there and ends where it began; the other calls the program meanwhile.
     for handler in ["ppj", "ppl", "pps", "ppr"]
         together(threads: "A+ B+ Bc A+ Ac Bc", handler: handler)
 
-    # It ends on a third resumption, or is left for good.
+    # It ends on a third resumption, or is left for good, its thread gone.
     together(threads: "A+ B+ A+ B+ Ac Bc", handler: "pppj")
-    together(threads: "A+ B+ Bc", handler: "px")
+    one_after_the_other(threads: "Ae B+ Bc", handler: "px")
 
     # Two of them, one inside the other: both begun on one thread, or the inner on the other.
     together(threads: "A+ B+ Ac Bc", handler: "npj")

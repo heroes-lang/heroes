@@ -262,8 +262,7 @@ static void hero_signal_hold_all(sigset_t *was) {
 #endif
 
 /* A HANDLER OF C'S RETURNED THAT THIS RUNTIME HAD SEEN A JUMP LEAVE (panel
- * 264's R1, defect 2919; `sigentries.c`'s `hero_sig_returned`, Darwin's
- * `hero_rebind_returned`): a handler that returns through its wrapper ran in
+ * 264's R1, defect 2919; `sighops.c`'s `hero_signal_ended`): a handler that returns through its wrapper ran in
  * its own frames, so where this runtime had judged it left by a jump out of
  * it, or held it parked by one with no save point it saw to switch back
  * through, a save it cannot see brought the handler back, and the program's
@@ -496,26 +495,21 @@ void hero_signal_learn(void) {
  * the record was one thread-local access (four of those cost a `qsort`
  * comparator 3.7 times D's instructions, the compiler-engineer). */
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-/* How many of a route's handlers one thread may be inside at once; a deeper one
- * runs its handler without an entry (`parts/siginstall.c`, `parts/rebind.c`). */
+/* How many of the handlers nested on one stack have an entry each; a deeper one
+ * is counted in the innermost of them (`hero_signal_nested`, `parts/sighops.c`),
+ * since what a nest costs each signal must not grow with it (defects 3312 and
+ * 3316). */
 #define HERO_SIG_DEPTH 8
+
+/* How many handlers one swap says it suspends: a nest on an alternate stack and
+ * the one it interrupted. One past them is held until it is resumed or over
+ * (`hero_handler_suspend`). */
+#define HERO_SIG_MARKS (2 * HERO_SIG_DEPTH)
 
 /* How many save points' buffers J remembers per thread (`parts/sigjump.c`);
  * a full record overwrites its oldest pair. */
 #define HERO_SIG_JUMPS 32
 #endif
-
-/* One handler a thread lists (`parts/sighandlers.c`): the number it was born
- * with; and 0 where it began on this thread, which lists it until it is over,
- * else the number this thread runs it by, gone once it is resumed elsewhere. */
-typedef struct {
-    uint64_t serial;
-    uint64_t number;
-} HeroSigLine;
-
-/* A thread's lines: as many as it may begin (`HERO_SIG_DEPTH`), and as many
- * again for a nest of another's it goes on with. */
-#define HERO_SIG_LINES (2 * HERO_SIG_DEPTH)
 
 /* A switch of contexts a wrapper of `swapcontext` or `setcontext` has begun
  * (defect 2871): the wrapper's frame, 0 for none; the stack it lies on; the
@@ -579,18 +573,20 @@ typedef struct {
     uintptr_t fiber_land_lo;
     uintptr_t fiber_land_hi;
     void *fiber_doomed;
-#endif
-#if defined(HERO_SIG_WRAPS)
-    /* B': the handlers this thread is inside, innermost last, `depth` past the
-     * last line: those that began on it and are not over, and those it runs of
-     * another thread's (`parts/sighandlers.c`); how many run with no line
-     * because the list was full (each refuses until it ends); whether a
-     * handler of this thread ever ran on an alternate stack (only then can a
-     * jump land in a handler's frames from outside). */
-    HeroSigLine lines[HERO_SIG_LINES];
-    int depth;
-    int lost;
+    /* The handlers this thread is inside are entries of the process's table, those
+     * that began on it and those it runs (`parts/sighandlers.c`, defect 3539).
+     * What is kept here is whether any may be: `listed` moves at each one that
+     * begins here or that this thread goes on with, and `emptied` is what it read
+     * when none was last found, so the two are equal on a thread inside nothing,
+     * every one of a correct program outside a signal, and a question asked there
+     * is two reads. A signal between the walk and the store has moved `listed`
+     * past what was read, so it is asked again. `alt_seen`: whether a handler ever
+     * ran here on an alternate stack (only then can a jump land in a handler's
+     * frames from outside). */
+    volatile uint64_t listed;
+    volatile uint64_t emptied;
     int alt_seen;
+#if defined(HERO_SIG_WRAPS)
     /* J, route A only: which buffer each save point filled, the serial of the
      * innermost entry standing at the save (0 for none), the buffer's bytes
      * as the C library left them (0 until read at this thread's next save
@@ -604,92 +600,52 @@ typedef struct {
     uint32_t jump_size[HERO_SIG_JUMPS];
     uintptr_t jump_sp[HERO_SIG_JUMPS];
     unsigned jump_next;
-#elif defined(HERO_SIG_REBIND)
-    /* Darwin's route: the same list, of the same table. */
-    HeroSigLine lines[HERO_SIG_LINES];
-    int depth;
-    int lost;
-    int alt_seen;
+#endif
 #endif
 } HeroSignalStack;
 
 static HERO_THREAD_KEPT(HeroSignalStack, hero_signal_stack);
 
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-/* The entry of line `i` of `own`, NULL where the handler is over, or was
- * another thread's and runs here no longer; its number now in `number`. */
-static HeroSigEntry *hero_signal_line(const HeroSignalStack *own, int i, uint64_t *number) {
-    const HeroSigLine *l = &own->lines[i];
-    if (l->number == 0) return hero_handler_of(l->serial, number);
-    if (number != NULL) *number = l->number;
-    return hero_handler_held(l->number);
-}
-static HeroSigEntry *hero_signal_entry(const HeroSignalStack *own, int i) { return hero_signal_line(own, i, NULL); }
-
-/* The list brought down past every line at its end that says nothing now. One
- * store a line, so a signal arriving between two sees a list, never half of
- * one. */
-static void hero_signal_trim(HeroSignalStack *own) {
-    while (own->depth > 0 && hero_signal_entry(own, own->depth - 1) == NULL) {
-        own->depth -= 1;
-        atomic_signal_fence(memory_order_seq_cst);
-    }
-}
-
-/* Whether this thread is inside any handler. Two reads where the list is
- * empty, as every correct program's is outside a signal. */
-static inline bool hero_signal_in_any(HeroSignalStack *own) {
-    if (own->depth == 0 && own->lost == 0) return false;
-    hero_signal_trim(own);
-    if (own->lost > 0) return true;
-    for (int i = own->depth - 1; i >= 0; i -= 1) {
-        if (hero_signal_entry(own, i) != NULL) return true;
-    }
+/* Whether this thread is inside any handler: one it began, or one it runs; and
+ * where some handler of the process has no entry (`hero_handlers_unkept`), one it
+ * may be in. Two reads where none was listed since none was last found. */
+static bool hero_signal_in_any(HeroSignalStack *own) {
+    uint64_t listed = own->listed, number = 0;
+    if (listed == own->emptied) return false;
+    if (atomic_load(&hero_handlers_unkept) != 0 || hero_handler_next_of(0, own->who, true, &number) >= 0) return true;
+    own->emptied = listed;
     return false;
 }
 
-/* A handler listed last, `number` 0 where it begins here; false where the list is
- * full. */
-static bool hero_signal_list(HeroSignalStack *own, uint64_t serial, uint64_t number) {
-    hero_signal_trim(own);
-    if (own->depth >= HERO_SIG_LINES) return false;
-    int i = own->depth;
-    own->lines[i].serial = serial;
-    own->lines[i].number = number;
-    atomic_signal_fence(memory_order_seq_cst);
-    own->depth = i + 1;
-    atomic_signal_fence(memory_order_seq_cst);
-    return true;
-}
-
-/* A handler begins at `at` on this thread, `alt_lo..alt_hi` the alternate stack
- * it lies on: its number, 0 where the thread has begun `HERO_SIG_DEPTH` that
- * are not over, or the process has no slot. */
-static uint64_t hero_signal_begin(HeroSignalStack *own, uintptr_t at, uintptr_t alt_lo, uintptr_t alt_hi, int unsure) {
-    hero_signal_trim(own);
-    int began = 0;
-    for (int i = 0; i < own->depth; i += 1) began += own->lines[i].serial != 0 && own->lines[i].number == 0;
-    if (began >= HERO_SIG_DEPTH || own->depth >= HERO_SIG_LINES) return 0;
-    int home = own->thread_at > 0 ? (own->thread_at - 1) * HERO_SIG_DEPTH : 0;
-    uint64_t serial = hero_handler_born(home, own->who, at, alt_lo, alt_hi, unsure);
-    if (serial != 0) (void)hero_signal_list(own, serial, 0);
-    return serial;
-}
-
-/* The handler of line `i` ended, or left by a jump: it is over on every list. */
-static void hero_signal_drop(HeroSignalStack *own, int i) {
-    uint64_t number = 0;
-    if (hero_signal_line(own, i, &number) != NULL) (void)hero_handler_over(number);
-    atomic_signal_fence(memory_order_seq_cst);
-    hero_signal_trim(own);
+/* The innermost handler this thread runs, NULL where it runs none; and with
+ * `began`, where it runs none, the last one it began that stands elsewhere. */
+static const HeroSigEntry *hero_signal_innermost(const HeroSignalStack *own, bool began) {
+    const HeroSigEntry *found = NULL;
+    uint64_t number = 0, last = 0;
+    if (own->listed == own->emptied) return NULL;
+    HERO_HANDLERS_OF(i, own->who, false, &number) {
+        uint64_t since = atomic_load_explicit(&hero_handlers[i].since, memory_order_relaxed);
+        if (since < last) continue;
+        found = &hero_handlers[i];
+        last = since;
+    }
+    if (found != NULL || !began) return found;
+    HERO_HANDLERS_OF(i, own->who, true, &number) {
+        uint64_t born = atomic_load_explicit(&hero_handlers[i].born, memory_order_relaxed);
+        if (born < last) continue;
+        found = &hero_handlers[i];
+        last = born;
+    }
+    return found;
 }
 
 /* Whether this thread is inside the handler born `serial`. */
 static bool hero_signal_lists(const HeroSignalStack *own, uint64_t serial) {
-    for (int i = 0; i < own->depth; i += 1) {
-        if (own->lines[i].serial == serial && hero_signal_entry(own, i) != NULL) return true;
-    }
-    return false;
+    const HeroSigEntry *e = hero_handler_of(serial, NULL);
+    if (e == NULL) return false;
+    uint64_t hold = hero_handler_state(e);
+    return hero_handler_run_by(e, hold, own->who) || hero_handler_began_by(e, hold, own->who);
 }
 #endif
 
@@ -706,7 +662,9 @@ static bool hero_signal_lists(const HeroSignalStack *own, uint64_t serial) {
  * point seen inside its frames, left for anywhere but back into the call its
  * signal interrupted (OFFSTACK, panel 264's R1); or one a jump left standing
  * that landed on a stack this runtime was never handed (UNPLACED), or that
- * was made off the handler's frames after a switch it cannot see (AWAY). */
+ * was made off the handler's frames after a switch it cannot see (AWAY); or none
+ * is known to, and the process is inside more than have an entry, so this thread
+ * may be in one of the rest (CROWDED, defect 3539). */
 #define HERO_SIG_OUTSIDE 0
 #define HERO_SIG_INSIDE 1
 #define HERO_SIG_UNSURE 2
@@ -718,6 +676,7 @@ static bool hero_signal_lists(const HeroSignalStack *own, uint64_t serial) {
 #define HERO_SIG_OFFSTACK 8
 #define HERO_SIG_UNPLACED 9
 #define HERO_SIG_AWAY 10
+#define HERO_SIG_CROWDED 11
 
 /* Why a jump this runtime followed left an entry standing with no mark
  * (`kept`): its landing lay on a stack the runtime was never handed, so it
@@ -940,13 +899,10 @@ __attribute__((always_inline)) static inline void hero_signal_entry_done(volatil
  * not yet known), or is dropped where that stack is not known. A switch
  * naming other contexts is no harm the runtime sees, and runs. */
 static void hero_signal_switch_begin(HeroSignalStack *own, const char *call, const HeroSigSwitch *next) {
-    for (int i = own->depth - 1; i >= 0; i -= 1) {
-        const HeroSigEntry *e = hero_signal_entry(own, i);
-        if (e == NULL) continue;
-        if (e->cut_to == 0) break;
-        bool named = (next->from != 0 && (next->from == e->cut_from || next->from == e->cut_to)) ||
-                     next->to == e->cut_from || next->to == e->cut_to;
-        if (!named) break;
+    const HeroSigEntry *e = hero_signal_innermost(own, false);
+    if (e != NULL && e->cut_to != 0 &&
+        ((next->from != 0 && (next->from == e->cut_from || next->from == e->cut_to)) || next->to == e->cut_from ||
+         next->to == e->cut_to)) {
         const char *const said[] = {
             "panic: a signal handler called `",
             call,
@@ -1242,42 +1198,30 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_switch(const 
 
 static bool hero_cb_decision_held(void);
 
-/* A delivery's entry, `mine` its serial, given the stack pointer the signal
- * interrupted, read from the kernel's context (defect 2918): a jump out of
- * the handler that lands at or above it, on the stack it lies on, lands back
- * in the call the signal interrupted; and whether the signal came while this
- * thread's decision stack was held (defect 3307), which a jump that stays
- * inside the handler leaves held (`hero_cb_decision_standing`); and what of this
- * runtime's own it interrupted, which a jump out of the handler abandons. */
-__attribute__((no_sanitize("address"))) static void hero_signal_mark_from(uint64_t mine, void *context) {
-    if (mine == 0) return;
+/* The stack pointer the signal of a delivery interrupted, read from the kernel's
+ * context (defect 2918), 0 where there is none: a jump out of the handler that
+ * lands at or above it, on the stack it lies on, lands back in the call the
+ * signal interrupted; and where it lies off the handler's own stack, the code
+ * under the handler is there (`hero_signal_nest_next`, `parts/sighops.c`). */
+__attribute__((no_sanitize("address"))) static uintptr_t hero_signal_interrupted(void *context) {
     uintptr_t pc = 0, fp = 0, sp = 0, lr = 0;
     if (context != NULL) hero_stack_regs(context, &pc, &fp, &sp, &lr);
-    HeroSigEntry *e = hero_handler_of(mine, NULL);
-    if (e == NULL) return;
-    e->int_sp = sp;
-    e->decided = hero_cb_decision_held();
-    e->step = hero_signal_step();
-}
-
-/* A delivery's entry, `mine` its serial, given the contexts of the switch
- * the signal interrupted (`cut`, the two `hero_signal_in_switch` read). */
-static void hero_signal_mark_cut(uint64_t mine, bool cut, uintptr_t from, uintptr_t to) {
-    HeroSigEntry *e = cut ? hero_handler_of(mine, NULL) : NULL;
-    if (e == NULL) return;
-    e->cut_from = from;
-    e->cut_to = to;
+    return sp;
 }
 #endif
 
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+/* `parts/sighops.c`, below: is this thread inside a handler of C's, the answer
+ * one of the `HERO_SIG_` above; does it stand at `here` in one it was not known
+ * to; and the thread whose record is `own` leaves them all. */
+static int hero_signal_inside(HeroSignalStack *own);
+static bool hero_signal_arrived(HeroSignalStack *own, uintptr_t here);
+static void hero_signal_handlers_left(HeroSignalStack *own, bool by_c);
+#endif
+/* And the top of the coroutine range a frame lies on (defect 2852). */
 #if defined(HERO_SIG_WRAPS)
-/* `parts/sigentries.c`, below: is this thread inside a wrapped handler? And
- * the top of the coroutine range a frame lies on (defect 2852). */
-static int hero_sig_inside(HeroSignalStack *own);
 static bool hero_sig_coroutine_top(uintptr_t frame, uintptr_t *top);
 #elif defined(HERO_SIG_REBIND)
-/* `parts/rebind.c`, below: is this thread inside a trampolined handler? */
-static int hero_rebind_inside(void);
 static bool hero_rebind_coroutine_top(uintptr_t frame, uintptr_t *top);
 #endif
 
@@ -1331,12 +1275,14 @@ static void hero_rebind_ranges_claimed(uintptr_t lo, uintptr_t hi);
 static void hero_signal_thread_kept(HeroSignalStack *own) {
     own->thread_at = 0;
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-    uint64_t was = own->who;
+    /* A handler taken between this record's making and its number, as a constructor
+     * of C's runs or a process is claimed again, is this thread's still. */
+    uint64_t was = own->who, number = 0;
     own->who = atomic_fetch_add_explicit(&hero_signal_claims, 1, memory_order_relaxed) + 1;
-    /* What a constructor's C began before `main` was claimed runs on it still. */
-    for (int i = 0; i < own->depth; i += 1) {
-        HeroSigEntry *e = hero_signal_entry(own, i);
-        if (e != NULL && e->runner == was) e->runner = own->who;
+    HERO_HANDLERS_OF(i, was, true, &number) {
+        HeroSigEntry *e = &hero_handlers[i];
+        if (e->began == was) e->began = own->who;
+        if (hero_handler_run_by(e, hero_handler_state(e), was)) e->runner = hero_runner_word(own->who, hero_handler_state(e));
     }
 #endif
     if (own->hi <= own->lo) return;
@@ -1361,34 +1307,6 @@ static void hero_signal_thread_kept(HeroSignalStack *own) {
         }
     }
 }
-
-#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-/* THE THREAD WHOSE RECORD IS `own` LEAVES THE HANDLERS IT LISTS (defect 3539):
- * C ended it (`by_c`), or nothing of it runs again. One whose frames lie on the
- * thread's own stack goes with that stack, and so does one C ended the thread
- * from inside, which nothing suspends. Any other is frames on a stack C made,
- * switched away from, and another thread may go on with it, so it stands. Until
- * this defect it was forgotten with the record, and a function of the program's
- * ran inside it on the thread that resumed it. */
-static bool hero_signal_pinned(const HeroSignalStack *own, const HeroSigEntry *e);
-static void hero_signal_handlers_left(HeroSignalStack *own, bool by_c) {
-    for (int i = own->depth - 1; i >= 0; i -= 1) {
-        uint64_t number = 0;
-        HeroSigEntry *e = hero_signal_line(own, i, &number);
-        if (e == NULL) continue;
-        if ((e->at >= own->lo && e->at < own->hi) || (by_c && !hero_signal_pinned(own, e))) {
-            (void)hero_handler_over(number);
-        } else if (own->lines[i].number == 0) {
-            hero_handler_orphaned(own->lines[i].serial);
-        } else {
-            e->runner = 0;
-        }
-    }
-    own->depth = 0;
-    own->lost = 0;
-    hero_lefts_over(own->who);
-}
-#endif
 
 /* The slot of the thread whose record is `own` given back: once whoever waits
  * for it has, or, its end nobody's to wait for, in the last round of its
@@ -1420,13 +1338,13 @@ __attribute__((noinline)) static HeroSignalStack *hero_signal_own_anew(void) {
 }
 #endif
 
-/* The own stack of a claimed thread other than the one whose record is `own`
- * that holds `at`. Inside a signal. */
+/* The own stack of a claimed thread other than the one whose record is `own`,
+ * NULL for a thread of C's that has none, that holds `at`. Inside a signal. */
 __attribute__((unused)) static bool hero_signal_another(const HeroSignalStack *own, uintptr_t at, uintptr_t *slo,
                                                         uintptr_t *shi) {
-    if (at >= own->lo && at < own->hi) return false;
+    if (own != NULL && at >= own->lo && at < own->hi) return false;
     for (int i = 0; i < HERO_SIGNAL_THREADS; i += 1) {
-        if (i == own->thread_at - 1) continue;
+        if (own != NULL && i == own->thread_at - 1) continue;
         uintptr_t lo = atomic_load_explicit(&hero_signal_threads_lo[i], memory_order_relaxed);
         if (lo == 0 || at < lo) continue;
         uintptr_t hi = atomic_load_explicit(&hero_signal_threads_hi[i], memory_order_relaxed);
@@ -1438,177 +1356,6 @@ __attribute__((unused)) static bool hero_signal_another(const HeroSignalStack *o
     }
     return false;
 }
-
-#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-/* THE RULES OF A HANDLER THAT GOES FROM THREAD TO THREAD (defect 3539), the same
- * on both routes. Every rule of `parts/sigentries.c` and
- * `parts/rebind_entries.c` reads a thread's list; what is here keeps a handler
- * on the list of the thread that runs it, from the moment this runtime can
- * know it to the moment that thread leaves its frames, beside the list of the
- * thread it began on, so that a rule judges it the same whatever thread it
- * runs on.
- *
- * An entry pinned by rule 5 or 6, which no address may drop: it runs elsewhere,
- * or a swap or a `setcontext` made while it stood has not come back and the
- * last one seen did not land in it. Until this defect the last half was not
- * asked: a handler switched back to by `swapcontext`, whose switch suspended
- * every handler that stood, the one it had just resumed too, ran on marked as
- * switched away. Left there by a jump it stayed on the list for good, and the
- * next callback of a correct program was refused, on one thread as on two. */
-static bool hero_signal_pinned(const HeroSignalStack *own, const HeroSigEntry *e) {
-    return e->runner != own->who || (e->resumed == 0 && (hero_handler_swaps(e) > 0 || e->held != 0));
-}
-
-/* Whether the entry is told as one that switched away (`HERO_SIG_SWITCHED`): a
- * resumed handler too, whose words these have been since panel 255. */
-static bool hero_signal_switched(const HeroSignalStack *own, const HeroSigEntry *e) {
-    return e->runner != own->who || hero_handler_swaps(e) > 0 || e->held != 0;
-}
-
-/* The handler `number` names runs on the thread of `own` from now on, NULL for a
- * thread of C's that has no record: a landing in its own frames, or a swap
- * come back in them. No swap or `setcontext` suspends it any more, and a swap
- * made before returns late without releasing a later one's mark. Where it began
- * on another thread it takes a line here; where this list is full it counts as
- * one more lost, which refuses until it ends. Called with every signal but a
- * fault's held: between two of its stores a signal would find it on no list. */
-static void hero_signal_runs(HeroSignalStack *own, uint64_t number) {
-    uint64_t now = hero_handler_turned(number, own != NULL ? own->who : 0);
-    if (now == 0 || own == NULL) return;
-    HeroSigEntry *e = &hero_handlers[now & HERO_SIG_HANDLER_SLOT];
-    if (e->alt_hi > e->alt_lo) own->alt_seen = 1;
-    for (int i = 0; i < own->depth; i += 1) {
-        if (own->lines[i].serial != e->serial) continue;
-        if (own->lines[i].number != 0) own->lines[i].number = now;
-        return;
-    }
-    if (hero_signal_list(own, e->serial, now)) return;
-    own->lost += 1;
-    e->crowded = own->who;
-}
-
-/* Every handler this thread does not run whose frames lie on the stack
- * `[lo, hi)` at or above `t`, where this thread runs or is about to, runs here
- * from now on, the outermost listed first. Whether any did. Held as above. */
-static bool hero_signal_runs_there(HeroSignalStack *own, uintptr_t lo, uintptr_t hi, uintptr_t t) {
-    bool any = false;
-    uintptr_t under = UINTPTR_MAX, at = 0;
-    for (uint64_t number; (number = hero_handler_topmost(own->who, lo, hi, t, under, &at)) != 0; under = at) {
-        hero_signal_runs(own, number);
-        any = true;
-    }
-    return any;
-}
-
-/* Whether no handler of C's stands in the whole process: one read. */
-static inline bool hero_signal_none(void) {
-    return atomic_load_explicit(&hero_handlers_used, memory_order_relaxed) == 0;
-}
-
-/* The same, asked where no signal is held. */
-static bool hero_signal_runs_on(HeroSignalStack *own, uintptr_t lo, uintptr_t hi, uintptr_t t) {
-    if (hero_signal_none()) return false;
-    sigset_t was;
-    hero_signal_hold_all(&was);
-    bool any = hero_signal_runs_there(own, lo, hi, t);
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
-    return any;
-}
-
-/* The frames of the handler of `e`, from its own down to `lo`, on the stack
- * `[slo, shi)`, left by a jump. A re-entry's own entry holds the landing itself,
- * so its span reaches one byte above it. */
-static void hero_signal_left_frames(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t lo, uintptr_t slo,
-                                    uintptr_t shi) {
-    bool mine = e->alt_hi > e->alt_lo || (slo >= own->lo && shi <= own->hi);
-    hero_left_add(lo, e->unsure == 2 ? e->at + 1 : e->at, slo, shi, mine ? own->who : 0);
-}
-
-/* THIS THREAD LEAVES THE FRAMES OF A HANDLER THAT BEGAN ON ANOTHER, whose line
- * is `i`: it is the other's alone from now on, and whoever's resumes it. */
-static void hero_signal_parted(HeroSignalStack *own, int i) {
-    HeroSigEntry *e = hero_signal_entry(own, i);
-    if (e != NULL) e->runner = 0;
-    own->lines[i].serial = 0;
-    own->lines[i].number = 0;
-}
-
-/* A swap is about to leave: no handler is the one it lands in until its landing
- * says so. A jump is never asked this: it judges the handler it leaves, which
- * is one that runs. */
-static void hero_signal_leaving(HeroSignalStack *own) {
-    for (int i = 0; i < own->depth; i += 1) {
-        HeroSigEntry *e = hero_signal_entry(own, i);
-        if (e != NULL) e->resumed = 0;
-    }
-}
-
-/* EVERY STANDING HANDLER SUSPENDED (rule 5), by a swap about to leave: each
- * one's number kept in `marks`, in the swap's own frame. `under` is the lines
- * whose handlers the frame lies inside (`hero_sig_under`), said again in
- * `beneath` by their place in `marks`: those go where the frame goes. One that
- * began on another thread, and that the swap does not land in, is left. */
-static int hero_signal_suspend(HeroSignalStack *own, uint64_t *marks, unsigned under, unsigned *beneath) {
-    int n = 0;
-    for (int i = 0; i < own->depth && n < HERO_SIG_LINES; i += 1) {
-        uint64_t number = 0;
-        const HeroSigEntry *e = hero_signal_line(own, i, &number);
-        if (e == NULL) continue;
-        hero_handler_suspend(number);
-        if ((under >> i & 1u) != 0) *beneath |= 1u << n;
-        marks[n] = number;
-        n += 1;
-        if (own->lines[i].number != 0 && e->resumed == 0) hero_signal_parted(own, i);
-    }
-    hero_signal_trim(own);
-    return n;
-}
-
-/* THE SWAP IS BACK IN ITS OWN FRAME, on the thread of `own`, NULL for one of
- * C's, or was refused and never left it: the handlers whose frames it runs in
- * run here now. Where the landing saw them they already do, and their numbers
- * are gone; where it did not (another coroutine ended, and its `uc_link` led
- * here), this is what sees them. The rest of its marks are taken back, on
- * whatever thread. */
-__attribute__((noinline)) static void hero_signal_swapped(HeroSignalStack *own, const uint64_t *marks, int n,
-                                                          unsigned beneath) {
-    __asm__ __volatile__("");
-    if (beneath != 0) {
-        sigset_t was;
-        hero_signal_hold_all(&was);
-        for (int j = 0; j < n; j += 1) {
-            if ((beneath >> j & 1u) != 0) hero_signal_runs(own, marks[j]);
-        }
-        pthread_sigmask(SIG_SETMASK, &was, NULL);
-    }
-    for (int j = 0; j < n; j += 1) hero_handler_release(marks[j]);
-}
-
-/* THE HANDLER BORN `mine` HAS RETURNED THROUGH ITS WRAPPER OR TRAMPOLINE, on
- * the thread of `own`, NULL for one of C's: it is over on every list, and so is
- * every handler listed here after it that nothing suspends. `lost`: it began
- * with no entry, on this thread. Every signal but a fault's held. */
-static void hero_signal_ended(HeroSignalStack *own, uint64_t mine, bool lost) {
-    int at = -1;
-    for (int i = 0; own != NULL && mine != 0 && i < own->depth; i += 1) {
-        if (own->lines[i].serial == mine && hero_signal_entry(own, i) != NULL) at = i;
-    }
-    if (at >= 0) {
-        for (int i = own->depth - 1; i >= at; i -= 1) {
-            const HeroSigEntry *e = i < own->depth ? hero_signal_entry(own, i) : NULL;
-            if (e != NULL && (i == at || !hero_signal_pinned(own, e))) hero_signal_drop(own, i);
-        }
-    } else {
-        uint64_t number = 0;
-        const HeroSigEntry *e = hero_handler_of(mine, &number);
-        if (e != NULL) {
-            if (own != NULL && own->lost > 0 && e->crowded == own->who) own->lost -= 1;
-            (void)hero_handler_over(number);
-        }
-    }
-    if (own != NULL && lost && own->lost > 0) own->lost -= 1;
-}
-#endif
 
 /* Whether the pair kept at `at`, a coroutine's base (`hero_stack_base_make`),
  * no longer holds `w0` and `w1`: something wrote over the range's top. Read by
@@ -1658,6 +1405,7 @@ static void hero_signal_claimed(void) { hero_signal_thread_kept(&hero_signal_sta
 #define HERO_SIGNAL_OFFSTACK 9
 #define HERO_SIGNAL_UNPLACED 10
 #define HERO_SIGNAL_AWAY 11
+#define HERO_SIGNAL_CROWDED 12
 
 /* EVERY REFUSAL THE FOURTH QUESTION MAKES SAYS WHAT THE RUNTIME KNOWS, never
  * more (the author's ruling B of 2026-11-20 on defect 2522's rows 1 and 2).
@@ -1698,6 +1446,11 @@ static void hero_signal_claimed(void) { hero_signal_thread_kept(&hero_signal_sta
  * standing (the ffi-pragmatist's (e) of panel 264): 2919's shapes over
  * Boost.Context, whose handler's point Boost's own assembly keeps while the
  * jump runs elsewhere and the program is called there.
+ *
+ * HERO_SIGNAL_CROWDED: more handlers stand in the process than have an entry each
+ * (`hero_handlers_unkept`, `parts/sighandlers.c`), and this thread, inside a
+ * handler or off its own stack, may be running one of the rest, which nothing
+ * names (defect 3539). It says neither that it is nor that it is not.
  *
  * HERO_SIGNAL_SWITCHED: the handler switched to another context (`swapcontext`
  * or `setcontext` into a context `makecontext` made) and this runtime has not
@@ -1817,6 +1570,11 @@ static _Noreturn void hero_signal_refuse(const char *what, int how) {
               "taken it, off those frames, so the jump did not leave them and the handler was not seen "
               "to end: a handler not seen to end is held to be running, where neither this runtime's "
               "memory nor the C library's is safe to use. "
+        : how == HERO_SIGNAL_CROWDED
+            ? " was called where this thread may be inside a signal handler of C's, while the program is inside "
+              "more of them at once than the 4096 this runtime tells apart, so whether it is inside one of the "
+              "rest is not known: a handler not seen to end is held to be running, where neither this runtime's "
+              "memory nor the C library's is safe to use. "
         : how == HERO_SIGNAL_SWITCHED
             ? " was called while a signal handler of C's that this runtime saw begin had switched to "
               "another context (`swapcontext`, or `setcontext` into a context `makecontext` made) and "
@@ -1880,26 +1638,18 @@ __attribute__((noinline, cold)) static _Noreturn void hero_signal_refuse_inside(
                              : inside == HERO_SIG_OFFSTACK   ? HERO_SIGNAL_OFFSTACK
                              : inside == HERO_SIG_UNPLACED   ? HERO_SIGNAL_UNPLACED
                              : inside == HERO_SIG_AWAY       ? HERO_SIGNAL_AWAY
+                             : inside == HERO_SIG_CROWDED    ? HERO_SIGNAL_CROWDED
                                                              : HERO_SIGNAL_STANDING);
 }
 
-#if defined(HERO_SIG_WRAPS)
-static bool hero_sig_arrived(HeroSignalStack *own, uintptr_t here);
-#elif defined(HERO_SIG_REBIND)
-static bool hero_rebind_arrived(HeroSignalStack *own, uintptr_t here);
-#endif
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-/* A callback asked at `at`, off this thread's own stack, by a thread that knew of
- * no handler it is inside: refused where it stands in the frames of one. */
-__attribute__((noinline, cold)) static void hero_signal_arrived(HeroSignalStack *own, const char *what, uintptr_t at) {
-#if defined(HERO_SIG_WRAPS)
-    if (!hero_sig_arrived(own, at)) return;
-    int inside = hero_sig_inside(own);
-#else
-    if (!hero_rebind_arrived(own, at)) return;
-    int inside = hero_rebind_inside();
-#endif
-    if (inside != HERO_SIG_OUTSIDE) hero_signal_refuse_inside(what, inside);
+/* A callback asked at `at`, on a stack another thread may have run on, by a thread
+ * that knew of no handler it is inside: refused where it stands in the frames of
+ * one, and where some handler has no entry to say so. */
+__attribute__((noinline, cold)) static void hero_signal_asked_away(HeroSignalStack *own, const char *what,
+                                                                   uintptr_t at) {
+    if (hero_signal_arrived(own, at)) hero_signal_refuse_inside(what, hero_signal_inside(own));
+    if (atomic_load(&hero_handlers_unkept) != 0) hero_signal_refuse_inside(what, HERO_SIG_CROWDED);
 }
 #endif
 
@@ -1955,10 +1705,8 @@ static inline __attribute__((always_inline)) void hero_callback_asked(const char
     if (wrapped != 0 && (back == wrapped || back == wrapped_info)) hero_signal_refuse(what, HERO_SIGNAL_DELIVERED);
     HeroSignalStack *own = hero_signal_own_now();
     if (own == NULL && atomic_load_explicit(&hero_own_any, memory_order_acquire)) hero_thread_refuse(what);
-#if defined(HERO_SIG_WRAPS)
-    int inside = hero_sig_inside(own);
-#elif defined(HERO_SIG_REBIND)
-    int inside = hero_rebind_inside();
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    int inside = hero_signal_inside(own);
 #else
     int inside = HERO_SIG_OUTSIDE;
 #endif
@@ -1971,7 +1719,7 @@ static inline __attribute__((always_inline)) void hero_callback_asked(const char
         /* Off the thread's own stack: it may stand in the frames of a handler
          * another thread began, taken there by a switch this runtime cannot
          * see (defect 3539). */
-        if (!hero_signal_none()) hero_signal_arrived(own, what, at);
+        if (!hero_signal_none()) hero_signal_asked_away(own, what, at);
 #endif
         stack_t now;
         if (sigaltstack(NULL, &now) == 0 && (now.ss_flags & SS_ONSTACK) != 0) hero_signal_refuse(what, HERO_SIGNAL_CALLED);
@@ -1996,6 +1744,11 @@ static inline __attribute__((always_inline)) void hero_callback_asked(const char
     bool on_coroutine = hero_rebind_coroutine_top(at, &coroutine);
 #endif
     if (on_coroutine && coroutine - 2 * sizeof(uintptr_t) < top) top = coroutine - 2 * sizeof(uintptr_t);
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    /* A coroutine's stack is any thread's to run on, one carved from this
+     * thread's own too (defect 3539). */
+    if (on_coroutine && !hero_signal_none()) hero_signal_asked_away(own, what, at);
+#endif
     /* And it looks for the kernel's own delivery alone (defect
      * d-lane-sig-family-3): a delivery a route makes, Linux's wrapper or
      * Darwin's trampoline, stands as an entry while its handler runs, and the
@@ -2084,6 +1837,9 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
               "one written in assembly), and C then jumped (`longjmp`, `siglongjmp`, `_longjmp` or "
               "`setcontext`) from where that switch had taken it, off the handler's frames, which does not "
               "leave them"
+        : inside == HERO_SIG_CROWDED
+            ? "stood beside more of them, in the whole program, than the 4096 this runtime tells apart, so "
+              "whether it ended is not known"
             : "began, and C left it, or switched away from it, in a way this runtime does not follow (a "
               "library's own context switch, an inline `__builtin_longjmp`, a C++ exception, a jump inside a "
               "system library)",
@@ -2113,9 +1869,9 @@ static void hero_rebind_ranges_seen(const HeroSignalStack *own, uintptr_t sp);
  * `hero_c_watched` reads 1: any entry of this thread standing refuses, as at
  * a callback (`hero_callback_asked`), told in the words of the state of the
  * innermost. A thread nothing claimed has no entries, so nothing to ask; and
- * the record's depth and lost count are read first, here, so a return with
- * nothing standing, every return of a correct program, asks for the record
- * once and walks nothing. */
+ * whether any was listed is read first, here, so a return with nothing standing,
+ * every return of a correct program, asks for the record once and walks
+ * nothing; one after a handler of this thread's ended on another walks once. */
 void hero_c_returned(const HeroPlace *here, const char *name) {
     HeroSignalStack *own = hero_signal_own_now();
     if (own == NULL) return;
@@ -2131,11 +1887,9 @@ void hero_c_returned(const HeroPlace *here, const char *name) {
 #elif defined(HERO_SIG_REBIND)
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
 #endif
-    if (own->depth == 0 && own->lost == 0) return;
-#if defined(HERO_SIG_WRAPS)
-    int inside = hero_sig_inside(own);
-#elif defined(HERO_SIG_REBIND)
-    int inside = hero_rebind_inside();
+    if (own->listed == own->emptied) return;
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+    int inside = hero_signal_inside(own);
 #else
     int inside = HERO_SIG_OUTSIDE;
 #endif

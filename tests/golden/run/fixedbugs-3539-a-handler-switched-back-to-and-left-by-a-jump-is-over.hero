@@ -8,7 +8,7 @@
 # just resumed, whose frames it landed in; the jump that left that handler then
 # passed it over as one switched away.
 # Fix: an entry says whether the last switch landed in its own frames, and one
-# that did is a handler that runs (`hero_signal_pinned`, `runtime/parts/sigguard.c`).
+# that did is a handler that runs (`hero_signal_pinned`, `runtime/parts/sighops.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
     function f3539_plan(threads: cstr, handler: cstr) -> i64

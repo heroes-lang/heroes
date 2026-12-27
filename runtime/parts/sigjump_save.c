@@ -180,7 +180,7 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || env == NULL) {
         if (env != NULL && !hero_signal_none() && !hero_jmp_recording()) {
-            hero_sig_judge_bare(here, hero_jmp_sp_of((const struct __jmp_buf_tag *)env));
+            hero_signal_judge_bare(here, hero_jmp_sp_of((const struct __jmp_buf_tag *)env), true);
         }
         hero_sig_range_moved(own, here, 0);
         return 0;
@@ -188,13 +188,13 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
     hero_sig_ranges_seen(own, here);
     uintptr_t judged = 0;
     hero_left_lived(here);
-    bool standing = hero_sig_standing_at(own, here);
+    bool standing = hero_signal_standing_at(own, here);
     if (!hero_jmp_recording()) {
         uintptr_t t = hero_jmp_sp_of((const struct __jmp_buf_tag *)env);
         hero_jmp_across(own, t, here);
         judged = t;
         hero_signal_switch_left(own, t);
-        if (standing || hero_sig_lands_in(own, t)) hero_sig_judge(own, t, false, here);
+        if (standing || hero_signal_elsewhere(own, t)) hero_signal_judge(own, t, false, here);
         hero_cb_jumped(t, here);
         hero_sig_reenter_at(own, t, here);
         hero_sig_range_moved(own, here, t);
@@ -205,7 +205,7 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
             hero_jmp_across(own, t, here);
             judged = t;
             hero_signal_switch_left(own, t);
-            if (standing || hero_sig_lands_in(own, t)) hero_sig_judge(own, t, true, here);
+            if (standing || hero_signal_elsewhere(own, t)) hero_signal_judge(own, t, true, here);
             hero_cb_jumped(t, here);
             hero_jmp_landed_at(own, t, back, here);
             hero_sig_range_moved(own, here, t);
@@ -213,7 +213,7 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
             hero_sig_range_moved(own, here, 0);
         }
     }
-    if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
+    if (standing && !hero_signal_in_any(own)) hero_signal_jump_checked();
     return judged;
 }
 
@@ -228,15 +228,21 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
 #endif
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || ucp == NULL) {
-        if (ucp != NULL && !hero_signal_none() && !hero_ctx_recording()) {
-            hero_sig_judge_bare((uintptr_t)__builtin_frame_address(0), hero_jmp_context_sp(ucp));
+        if (ucp != NULL && !hero_ctx_recording()) {
+            /* A coroutine a thread of C's begins is a live range too: a thread of
+             * the program's may go on with it, and with a handler begun in it. */
+            uintptr_t t = hero_jmp_context_sp(ucp), lo = 0, hi = 0;
+            hero_sig_range_entered(t, ucp);
+            if (!hero_signal_none()) {
+                hero_signal_judge_bare((uintptr_t)__builtin_frame_address(0), t, !hero_sig_live_range(t, &lo, &hi));
+            }
         }
         hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
         return 0;
     }
     hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     hero_left_lived((uintptr_t)__builtin_frame_address(0));
-    bool standing = hero_sig_standing_at(own, (uintptr_t)__builtin_frame_address(0));
+    bool standing = hero_signal_standing_at(own, (uintptr_t)__builtin_frame_address(0));
     uintptr_t t = 0;
     bool back = false;
     bool route_c = !hero_ctx_recording();
@@ -247,7 +253,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
         int made = hero_sig_range_switched(ucp);
         if (!hero_jmp_switch_target(own, ucp, made, &t, &back)) {
             hero_jmp_unfollowed(own, ucp, standing);
-            if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
+            if (standing && !hero_signal_in_any(own)) hero_signal_jump_checked();
             hero_sig_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
             return 0;
         }
@@ -276,14 +282,14 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
                       (hero_sig_live_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);
     /* The handlers judged first, then the records given back, as at a jump
      * of the setjmp family (`hero_jmp_jump`, panel 264's R1). */
-    if (standing || hero_sig_lands_in(own, t)) hero_sig_judge_set(own, t, !route_c);
+    if (standing || hero_signal_elsewhere(own, t)) hero_signal_judge_set(own, t, !route_c, here);
     if (gives_back) hero_cb_jumped(t, here);
     if (route_c) {
         hero_sig_reenter(own, t);
     } else {
         hero_jmp_landed(own, t, back);
     }
-    if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
+    if (standing && !hero_signal_in_any(own)) hero_signal_jump_checked();
     hero_sig_range_moved(own, here, t);
     return t;
 }
@@ -298,7 +304,7 @@ static void hero_jmp_saving(void) {
     if (hero_lefts_none() && (own == NULL || hero_signal_none())) return;
     uintptr_t below = hero_jmp_below();
     hero_left_lived(below);
-    if (own != NULL && hero_sig_standing_at(own, below)) hero_sig_saved_at(own, below);
+    if (own != NULL && hero_signal_standing_at(own, below)) hero_signal_saved_at(own, below);
 }
 
 /* THE SAVE POINTS: under A the buffer noted with a frame below this one's
@@ -380,7 +386,7 @@ int(getcontext)(ucontext_t *ucp) {
  * `hero_jmp_jump` judges the handlers, or 0 where the unwind is not asked. */
 static uintptr_t hero_jmp_unwinds(const struct __jmp_buf_tag *env, uintptr_t here, uintptr_t *lo, uintptr_t *hi) {
     HeroSignalStack *own = hero_sig_own();
-    if (own == NULL || env == NULL || hero_sig_standing(own) || hero_jmp_recording()) return 0;
+    if (own == NULL || env == NULL || hero_signal_in_any(own) || hero_jmp_recording()) return 0;
     /* And only from the thread's own stack to a target on it, never from a
      * stack `makecontext` was handed or one the runtime does not know (a
      * coroutine's, leaving for good or switching by a jump). */
@@ -570,7 +576,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
     if (own != NULL) {
         hero_jmp_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), oucp, ucp);
     }
-    uint64_t marks[HERO_SIG_LINES];
+    uint64_t marks[HERO_SIG_MARKS];
     unsigned beneath = 0;
     int n = 0;
     uintptr_t toward = 0;
@@ -579,7 +585,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
      * the landing, so a coroutine that had left a handler by a jump and swapped
      * away from deeper was told it re-entered it (defect 3539). */
     if (!hero_lefts_none()) hero_left_lived(hero_jmp_below() - HERO_CTX_KEPT_FRAME);
-    hero_sig_saved_at(own, (uintptr_t)__builtin_frame_address(0));
+    hero_signal_saved_at(own, (uintptr_t)__builtin_frame_address(0));
     hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     if (own != NULL && oucp != NULL && ucp != NULL) {
         bool field = !hero_ctx_recording();
@@ -592,7 +598,7 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
             known = hero_jmp_switch_target(own, ucp, hero_sig_range_switched(ucp), &t, &back);
         }
         if (known) toward = t;
-        n = hero_sig_swap_leaves(own, (uintptr_t)__builtin_frame_address(0), known ? t : 0, marks, &beneath);
+        n = hero_signal_swap_leaves(own, (uintptr_t)__builtin_frame_address(0), known ? t : 0, marks, &beneath);
         if (field) {
             hero_sig_reenter(own, t);
         } else {
@@ -604,9 +610,13 @@ hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp,
             if (known) {
                 hero_jmp_landed(own, t, back);
             } else {
-                hero_jmp_unfollowed(own, ucp, hero_sig_standing(own));
+                hero_jmp_unfollowed(own, ucp, hero_signal_in_any(own));
             }
         }
+    } else if (own == NULL && oucp != NULL && ucp != NULL && !hero_ctx_recording()) {
+        uintptr_t t = hero_jmp_context_sp(ucp);
+        hero_sig_range_entered(t, ucp);
+        n = hero_signal_swap_leaves(NULL, (uintptr_t)__builtin_frame_address(0), t, marks, &beneath);
     }
     if (!hero_ctx_recording()) hero_ctx_watch_end(ucp);
     hero_fiber_jump(toward);

@@ -252,7 +252,12 @@ static void hero_own_away(HeroOwn *own) {
 #if !defined(_WIN32)
     hero_signal_thread_slot(&own->hero_signal_stack_own);
 #if !defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
-    if (own->hero_stack_alt_own != NULL) munmap(own->hero_stack_alt_own, own->hero_stack_alt_size_own);
+    if (own->hero_stack_alt_own != NULL) {
+        /* No handler goes on there now: one parked on it is over (defect 3539). */
+        uintptr_t lo = (uintptr_t)own->hero_stack_alt_own;
+        hero_handlers_remade(lo, lo + own->hero_stack_alt_size_own);
+        munmap(own->hero_stack_alt_own, own->hero_stack_alt_size_own);
+    }
 #endif
 #endif
     bool named = hero_cb_away(&own->thread);

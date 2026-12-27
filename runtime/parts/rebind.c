@@ -37,7 +37,7 @@
  * An install reaches `hero_rebind_sigaction`: the C library's own install,
  * then the same action handed to libsystem_kernel's `__sigaction` with this
  * route's trampoline, which keeps the entries this thread is inside. The
- * thunk asks whether any stands (`hero_rebind_inside`, `parts/sigguard.c`).
+ * thunk asks whether any stands (`hero_signal_inside`, `parts/sighops.c`).
  *
  * THE TRAMPOLINE IS libSystem's `_sigtramp`'S CONTRACT (panel 249's
  * ffi-pragmatist, read in `_sigtramp`'s disassembly and run): the kernel calls
@@ -111,9 +111,9 @@
  *    only about a target, where it costs a told refusal.
  * 8. A HANDLER IS THE PROCESS'S, NOT ONE THREAD'S (defect 3539): C may switch
  *    away from it and go on with it on another thread. `sighandlers.c`
- *    holds it once. The thread it began on lists it until it is over anywhere,
+ *    holds it once. The thread it began on is inside it until it is over anywhere,
  *    since the code its signal interrupted is that thread's; the thread that
- *    runs it lists it from the swap that lands in its frames to the one that
+ *    runs it is inside it from the swap that lands in its frames to the one that
  *    leaves them. So a return or a jump made on either ends it for both, and
  *    until then a call of the program's made on either is refused.
  * A JUMP OR AN ENTRY THIS ROUTE CANNOT JUDGE KEEPS EVERY ENTRY: a miss is a

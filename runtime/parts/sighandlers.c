@@ -26,21 +26,30 @@
  * WHY NOT THE STACK'S OWN MEMORY. The first thread would read it to learn
  * whether a handler it began still counts, and C may have freed the stack.
  *
- * A HANDLER HAS TWO THREADS. The one it BEGAN on lists it until it is over,
- * wherever it ends: the code the signal interrupted is that thread's, and so
- * is whatever step it interrupted (panel 255's ruling R4). The one that RUNS
- * it (`runner`) lists it from the landing that resumes it there to the switch,
- * the jump or the return that leaves its stack, and no longer: nothing of that
- * thread's was interrupted. They are one thread in most programs.
+ * A HANDLER HAS TWO THREADS. The one it BEGAN on (`began`) is inside it until it
+ * is over, wherever it ends: the code the signal interrupted is that thread's,
+ * and so is whatever step it interrupted (panel 255's ruling R4). The one that
+ * RUNS it, or ran it last, (`runner`) has it from the landing that resumes it
+ * there to the switch, the jump or the return that leaves its stack, and no
+ * longer: nothing of that thread's was interrupted. They are one thread in most
+ * programs. NO THREAD KEEPS A LIST: a list went stale where another thread ended
+ * what it named, had a last place past which a handler was on none, and was
+ * walked by rules that never asked who ran what they found; so a thread's
+ * handlers are the entries that name it, and its record keeps one count
+ * (`HeroSignalStack`'s `listed`), whether any may. A RULE TOUCHES ONLY WHAT ITS
+ * THREAD RUNS: what the first thread does while a second is inside the handler,
+ * a swap to another of its tasks, a jump, a `setcontext`, says nothing of it.
  *
  * AND WHICH RESUMPTION IS WHICH IS ONE WORD. `hold` carries the entry's turn, a
- * count that moves each time the handler is resumed, and how many swaps
- * suspend it. A slot and a turn are a NUMBER. A thread's record
- * (`HeroSignalStack`, `parts/sigguard.c`) lists what it runs of another
- * thread's by number, so the line is gone the moment a third resumes it; a
- * swap's frame keeps the numbers it suspended, so what it gives back late, on
- * whatever thread, touches only a handler nobody has resumed since. Nobody
- * writes in another thread's record, waits, takes a lock or allocates.
+ * count that moves each time the handler is resumed, and under it everything a
+ * rule may write about the handler: how many swaps suspend it, whether it runs,
+ * whether a jump may have left it. A slot and a turn are a NUMBER, and every
+ * one of those is written by a compare and exchange that asks for the number
+ * its writer judged. So what a rule on one thread, or a swap's frame that comes
+ * back late, has to say of a handler touches it only while nobody has resumed it
+ * since; and `runner` carries the turn it was written for, so between the two
+ * stores of a resumption the handler is nobody's rather than the last one's.
+ * Nobody writes in another thread's record, waits, takes a lock or allocates.
  *
  * WHAT IS SHARED AND HOW. Every word another thread may read is atomic, and a
  * slot is read by its turn: the word first, the fields, then a compare and
@@ -54,75 +63,91 @@
  * next, so a span kept in the record of the thread that jumped went stale where
  * another ran there, and said nothing to one that jumped back into it.
  *
- * Needs `hero_signal_hold_all`, `parts/sigguard.c`'s, which comes next, and
- * whose record lists the entries.
- * What a thread may take, and when, is that file's and the two routes'
+ * Needs `hero_signal_hold_all`, `parts/sigguard.c`'s, which comes next. What a
+ * thread may take, and when, is `parts/sighops.c`'s, and the two routes'
  * (`parts/sigentries.c`, `parts/rebind_entries.c`). */
 #if !defined(_WIN32)
 
-/* A slot for each of the handlers `HERO_SIGNAL_THREADS` threads may be inside,
- * `HERO_SIG_DEPTH` each. Zeroed memory the system maps as it is first written,
- * so a program with no handler pays the address space alone. Full, a handler
- * runs with no entry and is counted (`lost`), which refuses until it ends. */
+/* A slot for each handler that stands, but those counted in another
+ * (`inner`): eight to a stack (`HERO_SIG_DEPTH`), so handlers on 512 stacks at
+ * least. Zeroed memory the system maps as it is first written, so a program with
+ * no handler pays the address space alone.
+ *
+ * FULL, A HANDLER RUNS WITH NO SLOT, and `hero_handlers_unkept` counts it, for
+ * the process and not for a thread, since nothing names the thread that will go
+ * on with it. THE SIDE THIS ERRS ON IS THE TOLD REFUSAL: while the count is not
+ * 0, a callback is refused on every thread that is inside a handler or off its
+ * own stack, where one of those may be running, whether one is or not. It ends
+ * as each of them returns, on whatever thread; one that leaves by a jump instead
+ * is not known to have left, and the count keeps it until the process ends. */
 #define HERO_SIG_HANDLERS 4096
 #define HERO_SIG_HANDLER_SLOT ((uint64_t)HERO_SIG_HANDLERS - 1)
 #define HERO_SIG_HANDLER_BITS 12
 _Static_assert(HERO_SIG_HANDLERS == 1 << HERO_SIG_HANDLER_BITS, "a number's low bits name the slot");
 
-/* `hold`: whether the slot is in use, or being filled or emptied; how many swaps suspend
- * the handler; and above them its turn, 44 bits, which never goes back. */
+/* `hold`: whether the slot is in use, or being filled or emptied; what is said of
+ * the handler; how many swaps suspend it; and above them its turn, 40 bits,
+ * which never goes back.
+ *
+ * RESUMED: the last switch seen while it stood landed in its own frames, so it
+ * RUNS, and neither that switch nor an older one pins it. HELD: a `setcontext`
+ * into a coroutine's stack holds it until it ends or is resumed (rule 6), or a
+ * swap had no room to say it suspends it. ORPHAN: the thread it began on has
+ * ended, or it began on a thread of C's own, so it refuses only a thread that
+ * runs it. REMADE: the memory its frames lie in was made another stack since
+ * (`makecontext` over it, a thread claimed on it): nothing goes on there, so no
+ * thread resumes it; the one it began on refuses as before, for the author's
+ * ruling R4 (panel 255). SAVED: a save point was made inside its frames (defect
+ * 2872). KEPT, two bits: why a jump this runtime followed and judged left the
+ * entry standing with no mark (`HERO_SIG_KEPT_UNPLACED`, `HERO_SIG_KEPT_AWAY`),
+ * for the refusal's words alone. UNSURE, three bits: 1 where a jump this runtime
+ * could not follow passed over it, 2 where the entry is itself a re-entry (a
+ * jump landed in frames the thread had left), 3 where a jump onto a coroutine's
+ * stack passed over it and did not leave it (defect 2705) and 4 the same onto a
+ * stack route A holds a coroutine's with no switch into it seen (defect 2745), 5
+ * where a jump made inside its frames on a coroutine's stack landed off that
+ * stack while a save point made inside them could still switch back (defect
+ * 2872), 6 where a jump made inside its frames with no save point seen there
+ * landed off the stack they lie on, not back into the call its signal
+ * interrupted (panel 264's R1, defect 2919: a save point this runtime cannot see
+ * may switch back). */
 #define HERO_HOLD_USED ((uint64_t)1)
 #define HERO_HOLD_FILLING ((uint64_t)2)
-#define HERO_HOLD_SWAP ((uint64_t)4)
-#define HERO_HOLD_TURN ((uint64_t)1 << 20)
+#define HERO_HOLD_RESUMED ((uint64_t)4)
+#define HERO_HOLD_HELD ((uint64_t)8)
+#define HERO_HOLD_ORPHAN ((uint64_t)16)
+#define HERO_HOLD_REMADE ((uint64_t)32)
+#define HERO_HOLD_SAVED ((uint64_t)64)
+#define HERO_HOLD_KEPT ((uint64_t)1 << 7)
+#define HERO_HOLD_UNSURE ((uint64_t)1 << 9)
+#define HERO_HOLD_SWAP ((uint64_t)1 << 12)
+#define HERO_HOLD_TURN ((uint64_t)1 << 24)
 #define HERO_HOLD_SWAPS (HERO_HOLD_TURN - HERO_HOLD_SWAP)
 
 /* One handler of C's a thread is inside, on both routes (Darwin's trampoline,
  * `parts/rebind.c`; Linux's wrapper, `parts/siginstall.c`; panel 255's R1 and
- * R3, defects 2679 and 2702). Its frame, compared and never read through;
- * `serial`, the number it was born with, unique in the process, which a record
- * of route A and the wrapper's frame name it by; the alternate stack it was
- * pushed on (none where `alt_lo == alt_hi`); `runner`, the number of the thread
- * that runs it or ran it last (`who`, `parts/sigguard.c`), 0 once a thread it
- * did not begin on has left it; whether a `setcontext` into a
- * coroutine's stack holds it until it ends (rule 6); `resumed`, whether the
- * last switch seen while it stood landed in its own frames, so it RUNS, and
- * neither that switch nor an older one pins it (defect 3539);
- * `unsure`, 1 where a jump this runtime could not follow passed
- * over it, 2 where the entry is itself a re-entry (a jump landed in frames
- * the thread had left), 3 where a jump onto a coroutine's stack passed over
- * it and did not leave it (defect 2705) and 4 the same onto a stack route A
- * holds a coroutine's with no switch into it seen (defect 2745), 5 where a jump
- * made inside its frames on a coroutine's stack landed off that stack while a
- * save point made inside them could still switch back (defect 2872), 6 where
- * a jump made inside its frames with no save point seen there landed off the
- * stack they lie on, not back into the call its signal interrupted (panel
- * 264's R1, defect 2919: a save point this runtime cannot see may switch back);
- * whether such a save point was made (`saved`); `kept`, why a jump this
- * runtime followed and judged left the entry standing with none of those marks
- * (`HERO_SIG_KEPT_UNPLACED`, `HERO_SIG_KEPT_AWAY`), for the refusal's words
- * alone. */
+ * R3, defects 2679 and 2702). Its frame, compared and never read through; `serial`,
+ * the number it was born with, unique in the process, which a record of route A
+ * and the wrapper's frame name it by; the alternate stack it was pushed on (none
+ * where `alt_lo == alt_hi`); and what is written once, as it begins. A thread is
+ * named by its claim's number (`who`, `parts/sigguard.c`), 0 for one of C's own
+ * that has no record. */
 typedef struct {
     _Atomic uint64_t hold;
-    _Atomic uintptr_t at;
+    /* The thread that runs it or ran it last, and the turn that was said for
+     * (`hero_runner_word`); 0 for the thread once one it did not begin on has
+     * left it. */
+    _Atomic uint64_t runner;
+    /* When the thread that runs it took it, on one clock with every birth:
+     * which of a thread's handlers is the innermost, and which stood there
+     * before. */
+    _Atomic uint64_t since;
+    _Atomic uint64_t born;
     _Atomic uint64_t serial;
+    _Atomic uint64_t began;
+    _Atomic uintptr_t at;
     _Atomic uintptr_t alt_lo;
     _Atomic uintptr_t alt_hi;
-    _Atomic uint64_t runner;
-    _Atomic int held;
-    _Atomic int resumed;
-    _Atomic int unsure;
-    _Atomic int saved;
-    _Atomic int kept;
-    /* Whether the thread it began on has ended. */
-    _Atomic int orphan;
-    /* The thread that runs it and had no line for it, which counts it lost. */
-    _Atomic uint64_t crowded;
-    /* Whether the memory its frames lie in was made another stack since
-     * (`makecontext` over it, a thread claimed on it): nothing goes on there,
-     * so no thread resumes it. The one it began on refuses as before, for
-     * the author's ruling R4 (panel 255). */
-    _Atomic int remade;
     /* Where the signal interrupted a switch of contexts the thread was
      * making, the contexts that switch saves into and loads (defect 2871);
      * `cut_to` 0 elsewhere. */
@@ -132,6 +157,9 @@ typedef struct {
      * kernel hands the handler (defect 2918); 0 where none was read (an entry
      * a landing pushed). */
     _Atomic uintptr_t int_sp;
+    /* How many handlers begun inside it, on its stack, have no entry of their
+     * own (`hero_signal_nested`): they go where it goes, and end with it. */
+    _Atomic int inner;
     /* Whether the decision stack of the thread it began on was held as the
      * signal came, a callback's stub between taking its slot and giving it back
      * (defect 3307, `hero_cb_decision_held`); 0 for an entry a landing pushed. */
@@ -143,11 +171,17 @@ typedef struct {
 } HeroSigEntry;
 
 static HeroSigEntry hero_handlers[HERO_SIG_HANDLERS];
-/* How many slots are in use, which a question asks before it walks; and which,
- * a bit each, so a walk reads 64 words and the entries in use. A bit is set
- * once its slot is published and cleared before it is free again. */
+/* How many handlers stand, those with no slot too, which a question asks before
+ * it walks: raised before a handler can be found and lowered after it cannot, so
+ * 0 is never read while one stands. And which slots, a bit each, with how many of
+ * the words of bits were ever written: the lowest free slot is given out, so a
+ * walk reads a word for every 64 handlers that ever stood at once, and the
+ * entries in use. */
 static _Atomic int hero_handlers_used = 0;
+static _Atomic int hero_handlers_unkept = 0;
+static _Atomic int hero_handlers_words = 0;
 static _Atomic uint64_t hero_handlers_bits[HERO_SIG_HANDLERS / 64];
+static _Atomic uint64_t hero_handlers_clock = 0;
 
 /* The next slot in use at or above `from` of a table whose `words` words of bits
  * are `bits`, -1 where there is none. */
@@ -159,11 +193,23 @@ __attribute__((always_inline)) static inline int hero_slot_next(const _Atomic ui
     }
     return -1;
 }
-static int hero_handler_next(int from) { return hero_slot_next(hero_handlers_bits, HERO_SIG_HANDLERS / 64, from); }
+static int hero_handler_next(int from) {
+    return hero_slot_next(hero_handlers_bits, atomic_load_explicit(&hero_handlers_words, memory_order_acquire), from);
+}
+
+/* Whether no handler of C's stands in the whole process: one read. */
+static inline bool hero_signal_none(void) {
+    return atomic_load_explicit(&hero_handlers_used, memory_order_relaxed) == 0;
+}
 
 static uint64_t hero_handler_number(uint64_t hold, int slot) {
     return (hold / HERO_HOLD_TURN) << HERO_SIG_HANDLER_BITS | (uint64_t)slot;
 }
+static HeroSigEntry *hero_handler_slot(uint64_t number) { return &hero_handlers[number & HERO_SIG_HANDLER_SLOT]; }
+
+static uint64_t hero_handler_state(const HeroSigEntry *e) { return atomic_load_explicit(&e->hold, memory_order_acquire); }
+static int hero_hold_unsure(uint64_t hold) { return (int)(hold / HERO_HOLD_UNSURE & 7); }
+static int hero_hold_kept(uint64_t hold) { return (int)(hold / HERO_HOLD_KEPT & 3); }
 
 /* Whether `hold` still carries the turn `number` was given. */
 static bool hero_handler_turn_stands(uint64_t hold, uint64_t number) {
@@ -174,57 +220,97 @@ static bool hero_handler_turn_stands(uint64_t hold, uint64_t number) {
  * since. */
 static HeroSigEntry *hero_handler_held(uint64_t number) {
     if (number == 0) return NULL;
-    HeroSigEntry *e = &hero_handlers[number & HERO_SIG_HANDLER_SLOT];
-    return hero_handler_turn_stands(atomic_load_explicit(&e->hold, memory_order_acquire), number) ? e : NULL;
+    HeroSigEntry *e = hero_handler_slot(number);
+    return hero_handler_turn_stands(hero_handler_state(e), number) ? e : NULL;
 }
 
 /* The entry of the handler born `serial`, whoever runs it, NULL where it is
  * over; its number now in `number`. */
 static HeroSigEntry *hero_handler_of(uint64_t serial, uint64_t *number) {
     if (serial == 0) return NULL;
-    int slot = (int)(serial & HERO_SIG_HANDLER_SLOT);
-    HeroSigEntry *e = &hero_handlers[slot];
-    uint64_t hold = atomic_load_explicit(&e->hold, memory_order_acquire);
+    HeroSigEntry *e = hero_handler_slot(serial);
+    uint64_t hold = hero_handler_state(e);
     if ((hold & HERO_HOLD_USED) == 0 || atomic_load_explicit(&e->serial, memory_order_relaxed) != serial) return NULL;
-    if (number != NULL) *number = hero_handler_number(hold, slot);
+    if (number != NULL) *number = hero_handler_number(hold, (int)(serial & HERO_SIG_HANDLER_SLOT));
     return e;
 }
 
-/* A handler begins at `at`: its slot, searched from `home`, filled and then
- * published. Its number, 0 where every slot is in use. */
-static uint64_t hero_handler_born(int home, uint64_t who, uintptr_t at, uintptr_t alt_lo, uintptr_t alt_hi, int unsure) {
-    for (int k = 0; k < HERO_SIG_HANDLERS; k += 1) {
-        int slot = (home + k) % HERO_SIG_HANDLERS;
-        HeroSigEntry *e = &hero_handlers[slot];
-        uint64_t hold = atomic_load_explicit(&e->hold, memory_order_relaxed);
-        if ((hold & (HERO_HOLD_USED | HERO_HOLD_FILLING)) != 0) continue;
-        uint64_t turn = (hold / HERO_HOLD_TURN + 1) * HERO_HOLD_TURN;
-        if (!atomic_compare_exchange_strong(&e->hold, &hold, turn | HERO_HOLD_FILLING)) continue;
-        /* No field of the slot's new life is read beside its last one's word. */
-        atomic_thread_fence(memory_order_release);
-        uint64_t number = hero_handler_number(turn, slot);
-        atomic_store_explicit(&e->at, at, memory_order_relaxed);
-        atomic_store_explicit(&e->serial, number, memory_order_relaxed);
-        atomic_store_explicit(&e->alt_lo, alt_lo, memory_order_relaxed);
-        atomic_store_explicit(&e->alt_hi, alt_hi, memory_order_relaxed);
-        atomic_store_explicit(&e->runner, who, memory_order_relaxed);
-        atomic_store_explicit(&e->held, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->resumed, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->unsure, unsure, memory_order_relaxed);
-        atomic_store_explicit(&e->saved, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->kept, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->orphan, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->crowded, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->remade, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->cut_from, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->cut_to, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->int_sp, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->decided, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->step, 0, memory_order_relaxed);
-        atomic_store_explicit(&e->hold, turn | HERO_HOLD_USED, memory_order_release);
-        atomic_fetch_or(&hero_handlers_bits[slot / 64], (uint64_t)1 << (slot % 64));
-        atomic_fetch_add(&hero_handlers_used, 1);
-        return number;
+/* `runner`'s word for the thread `who` and the turn `hold` carries, its low 20
+ * bits; and whether thread `who` runs the handler of `e`, or ran it last, its
+ * state read as `hold`. A resumption moves the turn and then says who: between
+ * the two the handler is nobody's. */
+#define HERO_RUNNER_TURNS ((uint64_t)1 << 20)
+static uint64_t hero_runner_word(uint64_t who, uint64_t hold) {
+    return who * HERO_RUNNER_TURNS | (hold / HERO_HOLD_TURN & (HERO_RUNNER_TURNS - 1));
+}
+static bool hero_handler_run_by(const HeroSigEntry *e, uint64_t hold, uint64_t who) {
+    return who != 0 && (hold & HERO_HOLD_USED) != 0 && atomic_load(&e->runner) == hero_runner_word(who, hold);
+}
+
+/* Whether the handler of `e` began on thread `who`, which stands. */
+static bool hero_handler_began_by(const HeroSigEntry *e, uint64_t hold, uint64_t who) {
+    return who != 0 && (hold & HERO_HOLD_ORPHAN) == 0 && atomic_load_explicit(&e->began, memory_order_relaxed) == who;
+}
+
+/* The next slot at or above `from` whose handler thread `who` runs, or with
+ * `began` began, its number in `number`; -1 where there is none. */
+static int hero_handler_next_of(int from, uint64_t who, bool began, uint64_t *number) {
+    for (int i = hero_handler_next(from); i >= 0; i = hero_handler_next(i + 1)) {
+        const HeroSigEntry *e = &hero_handlers[i];
+        uint64_t hold = hero_handler_state(e);
+        if ((hold & HERO_HOLD_USED) == 0) continue;
+        if (!hero_handler_run_by(e, hold, who) && !(began && hero_handler_began_by(e, hold, who))) continue;
+        *number = hero_handler_number(hold, i);
+        return i;
+    }
+    return -1;
+}
+/* Every handler thread `who` runs (or, `began`, began), `i` its slot; no order. */
+#define HERO_HANDLERS_OF(i, who, began, number)                                                                      \
+    for (int i = hero_handler_next_of(0, (who), (began), (number)); i >= 0;                                          \
+         i = hero_handler_next_of(i + 1, (who), (began), (number)))
+
+/* A handler begins at `at` on the thread `who`, interrupting `int_sp`: the
+ * lowest free slot, filled and then published. Its number, 0 where every slot is
+ * in use. Every signal but a fault's held. */
+static uint64_t hero_handler_born(uint64_t who, uintptr_t at, uintptr_t alt_lo, uintptr_t alt_hi, int unsure,
+                                  uintptr_t int_sp) {
+    for (int w = 0; w < HERO_SIG_HANDLERS / 64; w += 1) {
+        uint64_t some = ~atomic_load_explicit(&hero_handlers_bits[w], memory_order_relaxed);
+        for (; some != 0; some &= some - 1) {
+            int slot = w * 64 + __builtin_ctzll(some);
+            HeroSigEntry *e = &hero_handlers[slot];
+            uint64_t hold = atomic_load_explicit(&e->hold, memory_order_relaxed);
+            if ((hold & (HERO_HOLD_USED | HERO_HOLD_FILLING)) != 0) continue;
+            uint64_t turn = (hold / HERO_HOLD_TURN + 1) * HERO_HOLD_TURN;
+            if (!atomic_compare_exchange_strong(&e->hold, &hold, turn | HERO_HOLD_FILLING)) continue;
+            /* No field of the slot's new life is read beside its last one's word. */
+            atomic_thread_fence(memory_order_release);
+            uint64_t number = hero_handler_number(turn, slot);
+            uint64_t now = atomic_fetch_add(&hero_handlers_clock, 1) + 1;
+            atomic_store_explicit(&e->runner, hero_runner_word(who, turn), memory_order_relaxed);
+            atomic_store_explicit(&e->since, now, memory_order_relaxed);
+            atomic_store_explicit(&e->born, now, memory_order_relaxed);
+            atomic_store_explicit(&e->serial, number, memory_order_relaxed);
+            atomic_store_explicit(&e->began, who, memory_order_relaxed);
+            atomic_store_explicit(&e->at, at, memory_order_relaxed);
+            atomic_store_explicit(&e->alt_lo, alt_lo, memory_order_relaxed);
+            atomic_store_explicit(&e->alt_hi, alt_hi, memory_order_relaxed);
+            atomic_store_explicit(&e->cut_from, 0, memory_order_relaxed);
+            atomic_store_explicit(&e->cut_to, 0, memory_order_relaxed);
+            atomic_store_explicit(&e->int_sp, int_sp, memory_order_relaxed);
+            atomic_store_explicit(&e->inner, 0, memory_order_relaxed);
+            atomic_store_explicit(&e->decided, 0, memory_order_relaxed);
+            atomic_store_explicit(&e->step, 0, memory_order_relaxed);
+            atomic_fetch_add(&hero_handlers_used, 1);
+            int words = atomic_load_explicit(&hero_handlers_words, memory_order_relaxed);
+            while (words < w + 1 && !atomic_compare_exchange_weak(&hero_handlers_words, &words, w + 1)) {
+            }
+            uint64_t states = (uint64_t)unsure * HERO_HOLD_UNSURE | (who == 0 ? HERO_HOLD_ORPHAN : 0);
+            atomic_store_explicit(&e->hold, turn | HERO_HOLD_USED | states, memory_order_release);
+            atomic_fetch_or(&hero_handlers_bits[w], (uint64_t)1 << (slot % 64));
+            return number;
+        }
     }
     return 0;
 }
@@ -248,44 +334,79 @@ static bool hero_handler_over(uint64_t number) {
     return false;
 }
 
-/* The handler `number` names runs again, on the thread numbered `who` (0 for one
- * of C's that has no record): its turn moved, no swap suspending it, nothing
- * holding it. Its number from now on, 0 where the one asked with no longer
- * stands: it is over, or somebody else was first. */
+/* What is said of the handler `number` names, `drop` no longer and `put` from
+ * now on, in one step; false where it is over or was resumed since. */
+static bool hero_handler_change(uint64_t number, uint64_t drop, uint64_t put) {
+    HeroSigEntry *e = hero_handler_held(number);
+    if (e == NULL) return false;
+    uint64_t hold = atomic_load_explicit(&e->hold, memory_order_relaxed);
+    while (hero_handler_turn_stands(hold, number)) {
+        uint64_t next = (hold & ~drop) | put;
+        if (next == hold || atomic_compare_exchange_weak(&e->hold, &hold, next)) return true;
+    }
+    return false;
+}
+
+/* `unsure` said of the handler `number` names where nothing was. */
+static void hero_handler_doubt(uint64_t number, int unsure) {
+    const HeroSigEntry *e = hero_handler_held(number);
+    if (e != NULL && hero_hold_unsure(hero_handler_state(e)) == 0) {
+        (void)hero_handler_change(number, 7 * HERO_HOLD_UNSURE, (uint64_t)unsure * HERO_HOLD_UNSURE);
+    }
+}
+static void hero_handler_kept(uint64_t number, int why) {
+    (void)hero_handler_change(number, 3 * HERO_HOLD_KEPT, (uint64_t)why * HERO_HOLD_KEPT);
+}
+
+/* The handler `number` names runs again, on the thread `who` (0 for one of C's
+ * that has no record): its turn moved, no swap suspending it, nothing holding
+ * it. One on an alternate stack that a jump off it left standing unsure whether
+ * it left (parked since defect 2918) is now one left by a jump and jumped back
+ * into, and the refusal says so (REENTERED), as it said while that jump dropped
+ * its entry and the landing pushed one. Its number from now on, 0 where the one
+ * asked with no longer stands: it is over, or somebody else was first. */
 static uint64_t hero_handler_turned(uint64_t number, uint64_t who) {
     HeroSigEntry *e = hero_handler_held(number);
     if (e == NULL) return 0;
+    bool alternate = e->alt_hi > e->alt_lo;
     uint64_t hold = atomic_load_explicit(&e->hold, memory_order_relaxed);
     while (hero_handler_turn_stands(hold, number)) {
-        uint64_t next = (hold / HERO_HOLD_TURN + 1) * HERO_HOLD_TURN | HERO_HOLD_USED;
+        uint64_t said = hold & (HERO_HOLD_ORPHAN | HERO_HOLD_REMADE | HERO_HOLD_SAVED | 3 * HERO_HOLD_KEPT);
+        uint64_t unsure = (uint64_t)hero_hold_unsure(hold);
+        if (alternate && unsure >= 3) unsure = 2;
+        uint64_t turn = (hold / HERO_HOLD_TURN + 1) * HERO_HOLD_TURN;
+        uint64_t next = turn | HERO_HOLD_USED | HERO_HOLD_RESUMED | said | unsure * HERO_HOLD_UNSURE;
         if (atomic_compare_exchange_weak(&e->hold, &hold, next)) {
-            atomic_store(&e->runner, who);
-            atomic_store(&e->held, 0);
-            atomic_store(&e->resumed, 1);
-            atomic_store(&e->crowded, 0);
+            atomic_store(&e->runner, hero_runner_word(who, next));
             return hero_handler_number(next, (int)(number & HERO_SIG_HANDLER_SLOT));
         }
     }
     return 0;
 }
 
-/* How many swaps made while the handler stood have not come back. */
-static uint64_t hero_handler_swaps(const HeroSigEntry *e) {
-    return (atomic_load_explicit(&e->hold, memory_order_relaxed) & HERO_HOLD_SWAPS) / HERO_HOLD_SWAP;
+/* The thread `who`, which runs the handler `number` names, leaves its frames:
+ * it is nobody's until a thread resumes it. */
+static void hero_handler_parted(uint64_t number, uint64_t who) {
+    HeroSigEntry *e = hero_handler_held(number);
+    if (e == NULL) return;
+    uint64_t turn = (number >> HERO_SIG_HANDLER_BITS) * HERO_HOLD_TURN, mine = hero_runner_word(who, turn);
+    (void)atomic_compare_exchange_strong(&e->runner, &mine, hero_runner_word(0, turn));
 }
 
-/* One swap more suspends the handler `number` names, if it still stands. At the
- * count's end, 262,143 swaps, it is held until it ends (rule 6's side). */
-static void hero_handler_suspend(uint64_t number) {
+/* Whether swaps made while the handler stood have not come back, or it is held. */
+static bool hero_hold_suspended(uint64_t hold) { return (hold & (HERO_HOLD_SWAPS | HERO_HOLD_HELD)) != 0; }
+
+/* One swap more suspends the handler `number` names, if it still stands. Past the
+ * count's end, 4,095 swaps, and where the swap has no room to take its own back
+ * (`counted` false), it is held instead until it ends or is resumed: the side a
+ * told refusal is on, and no longer than rule 6's. */
+static void hero_handler_suspend(uint64_t number, bool counted) {
     HeroSigEntry *e = hero_handler_held(number);
     if (e == NULL) return;
     uint64_t hold = atomic_load_explicit(&e->hold, memory_order_relaxed);
     while (hero_handler_turn_stands(hold, number)) {
-        if ((hold & HERO_HOLD_SWAPS) == HERO_HOLD_SWAPS) {
-            atomic_store(&e->held, 1);
-            return;
-        }
-        if (atomic_compare_exchange_weak(&e->hold, &hold, hold + HERO_HOLD_SWAP)) return;
+        bool room = counted && (hold & HERO_HOLD_SWAPS) != HERO_HOLD_SWAPS;
+        if (atomic_compare_exchange_weak(&e->hold, &hold, room ? hold + HERO_HOLD_SWAP : hold | HERO_HOLD_HELD)) return;
     }
 }
 
@@ -301,20 +422,17 @@ static void hero_handler_release(uint64_t number) {
     }
 }
 
-/* The number of the handler the thread `who` does not run whose frame lies
- * highest in `[lo, hi)`, at or above `t` and below `under`, its frame in `at`; 0
- * where none does. The outermost first, as a thread lists a nest. One whose
- * stack was made another's is never named. */
-static uint64_t hero_handler_topmost(uint64_t who, uintptr_t lo, uintptr_t hi, uintptr_t t, uintptr_t under,
-                                     uintptr_t *at) {
+/* The number of the handler whose frame lies highest in `[lo, hi)`, at or above
+ * `t` and below `under`, its frame in `at`, whoever runs it; 0 where none does.
+ * One whose stack was made another's is never named. */
+static uint64_t hero_handler_topmost(uintptr_t lo, uintptr_t hi, uintptr_t t, uintptr_t under, uintptr_t *at) {
     uint64_t found = 0;
     for (int i = hero_handler_next(0); i >= 0; i = hero_handler_next(i + 1)) {
-        HeroSigEntry *e = &hero_handlers[i];
-        uint64_t hold = atomic_load_explicit(&e->hold, memory_order_acquire);
-        if ((hold & HERO_HOLD_USED) == 0) continue;
+        const HeroSigEntry *e = &hero_handlers[i];
+        uint64_t hold = hero_handler_state(e);
+        if ((hold & HERO_HOLD_USED) == 0 || (hold & HERO_HOLD_REMADE) != 0) continue;
         uintptr_t frame = atomic_load_explicit(&e->at, memory_order_relaxed);
         if (frame < lo || frame >= hi || frame < t || frame >= under || (found != 0 && frame <= *at)) continue;
-        if (atomic_load(&e->remade) != 0 || atomic_load(&e->runner) == who) continue;
         *at = frame;
         found = hero_handler_number(hold, i);
     }
@@ -328,11 +446,15 @@ static uint64_t hero_handler_topmost(uint64_t who, uintptr_t lo, uintptr_t hi, u
 static bool hero_handler_alternate(uintptr_t t, uintptr_t *lo, uintptr_t *hi) {
     for (int i = hero_handler_next(0); i >= 0; i = hero_handler_next(i + 1)) {
         const HeroSigEntry *e = &hero_handlers[i];
-        uint64_t hold = atomic_load_explicit(&e->hold, memory_order_acquire);
+        uint64_t hold = hero_handler_state(e);
         uintptr_t l = atomic_load_explicit(&e->alt_lo, memory_order_relaxed);
         uintptr_t h = atomic_load_explicit(&e->alt_hi, memory_order_relaxed);
-        if ((hold & HERO_HOLD_USED) == 0 || h <= l || t - 1 < l || t - 1 >= h || atomic_load(&e->remade) != 0) continue;
-        if (!hero_handler_turn_stands(atomic_load(&e->hold), hero_handler_number(hold, i))) continue;
+        if ((hold & HERO_HOLD_USED) == 0 || (hold & HERO_HOLD_REMADE) != 0) continue;
+        if (h <= l || t - 1 < l || t - 1 >= h) continue;
+        atomic_thread_fence(memory_order_acquire);
+        if (!hero_handler_turn_stands(atomic_load_explicit(&e->hold, memory_order_relaxed), hero_handler_number(hold, i))) {
+            continue;
+        }
         *lo = l;
         *hi = h;
         return true;
@@ -543,31 +665,45 @@ static void hero_lefts_over(uint64_t who) {
     }
 }
 
+/* What `put` says of the handler `number` names is said, and where the thread it
+ * began on has ended and its memory was made another stack's too, nothing asks
+ * for it again: its slot is given back. Each of the two says its own and then
+ * reads both, so one of them at least finds them. */
+static void hero_handler_gone(uint64_t number, uint64_t put) {
+    if (!hero_handler_change(number, 0, put)) return;
+    const uint64_t both = HERO_HOLD_ORPHAN | HERO_HOLD_REMADE;
+    if ((hero_handler_state(hero_handler_slot(number)) & both) == both) (void)hero_handler_over(number);
+}
+
 /* The memory `[lo, hi)` is another stack from now on: `makecontext` was handed
- * it, or a thread began on it. A handler whose frames lay there never goes on;
- * where the thread it began on has ended too, its slot is given back. */
+ * it, or a thread began on it. A handler whose frames lay there never goes on. */
 static void hero_handlers_remade(uintptr_t lo, uintptr_t hi) {
     hero_lefts_gone(lo, hi);
-    if (atomic_load_explicit(&hero_handlers_used, memory_order_relaxed) == 0) return;
+    if (hero_signal_none()) return;
     for (int i = hero_handler_next(0); i >= 0; i = hero_handler_next(i + 1)) {
-        HeroSigEntry *e = &hero_handlers[i];
-        uint64_t hold = atomic_load_explicit(&e->hold, memory_order_acquire);
+        const HeroSigEntry *e = &hero_handlers[i];
+        uint64_t hold = hero_handler_state(e);
         if ((hold & HERO_HOLD_USED) == 0) continue;
         uintptr_t frame = atomic_load_explicit(&e->at, memory_order_relaxed);
-        if (frame < lo || frame >= hi) continue;
-        atomic_store(&e->remade, 1);
-        if (atomic_load(&e->orphan) != 0) (void)hero_handler_over(hero_handler_number(hold, i));
+        if (frame >= lo && frame < hi) hero_handler_gone(hero_handler_number(hold, i), HERO_HOLD_REMADE);
     }
 }
 
-/* The thread the handler born `serial` began on has ended, and another may still
- * go on with it. */
-static void hero_handler_orphaned(uint64_t serial) {
-    uint64_t number = 0;
-    HeroSigEntry *e = hero_handler_of(serial, &number);
-    if (e == NULL) return;
-    atomic_store(&e->orphan, 1);
-    if (atomic_load(&e->remade) != 0) (void)hero_handler_over(number);
+/* A SIGNAL DELIVERED AFRESH ON THE ALTERNATE STACK `[lo, hi)`: the kernel puts
+ * its frame at the top, over whatever lay there, so no handler parked on that
+ * stack goes on. One whose own thread has ended is over with it: until this
+ * defect's reader found it, nothing gave its slot back, and a thread given the
+ * same memory for its alternate stack would have taken it for one it resumed. One
+ * whose thread stands refuses there as before (the author's ruling R4). */
+static void hero_handlers_covered(uintptr_t lo, uintptr_t hi) {
+    if (hero_signal_none()) return;
+    for (int i = hero_handler_next(0); i >= 0; i = hero_handler_next(i + 1)) {
+        const HeroSigEntry *e = &hero_handlers[i];
+        uint64_t hold = hero_handler_state(e);
+        if ((hold & HERO_HOLD_USED) == 0 || (hold & HERO_HOLD_ORPHAN) == 0) continue;
+        uintptr_t frame = atomic_load_explicit(&e->at, memory_order_relaxed);
+        if (frame >= lo && frame < hi) (void)hero_handler_over(hero_handler_number(hold, i));
+    }
 }
 
 #endif

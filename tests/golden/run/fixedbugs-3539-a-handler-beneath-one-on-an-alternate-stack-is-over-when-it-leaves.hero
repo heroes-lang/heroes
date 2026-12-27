@@ -1,0 +1,39 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler of
+# C's is interrupted by a second signal, whose handler runs on the alternate
+# stack and parks; it is gone on with, on that thread or another, and both end.
+# Symptom, unrun on the base as this is written: read, the next function C called
+# back is refused, *was called while a signal handler of C's ... had switched to
+# another context*, though both handlers are over.
+# Cause: a switch that lands in the second handler said that one runs again and
+# left the first, on another stack beneath it, marked as switched away, so the
+# jump that left it passed it over.
+# Fix: a landing goes on through the code each handler interrupted, on whatever
+# stack, and a handler's return is a landing there (`hero_signal_nest_next` and
+# `hero_signal_ended`, `runtime/parts/sighops.c`).
+# MUST RUN, every plan.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+    function f3539_took() -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function together(threads: str, handler: str)
+    _ = f3539_plan(threads: threads.cstr(), handler: handler.cstr())
+    other = spawn(takes_its_turns, 1).must()
+    first = spawn(takes_its_turns, 0).must().wait()
+    print(threads, " | ", handler, ": ", first, " ", other.wait(), ", took ", f3539_took())
+
+function alone(threads: str, handler: str)
+    _ = f3539_plan(threads: threads.cstr(), handler: handler.cstr())
+    print(threads, " | ", handler, ": ", takes_its_turns(0), ", took ", f3539_took())
+
+function main()
+    alone(threads: "Ai A+ A+ Ac", handler: "nprj")
+    alone(threads: "Ai A+ A+ Ac", handler: "npj")
+    together(threads: "Ai A+ B+ Ac Bc", handler: "npj")

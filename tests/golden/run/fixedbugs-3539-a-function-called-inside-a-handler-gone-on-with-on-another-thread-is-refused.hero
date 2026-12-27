@@ -4,8 +4,8 @@
 # Symptom: the function ran, inside a signal's handler, exit 0.
 # Cause: the thread that went on with the handler asked its own record, which
 # held nothing of a handler another thread had begun.
-# Fix: a thread lists the handler it runs from the switch that lands in its
-# frames to the one that leaves them (`hero_signal_runs`, `runtime/parts/sigguard.c`).
+# Fix: a handler is the process's, and the thread whose switch lands in its frames
+# runs it until it leaves them (`hero_signal_landing`, `runtime/parts/sighops.c`).
 # MUST BE REFUSED, in the words it is refused in on one thread.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
     function f3539_plan(threads: cstr, handler: cstr) -> i64

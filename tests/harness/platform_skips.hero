@@ -1720,6 +1720,30 @@ function unbuildable_on_windows() -> [Skip]
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-function-called-inside-a-handler-a-thread-of-cs-own-began-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-function-called-inside-the-tenth-of-ten-handlers-on-another-thread-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-a-thread-of-cs-own-ends-or-begins-is-over.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-beneath-one-on-an-alternate-stack-is-over-when-it-leaves.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-ends-on-one-thread-while-the-one-it-began-on-changes-tasks.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-ten-handlers-one-inside-the-other-go-from-thread-to-thread.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero",
             why: COUNTING_CANARY_ON_WINDOWS
         )
@@ -2882,10 +2906,10 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # defect 2913's header (`RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS`), and one
     # thrown over as its thread ends, by defect 3527's
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    # Then the 11 of defect 3539, a signal handler threads hand each other: their
+    # Then the 17 of defect 3539, a signal handler threads hand each other: their
     # one header is `ucontext.h`'s, as defect 3527's
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 389
+    assert unbuildable_on_windows().len() == 395
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

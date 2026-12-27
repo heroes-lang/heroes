@@ -1,15 +1,15 @@
 A+ B+ Ac Bc | pj: 1 1, took 102
-A+ B+ Bc | pj, ended: 0 1, took 102
+Ae B+ Bc | pj, ended: 0 1, took 102
 A+ B+ Ac Bc | pl: 1 1, took 102
-A+ B+ Bc | pl, ended: 0 1, took 102
+Ae B+ Bc | pl, ended: 0 1, took 102
 A+ B+ Ac Bc | ps: 1 1, took 102
-A+ B+ Bc | ps, ended: 0 1, took 102
+Ae B+ Bc | ps, ended: 0 1, took 102
 A+ B+ Bc A+ Ac Bc | ppj: 1 2, took 103
 A+ B+ Bc A+ Ac Bc | ppl: 1 2, took 103
 A+ B+ Bc A+ Ac Bc | pps: 1 2, took 103
 A+ B+ Bc A+ Ac Bc | ppr: 1 2, took 103
 A+ B+ A+ B+ Ac Bc | pppj: 1 1, took 104
-A+ B+ Bc | px: 0 1, took 2
+Ae B+ Bc | px, ended: 0 1, took 2
 A+ B+ Ac Bc | npj: 1 1, took 103
 A+ B+ A+ Ac Bc | nppj: 1 1, took 104
 A+ B+ A+ Ac Bc | npprr: 1 1, took 105

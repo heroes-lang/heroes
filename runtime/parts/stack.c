@@ -2755,6 +2755,7 @@ static void hero_stack_guard_enter(void) {
  * still holds a pointer to is precisely the corruption design.md §1.12 forbids,
  * and leaking 257 KiB is the cheaper of the two wrongs. Where C has put another
  * there since, that one stays. */
+static void hero_handlers_remade(uintptr_t lo, uintptr_t hi); /* `parts/sighandlers.c` */
 __attribute__((unused)) static void hero_stack_guard_leave(void) {
     if (hero_stack_alt == NULL) return;
     stack_t now;
@@ -2767,7 +2768,10 @@ __attribute__((unused)) static void hero_stack_guard_leave(void) {
     hero_stack_alt_size = 0;
     if (sigaltstack(NULL, &now) == 0) {
         bool ours = (now.ss_flags & SS_DISABLE) == 0 && (uintptr_t)now.ss_sp >= lo && (uintptr_t)now.ss_sp < lo + size;
-        if (!ours || hero_stack_alt_back(&hero_stack_alt_was) == 0) munmap(mem, size);
+        if (!ours || hero_stack_alt_back(&hero_stack_alt_was) == 0) {
+            hero_handlers_remade(lo, lo + size); /* one parked on it is over (defect 3539) */
+            munmap(mem, size);
+        }
     }
     hero_stack_lo = 0;
     hero_stack_hi = 0;

@@ -152,10 +152,8 @@ static void hero_rebind_settle(void) {
 static uint64_t hero_rebind_innermost(void) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL) return 0;
-    for (int i = own->depth - 1; i >= 0; i -= 1) {
-        if (hero_signal_entry(own, i) != NULL) return own->lines[i].serial;
-    }
-    return 0;
+    const HeroSigEntry *e = hero_signal_innermost(own, false);
+    return e != NULL ? e->serial : 0;
 }
 
 /* A frame just below its caller's stack pointer, on the same stack: the

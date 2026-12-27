@@ -219,8 +219,7 @@ static bool hero_rebind_ctx_valid(const void *uc) {
 static void hero_rebind_reenter_by_record(HeroSignalStack *own, const void *buf) {
     HeroRebindRecord *r = hero_rebind_record(buf);
     if (r == NULL || atomic_load(&r->entry) == 0) return;
-    uint64_t serial = 0;
-    if (!hero_rebind_push(own, 0, 0, 0, 2, &serial)) own->lost += 1;
+    hero_signal_reentry(own, 0, 0, 0);
 }
 
 /* A jump to `buf` no trusted record follows: every entry kept, marked unsure
@@ -228,7 +227,7 @@ static void hero_rebind_reenter_by_record(HeroSignalStack *own, const void *buf)
  * one. */
 static void hero_rebind_unfollowed(HeroSignalStack *own, const void *buf, bool standing) {
     if (standing) {
-        hero_rebind_mark_unsure(own);
+        hero_signal_mark_unsure(own);
     } else {
         hero_rebind_reenter_by_record(own, buf);
     }
@@ -291,7 +290,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL) {
         if (env != NULL && !hero_signal_none() && hero_rebind_decoding(HERO_REBIND_JMP)) {
-            hero_rebind_judge_bare(here, hero_rebind_jmp_sp(env));
+            hero_signal_judge_bare(here, hero_rebind_jmp_sp(env), true);
         }
         hero_rebind_range_moved(own, here, 0);
         return 0;
@@ -299,13 +298,13 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
     hero_rebind_ranges_seen(own, here);
     uintptr_t judged = 0;
     hero_left_lived(here);
-    bool standing = hero_rebind_standing_at(own, here);
+    bool standing = hero_signal_standing_at(own, here);
     if (hero_rebind_decoding(HERO_REBIND_JMP)) {
         uintptr_t t = hero_rebind_jmp_sp(env);
         hero_rebind_across(own, t, here);
         judged = t;
         hero_signal_switch_left(own, t);
-        if (standing || hero_rebind_lands_in(own, t)) hero_rebind_judge(own, t, false, here);
+        if (standing || hero_signal_elsewhere(own, t)) hero_signal_judge(own, t, false, here);
         hero_cb_jumped(t, here);
         hero_rebind_reenter_at(own, t, here);
         hero_rebind_range_moved(own, here, t);
@@ -316,7 +315,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
             hero_rebind_across(own, t, here);
             judged = t;
             hero_signal_switch_left(own, t);
-            if (standing || hero_rebind_lands_in(own, t)) hero_rebind_judge(own, t, true, here);
+            if (standing || hero_signal_elsewhere(own, t)) hero_signal_judge(own, t, true, here);
             hero_cb_jumped(t, here);
             hero_rebind_landed_at(own, t, back, here);
             hero_rebind_range_moved(own, here, t);
@@ -325,7 +324,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
             hero_rebind_range_moved(own, here, 0);
         }
     }
-    if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+    if (standing && !hero_signal_in_any(own)) hero_signal_jump_checked();
     return judged;
 }
 
@@ -336,15 +335,21 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
 __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || !hero_rebind_ctx_valid(uc)) {
-        if (own == NULL && !hero_signal_none() && hero_rebind_ctx_valid(uc) && hero_rebind_decoding(HERO_REBIND_CTX)) {
-            hero_rebind_judge_bare((uintptr_t)__builtin_frame_address(0), hero_rebind_ctx_sp(uc));
+        if (own == NULL && hero_rebind_ctx_valid(uc) && hero_rebind_decoding(HERO_REBIND_CTX)) {
+            /* A coroutine a thread of C's begins is a live range too: a thread of
+             * the program's may go on with it, and with a handler begun in it. */
+            uintptr_t t = hero_rebind_ctx_sp(uc), lo = 0, hi = 0;
+            hero_rebind_range_entered(t, uc);
+            if (!hero_signal_none()) {
+                hero_signal_judge_bare((uintptr_t)__builtin_frame_address(0), t, !hero_rebind_live_range(t, &lo, &hi));
+            }
         }
         hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
         return 0;
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     hero_left_lived((uintptr_t)__builtin_frame_address(0));
-    bool standing = hero_rebind_standing_at(own, (uintptr_t)__builtin_frame_address(0));
+    bool standing = hero_signal_standing_at(own, (uintptr_t)__builtin_frame_address(0));
     uintptr_t t = 0;
     bool back = false;
     bool route_c = hero_rebind_decoding(HERO_REBIND_CTX);
@@ -355,7 +360,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         int made = hero_rebind_range_switched(uc);
         if (!hero_rebind_switch_target(own, uc, made, &t, &back)) {
             hero_rebind_unfollowed(own, uc, standing);
-            if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+            if (standing && !hero_signal_in_any(own)) hero_signal_jump_checked();
             hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
             return 0;
         }
@@ -384,14 +389,14 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
                       (hero_rebind_live_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);
     /* The handlers judged first, then the records given back, as at a jump
      * of the setjmp family (`hero_rebind_jump`, panel 264's R1). */
-    if (standing || hero_rebind_lands_in(own, t)) hero_rebind_judge_set(own, t, !route_c);
+    if (standing || hero_signal_elsewhere(own, t)) hero_signal_judge_set(own, t, !route_c, here);
     if (gives_back) hero_cb_jumped(t, here);
     if (route_c) {
         hero_rebind_reenter(own, t);
     } else {
         hero_rebind_landed(own, t, back);
     }
-    if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+    if (standing && !hero_signal_in_any(own)) hero_signal_jump_checked();
     hero_rebind_range_moved(own, here, t);
     return t;
 }
@@ -476,7 +481,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
         hero_signal_switch_none(&outer);
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
-    uint64_t marks[HERO_SIG_LINES];
+    uint64_t marks[HERO_SIG_MARKS];
     unsigned beneath = 0;
     int n = 0;
     uintptr_t entered = 0;
@@ -485,7 +490,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
         hero_rebind_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), from, to);
     }
     hero_left_lived((uintptr_t)__builtin_frame_address(0));
-    hero_rebind_saved_at(own, (uintptr_t)__builtin_frame_address(0));
+    hero_signal_saved_at(own, (uintptr_t)__builtin_frame_address(0));
     hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     if (own != NULL && from != NULL && hero_rebind_ctx_valid(to)) {
         bool field = hero_rebind_decoding(HERO_REBIND_CTX);
@@ -500,7 +505,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
             known = hero_rebind_switch_target(own, to, hero_rebind_range_switched(to), &t, &back);
             if (known) toward = t;
         }
-        n = hero_rebind_swap_leaves(own, (uintptr_t)__builtin_frame_address(0), toward, marks, &beneath);
+        n = hero_signal_swap_leaves(own, (uintptr_t)__builtin_frame_address(0), toward, marks, &beneath);
         if (field) {
             hero_rebind_reenter(own, entered);
         } else {
@@ -511,9 +516,13 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
             if (known) {
                 hero_rebind_landed(own, t, back);
             } else {
-                hero_rebind_unfollowed(own, to, hero_rebind_standing(own));
+                hero_rebind_unfollowed(own, to, hero_signal_in_any(own));
             }
         }
+    } else if (own == NULL && from != NULL && hero_rebind_ctx_valid(to) && hero_rebind_decoding(HERO_REBIND_CTX)) {
+        entered = hero_rebind_ctx_sp(to);
+        hero_rebind_range_entered(entered, to);
+        n = hero_signal_swap_leaves(NULL, (uintptr_t)__builtin_frame_address(0), entered, marks, &beneath);
     }
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(to)) hero_rebind_watch_end(to);
     hero_fiber_jump(toward);
@@ -536,7 +545,7 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
  * unwind is not asked. */
 static uintptr_t hero_rebind_unwinds(const void *env, uintptr_t here, uintptr_t *lo, uintptr_t *hi) {
     HeroSignalStack *own = hero_rebind_own();
-    if (own == NULL || env == NULL || hero_rebind_standing(own) || !hero_rebind_decoding(HERO_REBIND_JMP)) return 0;
+    if (own == NULL || env == NULL || hero_signal_in_any(own) || !hero_rebind_decoding(HERO_REBIND_JMP)) return 0;
     /* And only from the thread's own stack to a target on it, never from a
      * stack `makecontext` was handed or one the runtime does not know (a
      * coroutine's, leaving for good or switching by a jump). */
@@ -713,14 +722,14 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_left(H
  * first, where it leaves the alternate stack for a stack this runtime knows
  * with room below the landing; 0 where it is made as before. The kernel is
  * asked for the alternate stack only on a thread a handler ran on one of
- * (`alt_seen`), or whose record a handler found full: asked at every jump, it
+ * (`alt_seen`): asked at every jump, it
  * cost a jump outside every handler about 100 ns more, 356 to 387 against 251
  * to 266 (`siglongjmp` and `longjmp` of a buffer saved with its mask, -O2,
  * this Mac, lane sigjudge's `jc.hero`). */
 static uintptr_t hero_rebind_leave_at(uintptr_t judged) {
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), al = 0, ah = 0, lo = 0, hi = 0;
     HeroSignalStack *own = hero_rebind_own();
-    if (own == NULL || judged == 0 || (!own->alt_seen && own->lost == 0)) return 0;
+    if (own == NULL || judged == 0 || !own->alt_seen) return 0;
     if (atomic_load_explicit(&hero_rebind_mask_read, memory_order_acquire) == 0) return 0;
     if (!hero_rebind_alt_now(&al, &ah) || here < al || here >= ah) return 0;
     if (judged - 1 >= al && judged - 1 < ah) return 0;
@@ -928,7 +937,7 @@ static void hero_rebind_saving(const void *buf, int family) {
     HeroSignalStack *own = hero_rebind_own();
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     uintptr_t below = hero_rebind_below();
-    if (own != NULL && hero_rebind_standing_at(own, below)) hero_rebind_saved_at(own, below);
+    if (own != NULL && hero_signal_standing_at(own, below)) hero_signal_saved_at(own, below);
     if (!hero_rebind_decoding(family)) {
         hero_rebind_note(buf, below);
         return;

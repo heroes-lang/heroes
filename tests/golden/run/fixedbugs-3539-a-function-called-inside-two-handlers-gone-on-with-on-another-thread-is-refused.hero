@@ -5,8 +5,8 @@
 # Symptom: the function ran, inside a signal's handler, exit 0.
 # Cause: the thread that went on with the handler asked its own record, which
 # held nothing of a handler another thread had begun.
-# Fix: a thread lists the handler it runs from the switch that lands in its
-# frames to the one that leaves them (`hero_signal_runs`, `runtime/parts/sigguard.c`).
+# Fix: a handler is the process's, and the thread whose switch lands in its frames
+# runs it until it leaves them (`hero_signal_landing`, `runtime/parts/sighops.c`).
 # MUST BE REFUSED, in the words it is refused in on one thread.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
     function f3539_plan(threads: cstr, handler: cstr) -> i64
@@ -20,6 +20,6 @@ function takes_its_turns(who: i64) -> i64
     return f3539_thread(back: called, who: who)
 
 function main()
-    _ = f3539_plan(threads: "A+ B+ A+ B+".cstr(), handler: "npppcj".cstr())
+    _ = f3539_plan(threads: "A+ B+ A+ B+ Ac".cstr(), handler: "npppcj".cstr())
     first = spawn(takes_its_turns, 0).must()
     print("called ", takes_its_turns(1), " ", first.wait())

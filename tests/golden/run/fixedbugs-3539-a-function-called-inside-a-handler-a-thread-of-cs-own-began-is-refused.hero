@@ -1,0 +1,25 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler of
+# C's begins on a thread of C's own, which the program never started, and parks; a
+# thread of the program's goes on with it, and it calls a function of the
+# program's there.
+# Symptom, unrun on the base as this is written: read, the function runs, inside a
+# signal's handler.
+# Cause: a handler was known by the record of the thread it began on, and a thread
+# of C's own has none.
+# Fix: a handler on a stack another thread may go on with has an entry whatever
+# thread it begins on (`hero_signal_bare_kept`, `runtime/parts/sighops.c`).
+# MUST BE REFUSED, in the words it is refused in on one thread.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function main()
+    _ = f3539_plan(threads: "Ah A+".cstr(), handler: "pcj".cstr())
+    print("called ", takes_its_turns(0))
