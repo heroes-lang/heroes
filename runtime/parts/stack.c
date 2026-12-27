@@ -1396,6 +1396,27 @@ __attribute__((no_sanitize("address"))) static bool hero_stack_rescue_to(EXCEPTI
 }
 #endif
 
+#if !defined(_WIN32)
+/* A FAULT, AND WHAT IS LEFT TO DO OF IT ONCE IT WAS JUDGED (defect 3508). The
+ * handler before ours is called on the stack the kernel delivered the signal
+ * on, C's own, and the report is told on the runtime's; so the judging ends
+ * where that handler is to be asked, says in `ask` how, and is made again with
+ * `asked` set where it declined. Nothing of the runtime's stands on its own
+ * signal stack while C's handler runs, which may leave by a jump. */
+enum { HERO_STACK_ASK_NOBODY, HERO_STACK_ASK_RECOVERS, HERO_STACK_ASK_TAKES };
+typedef struct {
+    int signum;
+    siginfo_t *si;
+    void *ctx;
+    int ask, asked;
+} HeroStackFault;
+
+/* WHERE A REPORT IS TOLD FROM (defect 3508, `parts/stack_apart.c`, included
+ * next): `tell(fault)` run on the runtime's own signal stack where this
+ * handler stands on one of C's, and 1; 0, nothing run, anywhere else. */
+static int hero_stack_apart(void (*tell)(void *), HeroStackFault *fault);
+#endif
+
 #if defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
 
 /* ASan owns the signal; its report is the better one. All three doors exist,
@@ -1520,17 +1541,8 @@ static void hero_stack_guard_leave(void) {
 static _Thread_local void *hero_stack_alt = NULL;
 static _Thread_local size_t hero_stack_alt_size = 0;
 
-/* A signal stack's room, and one mapped: a page of no access, then the stack;
- * NULL where the system gives none, or no guard. The why of the size and of the
- * guard is `hero_stack_guard_enter`'s, below. */
+/* A signal stack's room; the why of the size is `hero_stack_guard_enter`'s. */
 #define HERO_STACK_ALT_BYTES ((size_t)256 * 1024)
-static char *hero_stack_alt_map(size_t page) {
-    char *mem = mmap(NULL, HERO_STACK_ALT_BYTES + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (mem == MAP_FAILED) return NULL;
-    if (mprotect(mem, page, PROT_NONE) == 0) return mem;
-    munmap(mem, HERO_STACK_ALT_BYTES + page);
-    return NULL;
-}
 
 /* What was installed before us, for SIGSEGV and SIGBUS. */
 static struct sigaction hero_stack_prev_segv;
@@ -1547,25 +1559,6 @@ static void hero_stack_say_hex(uintptr_t v) {
 }
 
 static void hero_stack_handler(int signum, siginfo_t *si, void *ctx);
-
-/* WHERE A REPORT IS TOLD FROM (defect 3508, `parts/stack_apart.c`, included
- * next): `tell(fault)` run on the runtime's own signal stack where this
- * handler stands on one of C's, and 1; 0, nothing run, anywhere else. */
-static int hero_stack_apart(void (*tell)(void *), void *fault, void *ctx);
-
-/* A FAULT, AND WHAT IS LEFT TO DO OF IT ONCE IT WAS JUDGED (defect 3508). The
- * handler before ours is called on the stack the kernel delivered the signal
- * on, C's own, and the report is told on the runtime's; so the judging ends
- * where that handler is to be asked, says in `ask` how, and is made again with
- * `asked` set where it declined. Nothing of the runtime's stands on its own
- * signal stack while C's handler runs, which may leave by a jump. */
-enum { HERO_STACK_ASK_NOBODY, HERO_STACK_ASK_RECOVERS, HERO_STACK_ASK_TAKES };
-typedef struct {
-    int signum;
-    siginfo_t *si;
-    void *ctx;
-    int ask, asked;
-} HeroStackFault;
 
 /* WHETHER AN ACCESS NEAR ZERO READ OR WROTE (defect 3194, 2026-12-08), from
  * what the processor wrote when it refused it, which the kernel hands the
@@ -2551,7 +2544,7 @@ __attribute__((noinline)) static void hero_stack_judge(void *fault) {
 static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
     HeroStackFault f = {signum, si, ctx, HERO_STACK_ASK_NOBODY, 0};
     for (;;) {
-        if (!hero_stack_apart(hero_stack_judge, &f, ctx)) hero_stack_judge(&f);
+        if (!hero_stack_apart(hero_stack_judge, &f)) hero_stack_judge(&f);
         if (f.ask == HERO_STACK_ASK_NOBODY || f.asked) return;
         if (f.ask == HERO_STACK_ASK_TAKES ? hero_stack_call_prior(signum, si, ctx)
                                           : hero_stack_prior_recovered(signum, si, ctx)) {
@@ -2594,8 +2587,13 @@ static void hero_stack_guard_enter(void) {
      * no signal stack is the lesser wrong: its overflow ends the program
      * unreported instead of a handler writing past the memory it was given. */
     size_t page = hero_page_size();
-    char *mem = hero_stack_alt_map(page);
-    if (mem == NULL) return;
+    char *mem =
+        mmap(NULL, HERO_STACK_ALT_BYTES + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (mem == MAP_FAILED) return;
+    if (mprotect(mem, page, PROT_NONE) != 0) {
+        munmap(mem, HERO_STACK_ALT_BYTES + page);
+        return;
+    }
     stack_t ss;
     ss.ss_sp = mem + page;
     ss.ss_size = HERO_STACK_ALT_BYTES;

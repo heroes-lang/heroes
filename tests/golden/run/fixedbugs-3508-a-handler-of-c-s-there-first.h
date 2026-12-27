@@ -10,6 +10,7 @@
  * the kernel resumes from (1, on Linux; a jump elsewhere). A fault that is not
  * C's own is passed to whoever is asked next: under AddressSanitizer, whose
  * handler this one took the place of, that is the sanitizer's, put back. */
+#define HEROES_HANDLED 1
 #include "fixedbugs-3508-an-alternate-stack-of-c-s.h"
 
 static sigjmp_buf heroes_back;

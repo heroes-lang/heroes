@@ -165,16 +165,19 @@ __attribute__((disable_sanitizer_instrumentation)) static void hero_sig_entry(in
  * the program's fault is told there and then; where the handler C installed
  * before ours is to be asked, or the thread stands on no stack of C's, the
  * wrapper goes on as for any handler. */
-#if defined(HERO_STACK_APART) && !defined(HERO_SIG_MSAN)
+#if defined(HERO_STACK_APART)
 static void hero_lease_crash(int signum, siginfo_t *si, void *ctx);
 static int hero_lease_first(int signum, siginfo_t *si, void *ctx);
-static void hero_sig_own_entry(int sig, siginfo_t *info, void *context) {
+HERO_STACK_BARE static void hero_sig_own_entry(int sig, siginfo_t *info, void *context) {
+#if defined(HERO_SIG_MSAN)
+    __msan_unpoison_param(3);
+#endif
     if (sig == SIGSEGV || sig == SIGBUS) {
         if (hero_stack_first(sig, info, context)) return;
     } else if (hero_lease_first(sig, info, context)) {
         return;
     }
-    hero_sig_wrapper(sig, info, context);
+    HERO_SIG_ENTRY(sig, info, context);
 }
 #define HERO_SIG_ENTRY_OF(h) \
     ((h) == (uintptr_t)hero_stack_handler || (h) == (uintptr_t)hero_lease_crash ? hero_sig_own_entry : HERO_SIG_ENTRY)
@@ -187,7 +190,7 @@ static void hero_sig_own_entry(int sig, siginfo_t *info, void *context) {
  * there, switched away from to a context C made and to be switched back to:
  * its frames are no report's to write over (defect 3508). One no entry was
  * kept for (`lost`) is taken to. */
-static bool hero_sig_stands_on(uintptr_t lo, uintptr_t hi) {
+HERO_STACK_BARE static bool hero_sig_stands_on(uintptr_t lo, uintptr_t hi) {
     const HeroSignalStack *own = hero_sig_own();
     if (own == NULL) return false;
     for (int i = own->depth - 1; i >= 0; i -= 1) {
@@ -200,7 +203,7 @@ static bool hero_sig_stands_on(uintptr_t lo, uintptr_t hi) {
 /* Whether the kernel holds an entry of this runtime's. */
 static bool hero_sig_is_entry(const struct sigaction *held) {
     if ((held->sa_flags & SA_SIGINFO) == 0) return false;
-#if defined(HERO_STACK_APART) && !defined(HERO_SIG_MSAN)
+#if defined(HERO_STACK_APART)
     if (held->sa_sigaction == hero_sig_own_entry) return true;
 #endif
     return held->sa_sigaction == HERO_SIG_ENTRY;

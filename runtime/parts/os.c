@@ -640,16 +640,10 @@ static int hero_lease_sent(int signum, const siginfo_t *si, void *ctx) {
  *   line states the signal, who raised it and that this runtime did not, and
  *   names C's usual reasons as usual. It never names a cause, and it never
  *   repeats E2's third sentence, which F1 and F3 measured false. */
-typedef struct {
-    int signum;
-    siginfo_t *si;
-    void *ctx;
-} HeroLeaseCrash;
-
-__attribute__((noinline)) static void hero_lease_tell(void *crash) {
-    int signum = ((HeroLeaseCrash *)crash)->signum;
-    siginfo_t *si = ((HeroLeaseCrash *)crash)->si;
-    void *ctx = ((HeroLeaseCrash *)crash)->ctx;
+__attribute__((noinline)) static void hero_lease_tell(void *fault) {
+    int signum = ((HeroStackFault *)fault)->signum;
+    siginfo_t *si = ((HeroStackFault *)fault)->si;
+    void *ctx = ((HeroStackFault *)fault)->ctx;
     if (!hero_runtime_spoke) {
         int64_t held = hero_live_held;
         uintptr_t pc, fp, sp, lr;
@@ -704,15 +698,15 @@ __attribute__((noinline)) static void hero_lease_tell(void *crash) {
  * (defect 3508, `parts/stack_apart.c`). */
 static void hero_lease_crash(int signum, siginfo_t *si, void *ctx) {
     if (hero_lease_prior_recovered(signum, si, ctx)) return;
-    HeroLeaseCrash c = {signum, si, ctx};
-    if (!hero_stack_apart(hero_lease_tell, &c, ctx)) hero_lease_tell(&c);
+    HeroStackFault f = {signum, si, ctx, HERO_STACK_ASK_NOBODY, 1};
+    if (!hero_stack_apart(hero_lease_tell, &f)) hero_lease_tell(&f);
 }
 
 #if defined(HERO_STACK_APART)
 /* The same, before the entry's own frames, where nobody is to be asked. */
-static int hero_lease_first(int signum, siginfo_t *si, void *ctx) {
-    HeroLeaseCrash c = {signum, si, ctx};
-    return !hero_stack_runs_code(hero_lease_prev_for(signum)) && hero_stack_apart(hero_lease_tell, &c, ctx);
+HERO_STACK_BARE static int hero_lease_first(int signum, siginfo_t *si, void *ctx) {
+    HeroStackFault f = {signum, si, ctx, HERO_STACK_ASK_NOBODY, 1};
+    return !hero_stack_runs_code(hero_lease_prev_for(signum)) && hero_stack_apart(hero_lease_tell, &f);
 }
 #endif
 

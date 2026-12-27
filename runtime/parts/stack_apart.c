@@ -82,13 +82,31 @@ void hero_cb_hook_switch(void *arg, void (*fn)(void *), uintptr_t top);
 typedef struct {
     void *record;
     void (*tell)(void *);
-    void *fault;
+    HeroStackFault *fault;
     char *own;
     void *alt;
     size_t alt_size;
     stack_t was;
     long named;
 } HeroStackApart;
+
+/* UNDER MEMORYSANITIZER WHAT RUNS ON C'S STACK IS BUILT UNINSTRUMENTED, and what
+ * the kernel and it wrote is marked written on the runtime's: instrumented, the
+ * signal wrapper's bookkeeping overran C's 8,192 bytes before the runtime had
+ * left them, and the fault repeated for ever (Linux arm64, `-O0`,
+ * 2026-12-27). */
+#if defined(__has_feature)
+#if __has_feature(memory_sanitizer)
+#define HERO_STACK_MSAN 1
+void __msan_unpoison(const volatile void *a, size_t size);
+void __msan_unpoison_param(size_t n);
+#endif
+#endif
+#if defined(HERO_STACK_MSAN)
+#define HERO_STACK_BARE __attribute__((disable_sanitizer_instrumentation))
+#else
+#define HERO_STACK_BARE
+#endif
 
 /* `parts/siginstall.c`, included later: whether a handler of C's this thread
  * entered on `[lo, hi)` still stands there, switched away from. */
@@ -107,7 +125,7 @@ static bool hero_sig_stands_on(uintptr_t lo, uintptr_t hi);
  * stack on Linux arm64 (glibc 2.41, 2026-12-25), and musl's `sigaltstack`
  * refuses a stack the kernel takes and C may have named. The answer is the
  * kernel's, an error below 0; `errno` is not touched. */
-static inline long hero_stack_system(long number, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d) {
+HERO_STACK_BARE static inline long hero_stack_system(long number, uintptr_t a, uintptr_t b, uintptr_t c, uintptr_t d) {
 #if defined(__aarch64__)
     register long x8 __asm__("x8") = number;
     register uintptr_t x0 __asm__("x0") = a, x1 __asm__("x1") = b, x2 __asm__("x2") = c, x3 __asm__("x3") = d;
@@ -121,25 +139,59 @@ static inline long hero_stack_system(long number, uintptr_t a, uintptr_t b, uint
 #endif
 }
 
+/* `size` bytes mapped, or an error of the kernel's as an address no mapping has.
+ * A call of its own with its words in the code, since on the least stack its
+ * frame must fit what the entry's leave. Not the C library's `mmap`: called
+ * here, which MemorySanitizer wraps, a null read on a thread C made still ended
+ * silent on 8,192 bytes under it (Linux arm64, 2026-12-27). */
+HERO_STACK_BARE static char *hero_stack_apart_map(size_t size) {
+    char *mem;
+#if defined(__aarch64__)
+    __asm__ volatile("mov x1, %1\n\tmov x0, #0\n\tmov x2, %2\n\tmov x3, %3\n\tmov x4, #-1\n\tmov x5, #0\n\t"
+                     "mov x8, %4\n\tsvc #0\n\tmov %0, x0"
+                     : "=r"(mem)
+                     : "r"(size), "i"(PROT_READ | PROT_WRITE), "i"(MAP_PRIVATE | MAP_ANONYMOUS), "i"(SYS_mmap)
+                     : "x0", "x1", "x2", "x3", "x4", "x5", "x8", "memory", "cc");
+#else
+    __asm__ volatile("xorl %%edi, %%edi\n\tmovl %2, %%edx\n\tmovl %3, %%r10d\n\tmovq $-1, %%r8\n\t"
+                     "xorl %%r9d, %%r9d\n\tmovl %4, %%eax\n\tsyscall"
+                     : "=&a"(mem)
+                     : "S"(size), "i"(PROT_READ | PROT_WRITE), "i"(MAP_PRIVATE | MAP_ANONYMOUS), "i"(SYS_mmap)
+                     : "rdi", "rdx", "r8", "r9", "r10", "rcx", "r11", "memory", "cc");
+#endif
+    return mem;
+}
+
 /* On the runtime's stack. */
-static void hero_stack_apart_on(void *arg) {
+HERO_STACK_BARE static void hero_stack_apart_on(void *arg) {
     HeroStackApart *a = (HeroStackApart *)arg;
     int kept = errno;
     stack_t own = {.ss_sp = a->own, .ss_flags = 0, .ss_size = HERO_STACK_ALT_BYTES};
     a->named = hero_stack_system(SYS_sigaltstack, (uintptr_t)&own, (uintptr_t)&a->was, 0, 0);
+#if defined(HERO_STACK_MSAN)
+    __msan_unpoison(a->fault, sizeof *a->fault);
+    __msan_unpoison(a->fault->si, sizeof *a->fault->si);
+    __msan_unpoison(a->fault->ctx, sizeof(ucontext_t));
+    __msan_unpoison_param(1);
+#endif
     a->tell(a->fault);
     errno = kept;
 }
 
-static int hero_stack_apart(void (*tell)(void *), void *fault, void *ctx) {
-    const stack_t *at = &((const ucontext_t *)ctx)->uc_stack;
+HERO_STACK_BARE static int hero_stack_apart(void (*tell)(void *), HeroStackFault *fault) {
+    const stack_t *at = &((const ucontext_t *)fault->ctx)->uc_stack;
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     char *mem = (char *)hero_stack_alt;
     if (here - (uintptr_t)at->ss_sp >= at->ss_size || here - (uintptr_t)mem < hero_stack_alt_size) return 0;
-    size_t page = hero_page_size();
+    size_t page = hero_stack_alt_size - HERO_STACK_ALT_BYTES;
     if (mem == NULL || hero_sig_stands_on((uintptr_t)mem, (uintptr_t)mem + hero_stack_alt_size)) {
-        mem = hero_stack_alt_map(page);
-        if (mem == NULL) return 0;
+        page = hero_page_size();
+        mem = hero_stack_apart_map(page + HERO_STACK_ALT_BYTES);
+        if ((uintptr_t)mem >= (uintptr_t)-4095) return 0;
+        if (hero_stack_system(SYS_mprotect, (uintptr_t)mem, page, PROT_NONE, 0) != 0) {
+            hero_stack_system(SYS_munmap, (uintptr_t)mem, page + HERO_STACK_ALT_BYTES, 0, 0);
+            return 0;
+        }
     }
     HeroStackApart *a = (HeroStackApart *)(void *)(mem + page + HERO_STACK_ALT_BYTES) - 1;
     uint64_t mask = HERO_STACK_HELD;
@@ -165,15 +217,14 @@ static int hero_stack_apart(void (*tell)(void *), void *fault, void *ctx) {
 /* The first question of a fault the kernel hands this runtime
  * (`parts/siginstall.c`): judged on the runtime's stack where it was taken on
  * one of C's, and 1 where nothing is left to ask. */
-static int hero_stack_first(int signum, siginfo_t *si, void *ctx) {
+HERO_STACK_BARE static int hero_stack_first(int signum, siginfo_t *si, void *ctx) {
     HeroStackFault f = {signum, si, ctx, HERO_STACK_ASK_NOBODY, 0};
-    return hero_stack_apart(hero_stack_judge, &f, ctx) && f.ask == HERO_STACK_ASK_NOBODY;
+    return hero_stack_apart(hero_stack_judge, &f) && f.ask == HERO_STACK_ASK_NOBODY;
 }
 #else
-static int hero_stack_apart(void (*tell)(void *), void *fault, void *ctx) {
+static int hero_stack_apart(void (*tell)(void *), HeroStackFault *fault) {
     (void)tell;
     (void)fault;
-    (void)ctx;
     return 0;
 }
 #endif

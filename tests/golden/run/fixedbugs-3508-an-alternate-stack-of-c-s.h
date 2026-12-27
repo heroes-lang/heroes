@@ -24,7 +24,10 @@
  * In a child because the system decides the signal it dies of. Under
  * AddressSanitizer the fault is the sanitizer's to tell, on whatever stack C
  * set, and takes more than C's: C sets 256 KiB there, and what is read and
- * compared is the kind of error the sanitizer names. */
+ * compared is the kind of error the sanitizer names. Under MemorySanitizer the
+ * runtime tells its own, and a refused access is the sanitizer's handler's,
+ * there before the runtime's: C sets 256 KiB for that one, as it does for a
+ * handler of its own (`HEROES_HANDLED`), which is instrumented there. */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
 #elif !defined(_GNU_SOURCE)
@@ -47,6 +50,10 @@
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define HEROES_ASAN 1
+#define HEROES_SANITIZER "AddressSanitizer: "
+#elif __has_feature(memory_sanitizer)
+#define HEROES_MSAN 1
+#define HEROES_SANITIZER "MemorySanitizer: "
 #endif
 #endif
 #define HEROES_UNDER ((size_t)64 << 10)
@@ -64,7 +71,7 @@ static pid_t heroes_pid;
 static inline int64_t heroes_map(int64_t bytes) {
     size_t page = (size_t)sysconf(_SC_PAGESIZE);
     heroes_size = (size_t)bytes;
-#if defined(HEROES_ASAN)
+#if defined(HEROES_ASAN) || (defined(HEROES_MSAN) && defined(HEROES_HANDLED))
     if (heroes_size < (size_t)256 << 10) heroes_size = (size_t)256 << 10;
 #endif
     for (; heroes_size <= (size_t)1 << 24; heroes_size *= 2) {
@@ -136,9 +143,10 @@ static size_t heroes_read(char *said) {
     while (n < sizeof raw - 1 && (got = read(heroes_pipe[0], raw + n, sizeof raw - 1 - n)) > 0) n += (size_t)got;
     raw[n] = '\0';
     close(heroes_pipe[0]);
-#if defined(HEROES_ASAN)
-    const char *kind = strstr(raw, "AddressSanitizer: ");
-    if (kind != NULL) return (size_t)snprintf(said, HEROES_SAID, "%.*s", (int)strcspn(kind + 18, " ") + 18, kind);
+#if defined(HEROES_SANITIZER)
+    const char *kind = strstr(raw, HEROES_SANITIZER);
+    size_t name = sizeof HEROES_SANITIZER - 1;
+    if (kind != NULL) return (size_t)snprintf(said, HEROES_SAID, "%.*s", (int)(strcspn(kind + name, " \n") + name), kind);
 #endif
     for (size_t i = 0; i < n;) {
         size_t digits = strncmp(raw + i, "0x", 2) == 0 ? strspn(raw + i + 2, "0123456789abcdef") : 0;
@@ -171,7 +179,9 @@ static inline const char *heroes_first(const char *words) {
     const char *wrong = heroes_ended(heroes_one, &heroes_one_status);
     if (wrong != NULL) return wrong;
 #if defined(HEROES_ASAN)
-    if (strncmp(heroes_one, "AddressSanitizer: ", 18) == 0) return "told";
+    if (strncmp(heroes_one, HEROES_SANITIZER, sizeof HEROES_SANITIZER - 1) == 0) return "told";
+#elif defined(HEROES_MSAN)
+    if (strcmp(heroes_one, HEROES_SANITIZER "SEGV") == 0) return "told";
 #endif
     size_t n = strcspn(heroes_one, "\n"), head = strcspn(words, "*"), tail = strlen(words + head);
     if (tail > 0) tail -= 1;
@@ -201,6 +211,13 @@ static inline int64_t heroes_written(void) {
 __attribute__((noinline)) static int64_t heroes_null(int64_t at) { return *(volatile int64_t *)(uintptr_t)(at * 8); }
 __attribute__((noinline)) static int64_t heroes_refused(int64_t at) {
     char *map = mmap(NULL, 65536, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0);
+#if defined(HEROES_MSAN)
+    stack_t more;
+    memset(&more, 0, sizeof more);
+    more.ss_size = (size_t)256 << 10;
+    more.ss_sp = mmap(NULL, more.ss_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (heroes_size != 0 && sigaltstack(&more, NULL) != 0) _exit(95);
+#endif
     return ((volatile char *)map)[at];
 }
 __attribute__((noinline)) static int64_t heroes_abort(int64_t n) {
