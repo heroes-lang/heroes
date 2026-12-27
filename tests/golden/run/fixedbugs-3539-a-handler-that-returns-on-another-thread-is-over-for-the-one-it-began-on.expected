@@ -1,0 +1,7 @@
+A+ B+ Ac Bc | pr: 1 1, took 102
+A+ B+ Bc | pr, ended: 0 1, took 102
+A+ B+ A+ B+ Ac Bc | pppr: 1 1, took 104
+A+ B+ Ac Bc | nprr: 1 1, took 104
+A+ B+ Ac Bc | nprj: 1 1, took 104
+A+ B+ A+ Ac Bc | nprpr: 1 1, took 105
+A+ B+ A+ Ac Bc | pnprr: 1 1, took 105

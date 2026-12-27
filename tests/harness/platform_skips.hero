@@ -1656,6 +1656,50 @@ function unbuildable_on_windows() -> [Skip]
             why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-function-called-inside-a-handler-gone-on-with-on-another-thread-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-function-called-inside-a-handler-whose-thread-has-ended-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-function-called-inside-two-handlers-gone-on-with-on-another-thread-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-over-on-one-thread-is-over-for-the-one-it-began-on.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-switched-back-to-and-left-by-a-jump-is-over.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-that-returns-on-another-thread-is-over-for-the-one-it-began-on.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-the-thread-a-handler-began-on-is-refused-until-it-is-over.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-task-that-left-its-handler-by-a-jump-parks-deeper-on-any-thread.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-on-an-alternate-stack-goes-from-thread-to-thread.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-function-called-inside-a-handler-on-another-threads-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3539-a-handler-left-on-one-thread-and-jumped-back-into-on-another-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero",
             why: COUNTING_CANARY_ON_WINDOWS
         )
@@ -2024,7 +2068,7 @@ constant TEXT_STUB_IS_APPLES: str
     "the folder `--library` names holds library `z` as a `.tbd`, a text stub Apple's linker reads as a library, so a tree that holds no binary carries a library of its own; GNU ld and lld-link read no `.tbd` and take the platform's `libz` beside it (measured on this Mac, 2026-11-11, at panel 245's landing; the other linkers' reading is their documented file types, unrun), so the shape, a library half a folder the build names holds, is judged on Darwin, and a header half the build names is judged everywhere (defect 2448)"
 
 constant HANDLER_RETURNS_ELSEWHERE_ON_DARWIN: str
-    "macOS takes a signal handler's return only on the thread the handler began on: resumed on another by `swapcontext`, with C alone and no Heroes runtime, `__sigreturn` answers -1 and the C library's `_sigtramp` traps, SIGTRAP, exit 133 at `-O0` and `-O2` (this Mac, macOS 27.2, 2026-12-27), so no program returns there and the case is judged on Linux; the handler that goes back first, and the one that leaves by a jump, are judged here too (defect 3527)"
+    "macOS takes a signal handler's return only on the thread the handler began on: resumed on another by `swapcontext`, with C alone and no Heroes runtime, `__sigreturn` answers -1 and the C library's `_sigtramp` traps, SIGTRAP, exit 133 at `-O0` and `-O2` (this Mac, macOS 27.2, 2026-12-27), so no program returns there and the case is judged on Linux; the handler that goes back first, and the one that leaves by a jump, are judged here too (defects 3527 and 3539)"
 
 # The cases whose C the system refuses on Darwin, with no runtime of Heroes'
 # there, skipped on that machine alone.
@@ -2036,6 +2080,10 @@ function refused_on_darwin() -> [Skip]
         )
         Skip(
             name: "fixedbugs-3527-a-stack-run-out-after-a-handler-of-another-thread-returned-there-is-told",
+            why: HANDLER_RETURNS_ELSEWHERE_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-3539-a-handler-that-returns-on-another-thread-is-over-for-the-one-it-began-on",
             why: HANDLER_RETURNS_ELSEWHERE_ON_DARWIN
         )
     ]
@@ -2497,11 +2545,12 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # other, which macOS alone is known to tell.
     assert darwin_alone().len() == 26
 
-    # And the two C alone cannot run on Darwin (defect 3527, 2026-12-27).
+    # And the three C alone cannot run on Darwin, two of defect 3527 and one of
+    # defect 3539 (2026-12-27).
     for one in refused_on_darwin()
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
-    assert refused_on_darwin().len() == 2
+    assert refused_on_darwin().len() == 3
 
 # On a machine that is not Windows nothing is skipped by name but the cases
 # whose words are Windows' alone, and on Windows those are judged.
@@ -2789,7 +2838,10 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # library set: their headers refused at `sys/mman.h` not found by `zig cc`
     # 0.15.2 for `x86_64-windows-gnu`, the header alone, on 2026-12-27
     # (`ALTSTACK_IS_POSIXS`).
-    assert unbuildable_on_windows().len() == 376
+    # Then the 11 of defect 3539, a signal handler threads hand each other: their
+    # one header is `ucontext.h`'s, as defect 3527's
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 387
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

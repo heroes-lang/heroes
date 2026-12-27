@@ -1,0 +1,28 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: one thread alone:
+# a signal handler of C's parks the task it interrupted, the thread goes on with
+# it by `swapcontext`, and the handler leaves by a jump back into its task.
+# Symptom: the next function C called back was refused, *was called while a signal
+# handler of C's ... had switched to another context*, exit 134, on macOS and
+# Linux, though the handler was over.
+# Cause: a swap suspends every handler that stands, and so it did the one it had
+# just resumed, whose frames it landed in; the jump that left that handler then
+# passed it over as one switched away.
+# Fix: an entry says whether the last switch landed in its own frames, and one
+# that did is a handler that runs (`hero_signal_pinned`, `runtime/parts/sigguard.c`).
+# MUST RUN, every plan.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+    function f3539_took() -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function main()
+    for handler in ["pj", "pl", "ps", "pr", "npj", "nprr", "pnj", "pnrj"]
+        _ = f3539_plan(threads: "A+ A+ Ac".cstr(), handler: handler.cstr())
+        print(handler, ": ", takes_its_turns(0), ", took ", f3539_took())

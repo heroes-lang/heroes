@@ -1568,7 +1568,7 @@ typedef struct HeroCbThread {
      * claimed. */
     void **current_at;
 #if !defined(_WIN32)
-    const HeroSignalStack *own;
+    HeroSignalStack *own;
     /* C's frames a jump left on a stack carved above a running door's C call (`hero_cb_park`, defect
      * d-lane-ci14-triage-3), each `[lo, hi)` until a jump switches back into it, `hi` the record of the frame the
      * stack was carved from (or of its caller) and `rec` the two words that record held then; free where `hi` is
@@ -2320,9 +2320,6 @@ static hero_aside_mutex hero_cb_full_lock = HERO_ASIDE_LOCK_INIT;
 static void hero_cb_full_forked(void) {
     static const hero_aside_mutex fresh = HERO_ASIDE_LOCK_INIT;
     memcpy(&hero_cb_full_lock, &fresh, sizeof fresh);
-#if defined(HERO_SIG_WRAPS)
-    hero_signal_forked();
-#endif
 }
 #endif
 static void hero_cb_full_wait(void) {
@@ -3687,8 +3684,9 @@ __attribute__((unused)) static bool hero_cb_decision_standing(const HeroCbThread
     uintptr_t top = t->decide_top, lo = top - t->decide_size;
     const HeroSignalStack *own = &hero_signal_stack;
     for (int i = 0; i < own->depth; i += 1) {
-        const HeroSigEntry *e = &own->entries[i];
-        if (!e->dead && (e->decided || (e->int_sp >= lo && e->int_sp < top))) return true;
+        /* One that began on this thread: another's holds nothing here (defect 3539). */
+        const HeroSigEntry *e = own->lines[i].number == 0 ? hero_signal_entry(own, i) : NULL;
+        if (e != NULL && (e->decided != 0 || (e->int_sp >= lo && e->int_sp < top))) return true;
     }
 #else
     (void)t;
@@ -3968,10 +3966,10 @@ static bool hero_cb_on_alt(uintptr_t at) {
  * now is made from inside it (`hero_cb_hook_run`). */
 static bool hero_cb_in_handler(void) {
 #if defined(HERO_SIG_WRAPS)
-    const HeroSignalStack *own = hero_sig_own();
+    HeroSignalStack *own = hero_sig_own();
     return own != NULL && hero_sig_standing(own);
 #elif defined(HERO_SIG_REBIND)
-    const HeroSignalStack *own = hero_rebind_own();
+    HeroSignalStack *own = hero_rebind_own();
     return own != NULL && hero_rebind_standing(own);
 #else
     return false;
@@ -7227,11 +7225,7 @@ static bool hero_cb_make_room(size_t bytes) {
 }
 static int64_t hero_cb_room_stacks(void) { return 0; }
 #if !defined(_WIN32)
-static void hero_cb_full_forked(void) {
-#if defined(HERO_SIG_WRAPS)
-    hero_signal_forked();
-#endif
-}
+static void hero_cb_full_forked(void) {}
 #endif
 
 

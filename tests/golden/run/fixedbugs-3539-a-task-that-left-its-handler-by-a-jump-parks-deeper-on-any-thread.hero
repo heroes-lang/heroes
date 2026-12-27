@@ -1,0 +1,38 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler
+# of C's leaves by a jump from deep frames, its task goes on and parks from a
+# frame inside what those took, and is gone on with there, on the thread that
+# left the handler and on another.
+# Symptom: unrun on the base as this is written.
+# Cause: the frames a jump leaves were kept in the record of the thread that
+# jumped, where nothing another thread ran there overwrote them; and a swap
+# counted them overwritten down to its hook's own frame, where the context is
+# landed on below it. So the task read as a handler entered again.
+# Fix: they are the process's, as the handlers are, and trimmed as far down as the
+# stack pointer the context holds (`hero_lefts`, `runtime/parts/sighandlers.c`).
+# MUST RUN, every plan.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+    function f3539_took() -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function together(threads: str, handler: str)
+    _ = f3539_plan(threads: threads.cstr(), handler: handler.cstr())
+    other = spawn(takes_its_turns, 1).must()
+    first = spawn(takes_its_turns, 0).must().wait()
+    print(threads, " | ", handler, ": ", first, " ", other.wait(), ", took ", f3539_took())
+
+function main()
+    # One thread alone.
+    _ = f3539_plan(threads: "A+ Ad A+ Ac".cstr(), handler: "J".cstr())
+    print("one thread: ", takes_its_turns(0), ", took ", f3539_took())
+
+    # The other takes it deeper, and the one that left the handler goes on with it.
+    together(threads: "A+ Bd A+ Ac Bc", handler: "J")
+    together(threads: "A+ B+ Ad B+ Ac Bc", handler: "pJ")

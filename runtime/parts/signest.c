@@ -131,7 +131,7 @@ static const char *hero_signal_name(int sig) {
 static int hero_signal_standing(const HeroSignalStack *own) {
     int n = own->lost;
     for (int i = 0; i < own->depth; i += 1) {
-        if (!own->entries[i].dead) n += 1;
+        if (hero_signal_entry(own, i) != NULL) n += 1;
     }
     return n;
 }

@@ -263,11 +263,12 @@ static void hero_rebind_switch_begins(HeroSignalStack *own, const char *call, ui
 /* A LANDING ON ANOTHER THREAD'S OWN STACK (defect d-lane-route-sig-1), refused
  * before anything of the jump is judged or made (`parts/sigguard.c`,
  * `hero_signal_jumped_across`); a landing on a coroutine's range is not asked,
- * since a coroutine may be resumed from any thread. */
-static void hero_rebind_across(const HeroSignalStack *own, uintptr_t t) {
+ * since a coroutine may be resumed from any thread, nor one made from that very
+ * stack, which a switch of contexts brought this thread to: it stays on it. */
+static void hero_rebind_across(const HeroSignalStack *own, uintptr_t t, uintptr_t here) {
     uintptr_t lo = 0, hi = 0;
     if (t == 0 || hero_rebind_live_range(t - 1, &lo, &hi)) return;
-    if (hero_signal_on_another(own, t - 1)) hero_signal_jumped_across();
+    if (hero_signal_another(own, t - 1, &lo, &hi) && !(here >= lo && here < hi)) hero_signal_jumped_across();
 }
 
 /* A jump of the setjmp family to `env`: its target decoded at every jump,
@@ -289,25 +290,22 @@ static void hero_cb_hook_left(void);
 __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL) {
+        if (env != NULL && !hero_signal_none() && hero_rebind_decoding(HERO_REBIND_JMP)) {
+            hero_rebind_judge_bare(here, hero_rebind_jmp_sp(env));
+        }
         hero_rebind_range_moved(own, here, 0);
         return 0;
     }
     hero_rebind_ranges_seen(own, here);
     uintptr_t judged = 0;
-    hero_rebind_relived(own, here);
-    bool standing = hero_rebind_standing(own);
+    hero_left_lived(here);
+    bool standing = hero_rebind_standing_at(own, here);
     if (hero_rebind_decoding(HERO_REBIND_JMP)) {
         uintptr_t t = hero_rebind_jmp_sp(env);
-        hero_rebind_across(own, t);
+        hero_rebind_across(own, t, here);
         judged = t;
         hero_signal_switch_left(own, t);
-        if (standing) {
-            sigset_t was;
-            hero_signal_hold_all(&was);
-            hero_rebind_landing(own, t);
-            hero_rebind_prune_at(own, t, true, false, here);
-            pthread_sigmask(SIG_SETMASK, &was, NULL);
-        }
+        if (standing || hero_rebind_lands_in(own, t)) hero_rebind_judge(own, t, false, here);
         hero_cb_jumped(t, here);
         hero_rebind_reenter_at(own, t, here);
         hero_rebind_range_moved(own, here, t);
@@ -315,16 +313,10 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
         uintptr_t t = 0;
         bool back = false;
         if (hero_rebind_target(own, env, &t, &back)) {
-            hero_rebind_across(own, t);
+            hero_rebind_across(own, t, here);
             judged = t;
             hero_signal_switch_left(own, t);
-            if (standing) {
-                sigset_t was;
-                hero_signal_hold_all(&was);
-                hero_rebind_landing(own, t);
-                hero_rebind_prune_at(own, t, true, true, here);
-                pthread_sigmask(SIG_SETMASK, &was, NULL);
-            }
+            if (standing || hero_rebind_lands_in(own, t)) hero_rebind_judge(own, t, true, here);
             hero_cb_jumped(t, here);
             hero_rebind_landed_at(own, t, back, here);
             hero_rebind_range_moved(own, here, t);
@@ -344,12 +336,15 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
 __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || !hero_rebind_ctx_valid(uc)) {
+        if (own == NULL && !hero_signal_none() && hero_rebind_ctx_valid(uc) && hero_rebind_decoding(HERO_REBIND_CTX)) {
+            hero_rebind_judge_bare((uintptr_t)__builtin_frame_address(0), hero_rebind_ctx_sp(uc));
+        }
         hero_rebind_range_moved(own, (uintptr_t)__builtin_frame_address(0), 0);
         return 0;
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
-    hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
-    bool standing = hero_rebind_standing(own);
+    hero_left_lived((uintptr_t)__builtin_frame_address(0));
+    bool standing = hero_rebind_standing_at(own, (uintptr_t)__builtin_frame_address(0));
     uintptr_t t = 0;
     bool back = false;
     bool route_c = hero_rebind_decoding(HERO_REBIND_CTX);
@@ -383,27 +378,13 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
      * where the frames' order alone was asked (lane bpp-hmc's `carved` shape).
      * A target on no coroutine's stack is asked as before, `hero_cb_jumped`
      * then giving back only what stands on the stack the switch is made from. */
-    hero_rebind_across(own, t);
+    hero_rebind_across(own, t, (uintptr_t)__builtin_frame_address(0));
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), cb_lo = 0, cb_hi = 0, at_lo = 0, at_hi = 0;
     bool gives_back = !hero_rebind_live_range(t, &cb_lo, &cb_hi) ||
                       (hero_rebind_live_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);
     /* The handlers judged first, then the records given back, as at a jump
      * of the setjmp family (`hero_rebind_jump`, panel 264's R1). */
-    if (standing) {
-        sigset_t was;
-        hero_signal_hold_all(&was);
-        hero_rebind_landing(own, t);
-        uintptr_t lo = 0, hi = 0;
-        if (hero_rebind_live_range(t, &lo, &hi)) {
-            hero_rebind_prune_to(own, t, false, !route_c);
-            for (int i = 0; i < own->depth; i += 1) {
-                if (!own->entries[i].dead) own->entries[i].held = 1;
-            }
-        } else {
-            hero_rebind_prune_to(own, t, true, !route_c);
-        }
-        pthread_sigmask(SIG_SETMASK, &was, NULL);
-    }
+    if (standing || hero_rebind_lands_in(own, t)) hero_rebind_judge_set(own, t, !route_c);
     if (gives_back) hero_cb_jumped(t, here);
     if (route_c) {
         hero_rebind_reenter(own, t);
@@ -445,7 +426,15 @@ __attribute__((no_sanitize("address"))) static int hero_rebind_set_masked(const 
  * Never a tail call: the frame the save holds stays under the load. */
 __attribute__((noinline, no_sanitize("address"), disable_tail_calls)) static int
 hero_rebind_swap_masked(void *from, const void *to) {
-    if (atomic_load_explicit(&hero_rebind_real__setcontext, memory_order_acquire) == NULL) {
+    /* A span trimmed as far down as the stack pointer the save below holds, this
+     * frame's: the context is landed on there, and a span trimmed to the hook's
+     * frame alone, above it, held the landing, so a coroutine that had left a
+     * handler by a jump and swapped away from deeper was told it re-entered it
+     * (defect 3539). The C library's own swap saves inside a frame of its own,
+     * which lies in the bytes below that the calls above have written over. */
+    bool own_swap = atomic_load_explicit(&hero_rebind_real__setcontext, memory_order_acquire) == NULL;
+    if (!hero_lefts_none()) hero_left_lived(hero_rebind_below() - (own_swap ? 256 : 0));
+    if (own_swap) {
         return atomic_load_explicit(&hero_rebind_real_swapcontext, memory_order_relaxed)(from, to);
     }
     if (from == NULL || to == NULL) {
@@ -466,9 +455,11 @@ hero_rebind_swap_masked(void *from, const void *to) {
 
 /* Rule 5: a swap made while a handler stands suspends every standing entry
  * until this frame is resumed, so the wrapper is no tail call; its marks live
- * in its own frame, and only the entries it marked are released, by serial,
- * when the swap returns here (or fails). The target is judged only for a
- * landing in frames already left (rule 6). A context `makecontext` made, that
+ * in its own frame, and only the entries it marked, and that nothing resumed
+ * meanwhile, are released when the swap returns here (or fails), by the number
+ * each stood under, on whichever thread it returns. The target is judged for a
+ * landing in a handler's own frames, which is that handler running (rules 5
+ * and 8), and for one in frames already left (rule 6). A context `makecontext` made, that
  * nothing has run, has its function called through `hero_rebind_ctx_tramp`
  * first, so its range's end is seen (defect 2868); nothing of the context
  * switched to is read once the switch has returned (defect d-lane-d2745-1:
@@ -485,16 +476,15 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
         hero_signal_switch_none(&outer);
     }
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
-    uint64_t who = own != NULL ? own->who : 0;
-    uint64_t marks[HERO_SIG_DEPTH];
-    unsigned gens[HERO_SIG_DEPTH];
+    uint64_t marks[HERO_SIG_LINES];
+    unsigned beneath = 0;
     int n = 0;
     uintptr_t entered = 0;
     uintptr_t toward = 0;
     if (own != NULL) {
         hero_rebind_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), from, to);
     }
-    hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
+    hero_left_lived((uintptr_t)__builtin_frame_address(0));
     hero_rebind_saved_at(own, (uintptr_t)__builtin_frame_address(0));
     hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     if (own != NULL && from != NULL && hero_rebind_ctx_valid(to)) {
@@ -506,20 +496,11 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
             entered = hero_rebind_ctx_sp(to);
             toward = entered;
             hero_rebind_range_entered(entered, to);
-            hero_rebind_landing(own, entered);
         } else {
             known = hero_rebind_switch_target(own, to, hero_rebind_range_switched(to), &t, &back);
             if (known) toward = t;
-            if (known) hero_rebind_landing(own, t);
         }
-        for (int i = 0; i < own->depth && n < HERO_SIG_DEPTH; i += 1) {
-            HeroRebindEntry *e = &own->entries[i];
-            if (e->dead) continue;
-            atomic_fetch_add_explicit(&e->suspended, 1, memory_order_relaxed);
-            marks[n] = e->serial;
-            gens[n] = e->gen;
-            n += 1;
-        }
+        n = hero_rebind_swap_leaves(own, (uintptr_t)__builtin_frame_address(0), toward, marks, &beneath);
         if (field) {
             hero_rebind_reenter(own, entered);
         } else {
@@ -540,25 +521,11 @@ hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) 
     int r = hero_rebind_swap_masked(from, to);
     hero_fiber_here();
     /* C may have resumed this frame on another thread (defect 3527): the note is
-     * that one's, and the entries marked above stay as they are in the first
-     * one's record, which is inside no handler that runs elsewhere. */
+     * that one's, and so, from now on, is each handler this frame stands in
+     * (defect 3539). */
     own = hero_signal_own_anew();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
-    if (n > 0 && own != NULL && own->who == who) {
-        for (int j = 0; j < n; j += 1) {
-            for (int i = 0; i < own->depth; i += 1) {
-                HeroRebindEntry *e = &own->entries[i];
-                if (!e->dead && e->serial == marks[j]) {
-                    int was = atomic_load_explicit(&e->suspended, memory_order_relaxed);
-                    while (e->gen == gens[j] && was > 0 &&
-                           !atomic_compare_exchange_weak_explicit(&e->suspended, &was, was - 1, memory_order_relaxed,
-                                                                  memory_order_relaxed)) {
-                    }
-                    break;
-                }
-            }
-        }
-    }
+    if (n > 0) hero_signal_swapped(own, marks, n, beneath);
     return r;
 }
 
@@ -961,12 +928,12 @@ static void hero_rebind_saving(const void *buf, int family) {
     HeroSignalStack *own = hero_rebind_own();
     hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     uintptr_t below = hero_rebind_below();
-    if (own != NULL && own->depth > 0) hero_rebind_saved_at(own, below);
+    if (own != NULL && hero_rebind_standing_at(own, below)) hero_rebind_saved_at(own, below);
     if (!hero_rebind_decoding(family)) {
         hero_rebind_note(buf, below);
         return;
     }
-    if (own != NULL && own->left_n > 0) hero_rebind_relived(own, below);
+    hero_left_lived(below);
 }
 
 static int hero_rebind_setjmp(int *env) {

@@ -16,7 +16,7 @@
  * this order by `runtime.c`:
  *
  *   rebind.c          this doc, the includes
- *   rebind_entries.c  the handlers a thread is inside (rules 4 to 7)
+ *   rebind_entries.c  the handlers a thread is inside (rules 4 to 8)
  *   rebind_install.c  the C library's own, and the installs
  *   rebind_record.c   route A, the records
  *   rebind_decode.c   the key and the field, verified before `main` (rules 1
@@ -80,8 +80,11 @@
  *    entry records the alternate stack it was pushed on. No two addresses on
  *    two different ranges are ever compared.
  * 5. A SWAP MADE WHILE A HANDLER STANDS SUSPENDS IT: every standing entry
- *    counts the swap until it returns in its own frame, and nothing drops a
+ *    counts the swap until it returns in its own frame, but one whose own
+ *    frames it lands in, which runs (defect 3539), and nothing drops a
  *    suspended entry but its own handler's end or a landing that resumes it.
+ *    A resumption begins the count anew, so a swap made before it releases
+ *    nothing where it returns late.
  *    Neither the trampoline's push nor the thunk prunes by its own frame (a
  *    stack switched where this route cannot see it would pass for the same
  *    stack); a trampoline's end drops its own entry and the entries pushed
@@ -100,10 +103,19 @@
  *    which a refusal then names. A jump that lands on the alternate stack
  *    from outside it re-enters a handler's frames, and stands as an entry of
  *    its own. A landing at or below a standing entry on its range is that
- *    handler running again: it releases the entry's suspension and hold.
+ *    handler running again: it releases the entry's suspension and hold. A
+ *    jump is judged by the handlers as they stood where it was made, the one
+ *    its own frames are in among them, before any is marked as left behind.
  * 7. THE KNOWN STACKS are learned in `makecontext`'s slot, and nothing tells
  *    this route one has ended: a stale range is never asked about an entry,
  *    only about a target, where it costs a told refusal.
+ * 8. A HANDLER IS THE PROCESS'S, NOT ONE THREAD'S (defect 3539): C may switch
+ *    away from it and go on with it on another thread. `sighandlers.c`
+ *    holds it once. The thread it began on lists it until it is over anywhere,
+ *    since the code its signal interrupted is that thread's; the thread that
+ *    runs it lists it from the swap that lands in its frames to the one that
+ *    leaves them. So a return or a jump made on either ends it for both, and
+ *    until then a call of the program's made on either is refused.
  * A JUMP OR AN ENTRY THIS ROUTE CANNOT JUDGE KEEPS EVERY ENTRY: a miss is a
  * told refusal, never Heroes code inside a signal.
  *

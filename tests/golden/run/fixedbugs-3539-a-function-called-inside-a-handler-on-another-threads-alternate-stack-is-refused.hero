@@ -1,0 +1,23 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler
+# of C's on its thread's alternate stack parks, another thread goes on with it,
+# and it calls a function of the program's there.
+# Symptom and cause as in
+# `fixedbugs-3539-a-function-called-inside-a-handler-gone-on-with-on-another-thread-is-refused`.
+# Fix: a landing on the alternate stack a handler that stands began on is one in
+# its frames, on any thread (`hero_handler_alternate`, `runtime/parts/sighandlers.c`).
+# MUST BE REFUSED, in the words it is refused in on one thread.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function main()
+    _ = f3539_plan(threads: "Aa A+ B+ Ac".cstr(), handler: "pcj".cstr())
+    first = spawn(takes_its_turns, 0).must()
+    print("called ", takes_its_turns(1), " ", first.wait())

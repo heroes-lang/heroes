@@ -232,6 +232,11 @@
  * names `alloc.c`'s raw `malloc`, defined below. */
 #include "parts/unwind.c"
 
+/* The handlers of C's the process is inside, one table for every thread
+ * (defect 3539). Needs nothing; before sigguard.c, whose record of a thread
+ * lists the ones it is inside. */
+#include "parts/sighandlers.c"
+
 /* No Heroes code inside a signal handler (panel 247's R1, defect 2494): the
  * question every thunk asks first, the delivery's address it is asked against,
  * and the one stop every refusal of a signal's re-entrance ends through, which

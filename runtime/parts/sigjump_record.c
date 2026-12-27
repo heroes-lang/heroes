@@ -182,11 +182,7 @@ static int hero_jmp_trusted(HeroSignalStack *own, uintptr_t key) {
  * save was made inside a handler the thread has left since, so a jump to it
  * lands in frames already left (shape R). */
 static bool hero_jmp_left_since(const HeroSignalStack *own, uint64_t entry) {
-    if (entry == 0) return false;
-    for (int i = 0; i < own->depth; i += 1) {
-        if (!own->entries[i].dead && own->entries[i].serial == entry) return false;
-    }
-    return true;
+    return entry != 0 && !hero_signal_lists(own, entry);
 }
 
 /* Route A outside every handler, the record not trusted: the target's record

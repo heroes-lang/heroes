@@ -186,17 +186,19 @@ HERO_STACK_BARE static void hero_sig_own_entry(int sig, siginfo_t *info, void *c
 #endif
 
 #if defined(HERO_STACK_APART)
-/* Whether a handler of C's this thread entered on `[lo, hi)` may still stand
- * there, switched away from to a context C made and to be switched back to:
- * its frames are no report's to write over (defect 3508). One no entry was
- * kept for (`lost`) is taken to. */
+/* Whether a handler of C's entered on `[lo, hi)` may still stand there,
+ * switched away from to a context C made and to be switched back to, on this
+ * thread or another (defect 3539): its frames are no report's to write over
+ * (defect 3508). One no entry was kept for (`lost`) is taken to. */
 HERO_STACK_BARE static bool hero_sig_stands_on(uintptr_t lo, uintptr_t hi) {
-    const HeroSignalStack *own = hero_sig_own();
-    if (own == NULL) return false;
-    for (int i = own->depth - 1; i >= 0; i -= 1) {
-        if (!own->entries[i].dead && own->entries[i].at - lo < hi - lo) return true;
+    if (atomic_load_explicit(&hero_handlers_used, memory_order_relaxed) != 0) {
+        for (int i = hero_handler_next(0); i >= 0; i = i + 1 < HERO_SIG_HANDLERS ? hero_handler_next(i + 1) : -1) {
+            uintptr_t at = atomic_load_explicit(&hero_handlers[i].at, memory_order_relaxed);
+            if (at - lo < hi - lo) return true;
+        }
     }
-    return own->lost > 0;
+    const HeroSignalStack *own = hero_sig_own();
+    return own != NULL && own->lost > 0;
 }
 #endif
 
@@ -310,7 +312,7 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
          * program told, where its nest ran on to the stack's end. */
         hero_signal_nest_floor(own, sig, h, me);
         hero_jmp_observe(own);
-        hero_sig_relived(own, me);
+        hero_left_lived(me);
         uintptr_t cut_from = 0, cut_to = 0;
         bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
         uintptr_t al = 0, ah = 0;
@@ -319,8 +321,8 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
             own->lost += 1;
             lost = true;
         }
-        hero_signal_mark_cut(own, mine, cut, cut_from, cut_to);
-        hero_signal_mark_from(own, mine, context);
+        hero_signal_mark_cut(mine, cut, cut_from, cut_to);
+        hero_signal_mark_from(mine, context);
         pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
     uint64_t who = own != NULL ? own->who : 0;
@@ -330,13 +332,13 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
         ((hero_sig_handler_fn)h)(sig);
     }
     /* C may have switched away from the handler and resumed it on another
-     * thread (defect 3527), whose record holds nothing of it. */
+     * thread (defect 3527), whose record is the one asked for anew: the handler
+     * is over wherever it returns (defect 3539). */
     HeroSignalStack *now = hero_signal_own_anew();
-    if (now == NULL || now->who != who) {
-        hero_signal_ended_elsewhere(own, who, mine);
-        /* Two threads of C's own have no record to be told apart by, and their stacks are C's. */
-        if (own != NULL || now != NULL) hero_sig_alt_here(context);
-    } else {
+    bool home = now != NULL && now->who == who;
+    /* Two threads of C's own have no record to be told apart by, and their stacks are C's. */
+    if (!home && (own != NULL || now != NULL)) hero_sig_alt_here(context);
+    if (own != NULL) {
         /* AND THE RETURN'S HOLD IS GIVEN BACK BY THE KERNEL'S RETURN FROM THE
          * HANDLER, NEVER HERE (defect 3044): `rt_sigreturn` sets the mask the
          * signal interrupted from the context, in one step with this frame's
@@ -358,15 +360,8 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
          * from that handler gives it back. */
         sigset_t was;
         hero_signal_hold_all(&was);
-        if (mine != 0) hero_sig_returned(own, mine);
-        if (mine != 0) {
-            for (int i = own->depth - 1; i >= 0; i -= 1) {
-                HeroSigEntry *e = &own->entries[i];
-                if (e->dead) continue;
-                if (e->serial == mine || (e->serial > mine && !hero_sig_pinned(e))) hero_sig_drop(own, i);
-            }
-        }
-        if (lost && own->lost > 0) own->lost -= 1;
+        if (mine != 0) hero_sig_returned(mine);
+        hero_signal_ended(now, mine, lost && home);
     }
 }
 
