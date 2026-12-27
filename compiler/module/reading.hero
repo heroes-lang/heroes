@@ -573,7 +573,7 @@ test "a file the system refuses to read is told with the read's own reason (defe
 
     if !told.is_err()
         return
-    refusal = "could not read " + path + ": the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS)"
+    refusal = "could not read " + path + ": the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS, and 5 on Windows)"
 
     match told
         .ok _  => assert false

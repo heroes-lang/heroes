@@ -36,7 +36,7 @@ error[ffi_return_type]: `long_as_u64` returns `long` in `fixedbugs-144-results.h
   15 |     function long_as_u64() -> u64  #~ ffi_return_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `long_as_u64`
-  note: `long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be wider than C's: `i64` holds every value of it on both
+  note: `long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be any integer type that holds every value of C's: `i64` holds them on both
   fix (guess): declare the result `i64`
 
 error[ffi_return_type]: `llong_as_u64` returns `long long` in `fixedbugs-144-results.h`, not `u64` — clang read the header

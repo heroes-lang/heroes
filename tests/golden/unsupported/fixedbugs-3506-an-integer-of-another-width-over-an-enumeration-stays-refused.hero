@@ -1,0 +1,11 @@
+# Beside defect 3506, 2026-12-27: an integer of another width or sign over an
+# enumeration, and over a `bool` the header makes an `int`, is refused in
+# clang's own words as it was before that defect's question, which is asked of
+# a floating number over the first and of nothing over the second.
+
+extern "fixedbugs-3506-an-integer-of-another-width-over-an-enumeration-stays-refused.h"
+    function lib_level(level: i64) -> i32  #~ ffi_parameter_type
+    function lib_own(on: i64) -> i32  #~ ffi_parameter_type
+
+function main()
+    print(lib_level(level: 1), " ", lib_own(on: 256))

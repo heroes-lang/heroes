@@ -213,11 +213,16 @@ function unsized(s: source.Source, decls: [ast.Decl], tree: ast.Ast, name: str, 
 
     if marker.is_err()
         return ok(d)
+    end: i64 @= spans.must().ty.end
+
+    # A handle takes no count of elements, where a `ptr` keeps its own.
+    if !handle.is_err()
+        end @ ffi_pointee.with_marks(s, written: spans.must().ty).end
     d.fixes @ d.fixes.push(
         diag.Fix(
             title: "declare `" + param + "` as `" + param + ": " + wanted + "`",
             replacement: param + ": " + wanted,
-            span: token.Span(start: marker.must(), end: spans.must().ty.end),
+            span: token.Span(start: marker.must(), end: end),
             certainty: .guess
         )
     )

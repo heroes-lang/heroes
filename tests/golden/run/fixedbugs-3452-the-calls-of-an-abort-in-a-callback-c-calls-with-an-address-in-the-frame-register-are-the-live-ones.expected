@@ -1,0 +1,5 @@
+before
+!called: fixedbugs-3452-the-calls-of-an-abort-in-a-callback-c-calls-with-an-address-in-the-frame-register-are-the-live-ones.leaf
+!called: fixedbugs-3452-the-calls-of-an-abort-in-a-callback-c-calls-with-an-address-in-the-frame-register-are-the-live-ones.main
+!at: fixedbugs-3452-the-calls-of-an-abort-in-a-callback-c-calls-with-an-address-in-the-frame-register-are-the-live-ones.hero:20:12
+!panic: array index out of range

@@ -132,7 +132,7 @@ jobs:
           - { name: 'Linux arm64', os: ubuntu-26.04-arm, exe: '' }
           - { name: 'Darwin arm64', os: macos-26, exe: '' }
           - { name: 'Windows x86-64', os: windows-latest, exe: '.exe' }
-    steps:
+    steps: &coherence-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # clang is the backend (CLAUDE.md § 7), named rather than found by chance
@@ -267,9 +267,20 @@ jobs:
           sudo apt-get "${ubuntu_only[@]}" update
           sudo apt-get "${ubuntu_only[@]}" install -y clang
 
+      # ONE BAD ANSWER OF A SITE IS ASKED AGAIN, AND HIDES NO OTHER GENERATOR
+      # (defect 3504, 2026-12-25: a 503 of the host of tiktoken's tables, once,
+      # and the 19 steps below it skipped). What every `curl` of this job does is
+      # said here, in the file curl reads by itself: up to six more askings, over
+      # three minutes at most. And each generator's step below runs whatever
+      # became of the one before it, once the compiler stands; the job is red
+      # where any of them is.
+      - name: What a curl of this job does when a site answers badly
+        run: printf '%s\n' 'retry = 6' 'retry-all-errors' 'retry-max-time = 180' 'connect-timeout = 20' > "$HOME/.curlrc"
+
       # The seed's compiler, then the judge as `ci.yml`'s step of that name
       # builds it, its script line for line (defect 3265).
       - name: Build the compiler from the seed, then the judge
+        id: judge
         shell: bash
         run: |
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
@@ -281,6 +292,7 @@ jobs:
       # `rebel/generators/i18n_units/cldr.hero`'s `SOURCE_URL`; the generator holds
       # the zip to its `SOURCE_SHA256` itself.
       - name: rebel/generators/i18n_units, CLDR 49's unit table of i18n/dates
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/cldr-49.0.0-json-full.zip \
@@ -290,11 +302,13 @@ jobs:
       # The WHATWG's files are kept in `rebel/generators/unicode_encodings/whatwg/`;
       # the generator holds each to the SHA-256 `layout.hero` pins.
       - name: rebel/generators/unicode_encodings, the WHATWG Encoding Standard's tables of unicode/encodings
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/unicode_encodings/main.hero -- check
 
       # `rebel/generators/brotli/main.hero`'s `SOURCE_URL`; the generator holds the
       # text to its `SOURCE_SHA256` itself.
       - name: rebel/generators/brotli, RFC 7932's dictionary, transforms and context tables of compress/brotli
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/rfc7932.txt \
@@ -304,11 +318,13 @@ jobs:
       # The HTML Standard's `entities.json` is kept in
       # `rebel/generators/html_entities/whatwg/`.
       - name: rebel/generators/html_entities, the HTML Standard's named character references of html
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/html_entities/main.hero -- check
 
       # The five files of `rebel/generators/unicode_cases/main.hero`'s
       # `AUXILIARY_URL` and `UCD_URL`; the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_cases, Unicode 17.0.0's conformance cases of unicode/segment and unicode/normalize
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in GraphemeBreakTest WordBreakTest SentenceBreakTest LineBreakTest; do
@@ -322,6 +338,7 @@ jobs:
       # The four files of `rebel/generators/tokenizer_tables/main.hero`'s
       # `RANKS_URL` and `TIKTOKEN_URL`; the generator holds each to its SHA-256.
       - name: rebel/generators/tokenizer_tables, tiktoken's tables of tokenizer/tables
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/tiktoken
           for f in cl100k_base o200k_base; do
@@ -336,11 +353,13 @@ jobs:
 
       # The list and its tests are kept in `rebel/generators/http_suffixes/publicsuffix/`.
       - name: rebel/generators/http_suffixes, the Public Suffix List of http/suffixes
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/http_suffixes/main.hero -- check
 
       # The five files of `rebel/generators/url_idna/main.hero`'s `IDNA_URL` and
       # `EXTRACTED_URL`; the generator holds each to its SHA-256.
       - name: rebel/generators/url_idna, UTS 46's mapping table, properties and conformance cases of url/idna
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/idna-17.0.0
           for f in IdnaMappingTable IdnaTestV2; do
@@ -356,20 +375,25 @@ jobs:
       # The zip `rebel/generators/i18n_units` fetched above; `rebel/generators/cldrkit`
       # holds it to its SHA-256.
       - name: rebel/generators/i18n_core, CLDR 49's plural, locale and alias tables of i18n
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_core/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       - name: rebel/generators/i18n_numbers, CLDR 49's number table of i18n/numbers
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_numbers/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       - name: rebel/generators/i18n_dates, CLDR 49's calendar table of i18n/dates
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_dates/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       - name: rebel/generators/i18n_names, CLDR 49's display names table of i18n/names
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/i18n_names/main.hero -- check build/generators/cldr-49.0.0-json-full.zip
 
       # `rebel/generators/cldrkit/cldrkit.hero`'s `COMMON_URL`; `rebel/generators/cldrkit`
       # holds the zip to its `COMMON_SHA256`.
       - name: rebel/generators/i18n_collate, CLDR 49's root collation and tailorings of i18n/collate
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/cldr-common-49.zip \
@@ -378,11 +402,13 @@ jobs:
 
       # The core zip the step above fetched.
       - name: rebel/generators/encodings_letters, CLDR 49's letters of 28 languages and where each writes them, of unicode/encodings
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/encodings_letters/main.hero -- check build/generators/cldr-common-49.zip
 
       # The five files of `rebel/generators/unicode_tables/main.hero`'s `UCD_URL`;
       # the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_tables, Unicode 17.0.0's category, property, case and fold tables of unicode
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in UnicodeData PropList DerivedCoreProperties SpecialCasing CaseFolding; do
@@ -394,6 +420,7 @@ jobs:
       # `rebel/generators/html_tables/main.hero`'s `SOURCE_URL`, the standard's
       # source at a commit; the generator holds it to its `SOURCE_SHA256`.
       - name: rebel/generators/html_tables, the HTML Standard's doctype lists and SVG name tables of html
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/whatwg-html
           curl --fail --location --silent --show-error -o build/generators/whatwg-html/source \
@@ -404,6 +431,7 @@ jobs:
       # `MAPPINGS_URL`; the generator holds each file to its SHA-256 in
       # `INPUTS`.
       - name: rebel/generators/pdf_tables, the glyph list, the 14 fonts' metrics and the encodings of pdf
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/pdf
           for f in glyphlist zapfdingbats; do
@@ -424,6 +452,7 @@ jobs:
       # `rebel/generators/time_zones/main.hero`'s `SOURCE_URL`; the generator holds
       # the archive to its `SOURCE_SHA256` itself.
       - name: rebel/generators/time_zones, the IANA time zone database's names of time
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators
           curl --fail --location --silent --show-error -o build/generators/tzdata2026f.tar.gz \
@@ -433,6 +462,7 @@ jobs:
       # The eight files of `rebel/generators/unicode_segment/main.hero`'s `UCD_URL`,
       # each under its folder there; the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_segment, Unicode 17.0.0's break classes, widths and flags of unicode/segment
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in LineBreak.txt EastAsianWidth.txt DerivedCoreProperties.txt UnicodeData.txt \
@@ -446,6 +476,7 @@ jobs:
       # The three files of `rebel/generators/unicode_normalize/main.hero`'s `UCD_URL`;
       # the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_normalize, Unicode 17.0.0's classes, decompositions, compositions and quick checks of unicode/normalize
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in UnicodeData.txt DerivedNormalizationProps.txt PropList.txt; do
@@ -457,6 +488,7 @@ jobs:
       # The sixteen files of `rebel/generators/unicode_names/main.hero`'s `UCD_URL`,
       # each under its folder there; the generator holds each to its SHA-256.
       - name: rebel/generators/unicode_names, Unicode 17.0.0's names, aliases, named sequences and properties of unicode/names
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in Scripts.txt ScriptExtensions.txt PropertyValueAliases.txt PropertyAliases.txt Blocks.txt \
@@ -471,6 +503,7 @@ jobs:
       # The nine files of `rebel/generators/json_idna/main.hero`'s `UCD_URL`, each
       # under its folder there; the generator holds each to its SHA-256.
       - name: rebel/generators/json_idna, RFC 5892's derivation over Unicode 17.0.0 for json/schema's idn formats
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           mkdir -p build/generators/ucd-17.0.0
           for f in UnicodeData.txt PropList.txt DerivedCoreProperties.txt Blocks.txt HangulSyllableType.txt \
@@ -487,6 +520,7 @@ jobs:
       # moves what `heroes doc` prints is seen here at the next run, decision
       # 7's trade written at this file's head.
       - name: rebel/generators/rebel_index, the pages of Rebel's programs and the index of its packages
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/rebel_index/main.hero -- check ./heroes
 
       # The Heroes index's static files, every version of every package the
@@ -496,6 +530,7 @@ jobs:
       # version placed whole and narrowed to a face, every placed file held to
       # the tree's byte for byte (feature 3224, panel 270's R3).
       - name: rebel/generators/package_index, the index's files read back by heroes add
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: ./heroes run rebel/generators/package_index/main.hero -- check ./heroes
 
       # The tests of the packages the generators share: `rebel/generators/tablekit/`,
@@ -508,6 +543,7 @@ jobs:
       # which the `coherence` job runs already, and each `check` above judges
       # a generator's whole output byte for byte.
       - name: rebel/generators/tablekit, cldrkit and ucdkit, their tests
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         run: |
           ./heroes test rebel/generators/tablekit/tablekit.hero
           ./heroes test rebel/generators/cldrkit/cldrkit.hero
@@ -715,7 +751,7 @@ jobs:
       # step 218d the legs were written here and crossed with one list of
       # parts, which gave every leg the same number.
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    steps:
+    steps: &tests-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # LINUX: clang; SQLite's header and library (`sql/sqlite`'s `link
@@ -1193,3 +1229,209 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -ne 0 ]; then echo "::error title=Rebel's programs::exit $code, $(grep -E '^rebel_apps: [0-9]' build/rebel-apps.log | tail -n 1)"; fi
           exit "$code"
+
+  # ─────────── The macOS jobs GitHub never started, asked for again ───────────
+  #
+  # `ci.yml`'s jobs of these names, and its comment on them says why (defect
+  # 3493): once its turn comes a job is given 15 minutes to be taken by a Mac and
+  # is then cancelled with no step run, as 10 of the 20 macOS jobs of runs
+  # 51206762489 and 51363053137 were. Each asking waits for every job of the one
+  # before, the Linux legs' first, and asks for the unread alone.
+  macos-unread-2:
+    name: The macOS jobs no machine took, for the second asking
+    needs: [plan, coherence, tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: &macos-reads
+      actions: read
+    outputs: &macos-outputs
+      unread: ${{ steps.jobs.outputs.unread }}
+      legs: ${{ steps.jobs.outputs.legs }}
+      parts: ${{ steps.jobs.outputs.parts }}
+    steps:
+      - &macos-jobs
+        name: The macOS jobs read, cut off, and never given a machine
+        id: jobs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CELLS: ${{ needs.plan.outputs.matrix }}
+        run: |
+          set -euo pipefail
+          # Every job of this attempt, one JSON object a line. Asked up to six
+          # times: the same request read 502 twice on 2026-12-25.
+          for try in 1 2 3 4 5 6; do
+            if gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[]' > jobs.json; then break; fi
+            if [ "$try" -eq 6 ]; then echo "::error::GitHub did not list this run's jobs in six requests, so nothing here says which macOS jobs were read"; exit 1; fi
+            sleep 20
+          done
+
+          # One row a macOS job, its later askings with it: `read` where one
+          # ended green or red; `unread` where each was cancelled with no step
+          # run, no machine having taken it; `cut` for the rest, a job that
+          # began and did not end, which is told and not asked for again.
+          jq -cs '
+            map(select((.labels | any(startswith("macos-"))) and .conclusion != "skipped")
+                | {name: (.name | sub(", asked again, [2-9]$"; "")), ended: .completed_at,
+                   read: (.conclusion == "success" or .conclusion == "failure"),
+                   lost: (.conclusion == "cancelled" and (.steps | length) == 0)})
+            | group_by(.name)
+            | map({name: .[0].name, ended: (map(.ended // "") | max),
+                   state: (if any(.read) then "read" elif all(.lost) then "unread" else "cut" end)})
+          ' jobs.json > macos.json
+          jq -r '.[] | "\(.state)\t\(.name)"' macos.json
+          if [ "$(jq length macos.json)" -eq 0 ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::error::GitHub lists no macOS job in this run, and a push owes them"
+            exit 1
+          fi
+
+          # The cells to ask for again, by the names `coherence` and `tests` give
+          # their jobs: a name neither gives stops here rather than fall out.
+          cells=$CELLS
+          if [ -z "$cells" ]; then cells='{"include":[]}'; fi
+          legs=$(jq -c 'map(select(.state == "unread" and .name == "Darwin arm64, Rebel\u0027s suite and documentation") | {leg: {name: "Darwin arm64", os: "macos-26", exe: ""}})' macos.json)
+          parts=$(jq -c --argjson cells "$cells" 'map(select(.state == "unread").name) as $lost
+            | $cells.include | map(select("\(.leg.name), Rebel\u0027s tests, part \(.slice.part)" as $name | $lost | index($name)))' macos.json)
+          asked=$(jq -n --argjson a "$legs" --argjson b "$parts" '($a | length) + ($b | length)')
+          unread=$(jq 'map(select(.state == "unread")) | length' macos.json)
+          if [ "$asked" -ne "$unread" ]; then
+            echo "::error::$unread macOS jobs were given no machine and $asked cells bear their names: a job's name changed, and this step's copy of it did not"
+            exit 1
+          fi
+          {
+            echo "unread=$unread"
+            echo "legs=$legs"
+            echo "parts=$parts"
+            echo "last=$(jq -r 'map(select(.state == "unread").ended) | max // ""' macos.json)"
+            echo "names=$(jq -r 'map(select(.state != "read") | "\(.name) (\(.state))") | join("; ")' macos.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      # Half an hour from the last job given up on, chosen and not measured, so
+      # that an asking is not spent on the shortage that cost the one before.
+      - &macos-wait
+        name: Half an hour since the last was given up on
+        if: steps.jobs.outputs.unread != '0'
+        shell: bash
+        env:
+          LAST: ${{ steps.jobs.outputs.last }}
+        run: |
+          left=$(( $(date -d "$LAST" +%s) + 1800 - $(date +%s) ))
+          if [ "$left" -gt 0 ]; then sleep "$left"; fi
+
+  coherence-2:
+    name: ${{ matrix.leg.name }}, Rebel's suite and documentation, asked again, 2
+    needs: macos-unread-2
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-2.outputs.legs, '[{') }}
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-2.outputs.legs) }}
+    steps: *coherence-steps
+
+  tests-2:
+    name: ${{ matrix.leg.name }}, Rebel's tests, part ${{ matrix.slice.part }}, asked again, 2
+    needs: macos-unread-2
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-2.outputs.parts, '[{') }}
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-2.outputs.parts) }}
+    steps: *tests-steps
+
+  macos-unread-3:
+    name: The macOS jobs no machine took, for the third asking
+    needs: [plan, macos-unread-2, coherence-2, tests-2]
+    if: ${{ !cancelled() && needs.macos-unread-2.result != 'skipped' && needs.macos-unread-2.outputs.unread != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: *macos-reads
+    outputs: *macos-outputs
+    steps:
+      - *macos-jobs
+      - *macos-wait
+
+  coherence-3:
+    name: ${{ matrix.leg.name }}, Rebel's suite and documentation, asked again, 3
+    needs: macos-unread-3
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-3.outputs.legs, '[{') }}
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-3.outputs.legs) }}
+    steps: *coherence-steps
+
+  tests-3:
+    name: ${{ matrix.leg.name }}, Rebel's tests, part ${{ matrix.slice.part }}, asked again, 3
+    needs: macos-unread-3
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-3.outputs.parts, '[{') }}
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-3.outputs.parts) }}
+    steps: *tests-steps
+
+  macos-unread-4:
+    name: The macOS jobs no machine took, for the fourth asking
+    needs: [plan, macos-unread-3, coherence-3, tests-3]
+    if: ${{ !cancelled() && needs.macos-unread-3.result != 'skipped' && needs.macos-unread-3.outputs.unread != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions: *macos-reads
+    outputs: *macos-outputs
+    steps:
+      - *macos-jobs
+      - *macos-wait
+
+  coherence-4:
+    name: ${{ matrix.leg.name }}, Rebel's suite and documentation, asked again, 4
+    needs: macos-unread-4
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-4.outputs.legs, '[{') }}
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-4.outputs.legs) }}
+    steps: *coherence-steps
+
+  tests-4:
+    name: ${{ matrix.leg.name }}, Rebel's tests, part ${{ matrix.slice.part }}, asked again, 4
+    needs: macos-unread-4
+    if: ${{ !cancelled() && startsWith(needs.macos-unread-4.outputs.parts, '[{') }}
+    runs-on: ${{ matrix.leg.os }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.macos-unread-4.outputs.parts) }}
+    steps: *tests-steps
+
+  # The word on it: red, with their names, where a macOS job was never given a
+  # machine at any asking or was cut off before its end. A job that ended red is
+  # read, and is its own red.
+  macos-read:
+    name: Every macOS reading this run owes was made
+    needs: [plan, coherence, tests, macos-unread-2, coherence-2, tests-2, macos-unread-3, coherence-3, tests-3, macos-unread-4, coherence-4, tests-4]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: *macos-reads
+    steps:
+      - *macos-jobs
+      - name: Red where one was not, by name
+        shell: bash
+        env:
+          NAMES: ${{ steps.jobs.outputs.names }}
+        run: |
+          if [ -z "$NAMES" ]; then echo "every macOS job of this run was read, green or red"; exit 0; fi
+          echo "::error::macOS jobs this run asked for and did not read: $NAMES"
+          exit 1

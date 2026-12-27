@@ -47,8 +47,10 @@ constant SELF: str
 
 # The two questions of every field of a group record of the program's own
 # files `records` holds (`emit_externs.held`), each named `<record> <field>`
-# after its prefix, and of the record's own type, named `SELF` and its word.
-function questions(names: ctype.Names, s: source.Source, decls: [ast.Decl], records: {i64: bool}?) -> [str]
+# after its prefix, and of the record's own type, named `SELF` and its word;
+# then of each of `named`, the types clang named at a parameter this language
+# has no word for (`emit/ffi_converted.hero`), as a record's own is.
+function questions(names: ctype.Names, s: source.Source, decls: [ast.Decl], records: {i64: bool}?, named: [str]) -> [str]
     out: [str] @= []
     at: i64 @= 0
 
@@ -67,12 +69,19 @@ function questions(names: ctype.Names, s: source.Source, decls: [ast.Decl], reco
                         word @ source.span_text(s, rec.tag.must())
 
                     if word != "void"
-                        out @ pair(out, asked: SELF + word, place: "(*(" + word + " *)0)")
+                        out @ of_type(out, word: word)
             .constant_decl | .function_decl | .variant_decl | .test_decl => at @ at
 
         at @ at + 1
 
+    for word in named
+        out @ of_type(out, word: word)
+
     return out
+
+# `out` with the two questions of the type `word` itself.
+function of_type(out: [str], word: str) -> [str]
+    return pair(out, asked: SELF + word, place: "(*(" + word + " *)0)")
 
 # `out` with the two questions of `place` after it, each under its `#line`
 # naming `asked` after its prefix: its type, then its width and kind.

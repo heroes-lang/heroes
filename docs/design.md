@@ -636,7 +636,7 @@ then neither verb starts `curl`, and `heroes doctor` asks for `git` alone (task 
 (`compiler/fetch/transport.hero`).
 
 **A git entry says who asked for it, and only a person's word offers an account** (2026-12-25,
-provisional, a question of panel 277's decision). `git` answers a host that asks for an account with
+panel 277's question (f), ratified by the author that day). `git` answers a host that asks for an account with
 the one the user's machine keeps for it, which is right for an address the user wrote and wrong for
 one a package's catalogue brought in. So `heroes add` ends such an entry with `needed_by =
 "<entry>"`, the package that asked, and a host that only such entries name is offered none, by `add`
@@ -4368,7 +4368,7 @@ are *on* the closure list.
     `emit/ffi_mutable.hero`). The specification gains no sentence: the sitting's W0 waits on its
     payment and on the author, and the conservative alternative, S alone with C's contract stated
     here, is the sitting's record.
-    **Corrected 2026-12-24** (panel 278, provisional, defect 3344; everything here run that day on
+    **Corrected 2026-12-24** (panel 278, ratified 2026-12-25, defect 3344; everything here run that day on
     macOS arm64, Linux arm64 and Windows x86-64 by one compiler, `sources 405ccdaa77590617`): *a
     parameter has a spelling every leg shares* holds of a parameter passed **by value** and of no
     other. What an `@` parameter points at, the elements of a counted array, a field, a callback's
@@ -4913,7 +4913,7 @@ visible rather than patched with a second form.
    binding fills) and **20** an API function's parameter, **15** of which bind today by the
    classification and **17** with the marks, the two an `@` adds reading one element of an array;
    the method that read 106 and 153 is not in the record.
-   **Corrected 2026-12-24** (panel 278, provisional, defect 3345; a handle in a callback run on
+   **Corrected 2026-12-24** (panel 278, ratified 2026-12-25, defect 3345; a handle in a callback run on
    macOS arm64, Linux arm64 and x86-64, and Windows): two of the causes in the table have a
    spelling today, a handle. A pointer to a struct the header declares is `record S tag s`; a
    pointer to a scalar is a `tag` over its typedef, `record Bytes tag uint8_t` for `unsigned char

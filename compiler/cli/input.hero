@@ -199,7 +199,7 @@ test "a file the system refuses to read is told with the system's reason, the ro
 
     if root == ""
         return
-    refusal = ": a file stands there and the system refused to read it: the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS)"
+    refusal = ": a file stands there and the system refused to read it: the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS, and 5 on Windows)"
     assert root == "cannot read `" + dir + "/locked.hero`" + refusal
     assert whole == root
     assert module == "cannot read `" + dir + "/geom.hero`" + refusal

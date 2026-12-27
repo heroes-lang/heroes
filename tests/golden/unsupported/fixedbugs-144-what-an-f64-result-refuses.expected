@@ -44,7 +44,7 @@ error[ffi_return_type]: `long_as_f64` returns `long` in `fixedbugs-144-results.h
   16 |     function long_as_f64() -> f64  #~ ffi_return_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `long_as_f64`
-  note: `long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be wider than C's: `i64` holds every value of it on both
+  note: `long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be any integer type that holds every value of C's: `i64` holds them on both
   fix (guess): declare the result `i64`
 
 error[ffi_return_type]: `llong_as_f64` returns `long long` in `fixedbugs-144-results.h`, not `f64` — clang read the header
@@ -85,7 +85,7 @@ error[ffi_return_type]: `ulong_as_f64` returns `unsigned long` in `fixedbugs-144
   21 |     function ulong_as_f64() -> f64  #~ ffi_return_type
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   note: an `extern` is checked against the real header (spec § 13): a result is declared as the header's type or one that holds every value of it — or the header named is not the one that declares this `ulong_as_f64`
-  note: `unsigned long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be wider than C's: `u64` holds every value of it on both
+  note: `unsigned long` is the platform's width, 32 bits on one and 64 on another, and a result or a constant may be any integer type that holds every value of C's: `u64` holds them on both
   fix (guess): declare the result `u64`
 
 error[ffi_return_type]: `ullong_as_f64` returns `unsigned long long` in `fixedbugs-144-results.h`, not `f64` — clang read the header

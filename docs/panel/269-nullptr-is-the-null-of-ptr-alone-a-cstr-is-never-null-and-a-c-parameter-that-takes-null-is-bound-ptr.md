@@ -192,3 +192,7 @@ NULL bound `ptr`; *5a*, decided at once, no seats convened, this file recording 
 settles: R1 to R4 as the landing wrote them. What it did not see, said once: the library's adoption and the
 census's routes, the landing's, each the author's to turn. The decision issue is filed closed with the
 landing's commit by the coordinator.
+
+**Corrected underneath, 2026-12-25, by panel 278's R1**, ratified by the author that day on decision 3485: *a parameter or
+field C takes NULL at is a `ptr`* holds of a parameter alone. A field, and the cell behind an `@`, is a `ptr` where the
+header writes `void *`, and a handle where it names what it points at; a handle holds `nullptr` too.

@@ -30,6 +30,8 @@
 # **`read` is the one reader** of a listing's text, the generator's and the
 # signer's: strict, since this program wrote it.
 
+use <heroes_compiler>/escape
+use <heroes_compiler>/fetch/listing_read
 use <rebel>/bytes
 use <rebel>/crypto
 use <rebel>/fs
@@ -376,6 +378,56 @@ test "read: every shape that is no listing is refused, by its line or by its cap
                 print("taken: ", text)
                 assert false
             .err e => assert e.code == "invalid" && strings.contains(s: e.msg, substr: "l")
+
+# The two names of each row, the characters of a name nobody sees written by
+# their numbers. The first three rows are apart under Unicode's canonical
+# caseless match (D145), the page's word for this rule until 2026-12-25, and
+# one where the characters nobody sees are left out: a joiner, a soft hyphen,
+# a variation selector. The last three are one under both.
+constant ONE_NAME: [str]
+    [
+        "kit/ab.hero kit/a<U+200D>b.hero"
+        "co<U+00AD>op/x.hero coop/y.hero"
+        "heart<U+FE0F>.txt heart.txt"
+        "<U+00C9>.txt e<U+0301>.txt"
+        "stra<U+00DF>e.hero strasse.hero"
+        "Kit.hero kit.hero"
+    ]
+
+# A listing's line for an empty file named `name`, its digests no file's.
+#
+# - `name`: the name.
+function line_naming(name: str) -> str
+    zeros = "0".repeat(96.to_u64().must())
+    return f"{zeros} {zeros} 0  {name}\n"
+
+test "read: two names the client holds as one are refused in its own words, the characters nobody sees among them"
+    written: {str: i64} = {
+        "<U+200D>": 8205
+        "<U+00AD>": 173
+        "<U+FE0F>": 65039
+        "<U+00C9>": 201
+        "<U+0301>": 769
+        "<U+00DF>": 223
+    }
+
+    for row in ONE_NAME
+        two: str @= row
+
+        # ORDER: none, each replacement touches its own letters.
+        for one in keys(written)
+            two @ strings.replace_all(s: two, old: one, new: escape.encoded(written[one].must()))
+
+        text = sort(strings.split(s: two, sep: " ")).map(line_naming).join("")
+        said = listing_read.lines_of_listing(text)
+
+        match read(text: text, where: "l")
+            .ok _ =>
+                print("taken: ", row)
+                assert false
+            .err e => match said
+                .ok _  => assert false
+                .err c => assert e.code == "invalid" && c.code == "name_refused" && e.msg == "l: " + c.msg
 
 test "size_said: the caps ask one file and the files together, a byte past each"
     assert size_said(name: "a", size: MOST_BYTES, total: MOST_BYTES) == "" && size_said(name: "a", size: 0, total: 0) == ""

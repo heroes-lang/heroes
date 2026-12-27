@@ -90,24 +90,27 @@
  * cannot serve. */
 static int64_t hero_file_write_in_place(const char *path, HeroStr text) {
     hero_fs_why_code = 0;
+    hero_fs_own_ask();
     FILE *file = fopen(path, "wb");
     if (file == NULL) {
-        hero_fs_why_code = (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_OPEN);
         return HERO_OS_FAILED;
     }
     int64_t len = hero_str_len(text);
     if (len > 0) {
+        hero_fs_own_ask();
         size_t put = fwrite(hero_str_cstr(text), 1, (size_t)len, file);
         if (put != (size_t)len) {
-            hero_fs_why_code = (int64_t)errno;
+            hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_WRITE);
             fclose(file);
             return HERO_OS_FAILED;
         }
     }
     /* A full disk is often reported here and not at `fwrite`: the bytes sat in
      * the stream's buffer until the close tried to write them. */
+    hero_fs_own_ask();
     if (fclose(file) != 0) {
-        hero_fs_why_code = (int64_t)errno;
+        hero_fs_why_code = (int64_t)hero_fs_own_why(HERO_WHY_WRITE);
         return HERO_OS_FAILED;
     }
     return HERO_OS_OK;
@@ -260,10 +263,11 @@ int64_t hero_file_write(const char *path, HeroStr text) {
 }
 
 /* The program's door (panel 192): a name holding a NUL names no file, and C
- * would read it only to the NUL, so it is answered and never opened. */
+ * would read it only to the NUL, so it is answered and never opened, the reason
+ * this runtime's own and so negated (`hero_os.h`, `hero_fs_why`). */
 int64_t hero_file_write_str(HeroStr path, HeroStr text) {
     if (hero_name_holds_nul(path)) {
-        hero_fs_why_code = (int64_t)EINVAL;
+        hero_fs_why_code = -(int64_t)HERO_WHY_NAME;
         return HERO_OS_BAD_NAME;
     }
     return hero_file_write(path.ptr, text);

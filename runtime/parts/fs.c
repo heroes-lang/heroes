@@ -200,13 +200,14 @@ int64_t hero_fs_exists(const char *path) {
 /* One directory, its parents assumed. HERO_OS_OK if it exists as a directory
  * afterwards, whoever made it. */
 static int64_t hero_fs_mkdir_one(const char *path) {
+    hero_fs_own_ask();
 #if defined(_WIN32)
     if (_mkdir(path) == 0) return HERO_OS_OK;
 #else
     if (mkdir(path, 0777) == 0) return HERO_OS_OK;
 #endif
     /* Kept before the question below, which calls `stat` and may move it. */
-    int failure = errno;
+    int failure = hero_fs_own_why(HERO_WHY_WRITE);
     /* It failed. EEXIST is the same answer for a directory that is already
      * there — which is success — and for a FILE sitting where the directory
      * should be, which is not. Ask the filesystem rather than errno. */
@@ -223,11 +224,11 @@ int64_t hero_fs_mkdir_all(const char *path) {
     hero_fs_why_code = 0;
     size_t length = strlen(path);
     if (length == 0) {
-        hero_fs_why_code = -(int64_t)ENOENT;
+        hero_fs_why_code = -(int64_t)HERO_WHY_ABSENT;
         return HERO_OS_FAILED;
     }
     if (length >= HERO_FS_PATH_MAX) {
-        hero_fs_why_code = -(int64_t)ENAMETOOLONG;
+        hero_fs_why_code = -(int64_t)HERO_WHY_LONG;
         return HERO_OS_FAILED;
     }
 
@@ -338,26 +339,6 @@ static DWORD hero_fs_wide_writable(const wchar_t *wide) {
     DWORD wanted = attrs & ~(DWORD)FILE_ATTRIBUTE_READONLY;
     if (!SetFileAttributesW(wide, wanted == 0 ? FILE_ATTRIBUTE_NORMAL : wanted)) return 0;
     return attrs;
-}
-
-/* Why the C library's call that just failed did, in the system's own number
- * and never the `errno` the library translates it to (defect 3439): a file
- * nobody may touch is Windows' 5 and C's 13, a full disk its 112 and C's 28,
- * and Windows' 13 and 28 are data that is not valid and a printer out of
- * paper. The library keeps the number it was given beside `errno`, and 0 where
- * no call of the system's failed: a write that found no room for the last of
- * its bytes is one it calls full by itself, and any other is `otherwise`,
- * Windows' name for what was being done. `hero_fs_own_ask` before the call. */
-static void hero_fs_own_ask(void) {
-    errno = 0;
-    _set_doserrno(0);
-}
-
-static int hero_fs_own_why(int otherwise) {
-    int said = errno;
-    unsigned long own = 0;
-    if (_get_doserrno(&own) == 0 && own != 0) return (int)own;
-    return said == ENOSPC ? ERROR_DISK_FULL : otherwise;
 }
 
 /* The one name removed, a folder's or a file's, once: 0, or the system's own

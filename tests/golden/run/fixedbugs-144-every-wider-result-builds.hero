@@ -1,6 +1,6 @@
 # Fixed 2026-10-01, defect 144, lane emit.
 # Symptom: a result declared wider than C's was refused at `build`, exit 1,
-# `ffi_return_type`, where spec § 13 says *a result may be wider than C's*:
+# `ffi_return_type`, where spec § 13 said *a result may be wider than C's*:
 # `htonl` declared `-> u64` over C's `uint32_t`, and an unsigned char, an
 # unsigned short or a signed char declared at any wider width, and `char` or
 # `_Bool` declared `-> i64`.

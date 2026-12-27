@@ -20,9 +20,9 @@ use emit/ffi_asked
 use emit/ffi_held
 use emit/ffi_lookup
 use emit/ffi_macro_name
+use emit/ffi_not_constant
 use emit/ffi_result
 use emit/ffi_switched
-use emit/ffi_value
 use parse
 use resolve
 use source
@@ -115,7 +115,7 @@ function not_constant(s: source.Source, decls: [ast.Decl], line: str) -> diag.Di
 
     if found.is_err()
         return fail(code: "none", msg: "no group declares this name")
-    return ok(ffi_value.told_not_constant(found.must(), name: name, body: "return " + name + ";"))
+    return ok(ffi_not_constant.told(found.must(), name: name, body: "return " + name + ";"))
 
 # The note an absent name is told with, its name after it, which
 # `cli/header_order.hero` replaces where the header declares the name read

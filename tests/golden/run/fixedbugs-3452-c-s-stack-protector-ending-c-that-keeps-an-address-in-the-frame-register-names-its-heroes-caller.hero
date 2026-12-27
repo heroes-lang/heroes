@@ -1,0 +1,25 @@
+# Fixed 2026-12-25, defect 3452, at the report of C's stack protector
+# (`runtime/parts/stack_check.c`): it began its walk from the frame register of
+# the C function whose guard had failed, and where that function keeps in it
+# an address of its own room the report read `under main.under`, which had
+# returned. It leaves that function by the executable's call frame information
+# since, to `leaf`, which had called it, and which calls itself so that no
+# level of optimisation folds it into `main`.
+extern "fixedbugs-3452-a-register-kept-as-any-other.h"
+    function heroes_deep() -> i64
+    function heroes_mark(n: i64) -> i64
+    function heroes_guard_failed(n: i64) -> i64
+
+function under(left: i64) -> i64
+    if left == 0
+        return heroes_mark(n: left) + 1
+    return under(left: left - 1) + 1
+
+function leaf(left: i64) -> i64
+    if left == 0
+        return heroes_guard_failed(n: left) + 1
+    return leaf(left: left - 1) + 1
+
+function main()
+    print("before")
+    print(leaf(left: under(left: heroes_deep()) - 98))

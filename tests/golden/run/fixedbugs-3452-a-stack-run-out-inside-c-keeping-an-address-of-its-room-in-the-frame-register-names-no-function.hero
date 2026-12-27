@@ -1,0 +1,29 @@
+# Fixed 2026-12-25, defect 3452, for the report of a stack run out: at every
+# level of `down`'s recursion `under` descends and returns, and `leaf` calls a
+# function of C that no frame description covers, whose room reaches below
+# where `under` stood and whose frame register keeps the address of the record
+# left there. The stack ends inside that room, and the report named `under`,
+# whose calls had all returned. It names no function since, neither the one
+# that ran out nor the recursion it stood in.
+extern "fixedbugs-3452-a-register-kept-as-any-other.h"
+    function heroes_deep() -> i64
+    function heroes_mark(n: i64) -> i64
+    function heroes_descends(n: i64) -> i64
+
+function under(left: i64) -> i64
+    if left == 0
+        return heroes_mark(n: left) + 1
+    return under(left: left - 1) + 1
+
+function leaf(n: i64) -> i64
+    return heroes_descends(n: n) + 1
+
+function down(n: i64) -> i64
+    if n == 0
+        return 0
+    d = leaf(n: under(left: heroes_deep()))
+    return d + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 1))
