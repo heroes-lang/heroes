@@ -17,10 +17,17 @@ extern "fixedbugs-3056-lends.h"
     function lends_call(@md: [u8] counted_by 1073700000 lent, back: (function(i64) -> i64)) -> i64
 
 function back(n: i64) -> i64
-    print("never called back")
+    print("called back ", n)
     return n + 1
 
 function main()
     print("lending nearly all the room")
     md: [u8] @= []
     print("never ", lends_call(@md, back: back))
+
+# Re-made 2026-12-27, defect 3505: the first stack a thread is given for its
+# callbacks is the thread's own and in no count of the room, so `back` ran and
+# this program ended by itself, exit 0. C now calls it twice, the second time
+# from below 70,000 bytes of its own stack, where the stack kept from the first
+# is not of the size, so the second ask is the room's and is refused as the
+# first was: the same words, pinned as they were.
