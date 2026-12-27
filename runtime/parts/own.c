@@ -11,7 +11,7 @@
  *
  * ONE SPELLING, SO THAT IT IS DECIDED IN ONE PLACE. Until then each part wrote
  * `static _Thread_local` for itself, and where such a word lives, and how long,
- * is the system's to say. The `runtime` suite's rule 14
+ * is the system's to say. The `runtime` suite's rule 15
  * (`tests/harness/thread_words.hero`) refuses a word declared past these.
  *
  * WHY THE SYSTEM'S ANSWER WAS NOT ENOUGH. A C library lets go of what it kept

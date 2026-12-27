@@ -1,4 +1,4 @@
-# Rule 14 of the runtime suite (`suite_runtime.hero`): a word of the runtime
+# Rule 15 of the runtime suite (`suite_runtime.hero`): a word of the runtime
 # that each thread has its own of is declared through `parts/own.c`'s macros,
 # `HERO_THREAD_LOCAL` and its three sisters, never by `_Thread_local` where it
 # stands (defect 3527).
