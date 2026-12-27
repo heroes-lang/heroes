@@ -8,7 +8,9 @@
 # mapped, never asked of the loader inside the handler
 # (`runtime/parts/cfi.c`). `leaf` calls the library at every level of the
 # recursion of `down`, and at -O2 is inlined into it. Windows' guard names no
-# function (`tests/harness/platform_skips.hero`).
+# function (`tests/harness/platform_skips.hero`), and musl's report names
+# none either, its library holding no table for `fnmatch`
+# (`tests/harness/musl_words.hero`, defect 3536; feature 3533).
 extern "fixedbugs-3323-a-function-of-a-shared-library.h"
     function heroes_matched(n: i64) -> i64
 

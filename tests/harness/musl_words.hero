@@ -1,0 +1,161 @@
+# The cases of `tests/golden/run/` whose report says less on a machine of musl's,
+# each named whole and judged there by the words it is told (defect 3536,
+# 2026-12-27).
+#
+# **A row is a run still judged, never one left out**: the program must end as
+# its case says and tell the row's words, whole and to the end of their line,
+# in place of the case's own at that level. Every other run of the case, and
+# every other platform, is held to the case. What a machine leaves nothing to
+# judge of is `musl_skips.hero`'s.
+#
+# **A row is loud three ways when it stops being true.** The runtime tells
+# more, as feature 3533 asks: the line no longer ends where the row's does, the
+# run is red, and the note says the row goes. The library changes: its
+# question, a C program built and run here (`musl_skips.hero`'s own form),
+# exits otherwise, the case is judged by its own words, and the note says the
+# same. The case changes: the test below holds a row's words to the start of
+# the case's own at that level, so a row can only say less.
+
+use expectation
+use musl_skips
+use shell
+use strings
+
+# `levels` are the runs the row holds: "-O0", the case's `!panic:` words, and
+# "-O2", its `!panic at -O2:` ones where it has them; `words` the whole of the
+# report's line past `panic: `; `source` the C program whose exit 0 says this
+# machine's library is the reason; and `why` the reason.
+record Shorter
+    name: str
+    levels: [str]
+    words: str
+    source: str
+    why: str
+
+function shorter() -> [Shorter]
+    return [
+        Shorter(
+            name: "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller",
+            levels: ["-O0", "-O2"],
+            words: "stack exhausted",
+            source: FNMATCH_WITHOUT_A_TABLE,
+            why: NO_TABLE_LEAVES_FNMATCH
+        )
+    ]
+
+constant NO_TABLE_LEAVES_FNMATCH: str
+    "this machine's C library is built without the table that says how to leave each function, `fnmatch` among them, so the climb out of it ends where it begins and the report names no function sooner than guess one (defect 3452). Feature 3533 asks for the name back"
+
+# Exits 0 where no call frame information describes the C library's `fnmatch`,
+# asked of the unwinder's own search over the images loaded, which on Linux
+# reads the same index as the runtime (`runtime/parts/cfi.c`). Darwin's
+# answers none for a library described by its compact form, and names the
+# caller by the frame records, so it is not asked.
+constant FNMATCH_WITHOUT_A_TABLE: str
+    "#define _GNU_SOURCE 1\n#include <stddef.h>\n#if defined(__linux__)\n#include <dlfcn.h>\nextern const void *_Unwind_Find_FDE(void *pc, void *bases);\nint main(void) {\n    void *bases[3] = {NULL, NULL, NULL};\n    void *at = dlsym(RTLD_DEFAULT, \"fnmatch\");\n    if (at == NULL) return 2;\n    return _Unwind_Find_FDE((char *)at + 1, bases) == NULL ? 0 : 1;\n}\n#else\nint main(void) { return 1; }\n#endif\n"
+
+# What the case is held to here, and the note its rows are told by, "" where
+# none holds and none has fallen.
+record Held
+    want: expectation.Expectation
+    note: str
+
+function held(scratch: str, name: str, want: expectation.Expectation) -> Held
+    here: expectation.Expectation @= want
+    notes: [str] @= []
+
+    for one in shorter()
+        if one.name != name
+            continue
+
+        if musl_skips.exits_zero(scratch: scratch, source: one.source).default(false)
+            here @ shortened(want: here, row: one)
+            notes @ notes.push(
+                "  judged at " + one.levels.join(" and ") + " by fewer words than the case's, `panic: " + one.words + "` and nothing after: " + one.why + ". Where the run is red because its report says more, take the row away from `tests/harness/musl_words.hero`"
+            )
+        else if musl_skips.on_musl(said: musl_skips.target(scratch).default(""), machine: "")
+            notes @ notes.push(
+                "  this machine's C library is musl and no longer answers as the row of `tests/harness/musl_words.hero` says, so the case is judged at " + one.levels.join(" and ") + " by its own words; take the row away"
+            )
+
+    return Held(want: here, note: notes.join("\n"))
+
+# `want` with the row's words in place of the case's at the row's levels, any
+# other's kept as the case has them.
+function shortened(want: expectation.Expectation, row: Shorter) -> expectation.Expectation
+    line = "panic: " + row.words + "\n"
+    ending: expectation.Ending @= want.ending
+    optimised: str @= said_at(want: want, level: "-O2")
+
+    for level in row.levels
+        if level == "-O2"
+            optimised @ line
+        else
+            ending @ .panics(message: line)
+
+    return expectation.Expectation(
+        stdout: want.stdout,
+        ending: ending,
+        sanitizer: want.sanitizer,
+        place: want.place,
+        calls: want.calls,
+        wheres: want.wheres,
+        lines_asked: want.lines_asked,
+        optimised: ok(optimised)
+    )
+
+# What the case asks its report to say at `level`, "" where it ends in none.
+function said_at(want: expectation.Expectation, level: str) -> str
+    match expectation.for_level(want, optimised: level == "-O2").ending
+        .panics p => return p.message
+        .silent   => return ""
+        .exits _  => return ""
+
+## Tests
+
+test "a row names a case that exists, and its words are the start of the case's own at each of its levels"
+    for one in shorter()
+        want = expectation.split(read_file("tests/golden/run/" + one.name + ".expected").must()).must()
+        assert one.levels.len() > 0
+
+        for level in one.levels
+            assert level == "-O0" || level == "-O2"
+            own = strings.without_prefix(text: said_at(want: want, level: level), prefix: "panic: ")
+            assert strings.has_prefix(s: own, prefix: one.words + " ")
+
+        assert one.why != ""
+
+test "a row's words are the whole of the line at its levels, and the case's own hold at the other"
+    named = "panic: stack exhausted in m.leaf\n"
+    bare = "panic: stack exhausted\n"
+
+    for text in ["!panic: stack exhausted in m.leaf\n", "!panic at -O2: stack exhausted in m.leaf\n!panic: stack exhausted in m.leaf\n"]
+        want = expectation.split(text).must()
+        low = shortened(want: want, row: row_at(["-O0"]))
+        assert met(low, level: "-O0", err: bare)
+        assert !met(low, level: "-O0", err: named)
+        assert met(low, level: "-O2", err: named)
+        assert !met(low, level: "-O2", err: bare)
+        high = shortened(want: want, row: row_at(["-O2"]))
+        assert met(high, level: "-O0", err: named)
+        assert !met(high, level: "-O0", err: bare)
+        assert met(high, level: "-O2", err: bare)
+        assert !met(high, level: "-O2", err: named)
+        both = shortened(want: want, row: row_at(["-O0", "-O2"]))
+
+        for level in ["-O0", "-O2"]
+            assert met(both, level: level, err: bare)
+            assert !met(both, level: level, err: named)
+
+function row_at(levels: [str]) -> Shorter
+    return Shorter(name: "m", levels: levels, words: "stack exhausted", source: "", why: "w")
+
+function met(want: expectation.Expectation, level: str, err: str) -> bool
+    asked = expectation.for_run(expectation.for_level(want, optimised: level == "-O2"), lines: false)
+    return expectation.unmet(asked, out: "", err: err, code: 134).is_err()
+
+test "a case no row names is held to its own words, and nothing is said"
+    want = expectation.split("!panic: stack exhausted in m.leaf\n").must()
+    got = held(scratch: shell.own_scratch(), name: "fixedbugs-no-such-case", want: want)
+    assert got.note == ""
+    assert got.want == want
