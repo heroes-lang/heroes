@@ -264,10 +264,41 @@ static int64_t hero_fs_mkdir_one(const char *path) {
     return HERO_OS_FAILED;
 }
 
+#if defined(_WIN32)
+static bool hero_fs_separates(char byte) {
+    return byte == '/' || byte == '\\';
+}
+
+/* The bytes of `path` that name no folder to make, where it opens with two
+ * separators: a share's host and name, `//host/share`, or what stands for a
+ * device, `//?/C:`, `//?/UNC/host/share`; 0 for every other path. */
+static size_t hero_fs_share_root(const char *path) {
+    if (!hero_fs_separates(path[0]) || !hero_fs_separates(path[1]) || hero_fs_separates(path[2])) return 0;
+    size_t at = 2;
+    int parts = 2;
+    if ((path[2] == '?' || path[2] == '.') && hero_fs_separates(path[3])) {
+        bool share = (path[4] == 'U' || path[4] == 'u') && (path[5] == 'N' || path[5] == 'n') &&
+                     (path[6] == 'C' || path[6] == 'c') && hero_fs_separates(path[7]);
+        at = share ? 8 : 4;
+        parts = share ? 2 : 1;
+    }
+    for (; parts > 0; parts -= 1) {
+        while (path[at] != '\0' && !hero_fs_separates(path[at])) at += 1;
+        if (parts > 1 && path[at] != '\0') at += 1;
+    }
+    return at;
+}
+#endif
+
 /* `mkdir -p`: every component, and an existing directory is success. The
  * separator is `/` on both platforms — Windows accepts it in every filesystem
  * call, which `parts/os.c:104` already records — so no path is rewritten here
- * and panel 057's refusal of `\` as a separator is untouched. */
+ * and panel 057's refusal of `\` as a separator is untouched.
+ *
+ * On Windows a share's own host and name are no folder of anybody's to make,
+ * and are passed over: `//host` was asked for as the first component, and
+ * Windows' 161, a name badly written, was the answer for a folder under a share
+ * that stood (defect 3529, 2026-12-27). */
 int64_t hero_fs_mkdir_all(const char *path) {
     hero_fs_why_code = 0;
     size_t length = strlen(path);
@@ -284,7 +315,11 @@ int64_t hero_fs_mkdir_all(const char *path) {
     memcpy(work, path, length);
     work[length] = '\0';
 
-    for (size_t i = 1; i < length; i += 1) {
+    size_t from = 1;
+#if defined(_WIN32)
+    from = hero_fs_share_root(path) + 1;
+#endif
+    for (size_t i = from; i < length; i += 1) {
         if (work[i] != '/') continue;
         work[i] = '\0';
         if (hero_fs_mkdir_one(work) != HERO_OS_OK) return HERO_OS_FAILED;

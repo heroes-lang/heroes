@@ -1,0 +1,53 @@
+# fixedbugs, defect 3529, 2026-12-27: `hero_fs_mkdir_all`, through which the
+# compiler makes every folder it writes in, made each part of a path from its
+# first, and of `//host/share/app` the first two are `//host` and
+# `//host/share`, which nobody makes: on Windows no folder was made on a share
+# written with `/`, refused with 161, the system's number for a name badly
+# written, and `heroes add -C //host/share/app` and `build -o` with it.
+#
+# So folders are made below this program's own as `//localhost/c$` names it,
+# the share Windows gives a drive, and a file written in one is read back by
+# the drive's name; and again where both stand already, and where a file is in
+# the way. A path of two slashes is a path of one on macOS and Linux, and the
+# answers are the same. Where Windows does not let this user reach that share
+# the folder is asked for by its own name, and the share is then unasked.
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_fs_is_directory(path: cstr lent) -> i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_fs_resolved_shown(path: cstr lent, @status: i64, @marks: i64) -> str
+
+function here() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    found = hero_fs_resolved_shown(path: ".".cstr(), status: @status, marks: @marks)
+    assert status == HERO_OS_OK
+    return found
+
+# `folder`, whole, opened by two slashes: a drive's by the machine's share.
+function twice(folder: str) -> str
+    if folder[1] != ':'
+        return "/" + folder
+    share = "//localhost/" + folder.slice(from: 0, to: 1) + "$" + folder.slice(from: 2, to: folder.len())
+
+    if hero_fs_is_directory(path: share.cstr()) == 1
+        return share
+    return folder
+
+function made(path: str) -> bool
+    return hero_fs_mkdir_all(path: path.cstr()) == HERO_OS_OK
+
+function main()
+    top = here() + "/share-3529"
+    assert hero_dir_remove_tree(path: top.cstr()) == HERO_OS_OK
+    shared = twice(here()) + "/share-3529"
+    print(f"made below a share: {made(shared + "/one/two")}")
+    assert !write_file(path: shared + "/one/two/kept.txt", text: "kept").is_err()
+    print(f"read by the folder's own name: {read_file(top + "/one/two/kept.txt").default("nothing")}")
+    print(f"made again: {made(shared + "/one/two")}")
+    print(f"made with a slash at its end, and one twice: {made(shared + "/three//four/")}")
+    print(f"it stands: {hero_fs_is_directory(path: (top + "/three/four").cstr())}")
+    print(f"made through a file: {made(shared + "/one/two/kept.txt/five")}")
+    assert hero_dir_remove_tree(path: top.cstr()) == HERO_OS_OK
