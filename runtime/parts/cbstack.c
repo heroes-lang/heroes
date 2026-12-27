@@ -5657,7 +5657,34 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
  * landing does nothing and sends the unwind on, as the walk that came first
  * went on; so does one of a door in no list, whose callback C had left
  * (`hero_cb_door_open`), and one of this runtime's own unwind. Called on C's
- * stack, where the door's call began, and every frame below has ended. */
+ * stack, where the door's call began, and every frame below has ended.
+ *
+ * AND OF ANOTHER THREAD'S, where C's coroutine waited inside a callback and
+ * another thread resumed it, which threw there: no list of this thread's names
+ * that door, so until this was asked the landing did nothing, and the next
+ * callback read a door that was gone, exit 134 at a null address. Such a
+ * callback's *return* is refused in words (`hero_cb_moved`), and so is this,
+ * by `hero_cb_door_passed`. It is asked last and rarely, of every stack this
+ * runtime mapped (`hero_cb_bounds_of`): the frame has to stand on one, the door
+ * its switch kept there on the same, and that door to name this frame. */
+#if defined(__aarch64__)
+#define HERO_CB_DOOR_KEPT(frame) ((frame) + 24)
+#else
+#define HERO_CB_DOOR_KEPT(frame) ((frame) - 16)
+#endif
+__attribute__((no_sanitize("address"))) static bool hero_cb_door_elsewhere(uintptr_t frame) {
+    uintptr_t lo = 0, hi = 0;
+    if ((frame & (sizeof(uintptr_t) - 1)) != 0 || !hero_cb_bounds_of(frame, &lo, &hi)) return false;
+    uintptr_t kept = HERO_CB_DOOR_KEPT(frame);
+    if (kept < lo || kept + sizeof(uintptr_t) > hi) return false;
+    uintptr_t at = *(const uintptr_t *)kept;
+    if (at < lo || at + sizeof(HeroCbDoor) > hi || (at & (sizeof(uintptr_t) - 1)) != 0) return false;
+    const HeroCbDoor *d = (const HeroCbDoor *)at;
+    uintptr_t rec = (uintptr_t)d->rec_at;
+    if (rec < lo || rec + sizeof(uintptr_t) > hi || (rec & (sizeof(uintptr_t) - 1)) != 0) return false;
+    return *d->rec_at == frame && d->thread != &hero_cb_thread;
+}
+
 /* The room an unwinder's own frames are given on C's stack where none has just
  * run there. */
 #define HERO_CB_PASS_ROOM ((uintptr_t)16 << 10)
@@ -5670,15 +5697,16 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) ui
         HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
         if (*d->rec_at == frame) return 1;
     }
-    return 0;
+    return hero_cb_door_elsewhere(frame) ? 1 : 0;
 }
 
 /* Called on C's stack too, below the call the unwind passed over: the bytes
  * under this frame are nobody's, and what the frames C left there kept from
  * the sanitizer is given back with the callback's. */
 __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) void hero_cb_door_passed(HeroCbDoor *d) {
+    /* None, of a door in no list (`hero_cb_door_open`), which another thread alone brings here. */
     HeroCbEntry *e = d->owner;
-    if (d->thread != &hero_cb_thread) hero_cb_moved(e->who);
+    if (d->thread != &hero_cb_thread) hero_cb_moved(e != NULL ? e->who : NULL);
 #if defined(HERO_CB_ASAN)
     hero_cb_asan_to(&e->fake_c, e->r_bottom, e->r_size, d->fake_r, NULL, NULL);
 #endif
