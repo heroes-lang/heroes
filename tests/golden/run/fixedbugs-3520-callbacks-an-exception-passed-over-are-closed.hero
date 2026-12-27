@@ -1,0 +1,77 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: an exception over the
+# program's callbacks, one of them or nine, caught where C called the first,
+# one frame further out, or inside a callback that goes on; caught and thrown
+# again; thrown from C called one function into the callback or forty.
+# Symptom: the next callback read the record of a call that was gone, and the
+# program ended by `SIGSEGV` or in the runtime's own words: in Linux arm64 at
+# the first, on macOS where C threw from 8 functions in at `-O2`, from 16 at
+# `-O0`.
+# Cause: no frame between C's throw and C's catch ran a line of this runtime's,
+# so the calls into C those callbacks had open were never closed.
+# Fix: the two frames where the stacks change are landed in by the unwind, as a
+# function with a destructor is, and close them (`hero_cb_door_passed`,
+# `hero_cb_entry_passed`, `runtime/parts/cbstack.c`).
+# MUST RUN.
+extern "fixedbugs-3520-thrown.h"
+    function th_catch(call: (function(i64) -> i64), n: i64) -> i64
+    function th_catch_above(call: (function(i64) -> i64), n: i64) -> i64
+    function th_through(call: (function(i64) -> i64), n: i64) -> i64
+    function th_again(call: (function(i64) -> i64), n: i64) -> i64
+    function th_raise(n: i64) -> i64
+
+function refused(n: i64) -> i64
+    return th_raise(n)
+
+# Calls C from `down` functions further in.
+function dives(n: i64, down: i64) -> i64
+    if down > 0
+        return dives(n: n, down: down - 1) + 1
+
+    return th_raise(n)
+
+function by_eight(n: i64) -> i64
+    return dives(n: n, down: 8)
+
+function by_forty(n: i64) -> i64
+    return dives(n: n, down: 40)
+
+# One callback under another for every ten of `n`, the last one's C raising what is left.
+function nested(n: i64) -> i64
+    if n < 10
+        return th_raise(n)
+
+    return th_through(call: nested, n: n - 10) + 1
+
+function again(n: i64) -> i64
+    if n < 10
+        return th_raise(n)
+
+    return th_again(call: again, n: n - 10) + 1
+
+# Caught inside the callback's own call: the callback goes on, holding what it held.
+function goes_on(n: i64) -> i64
+    kept = f"kept {n}"
+    got = th_catch(call: refused, n: n) + th_catch_above(call: nested, n: 30 + n)
+
+    return got + kept.len()
+
+function quiet(n: i64) -> i64
+    return n * 2
+
+function sum(call: (function(i64) -> i64), n: i64) -> i64
+    total: i64 @= 0
+
+    for _ in range(from: 0, to: 20)
+        total @ total + th_catch(call: call, n: n) + th_catch_above(call: call, n: n) - 2000
+
+    return total
+
+function main()
+    print("one ", sum(call: refused, n: 1))
+    print("eight functions in ", sum(call: by_eight, n: 2))
+    print("forty ", sum(call: by_forty, n: 3))
+    print("over two ", sum(call: nested, n: 14))
+    print("over nine ", sum(call: nested, n: 85))
+    print("raised again ", sum(call: again, n: 56))
+    print("goes on ", goes_on(n: 7), ", ", sum(call: goes_on, n: 7))
+    print("still ", th_catch(call: quiet, n: 21))

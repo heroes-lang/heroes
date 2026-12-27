@@ -1,0 +1,244 @@
+# Rule 15 of the runtime suite (`suite_runtime.hero`): what a library written
+# in C++ throws over the program's callbacks and catches lands where C++ says,
+# and the program goes on (spec section 13, which names an exception among the
+# ways C may leave a callback; defect 3520).
+#
+# **Until 2026-12-27 it did not.** In Linux the exception ended the program:
+# by `SIGABRT` where the function that called the program caught it, by
+# `SIGSEGV` at the next callback where one further out did. On macOS it did
+# from a callback eight functions deep. The `run` cases of the defect raise by
+# the platform's own unwinder from C, which every leg can build
+# (`tests/golden/run/fixedbugs-3520-thrown.h`); this rule asks the same of a
+# C++ compiler and its library, which compare more than one unwinder's words:
+# a class caught by its base, objects destroyed on the way, one thrown again,
+# and a function of the program's called while an exception is on its way.
+#
+# The library is `tests/runtime/hero_thrown.cpp`, built by `clang++` beside
+# clang, position independent and at `-O2`; the program links it, and the C++
+# library by the name each platform gives it (`cpp_library`). It is run at
+# `-O0`, at `-O2` and under the sanitizer. A machine with no `clang++`, or
+# none that finds the C++ library's headers, is a skip that says which.
+
+use link_cases
+use report
+use shell
+use strings
+
+constant LABEL: str
+    "runtime/thrown-over"
+
+constant LIBRARY: str
+    "tests/runtime/hero_thrown.cpp"
+
+# The least a C++ compiler needs for the library: its own headers.
+constant ASKED: str
+    "#include <stdexcept>\n#include <string>\nint asked(void) { return 0; }\n"
+
+# What the program prints.
+constant SAID: [str]
+    [
+        "where it called: 1041"
+        "one further out: 1042"
+        "over nine: 1005, destroyed 8"
+        "thrown again: 1006, destroyed 5"
+        "forty functions in: 1007"
+        "called back on the way: 1006, destroyed 2021"
+        "in one that goes on: 2020, destroyed 3"
+        "400 more: 1400, on a thread: 1400"
+        "and nothing thrown: 42"
+    ]
+
+constant PROGRAM: [str]
+    [
+        "function refused(n: i64) -> i64"
+        "    return thrown_refuses(n)"
+        ""
+        "# One callback under another for every ten of `n`, the last one's C throwing."
+        "function nested(n: i64) -> i64"
+        "    if n < 10"
+        "        return thrown_refuses(n)"
+        ""
+        "    return thrown_through(call: nested, n: n - 10) + 1"
+        ""
+        "function again(n: i64) -> i64"
+        "    if n < 10"
+        "        return thrown_refuses(n)"
+        ""
+        "    return thrown_again(call: again, n: n - 10) + 1"
+        ""
+        "# Calls C from `down` functions further in."
+        "function dives(n: i64, down: i64) -> i64"
+        "    if down > 0"
+        "        return dives(n: n, down: down - 1) + 1"
+        ""
+        "    return thrown_refuses(n)"
+        ""
+        "function deep(n: i64) -> i64"
+        "    return dives(n: n, down: 40)"
+        ""
+        "function goes_on(n: i64) -> i64"
+        "    kept = f\"kept {n}\""
+        "    got = thrown_caught(call: refused, n: n) + thrown_caught_above(call: nested, n: 30 + n)"
+        ""
+        "    return got + kept.len()"
+        ""
+        "function undone(n: i64) -> i64"
+        "    return thrown_undone(call: refused, undo: goes_on, n: n) + 1"
+        ""
+        "function rounds(many: i64) -> i64"
+        "    total: i64 @= 0"
+        ""
+        "    for _ in range(from: 0, to: many)"
+        "        total @ total + thrown_caught_above(call: nested, n: 24) + thrown_caught(call: deep, n: 3) - 2000"
+        ""
+        "    return total"
+        ""
+        "function returns(n: i64) -> i64"
+        "    return n * 2"
+        ""
+        "function main()"
+        "    print(\"where it called: \", thrown_caught(call: refused, n: 41))"
+        "    print(\"one further out: \", thrown_caught_above(call: refused, n: 42))"
+        "    print(\"over nine: \", thrown_caught_above(call: nested, n: 85), \", destroyed \", thrown_destroyed())"
+        "    print(\"thrown again: \", thrown_caught(call: again, n: 56), \", destroyed \", thrown_destroyed())"
+        "    print(\"forty functions in: \", thrown_caught(call: deep, n: 7))"
+        "    print(\"called back on the way: \", thrown_caught(call: undone, n: 6), \", destroyed \", thrown_destroyed())"
+        "    print(\"in one that goes on: \", thrown_caught(call: goes_on, n: 7), \", destroyed \", thrown_destroyed())"
+        "    print(\"400 more: \", rounds(200), \", on a thread: \", spawn(rounds, 200).must().wait())"
+        "    print(\"and nothing thrown: \", thrown_caught(call: returns, n: 21))"
+    ]
+
+# The rule: one case of `r`'s for each level.
+function keep_thrown(@r: report.Report, scratch: str, compiler: str)
+    lacks = lacking(scratch)
+
+    if lacks != ""
+        report.keep_skip(
+            @r,
+            label: LABEL,
+            detail: "  " + lacks + ", so what a C++ library throws over a callback is judged on the legs that have one (defect 3520)"
+        )
+        return
+
+    dir = scratch + "/thrown-over"
+    laid = laid_out(scratch: scratch, dir: dir)
+
+    if laid.is_err()
+        report.keep_failure(@r, label: LABEL, detail: "  the C++ library was not built: " + words_of(laid))
+        return
+
+    for level in [["-O0"], ["-O2"], ["--sanitize", "-O0"]]
+        label = LABEL + " " + level.join(" ")
+        said = wrong(scratch: scratch, compiler: compiler, dir: dir, level: level)
+
+        if said == ""
+            report.keep_pass(@r)
+        else
+            report.keep_failure(@r, label: label, detail: said)
+
+# What this machine lacks of a C++ compiler and its library, "" for nothing.
+function lacking(scratch: str) -> str
+    if shell.on_path("clang++") == ""
+        return "no `clang++` on the PATH"
+
+    if shell.exe_suffix() == ".exe" && link_cases.library_tool() == ""
+        return "no `llvm-ar` on the PATH, which makes a library file of objects here"
+    path = scratch + "/asked.cpp"
+
+    if write_file(path: path, text: ASKED).is_err()
+        return ""
+    ran = shell.attempted(scratch: scratch, program: "clang++", words: ["clang++", "-fsyntax-only", path])
+
+    if ran.is_err() || ran.must().code != 0
+        return "`clang++` finds no `<stdexcept>` or no `<string>` here"
+    return ""
+
+# The library built in `dir` and the program that links it written there.
+function laid_out(scratch: str, dir: str) -> ()?
+    _ = shell.remove_tree(dir).is_err()
+    shell.mkdir_all(dir)?
+    object = dir + "/thrown.o"
+    compiled: [str] @= link_cases.compile_words(scratch: scratch, flag: "-O2", source: LIBRARY, object: object)
+    compiled[0] @ "clang++"
+    done(shell.attempted(scratch: scratch, program: "clang++", words: compiled)?)?
+    kept = link_cases.library_words(at: dir + "/", library: "thrown", objects: [object], thin: false)
+    done(shell.attempted(scratch: scratch, program: kept[0], words: kept)?)?
+    write_file(path: dir + "/hero_thrown.h", text: read_file("tests/runtime/hero_thrown.h")?)?
+    return write_file(path: dir + "/thrown_over.hero", text: program(cpp_library(scratch)))
+
+# A tool's run, a failure in its own words where it refused.
+function done(ran: shell.Run) -> ()?
+    if ran.code != 0
+        return fail(code: "refused", msg: ran.out + ran.err)
+    return ok()
+
+function words_of(got: ()?) -> str
+    return match got
+        .ok _  => ""
+        .err e => e.msg
+
+# The C++ library's own name for a link, where clang is not asked to link
+# C++: `c++` on Darwin, GNU's elsewhere; none on Windows, whose objects name
+# the libraries they need themselves.
+function cpp_library(scratch: str) -> str
+    if shell.exe_suffix() == ".exe"
+        return ""
+
+    if link_cases.darwin(scratch)
+        return "c++"
+    return "stdc++"
+
+# The program, linking the C++ library `cpp`, none where "".
+function program(cpp: str) -> str
+    rows: [str] @= ["extern \"hero_thrown.h\" link \"thrown\"", "    function thrown_refuses(n: i64) -> i64"]
+
+    for name in ["thrown_caught", "thrown_caught_above", "thrown_through", "thrown_again"]
+        rows @ rows.push("    function " + name + "(call: (function(i64) -> i64), n: i64) -> i64")
+
+    rows @ rows.push(
+        "    function thrown_undone(call: (function(i64) -> i64), undo: (function(i64) -> i64), n: i64) -> i64"
+    )
+    rows @ rows.push("    function thrown_destroyed() -> i64")
+    rows @ rows.push("")
+
+    if cpp != ""
+        rows @ rows.push("extern \"stdlib.h\" link \"" + cpp + "\"")
+        rows @ rows.push("    function abs(j: i32) -> i32")
+        rows @ rows.push("")
+
+    for row in PROGRAM
+        rows @ rows.push(row)
+
+    return rows.join("\n") + "\n"
+
+# What is wrong with the program built at `level` and run, "" for nothing.
+function wrong(scratch: str, compiler: str, dir: str, level: [str]) -> str
+    binary = dir + "/thrown_over.out"
+    words: [str] @= [compiler, "build", dir + "/thrown_over.hero", "--library", dir, "-o", binary]
+
+    for word in level
+        words @ words.push(word)
+
+    built = shell.attempted(scratch: scratch, program: compiler, words: words)
+
+    if built.is_err()
+        return "  the compiler could not be started: " + shell.refusal(built)
+
+    if built.must().code != 0
+        return "  a program that links a C++ library does not build (defect 3520):\n" + built.must().err
+    ran = shell.attempted(scratch: scratch, program: binary, words: [binary])
+
+    if ran.is_err()
+        return "  the program could not be started: " + shell.refusal(ran)
+    got = ran.must()
+    want = SAID.join("\n") + "\n"
+
+    if got.code == 0 && got.out == want && got.err == ""
+        return ""
+    return "  exceptions of a C++ library over the program's callbacks do not land where C++ says, or the program does not go on (spec section 13, defect 3520). Exit " + got.code.to_str() + ", it printed:\n" + got.out + got.err + "where these were awaited:\n" + want
+
+## Tests
+
+test "the program names the C++ library where the platform's link has to be told of it"
+    assert strings.contains(s: program("stdc++"), substr: "link \"stdc++\"")
+    assert !strings.contains(s: program(""), substr: "stdlib.h")

@@ -98,6 +98,10 @@
 #    (`HERO_CB_TEST_HOOKS`, `HERO_CB_TEST_WHOLE`; defect 3474): a copy the
 #    `special` suite makes defines one at its head, and a program built with
 #    one would carry a test's door, or a bound its own runtime has not.
+# 15. What a library written in C++ throws over the program's callbacks and
+#    catches lands where C++ says, and the program goes on (defect 3520).
+#    `tests/harness/thrown_over.hero` carries it, a skip by name where no C++
+#    compiler or library is.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -117,6 +121,7 @@ use search_calls
 use shell
 use strings
 use swift_floor
+use thrown_over
 
 constant RUNTIME: str
     "runtime"
@@ -660,6 +665,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     program_floor.keep_names(@r, scratch: scratch, compiler: compiler)
     program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
     program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
+    thrown_over.keep_thrown(@r, scratch: scratch, compiler: compiler)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.

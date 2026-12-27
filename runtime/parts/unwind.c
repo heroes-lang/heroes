@@ -111,6 +111,12 @@ static uintptr_t hero_cb_hook_rec(uintptr_t *lo, uintptr_t *hi);
  * the jump to `target` kept: its own stack pointer at its call stands on C's
  * stack, where its C call begins, and no jump lands there. */
 static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp);
+/* And whether the function that begins at `code` is one of the two that carry
+ * an unwind between C's stack and a callback's: the door's switch, or the
+ * stub (defect 3520). */
+#if !defined(_WIN32)
+static bool hero_cb_carries(uintptr_t code);
+#endif
 
 /* `parts/alloc.c`, later in this unit: the one `malloc` neither counter
  * weighs, so the list's own memory is no block of the program's. */
@@ -335,6 +341,19 @@ void hero_unwind_framed(void) {
     if (!hero_unwind_this.on) return;
     hero_unwind_this.frame_reached = true;
 }
+
+#if !defined(_WIN32)
+/* Whether the unwind that landed in a door's switch or in the stub is this
+ * runtime's own (defect 3520): the jump's hook closed the doors and gave the
+ * stacks back before it began, so the landing has nothing to do. The unwinder
+ * asks the stop about a frame it landed in once more as it goes on, and the
+ * walk met these two once, so the second asking is not counted. */
+static bool hero_unwind_over_ours(void) {
+    if (!hero_unwind_this.on) return false;
+    hero_unwind_this.seen -= 1;
+    return true;
+}
+#endif
 
 /* A frame the unwind leaves holding what it does not release. */
 void hero_unwind_held(void) {
@@ -837,7 +856,9 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
         hero_unwind_finish(me);
         hero_unwind_go(jump, env, value);
     }
-    me->frame_tabled = _Unwind_GetLanguageSpecificData(ctx) != 0;
+    /* the two of this runtime's hold nothing of the program's */
+    me->frame_tabled =
+        _Unwind_GetLanguageSpecificData(ctx) != 0 && !hero_cb_carries((uintptr_t)_Unwind_GetRegionStart(ctx));
     me->frame_reached = false;
     return _URC_NO_REASON;
 }

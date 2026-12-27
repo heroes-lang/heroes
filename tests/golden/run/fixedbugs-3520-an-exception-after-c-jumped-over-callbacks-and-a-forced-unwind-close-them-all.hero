@@ -1,0 +1,60 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: the shapes beside an
+# exception over one callback. C jumps over up to four callbacks under it by a
+# few instructions of its own, which no runtime hears of, and then raises over
+# the one it was called from; and C leaves one callback, or five, by a forced
+# unwind, the way glibc ends a thread and cancels one.
+# Symptom: `SIGSEGV` or the runtime's own words at the callback after the
+# first.
+# Cause: nothing closed the calls into C an unwind passes over, nor those of
+# the callbacks C had jumped over beneath them.
+# Fix: the switch between the two stacks is landed in, and closes both
+# (`hero_cb_door_passed`, `runtime/parts/cbstack.c`).
+# MUST RUN, the peak of memory rising by less than 32 MiB.
+extern "fixedbugs-3520-thrown-after-a-leap.h"
+    function th_catch_above(call: (function(i64) -> i64), n: i64) -> i64
+    function th_leap_then_raise(call: (function(i64) -> i64), n: i64) -> i64
+    function th_until_left(call: (function(i64) -> i64), n: i64) -> i64
+    function th_through(call: (function(i64) -> i64), n: i64) -> i64
+    function th_leave(n: i64) -> i64
+    function th_rose() -> i64
+    function f3419_leap()
+
+function leaps(n: i64) -> i64
+    if n > 0
+        return th_through(call: leaps, n: n - 1) + 1
+
+    f3419_leap()
+    return 1
+
+function raises(n: i64) -> i64
+    return th_leap_then_raise(call: leaps, n: n) + 1
+
+function leaves(n: i64) -> i64
+    if n > 0
+        return th_through(call: leaves, n: n - 1) + 1
+
+    return th_leave(n)
+
+function raised(many: i64) -> i64
+    total: i64 @= 0
+
+    for i in range(from: 0, to: many)
+        total @ total + th_catch_above(call: raises, n: i % 5) - 1000
+
+    return total
+
+function left(many: i64) -> i64
+    total: i64 @= 0
+
+    for i in range(from: 0, to: many)
+        total @ total + th_until_left(call: leaves, n: i % 5) - 2000
+
+    return total
+
+function main()
+    print("warmed by ", raised(100), " ", left(100))
+    print("the peak read ", th_rose() >= 0)
+    print("raised after a leap ", raised(2000))
+    print("left ", left(2000))
+    print("on a thread ", spawn(raised, 500).must().wait(), " ", spawn(left, 500).must().wait())
+    print("rose by less than 32 MiB ", th_rose() < 32768)
