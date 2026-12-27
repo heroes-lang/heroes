@@ -22,6 +22,7 @@ use emit/externs as emit_externs
 use emit/ffi_asked
 use emit/ffi_field_told
 use emit/ffi_lookup
+use emit/field_asked
 use parse
 use resolve
 use source
@@ -54,8 +55,9 @@ function field_type(s: source.Source, tree: ast.Ast, decls: [ast.Decl], line: st
     if found.is_err()
         return fail(code: "none", msg: "no group record has this field")
     declared = found.must().declared
-    typed = fields[type_name + " " + member]
-    code = widths[type_name + " " + member].default(0)
+    key = type_name + " " + member
+    typed = fields[key]
+    code = widths[key].default(0)
     message: str @= "`" + type_name + "." + member + "` is not `" + declared + "` in `" + found.must().header + "`"
 
     if !typed.is_err()
@@ -70,13 +72,18 @@ function field_type(s: source.Source, tree: ast.Ast, decls: [ast.Decl], line: st
     )
 
     if !typed.is_err()
+        # An array is declared by its element's number, which clang gave apart.
+        number: i64 @= code
+
+        if ffi_field_told.is_array(typed.must().canonical)
+            number @ widths[field_asked.ELEMENT + key].default(0)
         return ok(
             ffi_field_told.offered(
                 d,
                 s,
                 decls,
                 typed: typed.must(),
-                code: code,
+                code: number,
                 word_bits: word_bits,
                 of: type_name,
                 header: found.must().header,

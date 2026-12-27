@@ -20,9 +20,12 @@
 # `emit/pointer_told.hero` says it, as of a result.
 
 use ast
+use cli/strings
 use diag
 use emit/c_spellings
+use emit/c_type_text
 use emit/ffi_asked
+use emit/ffi_lookup
 use emit/ffi_result
 use emit/handle_offer
 use emit/pointer_told
@@ -52,49 +55,22 @@ function measured(code: i64) -> str
     return ""
 
 # The type that declares a field of `typed`: a number at the asked width and
-# sign, C's `bool`, an array of a number by the table's word for its element,
-# a record of the program's own groups by value, `cstr` for a text's pointer
-# and `ptr` for `void *`; absent for a type the language has no word for, and
-# for a typed pointer, whose handle `offered` tells. A field is held to the
-# header's own width, so a platform's word keeps its caveat (spec § 13).
+# sign, C's `bool`, an array of either, a record of the program's own groups by
+# value, `cstr` for a text's pointer and `ptr` for `void *`; absent for a type
+# the language has no word for, and for a typed pointer, whose handle `offered`
+# tells. A field is held to the header's own width, so a platform's word keeps
+# its caveat (spec § 13). `code` is the field's own, an array's its element's.
 function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, code: i64, word_bits: i64) -> c_spellings.Spelling?
     none: str? = fail(code: "none", msg: "no caveat")
-    bits = code / 8 * 8
-    kind = code % 8
-    numeric = bits == 8 || bits == 16 || bits == 32 || bits == 64
-
-    if (kind == 1 || kind == 2) && numeric
-        sign: str @= "i"
-
-        if kind == 2
-            sign @ "u"
-        return ok(
-            c_spellings.Spelling(heroes: sign + bits.to_str(), caveat: caveat(typed, heroes: sign + bits.to_str()))
-        )
-
-    if kind == 3 && (bits == 32 || bits == 64)
-        return ok(c_spellings.Spelling(heroes: "f" + bits.to_str(), caveat: none))
-
-    if kind == 4
-        return ok(c_spellings.Spelling(heroes: "bool", caveat: none))
     c_type = typed.canonical
 
-    open = last_bracket(c_type)
+    if is_array(c_type)
+        return array_of(typed, code: code, word_bits: word_bits)
+    asked = number(code)
 
-    if open > 0 && c_type[c_type.len() - 1] == ']'
-        element = c_type.slice(from: 0, to: open)
-
-        if element == "bool" || element == "_Bool"
-            return ok(c_spellings.Spelling(heroes: "bool" + c_type.slice(from: open, to: c_type.len()), caveat: none))
-        row = c_spellings.spelling(c_type: element, word_bits: word_bits)
-
-        if row.is_err()
-            return fail(code: "none", msg: "no word for this element")
+    if !asked.is_err()
         return ok(
-            c_spellings.Spelling(
-                heroes: row.must().heroes + c_type.slice(from: open, to: c_type.len()),
-                caveat: caveat(typed, heroes: row.must().heroes)
-            )
+            c_spellings.Spelling(heroes: asked.must(), caveat: number_caveat(typed, code: code, heroes: asked.must()))
         )
 
     if c_type == "char *" || c_type == "const char *"
@@ -110,6 +86,56 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
             return ok(c_spellings.Spelling(heroes: found.must(), caveat: none))
 
     return fail(code: "none", msg: "no word for this C type")
+
+# The number clang measured, as this language writes it, or absent where the
+# type is none of its numbers.
+function number(code: i64) -> str?
+    bits = code / 8 * 8
+    kind = code % 8
+    numeric = bits == 8 || bits == 16 || bits == 32 || bits == 64
+
+    if kind == 1 && numeric
+        return ok("i" + bits.to_str())
+
+    if kind == 2 && numeric
+        return ok("u" + bits.to_str())
+
+    if kind == 3 && (bits == 32 || bits == 64)
+        return ok("f" + bits.to_str())
+
+    if kind == 4
+        return ok("bool")
+    return fail(code: "none", msg: "no number of this language")
+
+# An integer's width may be its platform's; a float's and a `bool`'s are one.
+function number_caveat(typed: ffi_asked.Typed, code: i64, heroes: str) -> str?
+    if code % 8 > 2
+        return fail(code: "none", msg: "no caveat")
+    return caveat(typed, heroes: heroes)
+
+# The array that declares a field of `typed`, one itself: its element by the
+# table's word, or, where the table has none, an enumeration's, by the number
+# clang measured (defect 3532). Not where the header marks the element `const`
+# or `_Atomic`, since no array of this language is one of those.
+function array_of(typed: ffi_asked.Typed, code: i64, word_bits: i64) -> c_spellings.Spelling?
+    element = element_of(typed.canonical)
+    length = typed.canonical.slice(from: element.len(), to: typed.canonical.len())
+
+    if element == "bool" || element == "_Bool"
+        return ok(c_spellings.Spelling(heroes: "bool" + length, caveat: fail(code: "none", msg: "no caveat")))
+    row = c_spellings.spelling(c_type: element, word_bits: word_bits)
+
+    if !row.is_err()
+        return ok(
+            c_spellings.Spelling(heroes: row.must().heroes + length, caveat: caveat(typed, heroes: row.must().heroes))
+        )
+
+    if c_type_text.bare(element) != element || strings.starts_with(text: element, prefix: c_type_text.ATOMIC)
+        return fail(code: "none", msg: "no word for this element")
+    asked = number(code)?
+    return ok(
+        c_spellings.Spelling(heroes: asked + length, caveat: number_caveat(typed, code: code, heroes: asked))
+    )
 
 # A record of the program's own groups, with fields, named or tagged `tag`:
 # what holds the struct by value.
@@ -196,6 +222,9 @@ function caveat(typed: ffi_asked.Typed, heroes: str) -> str?
         return fail(code: "none", msg: "one width on every platform")
     return ok(said)
 
+function is_array(c_type: str) -> bool
+    return last_bracket(c_type) > 0 && c_type[c_type.len() - 1] == ']'
+
 function element_of(c_type: str) -> str
     open = last_bracket(c_type)
 
@@ -277,6 +306,47 @@ test "a field is offered the type at the header's width and sign, an enumeration
         code: 131,
         word_bits: 64
     ).is_err()
+
+test "an array of an enumeration is offered at its element's number, and one the header marks is not (defect 3532)"
+    no_decls: [ast.Decl] = []
+    s = source.new_source(name: "t.hero", text: "")
+    level = declaring(
+        s,
+        no_decls,
+        typed: as_typed(spelled: "enum level[3]", canonical: "enum level[3]"),
+        code: 33,
+        word_bits: 64
+    ).must()
+    assert level.heroes == "i32[3]" && strings.holds(text: level.caveat.must(), needle: "`enum level` is `i32`")
+    answer = declaring(
+        s,
+        no_decls,
+        typed: as_typed(spelled: "answers_t", canonical: "enum answer[2]"),
+        code: 12,
+        word_bits: 64
+    ).must()
+    assert answer.heroes == "bool[2]" && answer.caveat.is_err()
+
+    # Unmeasured, of arrays, of a struct, and one marked.
+    for row in ["enum level[3] 0", "enum level[2][2] 0", "struct pt[2] 64", "const enum level[3] 33", "_Atomic(enum level)[3] 33"]
+        at = last_space(row)
+        c_type = row.slice(from: 0, to: at)
+        code = ffi_lookup.number(row.slice(from: at + 1, to: row.len())).must()
+        assert declaring(
+            s,
+            no_decls,
+            typed: as_typed(spelled: c_type, canonical: c_type),
+            code: code,
+            word_bits: 64
+        ).is_err()
+
+function last_space(row: str) -> i64
+    at: i64 @= row.len() - 1
+
+    while row[at] != ' '
+        at @ at - 1
+
+    return at
 
 # What `offered` says of a field of `typed`, declared `declared` in a program
 # that holds `struct node *` in `Node`.

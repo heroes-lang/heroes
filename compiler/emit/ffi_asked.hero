@@ -445,10 +445,14 @@ test "a record's tag is asked whether it is a type name, and `void` is not asked
     assert ffi_lookup.has(text: got, needle: " *)0)->a; (void)hero_r; }\n")
     assert ffi_lookup.has(text: got, needle: "#line 1 \"hero-ask-width Q a\"\n")
 
+    # And its first element's width, for an array (defect 3532).
+    assert ffi_lookup.has(text: got, needle: "#line 1 \"hero-ask-width %element Q a\"\n")
+    assert ffi_lookup.has(text: got, needle: " *)0)->a[0]) * 8 + _Generic(")
+
     # And the record's own type by its tag, after its fields, never `void`'s
     # (defect 2514).
     assert ffi_lookup.has(
         text: got,
-        needle: "#line 1 \"hero-ask-width %type only_tagg\"\n__attribute__((__unused__)) static void hero_ask_f_7(void) { struct hero_ask_result hero_r = (char (*)[sizeof((*(only_tagg *)0)) * 8 + _Generic((*(only_tagg *)0), "
+        needle: "#line 1 \"hero-ask-width %type only_tagg\"\n__attribute__((__unused__)) static void hero_ask_f_9(void) { struct hero_ask_result hero_r = (char (*)[sizeof((*(only_tagg *)0)) * 8 + _Generic((*(only_tagg *)0), "
     )
     assert !ffi_lookup.has(text: got, needle: "%type void")
