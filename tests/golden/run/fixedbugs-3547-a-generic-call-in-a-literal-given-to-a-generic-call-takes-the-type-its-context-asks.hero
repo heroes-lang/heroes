@@ -1,0 +1,80 @@
+# Fixed defect 3547, 2026-12-27 (found by the lane web-verbs, whose routes are
+# written so). Symptom: `return join_all([wrap(1)])`, a generic call in a list
+# or a map given to a generic call whose own answer the context asks, ended
+# `heroes check` in *panic: array index out of range*, exit 134. Cause:
+# `check/waiting.hero` handed `takes` the checker as it stood before the
+# argument after it made the type the literal is asked, so the type was not in
+# the table it was looked up in. Repair: the type is made on a line of its own.
+# The shapes: a list, two elements, a map, a call nested once more, a binding
+# whose type is written, a float, a width the context alone gives, a function
+# value, and a call with a literal beside it.
+
+record Shop
+    n: i64
+
+function wrap<T>(x: T) -> [T]
+    return [x]
+
+function same<T>(xs: [T]) -> [T]
+    return xs
+
+function join_all<T>(xs: [[T]]) -> [T]
+    out: [T] @= []
+
+    for x in xs
+        for y in x
+            out @ out.push(y)
+
+    return out
+
+function under_a<T>(m: {str: [T]}) -> [T]
+    return m["a"].must()
+
+function routed<S>(f: (function(S) -> i64)) -> {str: (function(S) -> i64)}
+    return {"a": f}
+
+function first_of<S>(tables: [{str: (function(S) -> i64)}]) -> {str: (function(S) -> i64)}
+    return tables[0]
+
+function read(shop: Shop) -> i64
+    return shop.n
+
+function one() -> [i64]
+    return join_all([wrap(1)])
+
+function two() -> [i64]
+    return join_all([wrap(2), wrap(3)])
+
+function mapped() -> [i64]
+    return under_a({"a": wrap(4)})
+
+function nested() -> [i64]
+    return join_all([same(wrap(5))])
+
+function floats() -> [f64]
+    return join_all([wrap(1.5)])
+
+function narrow() -> [u8]
+    return join_all([wrap(255)])
+
+function beside() -> [u8]
+    return join_all([wrap(6), [7, 8]])
+
+function table() -> {str: (function(Shop) -> i64)}
+    return first_of([routed(read)])
+
+function main()
+    xs = one()
+    print("one ", xs.len(), " ", xs[0])
+    ys = two()
+    print("two ", ys.len(), " ", ys[0], " ", ys[1])
+    print("mapped ", mapped()[0])
+    print("nested ", nested()[0])
+    bound: [i64] = join_all([wrap(9)])
+    print("bound ", bound[0])
+    print("floats ", floats()[0])
+    print("narrow ", narrow()[0])
+    zs = beside()
+    print("beside ", zs.len(), " ", zs[0], " ", zs[2])
+    f = table()["a"].must()
+    print("table ", f(Shop(n: 10)))

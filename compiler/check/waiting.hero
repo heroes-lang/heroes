@@ -190,7 +190,11 @@ function context_taken(@c: state.Checker, a: ast.Ast, decls: [ast.Decl], params:
         param = params[w.at]
 
         if !settled_all(c, ty: param, callee: before) && settled_all(c, ty: param, callee: after)
-            if takes(c, a, decls, id: w.value, ty: check_generics.substitute(@c, param, after))
+            # The type first, then `c`: an argument is read where it stands, so
+            # a `c` handed over before the type is made lacks it (defect 3547).
+            asked = check_generics.substitute(@c, param, after)
+
+            if takes(c, a, decls, id: w.value, ty: asked)
                 return true
             newly @ true
 
