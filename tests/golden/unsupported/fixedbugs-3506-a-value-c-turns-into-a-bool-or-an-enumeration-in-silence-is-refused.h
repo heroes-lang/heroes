@@ -1,13 +1,14 @@
 /* The header of the case beside it: functions taking by value a `bool` or an
  * enumeration, the two types C converts another kind of value to with no word
  * from clang. `level_t` names a value below zero, which makes it an `int` on
- * every platform, and `enum small` is packed into its one byte. */
+ * every platform, and `enum small` says its one byte, since
+ * `packed` makes it one everywhere but on Windows. */
 #include <stdbool.h>
 #include <stdint.h>
 
 typedef bool flag_t;
 typedef enum level { LEVEL_LOW = -1, LEVEL_HIGH = 1 } level_t;
-enum __attribute__((packed)) small { SMALL_NONE, SMALL_FULL = 200 };
+enum small : unsigned char { SMALL_NONE, SMALL_FULL = 200 };
 typedef enum { MODE_BACK = -1, MODE_ON = 1 } mode_type;
 struct session { int id; };
 
