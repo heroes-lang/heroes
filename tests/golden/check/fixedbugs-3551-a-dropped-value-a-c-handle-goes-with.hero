@@ -1,0 +1,43 @@
+# Defect 3551, 2026-12-28: a line whose value nothing receives was offered
+# `_ = ` as a certain fix whatever the value held. Where a C handle goes with
+# it, `heroes check --apply` wrote a program that checks and stops at its end,
+# exit 134, *1 C handle(s) never given back*. The fix is a guess there, and
+# the message says what to do and which call ends the life.
+extern "fixedbugs-3551-a-dropped-value-a-c-handle-goes-with.h"
+    record Ob tag ob
+    record Seat tag seat
+    function ob_new() -> Ob acquires ob_put
+    function ob_same(o: Ob) -> Ob borrows
+    function ob_put(o: Ob consumes)
+    function seat_first() -> Seat
+
+record Pair
+    n: i64
+    ob: Ob
+
+function made() -> Ob
+    return ob_new()
+
+function pair() -> Pair
+    return Pair(n: 1, ob: ob_new())
+
+function several() -> [Pair]
+    return [pair()]
+
+function by_name() -> {str: Ob}
+    return {"one": ob_new()}
+
+function main()
+    ob_new()  #~ discarded_value
+    made()  #~ discarded_value
+    pair()  #~ discarded_value
+    several()  #~ discarded_value
+    by_name()  #~ discarded_value
+
+    # Nothing of this program ends a `Seat`, so no call is named.
+    seat_first()  #~ discarded_value
+
+    # A place that keeps the handles is the first thing the line may have
+    # meant, and stays the repair the message leads with.
+    pairs: [Pair] @= []
+    pairs.push(pair())  #~ discarded_value

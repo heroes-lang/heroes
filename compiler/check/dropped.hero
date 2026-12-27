@@ -1,0 +1,78 @@
+# A line whose value nothing receives, refused (panel 003), with what else
+# the line may have meant: out of `check/walk.hero` on 2026-12-28, when
+# defect 3551 asked it which call ends the life of a C handle that goes with
+# the value. The readings are `check/discard.hero`'s and the words
+# `discard_errors.discarded_value`'s.
+#
+# Not in `check/discard.hero`: `check/decls.hero` imports that module, and
+# what a type reaches is asked through `check/decls.hero`.
+use ast
+use check/acquiring
+use check/decls as declared
+use check/discard
+use check/kept_cells
+use check/reaches
+use check/state
+use discard_errors
+use parse
+use resolved
+use source
+use token
+
+# What else the line may have meant is read off the value, and it decides
+# whether `_ = ` is certain (defect 135).
+function refuse(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], value: i64, got: i64, span: token.Span)
+    life = ended_by(c, s, decls, ty: got)
+    readings = discard.readings(c, a, r, s, value: value, got: got, ended_by: life)
+    state.push_diagnostic(
+        @c,
+        discard_errors.discarded_value(
+            got: state.show(c, s, decls, got),
+            fallible: discard.is_fallible(c, got),
+            readings: readings,
+            span: span,
+            text: s.text
+        )
+    )
+    kept_cells.claim(@c, a, r, s, value: value, got: got, readings: readings, span: span)
+
+# Absent where a value of `ty` is no handle and holds none, down any record,
+# list or map. Otherwise the name of one call that ends the first handle it
+# reaches, or `""` where this program declares none.
+function ended_by(c: state.Checker, s: source.Source, decls: [ast.Decl], ty: i64) -> str?
+    reached = reaches.reaches_handle(c, s, decls, ty: ty)?
+    taker = acquiring.taker_of(c, s, decls, handle: reached.decl)
+
+    if taker.is_err()
+        return ok("")
+    return ok(source.span_text(s, taker.must()))
+
+## Tests
+
+# What `ended_by` answers for the result of the function named, on one text.
+function answered(text: str, result_of: str) -> str?
+    p = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    c: state.Checker = declared.checked_file(text)
+
+    for decl in p.decls
+        match decl.kind
+            .function_decl fd =>
+                if source.span_text(s, decl.name) == result_of
+                    return ended_by(c, s, p.decls, ty: c.out.written_types[fd.value.result].must())
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    return fail(code: "none", msg: "no such function")
+
+test "the call that ends a life is named for a handle, a record, a list and a map that hold one, and for nothing else"
+    group = "extern \"m.h\"\n    record H tag hh\n    function h_open() -> H acquires h_close\n    function h_close(x: H consumes)\n\nrecord Pair\n    n: i64\n    h: H\n\nrecord Plain\n    n: i64\n\n"
+    text = group + "function pair() -> Pair\n    return Pair(n: 1, h: h_open())\n\nfunction list() -> [Pair]\n    return [pair()]\n\nfunction named() -> {str: H}\n    return {\"a\": h_open()}\n\nfunction plain() -> Plain\n    return Plain(n: 1)\n"
+    assert answered(text: text, result_of: "h_open").must() == "h_close"
+    assert answered(text: text, result_of: "pair").must() == "h_close"
+    assert answered(text: text, result_of: "list").must() == "h_close"
+    assert answered(text: text, result_of: "named").must() == "h_close"
+    assert answered(text: text, result_of: "plain").is_err()
+
+test "a handle no call of the program takes back is answered with no name"
+    text = "extern \"m.h\"\n    record H tag hh\n    function h_shared() -> H\n"
+    assert answered(text: text, result_of: "h_shared").must() == ""

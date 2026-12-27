@@ -51,6 +51,7 @@ use check/constructions
 use check/consuming
 use check/contextual
 use check/discard
+use check/dropped
 use check/empty_binding
 use check/exit_code
 use check/field_names
@@ -62,7 +63,6 @@ use check/generics as check_generics
 use check/given_width
 use check/interp
 use check/join as joins
-use check/kept_cells
 use check/label_order
 use check/labels
 use check/labels_in_place
@@ -88,7 +88,6 @@ use check/width_class
 use contextless_errors
 use data_errors
 use digits
-use discard_errors
 use ffi_errors
 use flow_errors
 use inventory
@@ -1125,26 +1124,8 @@ function valued_expression(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, 
 
             # Panel 003: the value of a statement is discarded, and
             # discarding one silently is the mistake.
-            unit = table.unit_ty(c.out.types)
-
-            if got != unit && !table.poisoned(c.out.types, got)
-                shown = state.show(c, s, decls, got)
-
-                # What else the line may have meant is read off the value
-                # (`check/discard.hero`), and it decides whether `_ = ` is
-                # certain (defect 135).
-                readings = discard.readings(c, a, r, s, value: value, got: got)
-                state.push_diagnostic(
-                    @c,
-                    discard_errors.discarded_value(
-                        got: shown,
-                        fallible: discard.is_fallible(c, got),
-                        readings: readings,
-                        span: span,
-                        text: s.text
-                    )
-                )
-                kept_cells.claim(@c, a, r, s, value: value, got: got, readings: readings, span: span)
+            if got != table.unit_ty(c.out.types) && !table.poisoned(c.out.types, got)
+                dropped.refuse(@c, a, r, s, decls, value: value, got: got, span: span)
             return falls_with_nothing()
 
     return falls_with_nothing()

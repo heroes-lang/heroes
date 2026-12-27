@@ -92,15 +92,17 @@ function refuse(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Dec
 # world: its type, the place it was computed from, whether the walk is in a
 # `test`, and whether this line ends a function that returns a value
 # (`Checker.tail`, outside any loop, since a loop may run zero times).
+# `ended_by` is `check/dropped.hero`'s answer for `got`.
 # `discard_errors.discarded_value` decides what they make of `_ = `.
-function readings(c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, got: i64) -> discard_readings.Readings
+function readings(c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, got: i64, ended_by: str?) -> discard_readings.Readings
     ends = c.tail && c.loops == 0
     return discard_readings.Readings(
         place: own_place(c, a, r, s, value: value, got: got),
         decides: got == table.bool_ty(c.out.types),
         in_test: c.in_test,
         tail: ends,
-        returns: ends && got == c.result
+        returns: ends && got == c.result,
+        ended_by: ended_by
     )
 
 # The place this value was computed from that holds the value's own type,
