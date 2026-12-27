@@ -687,17 +687,47 @@ void hero_runtime_check_leaks(void) {
  * one (defect 3153, `parts/drop.c`), and a handler's drop that lands between
  * two of them is not stopped: its block is linked in whole and the drain
  * gives it back. */
-/* `sig_atomic_t`: named here, though earlier parts of this one translation
- * unit read it first. */
-#include <signal.h>
+/* AND ON LINUX THE FLAG SAYS WHERE (defect MUS1, 2026-12-27): the frame of the
+ * function of this runtime that opened the bracket, any other value than 0
+ * being as good a flag. musl's library holds no table of how to leave its
+ * functions, so a stack that ran out inside its `malloc` was told `panic:
+ * stack exhausted` and no more, of a program with no C of its own that builds
+ * a list at each level: 79 runs of 200 at `-O0`, 100 of 100 at `-O2` (Alpine
+ * 3.25.0 arm64). That frame's record is this runtime's, which always keeps
+ * one, and it stands while the bracket is open, so the climb goes on from it
+ * and reads no register the library may have used otherwise (defect 3452;
+ * `parts/stack.c`'s `hero_stack_out_of_allocator`). `HERO_ALLOC_NOWHERE` is a
+ * bracket open with no frame to name. A lock-free atomic, relaxed, is the
+ * other type C lets a handler read, and as wide as an address. */
+typedef _Atomic(uintptr_t) HeroAllocInside;
 
-static HERO_THREAD_LOCAL(volatile sig_atomic_t, hero_alloc_inside);
+#define HERO_ALLOC_NOWHERE ((uintptr_t)1)
+
+static HERO_THREAD_LOCAL(HeroAllocInside, hero_alloc_inside);
+
+#if defined(HERO_CFI)
+#define HERO_ALLOC_HERE ((uintptr_t)__builtin_frame_address(0))
+
+/* The frame of the function that opened this thread's bracket, 0 where none
+ * is open. */
+static uintptr_t hero_alloc_frame(void) { return atomic_load_explicit(&hero_alloc_inside, memory_order_relaxed); }
+
+/* A jump made while the bracket is open, asked by the jump's hook
+ * (`parts/sigjump_save.c`): where it goes on, a handler no hook saw begin
+ * (defect 2873) may be leaving the call for good, its frame with it, so the
+ * bracket stays open and names no frame from here. */
+static void hero_alloc_jumped(void) {
+    if (hero_alloc_frame() != 0) atomic_store_explicit(&hero_alloc_inside, HERO_ALLOC_NOWHERE, memory_order_relaxed);
+}
+#else
+#define HERO_ALLOC_HERE HERO_ALLOC_NOWHERE
+#endif
 
 /* Whether the code a handler interrupted is inside the allocator, asked by a
  * jump that leaves the handler (`parts/sigguard.c`'s
  * `hero_signal_jump_checked`, panel 258's R1). */
 #if !defined(_WIN32)
-static int hero_alloc_interrupted(void) { return hero_alloc_inside != 0; }
+static int hero_alloc_interrupted(void) { return atomic_load_explicit(&hero_alloc_inside, memory_order_relaxed) != 0; }
 #endif
 
 /* The stop, through the one every refusal of a signal's re-entrance takes
@@ -733,17 +763,17 @@ static _Noreturn void hero_alloc_reentered(void) {
  * compiler's `check` of itself and 1.1% of its warm build (120.27 G to
  * 121.36 G, 663.38 G to 670.75 G), each the mean of three runs on this Mac,
  * 2026-11-13. */
-static inline __attribute__((always_inline)) volatile sig_atomic_t *hero_alloc_enter(void) {
-    volatile sig_atomic_t *inside = &hero_alloc_inside;
-    if (*inside != 0) hero_alloc_reentered();
-    *inside = 1;
+static inline __attribute__((always_inline)) HeroAllocInside *hero_alloc_enter(void) {
+    HeroAllocInside *inside = &hero_alloc_inside;
+    if (atomic_load_explicit(inside, memory_order_relaxed) != 0) hero_alloc_reentered();
+    atomic_store_explicit(inside, HERO_ALLOC_HERE, memory_order_relaxed);
     atomic_signal_fence(memory_order_seq_cst);
     return inside;
 }
 
-static inline __attribute__((always_inline)) void hero_alloc_leave(volatile sig_atomic_t *inside) {
+static inline __attribute__((always_inline)) void hero_alloc_leave(HeroAllocInside *inside) {
     atomic_signal_fence(memory_order_seq_cst);
-    *inside = 0;
+    atomic_store_explicit(inside, 0, memory_order_relaxed);
 }
 
 /* The one `malloc`, weighed by neither counter. Both pairs below go through it,
@@ -751,7 +781,7 @@ static inline __attribute__((always_inline)) void hero_alloc_leave(volatile sig_
  * as scratch on its way past. It aborts rather than returning NULL, so no caller
  * anywhere writes an out-of-memory branch. */
 static void *hero_malloc_raw(size_t size) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     void *p = malloc(size);
     hero_alloc_leave(inside);
     if (p == NULL) hero_panic("out of memory");
@@ -766,7 +796,7 @@ static void *hero_malloc_raw(size_t size) {
  * it asks of them — that the call live HERE — so the room takes its chunks
  * through `hero_malloc_raw` and gives them back through this. */
 static void hero_free_raw(void *p) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(p);
     hero_alloc_leave(inside);
 }
@@ -777,7 +807,7 @@ static void hero_free_raw(void *p) {
  * not `malloc` and a `memset`, so a block of the record's size asks the system
  * for pages already zero, which it hands without writing them. */
 static void *hero_calloc_raw(size_t size) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     void *p = calloc(1, size);
     hero_alloc_leave(inside);
     if (p == NULL) hero_panic("out of memory");
@@ -795,28 +825,28 @@ static void *hero_calloc_raw(size_t size) {
  * lives HERE, behind the same signal fences, so §4.20's single point and Part
  * 7.13's one place to change stay literally true. */
 void *hero_layer_alloc(size_t size) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     void *p = malloc(size == 0 ? 1 : size);
     hero_alloc_leave(inside);
     return p;
 }
 
 void *hero_layer_alloc_zero(size_t count, size_t size) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     void *p = calloc(count == 0 ? 1 : count, size == 0 ? 1 : size);
     hero_alloc_leave(inside);
     return p;
 }
 
 void *hero_layer_grow(void *block, size_t size) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     void *p = realloc(block, size == 0 ? 1 : size);
     hero_alloc_leave(inside);
     return p;
 }
 
 void hero_layer_free(void *block) {
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(block);
     hero_alloc_leave(inside);
 }
@@ -831,7 +861,7 @@ static void *hero_alloc(size_t size) {
 
 static void hero_release(void *p) {
     atomic_fetch_sub_explicit(&hero_live_scratch, 1, memory_order_relaxed);
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(p);
     hero_alloc_leave(inside);
 }
@@ -846,7 +876,7 @@ static void *hero_alloc_block(size_t size) {
 
 static void hero_release_block(void *p) {
     atomic_fetch_sub_explicit(&hero_live_blocks, 1, memory_order_relaxed);
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(p);
     hero_alloc_leave(inside);
 }
@@ -871,7 +901,7 @@ static void hero_lease_grow(void) {
     for (size_t i = 0; i < cap; i++) fresh[i].p = NULL;
     for (size_t i = 0; i < hero_lease_cap; i++)
         if (hero_lease_set[i].p != NULL) fresh[hero_lease_slot(fresh, cap, hero_lease_set[i].p)] = hero_lease_set[i];
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(hero_lease_set);
     hero_alloc_leave(inside);
     hero_lease_set = fresh;
@@ -923,7 +953,7 @@ static void hero_release_held(void *p) {
     }
     hero_handle_lock_drop(&hero_lease_lock);
     atomic_fetch_sub_explicit(&hero_live_held, 1, memory_order_relaxed);
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(p);
     hero_alloc_leave(inside);
 }
@@ -998,7 +1028,7 @@ static void hero_handle_grow(void) {
         if (hero_handle_set[i].h != NULL)
             fresh[hero_handle_slot(fresh, cap, hero_handle_set[i].h)] = hero_handle_set[i];
     }
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(hero_handle_set);
     hero_alloc_leave(inside);
     hero_handle_set = fresh;
@@ -1154,7 +1184,7 @@ static void hero_dead_grow_index(void) {
         while (fresh[j] != 0) j = (j + 1) & (cap - 1);
         fresh[j] = entry;
     }
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(hero_dead_index);
     hero_alloc_leave(inside);
     hero_dead_index = fresh;
@@ -1167,7 +1197,7 @@ static void hero_dead_grow_ring(void) {
     size_t cap = hero_dead_ring_cap == 0 ? (size_t)HERO_HANDLES_MIN : hero_dead_ring_cap * 2;
     const void **fresh = (const void **)hero_malloc_raw(cap * sizeof(const void *));
     for (size_t i = 0; i < hero_dead_ring_cap; i++) fresh[i] = hero_dead_ring[i];
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(hero_dead_ring);
     hero_alloc_leave(inside);
     hero_dead_ring = fresh;
@@ -1798,7 +1828,7 @@ static void hero_kept_free(void **kept) {
     void *buffer = *kept;
     if (buffer == NULL) return;
     *kept = NULL;
-    volatile sig_atomic_t *inside = hero_alloc_enter();
+    HeroAllocInside *inside = hero_alloc_enter();
     free(buffer);
     hero_alloc_leave(inside);
 }
@@ -1816,7 +1846,7 @@ static void *hero_grow_kept(void *old, size_t old_bytes, size_t new_bytes) {
     void *fresh = hero_malloc_raw(new_bytes);
     if (old != NULL) {
         memcpy(fresh, old, old_bytes);
-        volatile sig_atomic_t *inside = hero_alloc_enter();
+        HeroAllocInside *inside = hero_alloc_enter();
         free(old);
         hero_alloc_leave(inside);
     }

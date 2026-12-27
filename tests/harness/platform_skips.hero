@@ -293,6 +293,10 @@ function windows() -> [Skip]
         Skip(name: "fixedbugs-2371-a-generic-instance-that-recurses-for-ever-is-named", why: INSTANCE_NAMED_ON_WINDOWS)
         Skip(name: "fixedbugs-2371-a-generic-instance-whose-room-is-full-is-named", why: INSTANCE_NAMED_ON_WINDOWS)
         Skip(
+            name: "fixedbugs-MUS1-a-recursion-that-builds-and-drops-a-list-at-each-level-names-its-function",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
             name: "fixedbugs-2476-a-file-the-linker-cannot-read-for-a-packages-library-is-told-at-its-package",
             why: LIBRARY_FILE_ON_WINDOWS
         )

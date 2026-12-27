@@ -1,0 +1,23 @@
+# Defect MUS1, 2026-12-27: a stack that ran out while the runtime was inside
+# the C library's allocator was told `panic: stack exhausted` and no function
+# on Linux with musl, whose library holds no table of how to leave its
+# functions, since defect 3452's repair stopped the report from guessing there.
+# `down` has no C of its own, and builds and drops a list, a text and a map at
+# every level, so the runtime's own calls of `malloc` and `free` are the
+# deepest frames there are. The runtime's allocator now says from which of its
+# frames it called (`runtime/parts/alloc.c`'s `hero_alloc_enter`), and the
+# report's climb goes on from that one. Windows' guard names no function
+# (`tests/harness/platform_skips.hero`).
+function down(n: i64) -> i64
+    if n < 0
+        return 0
+    xs @= [n]
+    xs @ [n, n + 1]
+    s @= "a"
+    s @ s + "x"
+    m = {n: s.len()}
+    return xs.len() + m.len() + down(n: n + 1)
+
+function main()
+    print("before")
+    print(down(n: 0))

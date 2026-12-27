@@ -1077,22 +1077,55 @@ enum { HERO_STACK_C_NONE, HERO_STACK_C_BARE, HERO_STACK_C_PART, HERO_STACK_C_FOU
  * 20 at each of the 4 places of 128 where the words fell so (Linux arm64,
  * -O0). Nothing on the stack tells such words from a record, so no function
  * is named from them; only AArch64's link register is asked, once, for a
- * BARE frame, a leaf's caller standing nowhere else. */
+ * BARE frame, a leaf's caller standing nowhere else.
+ *
+ * SAVE WHERE THE RUNTIME ITSELF CALLED THE LIBRARY AND SAYS FROM WHERE (defect
+ * MUS1, 2026-12-27): its allocator's bracket holds the frame that opened it
+ * (`parts/alloc.c`), which stands as long as the bracket is open. So a climb
+ * that ends inside `malloc`, in a library with no table, goes on from there,
+ * by a record of the runtime's own and none of C's. Read once a climb, and
+ * only where that frame lies above where the climb stands and on the same
+ * stack: a callback on a stack of its own, or a coroutine a handler switched
+ * to, finds it elsewhere and names nobody by it. */
+#if defined(HERO_CFI)
+static uintptr_t hero_alloc_frame(void); /* `parts/alloc.c`, included later */
+
+/* From the bracket's frame to its caller's registers: the return address and
+ * the frame register its record keeps. The caller's stack pointer is not in a
+ * record, so `*sp` is only the lowest it can be, and the caller's row is
+ * followed only where it starts from the frame register. */
+static int hero_stack_out_of_allocator(uintptr_t *pc, uintptr_t *sp, uintptr_t *fp, uintptr_t lo, uintptr_t hi) {
+    uintptr_t at = hero_alloc_frame(), up = 0, ra = 0;
+    if (at < *sp || !hero_stack_c_word(at, lo, hi, &up) || !hero_stack_c_word(at + 8, lo, hi, &ra) || ra == 0) return 0;
+    *pc = ra;
+    *sp = at + 16;
+    *fp = up;
+    return 1;
+}
+#endif
+
 static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, uintptr_t lr, uintptr_t lo, uintptr_t hi,
                                    uintptr_t *ret) {
 #if defined(HERO_CFI)
     if (sp == 0) return HERO_STACK_C_NONE;
     HeroCfiRow row;
-    if (!hero_own_cfi_row(pc, 0, &row)) return HERO_STACK_C_BARE;
+    uintptr_t at_fp = *fp;
+    /* `stopped` is a frame a fault or a signal stopped where it was, and no
+     * return address; `asked`, the allocator's bracket was read, once a
+     * climb; `landed`, the climb stands at the return address it gave, whose
+     * frame's stack pointer is not known. */
+    int stopped = 1, asked = 0, landed = 0;
+    if (!hero_own_cfi_row(pc, 0, &row)) {
+        asked = 1;
+        if (!hero_stack_out_of_allocator(&pc, &sp, &at_fp, lo, hi)) return HERO_STACK_C_BARE;
+        landed = 1;
+    }
     HeroStackRowRead read[HERO_STACK_ROWS];
     for (int k = 0; k < HERO_STACK_ROWS; k++) read[k].at = 0;
-    uintptr_t at_fp = *fp;
     /* As far as the stack goes: every step strictly up, on a word, inside it
-     * (`hero_stack_c_step`), the ceiling a guard. `stopped` is a frame a
-     * fault or a signal stopped where it was, and no return address. */
-    int stopped = 1;
+     * (`hero_stack_c_step`), the ceiling a guard. */
     for (uintptr_t i = 0; i < HERO_STACK_WALK_CEILING; i++) {
-        if (!hero_stack_c_step(&row, &pc, &sp, &at_fp, &lr, stopped, lo, hi)) {
+        if (!landed && !hero_stack_c_step(&row, &pc, &sp, &at_fp, &lr, stopped, lo, hi)) {
             if (i == 0) return HERO_STACK_C_BARE;
             break;
         }
@@ -1108,21 +1141,32 @@ static int hero_stack_up_through_c(uintptr_t pc, uintptr_t sp, uintptr_t *fp, ui
             r->ok = hero_own_cfi_row(pc, 1, &r->row);
         }
         if (r->ok) {
+            if (landed && r->row.cfa_reg != HERO_CFI_FP) break;
+            landed = 0;
             row = r->row;
             continue;
         }
+        if (landed) break;
         /* A handler of C's on this same stack: on to what it interrupted. */
         uintptr_t kept = hero_stack_delivered(pc, sp, hi), below = sp;
-        if (kept == 0) break;
-        hero_stack_regs((void *)kept, &pc, &at_fp, &sp, &lr);
-        if (sp <= below || sp >= hi) break;
-        if (hero_stack_is_heroes(hero_stack_symbol(pc))) {
-            *fp = at_fp;
-            *ret = pc + 1;
-            return HERO_STACK_C_FOUND;
+        if (kept != 0) {
+            hero_stack_regs((void *)kept, &pc, &at_fp, &sp, &lr);
+            if (sp <= below || sp >= hi) break;
+            if (hero_stack_is_heroes(hero_stack_symbol(pc))) {
+                *fp = at_fp;
+                *ret = pc + 1;
+                return HERO_STACK_C_FOUND;
+            }
+            if (hero_own_cfi_row(pc, 0, &row)) {
+                stopped = 1;
+                continue;
+            }
         }
-        if (!hero_own_cfi_row(pc, 0, &row)) break;
-        stopped = 1;
+        /* No table here: the runtime's own call of the allocator, or the end. */
+        if (asked) break;
+        asked = 1;
+        if (!hero_stack_out_of_allocator(&pc, &sp, &at_fp, lo, hi)) break;
+        landed = 1;
     }
     *fp = at_fp;
     return HERO_STACK_C_PART;

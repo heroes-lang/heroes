@@ -203,6 +203,10 @@ static HERO_THREAD_LOCAL(int64_t, hero_lend_retired_next);
  * only reads, and is asked inside a fault, so it is not bracketed. A thread's
  * end (`hero_lend_thread_leave`) runs with its signals held off (defect 2496)
  * and is not either, but for the audit it asks. */
+/* `sig_atomic_t`: named here, though earlier parts of this one translation
+ * unit read it first. */
+#include <signal.h>
+
 static HERO_THREAD_LOCAL(volatile sig_atomic_t, hero_lend_inside);
 
 /* Whether the code a handler interrupted is inside the table, asked by a jump
