@@ -204,7 +204,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 13 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
+#line 15 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_heroes_matched(int64_t hero_a0) { (void)(heroes_matched)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -235,26 +235,26 @@ int64_t h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_leaf
 int64_t h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_down(int64_t h0_n);
 void h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_main(void);
 
-#line 15 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
+#line 17 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
 int64_t h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_leaf(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero", "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.leaf", 16, 12}; t2 = heroes_matched(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_matched"); } return t2;
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero", "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.leaf", 18, 12}; t2 = heroes_matched(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_matched"); } return t2;
 #line 242 "fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller.c"
 }
 
-#line 18 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
+#line 20 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
 int64_t h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_down(int64_t h0_n) { int64_t h1_d; HERO_NODEBUG int64_t h2_ret0, t1, t2, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 21
+#line 23
     t5 = h0_n; t6 = h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_leaf(t5); h1_d = t6;
-    t7 = h1_d; t8 = h0_n; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero", "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.down", 22, 24); t11 = h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_down(t10); if (__builtin_add_overflow(t7, t11, &t12)) hero_panic_overflow_at("fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero", "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.down", 22, 12); h2_ret0 = t12; goto hero_bb4; hero_bb2:
-#line 20
+    t7 = h1_d; t8 = h0_n; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero", "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.down", 24, 24); t11 = h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_down(t10); if (__builtin_add_overflow(t7, t11, &t12)) hero_panic_overflow_at("fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero", "fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.down", 24, 12); h2_ret0 = t12; goto hero_bb4; hero_bb2:
+#line 22
     t4 = ((__INT64_TYPE__)0); h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
 #line 253 "fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller.c"
     t13 = h2_ret0;
     return t13;
 }
 
-#line 24 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
+#line 26 "tests/golden/run/fixedbugs-3323-a-stack-run-out-inside-a-shared-library-names-its-heroes-caller.hero"
 void h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); t3 = h_fixedbugs3323astackrunoutinsideasharedlibrarynamesitsheroescaller_down(t2); hero_print_int(t3); hero_print_end(); return;
