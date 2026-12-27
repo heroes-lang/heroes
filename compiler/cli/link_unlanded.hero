@@ -1,0 +1,158 @@
+# The second link of a program Apple's linker refused: the same link once more,
+# the runtime's object in it built without its two landings (design.md §1.12,
+# §4.19; defect 3520, 2026-12-27).
+#
+# **An image on macOS holds the frame personalities of three languages, and
+# ld refuses a fourth**: *Too many personality routines for compact unwind to
+# encode* (ld-27200). The runtime's two frames that an exception of C's lands
+# in (`HERO_CB_LANDS`, `runtime/parts/cbstack.c`) name C's own, in every
+# program, so one that links C++, Objective-C and Rust and names none itself
+# linked until they did. Measured that day: with no callback, and with
+# callbacks to groups that say `layer` alone. A program whose units unwind
+# (`emit/unwind_scope.hero`) names C's personality in them, was refused before,
+# and is not asked again.
+#
+# **The refusal is never judged by the linker's words for it**, which are its
+# own to change: a link of such a program that Apple's linker refused is asked
+# once more, once a build, and where that is refused too the program's author
+# reads the first one's words. **Its words are read only to save that link**
+# (`explained`): a name nothing defines or two files do, a library not found
+# and a file the linker cannot use are the second link's as they were the
+# first's, whose line is the same but for one object that needs less. A reason
+# no reader here knows is asked, so other words for one of these cost a link
+# and other words for the personalities cost nothing. A link that is not
+# refused asks nothing here, makes no second object and reads no key.
+#
+# **What the program loses is the landing**: where C throws over a callback of
+# its, what the callback held of the runtime stays held, as before the defect's
+# repair, and the program is told so at the room's bound, *no room for the
+# stack of a callback*, or by the abort that names an open call.
+
+use cli/link
+use cli/link_bitcode
+use cli/link_flags
+use cli/link_report
+use cli/refused_files
+use cli/strings
+use cli/supplied_words
+use cli/toolchain
+use emit/ffi_lookup
+
+# The word the runtime is compiled with so that neither frame is landed in.
+constant WORD: str
+    "-DHERO_CB_NO_LANDING"
+
+# The mark of a build that asked, in the map its rounds share.
+constant ASKED: str
+    "cli/link_unlanded: the second link was asked"
+
+# Whether the link that `went` is asked once more: Apple's linker refused it for
+# a reason no reader knows, no unit of the program unwinds, and this build has
+# not asked yet, which `told` keeps. No other target asks anything.
+function asks(t: toolchain.Toolchain, went: str?, unwinds: bool, @told: {str: bool}) -> bool
+    if !link_flags.apple(t.target) || unwinds || !told[ASKED].is_err()
+        return false
+
+    match went
+        .ok => return false
+        .err e =>
+            # The second link is never chosen because of the linker's words, only
+            # ruled out by a reason the compiler knows already, the direction that
+            # fails safe: one of those reworded costs one more link, and the
+            # author reads the same words.
+            if e.code != link.REFUSED || explained(e.msg)
+                return false
+
+    told[ASKED] @ true
+    return true
+
+# Whether a refusal's words give a reason the same link would be refused for
+# with any runtime: one of the compiler's own readers knows it, or the linker
+# said nothing and the refusal is the compiler's, of who supplies a name
+# (`cli/supplied_verdict.hero`). A warning is no reason, and beside the
+# personalities' refusal one may stand.
+function explained(message: str) -> bool
+    if strings.trimmed(supplied_words.unmarked(message)) == "" || link_report.references(message).len() > 0
+        return true
+
+    for one in refused_files.refusals(message)
+        if one.did != "ignored"
+            return true
+
+    for raw in ffi_lookup.lines(text: message)
+        line = link_report.unreturned(raw)
+
+        if !strings.starts_with(text: line, prefix: "ld: ") || strings.starts_with(text: line, prefix: "ld: warning: ")
+            continue
+
+        if link_bitcode.told_elsewhere(line.slice(from: 4, to: line.len()))
+            return true
+
+    return false
+
+# `objects` with the runtime's own, `was`, replaced by the one built without
+# the landings.
+function in_place(t: toolchain.Toolchain, objects: [str], was: str, level: str, sanitize: bool) -> [str]?
+    now = toolchain.runtime_made(t, level: level, sanitize: sanitize, more: [WORD])?
+    out: [str] @= []
+
+    for object in objects
+        if object == was
+            out @ out.push(now)
+        else
+            out @ out.push(object)
+
+    return ok(out)
+
+## Tests
+
+test "a refused link of Apple's is asked once more, once a build, where no unit unwinds (defect 3520)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "link-unlanded-test").must()
+    refused: str? = fail(code: link.REFUSED, msg: "ld: Too many personality routines")
+    other: str? = fail(code: "not_written", msg: "no room on the disk")
+    linked: str? = ok("build/program")
+    told: {str: bool} @= {}
+    t.target @ "aarch64-unknown-linux-gnu"
+    assert !asks(t, went: refused, unwinds: false, @told)
+    t.target @ "arm64-apple-darwin27.2.0"
+    assert !asks(t, went: refused, unwinds: true, @told)
+    assert !asks(t, went: other, unwinds: false, @told)
+    assert !asks(t, went: linked, unwinds: false, @told)
+    assert asks(t, went: refused, unwinds: false, @told)
+    assert !asks(t, went: refused, unwinds: false, @told)
+
+test "a refusal for a reason the second link would meet too is not asked again, and any other is"
+    head = "linking failed:\n"
+    assert explained(
+        head + "Undefined symbols for architecture arm64:\n  \"_pick\", referenced from:\n      _main in m.o\nld: symbol(s) not found for architecture arm64\n"
+    )
+    assert explained(head + "ld: library 'nope' not found\n")
+    assert explained(head + "ld: framework 'Nope' not found\n")
+    assert explained(head + "duplicate symbol '_twice' in:\n    a.o\n    b.o\nld: 1 duplicate symbols\n")
+    assert explained(head + "ld: unknown file type in 'lib/libz.tbd'\n")
+    assert explained("")
+
+    # The personalities', a file passed over beside them, and any words unread.
+    many = "ld: Too many personality routines for compact unwind to encode. Found routines:\n  '___gcc_personality_v0'\n"
+    assert !explained(head + many)
+    assert !explained(head + "ld: warning: ignoring file 'lib/libz.a(zv.o)': found architecture 'x86_64', required architecture 'arm64'\n" + many)
+    assert !explained(head + "ld: warning: object file (a.o) was built for newer 'macOS' version (27.2) than being linked (14.0)\n" + many)
+    assert !explained(head + "ld: words of a linker nobody has read yet\n")
+
+test "the runtime built without its landings is another object, at every level, and takes the first's place alone"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "link-unlanded-test").must()
+
+    # No other target builds it.
+    if !link_flags.apple(t.target)
+        return
+
+    for sanitize in [false, true]
+        was = toolchain.runtime_object(t, level: "-O0", sanitize: sanitize).must()
+        now = in_place(t, objects: ["a.o", was, "b.o"], was: was, level: "-O0", sanitize: sanitize).must()
+        assert now.len() == 3
+        assert now[0] == "a.o" && now[2] == "b.o"
+        assert now[1] != was
+
+        # Each is served again under its own key, neither for the other.
+        assert in_place(t, objects: [was], was: was, level: "-O0", sanitize: sanitize).must() == [now[1]]
+        assert toolchain.runtime_object(t, level: "-O0", sanitize: sanitize).must() == was

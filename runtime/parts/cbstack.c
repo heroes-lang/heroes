@@ -687,27 +687,39 @@ static void hero_cb_let_slot(const uint64_t *slot) {
  * C'S CLEANUP PERSONALITY AND NONE OF THIS RUNTIME'S: Apple's linker gives an
  * image three personalities and refuses a fourth (*Too many personality
  * routines for compact unwind to encode*, ld-27200, this Mac), and C++'s,
- * Objective-C's and this one, which the units with callbacks name already
- * (`compiler/emit/unwind_scope.hero`), are three. It lands in every unwind
- * alike, this runtime's own after a C jump among them (`parts/unwind.c`, R2),
- * whose jump's hook has closed the doors already: there the two do nothing
- * (`hero_unwind_over_ours`). In Linux it is named weakly, through a pointer of
- * this runtime's: where a program's libraries hold none, the frames are passed
- * over as they were. */
+ * Objective-C's and this one, which the units with callbacks to a C library
+ * name already (`compiler/emit/unwind_scope.hero`), are three. A program whose
+ * units name none, with no callback or with callbacks to `layer` groups alone,
+ * may link a third language beside those two: its link, refused with these
+ * frames, is made again with this runtime built `HERO_CB_NO_LANDING`, whose
+ * two frames name nobody's and are passed over as they were
+ * (`compiler/cli/link_unlanded.hero`). A personality named by an unwind table
+ * written by hand is counted too, so there was no fourth to hide.
+ *
+ * It lands in every unwind alike, this runtime's own after a C jump among them
+ * (`parts/unwind.c`, R2), whose jump's hook has closed the doors already: there
+ * the two do nothing (`hero_unwind_over_ours`). In Linux it is named weakly,
+ * through a pointer of this runtime's: where a program's libraries hold none,
+ * the frames are passed over as they were. */
 #if defined(__APPLE__)
 #define HERO_CB_LOCAL(x) "L" #x
-#define HERO_CB_LANDS(table)                                                                          \
+#define HERO_CB_NAMES(table)                                                                          \
     ".cfi_personality 155, ___gcc_personality_v0\n.cfi_lsda 16, " HERO_CB_SYM(table) "\n"
 #define HERO_CB_TABLE_IN ".section __TEXT,__gcc_except_tab\n"
 #else
 #define HERO_CB_LOCAL(x) ".L" #x
-#define HERO_CB_LANDS(table)                                                                          \
+#define HERO_CB_NAMES(table)                                                                          \
     ".cfi_personality 155, hero_cb_cleanup_at\n.cfi_lsda 27, " HERO_CB_SYM(table) "\n"
 #define HERO_CB_TABLE_IN ".section .gcc_except_table,\"a\",%progbits\n"
 extern __attribute__((weak)) _Unwind_Reason_Code __gcc_personality_v0(int, _Unwind_Action, _Unwind_Exception_Class,
                                                                       struct _Unwind_Exception *,
                                                                       struct _Unwind_Context *);
 __attribute__((used, visibility("hidden"))) _Unwind_Personality_Fn const hero_cb_cleanup_at = __gcc_personality_v0;
+#endif
+#if defined(HERO_CB_NO_LANDING)
+#define HERO_CB_LANDS(table) ""
+#else
+#define HERO_CB_LANDS(table) HERO_CB_NAMES(table)
 #endif
 /* The table: no type and no base of its own, its numbers in LEB128, and one
  * call, from `name`_call to `name`_called in the function `of`, whose unwind

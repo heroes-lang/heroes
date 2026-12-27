@@ -1,0 +1,21 @@
+# fixedbugs, defect 3520, 2026-12-27, lane dt-cpp-over: a program whose one
+# callback goes to a group that says `layer` links frames of three languages,
+# each naming its own personality, and is called back.
+# Symptom, of the defect's first repair alone, on macOS: *ld: Too many
+# personality routines for compact unwind to encode*, exit 2, of a program that
+# linked without that repair.
+# Cause: the runtime's own frames name C's in every program, a fourth.
+# Fix: that link is made once more, the runtime built without the two
+# (`compiler/cli/link_unlanded.hero`).
+# MUST RUN.
+extern "fixedbugs-3520-a-layers-callback-beside-three-languages.h" layer
+    function la_first(n: i64) -> i64
+    function la_second(n: i64) -> i64
+    function la_third(n: i64) -> i64
+    function la_calls(call: (function(i64) -> i64), n: i64) -> i64
+
+function adds(n: i64) -> i64
+    return la_first(n) + 1
+
+function main()
+    print(la_first(la_second(la_third(1))), " ", la_calls(call: adds, n: 40))
