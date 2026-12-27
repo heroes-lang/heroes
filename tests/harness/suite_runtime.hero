@@ -94,11 +94,15 @@
 #    functions, `(strchr)(text, ':')`, since a C library may write the bare
 #    name as a macro, and one that does had a right program refused its one
 #    file (defect 3451). `tests/harness/search_calls.hero` carries it.
-# 13. No file of the runtime defines a word that is the tests' alone
+# 13. An array or a map whose elements own nothing is let go with no walk
+#    over them, and one whose elements own something drops each once (defect
+#    3521): `tests/runtime/hero_release_walks.c`, compiled with the runtime
+#    and run. `tests/harness/release_walks.hero` carries it.
+# 14. No file of the runtime defines a word that is the tests' alone
 #    (`HERO_CB_TEST_HOOKS`, `HERO_CB_TEST_WHOLE`; defect 3474): a copy the
 #    `special` suite makes defines one at its head, and a program built with
 #    one would carry a test's door, or a bound its own runtime has not.
-# 14. A word each thread has its own of is declared through the macros of
+# 15. A word each thread has its own of is declared through the macros of
 #    `runtime/parts/own.c`, so where it lives and how long is decided in one
 #    place (defect 3527). `tests/harness/thread_words.hero` carries it.
 #
@@ -115,6 +119,7 @@ use floors
 use layer_compiles
 use layer_slots
 use program_floor
+use release_walks
 use report
 use search_calls
 use shell
@@ -338,6 +343,7 @@ constant SHARED_BY_DECISION: [str]
         "runtime/parts/own_record.c hero_own_once | the once-guard over making those keys, `pthread_once_t`: being shared is its entire job and the platform owns its synchronisation"
         "runtime/parts/cbstack.c hero_cb_dkey | Darwin's alone: the key of the stacks callbacks are decided on (panel 263's route (b''), P4), written ONCE, inside `pthread_once` (`hero_own_once`), before any thread is given a decision stack, and only read afterwards, by the claim and by the stub, which reads the thread's slot of that key from the thread pointer with no call; its destructor puts the slot's value back, which the stub reads for as long as C calls (defects 3496 and 3512); the stack itself goes with whoever waits for the thread"
         "runtime/parts/cbstack.c hero_cb_registry | every runtime stack mapped, for the guard's handler and an abort's walk, the program's own part and those added after it (defect 3474): every word a reader takes is `_Atomic`, a slot is claimed by one compare-and-swap and a part named by another once it is mapped whole and zeroed, and no part is ever moved or unmapped, so a handler or another thread reads it at any instant"
+        "runtime/parts/cbstack.c hero_cb_full_lock | the lock that has the threads that find the callbacks' room full make room one at a time (defect 3505), so that what one takes out of the count no other finds gone and is refused by; `hero_aside_mutex`, `pthread_mutex_t` on POSIX and `SRWLOCK` on Windows, both statically initialisable. Being shared is what a lock IS, and the platform owns its safety, as `hero_spawn_lock`'s entry says; a forked child, whose copy a thread it has not may hold, starts it afresh (`hero_cb_full_forked`)"
         "runtime/parts/spawn.c hero_spawn_slots | SHARED ON PURPOSE AND GUARDED BY A LOCK — it said THE ONE OBJECT until 2026-09-15, when the handle set below became the second and the claim stopped being true. Not waiting for a repair. It is the table of running threads, and it cannot be any of the three other answers: a spawned thread may itself spawn, so two threads choose a slot at the same moment, and choosing one is a read-then-write over several fields rather than one counter — the shape an atomic cannot make single, which is `cow.c`'s shape and the reason panel 113 left that open. Here the answer is a mutex because here the runtime owns both sides of it (design.md Part 7.13; panels 111, 113, 114)"
         "runtime/parts/spawn.c hero_spawn_lock | the mutex that guards the table above, one per platform arm — `pthread_mutex_t` on POSIX, `SRWLOCK` on Windows, which has no pthreads at all. Being shared is what a lock IS, and the platform owns its safety"
         "runtime/parts/mail.c hero_mail_list | THE QUEUES ALIVE, shared on purpose and guarded by `hero_mail_list_lock` (feature 2647; panel 254's R6): a mailbox is a queue every copy of it reaches from any thread, so the list of them is the process's by nature, as `hero_spawn_slots` is for threads. The platform layer's stop walks it to wake every receive that waits, and the end of `main` reads it to tell a queue a cycle kept alive (R5). A queue joins it when `mailbox()` makes it and leaves it, under the lock, when its last copy goes, before it is given back"
@@ -665,6 +671,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     program_floor.keep_names(@r, scratch: scratch, compiler: compiler)
     program_floor.keep_stated(@r, scratch: scratch, compiler: compiler, files: files, layer: LAYER)
     program_floor.keep_unread(@r, scratch: scratch, compiler: compiler)
+    release_walks.keep_walks(@r, scratch: scratch, runtime: RUNTIME)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.
@@ -793,7 +800,7 @@ function keep_shared_state(@r: report.Report, sources: [str])
 
             for one in several
                 # Through `parts/own.c`'s macros, which read as a function's
-                # prototype, and are one thread's each (rule 14).
+                # prototype, and are one thread's each (rule 15).
                 if thread_words.through_a_macro(one)
                     total @ total + 1
                     continue
@@ -1660,7 +1667,7 @@ function keep_environment(@r: report.Report, sources: [str])
     else
         report.keep_pass(@r)
 
-# Rule 13: a word that is the tests' alone, defined nowhere in the runtime.
+# Rule 14: a word that is the tests' alone, defined nowhere in the runtime.
 function keep_tests_defines(@r: report.Report, sources: [str])
     strays: [str] @= []
 

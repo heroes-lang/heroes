@@ -120,16 +120,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_arrays_0Point_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_arrays_Point));
 }
-static void h_arrays_0Point_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_arrays_0Point_desc_eq(const void *hero_a, const void *hero_b) {
     return h_arrays_0Point_eq((const h_arrays_Point *)hero_a, (const h_arrays_Point *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_arrays_0Point_desc = {
     sizeof(h_arrays_Point),
     h_arrays_0Point_desc_copy,
-    h_arrays_0Point_desc_drop,
+    hero_drop_nothing,
     h_arrays_0Point_desc_eq,
     h_arrays_0Point_hash,
 };
@@ -147,7 +144,7 @@ int64_t h_arrays_total(HeroArrayHeader * h0_xs) { int64_t h1_sum; HERO_NODEBUG H
     t14 = h3_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("arrays.hero", "arrays.total", 28, 9); h3_i0 = t16; goto hero_bb1; hero_bb4:
 #line 31
     t17 = h1_sum;
-#line 151 "arrays.c"
+#line 148 "arrays.c"
     hero_array_release_at(&h2_xs0);
     return t17;
 }
@@ -173,7 +170,7 @@ void h_arrays_main(void) { HeroArrayHeader * h0_xs = {0}; HeroArrayHeader * h1_w
     t70 = h0_xs; t71 = ((__INT64_TYPE__)5); t72 = hero_array_push(t70, &t71); t101 = h18_own18; h18_own18 = t72; hero_array_decref(t101); t102 = h4_more; hero_array_incref(t72); h4_more = t72; hero_array_decref(t102);
     t73 = h4_more; t74 = ((void)(t73 == ((void *)0) ? ((void)hero_array_len(t73), hero_unreachable()) : (void)0), t73->len); t75 = h0_xs; t76 = ((void)(t75 == ((void *)0) ? ((void)hero_array_len(t75), hero_unreachable()) : (void)0), t75->len); hero_print_int(t74); hero_print_int(t76); hero_print_end();
     t77 = h0_xs; t78 = ((__INT64_TYPE__)1); t79 = ((__INT64_TYPE__)2); t80 = ((__INT64_TYPE__)3); t81 = ((__INT64_TYPE__)4); t82 = hero_array_new(&hero_desc_int, 4); hero_array_push_owned(&t82, &t78); hero_array_push_owned(&t82, &t79); hero_array_push_owned(&t82, &t80); hero_array_push_owned(&t82, &t81); t103 = h19_own19; h19_own19 = t82; hero_array_decref(t103); t83 = hero_array_eq(t77, t82); hero_print_bool(t83); hero_print_end();
-#line 177 "arrays.c"
+#line 174 "arrays.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_words);
     hero_array_release_at(&h2_ps);

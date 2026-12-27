@@ -28,6 +28,10 @@
 #
 #     <name> empties             a `200` and nothing, whatever is asked
 #     <name> static              `501`, as a host of files answers a `POST`
+#     <name> refuses             `400` and why in plain text, as Azure DevOps
+#                                answers the second protocol (2026-12-25;
+#                                defect 3510), a terminal's own control after
+#                                it and a second line
 #     <name> cuts                the pack ends in its middle
 #     <name> damages             the byte that opens its first stream is another
 #     <name> swaps               it is the pack of another source of the case
@@ -76,6 +80,7 @@ variant Doing
     forges
     empties
     static
+    refuses
     cuts
     damages
     swaps
@@ -184,6 +189,7 @@ function forge_of(word: str) -> Doing?
         "forges"    => return ok(.forges)
         "empties"   => return ok(.empties)
         "static"    => return ok(.static)
+        "refuses"   => return ok(.refuses)
         "cuts"      => return ok(.cuts)
         "damages"   => return ok(.damages)
         "swaps"     => return ok(.swaps)
@@ -266,6 +272,7 @@ function is_forge(doing: Doing) -> bool
         .forges    => true
         .empties   => true
         .static    => true
+        .refuses   => true
         .cuts      => true
         .damages   => true
         .swaps     => true
@@ -405,6 +412,12 @@ function of_forge(held: [Source], one: Source, post: bool, head: str, body: str)
     if one.doing == .static || !post
         return plain("501 Not Implemented\r\nContent-Length: 0\r\n\r\n")
 
+    if one.doing == .refuses
+        why = "TF401041: The Git protocol sent is not as expected (wants expected.).\u{1b}[2J\nmore\n"
+        return plain(
+            "400 Bad Request\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: " + why.len().to_str() + "\r\n\r\n" + why
+        )
+
     if one.doing == .empties || field(head: head, name: "git-protocol") != "version=2"
         return plain("200 OK\r\nContent-Length: 0\r\n\r\n")
     wanted = strings.split_text(text: body + "want ", separator: "want ")[1]
@@ -464,6 +477,7 @@ function spoiled(pack: [u8], doing: Doing) -> [u8]
         .forges    => pack
         .empties   => pack
         .static    => pack
+        .refuses   => pack
         .swaps     => pack
         .miscounts => pack
 
@@ -762,6 +776,10 @@ test "a forge answers the one request for a tree with its pack, one that names n
     assert strings.contains(
         s: shown(answered([served(.static, to: "")], head: post, body: want, port: 9).bytes),
         substr: " 501 "
+    )
+    assert strings.contains(
+        s: shown(answered([served(.refuses, to: "")], head: post, body: want, port: 9).bytes),
+        substr: "\r\nContent-Length: 79\r\n\r\nTF401041: "
     )
 
 test "a forge that lies spoils its pack as its word says, and one that does not sends it as it is"

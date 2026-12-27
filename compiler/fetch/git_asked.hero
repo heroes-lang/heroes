@@ -17,10 +17,12 @@
 # 2026-12-24 with git 2.25.1, 2.47.3 and 2.98.0).
 
 use cli/files
+use cli/path_room
 use cli/process
 use cli/strings
 use fetch/address
 use fetch/byte_stream
+use fetch/git_batch
 use fetch/git_bounds
 use fetch/git_handed
 use fetch/git_pointed
@@ -49,8 +51,20 @@ record Question
     out: str
     most: i64
 
-# `q` asked of the source `h`, `scratch` being the staging folder.
+# `q` asked of the source `h`, `scratch` being the staging folder. A folder
+# with no room for what a source needs there is told first, by the longest of
+# its paths (`git_batch.folder`): a run whose answer has no room for its file
+# does not start, and would be told as a git that is not there, and git has no
+# room past the system's limit, whatever it is told, for the configuration of
+# a home that is not there (defect 3519).
 function answered(tools: transport.Tools, h: git_handed.Handed, q: Question, scratch: str) -> ()?
+    long = path_room.past(path: git_batch.folder(scratch), folder: true)
+
+    if long.len() > 0
+        return fail(
+            code: "cannot_place",
+            msg: "git cannot be asked for `" + h.source.shown + "` from the staging folder: " + long + ": a shorter folder for the program would fit"
+        )
     place = files.resolved(scratch)
 
     if place.is_err()
@@ -107,8 +121,7 @@ function run_of(tools: transport.Tools, h: git_handed.Handed, q: Question, scrat
 
     if repository.len() == 0
         repository @ git_handed.nowhere(scratch)
-    words: [str] @= strings.with_all(list: h.words, more: ["--git-dir=" + repository])
-    words @ strings.with_all(list: words, more: q.verb)
+    words: [str] @= strings.with_all(list: h.words, more: q.verb)
     words @ strings.with_all(list: words, more: ["--", h.word])
     words @ strings.with_all(list: words, more: q.refs)
     given: [process.Variable] @= h.given
@@ -120,17 +133,19 @@ function run_of(tools: transport.Tools, h: git_handed.Handed, q: Question, scrat
 
     if h.source.local.len() > 0
         failed_as @ "absent"
-    return git_run.Run(
+    r = git_run.Run(
         git: tools.git,
         words: words,
         given: given,
         kept: h.kept,
+        at: "",
         input: "",
         out: q.out,
         scratch: scratch,
         most: q.most,
         failed_as: failed_as
     )
+    return git_run.on(r, repository: repository)
 
 # git's record of the headers the source answers `q` with, the question put
 # again with no account of anybody's, since the record is a file; "" where
@@ -276,6 +291,37 @@ test "a source that sends more than it may is stopped and told by its address, i
     q.most @ git_bounds.TAGS
     assert !answered(transport.path_tools(), h: h, q: q, scratch: SCRATCH).is_err()
     assert !process.path_exists(SCRATCH + "/git-packets.txt")
+    assert !process.remove_tree(SCRATCH).is_err()
+
+test "a staging folder with no room for a source's files is told by its path before git is asked, never as a git that is not there (defect 3519)"
+    root = stage_made()
+    h = source_at("file://../src", root: root)
+    most = path_room.limit(folder: true)
+
+    # Past a folder's limit by one the split's folder alone has no room on
+    # Windows, by two the answer's file has none either.
+    for over in [1, 2, 60]
+        scratch = "n".repeat(to_u64(most - 6 + over).must())
+        q = Question(
+            verb: ["ls-remote"],
+            refs: [],
+            repository: "",
+            tag: "v1",
+            what: "its tags",
+            out: scratch + "/git-tags.txt",
+            most: git_bounds.TAGS
+        )
+
+        match answered(transport.path_tools(), h: h, q: q, scratch: scratch)
+            .ok _ => assert false
+            .err e =>
+                assert e.code == "cannot_place"
+                assert strings.starts_with(
+                    text: e.msg,
+                    prefix: "git cannot be asked for `file://../src` from the staging folder: "
+                )
+                assert strings.ends_with(text: e.msg, suffix: ": a shorter folder for the program would fit")
+
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a git that cannot be started is told by name, the exit the tool's"

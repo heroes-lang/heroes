@@ -38,9 +38,9 @@ constant BARE: str
     "bare"
 
 # The check unit's lines: one assertion that fails, at the binding's line,
-# for each function `open` names variadic (`ffi_past_prototype.variadic_of`)
-# whose binding declares no parameter past its `...`. A function one of
-# whose parameters stands there is refused by that parameter's kind instead,
+# for each function `open` names variadic (`cli/header_dump.hero`) whose
+# binding declares no parameter past its `...`. A function one of whose
+# parameters stands there is refused by that parameter's kind instead,
 # and an arity row (`pointee_ask.ARITY`) is no parameter. Once per function,
 # under `marker`, the module's own (`ffi_past_prototype.MARKER`).
 function lines(wanted: [pointee_ask.Pointee], open: {str: i64}, marker: str) -> [str]

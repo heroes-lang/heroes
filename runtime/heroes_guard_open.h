@@ -431,6 +431,7 @@
 #pragma push_macro("hero_dir_remove_tree")
 #pragma push_macro("hero_dir_scan")
 #pragma push_macro("hero_direct")
+#pragma push_macro("hero_drop_nothing")
 #pragma push_macro("hero_entered")
 #pragma push_macro("hero_entered_early")
 #pragma push_macro("hero_entered_key")

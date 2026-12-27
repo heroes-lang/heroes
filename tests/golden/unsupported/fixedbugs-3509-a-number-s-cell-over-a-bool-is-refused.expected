@@ -1,0 +1,74 @@
+error[ffi_parameter_type]: `on` of `lib_flag` is declared `u8`, and the header's `bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:7:24
+    |
+  7 |     function lib_flag(@on: u8) -> i32  #~ ffi_parameter_type
+    |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_read` is declared `u8`, and the header's `const bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:8:24
+    |
+  8 |     function lib_read(@on: u8) -> i32  #~ ffi_parameter_type
+    |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_seen` is declared `u8`, and the header's `volatile bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:9:24
+    |
+  9 |     function lib_seen(@on: u8) -> i32  #~ ffi_parameter_type
+    |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_own` is declared `u8`, and the header's `flag_t *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:10:23
+     |
+  10 |     function lib_own(@on: u8) -> i32  #~ ffi_parameter_type
+     |                       ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  note: `flag_t` is `bool` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_atomic` is declared `u8`, and the header's `_Atomic(bool) *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:11:26
+     |
+  11 |     function lib_atomic(@on: u8) -> i32  #~ ffi_parameter_type
+     |                          ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_answer` is declared `u8`, and the header's `enum answer *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:12:26
+     |
+  12 |     function lib_answer(@on: u8) -> i32  #~ ffi_parameter_type
+     |                          ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  note: `enum answer` is `bool` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_sign` is declared `i8`, and the header's `bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:13:24
+     |
+  13 |     function lib_sign(@on: i8) -> i32  #~ ffi_parameter_type
+     |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_wide` is declared `i64`, and the header's `bool *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:14:24
+     |
+  14 |     function lib_wide(@on: i64) -> i32  #~ ffi_parameter_type
+     |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  fix (guess): declare `on` as `@on: bool`
+
+error[ffi_parameter_type]: `on` of `lib_part` is declared `f32`, and the header's `flag_t *` points at a `bool`, which holds `true` and `false` alone — clang read the header, and C writes back exactly the bytes the header expects
+  at tests/golden/unsupported/fixedbugs-3509-a-number-s-cell-over-a-bool-is-refused.hero:15:24
+     |
+  15 |     function lib_part(@on: f32) -> i32  #~ ffi_parameter_type
+     |                        ^^
+  note: spec § 13: a C out-parameter is an `@` parameter, and what it points at is held to the header's own type. C's `bool` is `true` or `false`, and what C reads in any other byte is undefined: declare it `bool`, and lend it a `bool` cell
+  note: `flag_t` is `bool` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `on` as `@on: bool`

@@ -1392,6 +1392,15 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(((HeroDesc *)0)->hash), _
 #define HERO_DESC_EQ(desc) (*(_Bool (*const *)(const void *, const void *))((const char *)(desc) + HERO_DESC_EQ_AT))
 #define HERO_DESC_HASH(desc) (*(__UINT64_TYPE__ (*const *)(const void *))((const char *)(desc) + HERO_DESC_HASH_AT))
 
+/* The `drop` of an element that owns nothing, and the ONE every such descriptor
+ * names, the scalars' in `parts/desc.c` and a generated record's or variant's
+ * that holds nothing counted (`emit/descriptors.hero`): a container whose
+ * elements are dropped by it is let go with no walk (defect 3521,
+ * `parts/array.c`), which a function of the program's own doing the same
+ * nothing would hide. It may be called, and does nothing. Added beside the
+ * declarations above and changing none of them, so `HERO_RUNTIME_ABI` stands. */
+void hero_drop_nothing(void *elem);
+
 /* The scalars and `str`, so the compiler never writes a descriptor for a type it
  * did not declare. `str`'s copy increfs; a scalar's is a plain assignment. */
 extern const HeroDesc hero_desc_int;

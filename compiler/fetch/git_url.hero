@@ -13,7 +13,7 @@ use fetch/git_piped
 # configuration left unread by `none`, a folder that is not there; a failure
 # where git does not start, refuses or answers none, its words never git's.
 function read_as(git: str, address: str, none: str) -> str?
-    answer = git_piped.answer(git: git, words: ["--git-dir=" + none, "ls-remote", "--get-url", "--", address])?
+    answer = git_piped.answer(git: git, repository: none, words: ["ls-remote", "--get-url", "--", address])?
 
     if answer.len() < 2 || answer[answer.len() - 1] != '\n'
         return unanswered()

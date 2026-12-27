@@ -204,6 +204,12 @@
  * from hero_args_set, in os.c below. */
 #include "parts/stack.c"
 
+/* Where a fault is told from when C gave the thread an alternate signal stack
+ * of its own, which may hold no report (defect 3508): the runtime's own.
+ * Needs stack.c above it, whose handler calls it, and cbstack.c's switch,
+ * below; asked by siginstall.c and os.c too. */
+#include "parts/stack_apart.c"
+
 /* C's stack protector, which the C library ends in silence on Darwin, told
  * through the runtime (defect 3180): stack.c's walk and writer above it, and
  * panic.c's `hero_abort`. */

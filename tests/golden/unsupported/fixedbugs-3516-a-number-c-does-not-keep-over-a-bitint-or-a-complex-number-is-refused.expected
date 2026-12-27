@@ -1,0 +1,110 @@
+error[ffi_parameter_type]: `v` of `lib_bits` is declared a different kind of number from the header's `bits_t` (`_BitInt(9)`) — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:7:23
+    |
+  7 |     function lib_bits(v: f64) -> i32  #~ ffi_parameter_type
+    |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. `i8` is the widest number of this language that `_BitInt(9)` holds every value of: declare it that, and convert at the call where the value is known to fit
+  fix (guess): declare it `i8`
+
+error[ffi_parameter_type]: `v` of `lib_bits_half` is declared a different kind of number from the header's `bits_t` (`_BitInt(9)`) — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:8:28
+    |
+  8 |     function lib_bits_half(v: f32) -> i32  #~ ffi_parameter_type
+    |                            ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. `i8` is the widest number of this language that `_BitInt(9)` holds every value of: declare it that, and convert at the call where the value is known to fit
+  fix (guess): declare it `i8`
+
+error[ffi_parameter_type]: `v` of `lib_wide` is declared a different kind of number from the header's `unsigned _BitInt(40)` — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:9:23
+    |
+  9 |     function lib_wide(v: f64) -> i32  #~ ffi_parameter_type
+    |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly. `u32` is the widest number of this language that `unsigned _BitInt(40)` holds every value of: declare it that, and convert at the call where the value is known to fit
+  fix (guess): declare it `u32`
+
+error[ffi_parameter_type]: `v` of `lib_few` is declared a different kind of number from the header's `_BitInt(5)` — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:10:22
+     |
+  10 |     function lib_few(v: f64) -> i32  #~ ffi_parameter_type
+     |                      ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, and `_BitInt(5)` is a number this language has no word for: a `static inline` function in a header of the program's own takes a number it has, and converts
+
+error[ffi_parameter_type]: `v` of `lib_pair` is declared a number C does not convert exactly to the header's `pair_t` (`_Complex float`) — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:13:23
+     |
+  13 |     function lib_pair(v: f64) -> f64  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f32`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `f32`
+
+error[ffi_parameter_type]: `v` of `lib_pair_count` is declared a number C does not convert exactly to the header's `pair_t` (`_Complex float`) — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:14:29
+     |
+  14 |     function lib_pair_count(v: i64) -> f64  #~ ffi_parameter_type
+     |                             ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f32`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `f32`
+
+error[ffi_parameter_type]: `v` of `lib_pair_small` is declared a number C does not convert exactly to the header's `_Complex float` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:15:29
+     |
+  15 |     function lib_pair_small(v: i32) -> f64  #~ ffi_parameter_type
+     |                             ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f32`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `f32`
+
+error[ffi_parameter_type]: `v` of `lib_twice` is declared narrower than the header's `_Complex double` — clang read the header, and the precision the header expects is lost before the call
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:16:24
+     |
+  16 |     function lib_twice(v: f32) -> f64  #~ ffi_parameter_type
+     |                        ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f64`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `f64`
+
+error[ffi_parameter_type]: `v` of `lib_twice_count` is declared a number C does not convert exactly to the header's `_Complex double` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:17:30
+     |
+  17 |     function lib_twice_count(v: i64) -> f64  #~ ffi_parameter_type
+     |                              ^
+  note: spec § 13: a parameter is declared at the header's own width and sign. Declare it `f64`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `f64`
+
+error[ffi_parameter_type]: `v` of `lib_whole` is declared a different kind of number from the header's `_Complex int` — clang read the header, and C would drop the fraction in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:18:24
+     |
+  18 |     function lib_whole(v: f64) -> i32  #~ ffi_parameter_type
+     |                        ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_whole_count` is declared a number C does not convert exactly to the header's `_Complex int` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:19:30
+     |
+  19 |     function lib_whole_count(v: i64) -> i32  #~ ffi_parameter_type
+     |                              ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_whole_sign` is declared a number C does not convert exactly to the header's `_Complex int` — clang read the header, and C would convert the value in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:20:29
+     |
+  20 |     function lib_whole_sign(v: u32) -> i32  #~ ffi_parameter_type
+     |                             ^
+  note: spec § 13: a parameter is declared at the header's own width and sign, or as a type C converts exactly, `i16` against int. Declare it `i32`, and convert at the call where the value is known to fit
+  note: a complex number is two, and C makes the one a parameter is given its real part, beside a 0
+  fix (guess): declare it `i32`
+
+error[ffi_parameter_type]: `v` of `lib_mask` is declared a different kind of thing from the header's `bool` — clang read the header, and C would turn every number but 0 into `true` in silence
+  at tests/golden/unsupported/fixedbugs-3516-a-number-c-does-not-keep-over-a-bitint-or-a-complex-number-is-refused.hero:23:23
+     |
+  23 |     function lib_mask(v: i64) -> i32  #~ ffi_parameter_type
+     |                       ^
+  note: spec § 13: a parameter is declared as what the header says, and C's `bool` is `true` or `false`. Declare it `bool`, and compare at the call: `n != 0` is what C did with a number
+  fix (guess): declare it `bool`

@@ -10,11 +10,12 @@ note: `<https>/git/private/git-upload-pack` answered `HTTP/1.1 401 Unauthorized`
 note: `<https>/git/nowhere` did not give the files of json 1.4.2 its listing names: it answered 404, so no public repository stands there: the fault is the host's and not the package's; it and one more file are asked of `<https>/git/json` instead
 note: `<https>/git/json` did not give the files of json 1.4.2 its listing names: it says `upload-pack: not our ref 8882c8402105d87193beb5811bcbf4a392f636eb`: the fault is the host's and not the package's; it and one more file are asked of `<https>/idx` instead
 heroes.toml:
-# Panel 277's R3: any public forge is a place of a version's bytes, and not
-# any git server. One that does not pass the protocol's version on answers
-# `200` and nothing, a repository standing on a host of files `501`, a private
-# one `401`, one that is not there `404`, and one that does not hold the tree
-# says so; each is told once and the next is asked, the index's own copy last.
+# Panel 277's R3: a public forge is a place of a version's bytes where it
+# serves the client, and not every git server does. One that does not pass the
+# protocol's version on answers `200` and nothing, a repository standing on a
+# host of files `501`, a private one `401`, one that is not there `404`, and one
+# that does not hold the tree says so; each is told once and the next is asked,
+# the index's own copy last.
 index = "<https>/idx"
 
 [dependencies.json]

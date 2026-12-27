@@ -69,7 +69,7 @@ function overstated_field(s: source.Source, rest: str, unit: bool) -> diag.Diagn
     lend_end = ffi_lookup.number(parts[4])
     extent_start = ffi_lookup.number(parts[5])
     extent_end = ffi_lookup.number(parts[6])
-    length = ffi_lookup.number(trim_quote(parts[7]))
+    length = ffi_lookup.number(ffi_pointee.trim_quote(parts[7]))
 
     if lend_start.is_err() || lend_end.is_err() || extent_start.is_err() || extent_end.is_err() || length.is_err()
         return fail(code: "none", msg: "a position is not numeric")
@@ -85,7 +85,7 @@ function overstated_field(s: source.Source, rest: str, unit: bool) -> diag.Diagn
                 count: parts[2],
                 stated: source.span_text(s, extent),
                 length: length.must(),
-                header_type: trim_quote(tail_from(parts, at: 8)),
+                header_type: ffi_pointee.trim_quote(tail_from(parts, at: 8)),
                 span: extent
             )
         )
@@ -117,7 +117,7 @@ function overstated_record(s: source.Source, rest: str) -> diag.Diagnostic?
     if extent_start.is_err() || extent_end.is_err()
         return fail(code: "none", msg: "a position is not numeric")
     extent = token.Span(start: extent_start.must(), end: extent_end.must())
-    header_type = trim_quote(tail_from(parts, at: 6))
+    header_type = ffi_pointee.trim_quote(tail_from(parts, at: 6))
     counted_in: str @= "in what it points at: C read both sizes from the header"
 
     if parts[5] == "bytes"
@@ -150,7 +150,7 @@ function short_place(s: source.Source, rest: str, whole: bool) -> diag.Diagnosti
     if lend_start.is_err() || lend_end.is_err() || length.is_err()
         return fail(code: "none", msg: "a position is not numeric")
     lend = token.Span(start: lend_start.must(), end: lend_end.must())
-    header_type = trim_quote(tail_from(parts, at: 7))
+    header_type = ffi_pointee.trim_quote(tail_from(parts, at: 7))
     declared = "`" + parts[1] + "` of `" + parts[0] + "` is declared `counted_by " + parts[2] + "`, an extent the declaration states"
     unit: str @= "bytes"
     counted_in: str @= "bytes"
@@ -195,7 +195,7 @@ function buffer_pointee(rest: str) -> diag.Diagnostic?
 
     if start.is_err() || end.is_err()
         return fail(code: "none", msg: "a position is not numeric")
-    header_type = trim_quote(tail_from(parts, at: 5))
+    header_type = ffi_pointee.trim_quote(tail_from(parts, at: 5))
     return ok(
         another_pointee(
             name: parts[0],
@@ -248,7 +248,7 @@ function element_pointee(s: source.Source, decls: [ast.Decl], tree: ast.Ast, lin
             name: parts[0],
             param: parts[1],
             element: written.slice(from: 1, to: written.len() - 1),
-            header_type: trim_quote(tail_from(parts, at: 2)),
+            header_type: ffi_pointee.trim_quote(tail_from(parts, at: 2)),
             span: spans.name
         )
     )
@@ -275,13 +275,6 @@ function tail_from(parts: [str], at: i64) -> str
         index @ index + 1
 
     return tail.join(" ")
-
-# clang ends the line with the message's closing quote on some platforms and
-# not on others; a length never ends in one.
-function trim_quote(text: str) -> str
-    if text.len() > 0 && (text[text.len() - 1] == '"' || text[text.len() - 1] == '\'')
-        return text.slice(from: 0, to: text.len() - 1)
-    return text
 
 ## Tests
 

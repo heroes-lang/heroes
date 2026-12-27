@@ -1,0 +1,10 @@
+a callback runs its stack out: told
+  C's set inside it: told whole
+two threads run theirs out: told
+  C's set on each: told whole
+a null read on a thread C made: told
+  C's set there: told whole
+main runs its stack out: told
+  C's taken away by the kernel while a handler runs: told whole
+  C's set, and the one before it given back: told whole
+a null read once C left the thread no alternate stack: told

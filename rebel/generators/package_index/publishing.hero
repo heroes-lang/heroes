@@ -9,8 +9,9 @@
 # own catalogue held to what the index publishes (`own_catalogue.hero`); the
 # legs of the CI asked that each read the same files, and that one built it
 # where it binds C (`builds.hero`); its files put into streams, or held to the
-# ones published (`served.hero`); then the records beside it, which releases
-# check it (`compilers.hero`) and where else it stands (`places.hero`).
+# ones published (`served.hero`); then the record beside it of which releases
+# check it (`compilers.hero`). Where else it stands is written after them all
+# (`forge.hero`), since a git is asked for it: nothing here asks a network.
 # Before a name's versions, the word of who publishes it is asked, and one
 # the index says another holds is refused (`publisher.hero`).
 
@@ -25,7 +26,6 @@ use consumer
 use listing
 use own_catalogue
 use packages
-use places
 use publisher
 use releases
 use room
@@ -117,7 +117,6 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
         if terms.guarded
             folder = served.package_folder(index: index, name: name) + "/" + one.version
             compilers.recorded(folder: folder, root: one.root, name: name, version: one.version, l: l, asked: terms.releases)?
-            places.kept(folder: folder, text: places_of(one)?)?
 
     for one in lines
         if !held_by(wanted, wanted: one.version)
@@ -133,21 +132,6 @@ function name_written(index: str, name: str, asked: [packages.Asked], terms: Ter
 
     write_file(path: served.package_folder(index: index, name: name) + "/versions", text: served.lines_text(lines))?
     return ok()
-
-# Where the version `one` stands beside the index's own streams, as the text
-# of its `places`. An address no other machine reads, a test's, is no place.
-#
-# - `one`: the version asked for.
-#
-# Fails as `places.ours` fails.
-function places_of(one: packages.Asked) -> str?
-    match one.stands
-        .here => return ok(places.text_of(places.ours(one.root)?))
-        .made => return ok(places.HERE)
-        .git g =>
-            if !strings.has_prefix(s: g.place.address, prefix: "https://")
-                return ok(places.HERE)
-            return ok(places.text_of(g.place))
 
 # One version of `name` written into the index at `index` or held to it,
 # as `served.settled` does. One the index does not publish yet is judged
@@ -301,14 +285,6 @@ function test_version(root: str, binds: bool) -> listing.Listed
         text: f"# The test's face.\n\n{group}# The number one.\nfunction one() -> i64\n    return 1\n"
     ).must()
     return listing.listed(root).must()
-
-test "places_of: a public git's folder beside the index's own streams, and the streams alone for a version no other machine can take"
-    kit = packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .made)
-    assert places_of(kit).must() == "here\n"
-    near = places.Git(address: "file:///k", tree: "ab", commit: "cd")
-    assert places_of(packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .git(place: near))).must() == "here\n"
-    far = places.Git(address: "https://example.org/k", tree: "ab", commit: "cd")
-    assert places_of(packages.Asked(name: "kit", publisher: "ana", version: "1.0.0", root: "k", stands: .git(place: far))).must() == "here\ngit https://example.org/k ab cd\n"
 
 test "version_settled: a version the legs did not all read the same, or holding a group none built, is refused and nothing of it written, one a leg built is written with its record, and a published record grows and never changes"
     _ = fs.remove_all(TEST_SCRATCH).is_err()

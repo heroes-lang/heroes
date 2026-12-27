@@ -1,0 +1,430 @@
+# The public git a version's `places` file names, asked before it is named
+# (`FORMAT.md` § The places of a version's bytes; defect 3510). A line of that
+# file sends every client whose first place failed to that git, and not every
+# git serves one: Azure DevOps speaks no second version of git's protocol, a
+# server that does not pass the version on answers nothing, a private
+# repository asks for an account. So each version's git is asked once, when
+# its file is written, and named only where it gave the version whole.
+#
+# **No host is known by its name here**: a table of the ones that serve would
+# be true on the day it was written. What a git does is asked of it, by the
+# very modules a client asks it with, the compiler's own: its reader of the
+# file's line (`fetch/stream_places.hero`), its one request and its judge of
+# what comes, every file held to the listing the index serves
+# (`fetch/forge_ask.hero`). This repository's own address is asked like any
+# other.
+#
+# **An address that does not serve is asked once more with `.git` after it**,
+# and the form that served is the one written: a host may pass the protocol's
+# version on at one and not at the other. An address its forge redirects does
+# not come this far: `heroes add`, which takes the version, refuses it and
+# names the other.
+#
+# **A git that serves no client keeps no version out.** The index's own copy
+# stands, so the file names that alone, and whoever publishes is told why, in
+# the forge's own words where it gave any.
+#
+# **It runs after the versions are written** (`main.hero`), so the network
+# stays out of `publishing.hero`, which the signer's programs reach: a version
+# with no file of places yet reads as one naming the index's own copy, and one
+# left without by a run that was stopped is asked by the next.
+
+use <heroes_compiler>/fetch/address as client_address
+use <heroes_compiler>/fetch/folder_stream
+use <heroes_compiler>/fetch/forge_ask
+use <heroes_compiler>/fetch/https_get
+use <heroes_compiler>/fetch/listing_read
+use <heroes_compiler>/fetch/loopback
+use <heroes_compiler>/fetch/made_packs
+use <heroes_compiler>/fetch/reach
+use <heroes_compiler>/fetch/stream_job
+use <heroes_compiler>/fetch/stream_places
+use <heroes_compiler>/fetch/tls_conn
+use <rebel>/fs
+use <rebel>/strings
+
+use listing
+use packages
+use places
+use served
+
+# Where a git's answer lands and its files are written, from the repository's
+# root: removed as each answer is judged.
+constant SCRATCH: str
+    "build/package_index/forge"
+
+# How a git's host is reached, and the bounds of the connection.
+record Way
+    # The authorities its certificate is checked against, and the proxy.
+    route: reach.Reach
+    # How long it may take, and how often it is asked again.
+    bounds: tls_conn.Bounds
+
+# What a version's git did when it was asked.
+variant Answer
+    # It gave every file of the version, at this address.
+    serves
+        address: str
+    # It did not, and why, as whoever publishes is told.
+    refuses
+        why: str
+
+# The way a client on this machine has, read from the environment as `heroes
+# fetch` reads it.
+#
+# Fails where a variable names a proxy or a file of authorities that cannot be
+# used.
+function public_way() -> Way?
+    return ok(Way(route: reach.read(reach.given_now()?)?, bounds: tls_conn.alone()))
+
+# The `places` of every version of `asked` that has no file of them yet,
+# written into the index at `index`, its git asked first. What is said of each
+# version whose git does not serve at the address given, a line a version.
+#
+# - `index`: the index's folder, the versions written.
+# - `asked`: the versions.
+# - `way`: how a git is reached.
+#
+# Fails as `places.ours` fails, and as reading or writing a file fails.
+function placed(index: str, asked: [packages.Asked], way: Way) -> [str]?
+    said: [str] @= []
+
+    for one in asked
+        folder = served.package_folder(index: index, name: one.name) + "/" + one.version
+
+        if fs.exists(folder + "/" + places.RECORD)?
+            continue
+        git = git_of(one)?
+
+        if git.address == ""
+            places.kept(folder: folder, text: places.HERE)?
+            continue
+        what = f"{one.name} {one.version}"
+        files = listing_read.lines_of_listing(read_file(folder + "/" + served.LIST)?)?
+
+        match answered(way, git: git, files: files, what: what)?
+            .serves s =>
+                places.kept(folder: folder, text: places.text_of(places.at(git, address: s.address)))?
+
+                asked_first = forms_of(git.address)[0]
+
+                if s.address != asked_first
+                    said @ said.push(
+                        f"{what}: its git serves at {s.address}, the address its `{places.RECORD}` names, and not at {asked_first}"
+                    )
+            .refuses r =>
+                places.kept(folder: folder, text: places.HERE)?
+                said @ said.push(
+                    f"{what} is published with the index's own copy alone, since its git gives `heroes` no files: {r.why}"
+                )
+
+    return ok(said)
+
+# Where the version `one` stands in a public git, its address "" where it
+# stands in none: a version a test makes, or takes from a git of its own that
+# no other machine reads.
+#
+# - `one`: the version asked for.
+#
+# Fails as `places.ours` fails.
+function git_of(one: packages.Asked) -> places.Git?
+    nowhere = places.Git(address: "", tree: "", commit: "")
+
+    return match one.stands
+        .here => places.ours(one.root)
+        .made => ok(nowhere)
+        .git g =>
+            if !strings.has_prefix(s: g.place.address, prefix: "https://")
+                return ok(nowhere)
+            ok(g.place)
+
+# What `git` answers a client that wants the version `what`, at its address
+# and then, where that does not serve, at the same with `.git` after it.
+#
+# - `way`: how it is reached.
+# - `git`: the git.
+# - `files`: the version's files, as its listing names them.
+# - `what`: the package and version, for a message.
+#
+# Fails where this machine cannot write what it answers.
+function answered(way: Way, git: places.Git, files: [listing_read.Line], what: str) -> Answer?
+    why: [str] @= []
+
+    for address in forms_of(git.address)
+        match whole(way, line: places.line_of(places.at(git, address: address)), files: files, what: what)
+            .ok _ => return ok(.serves(address: address))
+            .err e =>
+                if e.code == "cannot_place"
+                    return fail(code: e.code, msg: e.msg)
+                why @ why.push(e.msg)
+
+    return ok(.refuses(why: why.join("; and with `.git` after the address, ")))
+
+# The addresses a git given as `address` is asked at: that one, no `/` at its
+# end, since a client writes one after it; and with `.git` where it ends in
+# none.
+#
+# - `address`: the address given.
+function forms_of(address: str) -> [str]
+    plain @= address
+
+    while strings.has_suffix(s: plain, suffix: "/")
+        plain @ strings.trim_suffix(s: plain, suffix: "/")
+
+    if strings.has_suffix(s: plain, suffix: ".git")
+        return [plain]
+    return [plain, plain + ".git"]
+
+# The version `what` asked whole of the git the line `line` of a `places` file
+# names, as a client asks it, every file held to its line of the listing and
+# none kept.
+#
+# - `way`: how it is reached.
+# - `line`: the line.
+# - `files`: the version's files.
+# - `what`: the package and version, for a message.
+#
+# Fails `unread` where a client passes the line over, and as the client fails.
+function whole(way: Way, line: str, files: [listing_read.Line], what: str) -> ()?
+    nowhere = client_address.Address(written: "", url: "", local: "", shown: "")
+    here = stream_places.Source(n: 0, at: nowhere, tree: "")
+    source = stream_places.named_by([line], here: here)[0]
+
+    if source.tree == ""
+        return fail(code: "unread", msg: f"`heroes` reads no place in the line `{line}`")
+    bytes @= 0
+
+    for one in files
+        bytes @ bytes + one.size
+
+    emptied()?
+    fs.make_dir_all(SCRATCH)?
+    s: https_get.Session @= https_get.begun(way.route, bounds: way.bounds)
+    done = forge_ask.landed(
+        @s,
+        job: stream_job.Job(
+            index: 0,
+            at: source.at,
+            want: source.tree,
+            connect_ms: way.bounds.connect_ms,
+            into: SCRATCH + "/answer",
+            cap: 0,
+            group: folder_stream.Group(address: "", lines: files, bytes: bytes),
+            tree: SCRATCH + "/files",
+            what: what
+        )
+    )
+    https_get.ended(@s)
+    emptied()?
+    return done
+
+# `SCRATCH` taken away, where it is there.
+function emptied() -> ()?
+    if fs.exists(SCRATCH)?
+        fs.remove_all(SCRATCH)?
+    return ok()
+
+## Tests
+
+# The scratch of the tests below.
+constant TEST_SCRATCH: str
+    "build/package_index/selftest-forge"
+
+# The files of the version the tests ask for, each a path and its text.
+constant KIT: [str]
+    ["kit.hero", "# The face.\n", "sub/a.txt", "a\n"]
+
+# A git the tests' own server stands for, at `path` of it.
+#
+# - `r`: the server.
+# - `path`: the repository's path.
+function git_at(r: loopback.Running, path: str) -> places.Git
+    return places.Git(
+        address: f"https://127.0.0.1:{r.port}{path}",
+        tree: "8882c8402105d87193beb5811bcbf4a392f636eb",
+        commit: "0123456789abcdef0123456789abcdef01234567"
+    )
+
+# The way to that server: its own authority trusted and no proxy, whatever the
+# machine's variables say, and short waits.
+function test_way() -> Way
+    return Way(route: reach.trusting(loopback.roots()), bounds: loopback.quick())
+
+# A `200` with a pack of the files `texts`, as a forge sends one.
+#
+# - `texts`: the files' texts.
+function pack_of(texts: [str]) -> loopback.Act
+    pack = made_packs.pack(count: texts.len(), objects: texts.map(made_packs.blob))
+    return loopback.answer(status: "200 OK", head: "", body: made_packs.answer(pack, piece: 500), then: loopback.KEEP)
+
+# An answer of `status` and the plain text `text`, or of no body for "".
+#
+# - `status`: the status.
+# - `text`: the text.
+function refusal(status: str, text: str) -> loopback.Act
+    return loopback.answer(
+        status: status,
+        head: "Content-Type: text/plain\r\n",
+        body: loopback.bytes_of(text),
+        then: loopback.KEEP
+    )
+
+# One git asked: the path it is given at; what its server answers, a list for
+# each connection; and the path of the address that served, "" for none, then
+# what each address it was asked at is told to have done instead.
+record Case
+    path: str
+    conns: [[loopback.Act]]
+    served: str
+    told: [str]
+
+test "answered: a git is named at the address that gave every file, the one given or that with `.git`, and one that gives another tree's bytes, nothing, a refusal or no answer in time is not, each address asked once"
+    if !loopback.available()
+        skip_test(reason: "this machine has no TLS library, so no server of the test's own")
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    files = made_packs.lines_of(TEST_SCRATCH + "/made", files: KIT)
+    good = pack_of([KIT[1], KIT[3]])
+    azure = refusal(
+        status: "400 Bad Request",
+        text: "TF401041: The Git protocol sent is not as expected (wants expected.)."
+    )
+    gone = refusal(status: "404 Not Found", text: "")
+    nothing = loopback.answer(status: "200 OK", head: "", body: [], then: loopback.KEEP)
+    moved = loopback.answer(
+        status: "301 Moved Permanently",
+        head: "Location: /new/kit.git/git-upload-pack\r\n",
+        body: [],
+        then: loopback.KEEP
+    )
+    absent = "it answered 404, so no public repository stands there"
+    odd = "its answer is cut short, or is not in version 2 of git's protocol"
+    cases = [
+        Case(path: "/ana/kit", conns: [[good]], served: "/ana/kit", told: [])
+        Case(path: "/ana/kit//", conns: [[good]], served: "/ana/kit", told: [])
+        Case(path: "/ana/kit.git/", conns: [[good]], served: "/ana/kit.git", told: [])
+        Case(path: "/ana/kit", conns: [[moved, good]], served: "/ana/kit", told: [])
+        Case(path: "/ana/kit", conns: [[gone], [good]], served: "/ana/kit.git", told: [])
+        Case(path: "/ana/kit.git", conns: [[gone]], served: "", told: [absent])
+        Case(path: "/ana/kit.git/", conns: [[nothing]], served: "", told: [odd])
+        Case(
+            path: "/o/p/_git/kit",
+            conns: [[azure], [refusal(status: "401 Unauthorized", text: "")]],
+            served: "",
+            told: [
+                "answered `HTTP/1.1 400 Bad Request`: it says `TF401041: The Git protocol sent is not as expected (wants expected.).`"
+                "answered `HTTP/1.1 401 Unauthorized`"
+            ]
+        )
+        Case(
+            path: "/ana/kit",
+            conns: [[pack_of([KIT[1], "b\n"])], [pack_of([KIT[1]])]],
+            served: "",
+            told: [
+                "its pack holds a file the listing does not, or one twice"
+                "its pack ends before 1 of the files its listing names"
+            ]
+        )
+        Case(
+            path: "/ana/kit.git",
+            conns: [[loopback.raw("", then: loopback.HUSH)]],
+            served: "",
+            told: ["`127.0.0.1` sent nothing for 2 seconds"]
+        )
+    ]
+
+    for one in cases
+        r = loopback.started(loopback.Script(conns: one.conns)).must()
+        git = git_at(r, path: one.path)
+        got = answered(test_way(), git: git, files: files, what: "kit 1.0.0").must()
+        ran = loopback.ended(r)
+        assert ran.accepted == one.conns.len() && !fs.exists(SCRATCH).must()
+
+        match got
+            .serves s =>
+                if s.address != git_at(r, path: one.served).address
+                    print(one.path, " served at ", s.address)
+                    assert false
+            .refuses w =>
+                parts = strings.split(s: w.why, sep: "; and with `.git` after the address, ")
+
+                if parts.len() != one.told.len()
+                    print(one.path, " -> ", w.why)
+                    assert false
+
+                for at in range(from: 0, to: parts.len())
+                    if !strings.contains(s: parts[at], substr: one.told[at])
+                        print(one.path, " -> ", w.why)
+                        assert false
+
+    fs.remove_all(TEST_SCRATCH).must()
+
+test "answered: an address a client reads no place in is asked of nobody"
+    direct = Way(route: reach.direct(), bounds: loopback.quick())
+    git = places.Git(
+        address: "https://127.0.0.1:1/kit?ref=v1",
+        tree: "8882c8402105d87193beb5811bcbf4a392f636eb",
+        commit: "00"
+    )
+
+    match answered(direct, git: git, files: [], what: "kit 1.0.0").must()
+        .serves _  => assert false
+        .refuses w => assert strings.has_prefix(
+            s: w.why,
+            prefix: "`heroes` reads no place in the line `git https://127.0.0.1:1/kit?ref=v1 8882"
+        )
+
+# The version `version` of `kit` in the index of the tests, its `list` made of
+# the files under `root`, standing as `stands` says.
+#
+# - `version`: the version.
+# - `root`: its files.
+# - `stands`: whose they are.
+function listed_in(version: str, root: str, stands: packages.Stands) -> packages.Asked
+    folder = f"{TEST_SCRATCH}/index/kit/{version}"
+    fs.make_dir_all(folder).must()
+    write_file(path: folder + "/" + served.LIST, text: listing.listed(root).must().text).must()
+    return packages.Asked(name: "kit", publisher: "ana", version: version, root: root, stands: stands)
+
+test "placed: a version's file names its git where that served it, at the address that did, and the index's own copy alone where it did not or stands in none; whoever publishes is told, and a version that has its file is asked of nobody"
+    if !loopback.available()
+        skip_test(reason: "this machine has no TLS library, so no server of the test's own")
+    _ = fs.remove_all(TEST_SCRATCH).is_err()
+    root = TEST_SCRATCH + "/made"
+    _ = made_packs.lines_of(root, files: KIT)
+    good = pack_of([KIT[1], KIT[3]])
+    gone = refusal(status: "404 Not Found", text: "")
+    denied = refusal(status: "403 Forbidden", text: "no\u{1b}[2J")
+    r = loopback.started(loopback.Script(conns: [[good], [gone], [good], [denied], [denied]])).must()
+    git = git_at(r, path: "/ana/kit")
+    near = places.at(git, address: "file:///kit")
+    asked = [
+        listed_in(version: "1.0.0", root: root, stands: .git(place: git))
+        listed_in(version: "1.1.0", root: root, stands: .git(place: git))
+        listed_in(version: "1.2.0", root: root, stands: .git(place: git))
+        listed_in(version: "1.3.0", root: root, stands: .git(place: near))
+        listed_in(version: "1.4.0", root: root, stands: .made)
+        listed_in(version: "1.5.0", root: root, stands: .git(place: git))
+    ]
+    index = TEST_SCRATCH + "/index"
+    write_file(path: index + "/kit/1.5.0/" + places.RECORD, text: "a person's\n").must()
+    said = placed(index: index, asked: asked, way: test_way()).must()
+    _ = loopback.ended(r)
+    wanted = [
+        places.text_of(git)
+        places.text_of(places.at(git, address: git.address + ".git"))
+        places.HERE
+        places.HERE
+        places.HERE
+        "a person's\n"
+    ]
+
+    # The second time the server is gone, and nothing asks for it.
+    for round in [0, 1]
+        for n in range(from: 0, to: asked.len())
+            assert read_file(f"{index}/kit/{asked[n].version}/{places.RECORD}").must() == wanted[n]
+
+        if round == 0
+            assert placed(index: index, asked: asked, way: test_way()).must() == []
+
+    assert said == [f"kit 1.1.0: its git serves at {git.address}.git, the address its `places` names, and not at {git.address}", f"kit 1.2.0 is published with the index's own copy alone, since its git gives `heroes` no files: `{git.address}/git-upload-pack` answered `HTTP/1.1 403 Forbidden`: it says `no<U+001B>[2J`; and with `.git` after the address, `{git.address}.git/git-upload-pack` answered `HTTP/1.1 403 Forbidden`: it says `no<U+001B>[2J`"]
+    fs.remove_all(TEST_SCRATCH).must()

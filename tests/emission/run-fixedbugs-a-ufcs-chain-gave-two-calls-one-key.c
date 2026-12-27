@@ -121,16 +121,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_fixedbugsaufcschaingavetwocallsonekey_0R_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(h_fixedbugsaufcschaingavetwocallsonekey_R));
 }
-static void h_fixedbugsaufcschaingavetwocallsonekey_0R_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugsaufcschaingavetwocallsonekey_0R_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugsaufcschaingavetwocallsonekey_0R_eq((const h_fixedbugsaufcschaingavetwocallsonekey_R *)hero_a, (const h_fixedbugsaufcschaingavetwocallsonekey_R *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugsaufcschaingavetwocallsonekey_0R_desc = {
     sizeof(h_fixedbugsaufcschaingavetwocallsonekey_R),
     h_fixedbugsaufcschaingavetwocallsonekey_0R_desc_copy,
-    h_fixedbugsaufcschaingavetwocallsonekey_0R_desc_drop,
+    hero_drop_nothing,
     h_fixedbugsaufcschaingavetwocallsonekey_0R_desc_eq,
     h_fixedbugsaufcschaingavetwocallsonekey_0R_hash,
 };
@@ -155,19 +152,19 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
 #line 47 "tests/golden/run/fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero"
 int64_t h_fixedbugsaufcschaingavetwocallsonekey_to_n(h_fixedbugsaufcschaingavetwocallsonekey_R h0_r) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.f_n; return t1;
-#line 159 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 156 "fixedbugsaufcschaingavetwocallsonekey.c"
 }
 
 #line 50 "tests/golden/run/fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero"
 int64_t h_fixedbugsaufcschaingavetwocallsonekey_times_ten(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero", "fixedbugs-a-ufcs-chain-gave-two-calls-one-key.times_ten", 51, 12); return t3;
-#line 165 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 162 "fixedbugsaufcschaingavetwocallsonekey.c"
 }
 
 #line 53 "tests/golden/run/fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero"
 HeroStr h_fixedbugsaufcschaingavetwocallsonekey_shown(h_fixedbugsaufcschaingavetwocallsonekey_R h0_r) { HERO_NODEBUG HeroStr h1_own1 = {0}, t2, t3; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.f_n; t2 = hero_int_to_str(t1); t3 = h1_own1; h1_own1 = t2; hero_str_decref(t3);
-#line 171 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 168 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_str_incref(t2);
     hero_str_release_at(&h1_own1);
     return t2;
@@ -176,13 +173,13 @@ HeroStr h_fixedbugsaufcschaingavetwocallsonekey_shown(h_fixedbugsaufcschaingavet
 #line 59 "tests/golden/run/fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero"
 int64_t h_fixedbugsaufcschaingavetwocallsonekey_add(int64_t h0_acc, int64_t h1_item) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero", "fixedbugs-a-ufcs-chain-gave-two-calls-one-key.add", 60, 12); return t3;
-#line 180 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 177 "fixedbugsaufcschaingavetwocallsonekey.c"
 }
 
 #line 62 "tests/golden/run/fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero"
 HeroStr h_fixedbugsaufcschaingavetwocallsonekey_glue(HeroStr h0_acc, HeroStr h1_item) { HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_acc; t2 = h1_item; t3 = hero_str_concat(t1, t2); t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 186 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 183 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     return t3;
@@ -202,7 +199,7 @@ void h_fixedbugsaufcschaingavetwocallsonekey_main(void) { HeroArrayHeader * h0_x
     t32 = h0_xs; t33 = h_fixedbugsaufcschaingavetwocallsonekey_to_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero", "fixedbugs-a-ufcs-chain-gave-two-calls-one-key.main", 83, 10}; t34 = h_library_0map_42b12237(t32, t33, &hero_here); } t53 = h9_own9; h9_own9 = t34; hero_array_decref(t53); t54 = h1_ns; hero_array_incref(t34); h1_ns = t34; hero_array_decref(t54);
     t35 = h1_ns; t36 = ((__INT64_TYPE__)0); t37 = h_fixedbugsaufcschaingavetwocallsonekey_add; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero", "fixedbugs-a-ufcs-chain-gave-two-calls-one-key.main", 84, 11}; t38 = h_library_0fold_37f8817a(t35, t36, t37, &hero_here); } hero_print_int(t38); hero_print_end();
     t39 = h0_xs; t40 = h_fixedbugsaufcschaingavetwocallsonekey_to_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero", "fixedbugs-a-ufcs-chain-gave-two-calls-one-key.main", 85, 16}; t41 = h_library_0map_42b12237(t39, t40, &hero_here); } t55 = h10_own10; h10_own10 = t41; hero_array_decref(t55); t42 = ((__INT64_TYPE__)0); t43 = h_fixedbugsaufcschaingavetwocallsonekey_add; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-ufcs-chain-gave-two-calls-one-key.hero", "fixedbugs-a-ufcs-chain-gave-two-calls-one-key.main", 85, 11}; t44 = h_library_0fold_37f8817a(t41, t42, t43, &hero_here); } hero_print_int(t44); hero_print_end();
-#line 206 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 203 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_array_release_at(&h0_xs);
     hero_array_release_at(&h1_ns);
     hero_array_release_at(&h2_own2);
@@ -226,7 +223,7 @@ void h_fixedbugsaufcschaingavetwocallsonekey_main(void) { HeroArrayHeader * h0_x
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 230 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 227 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -247,7 +244,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 251 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 248 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_array_release_at(&h4_xs0);
     return t18;
 }
@@ -265,7 +262,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) int64_t hero_value_h_library_0fold_37f
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 269 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 266 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -287,7 +284,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library
     t15 = h5_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h5_i0 = t17; goto hero_bb1; hero_bb4:
 #line 62
     t18 = h3_total;
-#line 291 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 288 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_str_incref(t18);
     hero_str_release_at(&h3_total);
     hero_array_release_at(&h4_xs0);
@@ -309,7 +306,7 @@ HERO_TU_LOCAL __attribute__((__unused__)) HeroStr hero_value_h_library_0fold_f72
     t16 = h4_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h4_i0 = t18; goto hero_bb1; hero_bb4:
 #line 40
     t19 = h2_out;
-#line 313 "fixedbugsaufcschaingavetwocallsonekey.c"
+#line 310 "fixedbugsaufcschaingavetwocallsonekey.c"
     hero_array_incref(t19);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);

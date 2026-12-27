@@ -175,7 +175,7 @@ _Static_assert(__builtin_classify_type(((SB *)0)->kind) == 1 && sizeof(((SB *)0)
 _Static_assert(__builtin_classify_type(((SB *)0)->q) == 1 && sizeof(((SB *)0)->q) == sizeof(int64_t) && (_Generic(((SB *)0)->q, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field SB q");
 #line 20
 _Static_assert(__builtin_classify_type(((SARR *)0)->kind) == 1 && sizeof(((SARR *)0)->kind) == sizeof(int32_t) && (_Generic(((SARR *)0)->kind, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field SARR kind");
-_Static_assert(sizeof(SARR) - __builtin_offsetof(SARR, bytes) != 0, "heroes-ffi-flex SARR bytes"); _Static_assert(_Generic(&((SARR *)0)->bytes, _Bool (*)[4]: (sizeof(_Bool) == sizeof(uint8_t) && (((_Bool)-1 < 0) == ((uint8_t)-1 < 0))), char (*)[4]: (sizeof(char) == sizeof(uint8_t) && (((char)-1 < 0) == ((uint8_t)-1 < 0))), signed char (*)[4]: (sizeof(signed char) == sizeof(uint8_t) && (((signed char)-1 < 0) == ((uint8_t)-1 < 0))), short (*)[4]: (sizeof(short) == sizeof(uint8_t) && (((short)-1 < 0) == ((uint8_t)-1 < 0))), int (*)[4]: (sizeof(int) == sizeof(uint8_t) && (((int)-1 < 0) == ((uint8_t)-1 < 0))), long (*)[4]: (sizeof(long) == sizeof(uint8_t) && (((long)-1 < 0) == ((uint8_t)-1 < 0))), long long (*)[4]: (sizeof(long long) == sizeof(uint8_t) && (((long long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned char (*)[4]: (sizeof(unsigned char) == sizeof(uint8_t) && (((unsigned char)-1 < 0) == ((uint8_t)-1 < 0))), unsigned short (*)[4]: (sizeof(unsigned short) == sizeof(uint8_t) && (((unsigned short)-1 < 0) == ((uint8_t)-1 < 0))), unsigned int (*)[4]: (sizeof(unsigned int) == sizeof(uint8_t) && (((unsigned int)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long (*)[4]: (sizeof(unsigned long) == sizeof(uint8_t) && (((unsigned long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long long (*)[4]: (sizeof(unsigned long long) == sizeof(uint8_t) && (((unsigned long long)-1 < 0) == ((uint8_t)-1 < 0))), default: 0), "heroes-ffi-field SARR bytes");
+_Static_assert(sizeof(SARR) - __builtin_offsetof(SARR, bytes) != 0, "heroes-ffi-flex SARR bytes"); _Static_assert(_Generic(&((SARR *)0)->bytes, char (*)[4]: (sizeof(char) == sizeof(uint8_t) && (((char)-1 < 0) == ((uint8_t)-1 < 0))), signed char (*)[4]: (sizeof(signed char) == sizeof(uint8_t) && (((signed char)-1 < 0) == ((uint8_t)-1 < 0))), short (*)[4]: (sizeof(short) == sizeof(uint8_t) && (((short)-1 < 0) == ((uint8_t)-1 < 0))), int (*)[4]: (sizeof(int) == sizeof(uint8_t) && (((int)-1 < 0) == ((uint8_t)-1 < 0))), long (*)[4]: (sizeof(long) == sizeof(uint8_t) && (((long)-1 < 0) == ((uint8_t)-1 < 0))), long long (*)[4]: (sizeof(long long) == sizeof(uint8_t) && (((long long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned char (*)[4]: (sizeof(unsigned char) == sizeof(uint8_t) && (((unsigned char)-1 < 0) == ((uint8_t)-1 < 0))), unsigned short (*)[4]: (sizeof(unsigned short) == sizeof(uint8_t) && (((unsigned short)-1 < 0) == ((uint8_t)-1 < 0))), unsigned int (*)[4]: (sizeof(unsigned int) == sizeof(uint8_t) && (((unsigned int)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long (*)[4]: (sizeof(unsigned long) == sizeof(uint8_t) && (((unsigned long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long long (*)[4]: (sizeof(unsigned long long) == sizeof(uint8_t) && (((unsigned long long)-1 < 0) == ((uint8_t)-1 < 0))), default: 0), "heroes-ffi-field SARR bytes");
 #line 23
 _Static_assert(__builtin_classify_type(((SPTR *)0)->kind) == 1 && sizeof(((SPTR *)0)->kind) == sizeof(int32_t) && (_Generic(((SPTR *)0)->kind, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field SPTR kind");
 _Static_assert(__builtin_types_compatible_p(__typeof__((0, ((SPTR *)0)->p)), void *), "heroes-ffi-field SPTR p");
@@ -324,16 +324,13 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 static void h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(SA));
 }
-static void h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs151armsaswideastheirunionscompared_0SA_eq((const SA *)hero_a, (const SA *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs151armsaswideastheirunionscompared_0SA_desc = {
     sizeof(SA),
     h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_copy,
-    h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_drop,
+    hero_drop_nothing,
     h_fixedbugs151armsaswideastheirunionscompared_0SA_desc_eq,
     h_fixedbugs151armsaswideastheirunionscompared_0SA_hash,
 };
@@ -358,7 +355,7 @@ void h_fixedbugs151armsaswideastheirunionscompared_main(void) { HeroMapHeader * 
     hero_print_bool(t32); hero_print_str(t33); hero_print_bool(t38); hero_print_str(t39); hero_print_bool(t44); hero_print_end();
 #line 47
     t45 = ((__INT64_TYPE__)257); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 11}; t46 = make_sb(t45); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sb"); } t47 = ((__INT64_TYPE__)257); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 30}; t48 = make_sb(t47); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sb"); } t49 = h_fixedbugs151armsaswideastheirunionscompared_0SB_eq(&t46, &t48); t50 = HERO_STR_LIT(hero_str_20); t51 = ((__UINT64_TYPE__)256); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 52}; t52 = make_sarr(t51); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sarr"); } t53 = ((__UINT64_TYPE__)256); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-as-wide-as-their-unions-compared.hero", "fixedbugs-151-arms-as-wide-as-their-unions-compared.main", 47, 73}; t54 = make_sarr(t53); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sarr"); } t55 = h_fixedbugs151armsaswideastheirunionscompared_0SARR_eq(&t52, &t54); hero_print_bool(t49); hero_print_str(t50); hero_print_bool(t55); hero_print_end();
-#line 362 "fixedbugs151armsaswideastheirunionscompared.c"
+#line 359 "fixedbugs151armsaswideastheirunionscompared.c"
     hero_map_release_at(&h0_seen);
     hero_map_release_at(&h1_own1);
     return;

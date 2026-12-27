@@ -27,11 +27,9 @@ function held(git: str, bare: str, oids: [str], scratch: str, what: str) -> [i64
 
     if wrote.is_err()
         return fail(code: "cannot_place", msg: "`" + asked + "` could not be written")
-    r: git_run.Run @= git_run.own(
-        git: git,
-        words: ["--git-dir=" + bare, "cat-file", "--batch-check"],
-        out: answer,
-        scratch: scratch
+    r: git_run.Run @= git_run.on(
+        git_run.own(git: git, words: ["cat-file", "--batch-check"], out: answer, scratch: scratch),
+        repository: bare
     )
     r.input @ asked
     git_run.ran(r)?

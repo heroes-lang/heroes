@@ -235,7 +235,7 @@ int64_t hero_dir_remove_tree(const char *path) {
      * 2500): a folder on the way that cannot be searched is no answer, and
      * the removal below tells its refusal. */
     if (hero_fs_name_gone(path)) return HERO_OS_OK;
-    if (!hero_fs_is_directory(path)) return hero_fs_remove(path);
+    if (!hero_fs_name_is_directory(path)) return hero_fs_remove(path);
 
     /* The listing is taken WHOLE before anything is deleted. Walking a
      * directory while removing from it is unspecified in POSIX and wrong on
@@ -290,7 +290,7 @@ static int hero_dir_walk(const char *root, const char *prefix, int64_t want,
 #if defined(_WIN32)
     /* Wide, and a name carried back by `hero_win_name_bytes` (parts/codepage.c
      * says why the narrow listing cannot be kept). */
-    wchar_t *pattern = hero_win_wide(root, hero_dir_open_ended(root) ? L"*" : L"\\*");
+    wchar_t *pattern = hero_win_wide_deep(root, hero_dir_open_ended(root) ? L"*" : L"\\*");
     WIN32_FIND_DATAW found;
     HANDLE search = pattern != NULL ? FindFirstFileW(pattern, &found) : INVALID_HANDLE_VALUE;
     if (pattern != NULL) hero_release(pattern);

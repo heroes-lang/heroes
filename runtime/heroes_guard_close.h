@@ -424,6 +424,7 @@
 #pragma pop_macro("hero_dir_remove_tree")
 #pragma pop_macro("hero_dir_scan")
 #pragma pop_macro("hero_direct")
+#pragma pop_macro("hero_drop_nothing")
 #pragma pop_macro("hero_entered")
 #pragma pop_macro("hero_entered_early")
 #pragma pop_macro("hero_entered_key")

@@ -1,0 +1,32 @@
+# Defect 3516, 2026-12-27: clang says nothing of any number given to an
+# `_Atomic(T)`, whatever is lost, so `lib_count(v: 4294967297)` over an
+# `_Atomic(int)` built and C received 1. What stands within is judged as if it
+# stood bare.
+
+extern "fixedbugs-3516-a-number-c-does-not-keep-over-an-atomic-one-is-refused.h"
+    function lib_count(v: i64) -> i32  #~ ffi_parameter_type
+    function lib_count_sign(v: u32) -> i32  #~ ffi_parameter_type
+    function lib_count_part(v: f64) -> i32  #~ ffi_parameter_type
+    function lib_byte(v: i32) -> i32  #~ ffi_parameter_type
+    function lib_byte_sign(v: i8) -> i32  #~ ffi_parameter_type
+    function lib_real(v: f32) -> f64  #~ ffi_parameter_type
+    function lib_real_count(v: i64) -> f64  #~ ffi_parameter_type
+    function lib_half(v: f64) -> f64  #~ ffi_parameter_type
+    function lib_mode(v: i64) -> i32  #~ ffi_parameter_type
+    function lib_mode_part(v: f64) -> i32  #~ ffi_parameter_type
+
+    # A `bool`, by its own word and by another.
+    function lib_on(v: i64) -> i32  #~ ffi_parameter_type
+    function lib_on_part(v: f64) -> i32  #~ ffi_parameter_type
+    function lib_on_pointer(v: ptr) -> i32  #~ ffi_parameter_type
+    function lib_flag(v: u8) -> i32  #~ ffi_parameter_type
+    function lib_flag_part(v: f32) -> i32  #~ ffi_parameter_type
+    function lib_flag_pointer(v: cstr lent) -> i32  #~ ffi_parameter_type
+
+function main()
+    print(lib_count(v: 4294967297), lib_count_sign(v: 4000000000), lib_count_part(v: 1.9))
+    print(lib_byte(v: 256), lib_byte_sign(v: -1), lib_real(v: 1.5))
+    print(lib_real_count(v: 9007199254740993), lib_half(v: 0.1))
+    print(lib_mode(v: 4294967297), lib_mode_part(v: 1.9))
+    print(lib_on(v: 256), lib_on_part(v: 0.5), lib_on_pointer(v: nullptr))
+    print(lib_flag(v: 4), lib_flag_part(v: 0.5), lib_flag_pointer(v: "a".cstr()))

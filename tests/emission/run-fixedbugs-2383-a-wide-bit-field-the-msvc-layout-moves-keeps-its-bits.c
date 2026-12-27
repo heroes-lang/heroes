@@ -142,7 +142,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 10 "tests/golden/run/fixedbugs-2383-a-wide-bit-field-the-msvc-layout-moves-keeps-its-bits.hero"
 _Static_assert(__builtin_classify_type(((struct fixedbugs_2383_wide *)0)->x) == 1 && sizeof(((struct fixedbugs_2383_wide *)0)->x) == sizeof(int64_t) && (_Generic(((struct fixedbugs_2383_wide *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Wide x");
-_Static_assert(__builtin_classify_type(((struct fixedbugs_2383_wide *)0)->a) == 1 && sizeof(((struct fixedbugs_2383_wide *)0)->a) == sizeof(uint8_t) && (_Generic(((struct fixedbugs_2383_wide *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field Wide a");
+_Static_assert(__builtin_classify_type(((struct fixedbugs_2383_wide *)0)->a) == 1 && sizeof(((struct fixedbugs_2383_wide *)0)->a) == sizeof(uint8_t) && (_Generic(((struct fixedbugs_2383_wide *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1) && !__builtin_types_compatible_p(__typeof__(((struct fixedbugs_2383_wide *)0)->a), _Bool), "heroes-ffi-field Wide a");
 #line 147 "fixedbugs2383awidebitfieldthemsvclayoutmoveskeepsitsbits.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))

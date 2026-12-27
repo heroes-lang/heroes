@@ -253,16 +253,13 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 static void h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc_copy(void *hero_dst, const void *hero_src) {
     __builtin_memmove(hero_dst, hero_src, sizeof(counter *));
 }
-static void h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc_drop(void *hero_elem) {
-    (void)hero_elem;
-}
 static _Bool h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc_eq(const void *hero_a, const void *hero_b) {
     return h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_eq((counter * const *)hero_a, (counter * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc = {
     sizeof(counter *),
     h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc_copy,
-    h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc_drop,
+    hero_drop_nothing,
     h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_desc_eq,
     h_threadsacopykeptfrombeforeasendisnotthesenders_0Counter_hash,
 };
@@ -277,7 +274,7 @@ void h_threadsacopykeptfrombeforeasendisnotthesenders_main(void) { HeroMail * h0
     t5 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-kept-from-before-a-send-is-not-the-senders.hero", "threads-a-copy-kept-from-before-a-send-is-not-the-senders.main", 17, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t5, hero_cross_put_handle, hero_handle_sent, (void *)&h1_c, &hero_here); t6 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t21 = h5_own5; h5_own5 = t6; h_0opt_a8ea2_release(&t21); t22 = h3_f0; h_0opt_a8ea2_retain(&t6); h3_f0 = t6; h_0opt_a8ea2_release(&t22); t7 = h3_f0; t8 = t7.hero_tag; t9 = ((__INT64_TYPE__)0); t10 = t8 == t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1:
     t15 = HERO_STR_LIT(hero_str_f8387ec); hero_print_str(t15); hero_print_end();
     t16 = h2_keep; t17 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-copy-kept-from-before-a-send-is-not-the-senders.hero", "threads-a-copy-kept-from-before-a-send-is-not-the-senders.main", 19, 11}; hero_handle_alive_at(t16, "the argument `c` of `counter_add`", &hero_here); t18 = counter_add(t16, t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } hero_print_int(t18); hero_print_end();
-#line 281 "threadsacopykeptfrombeforeasendisnotthesenders.c"
+#line 278 "threadsacopykeptfrombeforeasendisnotthesenders.c"
     hero_mail_release_at(&h0_inbox);
     h_0opt_a8ea2_release(hero_slot_escape(&h3_f0));
     hero_mail_release_at(&h4_own4);
@@ -286,7 +283,7 @@ void h_threadsacopykeptfrombeforeasendisnotthesenders_main(void) { HeroMail * h0
 hero_bb2:
 #line 17 "tests/golden/run/threads-a-copy-kept-from-before-a-send-is-not-the-senders.hero"
     t11 = h3_f0; t12 = t11.hero_as.hero_err;
-#line 290 "threadsacopykeptfrombeforeasendisnotthesenders.c"
+#line 287 "threadsacopykeptfrombeforeasendisnotthesenders.c"
     hero_panic_must_at(t12, "threads-a-copy-kept-from-before-a-send-is-not-the-senders.hero", "threads-a-copy-kept-from-before-a-send-is-not-the-senders.main", 17, 5);
     hero_unreachable();
 }

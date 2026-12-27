@@ -1,0 +1,57 @@
+error[ffi_field_type]: `levels.set` is `enum level[3]` in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `i64[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:7:9
+    |
+  7 |         set: i64[3]  #~ ffi_field_type
+    |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `levels` this way
+  note: `enum level` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `set` with `i32[3]`
+
+error[ffi_field_type]: `shorts.set` is `enum level[3]` in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `i32[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:9:9
+    |
+  9 |         set: i32[2]  #~ ffi_field_type
+    |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `shorts` this way
+  note: `enum level` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `set` with `i32[3]`
+
+error[ffi_field_type]: `shades.set` is `enum shade[4]` in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `i32[4]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:11:9
+     |
+  11 |         set: i32[4]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `shades` this way
+  note: `enum shade` is `u8` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `set` with `u8[4]`
+
+error[ffi_field_type]: `answers.set` is `enum answer[2]` in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `u8[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:13:9
+     |
+  13 |         set: u8[2]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `answers` this way
+  fix (guess): declare `set` with `bool[2]`
+
+error[ffi_field_type]: `pairs.set` is `pair_t` (`enum level[2]`) in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `f32[2]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:15:9
+     |
+  15 |         set: f32[2]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `pairs` this way
+  note: `enum level` is `i32` on this machine, as clang read the header; where the header gives it by platform, as C's `wchar_t`, `uint_fast32_t` and an enumeration are given, another may differ in width or sign. A program built on every platform goes through a `static inline` function in a header of its own, which gives and takes a fixed width and converts
+  fix (guess): declare `set` with `i32[2]`
+
+error[ffi_field_type]: `fixed.set` is `const enum level[3]` in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `i32[3]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:19:9
+     |
+  19 |         set: i32[3]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `fixed` this way
+
+error[ffi_field_type]: `grid.set` is `enum level[2][2]` in `fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.h`, not `i32[4]` — clang read the header's struct and the field disagrees
+  at tests/golden/unsupported/fixedbugs-3532-an-array-of-enumerations-is-told-its-elements-number.hero:21:9
+     |
+  21 |         set: i32[4]  #~ ffi_field_type
+     |         ^^^
+  note: a group's `record` IS the header's struct (spec § 13), so every field is at the header's own width and sign: correct `set`, or name the header that spells `grid` this way

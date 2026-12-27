@@ -1,0 +1,10 @@
+# Defect 3509, 2026-12-27: what is told of a header's `bool` is the word a
+# header writes. Clang names one parameter `_Bool *` or `bool *` by what else
+# the header holds, and Heroes has one word for it.
+
+extern "fixedbugs-3509-c-s-bool-is-told-by-one-word-whichever-clang-writes.h"
+    function lib_flag(@on: u8) -> i32  #~ ffi_parameter_type
+
+function main()
+    on: u8 @= 2
+    print(lib_flag(on: @on))

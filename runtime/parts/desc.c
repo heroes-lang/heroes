@@ -30,7 +30,10 @@
  * padding around it in an array element cannot be assumed. */
 
 static void hero_copy_int(void *dst, const void *src) { *(int64_t *)dst = *(const int64_t *)src; }
-static void hero_drop_nothing(void *elem) { (void)elem; }
+/* Not `static`: a program's own descriptor names it too, for an element that
+ * owns nothing, and the two releases ask a descriptor for it by its address
+ * (defect 3521; `heroes_runtime.h` says why it is one function). */
+void hero_drop_nothing(void *elem) { (void)elem; }
 static bool hero_eq_int(const void *a, const void *b) {
     return *(const int64_t *)a == *(const int64_t *)b;
 }
