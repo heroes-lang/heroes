@@ -15,8 +15,10 @@
 # waits for it gives back (`hero_cb_last_away`); and it names a size as it puts
 # the alternate stack away.
 # MUST RUN, 0 a line: fewer ranges more than a tenth of the threads, and less
-# than one KiB of addresses a thread.
+# than one KiB of addresses a thread, read in the plain builds alone
+# (`fixedbugs-3496-what-is-mapped.h`).
 extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_threads(n: i64) -> i64
     function f3496_ranges() -> i64
     function f3496_kibibytes() -> i64
     function f3496_thread_of_c(n: i64) -> i64
@@ -46,6 +48,7 @@ function one_of_c(n: i64) -> i64
     return f3496_thread_of_c(n)
 
 function grown(name: str, one: (function(i64) -> i64))
+    threads = f3496_threads(THREADS)
     sum: i64 @= 0
 
     for i in range(from: 0, to: 16)
@@ -54,11 +57,11 @@ function grown(name: str, one: (function(i64) -> i64))
     ranges = f3496_ranges()
     kibibytes = f3496_kibibytes()
 
-    for i in range(from: 0, to: THREADS)
+    for i in range(from: 0, to: threads)
         sum @ sum + spawn(one, i).must().wait()
 
-    more = max_of(a: f3496_ranges() - ranges, b: 0) * 10 / THREADS
-    mapped = max_of(a: f3496_kibibytes() - kibibytes, b: 0) / THREADS
+    more = max_of(a: f3496_ranges() - ranges, b: 0) * 10 / threads
+    mapped = max_of(a: f3496_kibibytes() - kibibytes, b: 0) / threads
     print(name, ": ", more, " ", mapped)
 
 function max_of(a: i64, b: i64) -> i64

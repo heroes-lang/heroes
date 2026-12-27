@@ -1,10 +1,9 @@
 /* fixedbugs-3496-what-is-mapped.h: how many ranges of memory the process has mapped, and how many bytes, asked of the
  * system (defect 3496): the addresses a program holds, touched or not. And how much memory of its own it holds, as the
  * system counts it, which `malloc`'s blocks are part of. And a thread C starts and waits for.
- * Under a sanitizer the bytes mapped alone are counted: it keeps what is freed, and it splits the ranges of its own
- * tables with no byte more (on macOS 32 ranges over 400 threads that call nothing, 109 over 400 that C calls back in
- * every round of their destructors, 64 KiB over either). And on macOS a thread that starts one leaves 57 KiB of the
- * sanitizer's, in plain C too (57,680 KiB over 1,000), so there none is started. */
+ * UNDER A SANITIZER ALL OF IT READS 0, and the threads are a tenth: it maps for each thread that ended and keeps what
+ * is freed as it likes (on macOS, in plain C, a thread that starts one leaves 57 KiB, and ranges of its tables are split
+ * with no byte more). What those builds ask is that nothing given back is read again. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,6 +64,14 @@ static __attribute__((noinline)) F3496Mapped f3496_mapped(void) {
 #define F3496_KEEPS_WHAT_IS_FREED 1
 #endif
 #endif
+/* How many threads to start where `n` are asked. */
+static int64_t f3496_threads(int64_t n) {
+#if defined(F3496_KEEPS_WHAT_IS_FREED)
+    return n / 10;
+#else
+    return n;
+#endif
+}
 static int64_t f3496_ranges(void) {
 #if defined(F3496_KEEPS_WHAT_IS_FREED)
     return 0;
@@ -72,7 +79,13 @@ static int64_t f3496_ranges(void) {
     return f3496_mapped().ranges;
 #endif
 }
-static int64_t f3496_kibibytes(void) { return f3496_mapped().bytes >> 10; }
+static int64_t f3496_kibibytes(void) {
+#if defined(F3496_KEEPS_WHAT_IS_FREED)
+    return 0;
+#else
+    return f3496_mapped().bytes >> 10;
+#endif
+}
 
 static int64_t f3496_held(void) {
 #if defined(F3496_KEEPS_WHAT_IS_FREED)
@@ -111,9 +124,6 @@ static int64_t f3496_thread_of_c(int64_t n) {
 static void *f3496_nothing(void *p) { return p; }
 static int64_t f3496_thread_of_c(int64_t n) {
     pthread_t t;
-#if defined(__APPLE__) && defined(F3496_KEEPS_WHAT_IS_FREED)
-    if (n >= 0) return n;
-#endif
     if (pthread_create(&t, NULL, f3496_nothing, NULL) != 0) abort();
     pthread_join(t, NULL);
     return n;

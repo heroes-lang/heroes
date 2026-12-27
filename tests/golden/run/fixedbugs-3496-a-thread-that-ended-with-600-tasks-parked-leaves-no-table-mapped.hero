@@ -12,13 +12,15 @@
 # Cause and fix: as in
 # `fixedbugs-3496-threads-that-ended-leave-no-stack-mapped`.
 # MUST RUN, 0 a line: fewer ranges more than a tenth of the threads, and less
-# than one KiB a thread.
+# than one KiB a thread, read in the plain builds alone
+# (`fixedbugs-3496-what-is-mapped.h`).
 extern "fixedbugs-tasks-parked-past-64.h"
     function fm_host(body: (function(i64) -> i64), n: i64) -> i64
     function fm_step(k: i64, f: (function(i64) -> i64), n: i64) -> i64
     function fm_tasks() -> i64
 
 extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_threads(n: i64) -> i64
     function f3496_ranges() -> i64
     function f3496_kibibytes() -> i64
     function f3496_held() -> i64
@@ -68,14 +70,15 @@ function at_least_0(n: i64) -> i64
     return n
 
 function grown(name: str, one: (function(i64) -> i64), each: i64, ends: i64)
+    threads = f3496_threads(THREADS)
     wrong = run_of(one: one, threads: 4, each: each, ends: ends)
     ranges = f3496_ranges()
     kibibytes = f3496_kibibytes()
     held = f3496_held()
-    print(name, ": wrong ", wrong + run_of(one: one, threads: THREADS, each: each, ends: ends))
-    print("  ranges more ", at_least_0(f3496_ranges() - ranges) * 10 / THREADS)
-    print("  KiB of addresses a thread ", at_least_0(f3496_kibibytes() - kibibytes) / THREADS)
-    print("  KiB of its own a thread ", at_least_0(f3496_held() - held) / THREADS)
+    print(name, ": wrong ", wrong + run_of(one: one, threads: threads, each: each, ends: ends))
+    print("  ranges more ", at_least_0(f3496_ranges() - ranges) * 10 / threads)
+    print("  KiB of addresses a thread ", at_least_0(f3496_kibibytes() - kibibytes) / threads)
+    print("  KiB of its own a thread ", at_least_0(f3496_held() - held) / threads)
 
 function main()
     answer = fm_tasks() * (fm_tasks() - 1)

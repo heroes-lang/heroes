@@ -8,7 +8,8 @@
 # than one KiB of addresses a thread. Then what the process holds of its own,
 # less than one KiB a thread, C calling in every round but the last: macOS
 # makes the program's thread-locals anew where the last round touches them, and
-# gives them back in none, as it does for C alone.
+# gives them back in none, as it does for C alone. All of it is read in the
+# plain builds alone (`fixedbugs-3496-what-is-mapped.h`).
 extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
     function f3512_at_end(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
     function f3512_at_end_first(cb: (function(i64) -> i64), n: i64, rounds: i64) -> i64
@@ -19,6 +20,7 @@ extern "fixedbugs-3512-c-that-calls-back-as-a-thread-ends.h"
     function f3512_rounds() -> i64
 
 extern "fixedbugs-3496-what-is-mapped.h"
+    function f3496_threads(n: i64) -> i64
     function f3496_ranges() -> i64
     function f3496_kibibytes() -> i64
     function f3496_held() -> i64
@@ -75,6 +77,7 @@ function max_of(a: i64, b: i64) -> i64
     return b
 
 function grown(name: str, one: (function(i64) -> i64))
+    threads = f3496_threads(THREADS)
     sum: i64 @= 0
 
     for i in range(from: 0, to: 16)
@@ -83,16 +86,17 @@ function grown(name: str, one: (function(i64) -> i64))
     ranges = f3496_ranges()
     kibibytes = f3496_kibibytes()
 
-    for i in range(from: 0, to: THREADS)
+    for i in range(from: 0, to: threads)
         sum @ sum + spawn(one, i).must().wait()
 
-    more = max_of(a: f3496_ranges() - ranges, b: 0) * 10 / THREADS
-    mapped = max_of(a: f3496_kibibytes() - kibibytes, b: 0) / THREADS
+    more = max_of(a: f3496_ranges() - ranges, b: 0) * 10 / threads
+    mapped = max_of(a: f3496_kibibytes() - kibibytes, b: 0) / threads
     print(name, ": ", more, " ", mapped)
 
 # And how much more memory of its own the process holds, `malloc`'s blocks too,
 # over three times as many: a table of 33 KiB a thread would be told here.
 function larger(name: str, one: (function(i64) -> i64))
+    threads = f3496_threads(3 * THREADS)
     sum: i64 @= 0
 
     for i in range(from: 0, to: 16)
@@ -100,10 +104,10 @@ function larger(name: str, one: (function(i64) -> i64))
 
     held = f3496_held()
 
-    for i in range(from: 0, to: 3 * THREADS)
+    for i in range(from: 0, to: threads)
         sum @ sum + spawn(one, i).must().wait()
 
-    print("KiB a thread, ", name, ": ", max_of(a: f3496_held() - held, b: 0) / (3 * THREADS))
+    print("KiB a thread, ", name, ": ", max_of(a: f3496_held() - held, b: 0) / threads)
 
 function main()
     grown(name: "once", one: once)
