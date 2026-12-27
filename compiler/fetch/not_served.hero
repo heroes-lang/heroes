@@ -1,0 +1,77 @@
+# What an index's signed log holds and its host does not serve (defect 3537):
+# the records its head counts, and nothing else yet.
+#
+# **It is asked for once more before it is a refusal.** A host that changes
+# deployment was seen, on 2026-12-27, to serve its new head and then, for a
+# second or two, the one before. A run whose requests fall on the two sides of
+# that moment is told of a file and then that it is not there, by an index
+# that is whole. So where every place was asked and none of them did, one of
+# them for want of such a file, all of them are asked again, a wait later.
+#
+# **Once a run, whatever it places** (`places.Sources.waited`): the moment is
+# past for every other file too, and an index that serves nothing costs one
+# wait and not one for each file of it. No run waits that has another place
+# to ask.
+#
+# **It stays a refusal of the index, exit 1**, since a host that goes on so
+# holds something back, and no word here says that it does not: what the
+# refusal adds is that the same line may do.
+
+use cli/process
+use fetch/clock
+use fetch/places
+
+# What a file that is not served fails with until it is told, apart from the
+# other faults of an index.
+constant CODE: str
+    "not_served"
+
+# The milliseconds waited: longer than the second or two that was seen.
+constant AGAIN_MS: i64
+    2000
+
+# What the refusal ends with.
+constant MAY_DO: str
+    "; a host between two deployments answers so for a second or two, and the same line may do in a minute"
+
+# The code `code` is told by.
+function code_of(code: str) -> str
+    if code == CODE
+        return "index_refused"
+    return code
+
+# Whether the places of an index are asked once more by the run that knows
+# `sources`, having waited for it; false where it waited once already.
+function once_more(@sources: places.Sources) -> bool
+    if sources.waited
+        return false
+    sources.waited @ true
+    wait = sources.wait
+    wait(AGAIN_MS)
+    return true
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-not-served"
+
+function noted(ms: i64)
+    write_file(path: SCRATCH + "/waits", text: read_file(SCRATCH + "/waits").default("") + ms.to_str() + "\n").must()
+
+test "a run waits once, whatever it is not served, and its refusal is the index's (defect 3537)"
+    assert !process.remove_tree(SCRATCH).is_err()
+    process.mkdir_all(SCRATCH).must()
+    s: places.Sources @= places.unread()
+    s.wait @ noted
+    assert once_more(@s) && !once_more(@s) && !once_more(@s)
+    assert read_file(SCRATCH + "/waits").must() == AGAIN_MS.to_str() + "\n"
+    assert code_of(CODE) == "index_refused" && code_of("unlogged") == "unlogged"
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# A program's own wait, on the clock.
+test "a run that was given no other wait waits on the clock (defect 3537)"
+    s = places.unread()
+    began = clock.now_ms()
+    wait = s.wait
+    wait(20)
+    assert !s.waited && clock.now_ms() - began >= 15

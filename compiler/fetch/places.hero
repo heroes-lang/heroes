@@ -19,6 +19,7 @@
 use cli/process
 use fetch/address
 use fetch/address_form
+use fetch/clock
 use fetch/reach
 
 # The index a catalogue with no `index` line reads (panel 235's R5, R9's C4):
@@ -70,8 +71,22 @@ record Sources
     # (`fetch/stream_places.hero`).
     silent: [address.Address]
 
+    # Whether the run waited already for what an index holds and none of its
+    # places served, and how it waits, given the milliseconds
+    # (`fetch/not_served.hero`).
+    waited: bool
+    wait: (function(i64) -> ())
+
 function unread() -> Sources
-    return Sources(mirror: [], reach: reach.direct(), reach_read: false, indexes: [], silent: [])
+    return Sources(
+        mirror: [],
+        reach: reach.direct(),
+        reach_read: false,
+        indexes: [],
+        silent: [],
+        waited: false,
+        wait: clock.nap
+    )
 
 # The address the catalogue's `index` line gives, or the Heroes index's.
 function written_index(line: str) -> str

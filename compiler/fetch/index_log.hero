@@ -15,7 +15,9 @@
 # already names, so the log the program kept is enough: a version it holds is
 # held for ever, a log only growing. `heroes add` picks a version, and one
 # published or withdrawn since is what it must not miss, so it needs a place
-# that says what the log is now (`news`).
+# that says what the log is now (`news`). Where what the program kept is not
+# enough and a place served a newer head without its records, the places are
+# asked once more before that is a refusal (`renewed`, defect 3537).
 #
 # **The program's kept log moves once the run's trees are placed** and a
 # version was found in it (`kept`), never before; a refused `add` takes it
@@ -28,8 +30,10 @@ use cli/strings
 use fetch/address
 use fetch/kept_head
 use fetch/log_asked
+use fetch/log_read
 use fetch/logged
 use fetch/made_log
+use fetch/not_served
 use fetch/places
 use fetch/staged_room
 use fetch/staging
@@ -59,9 +63,11 @@ function news(@ledger: staging.Ledger, index: address.Address) -> logged.Log?
         return fail(code: held.code, msg: held.why)
 
     if held.silent.len() > 0
+        if renewed(@ledger, index: index)
+            return news(@ledger, index: index)
         return fail(
             code: held.silent_code,
-            msg: held.silent + "; the log this program kept, of " + logged.records(held.log.size) + ", may be behind it, so `heroes add` picks no version from it"
+            msg: held.silent + "; the log this program kept, of " + logged.records(held.log.size) + ", may be behind it, so `heroes add` picks no version from it" + may_do(held)
         )
     noted(@ledger, index: index)
     return ok(held.log)
@@ -105,9 +111,11 @@ function included(@ledger: staging.Ledger, index: address.Address, e: catalogue.
     held = held_of(@ledger, index: index)
 
     if held.silent.len() > 0
+        if renewed(@ledger, index: index)
+            return included(@ledger, index: index, e: e, program: program)
         return fail(
             code: held.silent_code,
-            msg: held.silent + "; and the log this program kept, of " + logged.records(log.size) + ", holds no " + e.name + " " + e.version + ", so nothing was fetched"
+            msg: held.silent + "; and the log this program kept, of " + logged.records(log.size) + ", holds no " + e.name + " " + e.version + ", so nothing was fetched" + may_do(held)
         )
     return fail(
         code: "unlogged",
@@ -161,16 +169,46 @@ function held_of(@ledger: staging.Ledger, index: address.Address) -> logged.Held
         if one.index == index.written
             return one
 
-    held: logged.Held @= logged.unread(index.written)
-
-    match log_asked.read(@ledger, index: index)
-        .ok h => held @ h
-        .err e =>
-            held.code @ e.code
-            held.why @ e.msg
-
+    held = found_in(log_asked.read(@ledger, index: index), index: index)
     ledger.logs @ ledger.logs.push(held)
     return held
+
+# What the reading `r` of the log of `index` found, a failure too.
+function found_in(r: logged.Held?, index: address.Address) -> logged.Held
+    match r
+        .ok h => return h
+        .err e =>
+            held: logged.Held @= logged.unread(index.written)
+            held.code @ e.code
+            held.why @ e.msg
+            return held
+
+# Whether the log of `index` was read once more, by a run that goes by the one
+# the program kept, for which it is not enough: true where a place served a
+# newer head and not its records, and no run waits twice.
+function renewed(@ledger: staging.Ledger, index: address.Address) -> bool
+    for at in range(from: 0, to: ledger.logs.len())
+        before = ledger.logs[at]
+
+        if before.index == index.written
+            if before.counted == 0 || !not_served.once_more(@ledger.sources)
+                return false
+            now: logged.Held @= found_in(
+                log_asked.again(@ledger, index: index, counted: before.counted),
+                index: index
+            )
+            now.proved @ before.proved
+            ledger.logs[at] @ now
+            return true
+
+    return false
+
+# What a refusal for want of a newer log than the kept one of `held` ends
+# with.
+function may_do(held: logged.Held) -> str
+    if held.counted > 0
+        return not_served.MAY_DO
+    return ""
 
 # The log the run `ledger` went by, kept for the program at `program` where it
 # is another than the one kept and a version the run placed is in it; called
@@ -284,6 +322,92 @@ test "a run reads the log once, goes by the kept one where no place answers, and
     alone: staging.Ledger @= staging.begun(app).must()
     assert news_said(opened(@alone, index: index)) == silent + ": a version is placed only where the index's log, signed by the keys this `heroes` holds, records it, so nothing was placed"
     staging.ended(@alone)
+    assert !process.remove_tree(SCRATCH).is_err()
+
+# The head of two records over the files of a head of one.
+function between()
+    app_log = SCRATCH + "/idx/" + log_read.LOG + "/" + log_read.bundle_path(n: 0, width: 2)
+    made_log.appended(idx: SCRATCH + "/idx", entry: second()).must()
+    process.remove_file(app_log).must()
+
+function second() -> str
+    return made_log.record_of(name: "json", version: "1.1.0", sum: fingerprint.sum_of("two"))
+
+function first() -> str
+    return made_log.record_of(name: "json", version: "1.0.0", sum: fingerprint.sum_of("one"))
+
+# What the host does while a run waits: nothing, the new deployment whole, or
+# the one before whole; a byte written for each wait.
+function stays(ms: i64)
+    assert ms == not_served.AGAIN_MS
+    write_file(path: SCRATCH + "/waits", text: read_file(SCRATCH + "/waits").default("") + ".").must()
+
+function arrives(ms: i64)
+    stays(ms)
+    made_log.logged(idx: SCRATCH + "/idx", lines: [first(), second()]).must()
+
+function goes_back(ms: i64)
+    stays(ms)
+    made_log.logged(idx: SCRATCH + "/idx", lines: [first()]).must()
+
+function never(ms: i64)
+    assert ms < 0
+
+# A run of the program that kept the log of one record, whose host is between
+# that one and the next, and does `wait` while the run waits.
+function run_between(app: str, wait: (function(i64) -> ())) -> staging.Ledger
+    process.remove_tree(SCRATCH + "/idx/_log").must()
+    made_log.logged(idx: SCRATCH + "/idx", lines: [first()]).must()
+    between()
+    ledger: staging.Ledger @= staging.begun(app).must()
+    ledger.sources.wait @ wait
+    return ledger
+
+test "a program that kept its index's log asks again for a newer one its place does not serve only where the kept one is not enough, and once (defect 3537)"
+    index = index_here()
+    app = SCRATCH + "/app/"
+    made_log.logged(idx: SCRATCH + "/idx", lines: [first()]).must()
+    process.mkdir_all(app + "heroes.packages").must()
+    kept_head.store(
+        program: app,
+        text: read_file(SCRATCH + "/idx/_log/checkpoint").must(),
+        lines: [first()]
+    ).must()
+    gone = "there is no file `file://../idx/_log/tile/entries/000.p/2`, and the index's signed head of 2 records counts what it holds"
+    one = entry(version: "1.0.0", sum: fingerprint.sum_of("one"))
+    two = entry(version: "1.1.0", sum: fingerprint.sum_of("two"))
+
+    # A version the kept log holds is placed by it, with no wait.
+    pinned: staging.Ledger @= run_between(app, wait: never)
+    assert said_of(included(@pinned, index: index, e: one, program: app)) == ""
+    staging.ended(@pinned)
+
+    # A version picked, or one the kept log does not hold, waits, and goes by
+    # the newer log once it is there.
+    picks: staging.Ledger @= run_between(app, wait: arrives)
+    assert news_said(news(@picks, index: index)) == "2 records" && picks.logs.len() == 1
+    staging.ended(@picks)
+    newer: staging.Ledger @= run_between(app, wait: arrives)
+    assert said_of(included(@newer, index: index, e: one, program: app)) == ""
+    assert said_of(included(@newer, index: index, e: two, program: app)) == ""
+    staging.ended(@newer)
+    assert read_file(SCRATCH + "/waits").must() == ".."
+
+    # Still not there: refused as it was, however often it is asked.
+    process.remove_file(SCRATCH + "/waits").must()
+    stuck: staging.Ledger @= run_between(app, wait: stays)
+
+    for _ in range(from: 0, to: 2)
+        assert news_said(news(@stuck, index: index)) == "index_refused: " + gone + "; the log this program kept, of 1 record, may be behind it, so `heroes add` picks no version from it" + not_served.MAY_DO
+        assert said_of(included(@stuck, index: index, e: two, program: app)) == "index_refused: " + gone + "; and the log this program kept, of 1 record, holds no json 1.1.0, so nothing was fetched" + not_served.MAY_DO
+
+    staging.ended(@stuck)
+    assert read_file(SCRATCH + "/waits").must() == "."
+
+    # Back at the head before, whole: it is what the log is now.
+    back: staging.Ledger @= run_between(app, wait: goes_back)
+    assert news_said(news(@back, index: index)) == "1 record"
+    staging.ended(@back)
     assert !process.remove_tree(SCRATCH).is_err()
 
 test "a head kept from another index's log is told as one this index's keys do not verify, whatever the index serves (panel 274's R8)"
