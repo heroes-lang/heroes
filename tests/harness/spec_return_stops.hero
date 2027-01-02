@@ -634,7 +634,7 @@ test "the sentence, both stops and the golden as the tree holds them agree"
     for arm in c_return_arms(c).must()
         kinds @ kinds.push(arm.kind)
 
-    assert kinds.join(" ") == "UNSURE SWITCHED REENTERED ONSTACK HELD PARKED OFFSTACK UNPLACED AWAY default"
+    assert kinds.join(" ") == "UNSURE SWITCHED REENTERED ONSTACK HELD PARKED OFFSTACK UNPLACED AWAY CROWDED default"
     got = cases_in_tree()
     assert got.len() == 1
     spec = read_file("spec/heroes-spec.md").must()

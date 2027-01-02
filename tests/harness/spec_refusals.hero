@@ -221,7 +221,9 @@ test "a refusal that keeps neither claim, a sentence that loses one and an extra
 # the handler's frames after a switch it cannot see). PARKED is the case
 # spec § 13 calls *after C left it any other way* (panel 262's R1): a jump
 # to the runner's save lands in no call the signal interrupted, so the
-# handler has not ended, and its words keep *was not seen to end*.
+# handler has not ended, and its words keep *was not seen to end*. And
+# CROWDED, which defect 3539 added: more of C's handlers stand in the process
+# than the runtime keeps one by one, so it cannot say which of them stands.
 test "the runtime's refusals as the tree holds them keep a claim each, and the arms are the ones the sitting named"
     c = read_file("runtime/parts/sigguard.c").must()
     got = refusals(c)
@@ -230,5 +232,5 @@ test "the runtime's refusals as the tree holds them keep a claim each, and the a
     for arm in got
         kinds @ kinds.push(arm.kind)
 
-    assert kinds.join(" ") == "DELIVERED STANDING UNPLACED AWAY SWITCHED REENTERED ONSTACK HELD PARKED OFFSTACK UNFOLLOWED default"
+    assert kinds.join(" ") == "DELIVERED STANDING UNPLACED AWAY CROWDED SWITCHED REENTERED ONSTACK HELD PARKED OFFSTACK UNFOLLOWED default"
     assert verdict(spec: read_file("spec/heroes-spec.md").must(), c: c) == ""
