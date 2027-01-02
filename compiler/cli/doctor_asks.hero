@@ -485,6 +485,15 @@ test "a program whose interpreter's path runs through a file is told by its file
     assert unstarted(capture(program: tool, words: [tool, "--version"], scratch: ok(dir)))
     assert !process.remove_tree(dir).is_err()
 
+# What a `none` says, which a row tells with its own advice beside it.
+function why_none(answer: str?) -> str
+    match answer
+        .ok => return "answered"
+        .err e =>
+            if e.code != "none"
+                return e.code
+            return e.msg
+
 # DEFECT 3541: a row's program Windows ended before its first instruction was
 # *was ended by exception 3221225794, saying nothing on its errors*, and the
 # MSVC row's clang *exited 3221225794 and said nothing*, with the advice to
@@ -502,5 +511,5 @@ test "a probe's program Windows could not start is told so with its way out, and
     assert told(died, otherwise: "") == "clang could not link a C program: `" + linker + "`: what it started died, or the system could not start it — the same line may work when typed again"
     refused = unlinked(said: "lld-link: error: could not open 'libcmt.lib'\n", code: 1)
     assert !unstarted(refused)
-    assert told(refused, otherwise: "") == "clang could not link a C program: `lld-link: error: could not open 'libcmt.lib'`"
-    assert told(unlinked(said: "", code: 0x80000003), otherwise: "") == "clang could not link a C program: it exited 0x80000003 and said nothing"
+    assert why_none(refused) == "clang could not link a C program: `lld-link: error: could not open 'libcmt.lib'`"
+    assert why_none(unlinked(said: "", code: 0x80000003)) == "clang could not link a C program: it exited 0x80000003 and said nothing"
