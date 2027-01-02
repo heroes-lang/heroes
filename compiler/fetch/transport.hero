@@ -364,14 +364,15 @@ test "a local file is read byte for byte, and a missing file, a folder and a fil
 
     # A path past what this system opens, by one name or whole, is never an
     # absence, which every reader takes as what the index serves (3223). It
-    # is told whole and as the system spells it, with `\` on Windows, where
-    # the address and git's root are spelled with `/`.
+    # is told whole: a path too long as the system spells it, with `\` on
+    # Windows, where the address and git's root are spelled with `/`, and one
+    # holding a name too long as it was handed over (`path_room.part_past`).
     for shape in ["n".repeat(256), "n/".repeat(to_u64(path_room.limit(folder: false)).must()) + "x"]
         long = address.judged("file://../src/" + shape, root: root).must()
         spelled: [str] @= []
 
         for c in long.local.chars()
-            if c == "/" && process.exe_suffix() == ".exe"
+            if c == "/" && shape.len() > 256 && process.exe_suffix() == ".exe"
                 spelled @ spelled.push("\\")
             else
                 spelled @ spelled.push(c)

@@ -52,15 +52,13 @@ function no_room(home: str) -> ()?
 # than the staging folder's name, and a folder moves with whatever it holds,
 # so a tree could be staged whole and placed where no build could open it.
 function openable(tree: str, at: str, what: str) -> ()?
-    windows = process.exe_suffix() == ".exe"
     longest: str @= ""
     most: i64 @= -1
 
     for one in files.own_files_under(tree)
-        units = path_room.units_of(text: one, windows: windows)
-
-        if units > most
-            most @ units
+        # In bytes, as a path is held to its limit on every system.
+        if one.len() > most
+            most @ one.len()
             longest @ one
 
     if most < 0

@@ -489,9 +489,15 @@ test "a file the system takes is written though its private name would pass the 
     short = tight + "/abcde"
     assert path_room.judged(short).units == most
     told = failure_of(rewrite(path: short, text: "x"))
+
+    # The private name is told whole, as the system spells it.
+    beside: str @= tight + "/."
+
+    if process.exe_suffix() == ".exe"
+        beside @ path_room.judged(tight).whole + "\\."
     assert strings.starts_with(
         text: told,
-        prefix: "not_written: cannot write " + short + ": no private name for its new text fits beside it: " + tight + "/."
+        prefix: "not_written: cannot write " + short + ": no private name for its new text fits beside it: " + beside
     )
     assert strings.ends_with(
         text: told,

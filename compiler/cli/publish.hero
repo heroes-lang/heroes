@@ -122,10 +122,11 @@ constant NAME_KEPT: i64
 
 # How many bytes of its last part's name, the bytes from `cut` on, the
 # private name of `path` keeps: NAME_KEPT, and fewer where `path` and
-# `suffix` pass the system's limit on a path in its own measure
-# (`path_room.judged`). The name then loses the units the limit is passed
-# by; a character takes no more units than bytes, so that many bytes, cut
-# back to a character, keep the whole within the limit. None where the
+# `suffix` pass the limit on a path (`path_room.judged`). The name then loses
+# the bytes the limit is passed by, which is what a path is counted in on
+# every system; Windows counted the characters of one until defect 3518, and
+# the name's went on being counted so, which kept too little of a name of two
+# bytes a character (the CI's Windows leg, 2026-12-28). None where the
 # folder and the suffix alone pass it, which `author_file.staged_over` tells
 # before staging; NAME_KEPT where the system would not answer, as before.
 function name_room(path: str, cut: i64, suffix: str) -> i64
@@ -134,8 +135,7 @@ function name_room(path: str, cut: i64, suffix: str) -> i64
 
     if whole.units < 0 || over <= 0
         return NAME_KEPT
-    windows = process.exe_suffix() == ".exe"
-    left = path_room.units_of(text: path.slice(from: cut, to: path.len()), windows: windows) - over
+    left = path.len() - cut - over
 
     if left <= 0
         return 0
