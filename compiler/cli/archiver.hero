@@ -82,7 +82,7 @@ function archiving(tool: Archiver, staged: str, objects: [str], err_path: str) -
 
 # The objects archived into `staged` by the archiver clang names.
 function archived(t: toolchain.Toolchain, staged: str, objects: [str], err_path: str) -> ()?
-    tool = archiver(t, err_path: err_path)
+    tool = archiver(t, err_path: err_path)?
     done = archiving(tool, staged: staged, objects: objects, err_path: err_path)
     ran = done.ran
     stranded = stranded_said(tool, ran: ran)
@@ -90,7 +90,7 @@ function archived(t: toolchain.Toolchain, staged: str, objects: [str], err_path:
     if stranded.len() > 0
         return fail(
             code: "no_archiver",
-            msg: "the platform layer could not be archived: " + stranded + ".\n  " + os_reason.found_way(found: ran.found, why: ran.why)
+            msg: "the platform layer could not be archived: " + stranded + ".\n  " + stranded_way(tool, ran: ran)
         )
 
     if !ran.started
@@ -102,7 +102,7 @@ function archived(t: toolchain.Toolchain, staged: str, objects: [str], err_path:
     if ran.code != 0 || !done.made
         return fail(
             code: "failed",
-            msg: "the platform layer could not be archived: `" + tool.program + "` exited " + ran.code.to_str() + said_after(done.said)
+            msg: "the platform layer could not be archived: `" + tool.program + "` exited " + os_reason.status(ran.code) + said_after(done.said)
         )
     return ok()
 
@@ -112,8 +112,12 @@ function archived(t: toolchain.Toolchain, staged: str, objects: [str], err_path:
 # (13 of mode 644). Both refusals said *clang names no archiver beside it,
 # and none is on PATH* of an `ar` standing first on the PATH, and of the one
 # clang named by its path. "" where the archiver started, or no file of its
-# name stood, a folder being none.
+# name stood, a folder being none. **So is one Windows ended before its first
+# instruction** (defect 3541), which stood and whose search named no file.
 function stranded_said(tool: Archiver, ran: process.Ran) -> str
+    if !ran.started && os_reason.unbegun(ran.why) != ""
+        return "`" + tool.program + "` could not be started: " + os_reason.told(ran.why)
+
     if ran.started || ran.stream >= 0 || ran.found.len() == 0 || process.is_directory(ran.found)
         return ""
     who: str @= "`" + tool.program + "`"
@@ -121,6 +125,12 @@ function stranded_said(tool: Archiver, ran: process.Ran) -> str
     if tool.program == ran.found
         who @ "the archiver clang names"
     return os_reason.found_unstarted(program: who, found: ran.found) + ": " + os_reason.told(ran.why)
+
+# The way out of such a start.
+function stranded_way(tool: Archiver, ran: process.Ran) -> str
+    if os_reason.unbegun(ran.why) != ""
+        return os_reason.tool_way(why: ran.why, tool: tool.program)
+    return os_reason.found_way(found: ran.found, why: ran.why)
 
 function said_after(said: str) -> str
     if strings.trimmed(said).len() == 0
@@ -140,22 +150,22 @@ function archive_line(tool: Archiver, staged: str, objects: [str]) -> [str]
 # The archiver for `t`'s target: the first of `wanted` that clang names by a
 # path where a file stands, else the last of them by its bare name, which
 # `PATH` may still answer and whose failure to start says what was looked for.
-function archiver(t: toolchain.Toolchain, err_path: str) -> Archiver
+function archiver(t: toolchain.Toolchain, err_path: str) -> Archiver?
     return archiver_for(target: t.target, err_path: err_path)
 
 # The same, of a target alone, which `heroes doctor` reads from clang without
 # a toolchain, so it writes only where its probes do (defect 2485).
-function archiver_for(target: str, err_path: str) -> Archiver
+function archiver_for(target: str, err_path: str) -> Archiver?
     wanted = wanted_for(target)
 
     for name in wanted
-        found = clang_asked.tool_beside(name: name, err_path: err_path)
+        found = clang_asked.tool_beside(name: name, err_path: err_path)?
 
         if found.len() > 0
-            return archiver_named(name: name, program: found, target: target)
+            return ok(archiver_named(name: name, program: found, target: target))
 
     last = wanted[wanted.len() - 1]
-    return archiver_named(name: last, program: last, target: target)
+    return ok(archiver_named(name: last, program: last, target: target))
 
 # What `heroes doctor` says of the archiver a cold build asks for, **asked
 # what the build asks it, an object archived** (defect 3084): the one clang
@@ -173,7 +183,7 @@ function archiver_said(runtime: str, target: str, scratch: str?, floor: [str]) -
         return ok("none needed: the runtime at " + runtime + " has no platform layer")
     dir = scratch?
     process.mkdir_all(dir)?
-    tool = archiver_for(target: target, err_path: publish.private_name(dir + "/heroes-doctor-archiver.txt"))
+    tool = archiver_for(target: target, err_path: publish.private_name(dir + "/heroes-doctor-archiver.txt"))?
     probe = publish.private_name(dir + "/heroes-doctor-archive")
     process.mkdir_all(probe)?
     answer = archived_here(tool, target: target, dir: probe, floor: floor)
@@ -220,13 +230,13 @@ function archiving_told(tool: Archiver, done: Archiving, target: str) -> str?
     if stranded.len() > 0 && tool.by_path
         return fail(
             code: "no_archiver",
-            msg: "none that starts: " + stranded + links + " — " + os_reason.found_way(found: ran.found, why: ran.why)
+            msg: "none that starts: " + stranded + links + " — " + stranded_way(tool, ran: ran)
         )
 
     if stranded.len() > 0
         return fail(
             code: "no_archiver",
-            msg: "none that starts: " + beside + ", and " + stranded + links + " — " + os_reason.found_way(found: ran.found, why: ran.why)
+            msg: "none that starts: " + beside + ", and " + stranded + links + " — " + stranded_way(tool, ran: ran)
         )
 
     if !ran.started && tool.by_path
@@ -250,7 +260,7 @@ function archiving_told(tool: Archiver, done: Archiving, target: str) -> str?
     if ran.code != 0
         return fail(
             code: "no_archiver",
-            msg: "none that archives: " + whose + " exited " + ran.code.to_str() + " archiving an object as a build does" + doctor_asks.on_errors(done.said) + links
+            msg: "none that archives: " + whose + " exited " + os_reason.status(ran.code) + " archiving an object as a build does" + doctor_asks.on_errors(done.said) + links
         )
     return fail(
         code: "no_archiver",
@@ -289,7 +299,7 @@ function symbols_listed_with(t: toolchain.Toolchain, flags: [str], path: str, ou
     lister: str @= "nm"
 
     if link_flags.msvc(t.target)
-        lister @ clang_asked.tool_beside(name: "llvm-nm", err_path: out + ".asked.txt")
+        lister @ clang_asked.tool_beside(name: "llvm-nm", err_path: out + ".asked.txt").default("")
 
         if lister.len() == 0
             lister @ "llvm-nm"
@@ -324,6 +334,31 @@ test "an archiver is asked of clang in the target's order, and told its own word
     assert archive_line(llvm, staged: "s.a", objects: ["x.o"]) == ["llvm-ar", "rcsD", "s.a", "x.o"]
     lib = archiver_named(name: "llvm-lib", program: "llvm-lib", target: "x86_64-pc-windows-msvc")
     assert archive_line(lib, staged: "s.lib", objects: ["x.o"]) == ["llvm-lib", "/out:s.lib", "x.o"]
+
+# An archiver Windows ended before its first instruction stood where its start
+# looked, so neither the build nor doctor says that none is on the PATH.
+test "an archiver Windows ended before its first instruction is told as that, by a build and by doctor (defect 3541)"
+    ended = clang_asked.ended_by(0xc0000135)
+    told = "could not be started: Windows ended it before its first instruction (0xC0000135: a library it needs is not there)"
+    way = "'s own, so look at its installation, and install it again where one is missing"
+    windows = "x86_64-pc-windows-msvc"
+    beside = archiver_named(name: "llvm-lib", program: "C:/llvm/bin/llvm-lib.exe", target: windows)
+    found = archiver_named(name: "llvm-lib", program: "llvm-lib", target: windows)
+    assert stranded_said(found, ran: ended) == "`llvm-lib` " + told
+    assert stranded_way(found, ran: ended) == "the library is `llvm-lib`" + way
+    done = Archiving(ran: ended, said: "", made: false)
+
+    match archiving_told(beside, done: done, target: windows)
+        .ok _ => assert false
+        .err e =>
+            assert e.msg == "none that starts: `C:/llvm/bin/llvm-lib.exe` " + told + ", so no program links its platform layer — the library is `C:/llvm/bin/llvm-lib.exe`" + way
+
+    match archiving_told(found, done: done, target: windows)
+        .ok _ => assert false
+        .err e =>
+            assert strings.starts_with(text: e.msg, prefix: "none that starts: clang names no `")
+            assert strings.holds(text: e.msg, needle: "` beside it, and `llvm-lib` " + told)
+            assert !strings.holds(text: e.msg, needle: "PATH")
 
 # Defect 3074: an archiver whose start found a file and could not start it is
 # told by that file, named once where clang named it by that path, and a name

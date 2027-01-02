@@ -29,6 +29,7 @@ use cli/deps
 use cli/digest
 use cli/files
 use cli/layer_refused
+use cli/lone_needs
 use cli/opening
 use cli/process
 use cli/publish
@@ -93,7 +94,7 @@ function object(t: toolchain.Toolchain, member: str, name: str, rule: str?, word
 
     # What the member needs from outside it, asked while its object stands
     # (defect 2489, `cli/supplied.hero`).
-    for needed in supplied_kept.alone_needs(t, object: archived, what: "asking which names the platform layer's " + name + " needs")
+    for needed in lone_needs.alone_needs(t, object: archived, what: "asking which names the platform layer's " + name + " needs")?
         needs @ needs.push(name + "\t" + needed)
 
     if rule.is_err() || !opening.covers(rule, listed: rows) || !stood.held(rows, since: since, memo: memo) || !stood.held(rule.must(), since: since, memo: memo)
@@ -103,9 +104,9 @@ function object(t: toolchain.Toolchain, member: str, name: str, rule: str?, word
     staged = publish.private_name(kept)
     files.second_name(existing: archived, name: staged)?
     served.seal(staged: staged, object: kept)?
-    publish.write_whole(path: supplied_kept.layer_needs_path(kept), text: needs.join("\n"), keyed: true)?
-    publish.publish(staged: staged, path: kept, keyed: true)?
-    publish.write_whole(path: stem + ".deps.txt", text: listing, keyed: true)?
+    publish.write_whole(path: supplied_kept.layer_needs_path(kept), text: needs.join("\n"), keyed: .answer)?
+    publish.publish(staged: staged, path: kept, keyed: .answer)?
+    publish.write_whole(path: stem + ".deps.txt", text: listing, keyed: .answer)?
     return ok(Member(object: archived, rows: rows, needs: needs))
 
 # The message `got` carries where it is a member's failure

@@ -43,6 +43,7 @@
 use cli/archiver
 use cli/held_text
 use cli/link_flags
+use cli/os_reason
 use cli/publish
 use cli/read_back
 use cli/strings
@@ -59,15 +60,16 @@ record Held
     strong: bool
 
 # Whether `name`, which the link took from `supplier`, is defined weak by
-# every one of `files` that defines it, the supplier's file among them.
-function offered(t: toolchain.Toolchain, name: str, supplier: str, files: [str]) -> bool
+# every one of `files` that defines it, the supplier's file among them; a
+# failure where a file's lister did not start.
+function offered(t: toolchain.Toolchain, name: str, supplier: str, files: [str]) -> bool?
     if supplier == "" || link_flags.msvc(t.target)
-        return false
+        return ok(false)
     own = supplied_names.archive_of(supplier)
-    first = held(t, file: own, name: name)
+    first = held(t, file: own, name: name)?
 
     if first.strong || !first.weak
-        return false
+        return ok(false)
     seen: {str: bool} @= {}
     seen[own] @ true
 
@@ -77,10 +79,10 @@ function offered(t: toolchain.Toolchain, name: str, supplier: str, files: [str])
         if seen[archive].is_err()
             seen[archive] @ true
 
-            if held(t, file: archive, name: name).strong
-                return false
+            if held(t, file: archive, name: name)?.strong
+                return ok(false)
 
-    return true
+    return ok(true)
 
 # **Whether the library is one the loader binds at run time**, where a
 # `hidden` definition of its hook is no replacement (defect 3205,
@@ -128,8 +130,10 @@ function files_read(printed: str, listing: str, apple: bool) -> [str]
     return out
 
 # What `file` holds of `name`, listed under `build/` and removed; nothing
-# where the lister could not read it.
-function held(t: toolchain.Toolchain, file: str, name: str) -> Held
+# where the lister could not read it, and a failure where it did not start:
+# read as nothing, that was an answer kept for every later build
+# (`cli/replaced_asked.hero`, defect 3545).
+function held(t: toolchain.Toolchain, file: str, name: str) -> Held?
     apple = link_flags.apple(t.target)
     shared = !apple && supplied_versions.shared(file)
     flags: [str] @= []
@@ -143,9 +147,15 @@ function held(t: toolchain.Toolchain, file: str, name: str) -> Held
     text = read_back.words(listing)
     publish.discard(listing)
 
-    if !ran.started || ran.code != 0 || text.is_err()
-        return Held(weak: false, strong: false)
-    return held_in(listing: text.must(), name: name, apple: apple, shared: shared)
+    if !ran.started
+        return fail(
+            code: "failed",
+            msg: "the program that lists what `" + file + "` defines, `nm` or `llvm-nm`, could not be started, so whether it defines `" + name + "` is not known; " + os_reason.told(ran.why)
+        )
+
+    if ran.code != 0 || text.is_err()
+        return ok(Held(weak: false, strong: false))
+    return ok(held_in(listing: text.must(), name: name, apple: apple, shared: shared))
 
 # What one listing holds of `name`: Darwin's `nm -m` words, a definition
 # being `external` and weak where `weak` precedes it, never `(undefined)`;

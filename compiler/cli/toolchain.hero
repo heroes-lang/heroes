@@ -239,11 +239,23 @@ function compile_words(t: Toolchain) -> [str]
 # so the warm one linked the old object. It is asked of clang at every build
 # and keyed, as a unit's opening is, and nothing is served warm without it.
 function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
+    none: [str] = []
+    return runtime_made(t, level: level, sanitize: sanitize, more: none)
+
+# That object compiled with the words `more` besides, which its key carries, so
+# neither is ever served for the other (`cli/link_unlanded.hero`, the one
+# caller with a word to add; none, and the key is what it was).
+function runtime_made(t: Toolchain, level: str, sanitize: bool, more: [str]) -> str?
     memo: {str: str} @= {}
-    words = strings.with_all(list: compile_words(t), more: flags.level_words(level: level, sanitize: sanitize))
+    plain = strings.with_all(list: compile_words(t), more: flags.level_words(level: level, sanitize: sanitize))
+    words = strings.with_all(list: plain, more: more)
     reach = opening.of_runtime(build: t.build, runtime: t.runtime, words: words, @memo)
+    beside: str @= ""
+
+    if more.len() > 0
+        beside @ "|more:" + more.join(" ")
     key = digest.digest(
-        t.fingerprint + "|" + t.compiler_key + "|" + build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|reaches:" + opening.key_text(reach)
+        t.fingerprint + "|" + t.compiler_key + "|" + build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|reaches:" + opening.key_text(reach) + beside
     )
     process.mkdir_all(t.build)?
     stem = t.build + "/runtime-" + key
@@ -283,16 +295,16 @@ function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
     # the build in hand alone, by its private name.
     if !stood.held(rows.must(), since: since, memo: memo) || !stood.held(reach.default(""), since: since, memo: memo)
         moved = publish.private_name(stem) + ".o"
-        publish.publish(staged: staged, path: moved, keyed: false)?
+        publish.publish(staged: staged, path: moved, keyed: .no)?
         return ok(moved)
     listing = deps.pointer_text(rows.must())
     object = stem + "-" + listing.slice(from: 0, to: 16) + ".o"
     served.seal(staged: staged, object: object)?
-    publish.publish(staged: staged, path: object, keyed: true)?
+    publish.publish(staged: staged, path: object, keyed: .answer)?
 
     # Recorded only where the reach holds every file the compile read.
     if opening.covers(reach, listed: rows.must())
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
     return ok(object)
 
 ## Tests

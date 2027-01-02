@@ -247,7 +247,7 @@ function dump(t: toolchain.Toolchain, words: [str], text: str) -> str?
     dir = t.build + "/member-ask"
     process.mkdir_all(dir)?
     unit = dir + "/dump-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out_path = publish.private_name(dir + "/dump.txt")
     line: [str] @= ["clang", "-fsyntax-only", "-Xclang", "-fdump-record-layouts"]
 

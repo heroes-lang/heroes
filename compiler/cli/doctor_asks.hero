@@ -12,6 +12,7 @@
 # defect 2485 the probes made `build/` there before the cache's row was
 # asked, and the row said *nothing was written* beside the empty folder.
 
+use cli/clang_asked
 use cli/clang_died
 use cli/environment
 use cli/link_start
@@ -133,6 +134,14 @@ function refused_start(program: str, ran: process.Ran) -> str?
 
     if ran.why == 2 || ran.found.len() > 0
         return fail(code: "none", msg: program + " is not on this machine")
+
+    # One Windows ended before its first instruction (defect 3541): the clang
+    # row said it *was ended by exception 3221225794*.
+    if os_reason.unbegun(ran.why) != ""
+        return fail(
+            code: "unstarted",
+            msg: program + " could not be started: " + os_reason.told(ran.why) + " — " + os_reason.tool_way(why: ran.why, tool: program)
+        )
     return fail(
         code: "unstarted",
         msg: program + " could not be started: " + os_reason.told(ran.why) + " — any reason but 2 is the machine refusing to start it, for its own"
@@ -180,7 +189,7 @@ function capture(program: str, words: [str], scratch: str?) -> str?
         return fail(code: "failed", msg: asked + " was " + clang_died.ending(ran.signal) + on_errors(complaint))
 
     if ran.code != 0
-        return fail(code: "failed", msg: asked + " exited " + ran.code.to_str() + on_errors(complaint))
+        return fail(code: "failed", msg: asked + " exited " + os_reason.status(ran.code) + on_errors(complaint))
 
     match said
         .err e => return fail(code: "failed", msg: asked + " exited 0, and its answer could not be read back: " + e.msg)
@@ -213,6 +222,21 @@ function first_line(text: str) -> str
         run @ run.push(ch)
 
     return trim_ends(run.join(""))
+
+# A refusal's lines on one row, each after the first behind a dash.
+function on_one_row(msg: str) -> str
+    rows: [str] @= []
+    run: [str] @= []
+
+    for ch in msg.chars()
+        if ch == "\n"
+            rows @ rows.push(trim_ends(run.join("")))
+            run @ []
+        else
+            run @ run.push(ch)
+
+    rows @ rows.push(trim_ends(run.join("")))
+    return rows.join(" — ")
 
 function trim_ends(text: str) -> str
     cs = text.chars()
@@ -262,13 +286,33 @@ function linked_and_ran(dir: str, source: str) -> str?
         return fail(code: "none", msg: "clang is not on this machine, so nothing was linked")
 
     if built.code != 0
-        return fail(code: "none", msg: "clang could not link a C program: " + first_said(link.said, code: built.code))
+        return unlinked(said: link.said, code: built.code)
     ran = process.run(program: binary, words: [binary], out: said, err: process.discard())
     answered = reading.text_of(said)
 
-    if !ran.started || ran.code != 0 || answered.is_err() || answered.must() != "linked"
+    if !ran.started
+        return fail(
+            code: "unstarted",
+            msg: "clang linked a C program, and it could not be started: " + os_reason.built_told(why: ran.why, joint: " — ")
+        )
+
+    if ran.code != 0 || answered.is_err() || answered.must() != "linked"
         return fail(code: "none", msg: "clang linked a C program, and it did not run to its end")
     return ok("clang compiled, linked and ran a C program")
+
+# Why the probe did not link: in clang's words, `none`, whose row adds what to
+# install; and `unstarted`, with none of that advice, where what clang started
+# died or never began, its linker among them, which is no toolchain missing
+# (defect 3541: on Windows clang says one thing of the two).
+function unlinked(said: str, code: i64) -> str?
+    msg = "clang could not link a C program: " + first_said(said, code: code)
+
+    if clang_died.died_by(said) == ""
+        return fail(code: "none", msg: msg)
+    return fail(
+        code: "unstarted",
+        msg: msg + ": what it started died, or the system could not start it — the same line may work when typed again"
+    )
 
 # The first line clang wrote, or its exit code where it wrote none. Read as
 # `read_back.words` reads, so a linker's words in its own code page are quoted with
@@ -278,7 +322,7 @@ function first_said(said: str, code: i64) -> str
     line = first_line(said)
 
     if line.len() == 0
-        return "it exited " + code.to_str() + " and said nothing"
+        return "it exited " + os_reason.status(code) + " and said nothing"
     return "`" + line + "`"
 
 ## Tests
@@ -440,3 +484,23 @@ test "a program whose interpreter's path runs through a file is told by its file
     assert told(refused_start(program: "clang", ran: ran), otherwise: "not found — install a C toolchain") == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 20 — 20 of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that runs through a file as if it were a folder: repair or replace `" + tool + "`"
     assert unstarted(capture(program: tool, words: [tool, "--version"], scratch: ok(dir)))
     assert !process.remove_tree(dir).is_err()
+
+# DEFECT 3541: a row's program Windows ended before its first instruction was
+# *was ended by exception 3221225794, saying nothing on its errors*, and the
+# MSVC row's clang *exited 3221225794 and said nothing*, with the advice to
+# install Visual Studio's Build Tools. By number, on every platform.
+test "a probe's program Windows could not start is told so with its way out, and a crash by the number Windows writes (defect 3541)"
+    ready = refused_start(program: "clang", ran: clang_asked.ended_by(0xc0000142))
+    assert unstarted(ready)
+    assert told(ready, otherwise: "not found") == "clang could not be started: Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready) — the same line may work when typed again; where it never does, look at `clang`'s own installation"
+    missing = refused_start(program: "git", ran: clang_asked.ended_by(0xc0000135))
+    assert unstarted(missing)
+    assert told(missing, otherwise: "not found") == "git could not be started: Windows ended it before its first instruction (0xC0000135: a library it needs is not there) — the library is `git`'s own, so look at its installation, and install it again where one is missing"
+    linker = "clang: error: linker command failed due to signal (use -v to see invocation)"
+    died = unlinked(said: linker + "\n", code: 1)
+    assert unstarted(died)
+    assert told(died, otherwise: "") == "clang could not link a C program: `" + linker + "`: what it started died, or the system could not start it — the same line may work when typed again"
+    refused = unlinked(said: "lld-link: error: could not open 'libcmt.lib'\n", code: 1)
+    assert !unstarted(refused)
+    assert told(refused, otherwise: "") == "clang could not link a C program: `lld-link: error: could not open 'libcmt.lib'`"
+    assert told(unlinked(said: "", code: 0x80000003), otherwise: "") == "clang could not link a C program: it exited 0x80000003 and said nothing"

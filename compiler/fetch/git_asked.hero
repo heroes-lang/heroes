@@ -17,6 +17,7 @@
 # 2026-12-24 with git 2.25.1, 2.47.3 and 2.98.0).
 
 use cli/files
+use cli/os_reason
 use cli/path_room
 use cli/process
 use cli/strings
@@ -96,7 +97,7 @@ function answered(tools: transport.Tools, h: git_handed.Handed, q: Question, scr
     _ = process.remove_file(scratch + "/git-packets.txt").is_err()
 
     if !e.ran.started
-        return git_run.no_git(tools.git)
+        return git_run.no_git(tools.git, why: e.ran.why)
 
     if e.outgrew
         return fail(
@@ -126,7 +127,7 @@ function answered(tools: transport.Tools, h: git_handed.Handed, q: Question, scr
         )
     return fail(
         code: r.failed_as,
-        msg: "`git " + git_run.verb_of(q.verb) + "` exited " + e.ran.code.to_str() + ": " + said + git_handed.refused_for(h, tag: q.tag, program: tools.program)
+        msg: "`git " + git_run.verb_of(q.verb) + "` exited " + os_reason.status(e.ran.code) + ": " + said + git_handed.refused_for(h, tag: q.tag, program: tools.program)
     )
 
 # git's run for the question `q` of the source `h`, given `more` beside what

@@ -15,7 +15,7 @@
 # words name for seeing every error (`link_folds.cut_flag`), and the words
 # of that run read in place of the cut ones, the markers the first carried
 # kept. **What it folded is asked of each object of the line alone**, the
-# question `supplied_kept.object_needs` asks the runtime's object, kept by
+# question `lone_needs.object_needs` asks the runtime's object, kept by
 # the object's folder and name, which carry its key: a warm refused build
 # asks nothing again. Each object needing a folded name is carried in the
 # words as one marker of kind `link_report.ASKED`, which
@@ -28,12 +28,12 @@ use cli/author_file
 use cli/link_folds
 use cli/link_report
 use cli/link_warning
+use cli/lone_needs
 use cli/process
 use cli/publish
 use cli/strings
 use cli/supplied
 use cli/supplied_judged
-use cli/supplied_kept
 use cli/supplied_names
 use cli/supplied_thin
 use cli/toolchain
@@ -60,18 +60,22 @@ function asked(t: toolchain.Toolchain, j: supplied.Judging, objects: [str], line
     if names.len() == 0
         return words
     out: [str] @= [words]
+    none: [str] = []
 
     for object in objects
         if !strings.ends_with(text: object, suffix: ".o") && !strings.ends_with(text: object, suffix: ".obj")
             continue
-        needs = supplied_kept.object_needs(
+
+        # The link is refused either way, so an object that could not be asked
+        # is one its words do not name.
+        needs = lone_needs.object_needs(
             t,
             object: object,
             what: "asking which names " + supplied_names.base_of(object) + " needs"
         )
 
         for name in names
-            if supplied_names.named_in(needs, name: name)
+            if supplied_names.named_in(needs.default(none), name: name)
                 out @ out.push(
                     supplied_judged.marker(
                         kind: link_report.ASKED,
@@ -137,7 +141,7 @@ test "a name the linker folded is asked of each object alone, and every object n
 
     for kept in [[root, "base2495_m\nhero_print_end\n"], [alias, "base2495_m\n"], [other, "puts\n"]]
         _ = author_file.rewrite(
-            path: dir + "/supplied-alone-" + supplied_kept.kept_name(kept[0]) + ".txt",
+            path: dir + "/supplied-alone-" + lone_needs.kept_name(kept[0]) + ".txt",
             text: kept[1]
         ).is_err()
 

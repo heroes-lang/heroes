@@ -88,15 +88,16 @@ function reach_each(s: source.Source, decls: [ast.Decl], headers: [str], edges: 
 # word its head line says: a group that binds and does not say it is refused
 # at its string, `certain` to take the word, since the file the refusal names
 # is the runtime's; one saying it that binds nothing, at its word. A group
-# with no reach read is not judged here.
-function told(s: source.Source, decls: [ast.Decl], reaches: {i64: Reach}, t: toolchain.Toolchain, linking: layer_libraries.Linking) -> [diag.Diagnostic]
+# with no reach read is not judged here. A failure where what a library calls
+# could not be asked.
+function told(s: source.Source, decls: [ast.Decl], reaches: {i64: Reach}, t: toolchain.Toolchain, linking: layer_libraries.Linking) -> [diag.Diagnostic]?
     out: [diag.Diagnostic] @= []
     files = runtime_key.layer_files(t.runtime).default([])
 
     if files.len() == 0
-        return out
+        return ok(out)
     declared = layer_header.declared(decls)
-    needs = layer_libraries.asked(
+    asked = layer_libraries.asked(
         t,
         s,
         decls,
@@ -104,6 +105,7 @@ function told(s: source.Source, decls: [ast.Decl], reaches: {i64: Reach}, t: too
         names: declared_names(t.runtime),
         wanted: wanted(decls, reaches: reaches, declared: declared)
     )
+    needs = asked?
     seen: {i64: bool} @= {}
     names: {str: str} @= {}
     read: bool @= false
@@ -176,7 +178,7 @@ function told(s: source.Source, decls: [ast.Decl], reaches: {i64: Reach}, t: too
                 )
             )
 
-    return out
+    return ok(out)
 
 # Whether a library of the program is to be asked what it calls of the layer:
 # where a group says `layer`, and a group naming a library either does not

@@ -111,11 +111,12 @@ function mistrusted(git_said: str) -> bool
 # git knows what it will be asked: an index over `https://` needs no program,
 # `heroes` reading it itself since feature 3227 (R10; curl until then), so
 # the verbs go on without a root, and a `file://` source, which only the root
-# admits, is refused as the tool's, exit 2.
-function no_git(asked: str) -> Root
+# admits, is refused as the tool's, exit 2; `way`, out of such a start, is
+# git's own refusal's (`git_run.way_in`).
+function no_git(asked: str, way: str) -> Root
     return unplaced(
         code: "no_git",
-        why: "cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: install git, or put it on the PATH. Only git can say here which repository that is: " + asked
+        why: "cannot be read: git could not be started on this machine, so the program's repository is not known, and a `file://` source is read only inside it: " + way + ". Only git can say here which repository that is: " + asked
     )
 
 # `written` judged for a program standing at `root`: its shape first, which
@@ -421,7 +422,7 @@ test "a program git names no repository for is told why git was asked and what i
             assert e.code == REFUSED
             assert e.msg == "`file://./x` is read only from inside the program's own repository, and git names none for the program's folder: " + asked + ", and " + git_said
 
-    match judged("file://./x", root: no_git(asked))
+    match judged("file://./x", root: no_git(asked: asked, way: "install git, or put it on the PATH"))
         .ok _ => assert false
         .err e =>
             assert e.code == "no_git"

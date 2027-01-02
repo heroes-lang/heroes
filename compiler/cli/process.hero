@@ -9,35 +9,32 @@
 # runtime hands them to the operating system as a list.
 #
 # WHY THE PUSH IS ONE WORD AT A TIME, and it is not a style choice.
-# `function hero_run(program: cstr, argv: [str])` cannot be declared:
-# `[str]` is `error[ffi_type]`, and packing the words into one
-# NUL-separated string is `error[unknown_escape]`. There is no Heroes
-# value that can carry an argument list across the C boundary, which
-# panel 098 measured with a compiler rather than argued. So the list is
-# built in the runtime, one call per word, and `run` below is the
-# Heroes-side wrapper that makes that invisible to every caller — a
-# `[str]` is perfectly ordinary between two Heroes functions.
+# `function hero_run(program: cstr, argv: [str])` cannot be declared: `[str]`
+# is `error[ffi_type]`, and packing the words into one NUL-separated string is
+# `error[unknown_escape]`. No Heroes value can carry an argument list across
+# the C boundary, which panel 098 measured with a compiler rather than argued.
+# So the list is built in the runtime, one call per word, and `run` below is
+# the wrapper that makes that invisible to every caller, a `[str]` being
+# perfectly ordinary between two Heroes functions.
 #
-# WHAT IT BOUGHT, measured at panel 098. The argument `a b 'c' $HOME`
-# arrives as **14 bytes, untouched**, where a shell without `sq()`
-# delivered **20** — `a b c /Users/joseph`, three words, the quotes
-# eaten and the variable expanded. That class is deleted rather than
-# defended.
+# WHAT IT BOUGHT, measured at panel 098. The argument `a b 'c' $HOME` arrives
+# as **14 bytes, untouched**, where a shell without `sq()` delivered **20** —
+# `a b c /Users/joseph`, three words, the quotes eaten and the variable
+# expanded. That class is deleted rather than defended.
 #
-# AND THE ANSWER GAINED A CHANNEL. `system()` says 127 both for a
-# program that does not exist and for one that ran and exited 127, and
-# a program killed by a signal decodes to zero, reading as success.
-# `Ran.started` is that distinction, and every caller must ask it
-# before reading `code` (panel 098 condition 3).
+# AND THE ANSWER GAINED A CHANNEL. `system()` says 127 both for a program that
+# does not exist and for one that ran and exited 127, and a program killed by a
+# signal decodes to zero, reading as success. `Ran.started` is that distinction,
+# and every caller must ask it before reading `code` (panel 098 condition 3).
 #
-# Panel 033 R5 is still why the wrappers exist: an extern is never
-# callable across a module boundary, so these are the route every other
-# module takes.
+# Panel 033 R5 is still why the wrappers exist: an extern is never callable
+# across a module boundary, so these are the route every other module takes.
 
 use cli/os_reason
 use cli/shown_answer
 use cli/stands
 use cli/strings
+use cli/unasked
 use cli/unlooked
 
 extern "hero_os.h"
@@ -72,10 +69,10 @@ extern "hero_os.h"
 
 # What a finished program answered.
 #
-# `started` first, `code` second — the order is the rule. A program
-# that never ran has no exit code, and `-1` is not one either: reading
-# `code` without asking `started` is how `system()`'s 127 used to be
-# mistaken for a program's own answer.
+# `started` first, `code` second — the order is the rule. A program that
+# never ran has no exit code: reading `code` without asking `started` is how
+# `system()`'s 127 was mistaken for a program's own answer. One Windows ended
+# before its first instruction never ran (defect 3541, `os_reason.launched`).
 record Ran
     code: i64
     started: bool
@@ -104,17 +101,18 @@ record Ran
 # a platform word and this file is not allowed to know what platform it
 # is on.
 #
-# **This paragraph said `discards` until 2026-09-21**, twenty-five lines
-# above a second one that said the opposite and was right
-# (`hero_run_inherits` in `runtime/parts/run.c` treats the empty path as
-# inherit). `run_clang` passed `out: ""` for it, so clang inherited the
-# TEST HARNESS's own capture handle whenever the compiler ran under the
-# net — and a clang that outlived its parent then held that file, which
-# is defect 074 and which `tests/harness/shell.hero` had recorded as an
-# orphan `clang.exe` a month earlier without anybody connecting the two
-# (panel 174, route F).
+# **This paragraph said `discards` until 2026-09-21** (`hero_run_inherits` in
+# `runtime/parts/run.c` inherits). `run_clang` passed `out: ""` for it, so clang
+# held the TEST HARNESS's capture file under the net after its parent had gone:
+# defect 074, the orphan `clang.exe` of `tests/harness/shell.hero` (panel 174).
+# **A clang that died of a question asked here is remembered** (defect 3545):
+# its askers read the silence themselves, and most as no refusal.
 function run(program: str, words: [str], out: str, err: str) -> Ran
-    return run_given(program: program, words: words, out: out, err: err, given: [])
+    ran = run_given(program: program, words: words, out: out, err: err, given: [])
+
+    if program == "clang"
+        unasked.died(ran)
+    return ran
 
 # A variable a program this compiler starts is given, and no other process
 # (panel 242's R6, ratified 2026-11-10; `hero_run_env` in
@@ -163,11 +161,14 @@ function run_fed(folder: str, program: str, words: [str], input: str, out: str, 
     )
     ran = ran_of(code: code, status: status, input: input, out: out, err: err)
     hero_run_reset()
+
+    # Whether a question of clang's was asked at all (`cli/unasked.hero`).
+    if program == "clang"
+        unasked.heard(ran)
     return ran
 
-# The `Ran` of the launch just made, from its answers and the paths it was
-# handed, the rest asked of the runtime, which keeps it until the next, and
-# **before `hero_run_reset`**, which gives back the file the search found.
+# The `Ran` of the launch just made, from its answers and its paths, the rest
+# asked of the runtime **before `hero_run_reset`**, which gives it back.
 function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
     stream: i64 @= -1
     unopened: str @= ""
@@ -175,11 +176,12 @@ function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
     if status == HERO_OS_NO_STREAM
         stream @ hero_run_stream()
         unopened @ [input, out, err][stream]
+    a = os_reason.launched(started: status == HERO_OS_OK, code: code, signal: hero_run_signal(), why: hero_run_why())
     return Ran(
-        code: code,
-        started: status == HERO_OS_OK,
-        why: hero_run_why(),
-        signal: hero_run_signal(),
+        code: a.code,
+        started: a.started,
+        why: a.why,
+        signal: a.signal,
         stream: stream,
         unopened: unopened,
         found: shown_answer.found(),
@@ -531,6 +533,35 @@ test "a run the runtime refuses itself carries its reason, never 0"
         asked @ 87
     assert !ran.started && ran.why == 0 - asked
     assert os_reason.told(ran.why) == "the runtime refused it before the system was asked, for the reason the system numbers " + asked.to_str()
+
+# Defect 3541, of a real launch: `cmd` ends with the number it is asked for, so
+# with the two Windows' loader ends a program by, and with a crash's, which is a
+# program that ran. No other system's program ends by such a number.
+test "a program ended by the number of Windows' loader is read as one that did not start (defect 3541)"
+    if exe_suffix() != ".exe"
+        return
+    unmade = run(program: "cmd", words: ["cmd", "/d", "/c", "exit", "-1073741502"], out: discard(), err: discard())
+    assert !unmade.started && unmade.why == 0xc0000142 && unmade.code == -1 && unmade.signal == 0
+    unfound = run(program: "cmd", words: ["cmd", "/d", "/c", "exit", "-1073741515"], out: discard(), err: discard())
+    assert !unfound.started && unfound.why == 0xc0000135
+    crashed = run(program: "cmd", words: ["cmd", "/d", "/c", "exit", "-1073741819"], out: discard(), err: discard())
+    assert crashed.started && crashed.signal == 0xc0000005 && crashed.code == 0xc0000005
+
+# DEFECT 3545: a clang that did not start is remembered, whatever its caller
+# makes of it, and another program that did not is not: its caller tells it, and
+# no check of the author's program is asked of it.
+test "a clang that did not start is remembered, and another program's start is not (defect 3545)"
+    absent = run(program: "heroes-no-such-program", words: ["heroes-no-such-program"], out: discard(), err: discard())
+    assert !absent.started && !unasked.all_asked().is_err()
+    ran = run(program: "clang", words: ["clang", "--version"], out: discard(), err: discard())
+    assert ran.started && !unasked.all_asked().is_err()
+    unopened = run(
+        program: "clang",
+        words: ["clang", "--version"],
+        out: "build/selftest-no-such-directory/out",
+        err: discard()
+    )
+    assert !unopened.started && unasked.all_asked().is_err()
 
 # DEFECT 3471: on Windows a read, a write in place and a folder made kept C's
 # number and called it the system's, and the runtime's own refusals were

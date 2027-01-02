@@ -29,6 +29,7 @@
 use cli/cache_folder
 use cli/count_tokens
 use cli/environment
+use cli/os_reason
 use cli/process
 use cli/read_back
 use measure/bpe
@@ -115,7 +116,10 @@ function asked(body: str, tag: str) -> str?
     # complaint was nothing and an answer it wrote was *wrote nothing*.
     if ran.code != 0
         told = read_back.words(said).default("")
-        return fail(code: "curl_failed", msg: "`curl` exited " + ran.code.to_str() + ": " + told + version_note(told))
+        return fail(
+            code: "curl_failed",
+            msg: "`curl` exited " + os_reason.status(ran.code) + ": " + told + version_note(told)
+        )
     answer = read_back.words(back)
 
     if answer.is_err()

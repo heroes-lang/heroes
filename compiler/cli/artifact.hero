@@ -70,6 +70,7 @@ use cli/probe_checks
 use cli/probing
 use cli/settled
 use cli/toolchain
+use cli/unasked
 use diag
 use emit
 use emit/externs as emit_externs
@@ -192,6 +193,9 @@ function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.
         return fail(code: "diagnostics", msg: "the one file would not mean the program the units build")
 
     text @ text + layer_carried.text(carried, back: macro_guard.taken_back(saves.bound))
+
+    # Nothing is written of a program clang was not asked every question of.
+    unasked.all_asked()?
 
     if options.output.is_err()
         io.print_artifact(text: text)

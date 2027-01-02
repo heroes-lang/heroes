@@ -111,7 +111,7 @@ function archiver_row(runtime: str, scratch: str?, floor: [str]) -> doctor_fetch
 
     detail = match said
         .ok text => text
-        .err e   => e.msg
+        .err e   => doctor_asks.on_one_row(e.msg)
 
     return doctor_fetch.Asked(program: "archiver", ok: !said.is_err(), detail: detail)
 

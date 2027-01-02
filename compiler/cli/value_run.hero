@@ -9,9 +9,8 @@
 # `cli/value_ask.hero` along the seam between asking and running.
 #
 # **What runs is bounded** (the ffi-pragmatist's condition (d)): stdin is the
-# discard path, the output a file of this probe's own, each run `LIMIT`
-# seconds and `CAP` bytes of output, the runtime's own watchdog and ceiling
-# as `mutate/child.hero` holds a child to them.
+# discard path, the output a file of the probe's own, and the runtime's watchdog
+# and ceiling hold a run to `LIMIT` seconds and `CAP` bytes, as `mutate/child`'s.
 #
 # **The link leaves the program's libraries out, by the platform's own word**:
 # `-dead_strip` on Darwin and `--gc-sections` on Linux drop the functions
@@ -21,6 +20,8 @@
 # leaves a symbol undefined is the header's own code reaching a library, told
 # (panel 218's R2: it passed in silence).
 
+use cli/clang_asked
+use cli/clang_died
 use cli/flags
 use cli/link_flags
 use cli/link_start
@@ -50,7 +51,6 @@ extern "hero_os.h"
     function hero_run_limit_writes(bytes: i64) -> i64
     # `lent`, as `cli/process.hero` declares it: read while it runs, kept never.
     function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
-    function hero_run_signal() -> i64
     function hero_run_discard_path() -> str
 
 # Seconds one run of a probe may take: a probe calls accessors that return a
@@ -91,7 +91,7 @@ record Unit
 function preprocessed(dir: str, one: Unit, defines: bool) -> str?
     process.mkdir_all(dir)?
     unit = dir + "/" + unit_names.c_name(one.module)
-    publish.write_whole(path: unit, text: value_probe.unit_text(one.text), keyed: true)?
+    publish.write_whole(path: unit, text: value_probe.unit_text(one.text), keyed: .question)?
     i_path = publish.private_name(dir + "/unit.i")
     head: [str] @= ["clang", "-E"]
 
@@ -109,8 +109,9 @@ function preprocessed(dir: str, one: Unit, defines: bool) -> str?
     publish.discard(errors)
     text = read_back.words(i_path)
     publish.discard(i_path)
+    clang_asked.begun(ran, what: "preprocessing module `" + one.module + "` to read its header constants' values")?
 
-    if !ran.started || ran.code != 0 || text.is_err()
+    if ran.code != 0 || text.is_err()
         return fail(
             code: "broken",
             msg: "internal error: module `" + one.module + "`'s unit did not preprocess for the probe of its header constants' values, where it compiled: " + value_told.first_error(said_by_clang)
@@ -159,7 +160,7 @@ function leave_out(target: str) -> [str]
 # `probe.i` published over the copy the other's clang held open, reason 5.
 function compiled(dir: str, one: Unit, text: str, level: str) -> str?
     probe_i = publish.private_name(dir + "/probe.i")
-    publish.write_whole(path: probe_i, text: text, keyed: false)?
+    publish.write_whole(path: probe_i, text: text, keyed: .no)?
     object = publish.private_name(dir + "/probe.o")
     words = strings.with_all(
         list: strings.with_all(list: ["clang", "-x", "cpp-output"], more: one.words),
@@ -179,8 +180,9 @@ function compiled(dir: str, one: Unit, text: str, level: str) -> str?
     publish.discard(probe_i)
     said_by_clang = read_back.words(errors).default("")
     publish.discard(errors)
+    clang_asked.begun(ran, what: "compiling the probe of the header constants' values in module `" + one.module + "`")?
 
-    if !ran.started || ran.code != 0
+    if ran.code != 0
         publish.discard(object)
         return fail(
             code: "broken",
@@ -214,13 +216,14 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
         more: strings.with_all(list: ["-g0", object, "-x", "c", driver_c, "-x", "none", runtime], more: layer_words)
     )
     line @ strings.with_all(list: line, more: leave_out(t.target))
-    publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: false)?
+    publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: .no)?
     errors = publish.private_name(dir + "/link-errors.txt")
     line @ line.push("-o").push(binary)
     linked = link_start.linked(line, msvc: link_flags.msvc(t.target), build: t.build, err: errors)
     publish.discard(driver_c)
     said_by_linker = linked?.said
-    refused = !linked.must().ran.started || linked.must().ran.code != 0
+    clang_asked.begun(linked.must().ran, what: "linking the probe of a header constant's value")?
+    refused = linked.must().ran.code != 0
 
     # A link needing a member of the layer this build left out is the build's failure, the machine's, never a verdict kept (panel 272's R1, R3).
     left_out = value_layer.linked(t, words: layer_words, refused: refused, linker: said_by_linker)
@@ -254,11 +257,10 @@ function runs_of(binary: str, dir: str, total: i64) -> [str]?
         out = read_back.words(capture).default("")
         publish.discard(capture)
 
-        # A run that did not start ran none of the header's code, so it is no
-        # death of the header's: it is told by its reason, and no verdict is
-        # kept for it (defect 3064). It was read as any other ending, its
-        # capture empty, and told *it exited -1 before it finished*, -1 being
-        # the runtime's answer for no exit at all, kept as the header's own.
+        # A run that did not start ran none of the header's code, so it is told
+        # by its reason and kept as no verdict, never as a death of the header's:
+        # *it exited -1 before it finished* until defect 3064, and Windows'
+        # loader ending it *exception 3221225794* until defect 3541.
         if !ended.started
             return fail(code: "not_started", msg: unstarted(ended: ended, binary: binary))
 
@@ -284,7 +286,7 @@ function unstarted(ended: process.Ran, binary: str) -> str
 
     if ended.stream >= 0
         return stream_refused.said(ran: ended, program: probe)
-    return probe + " could not be started, so no value was read; " + os_reason.told(ended.why)
+    return probe + " could not be started, so no value was read; " + os_reason.built_told(why: ended.why, joint: "\n  ")
 
 # The findings, where the two canaries answered as they must: the undefined
 # one trapped and the defined one did not, unless the probe died first.
@@ -307,8 +309,8 @@ function canaries_said(findings: [str]) -> str?
 # How a probe ended that is not a trap, in words.
 function death_words(ended: process.Ran) -> str
     if ended.signal != 0
-        return "it was ended by signal or exception " + ended.signal.to_str()
-    return "it exited " + ended.code.to_str() + " before it finished"
+        return "it was " + clang_died.ending(ended.signal)
+    return "it exited " + os_reason.status(ended.code) + " before it finished"
 
 # One run of the probe under the limits, stdin the discard path.
 function bounded(program: str, words: [str], out: str) -> process.Ran
@@ -382,6 +384,19 @@ test "a run of the probe that did not start is told by its reason, never as a de
     match refused
         .ok    => assert false
         .err e => assert e.code == "not_started" && strings.starts_with(text: e.msg, prefix: probe + " was not started: the file its output goes to, `" + dir + "/run.txt")
+
+# Defect 3541: a probe Windows' loader ended was *it was ended by signal or
+# exception 3221225794*, told on the author's constant as the header's own code
+# ending a process before `main`, and kept as that verdict, so the same line
+# typed again read it back. A crash is still the header's, by its number.
+test "a probe Windows could not start is told by the loader's reason, and one that crashed by the number Windows writes (defect 3541)"
+    lead = "the probe of a header constant's value, `p.exe`, could not be started, so no value was read; Windows ended it before its first instruction "
+    assert unstarted(ended: clang_asked.ended_by(0xc0000142), binary: "p.exe") == lead + "(0xC0000142: a library it needs could not be made ready)\n  the same line may work when typed again; where it never does, a library the program links refuses to start"
+    assert unstarted(ended: clang_asked.ended_by(0xc0000135), binary: "p.exe") == lead + "(0xC0000135: a library it needs is not there)\n  Windows looks for a program's libraries beside it and along the PATH: put the one it needs there"
+    crashed = clang_asked.ended_by(0xc0000005)
+    assert crashed.started && death_words(crashed) == "it was ended by exception 0xC0000005"
+    assert death_words(clang_asked.ended_by(11)) == "it was killed by signal 11"
+    assert death_words(clang_asked.ended_by(0)) == "it exited 0 before it finished"
 
 # Defect 3494: a probe that traps ends by its own status, killed by nothing,
 # so no system takes it for a program that crashed and keeps a report of it.

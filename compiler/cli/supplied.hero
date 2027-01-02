@@ -34,6 +34,7 @@ use ast
 use cli/layer_bound
 use cli/link_start
 use cli/link_warning
+use cli/lone_needs
 use cli/publish
 use cli/strings
 use cli/supplied_answer
@@ -171,25 +172,28 @@ function traced(j: Judging) -> [str]
     return out
 
 # What the link of `line` over `objects` is asked: nothing where the program
-# names no library, or the target's linker is not one this reads.
-function asked(t: toolchain.Toolchain, line: [str], bound: [supplied_judged.Bound], declared: [supplied_paired.Declared], objects: [str]) -> Judging
+# names no library, or the target's linker is not one this reads; a failure
+# where what the runtime needs could not be asked.
+function asked(t: toolchain.Toolchain, line: [str], bound: [supplied_judged.Bound], declared: [supplied_paired.Declared], objects: [str]) -> Judging?
     named = library_names(line)
 
     if named.len() == 0
-        return nothing()
+        return ok(nothing())
     archive = supplied_kept.layer_archive(objects)
-    return Judging(
-        asked: true,
-        bound: bound,
-        declared: declared,
-        needs: supplied_kept.runtime_needs(t, objects),
-        layer: supplied_kept.layer_needs(archive),
-        archive: archive,
-        layer_names: layer_bound.declared_names(t.runtime),
-        named: named,
-        line: line,
-        map_path: publish.private_name(t.build + "/supplied-real") + ".map",
-        place: link_start.here()
+    return ok(
+        Judging(
+            asked: true,
+            bound: bound,
+            declared: declared,
+            needs: lone_needs.runtime_needs(t, objects)?,
+            layer: supplied_kept.layer_needs(archive),
+            archive: archive,
+            layer_names: layer_bound.declared_names(t.runtime),
+            named: named,
+            line: line,
+            map_path: publish.private_name(t.build + "/supplied-real") + ".map",
+            place: link_start.here()
+        )
     )
 
 # The real link's own words that ask who supplied each traced name.
@@ -228,7 +232,10 @@ function carried(t: toolchain.Toolchain, j: Judging, message: str) -> str
     if !j.asked
         return message
     publish.discard(j.map_path)
-    probes = supplied_probe.probed(t, line: j.line, names: traced(j), named: j.named)
+
+    # A probe that judged nothing adds no word to a refusal that stands on its
+    # own: nothing is written of it, and nothing of the probes' is kept.
+    probes = supplied_probe.probed(t, line: j.line, names: traced(j), named: j.named).default(supplied_probe.none())
     found: [str] @= supplied_verdict.probes_found(j, p: probes)
     found @ strings.with_all(
         list: found,
@@ -273,7 +280,7 @@ test "a program naming no library asks its link nothing (panel 239)"
     t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     no_bound: [supplied_judged.Bound] = []
     no_declared: [supplied_paired.Declared] = []
-    j = asked(t, line: ["clang", "x.o"], bound: no_bound, declared: no_declared, objects: ["x.o"])
+    j = asked(t, line: ["clang", "x.o"], bound: no_bound, declared: no_declared, objects: ["x.o"]).must()
     assert !j.asked
     assert real_words(t, j: j) == none
     assert !supplied_verdict.after_link(t, j: j, said: "").is_err()

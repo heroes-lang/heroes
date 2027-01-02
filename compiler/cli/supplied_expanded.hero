@@ -127,7 +127,7 @@ function asked(t: toolchain.Toolchain, probe: compiling.Probe, name: str) -> [Pl
     dir = t.build + "/expanded"
     process.mkdir_all(dir)?
     unit = dir + "/expanded-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     said = publish.private_name(dir + "/expanded-stdout.txt")
     line = response_file.carried(
         line: strings.with_all(

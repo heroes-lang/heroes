@@ -198,7 +198,7 @@ function compiled_with(t: toolchain.Toolchain, probe: compiling.Probe, words: [s
     dir = t.build + "/defined"
     process.mkdir_all(dir)?
     unit = dir + "/defined-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     ir_path = publish.private_name(dir + "/weak.ll")
     line = response_file.carried(
         line: strings.with_all(list: ["clang", "-fno-color-diagnostics", "-fno-crash-diagnostics"], more: probe.words),

@@ -41,7 +41,7 @@ function from_here(line: [str], up: str) -> [str]
 # each file of.
 function opens_deep(start: str, words: [str]) -> bool?
     at = start + "/asked.rsp"
-    line = response_file.through(line: words, at: at, keyed: false)?
+    line = response_file.through(line: words, at: at, keyed: .no)?
     linker = link_folders.linker_of(line, err: start + "/asked.txt")
     publish.discard(at)
     return ok(strings.holds(text: linker, needle: "lld"))
@@ -76,7 +76,7 @@ test "a link's words are read back from this process's folder, those of its file
         "/PDBALTPATH:p.pdb"
         "-Wl,/MAP:build/p.map"
     ]
-    filed = response_file.through(line: link_start.placed(p, words: line), at: dir + "/words.rsp", keyed: false).must()
+    filed = response_file.through(line: link_start.placed(p, words: line), at: dir + "/words.rsp", keyed: .no).must()
     assert response_file.opened(filed)[2] == "../.././build/tu-1/m.o"
     assert from_here(filed.push("-o").push("../.././b.exe"), up: p.up) == line.push("-o").push("../.././b.exe")
     assert from_here(line, up: p.up) == line

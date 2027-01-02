@@ -5,25 +5,32 @@
 # wrote nothing (`process.Ran.signal` is what tells that one). `cli/toolchain`
 # asks; this file only reads what clang and the runtime said.
 
+use cli/os_reason
 use cli/strings
 
 # What `process.Ran.signal` names, in words: a POSIX signal is a small number
 # and a Windows exception code is at least 0xC0000000, so the value says which
-# it is.
+# it is. An exception is told as Windows writes it (defect 3541): 3221225725
+# is on no page a reader finds, and 0xC00000FD is.
 function ending(signal: i64) -> str
     if signal < 256
         return "killed by signal " + signal.to_str()
-    return "ended by exception " + signal.to_str()
+    return "ended by exception " + os_reason.status(signal)
+
+# What `died_by` answers where the driver named nothing that ended the program
+# it started.
+constant UNNAMED: str
+    "a signal"
 
 # What killed the C compiler under clang's driver, or "" when nothing did:
 # the driver says *command failed due to signal* when one did, after naming the
 # signal on its *unable to execute command:* line. Both are the driver's own
 # words, measured on Apple clang 21 on arm64 macOS on 2026-10-03; on Windows,
-# which has no signals, unrun. Where the naming line is missing it is `a
-# signal`, never a guess at which. Every refused run's whole words pass here,
-# a lone link's 41,087 bytes on this Mac, so the first question is asked of
-# their bytes, never walked as characters (defect 2508); the rest runs only
-# where it died.
+# which has no signals, it writes the first alone (read in LLVM's source,
+# 2026-12-27, unrun). Where the naming line is missing it is `UNNAMED`, never
+# a guess at which. Every refused run's whole words pass here, a lone link's
+# 41,087 bytes on this Mac, so the first question is asked of their bytes,
+# never walked as characters (defect 2508); the rest runs only where it died.
 function died_by(noise: str) -> str
     if !strings.holds(text: noise, needle: "failed due to signal")
         return ""
@@ -43,7 +50,7 @@ function died_by(noise: str) -> str
 
     if said.len() > 0
         return said
-    return "a signal"
+    return UNNAMED
 
 # Whether what died under clang's driver was the linker it started: *linker
 # command failed due to signal*, where a compile's death is *clang frontend
@@ -93,7 +100,7 @@ test "a clang that died by a signal is told as one, and a refusal is not (defect
     # Windows exception code is told as one.
     assert died_by("") == ""
     assert ending(signal: 11) == "killed by signal 11"
-    assert ending(signal: 3221225725) == "ended by exception 3221225725"
+    assert ending(signal: 3221225725) == "ended by exception 0xC00000FD"
 
 # Defect 2508: whether the driver died is asked of the words' bytes, text
 # above ASCII before its line answering as the walk over characters did.

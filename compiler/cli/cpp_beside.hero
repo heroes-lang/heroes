@@ -75,7 +75,12 @@ function told(stderr: str, s: source.Source, decls: [ast.Decl], t: toolchain.Too
     r = read.must()
 
     # The group names a system header itself, `extern "vector"`.
-    if cpp_found.among_system(build: t.build, words: words, name: r.group.header)
+    own = cpp_found.among_system(build: t.build, words: words, name: r.group.header)
+
+    if own.is_err()
+        return none
+
+    if own.must()
         whole = cpp_reads.c_stops(build: t.build, words: words, header: r.steps[r.at].path)
 
         if whole.is_err()
@@ -97,7 +102,12 @@ function told(stderr: str, s: source.Source, decls: [ast.Decl], t: toolchain.Too
             return none
         name = included(line.must()).must()
 
-        if cpp_found.among_system(build: t.build, words: words, name: name)
+        theirs = cpp_found.among_system(build: t.build, words: words, name: name)
+
+        if theirs.is_err()
+            return none
+
+        if theirs.must()
             stop = cpp_reads.c_stops(build: t.build, words: words, header: r.steps[k].path)
 
             if stop.is_err()
@@ -138,7 +148,12 @@ function stopped_in(build: str, words: [str], stderr: str) -> str
             return ""
         name = included(line.must()).must()
 
-        if cpp_found.among_system(build: build, words: words, name: name)
+        theirs = cpp_found.among_system(build: build, words: words, name: name)
+
+        if theirs.is_err()
+            return ""
+
+        if theirs.must()
             if cpp_reads.c_stops(build: build, words: words, header: steps[k].path).is_err()
                 return ""
             return name

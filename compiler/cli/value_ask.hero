@@ -22,6 +22,7 @@
 
 use ast
 use check/state
+use cli/clang_asked
 use cli/compile
 use cli/constant_dump
 use cli/digest
@@ -66,13 +67,29 @@ function judged(t: toolchain.Toolchain, units: [value_run.Unit], level: str, p: 
 
     if !values.broken.is_err()
         # Told here, the build's one error (defect 3236).
-        io.eprint(text: values.broken.must())
+        io.eprint(text: broken_said(values.broken.must()))
         return fail(code: told_failure.CODE, msg: "the probe of the constants' values is the compiler's own failure")
 
     if values.found.len() > 0
         _ = compile.stage(values.found, s, permissive: false).is_err()
         return fail(code: "diagnostics", msg: "a header constant's value is one C leaves undefined")
     return ok()
+
+# Why the constants of a fetched package's `module` were not read, as `Told`
+# carries it: a clang that did not start by its own words, never as this
+# compiler's mistake (defect 3541).
+function fetched_broken(module: str, code: str, msg: str) -> str
+    if code == "not_started"
+        return msg
+    return "internal error: the constants of module `" + module + "` could not be read from clang's front end: " + msg
+
+# What `Told.broken` holds, as the build prints it: an `internal error:` says
+# whose it is, and any other failure, a clang or a probe the system could not
+# start, is an error as every other is.
+function broken_said(broken: str) -> str
+    if strings.starts_with(text: broken, prefix: "internal error: ")
+        return broken
+    return "error: " + broken
 
 # Every unit's verdicts, their refusals as diagnostics on each constant's
 # line: panel 216's first, then C2's for a constant panel 216's did not
@@ -98,9 +115,7 @@ function told(t: toolchain.Toolchain, units: [value_run.Unit], level: str, p: co
                         out @ out.push(d)
                 .err e => return Told(
                     found: out,
-                    broken: ok(
-                        "internal error: the constants of module `" + one.module + "` could not be read from clang's front end: " + e.msg
-                    )
+                    broken: ok(fetched_broken(module: one.module, code: e.code, msg: e.msg))
                 )
 
             continue
@@ -208,6 +223,18 @@ test "the dump route a fetched header is to take refuses the probe's undefined c
     ).must()
     assert got[0].value.is_err()
     assert got[1].value.must() == "16"
+
+# DEFECT 3541: a clang or a probe the system could not start is no mistake of
+# this compiler's, and is printed as the error it is.
+test "a clang that did not start while the constants were read is told as an error of its own, never as the compiler's (defect 3541)"
+    match clang_asked.begun(clang_asked.ended_by(0xc0000142), what: "judging module `m`'s header constants")
+        .ok => assert false
+        .err e =>
+            said = broken_said(fetched_broken(module: "m", code: e.code, msg: e.msg))
+            assert said == "error: clang could not be started, so judging module `m`'s header constants did not run; Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready).\n  clang read nothing, so nothing was refused: the same line may work when typed again; where it never does, look at `clang`'s own installation"
+
+    mine = "internal error: the constants of module `m` could not be read from clang's front end: x"
+    assert broken_said(fetched_broken(module: "m", code: "broken", msg: "x")) == mine
 
 # THE CONCURRENT PROBES' case's body (defect 3154), run on six threads at
 # once by the test below: one build's two probes of a unit holding header

@@ -49,6 +49,7 @@
 use ast
 use check/state
 use checker
+use cli/clang_asked
 use cli/compiling
 use cli/const_elements
 use cli/deps
@@ -126,7 +127,7 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
             return answered(a, p, wanted: wanted, sum: known.must(), said: screen.must(), @laid)
     process.mkdir_all(dir)?
     screen_c = pointee.unit_path(dir: dir, stem: "screen", text: screen_text)
-    publish.write_whole(path: screen_c, text: screen_text, keyed: true)?
+    publish.write_whole(path: screen_c, text: screen_text, keyed: .question)?
     depfile = publish.private_name(dir + "/screen.d")
     err_path = publish.private_name(dir + "/screen-stderr.txt")
     line: [str] @= layout_runs.searched(a, line: ["clang", "-fsyntax-only", "-ferror-limit=0"])
@@ -141,8 +142,15 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
     rows = deps.rows_of(depfile: depfile, skip: dir + "/", @memo)
     publish.discard(depfile)
 
-    if !ran.started || said.is_err()
-        return ok()
+    # A screen clang never ran or died on vouches for no record (defect 3545):
+    # passed over, a construction leaving out a field would be built.
+    clang_asked.judged(ran, noise: said.default(""), what: layout_runs.WHAT)?
+
+    if said.is_err()
+        return fail(
+            code: "failed",
+            msg: "cannot read clang's words on the records' layout: " + pointee.failure_note(said)
+        )
 
     if ran.code != 0 && layout_screen.flagged(said.must()).len() == 0
         return ok()
@@ -163,7 +171,7 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
     verdict = answered(a, p, wanted: wanted, sum: sum, said: said.must(), @laid)
 
     if held
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
     return verdict
 
 # From what the screen said: the records it could not vouch for, their
@@ -204,9 +212,15 @@ function answered(a: layout_runs.Asking, p: containers.Program, wanted: [layout_
 
     # A dump that did not compile names a record the build's own compile
     # refuses on the author's line (every group record's type is in its field
-    # assertions), so nothing is said here.
-    if made.is_err()
-        return ok()
+    # assertions), so nothing is said here. One clang never ran or died on is
+    # told: it names nothing, and no compile after it asks what it was asked.
+    match made
+        .ok _ => _ = 0
+        .err e =>
+            if e.code != layout_runs.UNREAD
+                return fail(code: e.code, msg: e.msg)
+            return ok()
+
     rows = layout_rows.wrapper_rows(made.must()).join("\n") + "\n"
     lay(rows, laying: laying, @laid)
 
@@ -260,7 +274,7 @@ function refused_opaque(a: layout_runs.Asking, opaque: [layout_text.Asked]) -> (
     text = layout_screen.type_unit(a.headers, wanted: opaque)
     process.mkdir_all(a.dir)?
     unit = pointee.unit_path(dir: a.dir, stem: "type", text: text)
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     out_path = publish.private_name(a.dir + "/type.json")
     line: [str] @= [
         "clang"

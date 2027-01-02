@@ -61,14 +61,14 @@ function write(archive: str, left: [str], whole: bool) -> ()?
     at: i64 @= 0
 
     while at < left.len()
-        publish.write_whole(path: kept_path(archive, index: at), text: left[at], keyed: false)?
+        publish.write_whole(path: kept_path(archive, index: at), text: left[at], keyed: .no)?
         at @ at + 1
 
     said = if whole
         " every"
     else
         " some"
-    publish.write_whole(path: count_path(archive), text: left.len().to_str() + said + "\n", keyed: false)?
+    publish.write_whole(path: count_path(archive), text: left.len().to_str() + said + "\n", keyed: .no)?
     return ok()
 
 # The refusals kept beside `archive`, in the order they were left out; none

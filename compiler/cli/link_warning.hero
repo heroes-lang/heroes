@@ -9,10 +9,11 @@
 # stands in. It is a deprecation said at the link, and a deprecation is
 # advice about a program, not a mistake in it (panel 208's R1). No linker
 # word drops it alone: GNU ld's `-w` drops every warning (measured 2026-10-10,
-# Linux arm64, GNU ld 2.44), and LLD prints none. So the link runs under
-# `LC_ALL=C`, which keeps GNU ld's words in this shape, and exactly the lines
-# of this shape are dropped, each with the `in function` line above it that
-# belongs to it; every other line the linker says passes as it did.
+# Linux arm64, GNU ld 2.44), and LLD prints none. So the link is given
+# `LC_ALL=C` (`link_start.plain_words`), which keeps GNU ld's words in this
+# shape, and exactly the lines of this shape are dropped, each with the `in
+# function` line above it that belongs to it; every other line the linker says
+# passes as it did.
 
 use cli/clang_asked
 use cli/clang_told
@@ -46,9 +47,9 @@ function untraced(place: link_start.Place) -> Trace
     none: [str] = []
     return Trace(names: none, words: none, place: place)
 
-# A link, run as `run_clang` runs a line: under `LC_ALL=C` where `env` is,
-# so GNU ld's words keep their shape, and what it said printed without a C
-# library's section warnings (defect 589).
+# A link, run as `run_clang` runs a line, GNU ld's words kept in their shape
+# (`link_start.plain_words`), and what it said printed without a C library's
+# section warnings (defect 589).
 #
 # On Windows the linker's stdout is read too where the link fails, since
 # MSVC's link.exe writes its refusals there (defect 644).
@@ -86,6 +87,7 @@ function run_link_held(line: [str], what: str, err_path: str, traced: Trace, @he
             out_path: out_path,
             apart: false,
             place: traced.place,
+            given: link_start.plain_words(),
             printed: @printed
         )
         publish.discard(out_path)
@@ -94,12 +96,15 @@ function run_link_held(line: [str], what: str, err_path: str, traced: Trace, @he
     else
         out_path = publish.private_name(err_path + ".stdout.txt")
         printed: str @= ""
-        asked = clang_asked.asked_apart(
-            program: "env",
-            words: strings.with_all(list: ["env", "LC_ALL=C"], more: line),
+        asked = clang_asked.answered(
+            program: "clang",
+            words: line,
             what: what,
             err_path: err_path,
             out_path: out_path,
+            apart: true,
+            place: link_start.here(),
+            given: link_start.plain_words(),
             printed: @printed
         )
         publish.discard(out_path)

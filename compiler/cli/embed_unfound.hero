@@ -227,7 +227,7 @@ test "an `#embed` whose file clang did not find is found in a header under the r
     dir = "build/selftest-embed-unfound"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir + "/pk").is_err()
-    assert !publish.write_whole(path: dir + "/pk/pk.h", text: "#include <stdint.h>\n#embed <data.bin>\n", keyed: true).is_err()
+    assert !publish.write_whole(path: dir + "/pk/pk.h", text: "#include <stdint.h>\n#embed <data.bin>\n", keyed: .question).is_err()
     said = "In file included from build/package-reads/listed-1.c:3:\n" + dir + "/pk/pk.h:2:8: fatal error: 'data.bin' file not found\n    2 | #embed <data.bin>\n"
     got = found(said: said, name: "data.bin", root: dir + "/pk")
     assert got.must() == "data.bin\n2\n" + dir + "/pk/pk.h"
@@ -240,7 +240,7 @@ test "an `#embed` whose file clang did not find is found in a header under the r
 
     # A splice carries the name a line down, where clang names it; the
     # directive's `#embed` stands a line above.
-    assert !publish.write_whole(path: dir + "/pk/pk.h", text: "#include <stdint.h>\n#embed \\\n  <data.bin>\n", keyed: true).is_err()
+    assert !publish.write_whole(path: dir + "/pk/pk.h", text: "#include <stdint.h>\n#embed \\\n  <data.bin>\n", keyed: .question).is_err()
     spliced = dir + "/pk/pk.h:3:3: fatal error: 'data.bin' file not found\n"
     assert found(said: spliced, name: "data.bin", root: dir + "/pk").must() == "data.bin\n2\n" + dir + "/pk/pk.h"
     assert !process.remove_tree(dir).is_err()

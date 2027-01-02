@@ -97,10 +97,11 @@ function told_under(message: str, words: [str], art: compile.Artifact, s: source
 
     # Two headers told together where the one clang's first error lies in
     # does not compile alone are that header's own refusal, the other's line
-    # the declaration clang's note names (defect 2414).
+    # the declaration clang's note names (defect 2414). It is told as it was
+    # where nobody answered whether that one does.
     beside = header_whose.refused_beside(stderr: message, s: s, decls: art.decls, runtime: t.runtime, @again)
 
-    if !beside.is_err() && !header_alone.compiles(t, under: under, headers: [beside.must().header])
+    if !beside.is_err() && !header_alone.compiles(t, under: under, headers: [beside.must().header]).default(true)
         refusal @ header_whose.refused_own(stderr: message, s: s, decls: art.decls, runtime: t.runtime, @again)
 
     # A header refused on its own that compiles alone is two headers'

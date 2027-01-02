@@ -129,26 +129,40 @@ function candidates(t: toolchain.Toolchain, line: [str]) -> [Candidate]
 
 # A marker for each of `held` the linker stops at alone as it stopped
 # at the program's link, whose words that name no file are `words`; none
-# where it stops with no library at all, which no library is the cause of.
+# where it stops with no library at all, which no library is the cause of. A
+# link that judged nothing blames no library (`supplied_probe.probe`), but for
+# the linker that died of the one library on its line.
 function blamed(t: toolchain.Toolchain, line: [str], held: [Candidate], words: [str]) -> [str]
     out: [str] @= []
 
-    if held.len() == 0 || !alone(t, line: line, name: "").linked
+    if held.len() == 0
         return out
 
+    match alone(t, line: line, name: "")
+        .ok none =>
+            if !none.linked
+                return out
+        .err => return out
+
     for one in held
-        said = alone(t, line: line, name: one.name)
         how: str @= ""
         own: [str] @= []
 
-        if said.died
-            how @ DIED
+        match alone(t, line: line, name: one.name)
+            .ok said =>
+                if said.linked
+                    continue
 
-        for word in nameless(said.said)
-            if of_bitcode(said: word, file: one.file, arch: supplied_members.arch_of(t.target))
-                own @ own.push(word)
+                for word in nameless(said.said)
+                    if of_bitcode(said: word, file: one.file, arch: supplied_members.arch_of(t.target))
+                        own @ own.push(word)
 
-        if !said.linked && (said.died || shares(own: own, words: words))
+            .err e =>
+                if e.code != "crashed"
+                    continue
+                how @ DIED
+
+        if how == DIED || shares(own: own, words: words)
             out @ out.push(
                 supplied_judged.marker(kind: KIND, decl: -1, name: "", file: one.file, library: one.name, order: how)
             )
@@ -174,7 +188,7 @@ function shares(own: [str], words: [str]) -> bool
 
 # The link of `line` with the library `name` alone, loaded whole, and with
 # none where it is "", unresolved names allowed.
-function alone(t: toolchain.Toolchain, line: [str], name: str) -> supplied_probe.Probe
+function alone(t: toolchain.Toolchain, line: [str], name: str) -> supplied_probe.Probe?
     none: [str] = []
     return supplied_probe.probe(
         t,

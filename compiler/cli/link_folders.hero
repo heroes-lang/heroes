@@ -100,7 +100,7 @@ function misread(folder: str) -> bool
 function linker(t: toolchain.Toolchain, line: [str]) -> str
     err = publish.private_name(t.build + "/link-asked.txt")
     words_at = publish.private_name(t.build + "/link-asked.rsp")
-    carried_line = response_file.through(line: line, at: words_at, keyed: false)
+    carried_line = response_file.through(line: line, at: words_at, keyed: .no)
 
     if carried_line.is_err()
         publish.discard(words_at)
@@ -257,7 +257,7 @@ function carried(g: Given, line: [str], home: str) -> [str]?
     if g.spelled.len() == 0
         return response_file.for_link(line: line, home: home)
     process.mkdir_all(publish.beside(path: home, name: "."))?
-    return response_file.through(line: line, at: g.place.start + "/link-words.rsp", keyed: false)
+    return response_file.through(line: line, at: g.place.start + "/link-words.rsp", keyed: .no)
 
 # What a linker wrote, `text`, with each folder it was given written as the
 # program's.

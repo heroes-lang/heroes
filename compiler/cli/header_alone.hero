@@ -17,6 +17,7 @@
 # unit opening with the compiler's own two (`emit/externs.SEEDS`), as every
 # probe's does.
 
+use cli/clang_asked
 use cli/compiling
 use cli/digest
 use cli/process
@@ -30,32 +31,64 @@ use emit/externs as emit_externs
 # compile after, where `header` compiles alone; absent where it does not
 # compile alone, which is its own refusal, or compiles after each.
 function earlier(t: toolchain.Toolchain, under: compiling.Compiling, header: str, headers: [str]) -> str?
-    if !compiles(t, under: under, headers: [header])
+    if !compiles(t, under: under, headers: [header])?
         return fail(code: "none", msg: "the header does not compile alone")
 
     for one in headers
         if one == header
             break
 
-        if !emit_externs.is_own(one) && !compiles(t, under: under, headers: [one, header])
+        if !emit_externs.is_own(one) && !compiles(t, under: under, headers: [one, header])?
             return ok(one)
 
     return fail(code: "none", msg: "it compiles after each header before it")
 
-# Whether a unit of the compiler's own two headers, then `headers`, compiles.
-function compiles(t: toolchain.Toolchain, under: compiling.Compiling, headers: [str]) -> bool
+# Whether a unit of the compiler's own two headers, then `headers`, compiles; a
+# failure where that was never asked, its unit unwritten or clang not started, or
+# judged by nobody, clang having died: read as *it does not*, it named a header
+# that refuses nothing (defect 3545).
+function compiles(t: toolchain.Toolchain, under: compiling.Compiling, headers: [str]) -> bool?
     text = compiling.include_lines(strings.with_all(list: emit_externs.SEEDS, more: headers))
     dir = t.build + "/alone"
-
-    if process.mkdir_all(dir).is_err()
-        return false
+    process.mkdir_all(dir)?
     unit = dir + "/alone-" + digest.digest(text) + ".c"
-
-    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
-        return false
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     line = response_file.carried(
         line: strings.with_all(list: ["clang", "-fsyntax-only"], more: compiling.probe_words(under)),
         dir: dir
     )
     ran = process.run(program: "clang", words: line.push(unit), out: process.discard(), err: process.discard())
-    return ran.started && ran.code == 0
+    clang_asked.judged(ran, noise: "", what: "asking whether a header compiles alone")?
+    return ok(ran.code == 0)
+
+## Tests
+
+# DEFECT 3545: a question whose unit could not be written was read as *it does
+# not compile*, and a header that refuses nothing was named to the author.
+test "whether a header compiles alone is a failure where it could not be asked, and names no header (defect 3545)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "alone-test").must()
+    dir = "build/selftest-alone-unasked"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    under = compiling.of_toolchain(
+        t,
+        level: "-O0",
+        sanitize: false,
+        search_include: [],
+        pkgconfig_flags: [],
+        source_dir: "."
+    )
+    t.build @ dir
+    assert compiles(t, under: under, headers: ["stddef.h"]).must()
+    assert !compiles(t, under: under, headers: ["heroes-no-such-header.h"]).must()
+
+    # A folder that cannot be made: a file stands at its place.
+    assert !write_file(path: dir + "/plain", text: "x").is_err()
+    t.build @ dir + "/plain"
+    assert compiles(t, under: under, headers: ["stddef.h"]).is_err()
+
+    match earlier(t, under: under, header: "stddef.h", headers: ["stdint.h", "stddef.h"])
+        .ok    => assert false
+        .err e => assert e.code != "none"
+
+    assert !process.remove_tree(dir).is_err()

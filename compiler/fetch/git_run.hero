@@ -13,6 +13,8 @@
 # `heroes` that cannot start `git` says `git` and what it is needed for.
 
 use cli/bounded_run
+use cli/clang_asked
+use cli/os_reason
 use cli/process
 use cli/strings
 use fetch/git_bounds
@@ -107,7 +109,7 @@ function ran(r: Run) -> ()?
     e = ended(r)
 
     if !e.ran.started
-        return no_git(r.git)
+        return no_git(r.git, why: e.ran.why)
 
     if e.outgrew
         return fail(
@@ -119,16 +121,31 @@ function ran(r: Run) -> ()?
         return ok()
     return fail(code: r.failed_as, msg: exited(r, code: e.ran.code, hidden: []))
 
-# A git that could not be started, told by name.
-function no_git(git: str) -> ()?
-    return fail(code: "no_git", msg: no_git_said(git))
+# A git that could not be started, `why` the run's own reason, told by name.
+function no_git(git: str, why: i64) -> ()?
+    return fail(code: "no_git", msg: no_git_said(git, why: why))
 
-function no_git_said(git: str) -> str
-    return "`" + git + "` could not be started on this machine, and `heroes` runs it to fetch a package from git: install git, or put it on the PATH"
+function no_git_said(git: str, why: i64) -> str
+    return no_git_lead(git) + no_git_way(git, why: why)
+
+function no_git_lead(git: str) -> str
+    return "`" + git + "` could not be started on this machine, and `heroes` runs it to fetch a package from git: "
+
+# The way out of such a start. One Windows ended before its first instruction
+# is on this machine and on the PATH (defect 3541).
+function no_git_way(git: str, why: i64) -> str
+    if os_reason.unbegun(why) == ""
+        return "install git, or put it on the PATH"
+    return os_reason.told(why) + "; " + os_reason.tool_way(why: why, tool: git)
+
+# The way out `said`, a `no_git_said` of `git`, ends with, for a sentence
+# that opens with words of its own (`address.no_git`).
+function way_in(said: str, git: str) -> str
+    return said.slice(from: no_git_lead(git).len(), to: said.len())
 
 # How `r` ended and what git said of it, no text of `hidden` in the words.
 function exited(r: Run, code: i64, hidden: [str]) -> str
-    return "`git " + verb_of(r.words) + "` exited " + code.to_str() + ": " + git_quoted.words(said_path(r.scratch), hidden: hidden)
+    return "`git " + verb_of(r.words) + "` exited " + os_reason.status(code) + ": " + git_quoted.words(said_path(r.scratch), hidden: hidden)
 
 # The command a run of git's `words` names: the first word after git's own
 # options, `-C <folder>`, `-c <setting>` and `--git-dir=<folder>`.
@@ -151,6 +168,17 @@ test "the command a run names is the first word after git's own options, each wi
     assert verb_of(["-C", "app", "rev-parse"]) == "rev-parse"
     assert verb_of(["-c", "url.a.insteadOf=b", "--git-dir=x", "fetch"]) == "fetch"
     assert verb_of(["--version"]) == "?"
+
+test "a git Windows ended before its first instruction is told as that, never as one to install (defect 3541)"
+    lead = "`git` could not be started on this machine, and `heroes` runs it to fetch a package from git: "
+    absent = no_git_said(git: "git", why: 2)
+    assert absent == lead + "install git, or put it on the PATH"
+    early = clang_asked.ended_by(0xc0000142)
+    assert !early.started
+    way = "Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready); the same line may work when typed again; where it never does, look at `git`'s own installation"
+    assert no_git_said(git: "git", why: early.why) == lead + way
+    assert way_in(said: no_git_said(git: "git", why: early.why), git: "git") == way
+    assert way_in(said: absent, git: "git") == "install git, or put it on the PATH"
 
 test "a run that writes past its bound is told so, and one that fails is told with git's words"
     scratch = "build/selftest-fetch-git-run"

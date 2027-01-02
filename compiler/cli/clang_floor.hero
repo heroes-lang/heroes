@@ -17,6 +17,8 @@
 # build runs no more clang processes than it did.
 
 use bytes
+use cli/clang_asked
+use cli/os_reason
 use cli/process
 use cli/publish
 use cli/read_back
@@ -82,6 +84,12 @@ function text_after(text: str, marker: str) -> str?
 
     return fail(code: "none", msg: "marker absent")
 
+# The code `identity` fails with where Windows ended clang before its first
+# instruction (defect 3541): the next one may start, so its silence says
+# nothing of which clang this machine has.
+constant UNBEGUN: str
+    "not_started"
+
 # WHAT THIS MACHINE'S CLANG SAYS IT WILL RUN for `words`, the flags every
 # object is compiled under: `clang -###`, which prints the banner `--version`
 # prints (its first four lines: the version, the target, the thread model and
@@ -132,6 +140,9 @@ function identity(build_dir: str, runtime: str, words: [str]) -> str?
     # same objects whichever way its stream was opened.
     said = read_back.words(said_path)
     publish.discard(said_path)
+
+    if os_reason.unbegun(ran.why) != ""
+        return fail(code: UNBEGUN, msg: clang_asked.unstarted(ran, what: "asking which clang this is"))
 
     if !ran.started
         return fail(code: "none", msg: "clang could not be started")

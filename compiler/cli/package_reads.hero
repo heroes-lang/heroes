@@ -90,7 +90,7 @@ function toolchain_own(build: str, words: [str]) -> Own?
     dir = build + "/package-reads"
     process.mkdir_all(dir)?
     empty = dir + "/empty.c"
-    publish.write_whole(path: empty, text: "", keyed: true)?
+    publish.write_whole(path: empty, text: "", keyed: .question)?
     err = publish.private_name(dir + "/said.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang", "-E", "-v"], more: words), dir: dir)
     ran = process.run(program: "clang", words: line.push(empty), out: process.discard(), err: err)

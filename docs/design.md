@@ -2997,7 +2997,7 @@ archive on every link line and the linker takes those a program calls, so the na
 were none of the names the link was asked about, and a library of the program defining `socket`
 replaced the layer's own call at exit 0. Each member's needs are now asked while its object is
 linked alone and recorded beside the archive, which is served only with its record
-(`cli/supplied_kept.hero`'s `alone_needs`, `cli/layer.hero`); the members the link took are those
+(`cli/lone_needs.hero`'s `alone_needs`, `cli/layer.hero`); the members the link took are those
 that supplied a traced name, and their needs are judged as the runtime's are, in each order and
 loaded whole, told on the library's group with the member that calls them
 (`cli/supplied_judged.hero`). A member the link did not take is never judged, so the clock alone

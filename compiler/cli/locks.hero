@@ -232,7 +232,7 @@ function asked_kept(a: layout_runs.Asking, text: str) -> str?
     if !known.is_err()
         return known
     unit = pointee.unit_path(dir: a.dir, stem: "locks", text: text)
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     err_path = publish.private_name(a.dir + "/locks-stderr.txt")
     line: [str] @= ["clang", "-fsyntax-only", "-ferror-limit=0"]
     line @ layout_runs.searched(a, line: line)

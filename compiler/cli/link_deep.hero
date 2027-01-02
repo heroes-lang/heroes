@@ -183,7 +183,7 @@ function made(start: str, short: str, words: [str], copies: bool, opens_all: boo
         m.t.spelled @ m.t.spelled.push(turned)
         m.t.stands @ m.t.stands.push(start)
 
-    _ = response_file.through(line: given, at: start + "/" + WORDS, keyed: false)?
+    _ = response_file.through(line: given, at: start + "/" + WORDS, keyed: .no)?
     m.t.words @ [words[0], response_file.QUOTING, "@" + WORDS]
     return ok(m.t)
 

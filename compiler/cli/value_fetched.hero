@@ -33,6 +33,7 @@
 use ast
 use check/state
 use check/table
+use cli/clang_asked
 use cli/constant_dump
 use cli/digest
 use cli/kept as kept_answers
@@ -170,7 +171,7 @@ function where(q: value_init.Question) -> str
 # private name removed once clang has run (`value_c2.dumped`'s reason).
 function asked_of_clang(dir: str, one: value_run.Unit, text: str) -> str?
     file = publish.private_name(dir + "/judged.i")
-    publish.write_whole(path: file, text: text, keyed: false)?
+    publish.write_whole(path: file, text: text, keyed: .no)?
     err = publish.private_name(dir + "/judged-said.txt")
     words = strings.with_all(
         list: strings.with_all(list: ["clang", "-x", "cpp-output"], more: one.words),
@@ -185,9 +186,7 @@ function asked_of_clang(dir: str, one: value_run.Unit, text: str) -> str?
     publish.discard(file)
     said = read_back.words(err).default("")
     publish.discard(err)
-
-    if !ran.started
-        return fail(code: "broken", msg: "clang did not start to judge a fetched package's constants")
+    clang_asked.begun(ran, what: "judging module `" + one.module + "`'s header constants")?
     return ok(said)
 
 # The canaries' accessors, asked first: the undefined enumerator's and its

@@ -63,7 +63,96 @@ function told(why: i64) -> str
 
     if why == 0
         return "no reason was kept"
+
+    if unbegun(why) != ""
+        return "Windows ended it before its first instruction (" + status(why) + ": " + unbegun(why) + ")"
     return "the operating system's own reason is " + why.to_str()
+
+# How a launch was answered: whether the program started, its exit code, the
+# signal or exception that ended it, and why where it did not start.
+record Launched
+    started: bool
+    code: i64
+    signal: i64
+    why: i64
+
+# **A program Windows ended before its first instruction did not start**
+# (defect 3541, 2026-12-27). The system makes the process, then its loader
+# finds the program's libraries and readies each, and where one cannot be the
+# process ends with the loader's own status: `CreateProcessW` had answered yes
+# and the program ran nothing. Three times on the Windows box a clang so ended,
+# 0xC0000142, was told as one that *died on the C*, of which it had read none,
+# and every question asked of a clang so ended read its silence as an answer.
+# So the launch is read here, once, for every program the compiler starts
+# (`process.ran_of`): not started, its `why` the status, which `told` words. A
+# POSIX system ends no program by such a number. **A program that ran and exits
+# with such a status by its own choice, a shell handing on its child's, reads the
+# same**: Windows answers one number for both, and no other of its words tells
+# them apart.
+function launched(started: bool, code: i64, signal: i64, why: i64) -> Launched
+    if started && unbegun(signal) != ""
+        return Launched(started: false, code: -1, signal: 0, why: signal)
+    return Launched(started: started, code: code, signal: signal, why: why)
+
+# STATUS_DLL_INIT_FAILED, the one of them that comes and goes: the same line
+# typed again built, each of the three times.
+constant NOT_READY: i64
+    0xc0000142
+
+# What the loader could not do, by the status it ends a program with, "" for
+# any other number: STATUS_INVALID_IMAGE_FORMAT, STATUS_DLL_NOT_FOUND,
+# STATUS_ORDINAL_NOT_FOUND, STATUS_ENTRYPOINT_NOT_FOUND and the one above
+# ([MS-ERREF] 2.3.1, read 2026-12-27; 0xC0000142 alone was met).
+function unbegun(ended: i64) -> str
+    return match ended
+        0xc000007b => "a library it needs is damaged, or made for another kind of processor"
+        0xc0000135 => "a library it needs is not there"
+        0xc0000138 => "a library it needs lacks a function it asks for by number"
+        0xc0000139 => "a library it needs lacks a function it asks for by name"
+        0xc0000142 => "a library it needs could not be made ready"
+        _          => ""
+
+# The way out of such a start of `tool`, a program of the machine's: never the
+# author's C, which it read none of.
+function tool_way(why: i64, tool: str) -> str
+    if why == NOT_READY
+        return "the same line may work when typed again; where it never does, look at `" + tool + "`'s own installation"
+    return "the library is `" + tool + "`'s own, so look at its installation, and install it again where one is missing"
+
+# The way out of such a start of a program this compiler built.
+function program_way(why: i64) -> str
+    if why == NOT_READY
+        return "the same line may work when typed again; where it never does, a library the program links refuses to start"
+    return "Windows looks for a program's libraries beside it and along the PATH: put the one it needs there"
+
+# Why a program this compiler built did not start, with that way out after
+# `joint`: a line's end in a message, a dash on `heroes doctor`'s one row.
+function built_told(why: i64, joint: str) -> str
+    if unbegun(why) == ""
+        return told(why)
+    return told(why) + joint + program_way(why)
+
+# What `heroes run` says of the program it built where it did not start.
+function unexecuted(program: str, why: i64) -> str
+    if unbegun(why) == ""
+        return "cannot execute " + program
+    return program + " could not be started: " + built_told(why: why, joint: "\n  ")
+
+# A program's status as its reader looks it up: an exception's as Windows
+# writes it, `0x` and eight hexadecimal digits, and any other in decimal.
+function status(code: i64) -> str
+    if code < 0x80000000
+        return code.to_str()
+    digits = "0123456789ABCDEF"
+    out: str @= ""
+    value: i64 @= code
+
+    for _ in range(from: 0, to: 8)
+        d = value % 16
+        out @ digits.slice(from: d, to: d + 1) + out
+        value @ value / 16
+
+    return "0x" + out
 
 # **A reason of 2 is a program not on this machine only where no file of its
 # name stood where its start looked** (2026-12-04, lane b41-dwarf, from lane
@@ -163,3 +252,31 @@ test "a path a program needs that cannot be followed is told by C's numbers on L
     assert unreached(why: 2, windows: true) && unreached(why: 2, windows: false)
     assert found_way(found: "tool", why: 2) == found_missing("tool")
     assert !unreached(why: 5, windows: true) && !unreached(why: 13, windows: false)
+
+# DEFECT 3541: the loader's statuses, by number, so every platform judges the
+# words Windows' reader is given.
+test "a program Windows ended before its first instruction did not start, and its status is told as Windows writes it (defect 3541)"
+    for one in [0xc000007b, 0xc0000135, 0xc0000138, 0xc0000139, 0xc0000142]
+        assert launched(started: true, code: one, signal: one, why: 0) == Launched(started: false, code: -1, signal: 0, why: one)
+
+    assert told(0xc0000142) == "Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready)"
+    assert told(0xc0000135) == "Windows ended it before its first instruction (0xC0000135: a library it needs is not there)"
+    assert tool_way(why: 0xc0000142, tool: "clang") == "the same line may work when typed again; where it never does, look at `clang`'s own installation"
+    assert tool_way(why: 0xc0000135, tool: "clang") == "the library is `clang`'s own, so look at its installation, and install it again where one is missing"
+    assert unexecuted(program: "build/x.exe", why: 0xc0000142) == "build/x.exe could not be started: Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready)\n  the same line may work when typed again; where it never does, a library the program links refuses to start"
+    assert unexecuted(program: "build/x.exe", why: 0xc0000135) == "build/x.exe could not be started: Windows ended it before its first instruction (0xC0000135: a library it needs is not there)\n  Windows looks for a program's libraries beside it and along the PATH: put the one it needs there"
+    assert unexecuted(program: "build/x", why: 13) == "cannot execute build/x"
+
+# The shapes beside them: an access violation and the runtime's own stop came
+# of a program that ran, as an exit, a POSIX signal and a launch the system
+# refused are what they were.
+test "a program that ran is what it was, whatever ended it, and so is a launch the system refused (defect 3541)"
+    for one in [0xc0000005, 0xc0000409, 0xc00000fd, 11, 0]
+        assert launched(started: true, code: one, signal: one, why: 0) == Launched(started: true, code: one, signal: one, why: 0)
+
+    assert launched(started: true, code: 139, signal: 0, why: 0) == Launched(started: true, code: 139, signal: 0, why: 0)
+    assert launched(started: false, code: -1, signal: 0, why: 2) == Launched(started: false, code: -1, signal: 0, why: 2)
+    assert status(0xc0000005) == "0xC0000005"
+    assert status(0x80000003) == "0x80000003"
+    assert status(0x7fffffff) == "2147483647"
+    assert status(1) == "1"

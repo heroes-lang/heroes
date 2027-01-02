@@ -29,6 +29,7 @@
 # place on this Mac, and its length alone is told (`cli/root_past.hero`,
 # defect 2923).
 
+use cli/clang_asked
 use cli/files
 use cli/path_room
 use cli/process
@@ -53,27 +54,28 @@ function longest(values: {str: str}, by: root_named.Naming, line: [str]) -> i64?
     low: i64 @= place.must().len()
     high: i64 @= folder.len()
 
-    if !links(values, by: by, line: line, folder: place.must())
+    if !links(values, by: by, line: line, folder: place.must())?
         return fail(
             code: "short",
             msg: "the place the link's SDK resolves to holds none of the libraries the link reads"
         )
 
-    if links(values, by: by, line: line, folder: by.read)
+    if links(values, by: by, line: line, folder: by.read)?
         return fail(code: "fits", msg: "the link's SDK leaves the linker room")
 
     while high - low > 1
         middle = (low + high) / 2
 
-        if links(values, by: by, line: line, folder: room_sysroot.spelling(resolved: place.must(), length: middle))
+        if links(values, by: by, line: line, folder: room_sysroot.spelling(resolved: place.must(), length: middle))?
             low @ middle
         else
             high @ middle
 
     return ok(low)
 
-# Whether clang links `line` with the folder `by` names moved to `folder`.
-function links(values: {str: str}, by: root_named.Naming, line: [str], folder: str) -> bool
+# Whether clang links `line` with the folder `by` names moved to `folder`; a
+# failure where it did not start, which measures no length (defect 3545).
+function links(values: {str: str}, by: root_named.Naming, line: [str], folder: str) -> bool?
     ran = process.run_given(
         program: "clang",
         words: line,
@@ -81,7 +83,8 @@ function links(values: {str: str}, by: root_named.Naming, line: [str], folder: s
         err: process.discard(),
         given: root_named.given(root_named.placed(values, by: by, folder: folder), appended: "", sdk: false)
     )
-    return ran.started && ran.code == 0
+    clang_asked.begun(ran, what: "asking how long a folder leaves the linker room")?
+    return ok(ran.code == 0)
 
 ## Tests
 
@@ -116,8 +119,8 @@ test "a --sysroot past the room the linker's names leave is measured by the link
         most @ got
 
     by = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: long, read: long)
-    assert links({}, by: by, line: line, folder: room_sysroot.spelling(resolved: place, length: most))
-    assert !links({}, by: by, line: line, folder: room_sysroot.spelling(resolved: place, length: most + 1))
+    assert links({}, by: by, line: line, folder: room_sysroot.spelling(resolved: place, length: most)).must()
+    assert !links({}, by: by, line: line, folder: room_sysroot.spelling(resolved: place, length: most + 1)).must()
     own = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: place, read: place)
     assert longest({"CCC_OVERRIDE_OPTIONS": "+--sysroot=" + place}, by: own, line: line).is_err()
     empty = files.resolved(base + "/empty").must()

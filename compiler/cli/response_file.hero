@@ -61,7 +61,7 @@ constant QUOTING: str
 # `clang --rsp-quoting=posix @<at>`. What a caller adds after it is read after
 # them, as it was on the line. Whether `at` is keyed is the caller's to say
 # (`publish.write_whole`).
-function through(line: [str], at: str, keyed: bool) -> [str]?
+function through(line: [str], at: str, keyed: publish.Keyed) -> [str]?
     publish.write_whole(path: at, text: text_of(line), keyed: keyed)?
     return ok(["clang", QUOTING, "@" + at])
 
@@ -119,7 +119,7 @@ function words_in(text: str) -> [str]
 # platform's build runs, its price one file of the line's size per link.
 function for_link(line: [str], home: str) -> [str]?
     process.mkdir_all(publish.beside(path: home, name: "."))?
-    return through(line: line, at: publish.beside(path: home, name: LINK_WORDS), keyed: true)
+    return through(line: line, at: publish.beside(path: home, name: LINK_WORDS), keyed: .question)
 
 # The file's name in the home. What the linker writes is published under
 # the binary's own name (`link_output.published_as`), the binary, a `.pdb`, a
@@ -159,7 +159,7 @@ function carried(line: [str], dir: str) -> [str]
 
     if process.mkdir_all(dir).is_err()
         return handed(line)
-    written = through(line: line, at: at, keyed: true)
+    written = through(line: line, at: at, keyed: .question)
 
     if written.is_err()
         return handed(line)
@@ -223,7 +223,7 @@ test "a line's file is read back as the words it was written from (defect 3518)"
     dir = "build/selftest-response-opened"
     assert !process.mkdir_all(dir).is_err()
     line = ["clang", "-O0", "a b", "", "q\"uo\\te\\", "two\nlines", "café", "-o", "x"]
-    run = through(line: line, at: dir + "/w.rsp", keyed: false).must()
+    run = through(line: line, at: dir + "/w.rsp", keyed: .no).must()
     assert opened(run.push("-lz")) == line.push("-lz")
     assert opened(line) == line
     absent = ["clang", QUOTING, "@" + dir + "/none.rsp"]
@@ -283,7 +283,7 @@ test "the line names the file and the one rule it is read by (defect 583)"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
     at = dir + "/words.rsp"
-    assert through(line: ["clang", "-g", "a b.o"], at: at, keyed: false).must() == ["clang", "--rsp-quoting=posix", "@" + at]
+    assert through(line: ["clang", "-g", "a b.o"], at: at, keyed: .no).must() == ["clang", "--rsp-quoting=posix", "@" + at]
     assert read_file(at).must() == "\"-g\"\n\"a b.o\"\n"
     assert !process.remove_tree(dir).is_err()
 
@@ -453,7 +453,7 @@ test "every hard name an object can have is read back from the file as written, 
     windows = process.exe_suffix() == ".exe"
     names = hard_names(windows)
     one = root + "/one.c"
-    assert !publish.write_whole(path: one, text: "int NAME(void) { return 1; }\n", keyed: false).is_err()
+    assert !publish.write_whole(path: one, text: "int NAME(void) { return 1; }\n", keyed: .no).is_err()
     line: [str] @= ["clang"]
     calls: [str] @= []
     declared: [str] @= []
@@ -480,12 +480,12 @@ test "every hard name an object can have is read back from the file as written, 
     assert unmade.join(" | ") == ""
     main_c = root + "/main.c"
     main_text = declared.join("") + "int main(void) { return " + calls.join(" + ") + " == " + names.len().to_str() + " ? 0 : 1; }\n"
-    assert !publish.write_whole(path: main_c, text: main_text, keyed: false).is_err()
+    assert !publish.write_whole(path: main_c, text: main_text, keyed: .no).is_err()
     main_o = root + "/main.o"
     assert process.run(program: "clang", words: ["clang", "-c", main_c, "-o", main_o], out: process.discard(), err: process.discard()).code == 0
     line @ line.push(main_o)
     binary = root + "/hard" + process.exe_suffix()
-    run = strings.with_all(list: through(line: line, at: root + "/hard.rsp", keyed: false).must(), more: ["-o", binary])
+    run = strings.with_all(list: through(line: line, at: root + "/hard.rsp", keyed: .no).must(), more: ["-o", binary])
     said = root + "/said.txt"
 
     # The linker's own words, which name an object it could not find.

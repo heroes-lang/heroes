@@ -25,6 +25,7 @@ use cli/response_file
 use cli/strings
 use cli/supplied
 use cli/toolchain
+use cli/unasked
 use cli/units
 use module/reading as file_reading
 
@@ -107,7 +108,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
     # `-o` that is a link: that one is written through to the file it names
     # and stays a link (defect 136), where the rename used to replace it.
     at: str @= binary
-    keyed: bool @= true
+    keyed: publish.Keyed @= .answer
 
     if !output.is_err()
         binary @ output.must()
@@ -122,7 +123,7 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         # directory that is not there, which is the author's to make, since
         # the stage below would make it and the linker never did.
         at @ author_file.landing_for(binary)?
-        keyed @ false
+        keyed @ .no
 
     # Something that is no file, `-o /dev/null`, `NUL`, a pipe, cannot be
     # renamed over and nothing can be made beside it: the program is linked
@@ -182,6 +183,13 @@ function linked_home(t: toolchain.Toolchain, folders: link_folders.Given, home: 
         said = link_again.asked(t, j: judging, objects: objects, line: line, err_path: err_path, message: note)
         _ = link_room.cleared(stage)
         return fail(code: link_code(linked), msg: said)
+
+    # Nothing is written of a program clang was not asked every question of.
+    asked = unasked.all_asked()
+
+    if asked.is_err()
+        _ = link_room.cleared(stage)
+        asked?
 
     if into.len() > 0
         return link_output.poured(stage: stage, inner: inner, into: into, binary: binary)
@@ -805,3 +813,55 @@ test "a library that needs another links in every order its words are written in
         assert ran.started && ran.code == 0
 
     assert !process_names.given_back(dir).is_err()
+
+# DEFECT 3545: a program is written only where clang was asked every question of
+# it. The same line links before a clang did not start and writes nothing after,
+# whichever question it was, at an author's `-o` and under `build/`, and its
+# private folder is gone. The words the link is handed rest on no answer and are
+# written either way, so at the author's `-o`, which is no keyed name, it is the
+# question asked after the link that stops it, and nothing before.
+test "no binary is written of a program clang was not asked every question of (defect 3545)"
+    dir = "build/selftest-link-unasked"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-unasked").must()
+    t.build @ dir
+    assert !write_file(path: dir + "/main.c", text: "int main(void) { return 0; }\n").is_err()
+    made = process.run(
+        program: "clang",
+        words: ["clang", "-c", dir + "/main.c", "-o", dir + "/main.o"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made.started && made.code == 0
+    none: [str] = []
+
+    for name in ["before", "after", ""]
+        output: str? @= fail(code: "none", msg: "no -o")
+
+        if name != ""
+            output @ ok(dir + "/" + name)
+
+        if name == "after"
+            unasked.remembered("the first reason")
+        went = link_objects(
+            t,
+            objects: [dir + "/main.o"],
+            module: "unasked",
+            output: output,
+            level: "-O0",
+            sanitize: false,
+            search_library: none,
+            pkgconfig_flags: none,
+            link_names: none,
+            layer: none,
+            judging: supplied.nothing()
+        )
+
+        match went
+            .ok    => assert name == "before"
+            .err e => assert name != "before" && e.code == "not_started" && strings.ends_with(text: e.msg, suffix: ": the first reason")
+
+    assert process.path_exists(dir + "/before" + process.exe_suffix())
+    assert !process.path_exists(dir + "/after" + process.exe_suffix())
+    assert !process.remove_tree(dir).is_err()

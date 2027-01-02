@@ -111,10 +111,10 @@ function made(runtime: str, build: str) -> Made?
     clang = clang_file(overlay: overlay, runtime: runtime)
 
     if !process.path_exists(path: clang)
-        publish.write_whole(path: clang, text: clang_text(named: named, folder: folder, overlay: overlay)?, keyed: true)?
+        publish.write_whole(path: clang, text: clang_text(named: named, folder: folder, overlay: overlay)?, keyed: .question)?
 
     if !process.path_exists(path: overlay)
-        publish.write_whole(path: overlay, text: overlay_text(runtime: runtime, folder: folder), keyed: true)?
+        publish.write_whole(path: overlay, text: overlay_text(runtime: runtime, folder: folder), keyed: .question)?
     return ok(Made(key: key, overlay: overlay))
 
 # The folder under `build` a copy keyed `key` stands in.
@@ -160,10 +160,10 @@ function keyed_copy(runtime: str, copy: str) -> str?
     for path in runtime_key.made_of(runtime)?
         name = path.slice(from: runtime.len() + 1, to: path.len())
         process.mkdir_all(copy + "/" + folder_part(name))?
-        publish.write_whole(path: copy + "/" + name, text: reading.text_of(path)?, keyed: false)?
+        publish.write_whole(path: copy + "/" + name, text: reading.text_of(path)?, keyed: .no)?
 
     key = digest.digest(runtime_key.each_file(copy)?)
-    publish.write_whole(path: copy + "/" + SEAL, text: key, keyed: false)?
+    publish.write_whole(path: copy + "/" + SEAL, text: key, keyed: .no)?
     return ok(key)
 
 # `name` to its last `/`, that included; "" for a name with none.

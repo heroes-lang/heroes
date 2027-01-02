@@ -99,7 +99,7 @@ function refuses(t: toolchain.Toolchain, under: compiling.Compiling, listed: roo
     base = taken.must()
     unit = base + "/room.c"
 
-    if publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
+    if publish.write_whole(path: unit, text: listed.text, keyed: .question).is_err()
         _ = process_names.given_back(base).is_err()
         return false
     got = room_listing.listing(

@@ -33,6 +33,7 @@ use cli/strings
 # unsaid.
 function asked(program: str, words: [str], what: str, err_path: str, out_path: str) -> str?
     printed: str @= ""
+    none: [process.Variable] = []
     return answered(
         program: program,
         words: words,
@@ -41,6 +42,7 @@ function asked(program: str, words: [str], what: str, err_path: str, out_path: s
         out_path: out_path,
         apart: false,
         place: link_start.here(),
+        given: none,
         printed: @printed
     )
 
@@ -49,6 +51,7 @@ function asked(program: str, words: [str], what: str, err_path: str, out_path: s
 # supplied each name reads its trace there and its refusal says what it said
 # on stderr, as every link's did (`cli/supplied.hero`, panel 239).
 function asked_apart(program: str, words: [str], what: str, err_path: str, out_path: str, @printed: str) -> str?
+    none: [process.Variable] = []
     return answered(
         program: program,
         words: words,
@@ -57,13 +60,14 @@ function asked_apart(program: str, words: [str], what: str, err_path: str, out_p
         out_path: out_path,
         apart: true,
         place: link_start.here(),
+        given: none,
         printed: @printed
     )
 
 # `asked`, or `asked_apart` where `apart`, the program started in `place`, a
-# link's (`cli/link_start.hero`): the paths of `words` are this process's, and
-# so are those of what it said.
-function answered(program: str, words: [str], what: str, err_path: str, out_path: str, apart: bool, place: link_start.Place, @printed: str) -> str?
+# link's (`cli/link_start.hero`), with the variables `given`: the paths of `words`
+# are this process's, and so are those of what it said.
+function answered(program: str, words: [str], what: str, err_path: str, out_path: str, apart: bool, place: link_start.Place, given: [process.Variable], @printed: str) -> str?
     # **`discard()` and not `""`, because the empty path INHERITS.** Under the
     # net this compiler is a child whose stdout is a capture file, and a clang
     # that outlives it goes on holding that file: `docs/panel/174` route F, and
@@ -72,7 +76,7 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
 
     if out_path.len() > 0
         out @ out_path
-    went = link_start.run(place, program: program, words: words, out: out, err: err_path)?
+    went = link_start.run(place, program: program, words: words, out: out, err: err_path, given: given)?
     ran = went.ran
     noise: str @= ""
     written: str @= ""
@@ -103,92 +107,116 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
     if !captured.is_err()
         noise @ link_start.said(went.place, text: captured.must())
 
-    # **Never started is not the same as ran and failed**, and until
-    # M-argv-execution this line could not tell them apart: `system()`
-    # answers 127 for a missing program and for one that exits 127
-    # alike, so a machine with no clang was reported as the compiler's
-    # own bug — *"internal error: the runtime did not compile"*.
-    # **AND "NOT STARTED" IS NOT THE SAME AS "NOT THERE."** This line named the
-    # PATH for every refusal the operating system makes, including one about a
-    # file a descendant held, on a machine whose clang had never moved. The
-    # number separates them (`docs/panel/174` route G).
+    if ran.code != 0 && !apart
+        noise @ written + noise
+
     # **Its own code, too** (defect 134): it said `clang`, the code of a
     # refusal, so the caller worded a clang that never ran as clang refusing
     # the generated C. `clang` below means clang ran and exited non-zero.
-    # **And a file a stream goes to that could not be opened is that file's**
-    # (defect 2858): a `build/` this user may not write was told as clang not
-    # starting, its note naming the PATH and never the folder.
-    if !ran.started && ran.stream >= 0
-        return fail(
-            code: "not_started",
-            msg: stream_refused.said(ran: ran, program: "clang") + ", so " + what + " did not run"
-        )
-
-    # **And a 2 of a file that is there is that file's** (2026-12-04, lane
-    # b41-dwarf, from lane b41-harness's draft beside defect 3057): POSIX's
-    # `execve` answers 2 for a clang whose interpreter or loader is missing as
-    # for no clang, and the note below sent the author to the PATH, where it
-    # stood. The runtime's search names the file (`ran.found`). **And so is
-    # any path such a file needs that cannot be followed** (defect 3087): a
-    # clang opening `#!/etc/hosts/sh`, 20, was not on this machine.
-    if !ran.started && ran.found.len() > 0 && os_reason.needs_unreached(ran.why)
-        return fail(
-            code: "not_started",
-            msg: os_reason.found_unstarted(program: "clang", found: ran.found) + ", so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  " + os_reason.found_way(found: ran.found, why: ran.why)
-        )
-
-    if !ran.started
-        return fail(
-            code: "not_started",
-            msg: "clang could not be started, so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  If it is 2 the program is not on this machine's PATH and `heroes doctor` says what is; any other number is the machine refusing for its own reason"
-        )
+    judged(ran, noise: noise, what: what)?
 
     if ran.code == 0
         return ok(noise)
+    return fail(code: "clang", msg: refusal(what: what, code: ran.code, noise: noise))
 
-    if !apart
-        noise @ written + noise
+# A clang that did not start, or died, as the failure of `what`; ok where it
+# came to an end of its own, whatever it answered. `noise` is what it said. A
+# caller that starts clang itself and reads its words asks this before them,
+# since the silence of a clang that judged nothing is no answer.
+#
+# **A C COMPILER THAT DIED REFUSED NOTHING** (defect 170, 2026-10-03), and
+# it says so in one of two ways: Apple clang 21 catches its own compiler's
+# death and its driver says *failed due to signal*; Debian clang 22.1.8 on
+# Linux arm64 died whole, by the signal itself, and wrote nothing. Either
+# way the C was never judged, which is neither this compiler's mistake nor
+# the author's, so it is neither `internal error` nor clang's crash report,
+# whose files and backtrace speak to clang's own developers. Said here,
+# once, in this compiler's words.
+function judged(ran: process.Ran, noise: str, what: str) -> ()?
+    begun(ran, what: what)?
+
+    if ran.code == 0
+        return ok()
     died: str @= clang_died.died_by(noise)
 
-    # **A C COMPILER THAT DIED REFUSED NOTHING** (defect 170, 2026-10-03), and
-    # it says so in one of two ways: Apple clang 21 catches its own compiler's
-    # death and its driver says *failed due to signal*; Debian clang 22.1.8 on
-    # Linux arm64 died whole, by the signal itself, and wrote nothing. Either
-    # way the C was never judged, which is neither this compiler's mistake nor
-    # the author's, so it is neither `internal error` nor clang's crash report,
-    # whose files and backtrace speak to clang's own developers. Said here,
-    # once, in this compiler's words.
     if died.len() == 0 && ran.signal != 0
         died @ clang_died.ending(ran.signal)
 
-    # **And a linker that died is not clang** (defect 3413): the C compiled, and
-    # the driver's own words say which of the two a signal ended.
-    if died.len() > 0 && clang_died.at_link(noise)
-        return fail(
-            code: "crashed",
-            msg: what + " stopped: the linker clang starts died (" + died + ") before it judged the program, so nothing in it was refused"
-        )
-
     if died.len() > 0
-        return fail(
-            code: "crashed",
-            msg: what + " stopped: clang died on the C instead of judging it (" + died + "), so nothing in it was refused"
-        )
-    return fail(code: "clang", msg: refusal(what: what, code: ran.code, noise: noise))
+        return fail(code: "crashed", msg: stopped(what: what, died: died, linker: clang_died.at_link(noise)))
+    return ok()
+
+# A clang that did not start as the failure of `what`, ok where it did: asked
+# first by every caller whose own words are about the C clang read.
+function begun(ran: process.Ran, what: str) -> ()?
+    if ran.started
+        return ok()
+    return fail(code: "not_started", msg: unstarted(ran, what: what))
+
+# Why clang did not start, so `what` did not run, and the way out.
+#
+# **Never started is not the same as ran and failed**, and until
+# M-argv-execution nothing here could tell them apart: `system()` answers 127
+# for a missing program and for one that exits 127 alike, so a machine with
+# no clang was reported as the compiler's own bug, *"internal error: the
+# runtime did not compile"*. **And "not started" is not "not there"**: the
+# words named the PATH for every refusal the operating system makes, including
+# one about a file a descendant held, on a machine whose clang had never
+# moved. The number separates them (`docs/panel/174` route G).
+#
+# - A file a stream goes to that could not be opened is that file's (defect
+#   2858): a `build/` this user may not write was told as clang not starting,
+#   its note naming the PATH and never the folder.
+# - A 2 of a file that is there is that file's (2026-12-04, lane b41-dwarf,
+#   from lane b41-harness's draft beside defect 3057): POSIX's `execve`
+#   answers 2 for a clang whose interpreter or loader is missing as for no
+#   clang, and the runtime's search names the file (`ran.found`). So is any
+#   path such a file needs that cannot be followed (defect 3087): a clang
+#   opening `#!/etc/hosts/sh`, 20, was not on this machine.
+# - A clang Windows ended before its first instruction read no C (defect 3541,
+#   `os_reason.launched`): it was told as one that died on it.
+function unstarted(ran: process.Ran, what: str) -> str
+    if ran.stream >= 0
+        return stream_refused.said(ran: ran, program: "clang") + ", so " + what + " did not run"
+
+    if ran.found.len() > 0 && os_reason.needs_unreached(ran.why)
+        return os_reason.found_unstarted(program: "clang", found: ran.found) + ", so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  " + os_reason.found_way(found: ran.found, why: ran.why)
+    lead = "clang could not be started, so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  "
+
+    if os_reason.unbegun(ran.why) != ""
+        return lead + "clang read nothing, so nothing was refused: " + os_reason.tool_way(why: ran.why, tool: "clang")
+    return lead + "If it is 2 the program is not on this machine's PATH and `heroes doctor` says what is; any other number is the machine refusing for its own reason"
+
+# What stopped `what` where clang, or the `linker` it started, `died`.
+#
+# **A linker that died is not clang** (defect 3413): the C compiled, and the
+# driver's own words say which of the two a signal ended. **And one the driver
+# names no signal for may never have started** (defect 3541): on Windows its
+# words are the same for a linker the system ended before its first instruction
+# as for one that crashed, and it hands no number on (LLVM's `Program.inc` and
+# `Driver.cpp`, read 2026-12-27).
+function stopped(what: str, died: str, linker: bool) -> str
+    if linker && died == clang_died.UNNAMED
+        return what + " stopped: the linker clang starts was ended before it judged the program, and clang does not say by what, so nothing in it was refused: it died, or the system could not start it.\n  The same line may work when typed again"
+
+    if linker
+        return what + " stopped: the linker clang starts died (" + died + ") before it judged the program, so nothing in it was refused"
+    return what + " stopped: clang died on the C instead of judging it (" + died + "), so nothing in it was refused"
 
 # What clang's refusal says: its own words under what failed, or where it
 # wrote none, that it said nothing and how it exited (defect 326's shape),
 # where `linking failed:` stood over an empty line.
 function refusal(what: str, code: i64, noise: str) -> str
     if strings.trimmed(noise).len() == 0
-        return what + " failed: clang exited " + code.to_str() + " and said nothing"
+        return what + " failed: clang exited " + os_reason.status(code) + " and said nothing"
     return what + " failed:\n" + noise
 
 # The path clang answers for the tool `name` where a file stands there; "" where
-# it answers the bare name back, which is how it says it found none, or where it
-# did not answer. Moved here from `cli/archiver.hero`, its first caller, when the
+# it answers the bare name back, which is how it says it found none, or refuses
+# the question; an error where clang did not start or died, which names no tool
+# and denies none (defect 3541). Moved here from `cli/archiver.hero`, its first caller, when the
 # symbolizer became its second (the archiver's `named_by_clang` until then).
-function tool_beside(name: str, err_path: str) -> str
+function tool_beside(name: str, err_path: str) -> str?
     printed: str @= ""
     out_path = publish.private_name(err_path + ".out")
     answer = asked_apart(
@@ -203,9 +231,16 @@ function tool_beside(name: str, err_path: str) -> str
     publish.discard(err_path)
     path = strings.trimmed(printed)
 
-    if answer.is_err() || path == name || path.len() == 0
-        return ""
-    return standing(path: path, suffix: process.exe_suffix())
+    match answer
+        .ok _ => _ = 0
+        .err e =>
+            if e.code != "clang"
+                return fail(code: e.code, msg: e.msg)
+            return ok("")
+
+    if path == name || path.len() == 0
+        return ok("")
+    return ok(standing(path: path, suffix: process.exe_suffix()))
 
 # The file a program clang named stands in: `path` itself, or `path` with
 # `suffix`, the one the platform gives a program, where clang wrote none;
@@ -235,7 +270,7 @@ test "a tool clang names without its suffix is found with it, and a folder or no
     assert standing(path: dir + "/bin/folder", suffix: ".exe") == ""
     assert standing(path: dir + "/bin/nothing", suffix: ".exe") == ""
     assert !process.remove_tree(dir).is_err()
-    assert tool_beside(name: "no-such-archiver-2295", err_path: "build/selftest-layer-asked.txt") == ""
+    assert tool_beside(name: "no-such-archiver-2295", err_path: "build/selftest-layer-asked.txt").must() == ""
 
 # Defect 326's shape at clang: a refusal with no word in it, or only line ends,
 # says so and how clang exited, where `linking failed:` stood over an empty
@@ -328,3 +363,44 @@ test "a clang whose interpreter's path runs through a file is told by its file, 
             assert e.msg == "clang is on this machine, at `" + tool + "`, and could not be started, so compiling the runtime did not run; the operating system's own reason is 20.\n  20 of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that runs through a file as if it were a folder: repair or replace `" + tool + "`"
 
     assert !process.remove_tree(dir).is_err()
+
+# DEFECT 3541, the box's answer of 2026-12-27: a clang Windows ended before its
+# first instruction, `compiling the runtime stopped: clang died on the C
+# instead of judging it (ended by exception 3221225794)`. The launch is made
+# here from the numbers alone, so every platform judges the words.
+test "a clang Windows could not start is told so, by the number Windows writes and the way out, never as one that died on the C (defect 3541)"
+    match begun(ended_by(0xc0000142), what: "compiling the runtime")
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang could not be started, so compiling the runtime did not run; Windows ended it before its first instruction (0xC0000142: a library it needs could not be made ready).\n  clang read nothing, so nothing was refused: the same line may work when typed again; where it never does, look at `clang`'s own installation"
+
+    assert unstarted(ended_by(0xc0000135), what: "linking") == "clang could not be started, so linking did not run; Windows ended it before its first instruction (0xC0000135: a library it needs is not there).\n  clang read nothing, so nothing was refused: the library is `clang`'s own, so look at its installation, and install it again where one is missing"
+
+    # A clang that ran and crashed died on the C, and one that ran is no start.
+    assert !begun(ended_by(0xc0000005), what: "linking").is_err()
+    assert !begun(ended_by(0), what: "linking").is_err()
+    assert stopped(what: "compiling the runtime", died: clang_died.ending(0xc0000005), linker: false) == "compiling the runtime stopped: clang died on the C instead of judging it (ended by exception 0xC0000005), so nothing in it was refused"
+
+# The run of a program Windows started, ended by the number `status`, as
+# `process.ran_of` reads it: what the tests of every teller are given.
+function ended_by(status: i64) -> process.Ran
+    a = os_reason.launched(started: true, code: status, signal: status, why: 0)
+    return process.Ran(
+        code: a.code,
+        started: a.started,
+        why: a.why,
+        signal: a.signal,
+        stream: -1,
+        unopened: "",
+        found: "",
+        refused: ""
+    )
+
+# The driver's two shapes: a linker it names the signal of died, and one it
+# names none for, Windows' shape, may never have started.
+test "a linker clang names no signal for is told as ended and never as dead, and one it names is dead (defects 3413 and 3541)"
+    unnamed = "clang: error: linker command failed due to signal (use -v to see invocation)\n"
+    assert clang_died.at_link(unnamed) && clang_died.died_by(unnamed) == clang_died.UNNAMED
+    assert stopped(what: "linking", died: clang_died.UNNAMED, linker: true) == "linking stopped: the linker clang starts was ended before it judged the program, and clang does not say by what, so nothing in it was refused: it died, or the system could not start it.\n  The same line may work when typed again"
+    assert stopped(what: "linking", died: "Segmentation fault: 11", linker: true) == "linking stopped: the linker clang starts died (Segmentation fault: 11) before it judged the program, so nothing in it was refused"

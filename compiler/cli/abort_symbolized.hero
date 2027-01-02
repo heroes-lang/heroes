@@ -134,7 +134,7 @@ function resolved(binary: str, addresses: [str], scratch: str) -> [[Level]]?
         if complete(read, count: addresses.len())
             return ok(read)
 
-    for program in llvm_symbolizers(clang_asked.tool_beside(name: LLVM_SYMBOLIZER, err_path: scratch + ".clang"))
+    for program in llvm_symbolizers(clang_asked.tool_beside(name: LLVM_SYMBOLIZER, err_path: scratch + ".clang").default(""))
         llvm = asked(
             words: strings.with_all(
                 list: [program, "--inlines", "--relativenames", "--functions=linkage", "--obj=" + binary],

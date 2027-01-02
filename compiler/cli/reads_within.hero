@@ -257,8 +257,8 @@ test "a whole row the listing writes beside a relative root is judged where the 
     root = dir + "/heroes.packages/embed@1.0.0-0123456789abcdef"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(root + "/sub").is_err()
-    assert !publish.write_whole(path: root + "/data.bin", text: "Z", keyed: true).is_err()
-    assert !publish.write_whole(path: dir + "/secret.bin", text: "S", keyed: true).is_err()
+    assert !publish.write_whole(path: root + "/data.bin", text: "Z", keyed: .question).is_err()
+    assert !publish.write_whole(path: dir + "/secret.bin", text: "S", keyed: .question).is_err()
     whole = files.resolved(dir).must()
     inside = whole + "/heroes.packages/embed@1.0.0-0123456789abcdef/data.bin"
     climbed = whole + "/heroes.packages/embed@1.0.0-0123456789abcdef/sub/../data.bin"

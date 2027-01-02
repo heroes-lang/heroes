@@ -237,7 +237,7 @@ function searched(t: toolchain.Toolchain, line: [str]) -> Searched
         return out
     err = publish.private_name(t.build + "/paired-link.txt")
     words_at = publish.private_name(t.build + "/paired-link.rsp")
-    carried = response_file.through(line: line, at: words_at, keyed: false)
+    carried = response_file.through(line: line, at: words_at, keyed: .no)
 
     if carried.is_err()
         publish.discard(words_at)

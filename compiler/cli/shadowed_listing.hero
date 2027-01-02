@@ -53,7 +53,7 @@ function listed(build: str, words: [str], text: str) -> Listing?
     dir = build + "/shadowed"
     process.mkdir_all(dir)?
     unit = dir + "/opening-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
+    publish.write_whole(path: unit, text: text, keyed: .question)?
     depfile = publish.private_name(dir + "/opening.d")
     err = publish.private_name(dir + "/said.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang", "-v"], more: words), dir: dir)

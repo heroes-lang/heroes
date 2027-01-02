@@ -60,6 +60,7 @@
 use ast
 use check/state
 use checker
+use cli/clang_asked
 use cli/compiling
 use cli/deps
 use cli/digest
@@ -189,7 +190,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     # compiled from there, so a copy another build put there is these
     # bytes; clang's outputs are this check's alone.
     dump_c = unit_path(dir: dir, stem: "dump", text: dump_text)
-    publish.write_whole(path: dump_c, text: dump_text, keyed: true)?
+    publish.write_whole(path: dump_c, text: dump_text, keyed: .question)?
     depfile = publish.private_name(dir + "/dump.d")
     dump_json = publish.private_name(dir + "/dump.json")
     err_path = publish.private_name(dir + "/dump-stderr.txt")
@@ -226,8 +227,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     # it fails the module's unit fails too and tells it first, which is why
     # the refusal is `unread` and told only after the units compile
     # (`cli/probing.hero`), each question `#line`d at its declaration.
-    if !ran.started
-        return fail(code: "failed", msg: "clang did not start for the pointee check's dump")
+    clang_asked.begun(ran, what: "asking what the extern out-parameters point at")?
 
     if ran.code != 0
         return fail(code: "unread", msg: said_of_dump.default("the pointee check's dump did not compile"))
@@ -253,7 +253,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
         kinds: kinds
     )
     check_c = unit_path(dir: dir, stem: "check", text: check_text)
-    publish.write_whole(path: check_c, text: check_text, keyed: true)?
+    publish.write_whole(path: check_c, text: check_text, keyed: .question)?
     check_err = publish.private_name(dir + "/check-stderr.txt")
     check_line: [str] @= response_file.carried(
         line: strings.with_all(list: ["clang", "-fsyntax-only"], more: words),
@@ -271,8 +271,14 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     publish.discard(check_err)
     said: str @= "ok\n"
 
-    if checked.is_err()
-        said @ failure_note(checked)
+    # A clang that did not start or died judged nothing, so it is no verdict to
+    # keep or to tell as a refusal, as `layout_runs` has it (defect 3541).
+    match checked
+        .ok _ => said @ "ok\n"
+        .err e =>
+            if e.code != "clang"
+                return fail(code: e.code, msg: e.msg)
+            said @ e.msg
 
     # The record last, after the two files it names by its digest: a
     # reader that finds it finds the answer and the verdict of the headers
@@ -282,7 +288,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     if stood.held(rows.must(), since: since, memo: memo) && stood.held(probe.read.must(), since: since, memo: memo)
         kept.write(path: dump_of(dir: dir, sum: sum), text: json.must())?
         kept.write(path: verdict_path(dir: dir, sum: sum, check_text: check_text), text: said)?
-        publish.write_whole(path: listed, text: listing, keyed: true)?
+        publish.write_whole(path: listed, text: listing, keyed: .answer)?
 
     if checked.is_err()
         return fail(code: "clang", msg: said)

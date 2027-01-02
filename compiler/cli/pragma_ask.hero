@@ -219,7 +219,7 @@ function answers(t: toolchain.Toolchain, probe: compiling.Probe, asked: [Asked])
 function preprocessed(dir: str, text: str, words: [str]) -> str?
     process.mkdir_all(dir)?
     path = dir + "/pragma-" + digest.digest(text) + ".c"
-    publish.write_whole(path: path, text: text, keyed: true)?
+    publish.write_whole(path: path, text: text, keyed: .question)?
     out = publish.private_name(dir + "/pragma-stdout.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang", "-E"], more: words), dir: dir)
     ran = process.run(program: "clang", words: line.push(path), out: out, err: process.discard())

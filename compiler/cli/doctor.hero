@@ -269,23 +269,8 @@ function unfound(code: str, msg: str) -> str
         return doctor_asks.first_line(msg)
 
     if code == "abi"
-        return on_one_row(msg)
+        return doctor_asks.on_one_row(msg)
     return "not found — set HEROES_RUNTIME=<dir>"
-
-# A refusal's lines on one row, each after the first behind a dash.
-function on_one_row(msg: str) -> str
-    rows: [str] @= []
-    run: [str] @= []
-
-    for ch in msg.chars()
-        if ch == "\n"
-            rows @ rows.push(doctor_asks.trim_ends(run.join("")))
-            run @ []
-        else
-            run @ run.push(ch)
-
-    rows @ rows.push(doctor_asks.trim_ends(run.join("")))
-    return rows.join(" — ")
 
 function pad_to(text: str, width: i64) -> str
     count = text.chars().len()
@@ -433,7 +418,7 @@ test "doctor's runtime row tells a runtime of another release, and what to do (d
     runtime = row_named(rows: got, name: "runtime").must()
     assert !runtime.ok
     assert runtime.detail == "`HEROES_RUNTIME` is set to `" + dir + "`, and the Heroes runtime there is not the one this compiler is built for: its heroes_runtime.h states HERO_RUNTIME_ABI " + other + ", and this compiler needs " + runtime_abi.NEEDED.to_str() + " — set HEROES_RUNTIME to the runtime this compiler came with, or unset it to look in ./runtime and beside the compiler; or build the compiler again from the sources this runtime came with"
-    assert on_one_row("one\n  two\nthree") == "one — two — three"
+    assert doctor_asks.on_one_row("one\n  two\nthree") == "one — two — three"
 
 # The row named `name`, read by its name and never by its place: the rows a
 # machine gets differ, macOS adding the `swiftc` row after the linker's
