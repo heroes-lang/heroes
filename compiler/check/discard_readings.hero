@@ -32,11 +32,16 @@ record Readings
     tail: bool
     # And the value has the very type that function returns.
     returns: bool
+    # The value is a C handle or holds one, and the name here ends its life,
+    # `""` where the program declares no such call: `_ = ` checks, and the
+    # program it writes stops at its end owing that life (defect 3551).
+    ended_by: str?
 
 # No second reading at all, for a value whose line is its own business.
 function no_readings() -> Readings
     none: str? = fail(code: "absent", msg: "no place of the value's own type")
-    return Readings(place: none, decides: false, in_test: false, tail: false, returns: false)
+    no_life: str? = fail(code: "absent", msg: "no handle goes with the value")
+    return Readings(place: none, decides: false, in_test: false, tail: false, returns: false, ended_by: no_life)
 
 # Whether the line begins with one of the four tokens that begin a value
 # AND go on with one, `-`, `.`, `(`, `[`, so it may be the rest of the line
@@ -62,7 +67,8 @@ function writes_back(fallible: bool, readings: Readings, span: token.Span, text:
 
 # The reading the message leads with, most likely first: a value a function
 # ends on is what it returns, a `bool` in a test is what it asserts, and a
-# value of a place's own type is what the place was meant to keep.
+# value of a place's own type is what the place was meant to keep. A handle
+# comes last: each of the three before it keeps the handle too.
 function main_reading(readings: Readings) -> str
     if readings.returns
         return "return"
@@ -72,4 +78,7 @@ function main_reading(readings: Readings) -> str
 
     if !readings.place.is_err()
         return "place"
+
+    if !readings.ended_by.is_err()
+        return "life"
     return ""

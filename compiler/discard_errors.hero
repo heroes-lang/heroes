@@ -46,7 +46,9 @@ use token
 #   and `_ = ` turned a failing test into `1 test, all passed`;
 # - the last line of a function that returns a value: `n * 2` there is
 #   the `return` habit of an expression-bodied language, and `_ = ` left
-#   `missing_return` standing.
+#   `missing_return` standing;
+# - a C handle, or a value that holds one: `_ = ` drops the life with it,
+#   and the program stops at its end owing it (defect 3551).
 #
 # Each reading offers its own repair as a guess, and `_ = ` beside it.
 #
@@ -135,6 +137,8 @@ function discarded_value(got: str, fallible: bool, readings: discard_readings.Re
                 certainty: .guess
             )
         )
+    else if reading == "life"
+        d.message @ d.message + " — a C handle goes with it: " + end_its_life(readings.ended_by.must()) + ", or write `_ = …` where nothing is owed"
     else
         d.message @ d.message + " — write `_ = …` to discard it on purpose"
 
@@ -143,7 +147,7 @@ function discarded_value(got: str, fallible: bool, readings: discard_readings.Re
 
     certainty: diag.Certainty @= .certain
 
-    if reading != "" || readings.decides || readings.in_test || readings.tail || continues
+    if reading != "" || !readings.ended_by.is_err() || readings.decides || readings.in_test || readings.tail || continues
         certainty @ .guess
 
     if continues
@@ -171,6 +175,11 @@ function second_thoughts(readings: discard_readings.Readings, reading: str) -> [
     else if readings.tail
         out @ out.push("it ends a function that returns a value, and a function's value is what it returns")
     return out
+
+function end_its_life(call: str) -> str
+    if call == ""
+        return "give it a name and end its life"
+    return "give it a name and end its life with `" + call + "`"
 
 function the_rest_of_the_line_above(first: str) -> str
     return "a line that begins with `" + first + "` may be the rest of the line above, which ended its statement: outside brackets a long expression breaks after an operator, inside parentheses"
@@ -338,6 +347,23 @@ test "a line that begins like the rest of the line above takes only a guessed di
     assert alone.fixes[0].certainty == .certain
     assert alone.fixes[0].span.start == 45
     assert alone.notes.len() == 0
+
+test "a value a C handle goes with takes `_ = ` as a guess, and is told the call that ends the life"
+    span = token.Span(start: 20, end: 26)
+    text = "function main()\n    ob_new()\n"
+    held: discard_readings.Readings @= discard_readings.no_readings()
+    held.ended_by @ ok("ob_put")
+    told = discarded_value(got: "Ob", fallible: false, readings: held, span: span, text: text)
+    assert told.fixes.len() == 1
+    assert told.fixes[0].certainty == .guess
+    assert told.message == "this line's value has type `Ob` and nothing receives it — a C handle goes with it: give it a name and end its life with `ob_put`, or write `_ = …` where nothing is owed"
+    held.ended_by @ ok("")
+    unnamed = discarded_value(got: "Ob", fallible: false, readings: held, span: span, text: text)
+    assert unnamed.fixes[0].certainty == .guess
+    assert has(text: unnamed.message, needle: "give it a name and end its life, or write")
+    held.place @ ok("obs")
+    pushed = discarded_value(got: "[Ob]", fallible: false, readings: held, span: span, text: text)
+    assert pushed.fixes[0].replacement == "obs @ "
 
 # Defect 135: each second reading makes `_ = ` a guess, and the one the
 # message leads with offers its own repair first.
