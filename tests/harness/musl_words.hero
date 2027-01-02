@@ -111,7 +111,34 @@ function said_at(want: expectation.Expectation, level: str) -> str
         .silent   => return ""
         .exits _  => return ""
 
+# Whether the report a case's `!sanitizer:` line names is the runtime's to tell
+# on a machine of musl's, the run then judged by the case's own ending as its
+# `-O0` and `-O2` runs are, as `platform_skips.runtime_tells` says of Windows.
+# One: a wait for a thread C has detached. AddressSanitizer names it where the
+# system's `pthread_join` is called, and there the runtime never calls it: it
+# asks the thread first, since musl ends the process in that call with nothing
+# said (`hero_spawn_join`, `runtime/parts/spawn.c`, defect 3527). Read on the
+# CI's Alpine leg, 2026-12-28.
+function runtime_tells(scratch: str, want: expectation.Expectation) -> bool
+    if want.sanitizer.is_err() || want.sanitizer.must() != JOINED_ALREADY
+        return false
+    return musl_skips.on_musl(said: musl_skips.target(scratch).default(""), machine: "")
+
+# AddressSanitizer's words for a thread waited for that nobody may wait for.
+constant JOINED_ALREADY: str
+    "Joining already joined thread"
+
 ## Tests
+
+test "the wait for a detached thread is the runtime's to tell on musl alone, and no other report is"
+    scratch = shell.own_scratch()
+    musl = musl_skips.on_musl(said: musl_skips.target(scratch).must(), machine: "")
+    joined = expectation.split("!sanitizer: " + JOINED_ALREADY + "\n!panic: x\n").must()
+    assert runtime_tells(scratch: scratch, want: joined) == musl
+    assert !runtime_tells(scratch: scratch, want: expectation.split("!sanitizer: stack-overflow\n!panic: x\n").must())
+    assert !runtime_tells(scratch: scratch, want: expectation.split("!panic: x\n").must())
+    held_to = read_file("tests/golden/run/fixedbugs-3527-a-thread-c-detached-is-told-where-it-is-waited-for.expected")
+    assert expectation.split(held_to.must()).must().sanitizer.must() == JOINED_ALREADY
 
 test "a row names a case that exists, and its words are the start of the case's own at each of its levels"
     for one in shorter()

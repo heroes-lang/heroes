@@ -642,8 +642,9 @@ function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: 
         # A stack overflow and a call to address zero on Windows are the
         # runtime's to tell under the sanitiser too
         # (`platform_skips.runtime_tells`, defects 641 and 2578), and are
-        # judged by the case's ending, as at `-O0` and `-O2`.
-        if platform_skips.runtime_tells(want)
+        # judged by the case's ending, as at `-O0` and `-O2`; and so is a wait
+        # for a thread C detached on musl (`musl_words.runtime_tells`).
+        if platform_skips.runtime_tells(want) || musl_words.runtime_tells(scratch: scratch, want: want)
             return judged(@r, item: item, level: level, want: held, said: sanitised)
         missing = expectation.sanitizer_unmet(want, err: sanitised.must().err, code: sanitised.must().code)
 
