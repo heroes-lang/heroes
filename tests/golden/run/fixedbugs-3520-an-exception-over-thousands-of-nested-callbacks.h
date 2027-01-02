@@ -10,4 +10,16 @@ TH_C int64_t th_through_wide(th_call_t call, int64_t n) {
     th_uses(held);
     return got;
 }
+/* On Windows `clock` counts the time gone by since the process began, whatever else ran meanwhile, and not the time of
+ * the processor: the system is asked, which answers in tenths of a microsecond. */
+#if defined(_WIN32)
+TH_C int64_t th_spent(void) {
+    FILETIME made, ended, kernel, user;
+    if (!GetProcessTimes(GetCurrentProcess(), &made, &ended, &kernel, &user)) abort();
+    ULARGE_INTEGER in_kernel = {{kernel.dwLowDateTime, kernel.dwHighDateTime}};
+    ULARGE_INTEGER in_user = {{user.dwLowDateTime, user.dwHighDateTime}};
+    return (int64_t)((in_kernel.QuadPart + in_user.QuadPart) / 10000);
+}
+#else
 TH_C int64_t th_spent(void) { return (int64_t)((double)clock() * 1000.0 / CLOCKS_PER_SEC); }
+#endif
