@@ -55,6 +55,15 @@
 #if __has_feature(address_sanitizer)
 #define HEROES_ASAN 1
 #define HEROES_SANITIZER "AddressSanitizer: "
+/* The report names no function: what is read of it is the kind of error, and in
+ * Linux x86-64 the sanitizer's own child, forked to start the program it asks
+ * for the names, went round for ever in a run of the CI's (2026-12-28) and in
+ * most of them emulated, with C alone over this header too (clang 22.1.8:
+ * 6 of 6, and none of 4 with no names asked for). */
+__attribute__((used, visibility("default"), no_sanitize("address", "undefined"))) const char *
+__asan_default_options(void) {
+    return "symbolize=0";
+}
 #elif __has_feature(memory_sanitizer)
 #define HEROES_MSAN 1
 #define HEROES_SANITIZER "MemorySanitizer: "
