@@ -50,6 +50,9 @@ use emit/value_probe
 # a name, and the floor its second is raised to, at `macos_floor.FIRST`, a
 # version every macOS clang reads and clang for another target passes over
 # as unused (measured 2026-12-22 for linux-gnu, linux-musl and windows-msvc).
+# And the runtime's second object's, `-DHERO_CB_NO_LANDING`, which a link
+# Apple's linker refused is made once more with (`cli/link_unlanded.hero`,
+# defect 3520).
 constant WORDS: [str]
     [
         "-c"
@@ -129,6 +132,7 @@ constant WORDS: [str]
         "-nostdlib"
         "-lm"
         "--rsp-quoting=posix"
+        "-DHERO_CB_NO_LANDING"
         "-x"
         "cpp-output"
         "-x"

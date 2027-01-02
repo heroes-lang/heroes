@@ -27,7 +27,12 @@
 # inside a string of a call's arguments, read a module that hands clang
 # nothing, whose flag literals are then held to `WORDS` too; a word that is
 # no job's is named in `NOT_WORDS`. The safe direction: a module too many,
-# never one too few. **What it cannot see**: words handed under another
+# never one too few. **But not the door every program goes through**:
+# `cli/process.hero` asks whether the program it was handed is clang, to hear
+# one that did not start (defect 3545), and read as a runner for that it had
+# the modules of `curl`, `pkg-config` and a program's own run held to
+# `WORDS`: a name only asked of is no name handed (`ASKED`).
+# **What it cannot see**: words handed under another
 # label than `words:` to a module that hands them to clang, as `mode:` is
 # for a runner; `mode: ["-` is the one such needle, kept.
 
@@ -63,7 +68,23 @@ function reaching(codes: {str: str}) -> {str: bool}
 # Whether a module's code runs clang itself, or hands a runner a `mode:`
 # list of flags: the two needles the test read alone until defect 3204.
 function runs_clang(code: str) -> bool
-    return strings.holds(text: code, needle: "\"clang\"") || strings.holds(text: code, needle: "mode: [\"-")
+    return names_clang(code) || strings.holds(text: code, needle: "mode: [\"-")
+
+# What stands before the name where a runner asks it of the program it was
+# handed.
+constant ASKED: str
+    "program == "
+
+# Whether `code` writes clang's name anywhere but there.
+function names_clang(code: str) -> bool
+    at: i64 @= locate(text: code, needle: "\"clang\"", from: 0)
+
+    while at >= 0
+        if at < ASKED.len() || code.slice(from: at - ASKED.len(), to: at) != ASKED
+            return true
+        at @ locate(text: code, needle: "\"clang\"", from: at + 1)
+
+    return false
 
 # Whether `code` calls a function of a module `read` holds, handing it
 # `words:`, through the name its `use` line gives that module: the last part
@@ -187,5 +208,17 @@ test "a module that hands words to a runner is read, by its use line's name, and
     }
     got = reaching(codes)
     assert sort(keys(got)) == ["compiler/cli/aside.hero", "compiler/cli/hander.hero", "compiler/cli/runner.hero", "compiler/cli/second.hero"]
+
+    # The door every program goes through asks whether it was handed clang, and
+    # a module that hands it another program's words is no runner of clang's.
+    door = "use cli/unasked\n\nfunction run(program: str, words: [str])\n    if program == \"clang\"\n        unasked.heard()\n"
+    doors = reaching(
+        {
+            "compiler/cli/door.hero": door
+            "compiler/cli/fetcher.hero": "use cli/door\n\nfunction ask()\n    door.run(program: \"curl\", words: [\"--silent\"])\n"
+        }
+    )
+    assert keys(doors) == []
+    assert runs_clang(door + "    door.run(program: \"clang\", words: [])\n")
     assert used("use cli/declared_ladder as ladder").alias == "ladder" && used("use emit/clang_place").alias == "clang_place"
     assert closing("f(a, \"(\", g(b)) + 1", open: 1) == 15
