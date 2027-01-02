@@ -2,9 +2,9 @@
 # C's own, which the program never started, goes on with a signal handler of C's
 # that parked, on its task's stack or on the alternate one, and it ends there; or
 # the handler begins there, and ends on a thread of the program's.
-# Symptom, unrun on the base as this is written: read, where it ends on the thread
-# of C's the next function C calls back is refused, *was called while a signal
-# handler of C's ... had switched to another context*, though the handler is over.
+# Symptom: where it ended on the thread of C's the next function C called back
+# was refused, *was called while a signal handler of C's ... had switched to
+# another context*, exit 134, though the handler was over.
 # Cause: a thread of C's own has no record, and what its jump left was asked of
 # nobody.
 # Fix: the handlers are the process's, and what stands where the jump is made is
@@ -12,7 +12,7 @@
 # `runtime/parts/sighops.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

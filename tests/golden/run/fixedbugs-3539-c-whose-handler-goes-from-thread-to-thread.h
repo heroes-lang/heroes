@@ -31,6 +31,19 @@
 #include <ucontext.h>
 #include <unistd.h>
 
+/* AS A THREAD ENDS the address sanitizer takes back the alternate stack it gave it, and gives the system whatever is
+ * registered there by then: in Linux the one registered here (*failed to deallocate*); and on macOS, which goes on
+ * saying a thread is on its alternate stack where a handler begun there is left on another, the call is refused (EINVAL)
+ * and the sanitizer stops. Both with C alone over this header (2027-01-02), so it is asked to give none. */
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+__attribute__((used, visibility("default"), no_sanitize("address", "undefined"))) const char *
+__asan_default_options(void) {
+    return "use_sigaltstack=0";
+}
+#endif
+#endif
+
 typedef int64_t (*f3539_called)(int64_t);
 enum { F3539_STACK = 1024 * 1024 };
 static char f3539_words[64], f3539_letters[64];
@@ -45,7 +58,7 @@ static char f3539_alternate[2][64 * 1024];
 static ucontext_t f3539_task, f3539_from[2], f3539_before, f3539_second, f3539_home;
 static char f3539_second_stack[256 * 1024];
 static volatile int f3539_second_at, f3539_second_sets;
-static volatile int f3539_on, f3539_taken;
+static volatile int f3539_on, f3539_taken, f3539_untold; /* `f3539_untold`: a thread of C's own runs the task */
 static volatile char f3539_goes; /* the word the task was gone on with by */
 static volatile int f3539_traps; /* the thread is ending: macOS gives it no signal but one its own instruction raises */
 static pthread_key_t f3539_key;
@@ -68,8 +81,18 @@ __attribute__((noinline)) static void f3539_deeper(int pages, int leaves) {
     page[4095] = page[0];
 }
 
-static void f3539_handler(int sig) {
-    (void)sig;
+/* How a handler leaves for where the task was: made as C's own code is compiled, and once more with nothing asked of
+ * the address sanitizer, for a thread of C's own, which the runtime has no record of and so tells it of no stack. */
+#define F3539_LEAVES(how)                          \
+    if (how == 'j') siglongjmp(f3539_masked, 1);   \
+    else if (how == 'J') f3539_deeper(16, 1);      \
+    else if (how == 'l') longjmp(f3539_plain, 1);  \
+    else setcontext(&f3539_before)
+__attribute__((noinline)) static void f3539_leaves(char how) { F3539_LEAVES(how); }
+__attribute__((noinline, no_sanitize("address"))) static void f3539_leaves_untold(char how) { F3539_LEAVES(how); }
+
+/* The handler's letters, one after another. */
+__attribute__((noinline)) static void f3539_spells(void) {
     for (;;) {
         char what = f3539_letters[f3539_letter];
         if (what != 0) f3539_letter += 1;
@@ -83,12 +106,30 @@ static void f3539_handler(int sig) {
             while (atomic_load(&f3539_waits) != 2) usleep(50);
         }
         else if (what == 'x') setcontext(&f3539_from[f3539_on]);
-        else if (what == 'j') siglongjmp(f3539_masked, 1);
-        else if (what == 'J') f3539_deeper(16, 1);
-        else if (what == 'l') longjmp(f3539_plain, 1);
-        else if (what == 's') setcontext(&f3539_before);
-        else return;
+        else if (what == 'r' || what == 0) return;
+        else if (f3539_untold) f3539_leaves_untold(what);
+        else f3539_leaves(what);
     }
+}
+/* The same from 64 KiB below, out of reach of the frames the task makes once its handler is left: a save point of the
+ * handler's is jumped back to, and what its frame held is read there before the program is called. */
+__attribute__((noinline)) static void f3539_spells_below(int pages) {
+    volatile char page[4096];
+    page[0] = (char)pages;
+    if (pages > 1) f3539_spells_below(pages - 1);
+    else f3539_spells();
+    page[4095] = page[0];
+}
+static void f3539_handler(int sig) {
+#if defined(__APPLE__)
+    if (sig == SIGTRAP && !f3539_traps) { /* not the task's: an abort's own, which a catcher would take for ever */
+        signal(SIGTRAP, SIG_DFL);
+        return;
+    }
+#endif
+    (void)sig;
+    if (strchr(f3539_letters, 'm') != NULL) f3539_spells_below(16);
+    else f3539_spells();
 }
 static void f3539_taken_once(void) {
     if (getcontext(&f3539_before) != 0) abort();
@@ -162,7 +203,9 @@ static void f3539_goes_on(int64_t who, char does) {
     swapcontext(&f3539_from[who], &f3539_task);
 }
 static void *f3539_a_thread_of_cs(void *who) {
+    f3539_untold = 1;
     f3539_goes_on(*(const int64_t *)who, '+');
+    f3539_untold = 0;
     return NULL;
 }
 static void f3539_as_it_ends(void *unused) {

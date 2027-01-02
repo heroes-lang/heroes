@@ -555,11 +555,12 @@ static bool hero_rebind_target_range(const HeroSignalStack *own, uintptr_t t, ui
 
 /* The stack holding `t` as an entry is judged by it: rule 4's, or another
  * claimed thread's own, where a context of that thread's goes on on this one,
- * or the alternate stack a handler that stands was parked on (defect 3539).
+ * or, asked first, the alternate stack a handler that stands was parked on
+ * (defect 3539).
  * Asked only with a handler standing: it may walk the claims and the handlers. */
 static bool hero_rebind_stack_of(const HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uintptr_t *hi) {
-    return hero_rebind_target_range(own, t, lo, hi) || hero_signal_another(own, t - 1, lo, hi) ||
-           hero_handler_alternate(t, lo, hi);
+    return hero_rebind_target_range(own, t, lo, hi) || hero_handler_alternate(t, lo, hi) ||
+           hero_signal_another(own, t - 1, lo, hi);
 }
 
 /* `parts/cbstack.c`, included later: the runtime stack this thread mapped

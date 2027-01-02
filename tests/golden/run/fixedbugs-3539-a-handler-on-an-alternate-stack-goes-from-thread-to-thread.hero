@@ -8,7 +8,7 @@
 # has registered nowhere (`hero_handler_alternate`, `runtime/parts/sighandlers.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

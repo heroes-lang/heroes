@@ -1,9 +1,9 @@
 # fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler of
 # C's is interrupted by a second signal, whose handler runs on the alternate
 # stack and parks; it is gone on with, on that thread or another, and both end.
-# Symptom, unrun on the base as this is written: read, the next function C called
-# back is refused, *was called while a signal handler of C's ... had switched to
-# another context*, though both handlers are over.
+# Symptom: the next function C called back was refused, *was called while a
+# signal handler of C's ... had switched to another context*, exit 134, though
+# both handlers were over.
 # Cause: a switch that lands in the second handler said that one runs again and
 # left the first, on another stack beneath it, marked as switched away, so the
 # jump that left it passed it over.
@@ -12,7 +12,7 @@
 # `hero_signal_ended`, `runtime/parts/sighops.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

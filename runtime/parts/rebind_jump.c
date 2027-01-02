@@ -31,7 +31,10 @@
  * `__asan_handle_no_return` clears from the leaving frame to the stack's top,
  * as ASan's own interceptors do; on a range `makecontext` was handed, which
  * ASan was never told of, this runtime clears from the leaving frame to the
- * range's top itself; on a stack neither knows, nothing is cleared, as ASan
+ * range's top itself, and so on the alternate stack a handler still standing
+ * began on, which is another thread's where that handler goes on on this one
+ * (`hero_handler_alternate`, defect 3539; a thread of C's own asked ASan of it
+ * until then); on a stack neither knows, nothing is cleared, as ASan
  * would clear nothing there. Asked on a coroutine's stack, ASan clears nothing
  * and writes `WARNING: ASan is ignoring requested __asan_handle_no_return`
  * into a correct program's stderr: from step 199e's call in `setcontext`
@@ -56,21 +59,26 @@ void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
  * `sigaltstack`). Below the frame nothing of the thread's is alive, so the window under it, as far as the stack's
  * own lowest byte, is cleared before the sanitizer is asked. */
 #define HERO_REBIND_LEAVING_BELOW ((uintptr_t)64 << 10)
-__attribute__((noinline)) static void hero_rebind_leaving(void) {
+__attribute__((noinline)) static void hero_rebind_leaving(uintptr_t top) {
 #if defined(HERO_REBIND_ASAN)
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), lo = 0, hi = 0, al = 0, ah = 0;
     HeroSignalStack *own = hero_rebind_own();
     bool thread = own != NULL && here >= own->lo && here < own->hi;
-    if (!thread && hero_rebind_live_range(here, &lo, &hi)) {
+    bool alternate = !thread && hero_rebind_alt_now(&al, &ah) && here >= al && here < ah;
+    if (!thread && !alternate && top == 0) top = hero_handler_top(here);
+    if (!thread && !alternate && top > here) hi = top;
+    if (!thread && (hero_rebind_live_range(here, &lo, &hi) || hi > here)) {
         __asan_unpoison_memory_region((const void *)here, (size_t)(hi - here));
-    } else if (own == NULL || thread || (hero_rebind_alt_now(&al, &ah) && here >= al && here < ah)) {
-        uintptr_t floor = thread ? own->lo : al;
+    } else if (own == NULL || thread || alternate) {
+        uintptr_t floor = thread ? own->lo : alternate ? al : 0;
         if (floor != 0 && here > floor) {
             uintptr_t from = here - floor > HERO_REBIND_LEAVING_BELOW ? here - HERO_REBIND_LEAVING_BELOW : floor;
             __asan_unpoison_memory_region((const void *)from, (size_t)(here - from));
         }
         __asan_handle_no_return();
     }
+#else
+    (void)top;
 #endif
 }
 
@@ -786,14 +794,14 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_leap(h
 #endif
 
 /* The shadow `parts/unwind.c` clears before its unwind, as a jump's is. */
-static void hero_unwind_clear(void) { hero_rebind_leaving(); }
+static void hero_unwind_clear(void) { hero_rebind_leaving(0); }
 
 /* The jump `parts/unwind.c`'s stop makes: the C library's own, after the
  * shadow of what it leaves is cleared, as every wrapper below does; its
  * target judged only where the decode verified. */
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
     hero_cb_hook_left();
-    hero_rebind_leaving();
+    hero_rebind_leaving(0);
     uintptr_t t = hero_rebind_jmp_sp(env);
     hero_rebind_leap(hero_rebind_jump_of(kind, env), env, value, t, hero_rebind_decoding(HERO_REBIND_JMP) ? t : 0);
 }
@@ -814,11 +822,13 @@ typedef struct HeroRebindJumping {
     int kind;
     uintptr_t here;
     uintptr_t t;
+    uintptr_t top;
 } HeroRebindJumping;
 
 
 __attribute__((noinline)) static void hero_rebind_jumping(void *arg) {
     HeroRebindJumping *j = (HeroRebindJumping *)arg;
+    j->top = hero_handler_top(j->here);
     uintptr_t lo = 0, hi = 0;
     uintptr_t unwinds = hero_rebind_unwinds(j->env, j->here, &lo, &hi);
     j->t = hero_rebind_jump(j->env, j->here);
@@ -826,23 +836,23 @@ __attribute__((noinline)) static void hero_rebind_jumping(void *arg) {
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
-    HeroRebindJumping j = {env, value, HERO_UNWIND_SIGLONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroRebindJumping j = {env, value, HERO_UNWIND_SIGLONGJMP, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_rebind_jumping);
-    hero_rebind_leaving();
+    hero_rebind_leaving(j.top);
     hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_SIGLONGJMP, env), env, value, j.t, j.t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjmp(int *env, int value) {
-    HeroRebindJumping j = {env, value, HERO_UNWIND_LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroRebindJumping j = {env, value, HERO_UNWIND_LONGJMP, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_rebind_jumping);
-    hero_rebind_leaving();
+    hero_rebind_leaving(j.top);
     hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_LONGJMP, env), env, value, j.t, j.t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longjmp(int *env, int value) {
-    HeroRebindJumping j = {env, value, HERO_UNWIND__LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroRebindJumping j = {env, value, HERO_UNWIND__LONGJMP, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_rebind_jumping);
-    hero_rebind_leaving();
+    hero_rebind_leaving(j.top);
     hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed), env, value,
                     j.t);
 }
@@ -863,9 +873,9 @@ hero_rebind_set_entered(const void *context, volatile uintptr_t *slots) {
         hero_signal_entry_done(slots);
         hero_signal_switch_none(&outer);
     }
-    uintptr_t t = hero_rebind_set(context);
+    uintptr_t top = hero_handler_top((uintptr_t)__builtin_frame_address(0)), t = hero_rebind_set(context);
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(context)) hero_rebind_watch_end(context);
-    hero_rebind_leaving();
+    hero_rebind_leaving(top);
     hero_fiber_jump(t);
     int r = hero_rebind_set_masked(context);
     hero_fiber_here();

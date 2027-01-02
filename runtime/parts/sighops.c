@@ -69,9 +69,10 @@ static bool hero_cb_decision_held(void);
 
 /* The stack holding `t` as a handler's place is asked of it: a coroutine's
  * `makecontext` was handed, which may be carved from any other; the thread's own,
- * `own` NULL for one of C's that has no record; another claimed thread's own,
- * where a context of that thread's goes on on this one; or the alternate stack a
- * handler that stands began on, whatever is registered now. Never the kernel
+ * `own` NULL for one of C's that has no record; the alternate stack a handler
+ * that stands began on, whatever is registered now, which may be carved from
+ * another thread's; or another claimed thread's own, where a context of that
+ * thread's goes on on this one. Never the kernel
  * asked: a handler on an alternate stack says which itself, so a jump or a swap
  * made off its thread's own stack costs no system call where no handler lies on
  * the stack it is made from or lands on. */
@@ -82,7 +83,7 @@ static bool hero_signal_lies(const HeroSignalStack *own, uintptr_t t, uintptr_t 
         *hi = own->hi;
         return true;
     }
-    return hero_signal_another(own, t - 1, lo, hi) || hero_handler_alternate(t, lo, hi);
+    return hero_handler_alternate(t, lo, hi) || hero_signal_another(own, t - 1, lo, hi);
 }
 
 /* The stack the handler of `e` lies on. */
@@ -262,6 +263,19 @@ static inline bool hero_signal_standing_at(HeroSignalStack *own, uintptr_t here)
     return hero_signal_in_any(own);
 }
 
+/* Under AddressSanitizer, the top of the alternate stack `here` lies on where a
+ * handler still standing began there, else 0: what a jump leaves is cleared that
+ * far, and asked before the jump is judged, which may end that handler. */
+static uintptr_t hero_handler_top(uintptr_t here) {
+#if defined(HERO_SIG_ASAN)
+    uintptr_t lo = 0, hi = 0;
+    return hero_handler_alternate(here + 1, &lo, &hi) ? hi : 0;
+#else
+    (void)here;
+    return 0;
+#endif
+}
+
 /* A HANDLER BEGINS, the wrapper or the trampoline that calls it. Its entry's
  * serial in `mine`; or, where it has none, the serial of the handler it is counted
  * in, or `HERO_SIG_UNKEPT`, in `within`. Two words, so that they come back in
@@ -272,6 +286,12 @@ typedef struct {
     uint64_t within;
 } HeroSigBegun;
 #define HERO_SIG_UNKEPT UINT64_MAX
+
+/* `parts/sigfiber.c`, included later: the stack a landing at `t` lies on told to
+ * the address sanitizer, and the stack `[lo, hi)` told again, the thread's own
+ * where it is none. Nothing in a build without the sanitizer. */
+static void hero_fiber_jump(uintptr_t t);
+static void hero_fiber_back(HeroSignalStack *own, uintptr_t lo, uintptr_t hi);
 
 /* A handler begins at `at` on the thread of `own`, NULL for one of C's own,
  * `alt_lo..alt_hi` the alternate stack it lies on, `int_sp` what it interrupted:
@@ -364,6 +384,8 @@ static HeroSigBegun hero_signal_began(HeroSignalStack *own, uintptr_t at, void *
         return b;
     }
     if (own == NULL) return b;
+    e->told_lo = own->fiber_lo;
+    e->told_hi = own->fiber_hi;
     if (cut) {
         e->cut_from = cut_from;
         e->cut_to = cut_to;
@@ -417,6 +439,8 @@ static void hero_signal_ended(HeroSignalStack *own, HeroSigBegun b) {
     if (e == NULL || ((u == 3 || u == 4 || u == 6) && (hold & HERO_HOLD_SAVED) == 0)) hero_signal_returned_refuse();
     uintptr_t back = e->int_sp;
     uint64_t born = e->born;
+    uintptr_t told_lo = e->told_lo, told_hi = e->told_hi;
+    bool here = own != NULL && hero_handler_began_by(e, hold, own->who);
     (void)hero_handler_over(number);
     if (own != NULL && !hero_signal_none()) {
         HERO_HANDLERS_OF(i, own->who, false, &number) {
@@ -426,6 +450,12 @@ static void hero_signal_ended(HeroSignalStack *own, HeroSigBegun b) {
     }
     (void)hero_signal_landing(own, back);
     if (own != NULL) (void)hero_signal_in_any(own);
+    /* A handler that was switched away from and back to left the address
+     * sanitizer its own stack, and its return leads to another: what the
+     * sanitizer held as it began is told again, or on another thread than it
+     * began on the stack its signal interrupted. */
+    if (here) hero_fiber_back(own, told_lo, told_hi);
+    else if (own != NULL && back != 0) hero_fiber_jump(back);
 }
 
 /* A save point made at `frame` (the save hooks and the swap): every handler this
@@ -705,7 +735,8 @@ __attribute__((noinline, cold)) static int hero_signal_inside_which(HeroSignalSt
                : unsure == 6 ? HERO_SIG_OFFSTACK
                              : HERO_SIG_UNSURE;
     }
-    /* A resumed handler's words too, since panel 255. */
+    /* One seen to switch back runs again with nothing suspending it, and is told as any handler C calls out of
+     * (INSIDE): until defect 3539 its own swap's landing left it marked, and it was told it had not switched back. */
     if (!hero_handler_run_by(e, hold, own->who) || hero_hold_suspended(hold)) return HERO_SIG_SWITCHED;
     return kept == HERO_SIG_KEPT_AWAY       ? HERO_SIG_AWAY
            : kept == HERO_SIG_KEPT_UNPLACED ? HERO_SIG_UNPLACED

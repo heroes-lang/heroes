@@ -1,8 +1,9 @@
 # fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: ten signal handlers
 # of C's, each inside the one before, park; they are gone on with, on that thread
 # or another, and all end by one jump.
-# Symptom, unrun on the base as this is written: read, the next function C called
-# back is refused, though every handler is over.
+# Symptom: the next function C called back was refused, *was called while a
+# signal handler of C's ... had switched to another context*, exit 134, though
+# every handler was over.
 # Cause: a thread's record had room for eight, and what it said of the others was
 # a count no other thread could lower.
 # Fix: past the eighth on one stack a handler is counted in the one it runs
@@ -10,7 +11,7 @@
 # `runtime/parts/sighops.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

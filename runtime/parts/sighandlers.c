@@ -157,6 +157,10 @@ typedef struct {
      * kernel hands the handler (defect 2918); 0 where none was read (an entry
      * a landing pushed). */
     _Atomic uintptr_t int_sp;
+    /* The stack the address sanitizer held its thread to run on as it began,
+     * `told_lo == told_hi` for the thread's own (`hero_signal_ended`). */
+    _Atomic uintptr_t told_lo;
+    _Atomic uintptr_t told_hi;
     /* How many handlers begun inside it, on its stack, have no entry of their
      * own (`hero_signal_nested`): they go where it goes, and end with it. */
     _Atomic int inner;
@@ -299,6 +303,8 @@ static uint64_t hero_handler_born(uint64_t who, uintptr_t at, uintptr_t alt_lo, 
             atomic_store_explicit(&e->cut_from, 0, memory_order_relaxed);
             atomic_store_explicit(&e->cut_to, 0, memory_order_relaxed);
             atomic_store_explicit(&e->int_sp, int_sp, memory_order_relaxed);
+            atomic_store_explicit(&e->told_lo, 0, memory_order_relaxed);
+            atomic_store_explicit(&e->told_hi, 0, memory_order_relaxed);
             atomic_store_explicit(&e->inner, 0, memory_order_relaxed);
             atomic_store_explicit(&e->decided, 0, memory_order_relaxed);
             atomic_store_explicit(&e->step, 0, memory_order_relaxed);

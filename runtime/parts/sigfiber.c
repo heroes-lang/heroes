@@ -36,8 +36,10 @@
  * (`hero_sig_target_range`): a range `makecontext` was handed while it may
  * hold a coroutine's frames, a stack of the runtime's own a callback runs on
  * (`parts/cbstack.c`), the thread's own stack as the sanitizer itself knew it,
- * the alternate stack; and where the target's stack is unknown, the thread's
- * own, which is what the sanitizer believed before this file. It is told as
+ * the alternate stack, this thread's or the one a handler still standing began
+ * on, whose thread may be another (`hero_handler_alternate`, defect 3539); and
+ * where the target's stack is unknown, the thread's own, which is what the
+ * sanitizer believed before this file. It is told as
  * `__sanitizer_start_switch_fiber` and `__sanitizer_finish_switch_fiber` back
  * to back, every signal blocked between them (a handler's own switch told
  * between the two is a start inside a start, which the sanitizer stops the
@@ -294,7 +296,7 @@ static bool hero_fiber_aim(HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uin
     if (t != 0 && own->fiber_hi > own->fiber_lo && t - 1 >= own->fiber_lo && t - 1 < own->fiber_hi) return false;
     if (t != 0 && HERO_FIBER_STACK(own, t, lo, hi)) {
         if (*lo != own->lo || *hi != own->hi) return true;
-    } else if (t != 0 && hero_cb_mine_of(t - 1, lo, hi)) {
+    } else if (t != 0 && (hero_cb_mine_of(t - 1, lo, hi) || hero_handler_alternate(t, lo, hi))) {
         return true;
     }
     /* The thread's own, as the sanitizer knew it; nothing where no switch was
@@ -323,6 +325,17 @@ __attribute__((noinline)) static void hero_fiber_here(void) {
     hero_fiber_jump((uintptr_t)__builtin_frame_address(0) + 1);
 }
 
+/* The stack a handler's return leads back to, as the sanitizer held it when the
+ * handler began (`hero_signal_ended`, defect 3539): `[lo, hi)`, or the thread's
+ * own where none was told then. A handler that made no switch left what was
+ * told as it was, and nothing is told. Until then a handler on the alternate
+ * stack, parked by a swap and gone on with, returned into a coroutine whose next
+ * jump the sanitizer read against the alternate stack. */
+static void hero_fiber_back(HeroSignalStack *own, uintptr_t lo, uintptr_t hi) {
+    if (hi > lo) hero_fiber_tell(own, lo, hi, 0);
+    else hero_fiber_tell_own(own);
+}
+
 /* The shadow of `[p, p + n)` cleared, what the leap's frame and the bytes
  * below the landing owe the sanitizer. */
 #define HERO_FIBER_CLEARED(p, n) __asan_unpoison_memory_region((const void *)(p), (size_t)(n))
@@ -334,6 +347,11 @@ __attribute__((noinline)) static void hero_fiber_here(void) {
  * cleared. The leap below stands all the same (defect 3248). */
 static void hero_fiber_jump(uintptr_t t) { (void)t; }
 static void hero_fiber_here(void) {}
+static void hero_fiber_back(HeroSignalStack *own, uintptr_t lo, uintptr_t hi) {
+    (void)own;
+    (void)lo;
+    (void)hi;
+}
 static bool hero_fiber_aim(HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uintptr_t *hi) {
     (void)own;
     (void)t;

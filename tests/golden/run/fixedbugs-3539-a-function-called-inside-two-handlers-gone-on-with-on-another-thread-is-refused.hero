@@ -2,14 +2,16 @@
 # handlers of C's, one inside the other, park; another thread goes on with both,
 # the inner parks again, goes on where it began and there once more, and calls a
 # function of the program's.
-# Symptom: the function ran, inside a signal's handler, exit 0.
+# Symptom: the function ran, inside a signal's handler, and the program was
+# stopped only at the next one the first thread called back, *had switched to
+# another context and had not been seen to switch back*, exit 134.
 # Cause: the thread that went on with the handler asked its own record, which
 # held nothing of a handler another thread had begun.
 # Fix: a handler is the process's, and the thread whose switch lands in its frames
 # runs it until it leaves them (`hero_signal_landing`, `runtime/parts/sighops.c`).
 # MUST BE REFUSED, in the words it is refused in on one thread.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
 
 function called(n: i64) -> i64

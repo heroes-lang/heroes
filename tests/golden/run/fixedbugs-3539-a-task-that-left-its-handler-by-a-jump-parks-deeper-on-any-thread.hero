@@ -2,7 +2,9 @@
 # of C's leaves by a jump from deep frames, its task goes on and parks from a
 # frame inside what those took, and is gone on with there, on the thread that
 # left the handler and on another.
-# Symptom: unrun on the base as this is written.
+# Symptom: where a second thread resumed the handler, the next function C called
+# back was refused, *was called while a signal handler of C's ... had switched
+# to another context*, exit 134; on one thread every plan ran.
 # Cause: the frames a jump leaves were kept in the record of the thread that
 # jumped, where nothing another thread ran there overwrote them; and a swap
 # counted them overwritten down to its hook's own frame, where the context is
@@ -11,7 +13,7 @@
 # stack pointer the context holds (`hero_lefts`, `runtime/parts/sighandlers.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

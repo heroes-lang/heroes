@@ -104,21 +104,26 @@ static bool hero_jmp_switch_target(HeroSignalStack *own, const ucontext_t *ucp, 
  * `sigaltstack`). Below the frame nothing of the thread's is alive, so the window under it, as far as the stack's
  * own lowest byte, is cleared before the sanitizer is asked. */
 #define HERO_LEAVING_BELOW ((uintptr_t)64 << 10)
-__attribute__((noinline)) static void hero_jmp_leaving(void) {
+__attribute__((noinline)) static void hero_jmp_leaving(uintptr_t top) {
 #if defined(HERO_JMP_ASAN)
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), lo = 0, hi = 0, al = 0, ah = 0;
     HeroSignalStack *own = hero_sig_own();
     bool thread = own != NULL && here >= own->lo && here < own->hi;
-    if (!thread && hero_sig_live_range(here, &lo, &hi)) {
+    bool alternate = !thread && hero_sig_alt_now(&al, &ah) && here >= al && here < ah;
+    if (!thread && !alternate && top == 0) top = hero_handler_top(here);
+    if (!thread && !alternate && top > here) hi = top;
+    if (!thread && (hero_sig_live_range(here, &lo, &hi) || hi > here)) {
         __asan_unpoison_memory_region((const void *)here, (size_t)(hi - here));
-    } else if (own == NULL || thread || (hero_sig_alt_now(&al, &ah) && here >= al && here < ah)) {
-        uintptr_t floor = thread ? own->lo : al;
+    } else if (own == NULL || thread || alternate) {
+        uintptr_t floor = thread ? own->lo : alternate ? al : 0;
         if (floor != 0 && here > floor) {
             uintptr_t from = here - floor > HERO_LEAVING_BELOW ? here - HERO_LEAVING_BELOW : floor;
             __asan_unpoison_memory_region((const void *)from, (size_t)(here - from));
         }
         __asan_handle_no_return();
     }
+#else
+    (void)top;
 #endif
 }
 
@@ -138,8 +143,8 @@ static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int va
  * where that stack is known and has room, and told to the sanitizer in its
  * build (`hero_fiber_leap`, defects d-lane-route-1 and 3248). */
 __attribute__((no_sanitize("address"))) static _Noreturn void
-hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t t) {
-    hero_jmp_leaving();
+hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t t, uintptr_t top) {
+    hero_jmp_leaving(top);
     hero_fiber_leap((hero_fiber_real_fn)real, env, val, t);
 }
 
@@ -401,7 +406,7 @@ static uintptr_t hero_jmp_unwinds(const struct __jmp_buf_tag *env, uintptr_t her
 /* The jump `parts/unwind.c`'s stop makes, the C library's own, as below, and
  * the shadow it clears before its unwind, as a jump's is. */
 #if defined(__aarch64__) || defined(__x86_64__)
-static void hero_unwind_clear(void) { hero_jmp_leaving(); }
+static void hero_unwind_clear(void) { hero_jmp_leaving(0); }
 
 /* `parts/unwind.c`'s reads of frames and code, by the kernel, as route A
  * reads a buffer's word (`sigjump_record.c`). */
@@ -417,7 +422,7 @@ __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int
     if (kind == HERO_UNWIND__LONGJMP) real = atomic_load_explicit(&hero_jmp_real__longjmp, memory_order_relaxed);
     if (kind == HERO_UNWIND_SIGLONGJMP) real = atomic_load_explicit(&hero_jmp_real_siglongjmp, memory_order_relaxed);
     if (kind == HERO_UNWIND_LONGJMP_CHK) real = atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed);
-    hero_jmp_go(real, (struct __jmp_buf_tag *)env, value, hero_jmp_sp_of((const struct __jmp_buf_tag *)env));
+    hero_jmp_go(real, (struct __jmp_buf_tag *)env, value, hero_jmp_sp_of((const struct __jmp_buf_tag *)env), 0);
 }
 #endif
 
@@ -444,11 +449,13 @@ typedef struct HeroJmpJumping {
     int kind;
     uintptr_t here;
     uintptr_t t;
+    uintptr_t top;
 } HeroJmpJumping;
 
 
 __attribute__((noinline)) static void hero_jmp_jumping(void *arg) {
     HeroJmpJumping *j = (HeroJmpJumping *)arg;
+    j->top = hero_handler_top(j->here);
     uintptr_t lo = 0, hi = 0;
     uintptr_t unwinds = hero_jmp_unwinds(j->env, j->here, &lo, &hi);
     j->t = hero_jmp_jump(j->env, j->here);
@@ -457,32 +464,32 @@ __attribute__((noinline)) static void hero_jmp_jumping(void *arg) {
 
 __attribute__((no_sanitize("address"))) void(longjmp)(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_jmp_jumping);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_longjmp, memory_order_relaxed), env, val, j.t);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_longjmp, memory_order_relaxed), env, val, j.t, j.top);
 }
 
 __attribute__((no_sanitize("address"))) void(_longjmp)(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    HeroJmpJumping j = {env, val, HERO_UNWIND__LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroJmpJumping j = {env, val, HERO_UNWIND__LONGJMP, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_jmp_jumping);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real__longjmp, memory_order_relaxed), env, val, j.t);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real__longjmp, memory_order_relaxed), env, val, j.t, j.top);
 }
 
 __attribute__((no_sanitize("address"))) void(siglongjmp)(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    HeroJmpJumping j = {env, val, HERO_UNWIND_SIGLONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroJmpJumping j = {env, val, HERO_UNWIND_SIGLONGJMP, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_jmp_jumping);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_siglongjmp, memory_order_relaxed), env, val, j.t);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_siglongjmp, memory_order_relaxed), env, val, j.t, j.top);
 }
 
 void __longjmp_chk(struct __jmp_buf_tag env[1], int val);
 __attribute__((no_sanitize("address"))) void __longjmp_chk(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
     hero_jmp_lacks((const void *)atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), "__longjmp_chk");
-    HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP_CHK, (uintptr_t)__builtin_frame_address(0), 0};
+    HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP_CHK, (uintptr_t)__builtin_frame_address(0), 0, 0};
     hero_cb_hook_run(&j, hero_jmp_jumping);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), env, val, j.t);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), env, val, j.t, j.top);
 }
 
 /* The switch of contexts, of `call`, from `from` (none for `setcontext`) to
@@ -526,9 +533,9 @@ hero_ctx_set_entered(const ucontext_t *ucp, volatile uintptr_t *slots) {
     if (own != NULL) {
         hero_jmp_switch_begins(own, "setcontext", (uintptr_t)__builtin_frame_address(0), NULL, ucp);
     }
-    uintptr_t t = hero_jmp_set(ucp);
+    uintptr_t top = hero_handler_top((uintptr_t)__builtin_frame_address(0)), t = hero_jmp_set(ucp);
     if (!hero_ctx_recording()) hero_ctx_watch_end(ucp);
-    hero_jmp_leaving();
+    hero_jmp_leaving(top);
     hero_fiber_jump(t);
     /* The context's mask loaded right before the C library's own load, where
      * that one loads none (defect 3368, `sigjump_mask.c`): a signal it opens

@@ -1261,6 +1261,13 @@ static _Noreturn void hero_thread_refuse(const char *what);
 static _Atomic uintptr_t hero_signal_threads_lo[HERO_SIGNAL_THREADS];
 static _Atomic uintptr_t hero_signal_threads_hi[HERO_SIGNAL_THREADS];
 static _Atomic int hero_signal_threads_taken[HERO_SIGNAL_THREADS];
+/* One past the highest slot ever taken, which is as far as a walk goes: a slot
+ * is the lowest free, so as many as the threads that stood at once. Raised
+ * before the slot is filled, never lowered. Read whole, 512 slots at each
+ * question of a handler's return, the walk outlasted a watchdog's period of 100
+ * microseconds under a sanitizer, and the program beneath it never went on
+ * (defect 3539). */
+static _Atomic int hero_signal_threads_top = 0;
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
 /* The claims numbered so far. */
 static _Atomic uint64_t hero_signal_claims = 0;
@@ -1300,6 +1307,9 @@ static void hero_signal_thread_kept(HeroSignalStack *own) {
     for (int i = 0; i < HERO_SIGNAL_THREADS; i += 1) {
         int none = 0;
         if (atomic_compare_exchange_strong(&hero_signal_threads_taken[i], &none, 1)) {
+            int top = atomic_load(&hero_signal_threads_top);
+            while (top < i + 1 && !atomic_compare_exchange_weak(&hero_signal_threads_top, &top, i + 1)) {
+            }
             atomic_store(&hero_signal_threads_hi[i], own->hi);
             atomic_store(&hero_signal_threads_lo[i], own->lo);
             own->thread_at = i + 1;
@@ -1343,7 +1353,8 @@ __attribute__((noinline)) static HeroSignalStack *hero_signal_own_anew(void) {
 __attribute__((unused)) static bool hero_signal_another(const HeroSignalStack *own, uintptr_t at, uintptr_t *slo,
                                                         uintptr_t *shi) {
     if (own != NULL && at >= own->lo && at < own->hi) return false;
-    for (int i = 0; i < HERO_SIGNAL_THREADS; i += 1) {
+    int top = atomic_load_explicit(&hero_signal_threads_top, memory_order_relaxed);
+    for (int i = 0; i < top; i += 1) {
         if (own != NULL && i == own->thread_at - 1) continue;
         uintptr_t lo = atomic_load_explicit(&hero_signal_threads_lo[i], memory_order_relaxed);
         if (lo == 0 || at < lo) continue;

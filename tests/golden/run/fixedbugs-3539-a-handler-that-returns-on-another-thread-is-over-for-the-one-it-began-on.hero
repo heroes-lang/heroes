@@ -2,12 +2,14 @@
 # `fixedbugs-3539-a-handler-over-on-one-thread-is-over-for-the-one-it-began-on`,
 # the handler returning on the thread that went on with it, which Linux makes and
 # macOS refuses C alone (`tests/harness/platform_skips.hero`).
-# It ran before the repair too where one handler returned, on Linux (defect
-# 3527), and guards that it is still over; two of them, unrun there.
+# Where every handler returned it ran before the repair too, on Linux (defect
+# 3527), and guards that it is still over. Symptom: where of two handlers the
+# inner returned and the outer left by a jump, the next function C called back
+# was refused, *had switched to another context*, exit 134.
 # Fix: as in that case.
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

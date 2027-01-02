@@ -2,10 +2,10 @@
 # of C's parks, another thread goes on with it, and while it runs there the
 # thread it began on swaps to a second task of its own, as a scheduler does; then
 # the handler ends, or parks again and ends where it began.
-# Symptom, unrun as this is written and read by this repair's own reader in its
-# first text, never released: the next function C called back on either thread
-# was refused, *was called while a signal handler of C's ... had switched to
-# another context*, though the handler was over.
+# Symptom: the next function C called back was refused, *was called while a signal
+# handler of C's ... had switched to another context*, exit 134, though the
+# handler was over; and so it was read of this repair's first text, never
+# released.
 # Cause: a thread's swap, and a `setcontext`, marked as switched away every
 # handler the thread was inside, the one another thread was running among them,
 # so the jump that ended that one passed it over.
@@ -13,7 +13,7 @@
 # (`hero_signal_swap_leaves`, `runtime/parts/sighops.c`).
 # MUST RUN, every plan.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
     function f3539_took() -> i64
 

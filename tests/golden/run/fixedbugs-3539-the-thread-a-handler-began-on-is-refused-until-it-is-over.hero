@@ -6,7 +6,7 @@
 # 255's ruling R4).
 # MUST BE REFUSED, in the words a handler switched away from is told in.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
 
 function called(n: i64) -> i64

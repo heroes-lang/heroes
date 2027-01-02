@@ -2,13 +2,14 @@
 # C's makes a save point and leaves by a jump, another thread goes on with its
 # task, and the task jumps back to the save point, inside the handler, which calls
 # a function of the program's.
-# Symptom: unrun on the base as this is written; read, the function runs.
+# Symptom: the function ran, inside a handler the other thread had left, and the
+# program went on in frames nobody had kept, exit 133 on macOS.
 # Cause: the frames a jump leaves were kept in the record of the thread that
 # jumped, and the other asked its own (defect 2855's rule, one thread's until now).
 # Fix: they are the process's (`hero_lefts`, `runtime/parts/sighandlers.c`).
 # MUST BE REFUSED, in the words it is refused in on one thread.
 extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
-    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_plan(threads: cstr lent, handler: cstr lent) -> i64
     function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
 
 function called(n: i64) -> i64
