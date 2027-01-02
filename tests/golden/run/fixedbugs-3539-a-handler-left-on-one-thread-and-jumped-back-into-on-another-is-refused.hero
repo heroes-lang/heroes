@@ -1,0 +1,24 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler of
+# C's makes a save point and leaves by a jump, another thread goes on with its
+# task, and the task jumps back to the save point, inside the handler, which calls
+# a function of the program's.
+# Symptom: unrun on the base as this is written; read, the function runs.
+# Cause: the frames a jump leaves were kept in the record of the thread that
+# jumped, and the other asked its own (defect 2855's rule, one thread's until now).
+# Fix: they are the process's (`hero_lefts`, `runtime/parts/sighandlers.c`).
+# MUST BE REFUSED, in the words it is refused in on one thread.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function main()
+    _ = f3539_plan(threads: "A+ Bb".cstr(), handler: "mjc".cstr())
+    first = spawn(takes_its_turns, 0).must()
+    print("called ", takes_its_turns(1), " ", first.wait())

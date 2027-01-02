@@ -133,17 +133,13 @@ static void hero_own_idle_away(void) {
 
 /* A THREAD IS OVER: its function returned, or C ended it (`by_c`). Called with
  * every signal but a fault's held. A handler C ended the thread from inside
- * never returns, so none stands from here on; one C is inside otherwise stands,
- * as anywhere. */
+ * never returns, so none stands on it from here on, but one C switched away
+ * from on a stack of its own, which another thread may go on with (defect
+ * 3539); one C is inside otherwise stands, as anywhere. */
 static void hero_thread_over(bool by_c) {
     hero_own()->over = true;
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
-    if (by_c) {
-        hero_signal_stack.depth = 0;
-        hero_signal_stack.lost = 0;
-        hero_signal_stack.left_n = 0;
-        hero_signal_stack.left_lost = 0;
-    }
+    if (by_c) hero_signal_handlers_left(&hero_signal_stack, true);
 #endif
     hero_cb_over(by_c);
     hero_own_idle_away();
@@ -256,7 +252,12 @@ static void hero_own_away(HeroOwn *own) {
 #if !defined(_WIN32)
     hero_signal_thread_slot(&own->hero_signal_stack_own);
 #if !defined(HERO_STACK_GUARD_YIELDS_TO_ASAN)
-    if (own->hero_stack_alt_own != NULL) munmap(own->hero_stack_alt_own, own->hero_stack_alt_size_own);
+    if (own->hero_stack_alt_own != NULL) {
+        /* No handler goes on there now: one parked on it is over (defect 3539). */
+        uintptr_t lo = (uintptr_t)own->hero_stack_alt_own;
+        hero_handlers_remade(lo, lo + own->hero_stack_alt_size_own);
+        munmap(own->hero_stack_alt_own, own->hero_stack_alt_size_own);
+    }
 #endif
 #endif
     bool named = hero_cb_away(&own->thread);

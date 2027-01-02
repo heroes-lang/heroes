@@ -1,0 +1,33 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler
+# of C's on its thread's alternate stack parks the task it interrupted, another
+# thread goes on with it, and it leaves there by a jump back into its task, or
+# parks again and ends where it began.
+# Symptom, cause and fix as in
+# `fixedbugs-3539-a-handler-over-on-one-thread-is-over-for-the-one-it-began-on`;
+# and the other thread knows the stack for one a handler was parked on, which it
+# has registered nowhere (`hero_handler_alternate`, `runtime/parts/sighandlers.c`).
+# MUST RUN, every plan.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+    function f3539_took() -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function together(threads: str, handler: str)
+    _ = f3539_plan(threads: threads.cstr(), handler: handler.cstr())
+    other = spawn(takes_its_turns, 1).must()
+    first = spawn(takes_its_turns, 0).must().wait()
+    print(threads, " | ", handler, ": ", first, " ", other.wait(), ", took ", f3539_took())
+
+function main()
+    for handler in ["pj", "pl"]
+        together(threads: "Aa A+ B+ Ac Bc", handler: handler)
+
+    for handler in ["ppj", "ppr"]
+        together(threads: "Aa A+ B+ Bc A+ Ac Bc", handler: handler)

@@ -152,10 +152,8 @@ static void hero_rebind_settle(void) {
 static uint64_t hero_rebind_innermost(void) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL) return 0;
-    for (int i = own->depth - 1; i >= 0; i -= 1) {
-        if (!own->entries[i].dead) return own->entries[i].serial;
-    }
-    return 0;
+    const HeroSigEntry *e = hero_signal_innermost(own, false);
+    return e != NULL ? e->serial : 0;
 }
 
 /* A frame just below its caller's stack pointer, on the same stack: the
@@ -173,7 +171,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_below(void) {
 static void hero_rebind_note(const void *buf, uintptr_t frame) {
     if (buf == NULL) return;
     /* The thread runs at the save (defect 2855, `rebind_entries.c`). */
-    hero_rebind_relived(hero_rebind_own(), frame);
+    hero_left_lived(frame);
     hero_rebind_settle();
     uint64_t entry = hero_rebind_innermost();
     uintptr_t b = (uintptr_t)buf;
@@ -221,11 +219,7 @@ static void hero_rebind_forget(const void *buf) {
  * save was made inside a handler the thread has left since, so a jump to it
  * lands in frames already left (shape R). */
 static bool hero_rebind_left_since(const HeroSignalStack *own, uint64_t entry) {
-    if (entry == 0) return false;
-    for (int i = 0; i < own->depth; i += 1) {
-        if (!own->entries[i].dead && own->entries[i].serial == entry) return false;
-    }
-    return true;
+    return entry != 0 && !hero_signal_lists(own, entry);
 }
 
 /* Route A's target for a jump to `buf` (rule 3, then rules 4 to 7, defect

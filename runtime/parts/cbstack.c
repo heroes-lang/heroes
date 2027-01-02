@@ -1716,7 +1716,7 @@ typedef struct HeroCbThread {
      * claimed. */
     void **current_at;
 #if !defined(_WIN32)
-    const HeroSignalStack *own;
+    HeroSignalStack *own;
     /* C's frames a jump left on a stack carved above a running door's C call (`hero_cb_park`, defect
      * d-lane-ci14-triage-3), each `[lo, hi)` until a jump switches back into it, `hi` the record of the frame the
      * stack was carved from (or of its caller) and `rec` the two words that record held then; free where `hi` is
@@ -2471,9 +2471,6 @@ static hero_aside_mutex hero_cb_full_lock = HERO_ASIDE_LOCK_INIT;
 static void hero_cb_full_forked(void) {
     static const hero_aside_mutex fresh = HERO_ASIDE_LOCK_INIT;
     memcpy(&hero_cb_full_lock, &fresh, sizeof fresh);
-#if defined(HERO_SIG_WRAPS)
-    hero_signal_forked();
-#endif
 }
 #endif
 static void hero_cb_full_wait(void) {
@@ -2824,6 +2821,7 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
         (void)whole;
         VirtualFree(s->map, 0, MEM_RELEASE);
 #else
+        hero_handlers_remade((uintptr_t)s->map, (uintptr_t)s->map + whole); /* one parked on it is over (defect 3539) */
         munmap(s->map, whole);
 #endif
         if (in) hero_cb_count_out(counted);
@@ -3815,14 +3813,14 @@ static void hero_cb_claimed(char *top, size_t size) {
  * the decision is abandoned and the slot stays held until a later jump finds
  * it gone: the thread's callbacks run in place meanwhile, the route each took
  * before the decision stack, and no live decision's frames are written over.
- * Plain reads of this thread's own records: inside a jump. */
+ * Plain reads, of the handlers this thread is inside: inside a jump. */
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
 static bool hero_cb_decide_free(void);
 
 /* Whether this thread's decision stack is held now: it has one, and its slot
  * reads 0, from a stub's take to its give, or while a jump's hook works there
  * with the signals held. Asked as a signal's entry is made
- * (`hero_signal_mark_from`): a plain read of this thread's own slot. */
+ * (`hero_signal_began`): a plain read of this thread's own slot. */
 static bool hero_cb_decision_held(void) {
     if (hero_cb_thread.decide_top == 0) return false;
 #if defined(__APPLE__)
@@ -3837,9 +3835,13 @@ __attribute__((unused)) static bool hero_cb_decision_standing(const HeroCbThread
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
     uintptr_t top = t->decide_top, lo = top - t->decide_size;
     const HeroSignalStack *own = &hero_signal_stack;
-    for (int i = 0; i < own->depth; i += 1) {
-        const HeroSigEntry *e = &own->entries[i];
-        if (!e->dead && (e->decided || (e->int_sp >= lo && e->int_sp < top))) return true;
+    uint64_t number = 0;
+    if (own->listed == own->emptied) return false;
+    HERO_HANDLERS_OF(i, own->who, true, &number) {
+        /* One that began on this thread: another's holds nothing here (defect 3539). */
+        const HeroSigEntry *e = &hero_handlers[i];
+        if (!hero_handler_began_by(e, hero_handler_state(e), own->who)) continue;
+        if (e->decided != 0 || (e->int_sp >= lo && e->int_sp < top)) return true;
     }
 #else
     (void)t;
@@ -4119,11 +4121,11 @@ static bool hero_cb_on_alt(uintptr_t at) {
  * now is made from inside it (`hero_cb_hook_run`). */
 static bool hero_cb_in_handler(void) {
 #if defined(HERO_SIG_WRAPS)
-    const HeroSignalStack *own = hero_sig_own();
-    return own != NULL && hero_sig_standing(own);
+    HeroSignalStack *own = hero_sig_own();
+    return own != NULL && hero_signal_in_any(own);
 #elif defined(HERO_SIG_REBIND)
-    const HeroSignalStack *own = hero_rebind_own();
-    return own != NULL && hero_rebind_standing(own);
+    HeroSignalStack *own = hero_rebind_own();
+    return own != NULL && hero_signal_in_any(own);
 #else
     return false;
 #endif
@@ -6642,7 +6644,7 @@ static HeroCbFrom hero_cb_from_tables(HeroCbThread *t, uintptr_t pc, uintptr_t s
     bool lands = target != 0 && hero_cb_walk_stack(t, target - 1, &tlo, &thi);
     bool in_handler = true;
 #if defined(HERO_SIG_WRAPS)
-    in_handler = t->own == NULL || hero_sig_standing(t->own);
+    in_handler = t->own == NULL || hero_signal_in_any(t->own);
 #endif
     HeroStackRowRead read[HERO_CB_ROWS];
     for (int k = 0; k < HERO_CB_ROWS; k += 1) read[k].at = 0;
@@ -7708,11 +7710,7 @@ static bool hero_cb_make_room(size_t bytes) {
 }
 static int64_t hero_cb_room_stacks(void) { return 0; }
 #if !defined(_WIN32)
-static void hero_cb_full_forked(void) {
-#if defined(HERO_SIG_WRAPS)
-    hero_signal_forked();
-#endif
-}
+static void hero_cb_full_forked(void) {}
 #endif
 
 

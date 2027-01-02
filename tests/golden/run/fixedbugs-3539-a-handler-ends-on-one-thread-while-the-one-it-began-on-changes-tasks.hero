@@ -1,0 +1,38 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler
+# of C's parks, another thread goes on with it, and while it runs there the
+# thread it began on swaps to a second task of its own, as a scheduler does; then
+# the handler ends, or parks again and ends where it began.
+# Symptom, unrun as this is written and read by this repair's own reader in its
+# first text, never released: the next function C called back on either thread
+# was refused, *was called while a signal handler of C's ... had switched to
+# another context*, though the handler was over.
+# Cause: a thread's swap, and a `setcontext`, marked as switched away every
+# handler the thread was inside, the one another thread was running among them,
+# so the jump that ended that one passed it over.
+# Fix: a thread says nothing of a handler it does not run
+# (`hero_signal_swap_leaves`, `runtime/parts/sighops.c`).
+# MUST RUN, every plan.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+    function f3539_took() -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function together(threads: str, handler: str)
+    _ = f3539_plan(threads: threads.cstr(), handler: handler.cstr())
+    other = spawn(takes_its_turns, 1).must()
+    first = spawn(takes_its_turns, 0).must().wait()
+    print(threads, " | ", handler, ": ", first, " ", other.wait(), ", took ", f3539_took())
+
+function main()
+    for handler in ["pwj", "pwl", "pws"]
+        together(threads: "A+ B+ At Ac Bc", handler: handler)
+
+    together(threads: "A+ B+ Au Ac Bc", handler: "pwj")
+    together(threads: "A+ B+ At A+ Ac Bc", handler: "pwpj")

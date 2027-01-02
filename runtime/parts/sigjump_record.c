@@ -135,7 +135,8 @@ static void hero_jmp_note(const void *buf, uint32_t size, uintptr_t frame) {
     }
     own->jump_buf[slot] = 0;
     atomic_signal_fence(memory_order_seq_cst);
-    own->jump_entry[slot] = hero_sig_innermost(own);
+    const HeroSigEntry *inside = hero_signal_innermost(own, false);
+    own->jump_entry[slot] = inside != NULL ? inside->serial : 0;
     own->jump_print[slot] = 0;
     own->jump_size[slot] = size;
     own->jump_sp[slot] = frame;
@@ -182,11 +183,7 @@ static int hero_jmp_trusted(HeroSignalStack *own, uintptr_t key) {
  * save was made inside a handler the thread has left since, so a jump to it
  * lands in frames already left (shape R). */
 static bool hero_jmp_left_since(const HeroSignalStack *own, uint64_t entry) {
-    if (entry == 0) return false;
-    for (int i = 0; i < own->depth; i += 1) {
-        if (!own->entries[i].dead && own->entries[i].serial == entry) return false;
-    }
-    return true;
+    return entry != 0 && !hero_signal_lists(own, entry);
 }
 
 /* Route A outside every handler, the record not trusted: the target's record
@@ -198,8 +195,7 @@ static void hero_jmp_reenter_by_record(HeroSignalStack *own, const void *buf) {
     uintptr_t key = (uintptr_t)buf;
     for (int i = 0; i < HERO_SIG_JUMPS; i += 1) {
         if (own->jump_buf[i] != key || own->jump_entry[i] == 0) continue;
-        uint64_t serial = 0;
-        if (!hero_sig_push(own, 0, 0, 0, 2, &serial)) own->lost += 1;
+        hero_signal_reentry(own, 0, 0, 0);
         return;
     }
 }
@@ -220,7 +216,7 @@ static bool hero_jmp_target(HeroSignalStack *own, const void *buf, uintptr_t *t,
  * one. */
 static void hero_jmp_unfollowed(HeroSignalStack *own, const void *buf, bool standing) {
     if (standing) {
-        hero_sig_mark_unsure(own);
+        hero_signal_mark_unsure(own);
     } else {
         hero_jmp_reenter_by_record(own, buf);
     }

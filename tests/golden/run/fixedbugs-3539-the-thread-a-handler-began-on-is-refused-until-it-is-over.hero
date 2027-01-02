@@ -1,0 +1,22 @@
+# fixedbugs, defect 3539, 2026-12-27, lane dt-handler-hop: a signal handler of
+# C's parks, another thread goes on with it and parks it again, and C calls a
+# function of the program's on the thread it began on.
+# It was refused before the repair too, and guards that it still is: the handler
+# has not ended, and the code its signal interrupted is this thread's (panel
+# 255's ruling R4).
+# MUST BE REFUSED, in the words a handler switched away from is told in.
+extern "fixedbugs-3539-c-whose-handler-goes-from-thread-to-thread.h"
+    function f3539_plan(threads: cstr, handler: cstr) -> i64
+    function f3539_thread(back: (function(i64) -> i64), who: i64) -> i64
+
+function called(n: i64) -> i64
+    text = "called " + n.to_str()
+    return text.len() - 8 + n
+
+function takes_its_turns(who: i64) -> i64
+    return f3539_thread(back: called, who: who)
+
+function main()
+    _ = f3539_plan(threads: "A+ B+ Ac".cstr(), handler: "ppj".cstr())
+    first = spawn(takes_its_turns, 0).must()
+    print("called ", takes_its_turns(1), " ", first.wait())

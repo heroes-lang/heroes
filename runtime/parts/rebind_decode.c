@@ -52,8 +52,6 @@ _Atomic(hero_rebind_make_fn) hero_rebind_real_makecontext = NULL;
 
 /* Which families decode (rule 3): bit 1 the setjmp family, bit 2 contexts;
  * each set before `main`, once its calibration verified, never after. */
-#define HERO_REBIND_JMP 1
-#define HERO_REBIND_CTX 2
 static _Atomic int hero_rebind_decodes = 0;
 static _Atomic uintptr_t hero_rebind_key_k = 0;
 /* `_ctx_start`, where a context `makecontext` made begins, and the token its

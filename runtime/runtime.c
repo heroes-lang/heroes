@@ -244,12 +244,23 @@
  * names `alloc.c`'s raw `malloc`, defined below. */
 #include "parts/unwind.c"
 
+/* The handlers of C's the process is inside, one table for every thread
+ * (defect 3539). Needs `parts/sigguard.c`'s `hero_signal_hold_all`, named in it
+ * first; before sigguard.c, whose questions of a thread walk it. */
+#include "parts/sighandlers.c"
+
 /* No Heroes code inside a signal handler (panel 247's R1, defect 2494): the
  * question every thunk asks first, the delivery's address it is asked against,
  * and the one stop every refusal of a signal's re-entrance ends through, which
  * `alloc.c` and `lend.c` below call. Needs only panic.c; before thread.c, whose
  * claim reads the thread's stack for it. */
 #include "parts/sigguard.c"
+
+/* What a thread does to those handlers, the same on both routes below: which it
+ * runs, and what a delivery, a return, a jump, a switch and the thread's own end
+ * say of them (defect 3539). Needs the two above and, named in it first, each
+ * route's reading of a stack. */
+#include "parts/sighops.c"
 
 /* The routes `parts/sigguard.c`'s thunk asks whether a handler of C's is still
  * running (panel 251's R1): on Linux and every POSIX system but Darwin, a
